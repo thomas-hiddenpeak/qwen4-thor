@@ -5367,6 +5367,32 @@ function restorePromptOptions(parts, invalid) {
   return Object.freeze(seen);
 }
 
+const responseIdentityKeys = ['created_at', 'model', 'previous_response_id', 'conversation'];
+
+function compactCheckpoint(fields, identity) {
+  if (!Object.keys(identity).length) return fields.join('.');
+  // Retain every digest, including explicit nulls, in the existing 512-character limit.
+  fields[0] = 'q4t_rc3';
+  fields.push(...responseIdentityKeys.map(key => identity[key] ?? '-'));
+  return fields.map(value => value.length === 64
+    ? Buffer.from(value, 'hex').toString('base64url') : value).join('.');
+}
+
+function expandCheckpoint(fields, invalid) {
+  if (fields[0] !== 'q4t_rc3') return {};
+  if (![13, 17].includes(fields.length)) throw invalid;
+  for (const [i, value] of fields.entries()) {
+    if (value.length < 43) continue;
+    const raw = Buffer.from(value, 'base64url');
+    if (raw.length !== 32 || raw.toString('base64url') !== value) throw invalid;
+    fields[i] = raw.toString('hex');
+  }
+  const parts = fields.splice(-4);
+  if (parts.every(v => v === '-') || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
+  fields[0] = fields.length === 13 ? 'q4t_rc2' : 'q4t_rc1';
+  return Object.fromEntries(responseIdentityKeys.map((key, i) => [key, parts[i]]).filter(([, v]) => v !== '-'));
+}
+
 /** The last contiguous position that can be skipped when retrieving this response. */
 export class ResponseStreamCursor {
   #responseId;
@@ -5409,11 +5435,7 @@ export class ResponseStreamCursor {
   get _toolPin() { return this.#toolPin; }
   get _promptTools() { return this.#promptTools; }
   get _replayCheck() { return this.#replayCheck; }
-  _rememberProgress(identity) {
-    for (const [key, value] of Object.entries(identity)) {
-      if (!Object.hasOwn(this.#progressIdentity, key)) this.#progressIdentity[key] = value;
-    }
-  }
+  get _progressIdentity() { return { ...this.#progressIdentity }; }
   get prompt_version() { return this.#prompt?.version ?? null; }
 
   _forReplay(observed) {
@@ -5423,7 +5445,8 @@ export class ResponseStreamCursor {
     fresh.#text = this.#text;
     fresh.#toolPin = this.#toolPin;
     fresh.#promptTools = this.#promptTools;
-    fresh.#replayCheck = replayCheck(this, observed, { ...this.#progressIdentity });
+    fresh.#progressIdentity = this._progressIdentity;
+    fresh.#replayCheck = replayCheck(this, observed, fresh.#progressIdentity);
     return fresh;
   }
 
@@ -5433,9 +5456,10 @@ export class ResponseStreamCursor {
     }
     const prompt = this.#prompt === undefined ? 'u' : this.#prompt?.digest ?? '-';
     const options = checkpointPromptOptions(this.#promptTools);
-    const body = [options.length ? 'q4t_rc2' : 'q4t_rc1', this.#sequenceNumber, Number(this.#sawOutput), this.#progress,
+    const fields = [options.length ? 'q4t_rc2' : 'q4t_rc1', this.#sequenceNumber, Number(this.#sawOutput), this.#progress,
       prompt, this.prompt_version ?? '-', this.#text?.digest ?? '-', this.#text?.verbosity ?? '-',
-      this.#toolPin, ...options].join('.');
+      this.#toolPin, ...options];
+    const body = compactCheckpoint(fields, this.#progressIdentity);
     return body + '.' + checkpointMac(key, scope, this.#responseId, body);
   }
 
@@ -5448,6 +5472,7 @@ export class ResponseStreamCursor {
     const expected = checkpointMac(key, scope, responseId, body);
     if (last < 0 || !hexDigest(tag) || !timingSafeEqual(Buffer.from(tag), Buffer.from(expected))) throw invalid;
     const fields = body.split('.');
+    const identity = expandCheckpoint(fields, invalid);
     if (!(fields.length === 9 && fields[0] === 'q4t_rc1') &&
         !(fields.length === 13 && fields[0] === 'q4t_rc2')) throw invalid;
     const [, number, output, phase, prompt, version, fmt, verbosity, pin] = fields;
@@ -5467,6 +5492,7 @@ export class ResponseStreamCursor {
       cursor.#text = Object.freeze({ digest: fmt === '-' ? null : fmt, verbosity: verbosity === '-' ? null : verbosity });
     }
     cursor.#toolPin = pin;
+    cursor.#progressIdentity = identity;
     if (fields[0] === 'q4t_rc2') cursor.#promptTools = restorePromptOptions(fields.slice(9), invalid);
     return cursor;
   }
@@ -5480,6 +5506,7 @@ export class ResponseStreamCursor {
     this.#text = verified.#text;
     this.#toolPin = verified.#toolPin;
     this.#promptTools = verified.#promptTools;
+    this.#progressIdentity = verified.#progressIdentity;
   }
 
   _bind(id) {
@@ -5492,7 +5519,7 @@ export class ResponseStreamCursor {
     this.#responseId = id;
   }
 
-  _record(id, sequence, commit, progress, sawOutput, context) {
+  _record(id, sequence, commit, progress, sawOutput, context, identity) {
     const next = this.#sequenceNumber === null ? 0 : this.#sequenceNumber + 1;
     if (!validSequence(sequence) || sequence !== next) {
       throw new ResponseStreamProtocolError('Unexpected response event sequence', this.#responseId ?? id);
@@ -5506,6 +5533,7 @@ export class ResponseStreamCursor {
       this.#text = context.text;
       this.#toolPin = context.toolPolicy.pin;
       this.#promptTools = Object.freeze({ ...context.toolPolicy.promptTools });
+      this.#progressIdentity = { ...identity };
     }
   }
 }
@@ -5543,6 +5571,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const policy = reviewPolicy(request, responseId);
   const backgroundLookup = retrieveStored != null && request?.stream === true && request.background === true;
   const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, backgroundLookup);
+  // Pending output can switch to a private cursor. Retain the original
+  // constraints until the terminal and EOF have both been verified.
+  const identity = cursor?._progressIdentity ?? {};
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   let progress = cursor?._progress ?? null;
@@ -5624,6 +5655,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         progress = checkProgress(kind, resource, responseId, progress, sawOutput, event.sequence_number);
         checkContext(resource, responseId, context, true);
         checkUsage(resource, responseId);
+        bindResponseIdentity(identity, resource, responseId, true);
         if (Object.hasOwn(resource, 'top_logprobs')) probabilities?.checkTop(resource, responseId);
       }
       if (terminals.has(kind)) {
@@ -5643,11 +5675,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
     }
     progress ??= 'projected';
-    const identity = cursor && snapshots.has(kind) ? replayIdentity(event.response, responseId, true) : null;
-    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context);
+    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context, identity);
     // Pending output may switch to a private cursor before the terminal.
-    checkpoint?._replayCheck?.(event.sequence_number, kind, progress, sawOutput, event.response, terminal);
-    if (identity) cursor._rememberProgress(identity);
+    checkpoint?._replayCheck?.(event.sequence_number, kind, progress, sawOutput, terminal);
   }
   const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
   if (!terminal) {
@@ -5655,12 +5685,15 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
+    bindResponseIdentity(identity, resource, responseId);
     if (lookup) checkRecoveryBinding(resource, lookup, responseId, context.toolPolicy);
     return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
+  // An untagged notification may omit fields but cannot authorize a call.
+  bindResponseIdentity(identity, terminal, responseId, !Object.hasOwn(terminal, 'object'));
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
-  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context);
+  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context, identity);
   if (checkpoint && cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;
 }
@@ -7601,27 +7634,36 @@ export async function resumeStoredResponse(client, request, params = {}) {
     {signal:options.signal});
 }
 
-function replayIdentity(resource, id, partial = false) {
-  // Never retain a snapshot or infer absent fields from a projected event.
-  const result = {};
-  for (const key of ['created_at', 'model', 'previous_response_id', 'conversation']) {
-    if (partial && !Object.hasOwn(resource, key)) continue;
-    let value = resource[key] ?? null;
+function bindResponseIdentity(identity, resource, id, partial = false, observed = false) {
+  // Only a prior terminal supplied for replay establishes a complete projection.
+  for (const key of responseIdentityKeys) {
+    if ((partial || (!observed && !Object.hasOwn(identity, key))) &&
+        (resource == null || !Object.hasOwn(resource, key) || resource[key] === undefined)) continue;
+    let value = resource?.[key] ?? null;
     if (key === 'conversation' && value !== null) {
       value = value.id;
       if (value == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
     }
     if (key === 'created_at') {
-      if (value !== null && !Number.isFinite(value)) throw new ResponseStreamProtocolError('Invalid response timestamp', id);
-      result[key] = value;
+      if (value !== null) {
+        if (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value))) {
+          throw new ResponseStreamProtocolError('Invalid response timestamp', id);
+        }
+        const bytes = Buffer.alloc(8);
+        bytes.writeDoubleBE(value || 0);
+        value = bytes.toString('hex');
+      }
     } else {
       if (value !== null && (typeof value !== 'string' || !value)) {
         throw new ResponseStreamProtocolError('Invalid response identity', id);
       }
-      result[key] = toolDigest(value, id);
     }
+    const digest = toolDigest(value, id);
+    if (Object.hasOwn(identity, key) && identity[key] !== digest) {
+      throw new ResponseStreamProtocolError('Replay changed response identity', id);
+    }
+    identity[key] = digest;
   }
-  return result;
 }
 
 function replaySignature(resource, id) {
@@ -7637,20 +7679,11 @@ function replaySignature(resource, id) {
 function replayCheck(cursor, observed, identity) {
   const { response_id: id, sequence_number: at, _progress: phase, saw_output: output, terminal } = cursor;
   const signature = terminal || observed != null ? replaySignature(observed, id) : null;
-  function bind(resource, partial = false) {
-    for (const [key, value] of Object.entries(replayIdentity(resource, id, partial))) {
-      if (Object.hasOwn(identity, key) && identity[key] !== value) {
-        throw new ResponseStreamProtocolError('Replay changed response identity', id);
-      }
-      identity[key] = value;
-    }
-  }
-  if (signature !== null) bind(observed);
-  return (sequence, kind, progress, sawOutput, snapshot, response) => {
+  if (signature !== null) bindResponseIdentity(identity, observed, id, false, true);
+  return (sequence, kind, progress, sawOutput, response) => {
     if (sequence === 0 && kind !== 'response.created') {
       throw new ResponseStreamProtocolError('Replay requires response.created at sequence zero', id);
     }
-    if (snapshots.has(kind)) bind(snapshot, true);
     if (sequence === at) {
       // A numeric resume cannot prove absence of output before the cut.
       const exact = phase !== 'resumed' && phase !== 'terminal';
@@ -7661,7 +7694,6 @@ function replayCheck(cursor, observed, identity) {
       }
     }
     if (response) {
-      bind(response);
       if (at !== null && (terminal ? sequence !== at : sequence <= at)) {
         throw new ResponseStreamProtocolError('Replay conflicts with saved position', id);
       }

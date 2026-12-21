@@ -377,6 +377,16 @@ and use the verified terminal before acting on the answer.
 
 ### Cross-process checkpoints
 
+[Response identity checks](../../docs/evidence/serve-response-checkpoint-identity-20261221/README.md)
+apply during a single read even without a numbered cursor. A conflicting
+progress event stops the read before any lookup. With any observed
+creation time, model, parent response or conversation, the reader writes
+`q4t_rc3`. This format retains digests of observed fields and any confirmed
+prompt settings. An omitted progress field can be supplied later. A null
+parent or conversation cannot become a different reference. If an identity
+changes, keep the last verified position and hold dispatch. Use the original
+reader for existing jobs. A rollback reader cannot open newer formats.
+
 Keep the original request, reader version and local tool history with each
 job. [The updated readers](../../docs/evidence/serve-response-resume-input-20261220/README.md)
 bind the submitted JSON and local evidence to the verified position. This
@@ -528,12 +538,12 @@ stop recovery before a polling ID, tool or answer is returned. Generic
 readers accept partial options and cannot infer omitted settings.
 The live cursor compares observed prompt settings across a cut. The
 [checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
-uses `q4t_rc2` when it has seen any of the selector, parallelism, call limit
+uses `q4t_rc2` without identity fields if it has seen the selector, parallelism, call limit
 or inherited format type. An omitted limit differs from a null limit.
 Native snapshots must retain a previously observed format. Explicit null
 or unknown formats stop recovery. In Node, undefined options are absent.
 The token stores the selector digest, never tool names. Without these
-echoes the reader still writes `q4t_rc1`. Keep the signing reader for
+echoes or identity fields the reader writes `q4t_rc1`. Keep the signing reader for
 each job. Older readers cannot load `q4t_rc2`. With numeric positions or
 `q4t_rc1`, compare these fields with the trusted first snapshot yourself.
 Keep that snapshot for response identity and verify permissions separately.
@@ -565,7 +575,7 @@ The standalone [Python and Node readers](../../docs/evidence/serve-reasoning-rec
 check explicit reasoning, truncation, sampling, output limits and instructions
 against full snapshots and stored results before returning tools or advancing
 the cursor. Pass the trusted original request on every resume, including
-after restoring a `q4t_rc1` or `q4t_rc2` checkpoint. The current checkpoint binds their
+after restoring a checkpoint. The current checkpoint binds their
 digest without storing the original values.
 A mismatch raises `ResponseStreamProtocolError`. Keep the last verified
 cursor and do not retry the original write or dispatch a tool on that basis.

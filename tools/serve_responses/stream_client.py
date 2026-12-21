@@ -6,6 +6,7 @@ import json
 import math
 import re
 import socket
+import struct
 import unicodedata
 from datetime import date, timedelta
 import sys
@@ -6314,6 +6315,42 @@ def _restore_prompt_options(parts, invalid):
     return seen
 
 
+_RESPONSE_IDENTITY = ('created_at', 'model', 'previous_response_id', 'conversation')
+
+
+def _compact_checkpoint(fields, identity):
+    # Keep every digest intact within the original 512-character token limit.
+    if identity:
+        fields[0] = 'q4t_rc3'
+        fields.extend(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY)
+        for i, value in enumerate(fields):
+            if len(value) == 64:
+                fields[i] = base64.urlsafe_b64encode(bytes.fromhex(value)).decode().rstrip('=')
+    return '.'.join(fields)
+
+
+def _expand_checkpoint(fields, invalid):
+    if fields[0] != 'q4t_rc3':
+        return {}
+    if len(fields) not in (13, 17):
+        raise invalid
+    for i, value in enumerate(fields):
+        if len(value) < 43:
+            continue
+        if not re.fullmatch('[A-Za-z0-9_-]{43}', value):
+            raise invalid
+        raw = base64.urlsafe_b64decode(value + '=')
+        if base64.urlsafe_b64encode(raw).decode() != value + '=':
+            raise invalid
+        fields[i] = raw.hex()
+    parts = fields[-4:]
+    del fields[-4:]
+    if all(v == '-' for v in parts) or any(v != '-' and len(v) != 64 for v in parts):
+        raise invalid
+    fields[0] = 'q4t_rc2' if len(fields) == 13 else 'q4t_rc1'
+    return {k: bytes.fromhex(v) for k, v in zip(_RESPONSE_IDENTITY, parts) if v != '-'}
+
+
 class ResponseStreamCursor:
     """Position for retrieving the same response after an interrupted stream."""
 
@@ -6337,7 +6374,7 @@ class ResponseStreamCursor:
         self._tool_pin = None
         self._prompt_tools = {}  # Only values observed on this response.
         self._replay_check = None
-        self._progress_identity = {}  # First observed fields, local to this cursor.
+        self._progress_identity = {}  # Only digests of observed response fields.
 
     @property
     def response_id(self):
@@ -6363,9 +6400,10 @@ class ResponseStreamCursor:
         prompt = 'u' if self._prompt is ... else '-' if self._prompt is None else self._prompt[0].hex()
         fmt, verbosity = self._text or (None, None)
         options = _checkpoint_prompt_options(self._prompt_tools)
-        body = '.'.join(('q4t_rc2' if options else 'q4t_rc1', str(self.sequence_number),
-                         str(int(self.saw_output)), self._progress, prompt, self.prompt_version or '-',
-                         fmt.hex() if fmt else '-', verbosity or '-', self._tool_pin.hex(), *options))
+        fields = ['q4t_rc2' if options else 'q4t_rc1', str(self.sequence_number),
+                  str(int(self.saw_output)), self._progress, prompt, self.prompt_version or '-',
+                  fmt.hex() if fmt else '-', verbosity or '-', self._tool_pin.hex(), *options]
+        body = _compact_checkpoint(fields, self._progress_identity)
         return body + '.' + _checkpoint_mac(key, scope, self.response_id, body)
 
     @classmethod
@@ -6379,6 +6417,7 @@ class ResponseStreamCursor:
         if not hmac.compare_digest(tag, expected):
             raise invalid
         fields = body.split('.')
+        identity = _expand_checkpoint(fields, invalid)
         if (fields[0], len(fields)) not in (('q4t_rc1', 9), ('q4t_rc2', 13)):
             raise invalid
         _, number, output, phase, prompt, version, fmt, verbosity, pin, *options = fields
@@ -6400,6 +6439,7 @@ class ResponseStreamCursor:
             cursor._text = (None if fmt == '-' else bytes.fromhex(fmt),
                             None if verbosity == '-' else verbosity)
         cursor._tool_pin = bytes.fromhex(pin)
+        cursor._progress_identity = identity
         if options:
             cursor._prompt_tools = _restore_prompt_options(options, invalid)
         return cursor
@@ -6475,6 +6515,9 @@ class _Terminal:
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
+        # Pending calls can switch to a private cursor. Keep the original
+        # binding until the terminal and EOF have both been verified.
+        self.identity = dict(cursor._progress_identity) if cursor is not None else {}
         self.progress = cursor._progress if cursor is not None else None
         self.saw_output = cursor.saw_output if cursor is not None else False
         # A verified progress-only prefix skipped no output. A numeric-only
@@ -6556,6 +6599,7 @@ class _Terminal:
                                                 self.saw_output, _field(event, 'sequence_number'))
                 _check_context(resource, identifier, self.context, snapshot=True)
                 _check_usage(resource, identifier)
+                _bind_response_identity(self.identity, resource, identifier, partial=True)
                 if self.probabilities is not None and _progress_has(resource, 'top_logprobs'):
                     self.probabilities.check_top(resource, identifier)
             if kind in _TERMINALS:
@@ -6576,16 +6620,13 @@ class _Terminal:
             self.progress = 'projected'
         if self.cursor is not None:
             sequence = _field(event, 'sequence_number')
-            identity = None
-            if kind in ('response.created', 'response.queued', 'response.in_progress'):
-                identity = _replay_identity(resource, self.response_id, partial=True)
             self.cursor._record(self.response_id, sequence, commit=self.response is None,
                                 progress=self.progress, saw_output=self.saw_output)
             # Pending output can switch to a private cursor. Keep the original
             # replay constraints through that switch and through terminal EOF.
             if self.checkpoint is not None and self.checkpoint._replay_check is not None:
                 self.checkpoint._replay_check(sequence, kind, self.progress, self.saw_output,
-                                              _field(event, 'response'), self.response)
+                                              self.response)
             if self.response is not None:
                 self.terminal_sequence = sequence
             else:
@@ -6593,11 +6634,13 @@ class _Terminal:
                 self.cursor._text = self.context.get('text')
                 self.cursor._tool_pin = self.context['tool_policy']['pin']
                 self.cursor._prompt_tools = dict(self.context['tool_policy']['prompt_tools'] or {})
-                if identity is not None:
-                    for key, value in identity.items():
-                        self.cursor._progress_identity.setdefault(key, value)
+                self.cursor._progress_identity = dict(self.identity)
 
     def verify(self, resource, *, stored):
+        # Untagged notifications may omit fields but must not contradict
+        # prior observations, even if the stream has no numeric cursor.
+        partial = not stored and not _has_field(resource, 'object')
+        _bind_response_identity(self.identity, resource, self.response_id, partial=partial)
         if stored and self.lookup is not None:
             _check_recovery_binding(resource, self.lookup, self.response_id, self.context['tool_policy'])
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
@@ -6615,6 +6658,7 @@ class _Terminal:
         self.verify(self.response, stored=False)
         if self.cursor is not None:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True, progress='terminal')
+            self.cursor._progress_identity = dict(self.identity)
             self.cursor._prompt = self.context['prompt']
             self.cursor._text = self.context.get('text')
             self.cursor._tool_pin = self.context['tool_policy']['pin']
@@ -6628,6 +6672,7 @@ class _Terminal:
                 self.checkpoint._text = self.cursor._text
                 self.checkpoint._tool_pin = self.cursor._tool_pin
                 self.checkpoint._prompt_tools = self.cursor._prompt_tools
+                self.checkpoint._progress_identity = self.cursor._progress_identity
         return self.response
 
 
@@ -8482,12 +8527,13 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
         return await read_response_terminal_async(checked, **checks)
 
 
-def _replay_identity(resource, rid, *, partial=False):
-    # ID-only progress projections do not prove omitted fields. Keep only
-    # timestamps and digests of identifiers, never an SDK model or input.
-    result = {}
-    for key in ('created_at', 'model', 'previous_response_id', 'conversation'):
-        if partial and not _progress_has(resource, key):
+def _bind_response_identity(identity, resource, rid, *, partial=False, observed=False):
+    # Omitted progress fields cannot establish identity. An omitted field
+    # on a full terminal must not erase a previously observed value.
+    for key in _RESPONSE_IDENTITY:
+        # Compare an explicitly supplied prior terminal as a complete
+        # projection. A new checkpoint only carries fields actually seen.
+        if (partial or (key not in identity and not observed)) and not _progress_has(resource, key):
             continue
         value = _field(resource, key)
         if key == 'conversation' and value is not None:
@@ -8495,14 +8541,19 @@ def _replay_identity(resource, rid, *, partial=False):
             if value is None:
                 raise ResponseStreamProtocolError('Invalid response conversation', rid)
         if key == 'created_at':
-            if value is not None and type(value) not in (int, float):
-                raise ResponseStreamProtocolError('Invalid response timestamp', rid)
-            result[key] = value
+            if value is not None:
+                if (type(value) not in (int, float)
+                        or (abs(value) > 2**53 - 1)
+                        or not math.isfinite(value)):
+                    raise ResponseStreamProtocolError('Invalid response timestamp', rid)
+                # Python SDKs can project integer seconds as floats.
+                value = struct.pack('>d', value or 0).hex()
         else:
             if value is not None and (not isinstance(value, str) or not value):
                 raise ResponseStreamProtocolError('Invalid response identity', rid)
-            result[key] = _tool_digest(value, rid)
-    return result
+        digest = _tool_digest(value, rid)
+        if identity.setdefault(key, digest) != digest:
+            raise ResponseStreamProtocolError('Replay changed response identity', rid)
 
 
 def _replay_signature(resource, rid):
@@ -8525,19 +8576,12 @@ def _replay_cursor(cursor, observed):
     signature = _replay_signature(observed, rid) if terminal or observed is not None else None
     identity = cursor._progress_identity.copy()
 
-    def bind(resource, *, partial=False):
-        for key, value in _replay_identity(resource, rid, partial=partial).items():
-            if identity.setdefault(key, value) != value:
-                raise ResponseStreamProtocolError('Replay changed response identity', rid)
-
     if signature is not None:
-        bind(observed)
+        _bind_response_identity(identity, observed, rid, observed=True)
 
-    def check(sequence, kind, progress, saw_output, snapshot, response):
+    def check(sequence, kind, progress, saw_output, response):
         if sequence == 0 and kind != 'response.created':
             raise ResponseStreamProtocolError('Replay requires response.created at sequence zero', rid)
-        if kind in ('response.created', 'response.queued', 'response.in_progress'):
-            bind(snapshot, partial=True)
         if sequence == at:
             # A bare number (or a terminal read from its suffix) cannot prove
             # absence of output. A verified progress-only prefix can.
@@ -8547,7 +8591,6 @@ def _replay_cursor(cursor, observed):
                     progress != phase or output != saw_output or (not output and kind != marker)))):
                 raise ResponseStreamProtocolError('Replay conflicts with saved progress', rid)
         if response is not None:
-            bind(response)
             if at is not None and (sequence != at if terminal else sequence <= at):
                 raise ResponseStreamProtocolError('Replay conflicts with saved position', rid)
             if signature is not None and _replay_signature(response, rid) != signature:
@@ -8558,6 +8601,7 @@ def _replay_cursor(cursor, observed):
     fresh = ResponseStreamCursor(rid)
     fresh._prompt, fresh._text, fresh._tool_pin = cursor._prompt, cursor._text, cursor._tool_pin
     fresh._prompt_tools = dict(cursor._prompt_tools)
+    fresh._progress_identity = identity
     fresh._replay_check = check
     return fresh
 
