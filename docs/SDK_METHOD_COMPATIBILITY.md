@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) | [重放](#按原-id-复核工具事件顺序)时另核原件的完成时间、业务和审核用量、缓存及推理明细、执行设置。 |
 | [`ebe6f191b535`](evidence/serve-agent-output-owners-20261222/README.md) | [重放完整事件](#按原-id-复核工具事件顺序)后手动比对错误、截断详情及 SDK 扩展字段中的调用 ID 和原始参数。 |
 | [`4f2bba3fb4e6`](evidence/serve-compact-agent-readers-20261221/README.md) | 对照原件核对[代理调用和子代理回答](#代理调用和子代理回答)。旧版可能接受署名或调用的附加字段，也可能在中断后交付错配结果。 |
 | [`78007155ae59`](evidence/serve-history-structured-20261221/README.md) | 旧 Node 读取器拒绝保留代理回合的压缩窗口。保留原历史及回包，使用[新读取器](#代理历史压缩)检查在途任务。 |
@@ -1126,7 +1127,11 @@ Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回�
 重放另发一次 GET，从 0 号 `response.created` 起核对同一响应，保留传入的游标。
 原有续读仍只看可见事件，不会自动增加请求。
 
-[独立包 `04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) 和同版源码还核对已收终态的错误、截断详情及工具扩展字段。
+[独立包 `cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) 和同版源码核对原终态的完成时间、业务与审核用量、缓存和推理明细、实际指令与采样等设置。
+即使总量不变，输入与输出各自的用量也要相符。`in-memory` 与 `in_memory` 表示同一缓存策略。
+出现冲突时请暂停入账并保留原始结果。重放只复核同一操作，不能再记一次用量。
+
+继续核对[错误、截断详情及工具扩展字段](evidence/serve-replay-diagnostics-20261222/README.md)。
 例如，同一响应先后给出 `max_output_tokens` 和 `content_filter` 时，重放会报冲突。
 外层诊断字段省略或为 `null` 都表示没有该项诊断。诊断对象内部的字段和值须一致。
 冲突时保留原响应、事件及检查点，核对来源。不能用第二次的错误更新业务状态，也不要自动重发请求或工具。

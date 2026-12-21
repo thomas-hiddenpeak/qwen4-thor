@@ -1368,6 +1368,45 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(observed, saved)
             self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
 
+    def test_full_replay_compares_accounting_and_resolved_settings(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+
+        request = dict(input='Q', stream=True)
+        base = dict(id='resp_a', object='response', status='in_progress', store=True,
+                    background=False, metadata={}, output=[], created_at=20, tools=[],
+                    tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None)
+        usage = dict(input_tokens=10, output_tokens=2, total_tokens=12,
+                     input_tokens_details=dict(cached_tokens=1, cache_write_tokens=2),
+                     output_tokens_details=dict(reasoning_tokens=1))
+        end = dict(base, status='completed', usage=usage, completed_at=21,
+                   temperature=0, prompt_cache_retention='in_memory')
+
+        def frames(reply):
+            return [dict(type='response.created', sequence_number=0, response=base),
+                    dict(type='response.completed', sequence_number=1, response=reply)]
+
+        cursor = ResponseStreamCursor(base['id'])
+        observed = read_response_terminal(frames(end), cursor=cursor, request=request)
+        saved = deepcopy(observed)
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+
+        def replay(**change):
+            get.return_value = nullcontext(frames(dict(end, **change)))
+            return replay_stored_response(client, request, cursor=cursor, observed=observed)
+
+        for change in (dict(usage=dict(usage, input_tokens=9, output_tokens=3)),
+                       dict(usage=dict(usage, input_tokens_details=dict(cached_tokens=2, cache_write_tokens=1))),
+                       dict(completed_at=21.5), dict(temperature=0.1), dict(instructions='Other'),
+                       dict(prompt_cache_retention='24h'), dict(access_programs=['other'])):
+            with self.subTest(change=change), self.assertRaisesRegex(ResponseStreamProtocolError, 'Replay differs'):
+                replay(**change)
+        reply = replay(completed_at=21.0, temperature=-0.0, prompt_cache_retention='in-memory')
+        self.assertEqual(reply['usage'], usage)
+        self.assertEqual(observed, saved)
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
+
     async def test_full_replay_uses_one_get_and_preserves_the_verified_cursor(self):
         from contextlib import nullcontext
         from unittest.mock import AsyncMock, Mock

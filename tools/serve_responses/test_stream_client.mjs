@@ -1681,6 +1681,40 @@ test('full replay binds the observed diagnostic', async () => {
   }
 });
 
+test('full replay compares accounting and resolved settings', async () => {
+  const request = { input: 'Q', stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', store: true,
+    background: false, metadata: {}, output: [], created_at: 20, tools: [],
+    tool_choice: 'auto', parallel_tool_calls: true, max_tool_calls: null };
+  const usage = { input_tokens: 10, output_tokens: 2, total_tokens: 12,
+    input_tokens_details: { cached_tokens: 1, cache_write_tokens: 2 },
+    output_tokens_details: { reasoning_tokens: 1 } };
+  const end = { ...base, status: 'completed', usage, completed_at: 21,
+    temperature: 0, prompt_cache_retention: 'in_memory' };
+  const frames = response => [
+    { type: 'response.created', sequence_number: 0, response: base },
+    { type: 'response.completed', sequence_number: 1, response },
+  ];
+  const cursor = new ResponseStreamCursor(base.id);
+  const observed = await readResponseTerminal(frames(end), { cursor, request });
+  const saved = structuredClone(observed);
+  const replay = change => replayStoredResponse({
+    responses: { retrieve: async () => frames({ ...end, ...change }) },
+  }, request, { cursor, observed });
+  for (const change of [
+    { usage: { ...usage, input_tokens: 9, output_tokens: 3 } },
+    { usage: { ...usage, input_tokens_details: { cached_tokens: 2, cache_write_tokens: 1 } } },
+    { completed_at: 21.5 }, { temperature: 0.1 }, { instructions: 'Other' },
+    { prompt_cache_retention: '24h' }, { access_programs: ['other'] },
+  ]) {
+    await assert.rejects(replay(change), /Replay differs/);
+  }
+  const reply = await replay({ completed_at: 21.0, temperature: -0, prompt_cache_retention: 'in-memory' });
+  assert.deepEqual(reply.usage, usage);
+  assert.deepEqual(observed, saved);
+  assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, true]);
+});
+
 test('full replay uses one GET and preserves the verified cursor', async () => {
   const body = { input: 'Q', stream: true };
   const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
