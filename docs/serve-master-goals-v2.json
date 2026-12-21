@@ -43051,9 +43051,9 @@
       "state": "source_and_standalone_verified",
       "level": 1,
       "issue": 1241,
-      "scope": "Verify interrupted managed functions, their paired outputs and observed event order. Six SDKs, 5520 local reads per standalone archive. No server deployment.",
+      "scope": "Verify interrupted managed functions, their paired outputs and observed event order. Six SDKs, 6560 local reads per standalone archive. No server deployment.",
       "evidence": "evidence/serve-managed-interruptions-20261222/change-validation.json",
-      "standalone": "71c4d0a0ac480be6e0756b53f4c9e471521375067b31e466ead74e95bee652ac",
+      "standalone": "3e319fce3141e343fa9aaef0eb2bb2463aa27b064ae5e7c105bb96d988d1034d",
       "installed": false
     },
     "interrupted_client_receipts": {
@@ -43493,7 +43493,7 @@
       "prior_reader_delivery": "evidence/serve-interrupted-receipts-20261222/README.md",
       "prior_sha256": "09f0272acc19c219c6bcd5f3dc99629fe2536f6b95cf221304b7d966ae6785bc",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "71c4d0a0ac480be6e0756b53f4c9e471521375067b31e466ead74e95bee652ac",
+      "sha256": "3e319fce3141e343fa9aaef0eb2bb2463aa27b064ae5e7c105bb96d988d1034d",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

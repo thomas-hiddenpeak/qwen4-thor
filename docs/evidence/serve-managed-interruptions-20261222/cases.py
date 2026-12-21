@@ -25,7 +25,7 @@ def pairs():
     for label, prefix, name, owner in (
             ('automation','agentauto_', 'manage_automation', None),
             ('root','agentop_root_', 'multi_agent_close_subagent', 'root'),
-            ('child','agentop_child_', 'multi_agent_resume_subagent', 'reader')):
+            ('child','agentop_child_', 'multi_agent_resume_subagent', 'root/reader')):
         fields = dict(name=name,call_id='known',status='completed')
         data = dict(error='tool_call_budget_exhausted')
         if owner:
@@ -53,10 +53,18 @@ def variant(row, status, output, edit):
     # added event. A same-ID lookup must still verify the whole pair.
     indices = [1,0] if edit == 'reversed-events' else [0,1]
     items = [(i,edge) for i in indices for edge in ('added','done')]
+    if len(output)==4:
+        second = [(i+2,edge) for i,edge in items]
+        if edit=='nested':
+            items[1:1] = second
+        elif edit=='later-first':
+            items = second+items
+        else:
+            items.extend(second)
     events = [frame('response.output_item.'+edge,n,output_index=i,item=output[i])
               for n,(i,edge) in enumerate(items,2)]
-    row['last'] = 6
-    terminal = frame('response.'+status,6,response=resource)
+    row['last'] = len(events)+2
+    terminal = frame('response.'+status,row['last'],response=resource)
     if mode == 'numeric':
         row.update(after=4,wire=events[-1]+terminal)
     else:
@@ -78,18 +86,35 @@ def cases():
                 edits = {'pair':[call,result], 'target':[call,dict(result,call_id='different')]}
                 if family in ('root','child'):
                     data = json.loads(result['output'])
-                    data['owner'] = 'reader' if family == 'root' else 'root'
+                    data['owner'] = 'root/reader' if family == 'root' else 'root'
                     edits['owner'] = [call,dict(result,output=json.dumps(data))]
                 if mode in ('get','key-json'):
                     edits.update(orphan=[result], open=[call], empty=[], reverse=[result,call],
                                  duplicate=[call,result,dict(call,id=call['id']+'2'),dict(result,id=result['id']+'2')])
                 elif mode in ('stream','key-stream'):
                     edits['reversed-events'] = [call,result]
+                if family=='child':
+                    deep = dict(owner='root'+('/'+'a'*64)*4,result={})
+                    edits['deep'] = [call,dict(result,output=json.dumps(deep))]
+                    edits['disabled'] = [call,result]
+                if mode in ('stream','key-stream') and family=='skill':
+                    tail = [dict(x,id=x['id']+'b',call_id='next') for x in (call,result)]
+                    for label in ('two','nested','later-first'):
+                        edits[label] = [call,result,*tail]
+                if mode in ('get','key-json') and family=='skill':
+                    for label, key in [('shared',call['call_id']),('other','separate')]:
+                        fields = dict(agent=dict(agent_name='root'),action='list_agents',call_id=key)
+                        action = dict(fields,id='a',type='multi_agent_call',arguments='{}')
+                        receipt = dict(fields,id='b',type='multi_agent_call_output',
+                                       output=[dict(type='output_text',text='{"agents":[]}')])
+                        edits[label] = [call,result,action,receipt]
                 for edit, output in edits.items():
                     row = deepcopy(seed)
                     row['body'].update(input='lookup',session='test',tools=[])
+                    if edit in ('disabled','shared','other'):
+                        row['body']['multi_agent'] = dict(enabled=edit!='disabled')
                     row.update(include=[],calls=[],baseline=status,
-                               target=status if edit in ('pair','empty') else 'rejected')
+                               target=status if edit in ('pair','empty','deep','other','two') else 'rejected')
                     variant(row,status,output,edit)
                     key = '/'.join((status,family,edit,name.split('/')[-1]))
                     assert key not in rows

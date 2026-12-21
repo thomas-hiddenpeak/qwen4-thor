@@ -7124,6 +7124,44 @@ test('a managed event interval cannot reorder or split a published pair', async 
     { cursor: new ResponseStreamCursor('r', 1), request, retrieveStored: () => saved }), saved);
 });
 
+test('managed agent paths and visible owners remain bound on interruption', () => {
+  const { call, receipt, response, request } = managedFixture();
+  request.multi_agent = { enabled: true };
+  const name = 'multi_agent_resume_subagent';
+  const first = { ...call, id: 'agentop_child_a', name };
+  for (const [owner, valid] of [['root' + ('/' + 'x'.repeat(64)).repeat(4), true], ['root', false],
+    ['reader', false], ['root//a', false], ['root/' + 'a'.repeat(65), false], ['root' + '/a'.repeat(513), false]]) {
+    const output = JSON.stringify({ owner, result: {} });
+    const result = { ...receipt, id: 'agentop_child_b', name, output };
+    const value = { ...response, status: 'failed', output: [first, result] };
+    if (valid) {
+      assert.deepEqual(responseClientCalls(value, { request }), []);
+      const denied = { ...request, multi_agent: { enabled: false } };
+      assert.throws(() => readResponseResource(value, { request: denied }), ResponseStreamProtocolError);
+    } else assert.throws(() => readResponseResource(value, { request }), ResponseStreamProtocolError);
+  }
+  const pair = delegatedFixture().pair('list_agents', {}, { agents: [] });
+  for (const output of [[...pair, ...response.output], [...response.output, ...pair]]) {
+    const value = { ...response, status: 'failed', output };
+    assert.deepEqual(responseClientCalls(value, { request }), []);
+    value.output = output.map(x => ({ ...x, call_id: 'c' }));
+    assert.throws(() => readResponseResource(value, { request }), ResponseStreamProtocolError);
+  }
+});
+
+test('other events cannot split one managed checkpoint', async () => {
+  const { call, response, request } = managedFixture();
+  const events = [
+    { type: 'response.output_item.added', sequence_number: 2, output_index: 0, item: call },
+    { type: 'response.keep_alive', sequence_number: 3 },
+    { type: 'response.output_item.done', sequence_number: 4, output_index: 0, item: call },
+  ];
+  const cursor = new ResponseStreamCursor('r', 1);
+  await assert.rejects(readResponseTerminal(events, { cursor, request,
+    retrieveStored: () => ({ ...response, status: 'failed' }) }), /Reordered managed/);
+  assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, false]);
+});
+
 test('a resumed managed result must match before advancing the cursor', async () => {
   const { receipt, response, request } = managedFixture();
   const events = [

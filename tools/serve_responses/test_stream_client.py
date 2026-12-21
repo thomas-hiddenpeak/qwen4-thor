@@ -8178,6 +8178,41 @@ class ManagedPairTests(unittest.TestCase):
         self.assertIs(read_response_terminal(events, cursor=ResponseStreamCursor('r', 1),
                                             request=self.request, retrieve_stored=lambda _: saved), saved)
 
+    def test_managed_agent_path_and_visible_owners(self):
+        name = 'multi_agent_resume_subagent'
+        call = dict(self.call, id='agentop_child_a', name=name)
+        request = dict(self.request, multi_agent=dict(enabled=True))
+        for owner, valid in [('root' + ('/' + 'x' * 64) * 4, True), ('root', False), ('reader', False),
+                             ('root//' + 'a', False), ('root/' + 'a' * 65, False), ('root' + '/a' * 513, False)]:
+            result = dict(self.result, id='agentop_child_b', name=name,
+                          output=json.dumps(dict(owner=owner, result={})))
+            value = dict(self.response, status='failed', output=[call, result])
+            if valid:
+                self.assertEqual(response_client_calls(value, request=request), [])
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(value, request=dict(request, multi_agent=dict(enabled=False)))
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(value, request=request)
+        pair = DelegatedResultTests().pair('list_agents', {}, dict(agents=[]))
+        for order in (False, True):
+            original = list(pair) + self.response['output'] if order else self.response['output'] + list(pair)
+            value = dict(self.response, status='failed', output=original)
+            self.assertEqual(response_client_calls(value, request=request), [])
+            changed = [dict(x, call_id='c') for x in original]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(value, output=changed), request=request)
+
+    def test_other_events_cannot_split_one_managed_checkpoint(self):
+        item = dict(type='response.output_item.added', sequence_number=2, output_index=0, item=self.call)
+        end = dict(type='response.output_item.done', sequence_number=4, output_index=0, item=self.call)
+        cursor = ResponseStreamCursor('r', 1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Reordered managed'):
+            read_response_terminal([item, dict(type='response.keep_alive', sequence_number=3), end],
+                                   cursor=cursor, request=self.request,
+                                   retrieve_stored=lambda _: dict(self.response, status='failed'))
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+
     def test_suffix_must_match_managed_output_before_advancing(self):
         events = [dict(type='response.output_item.done', sequence_number=5,
                        output_index=1, item=dict(self.result)),

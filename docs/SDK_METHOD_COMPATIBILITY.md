@@ -254,7 +254,7 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 
 ### 托管函数的查回
 
-用[独立包 `71c4d0a0ac48`](evidence/serve-managed-interruptions-20261222/README.md)或同版源码时，传入原请求，保留会话和可见历史。
+用[独立包 `3e319fce3141`](evidence/serve-managed-interruptions-20261222/README.md)或同版源码时，传入原请求，保留会话和可见历史。
 Responses 普通和 beta 的技能读取、自动化及子代理开关操作由服务执行。
 即使整轮失败、未完成或取消，已保存的 `function_call` 与 `function_call_output` 也必须相邻且属于同一次操作。
 流可从中间开始，断开后只按原 ID 或原键查回。客户端会用保存的终态核对已收到的部分。
