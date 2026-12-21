@@ -1275,6 +1275,66 @@ class GenerationSchema(unittest.TestCase):
             self.responses(True, tools=[dict(fn, strict=False)])
         self.responses(True, tools=[dict(fn, parameters={"$ref": "#"})])
 
+    def test_program_tool_selection_requires_enabled_direct_tools(self):
+        def allowed(*refs):
+            return dict(type="allowed_tools", mode="required", tools=list(refs))
+
+        program = dict(type="programmatic_tool_calling")
+        python = dict(type="code_interpreter")
+        pytool = dict(python, container=dict(type="auto"))
+        for ref, tool, other in ((program, program, pytool), (python, pytool, program)):
+            fn = dict(type="function", name=ref["type"])
+            change = dict(type="additional_tools", role="developer", tools=[tool])
+            for choice in (ref, allowed(ref)):
+                self.responses(False, tools=[], tool_choice=choice)
+                self.responses(False, tools=[other], tool_choice=choice)
+                self.responses(False, tools=[fn], tool_choice=choice)
+                self.responses(False, tools=[tool, tool], tool_choice=choice)
+                self.responses(True, tools=[tool], tool_choice=choice)
+                self.responses(True, tools=[tool, fn], tool_choice=choice)
+                self.responses(True, input=[change], tool_choice=choice)
+                self.responses(True, previous_response_id="resp_1", tool_choice=choice)
+            self.responses(True, tools=[tool, fn], tool_choice=allowed(ref, fn))
+            self.responses(False, tools=[tool], tool_choice=allowed(ref, ref))
+            self.responses(False, tools=[tool], tool_choice=allowed(ref, fn))
+            self.responses(False, conversation="c", tool_choice=allowed(ref, ref))
+            self.responses(False, tools=[tool], tool_choice=allowed(dict(ref, description="x")))
+        self.responses(True, tools=[program, pytool], tool_choice=allowed(program, python))
+        change = dict(type="additional_tools", role="developer", tools=[pytool])
+        indirect = dict(pytool, allowed_callers=["programmatic"])
+        for choice in (python, allowed(python)):
+            self.responses(False, tools=[program, indirect], tool_choice=choice)
+            self.responses(True, tools=[indirect], input=[change], tool_choice=choice)
+            self.responses(False, tools=[pytool], input=[dict(change, tools=[indirect])], tool_choice=choice)
+        self.responses(False, tools=[indirect], tool_choice="required")
+        self.responses(True, tools=[program, indirect], tool_choice="required")
+        for callers in ([], ["other"], ["direct", "direct"]):
+            self.responses(False, tools=[dict(pytool, allowed_callers=callers)])
+        for name, valid in (("sample", False), ("cntr_1", True), ("cntr_!", False),
+                            ("cntr_" + "a"*123, True), ("cntr_" + "a"*124, False)):
+            self.responses(valid, tools=[dict(pytool, container=name)], tool_choice=python)
+
+    def test_program_tool_mixed_selectors_keep_public_names_and_caller_rules(self):
+        patch = dict(type="apply_patch")
+        for kind in ("function", "custom"):
+            public = dict(type=kind, name="apply_patch")
+            def allowed(ref):
+                return dict(type="allowed_tools", mode="auto", tools=[patch, ref])
+
+            self.responses(True, tools=[public, patch], tool_choice=allowed(public))
+            self.responses(False, tools=[patch, public],
+                           tool_choice=allowed(dict(public, description="declaration")))
+            self.responses(False, tools=[patch, dict(public, allowed_callers=["programmatic"])],
+                           tool_choice=allowed(public))
+            for name in ("", "<bad>", "a\n", "名"*86):
+                self.responses(False, previous_response_id="resp_a",
+                               tool_choice=allowed(dict(public, name=name)))
+            self.responses(True, previous_response_id="resp_a",
+                           tool_choice=allowed(dict(public, name="名"*85 + "a")))
+        advisory = dict(type="function", name="read", strict=False, parameters={"$ref": "#/missing"})
+        self.responses(True, tools=[dict(type="code_interpreter", container="cntr_test"), advisory])
+        self.responses(False, tools=[dict(type="programmatic_tool_calling"), advisory])
+
     def test_search_tool_selection_expands_only_the_declared_family(self):
         def allowed(*refs):
             return dict(type="allowed_tools", mode="required", tools=list(refs))

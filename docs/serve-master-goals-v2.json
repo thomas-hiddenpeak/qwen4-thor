@@ -38434,6 +38434,19 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "program_choice_preflight": {
+          "level": 1,
+          "issue": 1174,
+          "source_base": "bd3eabb14f70a7f91fb441e2c793ff0256c8c9f4",
+          "evidence": "evidence/serve-program-tool-choice-20261221/README.md",
+          "receipt": "evidence/serve-program-tool-choice-20261221/change-validation.json",
+          "inputs": 82,
+          "native_preparation_modes": 4,
+          "preflight_surfaces": 10,
+          "corrected_false_acceptances": 32,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "search_choice_preflight": {
           "level": 1,
           "issue": 1172,

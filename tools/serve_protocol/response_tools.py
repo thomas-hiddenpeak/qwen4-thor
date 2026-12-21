@@ -11,7 +11,7 @@ from tools.serve_protocol.build_contract import compiled_parameters, schema_node
 from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
     ResponseStreamProtocolError, _COMPUTER_TOOLS, _application_id, _computer_declaration,
-    _computer_snapshot, _short_text,
+    _computer_snapshot, _short_text, _tool_name,
     _WEB_SEARCH_TYPES, _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
     _write_item_matches, _write_value_matches,
 )
@@ -25,8 +25,9 @@ _PARAMETERS = dict(compiled_parameters(), **{"$defs": dict(
 # validating its children before their parent.
 _LOCAL_NODE = dict(_PARAMETERS["$defs"]["schemaNode"], **{"$defs": dict(schemaNode={})})
 _SEARCH_TOOLS = ("file_search", *_WEB_SEARCH_TYPES)
-_SHELL_AND_PATCH = ("local_shell", "shell", "apply_patch")
-_TYPED_SELECTORS = (*_COMPUTER_TOOLS, *_SHELL_AND_PATCH)
+_EXECUTION_TOOLS = ("local_shell", "shell", "apply_patch", "code_interpreter",
+                    "programmatic_tool_calling")
+_TYPED_SELECTORS = (*_COMPUTER_TOOLS, *_EXECUTION_TOOLS)
 
 
 def _strict_function(check, tool, path):
@@ -117,7 +118,7 @@ def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
     entries = choice.get("tools") if allowed else [choice]
     if not isinstance(entries, list):
         return
-    seen = set()
+    seen, spellings = set(), set()
     for i, ref in enumerate(entries):
         if not isinstance(ref, dict):
             continue
@@ -139,20 +140,29 @@ def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
         if kind in _TYPED_SELECTORS:
             target = (None, kind)
             if set(ref) != {"type"} or target in seen:
-                yield ValidationError("invalid or repeated client selector", path=path)
+                yield ValidationError("invalid or repeated tool selector", path=path)
                 return
             if resolved and (target not in active or target in indirect):
-                yield ValidationError("client tool is not enabled for direct calls", path=path)
+                yield ValidationError("tool is not enabled for direct calls", path=path)
                 return
             seen.add(target)
             continue
+        name = ref.get("name")
+        if kind not in ("function", "custom"):
+            continue
+        if set(ref) != {"type", "name"} or not _tool_name(name):
+            yield ValidationError("invalid function or custom selector", path=path)
+            return
+        spelling = (kind, name)
+        if spelling in spellings:
+            yield ValidationError("repeated public selector", path=path)
+            return
+        spellings.add(spelling)
         if not resolved:
             continue
-        name = ref.get("name")
-        reserved = isinstance(name, str) and name.startswith(("q4t_builtin_", "q4t_ns_"))
-        if kind not in ("function", "custom") or not (complete or reserved):
-            continue  # Other built-ins may supply private callables.
         target = _resolve(ref, active)
+        if target is None and not complete and not name.startswith(("q4t_builtin_", "q4t_ns_")):
+            continue  # The server may have additional bindings.
         if target is None or target in seen:
             yield ValidationError("unknown, ambiguous or repeated tool", path=path + ["name"])
             return
@@ -177,21 +187,27 @@ def _computer_numbers(value, depth=0):
     return value
 
 
-def _shell_or_patch(tool, path):
+def _execution_tool(tool, path):
     kind = tool["type"]
     fields = {"type"}
-    if kind != "local_shell":
+    if kind in ("shell", "apply_patch", "code_interpreter"):
         fields.add("allowed_callers")
     if kind == "shell":
         fields.add("environment")
+    elif kind == "code_interpreter":
+        fields.add("container")
+        container = tool.get("container")
+        if isinstance(container, str) and not (
+                _application_id(container) and container.startswith("cntr_")):
+            raise ValidationError("invalid container ID", path=path + ["container"])
     if tool.keys() - fields:
-        raise ValidationError("unexpected client tool field", path=path)
+        raise ValidationError("unexpected execution tool field", path=path)
     callers = tool.get("allowed_callers")
     if callers is not None and (
             not isinstance(callers, list) or not 1 <= len(callers) <= 2 or
             any(c not in ("direct", "programmatic") for c in callers) or
             len(set(callers)) != len(callers)):
-        raise ValidationError("invalid client tool callers", path=path + ["allowed_callers"])
+        raise ValidationError("invalid execution tool callers", path=path + ["allowed_callers"])
     env = tool.get("environment")
     if isinstance(env, dict) and env.get("type") == "local" and "skills" in env:
         skills = env["skills"]
@@ -223,10 +239,10 @@ def _catalog(tools, prefix, *, initial, discovery):
             if not isinstance(tool, dict):
                 return {}, False
             kind, name = tool.get("type"), tool.get("name")
-            if kind in _SHELL_AND_PATCH:
+            if kind in _EXECUTION_TOOLS:
                 if outer.get("type") == "namespace" or (None, kind) in visible:
-                    raise ValidationError("nested or duplicate client tool", path=path)
-                _shell_or_patch(tool, path)
+                    raise ValidationError("nested or duplicate execution tool", path=path)
+                _execution_tool(tool, path)
                 visible[None, kind] = (tool, path)
                 continue
             if kind in _COMPUTER_TOOLS:
@@ -257,9 +273,6 @@ def _catalog(tools, prefix, *, initial, discovery):
                 continue
             if kind not in ("function", "custom"):
                 complete = False  # A built-in may map to other callables.
-                if not space and kind == "programmatic_tool_calling" and (
-                        not initial or not tool.get("defer_loading")):
-                    visible[None, kind] = (tool, path)
                 continue
             if not isinstance(name, str):
                 return {}, False
@@ -948,7 +961,7 @@ def response_tools(validator, enabled, request, schema):
         space, name = key
         active[key] = tool["type"]
         if space is None:
-            if name not in _TYPED_SELECTORS:
+            if name not in _TYPED_SELECTORS or name == "programmatic_tool_calling":
                 constrained = True  # Search and program adapters are strict.
             elif isinstance(tool.get("allowed_callers"), list) and "direct" not in tool["allowed_callers"]:
                 indirect.add(key)
