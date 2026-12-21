@@ -487,6 +487,54 @@ test('stored write checks capability, target, original body and operation key be
   assert.equal(sent, 0);
 });
 
+test('screenshot append binds the saved action and original source', async () => {
+  const check = {id:'confirm', code:null};
+  const call = {id:'a', type:'computer_call', call_id:'c', action:{type:'screenshot'},
+    pending_safety_checks:[check], status:'completed'};
+  const shot = {type:'computer_screenshot', image_url:'https://example.invalid/a'};
+  const result = {id:'b', type:'computer_call_output', call_id:'c', status:'completed',
+    output:shot, acknowledged_safety_checks:[check]};
+  const hidden = {...result, output:{type:'computer_screenshot'}};
+  const page = {object:'list', data:[call, hidden], first_id:'a', last_id:'b', has_more:false};
+  const body = {items:[{id:'a'}, {id:'b'}]}, saved = structuredClone([call, result]);
+  const visible = writePath + '?include[]=computer_call_output.output.image_url';
+  let sent = 0;
+  const read = (path, request, storedToolItems) => recoverStoredWrite({
+    buildURL:route => '/v1' + route,
+    withOptions() { return {...this}; },
+    async post(route, options) {
+      sent++;
+      assert.equal(this.buildURL(route), path);
+      assert.deepEqual(options.body, {...request, q4t_replay_only:true});
+      saved[0].action.type = 'wait';
+      return page;
+    },
+  }, path, request, {...writeOptions(), storedToolItems});
+  assert.deepEqual(await read(writePath, body, saved), page);
+  await assert.rejects(read(writePath, body, saved), ResponseStreamProtocolError);
+  await assert.rejects(read(visible, body), ResponseStreamProtocolError);
+  for (const output of [{...shot, file_id:'f'}, {...shot, image_url:'AB=='}, hidden.output])
+    await assert.rejects(read(writePath, {items:[call, {...result, output}]}), ResponseStreamProtocolError);
+  await assert.rejects(read(visible, body, [hidden]), ResponseStreamProtocolError);
+  assert.equal(sent, 6);
+  assert.ok(shot.image_url);
+});
+
+test('append coordinates compare numeric zero but reject lost precision', async () => {
+  const original = {id:'origin', type:'computer_call', status:'completed', call_id:'c',
+    pending_safety_checks:[], actions:[{type:'drag', path:[{x:1, y:-0}]}]};
+  const page = {object:'list', first_id:original.id, last_id:original.id, data:[original], has_more:false};
+  function lookup(token) {
+    const raw = JSON.stringify(page).replace('"x":1', '"x":' + token);
+    const post = () => compactRequest(JSON.parse(raw), raw);
+    return recoverStoredWrite({post}, writePath, {items:[{id:original.id}]},
+      {...writeOptions(), storedToolItems:[original]});
+  }
+  for (const token of ['1.0','1e0']) assert.equal((await lookup(token)).data[0].id, original.id);
+  for (const token of ['1.00000000000000001','true'])
+    await assert.rejects(lookup(token), ResponseStreamProtocolError);
+});
+
 test('locally saved messages survive an async update and bind the original order', async () => {
   const item = {id:'a', type:'message', role:'user', status:'completed', content:[{type:'input_text', text:'same'}]};
   const other = {...item, id:'b'};

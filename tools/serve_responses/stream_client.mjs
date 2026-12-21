@@ -6144,6 +6144,11 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
   function declaration(row) {
     if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
     if (row?.type === 'tool_search_call') field(row, 'arguments');
+    if (writeReceipt && row?.type === 'computer_call') {
+      // Check both scalar coordinates and nested drag paths before matching.
+      field(row, 'action');
+      field(row, 'actions');
+    }
   }
   function results(row) {
     declaration(row);
@@ -7462,6 +7467,10 @@ function referenceMedia(part, mask, functionInput = false) {
     if (['file_data','file_url'].some(k => supplied(k) && typeof part[k] !== 'string')) return false;
   }
   if (image && mask && part.file_id == null) return part.image_url === null;
+  return referenceSource(part, fields, image);
+}
+
+function referenceSource(part, fields, image) {
   const selected = fields.filter(k => part[k] != null);
   if (selected.length !== 1) return false;
   const value = part[selected[0]];
@@ -7664,7 +7673,18 @@ function checkCompactWindow(window, archive, multiAgent) {
   checkUsage(window, id);
   return window;
 }
+const screenshotUrl = 'computer_call_output.output.image_url';
+
+function writeScreenshot(output, allowHidden = false) {
+  // An explicit submission needs a source before the lookup hides its URL.
+  if (!object(output) || output.type !== 'computer_screenshot') return false;
+  const size = Object.keys(output).length;
+  if (allowHidden && size === 1) return true;
+  return size === 2 && referenceSource(output, ['image_url','file_id'], true);
+}
+
 const writeTools = [...callTypes, 'function_call_output', 'custom_tool_call_output',
+  'computer_call', 'computer_call_output',
   'shell_call', 'shell_call_output', 'apply_patch_call', 'apply_patch_call_output',
   'local_shell_call', 'local_shell_call_output',
   'mcp_approval_request', 'mcp_approval_response'];
@@ -7741,7 +7761,9 @@ function writeReference(item, includes) {
   if (!Object.hasOwn(conversationShapes, item.type) ||
       !conversationShape(item, conversationShapes[item.type])) return false;
   // Receipt-specific invariants beyond the generic SDK shapes.
-  if (item.type === 'web_search_call') return storedToolJson(item);
+  if (['web_search_call','computer_call'].includes(item.type)) return storedToolJson(item);
+  if (item.type === 'computer_call_output')
+    return storedToolJson(item) && writeScreenshot(item.output, !includes.has(screenshotUrl));
   if (item.type === 'mcp_approval_response') return item.request_id === item.approval_request_id;
   if (item.type === 'function_call_output' && !Object.hasOwn(item, 'call_id')) return false;
   if (!['message','function_call_output','custom_tool_call_output'].includes(item.type)) return true;
@@ -7752,7 +7774,7 @@ function writeReference(item, includes) {
 }
 
 function sameWriteItem(item, expected) {
-  if (searchTypes.includes(item.type) || ['additional_tools','mcp_list_tools'].includes(item.type)) {
+  if (searchTypes.includes(item.type) || ['additional_tools','mcp_list_tools','computer_call'].includes(item.type)) {
     return sameDeclaration(item, expected);
   }
   return isDeepStrictEqual(item, expected);
@@ -7815,8 +7837,13 @@ function writeItemMatches(item, source, includes, sealed) {
       typeof source.error === 'string' && object(item.error)) {
     jsonObject(source.error, null, 'MCP receipt', false);
     expected.error = JSON.parse(source.error);
-  } else if (kind === 'computer_call_output' && expected.acknowledged_safety_checks == null) {
-    delete expected.acknowledged_safety_checks;
+  } else if (kind === 'computer_call') {
+    if (source.id == null) return false;
+  } else if (kind === 'computer_call_output') {
+    // Only the public historical view includes failed and created_by.
+    if (Object.hasOwn(source, 'created_by') || source.status === 'failed' ||
+        !writeScreenshot(source.output)) return false;
+    if (expected.acknowledged_safety_checks == null) delete expected.acknowledged_safety_checks;
   } else if (kind === 'local_shell_call_output' && !Object.hasOwn(source, 'call_id')) {
     // An explicit stored ID can restore a different historical target.
     if (typeof item.call_id !== 'string' || !item.call_id) return false;
@@ -7871,13 +7898,18 @@ function writeOriginalTools(append, items, originals, includes) {
       if (!writeProjection(visible, includes) || !isDeepStrictEqual(row, visible)) invalid();
     } else if (row.type === 'mcp_approval_response') {
       if (!row.approval_request_id) invalid();
-    } else if (row.type !== 'mcp_approval_request' && !row.call_id) invalid();
+    } else if (!['mcp_approval_request','computer_call','computer_call_output'].includes(row.type) &&
+               !row.call_id) invalid();
     const matches = items.filter(source => source.id === row.id);
     if (matches.length !== 1) invalid();
     const [source] = matches;
+    // Compare the caller's full original before masking a saved URL.
+    const compare = row.type === 'computer_call_output' && Object.hasOwn(row.output, 'image_url')
+      ? new Set([...includes, screenshotUrl]) : includes;
     if (source.type == null || source.type === 'item_reference') {
       if (Object.keys(source).some(k => !['type', 'id'].includes(k))) invalid();
-    } else if (source.type !== row.type || !writeItemMatches(row, source, includes, false)) invalid();
+    } else if (source.type !== row.type || !writeItemMatches(row, source, compare, false)) invalid();
+    if (row.type === 'computer_call_output' && !writeProjection(row, includes)) invalid();
     saved.set(row.id, row);
   }
   if (!writeToolPairs([...saved.values()])) invalid();
