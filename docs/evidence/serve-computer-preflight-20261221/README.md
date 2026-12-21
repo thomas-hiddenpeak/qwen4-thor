@@ -16,3 +16,9 @@
 调用方仍负责执行前授权、可信历史与同一租户原件。服务才可查询已存内容，离线放行不能断言已获同意、文件可读或动作与服务端原件相同。会话归档有独立的片段合同。下一组 Shell 选择差异见 [#1170](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1170)。
 
 从源码根目录用合同测试环境运行 `python3 -IB docs/evidence/serve-computer-preflight-20261221/replay.py`，结果应等于 `after.json`。保存两版的[输入和产物摘要](change-validation.json)。运行 `python3 -IB docs/evidence/serve-computer-preflight-20261221/verify.py` 核对已存结果和两轮原始响应。
+
+## 补查可信前缀
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1171#pullrequestreview-6437631417)指出本轮没有计算机动作时的误放行、历史截图跳过确认、旧式 Shell 跨类型混排及文件 ID 检查缺口。修订前加载同一测试的[失败记录](prefix-review.txt)保留 12 次断言失败，移除本地工作区路径及行末空格。修订后[四组通过](prefix-fixed.txt)，原 40 组重放结果不变。
+
+仅历史投影可以隐藏截图地址。提交时明确只给一个来源。首次反例设计曾假定未使用项可显式为 null，实测公开条目形状先于文件层拒绝该字段。用[同版原生计划探针](../serve-native-computer-20261221/revised-probe-link.json)复核[六条边界请求](sources.jsonl)，[原始结果](sources.txt)保留 128 字符文件 ID 正例、超长、空格、斜杠和两种显式 null 拒绝。

@@ -227,8 +227,7 @@ _LOCAL_ITEMS = _DIRECT_CALLS + _DIRECT_RESULTS + (
     "message", "reasoning", "additional_tools", "tool_search_call", "tool_search_output")
 
 
-def _computer_result(item, call, i):
-    path = ["input", i]
+def _computer_result(item, call, path):
     if item.get("status") not in (None, "completed"):
         raise ValidationError("unfinished computer result", path=path + ["status"])
     at = path + ["acknowledged_safety_checks"]
@@ -250,13 +249,21 @@ def _computer_result(item, call, i):
     if pending:
         raise ValidationError("missing computer acknowledgement", path=at)
     output = item.get("output")
-    if not isinstance(output, dict):
-        return  # Invalid wire shape.
+    if not isinstance(output, dict) or output.get("type") != "computer_screenshot":
+        raise ValidationError("expected a computer screenshot", path=path + ["output"])
+    # Only retrieved history may have had its address projected away.
+    if path[0] == "history" and set(output) == {"type"}:
+        return
     url, file = output.get("image_url"), output.get("file_id")
-    if (url is None) == (file is None) or file == "":
+    if set(output) not in ({"type", "image_url"}, {"type", "file_id"}):
         raise ValidationError("expected one screenshot source", path=path + ["output"])
-    if isinstance(url, str):
+    if "file_id" in output:
+        if not _application_id(file):
+            raise ValidationError("invalid screenshot file ID", path=path + ["output", "file_id"])
+    else:
         try:
+            if not isinstance(url, str):
+                raise ProtocolError("expected an image URL")
             _stored_image(url)
         except ProtocolError:
             raise ValidationError("invalid screenshot source", path=path + ["output", "image_url"]) from None
@@ -271,8 +278,9 @@ def _computer_history(items, *, prior=(), resolved=False):
         key = item.get("call_id")
         path = ["input", i] if i >= 0 else ["history", i + len(prior)]
         if kind not in ("computer_call", "computer_call_output"):
-            if (isinstance(key, str) and
-                    kind in _DIRECT_CALLS + _DIRECT_RESULTS + ("tool_search_call", "tool_search_output")):
+            if isinstance(key, str) and kind in _DIRECT_CALLS + _DIRECT_RESULTS + (
+                    "tool_search_call", "tool_search_output",
+                    "local_shell_call", "local_shell_call_output"):
                 if key in calls or key in returned:
                     raise ValidationError("conflicting computer call ID", path=path + ["call_id"])
                 other.add(key)
@@ -292,11 +300,10 @@ def _computer_history(items, *, prior=(), resolved=False):
         else:
             if key in returned or (resolved and key not in calls):
                 raise ValidationError("orphan or duplicate computer result", path=path + ["call_id"])
-            # Prior read projections can hide the URL. They still consume
-            # their call ID and never authorize a second screenshot.
-            if i >= 0:
-                _computer_result(item, calls.get(key), i)
+            _computer_result(item, calls.get(key), path)
             returned.add(key)
+    if resolved and calls.keys() - returned:
+        raise ValidationError("missing computer result", path=["input"])
 
 
 def _selectors(call):
@@ -497,10 +504,15 @@ def validate_stored_results(request, *, history=None, bindings=()):
     if field == "input":
         catalog.update(_archive_declarations(request, initial=True))
     prior = history or []
-    if field == "input" and history is not None and any(
-            row.get("type") in ("computer_call", "computer_call_output") for row in items):
-        _computer_history(items, prior=prior, resolved=not any(_opaque(row) for row in items))
     combined = [*prior, *items]
+    if field == "input" and history is not None and any(
+            row.get("type") in ("computer_call", "computer_call_output") for row in combined):
+        resolved = not any(_opaque(row) for row in items)
+        _computer_history(items, prior=prior, resolved=resolved)
+        if resolved:
+            # Check synchronous turn boundaries across the trusted prefix.
+            # Keep program-owned and other opaque combinations server-side.
+            complete &= _paired_calls(combined, {}, prefix=len(prior)) is not None
     for index, submitted in enumerate(combined, start=-len(prior)):
         path = [field, index] if index >= 0 else ["history", index + len(prior)]
         row, node = _saved_invocation(submitted, supplied, path)
@@ -719,14 +731,27 @@ def history_item_ids(validator, field, request, schema):
         seen.add(item_id)
 
 
-def _pair_outputs(validator, items, bindings):
+def _paired_calls(items, bindings, *, prefix=0):
     """Check visible turns without resolving or editing private state."""
     if not all(_can_pair(item) for item in items):
-        return
+        return None
     calls = _Calls(bindings)
-    for i, item in enumerate(items):
-        calls.observe(item, i)
-    calls.flush()
+    try:
+        for i, item in enumerate(items, start=-prefix):
+            calls.observe(item, i)
+        calls.flush()
+    except ValidationError as error:
+        path = list(error.path)
+        if prefix and len(path) >= 2 and path[0] == "input" and path[1] < 0:
+            raise ValidationError(error.message, path=["history", prefix + path[1], *path[2:]]) from None
+        raise
+    return calls
+
+
+def _pair_outputs(validator, items, bindings):
+    calls = _paired_calls(items, bindings)
+    if calls is None:
+        return
     # Historical arguments may be the exact text rejected by the client.
     # Only a function still waiting for execution needs a JSON object.
     for i, item in calls.pending.values():

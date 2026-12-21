@@ -1719,7 +1719,7 @@ def check_screenshot(request, history):
     return validate_stored_results(request, history=history)
 ```
 
-`history=None` 表示缺少前缀，`[]` 表示确认前缀为空。发现冲突会抛出 `ValidationError`，返回 `False` 表示仍需服务解析。即使返回 `True` 也只表示所给记录一致。检查不访问文件、查验租户原件或替代[操作授权](#用截图续答)。
+`history=None` 表示缺少前缀，`[]` 表示确认前缀为空。发现冲突会抛出 `ValidationError`，返回 `False` 表示仍需服务解析。即使返回 `True` 也只表示所给记录一致。先前的截图地址可因读取投影而隐藏，已记录的确认、类型和调用 ID 仍须匹配。提交新截图时省略未使用的来源字段，显式 `null` 也会被拒绝。文件 ID 只允许 1 至 128 个英文字母、数字、短横线或下划线。检查不访问文件、查验租户原件或替代[操作授权](#用截图续答)。
 
 * 省略函数的 `strict` 或填 `null` 时，服务会尝试补齐对象的必填字段并关闭额外属性。
   能通过生成规则的函数会启用严格模式，其他参与编译的函数也要有合法的参数声明。

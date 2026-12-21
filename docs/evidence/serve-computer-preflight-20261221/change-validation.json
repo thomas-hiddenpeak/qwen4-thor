@@ -4,15 +4,19 @@
   "inputs": {
     "docs/APPLICATION_SERVICE.md": "4af86765f233dc04debed3ba3dfae160ad45f92ed9c970237b3789bd45e363c1",
     "docs/DELIVERY_QUEUE_2026-12-12.md": "1edc61e65a1da4006adbaf5ed5df9b33d2e1c25532f3f5a26639a8cbb023d149",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "159483f0fc1e9a73edfb238d95fc74e469e17967b9e18f5025f5409b4420f271",
-    "docs/STATUS.md": "f4ba583187c76b4f5e780a8c0654d4f1d6bfc8ee27c6037cb338a5a8298b9686",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "decf58ff49aa62372aa6ba913f67a62763327894d6ebad879b9e405d58d1c654",
+    "docs/STATUS.md": "2e370164da9d75ef8e3bc2c9d42ebc18e2f8ceeb3a55eb07e4fba52cd56504f4",
     "docs/evidence/serve-native-computer-20261221/change-validation.json": "01ce9a6bdaa18ac1364bfd29c3ed4b4265763a200b657b54bcbe58dfc19cb13a",
+    "docs/evidence/serve-native-computer-20261221/probe.cpp": "dc6879b92345ceeee752cf406200cecf1527e9ba8e113b53b37d1c8a0f962358",
+    "docs/evidence/serve-native-computer-20261221/revised-probe-link.json": "6be540c6706460fdf357a1648e3899c8e04b9d3ca1866152054e12fdd4e22c2f",
     "docs/evidence/serve-native-computer-20261221/revised-thor.json.gz": "00769d10b88a93ae3162175d9450f09162e28352f6555d67980fd80da27671d6",
     "docs/evidence/serve-native-computer-20261221/thor.json.gz": "187bade9e662cfc3105a41284fa01342c6104c3ee5dca2f1c061152a1afe7754",
-    "docs/log/2026-12-21.md": "87aba7145ca34784de3feddc707db4a145ad148ef5f8ac848393595e6afc9d41",
+    "docs/log/2026-12-21.md": "d086258f95e081ea115853f16c8e8fbc03dfaaf795376d822f7af80d8fa69093",
     "docs/serve-application-v1.schema.json": "091f2a55eabb49cc77643e4e2c15e0159936c70482e553ab1e1779492cdb3126",
     "docs/serve-master-goals-v2.json": "4cdd6f600c6d302005f992f24d7c291abf617eb896d17794248d476079267d0d",
     "docs/serve-openapi-v1.json": "6be43a8914d7183496faedc9a4639b13ca994e8c99c04d94f7feab06759198cb",
+    "src/server/file_input.cpp": "6b7768648797f8c12deb8d047a4fc44849bccceffcf754921f775196fe7b58c0",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
     "src/server/responses_computer.cpp": "a1209f737c2aeb9f6dcc4d35972800dce1571fa2f0609e1a337f5151f350daeb",
     "src/server/responses_input.cpp": "11060b397a9cddd102abdf60bad3c1087530d692048c2d01627d8262974efe89",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
@@ -21,16 +25,20 @@
     "tools/serve_protocol/cases.py": "37ba0f959ea37cc944b9abc03efbd980334ce3f6eb8670d314f460d658c0644d",
     "tools/serve_protocol/check_contract.py": "958fe120f58721561864d105fe3b5fdb69ced4846686aea8b0460687d59b1824",
     "tools/serve_protocol/generation_schema.py": "8791ee025862bd412f673301a879e4255a82fba8a9a1c5e295b42de6bad0a6d8",
-    "tools/serve_protocol/response_tools.py": "2d3127398250f18476074969e5e542af2bb3b8bbb19004ceda1aa4b411534df9",
-    "tools/serve_protocol/test_generation_schema.py": "bd401a6408112aa232df67d0560efca9c3b00c6363c074a71a4f8829ca92f28f",
+    "tools/serve_protocol/response_tools.py": "d001014cda0463b8dc1a357d4a07af9f1c27dc8e9134b15a01fe591feec58937",
+    "tools/serve_protocol/test_generation_schema.py": "c5429c013e77e0dfb45037f2fb48205b0701a35dbbd2d904e4a1eab813a20782",
     "tools/serve_responses/stream_client.py": "7d30271d463c25d8434c53cc48e20888c624b2127702868d1c51c83e83ba4ab2"
   },
   "artifacts": {
-    "docs/evidence/serve-computer-preflight-20261221/README.md": "235020bdc03d24e7e7d2f6c0d0e6c8adcb8489159c7a03ee1a5554c364587efa",
+    "docs/evidence/serve-computer-preflight-20261221/README.md": "08e70dbd9f36909a7d77cd6491bedb5811e474c42e973c66471fb405b0354677",
     "docs/evidence/serve-computer-preflight-20261221/after.json": "45343f790740bbeb8d94d507479157f834d57c2b11c8e2cc17a9e167632adfde",
     "docs/evidence/serve-computer-preflight-20261221/before.json": "e614d5a7a6683799847042ea61201d38cdcc16403ad9ff53ffa94a1943323e6a",
+    "docs/evidence/serve-computer-preflight-20261221/prefix-fixed.txt": "7cc484c87ad6f3ef5c92208813c8f0e5c73f997dbb54acb7159ee00b7f13b373",
+    "docs/evidence/serve-computer-preflight-20261221/prefix-review.txt": "ad0175b421e1454b4fdae570500c6dc04ec5434b9f743385990b2b641860453d",
     "docs/evidence/serve-computer-preflight-20261221/replay.py": "9ea58b930aa30e10590cfea74111beaca7af4570d08d4f37e4afbddf69e0fc99",
-    "docs/evidence/serve-computer-preflight-20261221/verify.py": "e620269245668295a5ff9ce96f2b502e062559e9950acbae8143cfc4881cef68"
+    "docs/evidence/serve-computer-preflight-20261221/sources.jsonl": "9152ad445885fa4c51829471e87aaffd4c17882ad8b04cf8e16208684d16198f",
+    "docs/evidence/serve-computer-preflight-20261221/sources.txt": "1f00da1042c23e5ecd139c314100adfc07dd193ffa1d2c23a57c0bd97871ecb4",
+    "docs/evidence/serve-computer-preflight-20261221/verify.py": "9145b36d8c9cc8c52a34e80fb20fe832cff0b040687565364a9702f117bdfa59"
   },
   "verify": "docs/evidence/serve-computer-preflight-20261221/verify.py"
 }

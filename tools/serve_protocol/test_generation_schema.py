@@ -364,6 +364,11 @@ class GenerationSchema(unittest.TestCase):
         call = dict(type="computer_call", call_id="c", id="cu", action=dict(type="screenshot"),
                     status="completed", pending_safety_checks=[])
         self.responses(True, input=[call, result])
+        self.responses(True, input=[call, dict(result, output=dict(screenshot, file_id="a"*128))])
+        for source in (dict(screen, file_id=None), dict(screenshot, image_url=None, file_id="f")):
+            self.responses(False, input=[call, dict(result, output=source)])
+        for invalid in ("bad id", "a/b", "a"*129):
+            self.responses(False, input=[call, dict(result, output=dict(screenshot, file_id=invalid))])
         self.responses(True, input=[dict(id="r"), result])
         self.responses(True, input=[dict(type="item_reference", id="r"), result])
         self.responses(True, conversation="conv_x", input=[result])
@@ -390,6 +395,43 @@ class GenerationSchema(unittest.TestCase):
                     dict(call, action=[]), dict(call, pending_safety_checks=[None])):
             self.assertTrue(list(self.routes["responses"].iter_errors(
                 dict(input=[bad], previous_response_id="resp_x"))))
+
+    def test_computer_trusted_prefix_requires_matching_receipts_across_turns(self):
+        check = dict(id="review", code="confirm")
+        call = dict(type="computer_call", id="cu", call_id="c", status="completed",
+                    action=dict(type="move", x=3, y=9), pending_safety_checks=[check])
+        hidden = dict(type="computer_screenshot")
+        returned = dict(type="computer_call_output", call_id="c", output=dict(hidden, file_id="f"),
+                        acknowledged_safety_checks=[dict(id="review")])
+        old = dict(returned, output=hidden)
+        answer = dict(type="function_call_output", call_id="c", output="42")
+        fn = dict(type="function_call", call_id="c", name="read", arguments="{}")
+        later = [dict(fn, call_id="f"), dict(answer, call_id="f")]
+        prose = dict(role="assistant", content="The answer is 42")
+        parent = dict(previous_response_id="resp_parent")
+        for items in ([answer], [dict(answer, type="custom_tool_call_output")], [fn, answer],
+                      [prose, returned], later, [dict(returned, output=hidden)]):
+            with self.subTest(items=items), self.assertRaises(ValidationError):
+                validate_stored_results(dict(parent, input=items), history=[call])
+        for bad in (dict(old, acknowledged_safety_checks=[]),
+                    dict(old, acknowledged_safety_checks=[dict(check, code="wrong")]),
+                    dict(old, output=dict(hidden, image_url="not a URL")),
+                    dict(old, output=dict(hidden, file_id="a", image_url="https://example.org"))):
+            with self.assertRaises(ValidationError) as raised:
+                validate_stored_results(dict(parent, input=later), history=[call, bad])
+            self.assertEqual(list(raised.exception.path)[:2], ["history", 1])
+        self.assertTrue(validate_stored_results(dict(parent, input=later), history=[call, old]))
+        self.assertTrue(validate_stored_results(dict(parent, input=[returned]), history=[call]))
+        self.assertFalse(validate_stored_results(dict(parent, input=[answer])))
+        self.assertTrue(validate_stored_results(dict(items=[answer]), history=[]))
+        shell = dict(type="local_shell_call", id="ls", call_id="other", status="completed",
+                     action=dict(type="exec", command=["fixture"], env={}))
+        output = dict(type="local_shell_call_output", id="out", call_id="other", output="ok")
+        self.responses(False, input=[call, dict(output, call_id="c")])
+        self.responses(False, input=[call, dict(shell, call_id="c"), returned, dict(output, call_id="c")])
+        self.responses(True, input=[call, shell, returned, output])
+        self.responses(True, input=[call, shell, returned,
+                       dict(type="local_shell_call_output", id="other", output="ok")])
 
     def test_client_results_cannot_cross_tool_kinds_or_turns(self):
         patch = dict(type="apply_patch_call", call_id="p", status="completed",

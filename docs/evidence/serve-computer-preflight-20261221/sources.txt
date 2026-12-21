@@ -1,0 +1,24 @@
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+INPUT 2
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+input[1].output.file_id Invalid image file ID
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+input[1].output.file_id Invalid image file ID
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+input[1].output.file_id Invalid image file ID
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+input[1].output.image_url Expected text
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+input[1].output.file_id Expected text
