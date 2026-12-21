@@ -471,7 +471,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
     let compacted = false;
     for (const item of resource.output) {
       if ((checkItems && otherOutput(item, id) && resource.status === 'completed') ||
-          (!snapshot && screenshotReceipt(item))) {
+          (!snapshot && returnedClientResult(item))) {
         checkOtherOutput(item, id);
         if (item.type === 'compaction') {
           if (compacted || !item.encrypted_content || Object.hasOwn(item, 'status')) {
@@ -1833,11 +1833,26 @@ function clientKey(type, key) {
   return shortText(key, type === 'mcp_approval_response' ? 1024 : 256);
 }
 
-// Interrupted diagnostics can omit the receipt. An actual screenshot
-// or an explicitly completed receipt still binds its call.
-function screenshotReceipt(item) {
-  return item?.type === 'computer_call_output' &&
-    (Object.hasOwn(item, 'output') || item.status === 'completed');
+// Interrupted diagnostics can omit a receipt. A denial is still a
+// decision and a failed patch need not have an output field.
+function returnedClientResult(item) {
+  if (!clientResults.includes(item?.type) || managedPrefix(item)) return false;
+  const field = item.type === 'mcp_approval_response' ? 'approve' : 'output';
+  return Object.hasOwn(item, field) || item.status === 'completed' || item.status === 'failed';
+}
+
+// An unfinished call already owns its visible ID. It need not be
+// dispatchable and an absent ID does not prove a collision.
+function* interruptedClientIds(output) {
+  for (const item of output) {
+    const kind = item?.type;
+    let key;
+    if (kind === 'mcp_approval_request') key = item.id;
+    else if ((historyCalls.includes(kind) && !managedPrefix(item)) ||
+             (kind === 'tool_search_call' && item.execution === 'client') ||
+             (kind === 'shell_call' && item.environment?.type === 'local')) key = item.call_id;
+    if (nonempty(key)) yield key;
+  }
 }
 
 // Calls and messages have dedicated, projection-aware validators. Use the
@@ -3795,11 +3810,22 @@ class Catalog {
     // Freeze the known client calls before reading any events. Opaque
     // history can hide a different key, but cannot change a known owner.
     if (!Array.isArray(resource.output)) return;
+    const current = resource.status === 'completed' ? null : new Set(interruptedClientIds(resource.output));
+    // LocalShellHistory reserves the two aliases only for local results.
+    const local = new Set();
+    for (const row of resource.output) {
+      if (row?.type !== 'local_shell_call') continue;
+      if (nonempty(row.id)) local.add(row.id);
+      if (nonempty(row.call_id)) local.add(row.call_id);
+    }
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
     const selected = projection?.has(screenshotUrl);
     for (const item of resource.output) {
-      if (resource.status !== 'completed' && !screenshotReceipt(item)) continue;
+      if (resource.status !== 'completed' && !returnedClientResult(item)) continue;
       if (item?.type === 'mcp_approval_response') {
+        if (current?.has(item.approval_request_id)) {
+          throw new ResponseStreamProtocolError('Client action conflicts with result',id);
+        }
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
       }
       if (!historyResults.includes(item?.type) || managedPrefix(item)) continue;
@@ -3810,6 +3836,10 @@ class Catalog {
       }
       // Check an existing receipt even when its parent call is hidden.
       let actual, key = item.type === 'local_shell_call_output' ? this.localResultTarget(item,id) : item.call_id;
+      if (item.type === 'local_shell_call_output' &&
+          (local.has(item.call_id) || local.has(item.id) || local.has(key))) {
+        throw new ResponseStreamProtocolError('Local shell action conflicts with result',id);
+      }
       for (const selector of resultKeys(item,key)) {
         if (!this.knownResults.has(selector)) continue;
         const prior = this.knownResults.get(selector);
@@ -3830,6 +3860,7 @@ class Catalog {
           }
         }
       }
+      if (current?.has(key)) throw new ResponseStreamProtocolError('Client action conflicts with result',id);
       const source = this.priorOwners.resultSources.get(key);
       if (item.type === 'computer_call_output' && !computerConfirmed(item,source?.checks)) {
         throw new ResponseStreamProtocolError('Unconfirmed historical tool result',id);

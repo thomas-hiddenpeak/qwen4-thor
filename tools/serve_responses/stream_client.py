@@ -761,7 +761,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         for item in output:
             kind = _field(item, 'type')
             if ((check_items and _other_output(item, response_id) and completed)
-                    or (not snapshot and _screenshot_receipt(item))):
+                    or (not snapshot and _returned_client_result(item))):
                 view = _output_view(item, response_id)
                 if (not _short_text(view.get('id'), 1024)
                         or not _conversation_shape(view, _OUTPUT_SHAPES[kind])
@@ -2200,11 +2200,33 @@ def _client_key(kind, key):
     return _short_text(key, 1024 if kind == 'mcp_approval_response' else 256)
 
 
-def _screenshot_receipt(item):
-    # Interrupted responses can have diagnostic fragments. A supplied
-    # screenshot or an explicitly completed receipt still binds its call.
-    return (_field(item, 'type') == 'computer_call_output'
-            and (_receipt_field(item, 'output') is not ... or _field(item, 'status') == 'completed'))
+def _returned_client_result(item):
+    # A response can stop after a client result has already settled.
+    # Leave unfinished markers alone. A denied approval is a decision,
+    # and a failed patch need not have an output field.
+    kind = _field(item, 'type')
+    if kind not in _CLIENT_RESULTS or _managed_prefix(item):
+        return False
+    field = 'approve' if kind == 'mcp_approval_response' else 'output'
+    return (_receipt_field(item, field) is not ...
+            or _field(item, 'status') in ('completed', 'failed'))
+
+
+def _interrupted_client_ids(output):
+    # A partial call reserves its visible ID even before its arguments
+    # are complete. An absent ID in a diagnostic proves no collision.
+    for item in output:
+        kind = _field(item, 'type')
+        if kind == 'mcp_approval_request':
+            key = _field(item, 'id')
+        elif ((kind in _HISTORY_CALLS and not _managed_prefix(item))
+              or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
+              or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local')):
+            key = _field(item, 'call_id')
+        else:
+            continue
+        if isinstance(key, str) and key:
+            yield key
 
 
 def _other_output(item, rid):
@@ -4534,18 +4556,28 @@ class _Catalog:
         if not isinstance(output, list):
             return
         completed = _field(resource, 'status') == 'completed'
+        current = set(_interrupted_client_ids(output)) if not completed else ()
+        # LocalShellHistory reserves both aliases. Its item ID is not a
+        # global call ID and can belong to a different tool's result.
+        local = {key for row in output if _field(row, 'type') == 'local_shell_call'
+                 for key in (_field(row, 'id'), _field(row, 'call_id')) if isinstance(key, str) and key}
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
         selected = projection is not None and _SCREENSHOT_URL in projection
         for item in output:
-            if not completed and not _screenshot_receipt(item):
+            if not completed and not _returned_client_result(item):
                 continue
             kind, key = _field(item, 'type'), _field(item, 'call_id')
             if kind == 'mcp_approval_response':
+                if _field(item, 'approval_request_id') in current:
+                    raise ResponseStreamProtocolError('Client action conflicts with result', rid)
                 self.approvals.check_echo(item, complete, self.prior_owners[0], rid, _field(resource, 'output'))
             if kind not in _HISTORY_RESULTS or _managed_prefix(item):
                 continue
             if kind == 'local_shell_call_output':
+                supplied = key
                 key = self._local_result_target(item, rid)
+                if supplied in local or _field(item, 'id') in local or key in local:
+                    raise ResponseStreamProtocolError('Local shell action conflicts with result', rid)
             if kind == 'computer_call_output':
                 shot = _output_view(item, rid)['output']
                 if (not _screenshot_source(shot, allow_hidden=not selected)
@@ -4576,6 +4608,8 @@ class _Catalog:
                                            _field(t, 'type') == 'mcp_approval_response' else _field(t, 'call_id'))
                                    for t in _field(resource, 'output'))):
                         raise ResponseStreamProtocolError('Ambiguous historical tool result', rid)
+            if key in current:
+                raise ResponseStreamProtocolError('Client action conflicts with result', rid)
             if kind == 'computer_call_output' and not _computer_confirmed(item, self.pending_checks.get(key, ...)):
                 raise ResponseStreamProtocolError('Unconfirmed historical tool result', rid)
             if key is None or (not complete and key not in self.result_sources):

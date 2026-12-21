@@ -2804,6 +2804,65 @@ test('unbound action receipts block delivery and resume', async () => {
   }
 });
 
+test('interruption binds actual results and keeps diagnostics', () => {
+  const {patch,local,response} = actions();
+  const edit = {type:'apply_patch_call_output',id:'p',call_id:'pa',status:'failed'};
+  const shell = {type:'local_shell_call_output',id:'l',call_id:'lb',output:'done'};
+  const request = {input:[patch,edit,local,shell]};
+  const marker = {type:'custom_tool_call_output',status:'incomplete'};
+  for (const status of ['failed','incomplete','cancelled']) {
+    const good = {...response(edit,shell,marker,{diagnostic:'stop'}),status};
+    assert.equal(readResponseResource(good,{request}),good);
+    assert.deepEqual(responseClientCalls(good,{request}),[]);
+    for (const output of [[{...edit,output:null}],[{...edit,call_id:'other'}],[shell,{...shell,id:'dup'}],
+                          [{...shell,output:'changed'}],[{...marker,status:'completed'}]]) {
+      assert.throws(() => readResponseResource({...good,output},{request}),ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('incomplete history cannot own a new call on interruption', async () => {
+  const {response} = actions();
+  const request = {input:[{type:'item_reference',id:'unknown'}]};
+  const call = {type:'function_call',id:'a',name:'lookup',arguments:'{}',call_id:'c',status:'completed'};
+  const result = {type:'function_call_output',id:'b',call_id:'c',status:'completed',output:'ok'};
+  for (const status of ['failed','incomplete','cancelled']) {
+    const good = {...response(call,{...result,call_id:'prior'}),status};
+    assert.equal(readResponseResource(good,{request}),good);
+    const marker = {type:'function_call',status:'incomplete'};
+    readResponseResource({...good,output:[marker,marker,result]},{request});
+    for (const current of [call,{...call,status:'incomplete',arguments:'{'}]) {
+      for (const output of [[current,result],[result,current]]) {
+        const value = {...good,output};
+        assert.throws(() => readResponseResource(value,{request}),/action conflicts/);
+        if (status !== 'cancelled') {
+          const cursor = new ResponseStreamCursor('resp',2);
+          const event = {type:'response.'+status,response:value,sequence_number:3};
+          await assert.rejects(readResponseTerminal([event],{request,cursor}),/action conflicts/);
+          assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+        }
+      }
+    }
+  }
+});
+
+test('opaque local results cannot occupy this turn’s local aliases', () => {
+  const {local,response} = actions();
+  const request = {input:[{type:'item_reference',id:'opaque'}],tools:[{type:'local_shell'}]};
+  const old = {type:'local_shell_call_output',id:'old',call_id:'other',output:'ok'};
+  const fn = {...old,type:'function_call_output',call_id:local.id,status:'completed'};
+  for (const status of ['completed','failed','incomplete','cancelled']) {
+    const value = {...response(local,old),status};
+    assert.equal(readResponseResource(value,{request}),value);
+    readResponseResource({...value,output:[fn,local]},{request});
+    for (const bad of [{...old,call_id:local.id},{...old,id:local.call_id}]) {
+      for (const output of [[local,bad],[bad,local]]) {
+        assert.throws(() => readResponseResource({...value,output},{request}),/action conflicts/);
+      }
+    }
+  }
+});
+
 test('patch results in resolved history preserve optional output', () => {
   const {patch,response} = actions();
   const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};
@@ -6003,6 +6062,26 @@ test('prompt does not permit new MCP approval when tools are disabled', () => {
   assert.equal(readResponseResource(done, { request: { ...request, prompt: reply.prompt } }), done);
 });
 
+test('interrupted approval echo does not establish execution', async () => {
+  const {decision,call,response,request} = approvalFixture();
+  const echo = {...decision,request_id:'a',id:'receipt'};
+  for (const status of ['failed','incomplete','cancelled']) {
+    const value = {...response,status,output:[echo]};
+    assert.equal(readResponseResource(value,{request}),value);
+    assert.deepEqual(responseClientCalls(value,{request}),[]);
+    for (const change of [{approve:false},{approve:null},{reason:''},{request_id:'other'}]) {
+      const bad = {...value,output:[call,{...echo,...change}]};
+      assert.throws(() => readResponseResource(bad,{request}),ResponseStreamProtocolError);
+      if (status !== 'cancelled') {
+        const cursor = new ResponseStreamCursor('r',2);
+        const event = {type:'response.'+status,sequence_number:3,response:bad};
+        await assert.rejects(readResponseTerminal([event],{request,cursor}),ResponseStreamProtocolError);
+        assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+      }
+    }
+  }
+});
+
 test('extra approval cannot replace or contradict the review', async () => {
   const {decision,call,read,response,request} = approvalFixture();
   const echo = {...decision,request_id:'a',id:'receipt'};
@@ -6112,8 +6191,10 @@ test('extra approval checks history before answer or handoff', () => {
   for (const items of [[],[{...echo,approve:false}]]) {
     const toolHistory = {inherited:{previous_response_id:'p',items}};
     assert.throws(() => responseStructuredText(turn,{request:parent,toolHistory}),/MCP approval echo/);
-    assert.equal(responseStructuredText({...turn,status:'failed'},{request:parent,toolHistory}),null);
+    assert.throws(() => responseStructuredText({...turn,status:'failed'},{request:parent,toolHistory}),
+                  /MCP approval echo/);
   }
+  assert.equal(responseStructuredText({...turn,status:'failed'},{request:parent,toolHistory:known}),null);
 });
 
 test('MCP decisions keep reviewed arguments, order and explicit consent', () => {
