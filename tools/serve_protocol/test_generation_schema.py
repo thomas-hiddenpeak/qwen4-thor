@@ -1275,6 +1275,61 @@ class GenerationSchema(unittest.TestCase):
             self.responses(True, tools=[dict(fn, strict=False)])
         self.responses(True, tools=[dict(fn, parameters={"$ref": "#"})])
 
+    def test_search_tool_selection_expands_only_the_declared_family(self):
+        def allowed(*refs):
+            return dict(type="allowed_tools", mode="required", tools=list(refs))
+
+        groups = (("web_search", "web_search_2025_08_26"),
+                  ("web_search_preview", "web_search_preview_2025_03_11"),
+                  ("file_search",))
+        for group in groups:
+            for kind in group:
+                ref = dict(type=kind)
+                tool = dict(ref, vector_store_ids=["vs_docs"]) if len(group) == 1 else ref
+                named = dict(type="function", name=kind)
+                for choice in (ref, allowed(ref)):
+                    self.responses(False, tools=[], tool_choice=choice)
+                    self.responses(False, tools=[named], tool_choice=choice)
+                    self.responses(True, tools=[tool, tool], tool_choice=choice)
+                    self.responses(True, conversation="conv_a", tool_choice=choice)
+                    self.responses(True, input=[dict(id="ref")], tool_choice=choice)
+                for family in groups:
+                    for variant in family:
+                        other = dict(type=variant)
+                        self.responses(family == group, tools=[tool], tool_choice=other)
+                        self.responses(family == group, tools=[tool], tool_choice=allowed(other))
+                self.responses(False, tools=[tool], tool_choice=allowed(ref, dict(type=group[0])))
+                self.responses(False, previous_response_id="resp_a", tool_choice=allowed(ref, ref))
+                self.responses(False, conversation="conv_a", tool_choice=allowed(dict(ref, name=kind)))
+                self.responses(False, tools=[tool], tool_choice=allowed(ref, named))
+                self.responses(True, tools=[tool, named], tool_choice=allowed(ref, named))
+        self.responses(True, tools=[dict(type="web_search"), dict(type="web_search_preview")],
+                       tool_choice=allowed(dict(type="web_search_2025_08_26"),
+                                           dict(type="web_search_preview_2025_03_11")))
+
+    def test_search_tool_updates_keep_initial_slots_and_only_activate_completed_results(self):
+        defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        create = Validator({"$defs": defs, "$ref": "#/$defs/agent_history_response_create"})
+        for ref in (dict(type="web_search"), dict(type="file_search")):
+            tool = dict(ref, vector_store_ids=["vs_docs"]) if ref["type"] == "file_search" else ref
+            for enabled in (True, False):
+                body = dict(input="read", multi_agent=dict(enabled=enabled), tool_choice=ref)
+                self.assertFalse(create.is_valid(dict(body, tools=[])))
+                create.validate(dict(body, tools=[tool]))
+            public = dict(type="function", name="q4t_" + ref["type"] + "_0")
+            self.responses(True, tools=[tool, public], tool_choice=public)
+            self.responses(False, tools=[dict(tool, defer_loading=True)], tool_choice=ref)
+            call = dict(type="tool_search_call", call_id="s", arguments={})
+            result = dict(type="tool_search_output", call_id="s", tools=[tool])
+            self.responses(True, input=[call, result], tool_choice=ref)
+            self.responses(False, input=[call, dict(result, status="incomplete")], tool_choice=ref)
+            change = dict(type="additional_tools", role="developer", tools=[tool, tool])
+            self.responses(True, input=[change], tool_choice=ref)
+            self.responses(True, tools=[tool]*128, input=[change], tool_choice=ref)
+            patch = dict(change, tools=[dict(type="apply_patch")])
+            self.responses(False, tools=[tool]*128, input=[patch], tool_choice=ref)
+            self.responses(True, tools=[tool]*127, input=[patch], tool_choice=ref)
+
     def test_shell_and_patch_selectors_require_a_public_direct_slot(self):
         def allowed(*refs):
             return dict(type="allowed_tools", mode="required", tools=list(refs))

@@ -30,10 +30,12 @@ def chat_options():
 
 
 def update_tools(definitions, graph):
-    request = definitions[str(graph['roots']['response_create'])]
-    request['properties']['tool_choice'] = dict(anyOf=[
-        request['properties']['tool_choice'],
-        obj(dict(type=dict(enum=['web_search', 'web_search_2025_08_26'])), ('type',))])
+    for key in ('response_create', 'input_tokens_request'):
+        fields = definitions[str(graph['roots'][key])]['properties']
+        fields['tool_choice'] = dict(anyOf=[
+            fields['tool_choice'],
+            obj(dict(type=dict(enum=['web_search', 'web_search_2025_08_26'])), ('type',))])
+
     def literals(index):
         node = graph['nodes'][index]
         if node['kind'] == 'literal':

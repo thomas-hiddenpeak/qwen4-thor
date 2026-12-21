@@ -24,7 +24,7 @@ _PARAMETERS = dict(compiled_parameters(), **{"$defs": dict(
 # Visit one definition at a time in native order, without recursively
 # validating its children before their parent.
 _LOCAL_NODE = dict(_PARAMETERS["$defs"]["schemaNode"], **{"$defs": dict(schemaNode={})})
-_STRICT_ADAPTERS = ("programmatic_tool_calling", "file_search", *_WEB_SEARCH_TYPES)
+_SEARCH_TOOLS = ("file_search", *_WEB_SEARCH_TYPES)
 _SHELL_AND_PATCH = ("local_shell", "shell", "apply_patch")
 _TYPED_SELECTORS = (*_COMPUTER_TOOLS, *_SHELL_AND_PATCH)
 
@@ -98,6 +98,14 @@ def _resolve(ref, active):
     return None
 
 
+def _search_family(kind):
+    # MapResponsesWebChoice expands one selector to all declarations of
+    # that family. A dated web search never enables the preview family.
+    if kind == "file_search":
+        return kind
+    return "web_search_preview" if kind.startswith("web_search_preview") else "web_search"
+
+
 def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
     # The server adds agent actions only after resolving public selectors
     # and only for non-disabled string modes. They can satisfy "required".
@@ -115,6 +123,19 @@ def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
             continue
         path = ["tool_choice"] + (["tools", i] if allowed else [])
         kind = ref.get("type")
+        if kind in _SEARCH_TOOLS:
+            family = _search_family(kind)
+            target = (None, family)
+            if set(ref) != {"type"} or target in seen:
+                yield ValidationError("invalid or repeated search selector", path=path)
+                return
+            if resolved and not any(
+                    space is None and tag in _SEARCH_TOOLS and _search_family(tag) == family
+                    for (space, _), tag in active.items()):
+                yield ValidationError("selected search tool is not declared", path=path)
+                return
+            seen.add(target)
+            continue
         if kind in _TYPED_SELECTORS:
             target = (None, kind)
             if set(ref) != {"type"} or target in seen:
@@ -225,11 +246,18 @@ def _catalog(tools, prefix, *, initial, discovery):
                     raise ValidationError("duplicate tool search", path=path)
                 visible[key] = (tool, path)
                 continue
+            if kind in _SEARCH_TOOLS and not space:
+                # Preserve multiple initial search definitions for capacity
+                # accounting. History merges replace the first exact type,
+                # including repeated updates within one declaration batch.
+                key = (None, kind)
+                if initial and key in visible:
+                    key = (None, (kind, i))
+                visible[key] = (tool, path)
+                continue
             if kind not in ("function", "custom"):
                 complete = False  # A built-in may map to other callables.
-                # Track strict adapters by their native catalog slot. Like
-                # direct functions, they activate only on completed updates.
-                if not space and kind in _STRICT_ADAPTERS and (
+                if not space and kind == "programmatic_tool_calling" and (
                         not initial or not tool.get("defer_loading")):
                     visible[None, kind] = (tool, path)
                 continue
