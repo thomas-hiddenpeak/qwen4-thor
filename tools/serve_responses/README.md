@@ -1031,9 +1031,16 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Build tool outputs
 
-Use [the standalone client](../../docs/evidence/serve-function-media-continuation-20261221/README.md)
+Use [the standalone client](../../docs/evidence/serve-response-result-owners-20261221/README.md)
 with the original request, a completed resource, its saved ID and your local
 execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果).
+A completed response can include earlier client results. Supply the original
+input and trusted history. A keyed function or custom result must match a
+unique call in a complete history, including any explicit name, namespace
+and caller. An unresolved reference can leave an unknown key readable.
+Resolve it before dispatch and check the result value and execution status
+against your own records. Known conflicts block the entire batch.
+
 Supply a nonempty Python mapping or JavaScript `Map` keyed by `call_id`.
 `response_tool_outputs` and `responseToolOutputs` return fresh items in call
 order. They perform no dispatch, write, retry or deduplication across runs.

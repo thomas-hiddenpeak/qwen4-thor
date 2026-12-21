@@ -4212,6 +4212,7 @@ class _Catalog:
         self.pending = []
         limit = _tool_call_limit(request, response_id)
         self.max_calls = min(64, limit) if limit is not None else 64
+        self.result_sources = {}
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
         # A matched inherited snapshot can close the client directory without
@@ -4220,6 +4221,31 @@ class _Catalog:
             visible_tools and self.known_prefix and tool_history is not None and 'inherited' in tool_history)
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
+
+    def check_result_sources(self, resource, rid):
+        # A closed request can carry a receipt for a prior client call,
+        # never for an unrelated action. Managed pairs have a separate
+        # validator. Projections may hide the input or the receipt key.
+        if _field(resource, 'status') != 'completed':
+            return
+        complete = self.has_input and self.client_catalog_complete and self.known_prefix
+        for item in _field(resource, 'output') or ():
+            kind, key = _field(item, 'type'), _field(item, 'call_id')
+            if (kind not in ('function_call_output', 'custom_tool_call_output')
+                    or _managed_prefix(item) or key is None):
+                continue
+            if not complete and key not in self.result_sources:
+                continue
+            source = self.result_sources.get(key)
+            if source is not None:
+                family, name, namespace, owner, parent = source
+                caller = _field(item, 'caller')
+                if (kind == family and _field(item, 'name') in (None, name)
+                        and _field(item, 'namespace') in (None, namespace)
+                        and (caller is None or (_field(caller, 'type'), _field(caller, 'caller_id'))
+                             == (owner, parent))):
+                    continue
+            raise ResponseStreamProtocolError('Unrelated historical tool result', rid)
 
     def _options(self, tools, rid, *, merge=False):
         declared = set()
@@ -4420,6 +4446,13 @@ class _Catalog:
         servers = 0
         for index, item in enumerate(items):
             kind = _field(item, 'type')
+            if kind in _CALL_TYPES and not _managed_prefix(item):
+                key = _field(item, 'call_id')
+                if isinstance(key, str) and key:
+                    caller = _field(item, 'caller')
+                    source = (kind + '_output', _field(item, 'name'), _field(item, 'namespace'),
+                              'direct' if caller is None else _field(caller, 'type'), _field(caller, 'caller_id'))
+                    self.result_sources[key] = None if key in self.result_sources else source
             if kind == 'mcp_list_tools':
                 label = _field(item, 'server_label')
                 if not _short_text(label, 256):
@@ -5900,6 +5933,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else None)
     if calls is not None:
+        calls.catalog.check_result_sources(resource, response_id)
         calls.restrict_prompt(resource, context['tool_policy'], response_id)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')

@@ -1344,9 +1344,9 @@ class ResponsesRecoveryTests(unittest.TestCase):
                       status="completed", output='{"publication_revision": 1}')
         for output in ([item, result], [result, item]):
             self.api.call["output"] = output
-            with self.assertRaises(lookup.ReleaseLookupError) as err:
+            with self.assertRaises(lookup.responses.ResponseStreamProtocolError) as err:
                 task.resume(capabilities=self.caps)
-            self.assertEqual(err.exception.code, "lookup_invalid")
+            self.assertEqual(lookup.release_lookup_error_code(err.exception), "lookup_invalid")
             self.assertEqual([f.name for f in self.root.iterdir()], ["intent"])
             self.read.assert_not_called()
         self.api.call["output"] = [item]
@@ -1661,15 +1661,17 @@ class ReleaseLookup(unittest.TestCase):
                       output="{}", status="completed")
         for rows in ([self.call, result], [result, self.call], [dict(self.call, agent=other)],
                      [dict(message, agent=other), self.call]):
-            with self.assertRaises(lookup.ReleaseLookupError) as failed:
+            error = (lookup.responses.ResponseStreamProtocolError if result in rows
+                     else lookup.ReleaseLookupError)
+            with self.assertRaises(error) as failed:
                 self.dispatch(dict(self.resource, output=rows))
-            self.assertEqual(failed.exception.code, "lookup_invalid")
+            self.assertEqual(lookup.release_lookup_error_code(failed.exception), "lookup_invalid")
             self.read.assert_not_called()
             self.assertFalse((self.root / "claim").exists())
         reasoning = dict(type="reasoning", id="r", status="completed", summary=[])
         self.assertTrue(self.dispatch(dict(self.resource, output=[reasoning, message, self.call]))[2])
         saved = (self.root / "result").read_bytes()
-        with self.assertRaises(lookup.ReleaseLookupError):
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
             self.dispatch(dict(self.resource, output=[self.call, result]))
         self.assertFalse(self.dispatch()[2])
         self.assertEqual((self.root / "result").read_bytes(), saved)

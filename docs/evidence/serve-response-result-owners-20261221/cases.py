@@ -1,0 +1,76 @@
+"""Check the original early dispatch controls and variants with real input history."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import runpy
+
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE.parent/'serve-structured-dispatch-20261220'
+BASE = runpy.run_path(str(SOURCE/'cases.py'))
+BUILDER = HERE.parent/'serve-tool-result-builder-20261221'
+
+
+def variants():
+    prior = dict(type='function_call', id='fc_prior', name='lookup', arguments='{}',
+                 call_id='prior', status='completed')
+    custom = dict(type='custom_tool_call', id='tc_prior', name='lookup', input='query',
+                  call_id='prior', status='completed')
+    receipt = dict(type='function_call_output', id='out', call_id='prior', output='record',
+                   status='completed')
+    other = dict(receipt, type='custom_tool_call_output')
+    direct = dict(type='direct')
+    parent = dict(type='program', caller_id='p')
+    ref = dict(type='item_reference',id=prior['id'])
+    for label, items, result, ok in [
+        ('bound',[prior],receipt,True),
+        ('custom',[custom],other,True),
+        ('visible',[prior,receipt],dict(receipt,name='lookup',caller=direct),True),
+        ('opaque',[ref],receipt,True),
+        ('gap',[prior,dict(ref,id='other')],other,False),
+        ('unknown',[dict(prior,call_id='distant')],receipt,False),
+        ('wrong-name',[prior],dict(receipt,name='unrelated'),False),
+        ('wrong-space',[prior],dict(receipt,namespace='elsewhere'),False),
+        ('wrong-function',[custom],receipt,False),
+        ('wrong-custom',[prior],other,False),
+        ('program',[dict(prior,caller=parent)],dict(receipt,caller=parent),True),
+        ('wrong-parent',[dict(prior,caller=parent)],dict(receipt,caller=dict(parent,caller_id='q')),False),
+        ('duplicate',[prior,dict(prior,id='another')],receipt,False),
+    ]:
+        yield label,items,result,ok
+
+
+def cases():
+    old = BASE['cases']()
+    data = {}
+    for key,row in old.items():
+        prefix = key.rsplit('/',1)[0]
+        if prefix in ('sibling/collision','sibling/wrong-family','sibling/prior',
+                      'review/owner','review/owner-eof','review/unchanged','function/native','custom/native'):
+            anchored = prefix in ('function/native','custom/native')
+            data[key] = dict(row,baseline=row['expected'],target=row['expected'] if anchored else 'rejected')
+        if prefix != 'sibling/prior':
+            continue
+        for label,items,result,ok in variants():
+            case = deepcopy(row)
+            case['body']['input'] = items
+            raw = json.dumps(json.loads(case['saved'])['output'][1])
+            for field in ('wire','saved'):
+                assert raw in case[field]
+                case[field] = case[field].replace(raw,json.dumps(result))
+            data[label+'/'+key.split('/')[-1]] = dict(case,baseline='tool',target='tool' if ok else 'rejected')
+    return data
+
+
+def builders(rows):
+    result = {}
+    for label,row in rows.items():
+        if not label.endswith('/get') or row['baseline'] != 'tool':
+            continue
+        if label.startswith(('review/','opaque/','gap/')):
+            continue
+        for fetch in (False,True):
+            item = dict(type='function_call_output',call_id='call_878',output='792')
+            name = ('fetch-' if fetch else 'local-')+label[:-4]
+            result[name] = dict(resource=json.loads(row['saved']),request=row['body'],results={'call_878':'792'},
+                                expected=[item],confirmed=[],get=fetch,valid=row['target']=='tool')
+    return result

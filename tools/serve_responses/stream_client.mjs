@@ -3522,6 +3522,7 @@ class Catalog {
     this.pending = [];
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
+    this.resultSources = new Map();
     if (Array.isArray(input)) this.history(input, id);
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
@@ -3529,6 +3530,25 @@ class Catalog {
       (visibleTools && this.knownPrefix && Boolean(toolHistory?.inherited));
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
+  }
+  checkResultSources(resource, id) {
+    // Freeze the known client calls before reading any events. Opaque
+    // history can hide a different key, but cannot change a known owner.
+    if (resource.status !== 'completed') return;
+    const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
+    for (const item of resource.output ?? []) {
+      if (!['function_call_output','custom_tool_call_output'].includes(item?.type) ||
+          managedPrefix(item) || item.call_id == null) continue;
+      if (!complete && !this.resultSources.has(item.call_id)) continue;
+      const source = this.resultSources.get(item.call_id);
+      if (!source || item.type !== source.family ||
+          (item.name != null && item.name !== source.name) ||
+          (item.namespace != null && item.namespace !== source.namespace) ||
+          (item.caller != null && (item.caller.type !== source.owner ||
+            (item.caller.caller_id ?? null) !== source.parent))) {
+        throw new ResponseStreamProtocolError('Unrelated historical tool result', id);
+      }
+    }
   }
   options(tools, id, merge = false) {
     const declared = new Set(), servers = new Set();
@@ -3718,6 +3738,11 @@ class Catalog {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
     for (const [index, item] of input.entries()) {
+      if (callTypes.includes(item?.type) && !managedPrefix(item) && nonempty(item.call_id)) {
+        const source = {family:item.type+'_output', name:item.name, namespace:item.namespace,
+          owner:item.caller == null ? 'direct' : item.caller.type, parent:item.caller?.caller_id ?? null};
+        this.resultSources.set(item.call_id, this.resultSources.has(item.call_id) ? null : source);
+      }
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
         const policy = this.loadedMcp.has(item.server_label) ? this.mcp.get(item.server_label) : null;
@@ -5029,6 +5054,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
   checkContext(resource, id, context, false, calls?.catalog.priorOwners);
+  calls?.catalog.checkResultSources(resource, id);
   calls?.restrictPrompt(resource, context.toolPolicy, id);
   // Preserve projected stream notifications with no object tag or dispatchable tools.
   const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type) || managedPrefix(t));
