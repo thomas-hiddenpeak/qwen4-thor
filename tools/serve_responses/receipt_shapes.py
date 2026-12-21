@@ -17,7 +17,8 @@ ITEM_READERS = ('write_client.py', 'write_client.mjs')
 PATTERNS = {r'^[A-Za-z0-9_-]{1,128}(?![\s\S])',
             r'^(?!\.{1,2}$)[^\\:/\x00-\x1f\x7f]+(?![\s\S])',
             r'^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*(?![\s\S])',
-            r'^[^/:?#@%\[\]\s]+$', r'^[^\r\n\u0000]*$', r'^[A-Z]{2}$'}
+            r'^[^/:?#@%\[\]\s]+(?![\s\S])', r'^[^\r\n\u0000]*(?![\s\S])',
+            r'^[A-Z]{2}(?![\s\S])'}
 
 
 def compiler(defs):
@@ -174,7 +175,7 @@ def render(name, roots, output, message, legacy, function_result, nodes):
     return '\n'.join(lines)
 
 
-def item_fields(defs, page='conversation_items'):
+def item_fields(defs, page='conversation_items', intern=None):
     """Capture the top-level public GET envelope, without a runtime Schema dependency."""
     def resolve(ref):
         seen = set()
@@ -234,15 +235,29 @@ def item_fields(defs, page='conversation_items'):
             raise ValueError('Review the public conversation item envelope')
         fields = {k: choices(v) for k, v in properties.items() if k not in ('type', 'id')}
         shape = dict(required=sorted(set(body['required']) - {'type', 'id'}), fields=fields)
+        if intern:
+            # Message and tool result parts have projection-dependent rules.
+            # Everything else follows the exact variant on this route.
+            members = {}
+            for key, types in fields.items():
+                if not {'array', 'object'}.intersection(types):
+                    continue
+                if (tag == '=message' and key == 'content' or key == 'output'
+                        and tag in ('=function_call_output', '=custom_tool_call_output',
+                                    '=multi_agent_call_output')):
+                    continue
+                members[key] = intern(properties[key])
+            if members:
+                shape['members'] = members
         group = result.setdefault(tag[1:], [])
         if shape not in group:
             group.append(shape)
     return result
 
 
-def content_graph(defs):
+def content_graph(defs, compiled=None):
     """Compile stored parts separately from the larger append receipt graph."""
-    resolve, intern, nodes = compiler(defs)
+    resolve, intern, nodes = compiled or compiler(defs)
 
     def select(group, tag):
         for ref in defs[group]['anyOf']:
@@ -312,6 +327,22 @@ def content_graph(defs):
     return roots, nodes
 
 
+def history_graph(defs):
+    compiled = compiler(defs)
+    content = content_graph(defs, compiled)
+    _, intern, nodes = compiled
+    profiles = {name: item_fields(defs, page, intern) for name, page in (
+        ('item', 'conversation_items'), ('input', 'input_items_list'),
+        ('agent', 'agent_history_input_items_list'))}
+    # A dynamic mapping can have a key named "type". Only treat this as a
+    # discriminator on closed records with a declared type property.
+    for node in nodes:
+        if (node.get('additionalProperties', False) is not False
+                and (node.get('properties') or node.get('required'))):
+            raise ValueError('Review mixed fixed and dynamic history keys')
+    return profiles, content
+
+
 def render_items(name, profiles, content):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
@@ -347,9 +378,7 @@ def render_items(name, profiles, content):
 def generate(check=True):
     defs = json.loads(SCHEMA.read_bytes())['$defs']
     tables = graph(defs)
-    profiles = dict(item=item_fields(defs), input=item_fields(defs, 'input_items_list'),
-                    agent=item_fields(defs, 'agent_history_input_items_list'))
-    content = content_graph(defs)
+    profiles, content = history_graph(defs)
     for name in READERS + ITEM_READERS:
         path = HOME/name
         source = path.read_text()

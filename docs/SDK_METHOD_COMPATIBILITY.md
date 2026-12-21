@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md) | 与 [`1a9e223dc462`](evidence/serve-history-structured-20261221/README.md) 的查询行为相同。使用旧版公开合同时另查搜索位置和域名末尾的换行。历史分页另取完整源码。 |
 | [`49b10851fe16`](evidence/serve-chat-diagnostic-prefix-20261221/README.md) | Node 没有单独导出 `validateOutputReceipts`。独立客户端发送和查回时仍执行原检查。使用 Batch 助手请整套取[同版源码](evidence/serve-batch-generation-20261221/README.md)。 |
 | [`914885299e1b`](evidence/serve-computer-actions-20261221/README.md) | [含服务错误的 Chat 原文](#chat-断流后的原键查询)可能在本地重复报错，请按原键或 ID 对账，保留已收选择和工具片段。 |
 | [`65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md) | [核对计算机动作](#核对计算机动作)的声明、顺序和待确认项。对包含这些动作的流保留原始记录，旧包可能无法完整读取。 |
@@ -891,6 +892,18 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 尺寸可省略或为 `null`，有值时两端要求可精确表达的安全整数。解释器的日志或图片分别须带 `logs` 或 `url`。
 通过这些检查仅说明可见数据符合字段约定。读取不会访问网址、校验文件来源或执行工具。
 字段不合约时沿用最后提交的游标和回执，不自动请求下一页或重放工具。[原生投影和 SDK 回归](evidence/serve-history-selectors-20261221/README.md)
+
+#### 查回动作、工具声明和代理身份
+
+用[同一提交的源码助手](evidence/serve-history-structured-20261221/helpers.json)检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
+普通及 beta 输入页允许 MCP 错误为字符串。会话列表和单项中该字段可省略、为 `null` 或为合同中的错误对象。
+多代理输入页的消息、调用及返回条目中，若 `agent` 为对象，必须有字符串 `agent_name`。
+检查截图时仍遵守本次 `include`。读取成功不能证明用户已批准操作，处理前须核对原始动作、授权和结果。
+
+助手按公开字段核对搜索工具的图片选项、位置与域名。位置文本最多 256 个 UTF-8 字节，国家代码须为两位大写字母。
+仅使用通用 JSON Schema 校验器时，应用还要检查 `x-q4t-max-utf8-bytes`。
+用户提供的参数及模式内容按各自声明保留，不执行其中的规则。遇到坏页保留原件和已确认位置，不重做工具。
+[核对记录与回退](evidence/serve-history-structured-20261221/README.md)
 
 ### 历史分页中的媒体
 

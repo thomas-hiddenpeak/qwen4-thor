@@ -1,0 +1,14 @@
+{
+  "before": {
+    "write_client.py": "7dd17c68b3b51a3571603610f2e3f3d5272fe06b9c6c89bd7217e350194e06cb",
+    "write_client.mjs": "e30c92462164ee7f678501c5a5f675f29964bd6094991e321e32bb4f8525cad7"
+  },
+  "after": {
+    "write_client.py": "9ab51dbaacb02e037c025452eba8fe38eb2fe3eb39b9c156b6404bac40e6ba63",
+    "write_client.mjs": "c495e1530b8b3d197e4020fec7555b895572c6fc994e1cad382205776760d87d"
+  },
+  "schemas": {
+    "serve-application-v1.schema.json": "7382852d8f20c91a1e835a9f9d4975a4fedec60458c3928f84213233c85f360e",
+    "serve-openapi-bundle-v1.json": "399d37c7ba92cbc6a27d5d0e4f54d4ef22c0a73ee6478bfb2952b8d864083a30"
+  }
+}

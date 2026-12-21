@@ -1795,15 +1795,8 @@ def _check_history_projection(row, selected, conversation):
         selector = kind + '.' + field
         if value is not None and selector not in selected:
             raise ValueError('Unexpected history projection')
-        if field in row and not _content_matches(value, _CONTENT_SHAPES[selector]):
-            raise ValueError('Unexpected history tool results')
-        if kind == 'file_search_call' and not _content_matches(
-                row['queries'], _CONTENT_SHAPES['file_search_call.queries']):
-            raise ValueError('Unexpected history queries')
         if kind == 'web_search_call' and 'action' in row:
             action = row['action']
-            if not _content_matches(action, _CONTENT_SHAPES['web_search_call.action']):
-                raise ValueError('Unexpected history action')
             if 'sources' in action and 'web_search_call.action.sources' not in selected:
                 raise ValueError('Unexpected history sources')
     elif kind == 'reasoning':
@@ -1904,48 +1897,48 @@ async def read_response_input_page_async(client, response_id: str, **options) ->
 
 # BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
 _ITEM_FIELDS = {
-    'additional_tools': [{'required': ['role', 'tools'], 'fields': {'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'tools': ['array']}}],
-    'apply_patch_call': [{'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}}],
-    'apply_patch_call_output': [{'required': ['call_id', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['null', 'string'], 'status': ['=completed', '=failed']}}],
-    'code_interpreter_call': [{'required': ['code', 'container_id', 'outputs', 'status'], 'fields': {'code': ['null', 'string'], 'container_id': ['string'], 'outputs': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=interpreting']}}],
+    'additional_tools': [{'required': ['role', 'tools'], 'fields': {'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'tools': ['array']}, 'members': {'tools': 354}}],
+    'apply_patch_call': [{'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}, 'members': {'caller': 157, 'operation': 372}}],
+    'apply_patch_call_output': [{'required': ['call_id', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['null', 'string'], 'status': ['=completed', '=failed']}, 'members': {'caller': 157}}],
+    'code_interpreter_call': [{'required': ['code', 'container_id', 'outputs', 'status'], 'fields': {'code': ['null', 'string'], 'container_id': ['string'], 'outputs': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=interpreting']}, 'members': {'outputs': 119}}],
     'compaction': [{'required': ['encrypted_content'], 'fields': {'created_by': ['string'], 'encrypted_content': ['string']}}],
-    'computer_call': [{'required': ['call_id', 'pending_safety_checks', 'status'], 'fields': {'action': ['object'], 'actions': ['array'], 'call_id': ['string'], 'pending_safety_checks': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'computer_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'acknowledged_safety_checks': ['array'], 'call_id': ['string'], 'created_by': ['string'], 'output': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete']}}],
-    'configuration_update': [{'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}}],
-    'custom_tool_call': [{'required': ['call_id', 'input', 'name'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'input': ['string'], 'name': ['string'], 'namespace': ['string']}}],
-    'custom_tool_call_output': [{'required': ['call_id', 'output'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'output': ['array', 'string']}}],
-    'file_search_call': [{'required': ['queries', 'status'], 'fields': {'queries': ['array'], 'results': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching']}}],
-    'function_call': [{'required': ['arguments', 'call_id', 'name', 'status'], 'fields': {'arguments': ['string'], 'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'function_call_output': [{'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'image_generation_call': [{'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}}],
-    'local_shell_call': [{'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'computer_call': [{'required': ['call_id', 'pending_safety_checks', 'status'], 'fields': {'action': ['object'], 'actions': ['array'], 'call_id': ['string'], 'pending_safety_checks': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 147, 'actions': 148, 'pending_safety_checks': 150}}],
+    'computer_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'acknowledged_safety_checks': ['array'], 'call_id': ['string'], 'created_by': ['string'], 'output': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'acknowledged_safety_checks': 150, 'output': 158}}],
+    'configuration_update': [{'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}, 'members': {'reasoning': 382, 'text': 386}}],
+    'custom_tool_call': [{'required': ['call_id', 'input', 'name'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'input': ['string'], 'name': ['string'], 'namespace': ['string']}, 'members': {'caller': 157}}],
+    'custom_tool_call_output': [{'required': ['call_id', 'output'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'output': ['array', 'string']}, 'members': {'caller': 157}}],
+    'file_search_call': [{'required': ['queries', 'status'], 'fields': {'queries': ['array'], 'results': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching']}, 'members': {'queries': 87, 'results': 95}}],
+    'function_call': [{'required': ['arguments', 'call_id', 'name', 'status'], 'fields': {'arguments': ['string'], 'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
+    'function_call_output': [{'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
+    'image_generation_call': [{'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}, 'members': {'error': 378}}],
+    'local_shell_call': [{'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 388}}],
     'local_shell_call_output': [{'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['nonempty_string']}}],
     'mcp_approval_request': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'arguments': ['string'], 'name': ['string'], 'server_label': ['string']}}],
     'mcp_approval_response': [{'required': ['approval_request_id', 'approve', 'request_id'], 'fields': {'approval_request_id': ['string'], 'approve': ['boolean'], 'reason': ['null', 'string'], 'request_id': ['string']}}],
-    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}}],
-    'mcp_list_tools': [{'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}}],
+    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'error': 397}}],
+    'mcp_list_tools': [{'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}, 'members': {'tools': 390}}],
     'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
     'program': [{'required': ['call_id', 'code', 'fingerprint'], 'fields': {'call_id': ['string'], 'code': ['string'], 'fingerprint': ['string']}}],
     'program_output': [{'required': ['call_id', 'result', 'status'], 'fields': {'call_id': ['string'], 'result': ['string'], 'status': ['=completed', '=incomplete']}}],
-    'reasoning': [{'required': ['summary'], 'fields': {'content': ['array'], 'encrypted_content': ['null', 'string'], 'status': ['=completed', '=in_progress', '=incomplete'], 'summary': ['array']}}],
-    'shell_call': [{'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'shell_call_output': [{'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'reasoning': [{'required': ['summary'], 'fields': {'content': ['array'], 'encrypted_content': ['null', 'string'], 'status': ['=completed', '=in_progress', '=incomplete'], 'summary': ['array']}, 'members': {'content': 151, 'summary': 152}}],
+    'shell_call': [{'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 356, 'caller': 157, 'environment': 358}}],
+    'shell_call_output': [{'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157, 'output': 365}}],
     'tool_search_call': [{'required': ['arguments', 'call_id', 'execution', 'status'], 'fields': {'arguments': ['any'], 'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'tool_search_output': [{'required': ['call_id', 'execution', 'status', 'tools'], 'fields': {'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete'], 'tools': ['array']}}],
-    'web_search_call': [{'required': ['status'], 'fields': {'action': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching'], 'results': ['array', 'null']}}],
+    'tool_search_output': [{'required': ['call_id', 'execution', 'status', 'tools'], 'fields': {'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete'], 'tools': ['array']}, 'members': {'tools': 354}}],
+    'web_search_call': [{'required': ['status'], 'fields': {'action': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching'], 'results': ['array', 'null']}, 'members': {'action': 105, 'results': 112}}],
 }
 _INPUT_FIELDS = {
     **_ITEM_FIELDS,
-    'custom_tool_call': [{'required': ['call_id', 'input', 'name', 'status'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'input': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'custom_tool_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object', 'string'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}}],
+    'custom_tool_call': [{'required': ['call_id', 'input', 'name', 'status'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'input': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
+    'custom_tool_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
+    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object', 'string'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'error': 398}}],
     'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}],
 }
 _AGENT_FIELDS = {
     **_INPUT_FIELDS,
-    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}, {'required': ['content', 'role', 'status'], 'fields': {'agent': ['null', 'object'], 'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
-    'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}}],
-    'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}}],
+    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}, {'required': ['content', 'role', 'status'], 'fields': {'agent': ['null', 'object'], 'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'agent': 400}}],
+    'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}, 'members': {'agent': 400}}],
+    'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}, 'members': {'agent': 400}}],
 }
 _CONTENT_SHAPES = {'conversation': 66, 'generated': 68, 'submitted': 70, 'function_call_output': 78, 'custom_tool_call_output': 79, 'agent': 82, 'multi_agent_call_output': 86, 'file_search_call.queries': 87, 'file_search_call.results': 95, 'web_search_call.action': 105, 'web_search_call.results': 112, 'code_interpreter_call.outputs': 119}
 _CONTENT_NODES = (
@@ -2069,36 +2062,328 @@ _CONTENT_NODES = (
   {'anyOf': [114, 116]},  # 117
   {'type': 'array', 'items': 117},  # 118
   {'anyOf': [13, 118]},  # 119
+  {'const': 'left'},  # 120
+  {'const': 'right'},  # 121
+  {'const': 'wheel'},  # 122
+  {'const': 'back'},  # 123
+  {'const': 'forward'},  # 124
+  {'enum': ['left', 'right', 'wheel', 'back', 'forward']},  # 125
+  {'anyOf': [13, 87]},  # 126
+  {'const': 'click'},  # 127
+  {'type': 'object', 'properties': {'button': 125, 'keys': 126, 'type': 127, 'x': 22, 'y': 22}, 'required': ['button', 'type', 'x', 'y'], 'additionalProperties': False},  # 128
+  {'const': 'double_click'},  # 129
+  {'type': 'object', 'properties': {'keys': 126, 'type': 129, 'x': 22, 'y': 22}, 'required': ['keys', 'type', 'x', 'y'], 'additionalProperties': False},  # 130
+  {'type': 'object', 'properties': {'x': 22, 'y': 22}, 'required': ['x', 'y'], 'additionalProperties': False},  # 131
+  {'type': 'array', 'items': 131},  # 132
+  {'const': 'drag'},  # 133
+  {'type': 'object', 'properties': {'keys': 126, 'path': 132, 'type': 133}, 'required': ['path', 'type'], 'additionalProperties': False},  # 134
+  {'const': 'keypress'},  # 135
+  {'type': 'object', 'properties': {'keys': 87, 'type': 135}, 'required': ['keys', 'type'], 'additionalProperties': False},  # 136
+  {'const': 'move'},  # 137
+  {'type': 'object', 'properties': {'keys': 126, 'type': 137, 'x': 22, 'y': 22}, 'required': ['type', 'x', 'y'], 'additionalProperties': False},  # 138
+  {'const': 'screenshot'},  # 139
+  {'type': 'object', 'properties': {'type': 139}, 'required': ['type'], 'additionalProperties': False},  # 140
+  {'const': 'scroll'},  # 141
+  {'type': 'object', 'properties': {'keys': 126, 'scroll_x': 22, 'scroll_y': 22, 'type': 141, 'x': 22, 'y': 22}, 'required': ['scroll_x', 'scroll_y', 'type', 'x', 'y'], 'additionalProperties': False},  # 142
+  {'const': 'type'},  # 143
+  {'type': 'object', 'properties': {'text': 5, 'type': 143}, 'required': ['text', 'type'], 'additionalProperties': False},  # 144
+  {'const': 'wait'},  # 145
+  {'type': 'object', 'properties': {'type': 145}, 'required': ['type'], 'additionalProperties': False},  # 146
+  {'anyOf': [128, 130, 134, 136, 138, 140, 142, 144, 146]},  # 147
+  {'type': 'array', 'items': 147},  # 148
+  {'type': 'object', 'properties': {'code': 14, 'id': 5, 'message': 14}, 'required': ['id'], 'additionalProperties': False},  # 149
+  {'type': 'array', 'items': 149},  # 150
+  {'type': 'array', 'items': 62},  # 151
+  {'type': 'array', 'items': 60},  # 152
+  {'const': 'direct'},  # 153
+  {'type': 'object', 'properties': {'type': 153}, 'required': ['type'], 'additionalProperties': False},  # 154
+  {'const': 'program'},  # 155
+  {'type': 'object', 'properties': {'caller_id': 5, 'type': 155}, 'required': ['caller_id', 'type'], 'additionalProperties': False},  # 156
+  {'anyOf': [13, 154, 156]},  # 157
+  {'type': 'object', 'properties': {'file_id': 5, 'image_url': 5, 'type': 63}, 'required': ['type'], 'additionalProperties': False},  # 158
+  {'const': 'programmatic'},  # 159
+  {'enum': ['direct', 'programmatic']},  # 160
+  {'type': 'array', 'items': 160},  # 161
+  {'anyOf': [13, 161]},  # 162
+  {'enum': [False, True]},  # 163
+  {},  # 164
+  {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': 164},  # 165
+  {'anyOf': [13, 165]},  # 166
+  {'anyOf': [13, 88, 89]},  # 167
+  {'const': 'function'},  # 168
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'async': 163, 'defer_loading': 163, 'description': 14, 'name': 5, 'output_schema': 166, 'parameters': 166, 'strict': 167, 'type': 168}, 'required': ['name', 'parameters', 'strict', 'type'], 'additionalProperties': False},  # 169
+  {'const': 'eq'},  # 170
+  {'const': 'ne'},  # 171
+  {'const': 'gt'},  # 172
+  {'const': 'gte'},  # 173
+  {'const': 'lt'},  # 174
+  {'const': 'lte'},  # 175
+  {'const': 'in'},  # 176
+  {'const': 'nin'},  # 177
+  {'enum': ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin']},  # 178
+  {'anyOf': [5, 22]},  # 179
+  {'type': 'array', 'items': 179},  # 180
+  {'anyOf': [5, 22, 88, 89, 180]},  # 181
+  {'type': 'object', 'properties': {'key': 5, 'type': 178, 'value': 181}, 'required': ['key', 'type', 'value'], 'additionalProperties': False},  # 182
+  {'type': 'array', 'items': 164},  # 183
+  {'const': 'and'},  # 184
+  {'const': 'or'},  # 185
+  {'enum': ['and', 'or']},  # 186
+  {'type': 'object', 'properties': {'filters': 183, 'type': 186}, 'required': ['filters', 'type'], 'additionalProperties': False},  # 187
+  {'anyOf': [13, 182, 187]},  # 188
+  {'type': 'object', 'properties': {'embedding_weight': 22, 'text_weight': 22}, 'required': ['embedding_weight', 'text_weight'], 'additionalProperties': False},  # 189
+  {'const': 'default-2024-11-15'},  # 190
+  {'enum': ['auto', 'default-2024-11-15']},  # 191
+  {'type': 'object', 'properties': {'hybrid_search': 189, 'ranker': 191, 'score_threshold': 22}, 'required': [], 'additionalProperties': False},  # 192
+  {'const': 'file_search'},  # 193
+  {'type': 'object', 'properties': {'filters': 188, 'max_num_results': 22, 'ranking_options': 192, 'type': 193, 'vector_store_ids': 87}, 'required': ['type', 'vector_store_ids'], 'additionalProperties': False},  # 194
+  {'const': 'computer'},  # 195
+  {'type': 'object', 'properties': {'type': 195}, 'required': ['type'], 'additionalProperties': False},  # 196
+  {'const': 'windows'},  # 197
+  {'const': 'mac'},  # 198
+  {'const': 'linux'},  # 199
+  {'const': 'ubuntu'},  # 200
+  {'const': 'browser'},  # 201
+  {'enum': ['windows', 'mac', 'linux', 'ubuntu', 'browser']},  # 202
+  {'const': 'computer_use_preview'},  # 203
+  {'type': 'object', 'properties': {'display_height': 22, 'display_width': 22, 'environment': 202, 'type': 203}, 'required': ['display_height', 'display_width', 'environment', 'type'], 'additionalProperties': False},  # 204
+  {'type': 'boolean'},  # 205
+  {'type': 'string', 'minLength': 1, 'pattern': '^[^/:?#@%\\[\\]\\s]+(?![\\s\\S])'},  # 206
+  {'type': 'array', 'maxItems': 100, 'items': 206},  # 207
+  {'anyOf': [207, 13]},  # 208
+  {'type': 'object', 'properties': {'allowed_domains': 208, 'blocked_domains': 208}, 'required': [], 'additionalProperties': False},  # 209
+  {'anyOf': [209, 13]},  # 210
+  {'const': 'medium'},  # 211
+  {'enum': ['low', 'high', 'medium']},  # 212
+  {'const': 'web_search'},  # 213
+  {'const': 'web_search_2025_08_26'},  # 214
+  {'enum': ['web_search', 'web_search_2025_08_26']},  # 215
+  {'const': 'approximate'},  # 216
+  {'type': 'string', 'pattern': '^[^\\r\\n\\u0000]*(?![\\s\\S])', 'x-q4t-max-utf8-bytes': 256},  # 217
+  {'anyOf': [217, 13]},  # 218
+  {'type': 'string', 'pattern': '^[A-Z]{2}(?![\\s\\S])'},  # 219
+  {'anyOf': [219, 13]},  # 220
+  {'type': 'object', 'properties': {'type': 216, 'city': 218, 'country': 220, 'region': 218, 'timezone': 218}, 'required': [], 'additionalProperties': False},  # 221
+  {'anyOf': [221, 13]},  # 222
+  {'enum': ['default', 'unlimited']},  # 223
+  {'enum': ['text', 'image']},  # 224
+  {'type': 'array', 'minItems': 1, 'maxItems': 2, 'uniqueItems': True, 'items': 224},  # 225
+  {'type': 'integer', 'minimum': 1, 'maximum': 128},  # 226
+  {'type': 'object', 'properties': {'max_results': 226, 'caption': 205}, 'required': [], 'additionalProperties': False},  # 227
+  {'required': ['image_settings']},  # 228
+  {'contains': 115},  # 229
+  {'required': ['search_content_types'], 'properties': {'search_content_types': 229}},  # 230
+  {'if': 228, 'then': 230},  # 231
+  {'type': 'object', 'properties': {'external_web_access': 205, 'filters': 210, 'search_context_size': 212, 'type': 215, 'user_location': 222, 'return_token_budget': 223, 'search_content_types': 225, 'image_settings': 227}, 'required': ['type'], 'additionalProperties': False, 'allOf': [231]},  # 232
+  {'const': '1g'},  # 233
+  {'const': '4g'},  # 234
+  {'const': '16g'},  # 235
+  {'const': '64g'},  # 236
+  {'anyOf': [13, 233, 234, 235, 236]},  # 237
+  {'const': 'disabled'},  # 238
+  {'type': 'object', 'properties': {'type': 238}, 'required': ['type'], 'additionalProperties': False},  # 239
+  {'type': 'object', 'properties': {'domain': 5, 'name': 5, 'value': 5}, 'required': ['domain', 'name', 'value'], 'additionalProperties': False},  # 240
+  {'type': 'array', 'items': 240},  # 241
+  {'const': 'allowlist'},  # 242
+  {'type': 'object', 'properties': {'allowed_domains': 87, 'domain_secrets': 241, 'type': 242}, 'required': ['allowed_domains', 'type'], 'additionalProperties': False},  # 243
+  {'anyOf': [239, 243]},  # 244
+  {'const': 'skill_reference'},  # 245
+  {'type': 'object', 'properties': {'skill_id': 5, 'type': 245, 'version': 5}, 'required': ['skill_id', 'type'], 'additionalProperties': False},  # 246
+  {'const': 'application/zip'},  # 247
+  {'const': 'base64'},  # 248
+  {'type': 'object', 'properties': {'data': 5, 'media_type': 247, 'type': 248}, 'required': ['data', 'media_type', 'type'], 'additionalProperties': False},  # 249
+  {'const': 'inline'},  # 250
+  {'type': 'object', 'properties': {'description': 5, 'name': 5, 'source': 249, 'type': 250}, 'required': ['description', 'name', 'source', 'type'], 'additionalProperties': False},  # 251
+  {'anyOf': [246, 251]},  # 252
+  {'type': 'array', 'items': 252},  # 253
+  {'const': 'container_auto'},  # 254
+  {'type': 'object', 'properties': {'file_ids': 87, 'memory_limit': 237, 'network_policy': 244, 'skills': 253, 'type': 254}, 'required': ['type'], 'additionalProperties': False},  # 255
+  {'type': 'object', 'properties': {'description': 5, 'name': 5, 'path': 5}, 'required': ['description', 'name', 'path'], 'additionalProperties': False},  # 256
+  {'type': 'array', 'items': 256},  # 257
+  {'const': 'local'},  # 258
+  {'type': 'object', 'properties': {'skills': 257, 'type': 258}, 'required': ['type'], 'additionalProperties': False},  # 259
+  {'const': 'container_reference'},  # 260
+  {'type': 'object', 'properties': {'container_id': 5, 'type': 260}, 'required': ['container_id', 'type'], 'additionalProperties': False},  # 261
+  {'anyOf': [13, 255, 259, 261]},  # 262
+  {'const': 'shell'},  # 263
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'environment': 262, 'type': 263}, 'required': ['type'], 'additionalProperties': False},  # 264
+  {'type': 'object', 'properties': {'type': 57}, 'required': ['type'], 'additionalProperties': False},  # 265
+  {'const': 'lark'},  # 266
+  {'const': 'regex'},  # 267
+  {'enum': ['lark', 'regex']},  # 268
+  {'const': 'grammar'},  # 269
+  {'type': 'object', 'properties': {'definition': 5, 'syntax': 268, 'type': 269}, 'required': ['definition', 'syntax', 'type'], 'additionalProperties': False},  # 270
+  {'anyOf': [265, 270]},  # 271
+  {'const': 'custom'},  # 272
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'async': 163, 'defer_loading': 163, 'description': 5, 'format': 271, 'name': 5, 'type': 272}, 'required': ['name', 'type'], 'additionalProperties': False},  # 273
+  {'const': 'server'},  # 274
+  {'const': 'client'},  # 275
+  {'enum': ['server', 'client']},  # 276
+  {'const': 'tool_search'},  # 277
+  {'type': 'object', 'properties': {'description': 14, 'execution': 276, 'parameters': 164, 'type': 277}, 'required': ['type'], 'additionalProperties': False},  # 278
+  {'type': 'array', 'items': 224},  # 279
+  {'const': 'web_search_preview'},  # 280
+  {'const': 'web_search_preview_2025_03_11'},  # 281
+  {'enum': ['web_search_preview', 'web_search_preview_2025_03_11']},  # 282
+  {'type': 'object', 'properties': {'type': 216, 'city': 218, 'country': 220, 'region': 218, 'timezone': 218}, 'required': ['type'], 'additionalProperties': False},  # 283
+  {'anyOf': [283, 13]},  # 284
+  {'type': 'object', 'properties': {'search_content_types': 279, 'search_context_size': 212, 'type': 282, 'user_location': 284}, 'required': ['type'], 'additionalProperties': False},  # 285
+  {'const': 'apply_patch'},  # 286
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'type': 286}, 'required': ['type'], 'additionalProperties': False},  # 287
+  {'type': 'object', 'properties': {'read_only': 163, 'tool_names': 87}, 'required': [], 'additionalProperties': False},  # 288
+  {'anyOf': [13, 87, 288]},  # 289
+  {'const': 'connector_dropbox'},  # 290
+  {'const': 'connector_gmail'},  # 291
+  {'const': 'connector_googlecalendar'},  # 292
+  {'const': 'connector_googledrive'},  # 293
+  {'const': 'connector_microsoftteams'},  # 294
+  {'const': 'connector_outlookcalendar'},  # 295
+  {'const': 'connector_outlookemail'},  # 296
+  {'const': 'connector_sharepoint'},  # 297
+  {'enum': ['connector_dropbox', 'connector_gmail', 'connector_googlecalendar', 'connector_googledrive', 'connector_microsoftteams', 'connector_outlookcalendar', 'connector_outlookemail', 'connector_sharepoint']},  # 298
+  {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': 5},  # 299
+  {'anyOf': [13, 299]},  # 300
+  {'const': 'always'},  # 301
+  {'const': 'never'},  # 302
+  {'type': 'object', 'properties': {'always': 288, 'never': 288}, 'required': [], 'additionalProperties': False},  # 303
+  {'anyOf': [13, 301, 302, 303]},  # 304
+  {'const': 'mcp'},  # 305
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'allowed_tools': 289, 'authorization': 5, 'connector_id': 298, 'defer_loading': 163, 'headers': 300, 'require_approval': 304, 'server_description': 5, 'server_label': 5, 'server_url': 5, 'tunnel_id': 5, 'type': 305}, 'required': ['server_label', 'type'], 'additionalProperties': False},  # 306
+  {'type': 'object', 'properties': {'file_ids': 87, 'memory_limit': 237, 'network_policy': 244, 'type': 10}, 'required': ['type'], 'additionalProperties': False},  # 307
+  {'anyOf': [5, 307]},  # 308
+  {'const': 'code_interpreter'},  # 309
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'container': 308, 'type': 309}, 'required': ['container', 'type'], 'additionalProperties': False},  # 310
+  {'const': 'programmatic_tool_calling'},  # 311
+  {'type': 'object', 'properties': {'type': 311}, 'required': ['type'], 'additionalProperties': False},  # 312
+  {'const': 'generate'},  # 313
+  {'const': 'edit'},  # 314
+  {'enum': ['auto', 'generate', 'edit']},  # 315
+  {'const': 'transparent'},  # 316
+  {'const': 'opaque'},  # 317
+  {'enum': ['auto', 'transparent', 'opaque']},  # 318
+  {'anyOf': [13, 8, 9]},  # 319
+  {'type': 'object', 'properties': {'file_id': 5, 'image_url': 5}, 'required': [], 'additionalProperties': False},  # 320
+  {'const': 'gpt-image-1'},  # 321
+  {'const': 'gpt-image-1-mini'},  # 322
+  {'const': 'gpt-image-2'},  # 323
+  {'const': 'gpt-image-2-2026-04-21'},  # 324
+  {'const': 'gpt-image-2.5-sunburst'},  # 325
+  {'const': 'gpt-image-2.5-sunburst-2026-09-08'},  # 326
+  {'const': 'gpt-image-2.5-flare'},  # 327
+  {'const': 'gpt-image-2.5-flare-2026-09-08'},  # 328
+  {'const': 'gpt-image-1.5'},  # 329
+  {'const': 'chatgpt-image-latest'},  # 330
+  {'anyOf': [5, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330]},  # 331
+  {'enum': ['low', 'auto']},  # 332
+  {'const': 'png'},  # 333
+  {'const': 'webp'},  # 334
+  {'const': 'jpeg'},  # 335
+  {'enum': ['png', 'webp', 'jpeg']},  # 336
+  {'const': 'xhigh'},  # 337
+  {'const': 'max'},  # 338
+  {'enum': ['low', 'high', 'auto', 'medium', 'xhigh', 'max']},  # 339
+  {'const': '1024x1024'},  # 340
+  {'const': '1024x1536'},  # 341
+  {'const': '1536x1024'},  # 342
+  {'anyOf': [10, 5, 340, 341, 342]},  # 343
+  {'const': 'image_generation'},  # 344
+  {'type': 'object', 'properties': {'action': 315, 'background': 318, 'input_fidelity': 319, 'input_image_mask': 320, 'model': 331, 'moderation': 332, 'output_compression': 22, 'output_format': 336, 'partial_images': 22, 'quality': 339, 'size': 343, 'type': 344}, 'required': ['type'], 'additionalProperties': False},  # 345
+  {'const': 'local_shell'},  # 346
+  {'type': 'object', 'properties': {'type': 346}, 'required': ['type'], 'additionalProperties': False},  # 347
+  {'type': 'object', 'properties': {'allowed_callers': 162, 'async': 163, 'defer_loading': 163, 'description': 14, 'name': 5, 'output_schema': 166, 'parameters': 164, 'strict': 167, 'type': 168}, 'required': ['name', 'type'], 'additionalProperties': False},  # 348
+  {'anyOf': [273, 348]},  # 349
+  {'type': 'array', 'items': 349},  # 350
+  {'const': 'namespace'},  # 351
+  {'type': 'object', 'properties': {'description': 5, 'name': 5, 'tools': 350, 'type': 351}, 'required': ['description', 'name', 'tools', 'type'], 'additionalProperties': False},  # 352
+  {'anyOf': [169, 194, 196, 204, 232, 264, 273, 278, 285, 287, 306, 310, 312, 345, 347, 352]},  # 353
+  {'type': 'array', 'items': 353},  # 354
+  {'anyOf': [13, 22]},  # 355
+  {'type': 'object', 'properties': {'commands': 87, 'max_output_length': 355, 'timeout_ms': 355}, 'required': ['commands', 'max_output_length', 'timeout_ms'], 'additionalProperties': False},  # 356
+  {'type': 'object', 'properties': {'type': 258}, 'required': ['type'], 'additionalProperties': False},  # 357
+  {'anyOf': [13, 357, 261]},  # 358
+  {'const': 'timeout'},  # 359
+  {'type': 'object', 'properties': {'type': 359}, 'required': ['type'], 'additionalProperties': False},  # 360
+  {'const': 'exit'},  # 361
+  {'type': 'object', 'properties': {'exit_code': 22, 'type': 361}, 'required': ['exit_code', 'type'], 'additionalProperties': False},  # 362
+  {'anyOf': [360, 362]},  # 363
+  {'type': 'object', 'properties': {'created_by': 5, 'outcome': 363, 'stderr': 5, 'stdout': 5}, 'required': ['outcome', 'stderr', 'stdout'], 'additionalProperties': False},  # 364
+  {'type': 'array', 'items': 364},  # 365
+  {'const': 'create_file'},  # 366
+  {'type': 'object', 'properties': {'diff': 5, 'path': 5, 'type': 366}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 367
+  {'const': 'delete_file'},  # 368
+  {'type': 'object', 'properties': {'path': 5, 'type': 368}, 'required': ['path', 'type'], 'additionalProperties': False},  # 369
+  {'const': 'update_file'},  # 370
+  {'type': 'object', 'properties': {'diff': 5, 'path': 5, 'type': 370}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 371
+  {'anyOf': [367, 369, 371]},  # 372
+  {'const': 'input'},  # 373
+  {'const': 'output'},  # 374
+  {'const': 'unknown'},  # 375
+  {'enum': ['input', 'output', 'unknown']},  # 376
+  {'type': 'object', 'properties': {'categories': 87, 'moderation_stage': 376}, 'required': ['categories', 'moderation_stage'], 'additionalProperties': False},  # 377
+  {'type': 'object', 'properties': {'code': 14, 'message': 5, 'moderation_details': 377, 'param': 14, 'type': 5}, 'required': ['code', 'message', 'param', 'type'], 'additionalProperties': False},  # 378
+  {'const': 'none'},  # 379
+  {'const': 'minimal'},  # 380
+  {'anyOf': [13, 8, 9, 211, 337, 338, 379, 380]},  # 381
+  {'type': 'object', 'properties': {'effort': 381}, 'required': [], 'additionalProperties': False},  # 382
+  {'const': 'json_schema'},  # 383
+  {'type': 'object', 'properties': {'description': 5, 'name': 5, 'schema': 165, 'strict': 167, 'type': 383}, 'required': ['name', 'schema', 'type'], 'additionalProperties': False},  # 384
+  {'anyOf': [265, 384]},  # 385
+  {'type': 'object', 'properties': {'format': 385}, 'required': ['format'], 'additionalProperties': False},  # 386
+  {'const': 'exec'},  # 387
+  {'type': 'object', 'properties': {'command': 87, 'env': 299, 'timeout_ms': 355, 'type': 387, 'user': 14, 'working_directory': 14}, 'required': ['command', 'env', 'type'], 'additionalProperties': False},  # 388
+  {'type': 'object', 'properties': {'annotations': 164, 'description': 14, 'input_schema': 164, 'name': 5}, 'required': ['input_schema', 'name'], 'additionalProperties': False},  # 389
+  {'type': 'array', 'items': 389},  # 390
+  {'const': 'mcp_protocol_error'},  # 391
+  {'type': 'object', 'properties': {'code': 22, 'message': 5, 'type': 391}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 392
+  {'const': 'mcp_tool_execution_error'},  # 393
+  {'type': 'object', 'properties': {'content': 164, 'type': 393}, 'required': ['content', 'type'], 'additionalProperties': False},  # 394
+  {'const': 'http_error'},  # 395
+  {'type': 'object', 'properties': {'code': 22, 'message': 5, 'type': 395}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 396
+  {'anyOf': [13, 392, 394, 396]},  # 397
+  {'anyOf': [397, 5]},  # 398
+  {'type': 'object', 'properties': {'agent_name': 5}, 'required': ['agent_name'], 'additionalProperties': False},  # 399
+  {'anyOf': [13, 399]},  # 400
 )
 # END generated conversation shapes
 
 def _content_matches(value, index):
     """Check selected history fields. Application strings and argument objects stay opaque."""
     node = _CONTENT_NODES[index]
+    if not node:
+        return True  # Arbitrary JSON, including application-supplied schemas.
     if 'const' in node:
         return type(value) is type(node['const']) and value == node['const']
-    if 'enum' in node:
-        return value in node['enum']
-    if 'anyOf' in node:
-        return any(_content_matches(value, i) for i in node['anyOf'])
-    if 'allOf' in node:
-        return all(_content_matches(value, i) for i in node['allOf'])
+    if 'enum' in node and not any(type(value) is type(v) and value == v for v in node['enum']):
+        return False
+    if 'anyOf' in node and not any(_content_matches(value, i) for i in node['anyOf']):
+        return False
+    if 'allOf' in node and not all(_content_matches(value, i) for i in node['allOf']):
+        return False
+    if 'if' in node:
+        return not _content_matches(value, node['if']) or _content_matches(value, node['then'])
     kind = node.get('type')
     if isinstance(value, dict):
-        if kind != 'object' or any(k not in value for k in node['required']):
+        if kind not in (None, 'object') or any(k not in value for k in node.get('required', ())):
             return False
-        props = node['properties']
-        extra = node['additionalProperties']
-        if extra is not False:
-            # A file attribute named "type" is data, not a discriminator.
-            return all(not re.search(r'[\ud800-\udfff]', k) and _content_matches(v, extra)
-                       for k, v in value.items())
-        if 'type' in props and not _content_matches(value.get('type'), props['type']):
+        props = node.get('properties', {})
+        if 'type' in props and 'type' in value and not _content_matches(value['type'], props['type']):
             return False
-        return all(k in props and (k == 'type' or _content_matches(v, props[k])) for k, v in value.items())
+        for key, child in value.items():
+            if key == 'type' and key in props:
+                continue
+            rule = props.get(key, node.get('additionalProperties'))
+            if (rule is False or re.search(r'[\ud800-\udfff]', key)
+                    or rule is not None and not _content_matches(child, rule)):
+                return False
+        return True
     if isinstance(value, list):
-        return (kind in (None, 'array') and 'items' in node
-                and all(_content_matches(child, node['items']) for child in value))
+        if kind not in (None, 'array') or not node.get('minItems', 0) <= len(value) <= node.get('maxItems', len(value)):
+            return False
+        if 'items' in node and not all(_content_matches(child, node['items']) for child in value):
+            return False
+        if node.get('uniqueItems') and len(value) != len(set(value)):
+            return False  # The generator restricts this to scalar enumerations.
+        return 'contains' not in node or any(_content_matches(child, node['contains']) for child in value)
     if isinstance(value, str):
         if (kind not in (None, 'string') or len(value) < node.get('minLength', 0)
                 or re.search(r'[\ud800-\udfff]', value)):
@@ -2122,7 +2407,8 @@ def _content_matches(value, index):
             if not math.isfinite(number) or number == 0 and value != 0:
                 return False
         return kind in (None, 'number') and node.get('minimum', value) <= value <= node.get('maximum', value)
-    return value is None and kind == 'null'
+    return ((value is None and kind in (None, 'null'))
+            or (type(value) is bool and kind in (None, 'boolean')))
 
 
 def _item_value(value, allowed):
@@ -2141,7 +2427,9 @@ def _check_history_item(row, selected, profiles):
     def matches(shape):
         return (all(k in row for k in shape['required'])
                 and all(_item_value(v, shape['fields'].get(k, ()))
-                        for k, v in row.items() if k not in ('type', 'id')))
+                        for k, v in row.items() if k not in ('type', 'id'))
+                and all(k not in row or _content_matches(row[k], i)
+                        for k, i in shape.get('members', {}).items()))
 
     kind = row.get('type')
     if (not isinstance(kind, str) or not any(map(matches, profiles.get(kind, ())))
