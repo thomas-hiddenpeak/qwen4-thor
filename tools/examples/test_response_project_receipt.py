@@ -521,6 +521,41 @@ class ChatReleaseTests(unittest.TestCase):
         self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
         self.read.assert_called_once()
 
+    def test_wrong_replay_identity_cannot_replace_diagnostic(self):
+        self.client.wire["tool-first"] = 'data: {"error":{"message":"busy"}}\n\n'
+        with self.assertRaises(lookup.chat_client.RemoteError):
+            self.job().start(capabilities=self.caps)
+        received = self.root / "received"
+        saved = received.read_bytes()
+        wire = self.client.wire["tool-lookup"]
+        role = json.loads(wire.splitlines()[0][6:])
+        for field in ("model", "id"):
+            self.client.wire["tool-lookup"] = wire.replace(role[field], "wrong")
+            with self.assertRaises(lookup.chat_client.ProtocolError):
+                self.job().resume(capabilities=self.caps)
+            self.assertEqual(received.read_bytes(), saved)
+            self.read.assert_not_called()
+        self.client.wire["tool-lookup"] = wire
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_error_after_replayed_done_preserves_earlier_usage(self):
+        error = 'data: {"error":{"message":"busy"}}\n\n'
+        self.client.wire["tool-first"] = self.client.wire["tool-first"].split("data: [DONE]")[0] + error
+        with self.assertRaises(lookup.chat_client.RemoteError):
+            self.job().start(capabilities=self.caps)
+        received = self.root / "received"
+        saved = received.read_bytes()
+        wire = self.client.wire["tool-lookup"]
+        self.client.wire["tool-lookup"] = wire + error
+        with self.assertRaisesRegex(lookup.chat_client.ProtocolError, "after DONE"):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(received.read_bytes(), saved)
+        self.read.assert_not_called()
+        self.client.wire["tool-lookup"] = wire
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
+
     def test_replay_legacy_chat_stream_diagnostics_with_original_key(self):
         for version in ("chat-release-v2", "chat-release-v3"):
             with self.subTest(version=version):

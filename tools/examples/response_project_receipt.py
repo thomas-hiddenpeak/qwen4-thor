@@ -323,6 +323,8 @@ def answer_request(directory, *, scope, resource):
 
 _RESPONSES_FORMAT = "responses-release-v4"
 _CHAT_FORMAT = "chat-release-v4"
+# Both stored creations in this example request server-generated IDs.
+_CHAT_GENERATED_ID = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
 _RESPONSES_HISTORY = ("responses-release-v3", _RESPONSES_FORMAT)
 _CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
 
@@ -965,6 +967,8 @@ class _ChatEvents(_EventLog):
         # on the first valid replay chunk, never append with the initial digest.
         self.replacement = bytearray(self.head)
         self.replay = chat_client._Stream()
+        self.replay_done = False
+        self.model = body["model"]
         return raw
 
     @staticmethod
@@ -979,13 +983,22 @@ class _ChatEvents(_EventLog):
     def _extend(self, record):
         # The native replay can change chunk boundaries. A shorter, equal or
         # conflicting replay must never erase any of the previous evidence.
+        if self.replay_done:
+            raise chat_client.ProtocolError("SSE event after DONE")
         self.replacement.extend(record)
         payload = self._payload(bytes(self.pending))
         if payload == b"[DONE]":
+            self.replay_done = True
             return
         self.replay.feed(chat_client._wire_event(payload))
         if set(self.replay.choices) != {0}:
             raise chat_client.ProtocolError("expected one release lookup choice")
+        if self.previous is None:
+            # A diagnostic by itself pinned no generation. Check the identity
+            # before letting this first replay chunk bind future lookups.
+            identifier, model, _ = self.replay.identity
+            if model != self.model or not _CHAT_GENERATED_ID.fullmatch(identifier):
+                raise chat_client.ProtocolError("invalid Chat replay identity")
         try:
             chat_client._check_received_stream(self.previous, self._partial(self.replay))
         except chat_client.ProtocolError:
@@ -1033,8 +1046,7 @@ class _ChatEvents(_EventLog):
 class _ChatAnswerHistory(_AnswerHistory):
     """One complete Chat answer, including an answer that failed the task."""
 
-    # Both stored creations in this example request server-generated IDs.
-    identifier = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
+    identifier = _CHAT_GENERATED_ID
 
     def __init__(self, root, saved):
         super().__init__(root, ["chat", saved])

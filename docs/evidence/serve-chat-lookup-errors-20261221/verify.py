@@ -58,6 +58,27 @@ def check(filename, fixed):
     print(filename, rows, "host handoffs verified")
 
 
+def review(fixed):
+    filename = "review-after.json.gz" if fixed else "review-before.json.gz"
+    data = json.loads(gzip.decompress((HERE / filename).read_bytes()))
+    assert data.keys() == {"2.8.1", "3.55.1"}
+    for py, node in zip(("2.8.1", "3.55.1"), NODE):
+        assert len(data[py]) == 6
+        for fmt, revision in (("text", 792), ("json", 794)):
+            for fault in ("id", "model", "late"):
+                late = fault == "late"
+                ok = fixed or late
+                first = dict(result="lookup_remote" if late and not fixed else "lookup_invalid",
+                             version=py, reads=[], unchanged=ok, methods=["tool-lookup"],
+                             claim=False, final=False)
+                second = dict(result=revision if ok else "lookup_invalid", version=py,
+                              reads=[32, 16] if ok else [], unchanged=late,
+                              methods=(["tool-lookup", "answer-first"] if ok else
+                                       ["tool-lookup"] if fault == "id" else []), claim=ok, final=ok)
+                assert data[py][fmt + "/" + fault] == [node, first, second]
+    print(filename, "12 review handoffs verified")
+
+
 if __name__ == "__main__":
     assert __debug__
     if sys.argv[1:] == ["--device"]:
@@ -68,3 +89,11 @@ if __name__ == "__main__":
     assert device["arch"] == "aarch64" and "Thor" in device["model"]
     check("before.json.gz", False)
     check("after.json.gz", True)
+    review(False)
+    review(True)
+    original = json.loads(gzip.decompress((HERE / "after.json.gz").read_bytes()))
+    recheck = json.loads(gzip.decompress((HERE / "recheck.json.gz").read_bytes()))
+    assert recheck == {sdk: {pair: {k: cases[k] for k in ("empty", "usage")}
+                             for pair, cases in groups.items()}
+                       for sdk, groups in original.items()}
+    print("32 affected handoffs rechecked")

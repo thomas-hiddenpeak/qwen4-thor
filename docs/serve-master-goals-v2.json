@@ -38646,6 +38646,8 @@
           "receipt": "evidence/serve-chat-lookup-errors-20261221/change-validation.json",
           "host_handoffs_per_revision": 112,
           "isolated_recheck": 1,
+          "review_identity_and_end_order": 12,
+          "affected_rechecks": 32,
           "matching_recoveries": 48,
           "conflicts": 16,
           "repeated_service_errors": 16,

@@ -24,3 +24,9 @@
 文件观察使用 inotify 的打开和只读关闭事件。它不能区分不同进程。修复后首轮有一组与仓库检索重叠，Node 转异步 Python 2.8.1 的结构化冲突组在开始时多一次打开和关闭。原结果保留，该区间无效。[单独复验](isolated.json)前后都没有打开资料，除这对事件外其余字段完全一致。另由单元覆盖多次中断、损坏、原子替换失败和旧目录。
 
 在仓库根目录以 `python3 -IB docs/evidence/serve-chat-lookup-errors-20261221/verify.py` 离线核对。现场驱动 [matrix.py](matrix.py) 和 [peer.mjs](peer.mjs) 接受 SDK 路径表及输出文件，按 [isolated.py](isolated.py) 可单独核对重叠项。重新观察时避免其他进程同时读取同一份发行资料。
+
+## 独立评审后的补验
+
+[评审提交](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1186#pullrequestreview-6439716090)有两处遗漏。仅有诊断时，错误模型和无效生成 ID 的首帧可替换历史，使随后正确的查询仍失败。已收用量且回放未增长时，结束后的诊断可能抢先报告为服务错误。现在先核对模型和自动生成 ID，并在接手过程中优先检查结束标记。
+
+[新反例](review.py)由两版 Node 启动，分别由异步 Python 2.8.1 和 3.55.1 接手。覆盖文本和严格 JSON，原键先收到一次错误回放，再查回合法内容。[修正前](review-before.json.gz)有 8 组持续失败、4 组错误分类不符。[修正后](review-after.json.gz)12 组首次查询均为 `lookup_invalid`，原记录不变，随后恢复且各读取一次。原 112 组中受影响的空片段和已收用量共 [32 组](recheck.json.gz)按[原组合重验](recheck.py)，结果一致。
