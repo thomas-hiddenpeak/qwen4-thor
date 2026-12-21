@@ -5,7 +5,7 @@ import unittest
 
 from jsonschema import Draft202012Validator, ValidationError
 from tools.serve_protocol import build_contract, cases
-from tools.serve_protocol.check_contract import Validator, load_validators
+from tools.serve_protocol.check_contract import Validator, load_validators, strict_json
 from tools.serve_protocol.generation_schema import generation_schema
 from tools.serve_protocol.response_tools import validate_stored_request, validate_stored_results
 
@@ -1406,6 +1406,38 @@ class GenerationSchema(unittest.TestCase):
             self.responses(False, tools=[server], tool_choice=overlap)
             self.responses(False, previous_response_id="resp_1", tool_choice=overlap)
         self.responses(False, previous_response_id="resp_1", tool_choice=dict(ref, name=""))
+
+    def test_mcp_directory_preserves_exact_numbers(self):
+        server = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")
+        ref = dict(type="mcp", server_label="docs", name="read")
+        schema = strict_json('{"type":"object","properties":{"n":{"type":"number",'
+                             '"minimum":0.10000000000000001,"maximum":1}}}')
+        entry = dict(name="read", input_schema=schema, annotations=strict_json('{"weight":1}'))
+        listed = dict(type="mcp_list_tools", id="dir", server_label="docs", tools=[entry])
+        self.responses(True, input=[listed], tools=[server], tool_choice=ref)
+        self.responses(False, input=[listed], tools=[server], tool_choice=dict(ref, name="other"))
+        self.assertEqual(schema["properties"]["n"]["minimum"], Decimal("0.10000000000000001"))
+        entry["annotations"]["readOnlyHint"] = Decimal(1)
+        self.responses(False, input=[listed], tools=[server], tool_choice=ref)
+
+    def test_mcp_changed_or_failed_directory_allows_discovery(self):
+        server = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")
+        ref = dict(type="mcp", server_label="docs", name="read")
+        limited = dict(server, allowed_tools=["old"])
+        failed = dict(type="mcp_list_tools", id="dir", server_label="docs", tools=[], error="offline")
+        old = dict(failed, id="old", error=None, tools=[dict(name="old", input_schema={"type": "object"})])
+        update = dict(type="additional_tools", role="developer", tools=[server])
+        for choice in (ref, "required", dict(type="allowed_tools", mode="required", tools=[ref])):
+            self.responses(True, input=[old, failed], tools=[server], tool_choice=choice)
+            self.responses(False, input=[failed], tools=[dict(server, allowed_tools=[])], tool_choice=choice)
+        self.responses(False, input=[failed], tools=[limited], tool_choice=ref)
+        self.responses(False, input=[failed, old], tools=[server], tool_choice=ref)
+        self.responses(False, input=[dict(failed, tools=old["tools"])], tools=[server], tool_choice=ref)
+        self.responses(False, input=[old, update], tools=[server], tool_choice=ref)
+        self.responses(True, input=[old, update], tools=[limited], tool_choice=ref)
+        self.responses(True, input=[old, update], tools=[dict(server, server_url="https://previous.invalid")],
+                       tool_choice=ref)
+        self.responses(False, input=[update, old], tools=[limited], tool_choice=ref)
 
     def test_mcp_expansion_budget_counts_filtered_tools(self):
         tool = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")

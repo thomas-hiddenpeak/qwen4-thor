@@ -38444,6 +38444,9 @@
           "native_preparation_modes": 4,
           "preflight_surfaces": 10,
           "corrected_false_acceptances": 67,
+          "review_cases": 20,
+          "review_fixed_catalog_native_cases": 6,
+          "corrected_review_false_rejections": 9,
           "network_requests": 0,
           "installed": false,
           "whole_task_complete": false

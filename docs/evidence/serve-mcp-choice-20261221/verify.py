@@ -45,6 +45,26 @@ def verify():
             assert sum(flags[key] for key in flags if not expected[key]) == count, label
         print(file, len(expected), "requests, 4 native modes, 10 local surfaces,", count, "false accepts each")
 
+    module = runpy.run_path(str(HERE / 'refresh.py'))
+    extra = list(module['cases']())
+    expected = {key: ok for key, ok, _ in extra}
+    assert len(extra) == len(expected) == 20 and sum(expected.values()) == 9
+    fixed = [(ok, module['raw'](obj)) for k, ok, obj in extra if k.startswith(('minimum-', 'annotations-'))]
+    assert len(fixed) == 6 and read('fixed.jsonl').splitlines() == [raw for _, raw in fixed]
+    plans = read('fixed.txt').splitlines()
+    assert len(plans) == 24
+    for i, (ok, _) in enumerate(fixed):
+        group = plans[4*i:4*i+4]
+        assert len(set(group)) == 1
+        assert group[0] == 'OK' if ok else group[0].startswith('invalid_mcp_binding ')
+    for stage in ('before', 'after'):
+        results = json.loads(read('refresh-' + stage + '.json'))
+        assert results.keys() == channels
+        for values in results.values():
+            assert values.keys() == expected.keys() and all(type(v) is bool for v in values.values())
+            assert values == (dict.fromkeys(expected, False) if stage == 'before' else expected)
+    print("20 review cases, 6 fixed listings x 4 native modes, 9 false rejects corrected per surface")
+
 
 if __name__ == "__main__":
     verify()

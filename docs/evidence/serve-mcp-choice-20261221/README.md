@@ -12,12 +12,20 @@
 
 实际服务还要检查目录来源、账户权限和审批决定。没有提供目录时，预检只拒绝当前声明足以判定的错误。请求依赖未提供的父响应或会话时，服务负责还原原先的声明和目录。这些场景另有[局部测试](../../../tools/serve_protocol/test_generation_schema.py)。
 
+## 首审修订
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1180#pullrequestreview-6439108419)在 `aa9dcf919` 发现两种误拒。[追加 20 条](refresh.py)通过 `strict_json` 读取原文。[首版](refresh-before.json.gz)每入口误拒 9 条，[修订](refresh-after.json.gz)每入口均通过 9 条、拒绝 11 条。上面原有的 117 条修订记录逐字节重放一致。
+
+* [6 条固定目录](fixed.jsonl.gz)的参数或注解含整数或精确小数。[四入口原生准备](fixed.txt.gz)各接受 3 条、拒绝 3 条。本地检查保留精度，不导出回执签名。
+* 另外 14 条检查发现失败、地址或策略变更、声明不变和后续目录替换。依照 [PrepareMcp](../../../src/server/responses_mcp_preparation.cpp) 的新请求分支，目录可能刷新时只根据当前声明确定调用方和过滤条件。旧目录不能用于推断最新的名字和数量。没有在离线探针中模拟发现或授权，实际目录只能由服务确认。
+
 ## 复查
 
-仓库根目录下可用标准库核对记录。最后一行需要项目合同校验环境。
+仓库根目录下可用标准库核对记录。最后两行需要项目合同校验环境。
 
 ```sh
 d=docs/evidence/serve-mcp-choice-20261221
 python3 -IB "$d/verify.py"
 python3 -IB "$d/replay.py" | cmp - <(gzip -dc "$d/after.json.gz")
+python3 -IB "$d/refresh.py" | cmp - <(gzip -dc "$d/refresh-after.json.gz")
 ```

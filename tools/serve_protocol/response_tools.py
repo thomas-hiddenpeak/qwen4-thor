@@ -11,7 +11,7 @@ from tools.serve_protocol.build_contract import compiled_parameters, schema_node
 from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
     ResponseStreamProtocolError, _COMPUTER_TOOLS, _application_id, _computer_declaration,
-    _computer_snapshot, _mcp_directory, _mcp_filter, _short_text, _tool_name,
+    _computer_snapshot, _mcp_filter, _short_text, _tool_name,
     _WEB_SEARCH_TYPES, _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
     _write_item_matches, _write_value_matches,
 )
@@ -128,13 +128,41 @@ def _mcp_declaration(tool, path):
     return label
 
 
-def _mcp_bindings(history, catalog):
-    """Use the latest visible listing. An absent listing needs server discovery."""
-    latest = {}
-    for i, item in enumerate(history):
-        label = item.get("server_label")
-        if item.get("type") == "mcp_list_tools" and isinstance(label, str):
-            latest[label] = (i, item)
+def _mcp_listing(item, index):
+    # Selection only needs names and hints. Do not serialize SDK receipt
+    # signatures here. strict_json preserves exact numbers as Decimal.
+    tools, error = item.get("tools"), item.get("error")
+    path = ["input", index, "tools"]
+    if (not isinstance(tools, list) or len(tools) > 256
+            or (error is not None and (not isinstance(error, str) or tools))):
+        raise ValidationError("invalid MCP listing", path=path)
+    names = {}
+    for i, tool in enumerate(tools):
+        if not isinstance(tool, dict):
+            raise ValidationError("expected MCP tool", path=path + [i])
+        name, schema = tool.get("name"), tool.get("input_schema")
+        description, hints = tool.get("description"), tool.get("annotations")
+        if (not _short_text(name, 256) or name in names
+                or not isinstance(schema, dict) or schema.get("type") != "object"
+                or (description is not None and not isinstance(description, str))
+                or (hints is not None and not isinstance(hints, dict))):
+            raise ValidationError("invalid MCP tool", path=path + [i])
+        hints = hints or {}
+        for key in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+            if key in hints and not isinstance(hints[key], bool):
+                raise ValidationError("expected boolean", path=path + [i, "annotations", key])
+        names[name] = hints.get("readOnlyHint", False)
+    return names
+
+
+def _mcp_policy(tool):
+    # PrepareMcp may refresh a catalog when its target or SamePolicy changes.
+    return tuple(tool.get(k) for k in ("server_url", "connector_id", "tunnel_id",
+                                       "allowed_tools", "allowed_callers", "require_approval"))
+
+
+def _mcp_bindings(latest, catalog):
+    """Use the latest visible listing only while its declaration still applies."""
     bindings = {}
     expanded = sum(tool.get("type") != "mcp" for tool, _ in catalog.values())
     for tool, path in catalog.values():
@@ -146,17 +174,15 @@ def _mcp_bindings(history, catalog):
         permitted = allowed.get("tool_names") if isinstance(allowed, dict) else allowed
         names = set() if permitted == [] else None
         if label in latest:
-            i, item = latest[label]
-            try:
-                _, entries = _mcp_directory(item, None)
-            except ResponseStreamProtocolError as error:
-                raise ValidationError(str(error), path=["input", i, "tools"]) from None
-            names = {name for name, hint, _ in entries if matches(name, hint)}
-            # Include indirect tools before caller filtering. A server with
-            # no listing has no locally provable minimum expansion.
-            expanded += len(names)
-            if expanded > 128:
-                raise ValidationError("more than 128 expanded tools", path=path)
+            i, item, previous = latest[label]
+            entries = _mcp_listing(item, i)
+            if item.get("error") is None and previous is not None and _mcp_policy(previous) == _mcp_policy(tool):
+                names = {name for name, hint in entries.items() if matches(name, hint)}
+                # Count indirect tools too. A failed or stale listing has
+                # no locally provable minimum expansion on a new request.
+                expanded += len(names)
+                if expanded > 128:
+                    raise ValidationError("more than 128 expanded tools", path=path)
         bindings[label] = (matches, names)
     return bindings
 
@@ -930,13 +956,19 @@ def _pair_outputs(validator, items, bindings):
                                   path=["input", i, "arguments"])
 
 
-def _history(items, catalog, resolved, bindings, discovery):
+def _history(items, catalog, resolved, bindings, discovery, listings):
     """Apply completed searches and developer declarations in input order."""
     seen, pending = set(), set()
     servers = activations = 0
     complete = True
     for i, item in enumerate(items):
         kind = item.get("type")
+        if resolved and kind == "mcp_list_tools":
+            label = item.get("server_label")
+            if isinstance(label, str):
+                slot = catalog.get((None, ("mcp", label)))
+                listings[label] = (i, item, slot[0] if slot else None)
+            continue
         if resolved and kind == "function_call" and item.get("id") is None:
             # A later declaration can replace this slot while an async call
             # is still pending. Pin its schema before updating the catalog.
@@ -1029,12 +1061,12 @@ def response_tools(validator, enabled, request, schema):
     discovery = check if _discovery(tools, history) else None
     try:
         catalog, complete = _catalog(tools, ["tools"], initial=True, discovery=discovery)
-        bindings = {}
-        complete &= _history(history, catalog, resolved, bindings, discovery)
+        bindings, listings = {}, {}
+        complete &= _history(history, catalog, resolved, bindings, discovery, listings)
         _computer_history(history, resolved=resolved)
         if resolved:
             _pair_outputs(validator, history, bindings)
-            mcp = _mcp_bindings(history, catalog)
+            mcp = _mcp_bindings(listings, catalog)
     except ValidationError as error:
         yield error
         return
