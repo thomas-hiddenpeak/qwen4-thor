@@ -725,12 +725,19 @@ export function exactInteger(token) {
 }
 
 /** Count initial input once, before SDK decoding can discard duplicate or rounded fields. */
-export async function countResponseInputTokens(client, request, {beta = false, signal} = {}) {
-  if (!record(request) || typeof beta !== 'boolean') {
-    throw new TypeError('Expected an input token request and boolean beta selector');
+export async function countResponseInputTokens(client, request, options = {}) {
+  if (!record(request) || !record(options) ||
+      Object.keys(options).some(key => !['beta', 'multiAgent', 'signal'].includes(key))) {
+    throw new TypeError('Expected an input token request and selector options');
+  }
+  const {beta = false, multiAgent = false, signal} = options;
+  if (typeof beta !== 'boolean' || typeof multiAgent !== 'boolean') {
+    throw new TypeError('Expected boolean beta and multiAgent selectors');
   }
   const path = '/responses/input_tokens' + (beta ? '?beta=true' : '');
-  const wire = await singleWriteClient(client).post(path, {body:request, signal}).asResponse();
+  const send = {body:request, signal};
+  if (multiAgent) send.headers = {'OpenAI-Beta':'responses_multi_agent=v1'};
+  const wire = await singleWriteClient(client).post(path, send).asResponse();
   const value = await parseObject(wire);
   if (Object.keys(value).length !== 2 || !Object.hasOwn(value, 'object') || value.object !== 'response.input_tokens' ||
       !Object.hasOwn(value, 'input_tokens') || !count(value.input_tokens)) {

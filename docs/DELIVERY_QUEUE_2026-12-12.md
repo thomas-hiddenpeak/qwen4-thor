@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对 Responses 计数与压缩中断后的处理 | A08、A12、Q01。对照普通与 beta 两种选择器、SDK 单次发送助手、请求错误和响应丢失。核对是否有查询误发或错误重试，保留无法恢复的原结果。异常时使用原单次副本并手工核对，保护已签发版本 | L1，约 15 至 30 分钟。若涉及服务状态或推理另按 L2 |
+| 检查未来服务包的压缩客户端文件 | A12、Q02。按实际打包规则在临时目录取出文件，确认 Python 与 Node 的单次发送和窗口读取依赖是否齐全，旧清单保持按原身份核验。回退时继续取完整源码 | 清单与客户端 L1，约 20 至 35 分钟。服务状态或恢复机制变化单独按 L2，双包登记留给 L3 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -159,7 +159,8 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [多提示补全](evidence/serve-completions-result-20261221/README.md)按原始提示与 `n` 核对 JSON 和 SSE。回退到 `9f7e54360` 时须手工核对所有选择、结束帧和所需的用量，不自动重发。
 [Decisions 复核登记记录](evidence/serve-decision-results-20261221/README.md)须分别核对问题、答案与项目事实。回退到 `8277a41e1` 后由调用方手工核对。拒答和断线均不能当作否定答案。
 [批量向量和审核](evidence/serve-batch-results-wire-20261221/README.md)按原输入核对完整结果。回退到 `d501bff8a` 时须自行校验项数、位置和内容。两项均无原结果回执。
-[输入计数和压缩](evidence/serve-input-count-wire-20261220/README.md)的普通与 beta 请求各只发送一次。回退到 `0d7fff592` 时须自行核对原始计数，Node 压缩仍在发送前用一次性副本保护。两条路径均无法查回原结果。
+[计数和压缩的两项选择器](evidence/serve-compute-selectors-20261221/README.md)按原记录分别设置。Node 的 `compactWindow` 只发一次并核对原文。
+回退到 `0e6c6f950` 时，多代理历史须用单次副本发通用 POST，显式携带多代理头，另核原文。断线后两种计算均无法查回原结果。
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。
 [会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)保留全部已处理 ID。退回 `2311af8d0` 时人工核对重现条目和已失效的游标。
 [ChatKit 取消后查询](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)已完成[源码 L2](evidence/serve-chatkit-session-status-20261220/README.md)。rev794 双包和回退到 `4be9502ba` 后仍须保留未决操作。
@@ -182,7 +183,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [容器集合查询](evidence/serve-container-observation-20261220/README.md)已完成源码 L1。按已知 ID 查询不会续期，未找到不能证明删除。回退到 `c00210e99` 后手工翻页。
 [容器闲置期限](evidence/serve-container-expiry-20261220/README.md)已完成源码 L2。使用 rev794 或退回 `0a0cde358` 时，创建前先查整分钟与存储上限。下次综合发行复查旧工作区的续期和租户隔离。
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
-[单次发送指南](evidence/serve-beta-delete-retry-20261221/guide.csv)保留 540 组离线和 20 组上传完成或取消的夹具观测，增加 12 组 beta 删除实机观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
+[单次发送指南](evidence/serve-compute-selectors-20261221/guide.csv)保留 540 组离线和 20 组上传完成或取消的夹具观测，增加 12 组 beta 删除实机观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
 **交接客户端**　用 `python3 -IB tools/ci/serve_handoff.py --check` 查看两版摘要和说明。按[取包与核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)确认实物。
 在途任务保留签发版本。按[旧包摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)复核当时的限制。项目查询和单次写入助手另取同一提交的源码。
@@ -208,7 +209,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 | 查回已有文件或网页检索结果 | 向[独立读取器](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)传入初始工具和原输入。按原位置核对声明，再按可见历史核对结果限制。退回到 `180773aa8869` 时由应用核对。[六版 SDK 对照](evidence/serve-search-declarations-20261220/README.md)仅覆盖回包，实际访问范围另查服务记录 |
 | 两轮查询真实项目资料 | [Chat](evidence/serve-chat-project-async-20261220/README.md) 与 [Responses](evidence/serve-project-async-20261220/README.md)分别使用同一提交的完整源码和配套读取器。同步、异步 Python 与 Node 可在同一接口内接续，保持路径、入口、身份和回答格式。Node 需本地 Python 3。回退由同步 Python 接手 |
 | 处理项目查询失败 | 按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)先区分未决、拒答、内容不符和服务错误。[六版 SDK 记录](evidence/serve-project-error-codes-20261220/README.md)已核对。退回 `d91764dde` 时保留目录，按原回包对账，旧提示不能区分全部情况 |
-| 压缩后回填工具结果 | Node 用[新包示例](SERVE_ACCESS.md#node-读取压缩窗口)。Python 新请求用[同提交的四个文件](evidence/serve-python-compact-wire-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包仅含其中的 `stream_client.py` |
+| 压缩后回填工具结果 | Node 新请求用[同提交的源码助手](SERVE_ACCESS.md#按原选择器计数和压缩)。已有待处理请求用[窗口读取器](SERVE_ACCESS.md#node-读取压缩窗口)。Python 新请求用[同提交的四个文件](evidence/serve-python-compact-wire-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包仅含其中的 `stream_client.py` |
 | 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |
 | 已验源码，设备尚未更新 | [历史媒体与工具组合、工作区归约和 Batch](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本轮协作与接续)以及[存储、资源与写入保护](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本组交付与下一次发行)按对应依赖部署。不要把主线源码的验收当作 rev794 的保证 |
 

@@ -177,8 +177,15 @@ test('input counts select one endpoint before sending the original body', async 
   for (const [request, beta] of [[null,false], [[],false], [{},1], [{},'false']]) {
     await assert.rejects(countResponseInputTokens(client, request, {beta}), TypeError);
   }
+  for (const options of [{multiAgent:1}, {multiAgent:null}, {multi_agent:true}, {headers:{}}, []]) {
+    await assert.rejects(countResponseInputTokens(client, {}, options), TypeError);
+  }
   assert.equal(await countResponseInputTokens(client, {}, {beta:true, signal}), 0);
-  assert.deepEqual(sent, [['/responses/input_tokens?beta=true', {body:{}, signal}]]);
+  assert.equal(await countResponseInputTokens(client, {}, {multiAgent:true, signal}), 0);
+  assert.deepEqual(sent, [
+    ['/responses/input_tokens?beta=true', {body:{}, signal}],
+    ['/responses/input_tokens', {body:{}, signal, headers:{'OpenAI-Beta':'responses_multi_agent=v1'}}],
+  ]);
 });
 
 test('input counts reject lossy integers and require the exact response envelope', async () => {

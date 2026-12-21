@@ -13,7 +13,7 @@ from tools.serve_audit.creation_recovery_matrix import EVIDENCE, bound_record
 class SingleAttemptGuideTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = guide.build(table=guide.sdk.recovery.CURRENT_TABLE)
+        cls.rows = guide.current()
         with (EVIDENCE / guide.sdk.recovery.CURRENT_TABLE / 'sdk.csv').open(newline='') as src:
             cls.index = list(csv.DictReader(src))
         inputs = guide.sdk.inputs()
@@ -86,9 +86,8 @@ class SingleAttemptGuideTests(unittest.TestCase):
         direct = set(guide.COMPUTE) | cancellations | {guide.DELETE,search} | unconfirmed
         self.assertEqual(Counter(row['target'] for row in selected),
                          {target:6 for target in direct})
-        self.assertEqual(sum(row['direct_checks'] for row in selected), 1080)
-        self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {
-            'send_and_check_once':116, 'protect_first_send_then_read_pending':4})
+        self.assertEqual(sum(row['direct_checks'] for row in selected), 1296)
+        self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {'send_and_check_once':120})
         for row in self.rows:
             self.assertNotIn('direct_reader', row)
             self.assertIn(row['target'], direct)
@@ -102,20 +101,29 @@ class SingleAttemptGuideTests(unittest.TestCase):
             self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
                               row['direct_delivery']), (action,'no','no','source_checkout'))
             self.assertTrue(row['direct_source'])
-            pending = row['sdk'].startswith('node-') and '/responses/compact' in row['target']
-            self.assertEqual(row['direct_phase'],
-                             'protect_first_send_then_read_pending' if pending else 'send_and_check_once')
+            compute = row['target'].startswith(('/v1/responses/compact', '/v1/responses/input_tokens'))
+            self.assertEqual(row['direct_source'] == guide.COMPUTE_SELECTORS, compute)
+            factor = 2 if compute else 1
             if row['sdk'].startswith('python-'):
                 sync, async_ = row['direct_first_send'].split()
                 self.assertEqual(sync+'_async', async_)
                 self.assertIn('.py:', sync)
-                self.assertEqual(row['direct_checks'], 6 if row['sdk']=='python-2.8.1' else 12)
+                self.assertEqual(row['direct_checks'], factor * (6 if row['sdk']=='python-2.8.1' else 12))
             else:
                 self.assertIn('.mjs:', row['direct_first_send'])
-                self.assertEqual(row['direct_checks'], 6)
+                self.assertEqual(row['direct_checks'], factor * 6)
                 if '/responses/compact' in row['target']:
-                    self.assertIn('singleWriteClient', row['direct_first_send'])
-                    self.assertIn('readCompactWindow', row['direct_first_send'])
+                    self.assertEqual(row['direct_first_send'], 'tools/serve_responses/compact_client.mjs:compactWindow')
+
+    def test_compaction_requires_both_header_variants_on_the_same_route(self):
+        row, = guide.select(self.rows, path='/responses/compact?beta=true', sdk='node-7.47.0')
+        stage = guide.COMPUTE_SELECTORS
+        capture = bound_record(EVIDENCE, stage, 'observed.json.gz')[row['sdk']]
+        for name, at, replacement in [('original', 4, None), ('partial', 2, []), ('disconnect', 3, '1')]:
+            altered = deepcopy(capture)
+            altered['node']['workload/agent/beta/compact/'+name]['trace'][0][at] = replacement
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                guide.with_direct_results([dict(row)], {stage: {row['sdk']: altered}}, selectors=True)
 
     def test_unconfirmed_writes_bind_the_first_call_only(self):
         records = bound_record(EVIDENCE, guide.GRANTS, 'observed.json.gz')

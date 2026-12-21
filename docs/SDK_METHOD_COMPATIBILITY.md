@@ -464,12 +464,12 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**首次发送前**，按[查询结果](evidence/serve-beta-delete-retry-20261221/guide.csv)中的 `direct_first_send` 和
+**首次发送前**，按[查询结果](evidence/serve-compute-selectors-20261221/guide.csv)中的 `direct_first_send` 和
 `direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
 
-* `send_and_check_once` 按表中 `method` 发起一次 POST 或 DELETE 并检查结果。只用于首次调用。Python 同步和异步二选一。
-* `protect_first_send_then_read_pending` 仅限 Node 压缩。发送前用 `singleWriteClient` 取得副本，
-  用副本发起唯一一次请求，再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。
+当前表中的 `send_and_check_once` 按 `method` 发起一次 POST 或 DELETE 并检查结果。只用于首次调用。Python 同步和异步二选一。
+Node 新请求可用 [`compactWindow`](SERVE_ACCESS.md#按原选择器计数和压缩) 完成发送与检查。
+如果已发起压缩请求，将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)，不要再次发送。
 
 表中 20 个方法均有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
@@ -2329,6 +2329,11 @@ Node 6.34.0 和 7.47.0 的 `CompactedResponse.output` 不能表达保留的用�
 [两版对照](evidence/serve-node-compact-tools-20261220/README.md)在内存中核对窗口和续接正文。
 新示例在压缩和续答前分别使用 `singleWriteClient`，避免工作负载身份收到 401 后自动重发。
 读取器没有重发权限，也不会替待定工具作执行决定。
+
+计数和压缩可分别选择 beta 查询和多代理头。Python 使用 `beta`、`multi_agent`，Node 使用 `beta`、`multiAgent`。
+两个选项默认均为假。含代理署名的历史按原设置指定，不能用请求体的 `multi_agent` 字段代替。
+Node 新请求用同一提交的 `compact_client.mjs`、`write_client.mjs` 和 `stream_client.mjs` 及配套声明。
+[调用方式](SERVE_ACCESS.md#按原选择器计数和压缩) · [六版 SDK 传输对照](evidence/serve-compute-selectors-20261221/README.md)
 
 普通和 beta 的输入计数可用 `count_response_input_tokens`、`count_response_input_tokens_async`
 或 `countResponseInputTokens` 从原始回包核对。SDK 解码后的值无法区分重复字段和近似整数。

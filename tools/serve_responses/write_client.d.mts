@@ -7,7 +7,7 @@ export declare function singleWriteClient<T extends {withOptions(...args: never[
 export declare function countResponseInputTokens<T extends object>(
   client: {withOptions(...args: never[]): unknown},
   request: T extends readonly unknown[] ? never : T,
-  options?: {beta?: boolean; signal?: AbortSignal},
+  options?: {beta?: boolean; multiAgent?: boolean; signal?: AbortSignal},
 ): Promise<number>;
 
 type ResultOptions = {expectedModel?: string; signal?: AbortSignal};

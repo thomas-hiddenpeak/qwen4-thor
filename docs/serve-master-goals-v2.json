@@ -40355,6 +40355,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_compute_selectors": {
+          "level": 1,
+          "issue": 1207,
+          "source_base": "0e6c6f950215dce576cdd33e2697f7ab6a11a499",
+          "evidence": "evidence/serve-compute-selectors-20261221/README.md",
+          "receipt": "evidence/serve-compute-selectors-20261221/change-validation.json",
+          "guide": "evidence/serve-compute-selectors-20261221/guide.csv",
+          "helpers": "evidence/serve-compute-selectors-20261221/helpers.json",
+          "delivery": "full_source",
+          "sdk_versions": 6,
+          "old_selector_controls": 64,
+          "offline_transmissions": 2520,
+          "changed_guide_rows": 24,
+          "changed_recovery_rows": 0,
+          "service_changes": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_beta_delete_retry": {
           "level": 2,
           "issue": 1205,

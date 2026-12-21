@@ -1316,12 +1316,16 @@ async def create_decision_async(client, request: dict) -> dict:
     return _decision_reply(await _result_request(client, '/decisions', request), plan)
 
 
-def _input_tokens_request(client, request, beta):
-    if not isinstance(request, dict) or type(beta) is not bool:
-        raise ValueError('Expected an input token request and boolean beta selector')
-    path = '/responses/input_tokens' + ('?beta=true' if beta else '')
+def _compute_request(client, operation, request, beta, multi_agent):
+    if (operation not in ('input_tokens', 'compact') or not isinstance(request, dict)
+            or type(beta) is not bool or type(multi_agent) is not bool):
+        raise ValueError('Expected a Responses request and boolean beta and multi_agent selectors')
+    path = '/responses/' + operation + ('?beta=true' if beta else '')
+    headers = {'X-Stainless-Raw-Response': 'true'}
+    if multi_agent:
+        headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
     return single_write_client(client).post(
-        path, cast_to=object, body=request, options={'headers': {'X-Stainless-Raw-Response': 'true'}})
+        path, cast_to=object, body=request, options={'headers': headers})
 
 
 def _input_tokens(result):
@@ -1332,14 +1336,16 @@ def _input_tokens(result):
     return value['input_tokens']
 
 
-def count_response_input_tokens(client, request: dict, *, beta: bool = False) -> int:
+def count_response_input_tokens(client, request: dict, *, beta: bool = False,
+                                multi_agent: bool = False) -> int:
     """Count the initial input once. Only a complete, exact q4t reply yields a budget."""
-    return _input_tokens(_input_tokens_request(client, request, beta))
+    return _input_tokens(_compute_request(client, 'input_tokens', request, beta, multi_agent))
 
 
-async def count_response_input_tokens_async(client, request: dict, *, beta: bool = False) -> int:
+async def count_response_input_tokens_async(client, request: dict, *, beta: bool = False,
+                                            multi_agent: bool = False) -> int:
     """Asynchronous counterpart for AsyncOpenAI."""
-    return _input_tokens(await _input_tokens_request(client, request, beta))
+    return _input_tokens(await _compute_request(client, 'input_tokens', request, beta, multi_agent))
 
 
 def _chatkit_identity(session_id, expires_at):

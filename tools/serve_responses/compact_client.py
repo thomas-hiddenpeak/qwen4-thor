@@ -437,13 +437,9 @@ def _compact_helpers():
     return _sibling("stream_client"), _sibling("write_client")
 
 
-def _compact_request(client, request, beta):
-    if type(beta) is not bool or not isinstance(request, dict):
-        raise ValueError("Expected a compact request and boolean beta selector")
-    path = "/responses/compact" + ("?beta=true" if beta else "")
+def _compact_request(client, request, beta, multi_agent):
     _, writer = _compact_helpers()
-    return writer.single_write_client(client).post(
-        path, cast_to=object, body=request, options={"headers": {"X-Stainless-Raw-Response": "true"}})
+    return writer._compute_request(client, "compact", request, beta, multi_agent)
 
 
 def _wire_values(value):
@@ -602,14 +598,16 @@ def _compact_reply(response):
     return window
 
 
-def compact_window(client, request: dict, *, beta: bool = False) -> CompactWindow:
+def compact_window(client, request: dict, *, beta: bool = False,
+                   multi_agent: bool = False) -> CompactWindow:
     """Submit one compact request and check its raw reply. Never submit a continuation."""
-    return _compact_reply(_compact_request(client, request, beta))
+    return _compact_reply(_compact_request(client, request, beta, multi_agent))
 
 
-async def compact_window_async(client, request: dict, *, beta: bool = False) -> CompactWindow:
+async def compact_window_async(client, request: dict, *, beta: bool = False,
+                               multi_agent: bool = False) -> CompactWindow:
     """Asynchronous counterpart of compact_window for AsyncOpenAI."""
-    return _compact_reply(await _compact_request(client, request, beta))
+    return _compact_reply(await _compact_request(client, request, beta, multi_agent))
 
 
 _arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent
