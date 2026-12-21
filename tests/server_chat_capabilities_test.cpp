@@ -160,11 +160,17 @@ Q4T_TEST(chat_capabilities_native_file_search_conditions_and_output_types) {
                 !shell->GetBool("automatic_execution", true) &&
                 environments->array.size() == 1);
     }
+    const auto* computer = response->Find("computer");
+    Q4T_CHECK(computer && computer->GetString("executor") == "client" &&
+              !computer->GetBool("automatic_execution", true) &&
+              computer->GetString("result_item") == "computer_call_output" &&
+              computer->GetArray("variants")->array.size() == 2);
     const auto* items = response->GetArray("output_items");
     constexpr const char* expected[] = {
         "message",          "reasoning",
         "function_call",    "custom_tool_call",
         "local_shell_call", "apply_patch_call",
+        "computer_call",
         "shell_call",       "compaction",
         "file_search_call", "web_search_call",
         "tool_search_call", "tool_search_output",

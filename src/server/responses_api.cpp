@@ -352,6 +352,10 @@ struct HostedProgress {
       Set(&Field(initial, "action"), "commands", Array());
     } else if (kind == "shell_call_output") {
       Set(&initial, "output", Array());
+    } else if (kind == "computer_call") {
+      Remove(&initial, "action");
+      Remove(&initial, "actions");
+      Set(&initial, "pending_safety_checks", Array());
     } else if (kind == "local_shell_call") {
       Set(&initial, "action",
           Object({{"type", String("exec")},

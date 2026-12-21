@@ -26,6 +26,7 @@
 #include "q4t/trace/sha256.h"
 #include "native_shell.h"
 #include "q4t/server/shell_network.h"
+#include "responses_computer.h"
 #include "responses_json.h"
 
 namespace q4t::server {
@@ -121,7 +122,8 @@ Status ItemMetadata(const Json& item, std::string_view path,
                     ChatPlanError* error) {
   // These variants have their own status/nullable contract in the SDK graph.
   const auto kind = item.GetString("type");
-  if (kind == "apply_patch_call" || kind == "apply_patch_call_output" ||
+  if (kind == "computer_call" || kind == "computer_call_output" ||
+      kind == "apply_patch_call" || kind == "apply_patch_call_output" ||
       kind == "shell_call" || kind == "shell_call_output") {
     if (Nonnull(item, "id") &&
         (item.GetString("id").empty() || item.GetString("id").size() > 256))
@@ -308,9 +310,13 @@ Status Parts(const Json& value, const std::string& role, std::string_view path,
   return {};
 }
 
+bool PrivateToolName(std::string_view name) {
+  return name.starts_with("q4t_ns_") || name.starts_with("q4t_builtin_");
+}
+
 Status ToolSelection(const Json& original, Json* choice, std::string_view path,
                      const std::vector<ResponsesToolIdentity>& identities,
-                     ChatPlanError* error) {
+                     ChatPlanError* error, bool public_selector = false) {
   if (original.IsString()) {
     if (original.str != "none" && original.str != "auto" &&
         original.str != "required")
@@ -347,6 +353,11 @@ Status ToolSelection(const Json& original, Json* choice, std::string_view path,
         selected = &identity;
       }
     }
+    // Public declarations may themselves use reserved spellings. Only a
+    // resolved declaration may select one before adapter expansion.
+    if (!selected && public_selector && PrivateToolName(name))
+      return Invalid(error, std::string(path) + ".name",
+                     "Unknown public tool selector");
     if (selected) name = selected->model_name;
     *choice = Object({{"type", String(type)},
                       {type, Object({{"name", String(std::move(name))}})}});
@@ -371,7 +382,7 @@ Status ToolSelection(const Json& original, Json* choice, std::string_view path,
     status =
         ToolSelection(item, &converted,
                       std::string(path) + ".tools[" + std::to_string(i) + ']',
-                      identities, error);
+                      identities, error, public_selector);
     if (!status) return status;
     items.array.push_back(std::move(converted));
   }
@@ -388,7 +399,8 @@ Status MapNamespaceChoice(const Json& original,
                           std::string_view path = "tool_choice") {
   *mapped = original;
   const auto type = original.GetString("type");
-  if (type == "local_shell" || type == "apply_patch" || type == "shell") {
+  if (IsComputerTool(type) || type == "local_shell" ||
+      type == "apply_patch" || type == "shell") {
     auto status = InputFields(original, {"type"}, &error->param, path);
     if (!status) return status;
     const auto found = std::ranges::find_if(identities, [&](const auto& tool) {
@@ -401,7 +413,8 @@ Status MapNamespaceChoice(const Json& original,
         {{"type", String("function")}, {"name", String(found->model_name)}});
   } else if (type == "function" || type == "custom") {
     Json selected;
-    auto status = ToolSelection(original, &selected, path, identities, error);
+    auto status = ToolSelection(original, &selected, path, identities, error,
+                                /*public_selector=*/true);
     if (!status) return status;
     Set(mapped, "name", *selected.Find(type)->Find("name"));
   } else if (type == "allowed_tools") {
@@ -498,9 +511,7 @@ std::string ResponsesToolModelName(std::string_view name_space,
                                    std::string_view name,
                                    std::string_view type) {
   constexpr std::string_view prefix = "q4t_ns_";
-  if (name_space.empty() && !name.starts_with(prefix) &&
-      !name.starts_with("q4t_builtin_"))
-    return std::string(name);
+  if (name_space.empty() && !PrivateToolName(name)) return std::string(name);
   const auto key =
       OutputJson(Array({String(std::string(name_space)),
                         String(std::string(name)), String(std::string(type))}));
@@ -548,6 +559,14 @@ Status PlanResponsesToolIdentities(
                              ResponsesToolAllows(tool, "direct"),
                              ResponsesToolAllows(tool, "programmatic")});
       return {};
+    }
+    if (IsComputerTool(type)) {
+      if (!model_names.insert(kComputerToolName).second)
+        return Invalid(error, path, "Duplicate computer tool");
+      ResponsesToolIdentity identity{type, type, "", kComputerToolName, path};
+      auto status = PlanComputerTool(tool, &identity, error);
+      if (status) identities->push_back(std::move(identity));
+      return status;
     }
     if (type == "local_shell") {
       auto status = InputFields(tool, {"type"}, &error->param, path);
@@ -698,6 +717,7 @@ Status NormalizeResponsesInput(const io::Json& request,
   size_t activation = 0;
   std::deque<std::string> server_searches;
   LocalShellHistory local_shell;
+  std::unordered_map<std::string, const Json*> computers;
   std::unordered_map<std::string, std::string> client_result_types;
 
   Json assistant =
@@ -1359,6 +1379,50 @@ Status NormalizeResponsesInput(const io::Json& request,
                                      {"content", String(OutputJson(outcome))}}),
                              path);
       }
+    } else if (type == "computer_call") {
+      if (results.size() > automatic_returns) {
+        status = flush();
+        if (!status) return status;
+      }
+      status = CheckComputerCall(item, path, error);
+      if (!status) return status;
+      const auto id = item.GetString("call_id");
+      if (!call_ids.insert(id).second)
+        return Invalid(error, path + ".call_id", "Duplicate computer call ID");
+      computers.emplace(id, &item);
+      if (assistant_path.empty()) assistant_path = path;
+      const auto field = item.Has("actions") ? "actions" : "action";
+      auto arguments = Object({{field, *item.Find(field)}});
+      auto function = Object({{"name", String(kComputerToolName)},
+                              {"arguments", String(OutputJson(arguments))}});
+      add_call(Object({{"id", String(id)},
+                       {"type", String("function")},
+                       {"function", std::move(function)}}));
+    } else if (type == "computer_call_output") {
+      const auto id = item.GetString("call_id");
+      const auto found = computers.find(id);
+      if (found == computers.end() || !returned.insert(id).second)
+        return Invalid(error, path + ".call_id",
+                       "Orphan or duplicate computer result");
+      status = CheckComputerResult(*found->second, item, path, error);
+      if (!status) return status;
+      // Keep the public screenshot and its binding intact. Only the model
+      // prompt uses an image content part.
+      auto image = *item.Find("output");
+      Set(&image, "type", String("input_image"));
+      Json content;
+      const auto at = path + ".output";
+      status = Parts(Array({std::move(image)}), "tool", at, &content, error,
+                     preparing_files, prepared_file_media);
+      if (!status) {
+        if (error->param.starts_with(at + "[0]"))
+          error->param.erase(at.size(), 3);
+        return status;
+      }
+      results.emplace_back(Object({{"role", String("tool")},
+                                   {"tool_call_id", String(id)},
+                                   {"content", std::move(content)}}),
+                           path);
     } else if (type == "local_shell_call" ||
                type == "local_shell_call_output") {
       if (item.GetString("status", "completed") != "completed")
@@ -1568,6 +1632,7 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
       return;
     case Kind::kToolCall:
     case Kind::kToolOutput:
+    case Kind::kComputerOutput:
     case Kind::kProgramOutput:
     case Kind::kMessage:
     case Kind::kReference:
@@ -1576,6 +1641,9 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
   auto path = "input[" + std::to_string(origin.index) + "]";
   if (origin.kind != Kind::kReference) {
     auto suffix = param->substr(end + 1);
+    if (origin.kind == Kind::kComputerOutput &&
+        (suffix == ".content" || suffix.starts_with(".content[")))
+      suffix = ".output";
     // A program publishes one encoded result string, including for media.
     if (origin.kind == Kind::kProgramOutput &&
         (suffix == ".content" || suffix.starts_with(".content[") ||
@@ -1750,6 +1818,12 @@ Status NormalizeResponsesCallableTools(const io::Json& request, io::Json* tools,
         if (!ResponsesToolAllows(definition, "direct"))
           program_only.insert(type == "shell" ? kShellToolName
                                               : kApplyPatchToolName);
+        continue;
+      }
+      if (IsComputerTool(type)) {
+        tools->array.push_back(Object({{"type", String("function")},
+                                       {"function", ComputerFunction(definition)}}));
+        model_paths.push_back(at);
         continue;
       }
       if (type == "local_shell") {

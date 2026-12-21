@@ -1,0 +1,4 @@
+{"input":"lookup","tools":[{"type":"local_shell"}],"tool_choice":{"type":"local_shell"}}
+{"input":"lookup","tools":[{"type":"computer"}],"tool_choice":{"type":"computer"}}
+{"input":"lookup","tools":[{"type":"computer_use_preview","display_width":800,"display_height":600,"environment":"browser"}],"tool_choice":{"type":"computer_use_preview"}}
+{"input":[{"type":"computer_call","call_id":"c","id":"cu","status":"completed","pending_safety_checks":[],"actions":[{"type":"screenshot"}]},{"type":"computer_call_output","call_id":"c","output":{"type":"computer_screenshot","file_id":"file_1"}}]}

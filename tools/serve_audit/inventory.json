@@ -921,22 +921,8 @@
       ]
     },
     "GET /v1/responses/{response_id}": {
-      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。",
-      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。",
-      "evidence": [
-        "docs/SERVE_RESPONSES_2026-11-08.md",
-        "docs/evidence/serve-responses-background-http-20261109/README.md",
-        "tests/server_responses_jobs_test.cpp",
-        "tests/server_responses_api_test.cpp",
-        "tools/serve_recovery/test_native_ingress.py",
-        "docs/evidence/serve-responses-recovery-20261109/README.md",
-        "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
-      ]
-    },
-    "GET /v1/responses/{response_id}/input_items": {
-      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 按提交原序读取 MCP 提案、审批和函数结果。",
-      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 模型输入中重新排列的工具结果不改变公开历史。",
+      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 已存计算机动作支持按原序号续读。",
+      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 计算机工具需新版源码。rev794 尚未包含。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -946,7 +932,25 @@
         "docs/evidence/serve-responses-recovery-20261109/README.md",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md"
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
+      ]
+    },
+    "GET /v1/responses/{response_id}/input_items": {
+      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 按提交原序读取 MCP 提案、审批和函数结果。 截图地址通过 computer_call_output.output.image_url 选取。",
+      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 模型输入中重新排列的工具结果不改变公开历史。 计算机工具需新版源码。rev794 尚未包含。",
+      "evidence": [
+        "docs/SERVE_RESPONSES_2026-11-08.md",
+        "docs/evidence/serve-responses-background-http-20261109/README.md",
+        "tests/server_responses_jobs_test.cpp",
+        "tests/server_responses_api_test.cpp",
+        "tools/serve_recovery/test_native_ingress.py",
+        "docs/evidence/serve-responses-recovery-20261109/README.md",
+        "docs/evidence/serve-retention-delivery-20261110/README.md",
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
       ]
     },
     "POST /v1/chat/completions": {
@@ -1077,8 +1081,8 @@
       ]
     },
     "POST /v1/responses": {
-      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。",
+      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。 原生 computer 与 computer_use_preview 仅向客户端提议动作，截图回填核对调用和确认。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -1098,7 +1102,9 @@
         "docs/evidence/serve-response-result-binding-20261214/README.md",
         "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
         "tests/server_responses_input_test.cpp",
-        "tests/server_responses_mcp_state_test.cpp"
+        "tests/server_responses_mcp_state_test.cpp",
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
       ]
     },
     "POST /v1/responses/compact": {
@@ -1127,8 +1133,8 @@
       ]
     },
     "POST /v1/responses/input_tokens": {
-      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。 与创建共用同步结果及 MCP 记录的模型输入投影。",
-      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 本轮核对共用投影，未另测计数端点。",
+      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。 与创建共用同步结果及 MCP 记录的模型输入投影。 计算机声明和截图共用实际渲染路径。",
+      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 计算机工具需新版源码。rev794 尚未包含。",
       "evidence": [
         "include/q4t/server/application_routes.h",
         "src/server/chat_input_tokens.cpp",
@@ -1141,7 +1147,9 @@
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "docs/evidence/serve-response-result-binding-20261214/README.md",
         "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
-        "tests/server_responses_input_test.cpp"
+        "tests/server_responses_input_test.cpp",
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
       ]
     },
     "DELETE /v1/files/{file_id}": {
@@ -3908,11 +3916,16 @@
     "file_input.cpp:4:part": [
       "type",
       "image_url",
+      "file_id"
+    ],
+    "file_input.cpp:5:part": [
+      "type",
+      "image_url",
       "file_id",
       "detail",
       "prompt_cache_breakpoint"
     ],
-    "file_input.cpp:5:*url": [
+    "file_input.cpp:6:*url": [
       "url",
       "detail"
     ],
@@ -3990,8 +4003,8 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "755cac968db895ceb60e2ef85e4f92545791cd0ac39917cfa35b6a4a788daf7c",
-    "cmake/ChatProtocolIdentity.cmake": "42618041f57f26631ee25de567be6d15f3b128d56cf740dd5b1fd13e2db0541c",
+    "CMakeLists.txt": "d0b13fb5f3324abd99b22008a98d6886da2c226660016e839059ead2a456849d",
+    "cmake/ChatProtocolIdentity.cmake": "91dbc61da7aca7d1b5a7e7f0cb33893c1952f25ff6a41a8246de3c3a1f7e2902",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
     "cmake/NativeCrypto.cmake": "82af5af4ef0582fda71290a906c8d19994827a238072c6d9e3dd2ca8fcd602a2",
@@ -4316,14 +4329,14 @@
     "include/q4t/server/responses_crypto.h": "14cefa29363e4de0aded3d48bb23480261fa16064c09556961257d80e81065a1",
     "include/q4t/server/responses_execution.h": "b14a8202f9fe1f8854b2f4f4f1585c438297122f8d78cd9e934d914a909ec587",
     "include/q4t/server/responses_file_search.h": "ea8d3d44355934fe5e70cefb431225c5b79f6c2eb780be202d6030a39b6ab03c",
-    "include/q4t/server/responses_input.h": "4076ee3ac26998f54c3a6bae53bfec3cc823827aaf36e84f91276fa5641b27ba",
+    "include/q4t/server/responses_input.h": "2ed762dbc62c4348357a81a4aa5fbdea9fc11d6d826a129d600e4ea4178a0677",
     "include/q4t/server/responses_item_shape.h": "6377ac88a13c73c6c2c4dd5b78d3cfd5db4720859c466df14c416363eafafa44",
     "include/q4t/server/responses_jobs.h": "0eade381d4cea8d0486ed72d6879b2a72547f3903ad0c859966ab91d39529173",
     "include/q4t/server/responses_mcp.h": "f1fc1e4d33f0fb310b352362d5c19a0fed8c596d84e04652320a64f6ba2d9b9f",
     "include/q4t/server/responses_mcp_binding.h": "3cc504c8132fbc94f934138f5b64eeff5d24e0f8227880a439c23420fafbaaa7",
     "include/q4t/server/responses_mcp_media.h": "7fe0cb0466bceed59bd95b59d84942ef073dcb10f7257a51b0f6042fbb266f84",
     "include/q4t/server/responses_mcp_state.h": "01cd01f87741e950be1c234a48fc5c40c243112501618ffb4ef2325d9e1e76d3",
-    "include/q4t/server/responses_output.h": "f2497c821dbab79829e2deac293bef2690c9b8903952f061f3fe9c55f469a50a",
+    "include/q4t/server/responses_output.h": "50996eb78ab40e7474f77391f352db00c2682e1429581ed452da864e7cac5613",
     "include/q4t/server/responses_owner.h": "de775f0874ff24fef05e56049b879e2c3bd953a1fed5701307933e14d2e9b699",
     "include/q4t/server/responses_plan.h": "644e0bff526f3874ac8ab5167c71f1f5459b012439bc8479ee08dc0ca2af6c01",
     "include/q4t/server/responses_program.h": "4effd3f436e734ab88dcefe97f08451dbfa260af527525e2b027e5a35be72912",
@@ -4614,7 +4627,7 @@
     "src/server/chat_audio_output.cpp": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
     "src/server/chat_audio_synthesis.cpp": "6cb38946de41583488313c38b232cd21b37e44b905ff9a9955ae95a2799922fa",
     "src/server/chat_audio_translation.cpp": "e0853dba46a7af885bd31863f5bcc1e6cb9b44af3d69aba8bea8af372ed5d6ce",
-    "src/server/chat_capabilities.cpp": "c8c391b65a870bef08518bfdcd05cfdb36b815405e5283e3c6a4e4b11870ab54",
+    "src/server/chat_capabilities.cpp": "ebac05966321dc160b5b506c5c6c6125cbfd2c20461442c6f3ba5f29a3d51980",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "36b20e468d6d78a257ccc27b730f795f5a3f1e969ba889ade1ebfb2fcae2a293",
     "src/server/chat_decisions.cpp": "0cc2556941c71dbcd5453e11f4390c0e7080ff33546d0e3c3b3226f1f7cce8b0",
@@ -4765,14 +4778,14 @@
     "src/server/file_document.cpp": "511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7",
     "src/server/file_document_sandbox.cpp": "e89a27499fef0bacbfbc4b5e58e99ae36ccf81627fc9dfe2598a4b544648044d",
     "src/server/file_document_worker.cpp": "b0890336ecef0569e0e1598cdcce4a9d0ebe1b8f7acbdd214404138391703619",
-    "src/server/file_expansion.cpp": "60f3d9783c84c109a3e600c1f170441db4914c675ec26c2f21001b074d2056b7",
+    "src/server/file_expansion.cpp": "b63d85844549bf13386283f7a2fdd87dc7fddfb7edc991156cdc5a47ee0f38e4",
     "src/server/file_extract.cpp": "84e9318d8282246ca70f419ce9d3f8e6eb40178f5ee4b13ca23270ed1cff420a",
     "src/server/file_fetch.cpp": "b4b48ded9d758fba9698fbb87bea10459bf5c4a086db758714bf6345c58d8fa7",
     "src/server/file_fetch_http.cpp": "eb0effaf1a0b6094fb12586e96e421321825fa4841d25a5f15787c68bceb77e2",
     "src/server/file_fetch_internal.h": "3a796e0684e563294396d3e015b890527cce6f9853f93927440e4c7a35bcba55",
     "src/server/file_fetch_policy.cpp": "26f7c2732f5ba57c9819d4fc8833d67972babaeda1d2e015796081157c18ad42",
     "src/server/file_image.cpp": "69739e492ea56d979ebd66b639d0fb37fcdf29f9e8c49fe98bd66223695ee59c",
-    "src/server/file_input.cpp": "27d657fd91d4d8315a2b916a6f23aaf35ba2186779d050ce64b7e4f15a8a1fd8",
+    "src/server/file_input.cpp": "6b7768648797f8c12deb8d047a4fc44849bccceffcf754921f775196fe7b58c0",
     "src/server/file_input_policy.cpp": "4d9267f34d599d62118cd9d5fe7178acbe4d0ba348c232c9e728893b4fe6c3ca",
     "src/server/file_legacy.cpp": "f4c184e96fe81c8931d3404530361ef6eaf2d22753c65559f5300889d9d90fb6",
     "src/server/file_legacy_protocol.h": "8d85f5fa2c5663c89129f1aed65ccb6da8cb21aa8fac698bdd357c6f410dc2e4",
@@ -4831,7 +4844,7 @@
     "src/server/http_response.cpp": "4127d6c7a819cb4778cf344bc475441759b519ce95f35bbed49d9416a1151d42",
     "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
     "src/server/input_snapshot.cpp": "a8c42166ee3e265ea7fefa19d4e2ed0eabd86fd2a8eb39b19e4415fda65b6fe0",
-    "src/server/input_snapshot_bindings.cpp": "6fd1f18ab5e125f945f285d0f6be63a2ba8893ad69fbf52a7343f95d2d74f985",
+    "src/server/input_snapshot_bindings.cpp": "7af819579c54e08744c6c99ca99b4dead63f6056581358d8324078a988efba17",
     "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
     "src/server/live_audio_fixture.cpp": "5e800790a4fbbb7dae4b402121293931c32716cdff262e7ff47b43b6fdce2c5d",
     "src/server/live_audio_input.cpp": "c529fcfb8e95791c9c1832abb346c1792f2753798c6889fab4830e1b8a182233",
@@ -4995,11 +5008,13 @@
     "src/server/response_checkpoint.h": "bb56204da8a9851e9b4d527e61bbd9e887db79a3d1d6c6b60143a866e212fa47",
     "src/server/responses_agent_execution.cpp": "d20862ef555cd919748d877a96a67d67dca90f1b8afd9f018789f6ddff7f69af",
     "src/server/responses_agent_tree.cpp": "543eebf1088d6b680596a9db2455d77d9f07c097821336a4d1ea8325fe820fca",
-    "src/server/responses_api.cpp": "af9c9fee096e80822356e2f9de6c48ee01a0ca220faa77aa4bfdd88ba3461568",
+    "src/server/responses_api.cpp": "96974efb09ffb97425b9d9bad270caae69c8e31c6f8db1bb653a860962951636",
     "src/server/responses_automation_execution.cpp": "0d583208665bc9b7e0fae0d0dba5a1d925c07c5fa14fc93a833051cb3a1911cf",
-    "src/server/responses_compaction.cpp": "abed219b89647c07f1e8cf20c94afd95fbbdbcf6df39488d7bae73c33e185fc6",
+    "src/server/responses_compaction.cpp": "69b70f4add515c5128d0db62cb1e488cd7a9be535f98073443845270780490cb",
+    "src/server/responses_computer.cpp": "a1209f737c2aeb9f6dcc4d35972800dce1571fa2f0609e1a337f5151f350daeb",
+    "src/server/responses_computer.h": "239112df962c09d0d04689d8b7559972eb44938f11bddf1d031bb5839daf1cd5",
     "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
-    "src/server/responses_execution.cpp": "954771c0b4fa51866ef926c90263beb96d0f5477abfb28858bccb6564743ff99",
+    "src/server/responses_execution.cpp": "ab1684cfb74042aa5fb64830ff050da04bf01b8e76954039230d66d574415456",
     "src/server/responses_execution_compaction.cpp": "1cbee18be25373c535a1d2bd1b6096cf432f00bf5f9c13e7cdf4a28080af7393",
     "src/server/responses_execution_files.cpp": "a5008053a8938fa1f0898b98c3f406b4462f0507a34fc9e8540c35a2e7de530d",
     "src/server/responses_execution_inputs.cpp": "35ddbce3ccf18f70cf99e6883d3f6d9365c81f5225bf5d9723b3aad33252c1f2",
@@ -5010,7 +5025,7 @@
     "src/server/responses_file_search_execution.cpp": "7d007d04e6883372f2181d61402d3c5cec4eff10d4e17404694a567e96bc5b45",
     "src/server/responses_file_search_output.cpp": "70734679d62a5c624ab52ff89f78e9fe857c309a6ae35656972fc87610a376c1",
     "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
-    "src/server/responses_input.cpp": "d6bf53c86a911586d08ca5140ac83b04fbb46a8465036b0fdb3d0ce5c409a11f",
+    "src/server/responses_input.cpp": "11060b397a9cddd102abdf60bad3c1087530d692048c2d01627d8262974efe89",
     "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
     "src/server/responses_jobs.cpp": "5f9d103dda2e411ec6b0904c1f46f24353b16c3e1b4270e71ca738186fd003b0",
     "src/server/responses_json.h": "4dcfe61b01c45b882ea670c4c216b1f8f5fa6767fd76c67088f08b56addf6437",
@@ -5021,9 +5036,9 @@
     "src/server/responses_mcp_output.cpp": "bfa34595df96c00a98fc0322077796604cd86c6934adf2ddeeae525dbdbc76de",
     "src/server/responses_mcp_preparation.cpp": "acb668fe87a188c4d163b2976e8e8910224b31dc9b79646182dd3f449c8cff58",
     "src/server/responses_mcp_state.cpp": "900a04857cda988de4da5b7bdc8aba3a48af3c67e5d7acca6aee6712ca4dccdc",
-    "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
+    "src/server/responses_output.cpp": "312f750a40750ffb543b8813ed5c28312885dc1311097f95eb38f1a7cbcf780b",
     "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",
-    "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
+    "src/server/responses_plan.cpp": "b4bcf08366e8d3c817cade5decee20201fe522179795b258c16fc195dd9fc16a",
     "src/server/responses_program.cpp": "c53ddfe4ddb05e5bb47476019add9fe4e75cdc0e9abdfc6a9152c6ed4a7dfdc9",
     "src/server/responses_program_execution.cpp": "380807b15050e6504c0d10c780d3e92ea996d09b9265c6a1b5fbabd89abfae1e",
     "src/server/responses_program_output.cpp": "59adeb23b98d112a9075769d4d5cd4e5c3c74e0beacc710f28baf05898b604c5",
@@ -5032,7 +5047,7 @@
     "src/server/responses_python_execution.cpp": "3d43f2cfc94bec0139fcc1b09a24614e1a9814840ff89fac5ea8e82f0dc724d0",
     "src/server/responses_reasoning.cpp": "d05e3c2d3aead4ee7d2dead0c67c98be562899e55876aac01375dc3a58fed1e9",
     "src/server/responses_shell_execution.cpp": "bda8c5b93abaffd28009568a948af395d0c1b219a13bdd6c664cb599a9303740",
-    "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
+    "src/server/responses_state.cpp": "8b3d209e147c034acc960b4a338bf24ad6cb777031c0e009c830619bbe64ecbf",
     "src/server/responses_summary.cpp": "c9ddf70b2de5aae3ba85dfc52885b581d48158f68372d4aae940a9acd375721a",
     "src/server/responses_tokens.cpp": "1e928c87897a591f85046f812bd18abd44badfeb9fd4b227f6e4c26bfc8ed8af",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
@@ -6024,22 +6039,8 @@
       ]
     },
     "GET /v1/responses/{response_id}": {
-      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。",
-      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。",
-      "evidence": [
-        "docs/SERVE_RESPONSES_2026-11-08.md",
-        "docs/evidence/serve-responses-background-http-20261109/README.md",
-        "tests/server_responses_jobs_test.cpp",
-        "tests/server_responses_api_test.cpp",
-        "tools/serve_recovery/test_native_ingress.py",
-        "docs/evidence/serve-responses-recovery-20261109/README.md",
-        "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
-      ]
-    },
-    "GET /v1/responses/{response_id}/input_items": {
-      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 按提交原序读取 MCP 提案、审批和函数结果。",
-      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 模型输入中重新排列的工具结果不改变公开历史。",
+      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 已存计算机动作支持按原序号续读。",
+      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 计算机工具需新版源码。rev794 尚未包含。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6049,7 +6050,25 @@
         "docs/evidence/serve-responses-recovery-20261109/README.md",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md"
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
+      ]
+    },
+    "GET /v1/responses/{response_id}/input_items": {
+      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 按提交原序读取 MCP 提案、审批和函数结果。 截图地址通过 computer_call_output.output.image_url 选取。",
+      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 模型输入中重新排列的工具结果不改变公开历史。 计算机工具需新版源码。rev794 尚未包含。",
+      "evidence": [
+        "docs/SERVE_RESPONSES_2026-11-08.md",
+        "docs/evidence/serve-responses-background-http-20261109/README.md",
+        "tests/server_responses_jobs_test.cpp",
+        "tests/server_responses_api_test.cpp",
+        "tools/serve_recovery/test_native_ingress.py",
+        "docs/evidence/serve-responses-recovery-20261109/README.md",
+        "docs/evidence/serve-retention-delivery-20261110/README.md",
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
       ]
     },
     "OPTIONS /healthz": {
@@ -6481,8 +6500,8 @@
       ]
     },
     "POST /v1/responses": {
-      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。",
+      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。 原生 computer 与 computer_use_preview 仅向客户端提议动作，截图回填核对调用和确认。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6501,7 +6520,9 @@
         "docs/evidence/serve-response-result-binding-20261214/README.md",
         "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
         "tests/server_responses_input_test.cpp",
-        "tests/server_responses_mcp_state_test.cpp"
+        "tests/server_responses_mcp_state_test.cpp",
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
       ]
     },
     "POST /v1/responses/compact": {
@@ -6529,8 +6550,8 @@
       ]
     },
     "POST /v1/responses/input_tokens": {
-      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。 与创建共用同步结果及 MCP 记录的模型输入投影。",
-      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 本轮核对共用投影，未另测计数端点。",
+      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。 与创建共用同步结果及 MCP 记录的模型输入投影。 计算机声明和截图共用实际渲染路径。",
+      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 计算机工具需新版源码。rev794 尚未包含。",
       "evidence": [
         "include/q4t/server/application_routes.h",
         "src/server/chat_input_tokens.cpp",
@@ -6543,7 +6564,9 @@
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "docs/evidence/serve-response-result-binding-20261214/README.md",
         "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
-        "tests/server_responses_input_test.cpp"
+        "tests/server_responses_input_test.cpp",
+        "src/server/responses_computer.cpp",
+        "docs/evidence/serve-native-computer-20261221/README.md"
       ]
     },
     "OPTIONS /v1/responses/input_tokens": {
@@ -14537,6 +14560,12 @@
   "responses_mcp_mixed_review_20261221": {
     "review": "Preflight excludes only unpublished direct synchronous calls. Preserve wire order and require matching results on continuation. Project them adjacent to their calls for the model even with interleaved MCP proposals and decisions.",
     "evidence": "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+    "source_qualified": true,
+    "registered_revision": 794
+  },
+  "responses_computer_review_20261221": {
+    "review": "Match the actual computer action family, call ID and pending checks before screenshot acquisition. Recheck the retained source on replay. The server never drives the desktop.",
+    "evidence": "docs/evidence/serve-native-computer-20261221/README.md",
     "source_qualified": true,
     "registered_revision": 794
   }

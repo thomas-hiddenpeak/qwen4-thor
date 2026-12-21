@@ -1005,6 +1005,146 @@ Q4T_TEST(responses_local_shell_history_binds_real_argv_and_result) {
   return true;
 }
 
+Q4T_TEST(responses_computer_selects_one_declared_family) {
+  Json tools, choice;
+  ChatPlanError error;
+  auto request = Read(R"({"tools":[{"type":"computer"}],
+                          "tool_choice":{"type":"computer"}})");
+  for (auto use : {ResponsesToolUse::kGeneration, ResponsesToolUse::kRegistration,
+                   ResponsesToolUse::kInputCount}) {
+    Q4T_CHECK(NormalizeResponsesTools(request, &tools, &choice, &error,
+                                      nullptr, nullptr, nullptr, use));
+    const auto name = tools.array.at(0).Find("function")->GetString("name");
+    Q4T_CHECK(name == "q4t_builtin_computer" &&
+              choice.Find("function")->GetString("name") == name);
+  }
+  auto& declared = responses_detail::Field(request, "tools").array;
+  const auto preview = Read(R"({"type":"computer_use_preview",
+      "display_width":20,"display_height":10,"environment":"browser"})");
+  declared.push_back(preview);
+  Q4T_CHECK(!NormalizeResponsesTools(request, &tools, &choice, &error));
+  declared.erase(declared.begin());
+  Q4T_CHECK(!NormalizeResponsesTools(request, &tools, &choice, &error));
+  responses_detail::Set(&request, "tool_choice",
+      Read(R"({"type":"allowed_tools","mode":"required",
+                "tools":[{"type":"computer_use_preview"}]})"));
+  Q4T_CHECK(NormalizeResponsesTools(request, &tools, &choice, &error));
+  for (const auto* invalid : {"null", "true", "0", "-1", "2.5",
+                              "1.00000000000000001", "9007199254740992"}) {
+    responses_detail::Set(&declared.front(), "display_width", Read(invalid));
+    Q4T_CHECK(!NormalizeResponsesTools(request, &tools, &choice, &error));
+    Q4T_CHECK(error.param == "tools[0].display_width");
+  }
+  declared[0] = preview;
+  responses_detail::Set(&declared[0], "environment", Read(R"("unknown")"));
+  Q4T_CHECK(!NormalizeResponsesTools(request, &tools, &choice, &error));
+  return true;
+}
+
+Q4T_TEST(responses_public_selectors_cannot_name_private_adapters) {
+  using namespace responses_detail;
+  const auto alias =
+      Read(R"({"type":"function","name":"q4t_builtin_computer"})");
+  const auto allowed = Read(R"({"type":"allowed_tools","mode":"required",
+      "tools":[{"type":"function","name":"q4t_builtin_computer"}]})");
+  const auto public_name =
+      ResponsesToolModelName("", "q4t_builtin_computer", "function");
+  for (const auto& tool :
+       {Read(R"({"type":"computer"})"), Read(R"({"type":"computer_use_preview",
+           "display_width":20,"display_height":10,"environment":"browser"})")}) {
+    for (const auto& selector : {alias, allowed}) {
+      const bool direct = selector.GetString("type") == "function";
+      for (auto use :
+           {ResponsesToolUse::kGeneration, ResponsesToolUse::kRegistration,
+            ResponsesToolUse::kInputCount}) {
+        Json tools, choice;
+        ChatPlanError error;
+        auto request =
+            Object({{"tools", Array({tool})}, {"tool_choice", selector}});
+        const auto normalize = [&] {
+          return NormalizeResponsesTools(request, &tools, &choice, &error,
+                                         nullptr, nullptr, nullptr, use);
+        };
+        Q4T_CHECK(!normalize() && error.http_status == 400);
+        Q4T_CHECK(error.param ==
+                  (direct ? "tool_choice.name" : "tool_choice.tools[0].name"));
+        Set(&request, "tools", Array({tool, alias}));
+        Q4T_CHECK(normalize());
+        const auto& selected =
+            direct
+                ? choice
+                : choice.Find("allowed_tools")->GetArray("tools")->array.at(0);
+        Q4T_CHECK(selected.Find("function")->GetString("name") == public_name);
+        auto internal = alias;
+        Set(&internal, "name", String(public_name));
+        Set(&request, "tool_choice", internal);
+        Q4T_CHECK(!normalize() && error.param == "tool_choice.name");
+      }
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(responses_computer_pairs_exact_checks_and_a_single_screenshot) {
+  using namespace responses_detail;
+  auto request = Read(R"({"input":[
+    {"type":"computer_call","id":"cu_a","call_id":"c","status":"completed",
+     "pending_safety_checks":[{"id":"a","code":"confirm"},{"id":"b"}],
+     "actions":[{"type":"move","x":3,"y":7},{"type":"screenshot"}]},
+    {"type":"computer_call_output","call_id":"c",
+     "acknowledged_safety_checks":[{"id":"b"},{"id":"a","code":"confirm"}],
+     "output":{"type":"computer_screenshot",
+               "image_url":"data:image/png;base64,AQ=="}}]})");
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  const auto& messages = plan.messages.array;
+  Q4T_CHECK(messages.size() == 2 &&
+            messages[1].GetString("tool_call_id") == "c");
+  const auto* function =
+      messages[0].GetArray("tool_calls")->array.at(0).Find("function");
+  Q4T_CHECK(function && function->GetString("name") == "q4t_builtin_computer");
+  const auto args = Read(function->GetString("arguments"));
+  Q4T_CHECK(args.GetArray("actions")->array.at(0).GetInt("y") == 7);
+  const auto& part = messages[1].GetArray("content")->array.at(0);
+  Q4T_CHECK(part.GetString("type") == "image_url" &&
+            part.Find("image_url")->GetString("url") ==
+                "data:image/png;base64,AQ==");
+  auto& items = Field(request, "input").array;
+  const auto original = items;
+  for (const auto* checks : {"null", "[]", R"([{"id":"b"}])",
+                             R"([{"id":"b"},{"id":"b"}])",
+                             R"([{"id":"b"},{"id":"x"}])",
+                             R"([{"id":"b"},{"id":"a","code":"other"}])",
+                             R"([{"id":"b","message":"extra"},{"id":"a"}])"}) {
+    Set(&items[1], "acknowledged_safety_checks", Read(checks));
+    Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error, false, true));
+    Q4T_CHECK(error.param == "input[1].acknowledged_safety_checks");
+  }
+  items = original;
+  Set(&items[1], "call_id", String("cu_a"));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  items = original;
+  items.push_back(original.back());
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  items = original;
+  Set(&items[0], "action", Read(R"({"type":"wait"})"));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  items = original;
+  Set(&items[0], "status", String("incomplete"));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  items = original;
+  Set(&Field(items[1], "output"), "file_id", String("file_a"));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error, false, true));
+  Q4T_CHECK(error.param == "input[1].output");
+  Set(&items[1], "output",
+      Read(R"({"type":"computer_screenshot","file_id":"file_a"})"));
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error, false, true));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(error.param == "input[1].output.file_id");
+  return true;
+}
+
 Q4T_TEST(responses_local_shell_selectors_require_the_declared_builtin) {
   auto request = Read(R"({"tools":[{"type":"local_shell"}],
                           "tool_choice":{"type":"local_shell"}})");

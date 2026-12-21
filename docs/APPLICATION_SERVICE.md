@@ -93,9 +93,8 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 ### Responses 的计算机操作
 
-[独立读取器](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)能核对动作和同批待办。客户端不控制桌面。
-当前原生生成、注册和输入计数入口尚不能声明计算机工具，历史中的动作和截图也不能直接用于模型续答。
-[跟踪实现与实机验收](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1166)。
+从[已验源码](evidence/serve-native-computer-20261221/README.md)构建的服务可声明 `computer` 有序动作或 `computer_use_preview` 单动作，支持注册、计数、流式查回和截图续答。识别截图需 `--allow-media --max-seq 1`。设备 rev794 尚未包含本项。
+[接入方](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)须逐项审阅动作、取得必要授权、核对待确认项并控制截图披露。服务和独立读取器都不操作桌面。缺少确认或调用 ID 不符时，服务在读取截图前拒绝。离线预检差异见 [#1168](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1168)。
 
 ### Responses 的历史消息与引用
 

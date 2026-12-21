@@ -1,0 +1,7 @@
+  CHECK failed: !normalize() && error.http_status == 400 (line 1068)
+[FAIL] responses_public_selectors_cannot_name_private_adapters
+  CHECK failed: check.http_status == 409 && check.code == "item_identity_conflict" (line 912)
+[FAIL] responses_computer_resume_and_safety_checks_use_stored_call
+  CHECK failed: plan.compacted_items && plan.retained.array.size() >= kept (line 297)
+[FAIL] compaction_retains_computer_checks_and_parallel_results
+3 tests, 0 passed, 3 failed, 0 skipped

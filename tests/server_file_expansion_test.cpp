@@ -111,6 +111,51 @@ constexpr std::string_view kFixtureSummary =
     R"({"summary":"CPU callback fixture: alpha=42, beta=7","headers":["name: label","value: quantity"]})";
 }  // namespace
 
+Q4T_TEST(file_expansion_computer_screenshot_preserves_source_and_scope) {
+  Fixture fixture;
+  ObjectStore objects(fixture.objects);
+  const auto id = Upload(objects, Read("../file_images/original.png"),
+                         "screen.png");
+  const auto screenshot = Object({{"type", String("computer_screenshot")},
+                                  {"file_id", String(id)}});
+  auto items = Array({Object({{"type", String("computer_call_output")},
+                              {"id", String("screen_1")},
+                              {"call_id", String("target")},
+                              {"output", screenshot}})});
+  Q4T_CHECK(HasFileInputs(items));
+  FileExpansion prepared(&objects, fixture.options);
+  Q4T_CHECK(Ok(prepared.Prepare(items, FileInputProfile::kResponsesStored, {},
+                                Access(), false, fixture.control)));
+  Q4T_CHECK(Ok(prepared.Persist(Access())));
+  Q4T_CHECK(prepared.Bindings().array.at(0).GetString("path") == "/output");
+  Q4T_CHECK(Retain(objects, items, prepared.Bindings()));
+  Json rendered;
+  Q4T_CHECK(Ok(prepared.Render(items, &rendered)));
+  const auto* screen = rendered.array.at(0).Find("output");
+  Q4T_CHECK(screen && screen->GetString("type") == "computer_screenshot" &&
+            !screen->Has("file_id") && !screen->Has("detail") &&
+            screen->GetString("image_url").starts_with("data:image/png;base64,"));
+  Q4T_CHECK(items.array[0].Find("output")->GetString("file_id") == id);
+  auto other = Access();
+  other.scope = "client:other";
+  FileExpansion foreign(&objects, fixture.options);
+  Q4T_CHECK(!foreign.Prepare(items, FileInputProfile::kResponsesStored, {},
+                             other, false).ok());
+  FileExpansion replay(&objects, fixture.options);
+  Q4T_CHECK(Ok(replay.Prepare(items, FileInputProfile::kResponsesStored,
+                              prepared.Bindings(), Access(), true)));
+  Json again;
+  Q4T_CHECK(Ok(replay.Render(items, &again)) &&
+            OutputJson(again) == OutputJson(rendered));
+  Set(&Field(items.array[0], "output"), "file_id", String("file_other"));
+  Q4T_CHECK(!prepared.Render(items, &again).ok());
+  FileExpansion changed(&objects, fixture.options);
+  Q4T_CHECK(!changed.Prepare(items, FileInputProfile::kResponsesStored,
+                             prepared.Bindings(), Access(), true).ok());
+  Q4T_CHECK(Ok(prepared.Release(Access())) && Ok(replay.Release(Access())));
+  return true;
+}
+
 Q4T_TEST(video_detail_file_expansion_and_frozen_history_preserve_selection) {
   Fixture fixture;
   ObjectStore objects(fixture.objects);

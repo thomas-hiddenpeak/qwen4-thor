@@ -1,0 +1,8 @@
+{"input": "read", "tools": [{"type": "computer"}], "tool_choice": {"type": "function", "name": "q4t_builtin_computer"}}
+{"input": "read", "tools": [{"type": "computer"}, {"type": "function", "name": "q4t_builtin_computer"}], "tool_choice": {"type": "function", "name": "q4t_builtin_computer"}}
+{"input": "read", "tools": [{"type": "computer"}], "tool_choice": {"type": "allowed_tools", "mode": "required", "tools": [{"type": "function", "name": "q4t_builtin_computer"}]}}
+{"input": "read", "tools": [{"type": "computer"}, {"type": "function", "name": "q4t_builtin_computer"}], "tool_choice": {"type": "allowed_tools", "mode": "required", "tools": [{"type": "function", "name": "q4t_builtin_computer"}]}}
+{"input": "read", "tools": [{"type": "computer_use_preview", "display_width": 20, "display_height": 10, "environment": "browser"}], "tool_choice": {"type": "function", "name": "q4t_builtin_computer"}}
+{"input": "read", "tools": [{"type": "computer_use_preview", "display_width": 20, "display_height": 10, "environment": "browser"}, {"type": "function", "name": "q4t_builtin_computer"}], "tool_choice": {"type": "function", "name": "q4t_builtin_computer"}}
+{"input": "read", "tools": [{"type": "computer_use_preview", "display_width": 20, "display_height": 10, "environment": "browser"}], "tool_choice": {"type": "allowed_tools", "mode": "required", "tools": [{"type": "function", "name": "q4t_builtin_computer"}]}}
+{"input": "read", "tools": [{"type": "computer_use_preview", "display_width": 20, "display_height": 10, "environment": "browser"}, {"type": "function", "name": "q4t_builtin_computer"}], "tool_choice": {"type": "allowed_tools", "mode": "required", "tools": [{"type": "function", "name": "q4t_builtin_computer"}]}}

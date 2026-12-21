@@ -256,17 +256,22 @@ ObjectReply ParseImageInputSource(const Json& part, FileInputProfile profile,
   if (!source) return Error(500, "file_input_state_invalid", "Missing source");
   *source = {};
   const bool chat = profile == FileInputProfile::kChat;
+  const bool screenshot = profile == FileInputProfile::kResponsesStored &&
+                          part.GetString("type") == "computer_screenshot";
   const auto path = std::string(param);
   std::string error;
   auto checked =
       chat ? InputFields(part, {"type", "image_url", "prompt_cache_breakpoint"},
                          &error, path)
+           : screenshot ? InputFields(part, {"type", "image_url", "file_id"},
+                                      &error, path)
            : InputFields(part,
                          {"type", "image_url", "file_id", "detail",
                           "prompt_cache_breakpoint"},
                          &error, path);
   if (!checked) return Invalid(checked.message(), error);
-  if (part.GetString("type") != (chat ? "image_url" : "input_image") &&
+  if (!screenshot &&
+      part.GetString("type") != (chat ? "image_url" : "input_image") &&
       !(chat && !part.Has("type") && part.Has("image_url")))
     return Invalid("Unexpected image input type", path + ".type");
   const auto* url = part.Find("image_url");

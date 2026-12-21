@@ -208,7 +208,30 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 保留原始 `pending_safety_checks`，先核实再决定是否继续。开始事件可以先不带动作或待确认项，已给出的内容不能在完成或查回时改变。
 仅有数字断点时，无法复核错过的前缀。遇到矛盾保留最后确认位置，按原 ID 查账。
 `response_client_calls` 和 `responseClientCalls` 只返回可分派的函数和自定义工具。计算机动作在已核对的响应上读取，不自动执行。
-当前只有读端和[结果归属](#客户端动作的结果)检查。原生服务的声明、动作生成与截图续答仍待交付。
+
+#### 用截图续答
+
+使用[实机验证过的服务源码](evidence/serve-native-computer-20261221/README.md)和上述客户端。设备 rev794 未含此项。服务以 `--allow-media --max-seq 1` 启用截图识别。每次生成与续答仍受请求、媒体及上下文预算限制。
+
+1. 在 `tools` 声明一种计算机工具。强制选择时让 `tool_choice.type` 与声明一致。预览版还要传 `display_width`、`display_height` 和 `environment`。保留返回的响应 ID、动作、调用 ID 和待确认项。
+2. 只在授权的受控环境审阅并处理动作。除 `wait`、`screenshot` 外，服务为交互操作生成待确认项。先检查目标、影响和画面隐私，取得必要授权并在应用中留存决定。无法确认时停止。不要自动代用户同意。回填的 `acknowledged_safety_checks` 必须逐一对应原检查 ID，不可缺失、重复或新增。若提供 `code`、`message`，须与原件一致。
+3. 将 `previous_response_id` 设为父响应的 `id`，用动作的 `call_id` 接续，切勿填动作条目 `id`。截图在 `output` 中只提供同租户的 `file_id` 或内联 `image_url` 数据地址之一。下面只演示无待确认项的截图请求，替换示例 ID，并沿用请求的模型。
+
+```json
+{
+  "previous_response_id": "resp_example",
+  "input": [{
+    "type": "computer_call_output",
+    "call_id": "call_example",
+    "output": {"type": "computer_screenshot", "file_id": "file_example"}
+  }]
+}
+```
+
+查历史时默认隐藏截图地址，确需查看才加 `include[]=computer_call_output.output.image_url`。保留原件以核对[结果归属](#客户端动作的结果)。
+工具选择须用原声明的公开名称与类型。误用内部映射名时按 400 的字段修正。重用已存动作条目 ID 时保留原动作和检查，冲突返回 `409 item_identity_conflict`，即使 `store=false` 也要先查原件。压缩后从保留的动作及检查继续，不从摘要推断授权。
+专用续读助手只接收原流式请求。原请求为已存 JSON 时，用同一响应 ID 取终态，或通过 SDK 的 `responses.retrieve` 流式读取并按已确认的 `starting_after` 续读。
+续答提交后连接中断时只按原键和原请求做 `q4t_replay_only` 查询。确认状态前不要重发或重复执行动作。
 
 ### 客户端动作的结果
 
