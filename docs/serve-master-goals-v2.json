@@ -38279,6 +38279,22 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "history_page_media": {
+          "level": 1,
+          "issue": 1147,
+          "evidence": "evidence/serve-history-media-pages-20261221/README.md",
+          "receipt": "evidence/serve-history-media-pages-20261221/change-validation.json",
+          "helpers": "evidence/serve-history-media-pages-20261221/helpers.json",
+          "source_base": "0833ab30e680e86885781136503eeee1fb2c9f1b",
+          "sdk_versions": 6,
+          "prior_page_observations": 810,
+          "unchanged_pages": 756,
+          "rejected_bad_pages": 2538,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "response_recovery_join": {
           "level": 1,
           "issue": 1145,

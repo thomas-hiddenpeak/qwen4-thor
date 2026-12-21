@@ -257,7 +257,7 @@ class ChatKitStatus(unittest.IsolatedAsyncioTestCase):
 
 
 class InputPages(unittest.IsolatedAsyncioTestCase):
-    page = dict(object='list', data=[dict(type='message', id='item_B')], first_id='item_B',
+    page = dict(object='list', data=[dict(type='message', id='item_B', content='hello')], first_id='item_B',
                 last_id='item_B', has_more=False)
 
     async def test_single_explicit_page(self):
@@ -302,6 +302,56 @@ class InputPages(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             read_response_input_page(base, 'resp_a?beta=true')
         get.assert_not_called()
+
+
+class HistoryMedia(unittest.IsolatedAsyncioTestCase):
+    async def test_projection_is_bound_before_await(self):
+        selection = 'message.input_image.image_url'
+        requested = [selection]
+        image = dict(type='input_image', detail='auto', image_url='https://example.org/p')
+        page = dict(object='list', first_id='B', last_id='B', has_more=True,
+                    data=[dict(type='message', id='B', content=[image])])
+
+        async def send(*args, **kwargs):
+            requested.clear()
+            self.assertEqual(kwargs['options']['params']['include'], [selection])
+            return response(page)
+
+        get = AsyncMock(side_effect=send)
+        base = client(get=get)[0]
+        self.assertEqual(await read_response_input_page_async(base, 'resp_x', beta=True,
+                                                              include=requested), page)
+        get.assert_awaited_once()
+        progress = ['A']
+        get.side_effect = lambda *a, **kw: requested.append(selection) or response(page)
+        with self.assertRaisesRegex(ValueError, 'history media'):
+            await read_conversation_item_page_async(base, 'conv_x', processed_ids=progress, include=requested)
+        self.assertEqual(progress, ['A'])
+        self.assertEqual(get.await_count, 2)
+        image['image_url'] = None
+        self.assertEqual(read_response_input_page(client(get=Mock(return_value=response(page)))[0],
+                                                 'resp_x'), page)
+
+    def test_tool_media_is_visible_and_must_be_unambiguous(self):
+        for kind in ('function_call_output', 'custom_tool_call_output'):
+            image = dict(type='input_image', detail='original', image_url='data:image/png;base64,AQ==')
+            file = dict(type='input_file', file_data='', file_id=None, filename='a.txt')
+            row = dict(type=kind, id='B', output=[image, file])
+            page = dict(object='list', first_id='A', last_id='B', has_more=False,
+                        data=[dict(type=kind, id='A', output='[{"type":"input_file"}]'), row])
+            get = Mock(return_value=response(page))
+            base = client(get=get)[0]
+            self.assertEqual(read_conversation_item_page(base, 'conv_x'), page)
+            for bad in (dict(image, file_id='file_x'), dict(image, image_url=None),
+                        dict(image, image_url='AB=='), dict(file, file_id='file_x'),
+                        dict(file, prompt_cache_breakpoint=None), dict(file, filename='文' * 342),
+                        dict(type='input_file', file_url='http://a@host'), dict(type='input_file')):
+                row['output'] = [image, bad]
+                get.reset_mock()
+                get.return_value = response(page)
+                with self.assertRaisesRegex(ValueError, 'history media'):
+                    read_response_input_page(base, 'resp_x', after='earlier')
+                get.assert_called_once()
 
 
 class ConversationHistory(unittest.IsolatedAsyncioTestCase):

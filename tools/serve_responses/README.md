@@ -134,6 +134,13 @@ Keep the outcome unknown on errors. Do not repeat the cancellation.
 
 Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-sdk-operation-headers-20261221/helpers.json) are separate from the reader archive.
 
+For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体),
+use the [source helpers](../../docs/evidence/serve-history-media-pages-20261221/helpers.json).
+Only message images hide their URL by default. Function and custom tool
+result arrays retain their media sources. A conflicting source or an
+unexpectedly visible message image rejects the whole page. Keep the last
+committed cursor and tool receipts. No media is fetched or decoded.
+
 Use a client without a default `OpenAI-Beta` header for Responses, including
 its underlying HTTP transport. Set multi-agent mode on each call. Default
 headers could change the lookup target even when this flag is false. Node

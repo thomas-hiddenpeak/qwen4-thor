@@ -674,7 +674,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-decision-results-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-media-pages-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
 
@@ -702,9 +702,23 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 工具历史只供核对，不能触发执行或代替写入回执。Python 中小数可为 `Decimal`，Node 的普通数值受
 `Number` 精度限制。需要逐字节核对参数时保留原始报文。参见[六版 SDK 离线验证](evidence/serve-input-item-recovery-20261220/README.md)。
 
+### 历史分页中的媒体
+
+普通和 beta 输入项、会话列表均以发出这次请求时的 `include` 为准。图片、文件只在对应的消息或工具结果分段里校验。
+
+| 分段 | 返回条件 |
+|---|---|
+| 消息中的 `input_image` | 默认隐藏原地址，已有的 `image_url` 显式为 `null`，文件 ID 保留。请求 `message.input_image.image_url` 后必须有一个可用格式的地址或文件 ID |
+| `function_call_output` 和 `custom_tool_call_output` 数组中的图片 | 即使没有请求消息图片也要保留一个来源。字符串结果按原文处理 |
+| 消息或上述工具结果的 `input_file` | `file_id`、`file_url`、`file_data` 三者只有一个非空值。允许零字节文件，`file_id: null` 不计入来源 |
+
+空图片、错误的 Base64、来源冲突或不符合所选投影的地址会使本页失败。Python 抛出 `ValueError`，Node 抛出 `TypeError`。
+保留最后已提交的进度和已有回执。若要继续处理被隐藏的图片，使用受信的原文或所属条目引用。
+助手不请求媒体，不判断文件访问权限和内容是否可解码，也不保证跨页一致。[六版 SDK 对照](evidence/serve-history-media-pages-20261221/README.md)
+
 ### 会话历史分页与重取
 
-会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-decision-results-20261221/helpers.json)，
+会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-media-pages-20261221/helpers.json)，
 为一次读取保存身份、会话 ID、排序、页长、字段和按处理顺序排列的所有条目 ID。
 首次读取传空列表。示例使用升序，`processed_ids` 和 `processedIds` 是上次处理成功后保存的列表。
 
@@ -732,6 +746,7 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `in
 | 成功且 `has_more` 为假 | 保存进度，本次读完。空页也可以是合法结果，勿用空 ID 覆盖原进度 |
 | 400 且 `param` 为 `after` | 保留进度，检查原会话和游标是否仍有效。不要自动从首页开始 |
 | 返回已处理过的 ID，或一轮累计超过 4,096 项 | 助手拒绝本页。先核对会话变更与处理记录，保留未决状态 |
+| [媒体来源或屏蔽不符](#历史分页中的媒体) | 保留原进度，核对请求的字段、原文或工具回执，不自动重读或执行工具 |
 | 丢失响应、身份或资源错误 | 确认原身份和可见性，按原进度与选项显式重取，勿将 404 当成空页 |
 
 每页只检查公开结构与进度，不保证多页快照。旧项若在读取前被删除、改序或重新挂接，客户端可能看不到变化。
