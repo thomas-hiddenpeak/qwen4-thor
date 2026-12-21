@@ -325,7 +325,7 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 当前设备的长稳入口
 
-rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。12 月 22 日 03:24 交接检查实测约 12.16 GiB。原版检查于 01:03 通过。余量会变化，[登记时的记录](evidence/serve-combined-delivery-20261217/issued.json)不能代替启动前[实测](#长稳空间检查)。
+rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。余量会变化，[登记时的记录](evidence/serve-combined-delivery-20261217/issued.json)不能代替启动前[实测](#长稳空间检查)。
 
 ### 按需还原旧实验
 
@@ -342,6 +342,16 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
   printf '%s  %s\n' 49f57bfe9af1b0ac016e82eed629bfa230154b8af2d0edd90eb8213075edffe9 "$checks" | sha256sum --check --status -
   sha256sum --check --strict --status "$checks"
   test "$(wc -l < "$index")" -eq 4
+  python3 -IB - "$index" "$checks" <<'PY'
+from pathlib import Path
+import sys
+
+roots, checks = (Path(arg).read_text().splitlines() for arg in sys.argv[1:])
+known = {Path(row[66:]) for row in checks if row.endswith("/manifest.json")}
+found = {p for root in roots for p in Path(root).glob("volume-*/manifest.json")}
+if len(known) != 24 or found != known:
+    raise SystemExit("归档卷已变化，请核对最新交接清单")
+PY
   while IFS= read -r arc; do
     printf '\n[%s]\n' "$arc"
     python3 -IB "$arc/restore.py" list
@@ -353,7 +363,8 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 四处共 24 卷、689 件，含 396 个测试程序、287 个目标文件与 6 个静态库。
 `restore-volumes-20261222-03.json` 记录各卷，原版和 `-02` 索引分别保留前 20 卷和 21 卷。
 上面的命令先核对两个索引、四个恢复脚本、24 份归档及对应清单、新增三卷的来源记录，共 57 项。
-检验完成后才列出原路径。还原前对目标卷执行下文的 `check`。
+四处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
+列举和还原期间保持归档不变，还原前对目标卷执行下文的 `check`。
 
 | 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
 |---|---|---:|---:|---:|---:|
