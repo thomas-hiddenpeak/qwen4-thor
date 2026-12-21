@@ -449,11 +449,17 @@ def _check_tool_settings(resource, rid, policy):
     # change during this response. The echo never grants dispatch rights.
     seen = policy['prompt_tools']
     if seen is not None:
-        if policy['inherit_text'] and _progress_has(resource, 'text'):
-            fmt = _field(_field(_field(resource, 'text'), 'format'), 'type')
-            if fmt in ('text', 'json_schema', 'json_object'):
+        if policy['inherit_text']:
+            text = (_supplied_fields(_field(resource, 'text'), rid, 'prompt text')
+                    if _progress_has(resource, 'text') else {})
+            if 'format' in text:
+                fmt = _field(text['format'], 'type')
+                if fmt not in ('text', 'json_schema', 'json_object'):
+                    raise ResponseStreamProtocolError('Invalid prompt text format', rid)
                 if seen.setdefault('format', fmt) != fmt:
                     raise ResponseStreamProtocolError('Prompt tool setting changed during response', rid)
+            elif native and 'format' in seen:
+                raise ResponseStreamProtocolError('Missing prompt text format', rid)
         for key in ('tool_choice', 'parallel_tool_calls', 'max_tool_calls'):
             if not _progress_has(resource, key):
                 if native and policy['stored']:
@@ -6276,6 +6282,38 @@ def _checkpoint_mac(key, scope, rid, body):
     return hmac.digest(key, data, 'sha256').hex()
 
 
+def _checkpoint_prompt_options(seen):
+    """Keep omission distinct from an observed null limit. Store no tool names."""
+    if not seen:
+        return ()
+    limit = seen.get('max_tool_calls', ...)
+    return (seen['tool_choice'].hex() if 'tool_choice' in seen else '-',
+            str(int(seen['parallel_tool_calls'])) if 'parallel_tool_calls' in seen else '-',
+            '-' if limit is ... else 'n' if limit is None else str(int(limit)),
+            seen.get('format', '-'))
+
+
+def _restore_prompt_options(parts, invalid):
+    choice, parallel, limit, fmt = parts
+    if (all(value == '-' for value in parts)
+            or (choice != '-' and not re.fullmatch('[0-9a-f]{64}', choice))
+            or parallel not in ('-', '0', '1')
+            or (limit not in ('-', 'n') and (
+                not re.fullmatch('[1-9][0-9]{0,9}', limit) or int(limit) > 2**31 - 1))
+            or fmt not in ('-', 'text', 'json_object', 'json_schema')):
+        raise invalid
+    seen = {}
+    if choice != '-':
+        seen['tool_choice'] = bytes.fromhex(choice)
+    if parallel != '-':
+        seen['parallel_tool_calls'] = parallel == '1'
+    if limit != '-':
+        seen['max_tool_calls'] = None if limit == 'n' else int(limit)
+    if fmt != '-':
+        seen['format'] = fmt
+    return seen
+
+
 class ResponseStreamCursor:
     """Position for retrieving the same response after an interrupted stream."""
 
@@ -6297,7 +6335,7 @@ class ResponseStreamCursor:
         self._prompt = ...  # Unknown until a full snapshot has been checked.
         self._text = None
         self._tool_pin = None
-        self._prompt_tools = {}  # Only observed values, not serialized by q4t_rc1.
+        self._prompt_tools = {}  # Only values observed on this response.
         self._replay_check = None
         self._progress_identity = {}  # First observed fields, local to this cursor.
 
@@ -6324,9 +6362,10 @@ class ResponseStreamCursor:
             raise ValueError('Expected a verified response checkpoint')
         prompt = 'u' if self._prompt is ... else '-' if self._prompt is None else self._prompt[0].hex()
         fmt, verbosity = self._text or (None, None)
-        body = '.'.join(('q4t_rc1', str(self.sequence_number), str(int(self.saw_output)),
-                         self._progress, prompt, self.prompt_version or '-',
-                         fmt.hex() if fmt else '-', verbosity or '-', self._tool_pin.hex()))
+        options = _checkpoint_prompt_options(self._prompt_tools)
+        body = '.'.join(('q4t_rc2' if options else 'q4t_rc1', str(self.sequence_number),
+                         str(int(self.saw_output)), self._progress, prompt, self.prompt_version or '-',
+                         fmt.hex() if fmt else '-', verbosity or '-', self._tool_pin.hex(), *options))
         return body + '.' + _checkpoint_mac(key, scope, self.response_id, body)
 
     @classmethod
@@ -6340,9 +6379,9 @@ class ResponseStreamCursor:
         if not hmac.compare_digest(tag, expected):
             raise invalid
         fields = body.split('.')
-        if len(fields) != 9 or fields[0] != 'q4t_rc1':
+        if (fields[0], len(fields)) not in (('q4t_rc1', 9), ('q4t_rc2', 13)):
             raise invalid
-        _, number, output, phase, prompt, version, fmt, verbosity, pin = fields
+        _, number, output, phase, prompt, version, fmt, verbosity, pin, *options = fields
         digest = re.compile('[0-9a-f]{64}').fullmatch
         if (not re.fullmatch('0|[1-9][0-9]{0,15}', number) or not _valid_sequence(int(number))
                 or output not in ('0', '1') or phase not in _CURSOR_PHASES
@@ -6361,6 +6400,8 @@ class ResponseStreamCursor:
             cursor._text = (None if fmt == '-' else bytes.fromhex(fmt),
                             None if verbosity == '-' else verbosity)
         cursor._tool_pin = bytes.fromhex(pin)
+        if options:
+            cursor._prompt_tools = _restore_prompt_options(options, invalid)
         return cursor
 
     @property
@@ -6577,6 +6618,7 @@ class _Terminal:
             self.cursor._prompt = self.context['prompt']
             self.cursor._text = self.context.get('text')
             self.cursor._tool_pin = self.context['tool_policy']['pin']
+            self.cursor._prompt_tools = dict(self.context['tool_policy']['prompt_tools'] or {})
             if self.checkpoint is not None and self.cursor is not self.checkpoint:
                 self.checkpoint._bind(self.cursor.response_id)
                 self.checkpoint._sequence_number = self.cursor.sequence_number
@@ -6585,6 +6627,7 @@ class _Terminal:
                 self.checkpoint._prompt = self.cursor._prompt
                 self.checkpoint._text = self.cursor._text
                 self.checkpoint._tool_pin = self.cursor._tool_pin
+                self.checkpoint._prompt_tools = self.cursor._prompt_tools
         return self.response
 
 

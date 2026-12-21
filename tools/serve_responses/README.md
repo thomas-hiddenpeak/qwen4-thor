@@ -386,7 +386,7 @@ to the SDK resume helpers. Retain explicit nulls. Do not reformat a tool
 result string between reads.
 
 Use the signing version for outstanding jobs across upgrades and rollbacks.
-Both versions use `q4t_rc1` but their digests can differ. The old version
+Older readers can use different request digests even for `q4t_rc1`. The old version
 cannot verify the additional fields. The SDK resume helpers check a verified
 cursor before issuing the GET. A caller opening an SDK stream directly has
 already sent the request by the time the reader checks its input.
@@ -526,9 +526,17 @@ pass the entire original creation body. With no registered prompt, omitted
 A registered prompt can supply omitted settings. Conflicting snapshots
 stop recovery before a polling ID, tool or answer is returned. Generic
 readers accept partial options and cannot infer omitted settings.
-The same live cursor compares the observed prompt settings across a cut.
-Neither a numeric position nor `q4t_rc1` carries these echoes. Retain the
-first snapshot and check the resolved permissions before dispatch.
+The live cursor compares observed prompt settings across a cut. The
+[checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
+uses `q4t_rc2` when it has seen any of the selector, parallelism, call limit
+or inherited format type. An omitted limit differs from a null limit.
+Native snapshots must retain a previously observed format. Explicit null
+or unknown formats stop recovery. In Node, undefined options are absent.
+The token stores the selector digest, never tool names. Without these
+echoes the reader still writes `q4t_rc1`. Keep the signing reader for
+each job. Older readers cannot load `q4t_rc2`. With numeric positions or
+`q4t_rc1`, compare these fields with the trusted first snapshot yourself.
+Keep that snapshot for response identity and verify permissions separately.
 The [prompt-aware readers](../../docs/evidence/serve-prompt-tool-dispatch-20261221/README.md)
 also apply the resolved selector, parallelism and budget to the output.
 A selector of `none` rules out a new direct call. A running program can
@@ -557,7 +565,7 @@ The standalone [Python and Node readers](../../docs/evidence/serve-reasoning-rec
 check explicit reasoning, truncation, sampling, output limits and instructions
 against full snapshots and stored results before returning tools or advancing
 the cursor. Pass the trusted original request on every resume, including
-after restoring a `q4t_rc1` checkpoint. The current checkpoint binds their
+after restoring a `q4t_rc1` or `q4t_rc2` checkpoint. The current checkpoint binds their
 digest without storing the original values.
 A mismatch raises `ResponseStreamProtocolError`. Keep the last verified
 cursor and do not retry the original write or dispatch a tool on that basis.

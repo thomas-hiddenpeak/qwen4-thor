@@ -2031,6 +2031,60 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 self.restore(body+'.'+tag.hex())
 
+    def test_saved_prompt_settings_reject_terminal_drift(self):
+        frames = PromptBindingTests.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor)
+        token = cursor.checkpoint(**self.auth)
+        self.assertTrue(token.startswith('q4t_rc2.'))
+        self.assertNotIn(reply['prompt']['id'], token)
+        for patch in (dict(tool_choice='auto'), dict(parallel_tool_calls=True),
+                      dict(max_tool_calls=2), dict(text=dict(format=dict(type='json_object')))):
+            resumed = self.restore(token, response_id=reply['id'])
+            tail = [*frames[3:-1], dict(frames[-1], response=dict(reply, **patch))]
+            with self.subTest(patch=patch), self.assertRaisesRegex(
+                    ResponseStreamProtocolError, 'Prompt tool setting changed'):
+                read_response_terminal(tail, request=request, cursor=resumed)
+            self.assertEqual(resumed.checkpoint(**self.auth), token)
+        self.assertIs(read_response_terminal(frames[3:], request=request, cursor=cursor), reply)
+        self.assertEqual(cursor.checkpoint(**self.auth).split('.')[9:13], token.split('.')[9:13])
+
+    def test_inherited_prompt_format_rejects_malformed_or_missing_native_echo(self):
+        frames = PromptBindingTests.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor)
+        token = cursor.checkpoint(**self.auth)
+        for text in (None, [], {}, dict(format=None), dict(format={}), dict(format=dict(type='other'))):
+            cursor = self.restore(token, response_id=reply['id'])
+            tail = [*frames[3:-1], dict(frames[-1], response=dict(reply, text=text))]
+            with self.subTest(text=text), self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt text'):
+                read_response_terminal(tail, request=request, cursor=cursor)
+            self.assertEqual(cursor.checkpoint(**self.auth), token)
+
+    def test_slim_prompt_learns_null_then_keeps_it_across_another_restart(self):
+        prompt = dict(id='pmpt_docs', version='1')
+        request = dict(stream=True, prompt=prompt)
+        start = dict(id='resp_a', prompt=prompt, status='in_progress', output=[])
+        cursor = ResponseStreamCursor()
+        for index, (kind, settings, version) in enumerate((
+                ('created', {}, 'q4t_rc1'), ('in_progress', dict(max_tool_calls=None), 'q4t_rc2'))):
+            event = dict(type='response.'+kind, sequence_number=index, response=dict(start, **settings))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([event], request=request, cursor=cursor)
+            token = cursor.checkpoint(**self.auth)
+            self.assertEqual(token.split('.')[0], version)
+            cursor = self.restore(token)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Prompt tool setting changed'):
+            read_response_terminal([dict(type='response.completed', sequence_number=2,
+                response=dict(start, status='completed', max_tool_calls=2))], request=request, cursor=cursor)
+        self.assertEqual(cursor.checkpoint(**self.auth), token)
+
     async def test_pending_call_keeps_prompt_and_closes_verified_terminal(self):
         frames = PromptBindingTests.frames()
         final = frames[-1]['response']

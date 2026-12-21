@@ -1,0 +1,37 @@
+{
+  "level": 1,
+  "scope": "Store observed Responses prompt settings across Python and Node checkpoint restores. Existing Thor recordings and six SDKs over in-memory GETs. No changes to service, device or persistence.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "docs/evidence/serve-prompts-business-20261110/background-tool.request.json": "087ce6d0d3218f2684a7a0cd7d94eaa9c36bf8d901b2eed63c94905c2fd376eb",
+    "docs/evidence/serve-stored-tool-order-20261221/readback.json": "87d69e13749aa7b3b75d6f9a6002ca8ee573d1272a53fa65d9423ef7f97d3ae5",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/examples/chat_client.py": "6d76ee5e2b874b975ce6e0cce170f116644a495d613402ba9a44bde43e37344c",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "98d04317379636ffdf39909b9e389221644f883d7fd4a4f2047945774935e5c5",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "58b998ffcb47d54d27b7a8b149e2b1ed13ca55201f97bec8e8106da1856dd210",
+    "tools/serve_responses/stream_client.mjs": "85db2970514231422b1bb8ae325f7cfdeadd37820e0ad3ff7ca43ccfb508e899",
+    "tools/serve_responses/stream_client.py": "2a454f80d5f4f3ffaa04363778724de169e7aaea02fc011393c9cd6da3079c61",
+    "tools/serve_responses/test_stream_client.mjs": "f278ceb7efde67df4c64831ebe095ab20bc6999ab0a74befe08d9e6e8e5a3615",
+    "tools/serve_responses/test_stream_client.py": "5b1b53dc4f5885d7647e9edd24a241d1da79878de0e71810cc653b74fcb53d0a"
+  },
+  "artifacts": {
+    "docs/evidence/serve-prompt-checkpoint-20261221/README.md": "c031ffb48462b3feea5471c33007d4045e4c87565e645369e0236d0b8dce0e73",
+    "docs/evidence/serve-prompt-checkpoint-20261221/new.json.gz": "dfa2893720de8b063f01d3f9e2a673214475597cd2e0337dfe8c1e40b598d3ae",
+    "docs/evidence/serve-prompt-checkpoint-20261221/old.json.gz": "28b3b773f677565173f970a42e8a39ce62143bb67715e3ccfb8d70791660fc4a",
+    "docs/evidence/serve-prompt-checkpoint-20261221/read.mjs": "f790a9041d4d0ebc95cf8d1aa94c84cf33eb5efa94b2851cad658c3fe4618044",
+    "docs/evidence/serve-prompt-checkpoint-20261221/read.py": "4f25222669c375c1a263baa78a177590fd0229c1910c91c9c74736cc9b6c132e",
+    "docs/evidence/serve-prompt-checkpoint-20261221/readback.json": "4050f2aa30c530d4c944e3e4ed0b47097c3ea699b44ef69d531bf1add8ffc2ce",
+    "docs/evidence/serve-prompt-checkpoint-20261221/review-first.json.gz": "6404b199166bb2be732c30718c1431dadfca7f49e9e56756fa14ff0828b3b807",
+    "docs/evidence/serve-prompt-checkpoint-20261221/review-new.json.gz": "962174ff1d9cfe15d1e89bbc2bc94e23b17323480b612fa9e93c07f16f6f3bf4",
+    "docs/evidence/serve-prompt-checkpoint-20261221/run.py": "cfb78798b44df01ce9e14f4910496063918b42fb9c51236c6619be0781b514a3",
+    "docs/evidence/serve-prompt-checkpoint-20261221/scenarios.py": "c01a7f323de5572c18df1c069c07b7b2156d558ee38decfefced9bb762036bbd",
+    "docs/evidence/serve-prompt-checkpoint-20261221/units.json": "3585554153c72045367770d355d96d9749ef51c75943c46f0a9e22777a4e366c",
+    "docs/evidence/serve-prompt-checkpoint-20261221/vector.mjs": "46f5addb13005052c59adee31f4c6777ebd793f35f6d8bb42f727ebd9b4ecbe3",
+    "docs/evidence/serve-prompt-checkpoint-20261221/vector.py": "62ada49008f88de8708be6424499aa460c1519c6f27cca6e940b36c6ead345d8",
+    "docs/evidence/serve-prompt-checkpoint-20261221/verify.py": "8ebaa666b978c0af2e0f7276ba1b1408c55d103c39165f815cef79623121d95d"
+  },
+  "verify": "docs/evidence/serve-prompt-checkpoint-20261221/verify.py"
+}
