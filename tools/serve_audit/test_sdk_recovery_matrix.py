@@ -187,7 +187,7 @@ class SDKRecoveryTests(unittest.TestCase):
     def test_full_replay_only_adds_checked_gets_for_the_two_routes(self):
         root = matrix.EVIDENCE/recovery.TOOL_REPLAY
         prior = matrix.EVIDENCE/recovery.FILE_CONTENT
-        current = matrix.build()
+        current = matrix.join(observations=recovery.with_tool_replay(), **self.inputs)
         self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
         self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
         report = matrix.summary(current)
