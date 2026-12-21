@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**保存注册提示设置**　[独立包 `3e0cded19a4e`](evidence/serve-prompt-checkpoint-20261221/README.md)跨进程核对工具选择、并行、次数和继承的格式类型。回退至 `c1900b55043a` 后，已有 `q4t_rc2` 的任务保持使用签发包。旧检查点要另对照可信首帧。
+**保存注册提示设置**　[独立包 `f1ea1a6752fd`](evidence/serve-prompt-checkpoint-20261221/README.md)跨进程核对工具选择、并行、次数和继承的格式类型。回退至 `c1900b55043a` 后，已有 `q4t_rc2` 的任务保持使用签发包。旧检查点要另对照可信首帧。
 
 **断点前的工具顺序**　[独立包 `c1900b55043a`](evidence/serve-stored-tool-order-20261221/README.md)可按原 ID 单独复核完整流。已有终态要传入原结果，原游标保持不变。退到 `278304ac7d74` 时应用先自行核对完整流，保留原执行台账。见[用法](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)。
 

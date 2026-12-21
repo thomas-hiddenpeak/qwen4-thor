@@ -65,3 +65,19 @@ def vectors():
         entry.update(opts)
         records[label]=value
     return records
+
+
+def review_rows():
+    label,body,frames,after=next(examples())
+    base=frames[-1]["response"]
+    for kind,text in (("valid",base["text"]),("null",None),("empty",{}),
+                      ("format-null",dict(format=None)),("unknown",dict(format=dict(type="other")))):
+        changed=deepcopy(frames)
+        changed[-1]["response"]["text"]=text
+        for beta in (False,True):
+            for action in ("resume", "lookup", "replay"):
+                name = "/".join([label,kind,"beta" if beta else "ordinary",action])
+                yield name, dict(label=label, body=body,rid=base["id"],beta=beta, action=action,
+                    prefix=frames[:after+1],after=after,last=len(frames)-1,valid=kind=="valid",
+                    payload=json.dumps(changed[-1]["response"]) if action=="lookup" else
+                    stream(changed if action=="replay" else changed[after+1:]))

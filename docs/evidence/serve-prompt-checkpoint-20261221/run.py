@@ -36,7 +36,7 @@ if len(sys.argv)==5:
     old,_ = tokens(Path(sys.argv[4]))
     for command in (["node",here/"vector.mjs",source],[sys.executable,"-IB",here/"vector.py",source]):
         assert invoke(command,vectors=scenarios.vectors(),saved=old)==old
-rows = dict(scenarios.rows())
+rows = dict(scenarios.review_rows() if out.name.startswith("review-") else scenarios.rows())
 
 
 def run(tag):

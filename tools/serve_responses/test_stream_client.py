@@ -2052,6 +2052,21 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(read_response_terminal(frames[3:], request=request, cursor=cursor), reply)
         self.assertEqual(cursor.checkpoint(**self.auth).split('.')[9:13], token.split('.')[9:13])
 
+    def test_inherited_prompt_format_rejects_malformed_or_missing_native_echo(self):
+        frames = PromptBindingTests.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor)
+        token = cursor.checkpoint(**self.auth)
+        for text in (None, [], {}, dict(format=None), dict(format={}), dict(format=dict(type='other'))):
+            cursor = self.restore(token, response_id=reply['id'])
+            tail = [*frames[3:-1], dict(frames[-1], response=dict(reply, text=text))]
+            with self.subTest(text=text), self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt text'):
+                read_response_terminal(tail, request=request, cursor=cursor)
+            self.assertEqual(cursor.checkpoint(**self.auth), token)
+
     def test_slim_prompt_learns_null_then_keeps_it_across_another_restart(self):
         prompt = dict(id='pmpt_docs', version='1')
         request = dict(stream=True, prompt=prompt)

@@ -45,6 +45,23 @@ for data in (old, new):
                 good += row["valid"]
                 rejected += refused
     assert good == 240 and rejected == (960 if data is new else 0)
+review_rows = dict(scenarios.review_rows())
+assert len(review_rows) == 30
+for side in ("review-first", "review-new"):
+    stored = (json.loads((Path(sys.argv[1]) / (side+".json")).read_bytes()) if len(sys.argv)>1 else
+              json.loads(gzip.decompress((here / (side + ".json.gz")).read_bytes())))
+    assert stored["cross"] == new["cross"] and stored["sdk"].keys() == sdks
+    for tag, suites in stored["sdk"].items():
+        assert suites.keys() == new["sdk"][tag].keys()
+        for suite, cases in suites.items():
+            assert cases.keys() == review_rows.keys()
+            for name, row in review_rows.items():
+                kind = name.split("/")[1]
+                error = {"null": "Invalid prompt text object", "empty": "Missing prompt text format",
+                         "format-null": "Invalid prompt text format", "unknown": "Invalid prompt text format"}
+                state = error.get(kind, "delivered") if side=="review-new" else "delivered"
+                advanced = state=="delivered" and row["action"]=="resume"
+                assert cases[name]==[[row["action"]],state,30 if advanced else 2,advanced,not advanced], name
 counts = json.loads((here/"units.json").read_bytes())
-assert counts == {"python": {"exit_code": 0, "tests": 375}, "node": {"exit_code": 0, "tests": 365}}
-print("11 paired checkpoint vectors, 1200 paired SDK recoveries, 960 corrected refusals, 740 unit tests")
+assert counts == {"python": {"exit_code": 0, "tests": 376}, "node": {"exit_code": 0, "tests": 367}}
+print("11 paired checkpoint vectors, 1200 paired SDK recoveries, 960 corrected refusals, 300 review pairs, 743 unit tests")

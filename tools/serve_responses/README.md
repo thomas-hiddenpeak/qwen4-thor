@@ -530,6 +530,8 @@ The live cursor compares observed prompt settings across a cut. The
 [checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
 uses `q4t_rc2` when it has seen any of the selector, parallelism, call limit
 or inherited format type. An omitted limit differs from a null limit.
+Native snapshots must retain a previously observed format. Explicit null
+or unknown formats stop recovery. In Node, undefined options are absent.
 The token stores the selector digest, never tool names. Without these
 echoes the reader still writes `q4t_rc1`. Keep the signing reader for
 each job. Older readers cannot load `q4t_rc2`. With numeric positions or

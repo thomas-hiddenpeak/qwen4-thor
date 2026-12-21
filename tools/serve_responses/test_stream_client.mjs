@@ -6800,6 +6800,38 @@ test('saved prompt settings reject terminal drift without advancing the pending 
   assert.deepEqual(cursor.checkpoint(auth).split('.').slice(9, 13), token.split('.').slice(9, 13));
 });
 
+test('inherited prompt format rejects malformed or missing native echoes', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = { prompt: { id: reply.prompt.id }, stream: true };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0, 3), { request, cursor }), /before a terminal/);
+  const token = cursor.checkpoint(auth);
+  for (const text of [null, [], {}, { format: null }, { format: {} }, { format: { type: 'other' } }]) {
+    const resumed = restoreCursor(token, { responseId: reply.id });
+    const tail = [...frames.slice(3, -1), { ...frames.at(-1), response: { ...reply, text } }];
+    await assert.rejects(readResponseTerminal(tail, { request, cursor: resumed }), /prompt text/);
+    assert.equal(resumed.checkpoint(auth), token);
+  }
+});
+
+test('optional undefined prompt settings behave like omitted JSON members', async () => {
+  const prompt = { id: 'pmpt_docs', version: '1' }, request = { stream: true, prompt };
+  for (const extras of [{}, { parallel_tool_calls: false }]) {
+    const response = { id: 'resp_a', prompt, status: 'in_progress', output: [], ...extras };
+    let reference;
+    for (const defaults of [{}, { max_tool_calls: undefined }, { max_tool_calls: undefined,
+      text: undefined, tool_choice: undefined }]) {
+      const event = { type: 'response.created', sequence_number: 0, response: { ...response, ...defaults } };
+      const cursor = new ResponseStreamCursor();
+      await assert.rejects(readResponseTerminal([event], { request, cursor }), /before a terminal/);
+      const saved = cursor.checkpoint(auth);
+      reference ??= saved;
+      assert.equal(saved, reference);
+      assert.equal(restoreCursor(saved).checkpoint(auth), saved);
+    }
+  }
+});
+
 test('slim prompt learns null then keeps it across another restart', async () => {
   const prompt = { id: 'pmpt_docs', version: '1' }, request = { stream: true, prompt };
   const start = { id: 'resp_a', prompt, status: 'in_progress', output: [] };

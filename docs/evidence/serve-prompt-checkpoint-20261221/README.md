@@ -13,7 +13,7 @@
 核对模型、创建时间、父响应及会话，必要时[按原 ID 复核事件](../serve-stored-tool-order-20261221/README.md)。
 
 每项进行中的任务留存原签发包、作用域和可信 ID。只给新任务切换读端。
-前一包 `c1900b55043a` 不能读取新格式。回退后这些任务继续用 `3e0cded19a4e` 或先暂停，不能剥掉字段、降为数字位置、重复创建或擅自执行工具。
+前一包 `c1900b55043a` 不能读取新格式。回退后这些任务继续用 `f1ea1a6752fd` 或先暂停，不能剥掉字段、降为数字位置、重复创建或擅自执行工具。
 设备包、服务端状态和密钥不变。
 
 ## L1 对照
@@ -33,6 +33,15 @@
 不增加方法或改变写入恢复承诺。另有 11 组双向检查点样本，其中 10 组改用新格式，
 未观察到设置的 1 组字节不变。新包可读本次对照的 11 个旧令牌，不表示能还原未存的选项或兼容更早的请求摘要。
 
+## 独立评审后补验
+
+[首轮](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1136#pullrequestreview-6434240285)指出两个问题。
+[首版](review-first.json.gz)接受项目终态的空文本设置、缺失的已知格式、空格式和未知类型。
+[修订版](review-new.json.gz)在 300 次读取中拒绝 240 次，保留 60 次有效结果。冲突时未越过第 2 帧。
+第一次修复还误拒了尚未见到格式的等待快照，现有单测拦下。修正后仅要求已确认的格式在原生快照中保留。
+Node 本地可选属性值为 `undefined` 时按省略处理，单字段和带并行开关的检查点均可正常恢复。两端 743 项单测通过。
+原 1,200 组对照的签发结果与六版 SDK 读回无变化。
+
 ## 复核
 
 从仓库根执行。直接检查固化结果只需第一组命令。复跑前将两份已核实的独立包解至 `$old` 和 `$new`，
@@ -49,6 +58,9 @@ out=.q4t-work/prompt-checkpoint-repeat
 mkdir -p "$out"
 python3 -IB "$d/run.py" "$old" "$sdk" "$out/old-sdk.json"
 python3 -IB "$d/run.py" "$new" "$sdk" "$out/new-sdk.json" "$old"
+# $first 指向首轮 6e03bca9c 的独立包解包目录或等价源码树
+python3 -IB "$d/run.py" "$first" "$sdk" "$out/review-first.json"
+python3 -IB "$d/run.py" "$new" "$sdk" "$out/review-new.json"
 python3 -IB "$d/verify.py" "$out"
 python3 -B -m unittest tools.serve_responses.test_stream_client
 node --test tools/serve_responses/test_stream_client.mjs

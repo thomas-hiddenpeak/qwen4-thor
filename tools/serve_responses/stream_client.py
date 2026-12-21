@@ -449,11 +449,17 @@ def _check_tool_settings(resource, rid, policy):
     # change during this response. The echo never grants dispatch rights.
     seen = policy['prompt_tools']
     if seen is not None:
-        if policy['inherit_text'] and _progress_has(resource, 'text'):
-            fmt = _field(_field(_field(resource, 'text'), 'format'), 'type')
-            if fmt in ('text', 'json_schema', 'json_object'):
+        if policy['inherit_text']:
+            text = (_supplied_fields(_field(resource, 'text'), rid, 'prompt text')
+                    if _progress_has(resource, 'text') else {})
+            if 'format' in text:
+                fmt = _field(text['format'], 'type')
+                if fmt not in ('text', 'json_schema', 'json_object'):
+                    raise ResponseStreamProtocolError('Invalid prompt text format', rid)
                 if seen.setdefault('format', fmt) != fmt:
                     raise ResponseStreamProtocolError('Prompt tool setting changed during response', rid)
+            elif native and 'format' in seen:
+                raise ResponseStreamProtocolError('Missing prompt text format', rid)
         for key in ('tool_choice', 'parallel_tool_calls', 'max_tool_calls'):
             if not _progress_has(resource, key):
                 if native and policy['stored']:

@@ -206,15 +206,26 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
   // A prompt can supply the initial options, but those options cannot
   // change during this response. The echo never grants dispatch rights.
   if (promptTools) {
-    const fmt = resource.text?.format?.type;
-    if (inheritText && ['text', 'json_schema', 'json_object'].includes(fmt)) {
-      if (promptTools.format != null && promptTools.format !== fmt) {
-        throw new ResponseStreamProtocolError('Prompt tool setting changed during response', id);
+    if (inheritText) {
+      const text = Object.hasOwn(resource, 'text') ? resource.text : undefined;
+      if (text !== undefined && (!text || typeof text !== 'object' || Array.isArray(text))) {
+        throw new ResponseStreamProtocolError('Invalid prompt text object', id);
       }
-      promptTools.format = fmt;
+      if (text && Object.hasOwn(text, 'format') && text.format !== undefined) {
+        const fmt = text.format?.type;
+        if (!['text', 'json_schema', 'json_object'].includes(fmt)) {
+          throw new ResponseStreamProtocolError('Invalid prompt text format', id);
+        }
+        if (promptTools.format != null && promptTools.format !== fmt) {
+          throw new ResponseStreamProtocolError('Prompt tool setting changed during response', id);
+        }
+        promptTools.format = fmt;
+      } else if (native && promptTools.format != null) {
+        throw new ResponseStreamProtocolError('Missing prompt text format', id);
+      }
     }
     for (const key of ['tool_choice', 'parallel_tool_calls', 'max_tool_calls']) {
-      if (!Object.hasOwn(resource, key)) {
+      if (!Object.hasOwn(resource, key) || resource[key] === undefined) {
         if (native && stored) throw new ResponseStreamProtocolError('Missing prompt tool setting', id);
         continue;
       }
