@@ -21,10 +21,9 @@ class RetainedTerminalReads(unittest.TestCase):
     def test_retain_beta_deletion_and_every_prior_observation(self):
         old = (matrix.EVIDENCE/matrix.beta_delete.TABLE/'matrix.csv').read_text()
         current = matrix.with_recorded_terminals()
-        self.assertEqual(matrix.CURRENT_TABLE, matrix.recorded.TABLE)
         self.assertTrue(current.startswith(old))
         self.assertEqual(len(current[len(old):].splitlines()), 130)
-        self.assertEqual(current, (matrix.EVIDENCE/matrix.CURRENT_TABLE/'matrix.csv').read_text())
+        self.assertEqual(current, (matrix.EVIDENCE/matrix.recorded.TABLE/'matrix.csv').read_text())
 
 
 class ConversationItemReads(unittest.TestCase):

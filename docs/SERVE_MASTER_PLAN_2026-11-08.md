@@ -13,8 +13,9 @@
 ## A07、A08、A12、Q01 和 Q02 的 SDK 恢复核对
 
 [Responses 恢复入口](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)覆盖 beta 创建查回、按 ID 查询、单次取消、按游标续流和完整重放。单次写入助手另取同提交源码。
-[SDK 索引](evidence/serve-beta-recorded-terminals-20261222/sdk.csv)按方法、完整目标和版本关联[7,730 条恢复记录](evidence/serve-beta-recorded-terminals-20261222/matrix.csv)，其中 1,964 条带 beta 选择器。
-[终态原件与 HTTP 异常](evidence/serve-beta-recorded-terminals-20261222/README.md)和实机 TLS、离线变体分别列证。19 个方法只有单次发送记录，beta 删除还验证了拒绝标记重试。
+[SDK 索引](evidence/serve-loss-read-index-20261222/sdk.csv)按方法、完整目标和版本关联[9,150 条恢复记录](evidence/serve-loss-read-index-20261222/matrix.csv)，其中 2,114 条带 beta 选择器。
+[终态原件与 HTTP 异常](evidence/serve-beta-recorded-terminals-20261222/README.md)和实机 TLS、离线变体分别列证。[写入失联后的 GET](evidence/serve-loss-read-index-20261222/README.md)只确认可见状态。
+19 个方法只有单次发送记录，beta 删除还验证了拒绝标记重试。
 20 个方法仍按[写入失联处理步骤](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)核对，设备 rev794 未换包。12 个方法仍待真实后端。
 
 ## A08、A12、Q01 和 Q02 的 Evals 运行用量与评分

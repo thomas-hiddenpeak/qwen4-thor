@@ -158,18 +158,24 @@ def select(table, *, method=None, path=None, sdk=None, scope=None, single_attemp
     return stream.getvalue()
 
 
-def build(evidence=EVIDENCE, *, table=recovery.TOOL_REPLAY):
-    """Rebuild a named publication. The tool-replay verifier calls build() without a table."""
+def snapshot(evidence=EVIDENCE, *, table):
+    """Regenerate a matching pair of detailed observations and SDK catalogue."""
     builders = {recovery.TOOL_REPLAY: recovery.with_tool_replay,
                 recovery.responses.TABLE: recovery.with_response_streams,
                 recovery.ITEM_READS: recovery.with_conversation_items,
                 recovery.beta_delete.TABLE: recovery.with_beta_delete,
-                recovery.recorded.TABLE: recovery.with_recorded_terminals}
+                recovery.recorded.TABLE: recovery.with_recorded_terminals,
+                recovery.lost.TABLE: recovery.with_loss_reads}
     require(table in builders, 'Unknown SDK recovery snapshot')
     events = builders[table](evidence)
     require(events.encode() == (evidence/table/'matrix.csv').read_bytes(),
             'Published write recovery matrix changed')
-    return join(observations=events, **inputs(evidence))
+    return events, join(observations=events, **inputs(evidence))
+
+
+def build(evidence=EVIDENCE, *, table=recovery.TOOL_REPLAY):
+    """Rebuild a named publication. The tool-replay verifier calls build() without a table."""
+    return snapshot(evidence, table=table)[1]
 
 
 if __name__ == '__main__':

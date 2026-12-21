@@ -15,6 +15,7 @@ if not __package__:
 
 from tools.serve_audit import beta_delete_rows as beta_delete
 from tools.serve_audit import file_receipt_matrix as previous
+from tools.serve_audit import loss_read_rows as lost
 from tools.serve_audit import recorded_terminal_rows as recorded
 from tools.serve_audit import response_recovery_rows as responses
 from tools.serve_audit.creation_recovery_matrix import (
@@ -1503,7 +1504,7 @@ UPLOAD_SESSION = 'serve-upload-session-client-20261221'
 FILE_CONTENT = 'serve-file-content-20261221'
 TOOL_REPLAY = 'serve-stored-tool-order-20261221'
 ITEM_READS = 'serve-conversation-item-read-20261221'
-CURRENT_TABLE = recorded.TABLE
+CURRENT_TABLE = lost.TABLE
 
 
 def _conversation_origin(evidence):
@@ -1930,6 +1931,16 @@ def with_recorded_terminals(evidence=EVIDENCE):
     return stream.getvalue()
 
 
+def with_loss_reads(evidence=EVIDENCE):
+    prefix = with_recorded_terminals(evidence)
+    require(prefix.encode() == (evidence/recorded.TABLE/'matrix.csv').read_bytes(),
+            'Published terminal recovery matrix changed')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(lost.rows(evidence, *lost.load(evidence)))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1959,7 +1970,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_recorded_terminals()
+    table = with_loss_reads()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:
