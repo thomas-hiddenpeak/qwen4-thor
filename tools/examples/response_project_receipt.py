@@ -963,6 +963,10 @@ class _ChatEvents(_EventLog):
             frames.pop()
         raw = b"".join(frames) or None
         self.previous = chat_client._received_stream(raw, body, None)
+        # This log stops at the first error, unlike a buffered raw HTTP body.
+        # After removing its one terminal diagnostic none can remain.
+        if self.previous is not None and self.previous.diagnostic:
+            raise chat_client.ProtocolError("unexpected diagnostic in Chat event history")
         # Even an error-only file has a physical chain. Replace it atomically
         # on the first valid replay chunk, never append with the initial digest.
         self.replacement = bytearray(self.head)

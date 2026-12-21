@@ -62,5 +62,26 @@ if __name__ == "__main__":
             start, end = (s.encode() for s in pins["markers"])
             offset = data.index(start)
             assert sha256(data[offset:data.index(end, offset)]).hexdigest() == pins["section_sha256"]
+    archive = json.loads((HERE / "readback.json").read_bytes())
+    previous = HERE.parent / "serve-computer-actions-20261221/readback.json"
+    old = json.loads(previous.read_bytes())
+    assert archive["previous_archive_sha256"] == old["final_archive_sha256"]
+    assert archive["changed"] == ["tools/examples/chat_client.py", "tools/examples/js/chat_client.mjs"]
+    assert sorted(p for p, digest in old["files"].items()
+                  if archive["files"][p] != digest) == archive["changed"]
+    for path, digest in archive["files"].items():
+        assert sha256((HERE.parents[2] / path).read_bytes()).hexdigest() == digest
+    for phase in ("before", "after"):
+        def read(name):
+            return json.loads(gzip.decompress((HERE / (name + ".json.gz")).read_bytes()))
+        assert read("standalone-" + phase) == read(phase)
+    before = json.loads((HERE / "audit-before.json").read_bytes())
+    after = json.loads((HERE / "audit-after.json").read_bytes())
+    expected_history = {f"{group}-{name}": "allow" if name == "valid" else "invalid"
+                for group in (2, 3, 4, "utf8")
+                for name in (("valid", "malformed", "truncated") if group == "utf8"
+                             else ("valid", "twice", "end"))}
+    assert before == dict.fromkeys(expected_history, "allow") and after == expected_history
+    print("both client archives, 12 history and UTF-8 cases verified")
     verify(False)
     verify(True)

@@ -1,0 +1,14 @@
+{
+  "2-valid": "allow",
+  "2-twice": "allow",
+  "2-end": "allow",
+  "3-valid": "allow",
+  "3-twice": "allow",
+  "3-end": "allow",
+  "4-valid": "allow",
+  "4-twice": "allow",
+  "4-end": "allow",
+  "utf8-malformed": "allow",
+  "utf8-truncated": "allow",
+  "utf8-valid": "allow"
+}

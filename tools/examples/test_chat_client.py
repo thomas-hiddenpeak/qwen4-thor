@@ -712,6 +712,7 @@ class ClientContracts(unittest.TestCase):
             for prefix in (b"", b"data: {", b": note\n\n", first + b"data: }\n\n",
                            first.replace(b"request-1", b"other"), complete + b"data: {",
                            diagnostic, first + diagnostic * 2, first + diagnostic + done * 2,
+                           first + diagnostic + b": \xff\r\n\r\n", first + b"data: \xe4X",
                            first + diagnostic + first, complete + diagnostic,
                            first + diagnostic.replace(b'"param": null', b'"param": 9'),
                            first + diagnostic.replace(b'{"error"', b'{"choices":[],"error"')):

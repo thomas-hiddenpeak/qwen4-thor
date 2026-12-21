@@ -7,6 +7,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 import base64
+import codecs
 import hashlib
 import io
 import json
@@ -1690,6 +1691,7 @@ class _ChoiceStream:
 class _Stream:
     def __init__(self):
         self.identity = None
+        self.diagnostic = False
         self.service_tier = None
         self.choices = {}
         self.usage = None
@@ -1847,7 +1849,7 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
     require(type(max_bytes) is int and max_bytes > 0 and
             type(max_event_bytes) is int and max_event_bytes > 0,
             "byte limits must be positive integers")
-    state, data, done, diagnostic = _Stream(), [], False, False
+    state, data, done = _Stream(), [], False
     event_size = 0
     first_line = True
     for raw in _sse_lines(response, max_bytes, max_event_bytes):
@@ -1855,7 +1857,14 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
         require(event_size <= max_event_bytes, "SSE event byte budget exceeded")
         if sink:
             sink(raw)
-        if prefix and not (done or diagnostic) and not raw.endswith((b"\r", b"\n")):
+        if prefix and not raw.isascii():
+            # Check comments and undispatched data too. Only the final line
+            # can end mid-codepoint because all other lines contain CR or LF.
+            try:
+                codecs.utf_8_decode(raw, "strict", False)
+            except UnicodeDecodeError as error:
+                raise ProtocolError("invalid received SSE UTF-8") from error
+        if prefix and not (done or state.diagnostic) and not raw.endswith((b"\r", b"\n")):
             break  # Only events already dispatched by a blank line are evidence.
         require(raw.endswith((b"\r", b"\n")), "incomplete SSE line")
         line = raw.removesuffix(b"\n").removesuffix(b"\r")
@@ -1867,16 +1876,16 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
                 require(not done, "SSE event after DONE")
                 payload = b"\n".join(data)
                 if payload == b"[DONE]":
-                    if not diagnostic:
+                    if not state.diagnostic:
                         require(state.finish is not None, "DONE before finish")
                         require(not require_usage or state.usage is not None,
                                 "DONE before requested usage")
                     done = True
                 else:
-                    require(not diagnostic, "SSE event after Chat error")
+                    require(not state.diagnostic, "SSE event after Chat error")
                     event = _wire_event(payload)
                     if prefix and _received_diagnostic(event):
-                        diagnostic = True
+                        state.diagnostic = True
                     else:
                         state.feed(event)
             data, event_size = [], 0
@@ -1887,11 +1896,11 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
             data.append(value[1:] if value.startswith(b" ") else value)
         else:
             raise ProtocolError("unsupported SSE field")
-    if done or diagnostic or not prefix:
-        require((done or diagnostic) and not data, "missing DONE or incomplete SSE event at EOF")
+    if done or state.diagnostic or not prefix:
+        require((done or state.diagnostic) and not data, "missing DONE or incomplete SSE event at EOF")
     # DONE following a service error ends the transport, even if a choice
     # was still in progress. Compare only what the caller actually received.
-    return state, done and not diagnostic
+    return state, done and not state.diagnostic
 
 
 def _received_stream(raw, request, expected_id):

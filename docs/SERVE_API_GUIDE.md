@@ -91,7 +91,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，设备 rev792 尚无此服务端能力。
 
-[完整源码客户端](evidence/serve-chat-diagnostic-prefix-20261221/README.md)支持核对带原生服务错误的已收前缀。首次错误仍会抛出。已收到完整选择时，按原键或已知 ID 显式查询，保留从开头起的连续原文，含错误及其可选结束标记。无完整选择时保留原文，省略前缀参数。再次报错、查回冲突或诊断后有额外生成时停止并对账。
+[完整源码和独立包 `49b10851fe16`](evidence/serve-chat-diagnostic-prefix-20261221/README.md)支持核对带原生服务错误的已收前缀。首次错误仍会抛出。已收到完整选择时，按原键或已知 ID 显式查询，保留从开头起的连续原文，含错误及其可选结束标记。无完整选择时保留原文，省略前缀参数。再次报错、查回冲突或诊断后有额外生成时停止并对账。
 
 需要跨进程恢复项目查询时，使用[完整源码的 ChatReleaseLookup](evidence/serve-chat-project-recovery-20261217/README.md)。首次运行用 `start`，重启后用相同操作目录、租户、入口和凭据调用 `resume`。收到 `UnresolvedRead` 或 409 时先核对进度，不创建新操作。
 

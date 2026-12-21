@@ -935,6 +935,7 @@ test('Chat recovery compares complete received events before returning a replay 
     }
     for (const captured of [Buffer.alloc(0), Buffer.from('data: {'), encode([], false),
       encode([diagnostic]), encode([...parts, diagnostic, diagnostic]), encode([...parts, diagnostic, parts[0]]),
+      Buffer.concat([encode([...parts, diagnostic], false), Buffer.from([58, 32, 255, 13, 10])]),
       encode([...parts, { ...diagnostic, choices: [] }]),
       encode([...parts, { error: { ...diagnostic.error, param: 9 } }]),
       Buffer.concat([complete, encode([diagnostic], false)]),

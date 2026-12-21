@@ -1117,7 +1117,13 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   // Keep the leading BOM until its original bytes have been counted.
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const source = decoder.decode(raw, { stream: prefix });
+  let source;
+  try {
+    source = decoder.decode(raw, { stream: prefix });
+  } catch (error) {
+    if (!prefix || !(error instanceof TypeError)) throw error;
+    throw new ProtocolError('invalid received SSE UTF-8');
+  }
   requireValue(prefix || source.endsWith('\r') || source.endsWith('\n'), 'incomplete SSE line');
   let data = [], eventBytes = 0, done = false, diagnostic = false, identity, counts = null;
   const states = new Map(), events = [];

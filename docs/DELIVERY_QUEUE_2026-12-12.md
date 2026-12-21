@@ -175,7 +175,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 
 **交接客户端**　用 `python3 -IB tools/ci/serve_handoff.py --check` 查看两版摘要和说明。按[取包与核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)确认实物。
 在途任务保留签发版本。按[旧包摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)复核当时的限制。项目查询和单次写入助手另取同一提交的源码。
-完整源码还可用[保留服务诊断的原始流](evidence/serve-chat-diagnostic-prefix-20261221/README.md)按原键或 ID 查回。退到 `82925fff9`、独立包或设备包时保留原始字节，旧版本可能需人工核对。
+完整源码和独立包 `49b10851fe16` 可用[保留服务诊断的原始流](evidence/serve-chat-diagnostic-prefix-20261221/README.md)按原键或 ID 查回。退到 `82925fff9`、独立包 `914885299e1b` 或设备包时保留原始字节，旧版本可能需人工核对。
 [Chat 断流后按原键查回](evidence/serve-chat-stream-prefixes-20261220/README.md)已核对 6 组流的恢复边界。两组有实机原键查询记录，另四组为离线重建。
 
 | 使用场景 | 当前可取得的版本和限制 |
