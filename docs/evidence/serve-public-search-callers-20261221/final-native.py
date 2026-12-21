@@ -94,7 +94,7 @@ print('non-server',[o for o in dependent if 'q4t_server.dir/' not in o],flush=Tr
 groups=['q4t_server']
 assert all(obj==direct or any(obj.startswith('CMakeFiles/'+g+'.dir/') for g in groups) for obj in dependent)
 
-allowed={'src/server/responses_input.cpp','src/server/responses_python.cpp','src/server/shell_authority.cpp','src/server/responses_tool_catalog_history.cpp','include/q4t/server/responses_python.h'}
+allowed={'src/server/responses_input.cpp','src/server/responses_python.cpp','src/server/shell_authority.cpp','include/q4t/server/responses_tool_search.h','src/server/responses_tool_catalog_history.cpp','include/q4t/server/responses_python.h'}
 assert set(changed)==allowed, set(changed)^allowed
 assert all('CMakeFiles/q4t_server.dir/'+name+'.o' in dependent for name in changed if name.startswith('src/server/') and name.endswith('.cpp'))
 print('dependent',len(dependent),flush=True)

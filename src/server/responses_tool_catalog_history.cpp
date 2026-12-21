@@ -114,6 +114,26 @@ Status NormalizeActiveResponsesTools(const Json& request,
   return {};
 }
 
+Status ResponsesCallerError(const Json& item, std::string_view path,
+                            ChatPlanError* error, Status fallback) {
+  // Both authority capture and catalog checks precede the wire schema.
+  // Keep its indexed caller error if available. Empty lists and duplicates
+  // are catalog-only violations and stay on the field itself.
+  if (path.empty() || error->http_status != 400 ||
+      !error->param.ends_with(".allowed_callers"))
+    return fallback;
+  ChatPlanError detail;
+  auto shape = ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
+                                          &detail, path);
+  if (!shape && detail.http_status == 400 &&
+      (detail.param == error->param ||
+       detail.param.starts_with(error->param + "["))) {
+    *error = std::move(detail);
+    return shape;
+  }
+  return fallback;
+}
+
 Status ResolveResponsesToolHistory(const Json& tools, const Json& history,
                                    ResponsesToolHistory* result,
                                    ChatPlanError* error) {
@@ -145,22 +165,7 @@ Status ResolveResponsesToolHistory(const Json& tools, const Json& history,
       status = PlanResponsesToolCatalog(*definitions, &checked, error);
       if (!status) {
         error->param = path + '.' + error->param;
-        // Catalog checks run before the wire schema. Preserve its indexed
-        // caller error when available, keeping catalog-only violations such
-        // as duplicate callers and empty arrays on the field itself.
-        if (error->http_status == 400 &&
-            error->param.ends_with(".allowed_callers")) {
-          ChatPlanError detail;
-          auto shape = ValidateResponsesItemShape(
-              item, ResponsesItemShape::kInput, &detail, path);
-          if (!shape && detail.http_status == 400 &&
-              (detail.param == error->param ||
-               detail.param.starts_with(error->param + "["))) {
-            *error = std::move(detail);
-            return shape;
-          }
-        }
-        return status;
+        return ResponsesCallerError(item, path, error, std::move(status));
       }
       // REST definitions inherit the same defaults as top-level tools.
       // Validate the SDK's fully specified projection without changing input.

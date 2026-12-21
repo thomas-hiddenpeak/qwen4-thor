@@ -1,8 +1,8 @@
 {
-  "manifest": "1db926bdd9b979d348b4f9900e14b5873666c379038b8157f268923e727d82fc",
-  "engine": "ec33a6a31b5c3fc87d3e16d199c339384df7b21ebeecf187b8e615064470ffae",
+  "manifest": "3173527b1d34754b1934dda88cd74e1d87d7144ef7525416a340e4056ba82343",
+  "engine": "c7edcbfe070e4b5ccfa6cd2dd7c669f1b025761addf0d95bc7803299b14cce86",
   "linked": {
-    "libq4t_server.a": "dbde25a4de4421964f3b50206121a46635c2589d43f7cc50f85ccf1fd0127ff7",
+    "libq4t_server.a": "7b11f1ae17384f0fa3f2b686cc5fef95d525620a9498aa7d8f3168f6f5704670",
     "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
     "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
     "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
@@ -28,7 +28,7 @@
     "tests/server_responses_input_test.cpp": "1a8d1ad33dec6c0442330d078e5273b4bba3888a2ce96da59934102d4beeec0d",
     "tests/server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054",
     "tests/server_responses_file_search_test.cpp": "36a1b6476d296f4c5d55394f5d6dd1efad9189b05fa7e1f3b7e72ea2dab7d12f",
-    "tests/server_responses_program_test.cpp": "08c586b2a6e24f196b9eae68d5b669f9ce5214668d36c0752374a9a713fcf326"
+    "tests/server_responses_program_test.cpp": "2002980aebcd9632f379568923029928e22d7551c9429ea05c10ad4a73585c10"
   },
-  "binary": "1d4cbb5f1c2522ce3812e83ff49974efbd18efea30b77ad257d43b67cf3d8726"
+  "binary": "ac79f886907a7e61d09bf3f044854e3c116bace34cd59dd9359e021603828a76"
 }

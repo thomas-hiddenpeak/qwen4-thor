@@ -1,0 +1,3 @@
+  CHECK failed: result.http_status == 400 && result.value.GetString("param") == path (line 173)
+[FAIL] responses_python_history_caller_errors_survive_authority_capture
+1 tests, 0 passed, 1 failed, 0 skipped

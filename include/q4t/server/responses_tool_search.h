@@ -69,6 +69,10 @@ Status NormalizeActiveResponsesTools(const io::Json& request,
                                      ChatPlanError* error,
                                      bool definitions_only = false);
 
+// Refine a rejected history declaration without changing its admission result.
+Status ResponsesCallerError(const io::Json& item, std::string_view path,
+                            ChatPlanError* error, Status fallback);
+
 // Resolve client-scoped, already-dereferenced history. Definitions are kept at
 // their actual input position; later redefinition never mutates an earlier
 // activation. The state owner still binds each generated call's original

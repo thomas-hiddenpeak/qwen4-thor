@@ -8,6 +8,7 @@
 #include "q4t/server/responses_python.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_item_shape.h"
+#include "q4t/server/responses_tool_search.h"
 
 namespace q4t::server {
 namespace {
@@ -34,6 +35,7 @@ ObjectReply Capture(Json& owner, const std::string& path,
         shell ? ValidateHostedShellEnvironment(env, &error, at + ".environment")
               : ValidatePythonTool(tool, &error, at);
     if (!valid) {
+      valid = ResponsesCallerError(owner, path, &error, std::move(valid));
       auto failed = Error(error.http_status, error.code, valid.message());
       failed.value = Object({{"param", String(error.param)}});
       return failed;

@@ -8,7 +8,7 @@
 
 * [128 个请求](cases.py)包含网页、预览和文件搜索，直接与列表选择，重名后缀、命名空间、历史更新和两种解释器容器。此前有 [37 个误放行](before-native.txt.gz)，其中 18 个选择了内部搜索别名，19 个用了无效调用方。修订后[最终结果](final-after-native.txt.gz)和[十个本地入口](preflight.json.gz)均符合预期。
 * [另 24 个请求](../serve-program-tool-choice-20261221/review_cases.py)复用 [#1177 的原生失败](../serve-program-tool-choice-20261221/review-ready.txt.gz)。解释器直接和历史声明中的显式内存空值均能通过，[最终结果](final-review-after-native.txt.gz)与固定 SDK 预期一致。只在解释器校验及执行绑定的配置副本上应用默认值。用户原声明、普通建容器和显式内存配置均保留。
-* [12 个单元](required.txt)验证生成、登记、计数、公开名与私有绑定、调用方和配置副本。[实机候选](units.txt)和[最终版本](final-units.txt)均通过。未启动解释器或执行搜索。
+* [12 个单元](required.txt)验证生成、登记、计数、公开名与私有绑定、调用方和配置副本。[实机候选](units.txt)和最终版均通过。另有一项评审反例，合计 [13 个最终单元](final-units.txt)。未启动解释器或执行搜索。
 
 ## 两次独占租约
 
@@ -19,9 +19,15 @@
 
 ## 错误定位复核
 
-实机后做了 L1 错误定位修订。[实机源码清单](sources.json.gz)和[最终源码清单](final-sources.json.gz)仅两处不同。保留[实机版输入转换](http-responses-input.cpp.gz)及[先前结果](after-native.txt.gz)。提前检查调用方改变了 6 个原有错误的字段或提示。现在仅在同一字段的历史声明出错时取原有输入合同的具体错误。另有[两个原已拒绝的名称](review-after-native.txt.gz)因前缀判断被改了错误码。最终只检查本次实际绑定的搜索别名。全部原先已正确判断的样例均保留原错误信息。
+实机后做了 L1 错误定位修订。[实机源码清单](sources.json.gz)和[最终源码清单](final-sources.json.gz)有四项差异。保留[实机版输入转换](http-responses-input.cpp.gz)及[先前结果](after-native.txt.gz)。提前检查调用方改变了 6 个原有错误的字段或提示。现在仅在同一字段的历史声明出错时取原有输入合同的具体错误。另有[两个原已拒绝的名称](review-after-native.txt.gz)因前缀判断被改了错误码。最终只检查本次实际绑定的搜索别名。全部原先已正确判断的样例均保留原错误信息。
 
 [最终引擎](final-native.json.gz)使用相同构建来源重编，[原生探针](final-after-link.json)另用实机保存的 15 条 Responses 请求做四路复核。探针只登记 `base`，原模型名第一次均报 [model_not_found](captured-plans.txt.gz)。仅将模型字段改成探针登记名，保留[重放输入](replay.jsonl.gz)。[重放结果](replay-plans.txt.gz)的接受或拒绝、错误码、字段、提示均与 HTTP 一致。该修订未再次启动模型，不能把早期 HTTP 记录视作最终二进制实跑。Chat 不经过该路径。
+
+## 独立评审修订
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1179#pullrequestreview-6438877855)指出先行的容器配置读取也会报调用方错误。对[受审版本](repro-native.json.gz)追加同一测试，带禁网配置的历史声明丢失下标，[失败原样留档](repro.txt)。共享错误定位后，[最终单元](final-required.txt)覆盖带或不带网络策略、保留或不保留授权信息、有效或无效调用方共八种组合。没有建立网络连接。
+
+这次只改变已拒绝输入的错误定位，最终与实机版本相差输入转换、工具历史、容器配置读取和共享声明头四项。复核[配置读取原件](http-shell-authority.cpp.gz)、[原测试](http-program-test.cpp.gz)和[修订后的来源检查](inventory-reviewed.json)。重跑最终 13 个单元、四路准备和 15 条实机输入的离线核对，没有新增模型启动。
 
 ## 离线复核
 

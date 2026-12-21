@@ -37,12 +37,15 @@ def native(final):
         "include/q4t/server/responses_python.h", "src/server/responses_input.cpp",
         "src/server/responses_python.cpp", "src/server/shell_authority.cpp"}
     if final:
-        expected.add("src/server/responses_tool_catalog_history.cpp")
+        expected.update({"src/server/responses_tool_catalog_history.cpp",
+                         "include/q4t/server/responses_tool_search.h"})
     assert set(new["changed"]) == expected
     for name in new["changed"]:
         text = (ROOT/name).read_bytes()
         if not final and name == "src/server/responses_input.cpp":
             text = raw(HERE/"http-responses-input.cpp.gz")
+        if not final and name == "src/server/shell_authority.cpp":
+            text = raw(HERE/"http-shell-authority.cpp.gz")
         assert sha256(text).hexdigest() == now[name]
         if name.endswith(".cpp"):
             assert "CMakeFiles/q4t_server.dir/" + name + ".o" in new["objects"]
@@ -53,12 +56,31 @@ def native(final):
         assert link["linked"]["libq4t_server.a"] == build["server"]
         assert all(build["retained"][k] == v for k, v in link["linked"].items())
         for path, digest in link["inputs"].items():
-            assert sha256(((ROOT if "/" in path else folder)/path).read_bytes()).hexdigest() == digest
+            data = ((ROOT if "/" in path else folder)/path).read_bytes()
+            if not final and path == "tests/server_responses_program_test.cpp":
+                data = raw(HERE/"http-program-test.cpp.gz")
+            assert sha256(data).hexdigest() == digest
     assert (HERE/"probe.cpp").read_bytes() == (BASE/"probe.cpp").read_bytes()
     units = (HERE / (prefix + "units.txt")).read_text().splitlines()
-    required = (HERE / "required.txt").read_text().splitlines()
-    assert len(set(required)) == len(required) == len(units)-1 == 12
-    assert units[-1] == "12 tests, 12 passed, 0 failed, 0 skipped"
+    required = (HERE / (prefix + "required.txt")).read_text().splitlines()
+    total = 13 if final else 12
+    assert len(set(required)) == len(required) == len(units)-1 == total
+    assert units[-1] == f"{total} tests, {total} passed, 0 failed, 0 skipped"
+    if final:
+        added = "responses_python_history_caller_errors_survive_authority_capture"
+        prior = read(HERE/"repro-native.json.gz")
+        original = raw(HERE/"repro-sources.json.gz")
+        assert sha256(original).hexdigest() == prior["source_manifest"]
+        assert {k for k, v in json.loads(original).items() if v != now[k]} == {
+            "src/server/responses_tool_catalog_history.cpp", "src/server/shell_authority.cpp",
+            "include/q4t/server/responses_tool_search.h"}
+        fail_link = read(HERE/"repro-link.json")
+        assert fail_link["inputs"] == link["inputs"]
+        assert fail_link["engine"] == prior["engine"] and fail_link["manifest"] == prior["source_manifest"]
+        assert fail_link["linked"]["libq4t_server.a"] == prior["server"]
+        assert (HERE/"repro.txt").read_text().splitlines()[-2:] == [
+            "[FAIL] " + added, "1 tests, 0 passed, 1 failed, 0 skipped"]
+        assert added in required
     assert sorted(units[:-1]) == sorted("[PASS] " + name for name in required)
     return new
 
@@ -178,7 +200,7 @@ def device(build):
     assert msg["type"] == "message" and msg["content"][0]["text"].strip() == "42"
     row = by_name["core"]
     assert row["status"] == 200 and row["body"]["choices"][0]["message"]["content"].strip() == "15"
-    print("12 native units, 14 + 2 HTTP exchanges. Initial driver failure retained, both leases released.")
+    print("12 initial and 13 final native units, 14 + 2 HTTP exchanges. Initial driver failure retained, both leases released.")
 
 
 if __name__ == "__main__":
@@ -188,5 +210,6 @@ if __name__ == "__main__":
     final = native(True)
     assert final["engine"] != tested["engine"] and final["protocol"] != tested["protocol"]
     assert {k for k, v in final["changed"].items() if tested["changed"].get(k) != v} == {
-        "src/server/responses_input.cpp", "src/server/responses_tool_catalog_history.cpp"}
+        "src/server/responses_input.cpp", "src/server/responses_tool_catalog_history.cpp",
+        "src/server/shell_authority.cpp", "include/q4t/server/responses_tool_search.h"}
     device(tested)

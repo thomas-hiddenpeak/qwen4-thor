@@ -9,5 +9,6 @@
 [PASS] responses_file_search_private_names_preserve_public_tools
 [PASS] responses_file_search_forced_and_allowed_choices_map_all_bindings
 [PASS] responses_python_null_memory_defaults_only_on_bound_options
+[PASS] responses_python_history_caller_errors_survive_authority_capture
 [PASS] responses_program_callers_are_exact_and_default_direct
-12 tests, 12 passed, 0 failed, 0 skipped
+13 tests, 13 passed, 0 failed, 0 skipped
