@@ -1776,7 +1776,8 @@ function managedSnapshot(item, prefix, id) {
 function managedCharge(prefix, text, id) {
   let result = jsonObject(text, id, 'managed result');
   if (prefix.startsWith('agentop_')) {
-    if (!shortText(result.owner, 256) || (result.owner === 'root') !== (prefix === 'agentop_root_') ||
+    if (!shortText(result.owner, agentPathBytes) || (result.owner === 'root') !== (prefix === 'agentop_root_') ||
+        !/^root(?:\/[A-Za-z0-9_-]{1,64}){0,512}$/u.test(result.owner) ||
         !object(result.result)) throw new ResponseStreamProtocolError('Invalid managed agent result', id);
     result = result.result;
   }
@@ -1843,7 +1844,7 @@ function returnedClientResult(item) {
 
 // An unfinished call already owns its visible ID. It need not be
 // dispatchable and an absent ID does not prove a collision.
-function* interruptedClientIds(output) {
+function* visibleClientIds(output) {
   for (const item of output) {
     const kind = item?.type;
     let key;
@@ -3810,7 +3811,11 @@ class Catalog {
     // Freeze the known client calls before reading any events. Opaque
     // history can hide a different key, but cannot change a known owner.
     if (!Array.isArray(resource.output)) return;
-    const current = resource.status === 'completed' ? null : new Set(interruptedClientIds(resource.output));
+    // A supplemental client result cannot claim a managed action.
+    const current = new Set(resource.status === 'completed' ? [] : visibleClientIds(resource.output));
+    for (const item of resource.output) {
+      if (item?.type === 'function_call' && managedPrefix(item) && nonempty(item.call_id)) current.add(item.call_id);
+    }
     // LocalShellHistory reserves the two aliases only for local results.
     const local = new Set();
     for (const row of resource.output) {
@@ -3823,7 +3828,7 @@ class Catalog {
     for (const item of resource.output) {
       if (resource.status !== 'completed' && !returnedClientResult(item)) continue;
       if (item?.type === 'mcp_approval_response') {
-        if (current?.has(item.approval_request_id)) {
+        if (current.has(item.approval_request_id)) {
           throw new ResponseStreamProtocolError('Client action conflicts with result',id);
         }
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
@@ -3860,7 +3865,7 @@ class Catalog {
           }
         }
       }
-      if (current?.has(key)) throw new ResponseStreamProtocolError('Client action conflicts with result',id);
+      if (current.has(key)) throw new ResponseStreamProtocolError('Client action conflicts with result',id);
       const source = this.priorOwners.resultSources.get(key);
       if (item.type === 'computer_call_output' && !computerConfirmed(item,source?.checks)) {
         throw new ResponseStreamProtocolError('Unconfirmed historical tool result',id);
@@ -4374,6 +4379,7 @@ class Calls {
     this.rows = new Map();
     this.intervals = new Map();
     this.eventOrder = 0;
+    this.managedEvents = [];
     this.size = 0;
   }
   restrictPrompt(resource, policy, id) {
@@ -4408,6 +4414,7 @@ class Calls {
     if (seen.max_tool_calls != null) this.catalog.maxCalls = Math.min(this.catalog.maxCalls, seen.max_tool_calls);
   }
   accept(kind, event, id) {
+    ++this.eventOrder; // Include intervening non-tool events.
     // A legacy interrupted owner may leave only a sequence-zero failure.
     if (kind === 'response.failed' && event.sequence_number === 0) this.legacyFailure = true;
     const argument = argEvents.get(kind);
@@ -4419,7 +4426,6 @@ class Calls {
     if (!validSequence(index) || index >= 512) {
       throw new ResponseStreamProtocolError('Invalid tool output index', id);
     }
-    ++this.eventOrder;
     // A call without its item.added in a contiguous suffix started
     // before every other event we can see, including hosted completions.
     const start = this.suffix && kind !== 'response.output_item.added' ? 0 : this.eventOrder;
@@ -4437,6 +4443,7 @@ class Calls {
       }
       row.managed = true;
       row[key] = managedSnapshot(event.item, managed, id);
+      this.managedEvents.push({ index, key, position: this.eventOrder });
       data = JSON.stringify(row[key]);
     } else if (hosted) {
       if (previous && !row.snapshot) throw new ResponseStreamProtocolError('Hosted event replaces tool', id);
@@ -4578,6 +4585,33 @@ class Calls {
     }
     verifyHosted(row, snapshot, item, id);
   }
+  managedInterval(results, id, stored) {
+    // Compare the observed slice in wire order, across all atomic pairs.
+    const seen = this.managedEvents;
+    if (!seen.length) return;
+    const expected = [];
+    for (const end of results.keys()) {
+      for (const index of [end - 1, end]) {
+        for (const key of ['start', 'done']) expected.push({ index, key });
+      }
+    }
+    const matches = (slot, item) => slot?.index === item.index && slot.key === item.key;
+    const offset = this.suffix ? expected.findIndex(x => matches(x, seen[0])) : 0;
+    // Other events may occur between whole checkpoints, never within one.
+    if (offset < 0 || (offset % 4 && seen[0].position !== 1)) {
+      throw new ResponseStreamProtocolError('Missing managed function event', id);
+    }
+    for (const [i, item] of seen.entries()) {
+      const slot = offset + i;
+      if (!matches(expected[slot], item) || (i && slot % 4 && item.position !== seen[i - 1].position + 1)) {
+        throw new ResponseStreamProtocolError('Reordered managed function events', id);
+      }
+    }
+    const end = offset + seen.length;
+    if (end !== expected.length && (!stored || (end % 4 && seen.at(-1).position !== this.eventOrder))) {
+      throw new ResponseStreamProtocolError('Missing managed function event', id);
+    }
+  }
   interrupted(output, id, state, stored) {
     // Bind the observed interval without parsing or dispatching partial calls.
     for (const [index, row] of this.rows) {
@@ -4592,13 +4626,8 @@ class Calls {
       }
       const item = output[index];
       const prefix = managedPrefix(item);
-      if (row.managed) {
-        if (!prefix) throw new ResponseStreamProtocolError('Missing managed function', id);
-        const snapshot = managedSnapshot(item, prefix, id);
-        if (!sameFields(row.start ?? snapshot, snapshot) || !sameFields(row.done ?? snapshot, snapshot)) {
-          throw new ResponseStreamProtocolError('Managed function differs from terminal', id);
-        }
-      } else if (row.snapshot) {
+      if (row.managed) continue; // Bind both items in output order, including after a GET.
+      if (row.snapshot) {
         const owner = [item.type, item.type === 'shell_call' ? null : item.id];
         if (!snapshotTypes.includes(item.type) || (row.hosted && !sameFields(row.hosted, owner)) ||
             (row.start && (row.start.type !== item.type || row.start.id !== item.id))) {
@@ -4689,7 +4718,7 @@ class Calls {
     };
     const checkProgram = interrupted && resource.output.some(t =>
       [...mcpTypes, 'shell_call', 'shell_call_output'].includes(t?.type));
-    let direct = 0, matched = 0, pending = null;
+    let direct = 0, matched = 0, pending = null, otherCalls;
     const managed = new Map(), conditional = new Map();
     for (const [index, item] of resource.output.entries()) {
       // History has a single item ID namespace across messages and tools.
@@ -4701,9 +4730,51 @@ class Calls {
         ids.add(item.id);
       }
       const row = this.rows.get(index);
+      const prefix = managedPrefix(item);
+      if (prefix) {
+        const snapshot = managedSnapshot(item, prefix, id);
+        const [type, , , name, call, data] = snapshot;
+        if (this.catalog.closed || (prefix.startsWith('agentop_') && !this.catalog.agentEnabled)) {
+          throw new ResponseStreamProtocolError('Unexpected managed function identity', id);
+        }
+        if (row) {
+          if (!row.managed || !sameFields(row.start ?? snapshot, snapshot) ||
+              !sameFields(row.done ?? snapshot, snapshot) || (!row.start && !this.suffix) || (!row.done && !stored)) {
+            throw new ResponseStreamProtocolError('Managed function differs from terminal', id);
+          }
+          matched++;
+        } else if (!stored && !this.suffix && !this.legacyFailure) {
+          throw new ResponseStreamProtocolError('Missing managed function event', id);
+        }
+        // The writer publishes a contiguous pair in one checkpoint.
+        if (type === 'function_call') {
+          if (!otherCalls) {
+            otherCalls = new Set(visibleClientIds(resource.output));
+            for (const other of resource.output) {
+              if (['multi_agent_call', 'shell_call', 'program', 'mcp_call'].includes(other?.type)) {
+                otherCalls.add(other.type === 'mcp_call' ? other.id : other.call_id);
+              }
+            }
+          }
+          if (pending || callIds.has(call) || otherCalls.has(call) || this.catalog.priorOwners.owners.has(call)) {
+            throw new ResponseStreamProtocolError('Duplicate managed function call', id);
+          }
+          jsonObject(data, id, 'managed arguments');
+          callIds.add(call);
+          pending = [prefix, name, call];
+        } else {
+          if (!pending || !sameFields(pending, [prefix, name, call])) {
+            throw new ResponseStreamProtocolError('Unpaired managed function result', id);
+          }
+          managed.set(index, managedCharge(prefix, data, id));
+          pending = null;
+        }
+        continue;
+      }
+      if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (interrupted && !searchTypes.includes(item?.type)) {
         if (resource.status === 'incomplete' && callTypes.includes(item?.type) &&
-            item.status === 'in_progress' && !managedPrefix(item)) {
+            item.status === 'in_progress') {
           throw new ResponseStreamProtocolError('Unfinished tool in incomplete response', id);
         }
         if (item?.type === 'code_interpreter_call' && !['completed', 'failed', 'incomplete'].includes(item.status)) {
@@ -4742,38 +4813,6 @@ class Calls {
         }
         continue;
       }
-      const prefix = managedPrefix(item);
-      if (prefix) {
-        const snapshot = managedSnapshot(item, prefix, id);
-        const [type, , , name, call, data] = snapshot;
-        if (this.catalog.closed) {
-          throw new ResponseStreamProtocolError('Unexpected managed function identity', id);
-        }
-        if (row) {
-          if (!row.managed || !sameFields(row.start ?? snapshot, snapshot) ||
-              !sameFields(row.done ?? snapshot, snapshot) || (!row.start && !this.suffix) || (!row.done && !stored)) {
-            throw new ResponseStreamProtocolError('Managed function differs from terminal', id);
-          }
-          matched++;
-        } else if (!stored && !this.suffix) {
-          throw new ResponseStreamProtocolError('Missing managed function event', id);
-        }
-        // The writer publishes a contiguous pair in one checkpoint.
-        if (type === 'function_call') {
-          if (pending || callIds.has(call)) throw new ResponseStreamProtocolError('Duplicate managed function call', id);
-          jsonObject(data, id, 'managed arguments');
-          callIds.add(call);
-          pending = [prefix, name, call];
-        } else {
-          if (!pending || !sameFields(pending, [prefix, name, call])) {
-            throw new ResponseStreamProtocolError('Unpaired managed function result', id);
-          }
-          managed.set(index, managedCharge(prefix, data, id));
-          pending = null;
-        }
-        continue;
-      }
-      if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (snapshotTypes.includes(item?.type)) {
         const snapshot = snapshotItem(item, id, this.catalog, this.projection);
         if (item.type !== 'program_output' && callIds.has(snapshot.call)) {
@@ -4895,6 +4934,8 @@ class Calls {
     }
     // Completed server searches and their results share one checkpoint.
     if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
+    if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
+    this.managedInterval(managed, id, stored);
     if (this.catalog.agentEnabled) checkAgentReceipts(resource.output, id, managed, interrupted);
     if (interrupted) return;
     if (!this.prewarm) {
@@ -4902,7 +4943,6 @@ class Calls {
         if (!receipts.has(key)) throw new ResponseStreamProtocolError('Missing MCP approval receipt', id);
       }
     }
-    if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
     checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram,
       conditional, this.intervals);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);

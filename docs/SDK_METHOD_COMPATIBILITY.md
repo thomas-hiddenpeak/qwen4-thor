@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`09f0272acc19`](evidence/serve-interrupted-receipts-20261222/README.md) | 中断后手动核对[托管函数配对](#托管函数的查回)、调用标识和流式记录。 |
 | [`4410430f2f9e`](evidence/serve-terminal-screenshots-20261222/README.md) | 失败、未完成或取消时，自行核对[客户端结果和审批](evidence/serve-interrupted-receipts-20261222/README.md)与原调用、原件及执行回执。 |
 | [`7e8b183700cb`](evidence/serve-screenshot-write-receipts-20261222/README.md) | 自行检查 [Responses 的截图结果](#客户端动作的结果)，含地址选择、原件、已知调用和非成功终态。 |
 | [`a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) | [会话追加查回](#会话追加查回与原结果)时，由应用核对计算机动作、确认项、投影前后的截图来源和原件。旧包不能用 `stored_tool_items` 核对这两类条目。 |
@@ -250,6 +251,16 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 工具选择须用原声明的公开名称与类型。误用内部映射名时按 400 的字段修正。重用已存动作条目 ID 时保留原动作和检查，冲突返回 `409 item_identity_conflict`，即使 `store=false` 也要先查原件。压缩后从保留的动作及检查继续，不从摘要推断授权。
 专用续读助手只接收原流式请求。原请求为已存 JSON 时，用同一响应 ID 取终态，或通过 SDK 的 `responses.retrieve` 流式读取并按已确认的 `starting_after` 续读。
 续答提交后连接中断时只按原键和原请求做 `q4t_replay_only` 查询。确认状态前不要重发或重复执行动作。
+
+### 托管函数的查回
+
+用[独立包 `c05b89daa358`](evidence/serve-managed-interruptions-20261222/README.md)或同版源码时，传入原请求，保留会话和可见历史。
+Responses 普通和 beta 的技能读取、自动化及子代理开关操作由服务执行。
+即使整轮失败、未完成或取消，已保存的 `function_call` 与 `function_call_output` 也必须相邻且属于同一次操作。
+流可从中间开始，断开后只按原 ID 或原键查回。客户端会用保存的终态核对已收到的部分。
+
+遇到配对或事件冲突时保留最后确认的游标和原件，核对服务端业务记录。不要代执行托管动作。
+合法中断仍可读诊断，未发布操作时可以没有这对记录。
 
 ### 客户端动作的结果
 

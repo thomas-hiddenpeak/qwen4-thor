@@ -8137,6 +8137,97 @@ class ManagedPairTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(self.response, request=dict(self.request, **options))
 
+    def test_interrupted_managed_pairs_are_indivisible_and_never_dispatched(self):
+        call, result = self.call, self.result
+        client = dict(call, id='fc', status='incomplete', arguments='{')
+        echo = dict(result, id='historical')
+        for status in ('failed', 'incomplete', 'cancelled'):
+            original = dict(self.response, status=status)
+            self.assertEqual(response_client_calls(original, request=self.request), [])
+            structured = dict(self.request, text=dict(format=dict(type='json_object')))
+            self.assertIsNone(response_structured_text(original, request=structured))
+            for output in ([], [dict(client, call_id='other')], [call, result, dict(client, call_id='other')]):
+                self.assertEqual(response_client_calls(dict(original, output=output), request=self.request), [])
+            for output in ([call], [result], [result, call], [call, dict(result, call_id='changed')],
+                           [call, dict(result, status='incomplete')], [dict(call, arguments='['), result],
+                           [call, dict(result, output='[]')], [call, dict(result, name='read_skill_file')],
+                           [call, dict(client, call_id='other'), result], [call, result, client],
+                           [client, call, result], [call, result, echo], [echo, call, result],
+                           [call, result, dict(call, id='agentskill_3'), dict(result, id='agentskill_4')]):
+                with self.subTest(status=status, ids=[x['id'] for x in output]), self.assertRaises(
+                        ResponseStreamProtocolError):
+                    read_response_resource(dict(original, output=output), request=self.request)
+            for request in (dict(input='closed', tools=[]), dict(self.request, input=[echo])):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(original, request=request)
+
+    def test_interrupted_managed_interval_cannot_reorder_or_split_pair(self):
+        saved = dict(self.response, status='failed')
+        pair = [dict(type='response.output_item.' + edge, item=item, output_index=i)
+                for i, item in enumerate(saved['output']) for edge in ('added', 'done')]
+        last = dict(type='response.failed', response=saved)
+        for indices in ([2, 3, 0, 1], [0, 2, 1, 3], [0, 1], [0, 1, 3]):
+            cursor = ResponseStreamCursor('r', 1)
+            events = [dict(item, sequence_number=seq) for seq, item in enumerate(
+                [pair[i] for i in indices] + [last], start=2)]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, cursor=cursor, request=self.request)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+        # A GET can bridge a real cut before the reader receives the result.
+        events = [dict(pair[0], sequence_number=2)]
+        self.assertIs(read_response_terminal(events, cursor=ResponseStreamCursor('r', 1),
+                                            request=self.request, retrieve_stored=lambda _: saved), saved)
+
+    def test_managed_agent_path_and_visible_owners(self):
+        name = 'multi_agent_resume_subagent'
+        call = dict(self.call, id='agentop_child_a', name=name)
+        request = dict(self.request, multi_agent=dict(enabled=True))
+        for owner, valid in [('root' + ('/' + 'x' * 64) * 4, True), ('root', False), ('reader', False),
+                             ('root//' + 'a', False), ('root/' + 'a' * 65, False), ('root' + '/a' * 513, False)]:
+            result = dict(self.result, id='agentop_child_b', name=name,
+                          output=json.dumps(dict(owner=owner, result={})))
+            value = dict(self.response, status='failed', output=[call, result])
+            if valid:
+                self.assertEqual(response_client_calls(value, request=request), [])
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(value, request=dict(request, multi_agent=dict(enabled=False)))
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(value, request=request)
+        pair = DelegatedResultTests().pair('list_agents', {}, dict(agents=[]))
+        for order in (False, True):
+            original = list(pair) + self.response['output'] if order else self.response['output'] + list(pair)
+            value = dict(self.response, status='failed', output=original)
+            self.assertEqual(response_client_calls(value, request=request), [])
+            changed = [dict(x, call_id='c') for x in original]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(value, output=changed), request=request)
+
+    def test_other_events_cannot_split_one_managed_checkpoint(self):
+        item = dict(type='response.output_item.added', sequence_number=2, output_index=0, item=self.call)
+        end = dict(type='response.output_item.done', sequence_number=4, output_index=0, item=self.call)
+        cursor = ResponseStreamCursor('r', 1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Reordered managed'):
+            read_response_terminal([item, dict(type='response.keep_alive', sequence_number=3), end],
+                                   cursor=cursor, request=self.request,
+                                   retrieve_stored=lambda _: dict(self.response, status='failed'))
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+
+    def test_cut_between_whole_managed_checkpoints(self):
+        whole = self.response['output']
+        later = [dict(x, id=x['id'] + 'b', call_id='b') for x in whole]
+        saved = dict(self.response, status='failed', output=whole + later)
+        frames = [dict(type='response.output_item.' + edge, item=item, output_index=i)
+                  for i, item in enumerate(saved['output']) for edge in ('added', 'done')]
+        frames.insert(4, dict(type='response.keep_alive'))
+        frames.append(dict(type='response.failed', response=saved))
+        events = [dict(item, sequence_number=seq) for seq, item in enumerate(frames, start=2)]
+        for after, part in [(1, events[:5]), (5, events[4:])]:
+            cursor = ResponseStreamCursor('r', after)
+            self.assertIs(read_response_terminal(part, cursor=cursor, request=self.request,
+                                                 retrieve_stored=lambda _: saved), saved)
+            self.assertEqual(cursor.terminal, after == 5)
+
     def test_suffix_must_match_managed_output_before_advancing(self):
         events = [dict(type='response.output_item.done', sequence_number=5,
                        output_index=1, item=dict(self.result)),
