@@ -5655,6 +5655,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         progress = checkProgress(kind, resource, responseId, progress, sawOutput, event.sequence_number);
         checkContext(resource, responseId, context, true);
         checkUsage(resource, responseId);
+        bindResponseIdentity(identity, resource, responseId, true);
         if (Object.hasOwn(resource, 'top_logprobs')) probabilities?.checkTop(resource, responseId);
       }
       if (terminals.has(kind)) {
@@ -5674,7 +5675,6 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
     }
     progress ??= 'projected';
-    if (cursor && snapshots.has(kind)) bindResponseIdentity(identity, event.response, responseId, true);
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context, identity);
     // Pending output may switch to a private cursor before the terminal.
     checkpoint?._replayCheck?.(event.sequence_number, kind, progress, sawOutput, terminal);
@@ -5685,13 +5685,13 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
-    if (cursor) bindResponseIdentity(identity, resource, responseId);
+    bindResponseIdentity(identity, resource, responseId);
     if (lookup) checkRecoveryBinding(resource, lookup, responseId, context.toolPolicy);
     return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   // An untagged notification may omit fields but cannot authorize a call.
-  if (cursor) bindResponseIdentity(identity, terminal, responseId, !Object.hasOwn(terminal, 'object'));
+  bindResponseIdentity(identity, terminal, responseId, !Object.hasOwn(terminal, 'object'));
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
   if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context, identity);
   if (checkpoint && cursor !== checkpoint) checkpoint._advance(cursor);

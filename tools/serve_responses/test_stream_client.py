@@ -2031,6 +2031,21 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 self.restore(body+'.'+tag.hex())
 
+    def test_unsequenced_progress_binds_identity_before_lookup_and_terminal(self):
+        entry = dict(id='resp_a', model='alpha', previous_response_id=None, conversation=None)
+        first = dict(type='response.created', response=entry)
+        final = dict(type='response.completed', response=dict(entry, status='completed'))
+        self.assertIs(read_response_terminal([first, final]), final['response'])
+        for patch in (dict(model='beta'), dict(previous_response_id='resp_b'),
+                      dict(conversation=dict(id='conv_other'))):
+            for kind in ('response.in_progress', 'response.completed'):
+                resource = entry if kind == 'response.in_progress' else final['response']
+                changed = dict(type=kind, response=dict(resource, **patch))
+                with self.subTest(kind=kind, patch=patch), self.assertRaisesRegex(
+                        ResponseStreamProtocolError, 'response identity'):
+                    read_response_terminal([first, changed],
+                                           retrieve_stored=lambda _: self.fail('unexpected GET'))
+
     def test_checkpoint_identity_survives_a_partial_notification_and_private_output(self):
         frames = PromptBindingTests.frames()
         reply = frames[-1]['response']

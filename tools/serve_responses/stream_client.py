@@ -6599,6 +6599,7 @@ class _Terminal:
                                                 self.saw_output, _field(event, 'sequence_number'))
                 _check_context(resource, identifier, self.context, snapshot=True)
                 _check_usage(resource, identifier)
+                _bind_response_identity(self.identity, resource, identifier, partial=True)
                 if self.probabilities is not None and _progress_has(resource, 'top_logprobs'):
                     self.probabilities.check_top(resource, identifier)
             if kind in _TERMINALS:
@@ -6619,8 +6620,6 @@ class _Terminal:
             self.progress = 'projected'
         if self.cursor is not None:
             sequence = _field(event, 'sequence_number')
-            if kind in ('response.created', 'response.queued', 'response.in_progress'):
-                _bind_response_identity(self.identity, resource, self.response_id, partial=True)
             self.cursor._record(self.response_id, sequence, commit=self.response is None,
                                 progress=self.progress, saw_output=self.saw_output)
             # Pending output can switch to a private cursor. Keep the original
@@ -6638,11 +6637,10 @@ class _Terminal:
                 self.cursor._progress_identity = dict(self.identity)
 
     def verify(self, resource, *, stored):
-        if self.cursor is not None:
-            # Untagged SSE notifications cannot authorize dispatch. They may
-            # omit previously observed fields but may not contradict them.
-            partial = not stored and not _has_field(resource, 'object')
-            _bind_response_identity(self.identity, resource, self.response_id, partial=partial)
+        # Untagged notifications may omit fields but must not contradict
+        # prior observations, even if the stream has no numeric cursor.
+        partial = not stored and not _has_field(resource, 'object')
+        _bind_response_identity(self.identity, resource, self.response_id, partial=partial)
         if stored and self.lookup is not None:
             _check_recovery_binding(resource, self.lookup, self.response_id, self.context['tool_policy'])
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,

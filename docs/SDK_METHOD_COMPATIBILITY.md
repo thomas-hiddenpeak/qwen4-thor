@@ -825,8 +825,8 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 
 ### 恢复前核对响应归属
 
-[独立包 `0c29f97b57da`](evidence/serve-response-checkpoint-identity-20261221/README.md)会对照原流的创建时间、模型、父响应和会话。
-只要观察到其中一个字段，就会把已确认值的摘要一并写入 `q4t_rc3`。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
+[独立包 `3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md)会对照原流的创建时间、模型、父响应和会话。
+未传游标时也核对同一次读取中的进度与终态，冲突不会触发额外查回。保存已核验的游标时，观察到任一归属字段就把已确认值的摘要写入 `q4t_rc3`。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
 Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回或完整回放与已知身份冲突，停止派发，保留最后确认位置和执行记录，核对业务来源。
 
 保留各任务的原签发包。回退至 `f1ea1a6752fd` 后仍用新端处理已签发的 `q4t_rc3`。用数字位置、`q4t_rc1` 或 `q4t_rc2` 恢复时，应用自行比对可信快照的归属。

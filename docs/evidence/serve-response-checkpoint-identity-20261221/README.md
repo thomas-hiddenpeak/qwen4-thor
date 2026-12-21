@@ -13,7 +13,7 @@
 
 观察到任意归属字段后签发 `q4t_rc3`，只保存各项摘要。时间按有限双精度数统一，整数须在两端可精确表示的安全范围内。
 省略的进度字段不建立新约束，显式空值会建立约束。对同一个任务保留原首帧、可信请求、签发版和执行记录。
-旧读端无法读取新格式，回退至 `f1ea1a6752fd` 后，已有新令牌的任务仍使用 `0c29f97b57da` 或暂停。
+旧读端无法读取新格式，回退至 `f1ea1a6752fd` 后，已有新令牌的任务仍使用 `3c96a0e1853d` 或暂停。
 在旧格式和数字位置下，须另核对可信首帧。不能通过清空位置或重发请求消除错误。
 
 ## 验收
@@ -38,6 +38,13 @@
 [前次对照](../serve-prompt-checkpoint-20261221/README.md)的 [1,200 组](repeat-new.json.gz)和[300 组补验](repeat-review-new.json.gz)
 逐项比较 SDK 判定、GET、游标和终态均不变。归属对照使用同一批已登记的方法，无新增写恢复声明。
 
+## 无序号通知补验
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1138#pullrequestreview-6434323799)发现未传游标的精简通知跳过了本次读取的归属核对。
+[原提交](slim-submitted.json.gz)在 160 次读取中全部交付工具。
+[修正](slim-new.json.gz)后，用同一 ID 变更模型、父响应或会话的 60 次进度冲突在 GET 前拒绝，60 次查回冲突在唯一 GET 后拒绝。
+40 次有效结果仍可交付。两端另用无序号流内终态核对，读端单测共 749 项。原 2,880 组和上轮 1,500 个对照保持一致。
+
 ## 从仓库根复核
 
 ```bash
@@ -59,6 +66,9 @@ python3 -IB "$d/run.py" "$new" "$sdk" "$out/new-sdk.json" "$old"
 python3 -IB "$d/run.py" "$new" "$sdk" "$out/live-new.json" "$old"
 python3 -IB "$prev/run.py" "$new" "$sdk" "$out/repeat/new.json" "$old"
 python3 -IB "$prev/run.py" "$new" "$sdk" "$out/repeat/review-new.json"
+# $submitted 指向受审首轮 6eff9433e 的源码树或独立包的解包目录
+python3 -IB "$d/run.py" "$submitted" "$sdk" "$out/slim-submitted.json"
+python3 -IB "$d/run.py" "$new" "$sdk" "$out/slim-new.json"
 python3 -IB "$d/verify.py" "$out"
 python3 -B -m unittest tools.serve_responses.test_stream_client
 node --test tools/serve_responses/test_stream_client.mjs

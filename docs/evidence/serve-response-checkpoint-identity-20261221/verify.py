@@ -60,6 +60,20 @@ for side,expected in (("old-sdk",(240,300,0)),("live-old",(240,600,0)),("first/s
                 missed+=false_positive
     assert (valid,blocked,missed)==expected
 
+slim=dict(scenarios.unsequenced())
+assert len(slim)==16
+for side in ("slim-submitted","slim-new"):
+    values=read(side)["sdk"]
+    assert values.keys()==sdks
+    for tag,suites in values.items():
+        assert suites.keys()==new["sdk"][tag].keys()
+        for cases in suites.values():
+            assert cases.keys()==slim.keys()
+            for name,row in slim.items():
+                refused=side=="slim-new" and not row["valid"]
+                state="Replay changed response identity" if refused else "delivered"
+                calls=[] if refused and "/progress/" in name else ["lookup"]
+                assert cases[name]==[calls,state],(side,tag,name)
 previous=here.parent/"serve-prompt-checkpoint-20261221"
 for key in ("new","review-new"):
     prior=recorded(previous,key)
@@ -68,5 +82,5 @@ for key in ("new","review-new"):
     if key=="new":
         assert current["legacy"]==prior["cross"]
 assert json.loads((here/"units.json").read_bytes())=={
-    "python":{"exit_code":0,"tests":378},"node":{"exit_code":0,"tests":369}}
-print("12 checkpoint pairs, 1440 restored + 1440 live per archive, 1500 prior controls, 747 unit tests")
+    "python":{"exit_code":0,"tests":379},"node":{"exit_code":0,"tests":370}}
+print("12 checkpoint pairs, 1440 restored + 1440 live per archive, 1500 prior controls, 160 unnumbered pairs, 749 unit tests")

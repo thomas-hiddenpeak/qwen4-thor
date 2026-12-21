@@ -6782,6 +6782,22 @@ test('authenticated but malformed checkpoint fields fail closed', () => {
   }
 });
 
+test('unsequenced progress binds identity before a lookup or terminal', async () => {
+  const entry = { id: 'resp_a', model: 'alpha', previous_response_id: null, conversation: null };
+  const first = { type: 'response.created', response: entry };
+  const final = { type: 'response.completed', response: { ...entry, status: 'completed' } };
+  assert.equal(await readResponseTerminal([first, final]), final.response);
+  for (const patch of [{ model: 'beta' }, { previous_response_id: 'resp_b' }, { conversation: { id: 'conv_other' } }]) {
+    for (const type of ['response.in_progress', 'response.completed']) {
+      const resource = type === 'response.in_progress' ? entry : final.response;
+      const changed = { type, response: { ...resource, ...patch } };
+      await assert.rejects(readResponseTerminal([first, changed], {
+        retrieveStored: () => assert.fail('unexpected GET'),
+      }), /response identity/);
+    }
+  }
+});
+
 test('checkpoint identity survives partial notifications and pending tool output', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = { prompt: { id: reply.prompt.id }, stream: true };

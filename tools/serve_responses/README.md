@@ -378,7 +378,8 @@ and use the verified terminal before acting on the answer.
 ### Cross-process checkpoints
 
 [Response identity checks](../../docs/evidence/serve-response-checkpoint-identity-20261221/README.md)
-apply to the original cursor and across process restarts. With any observed
+apply during a single read even without a numbered cursor. A conflicting
+progress event stops the read before any lookup. With any observed
 creation time, model, parent response or conversation, the reader writes
 `q4t_rc3`. This format retains digests of observed fields and any confirmed
 prompt settings. An omitted progress field can be supplied later. A null

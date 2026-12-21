@@ -71,3 +71,20 @@ def vectors():
         records[label]=dict(body=body,prefix=[dict(type="response.created",sequence_number=0,response=resource)],
                             rid=resource["id"])
     return records
+
+
+def unsequenced():
+    label, body, frames, _ = next(examples())
+    reply=frames[-1]["response"]
+    opening=dict(id=reply["id"],model=reply["model"],previous_response_id=None,conversation=None)
+    for field,patch in [("valid",{}),("model",dict(model="other")),("parent",dict(previous_response_id="resp_other")),
+                        ("conversation",dict(conversation=dict(id="conv_other")))]:
+        for stage in ("progress","lookup"):
+            events=[dict(type="response.created",response=opening)]
+            if stage=="progress":
+                events.append(dict(type="response.in_progress",response=dict(opening,**patch)))
+            payload=reply if stage=="progress" else dict(reply,**patch)
+            for beta in (False,True):
+                name="/".join([field,stage,"beta" if beta else "ordinary"])
+                yield name,dict(label=label,body=body,beta=beta,rid=reply["id"],action="lookup",
+                                events=events,payload=json.dumps(payload),valid=not patch)

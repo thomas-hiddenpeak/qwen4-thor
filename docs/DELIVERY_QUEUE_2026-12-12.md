@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**恢复响应归属**　[独立包 `0c29f97b57da`](evidence/serve-response-checkpoint-identity-20261221/README.md)核对已见的模型、创建时间、父响应和会话。回退到 `f1ea1a6752fd` 后，已有 `q4t_rc3` 的任务须沿用签发包。旧任务自行比对首个可信快照。
+**恢复响应归属**　[独立包 `3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md)核对已见的模型、创建时间、父响应和会话。回退到 `f1ea1a6752fd` 后，已有 `q4t_rc3` 的任务须沿用签发包。旧任务自行比对首个可信快照。
 
 **保存注册提示设置**　[独立包 `f1ea1a6752fd`](evidence/serve-prompt-checkpoint-20261221/README.md)跨进程核对工具选择、并行、次数和继承的格式类型。回退至 `c1900b55043a` 后，已有 `q4t_rc2` 的任务保持使用签发包。旧检查点要另对照可信首帧。
 

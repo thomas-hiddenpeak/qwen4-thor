@@ -14,7 +14,7 @@ const results = {};
 for (const [name,row] of Object.entries(rows)) {
   const { rid, action, body, beta } = row;
   const saved = tokens[row.label], reads = [];
-  const cursor = live ? new reader.ResponseStreamCursor(rid)
+  const cursor = row.events ? null : live ? new reader.ResponseStreamCursor(rid)
     : reader.ResponseStreamCursor.fromCheckpoint(saved, { ...auth, responseId: rid });
   if (live) {
     await assert.rejects(reader.readResponseTerminal(vectors[row.label].prefix, { request: body, cursor }),
@@ -41,7 +41,7 @@ for (const [name,row] of Object.entries(rows)) {
   let value,state;
   try {
     if (action === 'lookup') {
-      value = await reader.readResponseTerminal([], {request:body,cursor,
+      value = await reader.readResponseTerminal(row.events ?? [], {request:body,cursor,
         retrieveStored:id => sdk.responses.retrieve(id, beta ? {beta:true} : {})});
     } else {
       const read = action === 'resume' ? reader.resumeStoredResponse : reader.replayStoredResponse;
@@ -58,6 +58,7 @@ for (const [name,row] of Object.entries(rows)) {
     assert.equal(reader.responseClientCalls(value,{request:body}).length,1);
     state = 'delivered';
   }
-  results[name]=[reads,state,cursor.sequence_number,cursor.terminal,cursor.checkpoint(auth)===saved];
+  results[name]=[reads,state];
+  if (cursor) results[name].push(cursor.sequence_number,cursor.terminal,cursor.checkpoint(auth)===saved);
 }
 console.log(JSON.stringify({tag:'node-'+version,node:results}));

@@ -39,7 +39,9 @@ async def run(sync):
         for name,row in fixture["rows"].items():
             body, beta, action, rid = row["body"],row["beta"],row["action"],row["rid"]
             saved = fixture["tokens"][row["label"]]
-            if fixture["live"]:
+            if "events" in row:
+                cursor = None
+            elif fixture["live"]:
                 cursor = reader.ResponseStreamCursor(rid)
                 try:
                     reader.read_response_terminal(fixture["vectors"][row["label"]]["prefix"],request=body,cursor=cursor)
@@ -57,12 +59,12 @@ async def run(sync):
                     opts = dict(request=body,cursor=cursor,retrieve_stored=lambda x:
                                 sdk.responses.retrieve(x,extra_query=select))
                     if sync:
-                        value = reader.read_response_terminal([],**opts)
+                        value = reader.read_response_terminal(row.get("events",[]),**opts)
                     else:
-                        async def empty():
-                            for event in []:
+                        async def events():
+                            for event in row.get("events",[]):
                                 yield event
-                        value = await reader.read_response_terminal_async(empty(),**opts)
+                        value = await reader.read_response_terminal_async(events(),**opts)
                 else:
                     read = reader.resume_stored_response if action=="resume" else reader.replay_stored_response
                     if not sync:
@@ -78,7 +80,9 @@ async def run(sync):
                 calls = reader.response_client_calls(value,request=body)
                 assert len(calls)==1
                 state = "delivered"
-            results[name]=[reads,state,cursor.sequence_number,cursor.terminal,cursor.checkpoint(**auth)==saved]
+            results[name]=[reads,state]
+            if cursor is not None:
+                results[name].extend([cursor.sequence_number,cursor.terminal,cursor.checkpoint(**auth)==saved])
     finally:
         if sync:
             sdk.close()
