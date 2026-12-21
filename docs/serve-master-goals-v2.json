@@ -38835,6 +38835,26 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_answer_settings": {
+          "level": 2,
+          "issue": 1259,
+          "source_base": "0b4e659c7992d29bd5c49694ccf96356fa1eb812",
+          "evidence": "evidence/serve-project-structured-20261222/README.md",
+          "receipt": "evidence/serve-project-structured-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "post_tool_reader_cases": 1500,
+          "host_handoffs_each_version": 192,
+          "conflicts_rejected_before": 0,
+          "conflicts_rejected_after": 128,
+          "matched_after_conflict": 128,
+          "format": "responses-release-v6",
+          "responses_version_controls": 8,
+          "chat_version_controls_including_baseline": 16,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_query_during_request": {
           "level": 1,
           "issue": 1255,

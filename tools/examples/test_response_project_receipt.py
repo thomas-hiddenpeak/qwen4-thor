@@ -64,7 +64,8 @@ def check_version_binding(case, resume, calls):
     count = len(calls)
     intent = lookup._load(path)
     earlier = {"chat-release-v4": ("chat-release-v3",),
-               "responses-release-v5": ("responses-release-v4", "responses-release-v3")}
+               "responses-release-v6": ("responses-release-v5", "responses-release-v4",
+                                        "responses-release-v3")}
     case.assertIn(intent["version"], earlier)
     try:
         for version in earlier[intent["version"]]:
@@ -361,6 +362,36 @@ class ChatReleaseTests(unittest.TestCase):
                     self.assertEqual((self.root / "claim").exists(), step != "tool")
                     self.assertFalse((self.root / "final").exists())
                     self.assertNotIn(b"other", (self.root / "intent").read_bytes())
+
+    def test_chat_history_accepts_only_the_two_seeds_for_this_operation(self):
+        self.client.structured()
+        self.client.interrupt = "answer-first"
+        job = self.job(structured=True)
+        with self.assertRaises(ConnectionResetError):
+            job.start(capabilities=self.caps)
+        path = self.root / "answer-history"
+        saved = lookup._load(self.root / "result")
+        seed = ["answer-history", ["chat", saved]]
+        current = bytes.fromhex(store.digest([*seed, "responses-release-v5"]))
+        earlier = bytes.fromhex(store.digest(seed))
+        self.assertEqual(path.read_bytes(), current)
+        for unrelated in ([*seed, "responses-release-v6"], ["answer-history", ["chat", {}]]):
+            path.write_bytes(bytes.fromhex(store.digest(unrelated)))
+            with self.assertRaises(lookup.UnresolvedRead):
+                job.resume(capabilities=self.caps)
+        path.write_bytes(earlier)
+        proof = job.resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        history = path.read_bytes()
+        self.assertEqual(history[:32], earlier)
+        path.write_bytes(current + history[32:])
+        with self.assertRaises(lookup.UnresolvedRead):
+            job.resume(capabilities=None)
+        path.write_bytes(history)
+        self.assertEqual(job.resume(capabilities=None), proof)
+        self.assertEqual([name for name, _ in self.client.calls],
+                         ["tool-first", "answer-first", "answer-lookup"])
+        self.read.assert_called_once()
 
     def test_wrong_complete_answer_cannot_be_replaced_by_a_correct_lookup(self):
         self.client.wire["answer-first"] = self.client.wire["answer-first"].replace('"792"', '"793"')
@@ -1893,6 +1924,67 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual(self.resume()["publication_revision"], 792)
         self.assertEqual(self.resume()["publication_revision"], 792)
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 5)
+        self.read.assert_called_once()
+
+    def test_structured_terminal_settings_survive_a_late_error(self):
+        self.api.structured()
+        self.api.stream_failure = (9, 'data: {"error":{"message":"late","code":"error"}}\n\n')
+        job = self.job(structured=True)
+        with self.assertRaises(lookup.responses.ResponseStreamError):
+            job.start(capabilities=self.caps)
+        saved = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        original = deepcopy(self.api.answer)
+        for key, value in (("user", "another-user"), ("safety_identifier", "other"),
+                           ("top_p", 0.7), ("service_tier", "priority"), ("truncation", "auto"),
+                           ("prompt_cache_key", "another-cache"), ("prompt_cache_retention", "24h")):
+            with self.subTest(key=key):
+                self.api.answer = dict(original, **{key: value})
+                with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "terminal details"):
+                    job.resume(capabilities=self.caps)
+                self.assertEqual(saved, {p.name: p.read_bytes() for p in self.root.iterdir()})
+        self.api.answer = dict(original, top_p=1.0, prompt_cache_retention="in-memory")
+        proof = job.resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(job.resume(capabilities=None), proof)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 8)
+        self.read.assert_called_once()
+
+    def test_answer_settings_bind_terminal_only_fields_and_do_not_store_identifiers(self):
+        self.root.mkdir(mode=0o700)
+        reply = dict(self.api.answer, user="private-user", safety_identifier="private-tag")
+        history = lookup._AnswerHistory(self.root, {})
+        history.create()
+        history.observe(reply)
+        before = history.path.read_bytes()
+        self.assertNotIn(b"private-", before)
+        for key, value in (("created_at", reply["created_at"] + 1), ("model", "other"),
+                           ("user", None), ("safety_identifier", None), ("top_p", True),
+                           ("text", {}), ("tools", [{}]), ("instructions", "other"),
+                           ("access_programs", ["unexpected"]), ("q4t_access_program", "other"),
+                           ("q4t_audio", {"voice": "changed"})):
+            with self.subTest(key=key):
+                other = lookup._AnswerHistory(self.root, {})
+                other.restore()
+                with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "terminal details"):
+                    other.observe(dict(reply, **{key: value}))
+                self.assertEqual(history.path.read_bytes(), before)
+
+    def test_v5_retains_terminal_accounting_and_its_original_seed(self):
+        version = "responses-release-v5"
+        lookup._begin(self.root, self.job()._expected("b" * 32, version))
+        self.api.stream_failure = (9, 'data: {"error":{"message":"late","code":"error"}}\n\n')
+        with self.assertRaises(lookup.responses.ResponseStreamError):
+            self.resume()
+        saved = lookup._load(self.root / "result")
+        record = self.root / "answer-history"
+        before = record.read_bytes()
+        self.assertEqual(before[:32], bytes.fromhex(store.digest(["answer-history", saved["answer"], version])))
+        self.api.answer["completed_at"] += 1
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "terminal details"):
+            self.resume()
+        self.api.answer["completed_at"] -= 1
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual(record.read_bytes(), before)
         self.read.assert_called_once()
 
     def test_terminal_history_pins_diagnostics_and_separate_moderation_charges(self):

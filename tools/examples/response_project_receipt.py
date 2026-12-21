@@ -359,11 +359,12 @@ def answer_request(directory, *, scope, resource):
         return saved["answer"], saved["source"], True
 
 
-_RESPONSES_FORMAT = "responses-release-v5"
+_RESPONSES_FORMAT = "responses-release-v6"
 _CHAT_FORMAT = "chat-release-v4"
 # Both stored creations in this example request server-generated IDs.
 _CHAT_GENERATED_ID = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
-_RESPONSES_PINNED_TAIL = ("responses-release-v4", _RESPONSES_FORMAT)
+_RESPONSES_LEDGER = ("responses-release-v5", _RESPONSES_FORMAT)
+_RESPONSES_PINNED_TAIL = ("responses-release-v4", *_RESPONSES_LEDGER)
 _RESPONSES_HISTORY = ("responses-release-v3", *_RESPONSES_PINNED_TAIL)
 _CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
 
@@ -832,6 +833,11 @@ class _EventLog:
         for _ in self.frames():
             pass
 
+    def _chain_start(self, header):
+        if not self.pin_tail and header != self.head:
+            raise UnresolvedRead("unrelated stream event record")
+        return self.head
+
     def frames(self, *, for_append=False):
         if not os.path.lexists(self.path):
             raise UnresolvedRead("missing stream event record")
@@ -839,12 +845,12 @@ class _EventLog:
         if before.st_size > store.MAX_WIRE_BYTES:
             raise UnresolvedRead("oversized stream event record")
         raw = self.path.read_bytes()
-        if len(raw) < 32 or (not self.pin_tail and not raw.startswith(self.head)):
+        if len(raw) < 32:
             raise UnresolvedRead("unrelated stream event record")
         # In v4 the first 32 bytes track the *last* complete frame. The
         # trusted starting digest is derived from the operation, as before.
         # Check the entire bounded chain before exposing even its first frame.
-        offset, digest = len(self.head), self.head
+        offset, digest = len(self.head), self._chain_start(raw[:32])
         frames = []
         while offset < len(raw):
             size = int.from_bytes(raw[offset:offset + 4], "big")
@@ -894,7 +900,7 @@ class _EventLog:
             os.close(fd)
 
 
-def _answer_ledger(reply):
+def _answer_ledger(reply, keys=("completed_at", "usage", "moderation", "q4t_moderation_usage")):
     # SDKs can expose integer seconds, cache writes or moderation counts
     # as floats. Normalize only exact equivalents in the verified ledgers.
     def numeric(value):
@@ -906,31 +912,34 @@ def _answer_ledger(reply):
             return [numeric(v) for v in value]
         return value
 
-    return [numeric(reply.get(key)) for key in
-            ("completed_at", "usage", "moderation", "q4t_moderation_usage")]
+    return [numeric(reply.get(key)) for key in keys]
 
 
-class _AnswerHistory(_EventLog):
-    """Bind a verified reply before applying the application's answer policy."""
+def _answer_settings_v6(reply):
+    # Freeze the reader's replay fields for this disk format. A future
+    # extension of _replay_signature must not change old history digests.
+    # Operation flags and metadata are checked against the saved request.
+    settings = {k: reply.get(k) for k in (
+        "model", "previous_response_id", "conversation", "prompt", "tools",
+        "tool_choice", "parallel_tool_calls", "max_tool_calls", "text",
+        "instructions", "reasoning", "truncation", "service_tier", "personality",
+        "image", "access_programs", "q4t_access_program", "user", "safety_identifier",
+        "prompt_cache_key", "prompt_cache_options", "prompt_cache_retention", "q4t_audio")}
+    if settings["prompt_cache_retention"] == "in-memory":
+        settings["prompt_cache_retention"] = "in_memory"
+    numbers = _answer_ledger(reply, ("created_at", "temperature", "top_p",
+                                     "max_output_tokens", "top_logprobs"))
+    return [settings, numbers]
 
-    def __init__(self, root, operation, version=_RESPONSES_FORMAT):
-        self.bind_terminal = version == _RESPONSES_FORMAT
-        self.legacy = version not in _RESPONSES_HISTORY
-        # Old operations have a status/output digest only. Keep their
-        # original chain seed and prefix interpretation on every resume.
-        seed = ["answer-history", operation]
-        if self.bind_terminal:
-            seed.append(version)
+
+class _AnswerJournal(_EventLog):
+    """Publish and restore answer history with the caller's own chain seed."""
+
+    def __init__(self, root, seed):
         super().__init__(root / "answer-history", seed)
         self.tip, self.pending = root / "answer-tip", root / "answer-tip.next"
         self.rid = self.prefix = None
         self.count = -1
-
-    def prepare(self, rid):
-        # Older operations have no evidence for terminal-only fields prior to upgrading.
-        if self.legacy and not self.exists():
-            self.create()
-        self.restore(expected_id=rid)
 
     def exists(self):
         return any(os.path.lexists(p) for p in (self.path, self.tip, self.pending))
@@ -945,15 +954,6 @@ class _AnswerHistory(_EventLog):
     def _publish(self):
         os.replace(self.pending, self.tip)
         store.sync(self.path.parent)
-
-    def _restore_frame(self, row):
-        rid, count, prefix = row["id"], row["count"], row["prefix"]
-        if (not _valid_response_id(rid)
-                or self.rid not in (None, rid) or type(count) is not int
-                or not self.count < count <= 512 or not isinstance(prefix, str)
-                or not re.fullmatch("[0-9a-f]{64}", prefix)):
-            raise UnresolvedRead("invalid answer history")
-        self.rid, self.count, self.prefix = rid, count, prefix
 
     def restore(self, *, expected_id=...):
         for frame in self.frames(for_append=True):
@@ -971,6 +971,34 @@ class _AnswerHistory(_EventLog):
             if not os.path.lexists(self.tip) or _load(self.tip) != expected:
                 raise UnresolvedRead("missing or mismatched answer history tip")
 
+
+class _AnswerHistory(_AnswerJournal):
+    """Bind verified Responses replies before applying the answer policy."""
+
+    def __init__(self, root, operation, version=_RESPONSES_FORMAT):
+        self.bind_terminal = version in _RESPONSES_LEDGER
+        self.bind_settings = version == "responses-release-v6"
+        self.legacy = version not in _RESPONSES_HISTORY
+        seed = ["answer-history", operation]
+        if self.bind_terminal:
+            seed.append(version)
+        super().__init__(root, seed)
+
+    def prepare(self, rid):
+        # Older operations have no evidence for terminal-only fields prior to upgrading.
+        if self.legacy and not self.exists():
+            self.create()
+        self.restore(expected_id=rid)
+
+    def _restore_frame(self, row):
+        rid, count, prefix = row["id"], row["count"], row["prefix"]
+        if (not _valid_response_id(rid)
+                or self.rid not in (None, rid) or type(count) is not int
+                or not self.count < count <= 512 or not isinstance(prefix, str)
+                or not re.fullmatch("[0-9a-f]{64}", prefix)):
+            raise UnresolvedRead("invalid answer history")
+        self.rid, self.count, self.prefix = rid, count, prefix
+
     def observe(self, reply):
         if not reply.get("tools"):
             raise _invalid("missing release function declaration")
@@ -985,6 +1013,8 @@ class _AnswerHistory(_EventLog):
         if self.bind_terminal:
             details = _answer_ledger(reply)
             details.extend((reply.get("error"), reply.get("incomplete_details")))
+        if self.bind_settings:
+            details.append(_answer_settings_v6(reply))
 
         def digest(count):
             return store.digest([reply["status"], output[:count], *details])
@@ -1199,14 +1229,23 @@ def _chat_call_end(root, intent):
     raise ReleaseLookupError("lookup_refused" if finish == "stop" else "lookup_no_call")
 
 
-class _ChatAnswerHistory(_AnswerHistory):
+class _ChatAnswerHistory(_AnswerJournal):
     """One complete Chat answer, including an answer that failed the task."""
 
     identifier = _CHAT_GENERATED_ID
 
     def __init__(self, root, saved):
-        super().__init__(root, ["chat", saved])
+        # Chat inherited two different seeds without changing its version.
+        # Keep writing the last one for rollback, independently of Responses.
+        seed = ["answer-history", ["chat", saved]]
+        self.earlier_head = bytes.fromhex(store.digest(seed))
+        super().__init__(root, [*seed, "responses-release-v5"])
         self.accepted = False
+
+    def _chain_start(self, header):
+        if header == self.earlier_head:
+            return self.earlier_head
+        return super()._chain_start(header)
 
     def _restore_frame(self, row):
         if (self.rid is not None or not isinstance(row, dict)
