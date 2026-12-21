@@ -58,7 +58,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Responses 的两项选择](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)分别设置。避免默认 `OpenAI-Beta`。使用[同版客户端和写入助手](evidence/serve-sdk-operation-headers-20261221/README.md)，逐次指定操作键并让 SDK 记录次数。异步请求已隔离共享 Fetch 选项，项目查询会核对副本。[文件和分片源码助手](evidence/serve-multipart-receipt-helpers-20261221/README.md)已在原生 TLS 夹具核对原键查回。Node 发送前拒绝含目录的文件名。rev794 缺这两项回执。[上传会话](evidence/serve-upload-session-client-20261221/README.md)已验证创建和完成两次失联后按序取回内容。[SDK 文件下载](evidence/serve-file-content-20261221/README.md)支持流式核验或在指定预算内取得完整内容。Node 等待流结束的期限由 `signal` 控制。下一步按交付队列核对长稳证据盘及部署前剩余条件。
 * 源码可核对[上传完成、取消和 ChatKit 撤销](SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传)。rev794 丢失这三类回包后仍须保留未决状态。
 * [向量搜索](SDK_METHOD_COMPATIBILITY.md#首次搜索向量库)按原请求检查终页与可见结果预算。单次发送表已覆盖 20 个方法与六版 SDK。
-* Batch [元数据合同](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)已对齐空键。源码可[按 ID 单次查询](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)并[核对两类结果](SERVE_ACCESS.md#按原输入核对-batch-结果文件)。设备包未更新。
+* Batch [元数据合同](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)已对齐空键。源码可[按 ID 单次查询](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)、[核对两类结果](SERVE_ACCESS.md#按原输入核对-batch-结果文件)并[绑定 Chat 和 Responses 的输入与生成行](SERVE_ACCESS.md#核对-batch-的-chat-和-responses-生成行)。用同版完整源码核对原件和嵌套数值。
 * [批量向量和审核](SERVE_ACCESS.md#批量向量和审核结果)可用源码助手核对项数、向量索引、用量及审核结论。浮点向量保留负零。无逐条审核 ID 时不能独立证明顺序。
 * [Decisions](SERVE_ACCESS.md#用-decisions-复核项目登记记录)的源码助手按问题顺序核对答案。并列取首个最高项，拒答单列，选择仍须与原记录比对。
 * [多条提示补全](SERVE_ACCESS.md#核对多条提示的补全结果)可用源码助手核对 JSON 和流式结果、显式请求 ID、文字回显和用量边界。丢失回包后无原结果查回。
@@ -72,7 +72,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [Chat 原样文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)可用独立客户端创建和查回。正文标签不可执行。旧版仅用已解析的消息请求新建任务。
-* [已存 Chat 流内错误](evidence/serve-chat-diagnostic-prefix-20261221/README.md)后，完整源码和独立包 `49b10851fe16` 可携带原始字节按原键或 ID 核对已有选择和用量。回退包 `914885299e1b` 和设备包仍用原解析规则。
+* [已存 Chat 流内错误](evidence/serve-chat-diagnostic-prefix-20261221/README.md)后，完整源码、[独立包 `97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md)和回退包 `49b10851fe16` 可携带原始字节按原键或 ID 核对已有选择和用量。设备包仍用原解析规则。
 * [已存 Chat 整轮恢复](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)先核对原始工具、推理和媒体字段。原输入丢失时须提供创建时已保存的历史标识。rev794 缺少标识，继续使用唯一完成 ID。[整轮与末轮交接回放](evidence/serve-chat-turn-handoff-20261221/README.md)覆盖历史冲突、拒答与执行记录损坏。
 * [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)按版本区分首次发送助手和断线核对办法。已经发送时不要再调用发送助手。
 * 服务源码已通过[函数调用和 MCP 审批并行返回的实机短验](evidence/serve-mcp-mixed-resume-20261221/README.md)。独立客户端可[组装决定](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)并[核对实际回填](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)。指定父响应时须带齐直接同步结果，保留原写入顺序和最后确认的游标。rev794 上请将同步工具和需审批的 MCP 分轮发起。

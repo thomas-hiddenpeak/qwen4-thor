@@ -2,24 +2,139 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { indexBatchResults } from './batch_results.mjs';
+import { indexBatchResults, readBatchGeneration } from './batch_results.mjs';
 
 const root = new URL('../../docs/evidence/serve-batch-business-20261111/',import.meta.url);
 const read = name => readFileSync(new URL(name,root));
 
-function fixture() {
-  const batch = JSON.parse(read('chat-poll-6.wire'));
+function fixture(name = 'chat', poll = 6) {
+  const batch = JSON.parse(read(name + '-poll-' + poll + '.wire'));
   const {input_file_id, endpoint, completion_window} = batch;
-  const files = [['error','_errors.jsonl'], ['output','_output.jsonl']].map(([lane, suffix]) => {
-    const chunks = read('chat-' + lane + '.wire');
+  const created = batch[batch.status + '_at'];
+  const plan = [['error','_errors.jsonl'], ['output','_output.jsonl']];
+  const files = plan.filter(([lane]) => batch[lane+'_file_id'] != null).map(([lane, suffix]) => {
+    const chunks = read(name + '-' + lane + '.wire');
     const file = {id:batch[lane+'_file_id'], bytes:chunks.length, object:'file',
-      created_at:batch.completed_at, expires_at:batch.completed_at+2592000,
+      created_at:created, expires_at:created+2592000,
       status:'processed', purpose:'batch_output', filename:batch.id + suffix};
     return {file,chunks};
   });
   return {batch, options:{batchId:batch.id, request:{input_file_id, endpoint, completion_window},
-    files, inputBytes:read('chat-input.jsonl')}};
+    files, inputBytes:read(name + '-input.jsonl')}};
 }
+
+function ranges(ref, options) {
+  const output = options.files.find(entry => entry.file.id === ref.file_id).chunks;
+  return {
+    inputLine: options.inputBytes.subarray(ref.input_offset, ref.input_offset + ref.input_bytes),
+    resultLine: output.subarray(ref.offset, ref.offset + ref.bytes),
+  };
+}
+
+test('Check both exact ranges on a 200, keep the old index and HTTP errors separate', async () => {
+  const {batch, options} = fixture();
+  const [old] = await indexBatchResults(batch, options);
+  const [first, second] = await indexBatchResults(batch, {...options, bindInputs:true});
+  const lines = ranges(first, options);
+  assert(!Object.hasOwn(old, 'input_sha256'));
+  assert.equal(first.input_sha256, createHash('sha256').update(lines.inputLine).digest('hex'));
+  assert.equal(readBatchGeneration(first, lines).message.content, '42');
+  for (const ref of [old, second]) assert.throws(() => readBatchGeneration(ref, lines));
+  for (const [key, bytes] of Object.entries(lines)) {
+    const changed = Uint8Array.from(bytes);
+    changed[changed.length - 2] ^= 1;
+    assert.throws(() => readBatchGeneration(first, {...lines,[key]:changed}), /digest/);
+  }
+  for (const key of ['custom_id','id','request_id','model','endpoint']) {
+    assert.throws(() => readBatchGeneration({...first,[key]:'changed'}, lines));
+  }
+});
+
+test('Keep fractional logprobs without rounding a fractional choice index', async () => {
+  const {batch,options} = fixture();
+  options.inputBytes = Buffer.from(options.inputBytes.toString().replace(
+    '"temperature":0', '"temperature":0,"logprobs":true'));
+  const output = options.files.at(-1);
+  output.chunks = Buffer.from(output.chunks.toString().replace('"logprobs":null',
+    '"logprobs":{"content":[{"token":"42","logprob":-0.125,"bytes":[52,50],"top_logprobs":[]}],"refusal":null}'));
+  output.file.bytes = output.chunks.length;
+  const [ref] = await indexBatchResults(batch, {...options,bindInputs:true});
+  assert.equal(readBatchGeneration(ref, ranges(ref,options)).logprobs.content[0].logprob, -0.125);
+});
+
+test('A cancelled HTTP 200 remains cancelled', async () => {
+  const {batch, options} = fixture('cancel', 2);
+  const [ref] = await indexBatchResults(batch, {...options,bindInputs:true});
+  assert.equal(ref.status_code, 200);
+  assert.equal(readBatchGeneration(ref,ranges(ref,options)).status, 'cancelled');
+});
+
+test('Read Responses tools and answers by byte offset after chunk reuse and no final input LF', async () => {
+  const {batch, options} = fixture('responses', 27);
+  options.inputBytes = Buffer.from(options.inputBytes.toString().trimEnd());
+  async function* split() {
+    const byte = Buffer.alloc(1);
+    for (const value of options.inputBytes) {
+      byte[0] = value;
+      yield byte;
+    }
+  }
+  const [a,b] = await indexBatchResults(batch, {...options, bindInputs:true, inputBytes:split()});
+  assert.equal(b.input_offset + b.input_bytes, options.inputBytes.length);
+  for (const ref of [b,a,b]) {
+    const result = readBatchGeneration(ref, ranges(ref,options));
+    assert.equal(result.output[0].type, ref === a ? 'function_call' : 'message');
+  }
+  assert.throws(() => readBatchGeneration(a, {...ranges(a,options), inputLine:ranges(b,options).inputLine}));
+});
+
+test('Reindexing cannot bypass checks on choices, declarations or tool arguments', async () => {
+  for (const [name, poll, before, after] of [
+    ['chat', 6, '"index":0', '"index":1'],
+    ['chat', 6, '"index":0', '"index":1e-400'],
+    ['chat', 6, '"role":"assistant"', '"role":"tool"'],
+    ['responses', 27, '"name":"read_project_record"', '"name":"other"'],
+    ['responses', 27, '"arguments":"{', '"arguments":"!'],
+    ['responses', 27, 'docs/MODEL.md', 'docs/OTHER.md'],
+    ['responses', 27, '"body":{', '"body":{"note":{"status_code":1e-500},'],
+    ['responses', 27, '"body":{', '"body":{"note":{"completed_at":1e-500},'],
+  ]) {
+    const {batch, options} = fixture(name, poll);
+    const output = options.files.at(-1);
+    assert(output.chunks.includes(before));
+    output.chunks = Buffer.from(output.chunks.toString().replace(before, after));
+    output.file.bytes = output.chunks.length;
+    const [ref] = await indexBatchResults(batch, {...options,bindInputs:true});
+    assert.throws(() => readBatchGeneration(ref, ranges(ref, options)), after);
+  }
+});
+
+test('Retain refusal and length, reject undeclared tools', async () => {
+  for (const [finish, fields] of [
+    ['length', {content:'4'}],
+    ['stop', {content:null, refusal:'declined'}],
+    ['tool_calls', {content:null, tool_calls:[
+      {id:'call_1',type:'function',function:{name:'undeclared',arguments:'{}'}},
+    ]}],
+  ]) {
+    const {batch, options} = fixture();
+    const output = options.files.at(-1);
+    const row = JSON.parse(output.chunks);
+    const choice = row.response.body.choices[0];
+    choice.finish_reason = finish;
+    Object.assign(choice.message, fields);
+    output.chunks = Buffer.from(JSON.stringify(row) + '\n');
+    output.file.bytes = output.chunks.length;
+    const [ref] = await indexBatchResults(batch, {...options,bindInputs:true});
+    if (finish === 'tool_calls') {
+      assert.throws(() => readBatchGeneration(ref, ranges(ref,options)), /outside request selection/);
+    } else {
+      const result = readBatchGeneration(ref, ranges(ref,options));
+      assert.equal(result.finish_reason, finish);
+      assert.equal(result.message.refusal, fields.refusal);
+    }
+  }
+});
 
 test('Chat echoes the original row alias while Batch reports the canonical model', async () => {
   const {batch,options} = fixture();

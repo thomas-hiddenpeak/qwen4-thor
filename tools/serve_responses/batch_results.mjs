@@ -1,5 +1,7 @@
 /** Index downloaded q4t Batch JSONL only after both result files pass. */
 import { createHash } from 'node:crypto';
+import { parseCompletion, parseJson, validateOutputReceipts, validateToolSelection } from '../examples/js/chat_client.mjs';
+import { readResponseResource } from './stream_client.mjs';
 import { batchFileBytes, parseResponseObject, validateBatchReceipt } from './write_client.mjs';
 
 const inputLimit = 200_000_000;
@@ -65,9 +67,10 @@ function modelName(value) {
   return text(value) && Buffer.byteLength(value) <= 256 && !/[\x00-\x20\x7f]/.test(value);
 }
 
-async function original(source, endpoint, model, count, expected) {
+async function original(source, endpoint, model, count, expected, bindInputs) {
   check(modelName(model), 'invalid batch model');
   const positions = new Map();
+  let offset = 0;
   for await (const raw of lines(source, undefined, expected)) {
     check(positions.size < count, 'extra input row');
     const row = parse(raw), { custom_id: key, body } = row;
@@ -89,7 +92,10 @@ async function original(source, endpoint, model, count, expected) {
         !/^(chatcmpl|cmpl)-auto-/.test(external) && text(body.cancel_token) &&
         /^[0-9a-f]{64}$/.test(body.cancel_token), 'invalid row credentials');
     }
-    positions.set(key, [positions.size, echo ? requested : model, external]);
+    const binding = bindInputs ? {endpoint, model: requested, input_offset: offset, input_bytes: raw.length,
+      input_sha256: createHash('sha256').update(raw).digest('hex')} : undefined;
+    positions.set(key, [positions.size, echo ? requested : model, external, binding]);
+    offset += raw.length;
   }
   check(positions.size === count, 'missing input row');
   return positions;
@@ -170,15 +176,17 @@ function outcome({response, error}, lane, endpoint, model, external, requests) {
 }
 
 /** Return byte references in original order. Check each digest (including LF) before use. */
-export async function indexBatchResults(batch, {request, batchId, inputBytes, files, inputSha256}) {
+export async function indexBatchResults(batch, {request, batchId, inputBytes, files, inputSha256, bindInputs = false}) {
   validateBatchReceipt(batch, request);
   const {status, endpoint, model} = batch;
+  check(typeof bindInputs === 'boolean' && (!bindInputs || ['/v1/chat/completions','/v1/responses'].includes(endpoint)),
+    'expected Chat or Responses input binding');
   const counts = {...batch.request_counts};
   check(batchId === batch.id && ['completed','cancelled','expired'].includes(status) && counts.total > 0,
     'expected a finalized batch with rows');
   // Snapshot all bindings before awaiting the first byte.
   const plan = downloads(batch, files, request.output_expires_after?.seconds ?? 2592000);
-  const positions = await original(inputBytes, endpoint, model, counts.total, inputSha256);
+  const positions = await original(inputBytes, endpoint, model, counts.total, inputSha256, bindInputs);
   const rows = Array(positions.size).fill(null), identifiers = new Set(), requests = new Set();
   for (const {lane, id:fileId, bytes, chunks, sha256} of plan) {
     let offset = 0, previous = -1, seen = 0;
@@ -187,14 +195,14 @@ export async function indexBatchResults(batch, {request, batchId, inputBytes, fi
       check(hasKeys(row, ['id','custom_id','response','error']) && text(key) && positions.has(key) &&
         text(id) && /^batch_req_tool_run_[0-9a-f]{32}$/.test(id) && !identifiers.has(id), 'invalid result row');
       identifiers.add(id);
-      const [index, expectedModel, external] = positions.get(key);
+      const [index, expectedModel, external, binding] = positions.get(key);
       check(index > previous && rows[index] === null, 'duplicate or out-of-order result');
       previous = index;
       const [request_id, status_code, response_status, error_code] =
         outcome(row, lane, endpoint, expectedModel, external, requests);
       rows[index] = {index, custom_id:key, id, batch_id:batchId, batch_status:status,
         file_id:fileId, lane, offset, bytes:raw.length, sha256:createHash('sha256').update(raw).digest('hex'),
-        request_id, status_code, response_status, error_code};
+        request_id, status_code, response_status, error_code, ...binding};
       offset += raw.length;
       seen++;
     }
@@ -202,4 +210,47 @@ export async function indexBatchResults(batch, {request, batchId, inputBytes, fi
   }
   check(rows.every(Boolean), 'missing result row');
   return rows;
+}
+
+function boundLine(raw, size, digest, limit) {
+  check(raw instanceof Uint8Array && raw.byteLength === size && size > 0 && size <= limit, 'line length mismatch');
+  const data = Buffer.from(raw);
+  check(createHash('sha256').update(data).digest('hex') === digest, 'line digest mismatch');
+  const source = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(data);
+  // No global integer keys here. A name like completed_at may also occur
+  // inside user data. Check every token, then check actual fields in outcome.
+  return parseResponseObject(source, new Set(), (value, token) => {
+    check(Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)) &&
+      (token === String(value) || typeof parseJson(token, {exactNumbers: true}) === 'number'),
+    'lossy generation number');
+    return true;
+  });
+}
+
+/** Read an indexed HTTP 200. A checked completion or resource can still be a refusal or non-answer. */
+export function readBatchGeneration(ref, {inputLine: input, resultLine: output, toolHistory, mcpApprovalRequests}) {
+  check(ref?.lane === 'output' && ref.status_code === 200 &&
+    ['/v1/chat/completions','/v1/responses'].includes(ref.endpoint), 'expected a bound HTTP 200 generation');
+  const src = boundLine(input, ref.input_bytes, ref.input_sha256, inputLine + 1);
+  const row = boundLine(output, ref.bytes, ref.sha256, resultLine);
+  check(src.url === ref.endpoint && src.method === 'POST' && src.custom_id === ref.custom_id &&
+    row.custom_id === ref.custom_id && row.id === ref.id, 'row identity mismatch');
+  const request = src.body;
+  check(modelName(ref.model) && (!Object.hasOwn(request, 'model') || request.model === ref.model),
+    'input model mismatch');
+  const fields = ['request_id', 'status_code', 'response_status', 'error_code'];
+  const actual = outcome(row, 'output', ref.endpoint, ref.model, request.request_id, new Set());
+  check(actual.every((value, i) => value === ref[fields[i]]), 'indexed outcome mismatch');
+  const body = row.response.body;
+  if (ref.endpoint === '/v1/responses') {
+    return readResponseResource(body, {request, toolHistory, mcpApprovalRequests});
+  }
+  check(toolHistory == null && mcpApprovalRequests == null, 'unexpected Responses history');
+  check(Object.hasOwn(request, 'request_id') || /^chatcmpl-auto-[0-9a-f]{32}$/.test(body.id),
+    'unexpected generated Chat ID');
+  const result = parseCompletion(body);
+  check((result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
+  validateOutputReceipts(request, result);
+  validateToolSelection(request, result);
+  return result;
 }

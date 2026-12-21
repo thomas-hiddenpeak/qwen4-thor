@@ -5,23 +5,133 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.serve_responses.batch_results import index_batch_results
+from tools.serve_responses.batch_results import index_batch_results, read_batch_generation
 
 SOURCE = Path(__file__).resolve().parents[2]/'docs/evidence/serve-batch-business-20261111'
 
 
-def fixture():
-    batch = json.loads((SOURCE/'chat-poll-6.wire').read_bytes())
+def fixture(name='chat', poll=6):
+    batch = json.loads((SOURCE/f'{name}-poll-{poll}.wire').read_bytes())
     request = {k:batch[k] for k in ('input_file_id','endpoint','completion_window')}
+    created = batch[batch['status'] + '_at']
     files = []
     for lane, suffix in [('error','_errors.jsonl'), ('output','_output.jsonl')]:
-        data = (SOURCE/('chat-'+lane+'.wire')).read_bytes()
+        if batch[lane+'_file_id'] is None:
+            continue
+        data = (SOURCE/f'{name}-{lane}.wire').read_bytes()
         meta = dict(id=batch[lane+'_file_id'],bytes=len(data),object='file',status='processed',
-                    created_at=batch['completed_at'],expires_at=batch['completed_at']+2592000,
+                    created_at=created,expires_at=created+2592000,
                     purpose='batch_output',filename=batch['id']+suffix)
         files.append(dict(file=meta,chunks=data))
     return batch,dict(batch_id=batch['id'],request=request,files=files,
-                      input_bytes=(SOURCE/'chat-input.jsonl').read_bytes())
+                      input_bytes=(SOURCE/f'{name}-input.jsonl').read_bytes())
+
+
+def ranges(ref, options):
+    entry, = (f for f in options['files'] if f['file']['id'] == ref['file_id'])
+    start, offset = ref['input_offset'], ref['offset']
+    return dict(input_line=options['input_bytes'][start:start + ref['input_bytes']],
+                result_line=entry['chunks'][offset:offset + ref['bytes']])
+
+
+class BatchGenerations(unittest.TestCase):
+    def test_fractional_logprob_is_not_a_choice_index(self):
+        batch, options = fixture()
+        options['input_bytes'] = options['input_bytes'].replace(
+            b'"temperature":0', b'"temperature":0,"logprobs":true', 1)
+        output = options['files'][-1]
+        output['chunks'] = output['chunks'].replace(
+            b'"logprobs":null', b'"logprobs":{"content":[{"token":"42","logprob":-0.125,'
+            b'"bytes":[52,50],"top_logprobs":[]}],"refusal":null}', 1)
+        output['file']['bytes'] = len(output['chunks'])
+        ref = index_batch_results(batch, **options, bind_inputs=True)[0]
+        result = read_batch_generation(ref, **ranges(ref, options))
+        self.assertEqual(result.logprobs['content'][0]['logprob'], -0.125)
+
+    def test_cancelled_response_is_not_an_answer(self):
+        batch, options = fixture('cancel', 2)
+        ref, = index_batch_results(batch, **options, bind_inputs=True)
+        self.assertEqual(ref['status_code'], 200)
+        self.assertEqual(read_batch_generation(ref, **ranges(ref, options))['status'], 'cancelled')
+
+    def test_chat_and_error_stay_separate(self):
+        batch, options = fixture()
+        old = index_batch_results(batch, **options)
+        first, second = index_batch_results(batch, **options, bind_inputs=True)
+        lines = ranges(first, options)
+        self.assertNotIn('input_sha256', old[0])
+        self.assertEqual(first['input_sha256'], sha256(lines['input_line']).hexdigest())
+        self.assertEqual(read_batch_generation(first, **lines).message['content'], '42')
+        for ref in (old[0], second):
+            with self.assertRaises(ValueError):
+                read_batch_generation(ref, **lines)
+        for field in lines:
+            changed = bytearray(lines[field])
+            changed[-2] ^= 1
+            with self.assertRaisesRegex(ValueError, 'digest'):
+                read_batch_generation(first, **{**lines, field: changed})
+        for field in ('custom_id', 'id', 'request_id', 'model', 'endpoint'):
+            with self.assertRaises(ValueError):
+                read_batch_generation(dict(first, **{field: 'changed'}), **lines)
+
+    def test_response_tool_and_answer_independent_of_chunking(self):
+        batch, options = fixture('responses', 27)
+        data = options['input_bytes'].rstrip(b'\n')
+        options['input_bytes'] = data
+        split = dict(options, input_bytes=(data[i:i+1] for i in range(len(data))))
+        a, b = index_batch_results(batch, **split, bind_inputs=True)
+        self.assertEqual(b['input_offset'] + b['input_bytes'], len(data))
+        for ref, kind in ((b, 'message'), (a, 'function_call'), (b, 'message')):
+            result = read_batch_generation(ref, **ranges(ref, options))
+            self.assertEqual(result['output'][0]['type'], kind)
+        with self.assertRaises(ValueError):
+            read_batch_generation(a, input_line=ranges(b, options)['input_line'],
+                                  result_line=ranges(a, options)['result_line'])
+
+    def test_reindexing_does_not_bypass_semantic_validation(self):
+        for name, poll, before, after in [
+            ('chat', 6, b'"index":0', b'"index":1'),
+            ('chat', 6, b'"index":0', b'"index":1e-400'),
+            ('chat', 6, b'"role":"assistant"', b'"role":"tool"'),
+            ('responses', 27, b'"name":"read_project_record"', b'"name":"other"'),
+            ('responses', 27, b'"arguments":"{', b'"arguments":"!'),
+            ('responses', 27, b'docs/MODEL.md', b'docs/OTHER.md'),
+            ('responses', 27, b'"body":{', b'"body":{"note":{"status_code":1e-500},'),
+            ('responses', 27, b'"body":{', b'"body":{"note":{"completed_at":1e-500},'),
+        ]:
+            with self.subTest(name=name, mutation=after):
+                batch, options = fixture(name, poll)
+                output = options['files'][-1]
+                self.assertIn(before, output['chunks'])
+                output['chunks'] = output['chunks'].replace(before, after, 1)
+                output['file']['bytes'] = len(output['chunks'])
+                ref = index_batch_results(batch, **options, bind_inputs=True)[0]
+                with self.assertRaises(ValueError):
+                    read_batch_generation(ref, **ranges(ref, options))
+
+    def test_chat_incomplete_refused_and_undeclared(self):
+        for finish, msg in [
+            ('length', {'content': '4'}),
+            ('stop', {'content': None, 'refusal': 'declined'}),
+            ('tool_calls', {'content': None, 'tool_calls': [dict(
+                type='function', id='call_1', function=dict(name='undeclared', arguments='{}'))]}),
+        ]:
+            batch, options = fixture()
+            output = options['files'][-1]
+            response = json.loads(output['chunks'])
+            choice = response['response']['body']['choices'][0]
+            choice['finish_reason'] = finish
+            choice['message'].update(msg)
+            output['chunks'] = (json.dumps(response) + '\n').encode()
+            output['file']['bytes'] = len(output['chunks'])
+            ref = index_batch_results(batch, **options, bind_inputs=True)[0]
+            if finish == 'tool_calls':
+                with self.assertRaisesRegex(ValueError, 'outside request selection'):
+                    read_batch_generation(ref, **ranges(ref, options))
+            else:
+                result = read_batch_generation(ref, **ranges(ref, options))
+                self.assertEqual(result.finish_reason, finish)
+                self.assertEqual(result.message.get('refusal'), msg.get('refusal'))
 
 
 class BatchResults(unittest.TestCase):
