@@ -1445,6 +1445,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
         proof = self.job(beta=True).resume(capabilities=self.caps)
         self.assertEqual(proof["publication_revision"], 792)
         self.assertEqual(proof, self.job(beta=True).resume(capabilities=None))
+        self.check_offline_revision_type(self.job(beta=True), proof)
         with self.assertRaises(ValueError):
             self.resume()
         self.assertEqual(routes, ["create", "create", "retrieve", "create", "create", "retrieve"])
@@ -1550,6 +1551,35 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertFalse(self.root.exists())
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
+
+    def check_offline_revision_type(self, job, proof):
+        path = self.root / "final"
+        receipt = lookup._load(path)
+        path.rename(self.root / "original-final")
+        receipt["answer"]["publication_revision"] = float(proof["publication_revision"])
+        lookup._save(path, receipt)
+        with self.assertRaises(lookup.ReleaseLookupError) as error:
+            job.resume(capabilities=None)
+        self.assertEqual(error.exception.code, "lookup_invalid")
+        (self.root / "original-final").replace(path)
+        self.assertEqual(job.resume(capabilities=None), proof)
+
+    def test_checked_result_and_typed_final_precede_any_answer_recovery(self):
+        proof = self.job().start(capabilities=self.caps)
+        self.check_offline_revision_type(self.job(), proof)
+        path = self.root / "result"
+        saved = lookup._load(path)
+        path.rename(self.root / "original-result")
+        for source in (None, dict(saved["source"], citation="[other:L4-L6]")):
+            with self.subTest(source=source):
+                lookup._save(path, dict(saved, source=source))
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    self.resume()
+                path.unlink()
+        (self.root / "original-result").replace(path)
+        self.assertEqual(self.resume(), proof)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"])
+        self.read.assert_called_once()
 
     def test_answer_poll_id_may_be_missing_but_must_not_be_invalid(self):
         self.api.cut = 2
@@ -2185,6 +2215,97 @@ class ReleaseLookup(unittest.TestCase):
     def dispatch(self, resource=None):
         return lookup.answer_request(self.root, scope=self.scope,
                                      resource=self.resource if resource is None else resource)
+
+    def test_manual_intent_checked_before_dispatch_or_lookup(self):
+        path = self.root / "intent"
+        original = lookup._load(path)
+        path.rename(self.root / "before")
+        for changes in (dict(version=True), dict(call={}), dict(answer_key=self.first["key"]),
+                        dict(call=dict(self.first, key="other")), dict(record="other"),
+                        dict(call=dict(self.first, body=dict(self.first["body"], temperature=False)))):
+            with self.subTest(fields=list(changes)):
+                lookup._save(path, dict(original, **changes))
+                for fn in (self.dispatch, lambda: lookup.original(self.root, scope=self.scope)):
+                    with self.assertRaises(lookup.ReleaseLookupError) as error:
+                        fn()
+                    self.assertEqual(error.exception.code, "lookup_invalid")
+                path.unlink()
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+        (self.root / "before").replace(path)
+        self.assertTrue(self.dispatch()[2])
+        self.read.assert_called_once()
+
+    def test_manual_reuse_checks_result_without_rereading_or_repairing_it(self):
+        answer, proof, _ = self.dispatch()
+        path = self.root / "result"
+        original = lookup._load(path)
+        path.rename(self.root / "before")
+        item = answer["body"]["input"][0]
+        for changes in (dict(source=None), dict(source=dict(proof, sha256="c"*64)),
+                        dict(source=dict(proof, citation="[other:L4-L6]")),
+                        dict(source=dict(proof, publication_revision=True)),
+                        dict(source=dict(proof, publication_revision=27.0)),
+                        dict(answer=dict(answer, key=self.first["key"])),
+                        *(dict(answer=dict(answer, body=dict(answer["body"], **change))) for change in (
+                            dict(input=[dict(item, call_id="other")]), dict(input=[dict(item, output="{}")]),
+                            dict(previous_response_id="resp_other"), dict(store=1), dict(stream=1)))):
+            with self.subTest(changes=changes):
+                lookup._save(path, dict(original, **changes))
+                files = {p: p.read_bytes() for p in self.root.iterdir()}
+                for fn in (self.dispatch, lambda: lookup.original(self.root, scope=self.scope)):
+                    with self.assertRaises(lookup.ReleaseLookupError) as error:
+                        fn()
+                    self.assertEqual(error.exception.code, "lookup_invalid")
+                self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+                path.unlink()
+        (self.root / "before").replace(path)
+        self.assertEqual(self.dispatch(), (answer, proof, False))
+        self.read.assert_called_once()
+
+    def test_manual_result_keeps_an_independent_digest_and_does_not_downgrade(self):
+        answer, source, _ = self.dispatch()
+        path, proof = self.root / "result", self.root / "result-proof"
+        saved = lookup._load(path)
+        path.rename(self.root / "saved")
+        saved["source"]["publication_revision"] = 100
+        saved["answer"]["body"]["input"][0]["output"] = json.dumps(dict(publication_revision=100))
+        for legacy in (False, True):
+            if legacy:
+                del saved["proof"]
+            lookup._save(path, saved)
+            for fn in (self.dispatch, lambda: lookup.original(self.root, scope=self.scope)):
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    fn()
+            path.unlink()
+        (self.root / "saved").replace(path)
+        proof.rename(self.root / "saved-proof")
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.dispatch()
+        (self.root / "saved-proof").replace(proof)
+        self.assertEqual(self.dispatch(), (answer, source, False))
+        self.read.assert_called_once()
+
+    def test_interrupted_manual_result_publication_is_never_another_read(self):
+        save = lookup._save
+
+        def crash(path, row):
+            if path.name == "result":
+                raise OSError("after binding the result")
+            save(path, row)
+
+        with patch.object(lookup, "_save", crash), self.assertRaises(OSError):
+            self.dispatch()
+        self.assertTrue((self.root / "result-proof").exists())
+        for claim in (True, False):
+            if not claim:
+                (self.root / "claim").rename(self.root / "old-claim")
+            files = {p: p.read_bytes() for p in self.root.iterdir()}
+            for fn in (self.dispatch, lambda: lookup.original(self.root, scope=self.scope)):
+                with self.assertRaises(lookup.UnresolvedRead):
+                    fn()
+            self.assertEqual(files, {p: p.read_bytes() for p in self.root.iterdir()})
+        self.read.assert_called_once()
 
     def test_manual_dispatch_checks_the_pinned_operation_before_read_and_reuse(self):
         pin = self.root / "call-id"

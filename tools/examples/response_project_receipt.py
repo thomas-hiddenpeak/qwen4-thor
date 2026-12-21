@@ -6,7 +6,7 @@ client with the saved body and key. Never dispatch unverified stream deltas.
 """
 import asyncio
 import base64
-from contextlib import closing
+from contextlib import closing, contextmanager
 from copy import copy
 import hashlib
 import inspect
@@ -158,20 +158,40 @@ def _begin(directory, intent):
     _save(root / "intent", intent)
 
 
-def _intent(directory, scope):
+def _operation_job(intent):
+    try:
+        job = intent["call"]["body"]["metadata"]["job"]
+    except (KeyError, TypeError):
+        raise _invalid("missing Responses job") from None
+    if not isinstance(job, str) or not re.fullmatch("[0-9a-f]{32}", job):
+        raise _invalid("invalid Responses job")
+    return job
+
+
+@contextmanager
+def _manual_intent(directory, scope, *, exclusive):
     root = store.local(directory)
     store.private(root, True)
-    intent = _load(root / "intent")
-    if intent["version"] != 1 or intent["scope"] != _scope(scope):
-        raise _invalid("wrong lookup version or scope")
-    return root, intent
+    with store.lock(root / "intent", exclusive=exclusive):
+        intent = _load(root / "intent")
+        job = _operation_job(intent)
+        try:
+            expected = _response_intent(_scope(scope), intent["call"]["body"].get("model"),
+                                        intent.get("record"), intent.get("sha256"), job)
+        except ValueError:
+            raise _invalid("invalid manual Responses operation") from None
+        # Dict equality treats e.g. stream=False and stream=0 as interchangeable.
+        if store.encode(intent) != store.encode(expected):
+            raise _invalid("unrelated manual Responses operation")
+        yield root, intent
 
 
 def original(directory, *, scope):
     """Return the original creation for receipt lookup, never automatic resend."""
-    root, intent = _intent(directory, scope)
-    with store.lock(root / "intent", exclusive=False):
-        _checked_claim(root, intent)
+    with _manual_intent(directory, scope, exclusive=False) as (root, intent):
+        claim = _checked_claim(root, intent)
+        if claim is not None and os.path.lexists(root / "result"):
+            _checked_result(root, intent, claim)
         return intent["call"]
 
 
@@ -190,11 +210,18 @@ def _check_call_pin(root, intent, rid):
 def _checked_claim(root, intent):
     """Reconcile the first decision under the intent lock, before any I/O to the service."""
     end, result, claim = (root / name for name in ("call-end", "result", "claim"))
+    if os.path.lexists(root / "result-proof") and (
+            intent["version"] != 1 or not os.path.lexists(claim) or not os.path.lexists(result)):
+        raise UnresolvedRead("incomplete manual result publication")
     if not os.path.lexists(end):
         if os.path.lexists(claim):
             binding = _load(claim)
             rid = binding.get("response_id")
-            if binding.get("intent") != store.digest(intent) or not _valid_response_id(rid):
+            if (binding.keys() != {"intent", "response_id", "call_id", "arguments"}
+                    or binding["intent"] != store.digest(intent) or not _valid_response_id(rid)
+                    or not isinstance(binding["call_id"], str) or not binding["call_id"]
+                    or not isinstance(binding["arguments"], str)
+                    or not re.fullmatch("[0-9a-f]{64}", binding["arguments"])):
                 raise _invalid("unrelated Responses tool claim")
             _check_call_pin(root, intent, rid)
             return binding
@@ -319,19 +346,13 @@ def answer_request(directory, *, scope, resource):
     reporting executed_now may initiate the second creation. All other callers
     must look up its receipt, even if a network send cannot be confirmed.
     """
-    root, intent = _intent(directory, scope)
-    result = root / "result"
-    with store.lock(root / "intent"):
+    with _manual_intent(directory, scope, exclusive=True) as (root, intent):
         claim = _checked_claim(root, intent)
         binding = _binding(root, intent, resource)
         if claim is not None:
             if claim != binding:
                 raise _invalid("different call already claimed this operation")
-            if not os.path.lexists(result):
-                raise UnresolvedRead("inspect the interrupted read before continuing")
-            saved = _load(result)
-            if saved["binding"] != binding:
-                raise _invalid("unrelated release lookup result")
+            saved = _checked_result(root, intent, binding)
             return saved["answer"], saved["source"], False
         saved = _commit_read(root, intent, binding)
         return saved["answer"], saved["source"], True
@@ -346,11 +367,42 @@ _RESPONSES_HISTORY = ("responses-release-v3", *_RESPONSES_PINNED_TAIL)
 _CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
 
 
+def _checked_result(root, intent, binding):
+    """Rebuild the saved request without re-executing the claimed read."""
+    if not os.path.lexists(root / "result"):
+        raise UnresolvedRead("interrupted read requires reconciliation")
+    saved = _load(root / "result")
+    source = saved.get("source")
+    if (not isinstance(source, dict)
+            or source.keys() != {"sha256", "publication_revision", "citation"}
+            or source["sha256"] != intent["sha256"]
+            or source["citation"] != f"[{intent['record']}:L4-L6]"
+            or type(source["publication_revision"]) is not int or source["publication_revision"] <= 0):
+        raise _invalid("invalid Responses release source")
+    expected = dict(binding=binding, source=source, answer=_answer(intent, binding, source))
+    proof = root / "result-proof"
+    if intent["version"] == 1 and ("proof" in saved or os.path.lexists(proof)):
+        expected["proof"] = "result-proof"
+        if not os.path.lexists(proof):
+            raise UnresolvedRead("missing manual result proof")
+        if _load(proof) != dict(result=store.digest(saved)):
+            raise _invalid("unrelated manual result proof")
+    if store.encode(saved) != store.encode(expected):
+        raise _invalid("unrelated Responses tool result")
+    return saved
+
+
 def _commit_read(root, intent, binding):
     _save(root / "claim", binding)
     source = _read_revision(intent)
     saved = dict(binding=binding, answer=_answer(intent, binding, source), source=source)
     version = intent["version"]
+    if version == 1:
+        # The manual result holds both the revision and its tool output.
+        # Bind it separately before handing it out. The marker distinguishes
+        # loss of the second file from a pre-existing single-file result.
+        saved["proof"] = "result-proof"
+        _save(root / "result-proof", dict(result=store.digest(saved)))
     if version in ("responses-release-v2", *_RESPONSES_HISTORY):
         _AnswerEvents(root, saved["answer"], version).create()
     if version in _RESPONSES_HISTORY:
@@ -566,26 +618,24 @@ class ResponsesReleaseLookup:
             version = intent.get("version")
             if version not in ("responses-release-v1", "responses-release-v2", *_RESPONSES_HISTORY):
                 raise _invalid("unexpected Responses operation")
-            job = intent["call"]["body"]["metadata"]["job"]
-            if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
+            job = _operation_job(intent)
+            if store.encode(intent) != store.encode(self._expected(job, version)):
                 raise _invalid("unrelated Responses operation")
             binding = _checked_claim(root, intent)
             result, final = root / "result", root / "final"
             if binding is not None:
-                if not os.path.lexists(result):
-                    raise UnresolvedRead("interrupted read requires reconciliation")
-                saved = _load(result)
+                saved = _checked_result(root, intent, binding)
                 source = saved["source"]
-                if (saved["binding"] != binding or source["sha256"] != intent["sha256"]
-                        or saved["answer"] != _answer(intent, binding, source)):
-                    raise _invalid("unrelated Responses tool result")
                 if os.path.lexists(final):
                     receipt = _load(final)
-                    answer = receipt["answer"]
+                    answer = receipt.get("answer")
+                    if not isinstance(answer, dict):
+                        raise _invalid("missing Responses answer")
                     rid = answer.get("response_id")
-                    if (receipt["result"] != store.digest(saved)
+                    if (receipt.get("result") != store.digest(saved)
                             or not _valid_response_id(rid)
-                            or rid == binding["response_id"] or answer != self._proof(rid, binding, source)):
+                            or rid == binding["response_id"]
+                            or store.encode(answer) != store.encode(self._proof(rid, binding, source))):
                         raise _invalid("unrelated Responses answer")
                     if os.path.lexists(root / "answer-id"):
                         pin = _load(root / "answer-id")

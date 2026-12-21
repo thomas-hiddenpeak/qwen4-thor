@@ -38835,6 +38835,35 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_followup": {
+          "level": 2,
+          "issue": 1251,
+          "source_base": "ed748199b37c62c50b382fc15ba531d538cbb353",
+          "evidence": "evidence/serve-project-followup-20261222/README.md",
+          "receipt": "evidence/serve-project-followup-20261222/change-validation.json",
+          "pinned_records": [
+            792,
+            794
+          ],
+          "reads_per_record": 1,
+          "conflicting_open_attempts": 52,
+          "rejected_before": 2,
+          "rejected_after": 52,
+          "manual_rollback_cases": 4,
+          "manual_result_proof_on_new_writes": true,
+          "legacy_paired_change_detected": false,
+          "sdk_versions": 6,
+          "unchanged_handoffs": 16,
+          "automatic_version_controls": 4,
+          "format": [
+            "manual-v1",
+            "responses-release-v5"
+          ],
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "chat_first_decision": {
           "level": 2,
           "issue": 1249,

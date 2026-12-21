@@ -1,0 +1,47 @@
+...........................................................................................
+----------------------------------------------------------------------
+Ran 91 tests in 1.472s
+
+OK
+✔ structured answer with a late error requires a single GET, beta=false (747.973147ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1176.472257ms)
+✔ offline release proof preserves the integer revision, beta=false (936.781222ms)
+✔ pending ID, typed answer, offline reopen, beta=false (2333.901562ms)
+✔ lost response, marked lookup, abort after first frame, beta=false (951.586195ms)
+✔ structured answer with a late error requires a single GET, beta=true (727.504146ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1179.572315ms)
+✔ offline release proof preserves the integer revision, beta=true (941.271827ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2328.434968ms)
+✔ lost response, marked lookup, abort after first frame, beta=true (949.556524ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12924.100651
+
+Node SDK 6.34.0
+✔ offline release proof preserves the integer revision, beta=false (971.935289ms)
+✔ offline release proof preserves the integer revision, beta=true (939.172124ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2578.330155
+
+Node SDK 7.47.0
+✔ offline release proof preserves the integer revision, beta=false (956.180754ms)
+✔ offline release proof preserves the integer revision, beta=true (940.671146ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2600.285762

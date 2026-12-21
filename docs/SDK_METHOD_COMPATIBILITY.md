@@ -143,6 +143,8 @@ Chat 新建 v4 目录。Responses 新建 [v5 目录](evidence/serve-project-rest
 退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。独立客户端包不含这项示例。
 [回答查回](evidence/serve-project-answer-pin-20261222/README.md)也区分未写入的 ID 文件和文件内的显式 `null`。
 后者在同步、异步 Python 与 Node 中均按 `lookup_invalid` 停止。请用原任务对账。
+普通和 beta 的离线发行号凭据保留整数类型。Python 手动入口与自动接手共享[第二轮请求核对](evidence/serve-project-followup-20261222/README.md)。
+手动入口新写的 `result-proof` 须随目录保留。退回 `ed748199b` 时须自行核对工具回填、来源及原键。
 Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢复和离线核对均会停止。
 保留目录，按[操作说明](APPLICATION_SERVICE.md#客户端与恢复边界)核对。旧目录仍按原格式读取。
 下方 rev794 的跨客户端业务记录来自当时的源码。新目录另在 Thor 上用六版 SDK 和本地录制验证。

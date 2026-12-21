@@ -1,0 +1,134 @@
+{
+  "792": {
+    "cases": {
+      "bool-version": [
+        "returned"
+      ],
+      "changed-answer-key": [
+        "returned"
+      ],
+      "different-job": [
+        "returned"
+      ],
+      "typed-temperature": [
+        "returned"
+      ],
+      "answer-key": [
+        "returned",
+        "returned"
+      ],
+      "parent": [
+        "returned",
+        "returned"
+      ],
+      "call-id": [
+        "returned",
+        "returned"
+      ],
+      "output": [
+        "returned",
+        "returned"
+      ],
+      "numeric-store": [
+        "returned",
+        "returned"
+      ],
+      "nested-strict": [
+        "returned",
+        "returned"
+      ],
+      "operation": [
+        "returned",
+        "returned"
+      ],
+      "hash": [
+        "returned",
+        "returned"
+      ],
+      "citation": [
+        "returned",
+        "returned"
+      ],
+      "revision": [
+        "returned",
+        "returned"
+      ],
+      "claim": [
+        "returned",
+        "lookup_invalid"
+      ]
+    },
+    "reads": [
+      32,
+      16
+    ],
+    "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "stable": true
+  },
+  "794": {
+    "cases": {
+      "bool-version": [
+        "returned"
+      ],
+      "changed-answer-key": [
+        "returned"
+      ],
+      "different-job": [
+        "returned"
+      ],
+      "typed-temperature": [
+        "returned"
+      ],
+      "answer-key": [
+        "returned",
+        "returned"
+      ],
+      "parent": [
+        "returned",
+        "returned"
+      ],
+      "call-id": [
+        "returned",
+        "returned"
+      ],
+      "output": [
+        "returned",
+        "returned"
+      ],
+      "numeric-store": [
+        "returned",
+        "returned"
+      ],
+      "nested-strict": [
+        "returned",
+        "returned"
+      ],
+      "operation": [
+        "returned",
+        "returned"
+      ],
+      "hash": [
+        "returned",
+        "returned"
+      ],
+      "citation": [
+        "returned",
+        "returned"
+      ],
+      "revision": [
+        "returned",
+        "returned"
+      ],
+      "claim": [
+        "returned",
+        "lookup_invalid"
+      ]
+    },
+    "reads": [
+      32,
+      16
+    ],
+    "sha256": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "stable": true
+  }
+}
