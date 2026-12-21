@@ -94,4 +94,25 @@ def cases():
                             sample['body']['tools'] = [dict(type='custom',name=call['name'])]
                         sample['saved'] = json.dumps(clipped)
                         rows[key.replace('review-','partial-'+family+'-')] = sample
+                    if label.startswith('review-other-'):
+                        for scenario, sample in local_aliases(rows[key],reversed_pair):
+                            rows[key.replace('review-other-', 'alias-'+scenario+'-')] = sample
     return rows
+
+
+def local_aliases(seed, reverse):
+    call = dict(type='local_shell_call',id='alias',call_id='current',status='completed',
+                action=dict(type='exec',command=['read'],env={}))
+    prior = dict(type='local_shell_call_output',id='receipt',call_id='prior',output='done')
+    for label, item, valid in [
+        ('target',dict(prior,call_id='alias'),False),
+        ('receipt',dict(prior,id='current'),False),
+        ('other',prior,True),
+        ('function',dict(prior,type='function_call_output',status='completed',call_id='alias'),True),
+    ]:
+        sample = deepcopy(seed)
+        sample['body']['tools'].append(dict(type='local_shell'))
+        saved = json.loads(sample['saved'])
+        saved['output'] = [item,call] if reverse else [call,item]
+        sample.update(saved=json.dumps(saved),target=saved['status'] if valid else 'rejected')
+        yield label,sample

@@ -3811,6 +3811,13 @@ class Catalog {
     // history can hide a different key, but cannot change a known owner.
     if (!Array.isArray(resource.output)) return;
     const current = resource.status === 'completed' ? null : new Set(interruptedClientIds(resource.output));
+    // LocalShellHistory reserves the two aliases only for local results.
+    const local = new Set();
+    for (const row of resource.output) {
+      if (row?.type !== 'local_shell_call') continue;
+      if (nonempty(row.id)) local.add(row.id);
+      if (nonempty(row.call_id)) local.add(row.call_id);
+    }
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
     const selected = projection?.has(screenshotUrl);
     for (const item of resource.output) {
@@ -3829,6 +3836,10 @@ class Catalog {
       }
       // Check an existing receipt even when its parent call is hidden.
       let actual, key = item.type === 'local_shell_call_output' ? this.localResultTarget(item,id) : item.call_id;
+      if (item.type === 'local_shell_call_output' &&
+          (local.has(item.call_id) || local.has(item.id) || local.has(key))) {
+        throw new ResponseStreamProtocolError('Local shell action conflicts with result',id);
+      }
       for (const selector of resultKeys(item,key)) {
         if (!this.knownResults.has(selector)) continue;
         const prior = this.knownResults.get(selector);

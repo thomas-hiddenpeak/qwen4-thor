@@ -93,7 +93,7 @@
 
 **MCP 审批回显**　[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)拒绝和原件或执行回执矛盾的附加决定。回退至 `ec14a54ee34e` 须手工检查条目、提案、决定与理由。rev794 继续分轮提交。
 
-**中断查回**　[独立包 `e43dbb08b1cc`](evidence/serve-interrupted-receipts-20261222/README.md) 核对整轮停止前已返回的客户端结果和附带审批。回退至 `4410430f2f9e` 时自行对照原调用、决定和业务账本。
+**中断查回**　[独立包 `09f0272acc19`](evidence/serve-interrupted-receipts-20261222/README.md) 核对整轮停止前已返回的客户端结果和附带审批。回退至 `4410430f2f9e` 时自行对照原调用、决定和业务账本。
 
 **截图续答**　[独立包 `4410430f2f9e`](evidence/serve-terminal-screenshots-20261222/README.md) 检查 Responses 普通及 beta 的终态截图。回退至 `7e8b183700cb` 时由应用核对可见来源、已知历史与中断结果。
 

@@ -2846,6 +2846,23 @@ test('incomplete history cannot own a new call on interruption', async () => {
   }
 });
 
+test('opaque local results cannot occupy this turn’s local aliases', () => {
+  const {local,response} = actions();
+  const request = {input:[{type:'item_reference',id:'opaque'}],tools:[{type:'local_shell'}]};
+  const old = {type:'local_shell_call_output',id:'old',call_id:'other',output:'ok'};
+  const fn = {...old,type:'function_call_output',call_id:local.id,status:'completed'};
+  for (const status of ['completed','failed','incomplete','cancelled']) {
+    const value = {...response(local,old),status};
+    assert.equal(readResponseResource(value,{request}),value);
+    readResponseResource({...value,output:[fn,local]},{request});
+    for (const bad of [{...old,call_id:local.id},{...old,id:local.call_id}]) {
+      for (const output of [[local,bad],[bad,local]]) {
+        assert.throws(() => readResponseResource({...value,output},{request}),/action conflicts/);
+      }
+    }
+  }
+});
+
 test('patch results in resolved history preserve optional output', () => {
   const {patch,response} = actions();
   const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};

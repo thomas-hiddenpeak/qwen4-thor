@@ -43051,9 +43051,9 @@
       "state": "source_and_standalone_verified",
       "level": 1,
       "issue": 1239,
-      "scope": "Verify visible client results and MCP approval echoes in interrupted Responses. Six SDKs, 30080 local reads per standalone archive. No server deployment.",
+      "scope": "Verify visible client results and MCP approval echoes in interrupted Responses. Six SDKs, 31040 local reads per standalone archive. No server deployment.",
       "evidence": "evidence/serve-interrupted-receipts-20261222/change-validation.json",
-      "standalone": "e43dbb08b1ccaae25935383f05776f54d29d96766c461eb43c4ee90d383a62ee",
+      "standalone": "09f0272acc19c219c6bcd5f3dc99629fe2536f6b95cf221304b7d966ae6785bc",
       "installed": false
     },
     "responses_screenshot_receipts": {
@@ -43484,7 +43484,7 @@
       "prior_reader_delivery": "evidence/serve-terminal-screenshots-20261222/README.md",
       "prior_sha256": "4410430f2f9ec0aec6382ad09b059e02b6a74dd49a5f2e58fd7af276f7e6056c",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "e43dbb08b1ccaae25935383f05776f54d29d96766c461eb43c4ee90d383a62ee",
+      "sha256": "09f0272acc19c219c6bcd5f3dc99629fe2536f6b95cf221304b7d966ae6785bc",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

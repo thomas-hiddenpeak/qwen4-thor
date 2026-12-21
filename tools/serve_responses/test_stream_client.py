@@ -3847,6 +3847,19 @@ class ClientActionTests(unittest.TestCase):
                             read_response_terminal([event], request=request, cursor=cursor)
                         self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
 
+    def test_opaque_local_result_cannot_occupy_this_turns_local_aliases(self):
+        request = dict(input=[dict(type='item_reference', id='opaque')], tools=[dict(type='local_shell')])
+        old = dict(type='local_shell_call_output', id='old', call_id='other', output='ok')
+        function = dict(old, type='function_call_output', call_id=self.local['id'], status='completed')
+        for status in ('completed', 'failed', 'incomplete', 'cancelled'):
+            value = dict(self.response(self.local, old), status=status)
+            self.assertIs(read_response_resource(value, request=request), value)
+            read_response_resource(dict(value, output=[function, self.local]), request=request)
+            for bad in (dict(old, call_id=self.local['id']), dict(old, id=self.local['call_id'])):
+                for rows in ([self.local, bad], [bad, self.local]):
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'action conflicts'):
+                        read_response_resource(dict(value, output=rows), request=request)
+
     def test_patch_result_in_resolved_history_preserves_optional_output(self):
         row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
         variants = [row, dict(row, output=None), dict(row, output='')]

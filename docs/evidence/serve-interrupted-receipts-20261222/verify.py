@@ -27,7 +27,7 @@ def check():
     assert set(tags)=={'python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0'}
     read_trace = runpy.run_path(str(HERE.parent/'serve-response-result-owners-20261221/verify.py'))['read_trace']
     cases = CASES['cases']()
-    assert len(cases)==3008 and sum(c['beta'] for c in cases.values())==1504
+    assert len(cases)==3104 and sum(c['beta'] for c in cases.values())==1552
     data = json.loads(gzip.decompress((HERE/'observed.json.gz').read_bytes()))
     assert set(data)=={'old','new'}
     review = json.loads(gzip.decompress((HERE/'first-review.json.gz').read_bytes()))
@@ -36,6 +36,9 @@ def check():
     second = json.loads(gzip.decompress((HERE/'second-review.json.gz').read_bytes()))
     assert second['old']==second['new'] and set(second['old'])==set(tags)
     assert json.loads((HERE/'second-readback.json').read_bytes())['final_archive_sha256']=='933ffc5fdf9fbf6c8068b72e0c19357928895784fd565a5338ac3ac051ea0ffb'
+    third = json.loads(gzip.decompress((HERE/'third-review.json.gz').read_bytes()))
+    assert third['old']==third['new'] and set(third['old'])==set(tags)
+    assert json.loads((HERE/'third-readback.json').read_bytes())['final_archive_sha256']=='e43dbb08b1ccaae25935383f05776f54d29d96766c461eb43c4ee90d383a62ee'
     changes = Counter()
     for phase, readers in data.items():
         assert set(readers)==set(tags)
@@ -52,6 +55,9 @@ def check():
                 extra = second['new'][tag][mode]
                 assert len(extra)==96
                 assert extra=={k:v for k,v in data['old'][tag][mode].items() if '/partial-' in k}
+                aliases = third['new'][tag][mode]
+                assert len(aliases)==96
+                assert aliases=={k:v for k,v in data['old'][tag][mode].items() if '/alias-' in k}
                 for name,case in cases.items():
                     observed = results[name]
                     expected = read_trace(name,case,phase)
@@ -62,10 +68,10 @@ def check():
                         assert observed[1]=='rejected' and observed[0]==before[0]
                         assert not observed[2] and (observed[3] is None or observed[3]<case['last'])
                         changes[name.split('/')[1].split('-')[0]] += 1
-        assert count==(dict(failed=12800,incomplete=12800,cancelled=4480) if phase=='old'
-                       else dict(failed=4240,incomplete=4240,cancelled=1520,rejected=20080))
+        assert count==(dict(failed=13120,incomplete=13120,cancelled=4800) if phase=='old'
+                       else dict(failed=4400,incomplete=4400,cancelled=1680,rejected=20560))
         print(phase,dict(count))
-    assert changes==dict(function=5600,action=10080,approved=1680,denied=1680,review=560,partial=480)
+    assert changes==dict(function=5600,action=10080,approved=1680,denied=1680,review=560,partial=480,alias=480)
     print('newly rejected',dict(changes))
 
 

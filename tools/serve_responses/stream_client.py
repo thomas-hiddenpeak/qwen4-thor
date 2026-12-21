@@ -4557,6 +4557,10 @@ class _Catalog:
             return
         completed = _field(resource, 'status') == 'completed'
         current = set(_interrupted_client_ids(output)) if not completed else ()
+        # LocalShellHistory reserves both aliases. Its item ID is not a
+        # global call ID and can belong to a different tool's result.
+        local = {key for row in output if _field(row, 'type') == 'local_shell_call'
+                 for key in (_field(row, 'id'), _field(row, 'call_id')) if isinstance(key, str) and key}
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
         selected = projection is not None and _SCREENSHOT_URL in projection
         for item in output:
@@ -4570,7 +4574,10 @@ class _Catalog:
             if kind not in _HISTORY_RESULTS or _managed_prefix(item):
                 continue
             if kind == 'local_shell_call_output':
+                supplied = key
                 key = self._local_result_target(item, rid)
+                if supplied in local or _field(item, 'id') in local or key in local:
+                    raise ResponseStreamProtocolError('Local shell action conflicts with result', rid)
             if kind == 'computer_call_output':
                 shot = _output_view(item, rid)['output']
                 if (not _screenshot_source(shot, allow_hidden=not selected)
