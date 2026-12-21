@@ -1022,7 +1022,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 | `lookup_busy` | 确认原调用已退出并释放锁，再从原目录接手 |
 | `lookup_unresolved` | 读取已认领但结果缺失，或历史无法核实。保留目录和原始回执，人工对账 |
 | `lookup_refused` | 首轮已确认拒答，或回答中出现拒答。保留原结论，即使随后出现调用或正确数字也不能交付 |
-| `lookup_no_call` | Responses 首轮已经结束，没有可执行的调用。核对原件中的取消、失败或未完成原因，禁止重发、轮询或回填 |
+| `lookup_no_call` | Chat 首轮因长度或过滤结束，或 Responses 首轮结束且没有可执行调用。核对原终止原因，禁止重发、轮询或回填 |
 | `lookup_mismatch` | 回答与固定记录不符。核对原回答、资料摘要和发行号，不用后来的正确回答覆盖首份历史 |
 | `lookup_invalid` | 回包或本地凭据无效，包括空正文、格式不符或凭据摘要错误。先核实身份、格式、流和原始记录 |
 | `lookup_remote` | HTTP 成功后在响应体中收到服务错误。保留原始错误并核对服务端结果 |
@@ -1032,6 +1032,12 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 `ResponsePending` 和配置异常保留原处理方式。辅助进程仅传递固定错误提示和分类，
 直接收到的 SDK 错误仍可能含敏感内容。请勿把原响应或私有目录写入公开日志。
 [六版 SDK 核对](evidence/serve-project-error-codes-20261220/README.md)列出适用入口和回退条件。
+
+**Chat 首轮没有可执行调用时**，用[同版完整示例](evidence/serve-chat-first-decision-20261222/README.md)核对首轮终态。
+`stop` 带拒答字段（包括空字符串）返回 `lookup_refused`。`length` 或 `content_filter` 返回 `lookup_no_call`，
+不要执行截断的调用。无拒答的普通 `stop` 仍违反必选工具要求。只有客户端核对完整回包后才会留下决定。
+请保留整个目录，特别是 `received`、`result` 和 `call-end`。各入口可离线重开。两份决定记录缺一时保留现场并对账。
+旧目录只有流记录时仍需按原键核对。退回 `86ecd1fab` 时已确认的决定会显示为未决，改用新版读取原件。
 
 **Chat 首轮工具流报错时**，保留原私有目录和首次 `lookup_remote`，确认需要接手后再调用
 `resume` 或 `resume_async`。[示例按原键只查](evidence/serve-chat-lookup-errors-20261221/README.md)，
