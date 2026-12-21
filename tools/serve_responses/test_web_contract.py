@@ -32,6 +32,38 @@ def events(name):
 
 
 class WebContract(unittest.TestCase):
+    def test_domain_filters_match_the_native_ascii_host_limits(self):
+        longest = ('A' * 63 + '.') * 3 + 'b' * 61
+        valid = ('A-a', 'a.', 'EXAMPLE.org.', '127.0.0.1', 'b' * 63, longest, longest[:-1]+'.')
+        invalid = ('', '.', '.x', 'x..y', 'x..', 'x.-a', 'a-.x', 'x_a', 'x\\a',
+                   'x\u0085', 'x\ufeff', 'x\0', 'x\n', 'x:80', 'x/ab', 'ä', 'a'*64, longest+'.')
+        for name in valid + invalid:
+            for key in ('allowed_domains', 'blocked_domains'):
+                tool = dict(type='web_search', filters={key:[name]})
+                request = dict(model='cpu', input='q', tools=[tool])
+                self.assertEqual(bool(errors(request, 'response_create')), name in invalid, repr(name))
+
+    def test_search_fields_cannot_end_in_a_line_feed(self):
+        validators = [cls(chat_schema()) for cls in (Validator, Draft202012Validator)]
+        for field, valid in [('country', 'CN'), ('city', '上海'), ('timezone', 'UTC'), ('region', 'east')]:
+            for suffix in ('', '\n'):
+                value = {field: valid + suffix}
+                location = dict(type='approximate', approximate=value)
+                chat = dict(messages=[dict(role='user', content='q')],
+                            web_search_options=dict(user_location=location))
+                for validator in validators:
+                    self.assertEqual(validator.is_valid(chat), not suffix)
+                for alias in ('web_search', 'web_search_preview'):
+                    tool = dict(type=alias, user_location=dict(type='approximate', **value))
+                    request = dict(model='cpu', input='q', tools=[tool])
+                    for route in ('response_create', 'input_tokens_request'):
+                        self.assertEqual(bool(errors(request, route)), bool(suffix))
+        for field in ('allowed_domains', 'blocked_domains'):
+            for suffix in ('', '\n'):
+                tool = dict(type='web_search', filters={field:['example.org' + suffix]})
+                request = dict(model='cpu', input='q', tools=[tool])
+                self.assertEqual(bool(errors(request, 'response_create')), bool(suffix))
+
     def test_native_responses_json_sse_and_sources(self):
         for name in ('response', 'response-included'):
             response = json.loads(capture(name + '.json'))

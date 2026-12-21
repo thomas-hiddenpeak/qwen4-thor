@@ -2842,7 +2842,7 @@
                       "items": {
                         "type": "string",
                         "minLength": 1,
-                        "pattern": "^[^/:?#@%\\[\\]\\s]+$"
+                        "pattern": "^(?=[A-Za-z0-9.-]{1,253}(?![\\s\\S]))[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?(?![\\s\\S])"
                       }
                     },
                     {
@@ -2858,7 +2858,7 @@
                       "items": {
                         "type": "string",
                         "minLength": 1,
-                        "pattern": "^[^/:?#@%\\[\\]\\s]+$"
+                        "pattern": "^(?=[A-Za-z0-9.-]{1,253}(?![\\s\\S]))[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?(?![\\s\\S])"
                       }
                     },
                     {
@@ -2893,7 +2893,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[^\\r\\n\\u0000]*$",
+                      "pattern": "^[^\\r\\n\\u0000]*(?![\\s\\S])",
                       "x-q4t-max-utf8-bytes": 256
                     },
                     {
@@ -2905,7 +2905,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[A-Z]{2}$"
+                      "pattern": "^[A-Z]{2}(?![\\s\\S])"
                     },
                     {
                       "type": "null"
@@ -2916,7 +2916,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[^\\r\\n\\u0000]*$",
+                      "pattern": "^[^\\r\\n\\u0000]*(?![\\s\\S])",
                       "x-q4t-max-utf8-bytes": 256
                     },
                     {
@@ -2928,7 +2928,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[^\\r\\n\\u0000]*$",
+                      "pattern": "^[^\\r\\n\\u0000]*(?![\\s\\S])",
                       "x-q4t-max-utf8-bytes": 256
                     },
                     {
@@ -4279,7 +4279,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[^\\r\\n\\u0000]*$",
+                      "pattern": "^[^\\r\\n\\u0000]*(?![\\s\\S])",
                       "x-q4t-max-utf8-bytes": 256
                     },
                     {
@@ -4291,7 +4291,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[A-Z]{2}$"
+                      "pattern": "^[A-Z]{2}(?![\\s\\S])"
                     },
                     {
                       "type": "null"
@@ -4302,7 +4302,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[^\\r\\n\\u0000]*$",
+                      "pattern": "^[^\\r\\n\\u0000]*(?![\\s\\S])",
                       "x-q4t-max-utf8-bytes": 256
                     },
                     {
@@ -4314,7 +4314,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^[^\\r\\n\\u0000]*$",
+                      "pattern": "^[^\\r\\n\\u0000]*(?![\\s\\S])",
                       "x-q4t-max-utf8-bytes": 256
                     },
                     {

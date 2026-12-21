@@ -7,6 +7,31 @@ from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _OUTPUT_SH
 
 
 class ReceiptShapeTest(unittest.TestCase):
+    def test_all_structured_history_fields_follow_their_own_variant(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        profiles, (roots, nodes) = shapes.history_graph(defs)
+        projected = {'message.content', 'function_call_output.output',
+                     'custom_tool_call_output.output', 'multi_agent_call_output.output'}
+        for name, table in profiles.items():
+            members = {}
+            for kind, variants in table.items():
+                for shape in variants:
+                    actual = shape.get('members', {})
+                    expected = {key for key, types in shape['fields'].items()
+                                if {'array', 'object'}.intersection(types)
+                                and kind + '.' + key not in projected}
+                    self.assertEqual(set(actual), expected, (name, kind))
+                    for key, node in actual.items():
+                        self.assertTrue(nodes[node])
+                        members[kind + '.' + key] = node
+            self.assertEqual(len(members), 35 if name == 'agent' else 32)
+            self.assertEqual(members['file_search_call.queries'], roots['file_search_call.queries'])
+            self.assertNotIn('tool_search_call.arguments', members)
+        def error(route):
+            return profiles[route]['mcp_call'][0]['members']['error']
+        self.assertNotEqual(error('item'), error('input'))
+        self.assertEqual(error('agent'), error('input'))
+
     def test_history_content_requires_review_on_projection_changes(self):
         defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
         roots, nodes = shapes.content_graph(defs)

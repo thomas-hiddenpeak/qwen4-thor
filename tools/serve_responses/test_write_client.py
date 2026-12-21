@@ -424,6 +424,41 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
 
 
 class HistoryProjection(unittest.IsolatedAsyncioTestCase):
+    def test_structured_history_distinguishes_numeric_and_opaque_members(self):
+        search = dict(type='web_search', search_content_types=['image'],
+                      image_settings=dict(max_results='bound', caption=False))
+        function = dict(type='function', name='q', strict=False, defer_loading=False,
+                        parameters={'max_results':'opaque', 'type':[None], 'action':False})
+        item = dict(id='a', type='additional_tools', role='assistant', tools=[function, search])
+        page = dict(object='list', data=[item], first_id='a', last_id='a', has_more=False)
+        get = Mock()
+        api = client(get=get)[0]
+        for bound, ok in [('1e0', True), ('128.0', True), ('128.0000000000000001', False),
+                          ('1.2', False), ('0', False), ('true', False), ('null', False)]:
+            wire = response(page)
+            wire.http_response.content = (json.dumps(page).replace('"bound"', bound)
+                                          .replace('"opaque"', '1.0000000000000001').encode())
+            get.return_value = wire
+            ids = ['saved']
+            def read():
+                return read_response_input_page(api, 'resp_x', beta=True, after=ids[-1])
+            for fetch in (read, lambda: read_conversation_item_page(api, 'conv_x', processed_ids=ids)):
+                if ok:
+                    self.assertEqual(fetch()['last_id'], 'a')
+                else:
+                    with self.assertRaisesRegex(ValueError, 'history'):
+                        fetch()
+            self.assertEqual(ids, ['saved'])
+        self.assertEqual(get.call_count, 14)
+
+    def test_history_member_types_are_route_specific(self):
+        item = dict(type='mcp_call', id='a', name='q', arguments='{}', server_label='s', error='text')
+        page = dict(object='list', data=[item], first_id='a', last_id='a', has_more=False)
+        api = client(get=Mock(return_value=response(page)))[0]
+        self.assertEqual(read_response_input_page(api, 'resp_x')['data'], [item])
+        with self.assertRaisesRegex(ValueError, 'history'):
+            read_conversation_item_page(api, 'conv_x')
+
     def test_nested_history_search_numbers_follow_their_own_field(self):
         image = dict(type='image_result', image_url='x', source_website_url='s',
                      image_width='size', thumbnail_height=None)

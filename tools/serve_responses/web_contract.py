@@ -1,5 +1,12 @@
 """Current web-search request fields, shared by Chat and Responses schemas."""
 
+# Match file_detail::Host after the search filter excludes URL syntax.
+# The optional final dot counts toward the 253-byte total. Keep the alphabet
+# explicitly ASCII across Python, JavaScript and JSON Schema implementations.
+_LABEL = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
+DOMAIN_PATTERN = (r'^(?=[A-Za-z0-9.-]{1,253}(?![\s\S]))'
+                  + _LABEL + r'(?:\.' + _LABEL + r')*\.?(?![\s\S])')
+
 
 def obj(properties, required=()):
     return dict(type='object', properties=properties, required=list(required),
@@ -11,10 +18,12 @@ def nullable(value):
 
 
 def location(chat, *, preview=False):
-    text = dict(type='string', pattern=r'^[^\r\n\u0000]*$',
+    # JSON Schema patterns are searched. Python's $ also matches just
+    # before a final LF, which the native location and domain checks reject.
+    text = dict(type='string', pattern=r'^[^\r\n\u0000]*(?![\s\S])',
                 **{'x-q4t-max-utf8-bytes': 256})
     fields = {name: dict(text) for name in ('city', 'country', 'region', 'timezone')}
-    fields['country'] = dict(type='string', pattern='^[A-Z]{2}$')
+    fields['country'] = dict(type='string', pattern=r'^[A-Z]{2}(?![\s\S])')
     if chat:
         return nullable(obj(dict(type=dict(const='approximate'),
                                  approximate=obj(fields)), ('type', 'approximate')))
@@ -56,8 +65,7 @@ def update_tools(definitions, graph):
         properties['user_location'] = location(False, preview=preview)
         if preview:
             continue
-        domain = dict(type='string', minLength=1,
-                      pattern=r'^[^/:?#@%\[\]\s]+$')
+        domain = dict(type='string', minLength=1, pattern=DOMAIN_PATTERN)
         domains = nullable(dict(type='array', maxItems=100, items=domain))
         properties.update(dict(
             filters=nullable(obj(dict(allowed_domains=domains, blocked_domains=domains))),

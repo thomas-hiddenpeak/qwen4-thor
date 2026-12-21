@@ -426,6 +426,41 @@ test('function result keeps optional input fields in both public histories', asy
   }
 });
 
+test('structured history distinguishes numeric and opaque members', async () => {
+  const search = {type:'web_search',search_content_types:['image'],image_settings:{max_results:'bound',caption:false}};
+  const fn = {type:'function',name:'q',strict:false,defer_loading:false,
+    parameters:{max_results:'opaque',type:[null],action:false}};
+  const item = {id:'a',type:'additional_tools',role:'assistant',tools:[fn,search]};
+  const page = {object:'list',data:[item],first_id:'a',last_id:'a',has_more:false};
+  let raw, calls = 0;
+  const {client} = fixture({get() {
+    calls++;
+    return {asResponse:async () => new Response(raw,{headers:{'content-type':'application/json'}})};
+  }});
+  for (const [bound,ok] of [['1e0',true],['128.0',true],['128.0000000000000001',false],
+    ['1.2',false],['0',false],['true',false],['null',false]]) {
+    raw = JSON.stringify(page).replace('"bound"',bound).replace('"opaque"','1.0000000000000001');
+    const processedIds = ['saved'];
+    for (const fetch of [
+      () => readResponseInputPage(client,'resp_x',{beta:true,after:processedIds.at(-1)}),
+      () => readConversationItemPage(client,'conv_x',{processedIds}),
+    ]) {
+      if (ok) assert.equal((await fetch()).last_id,'a');
+      else await assert.rejects(fetch(),/history/);
+    }
+    assert.deepEqual(processedIds,['saved']);
+  }
+  assert.equal(calls,14);
+});
+
+test('history member types are route specific', async () => {
+  const item = {type:'mcp_call',id:'a',name:'q',arguments:'{}',server_label:'s',error:'text'};
+  const page = {object:'list',data:[item],first_id:'a',last_id:'a',has_more:false};
+  const {client} = fixture({get:() => ({asResponse:async () => Response.json(page)})});
+  assert.deepEqual((await readResponseInputPage(client,'resp_x')).data, [item]);
+  await assert.rejects(readConversationItemPage(client,'conv_x'),/history/);
+});
+
 test('nested history search numbers follow their own field even in named attributes', async () => {
   const image = {type:'image_result',image_url:'x',source_website_url:'s',image_width:'size',thumbnail_height:null};
   const web = {type:'web_search_call',id:'w',status:'completed',results:[image],

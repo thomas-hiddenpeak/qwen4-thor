@@ -7975,7 +7975,7 @@ _CONVERSATION_NODES = (
   {'const': 'computer_use_preview'},  # 178
   {'type': 'object', 'properties': {'display_height': 3, 'display_width': 3, 'environment': 177, 'type': 178}, 'required': ['display_height', 'display_width', 'environment', 'type'], 'additionalProperties': False},  # 179
   {'type': 'boolean'},  # 180
-  {'type': 'string', 'minLength': 1, 'pattern': '^[^/:?#@%\\[\\]\\s]+$'},  # 181
+  {'type': 'string', 'minLength': 1, 'pattern': '^(?=[A-Za-z0-9.-]{1,253}(?![\\s\\S]))[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?(?![\\s\\S])'},  # 181
   {'type': 'array', 'maxItems': 100, 'items': 181},  # 182
   {'anyOf': [182, 2]},  # 183
   {'type': 'object', 'properties': {'allowed_domains': 183, 'blocked_domains': 183}, 'required': [], 'additionalProperties': False},  # 184
@@ -7986,9 +7986,9 @@ _CONVERSATION_NODES = (
   {'const': 'web_search_2025_08_26'},  # 189
   {'enum': ['web_search', 'web_search_2025_08_26']},  # 190
   {'const': 'approximate'},  # 191
-  {'type': 'string', 'pattern': '^[^\\r\\n\\u0000]*$', 'x-q4t-max-utf8-bytes': 256},  # 192
+  {'type': 'string', 'pattern': '^[^\\r\\n\\u0000]*(?![\\s\\S])', 'x-q4t-max-utf8-bytes': 256},  # 192
   {'anyOf': [192, 2]},  # 193
-  {'type': 'string', 'pattern': '^[A-Z]{2}$'},  # 194
+  {'type': 'string', 'pattern': '^[A-Z]{2}(?![\\s\\S])'},  # 194
   {'anyOf': [194, 2]},  # 195
   {'type': 'object', 'properties': {'type': 191, 'city': 193, 'country': 195, 'region': 193, 'timezone': 193}, 'required': [], 'additionalProperties': False},  # 196
   {'anyOf': [196, 2]},  # 197
