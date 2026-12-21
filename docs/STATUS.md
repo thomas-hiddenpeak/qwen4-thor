@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [截图历史](evidence/serve-history-screenshots-20261222/README.md)用完整源码核对本次可见的截图来源。旧库可能存有双来源，默认视图不能排除此情况。冲突时保留原游标和业务回执。
+* [截图历史](evidence/serve-history-screenshots-20261222/README.md)用完整源码读取。[会话追加查回](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)用独立包 `d4a002ffcf35` 或同版源码核对动作与截图原件。旧库可能存有双来源，默认视图不能排除此情况。冲突时保留原键、游标和业务回执。
 * [Responses 完整重放](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)用独立包 `a63a965ba27d` 或同版源码，在 GET 前核对保存终态的任务标签、后台与存储标志。继续核对用量、时间、设置、诊断和工具扩展字段。冲突时保留原进度。[代理输出](SDK_METHOD_COMPATIBILITY.md#代理调用和子代理回答)即使中断也核对已有结果与子回答。
 * [代理历史压缩](evidence/serve-compaction-agents-20261221/README.md)覆盖独立窗口与自动续答。用户插话和等待结果前的子代理消息可用[同版源码和 Node 独立读取器](SDK_METHOD_COMPATIBILITY.md#代理历史压缩)核对。rev794 保留原始上下文。[输入分页](evidence/serve-agent-page-arguments-20261222/README.md)在保存进度前核对代理参数和标识。
 * [随包差异](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)补入 Files 小页、条目错误、可选网关、混合审批、计算机动作及搜索与解释器六项。发行准备按提交核对映射及未归组 L2。rev794 的 MCP 分轮仅用于新请求。已提交的混合请求按原键或 ID 查回，不能拆开重发。

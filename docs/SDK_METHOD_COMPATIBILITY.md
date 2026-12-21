@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) | [会话追加查回](#会话追加查回与原结果)时，由应用核对计算机动作、确认项、投影前后的截图来源和原件。旧包不能用 `stored_tool_items` 核对这两类条目。 |
 | [`cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) | [重放前](#按原-id-复核工具事件顺序)核对本地保存终态的任务标签、后台与存储标志。 |
 | [`04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) | [重放](#按原-id-复核工具事件顺序)时另核原件的完成时间、业务和审核用量、缓存及推理明细、执行设置。 |
 | [`ebe6f191b535`](evidence/serve-agent-output-owners-20261222/README.md) | [重放完整事件](#按原-id-复核工具事件顺序)后手动比对错误、截断详情及 SDK 扩展字段中的调用 ID 和原始参数。 |
@@ -1363,6 +1364,13 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 
 ### 会话追加查回与原结果
 
+**计算机动作和截图**　[独立包 `d4a002ffcf35`](evidence/serve-screenshot-write-receipts-20261222/README.md) 和同版源码可用下方的工具原件选项查回两类记录。
+使用同一租户已独立确认的会话条目。动作与截图各有自己的条目 ID，可以只传一项。要同时核对两项时都应保留。
+
+- 显式追加截图时，原请求必须有一个合法文件 ID 或图片来源。默认隐藏地址时，仍会先检查原请求。
+- 按 ID 引用时，调用方留存的完整地址可以用于原本隐藏地址的查回。比对时按原目标的 `include` 隐藏，不把原件加到请求里。原目标选中了地址、留存的截图却只剩类型时，查回前即停止，先找回当时的原件。
+- 只有条目 ID 时，只能检查可见内容。即使有完整原件，默认回包也无法证明隐藏的网址与原文相同。查回旧记录不授予工具执行权限。保留原键和回执，勿为补看地址改写查回路径。
+
 **按 ID 追加并保留了原件**　[消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)支持 Python 的
 `stored_message_items` 和 Node 的 `storedMessageItems`。向下方的查回函数传入同一租户此前可信读取的完整公开消息列表。
 每条消息必须唯一对应原请求中的一条 ID 引用。原件只在本地核对，不放进请求正文，不用待查回包充当原件。
@@ -1422,10 +1430,11 @@ const page = await recoverStoredWrite(client, target, body, {
 回退至 `cc4162a9b158` 时应用还须自行核对这些歧义。
 
 工具原记录只在本地比对，不能从待核对的回执反推。使用工具选项时提供 1 至 20 条会话公开记录，
-每个 ID 只出现一次且在本次请求中可找到。可混合以下 15 类。
+每个 ID 只出现一次且在本次请求中可找到。可混合以下 17 类。
 
 | 原记录 | 核对内容 |
 |---|---|
+| `computer_call` 和 `computer_call_output` | 动作及顺序、待确认与已确认项、状态、调用标识、可见截图来源。会话可以保存无法直接执行的历史片段。仅公开历史允许截图结果带 `created_by` 或 `failed` 状态。 |
 | `function_call` 和 `function_call_output` | 原 ID、`call_id`、状态、参数或结果、其他原字段。保留已存的调用方与异步标记 |
 | `custom_tool_call` 和 `custom_tool_call_output` | 调用、输入和结果。使用会话页，勿添加该视图没有的 `status` 和 `created_by` |
 | `mcp_approval_request` 和 `mcp_approval_response` | 服务器、工具与参数、同意或拒绝及原因。保留决定中的 `request_id` 和 `approval_request_id`，二者必须相同 |

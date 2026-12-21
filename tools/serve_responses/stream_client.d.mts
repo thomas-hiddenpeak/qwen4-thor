@@ -470,7 +470,34 @@ interface StoredSearch {
 }
 
 /** Public tool entries retained by the caller for a conversation append lookup. */
+interface StoredSafetyCheck {
+  readonly id: string;
+  readonly code?: string | null;
+  readonly message?: string | null;
+}
+
+type StoredPoint = { readonly x: number; readonly y: number };
+type StoredPointer = StoredPoint & { readonly keys?: readonly string[] | null };
+type StoredComputerAction =
+  | (StoredPointer & { readonly type: 'click'; readonly button: 'left' | 'right' | 'wheel' | 'back' | 'forward' })
+  | (StoredPointer & { readonly type: 'double_click'; readonly keys: readonly string[] | null })
+  | (StoredPointer & { readonly type: 'move' })
+  | (StoredPointer & { readonly type: 'scroll'; readonly scroll_x: number; readonly scroll_y: number })
+  | { readonly type: 'drag'; readonly path: readonly StoredPoint[]; readonly keys?: readonly string[] | null }
+  | { readonly type: 'keypress'; readonly keys: readonly string[] }
+  | { readonly type: 'type'; readonly text: string }
+  | { readonly type: 'screenshot' | 'wait' };
+
 export type StoredToolItem =
+  | { readonly type: 'computer_call'; readonly id: string; readonly call_id: string;
+      readonly status: StoredFunction['status']; readonly pending_safety_checks: readonly StoredSafetyCheck[];
+      readonly action?: StoredComputerAction; readonly actions?: readonly StoredComputerAction[] }
+  | { readonly type: 'computer_call_output'; readonly id: string; readonly call_id: string;
+      readonly status: StoredFunction['status'] | 'failed'; readonly created_by?: string;
+      readonly acknowledged_safety_checks?: readonly StoredSafetyCheck[];
+      readonly output: { readonly type: 'computer_screenshot' } & (
+        { readonly file_id: string; readonly image_url?: never } |
+        { readonly file_id?: never; readonly image_url?: string }) }
   | (StoredSearch & { readonly type: 'tool_search_call'; readonly arguments: StoredJson })
   | (StoredSearch & { readonly type: 'tool_search_output'; readonly tools: StoredDeclarations })
   | { readonly type: 'additional_tools'; readonly id: string; readonly tools: StoredDeclarations;

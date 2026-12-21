@@ -8502,6 +8502,10 @@ def _reference_media(part, mask, function_input=False):
             return False
     if image and mask and part.get('file_id') is None:
         return 'image_url' in part and part['image_url'] is None
+    return _reference_source(part, fields, image)
+
+
+def _reference_source(part, fields, image):
     selected = [key for key in fields if part.get(key) is not None]
     if len(selected) != 1 or not isinstance(value := part[selected[0]], str):
         return False
@@ -8514,7 +8518,21 @@ def _reference_media(part, mask, function_input=False):
     return _reference_data(value, image)
 
 
+_SCREENSHOT_URL = 'computer_call_output.output.image_url'
+
+
+def _write_screenshot(output, allow_hidden=False):
+    # Projection removes the URL key. Explicit submissions still require
+    # one valid source before projection, even when the lookup hides it.
+    if not isinstance(output, Mapping) or output.get('type') != 'computer_screenshot':
+        return False
+    if allow_hidden and len(output) == 1:
+        return True
+    return len(output) == 2 and _reference_source(output, ('image_url', 'file_id'), True)
+
+
 _WRITE_TOOLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output',
+                'computer_call', 'computer_call_output',
                 'shell_call', 'shell_call_output', 'apply_patch_call', 'apply_patch_call_output',
                 'local_shell_call', 'local_shell_call_output',
                 'mcp_approval_request', 'mcp_approval_response')
@@ -8596,8 +8614,10 @@ def _write_reference(item, includes):
     if shape is None or not _conversation_shape(item, shape):
         return False
     # Receipt-specific invariants beyond the generic SDK shapes.
-    if kind == 'web_search_call':
+    if kind in ('web_search_call', 'computer_call'):
         return _stored_tool_json(item)
+    if kind == 'computer_call_output':
+        return _stored_tool_json(item) and _write_screenshot(item['output'], _SCREENSHOT_URL not in includes)
     if kind == 'mcp_approval_response':
         return item['request_id'] == item['approval_request_id']
     if kind == 'function_call_output' and 'call_id' not in item:
@@ -8684,8 +8704,16 @@ def _write_item_matches(item, source, includes, prior=(), sealed=False):
           and isinstance(source.get('error'), str) and isinstance(item.get('error'), Mapping)):
         _json_object(source['error'], None, 'MCP receipt', exact=False)
         expected['error'] = json.loads(source['error'])
-    elif kind == 'computer_call_output' and expected.get('acknowledged_safety_checks') is None:
-        expected.pop('acknowledged_safety_checks', None)
+    elif kind == 'computer_call':
+        if source.get('id') is None:
+            return False
+    elif kind == 'computer_call_output':
+        # Only the public historical view includes failed and created_by.
+        if ('created_by' in source or source.get('status') == 'failed'
+                or not _write_screenshot(source.get('output'))):
+            return False
+        if expected.get('acknowledged_safety_checks') is None:
+            expected.pop('acknowledged_safety_checks', None)
     elif kind == 'local_shell_call_output' and 'call_id' not in source:
         # An explicit stored ID can restore a different historical target.
         target = item.get('call_id')
@@ -8732,19 +8760,19 @@ def _stored_tool_json(value):
     return value is None or type(value) in (bool, int) or (type(value) is float and math.isfinite(value))
 
 
-def _stored_tool_item(item):
+def _stored_tool_item(item, includes):
     """Require a public conversation entry, including any resolved target."""
     discovery = (*_SEARCH_TYPES, 'additional_tools')
     if (not isinstance(item, dict) or item.get('type') not in (*_WRITE_TOOLS, *discovery)
             or not isinstance(item.get('id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', item['id'])
-            or not _stored_tool_json(item) or not _write_reference(item, ())):
+            or not _stored_tool_json(item) or not _write_reference(item, includes)):
         return False
     if item['type'] in discovery:
         # Storage allows fragments and nullable search IDs. Require the
         # already public declaration, never a copy containing private fields.
         visible = dict(item)
         return _write_projection(visible, ()) and _write_value_matches(item, visible)
-    if item['type'] == 'mcp_approval_request':
+    if item['type'] in ('mcp_approval_request', 'computer_call', 'computer_call_output'):
         return True
     if item['type'] == 'mcp_approval_response':
         return bool(item['approval_request_id'])
@@ -8763,7 +8791,7 @@ def _write_original_tools(append, items, originals, includes):
     saved = {}
     for row in originals:
         try:
-            if not _stored_tool_item(row) or row['id'] in saved:
+            if not _stored_tool_item(row, includes) or row['id'] in saved:
                 raise invalid
             saved[row['id']] = deepcopy(row)
         except RecursionError:
@@ -8772,10 +8800,17 @@ def _write_original_tools(append, items, originals, includes):
         if len(matches) != 1:
             raise invalid
         source = matches[0]
+        # Compare an explicit source with all the caller's evidence first.
+        # Only the projection for the original URL should match the receipt.
+        compare = includes
+        if row['type'] == 'computer_call_output' and 'image_url' in row['output']:
+            compare = includes | {_SCREENSHOT_URL}
         if source.get('type') in (None, 'item_reference'):
             if set(source) - {'type', 'id'}:
                 raise invalid
-        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes):
+        elif source.get('type') != row['type'] or not _write_item_matches(row, source, compare):
+            raise invalid
+        if row['type'] == 'computer_call_output' and not _write_projection(saved[row['id']], includes):
             raise invalid
     if not _write_tool_pairs(list(saved.values())):
         raise invalid

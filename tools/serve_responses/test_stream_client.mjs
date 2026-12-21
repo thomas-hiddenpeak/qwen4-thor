@@ -487,6 +487,39 @@ test('stored write checks capability, target, original body and operation key be
   assert.equal(sent, 0);
 });
 
+test('screenshot append binds the saved action and original source', async () => {
+  const check = {id:'confirm', code:null};
+  const call = {id:'a', type:'computer_call', call_id:'c', action:{type:'screenshot'},
+    pending_safety_checks:[check], status:'completed'};
+  const shot = {type:'computer_screenshot', image_url:'https://example.invalid/a'};
+  const result = {id:'b', type:'computer_call_output', call_id:'c', status:'completed',
+    output:shot, acknowledged_safety_checks:[check]};
+  const hidden = {...result, output:{type:'computer_screenshot'}};
+  const page = {object:'list', data:[call, hidden], first_id:'a', last_id:'b', has_more:false};
+  const body = {items:[{id:'a'}, {id:'b'}]}, saved = structuredClone([call, result]);
+  const visible = writePath + '?include[]=computer_call_output.output.image_url';
+  let sent = 0;
+  const read = (path, request, storedToolItems) => recoverStoredWrite({
+    buildURL:route => '/v1' + route,
+    withOptions() { return {...this}; },
+    async post(route, options) {
+      sent++;
+      assert.equal(this.buildURL(route), path);
+      assert.deepEqual(options.body, {...request, q4t_replay_only:true});
+      saved[0].action.type = 'wait';
+      return page;
+    },
+  }, path, request, {...writeOptions(), storedToolItems});
+  assert.deepEqual(await read(writePath, body, saved), page);
+  await assert.rejects(read(writePath, body, saved), ResponseStreamProtocolError);
+  await assert.rejects(read(visible, body), ResponseStreamProtocolError);
+  for (const output of [{...shot, file_id:'f'}, {...shot, image_url:'AB=='}, hidden.output])
+    await assert.rejects(read(writePath, {items:[call, {...result, output}]}), ResponseStreamProtocolError);
+  await assert.rejects(read(visible, body, [hidden]), ResponseStreamProtocolError);
+  assert.equal(sent, 6);
+  assert.ok(shot.image_url);
+});
+
 test('locally saved messages survive an async update and bind the original order', async () => {
   const item = {id:'a', type:'message', role:'user', status:'completed', content:[{type:'input_text', text:'same'}]};
   const other = {...item, id:'b'};

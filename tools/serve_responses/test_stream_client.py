@@ -114,6 +114,45 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             recover_stored_write(client, self.root, dict(items=[reference]), stored_tool_items=[row], **self.options())
         self.assertFalse(client.mock_calls)
 
+    async def test_screenshot_append_binds_saved_action_and_original_source(self):
+        from copy import deepcopy
+        from unittest.mock import AsyncMock, Mock
+        check = dict(id='confirm', code=None)
+        call = dict(id='a', type='computer_call', call_id='c', action=dict(type='screenshot'),
+                    pending_safety_checks=[check], status='completed')
+        shot = dict(type='computer_screenshot', image_url='https://example.invalid/a')
+        result = dict(id='b', type='computer_call_output', call_id='c', status='completed',
+                      output=shot, acknowledged_safety_checks=[check])
+        hidden = dict(result, output=dict(type='computer_screenshot'))
+        page = dict(object='list', data=[call, hidden], first_id='a', last_id='b', has_more=False)
+        body = dict(items=[dict(id='a'), dict(id='b')])
+        sdk, originals = Mock(), deepcopy([call, result])
+        post = sdk.with_options.return_value.post = AsyncMock()
+        visible = self.target + '?include[]=computer_call_output.output.image_url'
+
+        async def reply(path, **options):
+            self.assertEqual(options['body'], dict(body, q4t_replay_only=True))
+            originals[0]['action']['type'] = 'wait'
+            return page
+
+        post.side_effect = reply
+        self.assertEqual(await recover_stored_write_async(
+            sdk, self.target, body, stored_tool_items=originals, **self.options()), page)
+        with self.assertRaises(ResponseStreamProtocolError):
+            await recover_stored_write_async(sdk, self.target, body, stored_tool_items=originals, **self.options())
+        post.side_effect = None
+        post.return_value = page
+        with self.assertRaises(ResponseStreamProtocolError):
+            await recover_stored_write_async(sdk, visible, body, **self.options())
+        for bad in (dict(shot, file_id='f'), dict(shot, image_url='AB=='), hidden['output']):
+            with self.assertRaises(ResponseStreamProtocolError):
+                await recover_stored_write_async(sdk, self.target,
+                    dict(items=[call, dict(result, output=bad)]), **self.options())
+        with self.assertRaises(ResponseStreamProtocolError):
+            await recover_stored_write_async(sdk, visible, body, stored_tool_items=[hidden], **self.options())
+        self.assertEqual(post.await_count, 6)
+        self.assertIn('image_url', shot)
+
     def test_appended_actions_match_retained_public_items(self):
         from unittest.mock import Mock
         rows = [
