@@ -77,6 +77,9 @@ def join(business, observations, versions, reference, declared):
         key = event['method'], event['path'], event['sdk']
         require(key in index and key[:2] not in missing, 'Unmatched recovery method, query or SDK')
         details[key].append(event)
+    # Keep older catalogues intact. A synthetic stream, HTTP 200 or a result
+    # for another selector cannot establish replay of a retained terminal.
+    replayed = recovery.recorded.coverage(details, versions, index)
     for operation, control in declared.items():
         if (control or operation in EXTENSIONS or operation[1].endswith(BETA)
                 or operation in official and operation[0] != 'GET'):
@@ -90,6 +93,8 @@ def join(business, observations, versions, reference, declared):
         op = method, path
         extension = op in EXTENSIONS
         events = details[method, path, sdk]
+        if (method, path, sdk) in replayed:
+            row['recorded_terminal_replay'] = ' '.join(recovery.recorded.STATES)
 
         def values(field):
             return ' '.join(sorted({r[field] for r in events}))
@@ -158,7 +163,8 @@ def build(evidence=EVIDENCE, *, table=recovery.TOOL_REPLAY):
     builders = {recovery.TOOL_REPLAY: recovery.with_tool_replay,
                 recovery.responses.TABLE: recovery.with_response_streams,
                 recovery.ITEM_READS: recovery.with_conversation_items,
-                recovery.beta_delete.TABLE: recovery.with_beta_delete}
+                recovery.beta_delete.TABLE: recovery.with_beta_delete,
+                recovery.recorded.TABLE: recovery.with_recorded_terminals}
     require(table in builders, 'Unknown SDK recovery snapshot')
     events = builders[table](evidence)
     require(events.encode() == (evidence/table/'matrix.csv').read_bytes(),

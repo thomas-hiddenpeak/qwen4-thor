@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [核对 beta 失败和截断终态的历史原件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1224) | A07、A12、Q01。依赖六版 SDK、Thor 留存原件和矩阵工具。对齐选择器、状态与诊断，分开记录真实原件和派生反例。可退回旧索引并单独核对 beta | L1，约 35 至 60 分钟。无需重新制造设备故障 |
+| [按 GET 路径查失联后的状态核对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1226) | A08、A12、Q01。依赖原写入与读取回执、SDK 版本和完整路径。取消、删除和搜索后只查现状，按证据去重。回退时从单次发送指南按原操作查 | L1，约 35 至 60 分钟。无需启动服务 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -142,8 +142,9 @@ Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-beta-delete-retry-20261221/sdk.csv)关联[7,600 条恢复明细](evidence/serve-beta-delete-retry-20261221/matrix.csv)，
-其中 1,894 条使用 beta。保留含[单项读取](evidence/serve-conversation-item-read-20261221/README.md)的原 7,588 条，新增 12 条[beta 删除实机记录](evidence/serve-beta-delete-retry-20261221/README.md)。
+**断线处理**　[SDK 兼容索引](evidence/serve-beta-recorded-terminals-20261222/sdk.csv)关联[7,730 条恢复明细](evidence/serve-beta-recorded-terminals-20261222/matrix.csv)，
+其中 1,964 条使用 beta。保留含 [beta 删除实机记录](evidence/serve-beta-delete-retry-20261221/README.md)的原 7,600 条，
+增加[120 次终态读取与 10 次跨租户错误回放](evidence/serve-beta-recorded-terminals-20261222/README.md)。
 [错误索引](SDK_METHOD_COMPATIBILITY.md#按-responses-操作查-sdk-错误)分开报告协议、断线、业务错误和终态。
 回退到 `3caad80b9` 时单查[两组原始资料](evidence/serve-response-recovery-join-20261221/README.md)。
 19 个方法共 114 组仅验证了单次发送。beta 删除另有六组验证拒绝自动重试，仍需单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。

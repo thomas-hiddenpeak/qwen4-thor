@@ -175,8 +175,8 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 另用六版 SDK 核对静态身份。若在默认请求头中覆盖项目等身份字段，或使用轮换凭据回调，
 示例会在发送或读取已有凭据前停止。该预检在上表实机验收后补入，采用本地合同复验。
 
-[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。还可以[复核完整事件](#按原-id-复核工具事件顺序)。[SDK 兼容索引](evidence/serve-beta-delete-retry-20261221/sdk.csv)按方法、完整路径和版本关联[7,600 条恢复记录](evidence/serve-beta-delete-retry-20261221/matrix.csv)。
-保留前 7,588 条及其中的[会话单项读取](#按-id-查回会话单项)，新增 12 条[beta 删除实机记录](evidence/serve-beta-delete-retry-20261221/README.md)。普通和 beta 的[索引口径](evidence/serve-response-recovery-join-20261221/README.md)区分 HTTP 错误及响应流中的结果。
+[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。还可以[复核完整事件](#按原-id-复核工具事件顺序)。[SDK 兼容索引](evidence/serve-beta-recorded-terminals-20261222/sdk.csv)按方法、完整路径和版本关联[7,730 条恢复记录](evidence/serve-beta-recorded-terminals-20261222/matrix.csv)。
+保留含 [beta 删除](evidence/serve-beta-delete-retry-20261221/README.md)的 7,600 条，[另核 130 次读取](evidence/serve-beta-recorded-terminals-20261222/README.md)。普通与 beta 均有失败和截断的历史原件，两者的读取都保留终态和原因。
 19 个方法只有单次发送证据。另一个方法为 beta 删除，服务能拒绝标记重试。以上 20 个方法都按[丢失响应后的选择](#单次发送后如何核实结果)处理。设备 rev794 未换包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
@@ -587,7 +587,7 @@ const state = await readChatKitSessionStatus(client, sessionId, {expiresAt, capa
 按[首次提交示例](SERVE_ACCESS.md#文件和分片丢失响应后的查回)给出新的操作键、创建字段及能力声明。只返回与原始请求相符的 `pending` 会话。
 相同键可能查到旧会话，不能据 `pending` 判断是否全新。已有终态时首发助手停止，保留原键改用显式查回。
 六版 SDK 经原生 TLS 夹具覆盖 10 组创建和完成确认同时丢失的业务，全部按指定次序组装并核实下载内容。
-这组记录单列在 [SDK 明细](evidence/serve-beta-delete-retry-20261221/matrix.csv)，不改变 rev794 的恢复步骤。
+这组记录单列在 [SDK 明细](evidence/serve-beta-recorded-terminals-20261222/matrix.csv)，不改变 rev794 的恢复步骤。
 
 查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
 `capabilities` 来自当前入口的 `GET /v1/capabilities`。完成或取消的响应丢失时必须提供原 Upload ID。
@@ -2262,10 +2262,14 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按 Responses 操作查 SDK 错误
 
-在[错误索引](evidence/serve-response-recovery-join-20261221/errors.csv)按 HTTP 方法、完整目标和 SDK 版本查找。普通和 `?beta=true` 各有 42 行。
+在[错误索引](evidence/serve-beta-recorded-terminals-20261222/errors.csv)按 HTTP 方法、完整目标和 SDK 版本查找。普通和 `?beta=true` 各有 42 行。
 直接调用 SDK 时，原生输入校验错误会映射为 `BadRequestError`。使用本项目单次写入助手时，无效的取消或删除 ID 在本地触发 Python `ValueError` 或 Node `TypeError`。
-容量不足的 `503` 为模拟对照。只有普通 GET 的六行回放了本次核实的异租户 `404` 原文。拒绝访问时不要根据该结果判断其他租户的对象是否存在。
+容量不足的 `503` 为模拟对照。普通 GET 的 `recorded_body_404` 保留异租户 `404` 原文。beta GET 使用已解析的异租户 JSON 重建，见 `recovery_errors` 中的 `recorded_thor_json`。拒绝访问时不要根据该结果判断其他租户的对象是否存在。
 对已发出但未收到确认的操作，保留原键与 ID，另查恢复明细。离线核对可执行 `python3 -IB tools/serve_audit/response_error_index.py`。见[来源与计数](evidence/serve-response-sdk-error-index-20261221/README.md)。
+
+[留存终态](evidence/serve-beta-recorded-terminals-20261222/README.md)在 `recorded_terminal_reads` 分列 JSON 查询、从尾部续流和完整重放。
+在普通和 beta 入口，`200/failed` 仍表示失败，`200/incomplete` 仍须检查截断原因。
+`recorded_thor_memory` 仅记录客户端读取历史事件的结果。beta 删除收到 409 时，按[原选择器核对可见性](#单次发送后如何核实结果)。
 
 **查询 HTTP 200 之后的结果**　读取 `stream_results` 时分别核对服务错误 `stream_error`、协议拒绝 `stream_protocol`、断线 `disconnected` 和三种终态。
 `verified_reopen_after` 按项目查询首次失败的原因统计已核验的重开。看到 `verified` 不能推断首次请求正常结束。
@@ -2278,7 +2282,9 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method POST --path '/v1/r
 
 第一条返回对应版本的一行。第二条列出九次已核验的原键只查，每次只有一次 POST。旧 SDK 的 `resource_query` 表示用普通资源方法显式传入 beta 选择器。
 命令行默认查当前索引。Python 直接调用 `sdk_recovery_matrix.build` 时传入
-`table=stored_write_matrix.CURRENT_TABLE` 获取当前表。无参数调用保留[前一版复核](evidence/serve-response-recovery-join-20261221/README.md#复核两版索引)的 4,884 条记录。
+`table=stored_write_matrix.CURRENT_TABLE` 获取当前表。获取当前错误表用 `response_error_index.current(table=stored_write_matrix.CURRENT_TABLE)`。
+无参数调用 `current()` 保留[原错误索引](evidence/serve-response-recovery-join-20261221/errors.csv)，
+`sdk_recovery_matrix.build()` 无参数调用保留[前一版复核](evidence/serve-response-recovery-join-20261221/README.md#复核两版索引)的 4,884 条记录。
 
 ## 按方法查真实业务回包
 
@@ -2288,7 +2294,7 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method POST --path '/v1/r
 
 构造 Chat 历史时，先区分[省略字段、null 和空字符串](evidence/serve-nested-presence-review-20261217/README.md#客户端需要区分的输入)。工具返回时使用对应调用 ID。旧工具调用中的错误参数可以作为历史保留，请勿把它作为下一次派发的参数。
 
-断线后先查[SDK 与恢复组合](evidence/serve-beta-delete-retry-20261221/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-beta-delete-retry-20261221/matrix.csv)筛选明细。`single_attempt_only=yes` 表示只有单次发送检查，空白也不能推断允许重发。`thor_tls` 标记实机 TLS 记录。beta 删除的 `lost_request` 与 `lost_reply` 均有两次 SDK 尝试，实际送达分别为一次和两次。`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 创建保护，未含这项删除保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
+断线后先查[SDK 与恢复组合](evidence/serve-beta-recorded-terminals-20261222/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-beta-recorded-terminals-20261222/matrix.csv)筛选明细。`single_attempt_only=yes` 表示只有单次发送检查，空白也不能推断允许重发。`thor_tls` 标记实机 TLS 记录。beta 删除的 `lost_request` 与 `lost_reply` 均有两次 SDK 尝试，实际送达分别为一次和两次。`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 创建保护，未含这项删除保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 

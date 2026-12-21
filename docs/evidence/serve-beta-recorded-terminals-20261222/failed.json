@@ -1,0 +1,267 @@
+{
+  "request": {
+    "model": "qwen3.8-flash-next",
+    "store": true,
+    "stream": true,
+    "temperature": 0,
+    "reasoning": {
+      "effort": "none"
+    },
+    "max_output_tokens": 384,
+    "input": "Write the integers from 1 through 300, one integer per line."
+  },
+  "events": [
+    {
+      "response": {
+        "id": "resp_fea542122aadee4a7d717205cd02daf5",
+        "object": "response",
+        "created_at": 1795659529,
+        "completed_at": null,
+        "status": "in_progress",
+        "error": null,
+        "incomplete_details": null,
+        "output": [],
+        "usage": null,
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 384,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "type": "response.created",
+      "sequence_number": 0
+    },
+    {
+      "response": {
+        "id": "resp_fea542122aadee4a7d717205cd02daf5",
+        "object": "response",
+        "created_at": 1795659529,
+        "completed_at": null,
+        "status": "in_progress",
+        "error": null,
+        "incomplete_details": null,
+        "output": [],
+        "usage": null,
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 384,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "type": "response.in_progress",
+      "sequence_number": 1
+    },
+    {
+      "output_index": 0,
+      "item": {
+        "id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+        "type": "message",
+        "content": [],
+        "role": "assistant",
+        "status": "in_progress"
+      },
+      "type": "response.output_item.added",
+      "sequence_number": 2
+    },
+    {
+      "item_id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+      "output_index": 0,
+      "content_index": 0,
+      "part": {
+        "type": "output_text",
+        "text": "",
+        "annotations": [],
+        "logprobs": []
+      },
+      "type": "response.content_part.added",
+      "sequence_number": 3
+    },
+    {
+      "item_id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+      "output_index": 0,
+      "content_index": 0,
+      "delta": "1",
+      "logprobs": [],
+      "type": "response.output_text.delta",
+      "sequence_number": 4,
+      "obfuscation": "7991bf2055999b835e445353524232b51a6c93b911c0bab62c967a23135bbb84c9677ad"
+    },
+    {
+      "item_id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+      "output_index": 0,
+      "content_index": 0,
+      "delta": "\n",
+      "logprobs": [],
+      "type": "response.output_text.delta",
+      "sequence_number": 5,
+      "obfuscation": "022560bbbb48f0b10147edcc4bac3375d1533c8ea5aa2dc9cbaeab45eeb69e7aeb37e8"
+    },
+    {
+      "item_id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+      "output_index": 0,
+      "content_index": 0,
+      "delta": "2",
+      "logprobs": [],
+      "type": "response.output_text.delta",
+      "sequence_number": 6,
+      "obfuscation": "2a0994f183a06e72a1768cbdec50e42e312b4113d5902f298ba2b2fc7a0609730950d6d2ce882aa2ac0925029f15e9f3d68f27fe810a4cc183a7ad50f29ff823eba99370f8221c71248e0e84b340c0c11fe72190e4c5e7fa6e4c43cd899df13ff008147"
+    },
+    {
+      "item_id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+      "output_index": 0,
+      "content_index": 0,
+      "delta": "\n",
+      "logprobs": [],
+      "type": "response.output_text.delta",
+      "sequence_number": 7,
+      "obfuscation": "0ddaa568451d5b143fd6b9b04ae07d94042d1129b72806e69479286a2b6dee1faa003caf1ab3589a531efa2a9b0e2e1f472cf396abc01abe083de6edac42b1d3dcb5934b79c7fad730cfe7731c2b7a46becd473a781fe60712e05e9c5418f0b84e0453"
+    },
+    {
+      "item_id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+      "output_index": 0,
+      "content_index": 0,
+      "delta": "3",
+      "logprobs": [],
+      "type": "response.output_text.delta",
+      "sequence_number": 8,
+      "obfuscation": "2f6a361502b151bbe7a0835c68fdc28681c178e9f366b696c3e8d55ba4c4143b50a81bdb3e1f34c63df5e6828e4f2a87df8aed0402628a2667513e58fc42c6644459e39b87774b45e5b6a075a92077e0ba99ade63e6bfde82a4ebce9e14dd6396b590cc"
+    },
+    {
+      "response": {
+        "id": "resp_fea542122aadee4a7d717205cd02daf5",
+        "object": "response",
+        "created_at": 1795659529,
+        "completed_at": null,
+        "status": "failed",
+        "error": {
+          "code": "server_error",
+          "message": "request cancelled",
+          "type": "explicit_cancel"
+        },
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_e1f424a1d022f095a1b52fef3aa6bc5d",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "1\n2\n3",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "incomplete"
+          }
+        ],
+        "usage": {
+          "input_tokens": 100,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 5,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 105
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 384,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "type": "response.failed",
+      "sequence_number": 9
+    }
+  ]
+}

@@ -8,6 +8,30 @@ from tools.serve_audit import response_error_index as index
 
 
 class ErrorIndex(unittest.TestCase):
+    def test_latest_error_view_includes_beta_deletion_and_separate_terminal_counts(self):
+        table = index.sdk_matrix.recovery.CURRENT_TABLE
+        text = index.current(table=table)
+        self.assertEqual(text.encode(), (index.EVIDENCE/table/'errors.csv').read_bytes())
+        rows = list(csv.DictReader(io.StringIO(text)))
+        self.assertEqual(len(rows), 84)
+        self.assertEqual(sum(int(r['recovery_observations']) for r in rows), 3850)
+        terminal = [r for r in rows if r['recorded_terminal_reads']]
+        self.assertEqual(len(terminal), 12)
+        for row in terminal:
+            self.assertEqual(row['method'], 'GET')
+            self.assertIn(row['target'], ('/v1/responses/{response_id}', '/v1/responses/{response_id}?beta=true'))
+            count = 2 if row['sdk'].startswith('python-') else 1
+            if row['target'].endswith('?beta=true'):
+                self.assertIn(f'recorded_thor_json/404/object_not_found={count}', row['recovery_errors'])
+                self.assertFalse(row['recorded_body_404'])
+            self.assertEqual(set(row['recorded_terminal_reads'].split()), {
+                f'terminal_{step}/200/{state}={count}' for state in ('failed', 'incomplete')
+                for step in ('lookup', 'resume', 'replay')})
+        marked = [r for r in rows if r['method'] == 'DELETE' and r['target'].endswith('?beta=true')]
+        self.assertEqual(len(marked), 6)
+        self.assertEqual(sum(int(r['recovery_errors'].split('thor_tls/409/stored_write_outcome_unknown=')[1])
+                             for r in marked), 12)
+
     def setUp(self):
         self.inputs = index.sources()
         self.sdk, self.history, self.before, self.after, self.denial = self.inputs
