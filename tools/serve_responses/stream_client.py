@@ -3921,12 +3921,25 @@ class _McpPolicy:
         return self.never is None or not self.never(name, hint)
 
 
+def _approval_field(item, key, default=...):
+    # SDK 2.8.1 can put the approval fields of an output item in
+    # model_extra without listing them in model_fields_set.
+    extra = None if isinstance(item, Mapping) else getattr(item, 'model_extra', None)
+    if isinstance(extra, Mapping) and key in extra:
+        return extra[key]
+    return _field(item, key) if _progress_has(item, key) else default
+
+
 class _McpApprovals:
     """Freeze current decisions and any locally available proposals before iteration."""
 
     def __init__(self, inputs, proposals, rid):
         self.decisions = {}
         self.expected = {}
+        self.history = {}
+        self.item_targets = {}
+        self.echoes = {}
+        self.proposals = {}
         items = inputs if isinstance(inputs, (list, tuple)) else ()
         # RunMcpApprovals only consumes decisions following the last sealed
         # compaction. A later unresolved item reference cannot erase them.
@@ -3939,7 +3952,7 @@ class _McpApprovals:
             key = _field(item, 'approval_request_id')
             decision = _field(item, 'approve')
             if (not _short_text(key, 1024) or type(decision) is not bool
-                    or (_progress_has(item, 'request_id') and _field(item, 'request_id') != key)
+                    or _approval_field(item, 'request_id', key) != key
                     or key in self.decisions or len(self.decisions) >= 64):
                 raise ResponseStreamProtocolError('Invalid or duplicate MCP approval decision', rid)
             self.decisions[key] = decision
@@ -3960,6 +3973,45 @@ class _McpApprovals:
                 supplied.add(key)
             if supplied != self.decisions.keys():
                 raise ResponseStreamProtocolError('MCP approval requests differ from decisions', rid)
+
+    def observe(self, item):
+        # History resolves references and inherited items. Observing a
+        # decision never adds to the live set consumed by RunMcpApprovals.
+        identifier = _field(item, 'id')
+        decision = _field(item, 'type') == 'mcp_approval_response'
+        key = _field(item, 'approval_request_id') if decision else None
+        if isinstance(identifier, str) and not _item_reference(item):
+            self.item_targets[identifier] = None if identifier in self.item_targets else key
+            if _field(item, 'type') == 'mcp_approval_request':
+                target = tuple(_field(item, k) for k in ('server_label', 'name', 'arguments'))
+                self.proposals[identifier] = target if identifier not in self.proposals else None
+        if not decision or not _short_text(key, 1024):
+            return
+        approve = _field(item, 'approve')
+        reason = _approval_field(item, 'reason')
+        record = (identifier, approve, reason)
+        if (type(approve) is not bool or _approval_field(item, 'request_id', key) != key
+                or self.history.get(key, record) != record):
+            record = None
+        self.history[key] = record
+
+    def check_echo(self, item, complete, owners, rid):
+        key, identifier = _field(item, 'approval_request_id'), _field(item, 'id')
+        approve = _field(item, 'approve')
+        reason = _approval_field(item, 'reason')
+        if (self.item_targets.get(identifier, key) != key
+                or (reason is not ... and reason is not None and reason != '' and not _short_text(reason, 65536))):
+            raise ResponseStreamProtocolError('Invalid MCP approval echo', rid)
+        if key in self.history:
+            record = self.history[key]
+            if (not record or record[0] not in (None, identifier) or record[1] is not approve
+                    or record[2] != reason):
+                raise ResponseStreamProtocolError('Changed MCP approval echo', rid)
+        elif complete or self.decisions or key in owners:
+            raise ResponseStreamProtocolError('Unrelated MCP approval echo', rid)
+        # This can only constrain a matching execution result. An echo
+        # cannot satisfy a missing receipt or authorize an execution.
+        self.echoes[key] = approve
 
     def _remember(self, item, rid):
         key, text = _field(item, 'id'), _field(item, 'arguments')
@@ -3984,6 +4036,17 @@ class _McpApprovals:
             target, original = self.expected[key]
             if identity[:2] != target or not (original.startswith(text) if partial else text == original):
                 raise ResponseStreamProtocolError('MCP approval target or arguments changed', rid)
+        if key in self.proposals:
+            prior = self.proposals[key]
+            if (prior is None or prior[0] not in (None, identity[0]) or prior[1] not in (None, identity[1])
+                    or (prior[2] is not None and not (isinstance(prior[2], str) and
+                        (prior[2].startswith(text) if partial else prior[2] == text)))):
+                raise ResponseStreamProtocolError('MCP approval conflicts with prior proposal', rid)
+        if key in self.history:
+            record = self.history[key]
+            if record is None or self.decisions.get(key, record[1]) is not record[1]:
+                raise ResponseStreamProtocolError('Ambiguous MCP approval history', rid)
+            return record[1]
         return self.decisions.get(key)
 
 
@@ -4262,6 +4325,8 @@ class _Catalog:
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
         for item in _field(resource, 'output') or ():
             kind, key = _field(item, 'type'), _field(item, 'call_id')
+            if kind == 'mcp_approval_response':
+                self.approvals.check_echo(item, complete, self.prior_owners[0], rid)
             if kind not in ('function_call_output', 'custom_tool_call_output') or _managed_prefix(item):
                 continue
             # Even without the parent call we can check a previously
@@ -4498,6 +4563,7 @@ class _Catalog:
         servers = 0
         for index, item in enumerate(items):
             kind = _field(item, 'type')
+            self.approvals.observe(item)
             if kind in ('function_call_output', 'custom_tool_call_output') and not _managed_prefix(item):
                 result = _historical_result(item, rid)
                 for selector in _result_keys(item):
@@ -4955,6 +5021,8 @@ class _Calls:
         decision = self.catalog.approvals.match(*snapshot[5], rid, partial=partial)
         key = _field(item, 'approval_request_id')
         if key is not None:
+            if decision is None:
+                decision = self.catalog.approvals.echoes.get(key)
             if key in receipts:
                 raise ResponseStreamProtocolError('Duplicate MCP approval receipt', rid)
             receipts.add(key)

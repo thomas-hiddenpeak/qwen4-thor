@@ -5579,6 +5579,85 @@ test('prompt does not permit new MCP approval when tools are disabled', () => {
   assert.equal(readResponseResource(done, { request: { ...request, prompt: reply.prompt } }), done);
 });
 
+test('extra approval cannot replace or contradict the review', async () => {
+  const {decision,call,read,response,request} = approvalFixture();
+  const echo = {...decision,request_id:'a',id:'receipt'};
+  read(call,echo);
+  assert.throws(() => read(echo),/Missing MCP approval receipt/);
+  for (const reason of [null,'','reviewed']) {
+    Object.assign(decision,{id:'receipt',reason});
+    const item = {...echo,reason};
+    read(item,call);
+    for (const bad of [echo,{...item,id:'other'},{...item,approve:false},
+        {...item,request_id:'b',approval_request_id:'b'},{...item,reason:reason===null?'':null}]) {
+      assert.throws(() => read(call,bad),/MCP approval echo/);
+    }
+  }
+  async function* events() {
+    decision.reason = 'changed';
+    yield {type:'response.completed',response:{...response,output:[call,{...echo,reason:'changed'}]},sequence_number:2};
+  }
+  const cursor = new ResponseStreamCursor('r',1);
+  await assert.rejects(readResponseTerminal(events(),{request,cursor}),/MCP approval echo/);
+  assert.deepEqual([cursor.sequence_number,cursor.terminal],[1,false]);
+});
+
+test('extra approval can only constrain the execution receipt', () => {
+  const {decision,call,response} = approvalFixture();
+  const request = {previous_response_id:'p'};
+  const echo = {...decision,request_id:'a',id:'receipt'};
+  const error = {type:'mcp_tool_execution_error',content:{code:'mcp_approval_denied'}};
+  const denied = {...call,status:'failed',output:null,error};
+  for (const [item,approve] of [[call,true],[denied,false]]) {
+    const good = {...echo,approve}, bad = {...echo,approve:!approve};
+    const view = {...response,previous_response_id:'p',output:[item,good]};
+    assert.equal(readResponseResource(view,{request}),view);
+    for (const output of [[bad,item],[item,bad]]) {
+      assert.throws(() => readResponseResource({...view,output},{request}),/MCP approval differs from receipt/);
+    }
+    const oversized = {...good,reason:'💡'.repeat(16385)};
+    assert.throws(() => readResponseResource({...view,output:[item,oversized]},{request}),/MCP approval echo/);
+  }
+});
+
+test('extra approval checks history before answer or handoff', () => {
+  const {decision,response,call:execution,proposal,request:original} = approvalFixture();
+  const echo = {...decision,request_id:'a',id:'receipt'};
+  const call = {id:'f',type:'function_call',name:'lookup',call_id:'new',arguments:'{}'};
+  const opts = {request:{input:'question',tools:[{type:'function',name:'lookup'}]},responseId:'r'};
+  const resource = {...response,output:[call,echo]};
+  assert.throws(() => responseClientCalls(resource,opts),/MCP approval echo/);
+  assert.throws(() => responseToolOutputs(resource,new Map([['new','42']]),opts),/MCP approval echo/);
+  const message = {type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'{}'}]};
+  const reply = {...response,output:[message,echo]};
+  const request = {text:{format:{type:'json_object'}},input:[{type:'item_reference',id:'receipt'}]};
+  assert.equal(responseStructuredText(reply,{request}),'{}');
+  assert.equal(responseStructuredText(reply,{request,toolHistory:{referenced_items:[echo]}}),'{}');
+  const executed = {...reply,output:[execution,message,echo]};
+  assert.throws(() => responseStructuredText(executed,{request:{...request,tools:original.tools},
+    toolHistory:{referenced_items:[echo]}}),/MCP approval conflicts with request/);
+  for (const bad of [{...echo,approve:false},{...echo,reason:null},
+      {...echo,approval_request_id:'b',request_id:'b'}]) {
+    assert.throws(() => responseStructuredText(reply,{request,toolHistory:{referenced_items:[bad]}}),
+      /MCP approval echo/);
+  }
+  const parent = {...request,input:'question',previous_response_id:'p'};
+  const turn = {...reply,previous_response_id:'p'};
+  const known = {inherited:{previous_response_id:'p',items:[proposal,echo]}};
+  assert.equal(responseStructuredText(turn,{request:parent,toolHistory:known}),'{}');
+  const check = {...turn,output:[execution,message]};
+  assert.equal(responseStructuredText(check,{request:parent,toolHistory:known}),'{}');
+  for (const items of [[proposal,{...echo,approve:false}],[{...proposal,arguments:'{}'},echo]]) {
+    const toolHistory = {inherited:{previous_response_id:'p',items}};
+    assert.throws(() => responseStructuredText(check,{request:parent,toolHistory}),/MCP approval/);
+  }
+  for (const items of [[],[{...echo,approve:false}]]) {
+    const toolHistory = {inherited:{previous_response_id:'p',items}};
+    assert.throws(() => responseStructuredText(turn,{request:parent,toolHistory}),/MCP approval echo/);
+    assert.equal(responseStructuredText({...turn,status:'failed'},{request:parent,toolHistory}),null);
+  }
+});
+
 test('MCP decisions keep reviewed arguments, order and explicit consent', () => {
   const { reply, opts, no, second } = proposals();
   const yes = { proposal:{...second}, approve:true, reason:'💡'.repeat(16384) };

@@ -930,6 +930,14 @@ were checked with isolated transports.
 
 ### Checking an MCP approval result
 
+[The standalone reader](../../docs/evidence/serve-mcp-decision-echo-20261221/README.md)
+checks any extra `mcp_approval_response` on a completed turn. Preserve the
+submitted target, decision and reason. An absent reason, null and an empty
+string remain distinct. An echoed decision cannot replace the execution
+receipt. Resolved local references and inherited history may expose conflicts
+but cannot issue a new approval. Keep the last confirmed position and
+reconcile the original operation if an item disagrees.
+
 Pass the submitted tools to check the server label, description, caller and
 loading modes, filters and approval policy before handing off a proposal or
 receipt. Preserve the original target if you need to verify it. A redacted

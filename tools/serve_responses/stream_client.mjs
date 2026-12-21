@@ -3282,6 +3282,10 @@ class McpApprovals {
   constructor(input, proposals, id) {
     this.decisions = new Map();
     this.expected = new Map();
+    this.history = new Map();
+    this.itemTargets = new Map();
+    this.echoes = new Map();
+    this.proposals = new Map();
     const items = Array.isArray(input) ? input : [];
     // Only decisions after the last sealed compaction trigger approval work.
     // A later unresolved item reference cannot erase a visible decision.
@@ -3317,6 +3321,43 @@ class McpApprovals {
       }
     }
   }
+  observe(item) {
+    // A resolved history item can constrain an echo, but cannot add
+    // a live decision or require execution of an old approval.
+    const decision = item?.type === 'mcp_approval_response';
+    const key = decision ? item.approval_request_id : null;
+    if (typeof item?.id === 'string' && !itemReference(item)) {
+      this.itemTargets.set(item.id, this.itemTargets.has(item.id) ? null : key);
+      if (item.type === 'mcp_approval_request') {
+        const target = [item.server_label,item.name,item.arguments];
+        this.proposals.set(item.id, this.proposals.has(item.id) ? null : target);
+      }
+    }
+    if (!decision || !shortText(key,1024)) return;
+    const record = [item.id ?? null,item.approve,item.reason];
+    const invalid = typeof item.approve !== 'boolean' ||
+      (Object.hasOwn(item,'request_id') && item.request_id !== key) ||
+      (this.history.has(key) && !isDeepStrictEqual(this.history.get(key),record));
+    this.history.set(key, invalid ? null : record);
+  }
+  checkEcho(item, complete, owners, id) {
+    const {approval_request_id:key, approve, reason} = item;
+    if ((this.itemTargets.has(item.id) && this.itemTargets.get(item.id) !== key) ||
+        (reason != null && reason !== '' && !shortText(reason,65536))) {
+      throw new ResponseStreamProtocolError('Invalid MCP approval echo', id);
+    }
+    if (this.history.has(key)) {
+      const record = this.history.get(key);
+      if (!record || (record[0] != null && record[0] !== item.id) ||
+          record[1] !== approve || record[2] !== reason) {
+        throw new ResponseStreamProtocolError('Changed MCP approval echo', id);
+      }
+    } else if (complete || this.decisions.size || owners.has(key)) {
+      throw new ResponseStreamProtocolError('Unrelated MCP approval echo', id);
+    }
+    // A supplemental item can only constrain the actual MCP receipt.
+    this.echoes.set(key, approve);
+  }
   remember(item, id) {
     if (item?.type !== 'mcp_approval_request' || !this.decisions.has(item.id) ||
         !shortText(item.arguments, 1 << 20)) {
@@ -3342,6 +3383,22 @@ class McpApprovals {
       if (!sameFields(identity.slice(0, 2), target) || !(partial ? original.startsWith(text) : text === original)) {
         throw new ResponseStreamProtocolError('MCP approval target or arguments changed', id);
       }
+    }
+    if (this.proposals.has(key)) {
+      const prior = this.proposals.get(key);
+      if (!prior || (prior[0] != null && prior[0] !== identity[0]) ||
+          (prior[1] != null && prior[1] !== identity[1]) ||
+          (prior[2] != null && !(typeof prior[2] === 'string' &&
+            (partial ? prior[2].startsWith(text) : prior[2] === text)))) {
+        throw new ResponseStreamProtocolError('MCP approval conflicts with prior proposal', id);
+      }
+    }
+    if (this.history.has(key)) {
+      const record = this.history.get(key);
+      if (!record || (this.decisions.has(key) && this.decisions.get(key) !== record[1])) {
+        throw new ResponseStreamProtocolError('Ambiguous MCP approval history', id);
+      }
+      return record[1];
     }
     return this.decisions.get(key);
   }
@@ -3568,6 +3625,9 @@ class Catalog {
     if (resource.status !== 'completed') return;
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
     for (const item of resource.output ?? []) {
+      if (item?.type === 'mcp_approval_response') {
+        this.approvals.checkEcho(item, complete, this.priorOwners.owners, id);
+      }
       if (!['function_call_output','custom_tool_call_output'].includes(item?.type) || managedPrefix(item)) continue;
       // Check an existing receipt even when its parent call is hidden.
       let actual, key = item.call_id;
@@ -3788,6 +3848,7 @@ class Catalog {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
     for (const [index, item] of input.entries()) {
+      this.approvals.observe(item);
       if (['function_call_output','custom_tool_call_output'].includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
         for (const selector of resultKeys(item)) {
@@ -4238,8 +4299,9 @@ class Calls {
     }
   }
   mcpCall(snapshot, row, item, receipts, id, partial = false) {
-    const decision = this.catalog.approvals.match(snapshot.payload, id, partial);
     const key = item.approval_request_id;
+    const decision = this.catalog.approvals.match(snapshot.payload, id, partial) ??
+      this.catalog.approvals.echoes.get(key);
     if (key != null) {
       if (receipts.has(key)) throw new ResponseStreamProtocolError('Duplicate MCP approval receipt', id);
       receipts.add(key);
