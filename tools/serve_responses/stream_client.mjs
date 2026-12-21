@@ -470,7 +470,8 @@ function checkContext(resource, id, context, snapshot = false, history) {
     const localAliases = new Set(history?.localAliases);
     let compacted = false;
     for (const item of resource.output) {
-      if (checkItems && otherOutput(item, id) && resource.status === 'completed') {
+      if ((checkItems && otherOutput(item, id) && resource.status === 'completed') ||
+          (!snapshot && screenshotReceipt(item))) {
         checkOtherOutput(item, id);
         if (item.type === 'compaction') {
           if (compacted || !item.encrypted_content || Object.hasOwn(item, 'status')) {
@@ -1830,6 +1831,13 @@ function applicationId(key) {
 function clientKey(type, key) {
   if (type === 'computer_call' || type === 'computer_call_output') return applicationId(key);
   return shortText(key, type === 'mcp_approval_response' ? 1024 : 256);
+}
+
+// Interrupted diagnostics can omit the receipt. An actual screenshot
+// or an explicitly completed receipt still binds its call.
+function screenshotReceipt(item) {
+  return item?.type === 'computer_call_output' &&
+    (Object.hasOwn(item, 'output') || item.status === 'completed');
 }
 
 // Calls and messages have dedicated, projection-aware validators. Use the
@@ -3759,16 +3767,19 @@ class Catalog {
   checkResultSources(resource, id, projection) {
     // Freeze the known client calls before reading any events. Opaque
     // history can hide a different key, but cannot change a known owner.
-    if (resource.status !== 'completed') return;
+    if (!Array.isArray(resource.output)) return;
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
-    for (const item of resource.output ?? []) {
+    const selected = projection?.has(screenshotUrl);
+    for (const item of resource.output) {
+      if (resource.status !== 'completed' && !screenshotReceipt(item)) continue;
       if (item?.type === 'mcp_approval_response') {
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
       }
       if (!historyResults.includes(item?.type) || managedPrefix(item)) continue;
-      const selected = projection?.has('computer_call_output.output.image_url');
-      if (item.type === 'computer_call_output' && projection && !selected && item.output?.image_url != null) {
-        throw new ResponseStreamProtocolError('Unexpected historical tool result URL',id);
+      if (item.type === 'computer_call_output' &&
+          (!screenshotSource(item.output, !selected) ||
+           (projection && !selected && Object.hasOwn(item.output, 'image_url')))) {
+        throw new ResponseStreamProtocolError('Invalid historical tool result screenshot',id);
       }
       // Check an existing receipt even when its parent call is hidden.
       let actual, key = item.type === 'local_shell_call_output' ? this.localResultTarget(item,id) : item.call_id;
@@ -4005,17 +4016,15 @@ class Catalog {
       this.approvals.observe(item);
       if (historyResults.includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
-        if (item.type === 'computer_call_output' && direct.has(item)) {
-          // A retrieved prefix may already have hidden a URL. The
-          // original submitted item has no such projection.
-          result.image_url ??= null;
-        }
+        // Only a retrieved prefix may already have hidden a URL.
+        // An invalid original must not match by redaction.
+        const invalid = item.type === 'computer_call_output' && !screenshotSource(item.output, !direct.has(item));
         if (item.type === 'local_shell_call_output' && result.call_id == null) {
           const target = this.priorOwners.localTargets.get(result.id);
           if (target != null) Object.assign(result,{call_id:target,legacy:true});
         }
         for (const selector of resultKeys(item,result.call_id)) {
-          this.knownResults.set(selector, this.knownResults.has(selector) ? null : result);
+          this.knownResults.set(selector, invalid || this.knownResults.has(selector) ? null : result);
         }
       } else if (!itemReference(item)) {
         const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
@@ -7675,7 +7684,7 @@ function checkCompactWindow(window, archive, multiAgent) {
 }
 const screenshotUrl = 'computer_call_output.output.image_url';
 
-function writeScreenshot(output, allowHidden = false) {
+function screenshotSource(output, allowHidden = false) {
   // An explicit submission needs a source before the lookup hides its URL.
   if (!object(output) || output.type !== 'computer_screenshot') return false;
   const size = Object.keys(output).length;
@@ -7763,7 +7772,7 @@ function writeReference(item, includes) {
   // Receipt-specific invariants beyond the generic SDK shapes.
   if (['web_search_call','computer_call'].includes(item.type)) return storedToolJson(item);
   if (item.type === 'computer_call_output')
-    return storedToolJson(item) && writeScreenshot(item.output, !includes.has(screenshotUrl));
+    return storedToolJson(item) && screenshotSource(item.output, !includes.has(screenshotUrl));
   if (item.type === 'mcp_approval_response') return item.request_id === item.approval_request_id;
   if (item.type === 'function_call_output' && !Object.hasOwn(item, 'call_id')) return false;
   if (!['message','function_call_output','custom_tool_call_output'].includes(item.type)) return true;
@@ -7842,7 +7851,7 @@ function writeItemMatches(item, source, includes, sealed) {
   } else if (kind === 'computer_call_output') {
     // Only the public historical view includes failed and created_by.
     if (Object.hasOwn(source, 'created_by') || source.status === 'failed' ||
-        !writeScreenshot(source.output)) return false;
+        !screenshotSource(source.output)) return false;
     if (expected.acknowledged_safety_checks == null) delete expected.acknowledged_safety_checks;
   } else if (kind === 'local_shell_call_output' && !Object.hasOwn(source, 'call_id')) {
     // An explicit stored ID can restore a different historical target.
