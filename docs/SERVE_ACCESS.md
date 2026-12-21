@@ -944,15 +944,26 @@ Python SDK 2.8.1 也可以用上面的通用 POST 读取压缩窗口。
 读取器会保留历史 MCP 错误的原始表示，包括字符串和结构化对象。
 两种历史格式及文件、图像窗口已在四个 SDK 版本核对。[版本与回放记录](evidence/serve-program-sdk-reader-20261127/packaged-readers.json)
 
-含 `response_sdk_readers` 清单的服务包在 `engine/clients/` 中提供对应
-Python 模块。将下列路径替换为实际服务包目录和随包登记的引擎清单摘要，
-验证后可把 `clients/` 目录复制到客户端，并加入其 `PYTHONPATH`。
-只有使用读取器的客户端需要安装 OpenAI Python SDK。
+#### 核对随包的 Responses 客户端
+
+服务包在引擎目录的 `clients/tools/serve_responses/` 提供客户端。将 `engine` 指向服务包的
+`engine/`，从已核验的服务清单取 `engine_manifest_sha256`。使用同包命令检查已声明的文件。
 
 ```bash
 python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
   --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
 ```
+
+验证成功后复制整个 `clients/` 目录，保留相对路径。Python 把这个目录加入 `PYTHONPATH`，
+Node 从对应目录导入模块。各客户端使用自己的 SDK。服务启动不需要这些客户端依赖。
+
+* 引擎清单含 `response_sdk_readers_version` 为 2 时，压缩包提供[计数和压缩](#按原选择器计数和压缩)所需的
+  Python、Node 及声明文件。若另有 `response_terminal_sdk_readers`，一起校验及复制。
+  仅启用压缩时也会带上原文读取器和保留历史所需的程序类型。这不会开启流式服务或程序执行。
+* 旧清单仅按实际声明核对。rev794 主备包未带齐新助手，重封装也不会升级客户端。
+  此时请从同一提交取全套文件。八文件独立包仍只负责原有入口。
+* 缺件或哈希不符时停止分发该份客户端，改用已核验的版本。核心模型的运行和核验不依赖客户端文件。
+  [主机与隔离包记录](evidence/serve-compute-package-20261221/README.md)保留旧清单对照。新主备包仍需在综合发行时分别复核。
 
 ### Evals 读取与分页
 

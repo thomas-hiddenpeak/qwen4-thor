@@ -1,0 +1,18 @@
+{
+  "stream": {
+    "result": "aa7b286b68c46993e5c3f84bb490582114c8b066b445382e45ab9387bb3788ba",
+    "calls": 2520,
+    "declarations": {
+      "node-6.34.0": "pass",
+      "node-7.47.0": "pass"
+    }
+  },
+  "compact": {
+    "result": "aa7b286b68c46993e5c3f84bb490582114c8b066b445382e45ab9387bb3788ba",
+    "calls": 2520,
+    "declarations": {
+      "node-6.34.0": "pass",
+      "node-7.47.0": "pass"
+    }
+  }
+}

@@ -32805,6 +32805,19 @@
           "1175": "evidence/serve-public-search-callers-20261221/change-validation.json"
         },
         "remaining": "Use type selection and independently verify caller rights on rev794. Check ordinary and beta creation and counts on both packages, including indexed errors, container defaults and disallowed callers before execution."
+      },
+      {
+        "condition": "Use packaged SDK helpers to count Responses input or submit and verify a compact window without a source checkout.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1209": "evidence/serve-compute-package-20261221/change-validation.json"
+        },
+        "remaining": "Use matching source files on rev794. Verify both release packages with verify-clients and replay both SDKs from their own clients directories, including fallback. Preserve older inventories when repacking."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -42928,6 +42941,14 @@
         "4365488d29b1aea7ae123adfc633c63ae675b3e8"
       ],
       "scope": "Offline committed client sources and archive only. No task migration or device changes."
+    },
+    "responses_compute_reader_inventory": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1209,
+      "scope": "Responses client manifest v2 on Thor. Verified old installed primary and fallback client files, two isolated package variants, original inventories on repack, 5040 in-memory SDK operations and the packaged verification CLI. No model execution or change to rev794.",
+      "evidence": "evidence/serve-compute-package-20261221/change-validation.json",
+      "installed": false
     },
     "responses_mixed_mcp_continuation": {
       "state": "source_verified_pending_integrated_release",

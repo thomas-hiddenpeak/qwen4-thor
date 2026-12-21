@@ -42,6 +42,11 @@ RESPONSE_READERS = {
 RESPONSE_TERMINAL_READERS = ('tools/serve_responses/stream_client.py',
                              'tools/serve_responses/stream_client.mjs',
                              'tools/serve_responses/stream_client.d.mts')
+RESPONSE_COMPUTE_READERS = ('tools/serve_responses/write_client.py',
+                            'tools/serve_responses/write_client.mjs',
+                            'tools/serve_responses/write_client.d.mts',
+                            'tools/serve_responses/compact_client.mjs',
+                            'tools/serve_responses/compact_client.d.mts')
 CHAT_READERS_V1 = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
 CHAT_READERS = (*CHAT_READERS_V1, 'tools/examples/js/chat_client.mjs',
                 'tools/examples/js/node_transport.mjs')
@@ -972,10 +977,23 @@ def qualified_web_policy(binary, path, raw, declarations):
     return binding
 
 
-def response_reader_paths(metadata):
+def response_reader_paths(metadata, *, version=1):
     responses = metadata.get('chat_protocol', {}).get('responses', {})
-    return [path for feature, path in RESPONSE_READERS.items()
-            if responses.get(feature, {}).get('enabled') is True]
+    paths = [path for feature, path in RESPONSE_READERS.items()
+             if responses.get(feature, {}).get('enabled') is True]
+    require(type(version) is int and version in (1, 2), 'unknown Responses SDK reader version')
+    if version == 2:
+        require(RESPONSE_READERS['compaction'] in paths, 'Responses SDK v2 requires compaction')
+        # The oldest supported SDK needs these item types for retained tool
+        # history even when new program execution is disabled.
+        if RESPONSE_READERS['programmatic_tools'] not in paths:
+            paths.append(RESPONSE_READERS['programmatic_tools'])
+        paths.extend(RESPONSE_COMPUTE_READERS)
+        # Both compact clients validate the raw window through the stream
+        # reader, even if the service itself does not offer streaming.
+        if not response_terminal_paths(metadata):
+            paths.extend(RESPONSE_TERMINAL_READERS)
+    return paths
 
 
 def response_terminal_paths(metadata):
@@ -1006,13 +1024,15 @@ def _verified_client_files(package, digest):
     require(sha(release) == manifest['files']['q4t.release.json'],
             'client release metadata changed')
     metadata = read(release)
-    paths = response_reader_paths(metadata)
+    version = manifest.get('response_sdk_readers_version', 1)
+    paths = response_reader_paths(metadata, version=version)
     files = manifest.get('response_sdk_readers', {})
     require(type(files) is dict and set(files) == set(paths),
             'package lacks the declared Responses SDK readers')
-    if 'response_terminal_sdk_readers' in manifest:
+    if ('response_terminal_sdk_readers' in manifest or
+            (version == 2 and response_terminal_paths(metadata))):
         expected = response_terminal_paths(metadata)
-        terminal_files = manifest['response_terminal_sdk_readers']
+        terminal_files = manifest.get('response_terminal_sdk_readers')
         require(expected and type(terminal_files) is dict and set(terminal_files) == set(expected),
                 'package lacks the declared Responses terminal readers')
         files = {**files, **terminal_files}
@@ -1219,6 +1239,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
     require({'config.json', 'tokenizer.json', 'tokenizer_config.json'} <=
             model_files.keys(), 'model metadata incomplete')
     response_paths = response_reader_paths(metadata)
+    response_version = 2 if RESPONSE_READERS['compaction'] in response_paths else 1
     terminal_paths = response_terminal_paths(metadata)
     chat_paths = chat_reader_paths(metadata)
     eval_paths = eval_reader_paths(metadata)
@@ -1237,12 +1258,16 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             reader_package = parent
             expected_manifest = sha(parent/'manifest.json')
         retained_readers = _verified_client_files(reader_package, expected_manifest)
-        require(set(response_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
+        if response_version == 2 and not set(RESPONSE_COMPUTE_READERS) <= retained_readers.keys():
+            response_version = 1
         # Repackages preserve the reader inventory shipped by their verified parent.
         terminal_paths = [name for name in terminal_paths if name in retained_readers]
         chat_paths = [name for name in chat_paths if name in retained_readers]
         eval_paths = [name for name in eval_paths if name in retained_readers]
         reader_root = reader_package/'clients'
+    response_paths = response_reader_paths(metadata, version=response_version)
+    if retained_readers is not None:
+        require(set(response_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
     reader_paths = [*response_paths, *terminal_paths, *chat_paths, *eval_paths]
     target = private_directory(output, repository)
     install_hosted_shell(target, shell_files)
@@ -1346,6 +1371,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
                 require(files[name] == retained_readers[name], 'client reader changed during preparation')
         if response_paths:
             manifest['response_sdk_readers'] = {name: files[name] for name in response_paths}
+            if response_version == 2:
+                manifest['response_sdk_readers_version'] = response_version
         if terminal_paths:
             manifest['response_terminal_sdk_readers'] = {name: files[name] for name in terminal_paths}
         if chat_paths:

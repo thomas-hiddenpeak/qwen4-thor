@@ -1,0 +1,88 @@
+{
+  "no_program": {
+    "changes": [
+      [
+        "python-2.8.1",
+        "async_",
+        "key/agent/beta/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "async_",
+        "key/agent/standard/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "async_",
+        "key/beta/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "async_",
+        "key/standard/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "sync",
+        "key/agent/beta/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "sync",
+        "key/agent/standard/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "sync",
+        "key/beta/compact/original",
+        "window",
+        "reject"
+      ],
+      [
+        "python-2.8.1",
+        "sync",
+        "key/standard/compact/original",
+        "window",
+        "reject"
+      ]
+    ],
+    "files": {
+      "compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+      "write_client.py": "ccbbab414e719e95b0ab3d6d6e11fab0e520f3c63f5610ad8f6e1c69f4769f67",
+      "write_client.mjs": "e4991807eef151d5d57e557b69ee60867913a3cb161788bd0eede4bfdf6e68b0",
+      "stream_client.mjs": "f809c17b1a5ec6152e8daffc220be8ea4d1249719b827cec287703e75d2abb3b",
+      "compact_client.mjs": "8f2fd75ebc3786d7df10a6ca50f986154b4060c950198806de3d4873d6f88462",
+      "write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+      "stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68",
+      "compact_client.py": "d8935d66e41891f6ce766be9550ce3eed559060e9ddd0f62187db7248db73378",
+      "stream_client.py": "90320a8aaf820c9210ea3c20c249f9e7313b525b75cb28050004e906ccdf5883"
+    }
+  },
+  "with_program": {
+    "changes": [],
+    "files": {
+      "compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+      "write_client.py": "ccbbab414e719e95b0ab3d6d6e11fab0e520f3c63f5610ad8f6e1c69f4769f67",
+      "write_client.mjs": "e4991807eef151d5d57e557b69ee60867913a3cb161788bd0eede4bfdf6e68b0",
+      "stream_client.mjs": "f809c17b1a5ec6152e8daffc220be8ea4d1249719b827cec287703e75d2abb3b",
+      "compact_client.mjs": "8f2fd75ebc3786d7df10a6ca50f986154b4060c950198806de3d4873d6f88462",
+      "write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+      "stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68",
+      "compact_client.py": "d8935d66e41891f6ce766be9550ce3eed559060e9ddd0f62187db7248db73378",
+      "stream_client.py": "90320a8aaf820c9210ea3c20c249f9e7313b525b75cb28050004e906ccdf5883",
+      "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944"
+    }
+  }
+}

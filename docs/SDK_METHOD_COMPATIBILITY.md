@@ -2333,6 +2333,7 @@ Node 6.34.0 和 7.47.0 的 `CompactedResponse.output` 不能表达保留的用�
 计数和压缩可分别选择 beta 查询和多代理头。Python 使用 `beta`、`multi_agent`，Node 使用 `beta`、`multiAgent`。
 两个选项默认均为假。含代理署名的历史按原设置指定，不能用请求体的 `multi_agent` 字段代替。
 Node 新请求用同一提交的 `compact_client.mjs`、`write_client.mjs` 和 `stream_client.mjs` 及配套声明。
+[随包清单检查](SERVE_ACCESS.md#核对随包的-responses-客户端)可识别是否带齐助手。rev794 主备包均取同版源码。
 [调用方式](SERVE_ACCESS.md#按原选择器计数和压缩) · [六版 SDK 传输对照](evidence/serve-compute-selectors-20261221/README.md)
 
 普通和 beta 的输入计数可用 `count_response_input_tokens`、`count_response_input_tokens_async`
