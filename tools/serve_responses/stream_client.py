@@ -9036,11 +9036,42 @@ def _replay_signature(resource, rid):
             result[key] = field
         return result
 
-    # Compare diagnostics as well as ordered calls and exact argument strings.
-    # Do not retain the observed response or pass it to the SDK.
-    projection = [_field(resource, k) for k in (
+    def accounting(value):
+        # Integer seconds, counts and sampling settings may surface as 1
+        # or 1.0 in SDK objects. Keep booleans and fractional values distinct.
+        if type(value) is float and value.is_integer() and abs(value) <= 2**53 - 1:
+            return int(value)
+        if isinstance(value, Mapping):
+            return {k: accounting(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [accounting(v) for v in value]
+        if value is None or type(value) in (str, int, float, bool):
+            return value
+        return accounting(wire(value))
+
+    # Compare the terminal actually supplied, excluding SDK defaults and
+    # computed convenience attributes. Keep tool arguments byte-exact.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+
+    def supplied(key):
+        if isinstance(extra, Mapping) and key in extra:
+            return extra[key]
+        return _field(resource, key) if _progress_has(resource, key) else None
+
+    projection = [supplied(k) for k in (
         'status', 'error', 'incomplete_details', 'prompt', 'tools', 'tool_choice',
-        'parallel_tool_calls', 'max_tool_calls', 'text', 'output')]
+        'parallel_tool_calls', 'max_tool_calls', 'text', 'output', 'instructions',
+        'reasoning', 'truncation', 'service_tier', 'personality', 'image',
+        'access_programs', 'q4t_access_program', 'user', 'safety_identifier',
+        'prompt_cache_key', 'prompt_cache_options', 'q4t_audio')]
+    retention = supplied('prompt_cache_retention')
+    projection.append('in_memory' if retention == 'in-memory' else retention)
+    try:
+        projection.extend(accounting(supplied(k)) for k in (
+            'completed_at', 'usage', 'moderation', 'q4t_moderation_usage',
+            'temperature', 'top_p', 'max_output_tokens', 'top_logprobs'))
+    except RecursionError:
+        raise ResponseStreamProtocolError('Invalid observed terminal', rid) from None
     return _json_digest(projection, rid, 'observed terminal', default=wire)
 
 

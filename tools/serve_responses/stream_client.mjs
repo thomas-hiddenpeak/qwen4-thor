@@ -8091,9 +8091,18 @@ function replaySignature(resource, id) {
       !terminals.has('response.' + resource.status) || !Array.isArray(resource.output)) {
     throw new ResponseStreamProtocolError('Expected the observed terminal for this response', id);
   }
-  // Compare diagnostics as well as ordered calls and exact argument strings.
-  return toolDigest(['status', 'error', 'incomplete_details', 'prompt', 'tools', 'tool_choice',
-    'parallel_tool_calls', 'max_tool_calls', 'text', 'output'].map(key => resource[key]), id);
+  // Keep server-resolved settings and both token ledgers, including their
+  // extensions. Legacy SDKs receive a different spelling of the same policy.
+  const projection = ['status', 'error', 'incomplete_details', 'prompt', 'tools', 'tool_choice',
+    'parallel_tool_calls', 'max_tool_calls', 'text', 'output', 'instructions',
+    'reasoning', 'truncation', 'service_tier', 'personality', 'image',
+    'access_programs', 'q4t_access_program', 'user', 'safety_identifier',
+    'prompt_cache_key', 'prompt_cache_options', 'q4t_audio', 'completed_at',
+    'usage', 'moderation', 'q4t_moderation_usage', 'temperature', 'top_p',
+    'max_output_tokens', 'top_logprobs'].map(key => resource[key]);
+  const retention = resource.prompt_cache_retention;
+  projection.push(retention === 'in-memory' ? 'in_memory' : retention);
+  return toolDigest(projection, id);
 }
 
 function replayCheck(cursor, observed, identity) {
