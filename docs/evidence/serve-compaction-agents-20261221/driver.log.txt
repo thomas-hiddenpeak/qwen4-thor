@@ -1,0 +1,22 @@
+ready 4057506
+query-only-count 400 input[1].agent None None []
+query-only-compact 400 input[1].agent None None []
+plain-create 400 input[1].agent None None []
+action-mismatch 400 input[3].call_id None None []
+invalid-owner 400 input[1].agent.wrong None None []
+source-count 200 None 720 None []
+header-count 200 None 720 None []
+compact 200 None None None ['message', 'compaction']
+window-count 200 None 147 None []
+Traceback (most recent call last):
+  File "<work>/device.py", line 237, in <module>
+    run(repo, stage, Path(sys.argv[1]).resolve()/'build', Path(sys.argv[2]).resolve())
+  File "<work>/device.py", line 102, in run
+    business(work, proc, port, result)
+  File "<work>/device.py", line 212, in business
+    nxt=send('window-reply',route,dict(common,input=window+[user(question)]))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<work>/device.py", line 154, in send
+    print(name, row['status'], body.get('error',{}).get('param'),
+                               ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'

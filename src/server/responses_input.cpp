@@ -748,6 +748,9 @@ Status NormalizeResponsesInput(const io::Json& request,
   std::vector<size_t> async_function_inputs;
   std::unordered_set<std::string> program_ids, program_results;
   std::unordered_map<std::string, std::pair<std::string, Json>> agent_actions;
+  // A hosted wait can publish the child's final message before its result.
+  // Match at most one child message to each unfinished wait, in call order.
+  std::unordered_map<std::string, std::deque<std::string>> agent_waits;
   struct ProgramChild {
     std::string parent;
     std::string output_type;
@@ -813,12 +816,27 @@ Status NormalizeResponsesInput(const io::Json& request,
     const bool user_message = type == "message" &&
                               item.GetString("role") == "user" &&
                               !item.Has("agent");
+    const auto* source =
+        multi_agent && type == "message" ? item.Find("agent") : nullptr;
+    bool wait_child = false;
+    if (source && source->IsObject() && item.GetString("role") == "assistant" &&
+        (item.GetString("status") == "completed" ||
+         item.GetString("status") == "incomplete")) {
+      const auto wait = agent_waits.find(source->GetString("agent_name"));
+      if (wait != agent_waits.end()) {
+        auto& ids = wait->second;
+        while (!ids.empty() && returned.contains(ids.front())) ids.pop_front();
+        wait_child = !ids.empty();
+        if (wait_child) ids.pop_front();
+      }
+    }
     if (!intervening.empty()) {
       if (const auto pending = pending_source(); !pending) {
         auto ready = flush();
         if (!ready) return ready;
       } else if (intervening.back().first.GetString("role") == "user" &&
-                 !user_message && !type.ends_with("_call_output") &&
+                 !user_message && !wait_child &&
+                 !type.ends_with("_call_output") &&
                  type != "tool_search_output" &&
                  type != "mcp_approval_response") {
         // Proposals may occur between parallel calls. User input or a
@@ -861,6 +879,15 @@ Status NormalizeResponsesInput(const io::Json& request,
           return Invalid(error, path + ".call_id", "Duplicate multi-agent call");
         const auto* owner = item.Find("agent");
         agent_actions.try_emplace(id, action, owner ? *owner : Json());
+        if (action == "wait_agent") {
+          const auto target = arguments.GetString("target");
+          const auto parent = owner && owner->IsObject()
+                                  ? owner->GetString("agent_name")
+                                  : "root";
+          if (!parent.empty() && target.size() > parent.size() + 1 &&
+              target.starts_with(parent + "/"))
+            agent_waits[target].push_back(id);
+        }
         if (assistant_path.empty()) assistant_path = path;
         add_call(Object(
             {{"id", String(id)},
@@ -1069,11 +1096,10 @@ Status NormalizeResponsesInput(const io::Json& request,
           std::ranges::all_of(parts->array, [](const Json& part) {
             return part.GetString("type") == "output_text";
           });
-      if (!defer_user && !batch_text) {
+      if (!defer_user && !batch_text && !wait_child) {
         status = flush();
         if (!status) return status;
       }
-      const auto* source = multi_agent ? item.Find("agent") : nullptr;
       status = source
           ? ValidateMultiAgentShape(item, MultiAgentShape::kOutputMessage,
                                     error, path)
@@ -1091,6 +1117,9 @@ Status NormalizeResponsesInput(const io::Json& request,
       status = Parts(*value, role, path + ".content", &content, error,
                      preparing_files, prepared_file_media);
       if (!status) return status;
+      // Keep the validated item in history. As on the original model turn,
+      // only the wait result enters the parent's tool exchange.
+      if (wait_child) continue;
       if (source && source->IsObject() && source->GetString("agent_name") != "root") {
         auto record = Object({{"agent", *source}, {"content", std::move(content)}});
         append(Object({{"role", String("user")},

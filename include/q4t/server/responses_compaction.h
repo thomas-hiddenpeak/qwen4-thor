@@ -38,7 +38,8 @@ std::string ResponsesCompactionId(std::string_view opaque);
 // Return replayable public input forms with the original message identities.
 Status ResponsesCompactionWindow(const io::Json& retained,
                                  const io::Json& compaction, io::Json* window,
-                                 ChatPlanError* error);
+                                 ChatPlanError* error,
+                                 bool multi_agent = false);
 ObjectReply SealResponsesCompaction(StateCipher& cipher,
                                     const ResponsesCompactionPlan& plan,
                                     std::string_view actual_memory,

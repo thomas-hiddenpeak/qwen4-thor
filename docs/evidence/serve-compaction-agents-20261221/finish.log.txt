@@ -1,0 +1,8 @@
+ready 4058366
+changed-user 400 input[1].encrypted_content None None []
+automatic 200 None None completed ['compaction', 'message']
+missing-header 400 input[5].encrypted_content None None []
+stored-reply 200 None None completed ['message']
+core 200 None None None []
+checks {'query-only-count': True, 'query-only-compact': True, 'plain-create': True, 'action-mismatch': True, 'invalid-owner': True, 'source-count': True, 'header-count': True, 'count-agrees': True, 'compact': True, 'window-count': True, 'reduced': True, 'window-reply': True, 'changed-user': True, 'automatic': True, 'missing-header': True, 'stored-reply': True, 'core': True}
+clean PASS 5 38.382249442860484

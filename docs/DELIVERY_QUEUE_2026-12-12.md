@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 复核本轮主线与三种交付渠道 | A12、Q02、Q03。核对设备原清单、源码及八文件包，确认新增压缩客户端条件与 beta 删除证据归属。按原版本恢复，不覆盖登记 | L1，约 5 至 10 分钟。实际新主备包验收集中到 L3 |
+| [用户插话后接续代理压缩窗口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1212) | A01、A07、A12。以[原生窗口](evidence/serve-compaction-agents-20261221/retained.json)核对两种客户端、类型和接口声明。保留普通模式反例，核对实际分发物。回退时保留完整历史 | L1，约 30 至 50 分钟。复用原生验证 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -254,6 +254,7 @@ python3 -IB tools/ci/release_capacity.py \
 登记双包观察到的限制涉及文件、上传会话和分片创建结果，不能据此启用重试。上传取消后查回也在这一组。
 
 * [压缩与输入计数助手](evidence/serve-compute-package-20261221/README.md)在 rev794 上取[同版完整源码](SERVE_ACCESS.md#按原选择器计数和压缩)。未来主备引擎包须各自运行 `verify-clients` 并从随包目录检查两种语言，旧包重封装保留原文件集合。
+* [多代理历史压缩](evidence/serve-compaction-agents-20261221/README.md)依赖新引擎。rev794 保留原始上下文。发行时对主备包分别验证代理调用、用户插话、无选择器拒绝、接续及双向回退。
 * 在 rev794 上为 [Files 小页](evidence/serve-file-list-memory-20261217/README.md)保留固定申请余量，遇到 [Responses 条目错误](evidence/serve-item-projection-20261218/README.md)时按原件复核字段。依赖[可选网关模板](evidence/serve-gateway-write-headers-20261218/README.md)的部署须单独核对写入请求头。
 * 在 rev794 上，发起新请求前将[需审批的 MCP 与同步客户端工具](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)安排在不同轮次。已经提交的混合请求须保留原件、决定和执行记录，按原键或 ID 查回，不能拆开重发。
 * [计算机动作](evidence/serve-native-computer-20261221/README.md)需新版服务，截图依赖媒体配置。[搜索与解释器](evidence/serve-public-search-callers-20261221/README.md)按类型选择并额外核对调用权限。

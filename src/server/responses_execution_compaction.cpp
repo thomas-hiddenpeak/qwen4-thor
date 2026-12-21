@@ -39,13 +39,16 @@ ObjectReply ResponsesExecution::SelectCompaction(size_t input_tokens,
       standalone_compaction_ ? budget : std::min(512, std::max(1, budget / 2));
   ResponsesCompactionPlan candidate;
   ChatPlanError error;
+  // A background worker may be running without the admitting HTTP headers.
+  auto selected_config = config;
+  selected_config.responses_multi_agent = envelope_.multi_agent_beta;
   // Keep the public attachment descriptor and its stable item ID in the
   // sealed history. The prepared frame and text parts belong to generation.
   auto status = PlanResponsesCompaction(
       files_ ? file_history_ : generation_history_,
       standalone_compaction_ ? ResponsesCompactionMode::kStandalone
                              : ResponsesCompactionMode::kAutomatic,
-      memory_budget, config, &candidate, &error);
+      memory_budget, selected_config, &candidate, &error);
   if (!status) return Failure(status, error);
   if (candidate.retained.array.size() >= 4096)
     return Error(400, "compaction_output_limit",
@@ -105,9 +108,11 @@ ObjectReply ResponsesExecution::CompleteCompaction(
     return Error(500, "response_state_invalid",
                  "Invalid compaction completion");
   Json item, expanded;
+  auto selected_config = config;
+  selected_config.responses_multi_agent = envelope_.multi_agent_beta;
   auto reply =
       SealResponsesCompaction(cipher_, compaction_, memory, compaction_id_,
-                              config, access_, &item, &expanded);
+                              selected_config, access_, &item, &expanded);
   if (!reply.ok()) return reply;
   auto continuation = envelope_;
   continuation.has_compaction_memory |= !memory.empty();
@@ -148,8 +153,8 @@ ObjectReply ResponsesExecution::CompleteCompaction(
   if (access_.cancelled && access_.cancelled())
     return Error(499, "request_cancelled", "Compaction cancelled");
   Json window;
-  status =
-      ResponsesCompactionWindow(compaction_.retained, item, &window, &error);
+  status = ResponsesCompactionWindow(compaction_.retained, item, &window,
+                                     &error, envelope_.multi_agent_beta);
   if (!status) return Failure(status, error);
   status = RecordOutput(output_.CompleteCompaction(item, wire), wire);
   if (!status)

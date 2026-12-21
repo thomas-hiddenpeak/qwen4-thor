@@ -43,6 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
+* [代理历史压缩](evidence/serve-compaction-agents-20261221/README.md)已实测独立窗口及自动压缩续答。原生端保留插话，按 ID 续接可以处理等待结果前的子代理消息。接着核对两类窗口的[客户端读取](SDK_METHOD_COMPATIBILITY.md#代理历史压缩)。rev794 保留原始上下文。
 * [随包差异](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)补入 Files 小页、条目错误、可选网关、混合审批、计算机动作及搜索与解释器六项。发行准备按提交核对映射及未归组 L2。rev794 的 MCP 分轮仅用于新请求。已提交的混合请求按原键或 ID 查回，不能拆开重发。
 * [计数和压缩](SERVE_ACCESS.md#按原选择器计数和压缩)支持分开选择 beta 查询和多代理头。Node 新请求用 `compactWindow`。rev794 使用同版完整源码。新打包逻辑已验证[压缩客户端清单](evidence/serve-compute-package-20261221/README.md)，登记双包尚未换版。
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。源码已实测[Responses beta 删除](evidence/serve-beta-delete-retry-20261221/README.md)拒绝标记重试。409 不能证明首次删除成功。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。

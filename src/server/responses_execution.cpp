@@ -747,8 +747,10 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
       });
   const bool encrypted_state = envelope_.encrypted_reasoning || encrypted_input;
   if (encrypted_state) {
-    auto opened = OpenResponsesReasoning(cipher_, history, config, access_,
-                                         &generation_history_,
+    auto selected_config = config;
+    selected_config.responses_multi_agent = envelope_.multi_agent_beta;
+    auto opened = OpenResponsesReasoning(cipher_, history, selected_config,
+                                         access_, &generation_history_,
                                          &envelope_.has_compaction_memory);
     if (!opened.ok()) return opened;
     RestoreCompactLifecycle(generation_history_, &plan_);

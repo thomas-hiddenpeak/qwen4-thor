@@ -2336,6 +2336,13 @@ Node 新请求用同一提交的 `compact_client.mjs`、`write_client.mjs` 和 `
 [随包清单检查](SERVE_ACCESS.md#核对随包的-responses-客户端)可识别是否带齐助手。rev794 主备包均取同版源码。
 [调用方式](SERVE_ACCESS.md#按原选择器计数和压缩) · [六版 SDK 传输对照](evidence/serve-compute-selectors-20261221/README.md)
 
+#### 代理历史压缩
+
+[服务端修正](evidence/serve-compaction-agents-20261221/README.md)覆盖独立压缩、自动压缩和原 ID 接续。
+已经摘要化的代理回合只需回填原窗口。保留调用和结果时不要给历史补概率数组，不要把结果再次执行。
+rev794 仍用完整历史。若用户在代理调用与结果之间插话，当前 Python 与 Node 助手会拒绝含原回合的窗口。
+请保留原始响应及原历史，等[读取器与声明更新](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1212)后再处理。
+
 普通和 beta 的输入计数可用 `count_response_input_tokens`、`count_response_input_tokens_async`
 或 `countResponseInputTokens` 从原始回包核对。SDK 解码后的值无法区分重复字段和近似整数。
 [六版 SDK 对照](evidence/serve-input-count-wire-20261220/README.md)逐条核对这四个入口，
