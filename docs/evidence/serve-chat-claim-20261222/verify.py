@@ -59,5 +59,15 @@ if __name__ == '__main__':
     assert json.loads((HERE/'compat.json').read_bytes()) == dict(
         previous_sha256='8974937d121455baaec477f1974f460326eb2b9b361cb5efe1754dd42b976859',cases=expected)
     print('8 upgrade, rollback and reopen cases')
+    for name, fixed in [('first-review.json',False),('accounting.json',True)]:
+        expected = {}
+        for stage in ('interrupted','offline'):
+            for key in ('created','scores','tier'):
+                for variant in (key,key+'-prefix'):
+                    valid = not fixed or variant=='tier-prefix'
+                    methods = ['answer-lookup'] if valid and stage=='interrupted' else []
+                    expected[stage+'-'+variant] = [792 if valid else 'lookup_invalid',methods]
+        assert json.loads((HERE/name).read_bytes())==expected
+        print(name,'12 checks including 2 incomplete tier controls')
     assert json.loads((HERE/'device.json').read_bytes()) == dict(
         arch='aarch64',model='NVIDIA Jetson AGX Thor Developer Kit')

@@ -625,6 +625,11 @@ class ChatReleaseTests(unittest.TestCase):
             wire.replace(claim["call_id"], "call_other"),
             prefix.replace('"arguments":"{}"', '"arguments":"["'),
             wire.replace('"created":1797454467', '"created":1797454468'),
+            wire.replace('"created":1797454467,', ''),
+            prefix.replace('"created":1797454467,', ''),
+            wire.replace(',"service_tier":"default"', ''),
+            wire.replace('"logprobs":null', '"logprobs":{"content":[],"refusal":null}', 1),
+            prefix.replace('"logprobs":null', '"logprobs":{"content":[],"refusal":null}', 1),
             wire.replace('"default"', '"flex"'),
             wire.replace('"prompt_tokens":345', '"prompt_tokens":346')
                 .replace('"total_tokens":363', '"total_tokens":364'),

@@ -1576,13 +1576,20 @@ class ChatReleaseLookup:
             seen = events._partial(state)
             if "fields" in binding:
                 fields = binding["fields"]
+                observed = _chat_turn_fields(seen)
+                # Creation time belongs to the first chunk's identity. The
+                # remaining fields can arrive later, up to the usage event.
                 if (not isinstance(fields, dict)
-                        or any(fields.get(k) != v for k, v in _chat_turn_fields(seen).items())):
+                        or ("created" in fields) != ("created" in observed)
+                        or not observed.items() <= fields.items()
+                        or (state.usage is not None and observed != fields)):
                     raise _invalid("unrelated Chat tool accounting")
             # The older claim binds only the ID and message. Match the
             # actual argument prefix without requiring equal wire chunks.
-            chat_client._check_received_stream(state, replace(
-                seen, id=rid, model=self.model, message=turn.message, finish_reason="tool_calls"))
+            expected = replace(seen, id=rid, model=self.model, message=turn.message,
+                               finish_reason="tool_calls")
+            chat_client.validate_output_receipts(first, expected)
+            chat_client._check_received_stream(state, expected)
         follow = self._followup(first, turn, binding["call_id"], source)
         if store.encode(body) != store.encode(follow):
             raise _invalid("unrelated Chat follow-up")

@@ -1,0 +1,52 @@
+{
+  "interrupted-created": [
+    "lookup_invalid",
+    []
+  ],
+  "interrupted-created-prefix": [
+    "lookup_invalid",
+    []
+  ],
+  "interrupted-scores": [
+    "lookup_invalid",
+    []
+  ],
+  "interrupted-scores-prefix": [
+    "lookup_invalid",
+    []
+  ],
+  "interrupted-tier": [
+    "lookup_invalid",
+    []
+  ],
+  "interrupted-tier-prefix": [
+    792,
+    [
+      "answer-lookup"
+    ]
+  ],
+  "offline-created": [
+    "lookup_invalid",
+    []
+  ],
+  "offline-created-prefix": [
+    "lookup_invalid",
+    []
+  ],
+  "offline-scores": [
+    "lookup_invalid",
+    []
+  ],
+  "offline-scores-prefix": [
+    "lookup_invalid",
+    []
+  ],
+  "offline-tier": [
+    "lookup_invalid",
+    []
+  ],
+  "offline-tier-prefix": [
+    792,
+    []
+  ]
+}
