@@ -8139,7 +8139,14 @@ export async function replayStoredResponse(client, request, params = {}) {
   if (!(cursor instanceof ResponseStreamCursor)) {
     throw new ResponseStreamProtocolError('Expected a stored Response cursor');
   }
-  return resumeStoredResponse(client, request, { ...options, cursor: cursor._forReplay(observed) });
+  const fresh = cursor._forReplay(observed);
+  // A terminal restored separately from the cursor must match the same
+  // operation and defaults as the full GET, before starting that read.
+  if (observed != null) {
+    const id = cursor.response_id;
+    checkOperation(observed, operationSettings(request ?? {}, id, true), id, true);
+  }
+  return resumeStoredResponse(client, request, { ...options, cursor: fresh });
 }
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */

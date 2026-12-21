@@ -91,7 +91,9 @@
 
 **MCP 审批回显**　[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)拒绝和原件或执行回执矛盾的附加决定。回退至 `ec14a54ee34e` 须手工检查条目、提案、决定与理由。rev794 继续分轮提交。
 
-**重放终态**　[独立包 `cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) 按原终态核对完成时间、用量明细和执行设置。退回 [`04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) 时须另核这些字段，退回 `ebe6f191b535` 时还须核对失败、截断和工具扩展字段。不依据冲突记录重试或入账。
+**重放终态**　[独立包 `a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) 在 GET 前核对原终态的任务标签、后台和存储标志。
+退回 [`cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) 时需手工核对这三项。该版已核对完成时间、用量明细和执行设置。
+退回 [`04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) 时须另核时间、用量和执行设置，退回 `ebe6f191b535` 时还须核对失败、截断和工具扩展字段。不依据冲突记录重试或入账。
 
 **工具结果的归属**　[独立包 `ec14a54ee34e`](evidence/serve-response-result-owners-20261221/README.md)核对函数与自定义工具结果的调用来源、已知正文和可见状态。回退至 `2a390cd367f5` 须按原输入逐项核对。未知历史仍需应用补证。
 

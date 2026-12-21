@@ -9075,7 +9075,7 @@ def _replay_signature(resource, rid):
     return _json_digest(projection, rid, 'observed terminal', default=wire)
 
 
-def _replay_cursor(cursor, observed):
+def _replay_cursor(cursor, observed, request):
     if not isinstance(cursor, ResponseStreamCursor):
         raise ResponseStreamProtocolError('Expected a stored Response cursor', None)
     rid, at = cursor.response_id, cursor.sequence_number
@@ -9085,6 +9085,11 @@ def _replay_cursor(cursor, observed):
 
     if signature is not None:
         _bind_response_identity(identity, observed, rid, observed=True)
+        # The saved terminal may have been loaded separately from the
+        # cursor. Apply the same operation defaults as on the stored GET.
+        if not isinstance(request, Mapping):
+            raise ResponseStreamProtocolError('Expected the original stored JSON body', rid)
+        _check_operation(observed, _operation_settings(request, rid, stored=True), rid, stored=True)
 
     def check(sequence, kind, progress, saw_output, response):
         if sequence == 0 and kind != 'response.created':
@@ -9116,7 +9121,7 @@ def _replay_cursor(cursor, observed):
 def replay_stored_response(client, request, *, cursor, observed=None, multi_agent=False, beta=False,
                            retrieval_include=(), tool_history=None, mcp_approval_requests=None):
     """Read one full GET without advancing cursor. Pass the prior terminal if already read."""
-    return resume_stored_response(client, request, cursor=_replay_cursor(cursor, observed),
+    return resume_stored_response(client, request, cursor=_replay_cursor(cursor, observed, request),
                                   multi_agent=multi_agent, beta=beta, retrieval_include=retrieval_include,
                                   tool_history=tool_history, mcp_approval_requests=mcp_approval_requests)
 
@@ -9124,7 +9129,7 @@ def replay_stored_response(client, request, *, cursor, observed=None, multi_agen
 async def replay_stored_response_async(client, request, *, cursor, observed=None, multi_agent=False, beta=False,
                                        retrieval_include=(), tool_history=None, mcp_approval_requests=None):
     """Async full replay. No suffix fallback, polling, tool dispatch or POST."""
-    return await resume_stored_response_async(client, request, cursor=_replay_cursor(cursor, observed),
+    return await resume_stored_response_async(client, request, cursor=_replay_cursor(cursor, observed, request),
                                               multi_agent=multi_agent, beta=beta, retrieval_include=retrieval_include,
                                               tool_history=tool_history, mcp_approval_requests=mcp_approval_requests)
 
