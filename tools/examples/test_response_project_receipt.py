@@ -1332,6 +1332,31 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.read.assert_called_once()
         self.assertEqual(len(self.api.requests), 2)
 
+    def test_only_the_bound_first_turn_can_authorize_a_project_read(self):
+        self.api.structured()
+        task = self.job(structured=True)
+        self.api.interrupt = "call-create"
+        with self.assertRaises(ConnectionResetError):
+            task.start(capabilities=self.caps)
+        self.api.interrupt = None
+        item, = self.api.call["output"]
+        result = dict(type="function_call_output", id="out_other", call_id="other",
+                      status="completed", output='{"publication_revision": 1}')
+        for output in ([item, result], [result, item]):
+            self.api.call["output"] = output
+            with self.assertRaises(lookup.ReleaseLookupError) as err:
+                task.resume(capabilities=self.caps)
+            self.assertEqual(err.exception.code, "lookup_invalid")
+            self.assertEqual([f.name for f in self.root.iterdir()], ["intent"])
+            self.read.assert_not_called()
+        self.api.call["output"] = [item]
+        proof = task.resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(task.resume(capabilities=self.caps), proof)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "call-lookup", "call-lookup", "answer-create"])
+
     def test_bad_snapshot_cannot_bind_an_answer_or_start_a_read(self):
         self.api.call["instructions"] = "other"
         with self.assertRaises(ValueError):
@@ -1627,6 +1652,28 @@ class ReleaseLookup(unittest.TestCase):
     def dispatch(self, resource=None):
         return lookup.answer_request(self.root, scope=self.scope,
                                      resource=self.resource if resource is None else resource)
+
+    def test_manual_lookup_rejects_unrelated_results_and_other_agents(self):
+        other = dict(agent_name="worker")
+        message = dict(type="message", id="msg_intro", role="assistant", status="completed",
+                       content=[dict(type="output_text", text="Checking.", annotations=[], logprobs=[])])
+        result = dict(type="function_call_output", id="out_extra", call_id="other",
+                      output="{}", status="completed")
+        for rows in ([self.call, result], [result, self.call], [dict(self.call, agent=other)],
+                     [dict(message, agent=other), self.call]):
+            with self.assertRaises(lookup.ReleaseLookupError) as failed:
+                self.dispatch(dict(self.resource, output=rows))
+            self.assertEqual(failed.exception.code, "lookup_invalid")
+            self.read.assert_not_called()
+            self.assertFalse((self.root / "claim").exists())
+        reasoning = dict(type="reasoning", id="r", status="completed", summary=[])
+        self.assertTrue(self.dispatch(dict(self.resource, output=[reasoning, message, self.call]))[2])
+        saved = (self.root / "result").read_bytes()
+        with self.assertRaises(lookup.ReleaseLookupError):
+            self.dispatch(dict(self.resource, output=[self.call, result]))
+        self.assertFalse(self.dispatch()[2])
+        self.assertEqual((self.root / "result").read_bytes(), saved)
+        self.read.assert_called_once()
 
     def test_manual_lookup_stops_before_claim_without_the_declared_tool(self):
         reduced = {key: value for key, value in self.resource.items() if key != "tools"}

@@ -93,6 +93,8 @@ UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额
 Python 同步和异步入口通过 `release_lookup_error_code(error)` 取分类。
 Node 先核对异常属于示例导出的 `ReleaseLookupError`。即使 HTTP 409 的服务端错误码
 恰好为 `lookup_refused`，也要按原来的冲突处理。HTTP 200 内的错误事件另归为 `lookup_remote`。
+[首轮查询的输出归属](evidence/serve-project-first-turn-results-20261221/README.md)覆盖同一提交的 Python 同步、异步和 Node 示例。
+带有其他调用结果或代理消息时，在资料读取前返回 `lookup_invalid`。保留原操作和最后确认的响应 ID，核对后只查原键或原 ID。
 [两轮查询的流错误](evidence/serve-project-stream-lookup-20261221/README.md)覆盖带类型和旧式嵌套两种诊断。
 Python 用示例的分类函数区分合法服务错误与损坏的协议。Node 的本地进程只回传固定分类与提示。
 重开时以操作目录为准，保留同一租户、普通或 beta 选择与回答格式。此能力只随完整源码提供。

@@ -38434,6 +38434,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_first_turn_results": {
+          "level": 1,
+          "issue": 1160,
+          "evidence": "evidence/serve-project-first-turn-results-20261221/README.md",
+          "receipt": "evidence/serve-project-first-turn-results-20261221/change-validation.json",
+          "before": "evidence/serve-project-first-turn-results-20261221/before.json.gz",
+          "after": "evidence/serve-project-first-turn-results-20261221/after.json.gz",
+          "source_base": "a3f42f95c5b4b2a1feaa80e3f2bbc657ebe32818",
+          "sdk_versions": 6,
+          "sdk_pairs": 240,
+          "corrected_foreign_results": 60,
+          "corrected_agent_messages": 20,
+          "unchanged": 160,
+          "preserved_refusals": 20,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_stream_lookup": {
           "level": 1,
           "issue": 1143,
