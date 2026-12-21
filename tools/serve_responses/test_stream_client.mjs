@@ -7081,6 +7081,49 @@ test('managed pairs share the tool budget and cannot substitute for a structured
   }
 });
 
+test('interrupted managed pairs stay indivisible and never dispatch', () => {
+  const { call, receipt, response, request } = managedFixture();
+  const client = { ...call, id: 'fc', status: 'incomplete', arguments: '{' };
+  const echo = { ...receipt, id: 'historical' };
+  for (const status of ['failed', 'incomplete', 'cancelled']) {
+    const original = { ...response, status };
+    assert.deepEqual(responseClientCalls(original, { request }), []);
+    const structured = { ...request, text: { format: { type: 'json_object' } } };
+    assert.equal(responseStructuredText(original, { request: structured }), null);
+    const other = { ...client, call_id: 'other' };
+    for (const output of [[], [other], [call, receipt, other]]) {
+      assert.deepEqual(responseClientCalls({ ...original, output }, { request }), []);
+    }
+    for (const output of [[call], [receipt], [receipt, call], [call, { ...receipt, call_id: 'changed' }],
+      [call, { ...receipt, status: 'incomplete' }], [{ ...call, arguments: '[' }, receipt],
+      [call, { ...receipt, output: '[]' }], [call, { ...receipt, name: 'read_skill_file' }],
+      [call, other, receipt], [call, receipt, client], [client, call, receipt],
+      [call, receipt, echo], [echo, call, receipt],
+      [call, receipt, { ...call, id: 'agentskill_3' }, { ...receipt, id: 'agentskill_4' }]]) {
+      assert.throws(() => readResponseResource({ ...original, output }, { request }), ResponseStreamProtocolError);
+    }
+    for (const body of [{ input: 'closed', tools: [] }, { ...request, input: [echo] }]) {
+      assert.throws(() => readResponseResource(original, { request: body }), ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('a managed event interval cannot reorder or split a published pair', async () => {
+  const { response, request } = managedFixture();
+  const saved = { ...response, status: 'failed' };
+  const pair = saved.output.flatMap((item, index) => ['added', 'done'].map(edge =>
+    ({ type: 'response.output_item.' + edge, output_index: index, item })));
+  const last = { type: 'response.failed', response: saved };
+  for (const indices of [[2, 3, 0, 1], [0, 2, 1, 3], [0, 1], [0, 1, 3]]) {
+    const cursor = new ResponseStreamCursor('r', 1);
+    const events = [...indices.map(i => pair[i]), last].map((x, i) => ({ ...x, sequence_number: i + 2 }));
+    await assert.rejects(readResponseTerminal(events, { cursor, request }), ResponseStreamProtocolError);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, false]);
+  }
+  assert.equal(await readResponseTerminal([{ ...pair[0], sequence_number: 2 }],
+    { cursor: new ResponseStreamCursor('r', 1), request, retrieveStored: () => saved }), saved);
+});
+
 test('a resumed managed result must match before advancing the cursor', async () => {
   const { receipt, response, request } = managedFixture();
   const events = [

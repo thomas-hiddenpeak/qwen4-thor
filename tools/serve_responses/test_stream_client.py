@@ -8137,6 +8137,47 @@ class ManagedPairTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(self.response, request=dict(self.request, **options))
 
+    def test_interrupted_managed_pairs_are_indivisible_and_never_dispatched(self):
+        call, result = self.call, self.result
+        client = dict(call, id='fc', status='incomplete', arguments='{')
+        echo = dict(result, id='historical')
+        for status in ('failed', 'incomplete', 'cancelled'):
+            original = dict(self.response, status=status)
+            self.assertEqual(response_client_calls(original, request=self.request), [])
+            structured = dict(self.request, text=dict(format=dict(type='json_object')))
+            self.assertIsNone(response_structured_text(original, request=structured))
+            for output in ([], [dict(client, call_id='other')], [call, result, dict(client, call_id='other')]):
+                self.assertEqual(response_client_calls(dict(original, output=output), request=self.request), [])
+            for output in ([call], [result], [result, call], [call, dict(result, call_id='changed')],
+                           [call, dict(result, status='incomplete')], [dict(call, arguments='['), result],
+                           [call, dict(result, output='[]')], [call, dict(result, name='read_skill_file')],
+                           [call, dict(client, call_id='other'), result], [call, result, client],
+                           [client, call, result], [call, result, echo], [echo, call, result],
+                           [call, result, dict(call, id='agentskill_3'), dict(result, id='agentskill_4')]):
+                with self.subTest(status=status, ids=[x['id'] for x in output]), self.assertRaises(
+                        ResponseStreamProtocolError):
+                    read_response_resource(dict(original, output=output), request=self.request)
+            for request in (dict(input='closed', tools=[]), dict(self.request, input=[echo])):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(original, request=request)
+
+    def test_interrupted_managed_interval_cannot_reorder_or_split_pair(self):
+        saved = dict(self.response, status='failed')
+        pair = [dict(type='response.output_item.' + edge, item=item, output_index=i)
+                for i, item in enumerate(saved['output']) for edge in ('added', 'done')]
+        last = dict(type='response.failed', response=saved)
+        for indices in ([2, 3, 0, 1], [0, 2, 1, 3], [0, 1], [0, 1, 3]):
+            cursor = ResponseStreamCursor('r', 1)
+            events = [dict(item, sequence_number=seq) for seq, item in enumerate(
+                [pair[i] for i in indices] + [last], start=2)]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, cursor=cursor, request=self.request)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+        # A GET can bridge a real cut before the reader receives the result.
+        events = [dict(pair[0], sequence_number=2)]
+        self.assertIs(read_response_terminal(events, cursor=ResponseStreamCursor('r', 1),
+                                            request=self.request, retrieve_stored=lambda _: saved), saved)
+
     def test_suffix_must_match_managed_output_before_advancing(self):
         events = [dict(type='response.output_item.done', sequence_number=5,
                        output_index=1, item=dict(self.result)),
