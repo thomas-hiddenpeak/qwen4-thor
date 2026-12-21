@@ -1708,6 +1708,23 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 两者都从 `tools.serve_protocol.check_contract` 导入。用原始请求校验，保留字段的省略与空值。
 两种模式都检查内联声明和已知历史。多代理请求另外选择 `responses_multi_agent=v1`。
 
+[直接选择 Shell 或补丁](evidence/serve-public-tool-choice-20261221/README.md)时，`tool_choice` 的类型要与可直接调用的声明一致。同名函数不能代替内置工具。`shell` 选本地环境时填 `environment.type="local"`，与独立的 `local_shell` 类型分开。仅允许 `programmatic` 的 `shell` 或 `apply_patch` 不能直接选择，也不能放入直接选择的允许列表。
+
+固定 SDK 使用下面的请求片段强制选择 `local_shell`。q4t 也接受仅含 `type` 的直接选择，回包统一表示为下方的单项允许列表。
+
+```json
+{
+  "tools": [{"type": "local_shell"}],
+  "tool_choice": {
+    "type": "allowed_tools",
+    "mode": "required",
+    "tools": [{"type": "local_shell"}]
+  }
+}
+```
+
+选择按本轮可见的工具更新检查。创建时显式启用或关闭 `multi_agent` 都会检查指定工具。启用后，字符串 `required` 还可由托管代理动作满足。计数选择 beta 历史时不要附带该配置。仅传父响应或会话 ID 时，服务还要读历史。预检不授权执行命令或应用补丁，应用仍须审阅实际动作。
+
 [计算机工具的本地预检](evidence/serve-computer-preflight-20261221/README.md)覆盖公开选择和允许列表。显式提交历史时，核对已完成动作和原待确认项。旧动作不套用新声明的显示尺寸。同一调用只回填一份截图。检查 ID 须全部对应，附送的非空值 `code` 和 `message` 必须与原件一致。只传父 ID 时，服务负责读取所需检查。若应用还保存完整、按先后顺序排列的可信历史，可在通常的请求校验后额外核对。
 
 ```python

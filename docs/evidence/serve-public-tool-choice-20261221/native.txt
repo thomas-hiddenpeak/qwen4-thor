@@ -1,0 +1,304 @@
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+INPUT 1
+tools[1] Duplicate local shell tool
+tools[1] Duplicate local shell tool
+tools[1] Duplicate local shell tool
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 2
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 2
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 2
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+INPUT 1
+tools[0].allowed_callers unsupported field: allowed_callers
+tools[0].allowed_callers unsupported field: allowed_callers
+tools[0].allowed_callers unsupported field: allowed_callers
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 1
+INPUT 1
+tools[1] Duplicate local shell tool
+tools[1] Duplicate local shell tool
+tools[1] Duplicate local shell tool
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 2
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_local_shell"}}]}} 1
+INPUT 1
+tools[0].allowed_callers unsupported field: allowed_callers
+tools[0].allowed_callers unsupported field: allowed_callers
+tools[0].allowed_callers unsupported field: allowed_callers
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+INPUT 1
+tools[1] Invalid or duplicate shell tool
+tools[1] Invalid or duplicate shell tool
+tools[1] Invalid or duplicate shell tool
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 2
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 2
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 2
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_shell"}} 1
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+INPUT 1
+tools[1] Invalid or duplicate shell tool
+tools[1] Invalid or duplicate shell tool
+tools[1] Invalid or duplicate shell tool
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 2
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_shell"}}]}} 1
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+INPUT 1
+tools[1] Invalid or duplicate patch tool
+tools[1] Invalid or duplicate patch tool
+tools[1] Invalid or duplicate patch tool
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 2
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 2
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 2
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+INPUT 1
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+tool_choice Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_apply_patch"}} 1
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+INPUT 1
+tools[1] Invalid or duplicate patch tool
+tools[1] Invalid or duplicate patch tool
+tools[1] Invalid or duplicate patch tool
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 2
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+INPUT 1
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+tool_choice.tools[0] Selected client tool is not enabled for direct calls
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_builtin_apply_patch"}}]}} 1
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+tools[0].allowed_callers Expected distinct direct/programmatic callers
+INPUT 1

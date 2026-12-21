@@ -38434,6 +38434,23 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "shell_patch_preflight": {
+          "level": 1,
+          "issue": 1170,
+          "source_base": "f02e9b366bc699a56fe07c6368456b6a0dd5e428",
+          "evidence": "evidence/serve-public-tool-choice-20261221/README.md",
+          "receipt": "evidence/serve-public-tool-choice-20261221/change-validation.json",
+          "inputs": 76,
+          "plan_modes": 3,
+          "preflight_surfaces": 10,
+          "corrected_false_rejections": 3,
+          "explicit_agent_requests": 158,
+          "explicit_agent_false_acceptances_fixed": 53,
+          "corrected_false_acceptances": 36,
+          "pinned_sdk_declarations": 6,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "computer_action_preflight": {
           "level": 1,
           "issue": 1168,
