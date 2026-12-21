@@ -620,7 +620,9 @@ choice can relax and an exhausted adapter can disappear. An outstanding
 client dispatch, running program or pending server discovery keeps the
 same batch under its original constraints. An overlapping file or MCP
 call can be identified from the event stream, including a prefix followed
-by same-ID lookup. A terminal snapshot alone may lack this information.
+by same-ID lookup. A continuous suffix can start inside the function.
+If it also skips the hosted completion, order may be unknown. When
+order matters, check the full stream for that ID before dispatch.
 Inherited prompt settings can tighten constraints on known functions.
 They do not authorize new tools. Preserve the submitted JSON and the
 last verified cursor on failure. New program children still use the declared

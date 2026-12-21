@@ -115,7 +115,38 @@ def check_order():
     assert check_sdk(inputs, data["final"], truth) == {ERROR: 600, "delivered": 1160}
 
 
+def check_cuts():
+    record = read("cuts.json.gz")
+    assert record["initial_archive"] == "df1be8a1053fcf9c031a53042007bfcb05bf3f6c891abdd6ea14b7ccc2ec92d6"
+    cases = ordering.cuts()
+    truth = {row["output"]["name"]:row["output"]["accepted"] for row in read("ordering.json.gz")["native"]}
+    assert len(cases) == 368
+    for stage in ("initial", "final"):
+        assert set(record[stage]) == SDK
+        counts = Counter()
+        for tag, languages in record[stage].items():
+            assert set(languages) == ({"node"} if tag.startswith("node") else {"sync", "asynchronous"})
+            for suite in languages.values():
+                assert suite.keys() == cases.keys()
+                for name, item in cases.items():
+                    after = item["after"]
+                    valid = truth[name.split("/")[0]]
+                    lost = not valid and after >= item["hosted_done"]
+                    missed = stage == "initial" and not valid and not lost and after > item["first"]
+                    delivered = valid or lost or missed
+                    lookup = item["mode"] == "lookup"
+                    terminal = delivered and not lookup
+                    # in_progress (sequence 1) itself can still be checkpointed.
+                    position = item["last"] if terminal else max(after, 1)
+                    assert suite[name] == [[True, False] if lookup else [True], "delivered" if delivered else ERROR,
+                                           terminal, position], name
+                    counts["valid" if valid else "unknown" if lost else "missed" if missed else "blocked"] += 1
+        assert counts == Counter(valid=2760, unknown=240, missed=240 if stage == "initial" else 0,
+                              blocked=440 if stage == "initial" else 680)
+
+
 def verify():
+    check_cuts()
     check_order()
     check_review()
     delivery = read("readback.json")
@@ -152,7 +183,8 @@ def verify():
     assert unit["python"][-1] == "OK" and "ℹ fail 0" in unit["node"]
     print("392 native plans, 1968 direct checks per version, 2640 SDK checks per version, "
           "1080 corrected deliveries, 80 project replays, 724 targeted tests, 64 more native plans, 256 direct and 240 SDK review cases, "
-          "48 order plans and 1760 additional SDK checks")
+          "48 order plans and 1760 additional SDK checks, "
+          "3680 suffix checks per candidate including 240 with unknown ordering")
 
 
 if __name__ == "__main__":

@@ -16,6 +16,8 @@ if sys.argv[4:] == ["--review"]:
     from boundary import sdk_cases
 elif sys.argv[4:] == ["--order"]:
     from ordering import sdk_cases
+elif sys.argv[4:] == ["--cuts"]:
+    from ordering import cuts as sdk_cases
 data = json.dumps(project_cases() if sys.argv[4:] == ["--project"] else sdk_cases())
 
 

@@ -4743,7 +4743,10 @@ class _Calls:
         if not _valid_sequence(index) or index >= 512:
             raise ResponseStreamProtocolError('Invalid tool output index', response_id)
         self.event_order += 1
-        interval = self.intervals.setdefault(index, [self.event_order, None])
+        # Every direct call starts with item.added. A contiguous suffix
+        # that first sees an argument or completion started inside the call.
+        start = 0 if self.suffix and kind != 'response.output_item.added' else self.event_order
+        interval = self.intervals.setdefault(index, [start, None])
         if kind == 'response.output_item.done':
             interval[1] = self.event_order
         row = self.rows.setdefault(index, {'parts': []})

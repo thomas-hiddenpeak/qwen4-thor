@@ -7,7 +7,7 @@
 ## 适用条件
 
 使用主线源码或 [Chat 和 Responses 独立包](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)
-`df1be8a1053fcf9c031a53042007bfcb05bf3f6c891abdd6ea14b7ccc2ec92d6`。八个文件中仅 Python、Node 的 Responses 读取器变化。
+`d9fef1cfb2445ca312aeeafa2cdb1808a0362f5aff92bc317a0892270d8ea42f`。八个文件中仅 Python、Node 的 Responses 读取器变化。
 回退包 `f954a6e6cc64d88914bf491ed78ff16cb01cf3f1eceaffded43b0c287d0aa2da` 和 rev794 随包版本需要业务在执行前另查显式非严格参数。
 已有游标、操作键与业务确认记录继续使用原读端，避免重复派发。未改推理、持久对象、接入策略或设备包。
 
@@ -85,6 +85,19 @@
 注册提示还覆盖按 ID 取 JSON。完整流被拒时游标保持 1，续流保持传入的已确认序号。查回仅查询原 ID。
 第一轮补验在最终独立包上再次运行，结果未变。
 
+## 连续续流的全部截点
+
+[第三轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1130#pullrequestreview-6433892839)将断点后移一个增量，复现函数开始时间误判。
+[输出侧](../../../src/server/responses_output.cpp)先发布调用开始，[按序重放](../../../src/server/responses_api.cpp)和客户端连续性检查保证余流不缺号。
+已看见函数片段或结束、却未看见开始，可以断定调用先于本段余流。
+
+[逐截点记录](cuts.json.gz)复用以上 16 条文件与 MCP 组合。
+在终态前每个序号之后分别读到终态或省去终态按原 ID 查回，包含仅剩尾帧和空余流。
+六版 SDK 对第三版 `df1be8a1053f` 与最终版各 3,680 次。最终版保留 2,760 次合法读取。
+有顺序依据的非法组合从拦住 440 次增加到 680 次。另有 240 次已错过托管完成，无法仅从余流确认同批。
+它们依旧会交付，未记为合法。若业务要求分辨，应先验证完整事件记录，无法核实时暂缓派发。
+拒绝时游标只保留原序号或已确认的进度事件，查回从未重新创建响应。
+
 ## 复核
 
 在仓库根目录使用 Python 3.12。第一条只需仓库文件。
@@ -102,4 +115,5 @@ python3 -IB "$d/run.py" "$root" "$sdk" "$out/project.json" --project
 python3 -IB "$d/direct.py" "$root" "$out/direct-review.json" --review
 python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk-review.json" --review
 python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk-order.json" --order
+python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk-cuts.json" --cuts
 ```

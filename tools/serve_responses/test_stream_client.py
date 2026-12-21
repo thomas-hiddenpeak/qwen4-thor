@@ -4011,6 +4011,13 @@ class ResponseCallTests(unittest.TestCase):
                         read_response_terminal(events, request=request, cursor=cursor,
                                                retrieve_stored=lambda _: response)
                     self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+                # Resume after the argument delta. The search closes first,
+                # but the direct call's added event predates the suffix.
+                for after in (4, 5, 6):
+                    cursor = ResponseStreamCursor(response['id'], after)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                        read_response_terminal(frames[after+1:], request=request, cursor=cursor)
+                    self.assertEqual((cursor.sequence_number, cursor.terminal), (after, False))
             else:
                 self.assertIs(read_response_terminal(frames, request=request), response)
         self.assertEqual(response_client_calls(response, request=request), [self.call])

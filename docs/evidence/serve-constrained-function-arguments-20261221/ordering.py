@@ -97,3 +97,23 @@ def sdk_cases():
                 rid=answer["id"], saved=json.dumps(answer), wire=wire, last=len(events)-1,
                 after=after, calls=["call_docs"])
     return result
+
+
+def cuts():
+    """Resume after every numbered event preceding the terminal."""
+    result = {}
+    for row in rows():
+        if row["name"].startswith("prompt"):
+            continue
+        request, answer, events, first = setup(row)
+        body = dict(request, model=answer["model"], store=True, stream=True)
+        end = next(e["sequence_number"] for e in events
+                   if e["type"] == "response.output_item.done" and e["output_index"] == 0)
+        for after in range(len(events)-1):
+            for mode in ("numeric", "lookup"):
+                flow = events[after+1:] if mode == "numeric" else events[after+1:-1]
+                wire = "".join("event: " + e["type"] + "\r\ndata: " + json.dumps(e) + "\r\n\r\n" for e in flow)
+                result[row["name"] + "/" + str(after) + "/" + mode] = dict(body=body, beta=row["beta"],
+                    mode=mode, rid=answer["id"], saved=json.dumps(answer), wire=wire, last=len(events)-1,
+                    after=after, calls=["call_docs"], first=first, hosted_done=end)
+    return result

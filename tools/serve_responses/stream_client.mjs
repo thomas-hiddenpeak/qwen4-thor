@@ -4016,7 +4016,10 @@ class Calls {
       throw new ResponseStreamProtocolError('Invalid tool output index', id);
     }
     ++this.eventOrder;
-    if (!this.intervals.has(index)) this.intervals.set(index, { start: this.eventOrder });
+    // A call without its item.added in a contiguous suffix started
+    // before every other event we can see, including hosted completions.
+    const start = this.suffix && kind !== 'response.output_item.added' ? 0 : this.eventOrder;
+    if (!this.intervals.has(index)) this.intervals.set(index, { start });
     if (kind === 'response.output_item.done') this.intervals.get(index).end = this.eventOrder;
     const previous = this.rows.has(index);
     const row = this.rows.get(index) ?? { parts: [] };

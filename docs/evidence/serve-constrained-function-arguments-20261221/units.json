@@ -36,7 +36,7 @@
     }
   },
   "python": [
-    "Ran 367 tests in 0.936s",
+    "Ran 367 tests in 0.920s",
     "",
     "OK"
   ],
@@ -48,6 +48,6 @@
     "ℹ cancelled 0",
     "ℹ skipped 0",
     "ℹ todo 0",
-    "ℹ duration_ms 851.638536"
+    "ℹ duration_ms 863.548357"
   ]
 }

@@ -45,7 +45,8 @@ for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
       value = await reader.recoverStoredResponse(sdk, body, { key:'original', capabilities, beta });
     } else if (mode === 'lookup') {
       const params = beta ? {beta:true} : {};
-      const events = await sdk.responses.retrieve(rid, { stream: true, ...params });
+      const query = after == null ? params : { ...params, starting_after: after };
+      const events = await sdk.responses.retrieve(rid, { stream: true, ...query });
       value = await reader.readResponseTerminal(events, { cursor, request: body,
         retrieveStored: id => sdk.responses.retrieve(id, params) });
     } else if (mode === 'get') {

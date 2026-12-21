@@ -62,7 +62,8 @@ async def run(sync):
                     value = (reader.recover_stored_response(client, body, **params) if sync else
                              await reader.recover_stored_response_async(client, body, **params))
                 elif mode == 'lookup':
-                    stream = client.responses.retrieve(rid, stream=True, extra_query=extra)
+                    query = extra if after is None else dict(extra, starting_after=str(after))
+                    stream = client.responses.retrieve(rid, stream=True, extra_query=query)
                     if sync:
                         with stream:
                             value = reader.read_response_terminal(stream, **options)

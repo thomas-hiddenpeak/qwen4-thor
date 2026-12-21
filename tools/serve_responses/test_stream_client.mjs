@@ -3204,6 +3204,12 @@ test('file search can relax only after observed completion', async () => {
           /differ from declaration/);
         assert.deepEqual([cursor.sequence_number, cursor.terminal], [0, false]);
       }
+      for (const after of [4, 5, 6]) {
+        const cursor = new ResponseStreamCursor(response.id, after);
+        await assert.rejects(readResponseTerminal(frames.slice(after + 1), { request, cursor }),
+          /differ from declaration/);
+        assert.deepEqual([cursor.sequence_number, cursor.terminal], [after, false]);
+      }
     } else assert.equal(await readResponseTerminal(frames, { request }), response);
   }
   assert.deepEqual(responseClientCalls(response, { request }), [call]);
