@@ -13,8 +13,12 @@ TAGS = ('python-2.8.1', 'python-2.33.0', 'python-3.42.1', 'python-3.55.1', 'node
 
 
 def collect(sdk, root, side, out):
-    payload = json.dumps(dict(runpy.run_path(str(HERE/'cases.py'))['cases']())).encode()
-    pins = HERE/'readback.json' if side == 'new' else HERE.parent/'serve-sdk-query-20261222/readback.json'
+    review = side in ('initial', 'revised')
+    payload = json.dumps(dict(runpy.run_path(str(HERE/'cases.py'))['cases'](review))).encode()
+    pins = dict(initial=HERE/'initial-readback.json', old=HERE.parent/'serve-sdk-query-20261222/readback.json')
+    pins = pins.get(side, HERE/'readback.json')
+    if review:
+        side = 'new'
     manifest = json.loads(pins.read_bytes())
     archive = root/(side + '-q4t-chat-responses-handoff.tar.gz')
     assert sha256(archive.read_bytes()).hexdigest() == manifest['final_archive_sha256']
@@ -37,5 +41,5 @@ if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Enable Python assertions')
     plan, root, side, out = sys.argv[1:]
-    assert side in ('old', 'new')
+    assert side in ('old', 'new', 'initial', 'revised')
     collect(json.loads(Path(plan).read_bytes()), Path(root), side, Path(out))

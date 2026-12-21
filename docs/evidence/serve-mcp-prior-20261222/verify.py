@@ -14,6 +14,7 @@ CHANGED = {'id', 'arguments', 'target', 'receipt', 'failed-turn', 'incomplete-tu
 
 def check(side, rows):
     clients = json.loads(gzip.decompress((HERE/(side + '.json.gz')).read_bytes()))
+    review = side in ('initial', 'revised')
     assert set(clients) == set(TAGS)
     count = Counter()
     for tag, result in clients.items():
@@ -27,13 +28,17 @@ def check(side, rows):
                 state = change.split('-')[0] if change.endswith('-turn') else 'completed'
                 terminal = mode != 'get'
                 position = 12 if terminal else None
-                if bad and side == 'new':
+                if review:
+                    bad = (change not in ('output', 'output-changed') if side == 'initial'
+                           else change.endswith('-changed') or change == 'null-output')
+                if bad and side != 'old':
                     state, terminal = 'rejected', False
                     position = dict(get=None, stream=0, suffix=5)[mode]
                 assert json.dumps(value) == json.dumps([state, terminal, position]), (tag, name, value)
                 count[state] += 1
-    assert count == (dict(completed=1080, failed=120, incomplete=120) if side == 'old' else
-                     dict(completed=540, rejected=780))
+    assert count == dict(old=dict(completed=1080, failed=120, incomplete=120),
+                         new=dict(completed=540, rejected=780), initial=dict(completed=120, rejected=240),
+                         revised=dict(completed=180, rejected=180))[side]
     print(side, count)
 
 
@@ -53,3 +58,10 @@ if __name__ == '__main__':
         'e419a236fdf29df4106b7d4e8e60f066ededb9cc6a9a1d9e2d31eac44655c0f0')
     for side in ('old', 'new'):
         check(side, rows)
+    initial = json.loads((HERE/'initial-readback.json').read_bytes())
+    assert initial['previous_archive_sha256'] == previous['final_archive_sha256']
+    assert initial['final_archive_sha256'] not in (previous['final_archive_sha256'], info['final_archive_sha256'])
+    review = dict(runpy.run_path(str(HERE/'cases.py'))['cases'](True))
+    assert len(review) == 36 and sum(row['beta'] for row in review.values()) == 18
+    for side in ('initial', 'revised'):
+        check(side, review)

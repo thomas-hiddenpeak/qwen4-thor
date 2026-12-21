@@ -6234,6 +6234,24 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed approval'):
             read(self.call)
 
+    def test_failed_mcp_projection_binds_output_and_error_separately(self):
+        def failed(value):
+            content = [dict(type='text', text=value)]
+            return dict(self.call, status='failed', output=json.dumps(dict(isError=True, content=content)),
+                        error=dict(type='mcp_tool_execution_error', content=content))
+
+        current = failed('A')
+        for omitted in ('output', 'error'):
+            prior = current.copy()
+            del prior[omitted]
+            self.request['input'] = [self.proposal, prior, self.decision]
+            with self.subTest(omitted=omitted):
+                self.read(current)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+                    self.read(failed('B'))
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid MCP receipt'):
+                    self.read(dict(current, error=failed('B')['error']))
+
     def test_approval_result_checked_before_stream_end_and_lookup(self):
         self.request['input'].insert(1, self.call)
         cursor = ResponseStreamCursor()

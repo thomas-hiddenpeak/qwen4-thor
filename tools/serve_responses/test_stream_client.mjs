@@ -6166,6 +6166,24 @@ test('an approval retry cannot replace the recorded execution', () => {
   assert.throws(() => read({}), /changed approval/);
 });
 
+test('failed MCP projection binds output and error separately', () => {
+  const { proposal, decision, call, request, read } = approvalFixture();
+  function failed(text) {
+    const content = [{ type: 'text', text }];
+    return { ...call, status: 'failed', output: JSON.stringify({ isError: true, content }),
+      error: { type: 'mcp_tool_execution_error', content } };
+  }
+  const current = failed('A');
+  for (const omitted of ['output', 'error']) {
+    const prior = { ...current };
+    delete prior[omitted];
+    request.input = [proposal, prior, decision];
+    read(current);
+    assert.throws(() => read(failed('B')), /prior receipt/);
+    assert.throws(() => read({ ...current, error: failed('B').error }), /Invalid MCP receipt/);
+  }
+});
+
 test('approval receipt is frozen before streaming and checked before lookup', async () => {
   const { call, request } = approvalFixture();
   request.input.splice(1, 0, call);

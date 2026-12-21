@@ -1914,7 +1914,7 @@ function mcpDirectory(item, id) {
   return [error, entries];
 }
 
-function mcpReceipt(item, id, decision) {
+function mcpReceipt(item, id, decision, history = false) {
   const { status, output = null } = item;
   let error = item.error ?? null;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid MCP receipt', id); };
@@ -1923,6 +1923,20 @@ function mcpReceipt(item, id, decision) {
     if (!shortText(text, 4 << 20)) invalid();
     jsonObject(text, id, 'MCP receipt', false);
     return JSON.parse(text);
+  }
+  function digest(value) {
+    // Keep a digest instead of retaining a second copy of a potentially large result.
+    const sorted = (_, v) => object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+    try {
+      return createHash('sha256').update(JSON.stringify(value, sorted)).digest('hex');
+    } catch { invalid(); }
+  }
+  // Older clients receive an encoded error. Keep the SDK value intact.
+  if ((history || status === 'failed') && typeof error === 'string') error = parsed(error);
+  if (history) {
+    // Bind each projected field independently. Only absence is unknown.
+    return [Object.hasOwn(item, 'output') ? digest(output) : null,
+      Object.hasOwn(item, 'error') ? digest(error) : null];
   }
   if (['in_progress', 'incomplete', 'calling'].includes(status)) {
     if (error != null || output != null || (status === 'calling' && decision === false)) invalid();
@@ -1933,8 +1947,6 @@ function mcpReceipt(item, id, decision) {
     // A successful public result may be plain text.
     if (error != null || typeof output !== 'string') invalid();
   } else if (status === 'failed' && error != null) {
-    // Older clients receive an encoded error. Keep the SDK value intact.
-    if (typeof error === 'string') error = parsed(error);
     if (error.type === 'http_error' || error.type === 'mcp_protocol_error') {
       if (!Number.isInteger(error.code) || typeof error.message !== 'string' || output != null) invalid();
       if (error.type === 'http_error' && (error.code < 100 || error.code > 599)) invalid();
@@ -1957,11 +1969,7 @@ function mcpReceipt(item, id, decision) {
   if (decision != null && denied !== !decision) {
     throw new ResponseStreamProtocolError('MCP approval differs from receipt', id);
   }
-  // Keep a digest instead of retaining a second copy of a potentially large result.
-  const sorted = (_, v) => object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
-  try {
-    return createHash('sha256').update(JSON.stringify([output, error], sorted)).digest('hex');
-  } catch { invalid(); }
+  return [digest(output), digest(error)];
 }
 
 function interpreterOutput(item, projection, id) {
@@ -3510,10 +3518,9 @@ class McpApprovals {
       const prior = this.owners.get(identifier);
       this.owners.set(identifier, prior === undefined || prior === key ? key : null);
     }
-    const visible = status === 'completed' ? 'output' : 'error';
     let record = null;
     try {
-      const digest = Object.hasOwn(item, visible) ? mcpReceipt(item, id) : null;
+      const digest = mcpReceipt(item, id, undefined, true);
       record = { identifier, label: item.server_label, name: item.name, args: item.arguments, status, digest };
     } catch (error) {
       if (!(error instanceof ResponseStreamProtocolError)) throw error;
@@ -3529,7 +3536,8 @@ class McpApprovals {
     if (this.settled.has(key)) {
       const prior = this.settled.get(key);
       if (!prior || (prior.identifier != null && prior.identifier !== identifier) ||
-          (digest != null && (prior.status !== status || (prior.digest != null && prior.digest !== digest)))) {
+          (digest != null && (prior.status !== status ||
+            prior.digest.some((known, i) => known !== null && known !== digest[i])))) {
         throw new ResponseStreamProtocolError('MCP execution differs from prior receipt', id);
       }
     }
@@ -4602,7 +4610,7 @@ class Calls {
     }
     const receipt = mcpReceipt(item, id, decision);
     this.catalog.approvals.checkReceipt(snapshot, receipt, id);
-    if (row?.done && row.receipt !== receipt) {
+    if (row?.done && !isDeepStrictEqual(row.receipt, receipt)) {
       throw new ResponseStreamProtocolError('MCP receipt differs from terminal', id);
     }
   }

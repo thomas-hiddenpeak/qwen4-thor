@@ -8,13 +8,22 @@ ROOT = Path(__file__).resolve().parents[1]
 source = runpy.run_path(str(ROOT / 'serve-mcp-approval-correlation-20261216/scenarios.py'))
 
 
-def cases():
+def tool_failure(call, text):
+    content = [dict(type='text', text=text)]
+    call.update(status='failed', output=json.dumps(dict(isError=True, content=content)),
+                error=dict(type='mcp_tool_execution_error', content=content))
+
+
+def cases(review=False):
     base = source['rows']()
-    for outcome in ('approved', 'denied'):
+    for outcome in (('approved',) if review else ('approved', 'denied')):
         approval = outcome == 'approved'
-        for name in ('same', 'projection', 'prior-partial', 'unrelated', 'id', 'arguments',
+        variants = ('same', 'projection', 'prior-partial', 'unrelated', 'id', 'arguments',
                      'target', 'receipt', 'failed-turn', 'incomplete-turn',
-                     'status' if approval else 'legacy'):
+                     'status' if approval else 'legacy')
+        if review:
+            variants = ('output', 'error', 'legacy-error', 'output-changed', 'error-changed', 'null-output')
+        for name in variants:
             sample = base[outcome + '/json/ok']
             body, response = deepcopy(sample['request']), json.loads(sample['saved'])
             for record in (body, response):
@@ -26,7 +35,16 @@ def cases():
             decision, = body['input']
             first = dict(decision, id='decision', request_id=prior['approval_request_id'], reason='original')
             decision['reason'] = 'readback'
-            if name == 'projection':
+            if review:
+                tool_failure(prior, 'A')
+                tool_failure(call, 'B' if name.endswith('-changed') else 'A')
+                if name == 'null-output':
+                    prior['output'] = None
+                else:
+                    del prior['error' if name.startswith('output') else 'output']
+                    if name == 'legacy-error':
+                        prior['error'] = json.dumps(prior['error'])
+            elif name == 'projection':
                 del prior['output' if approval else 'error']
             elif name == 'legacy':
                 prior['error'] = json.dumps(prior['error'])

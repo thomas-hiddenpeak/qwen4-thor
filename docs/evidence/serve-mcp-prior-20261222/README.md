@@ -34,6 +34,19 @@
 首次单元反例重复了历史条目 ID，先触发原有的本地历史校验。改用两个 ID 指向同一审批后，
 Python 30 项和 Node 46 项定向用例通过，覆盖流中途修改输入、部分参数及不触发额外查回。
 
+## 失败结果的单字段投影
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1262#pullrequestreview-6449340988)发现
+[首版](initial-readback.json)把工具报错中的 `output` 和 `error` 当成一组比对。
+历史只显示输出时可能漏掉修改，只显示列表型错误时可能拒绝同一结果。
+修订包分别记录两个字段的摘要。缺失字段不约束查回，明确的 null 仍需比对，旧式 JSON 错误先解析。
+实际查回的完整回执仍须满足输出与错误内容一致等原有要求。
+
+两端补充投影单元，Python 31 项、Node 47 项通过。按批准路径另造六类工具报错。
+[首版 360 次](initial.json.gz)误收 60 次，误拒 120 次，另 180 次判断正确。
+[修订版](revised.json.gz)接受 180 次相同结果，拒绝 180 次冲突，冲突流式位置仍为 0 或 5。
+原矩阵按修订包全部复核，1,320 次观测与首版逐字节一致。
+
 ## 复核方式
 
 在对应提交的仓库根执行 `python3 -IB docs/evidence/serve-mcp-prior-20261222/verify.py`。
@@ -42,3 +55,4 @@ Python 30 项和 Node 46 项定向用例通过，覆盖流中途修改输入、�
 `new-q4t-chat-responses-handoff.tar.gz`，在其下分别解包至 `old/` 和 `new/`。
 [采集器](collect.py)依次传入 SDK 路径表、独立目录、`old` 或 `new`、新结果文件。
 SDK 表按 `python-版本` 和 `node-版本` 保存本机解释器或模块目录。
+投影对照将阶段改为 `initial` 或 `revised`，分别以首审提交 `73b06b475` 或修订包作为独立目录内的 `new` 包。
