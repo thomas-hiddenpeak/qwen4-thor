@@ -1,0 +1,66 @@
+{
+  "row": {
+    "name": "unknown:previous:ordinary",
+    "beta": false,
+    "request": {
+      "input": [
+        {
+          "role": "user",
+          "content": "Read docs/STATUS.md"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "name": "lookup",
+          "output_schema": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "z": {
+                "type": "integer"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "description": false
+          }
+        }
+      ],
+      "model": "qwen3.8-flash-next",
+      "previous_response_id": "resp_earlier"
+    },
+    "resolved": [
+      {
+        "type": "additional_tools",
+        "role": "developer",
+        "tools": [
+          {
+            "type": "function",
+            "name": "lookup",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer"
+                }
+              }
+            },
+            "output_schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": "Read docs/STATUS.md"
+      }
+    ]
+  },
+  "returncode": 3,
+  "error": "unknown:previous:ordinary tools[0].parameters.description annotation must be string\n"
+}

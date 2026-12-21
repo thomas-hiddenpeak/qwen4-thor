@@ -264,22 +264,11 @@ function checkToolPolicy(resource, id, policy) {
     }
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
-    for (const [i, [actual, tool, target]] of returned.entries()) {
-      const [expected, options, implicit, bound] = clientTools[i];
-      if (actual !== expected || (bound != null && target !== bound)) {
+    for (const [i, [actual, target]] of returned.entries()) {
+      const [expected, bound] = clientTools[i];
+      if (!matchesProjection(actual, expected, native) || (bound != null && target !== bound)) {
         throw new ResponseStreamProtocolError(reason, id);
       }
-      let pin = discoveryPin(tool, id);
-      if (tool.type === 'function') {
-        if (native && (typeof tool.strict !== 'boolean' || !object(tool.parameters))) {
-          throw new ResponseStreamProtocolError(reason, id);
-        }
-        if (implicit && tool.strict === true && !options.has(pin) && tool.parameters != null) {
-          const ordered = structuredClone(tool.parameters);
-          if (searchDefaults(ordered, 0, null, 'verify')) pin = toolDigest([true, ordered, tool.output_schema], id);
-        }
-      }
-      if (!options.has(pin)) throw new ResponseStreamProtocolError(reason, id);
     }
   }
 }
@@ -2573,21 +2562,41 @@ function discoveryPin(tool, id) {
   return toolDigest([strict, parameters, output_schema], id);
 }
 
-function discoveryOptions(tool, id, echo = null) {
-  const options = new Map([[discoveryPin(tool, id), null]]);
-  if (tool.type !== 'function') return options;
-  const { strict, parameters, output_schema } = tool;
-  const pin = (flag, schema) => toolDigest([flag, schema, output_schema], id);
-  const params = parameters ?? { type: 'object', properties: {}, additionalProperties: false };
-  if (parameters == null) options.set(pin(strict, params), null);
-  if (strict == null) {
-    // Keep the original binding on advisory fallback. Only apply stricter
-    // parameters computed locally, never a schema copied from a search event.
-    options.set(pin(false, params), null);
-    const normalized = structuredClone(params);
-    if (searchDefaults(normalized, 0, null, echo)) options.set(pin(true, normalized), normalized);
+function submittedProjection(tool, id, identity, binding) {
+  // Compute the public contract from the original request only.
+  const raw = discoveryPin(tool, id);
+  if (tool.type !== 'function') return { identity, effective: raw, implicit: false, slim: [] };
+  binding ??= argumentBinding(tool, id);
+  const implicit = tool.strict == null && binding.strict;
+  let { schema } = binding;
+  if (implicit) {
+    // Only the generated required lists are order independent.
+    schema = structuredClone(schema);
+    searchDefaults(schema, 0, null, 'derive');
   }
-  return options;
+  const effective = toolDigest([binding.strict, schema, tool.output_schema], id);
+  const slim = [raw];
+  if (tool.parameters == null && tool.strict == null) {
+    const empty = { type: 'object', properties: {}, additionalProperties: false };
+    slim.push(toolDigest([null, empty, tool.output_schema], id));
+  }
+  return { identity, effective, implicit, slim };
+}
+
+function returnedProjection(tool, id, identity) {
+  const exact = discoveryPin(tool, id);
+  let ordered = null;
+  if (tool.type === 'function' && tool.strict === true && tool.parameters != null) {
+    const schema = structuredClone(tool.parameters);
+    if (searchDefaults(schema, 0, null, 'verify')) ordered = toolDigest([true, schema, tool.output_schema], id);
+  }
+  return { identity, exact, ordered };
+}
+
+function matchesProjection(actual, expected, native) {
+  return actual.identity === expected.identity && (actual.exact === expected.effective ||
+    (expected.implicit && actual.ordered === expected.effective) ||
+    (!native && expected.slim.includes(actual.exact)));
 }
 
 function mcpTargetPin(tool, id, echo) {
@@ -2637,22 +2646,24 @@ function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, e
       }
       const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') };
-      if (clientTools) {
-        // Only the submitted declaration supplies the permitted schemas.
+      if (clientTools || discovered || (deferredRows && row.deferred)) {
         if (Object.hasOwn(tool, 'async_') || tool.async === null || tool.defer_loading === null) {
           throw new ResponseStreamProtocolError('Invalid client tool flag', id);
         }
         const groupText = grouped ? group.description ?? null : null;
-        const target = type === 'mcp' ? mcpTargetPin(tool, id, echo) : null;
+        const target = type === 'mcp' ? mcpTargetPin(tool, id, echo || discovered) : null;
         const description = type === 'mcp' ? tool.server_description : tool.description;
         const identity = toolDigest([row, groupText, description ?? null], id);
-        if (echo) clientTools.push([identity, tool, target]);
-        else clientTools.push([identity, new Set(discoveryOptions(tool, id, 'derive').keys()), tool.strict == null, target]);
+        const projection = echo || discovered ? returnedProjection(tool, id, identity) :
+          submittedProjection(tool, id, identity, schemas?.get(slot(row)));
+        if (clientTools) clientTools.push([projection, target]);
+        if (deferredRows && row.deferred) deferredRows.push([row, projection, target]);
+        if (discovered) {
+          rows.push([row, projection, target]);
+          continue;
+        }
       }
-      const binding = type === 'mcp' && (discovered || (deferredRows && row.deferred)) ?
-        mcpTargetPin(tool, id, discovered) : null;
-      if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id), binding]);
-      rows.push(discovered ? [row, discoveryPin(tool, id), binding] : row);
+      rows.push(row);
     }
   }
   return rows;
@@ -3437,7 +3448,8 @@ class Catalog {
     const input = toolInputs(request, toolHistory, id);
     this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
-    this.closed = (request.tools == null || Array.isArray(request.tools)) &&
+    const visibleTools = request.tools == null || Array.isArray(request.tools);
+    this.closed = visibleTools &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
     this.shells = shellHistory(input, !this.closed, id);
     this.shellEnv = null;
@@ -3500,6 +3512,10 @@ class Catalog {
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
     if (Array.isArray(input)) this.history(input, id);
+    // Trusted inherited items cover the client directory, not the server's
+    // private program, shell or MCP state.
+    this.clientCatalogComplete = this.closed ||
+      (visibleTools && this.knownPrefix && Boolean(toolHistory?.inherited));
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
@@ -3762,7 +3778,7 @@ class Catalog {
   }
   search(row, id, openCancel = false, native = false) {
     const { type, execution, status, payload } = row;
-    if (this.blocked || ((this.closed || this.execution) && this.execution !== execution)) {
+    if (this.blocked || ((this.clientCatalogComplete || this.execution) && this.execution !== execution)) {
       throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
     }
     if (type === 'tool_search_call') {
@@ -3792,22 +3808,20 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unpaired tool search output', id);
     }
     const paths = this.pending.shift();
-    if (this.closed || this.deferred.length || this.execution) {
+    if (this.clientCatalogComplete || this.deferred.length || this.execution) {
       const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
         (t.namespace && paths.includes(t.namespace + '.' + t.name)));
       if (payload.length !== expected.length) {
         throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
       }
-      const schemas = new Map(this.originalSchemas);
+      const schemas = this.originalSchemas;
       for (const [index, [row, pin, target]] of payload.entries()) {
         const [wanted, allowed, bound] = expected[index];
         // Slim public projections can omit the private endpoint.
-        if (!isDeepStrictEqual(row, wanted) || !allowed.has(pin) ||
+        if (!isDeepStrictEqual(row, wanted) || !matchesProjection(pin, allowed, native) ||
             (bound != null && (native || target != null) && target !== bound)) {
           throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
         }
-        const schema = allowed.get(pin);
-        if (schema) schemas.set(slot(wanted), { ...schemas.get(slot(wanted)), schema, advisory: false });
       }
       for (const [t] of expected) {
         // A program from the same parallel batch still uses the pre-search
@@ -3857,7 +3871,7 @@ class Catalog {
     const key = slot({ name, namespace });
     const binding = this.schemas.get(key);
     // CallsContract also checks explicitly advisory program tools.
-    if ((!this.closed && !this.loaded.has(key)) || !binding) return;
+    if ((!this.clientCatalogComplete && !this.loaded.has(key)) || !binding) return;
     if (owner !== 'program' && binding.advisory) {
       if (!this.resultSlots.has(key)) return;
       if (!this.constrained && !this.strictPeer()) {
@@ -3908,7 +3922,7 @@ function callSelection(catalog, choice) {
   }
   function resolve([type, target], candidate) {
     const members = catalog.active.filter(t => t.type === type && catalog.loaded.has(slot(t)));
-    if (!catalog.closed && !catalog.loaded.has(slot(candidate))) members.push(candidate);
+    if (!catalog.clientCatalogComplete && !catalog.loaded.has(slot(candidate))) members.push(candidate);
     // Use the server's global, qualified and unique bare name order.
     for (const match of [t => t.namespace == null && t.name === target,
       t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
@@ -3922,7 +3936,7 @@ function callSelection(catalog, choice) {
     // A resumed program has a sealed catalog from its original turn.
     if (owner === 'program' && catalog.priorPrograms.has(parent)) return parents.has(parent);
     let candidate = { type: family, name, namespace };
-    if (catalog.closed || catalog.loaded.has(slot({ name, namespace }))) {
+    if (catalog.clientCatalogComplete || catalog.loaded.has(slot({ name, namespace }))) {
       const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;
       if (owner === 'program') {

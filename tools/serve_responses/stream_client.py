@@ -508,19 +508,8 @@ def _check_client_tool_echo(resource, rid, client_tools, searches, native):
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
-        for (actual, tool, target), (expected, options, implicit, bound) in zip(returned, client_tools):
-            if actual != expected or (bound is not None and target != bound):
-                raise ResponseStreamProtocolError(reason, rid)
-            pin = _discovery_pin(tool, rid)
-            if _field(tool, 'type') == 'function':
-                strict, params = _field(tool, 'strict'), _field(tool, 'parameters')
-                if native and (type(strict) is not bool or not isinstance(params, Mapping)):
-                    raise ResponseStreamProtocolError(reason, rid)
-                if implicit and strict is True and pin not in options and params is not None:
-                    ordered = deepcopy(dict(params))
-                    if _search_defaults(ordered, echo='verify'):
-                        pin = _function_pin(True, ordered, _field(tool, 'output_schema'), rid)
-            if pin not in options:
+        for (actual, target), (expected, bound) in zip(returned, client_tools):
+            if not _matches_projection(actual, expected, native) or (bound is not None and target != bound):
                 raise ResponseStreamProtocolError(reason, rid)
 
 
@@ -3037,27 +3026,44 @@ def _discovery_pin(tool, rid):
     return _function_pin(strict, params, output, rid)
 
 
-def _discovery_options(tool, rid, *, echo=None):
-    """Bind every permitted projection to parameters derived locally."""
-    options = {_discovery_pin(tool, rid): None}
+def _submitted_projection(tool, rid, identity, binding):
+    """Compute the public contract from the original request only."""
+    raw = _discovery_pin(tool, rid)
     if _field(tool, 'type') != 'function':
-        return options
-    strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
+        return identity, raw, False, ()
+    strict, output = _field(tool, 'strict'), _field(tool, 'output_schema')
+    binding = binding or _argument_binding(tool, rid)
+    implicit = strict is None and binding.strict
+    schema = binding.schema
+    if implicit:
+        # Only the generated required lists are order independent.
+        schema = deepcopy(schema)
+        _search_defaults(schema, echo='derive')
+    effective = _function_pin(binding.strict, schema, output, rid)
+    slim = [raw]
+    if _field(tool, 'parameters') is None and strict is None:
+        empty = dict(type='object', properties={}, additionalProperties=False)
+        slim.append(_function_pin(None, empty, output, rid))
+    return identity, effective, implicit, tuple(slim)
 
-    def pin(flag, schema):
-        return _function_pin(flag, schema, output, rid)
 
-    if params is None:
-        params = dict(type='object', properties={}, additionalProperties=False)
-        options[pin(strict, params)] = None
-    if strict is None:
-        # An advisory fallback keeps the original binding. If the server
-        # selected strict defaults, enforce the same locally derived fields.
-        options[pin(False, params)] = None
-        normalized = deepcopy(dict(params))
-        if _search_defaults(normalized, echo=echo):
-            options[pin(True, normalized)] = normalized
-    return options
+def _returned_projection(tool, rid, identity):
+    """Keep only public digests, including a verified implicit-order variant."""
+    exact = _discovery_pin(tool, rid)
+    ordered = None
+    params = _field(tool, 'parameters')
+    if _field(tool, 'type') == 'function' and _field(tool, 'strict') is True and params is not None:
+        schema = _schema_numbers(params, rid)
+        if _search_defaults(schema, echo='verify'):
+            ordered = _function_pin(True, schema, _field(tool, 'output_schema'), rid)
+    return identity, exact, ordered
+
+
+def _matches_projection(actual, expected, native):
+    identity, exact, ordered = actual
+    original, effective, implicit, slim = expected
+    return identity == original and (exact == effective or (implicit and ordered == effective)
+                                     or (not native and exact in slim))
 
 
 def _mcp_target_pin(tool, rid, echo):
@@ -3116,27 +3122,25 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                 schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
-            if client_tools is not None:
-                # Keep just the public declaration and locally derived pins.
-                # An echo can confirm a contract, never install a schema.
+            if client_tools is not None or discovered or (deferred_rows is not None and deferred):
                 if (_call_async(tool, response_id) is None or
                         (_progress_has(tool, 'defer_loading') and deferred is None)):
                     raise ResponseStreamProtocolError('Invalid client tool flag', response_id)
                 group_text = _field(group, 'description') if namespace else None
-                target = _mcp_target_pin(tool, response_id, echo) if family == 'mcp' else None
                 description = _field(tool, 'server_description' if family == 'mcp' else 'description')
-                identity = _tool_digest([row, group_text, description], response_id)
-                if echo:
-                    client_tools.append((identity, tool, target))
+                identity = _tool_digest([row, group_text, description], response_id).hex()
+                target = (_mcp_target_pin(tool, response_id, echo or discovered)
+                          if family == 'mcp' else None)
+                if echo or discovered:
+                    projection = _returned_projection(tool, response_id, identity)
                 else:
-                    options = _discovery_options(tool, response_id, echo='derive')
-                    client_tools.append((identity, frozenset(options), _field(tool, 'strict') is None, target))
-            binding = None
-            if family == 'mcp' and (discovered or deferred_rows is not None and deferred):
-                binding = _mcp_target_pin(tool, response_id, discovered)
-            if deferred_rows is not None and deferred:
-                deferred_rows.append((row, _discovery_options(tool, response_id), binding))
-            rows.append((row, _discovery_pin(tool, response_id), binding) if discovered else row)
+                    binding = schemas.get((name, space)) if schemas is not None else None
+                    projection = _submitted_projection(tool, response_id, identity, binding)
+                if client_tools is not None:
+                    client_tools.append((projection, target))
+                if deferred_rows is not None and deferred:
+                    deferred_rows.append((row, projection, target))
+            rows.append((row, projection, target) if discovered else row)
     return tuple(rows)
 
 
@@ -4122,7 +4126,8 @@ class _Catalog:
         inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners = _historical_owners(inputs)
         tools = request.get('tools')
-        self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
+        visible_tools = tools is None or isinstance(tools, (tuple, list))
+        self.closed = visible_tools and all(
             request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
         self.shells = _ShellHistory(inputs, not self.closed, response_id)
         self.shell_env = None
@@ -4201,6 +4206,10 @@ class _Catalog:
         self.max_calls = min(64, limit) if limit is not None else 64
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
+        # A matched inherited snapshot can close the client directory without
+        # proving the server's private program, shell or MCP state.
+        self.client_catalog_complete = self.closed or (
+            visible_tools and self.known_prefix and tool_history is not None and 'inherited' in tool_history)
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
@@ -4470,7 +4479,7 @@ class _Catalog:
 
     def search(self, row, rid, *, open_cancel=False, native=False):
         kind, _, execution, _, status, payload = row
-        if self.blocked or ((self.closed or self.execution) and self.execution != execution):
+        if self.blocked or ((self.client_catalog_complete or self.execution) and self.execution != execution):
             raise ResponseStreamProtocolError('Unexpected tool search execution', rid)
         if kind == 'tool_search_call':
             # Cancel can preserve the unopened argument object. A closed
@@ -4498,20 +4507,17 @@ class _Catalog:
         if execution != 'server' or status != 'completed' or not self.pending:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
-        if self.closed or self.deferred or self.execution:
+        if self.client_catalog_complete or self.deferred or self.execution:
             expected = [(r, pins, target) for r, pins, target in self.deferred if
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
             if len(payload) != len(expected):
                 raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
-            schemas = self.original_schemas.copy()
+            schemas = self.original_schemas
             for (actual, pin, target), (wanted, allowed, bound) in zip(payload, expected):
                 # A slim public projection can omit a private endpoint.
-                if (actual != wanted or pin not in allowed or
+                if (actual != wanted or not _matches_projection(pin, allowed, native) or
                         (bound is not None and (native or target is not None) and target != bound)):
                     raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
-                if allowed[pin] is not None:
-                    key = wanted[1:3]
-                    schemas[key] = schemas[key]._replace(schema=allowed[pin], advisory=False)
             for wanted, _, _ in expected:
                 # In one parallel batch search results are published before
                 # program creation, but the program uses the pre-search tools.
@@ -4560,7 +4566,7 @@ class _Catalog:
         # A prior program retains its own sealed declarations.
         if owner == 'program' and parent in self.prior_programs:
             return
-        if self.closed or (name, space) in self.loaded:
+        if self.client_catalog_complete or (name, space) in self.loaded:
             binding = self.schemas.get((name, space))
             # CallsContract also checks explicitly advisory program tools.
             if binding is None:
@@ -4620,7 +4626,7 @@ def _call_selection(catalog, choice):
                    if t == family and (n, ns) in catalog.loaded]
         # Hidden history can add the candidate, but cannot erase a visible
         # global match or resolve an ambiguous unqualified name.
-        if not catalog.closed and candidate not in members:
+        if not catalog.client_catalog_complete and candidate not in members:
             members.append(candidate)
         for matches in ([(n, ns) for n, ns in members if ns is None and n == target],
                         [(n, ns) for n, ns in members if ns and ns + '.' + n == target],
@@ -4635,7 +4641,7 @@ def _call_selection(catalog, choice):
         # A resumed program has a sealed catalog from its original turn.
         if owner == 'program' and parent in catalog.prior_programs:
             return parent in parents
-        if catalog.closed or (name, space) in catalog.loaded:
+        if catalog.client_catalog_complete or (name, space) in catalog.loaded:
             matches = [row for row in catalog.active if row[:3] == (family, name, space)]
             if len(matches) != 1:
                 return False

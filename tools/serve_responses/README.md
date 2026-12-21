@@ -628,10 +628,12 @@ They do not authorize new tools. Preserve the submitted JSON and the
 last verified cursor on failure. New program children still use the declared
 parameters. A resumed program can have its own
 sealed schema. With opaque history or missing declarations the readers can
-only check the visible contract. For server discovery with omitted strictness,
-they check the returned parameters against the original schema and its
-permitted native defaults. A matching strict result activates locally
-derived required fields and object bounds.
+only check the visible contract. The [public tool list](../../docs/evidence/serve-inherited-tool-projection-20261221/README.md)
+reflects the initial request even if trusted history later replaces a tool.
+Arguments and results follow the active local declaration. An omitted
+strict flag has one effective value on a native reply. The reader verifies
+it on the initial catalog and server discovery. Only implicitly generated
+required lists may be reordered. A reply cannot grant execution rights.
 
 Keep the submitted declarations when resuming a stream. Even on failure,
 truncation or cancellation, a completed server search needs its own result

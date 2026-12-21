@@ -1617,6 +1617,40 @@ class PromptBindingTests(unittest.TestCase):
                 response_client_calls(invalid, request=request)
         self.assertEqual(original, tool)
 
+    def test_implicit_initial_declaration_stays_bound_after_replacement(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        original = deepcopy(reply['tools'][0])
+        del original['strict']
+        request = dict(prompt=reply['prompt'], tools=[original])
+        self.assertEqual(response_client_calls(reply, request=request), reply['output'])
+        for frame in frames:
+            if 'response' in frame:
+                frame['response']['tools'][0]['strict'] = False
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+            read_response_terminal(frames, request=request, cursor=cursor)
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (None, False))
+
+        # Restore the initial echo, then install a different same-name function
+        # through a trusted prior response. Only its result can be submitted.
+        reply['tools'][0]['strict'] = True
+        reply.update(previous_response_id='resp_prior', prompt=None)
+        prior = dict(original, parameters=dict(type='object', properties=dict(n=dict(type='integer'))),
+                     output_schema=dict(type='integer'))
+        history = dict(inherited=dict(previous_response_id='resp_prior', items=[
+            dict(type='additional_tools', role='developer', tools=[prior])]))
+        request = dict(previous_response_id='resp_prior', input='read', tools=[original])
+        call, = reply['output']
+        call['arguments'] = '{"n":7}'
+        opts = dict(request=request, tool_history=history, response_id=reply['id'])
+        self.assertEqual(response_tool_outputs(reply, {call['call_id']:'794'}, **opts)[0]['output'], '794')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'result differs'):
+            response_tool_outputs(reply, {call['call_id']:'"other"'}, **opts)
+        reply['tools'][0]['strict'] = False
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+            response_tool_outputs(reply, {call['call_id']:'794'}, **opts)
+
     def test_reordered_request_only_changes_implicit_required_order(self):
         frames = self.frames()
         final = frames[-1]['response']
@@ -4022,6 +4056,32 @@ class ResponseCallTests(unittest.TestCase):
                 self.assertIs(read_response_terminal(frames, request=request), response)
         self.assertEqual(response_client_calls(response, request=request), [self.call])
 
+    def test_trusted_prefix_limits_calls_before_claim_or_stream_commit(self):
+        tool = dict(self.request['tools'][0], defer_loading=True)
+        for key in ('previous_response_id', 'conversation'):
+            request = dict(input='read', tools=[tool, dict(type='tool_search')], **{key:'old'})
+            response = dict(self.response, **{key:dict(id='old') if key == 'conversation' else 'old'})
+            history = dict(inherited={key:'old', 'items':[]})
+            options = dict(request=request, tool_history=history)
+            # Without the snapshot the same call may have been activated earlier.
+            self.assertEqual(response_client_calls(response, request=request), [self.call])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool call conflicts'):
+                response_client_calls(response, **options)
+            cursor = ResponseStreamCursor()
+            frames = [*self.events[:-1], dict(self.events[-1], response=response)]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool call conflicts'):
+                read_response_terminal(frames, cursor=cursor, **options)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+            raw = dict(type='custom_tool_call', name='raw', id='ct_a', call_id='raw_a',
+                       status='completed', input='read')
+            custom = dict(response, output=[raw])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool call conflicts'):
+                response_client_calls(custom, **options)
+            history['inherited']['items'].append(dict(type='additional_tools', role='developer',
+                tools=[self.request['tools'][0], dict(type='custom', name='raw')]))
+            self.assertEqual(response_client_calls(response, **options), [self.call])
+            self.assertEqual(response_client_calls(custom, **options), [raw])
+
     def test_inherited_options_only_tighten_known_function_parameters(self):
         fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
         prompt = dict(id='pmpt_a', version='1')
@@ -4986,6 +5046,20 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
                 changed = deepcopy(self.response)
                 changed['output'][1]['tools'][0][key] = value
                 read_response_resource(changed, request=self.request)
+
+    def test_discovery_matches_only_the_effective_implicit_schema(self):
+        params = dict(type='object', properties=dict(z=dict(type='integer'), a=dict(type='integer')))
+        self.request['tools'][1].update(parameters=params, description='lookup')
+        self.tool.update(strict=True, description='lookup', parameters=dict(
+            params, required=['a', 'z'], additionalProperties=False))
+        self.lookup['arguments'] = '{"a":1,"z":2}'
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.lookup])
+        for patch in (dict(description='other'), dict(strict=False, parameters=params),
+                      dict(parameters=dict(self.tool['parameters'], required=['a', 'a']))):
+            bad = dict(self.result, tools=[dict(self.tool, **patch)])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+                response_client_calls(dict(self.response, output=[self.call, bad, self.lookup]), request=self.request)
+        self.assertNotIn('required', params)
 
     def test_search_default_empty_arguments_and_custom_grammar(self):
         self.tool.update(strict=True, parameters=dict(type='object', properties={},

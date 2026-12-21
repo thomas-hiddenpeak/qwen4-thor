@@ -3215,6 +3215,30 @@ test('file search can relax only after observed completion', async () => {
   assert.deepEqual(responseClientCalls(response, { request }), [call]);
 });
 
+test('trusted prefix limits calls before claim or stream commit', async () => {
+  for (const key of ['previous_response_id', 'conversation']) {
+    const { request, response, call, events } = callFixture();
+    const tool = { ...request.tools[0], defer_loading: true };
+    response[key] = key === 'conversation' ? { id: 'old' } : 'old';
+    const body = { input: 'read', tools: [tool, { type: 'tool_search' }], [key]: 'old' };
+    const inherited = { [key]: 'old', items: [] };
+    const options = { request: body, toolHistory: { inherited } };
+    assert.deepEqual(responseClientCalls(response, { request: body }), [call]);
+    assert.throws(() => responseClientCalls(response, options), /Tool call conflicts/);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { ...options, cursor }), /Tool call conflicts/);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [0, false]);
+    const raw = { type: 'custom_tool_call', name: 'raw', id: 'ct_a', call_id: 'raw_a',
+      status: 'completed', input: 'read' };
+    const custom = { ...response, output: [raw] };
+    assert.throws(() => responseClientCalls(custom, options), /Tool call conflicts/);
+    inherited.items.push({ type: 'additional_tools', role: 'developer',
+      tools: [request.tools[0], { type: 'custom', name: 'raw' }] });
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    assert.deepEqual(responseClientCalls(custom, options), [raw]);
+  }
+});
+
 test('inherited options only tighten known function parameters', () => {
   const { response, call } = callFixture();
   const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };
@@ -4885,6 +4909,23 @@ test('interrupted search binds both snapshots and allows an open cancel', async 
   ]) await assert.rejects(read(events, resource), ResponseStreamProtocolError);
 });
 
+test('discovery matches only the effective implicit schema', () => {
+  const { request, call, result, tool, lookup, response } = discoveryFixture();
+  const params = { type: 'object', properties: { z: { type: 'integer' }, a: { type: 'integer' } } };
+  Object.assign(request.tools[1], { parameters: params, description: 'lookup' });
+  Object.assign(tool, { strict: true, description: 'lookup',
+    parameters: { ...params, required: ['a', 'z'], additionalProperties: false } });
+  lookup.arguments = '{"a":1,"z":2}';
+  assert.deepEqual(responseClientCalls(response, { request }), [lookup]);
+  for (const edit of [{ description: 'other' }, { strict: false, parameters: params },
+    { parameters: { ...tool.parameters, required: ['a', 'a'] } }]) {
+    const bad = { ...result, tools: [{ ...tool, ...edit }] };
+    assert.throws(() => responseClientCalls({ ...response, output: [call, bad, lookup] }, { request }),
+      /Discovery differs/);
+  }
+  assert.ok(!Object.hasOwn(params, 'required'));
+});
+
 test('deferred MCP requires activation before listing or approval', () => {
   const { request, call, result, response } = discoveryFixture();
   const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 't' };
@@ -6260,6 +6301,34 @@ test('reloading a request can reorder properties only for implicitly generated r
     const reply = { ...final, tools: [...final.tools, missing] };
     assert.throws(() => responseClientCalls(reply, { request: explicit }), /client tool declaration/);
   }
+});
+
+test('implicit initial declaration stays bound after replacement', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const original = structuredClone(reply.tools[0]);
+  delete original.strict;
+  let request = { prompt: reply.prompt, tools: [original] };
+  assert.deepEqual(responseClientCalls(reply, { request }), reply.output);
+  for (const frame of frames) if (frame.response) frame.response.tools[0].strict = false;
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /client tool declaration/);
+  assert.deepEqual([cursor.sequence_number, cursor.terminal], [null, false]);
+
+  reply.tools[0].strict = true;
+  Object.assign(reply, { previous_response_id: 'resp_prior', prompt: null });
+  const prior = { ...original, parameters: { type: 'object', properties: { n: { type: 'integer' } } },
+    output_schema: { type: 'integer' } };
+  const toolHistory = { inherited: { previous_response_id: 'resp_prior',
+    items: [{ type: 'additional_tools', role: 'developer', tools: [prior] }] } };
+  request = { previous_response_id: 'resp_prior', input: 'read', tools: [original] };
+  const [call] = reply.output;
+  call.arguments = '{"n":7}';
+  const options = { request, toolHistory, responseId: reply.id };
+  const fill = value => responseToolOutputs(reply, new Map([[call.call_id, value]]), options);
+  assert.equal(fill('794')[0].output, '794');
+  assert.throws(() => fill('"other"'), /result differs/);
+  reply.tools[0].strict = false;
+  assert.throws(() => fill('794'), /client tool declaration/);
 });
 
 test('nested implicit defaults retain literal arrays and mixed custom tool declarations', () => {
