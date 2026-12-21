@@ -38,6 +38,28 @@ def verify():
             assert sum(flags[k] for k in expected if not expected[k]) == count, channel
         print(filename, len(rows), "requests,", len(channels), "surfaces,", count, "false accepts each")
 
+    rows = list(runpy.run_path(str(HERE / "review_cases.py"))["cases"]())
+    expected = {name: ok for name, ok, _ in rows}
+    assert len(rows) == len(expected) == 24 and sum(expected.values()) == 12
+    assert read("review-inputs.jsonl").splitlines() == [
+        json.dumps(obj, separators=(",", ":")) for _, _, obj in rows]
+    plans = read("review-ready.txt").splitlines()
+    assert len(plans) == len(rows)*4
+    for i, (name, ok, _) in enumerate(rows):
+        group = plans[4*i:4*i+4]
+        assert len(set(group)) == 1
+        if name in ("memory/direct/null", "memory/update/null"):
+            assert ok and group[0].startswith("invalid_request ") and ".container.memory_limit " in group[0]
+        else:
+            assert (group[0] == "OK") == ok, name
+    for filename in ("before", "after"):
+        result = json.loads(read("review-" + filename + ".json"))
+        assert set(result) == channels
+        for flags in result.values():
+            assert flags == {k: (ok or (filename == "before" and not k.startswith("memory/")))
+                             for k, ok in expected.items()}
+    print("review: 8 false accepts fixed per surface, 2 native null rejections retained for #1175")
+
 
 if __name__ == "__main__":
     verify()

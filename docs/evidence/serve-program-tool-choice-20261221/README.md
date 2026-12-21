@@ -10,6 +10,12 @@
 
 [原生记录](ready.txt.gz)对照[准备检查](../serve-public-tool-choice-20261221/probe.cpp)和[链接摘要](../serve-public-tool-choice-20261221/preparation-link.json)。程序 SHA-256 为 `06b82d8a99d16c8ddfb2ebb5e9c81e010b8fae23719e8b2c293812b5faa907cf`。每个输入按普通创建、普通计数、beta 创建、beta 计数依次运行共享准备与输出约束，包含 6 个只能在最终输出约束中发现的错误。没有请求路由、模型、容器、工具或设备操作。未核实外部资源和 token 数。未提供的父响应由服务解析。解释器使用自动选择或禁用选择时的无效调用方，以及搜索内部名称的服务端检查留在 [#1175](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1175)。
 
+## 独立审查补验
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1177#pullrequestreview-6438535072)复现了 MCP 与程序工具并存时的名称误放行。新增 [24 例](review_cases.py)和[原始请求](review-inputs.jsonl.gz)，其中 12 例携带内联 MCP 目录，未向服务器发请求。另 12 例核对自动容器内存配置。[首版](review-before.json.gz)每个预检入口误放行 8 个公开选择，包含误用 MCP 名称和搜索内部名。[修订](review-after.json.gz)后 24 例均符合预期。未知的 MCP 工具数量仍可能满足必选条件，解析已知公开名时只看实际声明。
+
+[原生结果](review-ready.txt.gz)还有两例与固定 SDK 不同。Node 7.47.0 的 `resources/responses/responses.d.ts` 中两处 `CodeInterpreterToolAuto.memory_limit` 均允许显式空值。预检保留此用法。直接和历史更新在原生转换时却按普通建容器规则拒绝，原记录留给 [#1175](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1175) 修复与重放。省略和明确的有效配置不受影响。
+
 ## 离线复查
 
 在仓库根目录检查留档。后两行使用项目合同测试所需的 Python 环境。
@@ -18,4 +24,5 @@
 d=docs/evidence/serve-program-tool-choice-20261221
 python3 -IB "$d/verify.py"
 python3 -IB "$d/replay.py" | cmp - <(gzip -dc "$d/after.json.gz")
+python3 -IB "$d/replay.py" --review | cmp - <(gzip -dc "$d/review-after.json.gz")
 ```

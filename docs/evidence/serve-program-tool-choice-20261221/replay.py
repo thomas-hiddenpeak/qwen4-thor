@@ -27,7 +27,8 @@ def validators():
 
 if __name__ == "__main__":
     assert __debug__
-    samples = list(runpy.run_path(str(HERE / "cases.py"))["cases"]())
+    sample = "review_cases.py" if sys.argv[1:] == ["--review"] else "cases.py"
+    samples = list(runpy.run_path(str(HERE / sample))["cases"]())
     checks = {}
     for channel, check in validators():
         results = {}

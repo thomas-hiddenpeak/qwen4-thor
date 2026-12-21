@@ -38444,6 +38444,9 @@
           "native_preparation_modes": 4,
           "preflight_surfaces": 10,
           "corrected_false_acceptances": 32,
+          "review_inputs": 24,
+          "review_false_acceptances_fixed": 8,
+          "review_native_nullable_memory_rejections": 2,
           "installed": false,
           "whole_task_complete": false
         },

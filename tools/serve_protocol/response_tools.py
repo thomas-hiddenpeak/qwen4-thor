@@ -160,9 +160,10 @@ def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
         spellings.add(spelling)
         if not resolved:
             continue
+        # A hosted tool may satisfy "required", but its private bindings
+        # cannot supply a public function or custom name. Hidden history
+        # was handled above before attempting any lookup.
         target = _resolve(ref, active)
-        if target is None and not complete and not name.startswith(("q4t_builtin_", "q4t_ns_")):
-            continue  # The server may have additional bindings.
         if target is None or target in seen:
             yield ValidationError("unknown, ambiguous or repeated tool", path=path + ["name"])
             return

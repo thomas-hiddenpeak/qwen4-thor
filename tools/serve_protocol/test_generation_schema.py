@@ -1335,6 +1335,27 @@ class GenerationSchema(unittest.TestCase):
         self.responses(True, tools=[dict(type="code_interpreter", container="cntr_test"), advisory])
         self.responses(False, tools=[dict(type="programmatic_tool_calling"), advisory])
 
+    def test_mcp_catalog_cannot_supply_public_program_selections(self):
+        server = dict(type="mcp", server_label="project", server_url="https://no-request.invalid/mcp")
+        lookup = dict(type="mcp", server_label="project", name="lookup")
+        local = dict(type="function", name="task")
+        entry = dict(name="lookup", input_schema=dict(
+            type="object", properties={}, additionalProperties=False))
+        history = [dict(type="mcp_list_tools", id="catalog", server_label="project", tools=[entry]),
+                   dict(role="user", content="test")]
+        self.responses(True, input=history, tools=[server], tool_choice="required")
+        for tool in (dict(type="programmatic_tool_calling"),
+                     dict(type="code_interpreter", container={"type": "auto", "memory_limit": None})):
+            ref = dict(type=tool["type"])
+            for item, valid in ((lookup, True), (local, True),
+                                (dict(type="function", name="lookup"), False),
+                                (dict(type="custom", name="missing"), False),
+                                (dict(type="function", name="q4t_file_search_0"), False)):
+                choice = dict(type="allowed_tools", mode="required", tools=[ref, item])
+                self.responses(valid, input=history, tools=[tool, server, local], tool_choice=choice)
+                self.responses(True, previous_response_id="resp_1", tools=[tool, server],
+                               tool_choice=choice)
+
     def test_search_tool_selection_expands_only_the_declared_family(self):
         def allowed(*refs):
             return dict(type="allowed_tools", mode="required", tools=list(refs))
