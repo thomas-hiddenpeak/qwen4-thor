@@ -38380,6 +38380,21 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "history_tool_members": {
+          "level": 1,
+          "issue": 1199,
+          "source_base": "83258fbdd9d0fb19e55877508ed05f35e1a0d4c6",
+          "evidence": "evidence/serve-history-tool-members-20261221/README.md",
+          "receipt": "evidence/serve-history-tool-members-20261221/change-validation.json",
+          "helpers": "evidence/serve-history-tool-members-20261221/helpers.json",
+          "delivery": "full_source",
+          "cases_per_contract": 347,
+          "offline_reads_per_revision": 6246,
+          "accepted": 4374,
+          "corrected_rejections": 1872,
+          "previous_page_reads_unchanged": 4320,
+          "whole_task_complete": false
+        },
         "history_content_parts": {
           "level": 1,
           "issue": 1158,
