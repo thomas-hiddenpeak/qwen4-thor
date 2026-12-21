@@ -3881,14 +3881,9 @@ def _file_limit(tool, rid, *, wire=False):
     # vector search request restricted to SDK-serializable numbers.
     if not wire and type(limit) is Decimal and limit.is_finite() and 1 <= limit <= 50 and int(limit) == limit:
         limit = int(limit)
-    if not wire and type(threshold) is Decimal and threshold.is_finite() and 0 <= threshold <= 1:
-        # Scores use binary64. Compare like with like at an inclusive
-        # threshold such as 0.7, without rounding a different declaration.
-        number = float(threshold)
-        if Decimal(str(number)) == threshold:
-            threshold = number
+    local_floor = not wire and type(threshold) is Decimal and threshold.is_finite()
     if (type(limit) not in (int, float) or not 1 <= limit <= 50 or int(limit) != limit
-            or type(threshold) not in (int, float) or not 0 <= threshold <= 1):
+            or not (local_floor or type(threshold) in (int, float)) or not 0 <= threshold <= 1):
         raise ResponseStreamProtocolError('Invalid file search limits', rid)
     stores = _field(tool, 'vector_store_ids')
     if isinstance(stores, (list, tuple)) and not stores:
@@ -4052,9 +4047,13 @@ def _file_receipt(item, rid, catalog, visible):
             rows.append((file_id, filename, float(score), attrs, hashlib.sha256(body).hexdigest()))
         # The native item carries no declaration index. One whole declaration
         # must explain this page, even if several searches were offered.
-        if catalog.file_limits and not any(
-                len(rows) <= limit and minimum >= threshold and all(matches(row[3]) for row in rows)
-                for limit, threshold, matches in catalog.file_limits):
+        # Compare the SDK's verified score spelling with the original
+        # decimal threshold. A binary float alone can round either side.
+        def explains(limit, threshold, matches):
+            score = Decimal(str(minimum)) if type(threshold) is Decimal else minimum
+            return len(rows) <= limit and score >= threshold and all(matches(row[3]) for row in rows)
+
+        if catalog.file_limits and not any(explains(*slot) for slot in catalog.file_limits):
             invalid()
     return _json_digest([queries, rows], rid, 'file search receipt').hex()
 

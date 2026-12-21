@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`54b768514769`](evidence/serve-search-history-decimals-20261222/README.md) | 旧版无法接收 Node 精确数字对象。按原始页复核高精度筛选与分数阈值，保留精确模式的原签发包。 |
 | [`e4a1adb3accc`](evidence/serve-history-declarations-20261222/README.md) | 按原始历史检查文件检索筛选条件、上限和分数阈值。对照转换前的 JSON 或 SSE 核对命中分数。 |
 | [`3f03cabcbb46`](evidence/serve-sdk-history-numbers-20261222/README.md) | 取回原始动态声明。调用前复核隐式必填项及参数精度，回填前核对结果约束。 |
 | [`404867838b40`](evidence/serve-mcp-prior-20261222/README.md) | 带小数的历史保留原签发包。按原始报文比对 MCP 错误，无法证明数值一致时暂停移交。 |
@@ -1739,8 +1740,9 @@ Python 保留分页助手提供的 `Decimal` 参与属性比较。断流后通�
 或异步对应方法查回。Node 回调直接返回未解析的 SDK 请求对象，避免先调用 `.json()`。
 若 Node 在读取历史时报告 `Inexact file search history constraint`，保留原页与游标。
 当筛选条件为 `rank < 0.70000000000000001` 时，`rank = 0.7` 实际符合条件。
-当前可以用 Python 读取原始记录复核。两端对无法精确还原的分数阈值均停止移交。
-详见[两端回查方式和结果](evidence/serve-search-history-decimals-20261222/README.md)。
+同版 Node 源码分页助手可通过 `exactFileSearch: true` 保留原始数值。需要运行时支持
+`JSON.rawJSON` 和解析时的数字原文。只向同版读取器传递结果，勿先深拷贝、转成字符串或重新解析。
+Python 直接用原有分页助手。详见[精确筛选与回退](evidence/serve-search-history-exact-20261222/README.md)。
 
 Python 标准库客户端遇到重复长度、长度和分块冲突或无效分块边界时会报告 `http.client.HTTPException`。业务应停止派发并按原操作核对结果。[读取边界和旧任务升级](evidence/serve-http-framing-20261216/README.md)
 

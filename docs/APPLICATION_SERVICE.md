@@ -291,6 +291,7 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 即使没有显式指定严格模式，缺少参数的调用也可能被拒绝。回填另按结果声明检查，失败时保留已有执行回执，避免重复执行。
 
 查项目资料时，按[检索前的历史条件和原始分数](SDK_METHOD_COMPATIBILITY.md#文件检索的历史条件和原始分数)检查可见命中。
+需要区分非常接近的属性值时，Python 保留小数，Node 在读取历史页时选择[精确模式](evidence/serve-search-history-exact-20261222/README.md)。
 若 SDK 已舍入数字，回到原始页和原响应核对。缺少原始证据时保留游标，暂停交付该结果。
 
 ### Responses 的 MCP 审批

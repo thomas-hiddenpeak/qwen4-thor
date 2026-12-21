@@ -8107,6 +8107,30 @@ test('all visible file hits fit the same live filter, limit and store', () => {
   assert.equal(readResponseResource(resource, { request: { ...request, tools: [byScore, tool] } }), resource);
 });
 
+test('exact file search operands compare the retained decimal without a Number cast', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  const exact = JSON.rawJSON('0.70000000000000001');
+  request.conversation = 'conv_a';
+  const update = { ...tool };
+  const record = { id:'t', type:'additional_tools', role:'developer', tools:[update] };
+  const opts = { request, toolHistory:{ inherited:{ conversation:'conv_a', items:[record] } } };
+  const resource = { ...end(), conversation:{ id:'conv_a' }, tools:request.tools };
+  hit.attributes.rank = 0.7;
+  for (const [type,value,ok] of [['lt',exact,true],['eq',exact,false],['gte',exact,false],
+    ['ne',exact,true], ['in',[exact],false], ['nin',[exact],true], ['in',[exact,0.7],true],
+    ['lt',{rawJSON:exact.rawJSON},false], ['lt',JSON.rawJSON('"1"'),false]]) {
+    update.filters = {type:'and',filters:[{type,key:'rank',value}]};
+    if (ok) assert.equal(readResponseResource(resource,opts),resource);
+    else assert.throws(() => readResponseResource(resource,opts), ResponseStreamProtocolError);
+  }
+  delete update.filters;
+  update.ranking_options = { score_threshold:exact };
+  hit.score = 0.7;
+  assert.throws(() => readResponseResource(resource,opts), /file search receipt/);
+  hit.score = 0.7000000000000001;
+  assert.equal(readResponseResource(resource,opts),resource);
+});
+
 test('history replaces only the first file search of the same type', () => {
   const { tool, request, hit, end } = fileSearchReceipt();
   const narrowed = { ...tool, max_num_results: 1 };

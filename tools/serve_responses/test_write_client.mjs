@@ -634,6 +634,35 @@ test('history keeps file search constraints distinct before retrieval', async ()
   }
 });
 
+test('exact file search history is local and preserves only the affected numeric tokens', async () => {
+  let raw, calls = 0;
+  const {client} = fixture({get:(path,opts) => {
+    calls++;
+    assert.deepEqual(opts.query,{});
+    return {asResponse:async () => new Response(raw,{headers:{'content-type':'application/json'}})};
+  }});
+  const page = exactFileSearch => readConversationItem(client,'conv_a','a',{exactFileSearch});
+  await assert.rejects(page('yes'), /request/);
+  assert.equal(calls,0);
+  const tool = {type:'file_search',vector_store_ids:['vs_a'],max_num_results:2,
+    filters:{type:'or',filters:[{type:'lt',key:'rank',value:'token'},
+      {type:'in',key:'rank',value:[0.7,'token','0.7']}]},
+    ranking_options:{score_threshold:'token'}};
+  const item = {type:'additional_tools',role:'developer',id:'a',tools:[tool]};
+  raw = JSON.stringify(item).replaceAll('"token"','0.70000000000000001');
+  await assert.rejects(page(false), /Inexact file search history/);
+  const saved = await page(true);
+  assert.equal(JSON.stringify(saved),raw);
+  const filters = saved.tools[0].filters.filters;
+  assert.ok(JSON.isRawJSON(filters[0].value));
+  assert.equal(filters[1].value[0],0.7);
+  assert.equal(filters[1].value[2],'0.7');
+  assert.ok(JSON.isRawJSON(saved.tools[0].ranking_options.score_threshold));
+  raw = raw.replace('"max_num_results":2','"max_num_results":2.00000000000000001');
+  await assert.rejects(page(true), /history/);
+  assert.equal(calls,3);
+});
+
 test('history member types are route specific', async () => {
   const item = {type:'mcp_call',id:'a',name:'q',arguments:'{}',server_label:'s',error:'text'};
   const page = {object:'list',data:[item],first_id:'a',last_id:'a',has_more:false};

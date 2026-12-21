@@ -8573,6 +8573,21 @@ class FileSearchReceipts(unittest.TestCase):
             with self.subTest(limit=limit, floor=floor), self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(resource, **opts)
 
+    def test_history_file_search_compares_the_original_decimal_floor(self):
+        request = dict(self.request, previous_response_id='resp_a')
+        row = dict(self.tool, ranking_options=dict(score_threshold=Decimal('0.70000000000000001')))
+        record = dict(id='t', type='additional_tools', role='developer', tools=[row])
+        history = dict(inherited=dict(previous_response_id='resp_a', items=[record]))
+        for score, valid in [(0.7, False), (0.7000000000000001, True), (1, True)]:
+            reply = dict(self.end(results=[dict(self.hit, score=score)]), previous_response_id='resp_a',
+                         tools=request['tools'])
+            with self.subTest(score=score):
+                if valid:
+                    self.assertIs(read_response_resource(reply, request=request, tool_history=history), reply)
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search receipt'):
+                        read_response_resource(reply, request=request, tool_history=history)
+
     def test_history_replaces_first_search_slot_only(self):
         narrowed = dict(self.tool, max_num_results=1)
         resource = dict(self.end(results=[self.hit, self.hit]), tools=[self.tool])
