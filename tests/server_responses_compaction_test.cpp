@@ -15,6 +15,7 @@
 #include "q4t/server/responses_api.h"
 #include "q4t/server/responses_crypto.h"
 #include "q4t/server/responses_execution.h"
+#include "q4t/server/responses_input.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_reasoning.h"
 #include "q4t/test.h"
@@ -264,6 +265,69 @@ Q4T_TEST(compaction_omits_inline_tool_image_without_changing_the_call_span) {
   Q4T_CHECK(prompt.find("aW1hZ2U=") == prompt.npos &&
             prompt.find("https://example.com/chart.png") != prompt.npos &&
             prompt.find("chart caption") != prompt.npos);
+  return true;
+}
+
+Q4T_TEST(compaction_retains_computer_checks_and_parallel_results) {
+  Fixture f;
+  ObjectStore store(f.options);
+  StateCipher cipher(store);
+  const auto call = Parse(R"({"type":"computer_call","id":"cu_1",
+    "status":"completed","call_id":"ui","pending_safety_checks":[{"id":"a"}],
+    "actions":[{"type":"move","x":5,"y":8}]})");
+  const auto result = Parse(R"({"type":"computer_call_output","id":"pic_1",
+    "status":"completed","call_id":"ui","acknowledged_safety_checks":[{"id":"a"}],
+    "output":{"type":"computer_screenshot",
+              "image_url":"data:image/png;base64,aW1hZ2U="}})");
+  for (auto mode : {ResponsesCompactionMode::kStandalone,
+                    ResponsesCompactionMode::kAutomatic}) {
+    for (bool pending : {false, true}) {
+      auto history = History();
+      const auto latest = history.array.back();
+      history.array.pop_back();
+      const auto start = history.array.size();
+      history.array.push_back(Call("ca", "a"));
+      history.array.push_back(call);
+      history.array.push_back(Output("oa", "a"));
+      if (!pending) history.array.push_back(result);
+      if (mode == ResponsesCompactionMode::kAutomatic)
+        history.array.push_back(latest);
+      const auto plan = Plan(history, mode);
+      const auto kept = history.array.size() - start;
+      Q4T_CHECK(plan.compacted_items && plan.retained.array.size() >= kept);
+      const auto prompt =
+          plan.request.GetArray("messages")->array.back().GetString("content");
+      Q4T_CHECK(prompt.find("aW1hZ2U=") == prompt.npos);
+      Json sealed, original, replay;
+      Q4T_CHECK(
+          Ok(SealResponsesCompaction(cipher, plan, "Earlier context.", "cmp_ui",
+                                     Config(), Access(), &sealed, &original)));
+      Q4T_CHECK(Ok(OpenResponsesCompaction(cipher, plan.retained, sealed,
+                                           Config(), Access(), &replay)));
+      Q4T_CHECK(OutputJson(original) == OutputJson(replay));
+      for (size_t i = 0; i < kept; ++i)
+        Q4T_CHECK(OutputJson(replay.array.at(replay.array.size() - kept + i)) ==
+                  OutputJson(history.array.at(start + i)));
+      if (pending) replay.array.push_back(result);
+      auto request = Parse("{}");
+      Field(&request, "input") = replay;
+      ResponsesInputPlan normalized;
+      ChatPlanError error;
+      Q4T_CHECK(NormalizeResponsesInput(request, &normalized, &error));
+    }
+  }
+  auto missing = result;
+  Field(&missing, "acknowledged_safety_checks") = Parse("[]");
+  for (const auto& wrong : {missing, Output("other", "ui")}) {
+    auto history = Parse("[]");
+    history.array = {call, wrong};
+    ResponsesCompactionPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(!PlanResponsesCompaction(history,
+                                       ResponsesCompactionMode::kStandalone,
+                                       256, Config(), &plan, &error));
+    Q4T_CHECK(error.http_status == 400 && plan.source.IsNull());
+  }
   return true;
 }
 

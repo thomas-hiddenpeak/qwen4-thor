@@ -310,9 +310,13 @@ Status Parts(const Json& value, const std::string& role, std::string_view path,
   return {};
 }
 
+bool PrivateToolName(std::string_view name) {
+  return name.starts_with("q4t_ns_") || name.starts_with("q4t_builtin_");
+}
+
 Status ToolSelection(const Json& original, Json* choice, std::string_view path,
                      const std::vector<ResponsesToolIdentity>& identities,
-                     ChatPlanError* error) {
+                     ChatPlanError* error, bool public_selector = false) {
   if (original.IsString()) {
     if (original.str != "none" && original.str != "auto" &&
         original.str != "required")
@@ -349,6 +353,11 @@ Status ToolSelection(const Json& original, Json* choice, std::string_view path,
         selected = &identity;
       }
     }
+    // Public declarations may themselves use reserved spellings. Only a
+    // resolved declaration may select one before adapter expansion.
+    if (!selected && public_selector && PrivateToolName(name))
+      return Invalid(error, std::string(path) + ".name",
+                     "Unknown public tool selector");
     if (selected) name = selected->model_name;
     *choice = Object({{"type", String(type)},
                       {type, Object({{"name", String(std::move(name))}})}});
@@ -373,7 +382,7 @@ Status ToolSelection(const Json& original, Json* choice, std::string_view path,
     status =
         ToolSelection(item, &converted,
                       std::string(path) + ".tools[" + std::to_string(i) + ']',
-                      identities, error);
+                      identities, error, public_selector);
     if (!status) return status;
     items.array.push_back(std::move(converted));
   }
@@ -404,7 +413,8 @@ Status MapNamespaceChoice(const Json& original,
         {{"type", String("function")}, {"name", String(found->model_name)}});
   } else if (type == "function" || type == "custom") {
     Json selected;
-    auto status = ToolSelection(original, &selected, path, identities, error);
+    auto status = ToolSelection(original, &selected, path, identities, error,
+                                /*public_selector=*/true);
     if (!status) return status;
     Set(mapped, "name", *selected.Find(type)->Find("name"));
   } else if (type == "allowed_tools") {
@@ -501,9 +511,7 @@ std::string ResponsesToolModelName(std::string_view name_space,
                                    std::string_view name,
                                    std::string_view type) {
   constexpr std::string_view prefix = "q4t_ns_";
-  if (name_space.empty() && !name.starts_with(prefix) &&
-      !name.starts_with("q4t_builtin_"))
-    return std::string(name);
+  if (name_space.empty() && !PrivateToolName(name)) return std::string(name);
   const auto key =
       OutputJson(Array({String(std::string(name_space)),
                         String(std::string(name)), String(std::string(type))}));

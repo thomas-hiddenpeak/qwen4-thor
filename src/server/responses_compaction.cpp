@@ -13,6 +13,7 @@
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_program.h"
 #include "q4t/server/schema_graph.h"
+#include "responses_computer.h"
 
 namespace q4t::server {
 namespace {
@@ -253,25 +254,34 @@ Status PlanResponsesCompaction(const Json& history,
     has_media_transcript |= media || type == "program_output";
     keep[i] = i >= tail || Primary(item) || media ||
               (mode == ResponsesCompactionMode::kStandalone && User(item));
-    const bool call = type == "function_call" || type == "custom_tool_call";
-    const bool output =
-        type == "function_call_output" || type == "custom_tool_call_output";
+    const bool call = type == "function_call" || type == "custom_tool_call" ||
+                      type == "computer_call";
+    const bool output = type == "function_call_output" ||
+                        type == "custom_tool_call_output" ||
+                        type == "computer_call_output";
     if (!call && !output) continue;
     const auto id = item.GetString("call_id");
     Json arguments;
     const bool valid_call =
-        !call || (ValidInputName(item.GetString("name")) &&
-                  (type == "custom_tool_call" ||
-                   (io::ParseJson(item.GetString("arguments"), &arguments, true,
-                                  kSchemaJsonLimits) &&
-                    arguments.IsObject())));
+        !call || type == "computer_call" ||
+        (ValidInputName(item.GetString("name")) &&
+         (type == "custom_tool_call" ||
+          (io::ParseJson(item.GetString("arguments"), &arguments, true,
+                         kSchemaJsonLimits) &&
+           arguments.IsObject())));
     if (!valid_call || id.empty() || (call && !calls.emplace(id, i).second) ||
         (output &&
          (!calls.contains(id) || !returns.emplace(id, i).second ||
-          (items[calls.at(id)].GetString("type") == "custom_tool_call") !=
-              (type == "custom_tool_call_output")))) {
+          items[calls.at(id)].GetString("type") + "_output" != type))) {
       *error = {"invalid_request", "input[" + std::to_string(i) + ']', 400};
       return Status::Fail("Invalid compaction tool dependency");
+    }
+    if (type == "computer_call" || type == "computer_call_output") {
+      const auto path = "input[" + std::to_string(i) + ']';
+      auto status =
+          call ? CheckComputerCall(item, path, error)
+               : CheckComputerResult(items[calls.at(id)], item, path, error);
+      if (!status) return status;
     }
   }
   // Pending calls and whole parallel batches stay byte-for-byte. If any item

@@ -890,6 +890,33 @@ Q4T_TEST(responses_computer_resume_and_safety_checks_use_stored_call) {
   Q4T_CHECK(error.http_status == 400 &&
             error.value.GetString("param") ==
                 "input[0].acknowledged_safety_checks");
+  const auto action = run.Output().Snapshot().GetArray("output")->array.at(0);
+  const auto result = follow.GetArray("input")->array.at(0);
+  auto explicit_input = Parse(R"({"input":[],"store":false})");
+  for (int change = 0; change < 4; ++change) {
+    auto proposed = action;
+    if (change == 1)
+      responses_detail::Set(&proposed, "pending_safety_checks", Parse("[]"));
+    if (change == 2)
+      responses_detail::Set(&proposed, "actions",
+                            Parse(R"([{"type":"screenshot"}])"));
+    if (change == 3) {
+      proposed = Parse(R"({"type":"item_reference"})");
+      responses_detail::Set(&proposed, "id", *action.Find("id"));
+    }
+    responses_detail::Set(&explicit_input, "input",
+                          responses_detail::Array({proposed, result}));
+    ResponsesExecution retry(objects);
+    auto check = retry.Prepare(explicit_input, config, Access(), 45);
+    if (change == 1 || change == 2) {
+      Q4T_CHECK(check.http_status == 409 &&
+                check.code == "item_identity_conflict");
+    } else {
+      Q4T_CHECK(check.http_status == 400 &&
+                check.value.GetString("param") ==
+                    "input[1].acknowledged_safety_checks");
+    }
+  }
   return true;
 }
 

@@ -1,0 +1,130 @@
+{
+  "commit": "8c1951ba6daea468dc07b9cf0e40d6280fc179bb",
+  "reverse_edits": {
+    "src/server/responses_compaction.cpp": [
+      [
+        277,
+        284,
+        []
+      ],
+      [
+        274,
+        275,
+        [
+          "          (items[calls.at(id)].GetString(\"type\") == \"custom_tool_call\") !=\n",
+          "              (type == \"custom_tool_call_output\")))) {\n"
+        ]
+      ],
+      [
+        265,
+        271,
+        [
+          "        !call || (ValidInputName(item.GetString(\"name\")) &&\n",
+          "                  (type == \"custom_tool_call\" ||\n",
+          "                   (io::ParseJson(item.GetString(\"arguments\"), &arguments, true,\n",
+          "                                  kSchemaJsonLimits) &&\n",
+          "                    arguments.IsObject())));\n"
+        ]
+      ],
+      [
+        256,
+        261,
+        [
+          "    const bool call = type == \"function_call\" || type == \"custom_tool_call\";\n",
+          "    const bool output =\n",
+          "        type == \"function_call_output\" || type == \"custom_tool_call_output\";\n"
+        ]
+      ],
+      [
+        15,
+        16,
+        []
+      ]
+    ],
+    "src/server/responses_input.cpp": [
+      [
+        513,
+        514,
+        [
+          "  if (name_space.empty() && !name.starts_with(prefix) &&\n",
+          "      !name.starts_with(\"q4t_builtin_\"))\n",
+          "    return std::string(name);\n"
+        ]
+      ],
+      [
+        415,
+        417,
+        [
+          "    auto status = ToolSelection(original, &selected, path, identities, error);\n"
+        ]
+      ],
+      [
+        384,
+        385,
+        [
+          "                      identities, error);\n"
+        ]
+      ],
+      [
+        355,
+        360,
+        []
+      ],
+      [
+        318,
+        319,
+        [
+          "                     ChatPlanError* error) {\n"
+        ]
+      ],
+      [
+        312,
+        316,
+        []
+      ]
+    ],
+    "src/server/responses_state.cpp": [
+      [
+        644,
+        649,
+        [
+          "        if (!bound_call && !HasFileParts(item) && !HasFileParts(original.value))\n"
+        ]
+      ],
+      [
+        638,
+        640,
+        [
+          "        (bound_call || (input_snapshots &&\n",
+          "                        (!checked_projection || HasFileParts(item))))) {\n"
+        ]
+      ]
+    ],
+    "tests/server_responses_api_test.cpp": [
+      [
+        892,
+        919,
+        []
+      ]
+    ],
+    "tests/server_responses_compaction_test.cpp": [
+      [
+        267,
+        330,
+        []
+      ],
+      [
+        17,
+        18,
+        []
+      ]
+    ],
+    "tests/server_responses_input_test.cpp": [
+      [
+        1043,
+        1087,
+        []
+      ]
+    ]
+  }
+}

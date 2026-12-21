@@ -636,13 +636,17 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
         projected_output || projected_python ||
         (web_content && item.GetString("type") == "web_search_call");
     if (explicit_item &&
-        (bound_call || (input_snapshots &&
-                        (!checked_projection || HasFileParts(item))))) {
+        (bound_call || type == "computer_call" ||
+         (input_snapshots && (!checked_projection || HasFileParts(item))))) {
       auto existing = Get(ObjectKind::kConversationItem, id, access);
       if (existing.ok()) {
         auto original = Data(existing, "item");
         if (!original.ok()) return original;
-        if (!bound_call && !HasFileParts(item) && !HasFileParts(original.value))
+        // The stored action owns its checks even without media or a result
+        // schema. Compare before reading a screenshot, including store=false.
+        if (!bound_call && type != "computer_call" &&
+            original.value.GetString("type") != "computer_call" &&
+            !HasFileParts(item) && !HasFileParts(original.value))
           continue;
         // A compact input omits the custom lifecycle, so CanonicalItem may
         // have defaulted an interrupted call to completed. Recover only the

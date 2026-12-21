@@ -229,6 +229,7 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 ```
 
 查历史时默认隐藏截图地址，确需查看才加 `include[]=computer_call_output.output.image_url`。保留原件以核对[结果归属](#客户端动作的结果)。
+工具选择须用原声明的公开名称与类型。误用内部映射名时按 400 的字段修正。重用已存动作条目 ID 时保留原动作和检查，冲突返回 `409 item_identity_conflict`，即使 `store=false` 也要先查原件。压缩后从保留的动作及检查继续，不从摘要推断授权。
 专用续读助手只接收原流式请求。原请求为已存 JSON 时，用同一响应 ID 取终态，或通过 SDK 的 `responses.retrieve` 流式读取并按已确认的 `starting_after` 续读。
 续答提交后连接中断时只按原键和原请求做 `q4t_replay_only` 查询。确认状态前不要重发或重复执行动作。
 

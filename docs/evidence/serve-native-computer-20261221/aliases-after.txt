@@ -1,0 +1,32 @@
+tool_choice.name Unknown public tool selector
+tool_choice.name Unknown public tool selector
+tool_choice.name Unknown public tool selector
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}} 2
+OK {"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}} 2
+OK {"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}} 2
+INPUT 1
+tool_choice.tools[0].name Unknown public tool selector
+tool_choice.tools[0].name Unknown public tool selector
+tool_choice.tools[0].name Unknown public tool selector
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}}]}} 2
+INPUT 1
+tool_choice.name Unknown public tool selector
+tool_choice.name Unknown public tool selector
+tool_choice.name Unknown public tool selector
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}} 2
+OK {"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}} 2
+OK {"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}} 2
+INPUT 1
+tool_choice.tools[0].name Unknown public tool selector
+tool_choice.tools[0].name Unknown public tool selector
+tool_choice.tools[0].name Unknown public tool selector
+INPUT 1
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}}]}} 2
+OK {"type":"allowed_tools","allowed_tools":{"mode":"required","tools":[{"type":"function","function":{"name":"q4t_ns_4781d76379679c493d445559109e9178c7a4cb6ff68369d8a154e148"}}]}} 2
+INPUT 1

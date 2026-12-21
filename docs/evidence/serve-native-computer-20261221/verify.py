@@ -21,6 +21,20 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def original_digest(name):
+    # Restore the six pre-review source files in memory only. Both historical
+    # and revised receipts are checked, including the original test fixtures.
+    edits = load('first-revision.json')
+    assert edits['commit'] == '8c1951ba6daea468dc07b9cf0e40d6280fc179bb'
+    if name not in edits['reverse_edits']:
+        return digest(ROOT/name)
+    lines = (ROOT/name).read_text().splitlines(True)
+    for start, end, original in edits['reverse_edits'][name]:
+        assert 0 <= start <= end <= len(lines)
+        lines[start:end] = original
+    return sha256(''.join(lines).encode()).hexdigest()
+
+
 def build():
     old, engine = load('native.json.gz', PRIOR), load('native.json.gz')
     prior, current = load('sources.json.gz', PRIOR), load('sources.json.gz')
@@ -33,7 +47,7 @@ def build():
     assert not prior.keys()-current.keys()
     assert engine['changed']=={k:[prior.get(k),v] for k,v in current.items() if prior.get(k)!=v}
     for name, pair in engine['changed'].items():
-        assert digest(ROOT/name)==pair[1]
+        assert original_digest(name)==pair[1]
         if name.endswith('.cpp'):
             assert 'CMakeFiles/q4t_server.dir/'+name+'.o' in engine['objects']
     for name, base in [('before',old),('after',engine),('units',engine)]:
@@ -41,7 +55,7 @@ def build():
         assert link['engine']==base['engine'] and link['manifest']==base['source_manifest']
         assert link['linked']['libq4t_server.a']==base['server']
         for path, expected in link['inputs'].items():
-            assert digest((ROOT if '/' in path else HERE)/path)==expected
+            assert (original_digest(path) if '/' in path else digest(HERE/path))==expected
     assert load('before-link.json')==load('before-link.json',CLIENT)
     assert digest(HERE/'inputs.jsonl')==digest(CLIENT/'inputs.jsonl')
     old_rows, new_rows = [(HERE/file).read_text().splitlines() for file in ('before.txt','after.txt')]
@@ -175,4 +189,7 @@ def sdks(thor):
 
 if __name__=='__main__':
     assert __debug__
-    sdks(business(build()))
+    first = build()
+    original = business(first)
+    sdks(original)
+    runpy.run_path(str(HERE/'revised.py'))['verify'](first,original)

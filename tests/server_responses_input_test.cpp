@@ -1041,6 +1041,50 @@ Q4T_TEST(responses_computer_selects_one_declared_family) {
   return true;
 }
 
+Q4T_TEST(responses_public_selectors_cannot_name_private_adapters) {
+  using namespace responses_detail;
+  const auto alias =
+      Read(R"({"type":"function","name":"q4t_builtin_computer"})");
+  const auto allowed = Read(R"({"type":"allowed_tools","mode":"required",
+      "tools":[{"type":"function","name":"q4t_builtin_computer"}]})");
+  const auto public_name =
+      ResponsesToolModelName("", "q4t_builtin_computer", "function");
+  for (const auto& tool :
+       {Read(R"({"type":"computer"})"), Read(R"({"type":"computer_use_preview",
+           "display_width":20,"display_height":10,"environment":"browser"})")}) {
+    for (const auto& selector : {alias, allowed}) {
+      const bool direct = selector.GetString("type") == "function";
+      for (auto use :
+           {ResponsesToolUse::kGeneration, ResponsesToolUse::kRegistration,
+            ResponsesToolUse::kInputCount}) {
+        Json tools, choice;
+        ChatPlanError error;
+        auto request =
+            Object({{"tools", Array({tool})}, {"tool_choice", selector}});
+        const auto normalize = [&] {
+          return NormalizeResponsesTools(request, &tools, &choice, &error,
+                                         nullptr, nullptr, nullptr, use);
+        };
+        Q4T_CHECK(!normalize() && error.http_status == 400);
+        Q4T_CHECK(error.param ==
+                  (direct ? "tool_choice.name" : "tool_choice.tools[0].name"));
+        Set(&request, "tools", Array({tool, alias}));
+        Q4T_CHECK(normalize());
+        const auto& selected =
+            direct
+                ? choice
+                : choice.Find("allowed_tools")->GetArray("tools")->array.at(0);
+        Q4T_CHECK(selected.Find("function")->GetString("name") == public_name);
+        auto internal = alias;
+        Set(&internal, "name", String(public_name));
+        Set(&request, "tool_choice", internal);
+        Q4T_CHECK(!normalize() && error.param == "tool_choice.name");
+      }
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(responses_computer_pairs_exact_checks_and_a_single_screenshot) {
   using namespace responses_detail;
   auto request = Read(R"({"input":[
