@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [补齐旧实验的恢复入口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1220) | Q03。依赖各工作区原清单、程序归档和登记记录。逐卷核对恢复入口及主备保护，分别运行两个只读空间检查。回退到各处原脚本 | L1，约 15 至 30 分钟。无需启动模型 |
+| [核对重放终态的用量与执行条件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1222) | A01、A07、A12、Q01。依赖六版 SDK 和原查询记录。完整重放时核对原用量、完成时间和执行设置，保留有效回读和原进度。回退到 `04dee83f3d19` 时单独比对 | L1，约 40 至 70 分钟。不依赖设备窗口 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -300,16 +300,56 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 当前设备的长稳入口
 
-rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。12 月 21 日 20:34 复核 19 项保护记录后实测约 12.12 GiB，交接和原版检查均通过。余量会变化，[登记时的记录](evidence/serve-combined-delivery-20261217/issued.json)不能代替启动前实测。
+rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。12 月 22 日 01:03 复核 19 项保护记录后实测约 12.23 GiB，交接和原版检查均通过。余量会变化，[登记时的记录](evidence/serve-combined-delivery-20261217/issued.json)不能代替启动前[实测](#长稳空间检查)。
 
-重跑旧实验时，从登记工作区根目录按需还原。以现场 `list` 列出的历史测试程序为准。12 月 21 日已复查 324 个路径。保留归档和原父目录，确认有解压余量后将最后一行的参数替换为列表中的绝对路径。`check` 会在临时目录逐个试还原。已存在的文件不会被覆盖。还原后重新检查长稳空间。
+### 按需还原旧实验
+
+在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下四处归档，
+每段方括号内是恢复脚本所在目录，随后是该组的原始文件绝对路径。清单仅留本机。
+保留各处原父目录、归档及开发工作区的路径。核对报错时停止操作，保留现场。
 
 ```sh
-arc=.q4t-work/disk-cleanup-20261221-closed-test-executables
-python3 -IB "$arc/restore.py" list
-python3 -IB "$arc/restore.py" check
-python3 -IB "$arc/restore.py" restore "/full/path/from/list"
+(
+  set -eu
+  root=.q4t-work/disk-cleanup-20261221-closed-test-executables
+  index="$root/restore-roots-20261222.txt"
+  test "$(wc -l < "$index")" -eq 4
+  while IFS= read -r arc; do
+    printf '%s  %s\n' a3ae9ca2a1e7cf72edfcaceb41edcda43a78f3aaa226b5db02f42098cdf2e8d9 "$arc/restore.py" | sha256sum --check --status -
+    printf '\n[%s]\n' "$arc"
+    python3 -IB "$arc/restore.py" list
+  done < "$index"
+)
 ```
+
+12 月 22 日逐件试还原的范围如下。各处的 `RESTORE.txt` 保留独立操作入口。
+本机索引旁的 `restore-volumes-20261222.json` 保存每卷的归档与清单摘要。
+
+| 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
+|---|---|---:|---:|---:|---:|
+| 登记 | `disk-cleanup-20261221-closed-test-executables` | 17 | 330 | 0 | 0 |
+| 开发 | `closed-build-1179` | 1 | 2 | 140 | 3 |
+| 开发 | `closed-build-1211` | 1 | 9 | 147 | 3 |
+| 开发 | `finished-serve-test-programs-20261222` | 1 | 14 | 0 | 0 |
+
+仅在需要重跑某个实验时操作。把以下两个占位值改成上面同一组的脚本目录和文件绝对路径，
+沿用原账号、Python 3.12 与系统 zstd。`check` 会逐件临时还原目标所在的整卷，
+核对 SHA-256、大小、权限、属主、属组和纳秒修改时间。最大单件约 58 MiB。
+
+```sh
+arc="/archive/directory/from/brackets"
+file="/full/path/from/list"
+python3 -IB "$arc/restore.py" check "$file"
+```
+
+核对通过且能留足长稳空间时，在原终端执行下一条命令。它仅写回所选缺失文件，
+已存在的路径不会被覆盖。还原后重新执行[长稳空间检查](#长稳空间检查)。
+
+```sh
+python3 -IB "$arc/restore.py" restore "$file"
+```
+
+### 长稳空间检查
 
 在已登记的 Thor 工作区根目录，用新版源码核对已停止的部署和长稳证据盘。命令不启动模型。
 
