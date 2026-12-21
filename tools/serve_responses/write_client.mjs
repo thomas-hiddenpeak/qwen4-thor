@@ -1316,18 +1316,51 @@ function historyMedia(part, mask, functionResult) {
   return historyData(value, image);
 }
 
-function checkHistoryMedia(row, reveal) {
+const historyRecords = value => Array.isArray(value) && value.every(record);
+
+function checkHistoryProjection(row, selected) {
+  // Some fields become null, others are removed. Selection does not
+  // imply that a stored value exists.
+  const kind = row.type;
+  if (['file_search_call','web_search_call','code_interpreter_call'].includes(kind)) {
+    const field = kind === 'code_interpreter_call' ? 'outputs' : 'results';
+    if (field === 'outputs' && !Object.hasOwn(row, field)) throw new TypeError('Missing history outputs');
+    const value = row[field];
+    if (value != null && (!selected.has(kind + '.' + field) || !historyRecords(value)))
+      throw new TypeError('Unexpected history projection');
+    if (kind === 'web_search_call') {
+      const action = row.action;
+      if (!record(action) || (Object.hasOwn(action, 'sources') &&
+          (!selected.has('web_search_call.action.sources') || action.type !== 'search' ||
+           !historyRecords(action.sources))))
+        throw new TypeError('Unexpected history sources');
+    }
+  } else if (kind === 'reasoning') {
+    if (row.encrypted_content != null && (!selected.has('reasoning.encrypted_content') ||
+        typeof row.encrypted_content !== 'string')) throw new TypeError('Unexpected history reasoning');
+  } else if (kind === 'computer_call_output') {
+    const output = row.output;
+    if (!record(output) || output.type !== 'computer_screenshot' ||
+        (Object.hasOwn(output, 'image_url') && (!selected.has('computer_call_output.output.image_url') ||
+         typeof output.image_url !== 'string'))) throw new TypeError('Unexpected history screenshot');
+  }
+
   // ProjectStoredItem masks message URLs only. Never parse application strings.
-  const message = row.type === 'message';
-  if (!message && !['function_call_output','custom_tool_call_output'].includes(row.type)) return;
+  const message = kind === 'message';
+  if (!message && !['function_call_output','custom_tool_call_output'].includes(kind)) return;
+  const mask = message && !selected.has('message.input_image.image_url');
   const parts = message ? row.content : row.output;
   if (typeof parts === 'string') return;
   if (!Array.isArray(parts)) throw new TypeError('Unexpected history content');
   for (const part of parts) {
     if (!record(part) || typeof part.type !== 'string' || !part.type)
       throw new TypeError('Unexpected history part');
+    // Accept old pages without logprobs as well as the current empty array.
+    if (Object.hasOwn(part, 'logprobs') && (!message || part.type !== 'output_text' ||
+        !historyRecords(part.logprobs) || (part.logprobs.length && !selected.has('message.output_text.logprobs'))))
+      throw new TypeError('Unexpected history logprobs');
     if (part.type === 'input_image' || part.type === 'input_file') {
-      if (!historyMedia(part, message && !reveal, row.type === 'function_call_output'))
+      if (!historyMedia(part, mask, kind === 'function_call_output'))
         throw new TypeError('Unexpected history media source');
     } else if (['image_url','file_data','file_url','file_id'].some(k => Object.hasOwn(part, k))) {
       throw new TypeError('Unexpected history media type');
@@ -1349,7 +1382,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;
   if (include.length) query.include = [...include];
-  const reveal = query.include?.includes('message.input_image.image_url') ?? false;
+  const selected = new Set(query.include);
   const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
   const scoped = singleRequestClient(client);
   if (path.startsWith('/responses/')) checkResponseHeaders(scoped);
@@ -1367,7 +1400,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   for (const row of rows) {
     if (!record(row) || !inputId(row.id) || seen.has(row.id) ||
         !text(row.type, 128) || !row.type) throw new TypeError('Unexpected history item');
-    checkHistoryMedia(row, reveal);
+    checkHistoryProjection(row, selected);
     seen.add(row.id);
   }
   if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))

@@ -337,6 +337,51 @@ test('function result keeps optional input fields in both public histories', asy
   }
 });
 
+test('page selectors do not grant visibility to each other', async () => {
+  const fields = [
+    ['file_search_call.results', {type:'file_search_call', results:[]}],
+    ['web_search_call.results', {type:'web_search_call', action:{type:'search'}, results:[]}],
+    ['web_search_call.action.sources', {type:'web_search_call', action:{type:'search', sources:[]}}],
+    ['code_interpreter_call.outputs', {type:'code_interpreter_call', outputs:[]}],
+    ['computer_call_output.output.image_url', {type:'computer_call_output',
+      output:{type:'computer_screenshot', image_url:'https://example.org/p'}}],
+    ['reasoning.encrypted_content', {type:'reasoning', encrypted_content:'value'}],
+    ['message.output_text.logprobs', {type:'message',
+      content:[{type:'output_text', text:'a', logprobs:[{token:'a'}]}]}],
+  ];
+  for (const [key, part] of fields) {
+    const page = {object:'list', first_id:'B', last_id:'B', has_more:false, data:[{id:'B', ...part}]};
+    let calls = 0;
+    const {client} = fixture({get() {
+      calls++;
+      return {asResponse:async () => Response.json(page)};
+    }});
+    assert.deepEqual(await readResponseInputPage(client, 'resp_x', {include:[key], beta:true}), page);
+    const include = fields.map(([k]) => k).filter(k => k !== key);
+    await assert.rejects(readConversationItemPage(client, 'conv_x', {include}), /history/);
+    assert.equal(calls, 2);
+  }
+});
+
+test('history selection cannot expand while a request is pending', async () => {
+  const include = ['web_search_call.results'], processedIds = ['A'];
+  const page = {object:'list', first_id:'B', last_id:'C', has_more:false,
+    data:[{id:'B', type:'compaction', encrypted_content:'value'},
+      {id:'C', type:'reasoning', encrypted_content:'hidden'}]};
+  let calls = 0;
+  const {client} = fixture({get(path, opts) {
+    calls++;
+    return {asResponse:async () => {
+      include.push('reasoning.encrypted_content');
+      assert.deepEqual(opts.query.include, ['web_search_call.results']);
+      return Response.json(page);
+    }};
+  }});
+  await assert.rejects(readConversationItemPage(client, 'conv_x', {processedIds, include}), /history reasoning/);
+  assert.deepEqual(processedIds, ['A']);
+  assert.equal(calls, 1);
+});
+
 test('conversation progress is captured before the request, including non-tail IDs', async () => {
   const page = {object:'list', first_id:'tc_B', last_id:'tc_B', has_more:false,
     data:[{id:'tc_B', type:'custom_tool_call', input:'original'}]};

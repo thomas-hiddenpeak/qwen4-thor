@@ -376,6 +376,46 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
                 read_conversation_item_page(base, 'conv_x')
 
 
+class HistoryProjection(unittest.IsolatedAsyncioTestCase):
+    def test_selectors_are_independent(self):
+        fields = [
+            ('file_search_call.results', dict(type='file_search_call', results=[])),
+            ('web_search_call.results', dict(type='web_search_call', action=dict(type='search'), results=[])),
+            ('web_search_call.action.sources', dict(type='web_search_call',
+                                                    action=dict(type='search', sources=[]))),
+            ('code_interpreter_call.outputs', dict(type='code_interpreter_call', outputs=[])),
+            ('computer_call_output.output.image_url', dict(type='computer_call_output',
+                 output=dict(type='computer_screenshot', image_url='https://example.org/p'))),
+            ('reasoning.encrypted_content', dict(type='reasoning', encrypted_content='value')),
+            ('message.output_text.logprobs', dict(type='message',
+                 content=[dict(type='output_text', text='a', logprobs=[dict(token='a')])]))]
+        for key, part in fields:
+            page = dict(object='list', first_id='B', last_id='B', has_more=False, data=[dict(id='B', **part)])
+            get = Mock(return_value=response(page))
+            base = client(get=get)[0]
+            self.assertEqual(read_response_input_page(base, 'resp_x', include=[key], beta=True), page)
+            with self.assertRaisesRegex(ValueError, 'history'):
+                read_conversation_item_page(base, 'conv_x', include=[k for k, _ in fields if k != key])
+            self.assertEqual(get.call_count, 2)
+
+    async def test_selection_cannot_expand_during_request(self):
+        include, ids = ['web_search_call.results'], ['A']
+        page = dict(object='list', first_id='B', last_id='C', has_more=False, data=[
+            dict(id='B', type='compaction', encrypted_content='value'),
+            dict(id='C', type='reasoning', encrypted_content='hidden')])
+
+        async def send(*args, **kwargs):
+            include.append('reasoning.encrypted_content')
+            self.assertEqual(kwargs['options']['params']['include'], ['web_search_call.results'])
+            return response(page)
+
+        get = AsyncMock(side_effect=send)
+        with self.assertRaisesRegex(ValueError, 'history reasoning'):
+            await read_conversation_item_page_async(client(get=get)[0], 'conv_x', processed_ids=ids, include=include)
+        self.assertEqual(ids, ['A'])
+        get.assert_awaited_once()
+
+
 class ConversationHistory(unittest.IsolatedAsyncioTestCase):
     page = dict(object='list', first_id='tc_B', last_id='tc_B', has_more=False,
                 data=[dict(id='tc_B', type='custom_tool_call', input='original')])

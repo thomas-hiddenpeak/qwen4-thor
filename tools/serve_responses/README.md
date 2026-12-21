@@ -134,9 +134,12 @@ Keep the outcome unknown on errors. Do not repeat the cancellation.
 
 Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-sdk-operation-headers-20261221/helpers.json) are separate from the reader archive.
 
-For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体),
-use the [source helpers](../../docs/evidence/serve-history-media-pages-20261221/helpers.json).
-Only message images hide their URL by default. Function and custom tool
+For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择),
+use the [source helpers](../../docs/evidence/serve-history-selectors-20261221/helpers.json).
+The helpers check all eight selectors against the requested page.
+Select web results and web action sources separately. A hidden screenshot
+omits the URL, while a hidden message image retains a null URL in place
+of the original address. Function and custom tool
 result arrays retain their media sources. A conflicting source or an
 unexpectedly visible message image rejects the whole page. Keep the last
 committed cursor and tool receipts. No media is fetched or decoded.

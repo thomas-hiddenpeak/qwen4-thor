@@ -674,7 +674,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-media-pages-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-selectors-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
 
@@ -702,6 +702,24 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 工具历史只供核对，不能触发执行或代替写入回执。Python 中小数可为 `Decimal`，Node 的普通数值受
 `Number` 精度限制。需要逐字节核对参数时保留原始报文。参见[六版 SDK 离线验证](evidence/serve-input-item-recovery-20261220/README.md)。
 
+### 历史分页的字段选择
+
+普通和 beta 输入项、会话列表均按每次发出请求时的 `include` 校验。字段之间不能互相授权。
+例如 `include=["web_search_call.action.sources"]` 只选择网页来源，网页图片结果还要另选 `web_search_call.results`。
+
+| 字段 | 未选择时的历史页 | 已选择时可读取的内容 |
+|---|---|---|
+| `file_search_call.results`、`web_search_call.results` | 缺省或 `null` | 已有的文件命中或网页图片结果数组 |
+| `web_search_call.action.sources` | 移除 | 搜索动作已有的来源数组 |
+| `code_interpreter_call.outputs` | `null` | 输出数组或 `null` |
+| `computer_call_output.output.image_url` | 移除，保留文件 ID | 截图地址字符串，按文件引用时可以没有地址 |
+| `reasoning.encrypted_content` | 缺省或 `null` | 已有的密文字符串。该选择不改变压缩条目的同名字段 |
+| `message.output_text.logprobs` | 空数组，旧记录可能省略 | 文本概率数组 |
+| `message.input_image.image_url` | 原地址隐藏 | 详见[媒体规则](#历史分页中的媒体) |
+
+选择字段不会补造未存的值。助手检查表中列出的字段位置和容器，数组中的条目仍需应用按业务核对。
+字段不合约时沿用最后提交的游标和回执，不自动请求下一页或重放工具。[原生投影和 SDK 回归](evidence/serve-history-selectors-20261221/README.md)
+
 ### 历史分页中的媒体
 
 普通和 beta 输入项、会话列表均以发出这次请求时的 `include` 为准。图片、文件只在对应的消息或工具结果分段里校验。
@@ -721,7 +739,7 @@ Python 抛出 `ValueError`，Node 抛出 `TypeError`。
 
 ### 会话历史分页与重取
 
-会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-media-pages-20261221/helpers.json)，
+会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-selectors-20261221/helpers.json)，
 为一次读取保存身份、会话 ID、排序、页长、字段和按处理顺序排列的所有条目 ID。
 首次读取传空列表。示例使用升序，`processed_ids` 和 `processedIds` 是上次处理成功后保存的列表。
 
@@ -740,7 +758,7 @@ const page = await readConversationItemPage(client, conversationId, {
 });
 ```
 
-Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `include`。
+Python 异步入口为 `read_conversation_item_page_async`。指定字段用 [`include`](#历史分页的字段选择)。
 每次调用只取一页，用列表最后一个 ID 作 `after`。默认降序、每页 20 项，页长可为 1 到 100。
 先核对内容，完成整页处理后再按原顺序追加所有 ID，并保存 `has_more`。工具历史不得触发执行。
 
