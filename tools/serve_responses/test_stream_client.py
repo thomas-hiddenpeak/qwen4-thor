@@ -3833,9 +3833,19 @@ class ClientActionTests(unittest.TestCase):
         for status in ('failed', 'incomplete', 'cancelled'):
             good = dict(self.response(call, dict(result, call_id='prior')), status=status)
             self.assertIs(read_response_resource(good, request=request), good)
-            for items in ([call, result], [result, call]):
-                with self.assertRaisesRegex(ResponseStreamProtocolError, 'action conflicts'):
-                    read_response_resource(dict(good, output=items), request=request)
+            marker = dict(type='function_call', status='incomplete')
+            read_response_resource(dict(good, output=[marker, marker, result]), request=request)
+            for current in (call, dict(call, status='incomplete', arguments='{')):
+                for items in ([current, result], [result, current]):
+                    value = dict(good, output=items)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'action conflicts'):
+                        read_response_resource(value, request=request)
+                    if status != 'cancelled':
+                        cursor = ResponseStreamCursor('resp', 2)
+                        event = dict(type='response.'+status, response=value, sequence_number=3)
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'action conflicts'):
+                            read_response_terminal([event], request=request, cursor=cursor)
+                        self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
 
     def test_patch_result_in_resolved_history_preserves_optional_output(self):
         row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')

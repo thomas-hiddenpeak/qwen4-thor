@@ -2821,7 +2821,7 @@ test('interruption binds actual results and keeps diagnostics', () => {
   }
 });
 
-test('incomplete history cannot own a new call on interruption', () => {
+test('incomplete history cannot own a new call on interruption', async () => {
   const {response} = actions();
   const request = {input:[{type:'item_reference',id:'unknown'}]};
   const call = {type:'function_call',id:'a',name:'lookup',arguments:'{}',call_id:'c',status:'completed'};
@@ -2829,8 +2829,19 @@ test('incomplete history cannot own a new call on interruption', () => {
   for (const status of ['failed','incomplete','cancelled']) {
     const good = {...response(call,{...result,call_id:'prior'}),status};
     assert.equal(readResponseResource(good,{request}),good);
-    for (const output of [[call,result],[result,call]]) {
-      assert.throws(() => readResponseResource({...good,output},{request}),/action conflicts/);
+    const marker = {type:'function_call',status:'incomplete'};
+    readResponseResource({...good,output:[marker,marker,result]},{request});
+    for (const current of [call,{...call,status:'incomplete',arguments:'{'}]) {
+      for (const output of [[current,result],[result,current]]) {
+        const value = {...good,output};
+        assert.throws(() => readResponseResource(value,{request}),/action conflicts/);
+        if (status !== 'cancelled') {
+          const cursor = new ResponseStreamCursor('resp',2);
+          const event = {type:'response.'+status,response:value,sequence_number:3};
+          await assert.rejects(readResponseTerminal([event],{request,cursor}),/action conflicts/);
+          assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+        }
+      }
     }
   }
 });

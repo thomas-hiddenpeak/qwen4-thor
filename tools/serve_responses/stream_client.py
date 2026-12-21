@@ -754,10 +754,6 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         # fragments. It cannot authorize dispatch or a structured answer.
         check_items = (snapshot or completed) and (
             _field(resource, 'object') == 'response' or any(_field(i, 'type') is not None for i in output))
-        # An opaque prefix cannot own an ID used by a new client call.
-        # Check both orders without promoting diagnostic fragments to calls.
-        check_calls = check_items or (not snapshot and not completed
-                                      and any(_returned_client_result(t) for t in output))
         results, outstanding = set(), set()
         owners, aliases, prior_ids = history if history is not None else ((), (), ())
         local_aliases = set(aliases)
@@ -785,7 +781,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                     if key in results:
                         raise ResponseStreamProtocolError('Duplicate client result', response_id)
                     results.add(key)
-            if check_calls and _awaits_client(item):
+            if check_items and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
                 if kind == 'computer_call' and (not _client_key(kind, call) or not _application_id(_field(item, 'id'))):
                     raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
@@ -816,7 +812,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                 seen.add(identifier)
             if _field(item, 'type') == 'message':
                 _message_phase(item, response_id)
-        if outstanding and any((completed and not key) or key in outstanding for key in results):
+        if outstanding and any(not key or key in outstanding for key in results):
             raise ResponseStreamProtocolError('Client action conflicts with result', response_id)
     # A projected ID-only notification may omit context. A native snapshot
     # always reflects the resolved reference, including its concrete version.
@@ -2214,6 +2210,23 @@ def _returned_client_result(item):
     field = 'approve' if kind == 'mcp_approval_response' else 'output'
     return (_receipt_field(item, field) is not ...
             or _field(item, 'status') in ('completed', 'failed'))
+
+
+def _interrupted_client_ids(output):
+    # A partial call reserves its visible ID even before its arguments
+    # are complete. An absent ID in a diagnostic proves no collision.
+    for item in output:
+        kind = _field(item, 'type')
+        if kind == 'mcp_approval_request':
+            key = _field(item, 'id')
+        elif ((kind in _HISTORY_CALLS and not _managed_prefix(item))
+              or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
+              or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local')):
+            key = _field(item, 'call_id')
+        else:
+            continue
+        if isinstance(key, str) and key:
+            yield key
 
 
 def _other_output(item, rid):
@@ -4543,6 +4556,7 @@ class _Catalog:
         if not isinstance(output, list):
             return
         completed = _field(resource, 'status') == 'completed'
+        current = set(_interrupted_client_ids(output)) if not completed else ()
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
         selected = projection is not None and _SCREENSHOT_URL in projection
         for item in output:
@@ -4550,6 +4564,8 @@ class _Catalog:
                 continue
             kind, key = _field(item, 'type'), _field(item, 'call_id')
             if kind == 'mcp_approval_response':
+                if _field(item, 'approval_request_id') in current:
+                    raise ResponseStreamProtocolError('Client action conflicts with result', rid)
                 self.approvals.check_echo(item, complete, self.prior_owners[0], rid, _field(resource, 'output'))
             if kind not in _HISTORY_RESULTS or _managed_prefix(item):
                 continue
@@ -4585,6 +4601,8 @@ class _Catalog:
                                            _field(t, 'type') == 'mcp_approval_response' else _field(t, 'call_id'))
                                    for t in _field(resource, 'output'))):
                         raise ResponseStreamProtocolError('Ambiguous historical tool result', rid)
+            if key in current:
+                raise ResponseStreamProtocolError('Client action conflicts with result', rid)
             if kind == 'computer_call_output' and not _computer_confirmed(item, self.pending_checks.get(key, ...)):
                 raise ResponseStreamProtocolError('Unconfirmed historical tool result', rid)
             if key is None or (not complete and key not in self.result_sources):

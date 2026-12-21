@@ -253,8 +253,8 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 
 ### 客户端动作的结果
 
-[独立包 `933ffc5fdf9f`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在整轮失败、未完成或取消时也检查已经返回的函数、自定义工具、补丁和本地命令结果。
-即使原请求含未解析引用，旧结果也不能占用本轮新调用的 ID。原请求和历史一致时保留远端状态，不派发动作或交付结构化回答。没有返回结果的中断标记可用于诊断。返回的结果发生冲突时会报协议错误。保留执行记录，勿重复执行。
+[独立包 `e43dbb08b1cc`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在整轮失败、未完成或取消时也检查已经返回的函数、自定义工具、补丁和本地命令结果。
+即使原请求含未解析引用，旧结果也不能占用本轮新调用的 ID。参数尚未写完时已经出现的调用 ID 同样有效。原请求和历史一致时保留远端状态，不派发动作或交付结构化回答。没有返回结果的中断标记可用于诊断。返回的结果发生冲突时会报协议错误。保留执行记录，勿重复执行。
 
 [独立包 `65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md)在交付工具、结构化回答或组装回填前，核对成功终态中附带的三种结果。
 保留原请求，传入可信的已解析引用和父轮记录。与[函数结果](#工具结果的历史归属)一样，完整历史须能找到唯一、类型相符的调用。历史不全时仍拒绝已知冲突。
@@ -393,7 +393,7 @@ const answer = await recoverStoredResponse(client, checked, {
 
 ### 核对附加的审批决定
 
-[独立包 `933ffc5fdf9f`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在失败、未完成和取消时也核对附加决定。
+[独立包 `e43dbb08b1cc`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在失败、未完成和取消时也核对附加决定。
 拒绝同样是已作出的决定。若原件与查回的决定冲突，即使只提取结构化回答也会收到协议错误。原件一致且仅整轮失败时，提取结果为空。
 
 [独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)检查成功终态里另附的 `mcp_approval_response`。

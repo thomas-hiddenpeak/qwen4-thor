@@ -80,4 +80,18 @@ def cases():
                 assert key not in rows
                 rows[key] = dict(row,wire=wire,saved=saved,include=[],baseline=status,
                                  target=status if valid else 'rejected')
+                if label.startswith('review-') and mode in ('get','key-json'):
+                    # A JSON lookup need not carry the preceding argument events.
+                    # Check both tool types before their invocation is complete.
+                    for family in ('function','custom'):
+                        clipped = deepcopy(resource)
+                        call = clipped['output'][int(reversed_pair)]
+                        call.update(status='incomplete',arguments='{')
+                        sample = deepcopy(rows[key])
+                        if family=='custom':
+                            del call['arguments']
+                            call.update(type='custom_tool_call',input='par')
+                            sample['body']['tools'] = [dict(type='custom',name=call['name'])]
+                        sample['saved'] = json.dumps(clipped)
+                        rows[key.replace('review-','partial-'+family+'-')] = sample
     return rows

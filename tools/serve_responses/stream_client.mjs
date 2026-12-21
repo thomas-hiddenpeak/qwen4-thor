@@ -464,9 +464,6 @@ function checkContext(resource, id, context, snapshot = false, history) {
     // fragments. It cannot authorize dispatch or a structured answer.
     const checkItems = (snapshot || resource.status === 'completed') &&
       (resource.object === 'response' || resource.output.some(item => item?.type != null));
-    // Opaque history cannot own the ID of a new call, in either order.
-    const checkCalls = checkItems || (!snapshot && resource.status !== 'completed' &&
-      resource.output.some(returnedClientResult));
     const seen = new Set();
     const results = new Set();
     const outstanding = new Set();
@@ -493,7 +490,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
           results.add(key);
         }
       }
-      if (checkCalls && awaitsClient(item)) {
+      if (checkItems && awaitsClient(item)) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
         if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
@@ -527,7 +524,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
       if (item?.type === 'message') messagePhase(item, id);
     }
     // A client handoff cannot authorize work already reported as performed.
-    if (outstanding.size && [...results].some(key => (resource.status === 'completed' && !key) || outstanding.has(key))) {
+    if (outstanding.size && [...results].some(key => !key || outstanding.has(key))) {
       throw new ResponseStreamProtocolError('Client action conflicts with result', id);
     }
   }
@@ -1842,6 +1839,20 @@ function returnedClientResult(item) {
   if (!clientResults.includes(item?.type) || managedPrefix(item)) return false;
   const field = item.type === 'mcp_approval_response' ? 'approve' : 'output';
   return Object.hasOwn(item, field) || item.status === 'completed' || item.status === 'failed';
+}
+
+// An unfinished call already owns its visible ID. It need not be
+// dispatchable and an absent ID does not prove a collision.
+function* interruptedClientIds(output) {
+  for (const item of output) {
+    const kind = item?.type;
+    let key;
+    if (kind === 'mcp_approval_request') key = item.id;
+    else if ((historyCalls.includes(kind) && !managedPrefix(item)) ||
+             (kind === 'tool_search_call' && item.execution === 'client') ||
+             (kind === 'shell_call' && item.environment?.type === 'local')) key = item.call_id;
+    if (nonempty(key)) yield key;
+  }
 }
 
 // Calls and messages have dedicated, projection-aware validators. Use the
@@ -3799,11 +3810,15 @@ class Catalog {
     // Freeze the known client calls before reading any events. Opaque
     // history can hide a different key, but cannot change a known owner.
     if (!Array.isArray(resource.output)) return;
+    const current = resource.status === 'completed' ? null : new Set(interruptedClientIds(resource.output));
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
     const selected = projection?.has(screenshotUrl);
     for (const item of resource.output) {
       if (resource.status !== 'completed' && !returnedClientResult(item)) continue;
       if (item?.type === 'mcp_approval_response') {
+        if (current?.has(item.approval_request_id)) {
+          throw new ResponseStreamProtocolError('Client action conflicts with result',id);
+        }
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
       }
       if (!historyResults.includes(item?.type) || managedPrefix(item)) continue;
@@ -3834,6 +3849,7 @@ class Catalog {
           }
         }
       }
+      if (current?.has(key)) throw new ResponseStreamProtocolError('Client action conflicts with result',id);
       const source = this.priorOwners.resultSources.get(key);
       if (item.type === 'computer_call_output' && !computerConfirmed(item,source?.checks)) {
         throw new ResponseStreamProtocolError('Unconfirmed historical tool result',id);
