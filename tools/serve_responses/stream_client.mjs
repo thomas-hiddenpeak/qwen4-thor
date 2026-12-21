@@ -8091,8 +8091,8 @@ function replaySignature(resource, id) {
       !terminals.has('response.' + resource.status) || !Array.isArray(resource.output)) {
     throw new ResponseStreamProtocolError('Expected the observed terminal for this response', id);
   }
-  // The original projection includes ordered calls and exact argument strings.
-  return toolDigest(['status', 'prompt', 'tools', 'tool_choice',
+  // Compare diagnostics as well as ordered calls and exact argument strings.
+  return toolDigest(['status', 'error', 'incomplete_details', 'prompt', 'tools', 'tool_choice',
     'parallel_tool_calls', 'max_tool_calls', 'text', 'output'].map(key => resource[key]), id);
 }
 

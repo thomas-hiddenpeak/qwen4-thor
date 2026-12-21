@@ -2450,11 +2450,11 @@ _AGENT_ACTIONS = ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
 _AGENT_PATH_BYTES = len('root') + 512 * 65
 
 
-def _agent_fields(value, rid):
-    # Python SDKs may decode an agent action as ResponseOutputMessage.
-    # Only id and type are declared there. The other wire fields live in
-    # model_extra, while omitted status and content appear as attributes.
-    fields = _supplied_fields(value, rid, 'agent')
+def _wire_fields(value, rid, label):
+    # Extra fields can be absent from model_fields_set. For example, when
+    # an SDK decodes an agent action as ResponseOutputMessage, the action,
+    # arguments and call ID are extras, while omitted status has a default.
+    fields = _supplied_fields(value, rid, label)
     if not isinstance(value, Mapping):
         extra = getattr(value, 'model_extra', None)
         if isinstance(extra, Mapping):
@@ -2466,7 +2466,7 @@ def _agent_owner(value, rid):
     agent = _field(value, 'agent')
     if agent is None:
         return None
-    fields = _agent_fields(agent, rid)
+    fields = _wire_fields(agent, rid, 'agent')
     if set(fields) != {'agent_name'} or not _short_text(fields['agent_name'], _AGENT_PATH_BYTES):
         raise ResponseStreamProtocolError('Invalid agent identity', rid)
     return fields['agent_name']
@@ -2476,7 +2476,7 @@ def _agent_result(item, rid):
     parts = _field(item, 'output')
     if not isinstance(parts, list) or len(parts) != 1:
         raise ResponseStreamProtocolError('Invalid agent output', rid)
-    part = _agent_fields(parts[0], rid)
+    part = _wire_fields(parts[0], rid, 'agent')
     if (part.get('type') != 'output_text' or set(part) - {'type', 'text', 'annotations', 'logprobs'}
             or part.get('annotations', []) != [] or part.get('logprobs', []) != []
             or not _short_text(part.get('text'), 16 << 20)):
@@ -2718,7 +2718,7 @@ def _hosted_identity(item, kind, rid):
                 raise ResponseStreamProtocolError('Invalid shell environment', rid)
     elif kind in ('multi_agent_call', 'multi_agent_call_output'):
         payload = 'arguments' if kind == 'multi_agent_call' else 'output'
-        supplied = _agent_fields(item, rid)
+        supplied = _wire_fields(item, rid, 'agent')
         if (set(supplied) != {'type', 'id', 'call_id', 'action', 'agent', payload}
                 or supplied['action'] not in _AGENT_ACTIONS
                 or not _short_text(supplied['id'], 256)
@@ -9023,11 +9023,25 @@ def _replay_signature(resource, rid):
             or _field(resource, 'status') not in _TERMINALS.values()
             or not isinstance(_field(resource, 'output'), list)):
         raise ResponseStreamProtocolError('Expected the observed terminal for this response', rid)
-    # Compare the same projection, including ordered calls and exact argument
-    # strings. Do not retain the observed response or pass it to the SDK.
-    return _tool_digest([_field(resource, k) for k in (
-        'status', 'prompt', 'tools', 'tool_choice',
-        'parallel_tool_calls', 'max_tool_calls', 'text', 'output')], rid)
+    def wire(value):
+        # An application may have saved plain JSON before the full GET.
+        # Use declared SDK aliases (e.g. schema_ -> schema) on models only.
+        fields = _wire_fields(value, rid, 'observed terminal')
+        declarations = getattr(type(value), 'model_fields', {})
+        result = {}
+        for name, field in fields.items():
+            key = getattr(declarations.get(name), 'serialization_alias', None) or name
+            if key in result:
+                raise ResponseStreamProtocolError('Ambiguous observed terminal field', rid)
+            result[key] = field
+        return result
+
+    # Compare diagnostics as well as ordered calls and exact argument strings.
+    # Do not retain the observed response or pass it to the SDK.
+    projection = [_field(resource, k) for k in (
+        'status', 'error', 'incomplete_details', 'prompt', 'tools', 'tool_choice',
+        'parallel_tool_calls', 'max_tool_calls', 'text', 'output')]
+    return _json_digest(projection, rid, 'observed terminal', default=wire)
 
 
 def _replay_cursor(cursor, observed):

@@ -1336,6 +1336,38 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(cursor.terminal)
         get.assert_called_with(base['id'], stream=True, starting_after=0)
 
+    def test_full_replay_binds_the_observed_diagnostic(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        request = dict(input='Q', stream=True)
+        base = dict(id='resp_a', object='response', status='in_progress', store=True,
+                    background=False, metadata={}, output=[])
+        created = dict(type='response.created', sequence_number=0, response=base)
+        failure = dict(code='server_error', message='Execution stopped', type='provider_error')
+        for status, key, diagnostic, changed in (
+                ('failed', 'error', failure, dict(failure, code='invalid_prompt')),
+                ('failed', 'error', failure, dict(failure, type='other')),
+                ('failed', 'error', failure, dict(failure, message='Other')),
+                ('incomplete', 'incomplete_details', dict(reason='max_output_tokens'),
+                 dict(reason='content_filter')),
+                ('incomplete', 'incomplete_details', {}, dict(reason=None))):
+            def frames(info):
+                return [created, dict(type='response.' + status, sequence_number=1,
+                                      response=dict(base, status=status, **{key: info}))]
+
+            cursor = ResponseStreamCursor(base['id'])
+            observed = read_response_terminal(frames(diagnostic), cursor=cursor, request=request)
+            saved = deepcopy(observed)
+            client = Mock()
+            get = client.with_options.return_value.responses.retrieve
+            get.side_effect = [nullcontext(frames(changed)), nullcontext(frames(diagnostic))]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Replay differs'):
+                replay_stored_response(client, request, cursor=cursor, observed=observed)
+            get.assert_called_once_with(base['id'], stream=True)
+            self.assertEqual(replay_stored_response(client, request, cursor=cursor, observed=observed), saved)
+            self.assertEqual(observed, saved)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
+
     async def test_full_replay_uses_one_get_and_preserves_the_verified_cursor(self):
         from contextlib import nullcontext
         from unittest.mock import AsyncMock, Mock
