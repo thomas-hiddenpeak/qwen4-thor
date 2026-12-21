@@ -1470,13 +1470,15 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 
 ## Responses 向业务交付工具参数
 
-使用 [独立包 `65bdfb02a770`](evidence/serve-inherited-tool-projection-20261221/README.md) 或同版源码。
+使用 [独立包 `278304ac7d74`](evidence/serve-inherited-tool-projection-20261221/README.md) 或同版源码。
 Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 都要传入原始请求。
 先用读取器验证完整响应，核对业务执行记录后再派发。
 
 * 顶层 `tools` 应回显本轮初始声明。省略 `strict` 时，客户端按提交的参数推断服务会采用的标记。显式必填列表仍核对顺序。
 * 同名工具被已核验的历史替换后，参数和回填使用生效的声明。例如从按路径查文档切换为按行号查记录后，初始目录仍保留路径声明，调用却应提供行号。
   服务器发现结果要与提交的延迟声明相符。不要从响应导入执行权限。
+  有同一父响应或会话的完整可信前缀且没有其他隐藏来源时，未声明的工具或尚未启用的延迟工具会在读取时被拒绝。
+  提交完整历史的方法见[工具回填](#组装-responses-工具结果)。
 * [受约束的参数](evidence/serve-constrained-function-arguments-20261221/README.md)还受工具选择和同批调用影响。
 
 * 显式 `strict: false` 时，普通提示允许声明以外的参数形态。要求单次调用、指定或限制工具、要求 JSON 回答，或已启用严格函数、自定义工具及严格内建工具时，仍要匹配原声明。

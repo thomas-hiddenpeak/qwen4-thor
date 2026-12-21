@@ -30,28 +30,29 @@
     "tools/examples/js/chat_client.mjs": "98d04317379636ffdf39909b9e389221644f883d7fd4a4f2047945774935e5c5",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "98eb6de2d4a4ce6c1cdfb589635f1548fed3603d8e8adeda2df9e178c38d623d",
-    "tools/serve_responses/stream_client.mjs": "703852c128ca26f892f4eaa59cf467f9eb877cfeb63be0f6effce43ea9e30ee0",
-    "tools/serve_responses/stream_client.py": "9d61cdc134cd213500996a00b48606200ad9fc24138eed5a5f51333ab2190373",
-    "tools/serve_responses/test_stream_client.mjs": "7bd36686e3fb9007a1f07f91f7915b1e4d2ef944b16651c448f49061a3063e48",
-    "tools/serve_responses/test_stream_client.py": "8ba8b1600b0ddc25e5b11cf20d2f9afeb56459037b5013cb5d7f63dfc3eda9c3"
+    "tools/serve_responses/stream_client.mjs": "663b9392db83a6e73f77020a77887ffca9550ecfb33a9394f8eb84e02f104261",
+    "tools/serve_responses/stream_client.py": "e9ae6623c8dba332cb4a28423dfb831816b83482242537a49e7d8ba1545b3504",
+    "tools/serve_responses/test_stream_client.mjs": "1b7dc5d19a25785cb93cee5dd1884246400da90f4bd99d5e8ae6a7d616e702ee",
+    "tools/serve_responses/test_stream_client.py": "36fe5acbaffdcbbea1835c44d1815e5878bd06b06f81021312e17def955125eb"
   },
   "artifacts": {
-    "docs/evidence/serve-inherited-tool-projection-20261221/README.md": "32d92803c3512c50b7fd0dee59ea4ba2ac772b19f815bd7d12d925c79f3ce0aa",
-    "docs/evidence/serve-inherited-tool-projection-20261221/cases.py": "24db9a0be82884d0fac34f0cb43e97654ff64a4d1e742a934ab0c7c529475340",
+    "docs/evidence/serve-inherited-tool-projection-20261221/README.md": "bc52b8cbaa0e47f71f0f6f993216c06f349ddf8532b5c2f8b2f0214750a05362",
+    "docs/evidence/serve-inherited-tool-projection-20261221/cases.py": "e66d2b492271d2527002835cafa0c367f0948c5f603a646102ce82d6d49554e2",
     "docs/evidence/serve-inherited-tool-projection-20261221/direct.mjs": "e3605c60867a973d2efc31ca7b978e7e736c2e399db814920cebce544e395a07",
     "docs/evidence/serve-inherited-tool-projection-20261221/direct.py": "4494ade2d8c70e8107ec65e9e75777076e8787b793ddba6cda53d280c7c1c9bb",
+    "docs/evidence/serve-inherited-tool-projection-20261221/first.json.gz": "b0b8813010f2c7400f4eedc86af5083821671500d38e707af9548d1b905c994f",
     "docs/evidence/serve-inherited-tool-projection-20261221/host-link.json": "c5f1128c654febbf664a970ce263cebc48b064ec6fd98e52d77c48add08c87d8",
     "docs/evidence/serve-inherited-tool-projection-20261221/native.json.gz": "eba54210f12c4d7281d59bad2f2f0b40270c1e665b163c57570e7c0994345f12",
-    "docs/evidence/serve-inherited-tool-projection-20261221/previous.json.gz": "76c6c9344fe8f874e766b9d2bef6afc6fd0f31492b00ba99b4f0f1c202cdb003",
+    "docs/evidence/serve-inherited-tool-projection-20261221/previous.json.gz": "f86a27097ecec71f274c706494f73265cb9d908d4439c073dfc33d298ae23d64",
     "docs/evidence/serve-inherited-tool-projection-20261221/probe.cpp": "9486e2f928e38523f988dbbc33d9983c0cd97f300ce8856ca2e11e00c16c2b81",
     "docs/evidence/serve-inherited-tool-projection-20261221/read.mjs": "481b79bca03c61abae2bb06b178bdf152668fd00250ea8bd66871e3ac3ae9322",
     "docs/evidence/serve-inherited-tool-projection-20261221/read.py": "619a82095a9e4c086c8aea22ca20f04d504341de4fefca488723bf3bb06c6b1e",
-    "docs/evidence/serve-inherited-tool-projection-20261221/readback.json": "09f17b718f8e58fe74b6e10609a8cea4232ee509b5a47b2d40f2d7b13a89c4ef",
+    "docs/evidence/serve-inherited-tool-projection-20261221/readback.json": "c5f53085551ebc2751f7e91af7034bd82d179dec7a2b61ae60b9a661befc7de1",
     "docs/evidence/serve-inherited-tool-projection-20261221/rejected.json": "4ed83b84016934896ddceeba2df75facd3f225681b7ff83b9dde902e959d44dc",
     "docs/evidence/serve-inherited-tool-projection-20261221/run.py": "705289d17c587d6dbf6c6348f0179a6111c07bea5f49feecf1eb3832adc8d9de",
-    "docs/evidence/serve-inherited-tool-projection-20261221/units.json": "ce3fdcbfa3ed7145d7ae746b46e147d977095bc32c8362e4388f8b2ee398f5fe",
-    "docs/evidence/serve-inherited-tool-projection-20261221/verified.json.gz": "375e2cf330d661b000bb217bebc9d95a4ed3496a0742df9028790ed76297727f",
-    "docs/evidence/serve-inherited-tool-projection-20261221/verify.py": "36a8aa45188941c245f79ccb9c5ef498c8c2789b44f64004b182cf17bf1b89ce"
+    "docs/evidence/serve-inherited-tool-projection-20261221/units.json": "7de92e3add94b465d881cda003b044e9201b4ac6c2e76ffb207fbdde023535d4",
+    "docs/evidence/serve-inherited-tool-projection-20261221/verified.json.gz": "515607e83b4a77be71025f5afd8ce372154f39b2fdf606c6067c06a22ce68ad7",
+    "docs/evidence/serve-inherited-tool-projection-20261221/verify.py": "7a5d4e2c4b738ede17f14ff9e8fac44eee0f1fd45ed1b3eaf458d412e3ed94b9"
   },
   "verify": "docs/evidence/serve-inherited-tool-projection-20261221/verify.py"
 }

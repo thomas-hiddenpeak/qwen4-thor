@@ -4056,6 +4056,32 @@ class ResponseCallTests(unittest.TestCase):
                 self.assertIs(read_response_terminal(frames, request=request), response)
         self.assertEqual(response_client_calls(response, request=request), [self.call])
 
+    def test_trusted_prefix_limits_calls_before_claim_or_stream_commit(self):
+        tool = dict(self.request['tools'][0], defer_loading=True)
+        for key in ('previous_response_id', 'conversation'):
+            request = dict(input='read', tools=[tool, dict(type='tool_search')], **{key:'old'})
+            response = dict(self.response, **{key:dict(id='old') if key == 'conversation' else 'old'})
+            history = dict(inherited={key:'old', 'items':[]})
+            options = dict(request=request, tool_history=history)
+            # Without the snapshot the same call may have been activated earlier.
+            self.assertEqual(response_client_calls(response, request=request), [self.call])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool call conflicts'):
+                response_client_calls(response, **options)
+            cursor = ResponseStreamCursor()
+            frames = [*self.events[:-1], dict(self.events[-1], response=response)]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool call conflicts'):
+                read_response_terminal(frames, cursor=cursor, **options)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+            raw = dict(type='custom_tool_call', name='raw', id='ct_a', call_id='raw_a',
+                       status='completed', input='read')
+            custom = dict(response, output=[raw])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool call conflicts'):
+                response_client_calls(custom, **options)
+            history['inherited']['items'].append(dict(type='additional_tools', role='developer',
+                tools=[self.request['tools'][0], dict(type='custom', name='raw')]))
+            self.assertEqual(response_client_calls(response, **options), [self.call])
+            self.assertEqual(response_client_calls(custom, **options), [raw])
+
     def test_inherited_options_only_tighten_known_function_parameters(self):
         fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
         prompt = dict(id='pmpt_a', version='1')

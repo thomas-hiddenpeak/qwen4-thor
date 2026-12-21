@@ -4126,7 +4126,8 @@ class _Catalog:
         inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners = _historical_owners(inputs)
         tools = request.get('tools')
-        self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
+        visible_tools = tools is None or isinstance(tools, (tuple, list))
+        self.closed = visible_tools and all(
             request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
         self.shells = _ShellHistory(inputs, not self.closed, response_id)
         self.shell_env = None
@@ -4205,6 +4206,10 @@ class _Catalog:
         self.max_calls = min(64, limit) if limit is not None else 64
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
+        # A matched inherited snapshot can close the client directory without
+        # proving the server's private program, shell or MCP state.
+        self.client_catalog_complete = self.closed or (
+            visible_tools and self.known_prefix and tool_history is not None and 'inherited' in tool_history)
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
@@ -4474,7 +4479,7 @@ class _Catalog:
 
     def search(self, row, rid, *, open_cancel=False, native=False):
         kind, _, execution, _, status, payload = row
-        if self.blocked or ((self.closed or self.execution) and self.execution != execution):
+        if self.blocked or ((self.client_catalog_complete or self.execution) and self.execution != execution):
             raise ResponseStreamProtocolError('Unexpected tool search execution', rid)
         if kind == 'tool_search_call':
             # Cancel can preserve the unopened argument object. A closed
@@ -4502,7 +4507,7 @@ class _Catalog:
         if execution != 'server' or status != 'completed' or not self.pending:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
-        if self.closed or self.deferred or self.execution:
+        if self.client_catalog_complete or self.deferred or self.execution:
             expected = [(r, pins, target) for r, pins, target in self.deferred if
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
             if len(payload) != len(expected):
@@ -4561,7 +4566,7 @@ class _Catalog:
         # A prior program retains its own sealed declarations.
         if owner == 'program' and parent in self.prior_programs:
             return
-        if self.closed or (name, space) in self.loaded:
+        if self.client_catalog_complete or (name, space) in self.loaded:
             binding = self.schemas.get((name, space))
             # CallsContract also checks explicitly advisory program tools.
             if binding is None:
@@ -4621,7 +4626,7 @@ def _call_selection(catalog, choice):
                    if t == family and (n, ns) in catalog.loaded]
         # Hidden history can add the candidate, but cannot erase a visible
         # global match or resolve an ambiguous unqualified name.
-        if not catalog.closed and candidate not in members:
+        if not catalog.client_catalog_complete and candidate not in members:
             members.append(candidate)
         for matches in ([(n, ns) for n, ns in members if ns is None and n == target],
                         [(n, ns) for n, ns in members if ns and ns + '.' + n == target],
@@ -4636,7 +4641,7 @@ def _call_selection(catalog, choice):
         # A resumed program has a sealed catalog from its original turn.
         if owner == 'program' and parent in catalog.prior_programs:
             return parent in parents
-        if catalog.closed or (name, space) in catalog.loaded:
+        if catalog.client_catalog_complete or (name, space) in catalog.loaded:
             matches = [row for row in catalog.active if row[:3] == (family, name, space)]
             if len(matches) != 1:
                 return False

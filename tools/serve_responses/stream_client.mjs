@@ -3448,7 +3448,8 @@ class Catalog {
     const input = toolInputs(request, toolHistory, id);
     this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
-    this.closed = (request.tools == null || Array.isArray(request.tools)) &&
+    const visibleTools = request.tools == null || Array.isArray(request.tools);
+    this.closed = visibleTools &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
     this.shells = shellHistory(input, !this.closed, id);
     this.shellEnv = null;
@@ -3511,6 +3512,10 @@ class Catalog {
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
     if (Array.isArray(input)) this.history(input, id);
+    // Trusted inherited items cover the client directory, not the server's
+    // private program, shell or MCP state.
+    this.clientCatalogComplete = this.closed ||
+      (visibleTools && this.knownPrefix && Boolean(toolHistory?.inherited));
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
@@ -3773,7 +3778,7 @@ class Catalog {
   }
   search(row, id, openCancel = false, native = false) {
     const { type, execution, status, payload } = row;
-    if (this.blocked || ((this.closed || this.execution) && this.execution !== execution)) {
+    if (this.blocked || ((this.clientCatalogComplete || this.execution) && this.execution !== execution)) {
       throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
     }
     if (type === 'tool_search_call') {
@@ -3803,7 +3808,7 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unpaired tool search output', id);
     }
     const paths = this.pending.shift();
-    if (this.closed || this.deferred.length || this.execution) {
+    if (this.clientCatalogComplete || this.deferred.length || this.execution) {
       const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
         (t.namespace && paths.includes(t.namespace + '.' + t.name)));
       if (payload.length !== expected.length) {
@@ -3866,7 +3871,7 @@ class Catalog {
     const key = slot({ name, namespace });
     const binding = this.schemas.get(key);
     // CallsContract also checks explicitly advisory program tools.
-    if ((!this.closed && !this.loaded.has(key)) || !binding) return;
+    if ((!this.clientCatalogComplete && !this.loaded.has(key)) || !binding) return;
     if (owner !== 'program' && binding.advisory) {
       if (!this.resultSlots.has(key)) return;
       if (!this.constrained && !this.strictPeer()) {
@@ -3917,7 +3922,7 @@ function callSelection(catalog, choice) {
   }
   function resolve([type, target], candidate) {
     const members = catalog.active.filter(t => t.type === type && catalog.loaded.has(slot(t)));
-    if (!catalog.closed && !catalog.loaded.has(slot(candidate))) members.push(candidate);
+    if (!catalog.clientCatalogComplete && !catalog.loaded.has(slot(candidate))) members.push(candidate);
     // Use the server's global, qualified and unique bare name order.
     for (const match of [t => t.namespace == null && t.name === target,
       t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
@@ -3931,7 +3936,7 @@ function callSelection(catalog, choice) {
     // A resumed program has a sealed catalog from its original turn.
     if (owner === 'program' && catalog.priorPrograms.has(parent)) return parents.has(parent);
     let candidate = { type: family, name, namespace };
-    if (catalog.closed || catalog.loaded.has(slot({ name, namespace }))) {
+    if (catalog.clientCatalogComplete || catalog.loaded.has(slot({ name, namespace }))) {
       const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;
       if (owner === 'program') {

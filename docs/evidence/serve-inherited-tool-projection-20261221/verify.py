@@ -59,9 +59,16 @@ def plans():
     return native
 
 
-def state(case, prior):
+LATE = "Missing original tool declaration"
+CONFLICT = "Tool call conflicts with the request"
+
+
+def state(case, version):
+    prior = version == "previous"
     name,tag = case["name"].split("/")
     key = name.split(":")[0]
+    if tag in ("unknown", "inactive"):
+        return CONFLICT if version == "verified" else LATE
     if prior:
         if tag == "initial-flipped" and key in ("closed","empty","incomplete","null","null-flag","optional","ref","shared"):
             return "accepted"
@@ -84,31 +91,31 @@ def state(case, prior):
     return DISCOVERY if tag.startswith("discovered-") else ECHO
 
 
-def sdk(record, fixtures, simulated, prior):
-    assert set(record) == SDK and len(simulated) == 360
+def sdk(record, fixtures, simulated, version):
+    assert set(record) == SDK and len(simulated) == 440
     counts = Counter()
-    for version,readers in record.items():
-        assert set(readers) == ({"node"} if version.startswith("node") else {"sync","asynchronous"})
+    for sdk_tag,readers in record.items():
+        assert set(readers) == ({"node"} if sdk_tag.startswith("node") else {"sync","asynchronous"})
         for suite in readers.values():
             assert suite.keys() == simulated.keys()
             for name,item in simulated.items():
                 case = fixtures[name.rsplit("/",1)[0]]
-                error = state(case,prior)
-                valid = error in ("accepted",RESULT)
+                error = state(case,version)
+                valid = error in ("accepted",RESULT,LATE)
                 mode = item["mode"]
                 reads = [mode != "get"]
                 if mode == "lookup" and error != ECHO:
                     reads.append(False)
                 outcome = "delivered" if error == "accepted" else (
-                    "output/" + error if error == RESULT else "read/" + error)
+                    "output/" + error if error in (RESULT,LATE) else "read/" + error)
                 terminal = valid and mode in ("stream","numeric")
                 at = item["last"] if terminal else item["after"]
                 if not terminal and mode in ("stream","lookup") and error != ECHO:
                     at = 1
-                assert suite[name] == [reads,outcome,terminal,at], (version,name,suite[name])
+                assert suite[name] == [reads,outcome,terminal,at], (version,sdk_tag,name,suite[name])
                 counts[case["valid"],error == "accepted"] += 1
-    assert counts == ({(True,True):560,(True,False):240,(False,True):880,(False,False):1920}
-                      if prior else {(True,True):800,(False,False):2800})
+    assert counts == ({(True,True):800,(True,False):240,(False,True):880,(False,False):2480}
+                      if version == "previous" else {(True,True):1040,(False,False):3360})
 
 
 def main():
@@ -117,26 +124,26 @@ def main():
     assert len(delivery["files"]) == 8 and delivery["previous_archive_sha256"] != delivery["final_archive_sha256"]
     native = plans()
     fixtures = {case["name"]:case for case in cases.fixtures(native)}
-    assert len(fixtures) == 1284 and sum(c["valid"] for c in fixtures.values()) == 258
+    assert len(fixtures) == 1476 and sum(c["valid"] for c in fixtures.values()) == 306
     simulated = dict(cases.sdk_cases(native))
-    for file,prior in (("previous",True), ("verified",False)):
-        data = read(file+".json.gz")
+    for version in ("previous", "first", "verified"):
+        data = read(version+".json.gz")
         assert set(data["direct"]) == {"python","node"}
         for suite in data["direct"].values():
             counts = Counter()
             assert suite.keys() == fixtures.keys()
             for name,case in fixtures.items():
-                error = state(case,prior)
-                assert suite[name] == ["accepted" if error == RESULT else error,error], name
+                error = state(case,version)
+                assert suite[name] == ["accepted" if error in (RESULT,LATE) else error,error], name
                 counts[case["valid"],error == "accepted"] += 1
-            assert counts == ({(True,True):238,(True,False):20,(False,True):204,(False,False):822}
-                              if prior else {(True,True):258,(False,False):1026})
-        sdk(data["sdk"],fixtures,simulated,prior)
+            assert counts == ({(True,True):286,(True,False):20,(False,True):204,(False,False):966}
+                              if version == "previous" else {(True,True):306,(False,False):1170})
+        sdk(data["sdk"],fixtures,simulated,version)
     units = read("units.json")
-    assert units["summary"] == {"python":{"exit_code":0,"tests":369},"node":{"exit_code":0,"tests":359}}
+    assert units["summary"] == {"python":{"exit_code":0,"tests":370},"node":{"exit_code":0,"tests":360}}
     assert units["python"][-1] == "OK" and "ℹ fail 0" in units["node"]
-    print("168 native plans, 1284 cases per language, 3600 SDK checks per version, "
-          "880 false acceptances and 240 false rejections corrected, 728 tests")
+    print("168 native plans, 1476 cases per language, 4400 SDK checks per version, "
+          "880 false acceptances and 240 false rejections corrected, 560 late rejections moved to read, 730 tests")
 
 
 if __name__ == "__main__":

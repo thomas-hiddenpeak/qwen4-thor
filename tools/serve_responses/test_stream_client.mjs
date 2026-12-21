@@ -3215,6 +3215,30 @@ test('file search can relax only after observed completion', async () => {
   assert.deepEqual(responseClientCalls(response, { request }), [call]);
 });
 
+test('trusted prefix limits calls before claim or stream commit', async () => {
+  for (const key of ['previous_response_id', 'conversation']) {
+    const { request, response, call, events } = callFixture();
+    const tool = { ...request.tools[0], defer_loading: true };
+    response[key] = key === 'conversation' ? { id: 'old' } : 'old';
+    const body = { input: 'read', tools: [tool, { type: 'tool_search' }], [key]: 'old' };
+    const inherited = { [key]: 'old', items: [] };
+    const options = { request: body, toolHistory: { inherited } };
+    assert.deepEqual(responseClientCalls(response, { request: body }), [call]);
+    assert.throws(() => responseClientCalls(response, options), /Tool call conflicts/);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { ...options, cursor }), /Tool call conflicts/);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [0, false]);
+    const raw = { type: 'custom_tool_call', name: 'raw', id: 'ct_a', call_id: 'raw_a',
+      status: 'completed', input: 'read' };
+    const custom = { ...response, output: [raw] };
+    assert.throws(() => responseClientCalls(custom, options), /Tool call conflicts/);
+    inherited.items.push({ type: 'additional_tools', role: 'developer',
+      tools: [request.tools[0], { type: 'custom', name: 'raw' }] });
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    assert.deepEqual(responseClientCalls(custom, options), [raw]);
+  }
+});
+
 test('inherited options only tighten known function parameters', () => {
   const { response, call } = callFixture();
   const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };

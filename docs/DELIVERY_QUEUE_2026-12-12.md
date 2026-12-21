@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**旧会话的工具声明**　[独立包 `65bdfb02a770`](evidence/serve-inherited-tool-projection-20261221/README.md)核对公开的初始目录和搜索结果，按可信历史中生效的声明检查参数和回填。退到 `d9fef1cfb244` 时另核对省略严格标记的声明与发现结果。
+**旧会话的工具声明**　[独立包 `278304ac7d74`](evidence/serve-inherited-tool-projection-20261221/README.md)核对公开的初始目录和搜索结果，按可信历史中生效的声明检查参数和回填。完整可信历史下，未启用的调用在认领前被拒绝。退到 `d9fef1cfb244` 时另核对可调用目录、省略严格标记的声明与发现结果。
 
 **Responses 参数读取**　[独立包 `d9fef1cfb244`](evidence/serve-constrained-function-arguments-20261221/README.md)在 JSON、流末、续读和按键查回时核对本轮启用的非严格参数。退到 `f954a6e6cc64` 时，应用自行核对再派发。
 

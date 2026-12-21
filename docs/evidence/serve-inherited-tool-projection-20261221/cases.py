@@ -126,6 +126,27 @@ def changes(row, native):
     good = setup(row, native)
     key, mode, _ = row["name"].split(":")
     yield "original", True, good
+    if good["history"]:
+        altered = deepcopy(good)
+        altered["answer"]["output"][-1]["name"] = "unlisted"
+        yield "unknown", False, altered
+    if row.get("lookup"):
+        # A certified empty prefix adds no declarations. Only the observed
+        # search can activate this tool, including inside a namespace.
+        restored = deepcopy(good)
+        if mode == "group":
+            restored["request"]["conversation"] = "conv_docs"
+            restored["answer"]["conversation"] = dict(id="conv_docs")
+            prefix = dict(conversation="conv_docs", items=[])
+        else:
+            restored["request"]["previous_response_id"] = restored["answer"]["previous_response_id"] = "resp_old"
+            prefix = dict(previous_response_id="resp_old", items=[])
+        restored["history"] = dict(inherited=prefix)
+        yield "activated", True, restored
+        altered = deepcopy(restored)
+        del altered["answer"]["output"][:-1]
+        altered["answer"]["output"][0]["arguments"] = "{}"
+        yield "inactive", False, altered
     wrong = deepcopy(good)
     wrong["result"] = '"docs/STATUS.md"' if good["history"] else "794"
     yield "wrong-result", False, wrong
@@ -185,7 +206,7 @@ def sdk_cases(native):
         if (key, mode) not in (("closed","previous"), ("null-flag","conversation"), ("ref","namespace"),
                                ("incomplete","search"), ("optional","deferred"), ("closed","deferred"), ("shared","group")):
             continue
-        if tag not in ("original","initial-flipped","discovered-flipped","discovered-reordered",
+        if tag not in ("unknown","inactive","activated","original","initial-flipped","discovered-flipped","discovered-reordered",
                        "discovered-description","stale-arguments","wrong-result","active-instead",
                        "initial-omission","discovered-omission"):
             continue
