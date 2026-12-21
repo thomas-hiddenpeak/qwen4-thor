@@ -611,8 +611,22 @@ Checks cover types, required and extra properties, nested items, local
 references, `anyOf`, `const`, `enum`, lengths, numeric bounds and multiples.
 Numbers in arguments retain decimal precision for these checks. The limits
 in the request are only as precise as the values submitted by the caller.
-Explicit `strict: false` leaves direct calls advisory. New program children
-still use the declared parameters. A resumed program can have its own
+With explicit `strict: false`, an unconstrained direct call can still carry
+advisory arguments. The [current readers](../../docs/evidence/serve-constrained-function-arguments-20261221/README.md)
+check the submitted parameters when single-call mode, tool selection,
+JSON output, or another active strict or custom tool enables constraints.
+An open object keeps its extra fields. After a native step, a required
+choice can relax and an exhausted adapter can disappear. An outstanding
+client dispatch, running program or pending server discovery keeps the
+same batch under its original constraints. An overlapping file or MCP
+call can be identified from the event stream, including a prefix followed
+by same-ID lookup. A continuous suffix can start inside the function.
+If it also skips the hosted completion, order may be unknown. When
+order matters, check the full stream for that ID before dispatch.
+Inherited prompt settings can tighten constraints on known functions.
+They do not authorize new tools. Preserve the submitted JSON and the
+last verified cursor on failure. New program children still use the declared
+parameters. A resumed program can have its own
 sealed schema. With opaque history or missing declarations the readers can
 only check the visible contract. For server discovery with omitted strictness,
 they check the returned parameters against the original schema and its

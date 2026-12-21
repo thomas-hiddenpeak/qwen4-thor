@@ -414,6 +414,7 @@ def _tool_settings(request, rid, *, stored=False):
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, stored=stored, empty_catalog=empty_catalog,
                 prompt_tools={} if request.get('prompt') is not None else None,
+                inherit_text='text' not in request,
                 may_prewarm='prompt_cache_options' not in request,
                 check_limit=defaults or 'max_tool_calls' in request)
 
@@ -448,6 +449,11 @@ def _check_tool_settings(resource, rid, policy):
     # change during this response. The echo never grants dispatch rights.
     seen = policy['prompt_tools']
     if seen is not None:
+        if policy['inherit_text'] and _progress_has(resource, 'text'):
+            fmt = _field(_field(_field(resource, 'text'), 'format'), 'type')
+            if fmt in ('text', 'json_schema', 'json_object'):
+                if seen.setdefault('format', fmt) != fmt:
+                    raise ResponseStreamProtocolError('Prompt tool setting changed during response', rid)
         for key in ('tool_choice', 'parallel_tool_calls', 'max_tool_calls'):
             if not _progress_has(resource, key):
                 if native and policy['stored']:
@@ -2689,12 +2695,35 @@ def _hosted_identity(item, kind, rid):
     return fields
 
 
-def _check_native_budget(output, limit, rid, managed, requires_program):
+def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
-    used = managed
+    used = spent = searches = 0
+    waiting = False
+    running = set()
     programs, exhausted, children = set(), set(), set()
     agents, answers = {}, {}
-    for item in output:
+    # A direct call observed before a hosted item's done event cannot
+    # belong to a continuation after that item. JSON alone lacks this
+    # ordering evidence. A partial stream can retain it through lookup.
+    dispatch = min((intervals[i][0] for i in conditional if i in intervals), default=None)
+    for index, item in enumerate(output):
+        # A client dispatch prevents another generation with tools. A
+        # server lookup or program cannot start it before publishing its
+        # result. Freeze the eligible prefix, but keep charging all work.
+        if conditional and not waiting:
+            if not running and not searches:
+                spent = used + len(programs) - len(exhausted)
+            waiting = _awaits_client(item)
+            if dispatch is not None and index in intervals and _field(item, 'type') in _HOSTED_RUNNING:
+                end = intervals[index][1]
+                waiting |= end is None or end > dispatch
+        if index in conditional:
+            # On continuation required becomes auto. Native adapters are
+            # removed only after exhausting the turn's execution budget.
+            value, schema, adapter = conditional[index]
+            if spent == 0 or (adapter and spent < limit):
+                _check_schema_value(value, schema, rid, 'Function arguments differ from declaration')
+        used += managed.get(index, 0)
         kind, status = _field(item, 'type'), _field(item, 'status')
         call = _field(item, 'call_id')
         caller = _field(item, 'caller')
@@ -2708,6 +2737,10 @@ def _check_native_budget(output, limit, rid, managed, requires_program):
             # One VM invocation can emit many children and a final result.
             # A resumed invocation may have no new program item.
             programs.add(call)
+            if kind == 'program':
+                running.add(call)
+            else:
+                running.discard(call)
             if (kind == 'program_output' and status == 'incomplete'
                     and _field(item, 'result') == '{"error":"program_call_budget_exhausted"}'):
                 exhausted.add(call)
@@ -2715,6 +2748,10 @@ def _check_native_budget(output, limit, rid, managed, requires_program):
             if status not in ('completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid search terminal', rid)
             used += status == 'completed'  # Surplus proposals are skipped.
+            if kind == 'tool_search_call' and status == 'completed' and _field(item, 'execution') == 'server':
+                searches += 1
+        elif kind == 'tool_search_output':
+            searches -= 1
         elif kind in ('code_interpreter_call', 'mcp_call'):
             if status not in ('completed', 'failed'):
                 raise ResponseStreamProtocolError('Unfinished hosted tool', rid)
@@ -2778,12 +2815,14 @@ def _can_infer_defaults(schema, root):
     return True
 
 
-def _search_defaults(schema, depth=0, root=None, *, echo=None):
+def _search_defaults(schema, depth=0, root=None, *, echo=None, nodes=None):
     """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
     if depth > 64 or not isinstance(schema, dict):
         return False
     if root is not None and not _can_infer_defaults(schema, root):
         return False
+    if nodes is not None:
+        nodes[id(schema)] = schema
     kind = schema.get('type')
     if ('properties' in schema or kind == 'object'
             or (isinstance(kind, (list, tuple)) and 'object' in kind)):
@@ -2805,7 +2844,7 @@ def _search_defaults(schema, depth=0, root=None, *, echo=None):
         schema.update(additionalProperties=False, required=keys)
 
     def child(node):
-        return _search_defaults(node, depth+1, root, echo=echo)
+        return _search_defaults(node, depth+1, root, echo=echo, nodes=nodes)
 
     for key in ('properties', '$defs'):
         members = schema.get(key, {})
@@ -2820,6 +2859,139 @@ def _search_defaults(schema, depth=0, root=None, *, echo=None):
     return True
 
 
+_ArgumentBinding = namedtuple('_ArgumentBinding', 'schema advisory output strict')
+
+
+_PEER_FIELDS = (
+    ('object', {'properties', 'required', 'additionalProperties'}),
+    ('array', {'items', 'minItems', 'maxItems'}),
+    ('string', {'minLength', 'maxLength', 'format', 'pattern'}))
+_NUMERIC_FIELDS = {'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'}
+
+
+def _peer_keywords(node, kinds, rid):
+    # Invalid annotations, bounds or enum values also cause a fallback.
+    # Union and reference nodes can carry object keywords without a
+    # type or properties. StrictDefaults leaves those keywords untouched.
+    if node.get('additionalProperties', False) is not False:
+        return False
+    required = node.get('required', ())
+    if (not isinstance(required, (list, tuple)) or not all(isinstance(k, str) for k in required)
+            or len(set(required)) != len(required)):
+        return False
+    if any(not isinstance(node[k], str) for k in
+           node.keys() & {'title', 'description', '$comment', '$schema', 'pattern'}):
+        return False
+    if 'examples' in node and not isinstance(node['examples'], (list, tuple)):
+        return False
+    if any(type(node[k]) not in (int, float) for k in node.keys() & _NUMERIC_FIELDS):
+        return False
+    if node.get('multipleOf', 1) <= 0:
+        return False
+    for suffix in ('Length', 'Items'):
+        bounds = node.get('min' + suffix, 0), node.get('max' + suffix, 2147483647)
+        if not all(type(n) is int or type(n) is float and n.is_integer() for n in bounds):
+            return False
+        if not 0 <= bounds[0] <= bounds[1] <= 2147483647:
+            return False
+    for field in ('enum', 'const'):
+        if field not in node:
+            continue
+        values = node[field] if field == 'enum' else [node[field]]
+        if not isinstance(values, (tuple, list)) or not 1 <= len(values) <= 1000:
+            return False
+        if len(values) > 250 and sum(len(v) for v in values if isinstance(v, str)) > 15000:
+            return False
+        seen = set()
+        for value in values:
+            if kinds:
+                kind = {int: 'number', float: 'number', bool: 'boolean', str: 'string', list: 'array',
+                        tuple: 'array', dict: 'object', type(None): 'null'}.get(type(value))
+                if kind not in kinds and not (kind == 'number' and 'integer' in kinds
+                                               and (type(value) is int or value.is_integer())):
+                    return False
+            if len(values) > 1:
+                seen.add(_tool_digest(_schema_numbers(value, rid), rid))
+        if len(values) > 1 and len(seen) != len(values):
+            return False
+    return True
+
+
+def _generation_defaults(root, nodes, rid):
+    """Distinguish an inferred strict peer from an advisory fallback."""
+    # Even unused definitions participate in schema validation. Only actual
+    # schema nodes can be referenced, never objects inside annotations.
+    targets = {}
+    props = enums = characters = 0
+    for key, node in nodes.items():
+        if '$ref' in node:
+            try:
+                target = _schema_ref(root, node['$ref'])
+            except (KeyError, ValueError, IndexError, TypeError):
+                return False
+            if id(target) not in nodes:
+                return False
+            targets[key] = target
+        kinds = node.get('type', ())
+        if isinstance(kinds, str):
+            kinds = (kinds,)
+        if 'array' in kinds and not node.keys() & {'items', 'anyOf', '$ref'}:
+            return False
+        if 'anyOf' in node and not node['anyOf']:
+            return False
+        if not _peer_keywords(node, kinds, rid):
+            return False
+        props += len(node.get('properties', {}))
+        enums += len(node.get('enum', ()))
+        for field in ('properties', '$defs'):
+            for name in node.get(field, {}):
+                if not isinstance(name, str):
+                    return False
+                characters += len(name)
+        characters += sum(len(v) for v in node.get('enum', ()) if isinstance(v, str))
+        if isinstance(node.get('const'), str):
+            characters += len(node['const'])
+        if props > 5000 or enums > 1000 or characters > 120000:
+            return False
+        if kinds:
+            for kind, fields in _PEER_FIELDS:
+                if kind not in kinds and node.keys() & fields:
+                    return False
+            if not ('number' in kinds or 'integer' in kinds) and node.keys() & _NUMERIC_FIELDS:
+                return False
+    effective = root
+    for _ in range(64):
+        if id(effective) not in targets:
+            break
+        effective = targets[id(effective)]
+    if effective.get('type') != 'object' or 'anyOf' in effective or '$ref' in effective:
+        return False
+    active, seen = set(), {}
+
+    def visit(node, depth):
+        key = id(node)
+        if key in active:
+            return True
+        if depth > 10 or len(active) >= 64:
+            return False
+        if seen.get(key, -1) >= depth:
+            return True
+        seen[key] = depth
+        active.add(key)
+        if key in targets and not visit(targets[key], depth):
+            return False
+        if not all(visit(n, depth) for n in node.get('anyOf', ())):
+            return False
+        if not all(visit(n, depth + 1) for n in node.get('properties', {}).values()):
+            return False
+        if 'items' in node and not visit(node['items'], depth + 1):
+            return False
+        active.remove(key)
+        return True
+
+    return visit(root, 0)
+
+
 def _argument_binding(tool, rid):
     """Freeze locally derived Responses defaults before reading any events."""
     params, strict = _field(tool, 'parameters'), _field(tool, 'strict')
@@ -2829,14 +3001,20 @@ def _argument_binding(tool, rid):
         params = dict(type='object', properties={}, additionalProperties=False)
     if not isinstance(params, Mapping):
         raise ResponseStreamProtocolError('Invalid function parameters', rid)
+    output = _field(tool, 'output_schema')
     if strict is None:
         # Normalization can fail partway through a nested open schema.
         # Keep the original contract intact in that case.
-        normalized = deepcopy(dict(params))
+        # The wire expands shared nodes and converts tuples to arrays.
+        normalized = _schema_numbers(params, rid)
+        nodes = {}
         if ((normalized.get('type') == 'object' or '$ref' in normalized) and
-                'anyOf' not in normalized and _search_defaults(normalized, root=params)):
-            return normalized, False
-    return deepcopy(dict(params)), strict is False
+                _search_defaults(normalized, root=params, nodes=nodes) and
+                _generation_defaults(normalized, nodes, rid)):
+            return _ArgumentBinding(normalized, False, output, True)
+    # A failed inference keeps the existing local checks for this function,
+    # but cannot make other declarations strict.
+    return _ArgumentBinding(deepcopy(dict(params)), strict is False, output, strict is True)
 
 
 def _function_pin(strict, params, output, rid):
@@ -2935,7 +3113,7 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                     or any(v is not None and type(v) is not bool for v in (asynchronous, deferred))):
                 raise ResponseStreamProtocolError('Invalid discovery declaration', response_id)
             if schemas is not None and family == 'function':
-                schemas[name, space] = (*_argument_binding(tool, response_id), _field(tool, 'output_schema'))
+                schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
             if client_tools is not None:
@@ -3998,6 +4176,11 @@ class _Catalog:
         self.approval_targets = None
         self.has_input = inputs is not None
         self.parallel = request.get('parallel_tool_calls') is not False
+        choice = request.get('tool_choice')
+        self.force_first = choice == 'required'
+        self.constrained = (not self.parallel or _field(choice, 'type') is not None or
+                            _field(_field(request.get('text'), 'format'), 'type')
+                            in ('json_object', 'json_schema'))
         # A managed session or a prompt can supply its own configuration.
         self.agent_enabled = request.get('tool_choice') != 'none' and (
             _field(request.get('multi_agent'), 'enabled') is True or (
@@ -4328,7 +4511,7 @@ class _Catalog:
                     raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
                 if allowed[pin] is not None:
                     key = wanted[1:3]
-                    schemas[key] = (allowed[pin], False, schemas[key][2])
+                    schemas[key] = schemas[key]._replace(schema=allowed[pin], advisory=False)
             for wanted, _, _ in expected:
                 # In one parallel batch search results are published before
                 # program creation, but the program uses the pre-search tools.
@@ -4340,7 +4523,7 @@ class _Catalog:
                         if not self.known_prefix:
                             self.ambiguous_outputs.add(key)
                     elif (any(r[:3] == wanted[:3] and r[4] and r[5] == wanted[5] for r in self.active)
-                          and not _write_value_matches(self.schemas[key][2], schemas[key][2])):
+                          and not _write_value_matches(self.schemas[key].output, schemas[key].output)):
                         self.ambiguous_outputs.add(key)
                 if wanted[0] == 'mcp':
                     label = wanted[1]
@@ -4354,10 +4537,20 @@ class _Catalog:
     def program_outputs(self):
         # A program seals the declarations available at its own start.
         return {(family, name, space, asynchronous):
-                self.schemas[name, space][2] if family == 'function' else None
+                self.schemas[name, space].output if family == 'function' else None
                 for family, name, space, _, child, asynchronous, _ in self.active
                 if family in ('function', 'custom') and child and (name, space) in self.result_slots
                 and (name, space) not in self.ambiguous_outputs}
+
+    def _strict_peer(self):
+        # Use only locally bound, currently active direct tools. A search
+        # result can replace a declaration while the response is in progress.
+        for family, name, space, direct, *_ in self.active:
+            key = (name, space)
+            if direct and key in self.result_slots and (
+                    family == 'custom' or family == 'function' and self.schemas[key].strict):
+                return True
+        return False
 
     def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity
@@ -4370,8 +4563,17 @@ class _Catalog:
         if self.closed or (name, space) in self.loaded:
             binding = self.schemas.get((name, space))
             # CallsContract also checks explicitly advisory program tools.
-            if binding is not None and (owner == 'program' or not binding[1]):
-                _check_schema_value(value, binding[0], rid, 'Function arguments differ from declaration')
+            if binding is None:
+                return
+            if owner != 'program' and binding.advisory:
+                if (name, space) not in self.result_slots:
+                    return
+                if not self.constrained and not self._strict_peer():
+                    adapter = bool(self.execution or self.program or self.search_slots)
+                    if adapter or self.force_first:
+                        return value, binding.schema, adapter
+                    return
+            _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
 def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
@@ -4487,6 +4689,8 @@ class _Calls:
         self.prewarm = prewarm
         self.legacy_failure = False
         self.rows = {}
+        self.intervals = {}
+        self.event_order = 0
         self.size = 0
 
     def restrict_prompt(self, resource, policy, rid):
@@ -4500,6 +4704,8 @@ class _Calls:
             if choice is None:
                 raise ResponseStreamProtocolError('Missing resolved prompt tool choice', rid)
             self.permits, named, self.required = _call_selection(self.catalog, choice)
+            self.catalog.force_first |= choice == 'required'
+            self.catalog.constrained |= _field(choice, 'type') is not None
             self.single |= named
             if self.required:
                 self.plain = False
@@ -4516,6 +4722,9 @@ class _Calls:
         if seen.get('parallel_tool_calls') is False:
             self.single = True
             self.catalog.parallel = False
+            self.catalog.constrained = True
+        if seen.get('format') in ('json_object', 'json_schema'):
+            self.catalog.constrained = True
         if seen.get('max_tool_calls') is not None:
             self.catalog.max_calls = min(self.catalog.max_calls, seen['max_tool_calls'])
 
@@ -4533,6 +4742,13 @@ class _Calls:
         index = _field(event, 'output_index')
         if not _valid_sequence(index) or index >= 512:
             raise ResponseStreamProtocolError('Invalid tool output index', response_id)
+        self.event_order += 1
+        # Every direct call starts with item.added. A contiguous suffix
+        # that first sees an argument or completion started inside the call.
+        start = 0 if self.suffix and kind != 'response.output_item.added' else self.event_order
+        interval = self.intervals.setdefault(index, [start, None])
+        if kind == 'response.output_item.done':
+            interval[1] = self.event_order
         row = self.rows.setdefault(index, {'parts': []})
         if 'done' in row:
             raise ResponseStreamProtocolError('Event after tool completion', response_id)
@@ -4780,7 +4996,8 @@ class _Calls:
 
         check_program = interrupted and any(_field(t, 'type') in (*_MCP_TYPES, 'shell_call', 'shell_call_output')
                                             for t in output)
-        direct = managed = 0
+        direct = 0
+        managed, conditional = {}, {}
         pending = None
         for index, item in enumerate(output):
             # History has a single item ID namespace across messages and tools.
@@ -4850,7 +5067,7 @@ class _Calls:
                 else:
                     if pending != (prefix, name, call_id):
                         raise ResponseStreamProtocolError('Unpaired managed function result', response_id)
-                    managed += _managed_charge(prefix, data, response_id)
+                    managed[index] = _managed_charge(prefix, data, response_id)
                     pending = None
                 continue
             if pending or (row is not None and row.get('managed')):
@@ -4938,7 +5155,9 @@ class _Calls:
                     raise ResponseStreamProtocolError('Multiple direct tool calls forbidden', response_id)
             if call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
-            self.catalog.arguments(identity, data, response_id)
+            pending_check = self.catalog.arguments(identity, data, response_id)
+            if pending_check is not None:
+                conditional[index] = pending_check
             if self.output_bindings is not None:
                 # Capture in item order. Later search results may replace this slot.
                 kind, _, _, name, space, asynchronous, _, _ = identity
@@ -4951,7 +5170,7 @@ class _Calls:
                 elif (name, space) not in self.catalog.result_slots:
                     raise ResponseStreamProtocolError('Missing original tool declaration', response_id)
                 else:
-                    schema = self.catalog.schemas[name, space][2] if kind == 'function_call' else None
+                    schema = self.catalog.schemas[name, space].output if kind == 'function_call' else None
                 self.output_bindings[call_id] = (identity, schema)
             call_ids.add(call_id)
             if row is None and (stored or self.suffix or (self.plain and not self.catalog.closed)):
@@ -4980,7 +5199,8 @@ class _Calls:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         if pending:
             raise ResponseStreamProtocolError('Missing managed function result', response_id)
-        _check_native_budget(output, self.catalog.max_calls, response_id, managed, self.catalog.mcp_requires_program)
+        _check_native_budget(output, self.catalog.max_calls, response_id, managed,
+                             self.catalog.mcp_requires_program, conditional, self.intervals)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
@@ -5005,7 +5225,7 @@ def _schema_ref(root, ref):
         key = token.replace('~1', '/').replace('~0', '~')
         if isinstance(node, Mapping):
             node = node[key]
-        elif isinstance(node, list) and re.fullmatch('[0-9]{1,20}', key):
+        elif isinstance(node, (list, tuple)) and re.fullmatch('0|[1-9][0-9]{0,19}', key):
             node = node[int(key)]
         else:
             raise ValueError
