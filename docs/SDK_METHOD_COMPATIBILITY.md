@@ -15,7 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
-| [`28d395280d1a`](evidence/serve-raw-positions-20261222/README.md) | 按原始 JSON 或 SSE 核对可见词元和候选的分数、字节。数值发生下溢或 SDK 已经转换类型时保留原件，暂停交付。 |
+| [`28d395280d1a`](evidence/serve-raw-positions-20261222/README.md) | 按原始 JSON 或 SSE 核对可见词元和候选的分数、字节。数值发生下溢或 SDK 已经转换类型时保留原件，暂停交付。此版误拒带旧引用位置的追加记录，按键核账用本次修订包或下行旧包。 |
 | [`b6a50ff6daa2`](evidence/serve-search-raw-answer-20261222/README.md) | 逐条对照原始引用与事件位置，避免将 SDK 已舍入的索引当成有效位置。旧版 Python 遇到整数值小数的引用事件时保留原页与游标。 |
 | [`0cdbc97ad24b`](evidence/serve-search-history-exact-20261222/README.md) | Node 在 SDK 解析前保留原响应。对照同一 GET 的 `output_text`、可见消息正文和原始分数，缺原文时暂停交付。 |
 | [`54b768514769`](evidence/serve-search-history-decimals-20261222/README.md) | 旧版无法接收 Node 精确数字对象。按原始页复核高精度筛选与分数阈值，保留精确模式的原签发包。 |

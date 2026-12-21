@@ -183,8 +183,11 @@ output text. Use Node 22+ with JSON.parse reviver `context.source` for
 numeric checks. Both readers reject unpaired surrogates in typed text and
 log probabilities that overflow or underflow to zero. Request `message.output_text.logprobs` to inspect stored scores.
 Missing or masked values cannot establish the validity of the original.
-A keyed lookup can still recover a historical receipt with invalid scores
-for auditing. Keep the original and reconcile before continuing.
+A keyed append lookup can recover matching historical messages with
+out-of-range scores, token bytes or citation positions for audit. Check
+the original and the selected projection before continuing. A historical
+receipt alone cannot authorize tool execution. For this lookup, skip
+standalone package `28d395280d1a`, which can reject old citation positions.
 Tool result strings stay opaque.
 Select web results and web action sources separately. A hidden screenshot
 omits the URL, while a hidden message image retains a null URL in place

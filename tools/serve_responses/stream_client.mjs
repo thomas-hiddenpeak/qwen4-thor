@@ -6418,8 +6418,10 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
                !argEvents.has(kind) && !hostedEvents.has(kind)) return;
     count(event, 'output_index');
   }
-  function declaration(row) {
-    if (row?.type === 'message' && Array.isArray(row.content)) row.content.forEach(part);
+  function declaration(row, audit = false) {
+    // A keyed append can reproduce legacy scores and positions. The
+    // receipt matcher still checks the original message and projection.
+    if (!audit && row?.type === 'message' && Array.isArray(row.content)) row.content.forEach(part);
     if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
     if (row?.type === 'mcp_call') field(row, 'error');
     if (row?.type === 'tool_search_call') field(row, 'arguments');
@@ -6481,7 +6483,10 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
   field(response, 'max_tool_calls');
   if (Array.isArray(response?.tools)) inspect(response.tools);
   if (Array.isArray(response?.output)) response.output.forEach(results);
-  if (Array.isArray(response?.data)) response.data.forEach(declaration);
+  if (Array.isArray(response?.data)) {
+    const audit = writeReceipt && response.object === 'list';
+    response.data.forEach(row => declaration(row, audit));
+  }
   if (event) {
     positions(event.type);
     results(event.item);

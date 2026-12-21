@@ -153,6 +153,33 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(post.await_count, 6)
         self.assertIn('image_url', shot)
 
+    def test_keyed_append_retains_old_annotation_and_score_for_audit(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        from unittest.mock import Mock
+
+        part = dict(type='output_text', text='x', annotations=[dict(type='file_path', file_id='f', index=0.5)],
+                    logprobs=[dict(token='x', bytes=[256], logprob=0.01, top_logprobs=[])])
+        row = dict(id='msg_a', type='message', role='assistant', status='completed', content=[part])
+        page = dict(object='list', data=[row], first_id='msg_a', last_id='msg_a', has_more=False)
+        target = self.target + '?include=message.output_text.logprobs'
+        sdk = Mock()
+        sdk.with_options.return_value.post.side_effect = lambda *a, **kw: _checked_recovery_json(
+            raw, None, write_receipt=True)
+        original = deepcopy(row)
+        for valid in (True, False):
+            if not valid:
+                part['logprobs'][0]['logprob'] = 0.02
+            text = json.dumps(page)
+            wire = SimpleNamespace(status_code=200, content=text.encode(), headers={'content-type':'application/json'})
+            raw = SimpleNamespace(http_response=wire, parse=lambda:json.loads(text))
+            with self.assertRaises(ResponseStreamProtocolError):
+                _checked_recovery_json(raw, 'resp_a')
+            if valid:
+                self.assertEqual(recover_stored_write(sdk, target, dict(items=[original]), **self.options()), page)
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    recover_stored_write(sdk, target, dict(items=[original]), **self.options())
+
     def test_append_coordinates_must_survive_sdk_decoding(self):
         from tools.serve_responses.stream_client import _checked_recovery_json
         row = dict(type='computer_call', actions=[dict(type='drag', path=[dict(x=1, y=0)])])

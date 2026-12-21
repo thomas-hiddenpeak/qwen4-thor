@@ -520,6 +520,33 @@ test('screenshot append binds the saved action and original source', async () =>
   assert.ok(shot.image_url);
 });
 
+test('keyed append retains old annotations and scores only for matching receipts', async () => {
+  const part = {type:'output_text', text:'x', annotations:[{type:'file_path',file_id:'f',index:0.5}],
+    logprobs:[{token:'x',bytes:[256],logprob:0.01,top_logprobs:[]}]};
+  const row = {id:'msg_a',type:'message',role:'assistant',status:'completed',content:[part]};
+  const page = {object:'list',data:[row],first_id:'msg_a',last_id:'msg_a',has_more:false};
+  const body = {items:[structuredClone(row)]};
+  const target = writePath + '?include=message.output_text.logprobs';
+  const read = () => recoverStoredWrite({
+    buildURL:route => '/v1' + route,
+    withOptions() { return {...this}; },
+    post(route, options) {
+      assert.equal(this.buildURL(route), target);
+      assert.equal(options.body.q4t_replay_only, true);
+      return compactRequest(page);
+    },
+  }, target, body, writeOptions());
+  assert.deepEqual(await read(), page);
+  for (const field of ['logprob','bytes']) {
+    const old = part.logprobs[0][field];
+    part.logprobs[0][field] = field === 'logprob' ? 0.02 : [120];
+    await assert.rejects(read(), ResponseStreamProtocolError);
+    part.logprobs[0][field] = old;
+  }
+  part.annotations[0].index = 0;
+  await assert.rejects(read(), ResponseStreamProtocolError);
+});
+
 test('append coordinates compare numeric zero but reject lost precision', async () => {
   const original = {id:'origin', type:'computer_call', status:'completed', call_id:'c',
     pending_safety_checks:[], actions:[{type:'drag', path:[{x:1, y:-0}]}]};

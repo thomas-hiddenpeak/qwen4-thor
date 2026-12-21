@@ -54,6 +54,41 @@ def expected(tag, key, stage):
     return [dict(get=[False],lookup=[True,False]).get(mode,[True]),result,terminal,seq]
 
 
+def audit():
+    before = HERE.parent/'serve-search-raw-answer-20261222'
+    history = HERE.parent/'serve-history-content-parts-20261221'
+    expected = read(history/'observed.json.gz')['keyed']
+    stages = read(HERE/'audit.json.gz')
+    assert set(stages) == {'audit','old','new','revised'}
+    assert read(PREV/'readback.json')['previous_archive_sha256'] == read(before/'readback.json')['final_archive_sha256']
+    first = read(HERE/'readback-first.json')
+    assert first['previous_archive_sha256'] == read(PREV/'readback.json')['final_archive_sha256']
+    assert first['final_archive_sha256'] != read(HERE/'readback.json')['final_archive_sha256']
+    assert expected.keys() == set(runpy.run_path(str(HERE/'collect.py'))['TAGS'])
+    positions = {f'metadata/{key}/{view}' for key in
+                 ('url_negative','url_fraction','file_negative','path_fraction')
+                 for view in ('shown','hidden')}
+    scores = {f'metadata/{level}_{key}/shown' for level in ('sample','candidate')
+              for key in ('score','negative','large','fraction')}
+    for stage, results in stages.items():
+        rejected = {'old':positions,'new':positions | scores}.get(stage,set())
+        assert results.keys() == expected.keys()
+        totals = Counter()
+        for tag, rows in results.items():
+            modes = Counter()
+            for row, original in zip(rows,expected[tag],strict=True):
+                mode, name, ok, calls = original
+                assert type(ok) is bool and calls == 1
+                assert json.dumps(row) == json.dumps([mode,name,ok and name not in rejected,1])
+                modes[mode] += 1
+                totals[row[2]] += 1
+            assert len(modes) == (1 if tag.startswith('node-') else 2)
+            assert set(modes.values()) == {82}
+        lost = len(rejected) * 10
+        assert totals == {True:780-lost,False:40+lost}
+        print(stage, 'matched', totals[True], 'rejected', totals[False])
+
+
 def compare():
     cases = runpy.run_path(str(HERE/'cases.py'))['cases']
     plan = dict(cases())
@@ -91,4 +126,5 @@ if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Enable Python assertions')
     packages()
+    audit()
     compare()

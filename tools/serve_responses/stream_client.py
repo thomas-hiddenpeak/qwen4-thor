@@ -498,9 +498,11 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
         inspect(tools)
         declaration_flags(tools)
 
-    def entry(row):
+    def entry(row, *, audit=False):
         if isinstance(row, dict):
-            if row.get('type') == 'message' and isinstance(row.get('content'), list):
+            # A keyed append receipt may reproduce legacy scores and
+            # positions. _write_receipt must still match the original.
+            if not audit and row.get('type') == 'message' and isinstance(row.get('content'), list):
                 for part in row['content']:
                     _wire_part(part, rid)
             elif row.get('type') in ('additional_tools', 'tool_search_output'):
@@ -533,7 +535,7 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
                 rows = resource.get(name)
                 if isinstance(rows, list):
                     for row in rows:
-                        entry(row)
+                        entry(row, audit=write_receipt and name == 'data' and resource.get('object') == 'list')
         entry(item)
     except (RecursionError, OverflowError, InvalidOperation):
         raise invalid from None
