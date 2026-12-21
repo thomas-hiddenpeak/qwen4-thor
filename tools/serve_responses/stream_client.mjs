@@ -5334,6 +5334,28 @@ function checkpointMac(key, scope, id, body) {
   return createHmac('sha256', key).update(['q4t.responses.cursor.v1', scope, id, body].join('\0')).digest('hex');
 }
 
+function checkpointPromptOptions(seen) {
+  if (!seen || !Object.keys(seen).length) return [];
+  const { tool_choice: choice, parallel_tool_calls: parallel, max_tool_calls: limit, format } = seen;
+  // Only the selector digest and observed scalars. An absent limit differs from null.
+  return [choice ?? '-', parallel === undefined ? '-' : Number(parallel),
+    limit === undefined ? '-' : limit === null ? 'n' : limit, format ?? '-'];
+}
+
+function restorePromptOptions(parts, invalid) {
+  const [choice, parallel, limit, fmt] = parts;
+  if (parts.every(value => value === '-') || (choice !== '-' && !hexDigest(choice)) ||
+      !['-', '0', '1'].includes(parallel) ||
+      (!['-', 'n'].includes(limit) && (!/^[1-9][0-9]{0,9}$/.test(limit) || Number(limit) > 2147483647)) ||
+      !['-', 'text', 'json_object', 'json_schema'].includes(fmt)) throw invalid;
+  const seen = {};
+  if (choice !== '-') seen.tool_choice = choice;
+  if (parallel !== '-') seen.parallel_tool_calls = parallel === '1';
+  if (limit !== '-') seen.max_tool_calls = limit === 'n' ? null : Number(limit);
+  if (fmt !== '-') seen.format = fmt;
+  return Object.freeze(seen);
+}
+
 /** The last contiguous position that can be skipped when retrieving this response. */
 export class ResponseStreamCursor {
   #responseId;
@@ -5344,7 +5366,7 @@ export class ResponseStreamCursor {
   #prompt;
   #text;
   #toolPin;
-  #promptTools; // Observed values only. The q4t_rc1 format does not store them.
+  #promptTools; // Only values observed on this response.
   #replayCheck;
   #progressIdentity = {};
 
@@ -5399,9 +5421,10 @@ export class ResponseStreamCursor {
       throw new TypeError('Expected a verified response checkpoint');
     }
     const prompt = this.#prompt === undefined ? 'u' : this.#prompt?.digest ?? '-';
-    const body = ['q4t_rc1', this.#sequenceNumber, Number(this.#sawOutput), this.#progress,
+    const options = checkpointPromptOptions(this.#promptTools);
+    const body = [options.length ? 'q4t_rc2' : 'q4t_rc1', this.#sequenceNumber, Number(this.#sawOutput), this.#progress,
       prompt, this.prompt_version ?? '-', this.#text?.digest ?? '-', this.#text?.verbosity ?? '-',
-      this.#toolPin].join('.');
+      this.#toolPin, ...options].join('.');
     return body + '.' + checkpointMac(key, scope, this.#responseId, body);
   }
 
@@ -5414,7 +5437,8 @@ export class ResponseStreamCursor {
     const expected = checkpointMac(key, scope, responseId, body);
     if (last < 0 || !hexDigest(tag) || !timingSafeEqual(Buffer.from(tag), Buffer.from(expected))) throw invalid;
     const fields = body.split('.');
-    if (fields.length !== 9 || fields[0] !== 'q4t_rc1') throw invalid;
+    if (!(fields.length === 9 && fields[0] === 'q4t_rc1') &&
+        !(fields.length === 13 && fields[0] === 'q4t_rc2')) throw invalid;
     const [, number, output, phase, prompt, version, fmt, verbosity, pin] = fields;
     const sequence = Number(number);
     if (!validSequence(sequence) || String(sequence) !== number || !['0', '1'].includes(output) ||
@@ -5432,6 +5456,7 @@ export class ResponseStreamCursor {
       cursor.#text = Object.freeze({ digest: fmt === '-' ? null : fmt, verbosity: verbosity === '-' ? null : verbosity });
     }
     cursor.#toolPin = pin;
+    if (fields[0] === 'q4t_rc2') cursor.#promptTools = restorePromptOptions(fields.slice(9), invalid);
     return cursor;
   }
 

@@ -6782,6 +6782,43 @@ test('authenticated but malformed checkpoint fields fail closed', () => {
   }
 });
 
+test('saved prompt settings reject terminal drift without advancing the pending call', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = { prompt: { id: reply.prompt.id }, stream: true };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0, 3), { request, cursor }), /before a terminal/);
+  const token = cursor.checkpoint(auth);
+  assert.ok(token.startsWith('q4t_rc2.') && !token.includes(reply.prompt.id));
+  for (const patch of [{ tool_choice: 'auto' }, { parallel_tool_calls: true },
+    { max_tool_calls: 2 }, { text: { format: { type: 'json_object' } } }]) {
+    const resumed = restoreCursor(token, { responseId: reply.id });
+    const tail = [...frames.slice(3, -1), { ...frames.at(-1), response: { ...reply, ...patch } }];
+    await assert.rejects(readResponseTerminal(tail, { request, cursor: resumed }), /Prompt tool setting changed/);
+    assert.equal(resumed.checkpoint(auth), token);
+  }
+  assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor }), reply);
+  assert.deepEqual(cursor.checkpoint(auth).split('.').slice(9, 13), token.split('.').slice(9, 13));
+});
+
+test('slim prompt learns null then keeps it across another restart', async () => {
+  const prompt = { id: 'pmpt_docs', version: '1' }, request = { stream: true, prompt };
+  const start = { id: 'resp_a', prompt, status: 'in_progress', output: [] };
+  let cursor = new ResponseStreamCursor(), token;
+  for (const [sequence_number, type, settings, version] of [
+    [0, 'response.created', {}, 'q4t_rc1'], [1, 'response.in_progress', { max_tool_calls: null }, 'q4t_rc2'],
+  ]) {
+    const event = { type, sequence_number, response: { ...start, ...settings } };
+    await assert.rejects(readResponseTerminal([event], { request, cursor }), /before a terminal/);
+    token = cursor.checkpoint(auth);
+    assert.equal(token.split('.')[0], version);
+    cursor = restoreCursor(token);
+  }
+  await assert.rejects(readResponseTerminal([{ type: 'response.completed', sequence_number: 2,
+    response: { ...start, status: 'completed', max_tool_calls: 2 } }], { request, cursor }),
+  /Prompt tool setting changed/);
+  assert.equal(cursor.checkpoint(auth), token);
+});
+
 test('a pending call preserves prompt version and the verified terminal is closed', async () => {
   const frames = promptFrames(), final = frames.at(-1).response;
   const request = { prompt: { id: final.prompt.id }, stream: true };
