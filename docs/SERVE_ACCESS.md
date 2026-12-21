@@ -335,9 +335,12 @@ import {readVerifiedFile} from './tools/serve_responses/write_client.mjs';
 
 const bytes = await readVerifiedFile(client, fileId, {
   expectedBytes: size, sha256: originalSha256, maxBytes: 2 * 1024 * 1024,
+  signal: AbortSignal.timeout(30_000),
 });
 ```
 
+示例中的 30 秒是整次读取的示例期限，请按实际文件和网络调整。Node 的 `verifyFileContent` 同样接受 `signal`。
+两版 Node SDK 在收到响应头后仍可能一直等待流结束。需要限制等待时，请显式传入带期限的 `AbortSignal`。
 纯核验返回 `file_id`、`bytes` 和 `sha256`。带内容的读取返回 Python `bytearray` 或 Node `Uint8Array`。
 要求完整的 200、未压缩的 `application/octet-stream`，分段传输须正常结束。两种模式都等待流结束。
 超限、摘要不符、断线、取消或请求错误时，保留原记录，核实客户、文件 ID 和来源。助手不重试，不跟随跳转。

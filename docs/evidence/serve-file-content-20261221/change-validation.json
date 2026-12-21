@@ -4,7 +4,7 @@
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "docs/SDK_METHOD_COMPATIBILITY.md": "073dac16e30d6cca83450879d7ac9f615c6f3683aba66d0635d2569f80589576",
-    "docs/SERVE_ACCESS.md": "461071683309132de7b45c11c08d2a1dc23b703b82d9e9d85123658b721a1c2c",
+    "docs/SERVE_ACCESS.md": "668e3306d7bf81c3640a0eaa842c0a723ab8da59b8328be53354e21322dfc776",
     "docs/evidence/serve-agent-session-retry-20261218/observation.json.gz": "628372a3726eb81ac1b5ac7d8c5ab8c6c9af5738de2a0692b15fa99fa9b3776b",
     "docs/evidence/serve-agent-workspace-retry-20261218/matrix.csv": "a733448f38366714b9827d56acfcc44dcedeb3298e36c39692b0ff2cf258a90d",
     "docs/evidence/serve-agent-workspace-retry-20261218/tls.json.gz": "4e429b888e7aed9365856e8caa1099c3055a3df12c4a4e08febffc4df5ffc86a",
@@ -237,7 +237,7 @@
     "tools/serve_responses/write_client.py": "3ed3191fa5715f3d8a3c0ceebfbfdd90d6f7eeefe9d76c72d5752d1de9fe441c"
   },
   "artifacts": {
-    "docs/evidence/serve-file-content-20261221/README.md": "71fb02d5121797e4b3aa1ef16ba04af23f06d180ddd22d173ac2db116496c820",
+    "docs/evidence/serve-file-content-20261221/README.md": "39407286c57e84cd8d3646dc73b9cfc694a87fd549d782ecc85779e228b7deeb",
     "docs/evidence/serve-file-content-20261221/after.json.gz": "1008999a28985ac46d451742716b2596fafd244f045a0d6505248431de8fef2f",
     "docs/evidence/serve-file-content-20261221/before.json.gz": "f724928b38e956ca68f164e94bd8975bc115482c4562c5b32d35c3d8a2699e19",
     "docs/evidence/serve-file-content-20261221/helpers.json": "9e904005f5de01e88539edfd0c31c045af4b79f3acce2eb961ea7ac41264a027",
