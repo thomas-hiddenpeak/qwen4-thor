@@ -38819,6 +38819,23 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_answer_ledger": {
+          "level": 2,
+          "issue": 1231,
+          "source_base": "0e67094a0a9825e5b60b74fd05eb7628f092435a",
+          "evidence": "evidence/serve-project-restore-ledger-20261222/README.md",
+          "receipt": "evidence/serve-project-restore-ledger-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "host_handoffs_each_version": 112,
+          "corrected_conflicting_proofs": 48,
+          "matched_after_conflict": 48,
+          "format": "responses-release-v5",
+          "preserves_v4_records": true,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_terminal_loss": {
           "level": 2,
           "issue": 1181,

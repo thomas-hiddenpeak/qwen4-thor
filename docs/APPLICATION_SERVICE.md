@@ -850,11 +850,11 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 [项目查询错误处理](#发行记录查询的错误处理)适用于以下 Chat 和 Responses 示例，包括 beta Responses。
 
-新任务使用 [v4 操作目录](evidence/serve-project-event-tail-20261220/README.md)。
+Chat 新任务使用 v4，Responses 新任务使用 [v5](evidence/serve-project-restore-ledger-20261222/README.md)。两者均核对[事件末尾](evidence/serve-project-event-tail-20261220/README.md)。
 Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最后一个完整事件的摘要。
 恢复或离线核对时，即使恰好从完整事件间截短，也会报 `lookup_unresolved`。
 保留整个目录和原请求，核对原服务记录。不要删除文件、降级格式、换键或再读资料。
-回退应用时保留能读 v4 的完整源码，继续用它处理已建任务。
+回退应用时保留能读在途目录的完整源码，继续用它处理已建任务。
 旧目录按原版本接续，无法补证过去有没有丢失完整事件。请另行保护目录和备份，
 本地摘要无法识别整份事件文件连同摘要一起回退到自洽的旧副本。
 
@@ -1049,11 +1049,15 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 空数组和合法的未完成工具调用都不能授权读取。
 旧程序没保存的拒答无法自动补证，升级前先对照在途任务的首次响应。
 
-新操作使用 `responses-release-v4`，应用在判定成功前同步私有的 `answer-history`。
-该文件保存回答 ID 与有序输出摘要。相同更新后可追加独立最终消息。保留 `answer-tip` 和可能出现的
-`answer-tip.next`，同步已完成时重开可以接续提交。出现冲突、缺件或不完整写入错误时，
-保留整个操作目录，核实原服务记录，不删除文件重试。旧版未完成操作从升级后的首次有效回答开始核对摘要。
-保留同版读取器和 SDK，回退时使用新版源码接续已有新摘要的任务。
+新操作使用 [`responses-release-v5`](evidence/serve-project-restore-ledger-20261222/README.md)。在收到通过校验的终态后，应用先同步私有的 `answer-history`。
+除回答 ID、状态和有序输出外，摘要还核对完成时间、业务与审核用量、审核结果、失败和未完成诊断。
+即使发行号和总用量一致，输入与输出用量对不上也会返回 `lookup_invalid`，不会写入 `final`。
+既有记录相符时，过程消息之后仍可追加独立的最终消息。
+
+保留 `answer-tip` 和可能出现的 `answer-tip.next`。同步已完成时重开可以接续提交。
+出现冲突、缺件或不完整写入错误时，保留整个操作目录，核实原服务记录，不删除文件重试。
+v4 及更早目录仍按原有证据接续，不能追补此前没有保存的账目。回退时为 v5 任务保留新版完整源码和相应 SDK。
+旧程序遇到 v5 目录会在发送请求前停止。
 
 手动管理两轮请求时按以下步骤操作。
 

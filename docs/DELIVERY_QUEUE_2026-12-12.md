@@ -139,7 +139,8 @@
 Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/README.md)按原目录重开。[终态后断开](evidence/serve-project-terminal-loss-20261221/README.md)仍保留已核对的回答约束。旧版在途操作先对照原始响应。
 退回 `5472bae3e` 时另行核对嵌套诊断，保留原键及已确认的回答 ID。
 可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。
-新建的 Chat 和 Responses 任务保留[v4 读取器](evidence/serve-project-event-tail-20261220/README.md)。查回前会核对事件文件是否被截短。旧目录按原版本接续。
+Chat 的 v4 目录和 Responses 的 v5 目录均检查[事件文件是否被截短](evidence/serve-project-event-tail-20261220/README.md)。
+[Responses 新任务](evidence/serve-project-restore-ledger-20261222/README.md)重开还核对完成时间、用量与诊断。旧目录按原版本接续，回退至 `0e67094a0` 时为已有 v5 任务保留新版完整源码。
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 

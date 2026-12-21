@@ -63,13 +63,16 @@ def check_version_binding(case, resume, calls):
     data = path.read_bytes()
     count = len(calls)
     intent = lookup._load(path)
-    case.assertTrue(intent["version"].endswith("-v4"))
-    intent["version"] = intent["version"].removesuffix("-v4") + "-v3"
+    earlier = {"chat-release-v4": ("chat-release-v3",),
+               "responses-release-v5": ("responses-release-v4", "responses-release-v3")}
+    case.assertIn(intent["version"], earlier)
     try:
-        path.write_bytes(store.encode(dict(value=intent, sha256=store.digest(intent))))
-        with case.assertRaisesRegex(ValueError, "unrelated"):
-            resume()
-        case.assertEqual(len(calls), count)
+        for version in earlier[intent["version"]]:
+            changed = dict(intent, version=version)
+            path.write_bytes(store.encode(dict(value=changed, sha256=store.digest(changed))))
+            with case.assertRaisesRegex(ValueError, "unrelated"):
+                resume()
+            case.assertEqual(len(calls), count)
     finally:
         path.write_bytes(data)
 
@@ -1556,6 +1559,85 @@ class ResponsesRecoveryTests(unittest.TestCase):
                 self.assertFalse((self.root / "final").exists())
                 self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
                 self.read.assert_called_once()
+
+    def test_terminal_accounting_survives_late_error_and_clean_reopen(self):
+        self.api.stream_failure = (9, 'data: {"error":{"message":"late","code":"error"}}\n\n')
+        with self.assertRaises(lookup.responses.ResponseStreamError):
+            self.job().start(capabilities=self.caps)
+        record = self.root / "answer-history"
+        saved = record.read_bytes()
+        original = deepcopy(self.api.answer)
+        usage = original["usage"]
+        self.api.answer = dict(original, usage=dict(usage, input_tokens_details=dict(cached_tokens=0)))
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "cache writes"):
+            self.resume()
+        self.assertEqual(record.read_bytes(), saved)
+        for changed in (dict(completed_at=original["completed_at"] + 1),
+                        dict(usage=dict(usage, input_tokens=usage["input_tokens"] - 1,
+                                        output_tokens=usage["output_tokens"] + 1)),
+                        dict(usage=dict(usage, input_tokens_details=dict(cached_tokens=0, cache_write_tokens=1)))):
+            self.api.answer = dict(original, **changed)
+            with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "terminal details"):
+                self.resume()
+            self.assertFalse((self.root / "final").exists())
+            self.assertEqual(record.read_bytes(), saved)
+        self.api.answer = dict(original, completed_at=float(original["completed_at"]))
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 5)
+        self.read.assert_called_once()
+
+    def test_terminal_history_pins_diagnostics_and_separate_moderation_charges(self):
+        self.root.mkdir(mode=0o700)
+        for key, previous, changed in (("error", dict(code="server_error", message="first diagnosis"),
+                                        dict(code="server_error", message="second diagnosis")),
+                                       ("incomplete_details", dict(reason="max_output_tokens"),
+                                        dict(reason="content_filter")),
+                                       ("moderation", dict(flagged=False), dict(flagged=True)),
+                                       ("q4t_moderation_usage", dict(total_tokens=10), dict(total_tokens=11))):
+            with self.subTest(key=key):
+                root = self.root / key
+                root.mkdir(mode=0o700)
+                state = {"error": "failed", "incomplete_details": "incomplete"}.get(key, "completed")
+                original = dict(self.api.answer, status=state, output=[], **{key: previous})
+                saved = lookup._AnswerHistory(root, {})
+                saved.create()
+                saved.observe(original)
+                before = saved.path.read_bytes()
+                self.assertNotIn(b"first diagnosis", before)
+                reopened = lookup._AnswerHistory(root, {})
+                reopened.restore()
+                with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "terminal details"):
+                    reopened.observe(dict(original, **{key: changed}))
+                reopened.observe(original)
+                self.assertEqual(saved.path.read_bytes(), before)
+
+    def test_ledger_numeric_views_preserve_cache_and_review_counts(self):
+        view = dict(completed_at=20.0, usage=dict(input_tokens_details=dict(cache_write_tokens=1.0)),
+                    moderation={"input": {"scores": [1.0, 0.8]}}, q4t_moderation_usage=dict(input_tokens=2.0))
+        expected = [20, {"input_tokens_details": {"cache_write_tokens": 1}},
+                    {"input": {"scores": [1, 0.8]}}, {"input_tokens": 2}]
+        self.assertEqual(store.encode(lookup._answer_ledger(view)), store.encode(expected))
+        for value in (True, "1", 1.5):
+            changed = dict(view, usage=dict(input_tokens_details=dict(cache_write_tokens=value)))
+            self.assertNotEqual(store.encode(lookup._answer_ledger(changed)), store.encode(expected))
+
+    def test_v4_prefix_retains_its_digest_and_checked_event_tail(self):
+        version = "responses-release-v4"
+        intent = self.job()._expected("a" * 32, version)
+        lookup._begin(self.root, intent)
+        self.api.stream_failure = (9, 'data: {"error":{"message":"late","code":"error"}}\n\n')
+        with self.assertRaises(lookup.responses.ResponseStreamError):
+            self.resume()
+        saved = lookup._load(self.root / "result")
+        history = (self.root / "answer-history").read_bytes()
+        self.assertEqual(history[:32], bytes.fromhex(store.digest(["answer-history", saved["answer"]])))
+        self.assertEqual(json.loads(history[68:])["prefix"], store.digest(["completed", self.api.answer["output"]]))
+        check_clean_cuts(self, self.root / "answer-events", self.resume, self.api.requests)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        check_clean_cuts(self, self.root / "answer-events", self.resume, self.api.requests)
+        self.assertEqual((self.root / "answer-history").read_bytes(), history)
+        self.read.assert_called_once()
 
     def test_invalid_terminal_before_disconnect_does_not_pin_history(self):
         original = self.api.events

@@ -75,7 +75,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
 * [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)与[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)均可用同版源码和有序已处理 ID 拦截跨页重复。输入页若同时给出游标，助手在发送前核对末项。仅传 `after` 仍只核对最后一个游标。应用在整页成功后保存进度，断线时用原条件显式重取。
 * [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)可由同步、异步 Python 和 Node 接手。[Chat 首轮流错误](evidence/serve-chat-lookup-errors-20261221/README.md)后可显式按原键只查。接手先核对生成身份和事件顺序，保留已收工具片段。[Responses 终态后断线](evidence/serve-project-terminal-loss-20261221/README.md)保留已核对的状态和输出。缺失输出或条目损坏时不写入历史。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处置，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
-* [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
+* Chat v4 与 Responses v5 均检查[事件末帧](evidence/serve-project-event-tail-20261220/README.md)。[新建 Responses 发行号查询](evidence/serve-project-restore-ledger-20261222/README.md)重开时还核对首份终态的完成时间、用量和诊断。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [Chat 原样文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)可用独立客户端创建和查回。正文标签不可执行。旧版仅用已解析的消息请求新建任务。
 * [已存 Chat 流内错误](evidence/serve-chat-diagnostic-prefix-20261221/README.md)后，完整源码、[独立包 `97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md)和回退包 `49b10851fe16` 可携带原始字节按原键或 ID 核对已有选择和用量。设备包仍用原解析规则。

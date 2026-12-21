@@ -1,0 +1,35 @@
+{
+  "previous_sha256": "6378cfb678ca754d4b7d749a974858c9033cdf105a72648aab5a8acac058f49c",
+  "cases": [
+    {
+      "writer": "responses-release-v4",
+      "completed": false,
+      "accepted": true,
+      "original_records_unchanged": true,
+      "sends": [
+        "answer-get"
+      ]
+    },
+    {
+      "writer": "responses-release-v4",
+      "completed": true,
+      "accepted": true,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v5",
+      "completed": false,
+      "accepted": false,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v5",
+      "completed": true,
+      "accepted": false,
+      "original_records_unchanged": true,
+      "sends": []
+    }
+  ]
+}

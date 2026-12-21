@@ -1,0 +1,49 @@
+{
+  "level": 2,
+  "scope": "Bind terminal time, usage and diagnostics across a real Thor file read and SDK handoff using saved replies and in-memory transport. No device release or model load.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "f689ebb5e493034b03f2f61261f9a6c8b374115eb61a294e32afdaaec873eee3",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "4a23f37f7d67414a331df2d84224fdf95c5361bfef53531f2fd4f10435c9de0e",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "8e848325073a1e58f239044de26f90369fac16b4a867ad28b35f3ec330daa1b8",
+    "docs/STATUS.md": "8c8837a12f38e1e79d5f02bd6b45c84128ed48e5331a8ae662e6d8af4922d375",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-project-async-20261220/observation.json.gz": "6b51e0dd394e227da0ca258063e160e7fd78311a6b726d03f1f62866e5850676",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-project-terminal-loss-20261221/change-validation.json": "a94489c04c8f50fca0cecfcb678cba52fa5d7666391a4414adc25dcaf1515f8c",
+    "docs/evidence/serve-project-terminal-loss-20261221/matrix.py": "7b7e99cc800b934a77e6d8b7d4caa32e5d35897d7e7577c09246ef0c18110b6c",
+    "docs/evidence/serve-project-terminal-loss-20261221/peer.mjs": "59a075caca9512587ec20be9bdedbf8ee159d09f5c10441210f265fe59bb79da",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/log/2026-12-22.md": "694022e30d358f2ec14900552daadc8f93eff05e9245463973abf3e3c66be2d3",
+    "docs/serve-master-goals-v2.json": "f11d5b11720dec65156451d31d08535f72b0a2c2528c58d110df5ad36a4f713c",
+    "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/response_project_receipt.mjs": "fea985d7169e97e283002da24a53d2231b2a97b846192e240ae52e0193c5d0bf",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "39d002fa3e14965b7d5c92e58a11ff763b5c241989e8511bc085c9dc64946e9d",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "e6526be111e0ccbdb701dfe4adc779b70c5913d75ae20ab01abd02d9a1cbe483",
+    "tools/examples/test_response_project_receipt.py": "a0fc8918bfc5e16ba781feb9de16ff59653229d74a933ab043360735eaaa7689",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "d36859dd131c945ea0212c7594752037607a2a6e6bec50fb0986f278030c0cb4",
+    "tools/serve_responses/stream_client.py": "3077afb3034eef1364f691ee5353a577e5fc25b733f5fb15f9bb13556ae9a50e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-restore-ledger-20261222/README.md": "cf25a4efe75cf706deadced5da88c6cc0c3fdd0cde2041ee8b469cc0114c98a8",
+    "docs/evidence/serve-project-restore-ledger-20261222/after.json.gz": "142830b886d9e6f86d0f0191bc5e83fb63cff6f02ae6237af9a8d95f7b7bf43f",
+    "docs/evidence/serve-project-restore-ledger-20261222/before.json.gz": "ab8ccd87fcccee23973ebcd36eb7422fffe8f0800b5d2149f1a3b812fb18556c",
+    "docs/evidence/serve-project-restore-ledger-20261222/compat.py": "6649429fa9794de64407b1dd7e6c205ef907115605ed26b84013d52fba3060a7",
+    "docs/evidence/serve-project-restore-ledger-20261222/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-project-restore-ledger-20261222/matrix.py": "5776846e22b960f5a4415f652a4acb5ed9b4bda315c72896fe0538f54d3d7e95",
+    "docs/evidence/serve-project-restore-ledger-20261222/tests.txt": "5f313be35be88ef3d3483b2d1f0b4ab5343e1d0736f0e3f81183937a839b5f5c",
+    "docs/evidence/serve-project-restore-ledger-20261222/verify.py": "111c4a8630be0c22e76e3d14c58cc7b3248860089d609a4b4aaf7ea4641608db",
+    "docs/evidence/serve-project-restore-ledger-20261222/versions.json": "43fc20440cf2d8770b7ac938d7077eb2e65891a633f30c018f52174e25c6cb47"
+  },
+  "verify": "docs/evidence/serve-project-restore-ledger-20261222/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-project-restore-ledger-20261222/device.json"
+  }
+}
