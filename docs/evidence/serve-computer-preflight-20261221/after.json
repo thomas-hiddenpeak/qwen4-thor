@@ -1,0 +1,282 @@
+[
+  {
+    "case": "modern-answer",
+    "mode": "parent",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "modern-answer",
+    "mode": "parent",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "modern-answer",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "modern-answer",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "modern-answer",
+    "mode": "history",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "modern-answer",
+    "mode": "history",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "wrong-owner",
+    "mode": "parent",
+    "surface": "responses",
+    "status": 400,
+    "valid": true
+  },
+  {
+    "case": "wrong-owner",
+    "mode": "parent",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": true
+  },
+  {
+    "case": "wrong-owner",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "wrong-owner",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "wrong-owner",
+    "mode": "history",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "wrong-owner",
+    "mode": "history",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "preview-answer",
+    "mode": "parent",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "preview-answer",
+    "mode": "parent",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "preview-answer",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "preview-answer",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "preview-answer",
+    "mode": "history",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "preview-answer",
+    "mode": "history",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "missing",
+    "mode": "parent",
+    "surface": "responses",
+    "status": 400,
+    "valid": true
+  },
+  {
+    "case": "missing",
+    "mode": "parent",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": true
+  },
+  {
+    "case": "missing",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "missing",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "missing",
+    "mode": "history",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "missing",
+    "mode": "history",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "mismatched",
+    "mode": "parent",
+    "surface": "responses",
+    "status": 400,
+    "valid": true
+  },
+  {
+    "case": "mismatched",
+    "mode": "parent",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": true
+  },
+  {
+    "case": "mismatched",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "mismatched",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "mismatched",
+    "mode": "history",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "mismatched",
+    "mode": "history",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "direct",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "direct",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "direct-public",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "direct-public",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "allowed",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "allowed",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 400,
+    "valid": false
+  },
+  {
+    "case": "allowed-public",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "allowed-public",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "card-count",
+    "mode": "visible",
+    "surface": "responses",
+    "status": 200,
+    "valid": true
+  },
+  {
+    "case": "card-count",
+    "mode": "visible",
+    "surface": "input_tokens",
+    "status": 200,
+    "valid": true
+  }
+]

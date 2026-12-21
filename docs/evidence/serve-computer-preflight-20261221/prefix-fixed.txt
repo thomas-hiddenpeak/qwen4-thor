@@ -1,0 +1,9 @@
+test_computer_declarations_and_public_selection (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_declarations_and_public_selection) ... ok
+test_computer_history_keeps_its_original_actions_and_checks (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_history_keeps_its_original_actions_and_checks) ... ok
+test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) ... ok
+test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.788s
+
+OK

@@ -290,6 +290,149 @@ class GenerationSchema(unittest.TestCase):
             self.responses(True, input=[dict(call, arguments=args),
                                          dict(role="user", content="next"), result])
 
+    def test_computer_declarations_and_public_selection(self):
+        modern = dict(type="computer")
+        preview = dict(type="computer_use_preview", display_width=Decimal("800"),
+                       display_height=600, environment="browser")
+        selected = dict(type="computer_use_preview")
+        alias = dict(type="function", name="q4t_builtin_computer")
+        local = dict(type="local_shell")
+        for tool, ref, wrong in ((modern, modern, selected), (preview, selected, modern)):
+            self.responses(True, tools=[tool], tool_choice=ref)
+            self.responses(True, tools=[tool], tool_choice="required")
+            self.responses(False, tools=[tool, tool])
+            self.responses(False, tools=[tool, local], tool_choice=wrong)
+            self.responses(False, tools=[tool, local], tool_choice=alias)
+            self.responses(True, tools=[tool, alias], tool_choice=alias)
+            for entries, ok in (([ref], True), ([ref, ref], False), ([wrong], False), ([alias], False)):
+                self.responses(ok, tools=[tool], tool_choice=dict(
+                    type="allowed_tools", mode="required", tools=entries))
+        self.responses(False, tools=[modern, preview])
+        self.responses(False, tool_choice=modern)
+        self.responses(False, tools=[dict(modern, display_width=1)])
+        for invalid in (0, True, -1, None, [], 2**53, Decimal("1.00000000000000001")):
+            self.responses(False, tools=[dict(preview, display_width=invalid)])
+        self.responses(False, tools=[dict(preview, environment="other")])
+        update = dict(type="additional_tools", role="developer", tools=[dict(preview, display_width=1)])
+        self.responses(True, tools=[preview], input=[update], tool_choice=selected)
+        self.responses(False, tools=[modern], input=[update])
+        self.responses(True, tools=[modern, dict(type="function", name="查询", strict=False)])
+
+    def test_computer_history_keeps_its_original_actions_and_checks(self):
+        move = dict(type="move", x=Decimal("5.0"), y=2**53-1)
+        check = dict(id="a", code="confirm", message="Review the action")
+        call = dict(type="computer_call", id="cu", call_id="c", status="completed",
+                    actions=[move, dict(type="wait")], pending_safety_checks=[check, dict(id="b")])
+        screen = dict(type="computer_screenshot", file_id="file_1")
+        result = dict(type="computer_call_output", call_id="c", output=screen,
+                      acknowledged_safety_checks=[dict(id="b"), dict(id="a", code="confirm")])
+        other = dict(type="function_call", call_id="f", name="read", arguments="{}")
+        text = dict(type="function_call_output", call_id="f", output="ok")
+        self.responses(True, input=[other, call, result, text])
+        self.responses(False, input=[other, call, dict(result, call_id="f"), text])
+        self.responses(False, input=[call, dict(text, call_id="c")])
+        self.responses(False, input=[call])
+        self.responses(False, input=[result])
+        self.responses(False, input=[call, result, result])
+        self.responses(False, input=[call, dict(result, call_id="cu")])
+        self.responses(False, input=[call, dict(result, status="incomplete")])
+        single = dict(call, action=move)
+        del single["actions"]
+        self.responses(True, input=[single, result], tools=[dict(type="computer_use_preview",
+                       display_width=3, display_height=3, environment="linux")])
+        for bad in (dict(call, status="incomplete"), dict(call, actions=[]),
+                    dict(call, action=move), dict(call, pending_safety_checks=[check, check]),
+                    dict(call, pending_safety_checks=[dict(id="界"*342)]),
+                    dict(call, id="cu bad"), dict(call, call_id="a"*129)):
+            self.responses(False, input=[bad, result])
+        for action in (dict(move, x=-1), dict(move, y=2**53), dict(move, x=Decimal("0.00001")),
+                       dict(type="keypress", keys=[]), dict(type="keypress", keys=[""]),
+                       dict(type="drag", path=[]), dict(type="drag", path=[dict(x=-1, y=2)]),
+                       dict(type="scroll", x=0, y=0, scroll_x=1.5, scroll_y=0)):
+            self.responses(False, input=[dict(call, actions=[action]), result])
+        for ack in (None, [], [check], [check, check], [check, dict(id="x")],
+                    [dict(id="b"), dict(check, code="changed")],
+                    [dict(id="b", message="extra"), check], [dict(id="b"), dict(check, message="bad")]):
+            self.responses(False, input=[call, dict(result, acknowledged_safety_checks=ack)])
+        self.responses(True, input=[call, dict(result, status=None,
+                       acknowledged_safety_checks=[dict(id="a", code=None), dict(id="b")])])
+
+    def test_computer_unknown_parent_and_screenshot_sources(self):
+        screenshot = dict(type="computer_screenshot")
+        screen = dict(screenshot, image_url="data:image/png;base64,YQ==")
+        result = dict(type="computer_call_output", call_id="c", output=screen)
+        call = dict(type="computer_call", call_id="c", id="cu", action=dict(type="screenshot"),
+                    status="completed", pending_safety_checks=[])
+        self.responses(True, input=[call, result])
+        self.responses(True, input=[call, dict(result, output=dict(screenshot, file_id="a"*128))])
+        for source in (dict(screen, file_id=None), dict(screenshot, image_url=None, file_id="f")):
+            self.responses(False, input=[call, dict(result, output=source)])
+        for invalid in ("bad id", "a/b", "a"*129):
+            self.responses(False, input=[call, dict(result, output=dict(screenshot, file_id=invalid))])
+        self.responses(True, input=[dict(id="r"), result])
+        self.responses(True, input=[dict(type="item_reference", id="r"), result])
+        self.responses(True, conversation="conv_x", input=[result])
+        self.responses(True, previous_response_id="resp_x", input=[result])
+        request = dict(previous_response_id="resp_x", input=[result])
+        self.assertFalse(validate_stored_results(request))
+        self.assertTrue(validate_stored_results(request, history=[call]))
+        for history in ([], [dict(call, pending_safety_checks=[dict(id="z")])],
+                        [call, dict(result, output=screenshot)]):
+            with self.assertRaises(ValidationError):
+                validate_stored_results(request, history=history)
+        other = dict(type="function_call", name="read", call_id="c", arguments="{}")
+        self.responses(False, previous_response_id="resp_x", input=[other, result])
+        self.responses(False, input=[dict(id="r"), call,
+                       dict(type="function_call_output", output="ok", call_id="c")])
+        self.responses(False, previous_response_id="resp_x",
+                       input=[dict(call, pending_safety_checks=[dict(id="z")]), result])
+        for bad in (screenshot, dict(screen, file_id="file_1"), dict(screenshot, file_id=""),
+                    dict(screen, image_url="data:image/png;base64,not-base64"),
+                    dict(screen, image_url="https://bad host/sample")):
+            self.responses(False, previous_response_id="resp_x", input=[dict(result, output=bad)])
+        for bad in (dict(result, call_id=[]), dict(result, acknowledged_safety_checks=[dict(id=[])]),
+                    dict(result, acknowledged_safety_checks=[dict(id="x"), dict(id="x")]),
+                    dict(call, action=[]), dict(call, pending_safety_checks=[None])):
+            self.assertTrue(list(self.routes["responses"].iter_errors(
+                dict(input=[bad], previous_response_id="resp_x"))))
+
+    def test_computer_trusted_prefix_requires_matching_receipts_across_turns(self):
+        check = dict(id="review", code="confirm")
+        call = dict(type="computer_call", id="cu", call_id="c", status="completed",
+                    action=dict(type="move", x=3, y=9), pending_safety_checks=[check])
+        hidden = dict(type="computer_screenshot")
+        returned = dict(type="computer_call_output", call_id="c", output=dict(hidden, file_id="f"),
+                        acknowledged_safety_checks=[dict(id="review")])
+        old = dict(returned, output=hidden)
+        answer = dict(type="function_call_output", call_id="c", output="42")
+        fn = dict(type="function_call", call_id="c", name="read", arguments="{}")
+        later = [dict(fn, call_id="f"), dict(answer, call_id="f")]
+        prose = dict(role="assistant", content="The answer is 42")
+        parent = dict(previous_response_id="resp_parent")
+        for items in ([answer], [dict(answer, type="custom_tool_call_output")], [fn, answer],
+                      [prose, returned], later, [dict(returned, output=hidden)]):
+            with self.subTest(items=items), self.assertRaises(ValidationError):
+                validate_stored_results(dict(parent, input=items), history=[call])
+        for bad in (dict(old, acknowledged_safety_checks=[]),
+                    dict(old, acknowledged_safety_checks=[dict(check, code="wrong")]),
+                    dict(old, output=dict(hidden, image_url="not a URL")),
+                    dict(old, output=dict(hidden, file_id="a", image_url="https://example.org"))):
+            with self.assertRaises(ValidationError) as raised:
+                validate_stored_results(dict(parent, input=later), history=[call, bad])
+            self.assertEqual(list(raised.exception.path)[:2], ["history", 1])
+        self.assertTrue(validate_stored_results(dict(parent, input=later), history=[call, old]))
+        self.assertTrue(validate_stored_results(dict(parent, input=[returned]), history=[call]))
+        self.assertFalse(validate_stored_results(dict(parent, input=[answer])))
+        self.assertTrue(validate_stored_results(dict(items=[answer]), history=[]))
+        shell = dict(type="local_shell_call", id="ls", call_id="other", status="completed",
+                     action=dict(type="exec", command=["fixture"], env={}))
+        output = dict(type="local_shell_call_output", id="out", call_id="other", output="ok")
+        self.responses(False, input=[call, dict(output, call_id="c")])
+        self.responses(False, input=[call, dict(shell, call_id="c"), returned, dict(output, call_id="c")])
+        self.responses(True, input=[call, shell, returned, output])
+        self.responses(True, input=[call, shell, returned,
+                       dict(type="local_shell_call_output", id="other", output="ok")])
+
     def test_client_results_cannot_cross_tool_kinds_or_turns(self):
         patch = dict(type="apply_patch_call", call_id="p", status="completed",
                      operation=dict(type="delete_file", path="notes.md"))

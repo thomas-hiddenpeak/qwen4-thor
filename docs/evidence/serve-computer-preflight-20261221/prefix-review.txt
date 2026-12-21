@@ -1,0 +1,117 @@
+test_computer_declarations_and_public_selection (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_declarations_and_public_selection) ... ok
+test_computer_history_keeps_its_original_actions_and_checks (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_history_keeps_its_original_actions_and_checks) ... ok
+test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) ...
+  test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'function_call_output', 'call_id': 'c', 'output': '42'}]) ... FAIL
+  test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'custom_tool_call_output', 'call_id': 'c', 'output': '42'}]) ... FAIL
+  test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'function_call', 'call_id': 'c', 'name': 'read', 'arguments': '{}'}, {'type': 'function_call_output', 'call_id': 'c', 'output': '42'}]) ... FAIL
+  test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'role': 'assistant', 'content': 'The answer is 42'}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'f'}, 'acknowledged_safety_checks': [{'id': 'review'}]}]) ... FAIL
+  test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'function_call', 'call_id': 'f', 'name': 'read', 'arguments': '{}'}, {'type': 'function_call_output', 'call_id': 'f', 'output': '42'}]) ... FAIL
+test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) ... FAIL
+test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) ...
+  test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='responses', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'bad id'}}]}) ... FAIL
+  test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='input_tokens', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'bad id'}}]}) ... FAIL
+  test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='responses', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'a/b'}}]}) ... FAIL
+  test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='input_tokens', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'a/b'}}]}) ... FAIL
+  test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='responses', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}]}) ... FAIL
+  test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='input_tokens', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}]}) ... FAIL
+
+======================================================================
+FAIL: test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'function_call_output', 'call_id': 'c', 'output': '42'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 414, in test_computer_trusted_prefix_requires_matching_receipts_across_turns
+    with self.subTest(items=items), self.assertRaises(ValidationError):
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'custom_tool_call_output', 'call_id': 'c', 'output': '42'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 414, in test_computer_trusted_prefix_requires_matching_receipts_across_turns
+    with self.subTest(items=items), self.assertRaises(ValidationError):
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'function_call', 'call_id': 'c', 'name': 'read', 'arguments': '{}'}, {'type': 'function_call_output', 'call_id': 'c', 'output': '42'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 414, in test_computer_trusted_prefix_requires_matching_receipts_across_turns
+    with self.subTest(items=items), self.assertRaises(ValidationError):
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'role': 'assistant', 'content': 'The answer is 42'}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'f'}, 'acknowledged_safety_checks': [{'id': 'review'}]}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 414, in test_computer_trusted_prefix_requires_matching_receipts_across_turns
+    with self.subTest(items=items), self.assertRaises(ValidationError):
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns) (items=[{'type': 'function_call', 'call_id': 'f', 'name': 'read', 'arguments': '{}'}, {'type': 'function_call_output', 'call_id': 'f', 'output': '42'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 414, in test_computer_trusted_prefix_requires_matching_receipts_across_turns
+    with self.subTest(items=items), self.assertRaises(ValidationError):
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_computer_trusted_prefix_requires_matching_receipts_across_turns (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_trusted_prefix_requires_matching_receipts_across_turns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 420, in test_computer_trusted_prefix_requires_matching_receipts_across_turns
+    with self.assertRaises(ValidationError) as raised:
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='responses', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'bad id'}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 183, in responses
+    self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='input_tokens', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'bad id'}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 183, in responses
+    self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='responses', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'a/b'}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 183, in responses
+    self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='input_tokens', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'a/b'}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 183, in responses
+    self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='responses', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 183, in responses
+    self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_computer_unknown_parent_and_screenshot_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_computer_unknown_parent_and_screenshot_sources) (endpoint='input_tokens', request={'input': [{'type': 'computer_call', 'call_id': 'c', 'id': 'cu', 'action': {'type': 'screenshot'}, 'status': 'completed', 'pending_safety_checks': []}, {'type': 'computer_call_output', 'call_id': 'c', 'output': {'type': 'computer_screenshot', 'file_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_generation_schema.py", line 183, in responses
+    self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+AssertionError: True != False
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.688s
+
+FAILED (failures=12)

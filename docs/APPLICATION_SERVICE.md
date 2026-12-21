@@ -94,7 +94,7 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 ### Responses 的计算机操作
 
 从[已验源码](evidence/serve-native-computer-20261221/README.md)构建的服务可声明 `computer` 有序动作或 `computer_use_preview` 单动作，支持注册、计数、流式查回和截图续答。识别截图需 `--allow-media --max-seq 1`。设备 rev794 尚未包含本项。
-[接入方](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)须逐项审阅动作、取得必要授权、核对待确认项并控制截图披露。服务和独立读取器都不操作桌面。缺少确认或调用 ID 不符时，服务在读取截图前拒绝。离线预检差异见 [#1168](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1168)。
+[接入方](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)须逐项审阅动作、取得必要授权、核对待确认项并控制截图披露。服务和独立读取器都不操作桌面。[源码预检](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)核对已提供的动作和回填。只给父响应 ID 时由服务解析，缺少确认或调用 ID 不符时在读图前拒绝。
 
 ### Responses 的历史消息与引用
 

@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [计算机工具预检](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1168) | A01、A07、A12。接入前用 Responses 和 input_tokens 校验声明、动作与已知历史的确认及截图。复用[实机正反例](evidence/serve-native-computer-20261221/README.md)，保留服务才能解析的来源。失败回退至原校验助手，由服务核对 | L1，预计 30 至 60 分钟。两种入口、函数混排和未知父轮合同，不依赖部署 |
+| [Shell 和补丁的声明及选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1170) | A01、A07、A12。复用同版原生计划探针，核对允许列表、公开选择、程序专用工具和未知目录，按固定 SDK 区分合同与扩展。修正创建和计数差异。回退原助手时以服务为准 | L1，预计 45 至 90 分钟。仅验证请求合同，不依赖部署或执行工具 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -70,7 +70,7 @@
 
 **历史与引用**　[续答前的检查](SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段)覆盖消息和工具结果分段、引用与可见概率。回退至 `b47a2e520` 时自行核对分段。[分页读取](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)检查每条顶层字段，整页成功后再提交。回退至 `068037d88` 后自行核对每条记录。[单项读取](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原条目 ID、29 类顶层字段和选择投影。回退至 `f4d2f10df` 后自行核对首次 GET。[应用合同与单文件 OpenAPI](evidence/serve-history-function-contract-20261221/README.md)已区分读取历史和直接追加。引用后若因已存字段不匹配而失败，按 `items[i]` 查原记录。回退到 `182aa57a5` 时，对照原件与[同版分页助手](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)判断合法空值。
 
-**计算机动作**　[独立包 `914885299e1b`](evidence/serve-computer-actions-20261221/README.md)检查单动作、批次和待确认项，回退至 `65c3a4d0e121` 时由应用自行核对。[服务源码](evidence/serve-native-computer-20261221/README.md)支持声明、生成、计数、截图续答和断点查回。回退至 `44aee9b86` 前停止发起新动作，保留同版服务供查回。设备 rev794 未更新。
+**计算机动作**　[独立包 `914885299e1b`](evidence/serve-computer-actions-20261221/README.md)检查单动作、批次和待确认项，回退至 `65c3a4d0e121` 时由应用自行核对。[服务源码](evidence/serve-native-computer-20261221/README.md)支持声明、生成、计数、截图续答和断点查回。回退至 `44aee9b86` 前停止发起新动作，保留同版服务供查回。设备 rev794 未更新。[预检源码](evidence/serve-computer-preflight-20261221/README.md)按可见动作核对确认与截图，回退至 `b1b4798ce` 需自行核对。
 
 **客户端动作的结果**　[独立包 `65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md)核对补丁、旧式本地命令及计算机结果。回退至 `aa9cc9240fbd` 时自行核对来源、状态和截图字段。核对失败后不认领、不重发。
 

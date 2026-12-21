@@ -1,13 +1,17 @@
 """Request-local checks for Responses function and custom tool identities."""
 from collections import deque
 from copy import deepcopy
+from decimal import Decimal
 import re
 
 from jsonschema import ValidationError
 
+from tools.examples.chat_client import ProtocolError, _stored_image
 from tools.serve_protocol.build_contract import compiled_parameters, schema_node
 from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
+    ResponseStreamProtocolError, _COMPUTER_TOOLS, _application_id, _computer_declaration,
+    _computer_snapshot, _short_text,
     _WEB_SEARCH_TYPES, _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
     _write_item_matches, _write_value_matches,
 )
@@ -92,8 +96,8 @@ def _resolve(ref, active):
     return None
 
 
-def _select(choice, active, indirect):
-    if choice == "required" and not active.keys() - indirect:
+def _select(choice, active, indirect, complete):
+    if complete and choice == "required" and not active.keys() - indirect:
         yield ValidationError("a callable tool is required", path=["tools"])
     if not isinstance(choice, dict):
         return
@@ -103,9 +107,21 @@ def _select(choice, active, indirect):
         return
     seen = set()
     for i, ref in enumerate(entries):
-        if not isinstance(ref, dict) or ref.get("type") not in ("function", "custom"):
-            continue  # The native planner resolves built-in selectors.
+        if not isinstance(ref, dict):
+            continue
         path = ["tool_choice"] + (["tools", i] if allowed else [])
+        kind = ref.get("type")
+        if kind in _COMPUTER_TOOLS:
+            target = (None, kind)
+            if set(ref) != {"type"} or target not in active or target in seen:
+                yield ValidationError("invalid or repeated computer selector", path=path)
+                return
+            seen.add(target)
+            continue
+        name = ref.get("name")
+        reserved = isinstance(name, str) and name.startswith(("q4t_builtin_", "q4t_ns_"))
+        if kind not in ("function", "custom") or not (complete or reserved):
+            continue  # Other built-ins may supply private callables.
         target = _resolve(ref, active)
         if target is None or target in seen:
             yield ValidationError("unknown, ambiguous or repeated tool", path=path + ["name"])
@@ -114,6 +130,21 @@ def _select(choice, active, indirect):
             yield ValidationError("selected tool requires a program caller", path=path)
             return
         seen.add(target)
+
+
+def _computer_numbers(value, depth=0):
+    # The wire parser can retain exact decimals. Only convert safe integral
+    # values for the SDK reader, never round fractions or modify the request.
+    if depth > 16:  # No valid computer action nests this far.
+        raise ValidationError("invalid nested computer payload")
+    if isinstance(value, Decimal):
+        if value.is_finite() and -(2**53) < value < 2**53 and value == value.to_integral_value():
+            return int(value)
+    elif isinstance(value, dict):
+        return {k: _computer_numbers(v, depth+1) for k, v in value.items()}
+    elif isinstance(value, list):
+        return [_computer_numbers(v, depth+1) for v in value]
+    return value
 
 
 def _catalog(tools, prefix, *, initial, discovery):
@@ -140,6 +171,15 @@ def _catalog(tools, prefix, *, initial, discovery):
             if not isinstance(tool, dict):
                 return {}, False
             kind, name = tool.get("type"), tool.get("name")
+            if kind in _COMPUTER_TOOLS:
+                if outer.get("type") == "namespace" or any((None, k) in visible for k in _COMPUTER_TOOLS):
+                    raise ValidationError("nested or duplicate computer declaration", path=path)
+                try:
+                    _computer_declaration(_computer_numbers(tool), None)
+                except ResponseStreamProtocolError as error:
+                    raise ValidationError(str(error), path=path) from None
+                visible[None, kind] = (tool, path)
+                continue
             if kind == "tool_search" and not space:
                 # One native search slot. It counts toward required selection
                 # and capacity but has no public function or custom name.
@@ -180,10 +220,90 @@ def _opaque(item):
             (item.get("type") is None and "id" in item and "role" not in item))
 
 
-_DIRECT_CALLS = ("function_call", "custom_tool_call", "shell_call", "apply_patch_call")
+_DIRECT_CALLS = ("function_call", "custom_tool_call", "shell_call", "apply_patch_call",
+                 "computer_call")
 _DIRECT_RESULTS = tuple(kind + "_output" for kind in _DIRECT_CALLS)
 _LOCAL_ITEMS = _DIRECT_CALLS + _DIRECT_RESULTS + (
     "message", "reasoning", "additional_tools", "tool_search_call", "tool_search_output")
+
+
+def _computer_result(item, call, path):
+    if item.get("status") not in (None, "completed"):
+        raise ValidationError("unfinished computer result", path=path + ["status"])
+    at = path + ["acknowledged_safety_checks"]
+    pending = {c["id"]: c for c in call["pending_safety_checks"]} if call else None
+    seen = set()
+    checks = item.get("acknowledged_safety_checks")
+    if checks is not None and not isinstance(checks, list):
+        raise ValidationError("expected an array of acknowledgements", path=at)
+    for check in checks or ():
+        key = check.get("id") if isinstance(check, dict) else None
+        if not _short_text(key, 1024) or key in seen:
+            raise ValidationError("invalid or repeated computer check ID", path=at)
+        seen.add(key)
+        if pending is not None:
+            expected = pending.pop(key, None)
+            if expected is None or any(check.get(k) is not None and check[k] != expected.get(k)
+                                       for k in ("code", "message")):
+                raise ValidationError("computer check differs from the call", path=at)
+    if pending:
+        raise ValidationError("missing computer acknowledgement", path=at)
+    output = item.get("output")
+    if not isinstance(output, dict) or output.get("type") != "computer_screenshot":
+        raise ValidationError("expected a computer screenshot", path=path + ["output"])
+    # Only retrieved history may have had its address projected away.
+    if path[0] == "history" and set(output) == {"type"}:
+        return
+    url, file = output.get("image_url"), output.get("file_id")
+    if set(output) not in ({"type", "image_url"}, {"type", "file_id"}):
+        raise ValidationError("expected one screenshot source", path=path + ["output"])
+    if "file_id" in output:
+        if not _application_id(file):
+            raise ValidationError("invalid screenshot file ID", path=path + ["output", "file_id"])
+    else:
+        try:
+            if not isinstance(url, str):
+                raise ProtocolError("expected an image URL")
+            _stored_image(url)
+        except ProtocolError:
+            raise ValidationError("invalid screenshot source", path=path + ["output", "image_url"]) from None
+
+
+def _computer_history(items, *, prior=(), resolved=False):
+    # Do not impose the next turn's display dimensions on a past action.
+    # A parent ID alone cannot tell us which checks it requested.
+    calls, returned, other = {}, set(), set()
+    for i, item in enumerate([*prior, *items], start=-len(prior)):
+        kind = item.get("type")
+        key = item.get("call_id")
+        path = ["input", i] if i >= 0 else ["history", i + len(prior)]
+        if kind not in ("computer_call", "computer_call_output"):
+            if isinstance(key, str) and kind in _DIRECT_CALLS + _DIRECT_RESULTS + (
+                    "tool_search_call", "tool_search_output",
+                    "local_shell_call", "local_shell_call_output"):
+                if key in calls or key in returned:
+                    raise ValidationError("conflicting computer call ID", path=path + ["call_id"])
+                other.add(key)
+            continue
+        if not _application_id(key) or key in other:
+            raise ValidationError("invalid computer call ID", path=path + ["call_id"])
+        if kind == "computer_call":
+            if key in calls or key in returned:
+                raise ValidationError("reused computer call ID", path=path + ["call_id"])
+            if item.get("status") != "completed":
+                raise ValidationError("unfinished computer call", path=path + ["status"])
+            try:
+                _computer_snapshot(_computer_numbers(item), None, None)
+            except ResponseStreamProtocolError as error:
+                raise ValidationError(str(error), path=path) from None
+            calls[key] = item
+        else:
+            if key in returned or (resolved and key not in calls):
+                raise ValidationError("orphan or duplicate computer result", path=path + ["call_id"])
+            _computer_result(item, calls.get(key), path)
+            returned.add(key)
+    if resolved and calls.keys() - returned:
+        raise ValidationError("missing computer result", path=["input"])
 
 
 def _selectors(call):
@@ -385,6 +505,14 @@ def validate_stored_results(request, *, history=None, bindings=()):
         catalog.update(_archive_declarations(request, initial=True))
     prior = history or []
     combined = [*prior, *items]
+    if field == "input" and history is not None and any(
+            row.get("type") in ("computer_call", "computer_call_output") for row in combined):
+        resolved = not any(_opaque(row) for row in items)
+        _computer_history(items, prior=prior, resolved=resolved)
+        if resolved:
+            # Check synchronous turn boundaries across the trusted prefix.
+            # Keep program-owned and other opaque combinations server-side.
+            complete &= _paired_calls(combined, {}, prefix=len(prior)) is not None
     for index, submitted in enumerate(combined, start=-len(prior)):
         path = [field, index] if index >= 0 else ["history", index + len(prior)]
         row, node = _saved_invocation(submitted, supplied, path)
@@ -603,14 +731,27 @@ def history_item_ids(validator, field, request, schema):
         seen.add(item_id)
 
 
-def _pair_outputs(validator, items, bindings):
+def _paired_calls(items, bindings, *, prefix=0):
     """Check visible turns without resolving or editing private state."""
     if not all(_can_pair(item) for item in items):
-        return
+        return None
     calls = _Calls(bindings)
-    for i, item in enumerate(items):
-        calls.observe(item, i)
-    calls.flush()
+    try:
+        for i, item in enumerate(items, start=-prefix):
+            calls.observe(item, i)
+        calls.flush()
+    except ValidationError as error:
+        path = list(error.path)
+        if prefix and len(path) >= 2 and path[0] == "input" and path[1] < 0:
+            raise ValidationError(error.message, path=["history", prefix + path[1], *path[2:]]) from None
+        raise
+    return calls
+
+
+def _pair_outputs(validator, items, bindings):
+    calls = _paired_calls(items, bindings)
+    if calls is None:
+        return
     # Historical arguments may be the exact text rejected by the client.
     # Only a function still waiting for execution needs a JSON object.
     for i, item in calls.pending.values():
@@ -684,6 +825,8 @@ def _history(items, catalog, resolved, bindings, discovery):
             # Native Merge replaces a public slot and retains siblings of
             # a reopened namespace. Program-only slots still count.
             catalog.update(loaded)
+            if all((None, k) in catalog for k in _COMPUTER_TOOLS):
+                raise ValidationError("conflicting computer declarations", path=path)
             if len(catalog) > 128:
                 raise ValidationError("active catalog exceeds 128 tools", path=path)
     if pending or servers:
@@ -719,6 +862,7 @@ def response_tools(validator, enabled, request, schema):
         catalog, complete = _catalog(tools, ["tools"], initial=True, discovery=discovery)
         bindings = {}
         complete &= _history(history, catalog, resolved, bindings, discovery)
+        _computer_history(history, resolved=resolved)
         if resolved:
             _pair_outputs(validator, history, bindings)
     except ValidationError as error:
@@ -737,7 +881,8 @@ def response_tools(validator, enabled, request, schema):
         space, name = key
         active[key] = tool["type"]
         if space is None:
-            constrained = True  # Search and program adapters are strict.
+            if name not in _COMPUTER_TOOLS:
+                constrained = True  # Search and program adapters are strict.
             continue
         try:
             strict = tool["type"] == "custom" or _strict_function(check, tool, path)
@@ -759,8 +904,7 @@ def response_tools(validator, enabled, request, schema):
             unsafe_names.append(path)
     # A built-in may add private slots. It does not remove a known direct
     # function from the planner's argument checks.
-    if complete:
-        yield from _select(choice, active, indirect)
+    yield from _select(choice, active, indirect, complete)
     if not constrained or choice == "none":
         return
     if unsafe_names:
