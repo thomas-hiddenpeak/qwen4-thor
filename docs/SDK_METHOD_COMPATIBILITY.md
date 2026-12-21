@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`3f03cabcbb46`](evidence/serve-sdk-history-numbers-20261222/README.md) | 取回原始动态声明。调用前复核隐式必填项及参数精度，回填前核对结果约束。 |
 | [`404867838b40`](evidence/serve-mcp-prior-20261222/README.md) | 带小数的历史保留原签发包。按原始报文比对 MCP 错误，无法证明数值一致时暂停移交。 |
 | [`c1bc5a646b7c`](evidence/serve-sdk-query-20261222/README.md) | 对照同一 MCP 审批已确认的调用 ID、服务和工具、参数原文、执行状态及结果或错误，冲突时停下对账。 |
 | [`c05b89daa358`](evidence/serve-managed-interruptions-20261222/README.md) | 每次操作用独立 SDK 和底层传输，确保默认查询在请求结束前始终为空。
@@ -913,7 +914,7 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 ### 从带小数的历史续读
 
 按原租户核实请求发出前完整、有序的条目。最新一页、前序响应的输入页或几条回执本身都不能证明历史完整。
-把原值连同归属交给[读取器](evidence/serve-sdk-history-numbers-20261222/README.md)。分页助手需同版完整源码。
+把原值连同归属交给[读取器](evidence/serve-history-declarations-20261222/README.md)。分页助手需同版完整源码。
 
 ```python
 history = {"inherited": {"conversation": conversation_id, "items": verified_items}}
@@ -923,6 +924,9 @@ reply = resume_stored_response(client, original_request, cursor=restored_cursor,
 
 沿用前序响应时改用 `previous_response_id` 和对应 ID。Node 对应的选项为 `toolHistory`。
 Python 保留分页助手读出的 `Decimal`。跨进程交接保留原始记录，避免转成浮点数或字符串。
+当 `additional_tools` 或 `tool_search_output` 重新声明函数时，省略 `strict` 或传 `null` 仍可能使全部参数必填。
+Python 按原声明推断。Node 分页时若参数或结果约束会被舍入，保留原始记录并用能保留精度的读取器复核。
+例如下限为 `0.25000000000000001` 时不能按 `0.25` 放行。核实后仍按原 ID 续读。
 Node 遇到无法准确读出的 MCP 目录或结构化错误会拒绝该页。旧式字符串错误在审批比对时解析。
 旧错误中的整数超出解释器或协议限额时，只有相关审批失去该份核对依据。
 已由外部代码转换过的数值无法还原，其余 Node 数值仍受 `Number` 限制。

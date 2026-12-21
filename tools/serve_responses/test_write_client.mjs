@@ -575,6 +575,45 @@ test('structured history distinguishes numeric and opaque members', async () => 
   assert.equal(calls,14);
 });
 
+test('history preserves exact function constraints before tool handoff', async () => {
+  const item = {id:'a',type:'additional_tools',role:'developer',tools:[]};
+  let raw;
+  const {client} = fixture({get:() => ({asResponse:async () =>
+    new Response(raw,{headers:{'content-type':'application/json'}})})});
+  for (const keyword of ['minimum','multipleOf','const','enum']) {
+    const field = {type:'number',[keyword]:keyword === 'enum' ? ['bound',1] : 'bound'};
+    for (const schema of [{type:'object',properties:{score:field}}, {anyOf:[field]},
+      {type:'array',items:field}, {$defs:{limit:field},$ref:'#/$defs/limit'}]) {
+      for (const name of ['parameters','output_schema']) {
+        const fn = {type:'function',name:'q',strict:null,parameters:null,[name]:schema};
+        for (const tool of [fn, {type:'namespace',name:'group',description:'folder',tools:[fn]}]) {
+          item.tools = [tool];
+          raw = JSON.stringify(item).replace('"bound"','0.25000000000000001');
+          await assert.rejects(readConversationItem(client,'conv_a','a'), /history/);
+          raw = JSON.stringify(item).replace('"bound"','25e-2');
+          assert.equal((await readConversationItem(client,'conv_a','a')).id,'a');
+        }
+      }
+    }
+  }
+});
+
+test('history checks constraints reachable via local schema references', async () => {
+  const parameters = {type:'object', properties:{score:{$ref:'#'}},
+    definitions:{'a/b~':[{type:'number', minimum:'bound'}]}};
+  const tool = {type:'function',name:'q',strict:null,parameters};
+  const item = {id:'a',type:'additional_tools',role:'developer',tools:[tool]};
+  const {client} = fixture({get:() => ({asResponse:async () =>
+    new Response(JSON.stringify(item).replace('"bound"','0.25000000000000001'),
+      {headers:{'content-type':'application/json'}})})});
+  const page = () => readConversationItem(client,'conv_a','a');
+  assert.equal((await page()).id,'a');
+  parameters.properties.score.$ref = '#/definitions/a~1b~0/0';
+  await assert.rejects(page(), /Inexact function history constraint/);
+  parameters.properties.score.$ref = '#/%64efinitions/a~1b~0/0';
+  await assert.rejects(page(), /Inexact function history constraint/);
+});
+
 test('history member types are route specific', async () => {
   const item = {type:'mcp_call',id:'a',name:'q',arguments:'{}',server_label:'s',error:'text'};
   const page = {object:'list',data:[item],first_id:'a',last_id:'a',has_more:false};
