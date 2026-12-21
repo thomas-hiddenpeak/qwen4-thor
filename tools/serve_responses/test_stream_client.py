@@ -3986,6 +3986,51 @@ class ResponseCallTests(unittest.TestCase):
         resource = dict(self.response, output=[program, end, first, self.call])
         self.assertEqual(response_client_calls(resource, request=request), [first, self.call])
 
+    def test_file_search_can_relax_only_after_observed_completion(self):
+        fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
+        request = dict(input='read', tools=[fn, dict(type='file_search', vector_store_ids=['vs_docs'])],
+                       max_tool_calls=1)
+        item = dict(type='file_search_call', id='fs', status='completed', queries=['q'], results=None)
+        response = dict(self.response, output=[item, self.call])
+        begin = dict(type='response.output_item.added', output_index=0,
+                     item=dict(item, status='in_progress', queries=[]))
+        end = dict(type='response.output_item.done', output_index=0, item=item)
+        phases = [dict(type='response.file_search_call.' + phase, output_index=0, item_id='fs')
+                  for phase in ('in_progress', 'searching', 'completed')]
+        parts = [dict(e, output_index=1) for e in self.events[1:-1]]
+        for overlap in (True, False):
+            frames = [self.events[0], begin, phases[0], *phases[1:], end, *parts[2:],
+                      dict(self.events[-1], response=response)]
+            at = 3 if overlap else 6
+            frames[at:at] = parts[:2]
+            frames = [dict(e, sequence_number=i) for i, e in enumerate(frames)]
+            if overlap:
+                for events in (frames, frames[:5]):
+                    cursor = ResponseStreamCursor()
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                        read_response_terminal(events, request=request, cursor=cursor,
+                                               retrieve_stored=lambda _: response)
+                    self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+            else:
+                self.assertIs(read_response_terminal(frames, request=request), response)
+        self.assertEqual(response_client_calls(response, request=request), [self.call])
+
+    def test_inherited_options_only_tighten_known_function_parameters(self):
+        fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
+        prompt = dict(id='pmpt_a', version='1')
+        request = dict(prompt=prompt, input=[dict(type='additional_tools', role='developer', tools=[fn]),
+                                             dict(role='user', content='read')])
+        response = dict(self.response, prompt=prompt)
+        self.assertEqual(response_client_calls(dict(response, tool_choice='auto'), request=request), [self.call])
+        for options in (dict(tool_choice='required'), dict(parallel_tool_calls=False),
+                        dict(text=dict(format=dict(type='json_object'))),
+                        dict(tool_choice=dict(type='function', name='lookup'))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(dict(response, **options), request=request)
+        # No additional_tools in this request. The prompt's tools are opaque.
+        self.assertEqual(response_client_calls(dict(response, parallel_tool_calls=False, tools=[fn]),
+                                               request=dict(prompt=prompt, input='read')), [self.call])
+
     def test_implicit_object_keywords_and_wire_references(self):
         fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
         shared = dict(type='integer', enum=list(range(501)))

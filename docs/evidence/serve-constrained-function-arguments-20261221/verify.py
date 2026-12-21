@@ -8,6 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import ordering
 import boundary
 import cases
 import edges
@@ -99,7 +100,23 @@ def check_review():
         assert results == ({"delivered": 240} if initial else {ERROR: 120, "delivered": 120})
 
 
+def check_order():
+    data = read("ordering.json.gz")
+    assert data["initial_archive"] == "7cd56b397f7f2390ec88499056bad405c0af028121abe9d16c5d8d4754adb3dc"
+    truth = {}
+    for case, entry in zip(ordering.rows(), data["native"], strict=True):
+        assert entry["sha256"] == sha256(json.dumps(case).encode()).hexdigest()
+        row = entry["output"]
+        assert (case["name"], case["beta"]) == (row["name"], row["beta"])
+        truth[row["name"]] = row["accepted"]
+    assert len(truth) == 48 and sum(truth.values()) == 32
+    inputs = ordering.sdk_cases()
+    assert check_sdk(inputs, data["initial"], dict.fromkeys(truth, True)) == {"delivered": 1760}
+    assert check_sdk(inputs, data["final"], truth) == {ERROR: 600, "delivered": 1160}
+
+
 def verify():
+    check_order()
     check_review()
     delivery = read("readback.json")
     assert len(delivery["files"]) == 8
@@ -131,10 +148,11 @@ def verify():
         assert sum(truth[name] and result[0] == ERROR for name, result in stage.items()) == 14
     assert check_sdk(cases.project_cases(), current["project"], {}, project=True) == {"dispatch": 20, "answer": 60}
     unit = read("units.json")
-    assert unit["final"] == {"python": {"exit_code": 0, "tests": 365}, "node": {"exit_code": 0, "tests": 355}}
+    assert unit["final"] == {"python": {"exit_code": 0, "tests": 367}, "node": {"exit_code": 0, "tests": 357}}
     assert unit["python"][-1] == "OK" and "ℹ fail 0" in unit["node"]
     print("392 native plans, 1968 direct checks per version, 2640 SDK checks per version, "
-          "1080 corrected deliveries, 80 project replays, 720 targeted tests, 64 more native plans, 256 direct and 240 SDK review cases")
+          "1080 corrected deliveries, 80 project replays, 724 targeted tests, 64 more native plans, 256 direct and 240 SDK review cases, "
+          "48 order plans and 1760 additional SDK checks")
 
 
 if __name__ == "__main__":

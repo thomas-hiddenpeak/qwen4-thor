@@ -174,6 +174,7 @@ function toolSettings(request, id, stored = false) {
     ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
   return {choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
     promptTools: request.prompt == null ? null : {},
+    inheritText: request.text === undefined,
     mayPrewarm: request.prompt_cache_options === undefined,
     stored, emptyCatalog, checkLimit: defaults || limit !== undefined};
 }
@@ -194,7 +195,8 @@ function toolPolicy(request, id, cursor, history, proposals, stored) {
   return { ...settings, pin, clientTools, searches };
 }
 
-function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog}) {
+function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
+                                          inheritText}) {
   const native = Object.hasOwn(resource, 'created_at');
   // Discovery and additional_tools do not rewrite the initial definitions.
   if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
@@ -204,6 +206,13 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
   // A prompt can supply the initial options, but those options cannot
   // change during this response. The echo never grants dispatch rights.
   if (promptTools) {
+    const fmt = resource.text?.format?.type;
+    if (inheritText && ['text', 'json_schema', 'json_object'].includes(fmt)) {
+      if (promptTools.format != null && promptTools.format !== fmt) {
+        throw new ResponseStreamProtocolError('Prompt tool setting changed during response', id);
+      }
+      promptTools.format = fmt;
+    }
     for (const key of ['tool_choice', 'parallel_tool_calls', 'max_tool_calls']) {
       if (!Object.hasOwn(resource, key)) {
         if (native && stored) throw new ResponseStreamProtocolError('Missing prompt tool setting', id);
@@ -2271,11 +2280,18 @@ function hostedIdentity(item, id) {
 }
 
 // Count visible work charged by ResponsesExecution, across the whole turn.
-function checkNativeBudget(output, limit, id, managed, requiresProgram, conditional) {
+function checkNativeBudget(output, limit, id, managed, requiresProgram, conditional, intervals) {
   let used = 0, spent = 0, searches = 0, waiting = false;
   const running = new Set();
   const programs = new Set(), exhausted = new Set(), children = new Set();
   const agents = new Map(), answers = new Map();
+  // A direct call seen before a hosted item's done event cannot be a
+  // continuation after that item. Only use observed stream order.
+  let dispatch;
+  for (const index of conditional.keys()) {
+    const start = intervals.get(index)?.start;
+    if (start != null && (dispatch == null || start < dispatch)) dispatch = start;
+  }
   for (const [index, item] of output.entries()) {
     // A client dispatch prevents another generation with tools. A server
     // search or program needs to publish its result before a continuation.
@@ -2283,6 +2299,10 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram, conditio
     if (conditional.size && !waiting) {
       if (!running.size && !searches) spent = used + programs.size - exhausted.size;
       waiting = awaitsClient(item);
+      if (dispatch != null && intervals.has(index) && hostedRunning.includes(item?.type)) {
+        const { end } = intervals.get(index);
+        waiting ||= end == null || end > dispatch;
+      }
     }
     if (conditional.has(index)) {
       // A continuation can relax required and remove exhausted native tools.
@@ -3948,6 +3968,8 @@ class Calls {
     this.prewarm = prewarm;
     this.legacyFailure = false;
     this.rows = new Map();
+    this.intervals = new Map();
+    this.eventOrder = 0;
     this.size = 0;
   }
   restrictPrompt(resource, policy, id) {
@@ -3960,6 +3982,8 @@ class Calls {
       const { permits, named, required } = callSelection(this.catalog, choice);
       this.permits = permits;
       this.required = required;
+      this.catalog.forceFirst ||= choice === 'required';
+      this.catalog.constrained ||= choice?.type != null;
       this.single ||= named;
       if (required) this.plain = false;
       if (choice === 'none') this.catalog.agentEnabled = false;
@@ -3974,7 +3998,9 @@ class Calls {
     if (seen.parallel_tool_calls === false) {
       this.single = true;
       this.catalog.parallel = false;
+      this.catalog.constrained = true;
     }
+    if (['json_object', 'json_schema'].includes(seen.format)) this.catalog.constrained = true;
     if (seen.max_tool_calls != null) this.catalog.maxCalls = Math.min(this.catalog.maxCalls, seen.max_tool_calls);
   }
   accept(kind, event, id) {
@@ -3989,6 +4015,9 @@ class Calls {
     if (!validSequence(index) || index >= 512) {
       throw new ResponseStreamProtocolError('Invalid tool output index', id);
     }
+    ++this.eventOrder;
+    if (!this.intervals.has(index)) this.intervals.set(index, { start: this.eventOrder });
+    if (kind === 'response.output_item.done') this.intervals.get(index).end = this.eventOrder;
     const previous = this.rows.has(index);
     const row = this.rows.get(index) ?? { parts: [] };
     this.rows.set(index, row);
@@ -4460,7 +4489,8 @@ class Calls {
       }
     }
     if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
-    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram, conditional);
+    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram,
+      conditional, this.intervals);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);

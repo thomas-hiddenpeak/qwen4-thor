@@ -3180,6 +3180,51 @@ test('budget cannot relax other calls in the same step', async () => {
   assert.deepEqual(responseClientCalls(resource, { request: forTool(vm) }), [first, call]);
 });
 
+test('file search can relax only after observed completion', async () => {
+  const { response, call, events } = callFixture();
+  const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };
+  const request = { input: 'read', tools: [fn, { type: 'file_search', vector_store_ids: ['vs_docs'] }],
+    max_tool_calls: 1 };
+  const item = { type: 'file_search_call', id: 'fs', status: 'completed', queries: ['q'], results: null };
+  response.output.unshift(item);
+  const begin = { type: 'response.output_item.added', output_index: 0,
+    item: { ...item, status: 'in_progress', queries: [] } };
+  const end = { type: 'response.output_item.done', output_index: 0, item };
+  const phases = ['in_progress', 'searching', 'completed'].map(phase => ({
+    type: 'response.file_search_call.' + phase, output_index: 0, item_id: 'fs' }));
+  const parts = events.slice(1, -1).map(e => ({ ...e, output_index: 1 }));
+  for (const overlap of [true, false]) {
+    const frames = [events[0], begin, ...phases, end, ...parts.slice(2), events.at(-1)];
+    frames.splice(overlap ? 3 : 6, 0, ...parts.slice(0, 2));
+    frames.forEach((e, i) => { e.sequence_number = i; });
+    if (overlap) {
+      for (const flow of [frames, frames.slice(0, 5)]) {
+        const cursor = new ResponseStreamCursor();
+        await assert.rejects(readResponseTerminal(flow, { request, cursor, retrieveStored: () => response }),
+          /differ from declaration/);
+        assert.deepEqual([cursor.sequence_number, cursor.terminal], [0, false]);
+      }
+    } else assert.equal(await readResponseTerminal(frames, { request }), response);
+  }
+  assert.deepEqual(responseClientCalls(response, { request }), [call]);
+});
+
+test('inherited options only tighten known function parameters', () => {
+  const { response, call } = callFixture();
+  const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };
+  const prompt = { id: 'pmpt_a', version: '1' };
+  const request = { prompt, input: [{ type: 'additional_tools', role: 'developer', tools: [fn] },
+    { role: 'user', content: 'read' }] };
+  response.prompt = prompt;
+  assert.deepEqual(responseClientCalls({ ...response, tool_choice: 'auto' }, { request }), [call]);
+  for (const settings of [{ tool_choice: 'required' }, { parallel_tool_calls: false },
+    { text: { format: { type: 'json_object' } } }, { tool_choice: { type: 'function', name: 'lookup' } }]) {
+    assert.throws(() => responseClientCalls({ ...response, ...settings }, { request }), /differ from declaration/);
+  }
+  assert.deepEqual(responseClientCalls({ ...response, parallel_tool_calls: false, tools: [fn] },
+    { request: { prompt, input: 'read' } }), [call]);
+});
+
 test('implicit object keywords and wire references', () => {
   const { response, call } = callFixture();
   const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };

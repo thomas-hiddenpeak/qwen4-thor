@@ -414,6 +414,7 @@ def _tool_settings(request, rid, *, stored=False):
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, stored=stored, empty_catalog=empty_catalog,
                 prompt_tools={} if request.get('prompt') is not None else None,
+                inherit_text='text' not in request,
                 may_prewarm='prompt_cache_options' not in request,
                 check_limit=defaults or 'max_tool_calls' in request)
 
@@ -448,6 +449,11 @@ def _check_tool_settings(resource, rid, policy):
     # change during this response. The echo never grants dispatch rights.
     seen = policy['prompt_tools']
     if seen is not None:
+        if policy['inherit_text'] and _progress_has(resource, 'text'):
+            fmt = _field(_field(_field(resource, 'text'), 'format'), 'type')
+            if fmt in ('text', 'json_schema', 'json_object'):
+                if seen.setdefault('format', fmt) != fmt:
+                    raise ResponseStreamProtocolError('Prompt tool setting changed during response', rid)
         for key in ('tool_choice', 'parallel_tool_calls', 'max_tool_calls'):
             if not _progress_has(resource, key):
                 if native and policy['stored']:
@@ -2689,13 +2695,17 @@ def _hosted_identity(item, kind, rid):
     return fields
 
 
-def _check_native_budget(output, limit, rid, managed, requires_program, conditional):
+def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = spent = searches = 0
     waiting = False
     running = set()
     programs, exhausted, children = set(), set(), set()
     agents, answers = {}, {}
+    # A direct call observed before a hosted item's done event cannot
+    # belong to a continuation after that item. JSON alone lacks this
+    # ordering evidence. A partial stream can retain it through lookup.
+    dispatch = min((intervals[i][0] for i in conditional if i in intervals), default=None)
     for index, item in enumerate(output):
         # A client dispatch prevents another generation with tools. A
         # server lookup or program cannot start it before publishing its
@@ -2704,6 +2714,9 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             if not running and not searches:
                 spent = used + len(programs) - len(exhausted)
             waiting = _awaits_client(item)
+            if dispatch is not None and index in intervals and _field(item, 'type') in _HOSTED_RUNNING:
+                end = intervals[index][1]
+                waiting |= end is None or end > dispatch
         if index in conditional:
             # On continuation required becomes auto. Native adapters are
             # removed only after exhausting the turn's execution budget.
@@ -4676,6 +4689,8 @@ class _Calls:
         self.prewarm = prewarm
         self.legacy_failure = False
         self.rows = {}
+        self.intervals = {}
+        self.event_order = 0
         self.size = 0
 
     def restrict_prompt(self, resource, policy, rid):
@@ -4689,6 +4704,8 @@ class _Calls:
             if choice is None:
                 raise ResponseStreamProtocolError('Missing resolved prompt tool choice', rid)
             self.permits, named, self.required = _call_selection(self.catalog, choice)
+            self.catalog.force_first |= choice == 'required'
+            self.catalog.constrained |= _field(choice, 'type') is not None
             self.single |= named
             if self.required:
                 self.plain = False
@@ -4705,6 +4722,9 @@ class _Calls:
         if seen.get('parallel_tool_calls') is False:
             self.single = True
             self.catalog.parallel = False
+            self.catalog.constrained = True
+        if seen.get('format') in ('json_object', 'json_schema'):
+            self.catalog.constrained = True
         if seen.get('max_tool_calls') is not None:
             self.catalog.max_calls = min(self.catalog.max_calls, seen['max_tool_calls'])
 
@@ -4722,6 +4742,10 @@ class _Calls:
         index = _field(event, 'output_index')
         if not _valid_sequence(index) or index >= 512:
             raise ResponseStreamProtocolError('Invalid tool output index', response_id)
+        self.event_order += 1
+        interval = self.intervals.setdefault(index, [self.event_order, None])
+        if kind == 'response.output_item.done':
+            interval[1] = self.event_order
         row = self.rows.setdefault(index, {'parts': []})
         if 'done' in row:
             raise ResponseStreamProtocolError('Event after tool completion', response_id)
@@ -5173,7 +5197,7 @@ class _Calls:
         if pending:
             raise ResponseStreamProtocolError('Missing managed function result', response_id)
         _check_native_budget(output, self.catalog.max_calls, response_id, managed,
-                             self.catalog.mcp_requires_program, conditional)
+                             self.catalog.mcp_requires_program, conditional, self.intervals)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):

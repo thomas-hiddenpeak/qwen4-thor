@@ -38306,7 +38306,15 @@
             "initial_sdk_false_deliveries": 120,
             "remaining_differences_in_review": 0
           },
-          "targeted_tests": 720,
+          "order_and_prompt": {
+            "previous_archive": "7cd56b397f7f2390ec88499056bad405c0af028121abe9d16c5d8d4754adb3dc",
+            "evidence": "evidence/serve-constrained-function-arguments-20261221/ordering.json.gz",
+            "extra_native_plans": 48,
+            "sdk_per_candidate": 1760,
+            "previous_false_deliveries": 600,
+            "remaining_differences_in_review": 0
+          },
+          "targeted_tests": 724,
           "model_starts": 0,
           "live_mutations": 0,
           "changes_chat_responses_archive": true,
@@ -42400,7 +42408,7 @@
       "prior_reader_delivery": "evidence/serve-sdk-operation-headers-20261221/README.md",
       "prior_sha256": "f954a6e6cc64d88914bf491ed78ff16cb01cf3f1eceaffded43b0c287d0aa2da",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "7cd56b397f7f2390ec88499056bad405c0af028121abe9d16c5d8d4754adb3dc",
+      "sha256": "df1be8a1053fcf9c031a53042007bfcb05bf3f6c891abdd6ea14b7ccc2ec92d6",
       "model_starts": 0,
       "live_tool_requests": 0,
       "sdk_versions": 6,

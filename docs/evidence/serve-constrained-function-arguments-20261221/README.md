@@ -7,7 +7,7 @@
 ## 适用条件
 
 使用主线源码或 [Chat 和 Responses 独立包](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)
-`7cd56b397f7f2390ec88499056bad405c0af028121abe9d16c5d8d4754adb3dc`。八个文件中仅 Python、Node 的 Responses 读取器变化。
+`df1be8a1053fcf9c031a53042007bfcb05bf3f6c891abdd6ea14b7ccc2ec92d6`。八个文件中仅 Python、Node 的 Responses 读取器变化。
 回退包 `f954a6e6cc64d88914bf491ed78ff16cb01cf3f1eceaffded43b0c287d0aa2da` 和 rev794 随包版本需要业务在执行前另查显式非严格参数。
 已有游标、操作键与业务确认记录继续使用原读端，避免重复派发。未改推理、持久对象、接入策略或设备包。
 
@@ -55,7 +55,7 @@
 [首次失败与单元结果](units.json)保留两套原测试的预期冲突。
 程序工具本身启用约束，程序耗尽退出后的下一步才可能恢复普通提示。
 新增历史用例一度漏填回包中的 `previous_response_id`，补齐后再检查缺失与可证实的历史。
-最终 Python 365 项、Node 355 项通过。一般正则仍交给服务端。离线回放未证明隐藏目录、未见步骤、远端权限或模型质量。
+最终 Python 367 项、Node 357 项通过。一般正则仍交给服务端。离线回放未证明隐藏目录、未见步骤、远端权限或模型质量。
 
 ## 独立审查后的补验
 
@@ -73,6 +73,18 @@
 失败时整流停在 1，续流停在 7，成功可确认到 8。首次回放脚本错误地读取首个搜索项作为函数参数，
 修正为读取最后的函数项后，新旧两包原有回放结果逐字节一致。以上均为离线对照。
 
+## 事件顺序与注册提示
+
+[第二轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1130#pullrequestreview-6433846149)发现，函数参数的首个增量可能早于文件搜索或 MCP 完成。
+完整流、从参数增量续流和断流查回都保留所见顺序。JSON 或只含终态的续流仍缺少此前的顺序。
+注册提示使用[模板合并顺序](../../../src/server/prompt_registry.cpp)中当前输入的追加声明，按可见选项收紧本地约束，不从回包读入工具权限。
+[48 次原生准备](ordering.py)以展开后的请求及显式续步状态运行，允许 32 个，拒绝 16 个。未调用线上提示注册服务。
+
+[六版 SDK 回放](ordering.json.gz)对第二版 `7cd56b397f7f` 和修正版各读 1,760 次。
+修正版保留 1,160 次合法交付，阻止 600 次错误交付。文件搜索和 MCP 覆盖整流、从首个参数增量开始的续流及此处断流查回。
+注册提示还覆盖按 ID 取 JSON。完整流被拒时游标保持 1，续流保持传入的已确认序号。查回仅查询原 ID。
+第一轮补验在最终独立包上再次运行，结果未变。
+
 ## 复核
 
 在仓库根目录使用 Python 3.12。第一条只需仓库文件。
@@ -89,4 +101,5 @@ python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk.json"
 python3 -IB "$d/run.py" "$root" "$sdk" "$out/project.json" --project
 python3 -IB "$d/direct.py" "$root" "$out/direct-review.json" --review
 python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk-review.json" --review
+python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk-order.json" --order
 ```

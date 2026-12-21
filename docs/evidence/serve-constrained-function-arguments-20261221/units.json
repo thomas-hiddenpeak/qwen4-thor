@@ -28,26 +28,26 @@
   "final": {
     "python": {
       "exit_code": 0,
-      "tests": 365
+      "tests": 367
     },
     "node": {
       "exit_code": 0,
-      "tests": 355
+      "tests": 357
     }
   },
   "python": [
-    "Ran 365 tests in 0.907s",
+    "Ran 367 tests in 0.936s",
     "",
     "OK"
   ],
   "node": [
-    "ℹ tests 355",
+    "ℹ tests 357",
     "ℹ suites 0",
-    "ℹ pass 355",
+    "ℹ pass 357",
     "ℹ fail 0",
     "ℹ cancelled 0",
     "ℹ skipped 0",
     "ℹ todo 0",
-    "ℹ duration_ms 836.284806"
+    "ℹ duration_ms 851.638536"
   ]
 }

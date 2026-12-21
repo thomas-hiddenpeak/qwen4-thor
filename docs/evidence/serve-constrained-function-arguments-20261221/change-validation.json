@@ -13,6 +13,8 @@
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
     "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
     "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
+    "src/server/prompt_registry.cpp": "49bb58d64be20aa0d3545e6bdea3fcbc0a3ea1fcbdd846c885a0cbef60be9c3d",
+    "src/server/prompt_template.cpp": "32ef7a60296c0718e6a37a1fb641e05c5aa43e163308caa33b04044b538d9d69",
     "src/server/responses_execution.cpp": "954771c0b4fa51866ef926c90263beb96d0f5477abfb28858bccb6564743ff99",
     "src/server/responses_file_search.cpp": "aa1eabfb6655c692378123ac3dd5886a0f43e4c046b92ae6c5076087498d104a",
     "src/server/responses_file_search_execution.cpp": "7d007d04e6883372f2181d61402d3c5cec4eff10d4e17404694a567e96bc5b45",
@@ -33,13 +35,13 @@
     "tools/examples/js/chat_client.mjs": "98d04317379636ffdf39909b9e389221644f883d7fd4a4f2047945774935e5c5",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "98eb6de2d4a4ce6c1cdfb589635f1548fed3603d8e8adeda2df9e178c38d623d",
-    "tools/serve_responses/stream_client.mjs": "291d516fe52331b15eedf3cf151341a604c9ea5077bacd1ac542750d16d3c4ff",
-    "tools/serve_responses/stream_client.py": "1da2f3c8b8de669dff40d7c61581c3b19af5905a80ab48abf2f38a59ec5f6c6c",
-    "tools/serve_responses/test_stream_client.mjs": "57ffac7c6050bb404050243bdcb5b74a1db4a0ede2bc942b75dfd478354bef0f",
-    "tools/serve_responses/test_stream_client.py": "482c9a88d5491312223ee4978f61e3c7eb05f6fcbc8923c649f5e17cc24ef8f2"
+    "tools/serve_responses/stream_client.mjs": "3d1f5c26052dfe9af46048e718bfa7c55fecbcd1a888a790968f1c8db3008951",
+    "tools/serve_responses/stream_client.py": "b6e7060785e9f023a2a3263d70cc94ce621dd9f8cd789488cf741fc8709b4727",
+    "tools/serve_responses/test_stream_client.mjs": "d28caa99926473b4173f3086880ed993bc98b94fc3e206ea709bd3931d50d910",
+    "tools/serve_responses/test_stream_client.py": "9e1f280b3fe790c8bd3ba1c73ae641ecdf1f5ce6ac9a20f60d324d06228fb87c"
   },
   "artifacts": {
-    "docs/evidence/serve-constrained-function-arguments-20261221/README.md": "55d26f20c2316c9506af0d5e8d1a381c8b9ba446f647617461c2875b8404d82d",
+    "docs/evidence/serve-constrained-function-arguments-20261221/README.md": "c2e173fe4235000f0a9a3c4b5959ee1b493f4f32e582dc622bf5a1ef914b74d9",
     "docs/evidence/serve-constrained-function-arguments-20261221/after-link.json": "2d081e6ba8f06e714a7a833e9a5ef3fddcd99a9edd43b2ace0181fd18d6476b3",
     "docs/evidence/serve-constrained-function-arguments-20261221/boundary.py": "ec85e036024346ad9cd8fe58a703a12e5b59594960488217c4d08a28452c74d8",
     "docs/evidence/serve-constrained-function-arguments-20261221/cases.py": "69e27c9c4d2782d76416914baded97b33e09bf2ecd96436d6200c702e0d79a47",
@@ -50,16 +52,18 @@
     "docs/evidence/serve-constrained-function-arguments-20261221/host-link.json": "b3d5538a2a8ac1b378fbd72bd3d6f497b2a2b2eda50676d567bb8b69c94dc93f",
     "docs/evidence/serve-constrained-function-arguments-20261221/intermediate.json.gz": "83ef41c0aa2c00a72c779a4dd07c6e98e46e5ef981365d2e945cae9fe04c827f",
     "docs/evidence/serve-constrained-function-arguments-20261221/native.json.gz": "5412bff796ee7726848357ff7e97cf5eab072e3100f9625907475ef68e853a97",
+    "docs/evidence/serve-constrained-function-arguments-20261221/ordering.json.gz": "32169c40dac5324aa9f7d966a35add33b7a4dfac83770f06c3c470b90ef54f24",
+    "docs/evidence/serve-constrained-function-arguments-20261221/ordering.py": "dfc2ea891ef213703f5fb394d7afc2fb622f5ca88028cdc1030ba19cba1fb44a",
     "docs/evidence/serve-constrained-function-arguments-20261221/previous.json.gz": "c0f198c15a539042cd944bd44922dc56a5ffed096fa99e3a9c4065f6d12f66eb",
     "docs/evidence/serve-constrained-function-arguments-20261221/probe.cpp": "81b8c7d6618e0b4c1d112b9fea72f882b08eb712f98685ae7c12af864253e76f",
     "docs/evidence/serve-constrained-function-arguments-20261221/read.mjs": "77ed1602a89e53b91a9eedb5cb141d9002c32a2c19d18afcd29b0f87bbcfeb91",
     "docs/evidence/serve-constrained-function-arguments-20261221/read.py": "c4bd3a91443824690fc191a079674858f916909cafdf9b667be3bb187da20e14",
-    "docs/evidence/serve-constrained-function-arguments-20261221/readback.json": "896b6e06587eca450a80c12f880f7fde4505500175f8539b768907a2e9b7da00",
+    "docs/evidence/serve-constrained-function-arguments-20261221/readback.json": "e2fd55c9de202d4f9d625463f6263624f347c9560d921c79b345d51d1da2af63",
     "docs/evidence/serve-constrained-function-arguments-20261221/review.json.gz": "9b1bf2a2e5ebc1361bfef88f265c7d9da214d1e259a816b634032d199f71c0af",
-    "docs/evidence/serve-constrained-function-arguments-20261221/run.py": "adc0ebe36fa43aefa363a35bc50106f1bc63b6b2a450b72af0f3a922537d8546",
-    "docs/evidence/serve-constrained-function-arguments-20261221/units.json": "1d2486a7140b02c2f885157f12e5558f0a21e40e77f3dede72aeaf6a640ec1cc",
+    "docs/evidence/serve-constrained-function-arguments-20261221/run.py": "e225fb518380f8dda791ac2ff98467779f411a736698e8560642db2115cc0110",
+    "docs/evidence/serve-constrained-function-arguments-20261221/units.json": "3d6207c9689028e977b83ac67cdb79d38bda88971977d00c6407924c25896011",
     "docs/evidence/serve-constrained-function-arguments-20261221/verified.json.gz": "44d2ff22363cd904346fcc7032786f025d11a18dae1e08fcede2ad7869503f95",
-    "docs/evidence/serve-constrained-function-arguments-20261221/verify.py": "d6c6a912037176157591abd2034083df3d35d9dce67d3cfa4f9a1f228338e12c"
+    "docs/evidence/serve-constrained-function-arguments-20261221/verify.py": "ace4f4f748a639c7357d53344083129eb7500252ecb05fa2c69d5c7249373746"
   },
   "verify": "docs/evidence/serve-constrained-function-arguments-20261221/verify.py"
 }

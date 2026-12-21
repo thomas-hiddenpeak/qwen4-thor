@@ -14,6 +14,8 @@ source = Path(sys.argv[1])
 packages = json.loads(Path(sys.argv[2]).read_bytes())
 if sys.argv[4:] == ["--review"]:
     from boundary import sdk_cases
+elif sys.argv[4:] == ["--order"]:
+    from ordering import sdk_cases
 data = json.dumps(project_cases() if sys.argv[4:] == ["--project"] else sdk_cases())
 
 
