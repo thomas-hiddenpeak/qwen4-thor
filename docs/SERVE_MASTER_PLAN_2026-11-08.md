@@ -12,7 +12,10 @@
 
 ## A07、A08、A12、Q01 和 Q02 的 SDK 恢复核对
 
-[Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。六版 SDK 通过 L1，未改动设备 rev794 或主备包。7 个 beta 方法各覆盖 6 个 SDK 版本。实机业务、自动重试、回执查回与单次发送的证据各有边界。保留 12 个待真实后端的方法与原有总目标。
+[Responses 恢复入口](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)覆盖 beta 创建查回、按 ID 查询、单次取消、按游标续流和完整重放。单次写入助手另取同提交源码。
+[SDK 索引](evidence/serve-beta-recorded-terminals-20261222/sdk.csv)按方法、完整目标和版本关联[7,730 条恢复记录](evidence/serve-beta-recorded-terminals-20261222/matrix.csv)，其中 1,964 条带 beta 选择器。
+[终态原件与 HTTP 异常](evidence/serve-beta-recorded-terminals-20261222/README.md)和实机 TLS、离线变体分别列证。19 个方法只有单次发送记录，beta 删除还验证了拒绝标记重试。
+20 个方法仍按[写入失联处理步骤](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)核对，设备 rev794 未换包。12 个方法仍待真实后端。
 
 ## A08、A12、Q01 和 Q02 的 Evals 运行用量与评分
 

@@ -87,7 +87,7 @@ def check_exchange(record, key, mode, access, path, status, param=None):
     return '/'.join(str(x) for x in (status, code, param or '-', exception, record['attempts'][0][2]))
 
 
-def build(sdk, recovery, before, after, denial, *, stream_results=False):
+def build(sdk, recovery, before, after, denial, *, stream_results=False, recorded_results=False):
     rows, detail = observations(sdk, recovery)
     require(before.keys() == after.keys() == SDK, 'Missing or unexpected SDK')
     samples = {op + '/' + kind for op in OPS.values() for kind in ('invalid', 'capacity')}
@@ -143,6 +143,12 @@ def build(sdk, recovery, before, after, denial, *, stream_results=False):
                               if e['evidence'] == streams.PROJECT)
             index[-1]['stream_results'] = ' '.join(f'{k}={v}' for k, v in sorted(reads.items()))
             index[-1]['verified_reopen_after'] = ' '.join(f'{k}={v}' for k, v in sorted(reopens.items()))
+        if recorded_results:
+            retained = Counter((e['operation'].rsplit('_', 1)[0], e['outcome'])
+                               for e in detail[key] if e['evidence'] == sdk_matrix.recovery.recorded.TABLE
+                               and e['source'] == 'recorded_thor_memory')
+            index[-1]['recorded_terminal_reads'] = ' '.join(
+                f'{operation}/{outcome}={count}' for (operation, outcome), count in sorted(retained.items()))
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=list(index[0]), lineterminator='\n')
     writer.writeheader()
@@ -150,18 +156,22 @@ def build(sdk, recovery, before, after, denial, *, stream_results=False):
     return out.getvalue()
 
 
-def current():
+def current(*, table=streams.TABLE):
+    """No argument reproduces the original stream-results publication."""
     original = sources()
     require(build(*original).encode() == (RUN/'errors.csv').read_bytes(), 'Original Responses index changed')
     # Join the actual observations, even for a query for just one version.
     # Cross-check both published tables before reducing them to counts.
-    detail = sdk_matrix.recovery.with_response_streams()
+    builders = {streams.TABLE: sdk_matrix.recovery.with_response_streams,
+                sdk_matrix.recovery.recorded.TABLE: sdk_matrix.recovery.with_recorded_terminals}
+    require(table in builders, 'Unknown Responses error snapshot')
+    detail = builders[table]()
     catalogue = sdk_matrix.join(observations=detail, **sdk_matrix.inputs())
     for name, body in (('matrix', detail), ('sdk', catalogue)):
-        require(body.encode() == (EVIDENCE/streams.TABLE/(name + '.csv')).read_bytes(),
+        require(body.encode() == (EVIDENCE/table/(name + '.csv')).read_bytes(),
                 'Stale Responses ' + name)
     return build(csv.DictReader(io.StringIO(catalogue)), csv.DictReader(io.StringIO(detail)),
-                 *original[2:], stream_results=True)
+                 *original[2:], stream_results=True, recorded_results=table != streams.TABLE)
 
 
 if __name__ == '__main__':
@@ -170,8 +180,9 @@ if __name__ == '__main__':
     cli.add_argument('--path', help='Exact target, including ?beta=true where applicable')
     cli.add_argument('--sdk')
     args = cli.parse_args()
-    rendered = current()
-    require(rendered.encode() == (EVIDENCE/streams.TABLE/'errors.csv').read_bytes(),
+    table = sdk_matrix.recovery.CURRENT_TABLE
+    rendered = current(table=table)
+    require(rendered.encode() == (EVIDENCE/table/'errors.csv').read_bytes(),
             'Regenerate Responses error index')
     if any(vars(args).values()):
         print(sdk_matrix.select(rendered, **vars(args)), end='')
