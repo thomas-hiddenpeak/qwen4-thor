@@ -175,7 +175,7 @@ def item_fields(defs):
         seen = set()
         while '$ref' in ref:
             key = ref['$ref']
-            if not key.startswith('#/$defs/') or key in seen:
+            if len(ref) != 1 or not key.startswith('#/$defs/') or key in seen:
                 raise ValueError('Review the conversation item reference')
             seen.add(key)
             ref = defs[key.removeprefix('#/$defs/')]
@@ -183,14 +183,17 @@ def item_fields(defs):
 
     def choices(schema):
         value = resolve(schema)
-        if 'anyOf' in value:
+        if set(value) == {'anyOf'}:
             return sorted({name for child in value['anyOf'] for name in choices(child)})
-        if 'const' in value:
+        if set(value) == {'const'}:
             if isinstance(value['const'], str):
                 return ['='+value['const']]
             if type(value['const']) is bool:
                 return ['true' if value['const'] else 'false']
-        if value.get('type') in ('object', 'array', 'null', 'number', 'string', 'boolean'):
+        if value == {'type': 'string', 'minLength': 1}:
+            return ['nonempty_string']
+        if (value.get('type') in ('object', 'array') or set(value) == {'type'}
+                and value['type'] in ('null', 'number', 'string', 'boolean')):
             return [value['type']]
         if not value:
             return ['any']

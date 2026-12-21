@@ -1263,7 +1263,7 @@ const itemFields = new Map([
   ['function_call_output', {"required":["output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"output":["array","string"],"status":["=completed","=in_progress","=incomplete"]}}],
   ['image_generation_call', {"required":["result","status"],"fields":{"action":["=auto","=edit","=generate","null"],"background":["=auto","=opaque","=transparent","null"],"error":["object"],"output_format":["=jpeg","=png","=webp","null"],"quality":["=auto","=high","=low","=max","=medium","=xhigh","null"],"result":["null","string"],"revised_prompt":["null","string"],"size":["=1024x1024","=1024x1536","=1536x1024","null","string"],"status":["=completed","=failed","=generating","=in_progress"]}}],
   ['local_shell_call', {"required":["action","call_id","status"],"fields":{"action":["object"],"call_id":["string"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['local_shell_call_output', {"required":["call_id","output"],"fields":{"output":["string"],"status":["=completed","=in_progress","=incomplete","null"],"call_id":["string"]}}],
+  ['local_shell_call_output', {"required":["call_id","output"],"fields":{"output":["string"],"status":["=completed","=in_progress","=incomplete","null"],"call_id":["nonempty_string"]}}],
   ['mcp_approval_request', {"required":["arguments","name","server_label"],"fields":{"arguments":["string"],"name":["string"],"server_label":["string"]}}],
   ['mcp_approval_response', {"required":["approval_request_id","approve","request_id"],"fields":{"approval_request_id":["string"],"approve":["boolean"],"reason":["null","string"],"request_id":["string"]}}],
   ['mcp_call', {"required":["arguments","name","server_label"],"fields":{"approval_request_id":["null","string"],"arguments":["string"],"error":["null","object"],"name":["string"],"output":["null","string"],"server_label":["string"],"status":["=calling","=completed","=failed","=in_progress","=incomplete"]}}],
@@ -1283,7 +1283,8 @@ const itemFields = new Map([
 function itemValue(value, allowed) {
   if (allowed.includes('any')) return true;
   if (typeof value === 'string')
-    return allowed.includes('string') || allowed.some(x => x.startsWith('=') && value === x.slice(1));
+    return allowed.includes('string') || (value.length > 0 && allowed.includes('nonempty_string')) ||
+      allowed.includes('='+value);
   if (typeof value === 'boolean')
     return allowed.includes('boolean') || allowed.includes(String(value));
   return allowed.includes(value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value);
@@ -1304,6 +1305,7 @@ export async function readConversationItem(client, conversationId, itemId, optio
   const [row, selected] = await historyGet(client, path, {}, include, signal);
   const shape = itemFields.get(row.type);
   if (row.id !== itemId || !shape || !shape.required.every(k => Object.hasOwn(row, k)) ||
+      (row.type === 'mcp_approval_response' && row.request_id !== row.approval_request_id) ||
       !Object.entries(row).every(([k,v]) => k === 'id' || k === 'type' ||
         Object.hasOwn(shape.fields,k) && itemValue(v,shape.fields[k])))
     throw new TypeError('Unexpected conversation item');

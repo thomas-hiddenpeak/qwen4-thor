@@ -784,6 +784,7 @@ const row = await readConversationItem(client, conversationId, itemId, {
 ```
 
 助手要求 200、唯一 JSON 键、目标 ID 一致，核对 29 类条目的顶层字段、[选择投影](#历史分页的字段选择)和媒体来源。
+本地 Shell 结果的 `call_id` 不能为空，MCP 审批的两个请求 ID 须一致。非助手消息可能保留[旧版阶段](evidence/serve-message-append-history-20261220/README.md)，不能照此新写。
 调用方仍须核对原调用、嵌套内容和业务参数。只读查回不能确认此前丢失回包的写入，也不会执行工具。
 [六版 SDK 首次结果](evidence/serve-conversation-item-read-20261221/README.md)覆盖断线、权限错误、找不到目标和损坏回包。
 出错时保留原工具回执及已处理游标，按原目标决定是否再次读取。不要重做写入。

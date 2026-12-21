@@ -17,6 +17,11 @@ class ReceiptShapeTest(unittest.TestCase):
         self.assertNotIn('null', profiles['function_call_output']['fields']['status'])
         self.assertNotIn('status', profiles['custom_tool_call_output']['fields'])
         self.assertIn('array', profiles['web_search_call']['fields']['results'])
+        self.assertEqual(profiles['local_shell_call_output']['fields']['call_id'], ['nonempty_string'])
+        with self.assertRaisesRegex(ValueError, 'field types'):
+            shapes.item_fields(dict(defs, stored_function_result=dict(defs['stored_function_result'],
+                properties=dict(defs['stored_function_result']['properties'],
+                                call_id={'type': 'string', 'minLength': 2}))))
         defs['web_history_images'] = {'$ref': '#/$defs/web_history_images'}
         with self.assertRaisesRegex(ValueError, 'conversation item reference'):
             shapes.item_fields(defs)

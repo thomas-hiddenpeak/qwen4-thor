@@ -1846,7 +1846,7 @@ _ITEM_FIELDS = {
     'function_call_output': {'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
     'image_generation_call': {'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}},
     'local_shell_call': {'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'local_shell_call_output': {'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['string']}},
+    'local_shell_call_output': {'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['nonempty_string']}},
     'mcp_approval_request': {'required': ['arguments', 'name', 'server_label'], 'fields': {'arguments': ['string'], 'name': ['string'], 'server_label': ['string']}},
     'mcp_approval_response': {'required': ['approval_request_id', 'approve', 'request_id'], 'fields': {'approval_request_id': ['string'], 'approve': ['boolean'], 'reason': ['null', 'string'], 'request_id': ['string']}},
     'mcp_call': {'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}},
@@ -1867,7 +1867,8 @@ def _item_value(value, allowed):
     if 'any' in allowed:
         return True
     if isinstance(value, str):
-        return 'string' in allowed or any(x.startswith('=') and value == x[1:] for x in allowed)
+        return ('string' in allowed or bool(value) and 'nonempty_string' in allowed
+                or '='+value in allowed)
     if isinstance(value, bool):
         return 'boolean' in allowed or ('true' if value else 'false') in allowed
     kind = {list:'array', dict:'object', type(None):'null', int:'number', Decimal:'number'}
@@ -1879,6 +1880,7 @@ def _conversation_item(result, item_id, selected):
     kind = row.get('type')
     shape = _ITEM_FIELDS.get(kind) if isinstance(kind, str) else None
     if (row.get('id') != item_id or not shape or any(k not in row for k in shape['required'])
+            or kind == 'mcp_approval_response' and row['request_id'] != row['approval_request_id']
             or any(not _item_value(v, shape['fields'].get(k, ()))
                    for k, v in row.items() if k not in ('type', 'id'))):
         raise ValueError('Unexpected conversation item')

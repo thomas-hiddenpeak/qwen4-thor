@@ -453,10 +453,22 @@ class ConversationItem(unittest.IsolatedAsyncioTestCase):
             read_conversation_item(base, 'conv_A', 'item_X', include=[''])
         get.assert_called_once()
 
+    def test_shell_result_requires_nonempty_call_id(self):
+        row = dict(id='i', type='local_shell_call_output', output='', call_id='c')
+        get = Mock(return_value=response(row))
+        base, _ = client(get=get)
+        self.assertEqual(read_conversation_item(base, 'conv_A', 'i'), row)
+        get.return_value = response(dict(row, call_id=''))
+        with self.assertRaises(ValueError):
+            read_conversation_item(base, 'conv_A', 'i')
+        self.assertEqual(get.call_count, 2)
+
     def test_mismatch_missing_status_and_wrong_projection_fail(self):
         missing = dict(self.item)
         del missing['status']
-        for item in (missing, dict(self.item, id='item_Y'), dict(self.item, type='other'),
+        mismatch = dict(id='item_X', type='mcp_approval_response', approve=True,
+                        request_id='req_A', approval_request_id='req_B')
+        for item in (missing, mismatch, dict(self.item, id='item_Y'), dict(self.item, type='other'),
                      dict(self.item, type=[]), dict(self.item, output=[dict(type='input_image')]),
                      dict(id='item_X', type='reasoning', summary=[], encrypted_content='x')):
             with self.subTest(item=item), self.assertRaises(ValueError):

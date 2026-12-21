@@ -300,7 +300,9 @@ test('single conversation item uses the exact target and original selection once
 test('single conversation item rejects mismatches, wrong projections and propagates loss', async () => {
   const item = {id:'i',type:'function_call_output',output:[{type:'input_image',file_id:'f'}],call_id:'c'};
   const ok = {...item,status:'completed'};
-  for (const row of [ok,item,{...ok,id:'j'},{...ok,type:'constructor'},{...ok,type:[]},
+  const shell = {id:'i',type:'local_shell_call_output',output:'',call_id:'c'};
+  const mismatch = {id:'i',type:'mcp_approval_response',approve:true,request_id:'req_A',approval_request_id:'req_B'};
+  for (const row of [ok,shell,{...shell,call_id:''},mismatch,item,{...ok,id:'j'},{...ok,type:'constructor'},{...ok,type:[]},
       {...ok,output:[{type:'input_image'}]},{id:'i',type:'reasoning',summary:[],encrypted_content:'x'},null]) {
     let calls = 0;
     const {client} = fixture({get(path,opts) {
@@ -312,7 +314,7 @@ test('single conversation item rejects mismatches, wrong projections and propaga
       }};
     }});
     const result = readConversationItem(client,'conv_A','i');
-    if (row === ok) assert.deepEqual(await result, ok);
+    if (row === ok || row === shell) assert.deepEqual(await result, row);
     else if (row === null) await assert.rejects(result, /lost/);
     else await assert.rejects(result, TypeError);
     assert.equal(calls, 1);

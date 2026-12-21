@@ -14,7 +14,7 @@ from tools.serve_audit import sdk_recovery_matrix as sdk, stored_write_matrix as
 
 def main():
     probe = runpy.run_path(str(HERE / 'observe.py'))
-    assert probe['FIRST'] == 18 and len(probe['CASES']) == 314
+    assert probe['FIRST'] == 18 and len(probe['CASES']) == 319
     for file, cases in [('observed', probe['CASES'][:18]), ('controls', probe['CASES'][18:])]:
         with gzip.open(HERE / (file + '.json.gz')) as source:
             probe['check'](json.load(source), cases)

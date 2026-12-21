@@ -59,6 +59,15 @@ def cases():
         covered.add(kind)
         cid = sample['target'].split('/')[3]
         add('stored-'+kind, row, target=cid)
+        if kind == 'local_shell_call_output':
+            add('empty-result', dict(row, output='', call_id='c'), target=cid)
+            add('empty-call-id', dict(row, call_id=''), target=cid, ok=False)
+        if kind == 'mcp_approval_response':
+            add('mismatched-approval', dict(row, request_id='other'), target=cid, ok=False)
+        if kind == 'message':
+            # Non-assistant phases occur in retained, pre-upgrade messages.
+            add('legacy-phase', dict(row, phase='commentary'), target=cid)
+            add('invalid-phase', dict(row, phase='invalid'), target=cid, ok=False)
         add('extra-'+kind, dict(row, q4t_unknown=True), target=cid, ok=False)
         for key in required[kind]:
             bad = row.copy()

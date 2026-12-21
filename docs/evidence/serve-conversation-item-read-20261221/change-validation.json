@@ -2,7 +2,7 @@
   "level": 1,
   "scope": "Offline, one GET for a saved conversation item. Verify target, public fields and selections on six SDKs, page regression and SDK/recovery catalogue. No storage, package or service change.",
   "inputs": {
-    "docs/SDK_METHOD_COMPATIBILITY.md": "bb9ef1d2e5061303f5076787e1ba50eba9d9bcc07a72aa93891db88ddf015b52",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "f441699874203c750d33cac26d4238812c4149d2471216df2ff54bc5db38cee1",
     "docs/evidence/serve-agent-session-retry-20261218/change-validation.json": "fe70d89d8d02a19ba569fb3fcfffcf24a6c14c1daf0a0f0b2fb532b8eeb6d40b",
     "docs/evidence/serve-agent-session-retry-20261218/observation.json.gz": "628372a3726eb81ac1b5ac7d8c5ab8c6c9af5738de2a0692b15fa99fa9b3776b",
     "docs/evidence/serve-agent-workspace-retry-20261218/change-validation.json": "41ebae91a7a5115d828b252a248e71c854209fbdba40a2bff0f30935d319b7a1",
@@ -100,6 +100,7 @@
     "docs/evidence/serve-input-item-recovery-20261220/probe.mjs": "c1fb4760380a7fd322ff625432b86f3e1b48cea2bf25576aa7f90b2edf7e1e02",
     "docs/evidence/serve-input-item-recovery-20261220/probe.py": "d46a74b5cd83f80197a874578dcd2e4b0e57d92100eb5f94eae61a2ab3070ff5",
     "docs/evidence/serve-mcp-mixed-resume-20261221/after-link.json": "b9a87c68502af18cabaa7ef6bcd82fe79f90fe070798d2eb84d2619fbe89f70a",
+    "docs/evidence/serve-message-append-history-20261220/README.md": "d1661c5fcd3c5bb13a3cc3f23cc6d5607c519e7f9424c83a7ba193771d24cb6b",
     "docs/evidence/serve-multipart-receipt-helpers-20261221/change-validation.json": "5227d2f635e5bbd3838a282c95e4c66e50718bde3e5fd29dc51056f83ad29ed0",
     "docs/evidence/serve-multipart-receipt-helpers-20261221/lease.json": "cf1bb570d61f60d2ee06fd0dec229c6f9977d9ef3a04fcaef4dc801250e41818",
     "docs/evidence/serve-multipart-receipt-helpers-20261221/matrix.csv": "da8df450b241b5b2b132c9dcfa52891e46d52167065d51c0973b7e62055a8308",
@@ -213,27 +214,27 @@
     "tools/serve_audit/test_single_attempt_guide.py": "fac5c81b49525c4a9469293671d0c0a19fa32fdfdeec6547b49131c25879a4d6",
     "tools/serve_audit/test_stored_write_matrix.py": "1c4ed6542812821e150274e2b714809c9557fb688294d59aebb483ce1e9cf45b",
     "tools/serve_responses/README.md": "92e64bf08cc520438f66284ea6ee32e249652a65e93e4c7c9864c279678df949",
-    "tools/serve_responses/receipt_shapes.py": "98e7d95e4ff87d932bc64cf2cfcfddfa777fcfede76601e5e144b7478cbba22c",
-    "tools/serve_responses/test_receipt_shapes.py": "a77f160b1043453d424e55ade529c0e2abf3ea6c34e9997542659d833c4b4e29",
-    "tools/serve_responses/test_write_client.mjs": "b1de94a4a914244cf40effce2457c7f7a46542e8c06011c9cbe8014e515c5077",
-    "tools/serve_responses/test_write_client.py": "e39be5f887d943e27583de211fd29afbba51f6590dfd0c954e6d545cb4d95ce9",
+    "tools/serve_responses/receipt_shapes.py": "ed2222218fba9de8beb1c3f2ea4393c2399dea8304520fa5b3a21785584599ee",
+    "tools/serve_responses/test_receipt_shapes.py": "a0773add984178433ee0168628f9ea54e3e573f00ac6bdd5eb385bfef67a99ef",
+    "tools/serve_responses/test_write_client.mjs": "ae99f3352b460458de4d3a935d179a0032614d51e2bb3f77c8e578f0651eb392",
+    "tools/serve_responses/test_write_client.py": "eaa4109491eb38fa381b8867cdab855b701224916d062fbddcde1733c12ed458",
     "tools/serve_responses/write_client.d.mts": "5ba951f92c0a05d28a9d5c0c994017053b1844a15850530ced5e8f030b0e71dc",
-    "tools/serve_responses/write_client.mjs": "f29a01e8bcb0f7af5191e71f059c0a6aa253b8e08c212ffa149d0aee1cd725a8",
-    "tools/serve_responses/write_client.py": "45e2d55a6b4bc7f350da63a947202aa047913d09ff4c680d1460d1d1d4dceafd"
+    "tools/serve_responses/write_client.mjs": "02b6341c9d77ada2970c32ba9207e8f0f2a4d92705846a1f939ccb826a7fc858",
+    "tools/serve_responses/write_client.py": "8da6c5914e70fa2704d5ba6f57c344e34b9a5fff7d2bde41c424f44b6c2a8bfa"
   },
   "artifacts": {
-    "docs/evidence/serve-conversation-item-read-20261221/README.md": "110fd5c13f7886b7b3453bc8ef1bdf0fa293c2d82394fcc54e01cd719b1eff88",
-    "docs/evidence/serve-conversation-item-read-20261221/cases.py": "38f11da107b4998db320e82c0d598c382a43300893a095010e1a619e5768ad62",
-    "docs/evidence/serve-conversation-item-read-20261221/controls.json.gz": "45770458da574fc6f36c87ec86e0db281de94ef46f1a7e7a3c6d90f79d9ac9e6",
-    "docs/evidence/serve-conversation-item-read-20261221/helpers.json": "d53538d95235de3ab21d458702e0bb6223c2555f61bc49f5dae2d693e7010bc2",
+    "docs/evidence/serve-conversation-item-read-20261221/README.md": "cdffaf06e037278b490db7947d71bb3a92a932e29c10be3eef96ffc4cade7d3f",
+    "docs/evidence/serve-conversation-item-read-20261221/cases.py": "8378fe3275dd4446479caa2a4b05fb23e05a9ccd97ea73fa21ff350e6ab33fd2",
+    "docs/evidence/serve-conversation-item-read-20261221/controls.json.gz": "66bfa8d0f94f9a7530035f3d982058c249823509ab3724df60c2a5fd76b8f151",
+    "docs/evidence/serve-conversation-item-read-20261221/helpers.json": "e6d0f2a7e107f6d0e885fb946700588742995dc941c94da064aa31e623b093a9",
     "docs/evidence/serve-conversation-item-read-20261221/matrix.csv": "c1ae3079a9a6759e65f00311829abe81d52bb25659097d6f2ba7346e79b20821",
-    "docs/evidence/serve-conversation-item-read-20261221/observe.py": "a9c0150ff9523435ba0f5bc3ffc7abde85399d207b586c1c2aedbe99c5daf5a0",
+    "docs/evidence/serve-conversation-item-read-20261221/observe.py": "a5696364d72476fa65395c729f4a279951621ff8a888639006a878bed54be6a0",
     "docs/evidence/serve-conversation-item-read-20261221/observed.json.gz": "66866896436b6d1f02b1f8613a6f6f6be60d00cdb6fb588dec8f70ccc4d4a1fa",
     "docs/evidence/serve-conversation-item-read-20261221/probe.mjs": "ac16bbf8e5927b8b98f5a5849bbc48650b14e9580b8fa391c912407bdba0108b",
     "docs/evidence/serve-conversation-item-read-20261221/probe.py": "940331e1a3647af5041c49fd24580a770e07738fd8a8c9e78944ac6ca5e33720",
     "docs/evidence/serve-conversation-item-read-20261221/sdk.csv": "a6d61721d5a7227f38b8e490f976ae5e2f4e46a999378f612f20783db9d152ad",
     "docs/evidence/serve-conversation-item-read-20261221/types.mts": "c94afdeddeeb5ef5eb9387ef74b79b88a7bfc1b90de090db285220e0a5c62f5c",
-    "docs/evidence/serve-conversation-item-read-20261221/verify.py": "b8f5f7f1f403247980c25bef129c4eeee187224ac716a85bcb5682ad585e3cbc"
+    "docs/evidence/serve-conversation-item-read-20261221/verify.py": "09ade0192fa92dab1fc1f861b299f4df19951b956593179076df9dab4fa4be13"
   },
   "verify": "docs/evidence/serve-conversation-item-read-20261221/verify.py"
 }

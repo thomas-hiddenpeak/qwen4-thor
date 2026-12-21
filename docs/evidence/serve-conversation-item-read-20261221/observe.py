@@ -87,7 +87,7 @@ def run():
         if args.sdk:
             assert current[i] == data
         records.append(data)
-    assert FIRST == 18 and len(CASES) == 314
+    assert FIRST == 18 and len(CASES) == 319
     check(records[0], CASES[:FIRST])
     check(records[1], CASES[FIRST:])
     if args.pages:
