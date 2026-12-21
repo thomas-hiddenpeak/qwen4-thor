@@ -231,7 +231,8 @@ test('ChatKit read requires the original grant and an advertised status endpoint
 });
 
 test('input pages keep the original selector and explicit cursor', async () => {
-  const page = {object:'list', data:[{type:'message', id:'item_B', content:'hello'}], first_id:'item_B',
+  const page = {object:'list', data:[{type:'message', id:'item_B', role:'user',
+    content:[{type:'input_text',text:'hello'}]}], first_id:'item_B',
     last_id:'item_B', has_more:false};
   const query = {limit:1, order:'asc', include:['file_search_call.results'], after:'item_A'};
   const signal = new AbortController().signal;
@@ -252,7 +253,8 @@ test('input pages keep the original selector and explicit cursor', async () => {
 });
 
 test('input pages reject repeated IDs, malformed cursors and invalid options', async () => {
-  const page = {object:'list', data:[{type:'message', id:'item_B', content:'hello'}], first_id:'item_B',
+  const page = {object:'list', data:[{type:'message', id:'item_B', role:'user',
+    content:[{type:'input_text',text:'hello'}]}], first_id:'item_B',
     last_id:'item_B', has_more:false};
   const empty = {...page, data:[], first_id:'', last_id:''};
   let value = empty;
@@ -270,6 +272,39 @@ test('input pages reject repeated IDs, malformed cursors and invalid options', a
     await assert.rejects(readResponseInputPage(client, 'resp_a', options), TypeError);
   }
   await assert.rejects(readResponseInputPage(client, 'resp_a?beta=true'), TypeError);
+});
+
+test('one malformed item rejects the page before committing progress', async () => {
+  const processedIds = ['start'];
+  const first = {id:'one',type:'compaction',encrypted_content:'stored'};
+  const good = {id:'two',type:'function_call_output',status:'completed',output:'ok'};
+  const page = {object:'list',data:[first,good],has_more:true,first_id:'one',last_id:'two'};
+  let calls = 0, value = page;
+  const {client} = fixture({get() {
+    calls++;
+    return {asResponse:async () => Response.json(value)};
+  }});
+  assert.deepEqual(await readConversationItemPage(client,'conv_a',{processedIds}),page);
+  const bad = [{id:'two',type:'constructor'},{id:'two',type:'function_call_output',output:'ok'},
+    {...good,type:[]},{...good,output:null},{...good,status:'pending'},{...good,extra:false},
+    {id:'two',type:'message',content:'old'}];
+  for (value of [{...page,extra:true},...bad.map(row => ({...page,data:[first,row]}))]) {
+    await assert.rejects(readConversationItemPage(client,'conv_a',{processedIds}),TypeError);
+    await assert.rejects(readResponseInputPage(client,'resp_a',{after:'start',beta:true}),TypeError);
+    assert.deepEqual(processedIds,['start']);
+  }
+  assert.equal(calls,17);
+});
+
+test('beta alone does not select agent fields', async () => {
+  const item = {id:'call',type:'multi_agent_call',action:'list_agents',call_id:'c',arguments:'{}'};
+  const page = {object:'list',first_id:'call',last_id:'call',has_more:false,data:[item]};
+  const {client} = fixture({get:() => ({asResponse:async () => Response.json(page)})});
+  for (const beta of [false,true]) {
+    await assert.rejects(readResponseInputPage(client,'resp_a',{beta}),TypeError);
+    assert.deepEqual(await readResponseInputPage(client,'resp_a',{beta,multiAgent:true}), page);
+  }
+  await assert.rejects(readConversationItemPage(client,'conv_a'),TypeError);
 });
 
 test('single conversation item uses the exact target and original selection once', async () => {
@@ -326,7 +361,7 @@ test('history masks only message images and captures the requested projection be
   const include = [selection], processedIds = ['A'];
   const image = {type:'input_image', detail:'auto', image_url:'https://example.org/p'};
   const page = {object:'list', first_id:'B', last_id:'B', has_more:true,
-    data:[{id:'B', type:'message', content:[image]}]};
+    data:[{id:'B', type:'message', role:'user', status:'completed', content:[image]}]};
   let gets = 0;
   const {client} = fixture({get(path, opts) {
     gets++;
@@ -350,15 +385,18 @@ test('tool media needs one valid source, strings containing JSON stay opaque', a
   for (const type of ['function_call_output', 'custom_tool_call_output']) {
     const image = {type:'input_image', detail:'original', image_url:'data:image/png;base64,AQ=='};
     const file = {type:'input_file', file_id:null, file_data:'', filename:'a.txt'};
-    const row = {id:'B', type, output:[image, file]};
+    const meta = type === 'function_call_output' ? {status:'completed'} : {};
+    const row = {id:'B', type, call_id:'b', ...meta, output:[image, file]};
     const page = {object:'list', first_id:'A', last_id:'B', has_more:false,
-      data:[{type, id:'A', output:'[{"type":"input_file"}]'}, row]};
+      data:[{type, id:'A', call_id:'a', ...meta, output:'[{"type":"input_file"}]'}, row]};
     let gets = 0;
     const {client} = fixture({get() {
       gets++;
       return {asResponse:async () => Response.json(page)};
     }});
     assert.deepEqual(await readConversationItemPage(client, 'conv_x'), page);
+    for (const item of page.data) item.status = 'completed';
+    assert.deepEqual(await readResponseInputPage(client, 'resp_x'), page);
     for (const bad of [{...image, file_id:'file_x'}, {...image, image_url:null},
       {...image, image_url:'AB=='}, {...file, file_id:'file_x'}, {...file, prompt_cache_breakpoint:false},
       {...file, filename:'文'.repeat(342)}, {type:'input_file', file_url:'http://a@host'}, {type:'input_file'}]) {
@@ -375,13 +413,15 @@ test('function result keeps optional input fields in both public histories', asy
   const file = {type:'input_file', file_url:null, filename:null, file_data:'YQ==', prompt_cache_breakpoint:null};
   const fn = 'function_call_output', custom = 'custom_tool_call_output';
   const page = {object:'list', first_id:'A', last_id:'A', has_more:false,
-    data:[{type:fn, id:'A', output:[image, file]}]};
+    data:[{type:fn, id:'A', call_id:'a', status:'completed', output:[image, file]}]};
   const {client} = fixture({get:() => ({asResponse:async () => Response.json(page)})});
   assert.deepEqual(await readConversationItemPage(client, 'conv_x'), page);
   assert.deepEqual(await readResponseInputPage(client, 'resp_x', {beta:true}), page);
   for (const [type, part] of [[fn, {...image, detail:null}], [fn, {...file, file_data:null}],
     [fn, {...file, file_url:'https://example.org'}], [custom, image], [custom, file], ['message', file]]) {
-    page.data = [{type, id:'A', [type === 'message' ? 'content' : 'output']:[part]}];
+    const row = type === 'message' ? {role:'user',content:[part]} : {call_id:'a',output:[part]};
+    if (type !== custom) row.status = 'completed';
+    page.data = [{type, id:'A', ...row}];
     await assert.rejects(readConversationItemPage(client, 'conv_x'), /history media/);
   }
 });
@@ -402,18 +442,18 @@ test('web search may omit its action without granting access to results', async 
 
 test('page selectors do not grant visibility to each other', async () => {
   const fields = [
-    ['file_search_call.results', {type:'file_search_call', results:[]}],
+    ['file_search_call.results', {type:'file_search_call', queries:['q'], results:[]}],
     ['web_search_call.results', {type:'web_search_call', action:{type:'search'}, results:[]}],
     ['web_search_call.action.sources', {type:'web_search_call', action:{type:'search', sources:[]}}],
-    ['code_interpreter_call.outputs', {type:'code_interpreter_call', outputs:[]}],
-    ['computer_call_output.output.image_url', {type:'computer_call_output',
+    ['code_interpreter_call.outputs', {type:'code_interpreter_call', code:null, container_id:'c', outputs:[]}],
+    ['computer_call_output.output.image_url', {type:'computer_call_output', call_id:'c',
       output:{type:'computer_screenshot', image_url:'https://example.org/p'}}],
-    ['reasoning.encrypted_content', {type:'reasoning', encrypted_content:'value'}],
-    ['message.output_text.logprobs', {type:'message',
+    ['reasoning.encrypted_content', {type:'reasoning', summary:[], encrypted_content:'value'}],
+    ['message.output_text.logprobs', {type:'message', role:'assistant',
       content:[{type:'output_text', text:'a', logprobs:[{token:'a'}]}]}],
   ];
   for (const [key, part] of fields) {
-    const page = {object:'list', first_id:'B', last_id:'B', has_more:false, data:[{id:'B', ...part}]};
+    const page = {object:'list', first_id:'B', last_id:'B', has_more:false, data:[{id:'B', status:'completed', ...part}]};
     let calls = 0;
     const {client} = fixture({get() {
       calls++;
@@ -430,7 +470,7 @@ test('history selection cannot expand while a request is pending', async () => {
   const include = ['web_search_call.results'], processedIds = ['A'];
   const page = {object:'list', first_id:'B', last_id:'C', has_more:false,
     data:[{id:'B', type:'compaction', encrypted_content:'value'},
-      {id:'C', type:'reasoning', encrypted_content:'hidden'}]};
+      {id:'C', type:'reasoning', summary:[], encrypted_content:'hidden'}]};
   let calls = 0;
   const {client} = fixture({get(path, opts) {
     calls++;
@@ -447,7 +487,7 @@ test('history selection cannot expand while a request is pending', async () => {
 
 test('conversation progress is captured before the request, including non-tail IDs', async () => {
   const page = {object:'list', first_id:'tc_B', last_id:'tc_B', has_more:false,
-    data:[{id:'tc_B', type:'custom_tool_call', input:'original'}]};
+    data:[{id:'tc_B', type:'custom_tool_call', call_id:'c', name:'read', input:'original'}]};
   const signal = new AbortController().signal;
   const processedIds = ['item_Z','item_A'];
   let gets = 0;

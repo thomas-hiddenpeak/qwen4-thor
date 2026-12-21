@@ -76893,7 +76893,8 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         }
-      }
+      },
+      "x-q4t-approval-alias": true
     },
     "conversation_append": {
       "type": "object",
@@ -77205,6 +77206,12 @@
         },
         {
           "$ref": "#/$defs/1133"
+        },
+        {
+          "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ]
     },

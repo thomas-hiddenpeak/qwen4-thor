@@ -1,0 +1,422 @@
+{
+  "user-None": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "user",
+            "content": "check",
+            "phase": null
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "check"
+              }
+            ],
+            "phase": null,
+            "type": "message",
+            "status": "completed",
+            "id": "item_13d42d6c68b1a31be56c56a125e8b091"
+          }
+        ],
+        "first_id": "item_13d42d6c68b1a31be56c56a125e8b091",
+        "last_id": "item_13d42d6c68b1a31be56c56a125e8b091",
+        "has_more": false
+      }
+    }
+  },
+  "user-commentary": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "user",
+            "content": "check",
+            "phase": "commentary"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].phase"
+      }
+    }
+  },
+  "user-final_answer": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "user",
+            "content": "check",
+            "phase": "final_answer"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].phase"
+      }
+    }
+  },
+  "system-None": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "system",
+            "content": "check",
+            "phase": null
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "role": "system",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "check"
+              }
+            ],
+            "phase": null,
+            "type": "message",
+            "status": "completed",
+            "id": "item_28db95710984ca3ec189153d7bbd4ffc"
+          }
+        ],
+        "first_id": "item_28db95710984ca3ec189153d7bbd4ffc",
+        "last_id": "item_28db95710984ca3ec189153d7bbd4ffc",
+        "has_more": false
+      }
+    }
+  },
+  "system-commentary": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "system",
+            "content": "check",
+            "phase": "commentary"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].phase"
+      }
+    }
+  },
+  "system-final_answer": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "system",
+            "content": "check",
+            "phase": "final_answer"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].phase"
+      }
+    }
+  },
+  "developer-None": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "developer",
+            "content": "check",
+            "phase": null
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "check"
+              }
+            ],
+            "phase": null,
+            "type": "message",
+            "status": "completed",
+            "id": "item_f994ba94d4f132091a43f97cc4e6d58c"
+          }
+        ],
+        "first_id": "item_f994ba94d4f132091a43f97cc4e6d58c",
+        "last_id": "item_f994ba94d4f132091a43f97cc4e6d58c",
+        "has_more": false
+      }
+    }
+  },
+  "developer-commentary": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "developer",
+            "content": "check",
+            "phase": "commentary"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].phase"
+      }
+    }
+  },
+  "developer-final_answer": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "developer",
+            "content": "check",
+            "phase": "final_answer"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].phase"
+      }
+    }
+  },
+  "assistant-None": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "assistant",
+            "content": "check",
+            "phase": null
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "check"
+              }
+            ],
+            "phase": null,
+            "type": "message",
+            "status": "completed",
+            "id": "item_d149d966dc61b8b366545ea7b92700ca"
+          }
+        ],
+        "first_id": "item_d149d966dc61b8b366545ea7b92700ca",
+        "last_id": "item_d149d966dc61b8b366545ea7b92700ca",
+        "has_more": false
+      }
+    }
+  },
+  "assistant-commentary": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "assistant",
+            "content": "check",
+            "phase": "commentary"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "check"
+              }
+            ],
+            "phase": "commentary",
+            "type": "message",
+            "status": "completed",
+            "id": "item_707b724a35ed365e0178796483b51aed"
+          }
+        ],
+        "first_id": "item_707b724a35ed365e0178796483b51aed",
+        "last_id": "item_707b724a35ed365e0178796483b51aed",
+        "has_more": false
+      }
+    }
+  },
+  "assistant-final_answer": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "role": "assistant",
+            "content": "check",
+            "phase": "final_answer"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "check"
+              }
+            ],
+            "phase": "final_answer",
+            "type": "message",
+            "status": "completed",
+            "id": "item_f76ae8f1684f084a4713eb205e25b008"
+          }
+        ],
+        "first_id": "item_f76ae8f1684f084a4713eb205e25b008",
+        "last_id": "item_f76ae8f1684f084a4713eb205e25b008",
+        "has_more": false
+      }
+    }
+  },
+  "custom-inputs": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "input": [
+          {
+            "type": "custom_tool_call",
+            "call_id": "custom",
+            "name": "read",
+            "input": "x"
+          },
+          {
+            "type": "custom_tool_call_output",
+            "call_id": "custom",
+            "output": "ok"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "custom_tool_call",
+            "call_id": "custom",
+            "name": "read",
+            "input": "x",
+            "status": "completed",
+            "id": "item_40e60f1296f5f42fc4daace18f771fd9"
+          },
+          {
+            "type": "custom_tool_call_output",
+            "call_id": "custom",
+            "output": "ok",
+            "status": "completed",
+            "id": "item_afd74aee592835568e1db707a13b128f"
+          }
+        ],
+        "first_id": "item_40e60f1296f5f42fc4daace18f771fd9",
+        "last_id": "item_afd74aee592835568e1db707a13b128f",
+        "has_more": false
+      }
+    }
+  }
+}

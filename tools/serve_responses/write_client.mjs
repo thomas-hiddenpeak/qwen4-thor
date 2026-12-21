@@ -1248,35 +1248,48 @@ export async function readResponseInputPage(client, responseId, options = {}) {
 
 // BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
 const itemFields = new Map([
-  ['additional_tools', {"required":["role","tools"],"fields":{"role":["=assistant","=critic","=developer","=discriminator","=system","=tool","=unknown","=user"],"tools":["array"]}}],
-  ['apply_patch_call', {"required":["call_id","operation","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"operation":["object"],"status":["=completed","=in_progress"]}}],
-  ['apply_patch_call_output', {"required":["call_id","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"output":["null","string"],"status":["=completed","=failed"]}}],
-  ['code_interpreter_call', {"required":["code","container_id","outputs","status"],"fields":{"code":["null","string"],"container_id":["string"],"outputs":["array","null"],"status":["=completed","=failed","=in_progress","=incomplete","=interpreting"]}}],
-  ['compaction', {"required":["encrypted_content"],"fields":{"created_by":["string"],"encrypted_content":["string"]}}],
-  ['computer_call', {"required":["call_id","pending_safety_checks","status"],"fields":{"action":["object"],"actions":["array"],"call_id":["string"],"pending_safety_checks":["array"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['computer_call_output', {"required":["call_id","output","status"],"fields":{"acknowledged_safety_checks":["array"],"call_id":["string"],"created_by":["string"],"output":["object"],"status":["=completed","=failed","=in_progress","=incomplete"]}}],
-  ['configuration_update', {"required":[],"fields":{"reasoning":["object"],"text":["object"]}}],
-  ['custom_tool_call', {"required":["call_id","input","name"],"fields":{"async":["false","true"],"call_id":["string"],"caller":["null","object"],"input":["string"],"name":["string"],"namespace":["string"]}}],
-  ['custom_tool_call_output', {"required":["call_id","output"],"fields":{"call_id":["string"],"caller":["null","object"],"output":["array","string"]}}],
-  ['file_search_call', {"required":["queries","status"],"fields":{"queries":["array"],"results":["array","null"],"status":["=completed","=failed","=in_progress","=incomplete","=searching"]}}],
-  ['function_call', {"required":["arguments","call_id","name","status"],"fields":{"arguments":["string"],"async":["false","true"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['function_call_output', {"required":["output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"output":["array","string"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['image_generation_call', {"required":["result","status"],"fields":{"action":["=auto","=edit","=generate","null"],"background":["=auto","=opaque","=transparent","null"],"error":["object"],"output_format":["=jpeg","=png","=webp","null"],"quality":["=auto","=high","=low","=max","=medium","=xhigh","null"],"result":["null","string"],"revised_prompt":["null","string"],"size":["=1024x1024","=1024x1536","=1536x1024","null","string"],"status":["=completed","=failed","=generating","=in_progress"]}}],
-  ['local_shell_call', {"required":["action","call_id","status"],"fields":{"action":["object"],"call_id":["string"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['local_shell_call_output', {"required":["call_id","output"],"fields":{"output":["string"],"status":["=completed","=in_progress","=incomplete","null"],"call_id":["nonempty_string"]}}],
-  ['mcp_approval_request', {"required":["arguments","name","server_label"],"fields":{"arguments":["string"],"name":["string"],"server_label":["string"]}}],
-  ['mcp_approval_response', {"required":["approval_request_id","approve","request_id"],"fields":{"approval_request_id":["string"],"approve":["boolean"],"reason":["null","string"],"request_id":["string"]}}],
-  ['mcp_call', {"required":["arguments","name","server_label"],"fields":{"approval_request_id":["null","string"],"arguments":["string"],"error":["null","object"],"name":["string"],"output":["null","string"],"server_label":["string"],"status":["=calling","=completed","=failed","=in_progress","=incomplete"]}}],
-  ['mcp_list_tools', {"required":["server_label","tools"],"fields":{"error":["null","string"],"server_label":["string"],"tools":["array"]}}],
-  ['message', {"required":["content","role","status"],"fields":{"content":["array"],"phase":["=commentary","=final_answer","null"],"role":["=assistant","=critic","=developer","=discriminator","=system","=tool","=unknown","=user"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['program', {"required":["call_id","code","fingerprint"],"fields":{"call_id":["string"],"code":["string"],"fingerprint":["string"]}}],
-  ['program_output', {"required":["call_id","result","status"],"fields":{"call_id":["string"],"result":["string"],"status":["=completed","=incomplete"]}}],
-  ['reasoning', {"required":["summary"],"fields":{"content":["array"],"encrypted_content":["null","string"],"status":["=completed","=in_progress","=incomplete"],"summary":["array"]}}],
-  ['shell_call', {"required":["action","call_id","environment","status"],"fields":{"action":["object"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"environment":["null","object"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['shell_call_output', {"required":["call_id","max_output_length","output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"max_output_length":["null","number"],"output":["array"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['tool_search_call', {"required":["arguments","call_id","execution","status"],"fields":{"arguments":["any"],"call_id":["null","string"],"created_by":["string"],"execution":["=client","=server"],"status":["=completed","=in_progress","=incomplete"]}}],
-  ['tool_search_output', {"required":["call_id","execution","status","tools"],"fields":{"call_id":["null","string"],"created_by":["string"],"execution":["=client","=server"],"status":["=completed","=in_progress","=incomplete"],"tools":["array"]}}],
-  ['web_search_call', {"required":["status"],"fields":{"action":["object"],"status":["=completed","=failed","=in_progress","=incomplete","=searching"],"results":["array","null"]}}],
+  ['additional_tools', [{"required":["role","tools"],"fields":{"role":["=assistant","=critic","=developer","=discriminator","=system","=tool","=unknown","=user"],"tools":["array"]}}]],
+  ['apply_patch_call', [{"required":["call_id","operation","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"operation":["object"],"status":["=completed","=in_progress"]}}]],
+  ['apply_patch_call_output', [{"required":["call_id","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"output":["null","string"],"status":["=completed","=failed"]}}]],
+  ['code_interpreter_call', [{"required":["code","container_id","outputs","status"],"fields":{"code":["null","string"],"container_id":["string"],"outputs":["array","null"],"status":["=completed","=failed","=in_progress","=incomplete","=interpreting"]}}]],
+  ['compaction', [{"required":["encrypted_content"],"fields":{"created_by":["string"],"encrypted_content":["string"]}}]],
+  ['computer_call', [{"required":["call_id","pending_safety_checks","status"],"fields":{"action":["object"],"actions":["array"],"call_id":["string"],"pending_safety_checks":["array"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['computer_call_output', [{"required":["call_id","output","status"],"fields":{"acknowledged_safety_checks":["array"],"call_id":["string"],"created_by":["string"],"output":["object"],"status":["=completed","=failed","=in_progress","=incomplete"]}}]],
+  ['configuration_update', [{"required":[],"fields":{"reasoning":["object"],"text":["object"]}}]],
+  ['custom_tool_call', [{"required":["call_id","input","name"],"fields":{"async":["false","true"],"call_id":["string"],"caller":["null","object"],"input":["string"],"name":["string"],"namespace":["string"]}}]],
+  ['custom_tool_call_output', [{"required":["call_id","output"],"fields":{"call_id":["string"],"caller":["null","object"],"output":["array","string"]}}]],
+  ['file_search_call', [{"required":["queries","status"],"fields":{"queries":["array"],"results":["array","null"],"status":["=completed","=failed","=in_progress","=incomplete","=searching"]}}]],
+  ['function_call', [{"required":["arguments","call_id","name","status"],"fields":{"arguments":["string"],"async":["false","true"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['function_call_output', [{"required":["output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"output":["array","string"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['image_generation_call', [{"required":["result","status"],"fields":{"action":["=auto","=edit","=generate","null"],"background":["=auto","=opaque","=transparent","null"],"error":["object"],"output_format":["=jpeg","=png","=webp","null"],"quality":["=auto","=high","=low","=max","=medium","=xhigh","null"],"result":["null","string"],"revised_prompt":["null","string"],"size":["=1024x1024","=1024x1536","=1536x1024","null","string"],"status":["=completed","=failed","=generating","=in_progress"]}}]],
+  ['local_shell_call', [{"required":["action","call_id","status"],"fields":{"action":["object"],"call_id":["string"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['local_shell_call_output', [{"required":["call_id","output"],"fields":{"output":["string"],"status":["=completed","=in_progress","=incomplete","null"],"call_id":["nonempty_string"]}}]],
+  ['mcp_approval_request', [{"required":["arguments","name","server_label"],"fields":{"arguments":["string"],"name":["string"],"server_label":["string"]}}]],
+  ['mcp_approval_response', [{"required":["approval_request_id","approve","request_id"],"fields":{"approval_request_id":["string"],"approve":["boolean"],"reason":["null","string"],"request_id":["string"]}}]],
+  ['mcp_call', [{"required":["arguments","name","server_label"],"fields":{"approval_request_id":["null","string"],"arguments":["string"],"error":["null","object"],"name":["string"],"output":["null","string"],"server_label":["string"],"status":["=calling","=completed","=failed","=in_progress","=incomplete"]}}]],
+  ['mcp_list_tools', [{"required":["server_label","tools"],"fields":{"error":["null","string"],"server_label":["string"],"tools":["array"]}}]],
+  ['message', [{"required":["content","role","status"],"fields":{"content":["array"],"phase":["=commentary","=final_answer","null"],"role":["=assistant","=critic","=developer","=discriminator","=system","=tool","=unknown","=user"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['program', [{"required":["call_id","code","fingerprint"],"fields":{"call_id":["string"],"code":["string"],"fingerprint":["string"]}}]],
+  ['program_output', [{"required":["call_id","result","status"],"fields":{"call_id":["string"],"result":["string"],"status":["=completed","=incomplete"]}}]],
+  ['reasoning', [{"required":["summary"],"fields":{"content":["array"],"encrypted_content":["null","string"],"status":["=completed","=in_progress","=incomplete"],"summary":["array"]}}]],
+  ['shell_call', [{"required":["action","call_id","environment","status"],"fields":{"action":["object"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"environment":["null","object"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['shell_call_output', [{"required":["call_id","max_output_length","output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"max_output_length":["null","number"],"output":["array"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['tool_search_call', [{"required":["arguments","call_id","execution","status"],"fields":{"arguments":["any"],"call_id":["null","string"],"created_by":["string"],"execution":["=client","=server"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['tool_search_output', [{"required":["call_id","execution","status","tools"],"fields":{"call_id":["null","string"],"created_by":["string"],"execution":["=client","=server"],"status":["=completed","=in_progress","=incomplete"],"tools":["array"]}}]],
+  ['web_search_call', [{"required":["status"],"fields":{"action":["object"],"status":["=completed","=failed","=in_progress","=incomplete","=searching"],"results":["array","null"]}}]],
+]);
+const inputFields = new Map([
+  ...itemFields,
+  ['custom_tool_call', [{"required":["call_id","input","name","status"],"fields":{"async":["false","true"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"input":["string"],"name":["string"],"namespace":["string"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['custom_tool_call_output', [{"required":["call_id","output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"output":["array","string"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['mcp_call', [{"required":["arguments","name","server_label"],"fields":{"approval_request_id":["null","string"],"arguments":["string"],"error":["null","object","string"],"name":["string"],"output":["null","string"],"server_label":["string"],"status":["=calling","=completed","=failed","=in_progress","=incomplete"]}}]],
+  ['message', [{"required":["content","role","status"],"fields":{"content":["array"],"phase":["=commentary","=final_answer","null"],"role":["=assistant"],"status":["=completed","=in_progress","=incomplete"]}},{"required":["content","role"],"fields":{"content":["array"],"role":["=developer","=system","=user"],"status":["=completed","=in_progress","=incomplete"]}},{"required":["content","role","status"],"fields":{"content":["array"],"role":["=developer","=system","=user"],"status":["=completed","=in_progress","=incomplete"],"phase":["null"]}}]],
+]);
+const agentFields = new Map([
+  ...inputFields,
+  ['message', [{"required":["content","role","status"],"fields":{"content":["array"],"phase":["=commentary","=final_answer","null"],"role":["=assistant"],"status":["=completed","=in_progress","=incomplete"]}},{"required":["content","role"],"fields":{"content":["array"],"role":["=developer","=system","=user"],"status":["=completed","=in_progress","=incomplete"]}},{"required":["content","role","status"],"fields":{"content":["array"],"role":["=developer","=system","=user"],"status":["=completed","=in_progress","=incomplete"],"phase":["null"]}},{"required":["content","role","status"],"fields":{"agent":["null","object"],"content":["array"],"phase":["=commentary","=final_answer","null"],"role":["=assistant"],"status":["=completed","=in_progress","=incomplete"]}}]],
+  ['multi_agent_call', [{"required":["action","arguments","call_id"],"fields":{"action":["=followup_task","=interrupt_agent","=list_agents","=send_message","=spawn_agent","=wait_agent"],"agent":["null","object"],"arguments":["string"],"call_id":["string"]}}]],
+  ['multi_agent_call_output', [{"required":["action","call_id","output"],"fields":{"action":["=followup_task","=interrupt_agent","=list_agents","=send_message","=spawn_agent","=wait_agent"],"agent":["null","object"],"call_id":["string"],"output":["array"]}}]],
 ]);
 // END generated conversation shapes
 
@@ -1303,13 +1316,8 @@ export async function readConversationItem(client, conversationId, itemId, optio
     throw new TypeError('Invalid conversation item request');
   const path = conversationItemsPath(conversationId)+'/'+itemId;
   const [row, selected] = await historyGet(client, path, {}, include, signal);
-  const shape = itemFields.get(row.type);
-  if (row.id !== itemId || !shape || !shape.required.every(k => Object.hasOwn(row, k)) ||
-      (row.type === 'mcp_approval_response' && row.request_id !== row.approval_request_id) ||
-      !Object.entries(row).every(([k,v]) => k === 'id' || k === 'type' ||
-        Object.hasOwn(shape.fields,k) && itemValue(v,shape.fields[k])))
-    throw new TypeError('Unexpected conversation item');
-  checkHistoryProjection(row, selected);
+  if (row.id !== itemId) throw new TypeError('Unexpected conversation item');
+  checkHistoryItem(row, selected, itemFields);
   return row;
 }
 
@@ -1384,6 +1392,16 @@ function historyMedia(part, mask, functionResult) {
 }
 
 const historyRecords = value => Array.isArray(value) && value.every(record);
+
+function checkHistoryItem(row, selected, profiles) {
+  const matches = shape => shape.required.every(k => Object.hasOwn(row, k)) &&
+    Object.entries(row).every(([k,v]) => k === 'id' || k === 'type' ||
+      Object.hasOwn(shape.fields,k) && itemValue(v,shape.fields[k]));
+  if (!profiles.get(row.type)?.some(matches) ||
+      (row.type === 'mcp_approval_response' && row.request_id !== row.approval_request_id))
+    throw new TypeError('Unexpected history item');
+  checkHistoryProjection(row, selected);
+}
 
 function checkHistoryProjection(row, selected) {
   // Some fields become null, others are removed. Selection does not
@@ -1465,14 +1483,16 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   if (after !== null) query.after = after;
   const [page, selected] = await historyGet(client, path, query, include, signal, multiAgent);
   const {data:rows, has_more:more} = page;
-  if (page.object !== 'list' || !Array.isArray(rows) || rows.length > limit ||
+  if (Object.keys(page).length !== 5 ||
+      !['object','data','first_id','last_id','has_more'].every(k => Object.hasOwn(page,k)) ||
+      page.object !== 'list' || !Array.isArray(rows) || rows.length > limit ||
       typeof more !== 'boolean' || (more && !rows.length)) {
     throw new TypeError('Unexpected history page');
   }
+  const profiles = path.startsWith('/responses/') ? (multiAgent ? agentFields : inputFields) : itemFields;
   for (const row of rows) {
-    if (!record(row) || !inputId(row.id) || seen.has(row.id) ||
-        !text(row.type, 128) || !row.type) throw new TypeError('Unexpected history item');
-    checkHistoryProjection(row, selected);
+    if (!record(row) || !inputId(row.id) || seen.has(row.id)) throw new TypeError('Unexpected history item');
+    checkHistoryItem(row, selected, profiles);
     seen.add(row.id);
   }
   if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))

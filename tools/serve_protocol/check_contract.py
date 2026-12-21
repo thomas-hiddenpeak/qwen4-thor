@@ -503,6 +503,13 @@ def _call_slots(calls):
     return slots, None
 
 
+def approval_alias(validator, enabled, row, schema):
+    """The public request_id is an alias of the original approval target."""
+    if (enabled and isinstance(row, dict) and row.get("type") == "mcp_approval_response"
+            and row.get("request_id") != row.get("approval_request_id")):
+        yield ValidationError("MCP approval request IDs disagree", path=["request_id"])
+
+
 class StoredPageError(ValidationError):
     """Page-level errors translated to ValueError by the Python reader."""
 
@@ -793,6 +800,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-file-sources": file_sources,
                 "x-q4t-audio-items": audio_items,
                 "x-q4t-stored-page": stored_page,
+                "x-q4t-approval-alias": approval_alias,
                 "x-q4t-stored-projection": stored_projection,
                 "x-q4t-assistant-history": assistant_history,
                 "x-q4t-prompt-variables": prompt_variables,

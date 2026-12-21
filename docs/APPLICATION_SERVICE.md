@@ -93,6 +93,9 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 ### Responses 的历史消息与引用
 
+[历史分页读完再提交进度](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)。普通和多代理输入页均保留合法空阶段和助手的输入分段。
+按原入口核对自定义工具状态。MCP 审批标识的一致性由配套校验器和源码助手检查。
+
 Responses 存入会话的函数结果可保留图片的缺省细节和部分显式空值。
 [按 ID 读取单项](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)和分页时使用[公开历史合同](evidence/serve-history-function-contract-20261221/README.md)。
 在新会话中按 ID 引用已有结果时，服务还会按追加规则核对内容。

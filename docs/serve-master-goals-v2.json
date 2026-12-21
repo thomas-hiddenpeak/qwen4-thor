@@ -38279,6 +38279,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "history_page_fields": {
+          "level": 1,
+          "issue": 1156,
+          "source_base": "068037d886c746d4a8a995f3f0ff6f74b6f28fbd",
+          "evidence": "evidence/serve-history-page-fields-20261221/README.md",
+          "receipt": "evidence/serve-history-page-fields-20261221/change-validation.json",
+          "helpers": "evidence/serve-history-page-fields-20261221/helpers.json",
+          "native_cpu": 13,
+          "contract_cases_per_reader": 213,
+          "corrected_message_refusals": 12,
+          "corrected_project_approval_accepts": 5,
+          "offline_pages_per_revision": 4734,
+          "malformed_pages_rejected": 2322,
+          "unchanged_legacy_page_observations": 810,
+          "unchanged_single_item_observations": 5742,
+          "changed_standalone_bundle": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "conversation_item_read": {
           "level": 1,
           "issue": 1154,

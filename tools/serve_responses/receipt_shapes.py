@@ -169,7 +169,7 @@ def render(name, roots, output, message, legacy, function_result, nodes):
     return '\n'.join(lines)
 
 
-def item_fields(defs):
+def item_fields(defs, page='conversation_items'):
     """Capture the top-level public GET envelope, without a runtime Schema dependency."""
     def resolve(ref):
         seen = set()
@@ -183,6 +183,8 @@ def item_fields(defs):
 
     def choices(schema):
         value = resolve(schema)
+        if set(value) == {'allOf'} and all(resolve(x).get('type') == 'array' for x in value['allOf']):
+            return ['array']
         if set(value) == {'anyOf'}:
             return sorted({name for child in value['anyOf'] for name in choices(child)})
         if set(value) == {'const'}:
@@ -199,37 +201,70 @@ def item_fields(defs):
             return ['any']
         raise ValueError('Review the field types for conversation item GET')
 
+    wrapper = resolve(defs[page])
+    page_keys = {'object', 'first_id', 'last_id', 'has_more', 'data'}
+    if (set(wrapper['properties']) != page_keys or set(wrapper['required']) != page_keys
+            or wrapper['additionalProperties'] is not False):
+        raise ValueError('Review the public history page fields')
+    rows = resolve(wrapper['properties']['data'])
+    if page == 'agent_history_input_items_list':
+        rows, = rows['anyOf']
+        base, *extra = rows['items']['anyOf']
+        if base != {'$ref':'#/$defs/stored_response_input'}:
+            raise ValueError('Review the agent input page')
+        variants = resolve(base)['anyOf'] + extra
+    else:
+        variants = resolve(rows['items'])['anyOf']
     result = {}
-    for variant in defs['stored_conversation_item']['anyOf']:
+    for variant in variants:
         body = resolve(variant)
+        if variant.get('$ref') in ('#/$defs/retained_input_message', '#/$defs/retained_assistant_input'):
+            body, public = body['allOf']
+            if public != defs['conversation_append']['properties']['data']['items']['anyOf'][0]:
+                raise ValueError('Review the retained message intersection')
         properties = body['properties']
-        name = resolve(properties['type'])['const']
-        if (name in result or body.get('additionalProperties') is not False
+        tag, = choices(properties['type'])
+        if (not tag.startswith('=') or body.get('additionalProperties') is not False
                 or 'id' not in properties or 'type' not in body['required']):
             raise ValueError('Review the public conversation item envelope')
         fields = {k: choices(v) for k, v in properties.items() if k not in ('type', 'id')}
-        result[name] = dict(required=sorted(set(body['required']) - {'type', 'id'}), fields=fields)
+        shape = dict(required=sorted(set(body['required']) - {'type', 'id'}), fields=fields)
+        group = result.setdefault(tag[1:], [])
+        if shape not in group:
+            group.append(shape)
     return result
 
 
 def render_items(name, profiles):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
-    lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)',
-             'const itemFields = new Map([' if js else '_ITEM_FIELDS = {']
-    for kind, fields in sorted(profiles.items()):
-        if js:
-            lines.append(f"  ['{kind}', {json.dumps(fields, separators=(',', ':'))}],")
-        else:
-            lines.append(f"    '{kind}': {fields!r},")
-    lines.extend([']);' if js else '}', f'{comment} {END}'])
+    lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)']
+    previous = {}
+    for group, table in profiles.items():
+        label = group+'Fields' if js else '_'+group.upper()+'_FIELDS'
+        lines.append(f'const {label} = new Map([' if js else label+' = {')
+        if previous:
+            if previous.keys() - table.keys():
+                raise ValueError('Review history types before inheriting the previous table')
+            lines.append('  ...'+parent+',' if js else '    **'+parent+',')
+        for kind, fields in sorted(table.items()):
+            if previous.get(kind) == fields:
+                continue
+            if js:
+                lines.append(f"  ['{kind}', {json.dumps(fields, separators=(',', ':'))}],")
+            else:
+                lines.append(f"    '{kind}': {fields!r},")
+        lines.append(']);' if js else '}')
+        previous, parent = table, label
+    lines.append(f'{comment} {END}')
     return '\n'.join(lines)
 
 
 def generate(check=True):
     defs = json.loads(SCHEMA.read_bytes())['$defs']
     tables = graph(defs)
-    profiles = item_fields(defs)
+    profiles = dict(item=item_fields(defs), input=item_fields(defs, 'input_items_list'),
+                    agent=item_fields(defs, 'agent_history_input_items_list'))
     for name in READERS + ITEM_READERS:
         path = HOME/name
         source = path.read_text()

@@ -258,7 +258,8 @@ class ChatKitStatus(unittest.IsolatedAsyncioTestCase):
 
 
 class InputPages(unittest.IsolatedAsyncioTestCase):
-    page = dict(object='list', data=[dict(type='message', id='item_B', content='hello')], first_id='item_B',
+    page = dict(object='list', data=[dict(type='message', id='item_B', role='user',
+                    content=[dict(type='input_text', text='hello')])], first_id='item_B',
                 last_id='item_B', has_more=False)
 
     async def test_single_explicit_page(self):
@@ -305,13 +306,47 @@ class InputPages(unittest.IsolatedAsyncioTestCase):
         get.assert_not_called()
 
 
+class PageFields(unittest.IsolatedAsyncioTestCase):
+    async def test_invalid_second_row_never_advances(self):
+        prior = ['start']
+        first = dict(id='one', type='compaction', encrypted_content='stored')
+        good = dict(id='two', type='function_call_output', status='completed', output='ok')
+        page = dict(object='list', data=[first, good], has_more=True, first_id='one', last_id='two')
+        get = AsyncMock(return_value=response(page))
+        client_ = client(get=get)[0]
+        self.assertEqual(await read_conversation_item_page_async(client_, 'conv_a', processed_ids=prior), page)
+        for bad in [dict(page, extra=True), *(dict(page, data=[first, row]) for row in (
+                dict(id='two', type='unknown'), dict(id='two', type='function_call_output', output='ok'),
+                dict(good, type=[]), dict(good, output=None), dict(good, status='pending'),
+                dict(good, extra=False), dict(id='two', type='message', content='old')))]:
+            get.return_value = response(bad)
+            with self.assertRaises(ValueError):
+                await read_conversation_item_page_async(client_, 'conv_a', processed_ids=prior)
+            with self.assertRaises(ValueError):
+                await read_response_input_page_async(client_, 'resp_a', after='start', beta=True)
+            self.assertEqual(prior, ['start'])
+        self.assertEqual(get.await_count, 17)
+
+    def test_beta_and_agent_enable_different_fields(self):
+        item = dict(id='call', type='multi_agent_call', action='list_agents', call_id='c', arguments='{}')
+        page = dict(object='list', first_id='call', last_id='call', has_more=False, data=[item])
+        get = Mock(return_value=response(page))
+        base = client(get=get)[0]
+        for beta in (False, True):
+            with self.assertRaises(ValueError):
+                read_response_input_page(base, 'resp_a', beta=beta)
+            self.assertEqual(read_response_input_page(base, 'resp_a', beta=beta, multi_agent=True), page)
+        with self.assertRaises(ValueError):
+            read_conversation_item_page(base, 'conv_a')
+
+
 class HistoryMedia(unittest.IsolatedAsyncioTestCase):
     async def test_projection_is_bound_before_await(self):
         selection = 'message.input_image.image_url'
         requested = [selection]
         image = dict(type='input_image', detail='auto', image_url='https://example.org/p')
         page = dict(object='list', first_id='B', last_id='B', has_more=True,
-                    data=[dict(type='message', id='B', content=[image])])
+                    data=[dict(type='message', id='B', role='user', status='completed', content=[image])])
 
         async def send(*args, **kwargs):
             requested.clear()
@@ -337,12 +372,17 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
         for kind in ('function_call_output', 'custom_tool_call_output'):
             image = dict(type='input_image', detail='original', image_url='data:image/png;base64,AQ==')
             file = dict(type='input_file', file_data='', file_id=None, filename='a.txt')
-            row = dict(type=kind, id='B', output=[image, file])
+            meta = dict(status='completed') if kind == 'function_call_output' else {}
+            row = dict(type=kind, id='B', call_id='b', output=[image, file], **meta)
             page = dict(object='list', first_id='A', last_id='B', has_more=False,
-                        data=[dict(type=kind, id='A', output='[{"type":"input_file"}]'), row])
+                        data=[dict(type=kind, id='A', call_id='a', **meta, output='[{"type":"input_file"}]'), row])
             get = Mock(return_value=response(page))
             base = client(get=get)[0]
             self.assertEqual(read_conversation_item_page(base, 'conv_x'), page)
+            for item in page['data']:
+                item['status'] = 'completed'
+            get.return_value = response(page)
+            self.assertEqual(read_response_input_page(base, 'resp_x'), page)
             for bad in (dict(image, file_id='file_x'), dict(image, image_url=None),
                         dict(image, image_url='AB=='), dict(file, file_id='file_x'),
                         dict(file, prompt_cache_breakpoint=False), dict(file, filename='文' * 342),
@@ -358,7 +398,7 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
         source = [dict(type='input_image', image_url='https://example.org/a'),
                   dict(type='input_file', file_url=None, filename=None, file_data='YQ==',
                        prompt_cache_breakpoint=None)]
-        row = dict(id='A', type='function_call_output', output=source)
+        row = dict(id='A', type='function_call_output', call_id='a', status='completed', output=source)
         page = dict(object='list', first_id='A', last_id='A', has_more=False, data=[row])
         get = Mock(return_value=response(page))
         base = client(get=get)[0]
@@ -371,7 +411,12 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
                            ('message', source[1])]:
             row.clear()
             row.update(id='A', type=kind)
-            row['content' if kind == 'message' else 'output'] = [part]
+            if kind == 'message':
+                row.update(role='user', status='completed', content=[part])
+            else:
+                row.update(call_id='a', output=[part])
+                if kind == 'function_call_output':
+                    row['status'] = 'completed'
             get.return_value = response(page)
             with self.assertRaisesRegex(ValueError, 'history media'):
                 read_conversation_item_page(base, 'conv_x')
@@ -393,18 +438,18 @@ class HistoryProjection(unittest.IsolatedAsyncioTestCase):
 
     def test_selectors_are_independent(self):
         fields = [
-            ('file_search_call.results', dict(type='file_search_call', results=[])),
+            ('file_search_call.results', dict(type='file_search_call', queries=['q'], results=[])),
             ('web_search_call.results', dict(type='web_search_call', action=dict(type='search'), results=[])),
             ('web_search_call.action.sources', dict(type='web_search_call',
                                                     action=dict(type='search', sources=[]))),
-            ('code_interpreter_call.outputs', dict(type='code_interpreter_call', outputs=[])),
-            ('computer_call_output.output.image_url', dict(type='computer_call_output',
+            ('code_interpreter_call.outputs', dict(type='code_interpreter_call', code=None, container_id='c', outputs=[])),
+            ('computer_call_output.output.image_url', dict(type='computer_call_output', call_id='c',
                  output=dict(type='computer_screenshot', image_url='https://example.org/p'))),
-            ('reasoning.encrypted_content', dict(type='reasoning', encrypted_content='value')),
-            ('message.output_text.logprobs', dict(type='message',
+            ('reasoning.encrypted_content', dict(type='reasoning', summary=[], encrypted_content='value')),
+            ('message.output_text.logprobs', dict(type='message', role='assistant',
                  content=[dict(type='output_text', text='a', logprobs=[dict(token='a')])]))]
         for key, part in fields:
-            page = dict(object='list', first_id='B', last_id='B', has_more=False, data=[dict(id='B', **part)])
+            page = dict(object='list', first_id='B', last_id='B', has_more=False, data=[dict(id='B', status='completed', **part)])
             get = Mock(return_value=response(page))
             base = client(get=get)[0]
             self.assertEqual(read_response_input_page(base, 'resp_x', include=[key], beta=True), page)
@@ -416,7 +461,7 @@ class HistoryProjection(unittest.IsolatedAsyncioTestCase):
         include, ids = ['web_search_call.results'], ['A']
         page = dict(object='list', first_id='B', last_id='C', has_more=False, data=[
             dict(id='B', type='compaction', encrypted_content='value'),
-            dict(id='C', type='reasoning', encrypted_content='hidden')])
+            dict(id='C', type='reasoning', summary=[], encrypted_content='hidden')])
 
         async def send(*args, **kwargs):
             include.append('reasoning.encrypted_content')
@@ -495,7 +540,7 @@ class ConversationItem(unittest.IsolatedAsyncioTestCase):
 
 class ConversationHistory(unittest.IsolatedAsyncioTestCase):
     page = dict(object='list', first_id='tc_B', last_id='tc_B', has_more=False,
-                data=[dict(id='tc_B', type='custom_tool_call', input='original')])
+                data=[dict(id='tc_B', type='custom_tool_call', call_id='c', name='read', input='original')])
 
     async def test_one_call_from_last_committed_item(self):
         get = AsyncMock(return_value=response(self.page))

@@ -233,6 +233,7 @@ def history_inputs(definitions):
     identifier = dict(type='string', pattern=r'^[A-Za-z0-9_-]{1,128}(?![\s\S])')
     definitions['public_history_item'] = dict(media_item('projected_media_part'),
         required=['id'], properties=dict(id=identifier))
+    definitions['public_history_item']['x-q4t-approval-alias'] = True
     view = ref('public_history_item')
     conversation = definitions['conversation_item']
     empty = dict(const='')
@@ -281,6 +282,12 @@ def history_inputs(definitions):
     page_data('conversation_items')['items'] = history
     inputs = page_data('input_items_list')
     definitions['stored_response_input'] = history_union(inputs['items'])
+    # CanonicalItem retains explicit phase=null and the submitted assistant's
+    # input parts. The SDK list union only describes generated assistant text
+    # and omits phase entirely on other roles. Reuse the retained forms on
+    # reads without admitting either form as a new generated output.
+    definitions['stored_response_input']['anyOf'].extend(
+        [ref('retained_input_message'), ref('retained_assistant_input')])
     inputs['items'] = ref('stored_response_input')
 
     # Constrain new submissions only. Older stored records remain readable.

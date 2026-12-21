@@ -141,8 +141,12 @@ Check nested arguments and original tool receipts before acting. A successful
 lookup cannot establish the outcome of a write with a missing receipt.
 
 For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择),
-use the [source helpers](../../docs/evidence/serve-conversation-item-read-20261221/helpers.json).
-The helpers check all eight selectors against the requested page.
+use the [source helpers](../../docs/evidence/serve-history-page-fields-20261221/helpers.json).
+Check [the page contract](../../docs/SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查) before saving progress.
+A malformed entry rejects the entire page. Send the original multi-agent
+option independently of beta. Custom calls and results have a status on
+Responses input pages and omit it on conversation pages. Both helpers
+compare the two MCP approval identifiers and check all eight selectors.
 Select web results and web action sources separately. A hidden screenshot
 omits the URL, while a hidden message image retains a null URL in place
 of the original address. Function and custom tool
@@ -160,7 +164,7 @@ The [public history views](../../docs/evidence/serve-history-function-contract-2
 can also contain function results persisted by Responses. Read those with
 the matching GET schema. An append using an item ID still checks its
 resolved content against the destination rules.
-Both readers use the generated forms for messages submitted with a replay-only append. The two write_client modules also check top-level fields on individual conversation reads. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both readers and both write_client modules and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
+Both readers use the generated forms for messages submitted with a replay-only append. The two write_client modules also check top-level fields on individual conversation reads and history pages. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both readers and both write_client modules and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
 
 [Conversation tool receipts](../../docs/evidence/serve-conversation-tool-receipts-20261218/README.md) check function and custom tool fields, caller shapes, and MCP approval IDs. Results may arrive before their direct calls or in a separate archive. An ambiguous or answered direct call cannot bind another result in the same append. Recovery grants no execution rights. Program ownership still requires the sealed server state.
 

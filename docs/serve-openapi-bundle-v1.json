@@ -116296,7 +116296,8 @@
                 "type": "string",
                 "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               }
-            }
+            },
+            "x-q4t-approval-alias": true
           },
           "conversation_append": {
             "type": "object",
@@ -116608,6 +116609,12 @@
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1133"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_assistant_input"
               }
             ]
           },
