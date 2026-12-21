@@ -1496,7 +1496,8 @@ def with_input_pages(evidence=EVIDENCE, *, clients=None):
 
 CONVERSATION_PAGES = 'serve-conversation-pages-20261220'
 MULTIPART_HELPERS = 'serve-multipart-receipt-helpers-20261221'
-CURRENT_TABLE = MULTIPART_HELPERS
+UPLOAD_SESSION = 'serve-upload-session-client-20261221'
+CURRENT_TABLE = UPLOAD_SESSION
 
 
 def _conversation_origin(evidence):
@@ -1652,6 +1653,77 @@ def with_multipart_helpers(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+def upload_session_rows(evidence, data):
+    prior = bound_record(evidence, MULTIPART_HELPERS, 'tls.json')
+    require(all(data[k] == prior[k] for k in ('host','ingress','protected','model_starts')) and
+            data['unchanged'] is data['ports_free'] is data['closed'] is True, 'Upload fixture changed')
+    modes = {sdk+'-'+mode: (sdk, mode) for sdk in sdk_index(evidence)
+             for mode in (('node',) if sdk.startswith('node-') else ('sync', 'async'))}
+    require(modes.keys() == data['calls'].keys(), 'Incomplete Upload clients')
+    base = '/v1/uploads'
+    actions = base+'/{upload_id}/'
+    content = b'four\x00two\n\xff\x80'
+    files, resources, sessions = set(), set(), {}
+    for name, (sdk, mode) in modes.items():
+        client = data['calls'][name]
+        events = client['events']
+        require(client['version'] == sdk.split('-')[1] and len(events) == 10 and
+                all(len(event) == 9 for event in events), 'Unexpected Upload attempts')
+        require(client['other'] == [409, 'stored_write_outcome_unknown'] and
+                client['download_status'] == 200 and client['download'] == sha256(content).hexdigest(),
+                'Cross-client receipt or wrong assembled content')
+        cancelled, upload, tail, head = (events[i][4] for i in (0,4,6,7))
+        file = events[8][6]
+        for item, prefix in zip((cancelled,upload,tail,head,file), ('upload','upload','part','part','file')):
+            require(isinstance(item, str) and re.fullmatch(prefix+'_[0-9a-f]{32}', item)
+                    and item not in resources, 'Invalid or reused Upload resource')
+            resources.add(item)
+        files.add(file)
+        sessions[cancelled] = dict(status='cancelled',file=None,parts=[],received=0)
+        sessions[upload] = dict(status='completed',file=file,parts=[head,tail],received=len(content))
+        a, b = name+'-unused', name+'-use'
+        suffix = '_sync' if mode == 'sync' else '_async'
+        # The HTTP 200 on a previously cancelled key must not open a new session.
+        controls = (
+            ('', a, cancelled, 'pending', 'resource', 'submit', 'fresh', '200/pending'),
+            ('cancel', None, cancelled, 'cancelled', 'sdk_post', 'single_write', 'stop', '200/cancelled'),
+            ('', a, cancelled, 'cancelled', 'resource', 'submit', 'already_closed', '200/rejected_terminal'),
+            ('', a, cancelled, 'cancelled', 'sdk_post', 'lookup', 'closed', '200/cancelled'),
+            ('', b, upload, 'pending', 'resource', 'submit', 'lost_creation', 'disconnect'),
+            ('', b, upload, 'pending', 'sdk_post', 'lookup', 'lost_id', '200/same_id'),
+            ('parts', name+'-part-1', tail, None, 'resource', 'submit', 'tail_first', '200/part'),
+            ('parts', name+'-part-0', head, None, 'resource', 'submit', 'head_second', '200/part'),
+            ('complete', None, upload, 'completed', 'sdk_post', 'single_write', 'lost_completion', 'disconnect'),
+            ('', b, upload, 'completed', 'sdk_post', 'lookup', 'assembled', '200/completed'),
+        )
+        for event, (action,key,resource,status,access,operation,case,outcome) in zip(events, controls):
+            path = actions+action if action else base
+            parent = cancelled if action == 'cancel' else upload
+            target = '/receipt'+path.format(upload_id=parent)
+            require(event == [target,key,'0',200,resource,status,file if status == 'completed' else None,
+                              outcome == 'disconnect','POST'], 'Changed Upload sequence for '+name+'/'+case)
+            media = 'multipart' if action == 'parts' else 'empty' if action == 'cancel' else 'json'
+            yield ('POST',path,sdk,access,operation+suffix,media,case,'native_tls_fixture',
+                   1,'0',outcome,UPLOAD_SESSION)
+    require(data['sessions'] == sessions and data['files'] == sorted(files) and data['receipts'] == 40,
+            'Changed stored order, file count or receipts')
+
+
+def with_upload_sessions(evidence=EVIDENCE, *, clients=None):
+    prefix = with_multipart_helpers(evidence)
+    require(prefix.encode() == (evidence/MULTIPART_HELPERS/'matrix.csv').read_bytes(),
+            'Published multipart matrix changed')
+    if clients is None:
+        lease = bound_record(evidence, UPLOAD_SESSION, 'lease.json')
+        require(lease['status'] == 'COMPLETED' and lease['child_returncode'] == lease['conflicts'] == 0
+                and lease['lease_inherited_by_child'] is True, 'Interrupted Upload run')
+        clients = bound_record(evidence, UPLOAD_SESSION, 'tls.json')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(upload_session_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1681,7 +1753,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_multipart_helpers()
+    table = with_upload_sessions()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:

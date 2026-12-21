@@ -1,0 +1,1386 @@
+{
+  "host": "f9e24ab2dc1097dd1669887712c2cf06b1be76792fb6a7325f7377fd6d4f79ea",
+  "ingress": "9944d849b7cc8c1872a4a54c2a1dc523950871e1a0594a6fd0c70b163d6b9351",
+  "calls": {
+    "python-2.8.1-sync": {
+      "version": "2.8.1",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-sync-unused",
+          "0",
+          200,
+          "upload_447e3ce6c3e17e8c57aa876323b47423",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_447e3ce6c3e17e8c57aa876323b47423/cancel",
+          null,
+          "0",
+          200,
+          "upload_447e3ce6c3e17e8c57aa876323b47423",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-sync-unused",
+          "0",
+          200,
+          "upload_447e3ce6c3e17e8c57aa876323b47423",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-sync-unused",
+          "0",
+          200,
+          "upload_447e3ce6c3e17e8c57aa876323b47423",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-sync-use",
+          "0",
+          200,
+          "upload_e811568474fd6a5338bd0fb4c3831b0d",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-sync-use",
+          "0",
+          200,
+          "upload_e811568474fd6a5338bd0fb4c3831b0d",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_e811568474fd6a5338bd0fb4c3831b0d/parts",
+          "python-2.8.1-sync-part-1",
+          "0",
+          200,
+          "part_5bbd905da5355526133f9fbce1e8ec8b",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_e811568474fd6a5338bd0fb4c3831b0d/parts",
+          "python-2.8.1-sync-part-0",
+          "0",
+          200,
+          "part_4c0e6e13bd5fb550f7cd9de68758312e",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_e811568474fd6a5338bd0fb4c3831b0d/complete",
+          null,
+          "0",
+          200,
+          "upload_e811568474fd6a5338bd0fb4c3831b0d",
+          "completed",
+          "file_9d663aeae922cb5c6d186cf32a8c85b3",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-sync-use",
+          "0",
+          200,
+          "upload_e811568474fd6a5338bd0fb4c3831b0d",
+          "completed",
+          "file_9d663aeae922cb5c6d186cf32a8c85b3",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-2.8.1-async": {
+      "version": "2.8.1",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-async-unused",
+          "0",
+          200,
+          "upload_928c823d189bbbd0f1634559abee264d",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_928c823d189bbbd0f1634559abee264d/cancel",
+          null,
+          "0",
+          200,
+          "upload_928c823d189bbbd0f1634559abee264d",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-async-unused",
+          "0",
+          200,
+          "upload_928c823d189bbbd0f1634559abee264d",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-async-unused",
+          "0",
+          200,
+          "upload_928c823d189bbbd0f1634559abee264d",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-async-use",
+          "0",
+          200,
+          "upload_dcbc68d4d0c9b9483e93ac36d85f6905",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-async-use",
+          "0",
+          200,
+          "upload_dcbc68d4d0c9b9483e93ac36d85f6905",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_dcbc68d4d0c9b9483e93ac36d85f6905/parts",
+          "python-2.8.1-async-part-1",
+          "0",
+          200,
+          "part_a68a3ce2709ce16f65e6b883fffb52b2",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_dcbc68d4d0c9b9483e93ac36d85f6905/parts",
+          "python-2.8.1-async-part-0",
+          "0",
+          200,
+          "part_fe716459ba9695b9d129e7589801b2e7",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_dcbc68d4d0c9b9483e93ac36d85f6905/complete",
+          null,
+          "0",
+          200,
+          "upload_dcbc68d4d0c9b9483e93ac36d85f6905",
+          "completed",
+          "file_46a5c8a1c64a3f57d1f874027608782d",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.8.1-async-use",
+          "0",
+          200,
+          "upload_dcbc68d4d0c9b9483e93ac36d85f6905",
+          "completed",
+          "file_46a5c8a1c64a3f57d1f874027608782d",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-2.33.0-sync": {
+      "version": "2.33.0",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-sync-unused",
+          "0",
+          200,
+          "upload_180d50b77016127fed5972344ce1ff35",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_180d50b77016127fed5972344ce1ff35/cancel",
+          null,
+          "0",
+          200,
+          "upload_180d50b77016127fed5972344ce1ff35",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-sync-unused",
+          "0",
+          200,
+          "upload_180d50b77016127fed5972344ce1ff35",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-sync-unused",
+          "0",
+          200,
+          "upload_180d50b77016127fed5972344ce1ff35",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-sync-use",
+          "0",
+          200,
+          "upload_408428b15e469726c123a9d724f5765f",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-sync-use",
+          "0",
+          200,
+          "upload_408428b15e469726c123a9d724f5765f",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_408428b15e469726c123a9d724f5765f/parts",
+          "python-2.33.0-sync-part-1",
+          "0",
+          200,
+          "part_c1da2c93a8dd14e9e43d2bbb74ede7bd",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_408428b15e469726c123a9d724f5765f/parts",
+          "python-2.33.0-sync-part-0",
+          "0",
+          200,
+          "part_9f6df38a0948ac480b4d8d8f13538231",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_408428b15e469726c123a9d724f5765f/complete",
+          null,
+          "0",
+          200,
+          "upload_408428b15e469726c123a9d724f5765f",
+          "completed",
+          "file_32e3799f9dbb3e7c0bd4ca01e988b621",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-sync-use",
+          "0",
+          200,
+          "upload_408428b15e469726c123a9d724f5765f",
+          "completed",
+          "file_32e3799f9dbb3e7c0bd4ca01e988b621",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-2.33.0-async": {
+      "version": "2.33.0",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-async-unused",
+          "0",
+          200,
+          "upload_d00a9f3ab473b7e39ad40f13e122d296",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_d00a9f3ab473b7e39ad40f13e122d296/cancel",
+          null,
+          "0",
+          200,
+          "upload_d00a9f3ab473b7e39ad40f13e122d296",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-async-unused",
+          "0",
+          200,
+          "upload_d00a9f3ab473b7e39ad40f13e122d296",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-async-unused",
+          "0",
+          200,
+          "upload_d00a9f3ab473b7e39ad40f13e122d296",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-async-use",
+          "0",
+          200,
+          "upload_4f4ef91c6e0c85263768625a3124f5fd",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-async-use",
+          "0",
+          200,
+          "upload_4f4ef91c6e0c85263768625a3124f5fd",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_4f4ef91c6e0c85263768625a3124f5fd/parts",
+          "python-2.33.0-async-part-1",
+          "0",
+          200,
+          "part_fa95f8011291bd1e4ec3c78ef034a8ba",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_4f4ef91c6e0c85263768625a3124f5fd/parts",
+          "python-2.33.0-async-part-0",
+          "0",
+          200,
+          "part_358004a7e064c50a403bedec0f9dea02",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_4f4ef91c6e0c85263768625a3124f5fd/complete",
+          null,
+          "0",
+          200,
+          "upload_4f4ef91c6e0c85263768625a3124f5fd",
+          "completed",
+          "file_02e9a49d0c0feb082ace304b13f0d08d",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-2.33.0-async-use",
+          "0",
+          200,
+          "upload_4f4ef91c6e0c85263768625a3124f5fd",
+          "completed",
+          "file_02e9a49d0c0feb082ace304b13f0d08d",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-3.42.1-sync": {
+      "version": "3.42.1",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-sync-unused",
+          "0",
+          200,
+          "upload_ff7508b33a576e69199680e15468b90e",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_ff7508b33a576e69199680e15468b90e/cancel",
+          null,
+          "0",
+          200,
+          "upload_ff7508b33a576e69199680e15468b90e",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-sync-unused",
+          "0",
+          200,
+          "upload_ff7508b33a576e69199680e15468b90e",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-sync-unused",
+          "0",
+          200,
+          "upload_ff7508b33a576e69199680e15468b90e",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-sync-use",
+          "0",
+          200,
+          "upload_0bd65e4a8059684feff2e5bf0d2aeb13",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-sync-use",
+          "0",
+          200,
+          "upload_0bd65e4a8059684feff2e5bf0d2aeb13",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_0bd65e4a8059684feff2e5bf0d2aeb13/parts",
+          "python-3.42.1-sync-part-1",
+          "0",
+          200,
+          "part_cf83116685cd331f333c2468fbf89d8e",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_0bd65e4a8059684feff2e5bf0d2aeb13/parts",
+          "python-3.42.1-sync-part-0",
+          "0",
+          200,
+          "part_eeec51461d9e05d653188ffcf44f0134",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_0bd65e4a8059684feff2e5bf0d2aeb13/complete",
+          null,
+          "0",
+          200,
+          "upload_0bd65e4a8059684feff2e5bf0d2aeb13",
+          "completed",
+          "file_7ba4fe0e85fbd50d378f758a34cf7b9e",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-sync-use",
+          "0",
+          200,
+          "upload_0bd65e4a8059684feff2e5bf0d2aeb13",
+          "completed",
+          "file_7ba4fe0e85fbd50d378f758a34cf7b9e",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-3.42.1-async": {
+      "version": "3.42.1",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-async-unused",
+          "0",
+          200,
+          "upload_bf359ebdfc5e688f929ac2b453b1530d",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_bf359ebdfc5e688f929ac2b453b1530d/cancel",
+          null,
+          "0",
+          200,
+          "upload_bf359ebdfc5e688f929ac2b453b1530d",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-async-unused",
+          "0",
+          200,
+          "upload_bf359ebdfc5e688f929ac2b453b1530d",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-async-unused",
+          "0",
+          200,
+          "upload_bf359ebdfc5e688f929ac2b453b1530d",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-async-use",
+          "0",
+          200,
+          "upload_ffe1f7da9bd2057501ac5cc8c5540059",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-async-use",
+          "0",
+          200,
+          "upload_ffe1f7da9bd2057501ac5cc8c5540059",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_ffe1f7da9bd2057501ac5cc8c5540059/parts",
+          "python-3.42.1-async-part-1",
+          "0",
+          200,
+          "part_8545e84bbfdf004b33dbedb2519bf39f",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_ffe1f7da9bd2057501ac5cc8c5540059/parts",
+          "python-3.42.1-async-part-0",
+          "0",
+          200,
+          "part_4dea9361cf71fa4595bdb02e97090f38",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_ffe1f7da9bd2057501ac5cc8c5540059/complete",
+          null,
+          "0",
+          200,
+          "upload_ffe1f7da9bd2057501ac5cc8c5540059",
+          "completed",
+          "file_75fb8f49951d624ff802068a6075b6fa",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.42.1-async-use",
+          "0",
+          200,
+          "upload_ffe1f7da9bd2057501ac5cc8c5540059",
+          "completed",
+          "file_75fb8f49951d624ff802068a6075b6fa",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-3.55.1-sync": {
+      "version": "3.55.1",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-sync-unused",
+          "0",
+          200,
+          "upload_adafef495c9553c02bc1eb9fc8759b0c",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_adafef495c9553c02bc1eb9fc8759b0c/cancel",
+          null,
+          "0",
+          200,
+          "upload_adafef495c9553c02bc1eb9fc8759b0c",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-sync-unused",
+          "0",
+          200,
+          "upload_adafef495c9553c02bc1eb9fc8759b0c",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-sync-unused",
+          "0",
+          200,
+          "upload_adafef495c9553c02bc1eb9fc8759b0c",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-sync-use",
+          "0",
+          200,
+          "upload_67b86048a55cb1c5f1d630e2c13b123f",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-sync-use",
+          "0",
+          200,
+          "upload_67b86048a55cb1c5f1d630e2c13b123f",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_67b86048a55cb1c5f1d630e2c13b123f/parts",
+          "python-3.55.1-sync-part-1",
+          "0",
+          200,
+          "part_0fea890304b170e33c0e20ce5755c22c",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_67b86048a55cb1c5f1d630e2c13b123f/parts",
+          "python-3.55.1-sync-part-0",
+          "0",
+          200,
+          "part_f97e2b3e737e71263f56f37aa283f2e7",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_67b86048a55cb1c5f1d630e2c13b123f/complete",
+          null,
+          "0",
+          200,
+          "upload_67b86048a55cb1c5f1d630e2c13b123f",
+          "completed",
+          "file_f7c1d152ede64eb8b6042fe8b76972e2",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-sync-use",
+          "0",
+          200,
+          "upload_67b86048a55cb1c5f1d630e2c13b123f",
+          "completed",
+          "file_f7c1d152ede64eb8b6042fe8b76972e2",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "python-3.55.1-async": {
+      "version": "3.55.1",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-async-unused",
+          "0",
+          200,
+          "upload_225fe723172a5a9102aa8ffbe1eedab4",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_225fe723172a5a9102aa8ffbe1eedab4/cancel",
+          null,
+          "0",
+          200,
+          "upload_225fe723172a5a9102aa8ffbe1eedab4",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-async-unused",
+          "0",
+          200,
+          "upload_225fe723172a5a9102aa8ffbe1eedab4",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-async-unused",
+          "0",
+          200,
+          "upload_225fe723172a5a9102aa8ffbe1eedab4",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-async-use",
+          "0",
+          200,
+          "upload_a8c5c70503bf1c5c9394673c2231b714",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-async-use",
+          "0",
+          200,
+          "upload_a8c5c70503bf1c5c9394673c2231b714",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_a8c5c70503bf1c5c9394673c2231b714/parts",
+          "python-3.55.1-async-part-1",
+          "0",
+          200,
+          "part_c64499f3e405d01d1880fa30f9059a64",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_a8c5c70503bf1c5c9394673c2231b714/parts",
+          "python-3.55.1-async-part-0",
+          "0",
+          200,
+          "part_453e0eccaee27e8d262c6716c758af24",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_a8c5c70503bf1c5c9394673c2231b714/complete",
+          null,
+          "0",
+          200,
+          "upload_a8c5c70503bf1c5c9394673c2231b714",
+          "completed",
+          "file_689575fd214863e14c6e3f75867c9673",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "python-3.55.1-async-use",
+          "0",
+          200,
+          "upload_a8c5c70503bf1c5c9394673c2231b714",
+          "completed",
+          "file_689575fd214863e14c6e3f75867c9673",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "node-6.34.0-node": {
+      "version": "6.34.0",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "node-6.34.0-node-unused",
+          "0",
+          200,
+          "upload_603bbdb2474494d5c9e3e446d07595bd",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_603bbdb2474494d5c9e3e446d07595bd/cancel",
+          null,
+          "0",
+          200,
+          "upload_603bbdb2474494d5c9e3e446d07595bd",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-6.34.0-node-unused",
+          "0",
+          200,
+          "upload_603bbdb2474494d5c9e3e446d07595bd",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-6.34.0-node-unused",
+          "0",
+          200,
+          "upload_603bbdb2474494d5c9e3e446d07595bd",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-6.34.0-node-use",
+          "0",
+          200,
+          "upload_c11ad5dabb8390b5a173f899049ae9cb",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-6.34.0-node-use",
+          "0",
+          200,
+          "upload_c11ad5dabb8390b5a173f899049ae9cb",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_c11ad5dabb8390b5a173f899049ae9cb/parts",
+          "node-6.34.0-node-part-1",
+          "0",
+          200,
+          "part_f5be5eaf97905d48052998e7a9806c01",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_c11ad5dabb8390b5a173f899049ae9cb/parts",
+          "node-6.34.0-node-part-0",
+          "0",
+          200,
+          "part_67ec580842c0f90027c33ff1a80465fb",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_c11ad5dabb8390b5a173f899049ae9cb/complete",
+          null,
+          "0",
+          200,
+          "upload_c11ad5dabb8390b5a173f899049ae9cb",
+          "completed",
+          "file_abe50144b87c15fb43a4309fdbab5052",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-6.34.0-node-use",
+          "0",
+          200,
+          "upload_c11ad5dabb8390b5a173f899049ae9cb",
+          "completed",
+          "file_abe50144b87c15fb43a4309fdbab5052",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    },
+    "node-7.47.0-node": {
+      "version": "7.47.0",
+      "events": [
+        [
+          "/receipt/v1/uploads",
+          "node-7.47.0-node-unused",
+          "0",
+          200,
+          "upload_fd8059dfa5a16f0d9d89fb894b7fd374",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_fd8059dfa5a16f0d9d89fb894b7fd374/cancel",
+          null,
+          "0",
+          200,
+          "upload_fd8059dfa5a16f0d9d89fb894b7fd374",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-7.47.0-node-unused",
+          "0",
+          200,
+          "upload_fd8059dfa5a16f0d9d89fb894b7fd374",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-7.47.0-node-unused",
+          "0",
+          200,
+          "upload_fd8059dfa5a16f0d9d89fb894b7fd374",
+          "cancelled",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-7.47.0-node-use",
+          "0",
+          200,
+          "upload_e3cc46e9124326f9acf8452954f85751",
+          "pending",
+          null,
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-7.47.0-node-use",
+          "0",
+          200,
+          "upload_e3cc46e9124326f9acf8452954f85751",
+          "pending",
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_e3cc46e9124326f9acf8452954f85751/parts",
+          "node-7.47.0-node-part-1",
+          "0",
+          200,
+          "part_c85a7fd2420270021c188f202ad74fdb",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_e3cc46e9124326f9acf8452954f85751/parts",
+          "node-7.47.0-node-part-0",
+          "0",
+          200,
+          "part_7acd73d701744f019a73783f890cbc70",
+          null,
+          null,
+          false,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads/upload_e3cc46e9124326f9acf8452954f85751/complete",
+          null,
+          "0",
+          200,
+          "upload_e3cc46e9124326f9acf8452954f85751",
+          "completed",
+          "file_5e10367c69b854c3514b72c16b06c2fc",
+          true,
+          "POST"
+        ],
+        [
+          "/receipt/v1/uploads",
+          "node-7.47.0-node-use",
+          "0",
+          200,
+          "upload_e3cc46e9124326f9acf8452954f85751",
+          "completed",
+          "file_5e10367c69b854c3514b72c16b06c2fc",
+          false,
+          "POST"
+        ]
+      ],
+      "download": "1ee997f11558b4308720d025986b2580fd03780b11682ede9a0d1ee718bd9db7",
+      "download_status": 200,
+      "other": [
+        409,
+        "stored_write_outcome_unknown"
+      ]
+    }
+  },
+  "model_starts": 0,
+  "files": [
+    "file_02e9a49d0c0feb082ace304b13f0d08d",
+    "file_32e3799f9dbb3e7c0bd4ca01e988b621",
+    "file_46a5c8a1c64a3f57d1f874027608782d",
+    "file_5e10367c69b854c3514b72c16b06c2fc",
+    "file_689575fd214863e14c6e3f75867c9673",
+    "file_75fb8f49951d624ff802068a6075b6fa",
+    "file_7ba4fe0e85fbd50d378f758a34cf7b9e",
+    "file_9d663aeae922cb5c6d186cf32a8c85b3",
+    "file_abe50144b87c15fb43a4309fdbab5052",
+    "file_f7c1d152ede64eb8b6042fe8b76972e2"
+  ],
+  "sessions": {
+    "upload_bf359ebdfc5e688f929ac2b453b1530d": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_ffe1f7da9bd2057501ac5cc8c5540059": {
+      "status": "completed",
+      "file": "file_75fb8f49951d624ff802068a6075b6fa",
+      "parts": [
+        "part_4dea9361cf71fa4595bdb02e97090f38",
+        "part_8545e84bbfdf004b33dbedb2519bf39f"
+      ],
+      "received": 11
+    },
+    "upload_ff7508b33a576e69199680e15468b90e": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_dcbc68d4d0c9b9483e93ac36d85f6905": {
+      "status": "completed",
+      "file": "file_46a5c8a1c64a3f57d1f874027608782d",
+      "parts": [
+        "part_fe716459ba9695b9d129e7589801b2e7",
+        "part_a68a3ce2709ce16f65e6b883fffb52b2"
+      ],
+      "received": 11
+    },
+    "upload_e3cc46e9124326f9acf8452954f85751": {
+      "status": "completed",
+      "file": "file_5e10367c69b854c3514b72c16b06c2fc",
+      "parts": [
+        "part_7acd73d701744f019a73783f890cbc70",
+        "part_c85a7fd2420270021c188f202ad74fdb"
+      ],
+      "received": 11
+    },
+    "upload_447e3ce6c3e17e8c57aa876323b47423": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_408428b15e469726c123a9d724f5765f": {
+      "status": "completed",
+      "file": "file_32e3799f9dbb3e7c0bd4ca01e988b621",
+      "parts": [
+        "part_9f6df38a0948ac480b4d8d8f13538231",
+        "part_c1da2c93a8dd14e9e43d2bbb74ede7bd"
+      ],
+      "received": 11
+    },
+    "upload_adafef495c9553c02bc1eb9fc8759b0c": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_0bd65e4a8059684feff2e5bf0d2aeb13": {
+      "status": "completed",
+      "file": "file_7ba4fe0e85fbd50d378f758a34cf7b9e",
+      "parts": [
+        "part_eeec51461d9e05d653188ffcf44f0134",
+        "part_cf83116685cd331f333c2468fbf89d8e"
+      ],
+      "received": 11
+    },
+    "upload_a8c5c70503bf1c5c9394673c2231b714": {
+      "status": "completed",
+      "file": "file_689575fd214863e14c6e3f75867c9673",
+      "parts": [
+        "part_453e0eccaee27e8d262c6716c758af24",
+        "part_c64499f3e405d01d1880fa30f9059a64"
+      ],
+      "received": 11
+    },
+    "upload_fd8059dfa5a16f0d9d89fb894b7fd374": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_c11ad5dabb8390b5a173f899049ae9cb": {
+      "status": "completed",
+      "file": "file_abe50144b87c15fb43a4309fdbab5052",
+      "parts": [
+        "part_67ec580842c0f90027c33ff1a80465fb",
+        "part_f5be5eaf97905d48052998e7a9806c01"
+      ],
+      "received": 11
+    },
+    "upload_180d50b77016127fed5972344ce1ff35": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_928c823d189bbbd0f1634559abee264d": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_d00a9f3ab473b7e39ad40f13e122d296": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_4f4ef91c6e0c85263768625a3124f5fd": {
+      "status": "completed",
+      "file": "file_02e9a49d0c0feb082ace304b13f0d08d",
+      "parts": [
+        "part_358004a7e064c50a403bedec0f9dea02",
+        "part_fa95f8011291bd1e4ec3c78ef034a8ba"
+      ],
+      "received": 11
+    },
+    "upload_e811568474fd6a5338bd0fb4c3831b0d": {
+      "status": "completed",
+      "file": "file_9d663aeae922cb5c6d186cf32a8c85b3",
+      "parts": [
+        "part_4c0e6e13bd5fb550f7cd9de68758312e",
+        "part_5bbd905da5355526133f9fbce1e8ec8b"
+      ],
+      "received": 11
+    },
+    "upload_225fe723172a5a9102aa8ffbe1eedab4": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    },
+    "upload_67b86048a55cb1c5f1d630e2c13b123f": {
+      "status": "completed",
+      "file": "file_f7c1d152ede64eb8b6042fe8b76972e2",
+      "parts": [
+        "part_f97e2b3e737e71263f56f37aa283f2e7",
+        "part_0fea890304b170e33c0e20ce5755c22c"
+      ],
+      "received": 11
+    },
+    "upload_603bbdb2474494d5c9e3e446d07595bd": {
+      "status": "cancelled",
+      "file": null,
+      "parts": [],
+      "received": 0
+    }
+  },
+  "receipts": 40,
+  "closed": true,
+  "ports_free": true,
+  "protected": 13,
+  "unchanged": true
+}

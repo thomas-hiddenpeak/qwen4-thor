@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {addUploadPartOnce, createFileOnce, recoverFileWrite, recoverUploadPart} from './write_client.mjs';
+import {createUploadOnce, addUploadPartOnce, createFileOnce, recoverFileWrite, recoverUploadPart} from './write_client.mjs';
 import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploadOnce,
         countResponseInputTokens, createDecision, createEmbeddings, createModeration,
         deleteResponseOnce, readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
@@ -884,6 +884,60 @@ const uploads = {profile:'q4t-uploads-v1', endpoint:'/v1/uploads', create:true, 
 const uploadRow = {id:'upload_'+'a'.repeat(32), object:'upload', bytes:3, filename:'资料.txt',
   purpose:'user_data', created_at:3, expires_at:3603, status:'pending'};
 const uploadOpts = {key:'create', capabilities:{uploads}, uploadId:uploadRow.id};
+
+const createService = {...uploads, max_bytes:3, expires_seconds:3600};
+const createOpts = {key:'first',capabilities:{uploads:createService}};
+
+test('upload creation requires exact original fields, limits, and a separate key', async () => {
+  const client = {withOptions() { assert.fail('unexpected SDK call'); }};
+  for (const changes of [{max_bytes:2},{max_bytes:true},{expires_seconds:3601},{creation_receipt:null}]) {
+    await assert.rejects(createUploadOnce(client, uploadSpec, {...createOpts,
+      capabilities:{uploads:{...createService,...changes}}}), TypeError);
+  }
+  for (const key of ['',undefined,'a b','a,b']) {
+    await assert.rejects(createUploadOnce(client, uploadSpec, {...createOpts,key}), TypeError);
+  }
+  for (const body of [{bytes:true},{bytes:3.2},{q4t_replay_only:true},{expires_after:null}]) {
+    await assert.rejects(createUploadOnce(client, {...uploadSpec,...body}, createOpts), TypeError);
+  }
+});
+
+test('createUploadOnce takes a snapshot and requires a pending session', async () => {
+  const signal = new AbortController().signal;
+  const expiry = {anchor:'created_at',seconds:3600};
+  const spec = {...uploadSpec,expires_after:{...expiry}};
+  for (const changes of [{},{bytes:2},{filename:'other'},{expires_at:3604},
+    {status:'expired'},{status:'cancelled'},{file:null}]) {
+    let calls = 0;
+    const {client} = fixture({uploads:{create(body,options) {
+      calls++;
+      assert.deepEqual(options,{headers:{'Idempotency-Key':'first'},signal});
+      return {asResponse:async () => {
+        await Promise.resolve();
+        assert.deepEqual(body,{...uploadSpec,expires_after:expiry});
+        return Response.json({...uploadRow,...changes});
+      }};
+    }}});
+    spec.expires_after.seconds = 3600;
+    const pending = createUploadOnce(client,spec,{...createOpts,signal});
+    spec.expires_after.seconds++;
+    if (Object.keys(changes).length) await assert.rejects(pending,TypeError);
+    else assert.deepEqual(await pending,uploadRow);
+    assert.equal(calls,1);
+  }
+});
+
+test('the completed file must predate the Upload expiry on explicit lookup too', async () => {
+  for (const time of [3602,3603,3604]) {
+    const file = {id:'file_'+'b'.repeat(32),object:'file',created_at:time,filename:uploadSpec.filename,
+      bytes:3,purpose:'user_data',status:'processed'};
+    const row = {...uploadRow,status:'completed',file};
+    const {client} = fixture({post:() => ({asResponse:async () => Response.json(row)})});
+    const result = recoverUploadWrite(client,uploadSpec,uploadOpts);
+    if (time < 3603) assert.deepEqual(await result,row);
+    else await assert.rejects(result,TypeError);
+  }
+});
 
 const multipartCaps = {uploads:{...uploads, parts:true,max_part_bytes:4},
   files:{profile:'q4t-files-v1',endpoint:'/v1/files',create:true,multipart:true,max_file_bytes:4,

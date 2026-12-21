@@ -73,6 +73,14 @@ per operation. Node requires a basename without slashes because the SDK
 strips directories. Preserve the lookup query across proxies. A missing receipt
 leaves the result unknown. Use these helpers from a single source checkout.
 
+Start a [new Upload](../../docs/SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)
+with `create_upload_once`, `create_upload_once_async` or `createUploadOnce`.
+Use a new key. A pending session can have prior parts when a key is reused.
+On a lost creation or completion reply, call `recover_upload_write`,
+`recover_upload_write_async` or `recoverUploadWrite` with the original create
+body and key. Pass the known Upload ID, or explicit null for an unknown ID.
+Check the final downloaded content against the intended order.
+
 For the first [Upload completion or cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传),
 pass the original creation body and Upload ID to the corresponding
 single-use helper. Preserve ordered part IDs and optional MD5 on completion.

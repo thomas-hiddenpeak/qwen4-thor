@@ -147,7 +147,7 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 另用六版 SDK 核对静态身份。若在默认请求头中覆盖项目等身份字段，或使用轮换凭据回调，
 示例会在发送或读取已有凭据前停止。该预检在上表实机验收后补入，采用本地合同复验。
 
-[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-multipart-receipt-helpers-20261221/sdk.csv)按方法、完整路径和版本关联[4,574 条恢复记录](evidence/serve-multipart-receipt-helpers-20261221/matrix.csv)。保留前 4,514 条（含 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)），新增 60 条[文件与分片记录](evidence/serve-multipart-receipt-helpers-20261221/README.md)。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
+[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-upload-session-client-20261221/sdk.csv)按方法、完整路径和版本关联[4,674 条恢复记录](evidence/serve-upload-session-client-20261221/matrix.csv)。保留前 4,574 条（含 306 条[会话分页](evidence/serve-conversation-pages-20261220/README.md)与 60 条[文件和分片观测](evidence/serve-multipart-receipt-helpers-20261221/README.md)），新增 100 条[上传会话观测](evidence/serve-upload-session-client-20261221/README.md)。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
@@ -342,7 +342,7 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**首次发送前**，按[查询结果](evidence/serve-vector-search-direct-20261221/guide.csv)中的 `direct_first_send` 和
+**首次发送前**，按[查询结果](evidence/serve-upload-session-client-20261221/guide.csv)中的 `direct_first_send` 和
 `direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
 
 * `send_and_check_once` 按表中 `method` 发起一次 POST 或 DELETE 并检查结果。只用于首次调用。Python 同步和异步二选一。
@@ -457,7 +457,13 @@ const state = await readChatKitSessionStatus(client, sessionId, {expiresAt, capa
 [实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。[六版 SDK 取消后查回](evidence/serve-upload-cancel-lookup-20261219/README.md)对应
 `newer_cancelled_upload_evidence`。限定于验证过的新版原生存储和入口，Python 为同步调用。
 
-从[写入助手](evidence/serve-decision-results-20261221/helpers.json)导入，查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
+首次创建可用[同版写入助手](evidence/serve-upload-session-client-20261221/README.md)的 `create_upload_once`、`create_upload_once_async` 或 `createUploadOnce`。
+按[首次提交示例](SERVE_ACCESS.md#文件和分片丢失响应后的查回)给出新的操作键、创建字段及能力声明。只返回与原始请求相符的 `pending` 会话。
+相同键可能查到旧会话，不能据 `pending` 判断是否全新。已有终态时首发助手停止，保留原键改用显式查回。
+六版 SDK 经原生 TLS 夹具覆盖 10 组创建和完成确认同时丢失的业务，全部按指定次序组装并核实下载内容。
+这组记录单列在 [SDK 明细](evidence/serve-upload-session-client-20261221/matrix.csv)，不改变 rev794 的恢复步骤。
+
+查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
 `capabilities` 来自当前入口的 `GET /v1/capabilities`。完成或取消的响应丢失时必须提供原 Upload ID。
 仅在创建响应丢失且未获 ID 时，显式传入 Python 的 `None` 或 Node 的 `null`。
 以下示例核实取消状态。传入原客户端，助手内部创建一次性副本。
@@ -486,7 +492,7 @@ if (current.status !== "cancelled") throw new Error("Upload cancellation unconfi
 若旧服务曾将分数舍入后写入，普通 JSON 解码可能丢失原值。保留原始请求字节。
 仅在支持回执的入口，用原键和原文加查询串 `?q4t_replay_only=true` 查回。改成整数后查同一个键可能返回 409。
 新建时的[精确整数校验](SERVE_ACCESS.md#文件和分片丢失响应后的查回)仍待随包交付。
-仅 `completed` 允许返回 `file`。核对文件状态、属性和从文件创建起算的有效期后才返回。
+仅 `completed` 允许返回 `file`。文件创建时间不得早于上传创建时间，且必须早于上传截止时间。核对文件状态、属性和从文件创建起算的有效期后才返回。
 已知原 File ID 时另行比较。按需下载复核内容与摘要。查询只反映当前状态，不能归因到某次完成或取消。
 遇到 `pending`、`expired`、错误或与预期不符的终态，保留原记录，避免重发。没有为 `complete` 或 `cancel` 增加回执。
 源码助手和离线查询均不在独立 Chat 与 Responses 包内。可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。回退至 `e7c30c481` 后手工核对原始状态和文件。
@@ -1776,7 +1782,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 构造 Chat 历史时，先区分[省略字段、null 和空字符串](evidence/serve-nested-presence-review-20261217/README.md#客户端需要区分的输入)。工具返回时使用对应调用 ID。旧工具调用中的错误参数可以作为历史保留，请勿把它作为下一次派发的参数。
 
-断线后先查[SDK 与恢复组合](evidence/serve-multipart-receipt-helpers-20261221/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-multipart-receipt-helpers-20261221/matrix.csv)筛选明细。`single_attempt_only=yes` 仅说明助手抑制了重发。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
+断线后先查[SDK 与恢复组合](evidence/serve-upload-session-client-20261221/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-upload-session-client-20261221/matrix.csv)筛选明细。`single_attempt_only=yes` 仅说明助手抑制了重发。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 

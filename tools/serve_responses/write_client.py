@@ -471,7 +471,8 @@ def _upload_receipt(value, body, upload_id):
         return value
     if value.keys() != fields | {'expires_at', 'file'}:
         raise invalid
-    if _processed_file(value['file'], body)['created_at'] < value['created_at']:
+    created = _processed_file(value['file'], body)['created_at']
+    if not value['created_at'] <= created < value['expires_at']:
         raise invalid
     return value
 
@@ -494,6 +495,38 @@ def _processed_file(file, body, file_id=None):
     if file.keys() != fields:
         raise invalid
     return file
+
+
+def _create_upload(client, request, key, capabilities):
+    service = _upload_capability(capabilities)
+    body = _upload_source(request)
+    limit = service.get('max_bytes')
+    if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
+            or not _batch_count(limit, 8 << 30) or body['bytes'] > limit
+            or service.get('expires_seconds') != 3600):
+        raise ValueError('Invalid Upload key or advertised limits')
+    result = single_write_client(client).uploads.with_raw_response.create(
+        **body, extra_headers={'Idempotency-Key': key})
+    return result, body
+
+
+def _pending_upload(result, body):
+    value = _upload_receipt(_read_object(result), body, None)
+    # The same key can return a prior Upload, even a terminal one.
+    if value['status'] != 'pending':
+        raise ValueError('Upload is no longer pending. Check the original creation key')
+    return value
+
+
+def create_upload_once(client, request: dict, *, key: str, capabilities: dict) -> dict:
+    """Submit a new keyed Upload once. Pending does not prove freshness."""
+    return _pending_upload(*_create_upload(client, request, key, capabilities))
+
+
+async def create_upload_once_async(client, request: dict, *, key: str, capabilities: dict) -> dict:
+    """Submit once. For a lost reply use recover_upload_write_async instead."""
+    result, body = _create_upload(client, request, key, capabilities)
+    return _pending_upload(await result, body)
 
 
 def _multipart_client(client, path, key, lookup):
@@ -647,7 +680,7 @@ def _initial_upload(client, request, upload_id, action, completion=None):
 def _initial_upload_result(reply, original, upload_id, action):
     value = _upload_receipt(_read_object(reply), original, upload_id)
     if action == 'complete':
-        if value['status'] != 'completed' or value['file']['created_at'] >= value['expires_at']:
+        if value['status'] != 'completed':
             raise ValueError('Expected a completed Upload and its file')
     elif value['status'] not in ('cancelled', 'expired'):
         raise ValueError('Unexpected Upload cancellation state')
