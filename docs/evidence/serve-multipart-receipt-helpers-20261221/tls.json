@@ -1,0 +1,706 @@
+{
+  "host": "f9e24ab2dc1097dd1669887712c2cf06b1be76792fb6a7325f7377fd6d4f79ea",
+  "ingress": "9944d849b7cc8c1872a4a54c2a1dc523950871e1a0594a6fd0c70b163d6b9351",
+  "calls": {
+    "python-2.8.1-sync": {
+      "version": "2.8.1",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.8.1-sync-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-2.8.1-sync-create_file_once",
+          "0",
+          200,
+          "file_4d1518e6a6e664a09d16aa583897d190",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.8.1-sync-create_file_once",
+          "0",
+          200,
+          "file_4d1518e6a6e664a09d16aa583897d190",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_a00a7770e5732e08c79c165eb5b009a1/parts?q4t_replay_only=true",
+          "python-2.8.1-sync-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_a00a7770e5732e08c79c165eb5b009a1/parts",
+          "python-2.8.1-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_b27b8eb368cc71fdb958be5e449554e2",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_a00a7770e5732e08c79c165eb5b009a1/parts?q4t_replay_only=true",
+          "python-2.8.1-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_b27b8eb368cc71fdb958be5e449554e2",
+          null
+        ]
+      ],
+      "upload": "upload_a00a7770e5732e08c79c165eb5b009a1"
+    },
+    "python-2.8.1-async": {
+      "version": "2.8.1",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.8.1-async-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-2.8.1-async-create_file_once",
+          "0",
+          200,
+          "file_77a2ba9505e1d56b2f5554e1cb93fb47",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.8.1-async-create_file_once",
+          "0",
+          200,
+          "file_77a2ba9505e1d56b2f5554e1cb93fb47",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_c8b1e0bc709605b64054af74bb918ea7/parts?q4t_replay_only=true",
+          "python-2.8.1-async-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_c8b1e0bc709605b64054af74bb918ea7/parts",
+          "python-2.8.1-async-add_upload_part_once",
+          "0",
+          200,
+          "part_a8c8fcf89ccf12f79f39c9c8d00710db",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_c8b1e0bc709605b64054af74bb918ea7/parts?q4t_replay_only=true",
+          "python-2.8.1-async-add_upload_part_once",
+          "0",
+          200,
+          "part_a8c8fcf89ccf12f79f39c9c8d00710db",
+          null
+        ]
+      ],
+      "upload": "upload_c8b1e0bc709605b64054af74bb918ea7"
+    },
+    "python-2.33.0-sync": {
+      "version": "2.33.0",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.33.0-sync-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-2.33.0-sync-create_file_once",
+          "0",
+          200,
+          "file_c3f639e0d1dfa4f885d7a300b09ffcf4",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.33.0-sync-create_file_once",
+          "0",
+          200,
+          "file_c3f639e0d1dfa4f885d7a300b09ffcf4",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_869485a0c62df72c4319dc4cbad57af0/parts?q4t_replay_only=true",
+          "python-2.33.0-sync-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_869485a0c62df72c4319dc4cbad57af0/parts",
+          "python-2.33.0-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_bceb0697a06011dcc4e7f433d751c4fc",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_869485a0c62df72c4319dc4cbad57af0/parts?q4t_replay_only=true",
+          "python-2.33.0-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_bceb0697a06011dcc4e7f433d751c4fc",
+          null
+        ]
+      ],
+      "upload": "upload_869485a0c62df72c4319dc4cbad57af0"
+    },
+    "python-2.33.0-async": {
+      "version": "2.33.0",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.33.0-async-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-2.33.0-async-create_file_once",
+          "0",
+          200,
+          "file_2ef0d96d2a664eb16c60290de71b58b0",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-2.33.0-async-create_file_once",
+          "0",
+          200,
+          "file_2ef0d96d2a664eb16c60290de71b58b0",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_1bbb7df76dc0d741cd443f929d3de3f1/parts?q4t_replay_only=true",
+          "python-2.33.0-async-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_1bbb7df76dc0d741cd443f929d3de3f1/parts",
+          "python-2.33.0-async-add_upload_part_once",
+          "0",
+          200,
+          "part_ef238306926a8af0afaca233c24641fa",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_1bbb7df76dc0d741cd443f929d3de3f1/parts?q4t_replay_only=true",
+          "python-2.33.0-async-add_upload_part_once",
+          "0",
+          200,
+          "part_ef238306926a8af0afaca233c24641fa",
+          null
+        ]
+      ],
+      "upload": "upload_1bbb7df76dc0d741cd443f929d3de3f1"
+    },
+    "python-3.42.1-sync": {
+      "version": "3.42.1",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.42.1-sync-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-3.42.1-sync-create_file_once",
+          "0",
+          200,
+          "file_1f10ef3d16c83f532cba6997a978c62f",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.42.1-sync-create_file_once",
+          "0",
+          200,
+          "file_1f10ef3d16c83f532cba6997a978c62f",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_97ac77487fe912c1049de1b86ce72f5a/parts?q4t_replay_only=true",
+          "python-3.42.1-sync-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_97ac77487fe912c1049de1b86ce72f5a/parts",
+          "python-3.42.1-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_e0dc881a54eb22ac2f3590b8f72dd92a",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_97ac77487fe912c1049de1b86ce72f5a/parts?q4t_replay_only=true",
+          "python-3.42.1-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_e0dc881a54eb22ac2f3590b8f72dd92a",
+          null
+        ]
+      ],
+      "upload": "upload_97ac77487fe912c1049de1b86ce72f5a"
+    },
+    "python-3.42.1-async": {
+      "version": "3.42.1",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.42.1-async-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-3.42.1-async-create_file_once",
+          "0",
+          200,
+          "file_56a079e93fb23d8e6a2182206095751e",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.42.1-async-create_file_once",
+          "0",
+          200,
+          "file_56a079e93fb23d8e6a2182206095751e",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_0ae7fe20acfe73d526e2cd9f004e8906/parts?q4t_replay_only=true",
+          "python-3.42.1-async-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_0ae7fe20acfe73d526e2cd9f004e8906/parts",
+          "python-3.42.1-async-add_upload_part_once",
+          "0",
+          200,
+          "part_6f39a3abf3ccc3e59a3e0ccd0d1b929e",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_0ae7fe20acfe73d526e2cd9f004e8906/parts?q4t_replay_only=true",
+          "python-3.42.1-async-add_upload_part_once",
+          "0",
+          200,
+          "part_6f39a3abf3ccc3e59a3e0ccd0d1b929e",
+          null
+        ]
+      ],
+      "upload": "upload_0ae7fe20acfe73d526e2cd9f004e8906"
+    },
+    "python-3.55.1-sync": {
+      "version": "3.55.1",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.55.1-sync-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-3.55.1-sync-create_file_once",
+          "0",
+          200,
+          "file_4d7b890f8887a9b76b53b15a20fcab87",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.55.1-sync-create_file_once",
+          "0",
+          200,
+          "file_4d7b890f8887a9b76b53b15a20fcab87",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_73912dee5b55cc7e8b7599c0d9561320/parts?q4t_replay_only=true",
+          "python-3.55.1-sync-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_73912dee5b55cc7e8b7599c0d9561320/parts",
+          "python-3.55.1-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_acacd2efc853cbee956e8e89ece3d302",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_73912dee5b55cc7e8b7599c0d9561320/parts?q4t_replay_only=true",
+          "python-3.55.1-sync-add_upload_part_once",
+          "0",
+          200,
+          "part_acacd2efc853cbee956e8e89ece3d302",
+          null
+        ]
+      ],
+      "upload": "upload_73912dee5b55cc7e8b7599c0d9561320"
+    },
+    "python-3.55.1-async": {
+      "version": "3.55.1",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.55.1-async-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "python-3.55.1-async-create_file_once",
+          "0",
+          200,
+          "file_a2b98022a0a69fdc0d35bcf23c0225be",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "python-3.55.1-async-create_file_once",
+          "0",
+          200,
+          "file_a2b98022a0a69fdc0d35bcf23c0225be",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_cd39b09583c9ff3df95f58c0fc9fafbd/parts?q4t_replay_only=true",
+          "python-3.55.1-async-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_cd39b09583c9ff3df95f58c0fc9fafbd/parts",
+          "python-3.55.1-async-add_upload_part_once",
+          "0",
+          200,
+          "part_d63c9d8ad0f7da70335609992126d9c5",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_cd39b09583c9ff3df95f58c0fc9fafbd/parts?q4t_replay_only=true",
+          "python-3.55.1-async-add_upload_part_once",
+          "0",
+          200,
+          "part_d63c9d8ad0f7da70335609992126d9c5",
+          null
+        ]
+      ],
+      "upload": "upload_cd39b09583c9ff3df95f58c0fc9fafbd"
+    },
+    "node-6.34.0-node": {
+      "version": "6.34.0",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "node-6.34.0-node-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "node-6.34.0-node-create_file_once",
+          "0",
+          200,
+          "file_f52046ccea3a7009a5184e435cef9182",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "node-6.34.0-node-create_file_once",
+          "0",
+          200,
+          "file_f52046ccea3a7009a5184e435cef9182",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_d3b626b63362f3f9abf84fe823a0566c/parts?q4t_replay_only=true",
+          "node-6.34.0-node-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_d3b626b63362f3f9abf84fe823a0566c/parts",
+          "node-6.34.0-node-add_upload_part_once",
+          "0",
+          200,
+          "part_7e2d887996274ea9daf8d4cafb2c106b",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_d3b626b63362f3f9abf84fe823a0566c/parts?q4t_replay_only=true",
+          "node-6.34.0-node-add_upload_part_once",
+          "0",
+          200,
+          "part_7e2d887996274ea9daf8d4cafb2c106b",
+          null
+        ]
+      ],
+      "upload": "upload_d3b626b63362f3f9abf84fe823a0566c"
+    },
+    "node-7.47.0-node": {
+      "version": "7.47.0",
+      "events": [
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "node-7.47.0-node-create_file_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/files",
+          "node-7.47.0-node-create_file_once",
+          "0",
+          200,
+          "file_9434095da13d2275c6aa8fbef4bcd708",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/files?q4t_replay_only=true",
+          "node-7.47.0-node-create_file_once",
+          "0",
+          200,
+          "file_9434095da13d2275c6aa8fbef4bcd708",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_ce85c0f88a159600b5d1f2b9a2632e7a/parts?q4t_replay_only=true",
+          "node-7.47.0-node-add_upload_part_once-missing",
+          "0",
+          409,
+          "stored_write_outcome_unknown",
+          "false"
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_ce85c0f88a159600b5d1f2b9a2632e7a/parts",
+          "node-7.47.0-node-add_upload_part_once",
+          "0",
+          200,
+          "part_e30f22f86e74bb99af04855bb74fe754",
+          null
+        ],
+        [
+          "POST",
+          "/receipt/v1/uploads/upload_ce85c0f88a159600b5d1f2b9a2632e7a/parts?q4t_replay_only=true",
+          "node-7.47.0-node-add_upload_part_once",
+          "0",
+          200,
+          "part_e30f22f86e74bb99af04855bb74fe754",
+          null
+        ]
+      ],
+      "upload": "upload_ce85c0f88a159600b5d1f2b9a2632e7a"
+    }
+  },
+  "model_starts": 0,
+  "resources": [
+    "file_1f10ef3d16c83f532cba6997a978c62f",
+    "file_2ef0d96d2a664eb16c60290de71b58b0",
+    "file_4d1518e6a6e664a09d16aa583897d190",
+    "file_4d7b890f8887a9b76b53b15a20fcab87",
+    "file_56a079e93fb23d8e6a2182206095751e",
+    "file_77a2ba9505e1d56b2f5554e1cb93fb47",
+    "file_9434095da13d2275c6aa8fbef4bcd708",
+    "file_a2b98022a0a69fdc0d35bcf23c0225be",
+    "file_c3f639e0d1dfa4f885d7a300b09ffcf4",
+    "file_f52046ccea3a7009a5184e435cef9182",
+    "part_6f39a3abf3ccc3e59a3e0ccd0d1b929e",
+    "part_7e2d887996274ea9daf8d4cafb2c106b",
+    "part_a8c8fcf89ccf12f79f39c9c8d00710db",
+    "part_acacd2efc853cbee956e8e89ece3d302",
+    "part_b27b8eb368cc71fdb958be5e449554e2",
+    "part_bceb0697a06011dcc4e7f433d751c4fc",
+    "part_d63c9d8ad0f7da70335609992126d9c5",
+    "part_e0dc881a54eb22ac2f3590b8f72dd92a",
+    "part_e30f22f86e74bb99af04855bb74fe754",
+    "part_ef238306926a8af0afaca233c24641fa",
+    "upload_0ae7fe20acfe73d526e2cd9f004e8906",
+    "upload_1bbb7df76dc0d741cd443f929d3de3f1",
+    "upload_73912dee5b55cc7e8b7599c0d9561320",
+    "upload_869485a0c62df72c4319dc4cbad57af0",
+    "upload_97ac77487fe912c1049de1b86ce72f5a",
+    "upload_a00a7770e5732e08c79c165eb5b009a1",
+    "upload_c8b1e0bc709605b64054af74bb918ea7",
+    "upload_cd39b09583c9ff3df95f58c0fc9fafbd",
+    "upload_ce85c0f88a159600b5d1f2b9a2632e7a",
+    "upload_d3b626b63362f3f9abf84fe823a0566c"
+  ],
+  "sessions": {
+    "upload_a00a7770e5732e08c79c165eb5b009a1": {
+      "parts": [
+        "part_b27b8eb368cc71fdb958be5e449554e2"
+      ],
+      "received": 11
+    },
+    "upload_c8b1e0bc709605b64054af74bb918ea7": {
+      "parts": [
+        "part_a8c8fcf89ccf12f79f39c9c8d00710db"
+      ],
+      "received": 11
+    },
+    "upload_cd39b09583c9ff3df95f58c0fc9fafbd": {
+      "parts": [
+        "part_d63c9d8ad0f7da70335609992126d9c5"
+      ],
+      "received": 11
+    },
+    "upload_73912dee5b55cc7e8b7599c0d9561320": {
+      "parts": [
+        "part_acacd2efc853cbee956e8e89ece3d302"
+      ],
+      "received": 11
+    },
+    "upload_d3b626b63362f3f9abf84fe823a0566c": {
+      "parts": [
+        "part_7e2d887996274ea9daf8d4cafb2c106b"
+      ],
+      "received": 11
+    },
+    "upload_0ae7fe20acfe73d526e2cd9f004e8906": {
+      "parts": [
+        "part_6f39a3abf3ccc3e59a3e0ccd0d1b929e"
+      ],
+      "received": 11
+    },
+    "upload_97ac77487fe912c1049de1b86ce72f5a": {
+      "parts": [
+        "part_e0dc881a54eb22ac2f3590b8f72dd92a"
+      ],
+      "received": 11
+    },
+    "upload_869485a0c62df72c4319dc4cbad57af0": {
+      "parts": [
+        "part_bceb0697a06011dcc4e7f433d751c4fc"
+      ],
+      "received": 11
+    },
+    "upload_ce85c0f88a159600b5d1f2b9a2632e7a": {
+      "parts": [
+        "part_e30f22f86e74bb99af04855bb74fe754"
+      ],
+      "received": 11
+    },
+    "upload_1bbb7df76dc0d741cd443f929d3de3f1": {
+      "parts": [
+        "part_ef238306926a8af0afaca233c24641fa"
+      ],
+      "received": 11
+    }
+  },
+  "receipts": 30,
+  "closed": true,
+  "ports_free": true,
+  "protected": 13,
+  "unchanged": true
+}

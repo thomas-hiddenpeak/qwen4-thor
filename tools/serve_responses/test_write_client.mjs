@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {addUploadPartOnce, createFileOnce, recoverFileWrite, recoverUploadPart} from './write_client.mjs';
 import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploadOnce,
         countResponseInputTokens, createDecision, createEmbeddings, createModeration,
         deleteResponseOnce, readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
@@ -883,6 +884,82 @@ const uploads = {profile:'q4t-uploads-v1', endpoint:'/v1/uploads', create:true, 
 const uploadRow = {id:'upload_'+'a'.repeat(32), object:'upload', bytes:3, filename:'资料.txt',
   purpose:'user_data', created_at:3, expires_at:3603, status:'pending'};
 const uploadOpts = {key:'create', capabilities:{uploads}, uploadId:uploadRow.id};
+
+const multipartCaps = {uploads:{...uploads, parts:true,max_part_bytes:4},
+  files:{profile:'q4t-files-v1',endpoint:'/v1/files',create:true,multipart:true,max_file_bytes:4,
+    creation_receipt:{header:'Idempotency-Key',lookup_query:'q4t_replay_only=true',retention_seconds:86400,
+      match:'same_client_key_metadata_and_file_bytes',missing_receipt:'stored_write_outcome_unknown'}}};
+const fileSource = {data:new Uint8Array([97,0,98]),filename:'资料.txt',mime_type:'text/plain',purpose:'user_data'};
+const fileOptions = {capabilities:multipartCaps,key:'f'};
+
+test('multipart guards reject unverifiable originals and missing receipt capability before a call', async () => {
+  const api = {withOptions() { assert.fail('unexpected SDK call'); }};
+  for (const override of [{data:[]},{bytes:3},{data:new Uint8Array(5)},{mime_type:'text/PLAIN'},
+    {filename:'dir/answer.txt'}, {filename:'目录/测试.txt'}, {filename:'a"b'},{mime_type:'text/plain\nBad: field'},{purpose:'batch'},{expires_after:null}]) {
+    const request = {...fileSource,...override};
+    await assert.rejects(createFileOnce(api,request,fileOptions), TypeError);
+    await assert.rejects(recoverFileWrite(api,request,fileOptions), TypeError);
+  }
+  for (const options of [{capabilities:{}},{key:'a,b'},{key:''}]) {
+    await assert.rejects(recoverFileWrite(api,fileSource,{...fileOptions,...options}), TypeError);
+    await assert.rejects(addUploadPartOnce(api,fileSource.data,
+      {...fileOptions,uploadId:uploadRow.id,...options}), TypeError);
+  }
+  await assert.rejects(recoverUploadPart(api,fileSource.data,{...fileOptions,uploadId:'wrong'}),TypeError);
+});
+
+test('multipart file lookup requires the original key, selector, bytes and file metadata', async () => {
+  const output = {object:'file',id:'file_'+'b'.repeat(32),filename:fileSource.filename,
+    purpose:'user_data',status:'processed',created_at:12,bytes:3};
+  for (const stripped of [false,true]) {
+    let calls = 0;
+    const data = new Uint8Array(fileSource.data);
+    let sdk;
+    const api = fixture({
+      buildRequest:async () => ({url:url+'/files'+(stripped?'':'?q4t_replay_only=true'),
+        req:{method:'post',headers:new Headers({'Idempotency-Key':'f'}),body:new FormData()}}),
+      get files() {
+        return {create({file},options) {
+          assert.equal(options.headers['Idempotency-Key'],'f');
+          assert.deepEqual(options.query,{q4t_replay_only:'true'});
+          return {asResponse:async () => {
+            await sdk.buildRequest();
+            assert.deepEqual(new Uint8Array(await file.arrayBuffer()),fileSource.data);
+            calls++;
+            return Response.json(output);
+          }};
+        }};
+      }
+    });
+    const client = {withOptions(options) { return sdk = api.client.withOptions(options); }};
+    const result = recoverFileWrite(client,{...fileSource,data},{...fileOptions,fileId:output.id});
+    data.fill(9);
+    if (stripped) await assert.rejects(result,/multipart request/);
+    else assert.deepEqual(await result,output);
+    assert.equal(calls,stripped?0:1);
+  }
+});
+
+test('each multipart part lookup checks its own upload and known id', async () => {
+  const partId = 'part_'+'d'.repeat(32);
+  const row = {id:partId,object:'upload.part',created_at:8,upload_id:uploadRow.id};
+  const options = {...fileOptions,uploadId:uploadRow.id,partId};
+  let calls = 0;
+  for (const delta of [{},{id:'part_'+'b'.repeat(32)},{upload_id:'upload_'+'e'.repeat(32)}]) {
+    const {client} = fixture({buildRequest:async () => {},uploads:{parts:{
+      create(id,body,opts) {
+        calls++;
+        assert.equal(id,uploadRow.id);
+        assert.equal(body.data.size,3);
+        assert.deepEqual(opts.query,{q4t_replay_only:'true'});
+        return {asResponse:async () => Response.json({...row,...delta})};
+      }}}});
+    const call = recoverUploadPart(client,fileSource.data,options);
+    if (Object.keys(delta).length) await assert.rejects(call,TypeError);
+    else assert.deepEqual(await call,row);
+  }
+  assert.equal(calls,3);
+});
 
 test('initial completion snapshots ordered parts and verifies the file', async () => {
   const uploadId = uploadRow.id;

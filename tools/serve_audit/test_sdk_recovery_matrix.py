@@ -97,7 +97,7 @@ class SDKRecoveryTests(unittest.TestCase):
         events = recovery.with_conversation_pages()
         self.assertEqual(events.encode(), (root/'matrix.csv').read_bytes())
         self.assertTrue(events.encode().startswith((prior/'matrix.csv').read_bytes()))
-        current = matrix.build()
+        current = matrix.join(observations=events, **self.inputs)
         self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
         report = matrix.summary(current)
         self.assertEqual((report['observations'], report['with_observations'],
@@ -113,6 +113,61 @@ class SDKRecoveryTests(unittest.TestCase):
                             <= set(new['outcomes'].split()))
             changed.add(new['sdk'])
         self.assertEqual(changed, set(self.inputs['versions']))
+
+    def test_checked_multipart_preserves_history_and_only_adds_two_routes(self):
+        root = matrix.EVIDENCE/recovery.MULTIPART_HELPERS
+        prior = matrix.EVIDENCE/recovery.CONVERSATION_PAGES
+        current = matrix.build()
+        self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
+        self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
+        report = matrix.summary(current)
+        self.assertEqual((report['observations'], report['with_observations'],
+                          report['beta_observations'], report['single_attempt_only']), (4574, 840, 612, 120))
+        changed = set()
+        for old, new in zip(rows((prior/'sdk.csv').read_text()), rows(current), strict=True):
+            if old == new:
+                continue
+            self.assertEqual(new['method'], 'POST')
+            self.assertEqual(int(new['observations'])-int(old['observations']),
+                             3 if new['sdk'].startswith('node-') else 6)
+            self.assertIn(recovery.MULTIPART_HELPERS, new['evidence'].split())
+            self.assertTrue({'409/stored_write_outcome_unknown', 'disconnect', '200/same_id'}
+                            <= set(new['outcomes'].split()))
+            changed.add((new['target'], new['sdk']))
+        self.assertEqual(changed, {(route, sdk) for sdk in self.inputs['versions']
+                                   for route in ('/v1/files', '/v1/uploads/{upload_id}/parts')})
+
+    def test_multipart_requires_the_same_key_id_parent_and_single_commit(self):
+        original = recovery.bound_record(matrix.EVIDENCE, recovery.MULTIPART_HELPERS, 'tls.json')
+        for damage in ('duplicate', 'selector', 'key', 'parent', 'id', 'retry', 'stored',
+                       'receipts', 'cleanup', 'missing', 'fixture'):
+            clients = deepcopy(original)
+            call = clients['calls']['python-2.8.1-async']
+            events = call['events']
+            if damage == 'duplicate':
+                events.append(events[1])
+            elif damage == 'selector':
+                events[2][1] = events[1][1]
+            elif damage == 'key':
+                events[2][2] = events[0][2]
+            elif damage == 'parent':
+                events[5][1] = clients['calls']['node-6.34.0-node']['events'][5][1]
+            elif damage == 'id':
+                events[5][5] = events[1][5]
+            elif damage == 'retry':
+                events[4][3] = '1'
+            elif damage == 'stored':
+                clients['sessions'][call['upload']]['parts'].append(events[4][5])
+            elif damage == 'receipts':
+                clients['receipts'] += 1
+            elif damage == 'cleanup':
+                clients['ports_free'] = False
+            elif damage == 'missing':
+                events[0][-1] = 'true'
+            else:
+                clients['host'] = 'unverified'
+            with self.subTest(damage=damage), self.assertRaises(ValueError):
+                list(recovery.multipart_rows(matrix.EVIDENCE, clients))
 
     def test_conversation_cannot_lose_progress_errors_or_history(self):
         original = recovery.bound_record(matrix.EVIDENCE, recovery.CONVERSATION_PAGES, 'observed.json.gz')

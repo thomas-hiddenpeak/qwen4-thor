@@ -1495,7 +1495,8 @@ def with_input_pages(evidence=EVIDENCE, *, clients=None):
 
 
 CONVERSATION_PAGES = 'serve-conversation-pages-20261220'
-CURRENT_TABLE = CONVERSATION_PAGES
+MULTIPART_HELPERS = 'serve-multipart-receipt-helpers-20261221'
+CURRENT_TABLE = MULTIPART_HELPERS
 
 
 def _conversation_origin(evidence):
@@ -1584,6 +1585,73 @@ def with_conversation_pages(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+def multipart_rows(evidence, data):
+    fixture = 'serve-upload-integers-20261220'
+    require(data['host'] == bound_record(evidence, fixture, 'host-link.json')['binary'] and
+            data['ingress'] == bound_record(evidence, fixture, 'tls.json')['ingress'],
+            'Unconfirmed file or TLS fixture')
+    require(data['closed'] is True and data['ports_free'] is True and data['unchanged'] is True
+            and data['protected'] == 13 and data['model_starts'] == 0, 'Unclean fixture')
+    versions = sdk_index(evidence)
+    modes = {sdk+'-'+mode: (sdk, mode) for sdk in versions
+             for mode in (('node',) if sdk.startswith('node-') else ('sync', 'async'))}
+    require(data['calls'].keys() == modes.keys(), 'Incomplete multipart clients')
+    ids = set()
+    sessions = {}
+
+    def check_id(kind, value):
+        require(isinstance(value, str) and re.fullmatch(kind+'_[0-9a-f]{32}', value)
+                and value not in ids, 'Missing or reused '+kind)
+        ids.add(value)
+
+    for name, (sdk, mode) in modes.items():
+        call = data['calls'][name]
+        upload = call['upload']
+        check_id('upload', upload)
+        events = call['events']
+        require(call['version'] == sdk.split('-')[1] and len(events) == 6 and
+                all(len(e) == 7 for e in events), 'Unexpected multipart attempts')
+        suffix = '_sync' if mode == 'sync' else '_async'
+        for offset, kind, route, action in (
+                (0, 'file', '/v1/files', 'create_file_once'),
+                (3, 'part', '/v1/uploads/{upload_id}/parts', 'add_upload_part_once')):
+            target = '/receipt'+route.format(upload_id=upload)
+            lookup = target+'?q4t_replay_only=true'
+            key = name+'-'+action
+            resource = events[offset+1][5]
+            check_id(kind, resource)
+            require(events[offset:offset+3] == [
+                ['POST', lookup, key+'-missing', '0', 409, 'stored_write_outcome_unknown', 'false'],
+                ['POST', target, key, '0', 200, resource, None],
+                ['POST', lookup, key, '0', 200, resource, None],
+            ], 'Changed multipart key, retry, lookup or response for '+name)
+            if kind == 'part':
+                sessions[upload] = dict(parts=[resource], received=11)
+            for action_name, case, outcome in (
+                    ('lookup', 'checked_missing', '409/stored_write_outcome_unknown'),
+                    ('submit', 'dropped_after_commit', 'disconnect'),
+                    ('lookup', 'checked_explicit', '200/same_id')):
+                yield ('POST', route, sdk, 'resource', action_name+suffix, 'multipart', case,
+                       'native_tls_fixture', 1, '0', outcome, MULTIPART_HELPERS)
+    require(sorted(ids) == data['resources'] and data['receipts'] == len(ids) == 30
+            and sessions == data['sessions'], 'Multipart storage changed')
+
+
+def with_multipart_helpers(evidence=EVIDENCE, *, clients=None):
+    prefix = with_conversation_pages(evidence)
+    require(prefix.encode() == (evidence/CONVERSATION_PAGES/'matrix.csv').read_bytes(),
+            'Published conversation recovery matrix changed')
+    if clients is None:
+        lease = bound_record(evidence, MULTIPART_HELPERS, 'lease.json')
+        require(lease['status'] == 'COMPLETED' and lease['child_returncode'] == lease['conflicts'] == 0
+                and lease['lease_inherited_by_child'] is True, 'Interrupted TLS run')
+        clients = bound_record(evidence, MULTIPART_HELPERS, 'tls.json')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(multipart_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1613,7 +1681,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_conversation_pages()
+    table = with_multipart_helpers()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:

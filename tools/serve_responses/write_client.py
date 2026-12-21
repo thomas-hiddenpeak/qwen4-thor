@@ -392,7 +392,7 @@ async def recover_batch_write_async(client, request: dict, *, key: str, capabili
     return _batch_receipt(_read_object(result), options['body'])
 
 
-def _upload_lookup(request, key, upload_id, capabilities):
+def _upload_capability(capabilities):
     service = capabilities.get('uploads') if isinstance(capabilities, dict) else None
     info = service.get('creation_receipt') if isinstance(service, dict) else None
     if (not isinstance(info, dict) or service.get('profile') != 'q4t-uploads-v1'
@@ -403,6 +403,11 @@ def _upload_lookup(request, key, upload_id, capabilities):
             or info.get('replay') != 'current_upload_or_pending_part'
             or info.get('missing_receipt') != 'stored_write_outcome_unknown'):
         raise ValueError('Upload creation lookup is unavailable')
+    return service
+
+
+def _upload_lookup(request, key, upload_id, capabilities):
+    _upload_capability(capabilities)
     if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
             or not isinstance(request, dict)
             or upload_id is not None and (not isinstance(upload_id, str)
@@ -464,12 +469,23 @@ def _upload_receipt(value, body, upload_id):
         if status not in ('pending', 'cancelled', 'expired') or value.keys() != fields | {'expires_at'}:
             raise invalid
         return value
-    file = value.get('file')
-    if (value.keys() != fields | {'expires_at', 'file'} or not isinstance(file, dict)
-            or not matches(file, 'file') or file.get('status') != 'processed'
-            or file['created_at'] < value['created_at']):
+    if value.keys() != fields | {'expires_at', 'file'}:
         raise invalid
-    # File expiry starts at assembly. Only Batch inputs have a default TTL.
+    if _processed_file(value['file'], body)['created_at'] < value['created_at']:
+        raise invalid
+    return value
+
+
+def _processed_file(file, body, file_id=None):
+    invalid = ValueError('Unexpected processed File receipt')
+    fields = {'id', 'object', 'bytes', 'filename', 'purpose', 'created_at', 'status'}
+    if (not isinstance(file, dict) or file.get('object') != 'file'
+            or not isinstance(file.get('id'), str) or not re.fullmatch('file_[0-9a-f]{32}', file['id'])
+            or file_id is not None and file['id'] != file_id
+            or file.get('status') != 'processed' or not _batch_count(file.get('bytes'))
+            or not _batch_count(file.get('created_at')) or not file['created_at']
+            or any(file.get(k) != body[k] for k in ('bytes', 'filename', 'purpose'))):
+        raise invalid
     ttl = body.get('expires_after', {}).get('seconds', 2592000 if body['purpose'] == 'batch' else 0)
     if ttl:
         fields.add('expires_at')
@@ -477,7 +493,130 @@ def _upload_receipt(value, body, upload_id):
             raise invalid
     if file.keys() != fields:
         raise invalid
-    return value
+    return file
+
+
+def _multipart_client(client, path, key, lookup):
+    if not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key):
+        raise ValueError('Invalid multipart operation key')
+    scoped = single_write_client(client)
+    build = scoped._build_request
+    # Unlike the JSON Upload lookup, a dropped query would turn this into a
+    # fresh creation. Verify the assembled SDK request before transport.
+    target = str(scoped.base_url).rstrip('/') + path + ('?q4t_replay_only=true' if lookup else '')
+
+    def checked(*args, **kwargs):
+        wire = build(*args, **kwargs)
+        if (wire.method != 'POST' or str(wire.url) != target
+                or wire.headers.get_list('idempotency-key') != [key]
+                or not wire.headers.get('content-type', '').lower().startswith('multipart/form-data; boundary=')):
+            raise ValueError('Unexpected multipart request')
+        return wire
+
+    scoped._build_request = checked
+    return scoped, dict(extra_headers={'Idempotency-Key': key},
+                        extra_query={'q4t_replay_only': 'true'} if lookup else {})
+
+
+def _file_transfer(client, request, key, capabilities, lookup, file_id):
+    service = capabilities.get('files') if isinstance(capabilities, dict) else None
+    info = service.get('creation_receipt') if isinstance(service, dict) else None
+    if (not isinstance(info, dict) or service.get('profile') != 'q4t-files-v1'
+            or service.get('endpoint') != '/v1/files' or service.get('create') is not True
+            or service.get('multipart') is not True or info.get('header') != 'Idempotency-Key'
+            or info.get('lookup_query') != 'q4t_replay_only=true' or info.get('retention_seconds') != 86400
+            or info.get('match') != 'same_client_key_metadata_and_file_bytes'
+            or info.get('missing_receipt') != 'stored_write_outcome_unknown'):
+        raise ValueError('File creation receipt is unavailable')
+    if file_id is not None and (not isinstance(file_id, str) or not re.fullmatch('file_[0-9a-f]{32}', file_id)):
+        raise ValueError('Invalid original File ID')
+    body = dict(request) if isinstance(request, dict) else {}
+    data = body.pop('data', None)
+    limit = service.get('max_file_bytes')
+    if (type(data) is not bytes or 'bytes' in body or not _batch_count(limit, 512 << 20)
+            or len(data) > limit):
+        raise ValueError('Expected original File bytes')
+    body = _upload_source(dict(body, bytes=len(data)))
+    # The SDK escapes these name characters. Q4T keeps wire names verbatim.
+    if (re.search(r'[\x00-\x1f"\\\x7f]', body['filename'])
+            or not re.fullmatch('[!-~][ -~]*', body['mime_type'])
+            or body['mime_type'].endswith(' ')):
+        raise ValueError('Expected round-trippable File metadata')
+    scoped, opts = _multipart_client(client, '/files', key, lookup)
+    if 'expires_after' in body:
+        opts['expires_after'] = dict(body['expires_after'], seconds=int(body['expires_after']['seconds']))
+    reply = scoped.files.with_raw_response.create(file=(body['filename'], data, body['mime_type']),
+                                                  purpose=body['purpose'], **opts)
+    return reply, body
+
+
+def create_file_once(client, request: dict, *, key: str, capabilities: dict) -> dict:
+    """Submit one keyed File. Retain its original bytes and metadata."""
+    reply, body = _file_transfer(client, request, key, capabilities, False, None)
+    return _processed_file(_read_object(reply), body)
+
+
+async def create_file_once_async(client, request: dict, *, key: str, capabilities: dict) -> dict:
+    reply, body = _file_transfer(client, request, key, capabilities, False, None)
+    return _processed_file(_read_object(await reply), body)
+
+
+def recover_file_write(client, request: dict, *, key: str, capabilities: dict, file_id=None) -> dict:
+    """Only look up the original keyed File. Never create on a miss."""
+    reply, body = _file_transfer(client, request, key, capabilities, True, file_id)
+    return _processed_file(_read_object(reply), body, file_id)
+
+
+async def recover_file_write_async(client, request: dict, *, key: str, capabilities: dict, file_id=None) -> dict:
+    reply, body = _file_transfer(client, request, key, capabilities, True, file_id)
+    return _processed_file(_read_object(await reply), body, file_id)
+
+
+def _part_transfer(client, data, upload_id, key, capabilities, lookup, part_id):
+    service = _upload_capability(capabilities)
+    limit = service.get('max_part_bytes')
+    if (service.get('parts') is not True or not _batch_count(limit, 64 << 20)
+            or type(data) is not bytes or len(data) > limit
+            or not isinstance(upload_id, str) or not re.fullmatch('upload_[0-9a-f]{32}', upload_id)
+            or part_id is not None and (not isinstance(part_id, str)
+                                        or not re.fullmatch('part_[0-9a-f]{32}', part_id))):
+        raise ValueError('Invalid Upload Part or unavailable receipt')
+    scoped, opts = _multipart_client(client, '/uploads/' + upload_id + '/parts', key, lookup)
+    return scoped.uploads.parts.with_raw_response.create(upload_id, data=data, **opts)
+
+
+def _part_result(reply, upload_id, part_id=None):
+    row = _read_object(reply)
+    if (row.keys() != {'id', 'object', 'created_at', 'upload_id'} or row['object'] != 'upload.part'
+            or row['upload_id'] != upload_id or not isinstance(row['id'], str)
+            or not re.fullmatch('part_[0-9a-f]{32}', row['id'])
+            or part_id is not None and row['id'] != part_id
+            or not _batch_count(row['created_at']) or not row['created_at']):
+        raise ValueError('Unexpected Upload Part receipt')
+    return row
+
+
+def add_upload_part_once(client, data: bytes, *, upload_id: str, key: str, capabilities: dict) -> dict:
+    """Use a distinct key for every position, even when two parts have identical bytes."""
+    reply = _part_transfer(client, data, upload_id, key, capabilities, False, None)
+    return _part_result(reply, upload_id)
+
+
+async def add_upload_part_once_async(client, data: bytes, *, upload_id: str, key: str, capabilities: dict) -> dict:
+    reply = await _part_transfer(client, data, upload_id, key, capabilities, False, None)
+    return _part_result(reply, upload_id)
+
+
+def recover_upload_part(client, data: bytes, *, upload_id: str, key: str, capabilities: dict, part_id=None) -> dict:
+    """Look up one pending Upload Part. The response does not contain the bytes."""
+    reply = _part_transfer(client, data, upload_id, key, capabilities, True, part_id)
+    return _part_result(reply, upload_id, part_id)
+
+
+async def recover_upload_part_async(client, data: bytes, *, upload_id: str, key: str,
+                                    capabilities: dict, part_id=None) -> dict:
+    reply = await _part_transfer(client, data, upload_id, key, capabilities, True, part_id)
+    return _part_result(reply, upload_id, part_id)
 
 
 def _initial_upload(client, request, upload_id, action, completion=None):

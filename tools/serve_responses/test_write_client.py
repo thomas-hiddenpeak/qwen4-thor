@@ -7,6 +7,8 @@ import unittest
 from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
+    add_upload_part_once, add_upload_part_once_async, create_file_once, create_file_once_async,
+    recover_file_write, recover_file_write_async, recover_upload_part, recover_upload_part_async,
     cancel_chatkit_session_once, cancel_chatkit_session_once_async,
     cancel_job_once, cancel_job_once_async,
     cancel_upload_once, cancel_upload_once_async, complete_upload_once, complete_upload_once_async,
@@ -933,6 +935,83 @@ class UploadLookup(unittest.IsolatedAsyncioTestCase):
         self.row = dict(id='upload_'+'a'*32, object='upload', bytes=3, filename='资料.txt',
                         purpose='user_data', created_at=3, expires_at=3603, status='pending')
         self.opts = dict(key='create', capabilities=dict(uploads=self.service), upload_id=self.row['id'])
+
+    def multipart(self):
+        files = dict(profile='q4t-files-v1', endpoint='/v1/files', create=True, multipart=True, max_file_bytes=4,
+                     creation_receipt=dict(header='Idempotency-Key', lookup_query='q4t_replay_only=true',
+                                           retention_seconds=86400, match='same_client_key_metadata_and_file_bytes',
+                                           missing_receipt='stored_write_outcome_unknown'))
+        caps = dict(files=files, uploads=dict(self.service, parts=True, max_part_bytes=4))
+        spec = dict(self.spec, data=b'a\x00b')
+        del spec['bytes']
+        return spec, caps
+
+    async def test_multipart_needs_original_fields_and_an_advertised_receipt(self):
+        spec, caps = self.multipart()
+        source, _ = client()
+        for original in [dict(spec, data=bytearray(3)), dict(spec, data=b'12345'), dict(spec, bytes=3),
+                         dict(spec, mime_type='text/plain\r\nX: header'), dict(spec, filename='x"y'),
+                         dict(spec, expires_after=None), dict(spec, purpose='batch')]:
+            with self.assertRaises(ValueError):
+                create_file_once(source, original, key='f', capabilities=caps)
+            with self.assertRaises(ValueError):
+                await recover_file_write_async(source, original, key='f', capabilities=caps)
+        for key, capabilities in [('k', {}), ('a,b', caps), ('', caps)]:
+            with self.assertRaises(ValueError):
+                recover_file_write(source, spec, key=key, capabilities=capabilities)
+            with self.assertRaises(ValueError):
+                add_upload_part_once(source, b'abc', upload_id=self.row['id'], key=key, capabilities=capabilities)
+        for data in [None, 'abc', b'12345', bytearray(3)]:
+            with self.assertRaises(ValueError):
+                await recover_upload_part_async(source, data, key='k', upload_id=self.row['id'], capabilities=caps)
+        source.with_options.assert_not_called()
+
+    async def test_multipart_single_lookup_checks_file_and_parent(self):
+        spec, caps = self.multipart()
+        file = dict(id='file_'+'c'*32, object='file', created_at=4, filename=spec['filename'],
+                    bytes=3, purpose='user_data', status='processed')
+        part = dict(id='part_'+'d'*32, object='upload.part', created_at=5, upload_id=self.row['id'])
+        create = AsyncMock(return_value=response(file))
+        resource = SimpleNamespace(with_raw_response=SimpleNamespace(create=create))
+        source, _ = client(files=resource, _build_request=Mock(), base_url='https://example.invalid/v1/')
+        self.assertEqual(await create_file_once_async(source, spec, key='f', capabilities=caps), file)
+        create.assert_awaited_once_with(file=(spec['filename'],b'a\x00b','text/plain'), purpose='user_data',
+                                        extra_headers={'Idempotency-Key':'f'}, extra_query={})
+        opts = dict(key='p', upload_id=self.row['id'], capabilities=caps)
+        def parts(call):
+            item = SimpleNamespace(with_raw_response=SimpleNamespace(create=call))
+            return client(uploads=SimpleNamespace(parts=item), _build_request=Mock(),
+                          base_url='https://example.invalid/v1/')[0]
+        add = AsyncMock(return_value=response(part))
+        self.assertEqual(await add_upload_part_once_async(parts(add), b'abc', **opts), part)
+        lookup = Mock(return_value=response(part))
+        self.assertEqual(recover_upload_part(parts(lookup), b'abc', part_id=part['id'], **opts), part)
+        lookup.assert_called_once_with(self.row['id'], data=b'abc', extra_headers={'Idempotency-Key':'p'},
+                                       extra_query={'q4t_replay_only':'true'})
+        wrong = Mock(return_value=response(dict(part, upload_id='upload_'+'e'*32)))
+        with self.assertRaises(ValueError):
+            recover_upload_part(parts(wrong), b'abc', **opts)
+        wrong.assert_called_once()
+
+    def test_multipart_lost_query_does_not_create(self):
+        spec, caps = self.multipart()
+        class URL(str):
+            path = '/v1/files'
+        wire = SimpleNamespace(url=URL('https://example.invalid/v1/files'), method='POST',
+                               headers=SimpleNamespace(get_list={'idempotency-key':['f'],
+                                                                'x-stainless-retry-count':['0']}.get,
+                                                       get={'content-type':'multipart/form-data; boundary=x'}.get))
+        build = Mock(return_value=wire)
+        create = Mock()
+        source, _ = client(files=SimpleNamespace(with_raw_response=SimpleNamespace(create=create)),
+                           _build_request=build, base_url='https://example.invalid/v1/')
+        def stripped(**opts):
+            source.with_options.return_value._build_request(SimpleNamespace(headers=opts['extra_headers']))
+            self.fail('missing receipt selector reached transport')
+        create.side_effect = stripped
+        with self.assertRaisesRegex(ValueError, 'multipart request'):
+            recover_file_write(source, spec, key='f', capabilities=caps)
+        build.assert_called_once()
 
     def test_first_completion_preserves_repeated_parts_and_digest(self):
         part = 'part_' + 'a'*32
