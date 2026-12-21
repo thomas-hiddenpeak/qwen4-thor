@@ -38624,6 +38624,22 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_terminal_loss": {
+          "level": 2,
+          "issue": 1181,
+          "source_base": "3fe91461743c4fb3c9be34205b542c1d72a09e6d",
+          "evidence": "evidence/serve-project-terminal-loss-20261221/README.md",
+          "receipt": "evidence/serve-project-terminal-loss-20261221/change-validation.json",
+          "sdk_versions": 6,
+          "host_handoffs_each_version": 80,
+          "corrected_conflicting_proofs": 40,
+          "matching_recoveries": 16,
+          "recoveries_after_invalid_frame": 24,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_first_turn_results": {
           "level": 1,
           "issue": 1160,

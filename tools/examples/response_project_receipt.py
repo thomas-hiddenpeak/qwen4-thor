@@ -593,9 +593,8 @@ class ResponsesReleaseLookup:
                 # No evidence for terminal-only fields prior to upgrading.
                 history.create()
             history.restore()
-            reply = yield from self._turn(saved["answer"], capabilities, create=create_answer, log=log)
-            if not reply.get("tools"):
-                raise _invalid("missing release function declaration")
+            reply = yield from self._turn(saved["answer"], capabilities, create=create_answer,
+                                          log=log, history=history)
             history.observe(reply)
             source = saved["source"]
             output = reply["output"]
@@ -620,7 +619,7 @@ class ResponsesReleaseLookup:
         return dict(response_id=rid, previous_response_id=binding["response_id"],
                     call_id=binding["call_id"], **source)
 
-    def _turn(self, operation, capabilities, *, create, log=None):
+    def _turn(self, operation, capabilities, *, create, log=None, history=None):
         body, key = operation["body"], operation["key"]
         path = self.root / ("answer-id" if body["stream"] else "call-id")
         digest = store.digest(operation)
@@ -677,7 +676,13 @@ class ResponsesReleaseLookup:
                     if log is not None:
                         log.record(store.encode(_wire(reply)))
                     _save(path, dict(operation=digest, id=pending.response_id))
-            elif log is not None and kind not in responses._TERMINALS:
+            elif kind in responses._TERMINALS:
+                # A transport fault can follow a complete terminal frame.
+                # Bind only a verified snapshot before asking for more bytes.
+                # finish() and delivery still require a clean end of stream.
+                snapshot = terminal.verify(terminal.response, stored=False)
+                history.observe(_wire(responses._recovered(snapshot, original, terminal.response_id)))
+            elif log is not None:
                 log.record(store.encode(_wire(reply)))
             reply = yield
         resource = terminal.finish()
@@ -865,6 +870,8 @@ class _AnswerHistory(_EventLog):
                 raise UnresolvedRead("missing or mismatched answer history tip")
 
     def observe(self, reply):
+        if not reply.get("tools"):
+            raise _invalid("missing release function declaration")
         rid, output = reply["id"], reply["output"]
         if not isinstance(output, list) or len(output) > 512:
             raise responses.ResponseStreamProtocolError("invalid answer output", rid)

@@ -1,0 +1,84 @@
+{
+  "ordinary/text": {
+    "failed": {
+      "status": "failed",
+      "phase": null
+    },
+    "incomplete": {
+      "status": "incomplete",
+      "phase": null
+    },
+    "phase": {
+      "status": "completed",
+      "phase": "commentary"
+    },
+    "same": {
+      "status": "completed",
+      "phase": null
+    },
+    "malformed": {
+      "error": "Missing or different message"
+    }
+  },
+  "ordinary/json": {
+    "failed": {
+      "status": "failed",
+      "phase": null
+    },
+    "incomplete": {
+      "status": "incomplete",
+      "phase": null
+    },
+    "phase": {
+      "error": "Missing or ambiguous structured response"
+    },
+    "same": {
+      "status": "completed",
+      "phase": null
+    },
+    "malformed": {
+      "error": "Missing or different message"
+    }
+  },
+  "beta/text": {
+    "failed": {
+      "status": "failed",
+      "phase": null
+    },
+    "incomplete": {
+      "status": "incomplete",
+      "phase": null
+    },
+    "phase": {
+      "status": "completed",
+      "phase": "commentary"
+    },
+    "same": {
+      "status": "completed",
+      "phase": null
+    },
+    "malformed": {
+      "error": "Missing or different message"
+    }
+  },
+  "beta/json": {
+    "failed": {
+      "status": "failed",
+      "phase": null
+    },
+    "incomplete": {
+      "status": "incomplete",
+      "phase": null
+    },
+    "phase": {
+      "error": "Missing or ambiguous structured response"
+    },
+    "same": {
+      "status": "completed",
+      "phase": null
+    },
+    "malformed": {
+      "error": "Missing or different message"
+    }
+  }
+}
