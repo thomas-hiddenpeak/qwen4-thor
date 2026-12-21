@@ -1,0 +1,110 @@
+"""Verify local planners, retained reader decisions, cursor positions and SDK receipts."""
+from collections import Counter
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import cases
+import edges
+
+SDK = {"python-2.8.1", "python-2.33.0", "python-3.42.1", "python-3.55.1", "node-6.34.0", "node-7.47.0"}
+ERROR = "Function arguments differ from declaration"
+
+
+def read(file):
+    data = (HERE / file).read_bytes()
+    return json.loads(gzip.decompress(data) if file.endswith(".gz") else data)
+
+
+def planners():
+    prior = HERE.parent / "serve-mcp-mixed-resume-20261221"
+    base = json.loads((prior / "after-link.json").read_bytes())
+    manifest = gzip.decompress((prior / "sources.json.gz").read_bytes())
+    assert len(json.loads(manifest)) == 1157 and sha256(manifest).hexdigest() == base["manifest"]
+    native = read("native.json.gz")
+    for link, probe, key, rows, size, valid in (
+            ("after-link.json", "probe.cpp", "plans", cases.rows(), 296, 198),
+            ("host-link.json", "extra.cpp", "additional", edges.rows(), 96, 58)):
+        pins = read(link)
+        assert all(pins[k] == base[k] for k in ("manifest", "linked", "engine"))
+        assert len(pins["linked"]) == 14 and len(pins["binary"]) == 64
+        assert pins["inputs"] == {probe: sha256((HERE / probe).read_bytes()).hexdigest()}
+        assert len(native[key]) == size
+        assert sum(entry["output"]["accepted"] for entry in native[key]) == valid
+        for item, entry in zip(rows, native[key], strict=True):
+            row = entry["output"]
+            assert entry["sha256"] == sha256(json.dumps(item).encode()).hexdigest()
+            assert (item["name"], item["beta"]) == (row["name"], row["beta"])
+            assert not row["strict"] and (row["active"] or row["accepted"])
+            yield item["name"], row["accepted"], key
+
+
+def check_sdk(inputs, records, expected, *, project=False):
+    assert set(records) == SDK
+    counts = Counter()
+    for tag, clients in records.items():
+        assert set(clients) == ({"node"} if tag.startswith("node") else {"sync", "asynchronous"})
+        for suite in clients.values():
+            assert suite.keys() == inputs.keys()
+            for name, item in inputs.items():
+                mode = item["mode"]
+                valid = project or expected[name.split("/")[0]]
+                state = ("dispatch" if "result" in item else "answer") if project else (
+                    "delivered" if valid else ERROR)
+                reads = [True, False] if mode == "lookup" else [mode not in ("get", "key-json")]
+                terminal = mode in ("numeric", "stream") and valid
+                position = None
+                if terminal:
+                    position = 17 if project else item["last"]
+                elif mode in ("lookup", "stream"):
+                    position = 1
+                elif mode == "numeric":
+                    position = item["after"]
+                assert suite[name] == [reads, state, terminal, position], (tag, name)
+                counts[state] += 1
+    return counts
+
+
+def verify():
+    delivery = read("readback.json")
+    assert len(delivery["files"]) == 8
+    assert set(delivery["changed"]) == {"tools/serve_responses/stream_client." + k for k in ("py", "mjs")}
+    assert delivery["previous_archive_sha256"] != delivery["final_archive_sha256"]
+    plans = list(planners())
+    truth = {name: accepted for name, accepted, _ in plans}
+    assert len(truth) == 392 and sum(truth.values()) == 256
+    previous, current = read("previous.json.gz"), read("verified.json.gz")
+    interim = read("intermediate.json.gz")
+    fixtures = cases.sdk_cases()
+    old = {name: not name.startswith(("completion-", "fallback-")) for name in truth}
+    assert Counter((old[k], truth[k]) for k in truth) == {
+        (True, True): 232, (True, False): 132, (False, True): 24, (False, False): 4}
+    for part, valid in ((previous, old), (current, truth)):
+        assert set(part["direct"]) == {"python", "node"}
+        for group in part["direct"].values():
+            assert group.keys() == truth.keys()
+            for name, _, key in plans:
+                ok = valid[name]
+                state = "delivered" if ok else ERROR
+                result = [[state, False, None], [state, ok, 6 if ok else 1], [state, ok, 6 if ok else 5]]
+                assert group[name] == (result if key == "plans" else result[-1:]), name
+        outcomes = check_sdk(fixtures, part["sdk"], valid)
+        assert outcomes == ({"delivered": 2640} if part is previous else {"delivered": 1560, ERROR: 1080})
+    for lang in ("python", "node"):
+        stage = interim["checks"][lang]
+        assert stage.keys() == {name for name, _, key in plans if key == "additional" and old[name]}
+        assert sum(truth[name] and result[0] == ERROR for name, result in stage.items()) == 14
+    assert check_sdk(cases.project_cases(), current["project"], {}, project=True) == {"dispatch": 20, "answer": 60}
+    unit = read("units.json")
+    assert unit["final"] == {"python": {"exit_code": 0, "tests": 363}, "node": {"exit_code": 0, "tests": 353}}
+    assert unit["python"][-1] == "OK" and "ℹ fail 0" in unit["node"]
+    print("392 native plans, 1968 direct checks per version, 2640 SDK checks per version, "
+          "1080 corrected deliveries, 80 project replays, 716 targeted tests")
+
+
+if __name__ == "__main__":
+    verify()

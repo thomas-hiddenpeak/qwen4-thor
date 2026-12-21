@@ -3937,6 +3937,51 @@ class ResponseCallTests(unittest.TestCase):
         self.request['tools'][0]['strict'] = False
         self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
 
+    def test_advisory_direct_arguments_follow_active_constraints(self):
+        fn = dict(self.request['tools'][0], strict=False, parameters=dict(
+            type='object', properties=dict(path=dict(type='string')), required=['path']))
+        self.request.update(input='read', tools=[fn])
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
+        for settings in (dict(tool_choice='required'), dict(parallel_tool_calls=False),
+                         dict(tool_choice=dict(type='function', name='lookup')),
+                         dict(text=dict(format=dict(type='json_object'))),
+                         dict(tools=[fn, dict(type='custom', name='other')])):
+            request = dict(self.request, **settings)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_terminal(self.events, request=request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertFalse(cursor.terminal)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(self.response, request=request)
+        self.call['arguments'] = '{"path":"docs/STATUS.md","extra":1}'
+        self.assertEqual(response_client_calls(self.response, request=request), [self.call])
+
+    def test_generation_fallback_preserves_only_submitted_requirements(self):
+        schema = dict(type='object', properties=dict(q=dict(type='array')))
+        tool = dict(self.request['tools'][0], parameters=schema)
+        request = dict(input='read', tools=[tool], tool_choice='required')
+        self.assertEqual(response_client_calls(self.response, request=request), [self.call])
+        self.assertNotIn('required', schema)
+        schema['required'] = ['q']
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            response_client_calls(self.response, request=request)
+
+    def test_advisory_peer_and_unknown_history(self):
+        fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
+        other = dict(type='function', name='other')
+        for params in ({'$ref': '#'}, dict(type='object', properties=dict(q=dict(type='array'))),
+                       dict(type='object', additionalProperties=True)):
+            request = dict(tools=[fn, dict(other, parameters=params)], input='read')
+            self.assertEqual(response_client_calls(self.response, request=request), [self.call])
+        request = dict(tools=[fn, other], input='read', previous_response_id='resp_previous')
+        self.response['previous_response_id'] = request['previous_response_id']
+        # The missing turn may have replaced either declaration.
+        self.assertEqual(response_client_calls(self.response, request=request), [self.call])
+        history = dict(inherited=dict(previous_response_id='resp_previous', items=[]))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            response_client_calls(self.response, request=request, tool_history=history)
+
     def test_parameters_are_pinned_before_the_first_fragment(self):
         schema = dict(type='object', required=['path'], properties=dict(path=dict(const='safe')))
         self.request['tools'][0].update(parameters=schema, strict=True)
@@ -4430,7 +4475,17 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             read_response_resource(self.response, request=self.request)
         direct = dict(self.child, caller=None)
         self.response['output'] = [direct]
-        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        # The program adapter is strict and activates direct argument checks.
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        self.assertIs(read_response_resource(self.response, request=dict(self.request, tools=[tool])), self.response)
+        self.response['output'] = [self.program, self.result, direct]
+        exhausted = dict(self.request, max_tool_calls=1, tool_choice='required')
+        self.assertIs(read_response_resource(self.response, request=exhausted), self.response)
+        for override in (dict(max_tool_calls=2), dict(parallel_tool_calls=False)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_resource(self.response, request=dict(exhausted, **override))
+        self.response['output'] = [direct]
         tool.update(strict=True)
         del tool['parameters']
         direct['arguments'] = '{"unexpected":1}'

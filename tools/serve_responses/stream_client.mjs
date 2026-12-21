@@ -2271,11 +2271,21 @@ function hostedIdentity(item, id) {
 }
 
 // Count visible work charged by ResponsesExecution, across the whole turn.
-function checkNativeBudget(output, limit, id, managed, requiresProgram) {
-  let used = managed;
+function checkNativeBudget(output, limit, id, managed, requiresProgram, conditional) {
+  let used = 0;
   const programs = new Set(), exhausted = new Set(), children = new Set();
   const agents = new Map(), answers = new Map();
-  for (const item of output) {
+  for (const [index, item] of output.entries()) {
+    if (conditional.has(index)) {
+      // A continuation can relax required and remove exhausted native tools.
+      const { value, schema, adapter, priorManaged } = conditional.get(index);
+      const invocations = new Set([...programs].filter(call => !exhausted.has(call)));
+      for (const parent of children) invocations.add(parent);
+      const spent = priorManaged + used + invocations.size;
+      if (spent === 0 || (adapter && spent < limit)) {
+        checkSchemaValue(value, schema, id, 'Function arguments differ from declaration');
+      }
+    }
     const { type, status, call_id: call, caller } = item ?? {};
     if (caller?.type === 'program' && [...callTypes, 'shell_call', 'shell_call_output', 'apply_patch_call'].includes(type)) {
       if (!shortText(caller.caller_id, 256)) throw new ResponseStreamProtocolError('Invalid program caller', id);
@@ -2318,7 +2328,7 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram) {
   }
   for (const call of exhausted) programs.delete(call);
   for (const parent of children) programs.add(parent);
-  if (used + Math.max(Number(requiresProgram), programs.size) > limit) {
+  if (managed + used + Math.max(Number(requiresProgram), programs.size) > limit) {
     throw new ResponseStreamProtocolError('Native tool call budget exceeded', id);
   }
 }
@@ -2358,9 +2368,10 @@ function canInferDefaults(schema, root) {
   return true;
 }
 
-function searchDefaults(schema, depth = 0, root = null, echo = null) {
+function searchDefaults(schema, depth = 0, root = null, echo = null, nodes = null) {
   if (depth > 64 || !object(schema)) return false;
   if (root && !canInferDefaults(schema, root)) return false;
+  nodes?.add(schema);
   const kind = schema.type;
   if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
       (Array.isArray(kind) && kind.includes('object'))) {
@@ -2379,7 +2390,7 @@ function searchDefaults(schema, depth = 0, root = null, echo = null) {
     schema.additionalProperties = false;
     schema.required = keys;
   }
-  const child = value => searchDefaults(value, depth + 1, root, echo);
+  const child = value => searchDefaults(value, depth + 1, root, echo, nodes);
   for (const key of ['properties', '$defs']) {
     if (Object.hasOwn(schema, key) &&
         (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
@@ -2391,6 +2402,98 @@ function searchDefaults(schema, depth = 0, root = null, echo = null) {
   return true;
 }
 
+const peerFields = [
+  ['object', ['properties', 'required', 'additionalProperties']],
+  ['array', ['items', 'minItems', 'maxItems']],
+  ['string', ['minLength', 'maxLength', 'format', 'pattern']],
+];
+const numericFields = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'];
+
+function peerKeywords(node, types, id) {
+  const has = k => Object.hasOwn(node, k);
+  if (['title', 'description', '$comment', '$schema', 'pattern'].some(
+    k => has(k) && typeof node[k] !== 'string')) return false;
+  if (has('examples') && !Array.isArray(node.examples)) return false;
+  if (numericFields.some(k => has(k) && !Number.isFinite(node[k])) || node.multipleOf <= 0) return false;
+  for (const suffix of ['Length', 'Items']) {
+    const min = has('min' + suffix) ? node['min' + suffix] : 0;
+    const max = has('max' + suffix) ? node['max' + suffix] : 2147483647;
+    if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || min > max || max > 2147483647) return false;
+  }
+  for (const field of ['enum', 'const']) {
+    if (!has(field)) continue;
+    const values = field === 'enum' ? node.enum : [node.const];
+    if (!Array.isArray(values) || !values.length || values.length > 1000) return false;
+    const seen = new Set();
+    let characters = 0;
+    for (const value of values) {
+      const kind = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+      if (types.length && !types.includes(kind) && !(Number.isInteger(value) && types.includes('integer'))) {
+        return false;
+      }
+      if (typeof value === 'string') characters += codePoints(value);
+      if (values.length > 1) seen.add(toolDigest(value, id));
+    }
+    if (values.length > 1 && seen.size !== values.length) return false;
+    if (values.length > 250 && characters > 15000) return false;
+  }
+  return true;
+}
+
+function generationDefaults(root, nodes, id) {
+  // Unused definitions still participate. A pointer into an annotation
+  // cannot make the other functions strict.
+  const targets = new Map();
+  let props = 0, enums = 0, characters = 0;
+  for (const node of nodes) {
+    const has = k => Object.hasOwn(node, k);
+    if (has('$ref')) {
+      let target;
+      try { target = schemaRef(root, node.$ref, () => { throw new TypeError(); }); }
+      catch (error) {
+        if (error instanceof TypeError) return false;
+        throw error;
+      }
+      if (!nodes.has(target)) return false;
+      targets.set(node, target);
+    }
+    const types = Array.isArray(node.type) ? node.type : has('type') ? [node.type] : [];
+    if (types.includes('array') && !['items', 'anyOf', '$ref'].some(has)) return false;
+    if (has('anyOf') && !node.anyOf.length) return false;
+    if (!peerKeywords(node, types, id)) return false;
+    props += Object.keys(node.properties ?? {}).length;
+    enums += node.enum?.length ?? 0;
+    for (const field of ['properties', '$defs']) {
+      for (const key of Object.keys(node[field] ?? {})) characters += codePoints(key);
+    }
+    for (const value of node.enum ?? []) if (typeof value === 'string') characters += codePoints(value);
+    if (typeof node.const === 'string') characters += codePoints(node.const);
+    if (props > 5000 || enums > 1000 || characters > 120000) return false;
+    if (types.length) {
+      if (peerFields.some(([kind, fields]) => !types.includes(kind) && fields.some(has))) return false;
+      if (!types.includes('number') && !types.includes('integer') && numericFields.some(has)) return false;
+    }
+  }
+  let effective = root;
+  for (let i = 0; i < 64 && targets.has(effective); i++) effective = targets.get(effective);
+  if (effective.type !== 'object' || Object.hasOwn(effective, 'anyOf') || targets.has(effective)) return false;
+  const active = new Set(), seen = new Map();
+  function visit(node, depth) {
+    if (active.has(node)) return true;
+    if (depth > 10 || active.size >= 64) return false;
+    if (seen.get(node) >= depth) return true;
+    seen.set(node, depth);
+    active.add(node);
+    if (targets.has(node) && !visit(targets.get(node), depth)) return false;
+    if (node.anyOf && !node.anyOf.every(n => visit(n, depth))) return false;
+    if (node.properties && !Object.values(node.properties).every(n => visit(n, depth + 1))) return false;
+    if (node.items && !visit(node.items, depth + 1)) return false;
+    active.delete(node);
+    return true;
+  }
+  return visit(root, 0);
+}
+
 function argumentBinding(tool, id) {
   // Derive Responses defaults locally before reading any events. An open
   // child can stop normalization after other nodes have already changed.
@@ -2400,13 +2503,14 @@ function argumentBinding(tool, id) {
   const params = tool.parameters ?? { type: 'object', properties: {}, additionalProperties: false };
   if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
   if (tool.strict == null) {
-    const normalized = structuredClone(params);
+    const normalized = structuredClone(params), nodes = new Set();
     if ((normalized.type === 'object' || Object.hasOwn(normalized, '$ref')) &&
-        !Object.hasOwn(normalized, 'anyOf') && searchDefaults(normalized, 0, params)) {
-      return { schema: normalized, advisory: false };
+        searchDefaults(normalized, 0, params, null, nodes) && generationDefaults(normalized, nodes, id)) {
+      return { schema: normalized, advisory: false, strict: true };
     }
   }
-  return { schema: structuredClone(params), advisory: tool.strict === false };
+  // A failed inference cannot impose new constraints on other declarations.
+  return { schema: structuredClone(params), advisory: tool.strict === false, strict: tool.strict === true };
 }
 
 // Hash only public constraints. Never retain MCP connection details.
@@ -3330,6 +3434,9 @@ class Catalog {
     this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
     this.hasInput = input != null;
     this.parallel = request.parallel_tool_calls !== false;
+    this.forceFirst = request.tool_choice === 'required';
+    this.constrained = !this.parallel || request.tool_choice?.type != null ||
+      ['json_object', 'json_schema'].includes(request.text?.format?.type);
     // A managed session or a prompt can supply its own configuration.
     this.agentEnabled = request.tool_choice !== 'none' && (request.multi_agent?.enabled === true ||
       (!Object.hasOwn(request, 'multi_agent') && !(this.closed && this.hasInput)));
@@ -3691,7 +3798,12 @@ class Catalog {
     }
     return entries;
   }
-  arguments([kind, , , name, namespace, , owner, parent], data, id) {
+  strictPeer() {
+    // Only locally bound direct declarations in the currently active catalog.
+    return this.active.some(row => row.direct && this.resultSlots.has(slot(row)) &&
+      (row.type === 'custom' || (row.type === 'function' && this.schemas.get(slot(row)).strict)));
+  }
+  arguments([kind, , , name, namespace, , owner, parent], data, id, priorManaged) {
     if (kind !== 'function_call') return;
     const value = jsonObject(data, id, 'function arguments');
     // A prior program retains its own sealed declarations.
@@ -3699,9 +3811,16 @@ class Catalog {
     const key = slot({ name, namespace });
     const binding = this.schemas.get(key);
     // CallsContract also checks explicitly advisory program tools.
-    if ((this.closed || this.loaded.has(key)) && binding && (owner === 'program' || !binding.advisory)) {
-      checkSchemaValue(value, binding.schema, id, 'Function arguments differ from declaration');
+    if ((!this.closed && !this.loaded.has(key)) || !binding) return;
+    if (owner !== 'program' && binding.advisory) {
+      if (!this.resultSlots.has(key)) return;
+      if (!this.constrained && !this.strictPeer()) {
+        const adapter = Boolean(this.execution || this.program || this.searchSlots.size);
+        if (adapter || this.forceFirst) return { value, schema: binding.schema, adapter, priorManaged };
+        return;
+      }
     }
+    checkSchemaValue(value, binding.schema, id, 'Function arguments differ from declaration');
   }
 }
 
@@ -4108,6 +4227,7 @@ class Calls {
     const checkProgram = interrupted && resource.output.some(t =>
       [...mcpTypes, 'shell_call', 'shell_call_output'].includes(t?.type));
     let direct = 0, matched = 0, managed = 0, pending = null;
+    const conditional = new Map();
     for (const [index, item] of resource.output.entries()) {
       // History has a single item ID namespace across messages and tools.
       if (['mcp_list_tools', 'tool_search_call', 'message', 'reasoning'].includes(item?.type)) {
@@ -4267,7 +4387,8 @@ class Calls {
       if (callIds.has(item.call_id) || (status != null && status !== 'completed')) {
         throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
       }
-      this.catalog.arguments(identity, data, id);
+      const pendingCheck = this.catalog.arguments(identity, data, id, managed);
+      if (pendingCheck) conditional.set(index, pendingCheck);
       if (this.outputBindings) {
         // A later search can change the same slot. Save this call's binding now.
         const [kind, , call, name, namespace, asynchronous, , parent] = identity;
@@ -4313,7 +4434,7 @@ class Calls {
       }
     }
     if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
-    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram);
+    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram, conditional);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);

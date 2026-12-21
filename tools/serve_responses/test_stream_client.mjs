@@ -3128,6 +3128,54 @@ test('nested parameters use exact decimal values, typed equality and local refer
   }
 });
 
+test('advisory direct arguments follow active constraints', async () => {
+  const { request, response, call, events } = callFixture();
+  const fn = { ...request.tools[0], strict: false, parameters: { type: 'object',
+    properties: { path: { type: 'string' } }, required: ['path'] } };
+  Object.assign(request, { input: 'read', tools: [fn] });
+  assert.deepEqual(responseClientCalls(response, { request }), [call]);
+  for (const settings of [{ tool_choice: 'required' }, { parallel_tool_calls: false },
+    { tool_choice: { type: 'function', name: 'lookup' } }, { text: { format: { type: 'json_object' } } },
+    { tools: [fn, { type: 'custom', name: 'other' }] }]) {
+    const options = { request: { ...request, ...settings } };
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { ...options, cursor }), /differ from declaration/);
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(cursor.terminal, false);
+    assert.throws(() => responseClientCalls(response, options), /differ from declaration/);
+  }
+  call.arguments = '{"path":"docs/STATUS.md","extra":1}';
+  assert.deepEqual(responseClientCalls(response, { request: { ...request, tool_choice: 'required' } }), [call]);
+});
+
+test('generation fallback preserves only submitted requirements', () => {
+  const { request, response, call } = callFixture();
+  const schema = { type: 'object', properties: { q: { type: 'array' } } };
+  request.tools[0].parameters = schema;
+  request.input = 'read';
+  request.tool_choice = 'required';
+  assert.deepEqual(responseClientCalls(response, { request }), [call]);
+  assert.ok(!Object.hasOwn(schema, 'required'));
+  schema.required = ['q'];
+  assert.throws(() => responseClientCalls(response, { request }), /differ from declaration/);
+});
+
+test('advisory peers and unknown history', () => {
+  const { response, call } = callFixture();
+  const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };
+  const other = { type: 'function', name: 'other' };
+  for (const parameters of [{ $ref: '#' }, { type: 'object', properties: { q: { type: 'array' } } },
+    { type: 'object', additionalProperties: true }]) {
+    const request = { tools: [fn, { ...other, parameters }], input: 'read' };
+    assert.deepEqual(responseClientCalls(response, { request }), [call]);
+  }
+  const request = { tools: [fn, other], input: 'read', previous_response_id: 'resp_previous' };
+  response.previous_response_id = request.previous_response_id;
+  assert.deepEqual(responseClientCalls(response, { request }), [call]);
+  const toolHistory = { inherited: { previous_response_id: 'resp_previous', items: [] } };
+  assert.throws(() => responseClientCalls(response, { request, toolHistory }), /differ from declaration/);
+});
+
 test('parameters are pinned before the first fragment', async () => {
   const { request, response, events } = callFixture();
   const schema = { type: 'object', required: ['path'], properties: { path: { const: 'safe' } } };
@@ -4497,7 +4545,7 @@ test('bad program media blocks tool dispatch and leaves a corrected terminal rep
 });
 
 test('program contracts differ from direct and prior declarations', () => {
-  const { program, child, request, response } = programFixture();
+  const { program, result, child, request, response } = programFixture();
   const tool = { type: 'function', name: 'read', allowed_callers: ['programmatic', 'direct'],
     strict: false, parameters: { required: ['path'] } };
   request.tools.push(tool);
@@ -4505,7 +4553,17 @@ test('program contracts differ from direct and prior declarations', () => {
   assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
   const direct = { ...child, caller: null };
   response.output = [direct];
-  assert.equal(readResponseResource(response, { request }), response);
+  // The strict program adapter also constrains direct arguments.
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  assert.equal(readResponseResource(response, { request: { ...request, tools: [tool] } }), response);
+  response.output = [program, result, direct];
+  const exhausted = { ...request, max_tool_calls: 1, tool_choice: 'required' };
+  assert.equal(readResponseResource(response, { request: exhausted }), response);
+  for (const change of [{ max_tool_calls: 2 }, { parallel_tool_calls: false }]) {
+    assert.throws(() => readResponseResource(response, { request: { ...exhausted, ...change } }),
+      /differ from declaration/);
+  }
+  response.output = [direct];
   tool.strict = true;
   delete tool.parameters;
   direct.arguments = '{"unexpected":1}';

@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md) 前，手工排除环境、SDK 和 HTTP 客户端的默认操作键与重试计数。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`f954a6e6cc64`](evidence/serve-sdk-operation-headers-20261221/README.md) 后，派发前自行按本轮实际生效的声明核对非严格函数参数。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md) | 手工排除环境、SDK 和 HTTP 客户端的默认操作键与重试计数。 |
 | [`8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md) | 先检查 SDK 和 HTTP 客户端没有预设 `OpenAI-Beta`。 |
 | [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) | 核对向量搜索原件和筛选条件。 |
 | [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) | 核对初始工具列表和实际调用是否遵守模板限制。 |
@@ -297,7 +298,7 @@ const answer = await recoverStoredResponse(client, checked, {
 查回沿用原键。重试计数交由 SDK 生成，不能手动改为首次请求。保留原请求和已发送的键，
 已有请求丢失确认时先核实结果，不能清理默认值后直接补发。
 
-使用[客户端 `f954a6e6cc64` 和同版写入助手](evidence/serve-sdk-operation-headers-20261221/README.md)。
+使用[当前客户端和同版写入助手](#选择和核验客户端)。[操作头检查](evidence/serve-sdk-operation-headers-20261221/README.md)自 `f954a6e6cc64` 起可用。
 Node Chat 会检查 SDK 从环境读到的默认值。两轮项目查询另取同提交示例，预检失败时不写入新意图。
 自定义传输和代理须正确透传这两个头。
 
@@ -1465,6 +1466,20 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
   注册提示、旧会话和被引用的条目仍由服务端解析。公开校验不能确认权限或实际执行结果。
 
 详见[普通与 beta 的原生准备对照](evidence/serve-response-parameter-selection-20261221/README.md)。
+
+## Responses 向业务交付工具参数
+
+使用 [独立包 `b2baafc7f380`](evidence/serve-constrained-function-arguments-20261221/README.md) 或同版源码。
+Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 都要传入原始请求。
+先用读取器验证完整响应，核对业务执行记录后再派发。
+
+* 显式 `strict: false` 时，普通提示允许声明以外的参数形态。要求单次调用、指定或限制工具、要求 JSON 回答，或已启用严格函数、自定义工具及严格内建工具时，仍要匹配原声明。
+  例如要求 `path` 的开放对象允许附加 `section`，缺少 `path` 会失败。
+* 省略严格标记且无法推断时，保留原声明的要求。工具搜索及历史替换只在生效后影响判断。
+  原生工具已满足必选条件或耗尽预算时，后续步骤可能恢复提示模式。
+* 按 ID 查询、原键查回和流式终态失败后不要执行工具。保留最后核验的游标和原操作记录。
+  有旧会话或隐藏声明时，用可信的 `tool_history` 或 `toolHistory` 补足上下文。
+  未解析的声明、一般正则和业务权限仍需单独确认。rev794 随包版本需应用自行核对。
 
 ## Responses 工具数量与终态
 

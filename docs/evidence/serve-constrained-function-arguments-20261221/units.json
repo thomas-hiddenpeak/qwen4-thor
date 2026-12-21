@@ -1,0 +1,53 @@
+{
+  "py-before-fix": [
+    "ERROR: test_program_contract_differs_from_direct_and_prior_declarations (tools.serve_responses.test_stream_client.ProgramTests.test_program_contract_differs_from_direct_and_prior_declarations)",
+    "tools.serve_responses.stream_client.ResponseStreamProtocolError: Function arguments differ from declaration",
+    "Ran 360 tests in 0.932s",
+    "FAILED (errors=1)"
+  ],
+  "js-before-fix": [
+    "✖ program contracts differ from direct and prior declarations (0.687141ms)",
+    "ℹ pass 349",
+    "ℹ fail 1",
+    "✖ program contracts differ from direct and prior declarations (0.687141ms)",
+    "Error [ResponseStreamProtocolError]: Function arguments differ from declaration"
+  ],
+  "py-after": [
+    "ERROR: test_advisory_peer_and_unknown_history (tools.serve_responses.test_stream_client.ResponseCallTests.test_advisory_peer_and_unknown_history)",
+    "tools.serve_responses.stream_client.ResponseStreamProtocolError: Response context differs from request",
+    "Ran 362 tests in 0.903s",
+    "FAILED (errors=1)"
+  ],
+  "js-after": [
+    "✖ advisory peers and unknown history (1.148777ms)",
+    "ℹ pass 351",
+    "ℹ fail 1",
+    "✖ advisory peers and unknown history (1.148777ms)",
+    "Error [ResponseStreamProtocolError]: Response context differs from request"
+  ],
+  "final": {
+    "python": {
+      "exit_code": 0,
+      "tests": 363
+    },
+    "node": {
+      "exit_code": 0,
+      "tests": 353
+    }
+  },
+  "python": [
+    "Ran 363 tests in 0.902s",
+    "",
+    "OK"
+  ],
+  "node": [
+    "ℹ tests 353",
+    "ℹ suites 0",
+    "ℹ pass 353",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 839.132629"
+  ]
+}
