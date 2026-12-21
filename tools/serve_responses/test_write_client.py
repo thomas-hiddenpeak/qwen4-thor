@@ -454,6 +454,29 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(read_response_input_page(client(get=Mock(return_value=response(page)))[0],
                                                  'resp_x'), page)
 
+    def test_screenshot_source_depends_on_requested_view(self):
+        include = ['computer_call_output.output.image_url']
+        row = dict(id='B', type='computer_call_output', call_id='c', status='completed')
+        page = dict(object='list', data=[row], first_id='B', last_id='B', has_more=True)
+        ids = ['A']
+        file = dict(file_id='a' * 128)
+        url = dict(image_url='data:image/png;base64,AQ==')
+        for selected, source in (([], {}), ([], file), (include, file), (include, url)):
+            row['output'] = dict(type='computer_screenshot', **source)
+            base, _ = client(get=Mock(return_value=response(page)))
+            self.assertEqual(read_response_input_page(base, 'resp_x', include=selected), page)
+        for selected, source in (([], url), ([], dict(file_id='a/b')), (include, {}),
+                                 (include, dict(file_id='a' * 129)), (include, dict(file, **url)),
+                                 (include, dict(image_url='AB==')), (include, dict(image_url=None))):
+            with self.subTest(selected=selected, source=source):
+                row['output'] = dict(type='computer_screenshot', **source)
+                get = Mock(return_value=response(page))
+                with self.assertRaisesRegex(ValueError, 'history'):
+                    read_conversation_item_page(client(get=get)[0], 'conv_x', processed_ids=ids,
+                                                include=selected)
+                get.assert_called_once()
+                self.assertEqual(ids, ['A'])
+
     def test_tool_media_is_visible_and_must_be_unambiguous(self):
         for kind in ('function_call_output', 'custom_tool_call_output'):
             image = dict(type='input_image', detail='original', image_url='data:image/png;base64,AQ==')

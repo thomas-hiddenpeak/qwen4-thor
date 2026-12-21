@@ -1833,6 +1833,10 @@ function historyMedia(part, mask, functionResult) {
     if (['file_data','file_url'].some(k => supplied(k) && typeof part[k] !== 'string')) return false;
   }
   if (image && mask && part.file_id == null) return part.image_url === null;
+  return historyMediaSource(part, fields, image);
+}
+
+function historyMediaSource(part, fields, image) {
   const selected = fields.filter(k => part[k] != null);
   if (selected.length !== 1) return false;
   const value = part[selected[0]];
@@ -1965,10 +1969,15 @@ function checkHistoryProjection(row, selected, conversation, rounded) {
     if (row.encrypted_content != null && (!selected.has('reasoning.encrypted_content') ||
         typeof row.encrypted_content !== 'string')) throw new TypeError('Unexpected history reasoning');
   } else if (kind === 'computer_call_output') {
+    // The item schema has checked the screenshot and its string fields.
+    // Projection removes a hidden URL entirely, but never hides a file ID.
     const output = row.output;
-    if (!record(output) || output.type !== 'computer_screenshot' ||
-        (Object.hasOwn(output, 'image_url') && (!selected.has('computer_call_output.output.image_url') ||
-         typeof output.image_url !== 'string'))) throw new TypeError('Unexpected history screenshot');
+    if (!selected.has('computer_call_output.output.image_url')) {
+      if (Object.hasOwn(output, 'image_url')) throw new TypeError('Unexpected history screenshot');
+      if (!Object.hasOwn(output, 'file_id')) return;
+    }
+    if (!historyMediaSource(output, ['image_url','file_id'], true))
+      throw new TypeError('Unexpected history screenshot');
   }
 
   // ProjectStoredItem masks message URLs only. Never parse application strings.

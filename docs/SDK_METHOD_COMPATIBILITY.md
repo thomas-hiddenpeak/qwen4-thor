@@ -832,7 +832,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-response-input-progress-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[同版源码助手](#查回动作工具声明和代理身份)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，`committed` 是本次读取已经处理完的 ID，首次传空列表。
 
@@ -898,7 +898,7 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 | `file_search_call.results`、`web_search_call.results` | 缺省或 `null` | 已有的文件命中或网页图片结果数组 |
 | `web_search_call.action.sources` | 移除 | 搜索动作已有的来源数组 |
 | `code_interpreter_call.outputs` | `null` | 输出数组或 `null` |
-| `computer_call_output.output.image_url` | 移除，保留文件 ID | 截图地址字符串，按文件引用时可以没有地址 |
+| `computer_call_output.output.image_url` | 删除地址字段，保留已有的文件 ID | `image_url` 与 `file_id` 恰有一项 |
 | `reasoning.encrypted_content` | 缺省或 `null` | 已有的密文字符串。该选择不改变压缩条目的同名字段 |
 | `message.output_text.logprobs` | 空数组，旧记录可能省略 | 文本概率数组 |
 | `message.input_image.image_url` | 原地址隐藏 | 详见[媒体规则](#历史分页中的媒体) |
@@ -911,12 +911,13 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 即使属性名叫 `type` 或 `image_width`，也按属性值核对。
 网页的来源项须有 `type: url` 和 `url`，图片结果须有 `image_url` 与 `source_website_url`。
 尺寸可省略或为 `null`，有值时两端要求可精确表达的安全整数。解释器的日志或图片分别须带 `logs` 或 `url`。
-通过这些检查仅说明可见数据符合字段约定。读取不会访问网址、校验文件来源或执行工具。
+通过这些检查仅说明可见数据符合字段约定。读取不会访问网址、取回文件内容或执行工具。
 字段不合约时沿用最后提交的游标和回执，不自动请求下一页或重放工具。[原生投影和 SDK 回归](evidence/serve-history-selectors-20261221/README.md)
 
 #### 查回动作、工具声明和代理身份
 
-用[同一提交的源码助手](evidence/serve-history-structured-20261221/helpers.json)检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
+取同一提交的 [Python](../tools/serve_responses/write_client.py) 或 [Node](../tools/serve_responses/write_client.mjs) 助手，检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
+复现本次截图验收时，按[助手摘要](evidence/serve-history-screenshots-20261222/helpers.json)的 `after` 核对文件。
 普通及 beta 输入页允许 MCP 错误为字符串。会话列表和单项中该字段可省略、为 `null` 或为合同中的错误对象。
 多代理输入页的消息、调用及返回条目中，若 `agent` 为对象，必须有字符串 `agent_name`。
 用[新版分页助手](evidence/serve-agent-page-arguments-20261222/README.md)读取时，
@@ -924,7 +925,11 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 调用与结果的 `call_id` 分别为 1 到 256 个 UTF-8 字节。两者可分在不同页。
 一页检查失败时保留上一次确认的位置，核对原件后按同一路径、选择器和游标重读。
 普通函数历史保留原始参数文本，读取成功不能据此执行工具。
-检查截图时仍遵守本次 `include`。读取成功不能证明用户已批准操作，处理前须核对原始动作、授权和结果。
+[截图来源](evidence/serve-history-screenshots-20261222/README.md)按每次读取的 `include` 检查，单项与分页相同。
+未选地址时允许仅有 `type: computer_screenshot`，不能将它直接作为新截图提交。选中时必须有一个来源，未用的字段应省略，显式 `null` 会被拒绝。
+文件 ID 限 1 至 128 个英文字母、数字、短横线或下划线。地址可为不带凭据的 HTTP(S)、非空 Base64 或带受支持图片类型的数据 URI。
+检查只读取可见字段，不取图。旧服务曾允许双来源。默认视图可能只剩文件 ID，无法证明原件只有一个来源。
+遇到冲突时保留游标并核对原始提交和授权，勿通过取消选择字段绕过检查或重新执行动作。
 
 助手按公开字段核对搜索工具的图片选项、位置与域名。位置文本最多 256 个 UTF-8 字节，国家代码须为两位大写字母。
 允许和排除的域名只用 ASCII 字母、数字、短横线和分隔点。每段 1 至 63 个字符，不能以短横线开头或结尾。总长最多 253 个字符，包含可选的最后一个点。

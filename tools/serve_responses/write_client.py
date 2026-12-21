@@ -1787,6 +1787,10 @@ def _history_media(part, mask, function_result):
             return False
     if image and mask and part.get('file_id') is None:
         return 'image_url' in part and part['image_url'] is None
+    return _history_media_source(part, fields, image)
+
+
+def _history_media_source(part, fields, image):
     selected = [key for key in fields if part.get(key) is not None]
     if len(selected) != 1 or not isinstance(value := part[selected[0]], str):
         return False
@@ -1822,10 +1826,15 @@ def _check_history_projection(row, selected, conversation):
         if value is not None and ('reasoning.encrypted_content' not in selected or not isinstance(value, str)):
             raise ValueError('Unexpected history reasoning')
     elif kind == 'computer_call_output':
-        output = row.get('output')
-        if (not isinstance(output, dict) or output.get('type') != 'computer_screenshot'
-                or 'image_url' in output and ('computer_call_output.output.image_url' not in selected
-                                               or not isinstance(output['image_url'], str))):
+        # The item schema has checked the screenshot and its string fields.
+        # Projection removes a hidden URL entirely, but never hides a file ID.
+        output = row['output']
+        if 'computer_call_output.output.image_url' not in selected:
+            if 'image_url' in output:
+                raise ValueError('Unexpected history screenshot')
+            if 'file_id' not in output:
+                return
+        if not _history_media_source(output, ('image_url', 'file_id'), True):
             raise ValueError('Unexpected history screenshot')
 
     # ProjectStoredItem masks message URLs only. Tool strings are opaque
