@@ -38279,6 +38279,26 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_stream_lookup": {
+          "level": 1,
+          "issue": 1143,
+          "evidence": "evidence/serve-project-stream-lookup-20261221/README.md",
+          "receipt": "evidence/serve-project-stream-lookup-20261221/change-validation.json",
+          "before": "evidence/serve-project-stream-lookup-20261221/before.json.gz",
+          "after": "evidence/serve-project-stream-lookup-20261221/after.json.gz",
+          "source_base": "5472bae3e5933d3c24764904a69510ce2110a284",
+          "sdk_versions": 6,
+          "sdk_pairs": 500,
+          "corrected": 180,
+          "unchanged": 320,
+          "known_id_reopens": 300,
+          "lookup_only_reopens": 180,
+          "immediate_proofs": 20,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "response_stream_errors": {
           "level": 1,
           "issue": 1141,

@@ -648,6 +648,7 @@ class RecordedResponses:
         self.interrupt = self.pending = self.cut = None
         self.call_status = self.answer_status = 200
         self.duplicate_at = None
+        self.stream_failure = None
 
     def structured(self, text='{"publication_revision": 792}'):
         schema = dict(type="object", properties=dict(publication_revision=dict(type="integer")),
@@ -706,15 +707,19 @@ class RecordedResponses:
             response = SimpleNamespace(status_code=self.answer_status, headers={"content-type": "text/event-stream"})
 
             def __iter__(stream):
-                if self.duplicate_at is not None:
+                if self.duplicate_at is not None or self.stream_failure is not None:
                     frames = ["data: " + json.dumps(event) + "\n\n" for event in self.events()]
-                    frames[self.duplicate_at] = frames[self.duplicate_at].replace(
-                        'data: {', 'data: {"sequence_number":-1,', 1)
+                    if self.stream_failure is not None:
+                        cut, wire = self.stream_failure
+                        frames = frames[:cut] + [wire]
+                    else:
+                        frames[self.duplicate_at] = frames[self.duplicate_at].replace(
+                            'data: {', 'data: {"sequence_number":-1,', 1)
                     return stream._decoder.iter_bytes(["".join(frames).encode()])
                 return iter(self.events()[:self.cut])
 
         events = Events()
-        if self.duplicate_at is not None:
+        if self.duplicate_at is not None or self.stream_failure is not None:
             def decode(chunks):
                 for chunk in chunks:
                     for frame in chunk.split(b"\n\n"):
@@ -1081,6 +1086,43 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-lookup"])
         self.assertEqual(self.api.requests[1][1], self.api.requests[2][1])
 
+    def test_legacy_service_error_reopens_only_the_original_answer(self):
+        diagnostic = dict(message="private note", code="lookup_refused")
+        wire = ('event: message\r\ndata: {"\\u0065rror":\r\ndata: ' +
+                json.dumps(diagnostic) + ', "response_id":"resp_untrusted"}\r\n\r\n')
+        for cut in (0, 5, 9):
+            with self.subTest(cut=cut):
+                self.root = self.root.with_name("nested-" + str(cut))
+                self.api.requests.clear()
+                self.read.reset_mock()
+                self.api.stream_failure = (cut, wire)
+                with self.assertRaises(lookup.responses.ResponseStreamError) as error:
+                    self.job().start(capabilities=self.caps)
+                exc = error.exception
+                self.assertEqual(lookup.release_lookup_error_code(exc), "lookup_remote")
+                self.assertEqual(exc.event["error"], diagnostic)
+                self.assertEqual(exc.code, "lookup_refused")
+                self.assertIsNone(exc.response_id)
+                self.assertFalse((self.root / "final").exists())
+                self.assertEqual((self.root / "answer-id").exists(), cut > 0)
+                self.api.stream_failure = None
+                self.assertEqual(self.resume()["response_id"], self.api.answer["id"])
+                self.read.assert_called_once()
+                self.assertEqual([r[0] for r in self.api.requests],
+                                 ["call-create", "answer-create", "answer-get" if cut else "answer-lookup"])
+                if not cut:
+                    self.assertEqual(self.api.requests[1][1], self.api.requests[2][1])
+
+    def test_damaged_nested_diagnostic_is_not_a_service_decision(self):
+        wire = 'data: {"error":{"message":"private note","code":true}}\n\n'
+        self.api.stream_failure = (5, wire)
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError) as error:
+            self.job().start(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(error.exception), "lookup_invalid")
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual(self.resume()["response_id"], self.api.answer["id"])
+        self.read.assert_called_once()
+
     def test_ambiguous_delta_recovers_only_by_confirmed_id(self):
         self.api.duplicate_at = 4
         with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
@@ -1261,7 +1303,8 @@ class ResponsesRecoveryTests(unittest.TestCase):
                     lookup.responses, _recovery_client=helper, _response_api=None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)
-        for missing in ("_message_phase", "_dispatch_answer", "_check_client_tool_echo"):
+        for missing in ("_message_phase", "_dispatch_answer", "_check_client_tool_echo",
+                        "_stream_diagnostic", "_RecoveryDecoder", "_RecoveryRecords"):
             with patch.object(lookup.responses, missing, None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)

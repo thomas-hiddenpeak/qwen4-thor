@@ -52,15 +52,9 @@ def _transfer(steps, step):
 
     responses._recovery_headers(wire, rid, "text/event-stream")
     records = responses._RecoveryRecords(rid)
-    done = False
     for chunk in _read_body():
         for frame in records.feed(chunk):
-            if done:
-                raise ValueError("event after SSE end marker")
-            data = b"\n".join(line[6:] for line in frame.split(b"\n") if line.startswith(b"data: "))
-            done = data == b"[DONE]"
-            if not done:
-                steps.send(json.loads(data))
+            steps.send(lookup._answer_event(frame))
     records.finish()
     return steps.send(lookup._END)
 
