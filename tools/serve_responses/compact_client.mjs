@@ -17,5 +17,5 @@ export async function compactWindow(client, request, options = {}) {
   const path = '/responses/compact' + (beta ? '?beta=true' : '');
   const send = {body:request, signal};
   if (multiAgent) send.headers = {'OpenAI-Beta':'responses_multi_agent=v1'};
-  return readCompactWindow(singleWriteClient(client).post(path, send));
+  return readCompactWindow(singleWriteClient(client).post(path, send), {multiAgent});
 }

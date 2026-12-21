@@ -245,6 +245,34 @@ function compactRequest(data, raw = JSON.stringify(data), status = 200, headers 
   return Object.assign(Promise.resolve(data), {asResponse:async () => wire});
 }
 
+test('compact agent items require the header selection and a matching result', async () => {
+  const value = compactResponse();
+  const [user,,,seal] = value.output;
+  const call = {id:'c', type:'multi_agent_call', action:'wait_agent', call_id:'w',
+    agent:{agent_name:'root'}, arguments:'{"target":"root/reader"}'};
+  const child = {id:'m', type:'message', role:'assistant', status:'completed',
+    agent:{agent_name:'root/reader'}, content:[{type:'output_text', text:'37', annotations:[]}]};
+  const result = {id:'r', type:'multi_agent_call_output', action:'wait_agent',
+    call_id:'w', output:[{type:'output_text', text:'37'}]};
+  value.output = [call, user, child, result, seal];
+  const options = {multiAgent:true};
+  assert.deepEqual(await readCompactWindow(compactRequest(value), options), value);
+  const saved = Response.json(value);
+  assert.deepEqual(await inspectCompactArchive(saved, options), value);
+  assert.equal(saved.bodyUsed, false);
+  await assert.rejects(inspectCompactArchive(saved), ResponseStreamProtocolError);
+  await assert.rejects(readCompactWindow(compactRequest(value)), ResponseStreamProtocolError);
+  for (const bad of [{multiAgent:1}, {multi_agent:true}, {beta:true}, null]) {
+    await assert.rejects(readCompactWindow(compactRequest(value), bad), TypeError);
+  }
+  for (const items of [[call], [result], [result,call], [call,{...result,action:'list_agents'}],
+    [call,result,{...result,id:'dup'}], [{...call,arguments:'[]'},result],
+    [{...child,role:'user'}], [call,{...result,status:'completed'}]]) {
+    await assert.rejects(readCompactWindow(compactRequest({...value,output:[...items,seal]}), options),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('compact input windows preserve the public form and reject malformed histories', async () => {
   const value = compactResponse();
   const original = structuredClone(value);

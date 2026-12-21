@@ -856,7 +856,7 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 如果历史含代理署名、`multi_agent_call` 或 `multi_agent_call_output`，压缩和接续都应使用
 [已修正的服务端](evidence/serve-compaction-agents-20261221/README.md)。rev794 上保留原上下文，
 仅换客户端无法修复服务端拒绝。使用原 ID 接续时仍需多代理头。用户插话若在代理调用与结果之间，
-整个回合会保留在独立窗口。使用下方示例前先确认[读取器支持情况](SDK_METHOD_COMPATIBILITY.md#代理历史压缩)。
+整个回合会保留在独立窗口。用[同版读取器](SDK_METHOD_COMPATIBILITY.md#代理历史压缩)按原顺序回填，不增删任何字段。
 在原生 `wait_agent` 回合中，子代理可以先于结果回复。保留子消息和同一调用的结果，
 不要把子消息当作结果或追加一条重复指令。
 
@@ -906,6 +906,11 @@ export async function checkBudget(client: OpenAI, model: string, input: object[]
 压缩和续答分别创建一次性副本，阻止 SDK 重试、跳转和 401 后的认证重发。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
 示例中的 `beta` 仅作用于压缩。读取器自身不发请求，无法阻止调用方已开启的认证重发。
+
+下例适用于普通历史。若待处理请求已经携带多代理头，改用
+`await readCompactWindow(pending, {multiAgent:true})`，后续请求也需保留同一多代理头。
+核对这类存档时用 `await inspectCompactArchive(savedResponse, {multiAgent:true})`。
+请从原请求记录确定选项，不根据返回内容切换模式重试。
 
 ```typescript
 import type OpenAI from 'openai';

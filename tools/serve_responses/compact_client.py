@@ -247,7 +247,7 @@ _results = {"function_call_output", "custom_tool_call_output"}
 _custom = {"custom_tool_call", "custom_tool_call_output"}
 _search = {"tool_search_call", "tool_search_output"}
 _client_calls = {"apply_patch_call", "shell_call"}
-_invocations = _functions | _client_calls | {"program"}
+_invocations = _functions | _client_calls | {"program", "multi_agent_call"}
 _bound_types = _invocations | {kind + "_output" for kind in _invocations}
 for _model in get_args(get_args(_history)[0]):
     _tag = get_args(_model.model_fields["type"].annotation)[0]
@@ -302,6 +302,41 @@ if "local_shell_call_output" not in _window:
     _window["local_shell_call_output"] = LocalShellOutput
 
 
+class CompactAgent(BaseModel):
+    model_config = {"extra": "forbid"}
+    agent_name: str
+
+
+class _CompactAction(BaseModel):
+    model_config = {"extra": "forbid"}
+    id: str
+    call_id: str
+    action: Literal["spawn_agent", "interrupt_agent", "list_agents",
+                    "send_message", "followup_task", "wait_agent"]
+    agent: CompactAgent | None = None
+
+
+class CompactAgentCall(_CompactAction):
+    type: Literal["multi_agent_call"]
+    arguments: str
+
+
+class CompactAgentText(BaseModel):
+    model_config = {"extra": "forbid"}
+    type: Literal["output_text"]
+    text: str
+    annotations: list[dict] = Field(default_factory=list)
+
+
+class CompactAgentResult(_CompactAction):
+    type: Literal["multi_agent_call_output"]
+    output: list[CompactAgentText]
+
+
+_window["multi_agent_call"] = CompactAgentCall
+_window["multi_agent_call_output"] = CompactAgentResult
+_window["message"] = create_model(
+    "CompactOutputMessage", __base__=_window["message"], agent=(CompactAgent | None, None))
 _WindowItem = Annotated[Union[tuple(_window.values())], Field(discriminator="type")]
 
 
@@ -376,8 +411,8 @@ class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
     @field_validator("output")
     @classmethod
     def _call_spans(cls, items):
-        # Unresolved calls are valid. Each returned result must follow its
-        # matching call exactly once, including in interleaved parallel spans.
+        # Client calls can remain pending. Hosted agent results must follow
+        # their calls exactly once, including in interleaved parallel spans.
         calls = {}
         identities, active = set(), set()
         seen = _check_discovery(items)
@@ -413,10 +448,14 @@ class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
                 call, owner = calls.pop(item.call_id, (None, None))
                 if call is None or kind != call.type + "_output" or owner != parent:
                     raise ValueError("Mismatched or repeated compact tool result")
+                if kind == "multi_agent_call_output" and item.action != call.action:
+                    raise ValueError("Mismatched compact agent action")
                 if kind == "program_output":
                     active.remove(item.call_id)
                 if kind in _results and parent is None:
                     _check_selector(item, call)
+        if any(item.type == "multi_agent_call" for item, _ in calls.values()):
+            raise ValueError("Missing compact agent result")
         return items
 
 
@@ -495,7 +534,7 @@ def _compact_count(value):
     return type(value) is int and 0 <= value < 1 << 53
 
 
-def _compact_item(item, reader):
+def _compact_item(item, reader, multi_agent):
     kind = item["type"]
     if "created_by" in item or (kind != "compaction" and item.get("encrypted_content") is not None):
         raise ValueError("Unexpected stored compact field")
@@ -513,7 +552,12 @@ def _compact_item(item, reader):
         view = dict(item, error=json.loads(item["error"]))
     # The shared graph also checks token scores, bytes, and MCP approvals.
     # Unlike stored read projections, compact windows retain unmasked media.
-    if not reader._write_reference(view, {"message.input_image.image_url"}):
+    if kind in ("multi_agent_call", "multi_agent_call_output") or (kind == "message" and "agent" in item):
+        if multi_agent is not True or not reader._conversation_shape(item, reader._COMPACT_AGENT_SHAPES[kind]):
+            raise ValueError("Invalid compact agent item")
+        if kind == "multi_agent_call":
+            reader._json_object(item["arguments"], None, "compact agent arguments", exact=False)
+    elif not reader._write_reference(view, {"message.input_image.image_url"}):
         raise ValueError("Invalid compact history item")
     if kind == "shell_call_output" and any("created_by" in row for row in item["output"]):
         raise ValueError("Unexpected stored shell result field")
@@ -522,14 +566,14 @@ def _compact_item(item, reader):
     if kind in _functions and (not reader._tool_name(item["name"])
                                or "namespace" in item and not reader._tool_name(item["namespace"])):
         raise ValueError("Invalid compact operation name")
-    if kind == "message" and item["role"] == "assistant":
+    if kind == "multi_agent_call_output" or (kind == "message" and item["role"] == "assistant"):
         messages = reader._Messages(False)
-        for part in item["content"]:
+        for part in item["content" if kind == "message" else "output"]:
             for ref in part.get("annotations") or ():
                 messages._annotation(ref, None, len(part.get("text", "")))
 
 
-def _compact_prefix(items):
+def _compact_prefix(items, multi_agent=False):
     if not isinstance(items, list) or not 1 <= len(items) <= 4096:
         raise ValueError("Invalid compact window size")
     reader, _ = _compact_helpers()
@@ -540,7 +584,7 @@ def _compact_prefix(items):
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", item["id"])):
             raise ValueError("Invalid compact item")
         kind, identifier = item["type"], item["id"]
-        _compact_item(item, reader)
+        _compact_item(item, reader, multi_agent)
         if (kind == "compaction") != (index == len(items) - 1):
             raise ValueError("Expected a single terminal compact marker")
         if kind == "compaction":
@@ -576,7 +620,7 @@ def _compact_prefix(items):
             pending.remove(call)
 
 
-def _compact_reply(response):
+def _compact_reply(response, multi_agent=False):
     _, writer = _compact_helpers()
     try:
         data = _wire_values(writer._read_object(response))
@@ -591,7 +635,7 @@ def _compact_reply(response):
             {"context_compression": "enabled"}, {"context_compression": "disabled"}):
         raise ValueError("Invalid compact image policy")
     _compact_usage(data.get("usage"))
-    _compact_prefix(data.get("output"))
+    _compact_prefix(data.get("output"), multi_agent)
     window = CompactWindow.model_validate(data, strict=True)
     if not _same_values(data, window.to_dict()):
         raise ValueError("Compact window changed during decoding")
@@ -601,13 +645,13 @@ def _compact_reply(response):
 def compact_window(client, request: dict, *, beta: bool = False,
                    multi_agent: bool = False) -> CompactWindow:
     """Submit one compact request and check its raw reply. Never submit a continuation."""
-    return _compact_reply(_compact_request(client, request, beta, multi_agent))
+    return _compact_reply(_compact_request(client, request, beta, multi_agent), multi_agent)
 
 
 async def compact_window_async(client, request: dict, *, beta: bool = False,
                                multi_agent: bool = False) -> CompactWindow:
     """Asynchronous counterpart of compact_window for AsyncOpenAI."""
-    return _compact_reply(await _compact_request(client, request, beta, multi_agent))
+    return _compact_reply(await _compact_request(client, request, beta, multi_agent), multi_agent)
 
 
 _arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent

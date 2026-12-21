@@ -348,13 +348,27 @@ type CompactWebAction =
   | { type: 'open_page'; url?: string | null }
   | { type: 'find_in_page'; pattern: string; url: string };
 type CompactCall = { call_id: string; caller?: Caller | null };
+type CompactAgent = { agent_name: string };
+type CompactAgentAction = {
+  action: 'spawn_agent' | 'interrupt_agent' | 'list_agents' | 'send_message' | 'followup_task' | 'wait_agent';
+  agent?: CompactAgent | null;
+  call_id: string;
+};
+type CompactAgentAnnotation =
+  | { type: 'file_citation'; file_id: string; filename: string; index: number }
+  | { type: 'url_citation'; start_index: number; end_index: number; title: string; url: string }
+  | { type: 'container_file_citation'; container_id: string; file_id: string; filename: string;
+      start_index: number; end_index: number };
 
 /** Retained inputs and generated items in original order, with the SDK's existing program shapes. */
 type RetainedItem<CustomStatus extends CompactState> = { id: string } & (
   | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null;
       content: CompactInputPart[] }
   | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
-      content: CompactInputPart[] | CompactOutputPart[] }
+      agent?: CompactAgent | null; content: CompactInputPart[] | CompactOutputPart[] }
+  | (CompactAgentAction & { type: 'multi_agent_call'; arguments: string })
+  | (CompactAgentAction & { type: 'multi_agent_call_output';
+      output: { type: 'output_text'; text: string; annotations?: CompactAgentAnnotation[] }[] })
   | (CompactCall & { type: 'function_call'; status: CompactState; name: string; arguments: string; namespace?: string })
   | (CompactCall & { type: 'custom_tool_call'; status?: CustomStatus; name: string; input: string; namespace?: string })
   | (CompactCall & { type: 'function_call_output'; status: CompactState; output: string | CompactInputPart[] })
@@ -392,13 +406,14 @@ export interface CompactWindow {
 /** Pass the pending SDK request directly so HTTP status, headers and body can be checked. */
 export function readCompactWindow(
   request: PromiseLike<unknown> & { asResponse(): PromiseLike<unknown> },
+  options?: { multiAgent?: boolean },
 ): Promise<CompactWindow>;
 
 /** A saved HTTP reply may contain internal tool state. Do not submit it as input. */
 export type CompactArchive = Readonly<Omit<CompactWindow, 'output'> & {
   output: readonly RetainedItem<CompactState>[];
 }>;
-export function inspectCompactArchive(response: Response): Promise<CompactArchive>;
+export function inspectCompactArchive(response: Response, options?: { multiAgent?: boolean }): Promise<CompactArchive>;
 
 interface StoredWriteClient {
   post(path: string, options: {

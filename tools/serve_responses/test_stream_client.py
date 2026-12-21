@@ -277,8 +277,11 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _CONVERSATION_NODES, _OUTPUT_SHAPES
         defs = json.loads(receipt_shapes.SCHEMA.read_bytes())['$defs']
         from tools.serve_responses.stream_client import _APPEND_MESSAGE_SHAPE, _LEGACY_RECEIPT_MESSAGE
-        from tools.serve_responses.stream_client import _FUNCTION_RESULT_SHAPE
-        roots, output, message, legacy, function_result, nodes = receipt_shapes.graph(defs)
+        from tools.serve_responses.stream_client import _COMPACT_AGENT_SHAPES, _FUNCTION_RESULT_SHAPE
+        roots, output, message, legacy, function_result, agents, nodes = receipt_shapes.graph(defs)
+        self.assertEqual(agents, _COMPACT_AGENT_SHAPES)
+        self.assertEqual(set(agents), {'message', 'multi_agent_call', 'multi_agent_call_output'})
+        self.assertFalse((agents.keys() - {'message'}) & (roots.keys() | output.keys()))
         self.assertEqual(function_result, _FUNCTION_RESULT_SHAPE)
         self.assertEqual(legacy, _LEGACY_RECEIPT_MESSAGE)
         self.assertEqual(message, _APPEND_MESSAGE_SHAPE)

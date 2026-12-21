@@ -79834,6 +79834,98 @@
         }
       ]
     },
+    "compact_agent_item": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/agent_input_call"
+            },
+            {
+              "$ref": "#/$defs/agent_input_result"
+            },
+            {
+              "$ref": "#/$defs/agent_submitted_message"
+            }
+          ]
+        },
+        {
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+            }
+          }
+        }
+      ]
+    },
+    "agent_compacted_response": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "$ref": "#/$defs/54"
+        },
+        "id": {
+          "$ref": "#/$defs/3"
+        },
+        "object": {
+          "$ref": "#/$defs/1157"
+        },
+        "output": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/compact_window_item"
+                  },
+                  {
+                    "$ref": "#/$defs/compact_agent_item"
+                  }
+                ]
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "message"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "id",
+                    "status"
+                  ]
+                }
+              }
+            ],
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "usage": {
+          "$ref": "#/$defs/960"
+        },
+        "image": {
+          "$ref": "#/$defs/resolved_image_options"
+        }
+      },
+      "required": [
+        "created_at",
+        "id",
+        "object",
+        "output",
+        "usage"
+      ],
+      "additionalProperties": false
+    },
     "agent_response": {
       "type": "object",
       "properties": {

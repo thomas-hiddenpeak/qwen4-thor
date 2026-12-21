@@ -1147,6 +1147,17 @@ def schema(graph):
         if name == 'response_create':
             body['properties']['multi_agent'] = nullable(ref('agent_configuration'))
         definitions['agent_history_'+name] = body
+    # A sealed prefix preserves the submitted shape, including omitted
+    # logprobs. An identified retained call is never a new output action.
+    agent_window = copy.deepcopy(root('compacted_response'))
+    retained = agent_window['properties']['output']['items']['allOf']
+    agent_items = dict(anyOf=[ref('agent_input_call'), ref('agent_input_result'),
+                              ref('agent_submitted_message')])
+    definitions['compact_agent_item'] = dict(allOf=[agent_items, dict(
+        required=['id'], properties=dict(id=dict(
+            type='string', pattern=r'^[A-Za-z0-9_-]{1,128}(?![\s\S])')))])
+    retained[0] = dict(anyOf=[retained[0], ref('compact_agent_item')])
+    definitions['agent_compacted_response'] = agent_window
     selected_response = copy.deepcopy(root('response'))
     selected_items = dict(anyOf=[ref('output_item'), ref('agent_output_call'),
                                  ref('agent_output_result'), ref('agent_output_message')])
@@ -1607,6 +1618,12 @@ def add_openapi(paths, response, error):
             media['schema'] = dict(anyOf=[media['schema'], external('agent_history_'+body)])
             media['x-q4t-selector-schemas'] = {
                 'default': external(body), 'responses_multi_agent=v1': external('agent_history_'+body)}
+        if result == 'compacted_response':
+            output_media = success['content']['application/json']
+            output_media['schema'] = external('agent_compacted_response')
+            output_media['x-q4t-selector-schemas'] = {
+                'default': external(result),
+                'responses_multi_agent=v1': external('agent_compacted_response')}
         if result == 'input_items_list':
             success['content']['application/json']['schema'] = external('agent_history_'+result)
         if result == 'response':

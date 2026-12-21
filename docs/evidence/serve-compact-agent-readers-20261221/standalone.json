@@ -1,0 +1,62 @@
+{
+  "node-6.34.0": {
+    "old": {
+      "version": "6.34.0",
+      "count": 4,
+      "values": {
+        "native/true/read": false,
+        "native/true/archive": false,
+        "native/false/read": false,
+        "native/false/archive": false,
+        "wait/true/read": false,
+        "wait/true/archive": false,
+        "wait/false/read": false,
+        "wait/false/archive": false
+      }
+    },
+    "new": {
+      "version": "6.34.0",
+      "count": 4,
+      "values": {
+        "native/true/read": true,
+        "native/true/archive": true,
+        "native/false/read": false,
+        "native/false/archive": false,
+        "wait/true/read": true,
+        "wait/true/archive": true,
+        "wait/false/read": false,
+        "wait/false/archive": false
+      }
+    }
+  },
+  "node-7.47.0": {
+    "old": {
+      "version": "7.47.0",
+      "count": 4,
+      "values": {
+        "native/true/read": false,
+        "native/true/archive": false,
+        "native/false/read": false,
+        "native/false/archive": false,
+        "wait/true/read": false,
+        "wait/true/archive": false,
+        "wait/false/read": false,
+        "wait/false/archive": false
+      }
+    },
+    "new": {
+      "version": "7.47.0",
+      "count": 4,
+      "values": {
+        "native/true/read": true,
+        "native/true/archive": true,
+        "native/false/read": false,
+        "native/false/archive": false,
+        "wait/true/read": true,
+        "wait/true/archive": true,
+        "wait/false/read": false,
+        "wait/false/archive": false
+      }
+    }
+  }
+}
