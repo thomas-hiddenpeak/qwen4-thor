@@ -153,6 +153,20 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(post.await_count, 6)
         self.assertIn('image_url', shot)
 
+    def test_append_coordinates_must_survive_sdk_decoding(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        row = dict(type='computer_call', actions=[dict(type='drag', path=[dict(x=1, y=0)])])
+        for token in ('1.0', '1e0', '1.00000000000000001'):
+            text = json.dumps(dict(data=[row])).replace('"x": 1', '"x": ' + token)
+            wire = SimpleNamespace(status_code=200, content=text.encode(),
+                                   headers={'content-type':'application/json'})
+            raw = SimpleNamespace(http_response=wire, parse=lambda:json.loads(text))
+            if token == '1.00000000000000001':
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _checked_recovery_json(raw, None, write_receipt=True)
+            else:
+                self.assertEqual(_checked_recovery_json(raw, None, write_receipt=True)['data'], [row])
+
     def test_appended_actions_match_retained_public_items(self):
         from unittest.mock import Mock
         rows = [

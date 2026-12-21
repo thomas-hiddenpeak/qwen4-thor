@@ -88,6 +88,11 @@ if __name__ == '__main__':
         raise SystemExit('Enable Python assertions')
     tests = FIXTURES['fixtures']()
     pins = receipts()
+    coords = runpy.run_path(str(HERE/'coordinates.py'))
+    assert json.loads((HERE/'first.json').read_bytes())['final_archive_sha256'] == 'd4a002ffcf35cb7655c260c2f4b48c51ceed6a295e06ca0791b703d796da40c0'
+    for phase in ('first', 'final'):
+        coords['verify'](json.loads(gzip.decompress((HERE/(phase + '-coordinates.json.gz')).read_bytes())),
+                         phase == 'first')
     path = HERE/'observed.json.gz'
     if len(sys.argv) > 1:
         observed = collect(Path(sys.argv[1]), Path(sys.argv[2]), tests, pins)

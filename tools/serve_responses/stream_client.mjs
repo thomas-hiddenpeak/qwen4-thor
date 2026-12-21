@@ -6144,6 +6144,11 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
   function declaration(row) {
     if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
     if (row?.type === 'tool_search_call') field(row, 'arguments');
+    if (writeReceipt && row?.type === 'computer_call') {
+      // Check both scalar coordinates and nested drag paths before matching.
+      field(row, 'action');
+      field(row, 'actions');
+    }
   }
   function results(row) {
     declaration(row);
@@ -7769,7 +7774,7 @@ function writeReference(item, includes) {
 }
 
 function sameWriteItem(item, expected) {
-  if (searchTypes.includes(item.type) || ['additional_tools','mcp_list_tools'].includes(item.type)) {
+  if (searchTypes.includes(item.type) || ['additional_tools','mcp_list_tools','computer_call'].includes(item.type)) {
     return sameDeclaration(item, expected);
   }
   return isDeepStrictEqual(item, expected);

@@ -520,6 +520,21 @@ test('screenshot append binds the saved action and original source', async () =>
   assert.ok(shot.image_url);
 });
 
+test('append coordinates compare numeric zero but reject lost precision', async () => {
+  const original = {id:'origin', type:'computer_call', status:'completed', call_id:'c',
+    pending_safety_checks:[], actions:[{type:'drag', path:[{x:1, y:-0}]}]};
+  const page = {object:'list', first_id:original.id, last_id:original.id, data:[original], has_more:false};
+  function lookup(token) {
+    const raw = JSON.stringify(page).replace('"x":1', '"x":' + token);
+    const post = () => compactRequest(JSON.parse(raw), raw);
+    return recoverStoredWrite({post}, writePath, {items:[{id:original.id}]},
+      {...writeOptions(), storedToolItems:[original]});
+  }
+  for (const token of ['1.0','1e0']) assert.equal((await lookup(token)).data[0].id, original.id);
+  for (const token of ['1.00000000000000001','true'])
+    await assert.rejects(lookup(token), ResponseStreamProtocolError);
+});
+
 test('locally saved messages survive an async update and bind the original order', async () => {
   const item = {id:'a', type:'message', role:'user', status:'completed', content:[{type:'input_text', text:'same'}]};
   const other = {...item, id:'b'};

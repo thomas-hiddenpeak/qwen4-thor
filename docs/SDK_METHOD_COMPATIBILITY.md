@@ -1364,12 +1364,13 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 
 ### 会话追加查回与原结果
 
-**计算机动作和截图**　[独立包 `d4a002ffcf35`](evidence/serve-screenshot-write-receipts-20261222/README.md) 和同版源码可用下方的工具原件选项查回两类记录。
+**计算机动作和截图**　[独立包 `7e8b183700cb`](evidence/serve-screenshot-write-receipts-20261222/README.md) 和同版源码可用下方的工具原件选项查回两类记录。
 使用同一租户已独立确认的会话条目。动作与截图各有自己的条目 ID，可以只传一项。要同时核对两项时都应保留。
 
 - 显式追加截图时，原请求必须有一个合法文件 ID 或图片来源。默认隐藏地址时，仍会先检查原请求。
 - 按 ID 引用时，调用方留存的完整地址可以用于原本隐藏地址的查回。比对时按原目标的 `include` 隐藏，不把原件加到请求里。原目标选中了地址、留存的截图却只剩类型时，查回前即停止，先找回当时的原件。
 - 只有条目 ID 时，只能检查可见内容。即使有完整原件，默认回包也无法证明隐藏的网址与原文相同。查回旧记录不授予工具执行权限。保留原键和回执，勿为补看地址改写查回路径。
+- 使用官方 SDK 保留的原始响应进行数值检查。只返回已解析对象的自定义传输无法发现被舍入的动作坐标。
 
 **按 ID 追加并保留了原件**　[消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)支持 Python 的
 `stored_message_items` 和 Node 的 `storedMessageItems`。向下方的查回函数传入同一租户此前可信读取的完整公开消息列表。

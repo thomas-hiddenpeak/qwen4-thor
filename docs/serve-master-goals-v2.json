@@ -43053,7 +43053,7 @@
       "issue": 1235,
       "scope": "Bind computer call and screenshot originals to the stored conversation append. Six SDKs and 2740 reads or local stops per archive. 16 keyed native append pairs. No server deployment.",
       "evidence": "evidence/serve-screenshot-write-receipts-20261222/change-validation.json",
-      "standalone": "d4a002ffcf35cb7655c260c2f4b48c51ceed6a295e06ca0791b703d796da40c0",
+      "standalone": "7e8b183700cb242a93405ebc5ee1c91d05aab2dd8905c1288d17baefb7c0c320",
       "installed": false
     },
     "responses_replay_operation_check": {
@@ -43466,7 +43466,7 @@
       "prior_reader_delivery": "evidence/serve-replay-operation-20261222/README.md",
       "prior_sha256": "a63a965ba27db143882a2e01e03fc6225443438a89393d9ee97abf851d2d3768",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "d4a002ffcf35cb7655c260c2f4b48c51ceed6a295e06ca0791b703d796da40c0",
+      "sha256": "7e8b183700cb242a93405ebc5ee1c91d05aab2dd8905c1288d17baefb7c0c320",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

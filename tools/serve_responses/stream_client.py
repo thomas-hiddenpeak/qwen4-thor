@@ -348,6 +348,10 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
                 inspect(row.get('tools'))
             elif row.get('type') == 'tool_search_call':
                 inspect(row.get('arguments'))
+            elif write_receipt and row.get('type') == 'computer_call':
+                # A rounded coordinate can falsely match a saved action.
+                inspect(row.get('action'))
+                inspect(row.get('actions'))
 
     try:
         if isinstance(resource, dict):
@@ -8760,7 +8764,7 @@ def _stored_tool_json(value):
     return value is None or type(value) in (bool, int) or (type(value) is float and math.isfinite(value))
 
 
-def _stored_tool_item(item, includes):
+def _stored_tool_item(item, includes=()):
     """Require a public conversation entry, including any resolved target."""
     discovery = (*_SEARCH_TYPES, 'additional_tools')
     if (not isinstance(item, dict) or item.get('type') not in (*_WRITE_TOOLS, *discovery)

@@ -92,7 +92,7 @@
 
 **MCP 审批回显**　[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)拒绝和原件或执行回执矛盾的附加决定。回退至 `ec14a54ee34e` 须手工检查条目、提案、决定与理由。rev794 继续分轮提交。
 
-**会话追加**　[独立包 `d4a002ffcf35`](evidence/serve-screenshot-write-receipts-20261222/README.md) 可核对 17 类工具原件。回退至 `a63a965ba27d` 或用设备随包版时，应用另核对计算机动作、确认项、截图原件及投影。
+**会话追加**　[独立包 `7e8b183700cb`](evidence/serve-screenshot-write-receipts-20261222/README.md) 可核对 17 类工具原件。回退至 `a63a965ba27d` 或用设备随包版时，应用另核对计算机动作、确认项、截图原件及投影。
 
 **重放终态**　[独立包 `a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) 在 GET 前核对原终态的任务标签、后台和存储标志。
 退回 [`cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) 时需手工核对这三项。该版已核对完成时间、用量明细和执行设置。
