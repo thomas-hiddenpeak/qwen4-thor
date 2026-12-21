@@ -42,7 +42,7 @@
     "docs/evidence/serve-tool-result-builder-20261221/client.py": "07fda4c821bc4a744d2d78e893c0e7ec075034ed41c0ceea09a3104f546f322b",
     "docs/evidence/serve-tool-result-builder-20261221/observed.json.gz": "5b327f2831a839a20d80a366964653f34a0a10a3265fb59eea5c2b186a061872",
     "docs/evidence/serve-tool-video-20261220/device.json.gz": "16d06d611d037f47f0475db68d613c8dbbb1b99f5a5ce83bf407cfd8a1de23f9",
-    "docs/log/2026-12-22.md": "a2452ab117aa025b654b44a6d371093d501ed0cc25a5da48a5d259f01c5cb0c0",
+    "docs/log/2026-12-22.md": "8dbaac34b0d81f425aa6ca6dd0e20a1bd38975641183b4cec8f81596046d0deb",
     "docs/serve-master-goals-v2.json": "8fc6e3781551c8b8daac54be479099311431240ca142bb0d0a32b75d8fce35a4",
     "include/q4t/server/local_shell_history.h": "89915117a34c35dd4290c2f8f004c2e779f4205ea6d50a0ad7b0528f24965762",
     "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
