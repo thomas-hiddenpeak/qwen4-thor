@@ -4537,6 +4537,109 @@ test('the default reader rejects an untagged event before success', async () => 
     error instanceof ResponseStreamProtocolError && error.response_id === response.id);
 });
 
+test('history and resolved references bind the client tool result before delivery', () => {
+  const call = {id:'f',type:'function_call',name:'lookup',call_id:'new',arguments:'{}'};
+  const prior = {...call,id:'old_fn',call_id:'prior'};
+  const row = {type:'function_call_output',id:'done',call_id:'prior',status:'completed',output:'42'};
+  const base = {object:'response',id:'r',status:'completed',output:[row,call]};
+  const body = {input:'question',tools:[{type:'function',name:'lookup'}]};
+  const next = {type:'function_call_output',call_id:'new',output:'43'};
+  const follow = {previous_response_id:'r',input:[next]};
+  const ref = {...body,input:[{type:'item_reference',id:'old_fn'}]};
+  const stored = {...body,previous_response_id:'p'};
+  const patch = {type:'apply_patch_call',id:'edit',call_id:'prior',status:'completed',
+    operation:{type:'create_file',path:'a',diff:'text'}};
+  const done = {type:'apply_patch_call_output',id:'reply',call_id:'prior',status:'failed',output:null};
+  const opaque = {type:'item_reference',id:'i'};
+  for (const [request,toolHistory,ok] of [
+    [body,undefined,false], [{...body,input:[prior]},undefined,true],
+    [{...body,input:[patch,done,opaque]},undefined,false],
+    [{...body,input:[opaque,done]},undefined,false],
+    [{...body,input:[patch,opaque]},undefined,false],
+    [{...body,input:[prior,opaque,done]},undefined,false],
+    [{...body,input:[{...prior,id:'q',call_id:'unknown'}]},undefined,false],
+    [stored,undefined,true],
+    [stored,{inherited:{previous_response_id:'p',items:[prior]}},true],
+    [stored,{inherited:{previous_response_id:'p',items:[]}},false],
+    [ref,undefined,true], [ref,{referenced_items:[prior]},true],
+    [ref,{referenced_items:[{...prior,call_id:'unknown'}]},false],
+  ]) {
+    const opts = {request,responseId:'r',toolHistory};
+    const response = request === stored ? {...base,previous_response_id:'p'} : base;
+    const values = new Map([['new','43']]);
+    if (ok) assert.deepEqual(responseClientCalls(response,opts),[call]);
+    else assert.throws(() => responseClientCalls(response,opts),/historical tool result/);
+    for (const [run,expected] of [[() => responseToolOutputs(response,values,opts),[next]],
+      [() => verifiedResponseToolSubmission(response,values,follow,opts),follow]]) {
+      if (!toolHistory && [ref,stored].includes(request)) assert.throws(run,/original tool declaration/);
+      else if (ok) assert.deepEqual(run(),expected);
+      else assert.throws(run,/historical tool result/);
+    }
+  }
+});
+
+test('capture the previous tool owner before reading events or structured text', async () => {
+  const prior = {type:'function_call',id:'prev_fn',call_id:'before',name:'read',arguments:'{}'};
+  const row = {type:'function_call_output',id:'done',call_id:'after',output:'1',status:'completed'};
+  const message = {type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'{}'}]};
+  const response = {object:'response',id:'r',status:'completed',output:[row,message]};
+  const request = {input:[prior],text:{format:{type:'json_object'}}};
+  assert.throws(() => responseStructuredText(response,{request}),/historical tool result/);
+  async function* events() {
+    prior.call_id = 'after';
+    yield {type:'response.completed',response,sequence_number:3};
+  }
+  const cursor = new ResponseStreamCursor('r',2);
+  await assert.rejects(readResponseTerminal(events(),{request,cursor}),/historical tool result/);
+  assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+  assert.equal(responseStructuredText(response,{request}),'{}');
+});
+
+test('freeze a visible historical result before a typed answer or dispatch', async () => {
+  const prior = {type:'function_call',id:'old',call_id:'prev',name:'read',arguments:'{}'};
+  const parts = [{type:'input_text',text:'record'},{type:'input_image',detail:'low',file_id:'f'}];
+  const row = {type:'function_call_output',id:'out',call_id:'prev',output:parts,status:'completed'};
+  const request = {input:[prior,structuredClone(row)],text:{format:{type:'json_object'}}};
+  const message = {type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'{}'}]};
+  const resource = {object:'response',id:'r',status:'completed',output:[row,message]};
+  const projected = {...row};
+  delete projected.call_id;
+  for (const result of [row,projected]) {
+    const response = {...resource,output:[result,message]};
+    assert.equal(responseStructuredText(response,{request}),'{}');
+    for (const change of [{output:[...parts].reverse()},{status:'incomplete'},{output:'record'},
+        {name:'wrong'},{namespace:'wrong'},{caller:{type:'program',caller_id:'p'}}]) {
+      const bad = {...response,output:[{...result,...change},message]};
+      assert.throws(() => responseStructuredText(bad,{request}),/historical tool result/);
+      const cursor = new ResponseStreamCursor('r',2);
+      const event = {type:'response.completed',response:bad,sequence_number:3};
+      await assert.rejects(readResponseTerminal([event],{request,cursor}),/historical tool result/);
+      assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+    }
+  }
+  const duplicate = {...row,id:'another'};
+  for (const pair of [[projected,duplicate],[duplicate,projected]]) {
+    const bad = {...resource,output:[...pair,message]};
+    assert.throws(() => responseStructuredText(bad,{request}),ResponseStreamProtocolError);
+  }
+  const hidden = {...request,input:[prior,row,duplicate]};
+  assert.throws(() => responseStructuredText({...resource,output:[projected,message]},
+    {request:hidden}),ResponseStreamProtocolError);
+  for (const change of [{id:'other'},{call_id:'unknown'}]) {
+    const bad = {...resource,output:[{...row,...change},message]};
+    const partial = {...request,input:[{type:'item_reference',id:'i'},row]};
+    assert.throws(() => responseStructuredText(bad,{request:partial}),/historical tool result/);
+  }
+  async function* events() {
+    request.input[1].output[0].text = 'record';
+    yield {type:'response.completed',response:resource,sequence_number:3};
+  }
+  request.input[1].output[0].text = 'original';
+  const cursor = new ResponseStreamCursor('r',2);
+  await assert.rejects(readResponseTerminal(events(),{request,cursor}),/historical tool result/);
+  assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+});
+
 test('output tags and client receipts are checked before delivery', () => {
   const { response, request } = structuredFixture('{"n":7}');
   const { call } = callFixture();
