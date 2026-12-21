@@ -312,7 +312,7 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 当前设备的长稳入口
 
-rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。12 月 22 日 01:03 复核 19 项保护记录后实测约 12.23 GiB，交接和原版检查均通过。余量会变化，[登记时的记录](evidence/serve-combined-delivery-20261217/issued.json)不能代替启动前[实测](#长稳空间检查)。
+rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。12 月 22 日 03:24 交接检查实测约 12.16 GiB。原版检查于 01:03 通过。余量会变化，[登记时的记录](evidence/serve-combined-delivery-20261217/issued.json)不能代替启动前[实测](#长稳空间检查)。
 
 ### 按需还原旧实验
 
@@ -325,6 +325,7 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
   set -eu
   root=.q4t-work/disk-cleanup-20261221-closed-test-executables
   index="$root/restore-roots-20261222.txt"
+  printf '%s  %s\n' 8677d9a6e70fbf6dbda503a755aa667a9a4a8a88668ed8c1c86cea516a49b04e "$root/restore-volumes-20261222-02.json" | sha256sum --check --status -
   test "$(wc -l < "$index")" -eq 4
   while IFS= read -r arc; do
     printf '%s  %s\n' a3ae9ca2a1e7cf72edfcaceb41edcda43a78f3aaa226b5db02f42098cdf2e8d9 "$arc/restore.py" | sha256sum --check --status -
@@ -335,14 +336,16 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 ```
 
 12 月 22 日逐件试还原的范围如下。各处的 `RESTORE.txt` 保留独立操作入口。
-本机索引旁的 `restore-volumes-20261222.json` 保存每卷的归档与清单摘要。
+四处共 21 卷，659 件。索引旁的 `restore-volumes-20261222-02.json` 保存每卷的归档与清单摘要。
+`restore-volumes-20261222.json` 只覆盖前 20 卷，留作历史核对。
+上面的命令核对新版索引及脚本后列出原路径。还原前需按下文对目标卷执行 `check`。
 
 | 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
 |---|---|---:|---:|---:|---:|
 | 登记 | `disk-cleanup-20261221-closed-test-executables` | 17 | 330 | 0 | 0 |
 | 开发 | `closed-build-1179` | 1 | 2 | 140 | 3 |
 | 开发 | `closed-build-1211` | 1 | 9 | 147 | 3 |
-| 开发 | `finished-serve-test-programs-20261222` | 1 | 14 | 0 | 0 |
+| 开发 | `finished-serve-test-programs-20261222` | 2 | 25 | 0 | 0 |
 
 仅在需要重跑某个实验时操作。把以下两个占位值改成上面同一组的脚本目录和文件绝对路径，
 沿用原账号、Python 3.12 与系统 zstd。`check` 会逐件临时还原目标所在的整卷，
