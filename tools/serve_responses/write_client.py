@@ -1791,17 +1791,20 @@ def _check_history_projection(row, selected, conversation):
     kind = row['type']
     if kind in ('file_search_call', 'web_search_call', 'code_interpreter_call'):
         field = 'outputs' if kind == 'code_interpreter_call' else 'results'
-        if field == 'outputs' and field not in row:
-            raise ValueError('Missing history outputs')
         value = row.get(field)
-        if value is not None and (kind + '.' + field not in selected or not _history_records(value)):
+        selector = kind + '.' + field
+        if value is not None and selector not in selected:
             raise ValueError('Unexpected history projection')
+        if field in row and not _content_matches(value, _CONTENT_SHAPES[selector]):
+            raise ValueError('Unexpected history tool results')
+        if kind == 'file_search_call' and not _content_matches(
+                row['queries'], _CONTENT_SHAPES['file_search_call.queries']):
+            raise ValueError('Unexpected history queries')
         if kind == 'web_search_call' and 'action' in row:
             action = row['action']
-            if not isinstance(action, dict) or action.get('type') not in ('search', 'open_page', 'find_in_page'):
+            if not _content_matches(action, _CONTENT_SHAPES['web_search_call.action']):
                 raise ValueError('Unexpected history action')
-            if 'sources' in action and ('web_search_call.action.sources' not in selected
-                                       or action['type'] != 'search' or not _history_records(action['sources'])):
+            if 'sources' in action and 'web_search_call.action.sources' not in selected:
                 raise ValueError('Unexpected history sources')
     elif kind == 'reasoning':
         value = row.get('encrypted_content')
@@ -1944,7 +1947,7 @@ _AGENT_FIELDS = {
     'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}}],
     'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}}],
 }
-_CONTENT_SHAPES = {'conversation': 66, 'generated': 68, 'submitted': 70, 'function_call_output': 78, 'custom_tool_call_output': 79, 'agent': 82, 'multi_agent_call_output': 86}
+_CONTENT_SHAPES = {'conversation': 66, 'generated': 68, 'submitted': 70, 'function_call_output': 78, 'custom_tool_call_output': 79, 'agent': 82, 'multi_agent_call_output': 86, 'file_search_call.queries': 87, 'file_search_call.results': 95, 'web_search_call.action': 105, 'web_search_call.results': 112, 'code_interpreter_call.outputs': 119}
 _CONTENT_NODES = (
   {'const': 'explicit'},  # 0
   {'const': '30m'},  # 1
@@ -2033,14 +2036,47 @@ _CONTENT_NODES = (
   {'type': 'array', 'items': 83},  # 84
   {'type': 'object', 'properties': {'annotations': 84, 'text': 5, 'type': 53}, 'required': ['text', 'type'], 'additionalProperties': False},  # 85
   {'type': 'array', 'items': 85},  # 86
+  {'type': 'array', 'items': 5},  # 87
+  {'const': False},  # 88
+  {'const': True},  # 89
+  {'anyOf': [5, 22, 88, 89]},  # 90
+  {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': 90},  # 91
+  {'anyOf': [13, 91]},  # 92
+  {'type': 'object', 'properties': {'attributes': 92, 'file_id': 5, 'filename': 5, 'score': 22, 'text': 5}, 'required': [], 'additionalProperties': False},  # 93
+  {'type': 'array', 'items': 93},  # 94
+  {'anyOf': [13, 94]},  # 95
+  {'const': 'url'},  # 96
+  {'type': 'object', 'properties': {'type': 96, 'url': 5}, 'required': ['type', 'url'], 'additionalProperties': False},  # 97
+  {'type': 'array', 'items': 97},  # 98
+  {'const': 'search'},  # 99
+  {'type': 'object', 'properties': {'queries': 87, 'query': 5, 'sources': 98, 'type': 99}, 'required': ['type'], 'additionalProperties': False},  # 100
+  {'const': 'open_page'},  # 101
+  {'type': 'object', 'properties': {'type': 101, 'url': 14}, 'required': ['type'], 'additionalProperties': False},  # 102
+  {'const': 'find_in_page'},  # 103
+  {'type': 'object', 'properties': {'pattern': 5, 'type': 103, 'url': 5}, 'required': ['pattern', 'type', 'url'], 'additionalProperties': False},  # 104
+  {'anyOf': [100, 102, 104]},  # 105
+  {'const': 'image_result'},  # 106
+  {'anyOf': [5, 13]},  # 107
+  {'type': 'integer'},  # 108
+  {'anyOf': [108, 13]},  # 109
+  {'type': 'object', 'properties': {'type': 106, 'image_url': 5, 'source_website_url': 5, 'thumbnail_url': 107, 'caption': 107, 'image_width': 109, 'image_height': 109, 'thumbnail_width': 109, 'thumbnail_height': 109}, 'required': ['type', 'image_url', 'source_website_url'], 'additionalProperties': False},  # 110
+  {'type': 'array', 'items': 110},  # 111
+  {'anyOf': [111, 13]},  # 112
+  {'const': 'logs'},  # 113
+  {'type': 'object', 'properties': {'logs': 5, 'type': 113}, 'required': ['logs', 'type'], 'additionalProperties': False},  # 114
+  {'const': 'image'},  # 115
+  {'type': 'object', 'properties': {'type': 115, 'url': 5}, 'required': ['type', 'url'], 'additionalProperties': False},  # 116
+  {'anyOf': [114, 116]},  # 117
+  {'type': 'array', 'items': 117},  # 118
+  {'anyOf': [13, 118]},  # 119
 )
 # END generated conversation shapes
 
 def _content_matches(value, index):
-    """Validate stored parts only. Application strings and argument objects stay opaque."""
+    """Check selected history fields. Application strings and argument objects stay opaque."""
     node = _CONTENT_NODES[index]
     if 'const' in node:
-        return value == node['const']
+        return type(value) is type(node['const']) and value == node['const']
     if 'enum' in node:
         return value in node['enum']
     if 'anyOf' in node:
@@ -2052,6 +2088,11 @@ def _content_matches(value, index):
         if kind != 'object' or any(k not in value for k in node['required']):
             return False
         props = node['properties']
+        extra = node['additionalProperties']
+        if extra is not False:
+            # A file attribute named "type" is data, not a discriminator.
+            return all(not re.search(r'[\ud800-\udfff]', k) and _content_matches(v, extra)
+                       for k, v in value.items())
         if 'type' in props and not _content_matches(value.get('type'), props['type']):
             return False
         return all(k in props and (k == 'type' or _content_matches(v, props[k])) for k, v in value.items())
@@ -2068,7 +2109,9 @@ def _content_matches(value, index):
         return 'pattern' not in node or re.fullmatch(node['pattern'], value) is not None
     if type(value) in (int, Decimal):
         if kind == 'integer':
-            return _batch_count(value) and node.get('minimum', 0) <= value <= node.get('maximum', value)
+            return (-(1 << 53) < value < (1 << 53)
+                    and (type(value) is int or value == value.to_integral_value())
+                    and node.get('minimum', value) <= value <= node.get('maximum', value))
         if kind == 'number':
             # The native reader requires finite doubles. Compare the original
             # exact value to the bounds after checking representable range.

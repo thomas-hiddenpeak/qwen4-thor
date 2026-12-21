@@ -424,6 +424,58 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
 
 
 class HistoryProjection(unittest.IsolatedAsyncioTestCase):
+    def test_nested_history_search_numbers_follow_their_own_field(self):
+        image = dict(type='image_result', image_url='x', source_website_url='s',
+                     image_width='size', thumbnail_height=None)
+        web = dict(type='web_search_call', id='w', status='completed', results=[image],
+                   action=dict(type='search', sources=[dict(type='url', url='x')]))
+        file = dict(type='file_search_call', id='f', status='completed', queries=['q'],
+                    results=[dict(attributes={'image_width':'attr', 'type':True}, score='score')])
+        page = dict(object='list', data=[file, web], first_id='f', last_id='w', has_more=False)
+        get = Mock()
+        api = client(get=get)[0]
+        include = ['file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources']
+        for size, score, attr, ok in [
+                ('-2.0', '0.25', '1.00000000000000000001', True),
+                ('2e0', '-5e-324', '2.5', True),
+                ('3.00000000000000000001', '1', '0', False),
+                ('3.1', '1', '0', False), ('9007199254740992', '1', '0', False),
+                ('-9007199254740992', '1', '0', False),
+                ('0', '1e309', '0', False), ('0', '1e-400', '0', False),
+                ('0', '1', '1e-400', False), ('0', '1', r'"\ud800"', False)]:
+            wire = response(page)
+            wire.http_response.content = (json.dumps(page).replace('"size"', size)
+                                          .replace('"score": "score"', '"score": '+score)
+                                          .replace('"attr"', attr).encode())
+            get.return_value = wire
+            ids = ['saved']
+            def read():
+                return read_conversation_item_page(api, 'conv_x', processed_ids=ids, include=include)
+            if ok:
+                self.assertEqual(read()['last_id'], 'w')
+            else:
+                with self.assertRaisesRegex(ValueError, 'history'):
+                    read()
+            self.assertEqual(ids, ['saved'])
+        self.assertEqual(get.call_count, 10)
+
+    def test_search_and_interpreter_result_members(self):
+        inputs = [
+            dict(type='file_search_call', queries=[1]),
+            dict(type='file_search_call', queries=[], results=[{}, {'attributes':{'type':[]}}]),
+            dict(type='web_search_call', action=dict(type='search', sources=[{}])),
+            dict(type='web_search_call', action=dict(type='find_in_page', url='x')),
+            dict(type='web_search_call', results=[dict(type='image_result', image_url='x')]),
+            dict(type='code_interpreter_call', code=None, container_id='c', outputs=[{'type':'logs'}]),
+        ]
+        include = ['file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources',
+                   'code_interpreter_call.outputs']
+        for item in inputs:
+            row = dict(item, id='a', status='completed')
+            source = client(get=Mock(return_value=response(row)))[0]
+            with self.assertRaisesRegex(ValueError, 'history'):
+                read_conversation_item(source, 'conv_x', 'a', include=include)
+
     def test_typed_parts_preserve_exact_positions_bytes_and_logprob_sign(self):
         score = dict(token='x', bytes=['octet'], logprob='prob', top_logprobs=[])
         ref = dict(type='file_path', file_id='f', index='pos')

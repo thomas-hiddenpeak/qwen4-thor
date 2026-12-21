@@ -148,12 +148,15 @@ Check nested arguments and original tool receipts before acting. A successful
 lookup cannot establish the outcome of a write with a missing receipt.
 
 For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择),
-use the [source helpers](../../docs/evidence/serve-history-content-parts-20261221/helpers.json).
+use the [source helpers](../../docs/evidence/serve-history-tool-members-20261221/helpers.json).
 Check [the page contract](../../docs/SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查) before saving progress.
 A malformed entry rejects the entire page. Send the original multi-agent
 option independently of beta. Custom calls and results have a status on
 Responses input pages and omit it on conversation pages. Both helpers
 compare the two MCP approval identifiers and check all eight selectors.
+The same source checkout validates queries, search actions, selected
+results, sources and interpreter output entries against the stored item
+schemas. A valid URL field does not grant permission to follow it.
 [Check nested parts](../../docs/SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段) before continuing from a page
 or a single item. Citation offsets count Unicode code points within each
 output text. Use Node 22+ with JSON.parse reviver `context.source` for

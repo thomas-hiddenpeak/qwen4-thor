@@ -1075,10 +1075,10 @@ function decodeResponseObject(text, exactFields, checkNumber, rounded) {
       if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
       // Only typed content below will inspect these containers. Opaque tool
       // arguments may have properties with the same names.
-      if (rounded && Number.isSafeInteger(value) &&
-          (Array.isArray(this) || ['index','start_index','end_index'].includes(key) ||
-           (key === 'logprob' && value === 0)) && !exactInteger(context?.source))
-        rounded.add(this);
+      if (rounded && Number.isSafeInteger(value) && !exactInteger(context?.source)) {
+        if (!rounded.has(this)) rounded.set(this, new Set());
+        rounded.get(this).add(key);
+      }
       return value;
     });
   } catch (error) {
@@ -1335,7 +1335,7 @@ const agentFields = new Map([
   ['multi_agent_call', [{"required":["action","arguments","call_id"],"fields":{"action":["=followup_task","=interrupt_agent","=list_agents","=send_message","=spawn_agent","=wait_agent"],"agent":["null","object"],"arguments":["string"],"call_id":["string"]}}]],
   ['multi_agent_call_output', [{"required":["action","call_id","output"],"fields":{"action":["=followup_task","=interrupt_agent","=list_agents","=send_message","=spawn_agent","=wait_agent"],"agent":["null","object"],"call_id":["string"],"output":["array"]}}]],
 ]);
-const contentShapes = {"conversation":66,"generated":68,"submitted":70,"function_call_output":78,"custom_tool_call_output":79,"agent":82,"multi_agent_call_output":86};
+const contentShapes = {"conversation":66,"generated":68,"submitted":70,"function_call_output":78,"custom_tool_call_output":79,"agent":82,"multi_agent_call_output":86,"file_search_call.queries":87,"file_search_call.results":95,"web_search_call.action":105,"web_search_call.results":112,"code_interpreter_call.outputs":119};
 const contentNodes = [
   {"const":"explicit"},  // 0
   {"const":"30m"},  // 1
@@ -1424,6 +1424,39 @@ const contentNodes = [
   {"type":"array","items":83},  // 84
   {"type":"object","properties":{"annotations":84,"text":5,"type":53},"required":["text","type"],"additionalProperties":false},  // 85
   {"type":"array","items":85},  // 86
+  {"type":"array","items":5},  // 87
+  {"const":false},  // 88
+  {"const":true},  // 89
+  {"anyOf":[5,22,88,89]},  // 90
+  {"type":"object","properties":{},"required":[],"additionalProperties":90},  // 91
+  {"anyOf":[13,91]},  // 92
+  {"type":"object","properties":{"attributes":92,"file_id":5,"filename":5,"score":22,"text":5},"required":[],"additionalProperties":false},  // 93
+  {"type":"array","items":93},  // 94
+  {"anyOf":[13,94]},  // 95
+  {"const":"url"},  // 96
+  {"type":"object","properties":{"type":96,"url":5},"required":["type","url"],"additionalProperties":false},  // 97
+  {"type":"array","items":97},  // 98
+  {"const":"search"},  // 99
+  {"type":"object","properties":{"queries":87,"query":5,"sources":98,"type":99},"required":["type"],"additionalProperties":false},  // 100
+  {"const":"open_page"},  // 101
+  {"type":"object","properties":{"type":101,"url":14},"required":["type"],"additionalProperties":false},  // 102
+  {"const":"find_in_page"},  // 103
+  {"type":"object","properties":{"pattern":5,"type":103,"url":5},"required":["pattern","type","url"],"additionalProperties":false},  // 104
+  {"anyOf":[100,102,104]},  // 105
+  {"const":"image_result"},  // 106
+  {"anyOf":[5,13]},  // 107
+  {"type":"integer"},  // 108
+  {"anyOf":[108,13]},  // 109
+  {"type":"object","properties":{"type":106,"image_url":5,"source_website_url":5,"thumbnail_url":107,"caption":107,"image_width":109,"image_height":109,"thumbnail_width":109,"thumbnail_height":109},"required":["type","image_url","source_website_url"],"additionalProperties":false},  // 110
+  {"type":"array","items":110},  // 111
+  {"anyOf":[111,13]},  // 112
+  {"const":"logs"},  // 113
+  {"type":"object","properties":{"logs":5,"type":113},"required":["logs","type"],"additionalProperties":false},  // 114
+  {"const":"image"},  // 115
+  {"type":"object","properties":{"type":115,"url":5},"required":["type","url"],"additionalProperties":false},  // 116
+  {"anyOf":[114,116]},  // 117
+  {"type":"array","items":117},  // 118
+  {"anyOf":[13,118]},  // 119
 ];
 // END generated conversation shapes
 
@@ -1527,23 +1560,27 @@ function historyMedia(part, mask, functionResult) {
 
 const historyRecords = value => Array.isArray(value) && value.every(record);
 
-function contentMatches(value, index, rounded) {
+function contentMatches(value, index, rounded, inexact = false) {
   const node = contentNodes[index];
   if (Object.hasOwn(node,'const')) return value === node.const;
   if (node.enum) return node.enum.includes(value);
-  if (node.anyOf) return node.anyOf.some(i => contentMatches(value,i,rounded));
-  if (node.allOf) return node.allOf.every(i => contentMatches(value,i,rounded));
-  if (rounded.has(value)) return false;
+  if (node.anyOf) return node.anyOf.some(i => contentMatches(value,i,rounded,inexact));
+  if (node.allOf) return node.allOf.every(i => contentMatches(value,i,rounded,inexact));
   if (record(value)) {
     if (node.type !== 'object' || !node.required.every(k => Object.hasOwn(value,k))) return false;
     const props = node.properties;
+    const keys = rounded.get(value);
+    if (node.additionalProperties !== false) {
+      return Object.keys(value).every(k => !/[\uD800-\uDFFF]/u.test(k) &&
+        contentMatches(value[k],node.additionalProperties,rounded,keys?.has(k)));
+    }
     if (Object.hasOwn(props,'type') && !contentMatches(value.type,props.type,rounded)) return false;
     return Object.keys(value).every(k => Object.hasOwn(props,k) &&
-      (k === 'type' || contentMatches(value[k],props[k],rounded)));
+      (k === 'type' || contentMatches(value[k],props[k],rounded,keys?.has(k))));
   }
   if (Array.isArray(value))
     return (!node.type || node.type === 'array') && node.items != null &&
-      value.every(child => contentMatches(child,node.items,rounded));
+      value.every((child,i) => contentMatches(child,node.items,rounded,rounded.get(value)?.has(String(i))));
   if (typeof value === 'string') {
     if ((node.type && node.type !== 'string') || (node.minLength && !value) ||
         /[\uD800-\uDFFF]/u.test(value)) return false;
@@ -1552,7 +1589,10 @@ function contentMatches(value, index, rounded) {
     return !node.pattern || new RegExp(node.pattern,'u').test(value);
   }
   if (typeof value === 'number') {
-    if (node.type === 'integer' ? !count(value) : node.type && node.type !== 'number') return false;
+    // Attribute values are numbers even if the customer chose an integer
+    // field name. Only integer schemas require an exact integer token.
+    if (inexact && (value === 0 || node.type === 'integer')) return false;
+    if (node.type === 'integer' ? !Number.isSafeInteger(value) : node.type && node.type !== 'number') return false;
     return Number.isFinite(value) && value >= (node.minimum ?? -Infinity) && value <= (node.maximum ?? Infinity);
   }
   return value === null && node.type === 'null';
@@ -1574,16 +1614,18 @@ function checkHistoryProjection(row, selected, conversation, rounded) {
   const kind = row.type;
   if (['file_search_call','web_search_call','code_interpreter_call'].includes(kind)) {
     const field = kind === 'code_interpreter_call' ? 'outputs' : 'results';
-    if (field === 'outputs' && !Object.hasOwn(row, field)) throw new TypeError('Missing history outputs');
     const value = row[field];
-    if (value != null && (!selected.has(kind + '.' + field) || !historyRecords(value)))
-      throw new TypeError('Unexpected history projection');
+    const selector = kind + '.' + field;
+    if (value != null && !selected.has(selector)) throw new TypeError('Unexpected history projection');
+    if (Object.hasOwn(row, field) && !contentMatches(value,contentShapes[selector],rounded))
+      throw new TypeError('Unexpected history tool results');
+    if (kind === 'file_search_call' && !contentMatches(row.queries,contentShapes['file_search_call.queries'],rounded))
+      throw new TypeError('Unexpected history queries');
     if (kind === 'web_search_call' && Object.hasOwn(row, 'action')) {
       const action = row.action;
-      if (!record(action) || !['search','open_page','find_in_page'].includes(action.type))
+      if (!contentMatches(action,contentShapes['web_search_call.action'],rounded))
         throw new TypeError('Unexpected history action');
-      if (Object.hasOwn(action, 'sources') && (!selected.has('web_search_call.action.sources') ||
-          action.type !== 'search' || !historyRecords(action.sources)))
+      if (Object.hasOwn(action, 'sources') && !selected.has('web_search_call.action.sources'))
         throw new TypeError('Unexpected history sources');
     }
   } else if (kind === 'reasoning') {
@@ -1654,7 +1696,7 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   }).asResponse();
   // Item bodies can include arbitrary tool data. Do not apply the receipt
   // timestamp policy to an unrelated field with the same name.
-  const rounded = new WeakSet();
+  const rounded = new WeakMap();
   return [decodeResponseObject(await responseText(wire),new Set(),null,rounded), selected, rounded];
 }
 

@@ -12,7 +12,9 @@ class ReceiptShapeTest(unittest.TestCase):
         roots, nodes = shapes.content_graph(defs)
         self.assertEqual(set(roots), {'generated', 'submitted', 'agent', 'conversation',
                                      'function_call_output', 'custom_tool_call_output',
-                                     'multi_agent_call_output'})
+                                     'multi_agent_call_output', 'file_search_call.queries',
+                                     'file_search_call.results', 'web_search_call.action',
+                                     'web_search_call.results', 'code_interpreter_call.outputs'})
         self.assertNotEqual(roots['generated'], roots['agent'])
         self.assertNotEqual(roots['custom_tool_call_output'], roots['function_call_output'])
         self.assertTrue(all(nodes[i] for i in roots.values()))
@@ -25,6 +27,29 @@ class ReceiptShapeTest(unittest.TestCase):
         assistant = defs['retained_assistant_input']['allOf'][0]['properties']['content']
         assistant['allOf'][1]['minItems'] = 2
         with self.assertRaisesRegex(ValueError, 'retained message content'):
+            shapes.content_graph(defs)
+
+    def test_search_history_requires_the_same_member_contract_on_both_routes(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        resolve, _, _ = shapes.compiler(defs)
+        inputs = defs['stored_response_input']['anyOf']
+        ref, = (r for r in inputs if 'type' in (props := resolve(r).get('properties', {}))
+                and resolve(props['type']).get('const') == 'file_search_call')
+        source = resolve(ref)
+        defs['test_search_input'] = dict(source, properties=dict(source['properties'],
+            queries={'type': 'array', 'items': {'type': 'number'}}))
+        inputs[inputs.index(ref)] = {'$ref': '#/$defs/test_search_input'}
+        with self.assertRaisesRegex(ValueError, 'tool members'):
+            shapes.content_graph(defs)
+
+    def test_only_attribute_maps_can_have_dynamic_keys_in_content(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        resolve, _, _ = shapes.compiler(defs)
+        members = resolve(defs['web_history_images'])['anyOf']
+        array, = (resolve(r) for r in members if resolve(r).get('type') == 'array')
+        image = resolve(array['items'])
+        image['additionalProperties'] = {'type':'string'}
+        with self.assertRaisesRegex(ValueError, 'content constraints'):
             shapes.content_graph(defs)
 
     def test_retrieved_item_envelopes_distinguish_null_and_omitted(self):

@@ -287,10 +287,22 @@ def content_graph(defs):
     if set(roots) != {'conversation', 'generated', 'submitted', 'agent', 'multi_agent_call_output',
                       'function_call_output', 'custom_tool_call_output'}:
         raise ValueError('Review public content selectors')
+    for kind, names in (('file_search_call', ('queries', 'results')),
+                        ('web_search_call', ('action', 'results')),
+                        ('code_interpreter_call', ('outputs',))):
+        conversation, = select('stored_conversation_item', kind)
+        inputs, = select('stored_response_input', kind)
+        for name in names:
+            index = intern(conversation[name])
+            if intern(inputs[name]) != index:
+                raise ValueError('Review tool members in both page formats')
+            roots[kind + '.' + name] = index
     for node in nodes:
         if (node.keys() - {'type','properties','required','additionalProperties','items','const','enum',
                            'anyOf','allOf','minimum','maximum','minLength','pattern','x-q4t-max-utf8-bytes'}
-                or node.get('additionalProperties', False) is not False
+                or node.get('additionalProperties', False) is not False and (
+                    type(node['additionalProperties']) is not int or node.get('type') != 'object'
+                    or node.get('properties') or node.get('required'))
                 or node.get('type') == 'object' and not {
                     'properties', 'required', 'additionalProperties'} <= node.keys()
                 or node.get('type') == 'array' and 'items' not in node

@@ -426,6 +426,53 @@ test('function result keeps optional input fields in both public histories', asy
   }
 });
 
+test('nested history search numbers follow their own field even in named attributes', async () => {
+  const image = {type:'image_result',image_url:'x',source_website_url:'s',image_width:'size',thumbnail_height:null};
+  const web = {type:'web_search_call',id:'w',status:'completed',results:[image],
+    action:{type:'search',sources:[{type:'url',url:'x'}]}};
+  const file = {type:'file_search_call',id:'f',status:'completed',queries:['q'],
+    results:[{attributes:{image_width:'attr',type:true},score:'score'}]};
+  const page = {object:'list',data:[file,web],first_id:'f',last_id:'w',has_more:false};
+  let raw, calls = 0;
+  const {client} = fixture({get() {
+    calls++;
+    return {asResponse:async () => new Response(raw,{headers:{'content-type':'application/json'}})};
+  }});
+  const include = ['file_search_call.results','web_search_call.results','web_search_call.action.sources'];
+  for (const [size,score,attr,ok] of [
+    ['-2.0','0.25','1.00000000000000000001',true],['2e0','-5e-324','2.5',true],
+    ['3.00000000000000000001','1','0',false],['3.1','1','0',false],
+    ['9007199254740992','1','0',false],['-9007199254740992','1','0',false],
+    ['0','1e309','0',false],['0','1e-400','0',false],['0','1','1e-400',false],
+    ['0','1','"\\ud800"',false],
+  ]) {
+    raw = JSON.stringify(page).replace('"size"',size).replace('"score":"score"','"score":'+score)
+      .replace('"attr"',attr);
+    const processedIds = ['saved'];
+    const read = readConversationItemPage(client,'conv_x',{processedIds,include});
+    if (ok) assert.equal((await read).last_id,'w');
+    else await assert.rejects(read,/history/);
+    assert.deepEqual(processedIds,['saved']);
+  }
+  assert.equal(calls,10);
+});
+
+test('history search and interpreter output members must be complete', async () => {
+  const include = ['file_search_call.results','web_search_call.results','web_search_call.action.sources',
+    'code_interpreter_call.outputs'];
+  for (const row of [
+    {type:'file_search_call',queries:[1]},
+    {type:'file_search_call',queries:[],results:[{},{attributes:{type:[]}}]},
+    {type:'web_search_call',action:{type:'search',sources:[{}]}},
+    {type:'web_search_call',action:{type:'find_in_page',url:'x'}},
+    {type:'web_search_call',results:[{type:'image_result',image_url:'x'}]},
+    {type:'code_interpreter_call',code:null,container_id:'c',outputs:[{type:'logs'}]},
+  ]) {
+    const {client} = fixture({get:() => ({asResponse:async () => Response.json({...row,id:'a',status:'completed'})})});
+    await assert.rejects(readConversationItem(client,'conv_x','a',{include}), /history/);
+  }
+});
+
 test('web search may omit its action without granting access to results', async () => {
   const item = {id:'ws_missing', type:'web_search_call', status:'failed'};
   const page = {object:'list', first_id:item.id, last_id:item.id, has_more:false, data:[item]};

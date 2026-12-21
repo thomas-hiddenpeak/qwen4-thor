@@ -883,7 +883,13 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 
 选择字段不会补造未存的值。例如失败搜索可省略 `action`，显式 `null` 或未知动作会被拒绝。
 只有 `search` 动作能返回选中的来源，`open_page` 和 `find_in_page` 不带来源列表。
-助手检查表中列出的字段位置和容器，数组中的条目仍需应用按业务核对。
+同版完整源码还核对[文件检索、网页和解释器结果的成员](evidence/serve-history-tool-members-20261221/README.md)。
+普通和 beta 输入页、会话列表及会话单项都使用公开的历史合同。
+文件检索的查询为字符串数组，命中项可省略字段，属性可为 `null` 或值为字符串、数值、布尔量的映射。
+即使属性名叫 `type` 或 `image_width`，也按属性值核对。
+网页的来源项须有 `type: url` 和 `url`，图片结果须有 `image_url` 与 `source_website_url`。
+尺寸可省略或为 `null`，有值时两端要求可精确表达的安全整数。解释器的日志或图片分别须带 `logs` 或 `url`。
+通过这些检查仅说明可见数据符合字段约定。读取不会访问网址、校验文件来源或执行工具。
 字段不合约时沿用最后提交的游标和回执，不自动请求下一页或重放工具。[原生投影和 SDK 回归](evidence/serve-history-selectors-20261221/README.md)
 
 ### 历史分页中的媒体
