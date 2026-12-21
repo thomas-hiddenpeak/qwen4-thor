@@ -1,0 +1,982 @@
+{
+  "function_call/image/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image"
+            }
+          ],
+          "status": "completed",
+          "id": "item_df5b45e222f164e1099890cd916f41a0"
+        }
+      ],
+      "first_id": "item_df5b45e222f164e1099890cd916f41a0",
+      "last_id": "item_df5b45e222f164e1099890cd916f41a0",
+      "has_more": false
+    }
+  },
+  "function_call/image/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].detail"
+    }
+  },
+  "function_call/cache/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": "low",
+              "prompt_cache_breakpoint": null
+            }
+          ],
+          "status": "completed",
+          "id": "item_e5f98d823ee04703a087c7660a00da62"
+        }
+      ],
+      "first_id": "item_e5f98d823ee04703a087c7660a00da62",
+      "last_id": "item_e5f98d823ee04703a087c7660a00da62",
+      "has_more": false
+    }
+  },
+  "function_call/cache/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "function_call/filename/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": null,
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ],
+          "status": "completed",
+          "id": "item_6cd07c0a794daf55d35c293f5237840a"
+        }
+      ],
+      "first_id": "item_6cd07c0a794daf55d35c293f5237840a",
+      "last_id": "item_6cd07c0a794daf55d35c293f5237840a",
+      "has_more": false
+    }
+  },
+  "function_call/filename/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].filename"
+    }
+  },
+  "function_call/data/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "file_id": "file_ref"
+            }
+          ],
+          "status": "completed",
+          "id": "item_07684cb8fd18e1eee00049d03b24e167"
+        }
+      ],
+      "first_id": "item_07684cb8fd18e1eee00049d03b24e167",
+      "last_id": "item_07684cb8fd18e1eee00049d03b24e167",
+      "has_more": false
+    }
+  },
+  "function_call/data/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "function_call/location/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": "https://example.invalid/file",
+              "prompt_cache_breakpoint": null
+            }
+          ],
+          "status": "completed",
+          "id": "item_76edfacecb8e273f1a8321ae93f05f97"
+        }
+      ],
+      "first_id": "item_76edfacecb8e273f1a8321ae93f05f97",
+      "last_id": "item_76edfacecb8e273f1a8321ae93f05f97",
+      "has_more": false
+    }
+  },
+  "function_call/location/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "function_call/inputs/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ],
+          "status": "completed",
+          "id": "item_66aa62a0ad3a6d9f0c0de7733467ad18"
+        }
+      ],
+      "first_id": "item_66aa62a0ad3a6d9f0c0de7733467ad18",
+      "last_id": "item_66aa62a0ad3a6d9f0c0de7733467ad18",
+      "has_more": false
+    }
+  },
+  "function_call/inputs/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "function_call/null-text/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": null
+            }
+          ],
+          "status": "completed",
+          "id": "item_15c29e6d0f59822b45d762f1c67dc702"
+        }
+      ],
+      "first_id": "item_15c29e6d0f59822b45d762f1c67dc702",
+      "last_id": "item_15c29e6d0f59822b45d762f1c67dc702",
+      "has_more": false
+    }
+  },
+  "function_call/null-text/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "function_call/null-file/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": "file_ref",
+              "file_url": null
+            }
+          ],
+          "status": "completed",
+          "id": "item_98cccd746b959360ae63167d7ce000e4"
+        }
+      ],
+      "first_id": "item_98cccd746b959360ae63167d7ce000e4",
+      "last_id": "item_98cccd746b959360ae63167d7ce000e4",
+      "has_more": false
+    }
+  },
+  "function_call/null-file/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "function_call/normal/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit"
+              }
+            }
+          ],
+          "status": "completed",
+          "id": "item_49825004a08e90eb73fa77291fae8805"
+        }
+      ],
+      "first_id": "item_49825004a08e90eb73fa77291fae8805",
+      "last_id": "item_49825004a08e90eb73fa77291fae8805",
+      "has_more": false
+    }
+  },
+  "function_call/normal/append": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}",
+          "status": "completed",
+          "id": "item_bc74313b9af4d75183fd6b357dd204a9"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit"
+              }
+            }
+          ],
+          "status": "completed",
+          "id": "item_cd26e802bf74796adeea4db875244ac5"
+        }
+      ],
+      "first_id": "item_bc74313b9af4d75183fd6b357dd204a9",
+      "last_id": "item_cd26e802bf74796adeea4db875244ac5",
+      "has_more": false
+    }
+  },
+  "function_call/image-ref/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "detail": "low",
+              "file_id": "file_ref"
+            }
+          ],
+          "status": "completed",
+          "id": "item_fbdee770929f454dd1dfbdc0e72ee7cf"
+        }
+      ],
+      "first_id": "item_fbdee770929f454dd1dfbdc0e72ee7cf",
+      "last_id": "item_fbdee770929f454dd1dfbdc0e72ee7cf",
+      "has_more": false
+    }
+  },
+  "function_call/image-ref/append": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}",
+          "status": "completed",
+          "id": "item_54f2e979e79511478d3e5eeb200bbb7f"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "detail": "low",
+              "file_id": "file_ref"
+            }
+          ],
+          "status": "completed",
+          "id": "item_c499a2d26947968d70cd5ffb48e9370e"
+        }
+      ],
+      "first_id": "item_54f2e979e79511478d3e5eeb200bbb7f",
+      "last_id": "item_c499a2d26947968d70cd5ffb48e9370e",
+      "has_more": false
+    }
+  },
+  "function_call/file-data/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": null,
+              "file_data": "YQ==",
+              "filename": "a.txt"
+            }
+          ],
+          "status": "completed",
+          "id": "item_d84db445d74bacaa9efafd9e7370ab19"
+        }
+      ],
+      "first_id": "item_d84db445d74bacaa9efafd9e7370ab19",
+      "last_id": "item_d84db445d74bacaa9efafd9e7370ab19",
+      "has_more": false
+    }
+  },
+  "function_call/file-data/append": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}",
+          "status": "completed",
+          "id": "item_e6b3ecaf5f8574c115dbd358e9b97e05"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": null,
+              "file_data": "YQ==",
+              "filename": "a.txt"
+            }
+          ],
+          "status": "completed",
+          "id": "item_281c754fd32d6ffcfbbd68a53ca1f295"
+        }
+      ],
+      "first_id": "item_e6b3ecaf5f8574c115dbd358e9b97e05",
+      "last_id": "item_281c754fd32d6ffcfbbd68a53ca1f295",
+      "has_more": false
+    }
+  },
+  "function_call/explicit-detail/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].detail"
+    }
+  },
+  "function_call/explicit-detail/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].detail"
+    }
+  },
+  "function_call/conflict/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0]"
+    }
+  },
+  "function_call/conflict/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0]"
+    }
+  },
+  "function_call/empty/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0]"
+    }
+  },
+  "function_call/empty/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0]"
+    }
+  },
+  "function_call/cache-false/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "function_call/cache-false/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "function_call/filename-control/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].filename"
+    }
+  },
+  "function_call/filename-control/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].filename"
+    }
+  },
+  "function_call/foreign-key/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_url"
+    }
+  },
+  "function_call/foreign-key/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "function_call/image-empty/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].image_url"
+    }
+  },
+  "function_call/image-empty/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].image_url"
+    }
+  },
+  "function_call/file-padding/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_data"
+    }
+  },
+  "function_call/file-padding/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "function_call/text-ttl/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].prompt_cache_breakpoint.ttl"
+    }
+  },
+  "function_call/text-ttl/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint.ttl"
+    }
+  },
+  "custom_tool_call/image/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].detail"
+    }
+  },
+  "custom_tool_call/image/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].detail"
+    }
+  },
+  "custom_tool_call/cache/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "custom_tool_call/cache/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "custom_tool_call/filename/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].filename"
+    }
+  },
+  "custom_tool_call/filename/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].filename"
+    }
+  },
+  "custom_tool_call/data/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_data"
+    }
+  },
+  "custom_tool_call/data/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "custom_tool_call/location/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_data"
+    }
+  },
+  "custom_tool_call/location/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "custom_tool_call/inputs/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_url"
+    }
+  },
+  "custom_tool_call/inputs/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "custom_tool_call/null-text/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "custom_tool_call/null-text/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint"
+    }
+  },
+  "custom_tool_call/null-file/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_url"
+    }
+  },
+  "custom_tool_call/null-file/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "custom_tool_call/normal/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit"
+              }
+            }
+          ],
+          "status": "completed",
+          "id": "item_a5691151c376c76d123421692b0986eb"
+        }
+      ],
+      "first_id": "item_a5691151c376c76d123421692b0986eb",
+      "last_id": "item_a5691151c376c76d123421692b0986eb",
+      "has_more": false
+    }
+  },
+  "custom_tool_call/normal/append": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go",
+          "id": "item_f0a6b4e84ce334fc3988c138e3ffbc8e"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit"
+              }
+            }
+          ],
+          "id": "item_09c13296e3d45d892966028f9b2cb9c7"
+        }
+      ],
+      "first_id": "item_f0a6b4e84ce334fc3988c138e3ffbc8e",
+      "last_id": "item_09c13296e3d45d892966028f9b2cb9c7",
+      "has_more": false
+    }
+  },
+  "custom_tool_call/image-ref/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "detail": "low",
+              "file_id": "file_ref"
+            }
+          ],
+          "status": "completed",
+          "id": "item_6ef51cf50d3195c8470f00d771331053"
+        }
+      ],
+      "first_id": "item_6ef51cf50d3195c8470f00d771331053",
+      "last_id": "item_6ef51cf50d3195c8470f00d771331053",
+      "has_more": false
+    }
+  },
+  "custom_tool_call/image-ref/append": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go",
+          "id": "item_984492d0b0384510ff9c9e46d06bb4f3"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "detail": "low",
+              "file_id": "file_ref"
+            }
+          ],
+          "id": "item_850d05403525185ab8b1c7d664f0a12c"
+        }
+      ],
+      "first_id": "item_984492d0b0384510ff9c9e46d06bb4f3",
+      "last_id": "item_850d05403525185ab8b1c7d664f0a12c",
+      "has_more": false
+    }
+  },
+  "custom_tool_call/file-data/parent": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": null,
+              "file_data": "YQ==",
+              "filename": "a.txt"
+            }
+          ],
+          "status": "completed",
+          "id": "item_4a982fe06a6ddb7cf19d663db59a4026"
+        }
+      ],
+      "first_id": "item_4a982fe06a6ddb7cf19d663db59a4026",
+      "last_id": "item_4a982fe06a6ddb7cf19d663db59a4026",
+      "has_more": false
+    }
+  },
+  "custom_tool_call/file-data/append": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go",
+          "id": "item_f3c342e72d1fd2bb91a9be05347c9573"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": null,
+              "file_data": "YQ==",
+              "filename": "a.txt"
+            }
+          ],
+          "id": "item_2f6da17645dcc24d18822b2ec4223e00"
+        }
+      ],
+      "first_id": "item_f3c342e72d1fd2bb91a9be05347c9573",
+      "last_id": "item_2f6da17645dcc24d18822b2ec4223e00",
+      "has_more": false
+    }
+  },
+  "custom_tool_call/explicit-detail/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].detail"
+    }
+  },
+  "custom_tool_call/explicit-detail/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].detail"
+    }
+  },
+  "custom_tool_call/conflict/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_url"
+    }
+  },
+  "custom_tool_call/conflict/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "custom_tool_call/empty/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_data"
+    }
+  },
+  "custom_tool_call/empty/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "custom_tool_call/cache-false/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_url"
+    }
+  },
+  "custom_tool_call/cache-false/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "custom_tool_call/filename-control/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].filename"
+    }
+  },
+  "custom_tool_call/filename-control/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].filename"
+    }
+  },
+  "custom_tool_call/foreign-key/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_url"
+    }
+  },
+  "custom_tool_call/foreign-key/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_url"
+    }
+  },
+  "custom_tool_call/image-empty/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].detail"
+    }
+  },
+  "custom_tool_call/image-empty/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].detail"
+    }
+  },
+  "custom_tool_call/file-padding/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].file_data"
+    }
+  },
+  "custom_tool_call/file-padding/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].file_data"
+    }
+  },
+  "custom_tool_call/text-ttl/parent": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "input[0].output[0].prompt_cache_breakpoint.ttl"
+    }
+  },
+  "custom_tool_call/text-ttl/append": {
+    "status": 400,
+    "code": "invalid_request",
+    "value": {
+      "param": "items[1].output[0].prompt_cache_breakpoint.ttl"
+    }
+  }
+}

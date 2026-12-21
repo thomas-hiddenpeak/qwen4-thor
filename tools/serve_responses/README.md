@@ -1007,12 +1007,22 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Build tool outputs
 
-Use [the standalone client](../../docs/evidence/serve-response-envelope-values-20261221/README.md)
+Use [the standalone client](../../docs/evidence/serve-function-media-continuation-20261221/README.md)
 with the original request, a completed resource, its saved ID and your local
 execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果).
 Supply a nonempty Python mapping or JavaScript `Map` keyed by `call_id`.
 `response_tool_outputs` and `responseToolOutputs` return fresh items in call
 order. They perform no dispatch, write, retry or deduplication across runs.
+
+For a Responses follow-up, put these items in `input`. Keep the original
+`conversation` or pass `previous_response_id`. Only for a direct append
+to the original conversation, supply `conversation_id` or `conversationId`
+to both the builder and submission checker and send up to 20 `items`.
+Function outputs on the Responses route may omit image `detail` and retain
+null cache markers, filenames and unused file data or URL fields.
+Custom results and direct appends require the stricter
+`ResponseAppendResultPart`. All routes reject null image detail and
+ambiguous media sources. Preserve the actual body for recovery.
 
 Include every outstanding synchronous function and custom call. Async
 results can follow later. Only exclude a previous write using

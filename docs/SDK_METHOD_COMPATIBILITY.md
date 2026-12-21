@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`2b6fccb77ff9`](evidence/serve-response-stream-errors-20261221/README.md) | [函数回填](#组装-responses-工具结果)中的缺省图片细节或显式空值会被旧助手拒绝。另按原请求和目标接口核对，避免改写已提交的内容。 |
 | [`3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md) | 按[流内错误](#responses-流内错误与失败终态)核对原始诊断、序号和可信 ID。 |
 | [`f1ea1a6752fd`](evidence/serve-prompt-checkpoint-20261221/README.md) | 自行核对创建时间、模型、父响应和会话。已有 `q4t_rc3` 的任务保留签发包。 |
 | [`c1900b55043a`](evidence/serve-stored-tool-order-20261221/README.md) | 核对注册提示的工具与格式设置。已有 `q4t_rc2` 的任务保留签发包。 |
@@ -172,7 +173,7 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 
 ### 组装 Responses 工具结果
 
-从[独立包](evidence/serve-tool-result-builder-20261221/README.md)导入助手。保存原请求、已确认的响应 ID、调用和业务执行记录。
+从[独立包 `2a390cd367f5`](evidence/serve-function-media-continuation-20261221/README.md)或包含此修正的版本导入助手。保存原请求、已确认的响应 ID、调用和业务执行记录。
 假设应用已核准并执行了一个版本查询，`call_id` 来自该次调用，`result_text` 是工具返回的 JSON 字符串原文。
 
 ```python
@@ -199,8 +200,17 @@ const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
 缺少前缀时不能仅按本轮初始声明推断原结果类型。并行搜索可能在程序启动前回显下一轮声明，
 有歧义的程序结果需核实实际执行合同后另行处理。
 
-两端都只返回条目，按原调用顺序排列。续答时将它们作为 `input`，并传 `previous_response_id`。
-使用原会话时可另作为追加的 `items`，不要重复提交。普通和 beta 查询取回的完整响应都能使用。
+两端只返回条目，按原调用顺序排列。普通和 beta 查询取回的完整响应都能使用。按实际发送目标选择一种方式。
+
+| 目标 | 组装和核对原提交时的选项 | 请求正文 |
+|---|---|---|
+| Responses 续答 | 沿用上例。绑定会话也省略追加选项 | `input` 配合 `previous_response_id` 或原 `conversation`，二选一 |
+| 直接追加到原会话 | Python 另传 `conversation_id=saved_conversation_id`，Node 另传 `conversationId: savedConversationId`。核对原请求和响应的会话 | `items`，每次最多 20 项 |
+
+仅 Responses 续答的函数结果允许省略图片 `detail`，也允许显式保留空的 `prompt_cache_breakpoint`、
+`filename` 及未选的 `file_url` 或 `file_data`。自定义工具和直接追加沿用较严的字段要求。
+图片的 `detail: null` 仍会失败。每项媒体都要有且只有一个来源。查回时保留缺省与空值的区别，不要重复提交。
+
 以原请求中本地可核实的声明为准。函数字符串按原 `output_schema` 检查，保留原始精度和空白。
 通用正则、文件权限和服务端封存的历史仍须服务核对。图文和文件数组见[多媒体回填](APPLICATION_SERVICE.md#responses-并行工具的图像与视频结果)。
 
