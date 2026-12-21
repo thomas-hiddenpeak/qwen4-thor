@@ -3,7 +3,7 @@
   "scope": "History screenshot selection and visible source validation in Python and Node. In-process native storage comparison, captured Thor pages, six pinned SDKs over memory transports. Source readers only.",
   "inputs": {
     "docs/DELIVERY_QUEUE_2026-12-12.md": "d680f6f416b0bf234f27d54f21bbd56d19b45c66c779f2da0ba410ef18759136",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "9fc6aacf3317bc3d5952eaa8bd4077e4403a414a64ed310df4658ac29bd8986f",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "93aec6dd30d27376bfebdd07c5263dcbcfff892fd99925643645b2265fdd483b",
     "docs/STATUS.md": "3e45f61fb8497157829a81cde74c1997de40da129a688ead352a5450af03d611",
     "docs/evidence/serve-compaction-agents-20261221/review-link.py": "3c9217cd90c22dba37cce768fe1d8963ae3dcc752a7a676b6037dfea46ff1a97",
     "docs/evidence/serve-compaction-agents-20261221/review-units-link.json": "e168c7c5f9778c5e33021a3f5e3a287c93ba5fcad13c0d9211e622e4adda4531",
@@ -18,7 +18,7 @@
     "docs/evidence/serve-input-item-recovery-20261220/probe.mjs": "c1fb4760380a7fd322ff625432b86f3e1b48cea2bf25576aa7f90b2edf7e1e02",
     "docs/evidence/serve-input-item-recovery-20261220/probe.py": "d46a74b5cd83f80197a874578dcd2e4b0e57d92100eb5f94eae61a2ab3070ff5",
     "docs/evidence/serve-native-computer-20261221/thor.json.gz": "187bade9e662cfc3105a41284fa01342c6104c3ee5dca2f1c061152a1afe7754",
-    "docs/log/2026-12-22.md": "5e3e06f2ce0a5291085fa4bb04f9cc408d5ff3887ee54286ae84aabb9660ee52",
+    "docs/log/2026-12-22.md": "8f025da40c300db489be8ad5e2b9c364ceed653437f1fca3e2c4a7a73d88c865",
     "docs/serve-master-goals-v2.json": "d21fbe01abf062adcdae7678d29987b30b8dbc39903e0395d0666cdd8e759bea",
     "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
     "src/server/conversation_api.cpp": "aacf4fc1f06b4ceb84f8decb18df5e2587a406ec6b6b1e12facc11ed1942b7c9",

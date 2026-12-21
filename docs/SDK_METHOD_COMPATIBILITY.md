@@ -832,7 +832,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-response-input-progress-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[同版源码助手](#查回动作工具声明和代理身份)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，`committed` 是本次读取已经处理完的 ID，首次传空列表。
 
@@ -911,12 +911,13 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 即使属性名叫 `type` 或 `image_width`，也按属性值核对。
 网页的来源项须有 `type: url` 和 `url`，图片结果须有 `image_url` 与 `source_website_url`。
 尺寸可省略或为 `null`，有值时两端要求可精确表达的安全整数。解释器的日志或图片分别须带 `logs` 或 `url`。
-通过这些检查仅说明可见数据符合字段约定。读取不会访问网址、校验文件来源或执行工具。
+通过这些检查仅说明可见数据符合字段约定。读取不会访问网址、取回文件内容或执行工具。
 字段不合约时沿用最后提交的游标和回执，不自动请求下一页或重放工具。[原生投影和 SDK 回归](evidence/serve-history-selectors-20261221/README.md)
 
 #### 查回动作、工具声明和代理身份
 
-用[同一提交的源码助手](evidence/serve-history-structured-20261221/helpers.json)检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
+取同一提交的 [Python](../tools/serve_responses/write_client.py) 或 [Node](../tools/serve_responses/write_client.mjs) 助手，检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
+复现本次截图验收时，按[助手摘要](evidence/serve-history-screenshots-20261222/helpers.json)的 `after` 核对文件。
 普通及 beta 输入页允许 MCP 错误为字符串。会话列表和单项中该字段可省略、为 `null` 或为合同中的错误对象。
 多代理输入页的消息、调用及返回条目中，若 `agent` 为对象，必须有字符串 `agent_name`。
 用[新版分页助手](evidence/serve-agent-page-arguments-20261222/README.md)读取时，
