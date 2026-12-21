@@ -1434,6 +1434,49 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
 
+    def test_answer_poll_id_may_be_missing_but_must_not_be_invalid(self):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        pin = self.root / "answer-id"
+        original = lookup._load(pin)
+        pin.rename(self.root / "original")
+        for value in (None, False, 1, "", "bad", "resp_" + "z" * 124, [], {}):
+            with self.subTest(value=value):
+                lookup._save(pin, dict(original, id=value))
+                files = {p: p.read_bytes() for p in self.root.iterdir()}
+                with self.assertRaises(lookup.ReleaseLookupError) as error:
+                    self.resume()
+                self.assertEqual(error.exception.code, "lookup_invalid")
+                self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+                pin.unlink()
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"])
+        self.assertFalse((self.root / "final").exists())
+        proof = self.resume()
+        self.assertEqual(proof, self.resume())
+        self.assertEqual(lookup._load(pin), original)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
+    def test_invalid_answer_id_preserves_interrupted_history_commit(self):
+        with patch.object(lookup._AnswerHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "answer-tip.next").exists())
+        pin = self.root / "answer-id"
+        original = lookup._load(pin)
+        pin.rename(self.root / "original")
+        lookup._save(pin, dict(original, id=None))
+        files = {p: p.read_bytes() for p in self.root.iterdir()}
+        with self.assertRaises(lookup.ReleaseLookupError) as error:
+            self.resume()
+        self.assertEqual(error.exception.code, "lookup_invalid")
+        self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"])
+        (self.root / "original").replace(pin)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertFalse((self.root / "answer-tip.next").exists())
+        self.read.assert_called_once()
+
     def test_claim_keeps_first_poll_binding_during_recovery_and_offline(self):
         self.api.pending = "queued"
         with self.assertRaises(lookup.responses.ResponsePending):

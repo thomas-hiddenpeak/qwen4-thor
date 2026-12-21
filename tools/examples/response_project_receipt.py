@@ -175,6 +175,10 @@ def original(directory, *, scope):
         return intent["call"]
 
 
+def _valid_response_id(value):
+    return isinstance(value, str) and re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", value) is not None
+
+
 def _check_call_pin(root, intent, rid):
     # Only a pending first creation writes this file. Once a claim exists,
     # the caller skips polling but the original ID still binds both turns.
@@ -190,8 +194,7 @@ def _checked_claim(root, intent):
         if os.path.lexists(claim):
             binding = _load(claim)
             rid = binding.get("response_id")
-            if (binding.get("intent") != store.digest(intent) or not isinstance(rid, str)
-                    or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)):
+            if binding.get("intent") != store.digest(intent) or not _valid_response_id(rid):
                 raise _invalid("unrelated Responses tool claim")
             _check_call_pin(root, intent, rid)
             return binding
@@ -203,8 +206,7 @@ def _checked_claim(root, intent):
     row = _load(result)
     code = row.get("code")
     rid = row.get("response_id")
-    if (row.get("intent") != store.digest(intent) or not isinstance(rid, str)
-            or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+    if (row.get("intent") != store.digest(intent) or not _valid_response_id(rid)
             or code not in ("lookup_refused", "lookup_no_call")
             or row.get("status") not in ("completed", "failed", "cancelled", "incomplete")
             or (code == "lookup_refused" and row["status"] != "completed")
@@ -263,8 +265,7 @@ def _binding(root, intent, resource):
         raise _invalid("missing release function declaration")
     if (resource.get("store") is not True or resource.get("background") is not True
             or resource.get("metadata") != body["metadata"]
-            or not isinstance(resource.get("id"), str)
-            or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", resource.get("id", ""))):
+            or not _valid_response_id(resource.get("id"))):
         raise _invalid("unrelated stored operation")
     _check_call_pin(root, intent, resource["id"])
     calls = responses.response_client_calls(resource, request=body)
@@ -583,7 +584,7 @@ class ResponsesReleaseLookup:
                     answer = receipt["answer"]
                     rid = answer.get("response_id")
                     if (receipt["result"] != store.digest(saved)
-                            or not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+                            or not _valid_response_id(rid)
                             or rid == binding["response_id"] or answer != self._proof(rid, binding, source)):
                         raise _invalid("unrelated Responses answer")
                     if os.path.lexists(root / "answer-id"):
@@ -611,10 +612,6 @@ class ResponsesReleaseLookup:
                 create_answer = True
             log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"], version)
             history = _AnswerHistory(root, saved["answer"], version)
-            if version not in _RESPONSES_HISTORY and not history.exists():
-                # No evidence for terminal-only fields prior to upgrading.
-                history.create()
-            history.restore()
             reply = yield from self._turn(saved["answer"], capabilities, create=create_answer,
                                           log=log, history=history)
             history.observe(reply)
@@ -648,10 +645,15 @@ class ResponsesReleaseLookup:
         pin = None
         if os.path.lexists(path):
             pin = _load(path)
-            if create or pin.keys() != {"operation", "id"} or pin["operation"] != digest:
+            # Only an absent file permits deriving the ID from response.created.
+            # Validate before replay, legacy log creation or finishing a pending tip.
+            if (create or pin.keys() != {"operation", "id"} or pin["operation"] != digest
+                    or not _valid_response_id(pin["id"])):
                 raise _invalid("unrelated Responses polling record")
-            if log is None:
-                return _wire((yield from _retrieve(body, pin["id"])))
+        if history is not None:
+            history.prepare()
+        if pin is not None and log is None:
+            return _wire((yield from _retrieve(body, pin["id"])))
         if log is not None:
             prefix = list(log.read())
             if prefix:
@@ -868,6 +870,7 @@ class _AnswerHistory(_EventLog):
 
     def __init__(self, root, operation, version=_RESPONSES_FORMAT):
         self.bind_terminal = version == _RESPONSES_FORMAT
+        self.legacy = version not in _RESPONSES_HISTORY
         # Old operations have a status/output digest only. Keep their
         # original chain seed and prefix interpretation on every resume.
         seed = ["answer-history", operation]
@@ -877,6 +880,12 @@ class _AnswerHistory(_EventLog):
         self.tip, self.pending = root / "answer-tip", root / "answer-tip.next"
         self.rid = self.prefix = None
         self.count = -1
+
+    def prepare(self):
+        # Older operations have no evidence for terminal-only fields prior to upgrading.
+        if self.legacy and not self.exists():
+            self.create()
+        self.restore()
 
     def exists(self):
         return any(os.path.lexists(p) for p in (self.path, self.tip, self.pending))
@@ -894,7 +903,7 @@ class _AnswerHistory(_EventLog):
 
     def _restore_frame(self, row):
         rid, count, prefix = row["id"], row["count"], row["prefix"]
-        if (not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+        if (not _valid_response_id(rid)
                 or self.rid not in (None, rid) or type(count) is not int
                 or not self.count < count <= 512 or not isinstance(prefix, str)
                 or not re.fullmatch("[0-9a-f]{64}", prefix)):

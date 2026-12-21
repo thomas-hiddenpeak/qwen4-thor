@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,19 @@ function hasCode(code) {
 }
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
+
+// Keep the envelope valid while changing only the polling ID.
+function replacePollId(pin, id) {
+  execFileSync('python3', ['-IB', '-c', [
+    'import sys, json; sys.path.insert(0, ".")',
+    'from pathlib import Path',
+    'from tools.examples import response_project_receipt as lookup',
+    'path = Path(sys.argv[1]); row = lookup._load(path)',
+    'path.rename(path.with_name("first"))',
+    'lookup._save(path, dict(row, id=json.loads(sys.argv[2])))',
+  ].join('\n'), pin, JSON.stringify(id)], { cwd: root });
+}
+
 const work = join(root, '.q4t-work');
 mkdirSync(work, { recursive: true });
 const sample = JSON.parse(execFileSync('python3', ['-IB', '-c', [
@@ -185,6 +198,26 @@ for (const beta of [false, true]) {
     assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
   });
 
+  test('answer polling distinguishes an absent file from a null ID, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onAnswer = data => data.slice(0, 2).join('');
+    await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+    const pin = join(f.directory, 'answer-id');
+    const original = readFileSync(pin);
+    replacePollId(pin, null);
+    const invalid = readFileSync(pin);
+    await assert.rejects(f.job().resume(f), hasCode('lookup_invalid'));
+    assert.deepEqual(readFileSync(pin), invalid);
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+    renameSync(pin, join(f.directory, 'bad-pin'));
+    const proof = await f.job().resume(f);
+    assert.equal(proof.publication_revision, 792);
+    assert.deepEqual(readFileSync(pin), original);
+    assert.deepEqual(await f.job().resume(f), proof);
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+  });
+
   test('pending ID, typed answer, offline reopen, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onCall = call => Response.json({ ...call, status: 'queued', output: [], usage: null, completed_at: null });
@@ -197,15 +230,7 @@ for (const beta of [false, true]) {
     assert.deepEqual(await f.job().resume(f), proof);
     const pin = join(f.directory, 'call-id');
     const original = readFileSync(pin);
-    // Keep the envelope valid. Only the response ID no longer matches the claim.
-    execFileSync('python3', ['-IB', '-c', [
-      'import sys; sys.path.insert(0, ".")',
-      'from pathlib import Path',
-      'from tools.examples import response_project_receipt as lookup',
-      'path = Path(sys.argv[1]); row = lookup._load(path)',
-      'path.rename(path.with_name("first"))',
-      'lookup._save(path, dict(row, id="resp_other"))',
-    ].join('\n'), pin], { cwd: root });
+    replacePollId(pin, 'resp_other');
     await assert.rejects(f.job().resume(f), hasCode('lookup_unresolved'));
     writeFileSync(pin, original);
     assert.deepEqual(await f.job().resume(f), proof);

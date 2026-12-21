@@ -1,0 +1,45 @@
+.....................................................................................
+----------------------------------------------------------------------
+Ran 85 tests in 1.339s
+
+OK
+✔ structured answer with a late error requires a single GET, beta=false (771.86012ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1236.534105ms)
+✔ pending ID, typed answer, offline reopen, beta=false (2384.777019ms)
+✔ lost response, marked lookup, abort after first frame, beta=false (991.07329ms)
+✔ structured answer with a late error requires a single GET, beta=true (753.376766ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1218.596706ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2334.902945ms)
+✔ lost response, marked lookup, abort after first frame, beta=true (949.407343ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11267.840075
+
+Node SDK 6.34.0
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1200.373286ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1166.50141ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3019.296924
+
+Node SDK 7.47.0
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1188.595527ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1181.104841ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3074.802732
