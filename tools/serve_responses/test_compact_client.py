@@ -61,6 +61,40 @@ class CompactReader(unittest.TestCase):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 read(dict(data, **fields))
 
+    def test_selected_compact_agent_history(self):
+        import json
+        from types import SimpleNamespace
+        from tools.serve_responses.compact_client import _compact_reply
+
+        call = dict(id="c", type="multi_agent_call", action="wait_agent", call_id="w",
+                    arguments='{"target":"root/reader"}', agent={"agent_name": "root"})
+        result = dict(id="r", type="multi_agent_call_output", action="wait_agent",
+                      call_id="w", output=[dict(type="output_text", text="37")])
+        child = dict(id="m", type="message", role="assistant", status="completed",
+                     agent={"agent_name": "root/reader"},
+                     content=[dict(type="output_text", text="37", annotations=[])])
+        seal = dict(id="s", type="compaction", encrypted_content="q4tc1:s:q4t1:fixture")
+
+        def read(items, selected=True):
+            data = dict(self.window([*items, seal]), id="resp_a")
+            wire = SimpleNamespace(status_code=200, content=json.dumps(data).encode(),
+                                   headers={"content-type": "application/json"})
+            value = _compact_reply(SimpleNamespace(http_response=wire), selected)
+            self.assertEqual(value.to_dict(), data)
+            return value.output
+
+        items = [call, child, result]
+        value = read(items)
+        self.assertEqual(value[1].agent.agent_name, "root/reader")
+        self.assertEqual(value[2].output[0].text, "37")
+        with self.assertRaises(ValueError):
+            read(items, False)
+        for invalid in ([call], [result], [result, call], [call, dict(result, action="list_agents")],
+                        [call, result, dict(result, id="dup")], [dict(call, arguments="[]"), result],
+                        [dict(child, role="user")], [call, dict(result, status="completed")]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                read(invalid)
+
     def test_public_compact_local_aliases_and_retained_archive(self):
         from tools.serve_responses.compact_client import CompactWindow, _compact_prefix
 

@@ -1,0 +1,10 @@
+Version 5.9.3
+node-6.34.0
+types.mts(34,32): error TS2339: Property 'annotations' does not exist on type '{ type: "output_text"; text: string; }'.
+types.mts(39,48): error TS2339: Property 'logprobs' does not exist on type '{ type: "output_text"; text: string; }'.
+types.mts(42,15): error TS2322: Type '"input_file" | "input_image" | "input_text" | "refusal" | "output_text"' is not assignable to type '"refusal" | "output_text"'.
+  Type '"input_file"' is not assignable to type '"refusal" | "output_text"'.
+types.mts(63,98): error TS2353: Object literal may only specify known properties, and 'annotations' does not exist in type '{ type: "output_text"; text: string; }'.
+types.mts(64,1): error TS2578: Unused '@ts-expect-error' directive.
+types.mts(66,1): error TS2578: Unused '@ts-expect-error' directive.
+types.mts(68,1): error TS2578: Unused '@ts-expect-error' directive.

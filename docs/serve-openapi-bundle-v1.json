@@ -21337,7 +21337,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compacted_response"
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_compacted_response"
+                },
+                "x-q4t-selector-schemas": {
+                  "default": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compacted_response"
+                  },
+                  "responses_multi_agent=v1": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_compacted_response"
+                  }
                 }
               }
             }
@@ -119236,6 +119244,98 @@
                 }
               }
             ]
+          },
+          "compact_agent_item": {
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
+                  }
+                ]
+              },
+              {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+                  }
+                }
+              }
+            ]
+          },
+          "agent_compacted_response": {
+            "type": "object",
+            "properties": {
+              "created_at": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+              },
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+              },
+              "object": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1157"
+              },
+              "output": {
+                "type": "array",
+                "maxItems": 4096,
+                "items": {
+                  "allOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_window_item"
+                        },
+                        {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_agent_item"
+                        }
+                      ]
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "message"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "id",
+                          "status"
+                        ]
+                      }
+                    }
+                  ],
+                  "required": [
+                    "type"
+                  ]
+                }
+              },
+              "usage": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/960"
+              },
+              "image": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/resolved_image_options"
+              }
+            },
+            "required": [
+              "created_at",
+              "id",
+              "object",
+              "output",
+              "usage"
+            ],
+            "additionalProperties": false
           },
           "agent_response": {
             "type": "object",

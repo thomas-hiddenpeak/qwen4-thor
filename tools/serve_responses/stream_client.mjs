@@ -6798,6 +6798,7 @@ const outputShapes = {
   'tool_search_output': 329,
   'web_search_call': 73,
 };
+const compactAgentShapes = {'multi_agent_call': 529, 'multi_agent_call_output': 536, 'message': 538};
 const appendMessageShape = 494;
 const legacyReceiptMessage = 508;
 const functionResultShape = 516;
@@ -7319,6 +7320,28 @@ const conversationNodes = [
   {"anyOf":[510,512,513]},  // 514
   {"type":"array","items":514},  // 515
   {"anyOf":[0,515]},  // 516
+  {"const":"spawn_agent"},  // 517
+  {"const":"interrupt_agent"},  // 518
+  {"const":"list_agents"},  // 519
+  {"const":"send_message"},  // 520
+  {"const":"followup_task"},  // 521
+  {"const":"wait_agent"},  // 522
+  {"enum":["spawn_agent","interrupt_agent","list_agents","send_message","followup_task","wait_agent"]},  // 523
+  {"type":"object","properties":{"agent_name":0},"required":["agent_name"],"additionalProperties":false},  // 524
+  {"anyOf":[2,524]},  // 525
+  {"const":"multi_agent_call"},  // 526
+  {"type":"object","properties":{"action":523,"agent":525,"arguments":0,"call_id":0,"id":49,"type":526},"required":["action","arguments","call_id","type"],"additionalProperties":false},  // 527
+  {"required":["id"],"properties":{"id":484}},  // 528
+  {"allOf":[527,528]},  // 529
+  {"anyOf":[365,371,377]},  // 530
+  {"type":"array","items":530},  // 531
+  {"type":"object","properties":{"annotations":531,"text":0,"type":392},"required":["text","type"],"additionalProperties":false},  // 532
+  {"type":"array","items":532},  // 533
+  {"const":"multi_agent_call_output"},  // 534
+  {"type":"object","properties":{"action":523,"agent":525,"call_id":0,"id":49,"output":533,"type":534},"required":["action","call_id","output","type"],"additionalProperties":false},  // 535
+  {"allOf":[535,528]},  // 536
+  {"type":"object","properties":{"agent":525,"content":474,"id":0,"phase":402,"role":404,"status":52,"type":412},"required":["content","id","role","status","type"],"additionalProperties":false},  // 537
+  {"allOf":[537,528]},  // 538
 ];
 // END generated conversation shapes
 
@@ -7418,8 +7441,28 @@ function referenceMedia(part, mask, functionInput = false) {
 // Unlike generated Response.output, compact windows also contain retained
 // inputs. Validate the original shapes without turning a file into a redacted
 // receipt or adding internal lifecycle fields to the next request.
-function compactItem(item, id) {
+function compactAnnotations(parts, id) {
+  const messages = new Messages(false);
+  for (const part of parts) {
+    if (!part.annotations?.length) continue;
+    const length = codePoints(part.text);
+    for (const ref of part.annotations) messages.annotation(ref, id, length);
+  }
+}
+
+function compactItem(item, id, multiAgent) {
   const {type, status} = item;
+  if (type === 'multi_agent_call' || type === 'multi_agent_call_output' ||
+      (type === 'message' && Object.hasOwn(item, 'agent'))) {
+    if (!multiAgent || !conversationShape(item, compactAgentShapes[type])) return false;
+    if (type === 'multi_agent_call') jsonObject(item.arguments, id, 'compact agent arguments', false);
+    else if (type === 'multi_agent_call_output') compactAnnotations(item.output, id);
+    else {
+      if (!item.content.length) return false;
+      compactAnnotations(item.content, id);
+    }
+    return true;
+  }
   if (!Object.hasOwn(conversationShapes, type) || Object.hasOwn(item, 'created_by') ||
       (type !== 'compaction' && item.encrypted_content != null)) return false;
   let view = item;
@@ -7457,12 +7500,7 @@ function compactItem(item, id) {
     if (!parts.length) return false;
     if (parts.some(generated)) {
       if (item.role !== 'assistant' || !parts.every(generated)) return false;
-      const messages = new Messages(false);
-      for (const part of parts) {
-        if (!part.annotations?.length) continue;
-        const length = codePoints(part.text);
-        for (const ref of part.annotations) messages.annotation(ref, id, length);
-      }
+      compactAnnotations(parts, id);
       return true;
     }
   }
@@ -7470,14 +7508,14 @@ function compactItem(item, id) {
     (['input_image','input_file'].includes(part.type) && referenceMedia(part, false)));
 }
 
-function compactHistory(items, id, archive) {
+function compactHistory(items, id, archive, multiAgent) {
   const ids = new Set(), used = new Set(), calls = new Map(), parents = new Set();
   const searches = new Set(), searchIds = new Set(), localAliases = new Map();
   let server = 0, customStatus;
-  const kinds = [...callTypes, 'program', 'shell_call', 'apply_patch_call', 'local_shell_call'];
+  const kinds = [...callTypes, 'program', 'shell_call', 'apply_patch_call', 'local_shell_call', 'multi_agent_call'];
   for (const item of items) {
     if (!object(item) || typeof item.type !== 'string' || typeof item.id !== 'string' ||
-        !/^[A-Za-z0-9_-]{1,128}$/.test(item.id) || ids.has(item.id) || !compactItem(item, id)) return false;
+        !/^[A-Za-z0-9_-]{1,128}$/.test(item.id) || ids.has(item.id) || !compactItem(item, id, multiAgent)) return false;
     ids.add(item.id);
     const {type, status, execution} = item;
     const call = type === 'local_shell_call_output' && !Object.hasOwn(item, 'call_id')
@@ -7534,37 +7572,48 @@ function compactHistory(items, id, archive) {
     } else {
       const previous = calls.get(call);
       if (!previous || previous.owner !== owner || type !== previous.item.type+'_output') return false;
+      if (type === 'multi_agent_call_output' && previous.item.action !== item.action) return false;
       if (type === 'program_output') parents.delete(call);
       if (owner === null && type === 'function_call_output' && ['name','namespace'].some(
         key => Object.hasOwn(item, key) && item[key] !== (previous.item[key] ?? ''))) return false;
       calls.delete(call);
     }
   }
-  // A retained call can still be pending. Discovery must have finished.
-  return !server && !searches.size;
+  // Client calls can be pending. Discovery and hosted agents must have returned.
+  return !server && !searches.size && ![...calls.values()].some(({item}) => item.type === 'multi_agent_call');
+}
+
+function compactSelector(options) {
+  if (!object(options) || Object.keys(options).some(k => k !== 'multiAgent') ||
+      (Object.hasOwn(options, 'multiAgent') && typeof options.multiAgent !== 'boolean')) {
+    throw new TypeError('Expected a boolean multiAgent selector');
+  }
+  return Object.hasOwn(options, 'multiAgent') && options.multiAgent;
 }
 
 /** Read a pending SDK compact request once. Never invoke tools or submit the continuation. */
-export async function readCompactWindow(request) {
+export async function readCompactWindow(request, options = {}) {
+  const multiAgent = compactSelector(options);
   if (typeof request?.asResponse !== 'function') {
     throw new ResponseStreamProtocolError('Expected an unawaited SDK compact request');
   }
   const window = await checkedRecoveryReply(request, undefined, null, {compact:'public'});
-  return checkCompactWindow(window, false);
+  return checkCompactWindow(window, false, multiAgent);
 }
 
 /** Inspect a saved HTTP response offline. This does not authorize replay. */
-export async function inspectCompactArchive(response) {
+export async function inspectCompactArchive(response, options = {}) {
+  const multiAgent = compactSelector(options);
   if (typeof response?.clone !== 'function' || typeof response.headers?.get !== 'function' ||
       response.bodyUsed || response.body?.locked) {
     throw new ResponseStreamProtocolError('Expected an unread archived Fetch response');
   }
   const window = await checkedRecoveryReply({asResponse: () => response},
     undefined, null, {compact:'archive'});
-  return checkCompactWindow(window, true);
+  return checkCompactWindow(window, true, multiAgent);
 }
 
-function checkCompactWindow(window, archive) {
+function checkCompactWindow(window, archive, multiAgent) {
   const id = window?.id;
   if (!object(window) || window.object !== 'response.compaction' || typeof id !== 'string' ||
       Object.keys(window).some(k => !['id','object','created_at','output','usage','image'].includes(k)) ||
@@ -7572,7 +7621,7 @@ function checkCompactWindow(window, archive) {
         !['enabled','disabled'].includes(window.image.context_compression))) ||
       !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) || !validSequence(window.created_at) ||
       !object(window.usage) || !Array.isArray(window.output) || window.output.length > 4096 ||
-      window.output.at(-1)?.type !== 'compaction' || !compactHistory(window.output, id, archive)) {
+      window.output.at(-1)?.type !== 'compaction' || !compactHistory(window.output, id, archive, multiAgent)) {
     throw new ResponseStreamProtocolError('Invalid compact input window', id);
   }
   checkUsage(window, id);

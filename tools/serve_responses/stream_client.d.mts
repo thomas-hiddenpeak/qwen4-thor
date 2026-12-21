@@ -336,7 +336,12 @@ type CompactInputPart =
   | { type: 'input_image'; detail: 'auto' | 'low' | 'high' | 'original';
       image_url?: string | null; file_id?: string | null }
   | { type: 'input_file'; file_id?: string | null; file_url?: string; file_data?: string; filename?: string };
-type CompactOutputPart = { type: 'output_text'; text: string } | { type: 'refusal'; refusal: string };
+type CompactToken = { bytes: number[]; logprob: number; token: string };
+type CompactOutputPart =
+  | { type: 'output_text'; text: string;
+      annotations: (CompactAgentAnnotation | { type: 'file_path'; file_id: string; index: number })[];
+      logprobs?: (CompactToken & { top_logprobs: CompactToken[] })[] }
+  | { type: 'refusal'; refusal: string };
 type CompactWebImage = {
   type: 'image_result'; image_url: string; source_website_url: string;
   thumbnail_url?: string | null; caption?: string | null;
@@ -348,13 +353,29 @@ type CompactWebAction =
   | { type: 'open_page'; url?: string | null }
   | { type: 'find_in_page'; pattern: string; url: string };
 type CompactCall = { call_id: string; caller?: Caller | null };
+type CompactAgent = { agent_name: string };
+type CompactAgentAction = {
+  action: 'spawn_agent' | 'interrupt_agent' | 'list_agents' | 'send_message' | 'followup_task' | 'wait_agent';
+  agent?: CompactAgent | null;
+  call_id: string;
+};
+type CompactAgentAnnotation =
+  | { type: 'file_citation'; file_id: string; filename: string; index: number }
+  | { type: 'url_citation'; start_index: number; end_index: number; title: string; url: string }
+  | { type: 'container_file_citation'; container_id: string; file_id: string; filename: string;
+      start_index: number; end_index: number };
 
 /** Retained inputs and generated items in original order, with the SDK's existing program shapes. */
 type RetainedItem<CustomStatus extends CompactState> = { id: string } & (
-  | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null;
+  | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null; agent?: never;
       content: CompactInputPart[] }
   | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
-      content: CompactInputPart[] | CompactOutputPart[] }
+      agent?: never; content: CompactInputPart[] }
+  | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
+      agent?: CompactAgent | null; content: CompactOutputPart[] }
+  | (CompactAgentAction & { type: 'multi_agent_call'; arguments: string })
+  | (CompactAgentAction & { type: 'multi_agent_call_output';
+      output: { type: 'output_text'; text: string; annotations?: CompactAgentAnnotation[] }[] })
   | (CompactCall & { type: 'function_call'; status: CompactState; name: string; arguments: string; namespace?: string })
   | (CompactCall & { type: 'custom_tool_call'; status?: CustomStatus; name: string; input: string; namespace?: string })
   | (CompactCall & { type: 'function_call_output'; status: CompactState; output: string | CompactInputPart[] })
@@ -392,13 +413,14 @@ export interface CompactWindow {
 /** Pass the pending SDK request directly so HTTP status, headers and body can be checked. */
 export function readCompactWindow(
   request: PromiseLike<unknown> & { asResponse(): PromiseLike<unknown> },
+  options?: { multiAgent?: boolean },
 ): Promise<CompactWindow>;
 
 /** A saved HTTP reply may contain internal tool state. Do not submit it as input. */
 export type CompactArchive = Readonly<Omit<CompactWindow, 'output'> & {
   output: readonly RetainedItem<CompactState>[];
 }>;
-export function inspectCompactArchive(response: Response): Promise<CompactArchive>;
+export function inspectCompactArchive(response: Response, options?: { multiAgent?: boolean }): Promise<CompactArchive>;
 
 interface StoredWriteClient {
   post(path: string, options: {

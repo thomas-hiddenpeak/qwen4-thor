@@ -21337,7 +21337,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "serve-application-v1.schema.json#/$defs/compacted_response"
+                  "$ref": "serve-application-v1.schema.json#/$defs/agent_compacted_response"
+                },
+                "x-q4t-selector-schemas": {
+                  "default": {
+                    "$ref": "serve-application-v1.schema.json#/$defs/compacted_response"
+                  },
+                  "responses_multi_agent=v1": {
+                    "$ref": "serve-application-v1.schema.json#/$defs/agent_compacted_response"
+                  }
                 }
               }
             }

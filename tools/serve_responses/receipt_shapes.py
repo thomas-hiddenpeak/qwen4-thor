@@ -155,10 +155,21 @@ def graph(defs):
     if defs['stored_function_result'] != public_result:
         raise ValueError('Review the stored function result envelope')
     function_result = intern(results[0])
-    return roots, outputs, message, legacy, function_result, nodes
+    # Never add these to the ordinary append or public output unions.
+    selected, identity = defs['compact_agent_item']['allOf']
+    agents = {}
+    for ref in selected['anyOf']:
+        item = ref
+        while '$ref' in item:
+            item = resolve(item)
+        kind = resolve(item['properties']['type'])['const']
+        agents[kind] = intern({'allOf': [ref, identity]})
+    if set(agents) != {'message', 'multi_agent_call', 'multi_agent_call_output'}:
+        raise ValueError('Review the selected compact item types')
+    return roots, outputs, message, legacy, function_result, agents, nodes
 
 
-def render(name, roots, output, message, legacy, function_result, nodes):
+def render(name, roots, output, message, legacy, function_result, agents, nodes):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
     table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
@@ -168,6 +179,8 @@ def render(name, roots, output, message, legacy, function_result, nodes):
         lines.append(label+' = {')
         lines.extend(f"  '{key}': {value}," for key, value in sorted(tags.items()))
         lines.append('};' if js else '}')
+    lines.append(f'const compactAgentShapes = {agents!r};' if js
+                 else f'_COMPACT_AGENT_SHAPES = {agents!r}')
     lines.append(f'const appendMessageShape = {message};' if js else f'_APPEND_MESSAGE_SHAPE = {message}')
     lines.append(f'const legacyReceiptMessage = {legacy};' if js else f'_LEGACY_RECEIPT_MESSAGE = {legacy}')
     lines.append(f'const functionResultShape = {function_result};' if js

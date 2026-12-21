@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`78007155ae59`](evidence/serve-history-structured-20261221/README.md) | 旧 Node 读取器拒绝保留代理回合的压缩窗口。保留原历史及回包，使用[新读取器](#代理历史压缩)检查在途任务。 |
 | [`97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md) | 回退后按[新版](evidence/serve-history-structured-20261221/README.md)另查搜索位置末尾的换行及域名字符、长度和标签。历史分页另取完整源码。 |
 | [`49b10851fe16`](evidence/serve-chat-diagnostic-prefix-20261221/README.md) | Node 没有单独导出 `validateOutputReceipts`。独立客户端发送和查回时仍执行原检查。使用 Batch 助手请整套取[同版源码](evidence/serve-batch-generation-20261221/README.md)。 |
 | [`914885299e1b`](evidence/serve-computer-actions-20261221/README.md) | [含服务错误的 Chat 原文](#chat-断流后的原键查询)可能在本地重复报错，请按原键或 ID 对账，保留已收选择和工具片段。 |
@@ -1541,7 +1542,7 @@ SDK 和通用 JSON Schema 工具不会自动执行此扩展。服务端仍在写
 
 同一批中所有引用和工具条目的 `id` 不能重复，调用和结果的 `call_id` 保持配对。
 携带[多代理请求头](#responses-的-beta-恢复与断点续读)创建、计数或压缩 Responses 时，
-多代理助理历史可省略文本的 `logprobs`，返回值仍应为数组。两种会话写入不接受带 `agent` 的消息。
+多代理助理历史可省略文本的 `logprobs`。公开消息返回数组，[压缩窗口](#代理历史压缩)原样保留省略。两种会话写入不接受带 `agent` 的消息。
 [六版 SDK 单条读写对照](evidence/serve-history-item-ids-20261219/README.md)中，Python 会把正分数 `1` 写成 `1.0`。
 两者都不合法。发送前请对组装好的整批正文使用同版校验器，单条读写不能发现批内冲突。
 
@@ -2340,8 +2341,14 @@ Node 新请求用同一提交的 `compact_client.mjs`、`write_client.mjs` 和 `
 
 [服务端修正](evidence/serve-compaction-agents-20261221/README.md)覆盖独立压缩、自动压缩和原 ID 接续。
 已经摘要化的代理回合只需回填原窗口。保留调用和结果时不要给历史补概率数组，不要把结果再次执行。
-rev794 仍用完整历史。若用户在代理调用与结果之间插话，当前 Python 与 Node 助手会拒绝含原回合的窗口。
-请保留原始响应及原历史，等[读取器与声明更新](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1212)后再处理。
+若用户在调用与结果之间插话，或子代理在等待结果前回复，按原顺序交回整个窗口。
+使用同提交的 [Python 和 Node 助手](SERVE_ACCESS.md#按原选择器计数和压缩)，分别传
+`multi_agent=True` 或 `multiAgent:true`。只有原请求使用多代理头时才启用。单独的 beta 查询不会选择此格式。
+新读取器核对调用 ID、动作和结果，拒绝缺失或重复的结果。检查失败时保留完整历史，勿补发调用。
+
+[独立包 `4f2bba3fb4e6`](evidence/serve-compact-agent-readers-20261221/README.md) 里的 Node 读取器也能直接检查待处理请求及存档。
+OpenAPI 的成功响应按 `x-q4t-selector-schemas` 区分普通和多代理。通用工具只能看到兼容两类窗口的声明，
+逐项配对和请求头仍由客户端检查。rev794 及退回旧客户端时保留完整历史。
 
 普通和 beta 的输入计数可用 `count_response_input_tokens`、`count_response_input_tokens_async`
 或 `countResponseInputTokens` 从原始回包核对。SDK 解码后的值无法区分重复字段和近似整数。

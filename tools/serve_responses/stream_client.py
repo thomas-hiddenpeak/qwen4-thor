@@ -7790,6 +7790,7 @@ _OUTPUT_SHAPES = {
   'tool_search_output': 329,
   'web_search_call': 73,
 }
+_COMPACT_AGENT_SHAPES = {'multi_agent_call': 529, 'multi_agent_call_output': 536, 'message': 538}
 _APPEND_MESSAGE_SHAPE = 494
 _LEGACY_RECEIPT_MESSAGE = 508
 _FUNCTION_RESULT_SHAPE = 516
@@ -8311,6 +8312,28 @@ _CONVERSATION_NODES = (
   {'anyOf': [510, 512, 513]},  # 514
   {'type': 'array', 'items': 514},  # 515
   {'anyOf': [0, 515]},  # 516
+  {'const': 'spawn_agent'},  # 517
+  {'const': 'interrupt_agent'},  # 518
+  {'const': 'list_agents'},  # 519
+  {'const': 'send_message'},  # 520
+  {'const': 'followup_task'},  # 521
+  {'const': 'wait_agent'},  # 522
+  {'enum': ['spawn_agent', 'interrupt_agent', 'list_agents', 'send_message', 'followup_task', 'wait_agent']},  # 523
+  {'type': 'object', 'properties': {'agent_name': 0}, 'required': ['agent_name'], 'additionalProperties': False},  # 524
+  {'anyOf': [2, 524]},  # 525
+  {'const': 'multi_agent_call'},  # 526
+  {'type': 'object', 'properties': {'action': 523, 'agent': 525, 'arguments': 0, 'call_id': 0, 'id': 49, 'type': 526}, 'required': ['action', 'arguments', 'call_id', 'type'], 'additionalProperties': False},  # 527
+  {'required': ['id'], 'properties': {'id': 484}},  # 528
+  {'allOf': [527, 528]},  # 529
+  {'anyOf': [365, 371, 377]},  # 530
+  {'type': 'array', 'items': 530},  # 531
+  {'type': 'object', 'properties': {'annotations': 531, 'text': 0, 'type': 392}, 'required': ['text', 'type'], 'additionalProperties': False},  # 532
+  {'type': 'array', 'items': 532},  # 533
+  {'const': 'multi_agent_call_output'},  # 534
+  {'type': 'object', 'properties': {'action': 523, 'agent': 525, 'call_id': 0, 'id': 49, 'output': 533, 'type': 534}, 'required': ['action', 'call_id', 'output', 'type'], 'additionalProperties': False},  # 535
+  {'allOf': [535, 528]},  # 536
+  {'type': 'object', 'properties': {'agent': 525, 'content': 474, 'id': 0, 'phase': 402, 'role': 404, 'status': 52, 'type': 412}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 537
+  {'allOf': [537, 528]},  # 538
 )
 # END generated conversation shapes
 
