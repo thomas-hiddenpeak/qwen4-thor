@@ -47,8 +47,10 @@ def verify():
 
     module = runpy.run_path(str(HERE / 'refresh.py'))
     extra = list(module['cases']())
-    expected = {key: ok for key, ok, _ in extra}
-    assert len(extra) == len(expected) == 20 and sum(expected.values()) == 9
+    all_cases = {key: ok for key, ok, _ in extra}
+    expected = {k: v for k, v in all_cases.items() if not k.startswith('private-')}
+    assert len(extra) == len(all_cases) == 30 and sum(all_cases.values()) == 14
+    assert len(expected) == 20 and sum(expected.values()) == 9
     fixed = [(ok, module['raw'](obj)) for k, ok, obj in extra if k.startswith(('minimum-', 'annotations-'))]
     assert len(fixed) == 6 and read('fixed.jsonl').splitlines() == [raw for _, raw in fixed]
     plans = read('fixed.txt').splitlines()
@@ -63,7 +65,13 @@ def verify():
         for values in results.values():
             assert values.keys() == expected.keys() and all(type(v) is bool for v in values.values())
             assert values == (dict.fromkeys(expected, False) if stage == 'before' else expected)
-    print("20 review cases, 6 fixed listings x 4 native modes, 9 false rejects corrected per surface")
+    for stage in ('before', 'after'):
+        results = json.loads(read('private-' + stage + '.json'))
+        assert results.keys() == channels
+        for values in results.values():
+            assert values.keys() == all_cases.keys() and all(type(v) is bool for v in values.values())
+            assert values == (dict.fromkeys(all_cases, False) | expected if stage == 'before' else all_cases)
+    print("30 review cases, 6 fixed listings x 4 native modes, 9 + 5 false rejects corrected per surface")
 
 
 if __name__ == "__main__":

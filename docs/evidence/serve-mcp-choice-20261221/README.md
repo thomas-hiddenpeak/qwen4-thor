@@ -19,6 +19,12 @@
 * [6 条固定目录](fixed.jsonl.gz)的参数或注解含整数或精确小数。[四入口原生准备](fixed.txt.gz)各接受 3 条、拒绝 3 条。本地检查保留精度，不导出回执签名。
 * 另外 14 条检查发现失败、地址或策略变更、声明不变和后续目录替换。依照 [PrepareMcp](../../../src/server/responses_mcp_preparation.cpp) 的新请求分支，目录可能刷新时只根据当前声明确定调用方和过滤条件。旧目录不能用于推断最新的名字和数量。没有在离线探针中模拟发现或授权，实际目录只能由服务确认。
 
+## 复审修订
+
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1180#pullrequestreview-6439196814)指出，本次顶层声明可能与上一次签发目录的声明不同。[服务](../../../src/server/responses_mcp_state.cpp)按 `mcpl_` 标识保存原声明，公开历史没有这些信息。检查器不再根据这些历史目录判断调用名称、只读属性和数量。工具结构、名称限制、调用方和重复检查仍适用。
+
+追加 10 个本地用例，连同首审 20 个一起重放。[复审前](private-before.json.gz)各误拒 5 个，[修订后](private-after.json.gz)各通过 14 个、拒绝 16 个。未连接真实目录，未确认任何私有目录归属。
+
 ## 复查
 
 仓库根目录下可用标准库核对记录。最后两行需要项目合同校验环境。
@@ -27,5 +33,5 @@
 d=docs/evidence/serve-mcp-choice-20261221
 python3 -IB "$d/verify.py"
 python3 -IB "$d/replay.py" | cmp - <(gzip -dc "$d/after.json.gz")
-python3 -IB "$d/refresh.py" | cmp - <(gzip -dc "$d/refresh-after.json.gz")
+python3 -IB "$d/refresh.py" | cmp - <(gzip -dc "$d/private-after.json.gz")
 ```

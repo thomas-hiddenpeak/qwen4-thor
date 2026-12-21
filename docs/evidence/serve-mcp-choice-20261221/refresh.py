@@ -49,6 +49,20 @@ def cases():
     yield "old-capacity", True, request(dict(listing, tools=many), update=alternate)
     yield "invalid-hint", False, request(dict(listing, tools=[dict(old, annotations={"readOnlyHint": 1})]),
                                          update=alternate)
+    # The original target and declaration for a service-issued directory
+    # are in the server's private store, not in the top-level tools.
+    saved = dict(listing, id="mcpl_" + "1" * 32)
+    yield "private-select", True, request(saved)
+    yield "private-wide", True, request(dict(saved, tools=[]), choice="required")
+    yield "private-filter", False, request(saved, limited)
+    yield "private-no-direct", False, request(saved, dict(server, allowed_callers=["programmatic"]))
+    yield "private-read", True, request(saved, dict(server, allowed_tools={"read_only": True}),
+                                       dict(ref, name="old"))
+    yield "private-size", True, request(dict(saved, tools=many))
+    yield "private-invalid", False, request(dict(saved, tools=[old, old]))
+    yield "private-wrong-label", False, request(saved, choice=dict(ref, server_label="other"))
+    yield "private-latest", True, dict(request(saved), input=[listing, saved, question])
+    yield "private-superseded", False, dict(request(saved), input=[saved, listing, question])
 
 
 def raw(obj):

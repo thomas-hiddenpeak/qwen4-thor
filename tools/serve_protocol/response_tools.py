@@ -176,7 +176,8 @@ def _mcp_bindings(latest, catalog):
         if label in latest:
             i, item, previous = latest[label]
             entries = _mcp_listing(item, i)
-            if item.get("error") is None and previous is not None and _mcp_policy(previous) == _mcp_policy(tool):
+            if (item.get("error") is None and previous is not None
+                    and _mcp_policy(previous) == _mcp_policy(tool)):
                 names = {name for name, hint in entries.items() if matches(name, hint)}
                 # Count indirect tools too. A failed or stale listing has
                 # no locally provable minimum expansion on a new request.
@@ -966,7 +967,12 @@ def _history(items, catalog, resolved, bindings, discovery, listings):
         if resolved and kind == "mcp_list_tools":
             label = item.get("server_label")
             if isinstance(label, str):
-                slot = catalog.get((None, ("mcp", label)))
+                # ResponsesMcpState keeps the original policy of an mcpl_
+                # record private. The caller may have changed even the
+                # initial declaration since the listing was issued.
+                identifier = item.get("id")
+                private = isinstance(identifier, str) and identifier.startswith("mcpl_")
+                slot = None if private else catalog.get((None, ("mcp", label)))
                 listings[label] = (i, item, slot[0] if slot else None)
             continue
         if resolved and kind == "function_call" and item.get("id") is None:

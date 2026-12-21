@@ -1438,6 +1438,13 @@ class GenerationSchema(unittest.TestCase):
         self.responses(True, input=[old, update], tools=[dict(server, server_url="https://previous.invalid")],
                        tool_choice=ref)
         self.responses(False, input=[update, old], tools=[limited], tool_choice=ref)
+        # The initial declaration need not match a prior operation's
+        # private mcpl_ record, even when there is no additional_tools.
+        saved = dict(old, id="mcpl_" + "a" * 32)
+        self.responses(True, input=[old, saved], tools=[server], tool_choice=ref)
+        self.responses(False, input=[saved, old], tools=[server], tool_choice=ref)
+        self.responses(False, input=[saved], tools=[limited], tool_choice=ref)
+        self.responses(False, input=[dict(saved, tools=old["tools"] * 2)], tools=[server], tool_choice=ref)
 
     def test_mcp_expansion_budget_counts_filtered_tools(self):
         tool = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")
