@@ -38835,6 +38835,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "chat_claim_history": {
+          "level": 2,
+          "issue": 1252,
+          "source_base": "90218a5637e9084560ea90fea03225d91d795601",
+          "evidence": "evidence/serve-chat-claim-20261222/README.md",
+          "receipt": "evidence/serve-chat-claim-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "handoff_groups": 16,
+          "conflicts": 96,
+          "rejected_before": 0,
+          "rejected_after": 96,
+          "valid_prefix_or_split": 64,
+          "upgrade_rollback_cases": 8,
+          "additional_record_reads": 0,
+          "legacy_accounting_bound": false,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_followup": {
           "level": 2,
           "issue": 1251,

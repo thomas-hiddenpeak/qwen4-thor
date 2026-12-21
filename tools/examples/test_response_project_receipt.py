@@ -609,6 +609,63 @@ class ChatReleaseTests(unittest.TestCase):
                 self.assertFalse((self.root / "claim").exists())
         self.read.assert_not_called()
 
+    def test_chat_claim_checks_captured_turn_before_lookup_and_local_proof(self):
+        wire = self.client.wire["tool-first"] = self.client.wire["tool-lookup"]
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        self.client.interrupt = None
+        intent = lookup._load(self.root / "intent")
+        claim = lookup._load(self.root / "claim")
+        path = self.root / "received"
+        prefix = "\r\n\r\n".join(wire.split("\r\n\r\n")[:2]) + "\r\n\r\n"
+        changed = (
+            "", chat_tool_terminal(self.client),
+            wire.replace('"' + claim["completion_id"] + '"', '"chatcmpl-auto-' + 'a' * 32 + '"'),
+            wire.replace(claim["call_id"], "call_other"),
+            prefix.replace('"arguments":"{}"', '"arguments":"["'),
+            wire.replace('"created":1797454467', '"created":1797454468'),
+            wire.replace('"default"', '"flex"'),
+            wire.replace('"prompt_tokens":345', '"prompt_tokens":346')
+                .replace('"total_tokens":363', '"total_tokens":364'),
+        )
+        self.assertEqual(len(set(changed + (wire,))), len(changed) + 1)
+        for finished in (False, True):
+            original = path.rename(self.root / "original")
+            for i, raw in enumerate(changed):
+                with self.subTest(finished=finished, case=i):
+                    capture = lookup._ChatEvents(self.root, intent)
+                    capture.create()
+                    for line in raw.encode().splitlines(keepends=True):
+                        capture(line)
+                    before = {p: p.read_bytes() for p in self.root.iterdir()}
+                    with self.assertRaises((lookup.UnresolvedRead, ValueError)):
+                        self.job().resume(capabilities=self.caps)
+                    self.assertEqual(before, {p: p.read_bytes() for p in self.root.iterdir()})
+                    self.assertEqual(len(self.client.calls), 2 + finished)
+                    path.unlink()
+            original.rename(path)
+            self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.assertEqual([name for name, _ in self.client.calls], ["tool-first", "answer-first", "answer-lookup"])
+        self.read.assert_called_once()
+
+    def test_chat_claim_reconstructs_followup_before_reopening_history(self):
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        path = self.root / "result"
+        saved = lookup._load(path)
+        for index in (-3, -2, -1, 0):
+            with self.subTest(index=index):
+                altered = deepcopy(saved)
+                altered["body"]["messages"][index]["content"] = "changed"
+                path.unlink()
+                lookup._save(path, altered)
+                with self.assertRaisesRegex(lookup.ReleaseLookupError, "unrelated Chat follow-up"):
+                    self.job().resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 2)
+        self.read.assert_called_once()
+
     def test_chat_first_decision_stays_local_even_if_lookup_now_offers_a_call(self):
         for i, (options, code) in enumerate((
                 ({}, "lookup_refused"), (dict(refusal=""), "lookup_refused"),

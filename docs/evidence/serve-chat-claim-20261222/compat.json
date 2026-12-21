@@ -1,0 +1,73 @@
+{
+  "previous_sha256": "8974937d121455baaec477f1974f460326eb2b9b361cb5efe1754dd42b976859",
+  "cases": {
+    "upgrade/text/interrupted": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first",
+        "answer-lookup"
+      ],
+      "rejected_swapped_call": true
+    },
+    "upgrade/text/offline": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first"
+      ],
+      "rejected_swapped_call": true
+    },
+    "upgrade/json/interrupted": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first",
+        "answer-lookup"
+      ],
+      "rejected_swapped_call": true
+    },
+    "upgrade/json/offline": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first"
+      ],
+      "rejected_swapped_call": true
+    },
+    "rollback/text/interrupted": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first",
+        "answer-lookup"
+      ],
+      "rejected_swapped_call": false
+    },
+    "rollback/text/offline": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first"
+      ],
+      "rejected_swapped_call": false
+    },
+    "rollback/json/interrupted": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first",
+        "answer-lookup"
+      ],
+      "rejected_swapped_call": false
+    },
+    "rollback/json/offline": {
+      "revision": 792,
+      "calls": [
+        "tool-first",
+        "answer-first"
+      ],
+      "rejected_swapped_call": false
+    }
+  }
+}
