@@ -117,7 +117,7 @@ class SDKRecoveryTests(unittest.TestCase):
     def test_checked_multipart_preserves_history_and_only_adds_two_routes(self):
         root = matrix.EVIDENCE/recovery.MULTIPART_HELPERS
         prior = matrix.EVIDENCE/recovery.CONVERSATION_PAGES
-        current = matrix.build()
+        current = matrix.join(observations=recovery.with_multipart_helpers(), **self.inputs)
         self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
         self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
         report = matrix.summary(current)
@@ -136,6 +136,68 @@ class SDKRecoveryTests(unittest.TestCase):
             changed.add((new['target'], new['sdk']))
         self.assertEqual(changed, {(route, sdk) for sdk in self.inputs['versions']
                                    for route in ('/v1/files', '/v1/uploads/{upload_id}/parts')})
+
+    def test_upload_flow_only_extends_the_four_upload_operations(self):
+        root = matrix.EVIDENCE/recovery.UPLOAD_SESSION
+        prior = matrix.EVIDENCE/recovery.MULTIPART_HELPERS
+        current = matrix.build()
+        self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
+        self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
+        report = matrix.summary(current)
+        self.assertEqual((report['observations'], report['with_observations'],
+                          report['beta_observations'], report['single_attempt_only']), (4674, 840, 612, 120))
+        changes = {'/v1/uploads': 6, '/v1/uploads/{upload_id}/parts': 2,
+                   '/v1/uploads/{upload_id}/cancel': 1, '/v1/uploads/{upload_id}/complete': 1}
+        changed = set()
+        for old, new in zip(rows((prior/'sdk.csv').read_text()), rows(current), strict=True):
+            if old == new:
+                continue
+            self.assertEqual(new['method'], 'POST')
+            self.assertIn(new['target'], changes)
+            count = changes[new['target']] * (1 if new['sdk'].startswith('node-') else 2)
+            self.assertEqual(int(new['observations'])-int(old['observations']),count)
+            self.assertEqual(new['single_attempt_only'], old['single_attempt_only'])
+            self.assertIn(recovery.UPLOAD_SESSION, new['evidence'].split())
+            changed.add((new['target'],new['sdk']))
+        self.assertEqual(changed, {(route,sdk) for sdk in self.inputs['versions'] for route in changes})
+
+    def test_upload_lost_confirmations_and_assembly_are_bound(self):
+        original = recovery.bound_record(matrix.EVIDENCE, recovery.UPLOAD_SESSION, 'tls.json')
+        for damage in ('key','id','duplicate','parent','missing_drop','completion','terminal',
+                       'reorder','download','owner','extra_file','cleanup','receipts','retry'):
+            clients = deepcopy(original)
+            call = clients['calls']['node-7.47.0-node']
+            events = call['events']
+            if damage == 'key':
+                events[5][1] = events[3][1]
+            elif damage == 'id':
+                events[5][4] = events[0][4]
+            elif damage == 'duplicate':
+                events.append(events[4])
+            elif damage == 'parent':
+                events[6][0] = events[1][0]
+            elif damage == 'missing_drop':
+                events[8][7] = False
+            elif damage == 'completion':
+                events[9][6] = None
+            elif damage == 'terminal':
+                events[2][5] = 'pending'
+            elif damage == 'reorder':
+                clients['sessions'][events[4][4]]['parts'].reverse()
+            elif damage == 'download':
+                call['download'] = ''
+            elif damage == 'owner':
+                call['other'] = [200,events[4][4]]
+            elif damage == 'extra_file':
+                clients['files'].append(events[9][6])
+            elif damage == 'cleanup':
+                clients['closed'] = False
+            elif damage == 'receipts':
+                clients['receipts'] -= 1
+            else:
+                events[4][2] = '1'
+            with self.subTest(damage=damage), self.assertRaises(ValueError):
+                list(recovery.upload_session_rows(matrix.EVIDENCE, clients))
 
     def test_multipart_requires_the_same_key_id_parent_and_single_commit(self):
         original = recovery.bound_record(matrix.EVIDENCE, recovery.MULTIPART_HELPERS, 'tls.json')

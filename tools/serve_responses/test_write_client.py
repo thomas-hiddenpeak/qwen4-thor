@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
+    create_upload_once, create_upload_once_async,
     add_upload_part_once, add_upload_part_once_async, create_file_once, create_file_once_async,
     recover_file_write, recover_file_write_async, recover_upload_part, recover_upload_part_async,
     cancel_chatkit_session_once, cancel_chatkit_session_once_async,
@@ -935,6 +936,50 @@ class UploadLookup(unittest.IsolatedAsyncioTestCase):
         self.row = dict(id='upload_'+'a'*32, object='upload', bytes=3, filename='资料.txt',
                         purpose='user_data', created_at=3, expires_at=3603, status='pending')
         self.opts = dict(key='create', capabilities=dict(uploads=self.service), upload_id=self.row['id'])
+
+    async def test_create_upload_requires_a_key_and_applicable_caps(self):
+        source, _ = client()
+        service = dict(self.service, max_bytes=3, expires_seconds=3600)
+        for changes, key, body in [
+            ({}, '', self.spec), ({}, 'a b', self.spec), ({}, 'a,b', self.spec),
+            ({'expires_seconds': 60}, 'k', self.spec), ({'max_bytes': 2}, 'k', self.spec),
+            ({'max_bytes': True}, 'k', self.spec), ({'creation_receipt': None}, 'k', self.spec),
+            ({}, 'k', dict(self.spec, bytes=3.2)), ({}, 'k', dict(self.spec, q4t_replay_only=True)),
+            ({}, 'k', dict(self.spec, expires_after=dict(anchor='created_at',seconds=3599))),
+        ]:
+            with self.assertRaises(ValueError):
+                await create_upload_once_async(source, body, key=key,
+                                               capabilities=dict(uploads=dict(service, **changes)))
+        source.with_options.assert_not_called()
+
+    async def test_create_upload_requires_pending_and_the_original_size(self):
+        caps = dict(uploads=dict(self.service, max_bytes=3, expires_seconds=3600))
+        def source(op):
+            return client(uploads=SimpleNamespace(with_raw_response=SimpleNamespace(create=op)))[0]
+
+        submit = AsyncMock(return_value=response(self.row))
+        spec = dict(self.spec, expires_after=dict(anchor='created_at', seconds=3600))
+        row = await create_upload_once_async(source(submit), spec, key='k', capabilities=caps)
+        self.assertEqual(row, self.row)
+        submit.assert_awaited_once_with(**spec, extra_headers={'Idempotency-Key':'k'})
+        for changes in [dict(bytes=True), dict(bytes=2), dict(filename='altered'), dict(expires_at=3602),
+                        dict(status='expired'), dict(status='cancelled'), dict(file=None)]:
+            create = Mock(return_value=response(dict(self.row, **changes)))
+            with self.assertRaises(ValueError):
+                create_upload_once(source(create), spec, key='k', capabilities=caps)
+            create.assert_called_once()
+
+    def test_recovered_file_must_predate_the_upload_deadline(self):
+        for time in (3602,3603,3604):
+            file = dict(id='file_'+'b'*32, object='file', created_at=time, filename=self.spec['filename'],
+                        bytes=3, purpose='user_data', status='processed')
+            row = dict(self.row, status='completed', file=file)
+            source = client(post=Mock(return_value=response(row)))[0]
+            if time < 3603:
+                self.assertEqual(recover_upload_write(source, self.spec, **self.opts), row)
+            else:
+                with self.assertRaises(ValueError):
+                    recover_upload_write(source, self.spec, **self.opts)
 
     def multipart(self):
         files = dict(profile='q4t-files-v1', endpoint='/v1/files', create=True, multipart=True, max_file_bytes=4,

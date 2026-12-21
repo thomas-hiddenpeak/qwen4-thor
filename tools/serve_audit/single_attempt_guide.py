@@ -66,8 +66,13 @@ def classify(rows, versions):
     require(actual == expected, 'Unclassified or missing single-attempt route or version')
     for method, target, version in sorted(actual):
         row = index[method, target, version]
+        # Only these two single-attempt operations also have native fixture
+        # records. Neither has an operation receipt on either installed package.
+        upload = target in (UPLOAD + 'complete', UPLOAD + 'cancel')
+        sources = 'native_tls_fixture offline_variant' if upload else 'offline_variant'
         require(row['publication_revision'] == '794' and row['scope'] == 'official'
-                and row['sources'] == 'offline_variant' and int(row['observations']) > 0,
+                and row['sources'] == sources and int(row['observations']) > 0
+                and (sdk.recovery.UPLOAD_SESSION in row['evidence'].split()) == upload,
                 'Changed scope of single-attempt evidence')
         action, get, risk = RULES[method, target]
         read = {}

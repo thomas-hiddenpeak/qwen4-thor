@@ -22,7 +22,14 @@ class SingleAttemptGuideTests(unittest.TestCase):
 
     def test_only_single_sends_in_all_six_sdks(self):
         self.assertEqual(len(self.versions), 6)
-        self.assertEqual(sum(int(r['observations']) for r in self.rows), 540)
+        self.assertEqual(sum(int(r['observations']) for r in self.rows), 560)
+        native = [r for r in self.rows if 'native_tls_fixture' in r['sources'].split()]
+        self.assertEqual(len(native), 12)
+        for row in native:
+            self.assertIn(row['target'], (guide.UPLOAD+'complete', guide.UPLOAD+'cancel'))
+            self.assertEqual(row['sources'], 'native_tls_fixture offline_variant')
+            self.assertEqual(row['next_step'], 'unconfirmed')
+            self.assertEqual(row['original_result_receipt'], 'no')
         for version in self.versions:
             rows = guide.select(self.rows, sdk=version)
             self.assertEqual(Counter(r['next_step'] for r in rows), dict(

@@ -164,31 +164,36 @@ type UploadRequest = UploadSource & {
   expires_after?: {anchor: 'created_at'; seconds: number};
 };
 
-type MultipartClient = {withOptions(...args: never[]): unknown};
-type MultipartOptions = {key: string; capabilities: unknown; signal?: AbortSignal};
+type UploadClient = {withOptions(...args: never[]): unknown};
+type KeyedUploadOptions = {key: string; capabilities: unknown; signal?: AbortSignal};
 export type FileWrite = Omit<UploadRequest, 'bytes'> & {data: Uint8Array};
 export type ProcessedFile = Extract<RecoveredUpload, {status: 'completed'}>['file'];
 export type UploadPart = {id: string; object: 'upload.part'; created_at: number; upload_id: string};
 
+/** Initial submission only. Recover a lost reply by the original key. */
+export declare function createUploadOnce(
+  client: UploadClient, request: UploadRequest, options: KeyedUploadOptions,
+): Promise<RecoveredUpload & {status: 'pending'}>;
+
 /** One keyed submission using the provided bytes, name and MIME type. */
 export declare function createFileOnce(
-  client: MultipartClient, request: FileWrite, options: MultipartOptions,
+  client: UploadClient, request: FileWrite, options: KeyedUploadOptions,
 ): Promise<ProcessedFile>;
 
 /** Lookup only. Include the original File ID if already known. */
 export declare function recoverFileWrite(
-  client: MultipartClient, request: FileWrite, options: MultipartOptions & {fileId?: string | null},
+  client: UploadClient, request: FileWrite, options: KeyedUploadOptions & {fileId?: string | null},
 ): Promise<ProcessedFile>;
 
 /** One keyed Part per position, even for identical bytes. */
 export declare function addUploadPartOnce(
-  client: MultipartClient, data: Uint8Array, options: MultipartOptions & {uploadId: string},
+  client: UploadClient, data: Uint8Array, options: KeyedUploadOptions & {uploadId: string},
 ): Promise<UploadPart>;
 
 /** Lookup only, while the original Upload is still pending. */
 export declare function recoverUploadPart(
-  client: MultipartClient, data: Uint8Array,
-  options: MultipartOptions & {uploadId: string; partId?: string | null},
+  client: UploadClient, data: Uint8Array,
+  options: KeyedUploadOptions & {uploadId: string; partId?: string | null},
 ): Promise<UploadPart>;
 
 type UploadAction = {uploadId: string; signal?: AbortSignal};

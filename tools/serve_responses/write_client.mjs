@@ -413,7 +413,8 @@ function uploadReceipt(value, body, uploadId) {
     if (!['pending','cancelled','expired'].includes(value.status) || Object.hasOwn(value, 'file')) throw invalid;
     return value;
   }
-  if (processedFile(value.file, body).created_at < value.created_at) throw invalid;
+  const created = processedFile(value.file, body).created_at;
+  if (created < value.created_at || created >= value.expires_at) throw invalid;
   return value;
 }
 
@@ -427,6 +428,25 @@ function processedFile(file, body, fileId = null) {
     if (!count(file.expires_at) || file.expires_at !== file.created_at + ttl) throw invalid;
   } else if (Object.hasOwn(file, 'expires_at')) throw invalid;
   return file;
+}
+
+/** A pending receipt allows parts, but does not prove a new session. */
+export async function createUploadOnce(client, request, {key, capabilities, signal} = {}) {
+  const service = uploadCapability(capabilities);
+  const body = uploadSource(request);
+  if (typeof key !== 'string' || !/^[!-+\--~]{1,255}$/.test(key) ||
+      !count(service.max_bytes, 2**33) || body.bytes > service.max_bytes ||
+      service.expires_seconds !== 3600) {
+    throw new TypeError('Invalid Upload key or advertised limits');
+  }
+  const wire = await singleWriteClient(client).uploads.create(body, {
+    headers: {'Idempotency-Key': key}, signal,
+  }).asResponse();
+  const value = uploadReceipt(await parseObject(wire, uploadIntegerFields), body, null);
+  if (value.status !== 'pending') {
+    throw new TypeError('Upload is no longer pending. Check the original creation key');
+  }
+  return value;
 }
 
 function multipartClient(client, path, key, lookup, signal) {
@@ -551,7 +571,7 @@ export async function completeUploadOnce(client, request, {uploadId, completion,
   }
   const wire = await singleWriteClient(client).post('/uploads/'+uploadId+'/complete', {body, signal}).asResponse();
   const value = uploadReceipt(await parseObject(wire, uploadIntegerFields), original, uploadId);
-  if (value.status !== 'completed' || value.file.created_at >= value.expires_at) {
+  if (value.status !== 'completed') {
     throw new TypeError('Expected a completed Upload and its file');
   }
   return value;

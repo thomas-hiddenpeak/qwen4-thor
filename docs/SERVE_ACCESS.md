@@ -248,6 +248,27 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 | `/v1/uploads` | 原创建 JSON，键顺序可变。也可在原 JSON 加 `q4t_replay_only: true` | 同一 Upload 当前状态，已完成时含原 File 信息 |
 | `/v1/uploads/{upload_id}/parts` | 原 Upload ID 和分片字节。不同位置即便字节相同也要分配不同操作键 | 仅在会话仍为 pending 时返回原 Part。会话有效期一小时 |
 
+**首次创建上传会话**　[写入助手](evidence/serve-upload-session-client-20261221/README.md)要求服务声明上传上限、一小时期限和创建回执。
+先保存操作键、原创建 JSON 和待上传字节。一个逻辑操作只选一个客户端，以下两种写法等价。
+
+```python
+from tools.serve_responses.write_client import create_upload_once
+
+session = create_upload_once(client, original_create_body, key=create_key, capabilities=capabilities)
+upload_id = session["id"]
+```
+
+```js
+import {createUploadOnce} from './tools/serve_responses/write_client.mjs';
+
+const session = await createUploadOnce(client, originalCreateBody, {key: createKey, capabilities});
+const uploadId = session.id;
+```
+
+Python 异步用 `await create_upload_once_async(...)`。仅当使用全新键且拿到匹配的 `pending` 会话时才开始上传分片。
+会话键与每片的键分开保存。相同键有可能对应已经写入部分数据的旧会话。若不确定进度，先按已记录的分片键查回。
+断线后不要再次调用首次创建。创建回包丢失且未知 ID 时显式传 `upload_id=None` 或 `uploadId: null`，否则传已知 ID。
+
 查回上传会话可用[Python 同步、异步和 Node 助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)。
 尚未提交完成或取消时，用[首次发送入口](SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传)核对原上传和文件。
 原始分片顺序和可选校验值由应用保存，确认丢失后不要重发。
