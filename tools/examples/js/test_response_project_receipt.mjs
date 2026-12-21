@@ -316,6 +316,34 @@ test('overrides cannot start, resume or obtain an offline proof', async t => {
   assert.equal(attempts, 0);
 });
 
+if (sdk) for (const beta of [false, true]) {
+  test('shared query changes during project lookup keep the original target, beta=' + beta, async t => {
+    const defaultQuery = {};
+    const f = setup(t, {beta, defaults:{defaultQuery}});
+    const copy = f.client.withOptions.bind(f.client);
+    let built = 0;
+    f.client.withOptions = opts => {
+      const sender = copy(opts);
+      const build = sender.buildRequest.bind(sender);
+      sender.buildRequest = async (...args) => {
+        built++;
+        defaultQuery.after = 'other';
+        try {
+          return await build(...args);
+        } finally {
+          delete defaultQuery.after;
+        }
+      };
+      return sender;
+    };
+    const proof = await f.job().start(f);
+    assert.equal(proof.publication_revision, 792);
+    assert.deepEqual(await f.job().resume(f), proof);
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+    assert.equal(built, 2);
+  });
+}
+
 test('recheck defaults added by the SDK copy before recording any intent', async t => {
   const f = setup(t);
   f.client.buildHeaders = () => {};

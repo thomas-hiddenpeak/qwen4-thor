@@ -1413,6 +1413,35 @@ test('workload identity cannot refresh and resend a cancellation', async () => {
     headers:{'OpenAI-Beta':null}, __metadata: { workloadIdentityTokenRefreshed: true } } }]);
 });
 
+test('the recovery query is isolated while the SDK prepares its URL', async () => {
+  const defaults = {};
+  const provider = async () => 'fixture';
+  const calls = [];
+  const sdk = {
+    _options:{defaultQuery:defaults,apiKey:provider},
+    apiKey:'stale',
+    buildHeaders() {},
+    buildURL() { return 'https://fixture.invalid/v1/responses/resp_a'; },
+    withOptions({apiKey}) {
+      assert.equal(apiKey,provider);
+      return Object.create(this);
+    },
+    get responses() {
+      return {retrieve:async (id,query) => {
+        await Promise.resolve();
+        calls.push({id,query:{...this._options.defaultQuery,...query}});
+        throw Error('lost');
+      }};
+    },
+  };
+  const request = retrieveStoredResponse(sdk,{input:'Q'},
+    {responseId:'resp_a',retrievalInclude:['web_search_call.results']});
+  defaults.beta = 'true';
+  await assert.rejects(request,/lost/);
+  assert.deepEqual(calls,[{id:'resp_a',query:{include:['web_search_call.results']}}]);
+  assert.deepEqual(sdk._options.defaultQuery,{beta:'true'});
+});
+
 test('beta routes keep the SDK options separate from the body and projection', async () => {
   const body = { background: true, input: 'Q' };
   const known = { responseId: 'resp_a' };

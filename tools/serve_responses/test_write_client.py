@@ -1078,6 +1078,20 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
 
 
 class SingleWrite(unittest.TestCase):
+    def test_assembled_query_must_match_even_when_defaults_have_reverted(self):
+        for original, built in [('', '?beta=true'), ('?beta=true', ''),
+                                ('?beta=true', '?beta=true&beta=true')]:
+            class URL(str):
+                path = '/v1/responses/resp_a'
+
+            wire = SimpleNamespace(url=URL('https://fixture.invalid' + URL.path + built))
+            source, send = client(_client=SimpleNamespace(params={}),
+                                  _build_request=Mock(return_value=wire))
+            view = single_write_client(source)
+            with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+                view._build_request(options('delete', '/responses/resp_a' + original))
+            send.assert_not_called()
+
     def test_operation_headers_belong_to_one_write(self):
         for key in ('iDemPotency-Key', b'X-Stainless-Retry-count'):
             headers = {key: '7'}
@@ -1172,6 +1186,18 @@ class SingleWrite(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'already used'):
             call.request(str, options())
         send.assert_called_once()
+
+    def test_changed_http_defaults_prevent_a_single_write(self):
+        http = SimpleNamespace(params={})
+        build = Mock()
+        source, send = client(_client=http, _build_request=build)
+        view = single_write_client(source)
+        http.params['beta'] = 'true'
+        with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+            view._build_request(options('delete', '/responses/resp_a'))
+        build.assert_not_called()
+        send.assert_not_called()
+        self.assertEqual(http.params, {'beta': 'true'})
 
     def test_query_from_base_sdk_or_transport_is_rejected(self):
         for kwargs in [dict(base_url='https://q4t.invalid/v1#frag'),

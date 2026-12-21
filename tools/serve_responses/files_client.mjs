@@ -56,11 +56,25 @@ function retryDelay(headers) {
   if (ms <= 1000) return ms;
 }
 
+// These readers and the writer ship independently. SDK 6 copies a cached
+// key over a provider. SDK 7 copies the original key over a rotated one.
+function requestCopyOptions(client) {
+  const options = {maxRetries:0};
+  const initial = client._options?.apiKey;
+  if (typeof initial === 'function') options.apiKey = initial;
+  else if (typeof initial === 'string' && !client._options.workloadIdentity && !client._provider) {
+    const current = client.apiKey;
+    if (typeof current !== 'string' || !current) throw new TypeError('Expected a current SDK API key');
+    options.apiKey = current;
+  }
+  return options;
+}
+
 // The SDK parses errors before asResponse() returns, losing duplicate keys.
 // Observe only 503s on a private reader. Pass the bytes on to the SDK so
 // callers still get the original typed error and headers on refusal.
 function fileReader(client) {
-  const reader = client.withOptions({maxRetries: 0});
+  const reader = client.withOptions(requestCopyOptions(client));
   // A default purpose or cursor can silently truncate a traversal. Fetch
   // options are applied after the SDK selects the method and headers.
   if (/[?#]/.test(reader.baseURL ?? '') ||
@@ -68,6 +82,11 @@ function fileReader(client) {
       ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(reader.fetchOptions ?? {}, key))) {
     throw new TypeError('Unexpected SDK override on Files list');
   }
+  // Preserve the caller's explicit filters for this entire traversal.
+  if (reader !== client && reader._options?.defaultQuery) {
+    reader._options = {...reader._options, defaultQuery:{}};
+  }
+  if (reader !== client) reader.fetchOptions = {...reader.fetchOptions};
   const state = {reader};
   if (reader === client || typeof reader.fetchWithTimeout !== 'function') return state;
   const fetch = reader.fetchWithTimeout.bind(reader);

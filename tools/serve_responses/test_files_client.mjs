@@ -13,6 +13,27 @@ test('no injected Files selectors or Fetch request overrides', async () => {
   }
 });
 
+test('Files page keeps its original filter when defaults change', async () => {
+  const defaults = {};
+  const fetchOptions = {};
+  const client = {fetchOptions,_options:{defaultQuery:defaults},withOptions() {
+    const view = {...this};
+    view.files = {list:query => ({asResponse:async () => {
+      await Promise.resolve();
+      assert.deepEqual(view.fetchOptions,{});
+      assert.deepEqual({...view._options.defaultQuery,...query},{limit:2,order:'desc'});
+      throw new Error('lost');
+    }})};
+    return view;
+  }};
+  const pending = iterFilePages(client,{limit:2}).next();
+  fetchOptions.method = 'HEAD';
+  defaults.purpose = 'evals';
+  await assert.rejects(pending,/lost/);
+  assert.deepEqual(client.fetchOptions,{method:'HEAD'});
+  assert.deepEqual(client._options.defaultQuery,{purpose:'evals'});
+});
+
 test('explicit filter and cursor use one GET without following redirects', async () => {
   const {signal} = new AbortController();
   const query = {order:'asc', limit:2, purpose:'evals', after:'file_1'};

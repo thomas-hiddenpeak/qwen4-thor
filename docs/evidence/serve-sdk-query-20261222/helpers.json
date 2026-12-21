@@ -1,0 +1,16 @@
+{
+  "old": {
+    "tools/serve_responses/write_client.py": "179e060de5339bd28a6555a4e8c3e11c5ae74a985b9f709a67869e4a4e3423d5",
+    "tools/serve_responses/write_client.mjs": "64a560edf8b844236dea0baa6e0c69559aceb1eea161e65dfebbed251dd0d5a5",
+    "tools/serve_responses/files_client.py": "b1fbedfea5946e1bf23483efd10d8450f6e9b1f2d2d7cc9d85345beb1a3a9f63",
+    "tools/serve_responses/files_client.mjs": "4867ccbdbc4ca4c0113301de03def5fcb54a2bb66bc4c60df18681568c8e9121",
+    "tools/examples/js/response_project_receipt.mjs": "fea985d7169e97e283002da24a53d2231b2a97b846192e240ae52e0193c5d0bf"
+  },
+  "new": {
+    "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d",
+    "tools/serve_responses/write_client.mjs": "13632d52e7b61a6c4c8a23b4f739432bc2938bbd19475b625920c02d9665cf1e",
+    "tools/serve_responses/files_client.py": "b1fbedfea5946e1bf23483efd10d8450f6e9b1f2d2d7cc9d85345beb1a3a9f63",
+    "tools/serve_responses/files_client.mjs": "9cf4f0de5faa53c22732b202b59e3b3f5dde1949b66d4fb88de0babb568cb948",
+    "tools/examples/js/response_project_receipt.mjs": "3af5e350a29e076021be9e95e91bbb0fd14c8dc7bd28962d9514ad52c262b3ea"
+  }
+}

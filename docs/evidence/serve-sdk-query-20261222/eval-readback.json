@@ -1,0 +1,15 @@
+{
+  "previous_archive_sha256": "5aed83ddcea091e3f4d3c31091499c74918314524473a332df6baa07a25cc896",
+  "final_archive_sha256": "c4fb4dadf32d4f4ac80cf6a0d0deabadc98a71fc12dc75727088928ff1e9a04f",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/serve_responses/eval_client.d.mts": "4afe6160db39e677b53ccfec4f270cb2e7a249508c145f3420ff2ddc0a1868a6",
+    "tools/serve_responses/eval_client.d.ts": "7d3cbc8b0a5af4370741555e0c3751eada28df33ff98b13a76d609b403a31d35",
+    "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
+    "tools/serve_responses/eval_client.py": "55649608687cf23c1150e0afb9fe4c50fcf0c109e7f0b78e82a8ba5d8b4f6874"
+  },
+  "changed": [
+    "tools/serve_responses/eval_client.mjs",
+    "tools/serve_responses/eval_client.py"
+  ]
+}

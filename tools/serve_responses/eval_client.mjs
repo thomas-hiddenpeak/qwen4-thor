@@ -267,9 +267,23 @@ function guardOperationHeaders(scoped) {
   return scoped;
 }
 
+// These readers and the writer ship independently. SDK 6 copies a cached
+// key over a provider. SDK 7 copies the original key over a rotated one.
+function requestCopyOptions(client) {
+  const options = {maxRetries:0};
+  const initial = client._options?.apiKey;
+  if (typeof initial === 'function') options.apiKey = initial;
+  else if (typeof initial === 'string' && !client._options.workloadIdentity && !client._provider) {
+    const current = client.apiKey;
+    if (typeof current !== 'string' || !current) throw new TypeError('Expected a current SDK API key');
+    options.apiKey = current;
+  }
+  return options;
+}
+
 function operationClient(client) {
   if (typeof client.buildHeaders !== 'function') return guardOperationHeaders(client);
-  const scoped = client.withOptions?.({maxRetries:0});
+  const scoped = client.withOptions?.(requestCopyOptions(client));
   if (!scoped || scoped === client || typeof scoped.buildHeaders !== 'function') {
     throw new TypeError('Expected a private SDK request client');
   }
@@ -299,11 +313,15 @@ export async function recoverEvalWrite(client, target, request, {key, capabiliti
     throw new TypeError('Invalid Evals write lookup');
   }
   const path = target.slice(3);
+  const originalClient = client;
   client = operationClient(client);
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {}))) ||
       ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(client.fetchOptions ?? {}, key))) {
     throw new TypeError('Unexpected SDK override on Evals lookup');
+  }
+  if (client !== originalClient && client._options?.defaultQuery) {
+    client._options = {...client._options, defaultQuery:{}};
   }
   const options = {
     headers: {'Idempotency-Key': key}, maxRetries: 0, signal, fetchOptions: {redirect: 'error'},

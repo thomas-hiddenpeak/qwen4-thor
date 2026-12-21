@@ -265,6 +265,20 @@ class EvalClientTest(unittest.TestCase):
         self.assertEqual(len(calls), 9)
         self.assertEqual(body, {'name': 'first'})
 
+    def test_read_rechecks_shared_defaults_after_opening_the_view(self):
+        import openai
+        from tools.serve_responses.eval_client import checked_eval_reads
+
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+        transport = openai.DefaultHttpxClient(
+            transport=http.MockTransport(lambda request: self.fail('Unexpected transport call')), trust_env=False)
+        with openai.OpenAI(api_key='offline', base_url='http://localhost/v1', http_client=transport) as api:
+            view = checked_eval_reads(api)
+            transport.params = {'after': 'eval_other'}
+            with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+                view.evals.retrieve('eval_original')
+            self.assertEqual(dict(transport.params), {'after': 'eval_other'})
+
     def test_page_requires_typed_cursors_for_all_resources(self):
         from pydantic import ValidationError
         from tools.serve_responses.eval_client import AsyncEvalPage, EvalDefinition, EvalOutputItem, EvalPage, EvalRun

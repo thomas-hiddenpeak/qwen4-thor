@@ -43,6 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
+* [独立包 `c1bc5a646b7c` 与 Evals `c4fb4dadf32d`](evidence/serve-sdk-query-20261222/README.md)已核对请求构造期间的查询条件。单次写入、Files 及项目查询取同版源码。Files 翻页和 Evals 查回已核对。接下来复核长稳证据盘余量。
 * 用独立包 `c05b89daa358` 或同版源码核对中断前的[托管函数配对](evidence/serve-managed-interruptions-20261222/README.md)和[工具结果与审批](evidence/serve-interrupted-receipts-20261222/README.md)。[会话追加](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)和 [Responses 截图](evidence/serve-terminal-screenshots-20261222/README.md)也可用此包。[截图历史](evidence/serve-history-screenshots-20261222/README.md)用完整源码读取，默认视图无法排除旧库中的双来源。
 * 完整源码的项目查询在接管和离线重开前核对[首轮认领](evidence/serve-project-call-pin-20261222/README.md)和[回答 ID](evidence/serve-project-answer-pin-20261222/README.md)，冲突时保留待提交的回答历史。[手动交接](evidence/serve-project-followup-20261222/README.md)须保留新结果的 `result-proof`。Chat 新认领从首帧核对创建时间，用量终帧核对全部已记附加字段。旧认领无法追溯缺失字段。
 * [Responses 完整重放](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)用独立包 `a63a965ba27d` 或同版源码，在 GET 前核对保存终态的任务标签、后台与存储标志。继续核对用量、时间、设置、诊断和工具扩展字段。冲突时保留原进度。[代理输出](SDK_METHOD_COMPATIBILITY.md#代理调用和子代理回答)即使中断也核对已有结果与子回答。

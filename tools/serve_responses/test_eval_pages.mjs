@@ -239,6 +239,20 @@ for (const overrides of [{baseURL: 'http://localhost/v1?tenant=x'}, {defaultQuer
     fetch: () => assert.fail('unexpected request')});
   await assert.rejects(recoverEvalWrite(sdk, '/v1/evals', body, lookup), /Unexpected SDK override/);
 }
+{
+  const defaults = {};
+  const urls = [];
+  const sdk = new OpenAI({apiKey:'offline', baseURL:'http://localhost/v1', defaultQuery:defaults,
+    fetch:async url => {
+      urls.push(String(url));
+      return Response.json(writes[0].reply);
+    }});
+  const pending = recoverEvalWrite(sdk, writes[0].path, body, lookup);
+  defaults.beta = 'true';
+  assert.deepEqual(await pending, writes[0].reply);
+  assert.deepEqual(urls,['http://localhost'+writes[0].path]);
+  assert.deepEqual(sdk._options.defaultQuery,{beta:'true'});
+}
 const beforeLookup = sent;
 for (const row of writes) assert.deepEqual(await recover({...row, status: 200}), row.reply);
 for (const [path, request, override] of [

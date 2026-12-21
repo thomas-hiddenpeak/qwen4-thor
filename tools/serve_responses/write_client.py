@@ -12,6 +12,7 @@ import re
 import struct
 from threading import Lock
 from typing import Optional, TypeVar
+from urllib.parse import parse_qs, urlsplit
 
 _Client = TypeVar('_Client')
 
@@ -68,16 +69,35 @@ def _check_response_target(method, path):
         raise ValueError('Invalid response ID')
 
 
+# The SDK can share an HTTP client across requests. Its default parameters
+# may change and revert inside build_request. Compare the assembled query
+# against the operation itself, keeping repeated values in their original order.
+def _operation_query(client, options):
+    query = urlsplit(str(getattr(options, 'url', ''))).query
+    params = getattr(options, 'params', None)
+    if not params:
+        # A receipt can bind the exact spelling of the embedded query.
+        return query
+    from openai import Omit
+    fields = {k: v for k, v in params.items() if not isinstance(v, Omit)}
+    expected = parse_qs(query, keep_blank_values=True)
+    expected.update(parse_qs(client.qs.stringify(fields), keep_blank_values=True))
+    return expected
+
+
 def _single_request_client(client):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
     request = getattr(scoped, 'request', None)
     if scoped is client or not callable(request):
         raise ValueError('Expected a private SDK request client')
-    base = str(getattr(scoped, 'base_url', ''))
-    if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
-            or getattr(getattr(scoped, '_client', None), 'params', None)):
-        raise ValueError('Unexpected SDK query')
+    def check_query():
+        base = str(getattr(scoped, 'base_url', ''))
+        if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
+                or getattr(getattr(scoped, '_client', None), 'params', None)):
+            raise ValueError('Unexpected SDK query')
+
+    check_query()
     # The supported SDKs budget a workload-identity 401 replay separately
     # from max_retries. Exhaust only that replay on this disposable copy.
     if getattr(scoped, '_workload_identity_auth', None) is not None:
@@ -90,7 +110,14 @@ def _single_request_client(client):
     build = getattr(scoped, '_build_request', None)
     if callable(build):
         def checked(*args, **kwargs):
+            check_query()
+            expected = _operation_query(scoped, args[0] if args else kwargs.get('options'))
             request = build(*args, **kwargs)
+            check_query()
+            query = urlsplit(str(request.url)).query
+            actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
+            if actual != expected:
+                raise ValueError('Unexpected SDK query')
             prefix = getattr(scoped.base_url, 'path', '').rstrip('/') + '/'
             if (_responses_path(request.url.path.removeprefix(prefix))
                     or '/v1/' in request.url.path and _responses_path(request.url.path)):

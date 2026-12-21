@@ -92,8 +92,22 @@ function checkResponseHeaders(client) {
   client._options = {...client._options, defaultHeaders:copy};
 }
 
+// These readers and the writer ship independently. SDK 6 copies a cached
+// key over a provider. SDK 7 copies the original key over a rotated one.
+function requestCopyOptions(client) {
+  const options = {maxRetries:0};
+  const initial = client._options?.apiKey;
+  if (typeof initial === 'function') options.apiKey = initial;
+  else if (typeof initial === 'string' && !client._options.workloadIdentity && !client._provider) {
+    const current = client.apiKey;
+    if (typeof current !== 'string' || !current) throw new TypeError('Expected a current SDK API key');
+    options.apiKey = current;
+  }
+  return options;
+}
+
 function singleRequestClient(client) {
-  const scoped = client.withOptions({maxRetries: 0});
+  const scoped = client.withOptions(requestCopyOptions(client));
   if (scoped === client || typeof scoped.request !== 'function' ||
       typeof scoped.buildURL !== 'function') {
     throw new TypeError('Expected a private SDK request client');
@@ -101,6 +115,8 @@ function singleRequestClient(client) {
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
     throw new TypeError('Unexpected SDK query');
   }
+  // An initially empty query can change during multipart or key resolution.
+  if (scoped._options?.defaultQuery) scoped._options = {...scoped._options, defaultQuery:{}};
   // Both SDKs merge fetchOptions after building headers. Copy first so
   // pending auth or multipart work cannot observe later caller changes.
   scoped.fetchOptions = {...scoped.fetchOptions};

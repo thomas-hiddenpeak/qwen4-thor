@@ -6663,13 +6663,31 @@ function guardOperationHeaders(scoped, responseId) {
   return scoped;
 }
 
-function operationClient(client, responseId) {
-  if (typeof client.buildHeaders !== 'function') return guardOperationHeaders(client, responseId);
-  const scoped = client.withOptions?.({maxRetries:0});
+// These readers and the writer ship independently. SDK 6 copies a cached
+// key over a provider. SDK 7 copies the original key over a rotated one.
+function requestCopyOptions(client) {
+  const options = {maxRetries:0};
+  const initial = client._options?.apiKey;
+  if (typeof initial === 'function') options.apiKey = initial;
+  else if (typeof initial === 'string' && !client._options.workloadIdentity && !client._provider) {
+    const current = client.apiKey;
+    if (typeof current !== 'string' || !current) throw new TypeError('Expected a current SDK API key');
+    options.apiKey = current;
+  }
+  return options;
+}
+
+function operationClient(client, responseId, writing = true) {
+  if (typeof client.buildHeaders !== 'function') {
+    return writing ? guardOperationHeaders(client, responseId) : client;
+  }
+  const scoped = client.withOptions?.(requestCopyOptions(client));
   if (!scoped || scoped === client || typeof scoped.buildHeaders !== 'function') {
     throw new ResponseStreamProtocolError('Expected a private SDK request client', responseId);
   }
-  return guardOperationHeaders(scoped, responseId);
+  if (writing) return guardOperationHeaders(scoped, responseId);
+  scoped.fetchOptions = {...scoped.fetchOptions};
+  return scoped;
 }
 
 function responseAPI(client, path, responseId, beta = false, writing = false) {
@@ -6681,15 +6699,19 @@ function responseAPI(client, path, responseId, beta = false, writing = false) {
   if (!explicitHeaders(client, ['openai-beta'])) {
     throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
   }
-  if (writing) {
-    client = operationClient(client, responseId);
-    if (!explicitHeaders(client, ['openai-beta'])) {
-      throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
-    }
+  const original = client;
+  client = operationClient(original, responseId, writing);
+  if (!explicitHeaders(client, ['openai-beta'])) {
+    throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
   }
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
     throw new ResponseStreamProtocolError('Unexpected SDK query on recovery request', responseId);
+  }
+  // withOptions shares the original query object. Detach it after the
+  // preflight, before the SDK can await credentials or build a page URL.
+  if (client !== original && client._options?.defaultQuery) {
+    client._options = {...client._options, defaultQuery:{}};
   }
   const named = beta && client.beta?.responses;
   return { api: named || client.responses, named, query: beta && !named ? { beta: 'true' } : undefined };
@@ -8118,7 +8140,7 @@ export async function recoverStoredWrite(client, target, request,
     // Inspect the SDK's final URL even for queryless targets. Defaults
     // can otherwise change the receipt identity. Append validated selectors
     // verbatim on a private copy to preserve repetitions and escaping.
-    lookup = client.withOptions?.({ maxRetries: 0 });
+    lookup = client.withOptions?.(requestCopyOptions(client));
     if (lookup === client || typeof lookup?.buildURL !== 'function') {
       throw new ResponseStreamProtocolError('Cannot preserve the stored write query');
     }
