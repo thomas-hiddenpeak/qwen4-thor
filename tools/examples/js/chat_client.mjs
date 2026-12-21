@@ -995,7 +995,7 @@ function checkChatMode(request, requireInput) {
   }
 }
 
-function validateOutputReceipts(request, result) {
+export function validateOutputReceipts(request, result) {
   const inputBlocked = validateModerationReceipt(request, result) === 'input';
   validateAudioReceipt(request, result);
   validateLogprobsReceipt(request, result);

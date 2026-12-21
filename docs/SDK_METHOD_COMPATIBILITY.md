@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`49b10851fe16`](evidence/serve-chat-diagnostic-prefix-20261221/README.md) | Node 没有单独导出 `validateOutputReceipts`。独立客户端发送和查回时仍执行原检查。使用 Batch 助手请整套取[同版源码](evidence/serve-batch-generation-20261221/README.md)。 |
 | [`914885299e1b`](evidence/serve-computer-actions-20261221/README.md) | [含服务错误的 Chat 原文](#chat-断流后的原键查询)可能在本地重复报错，请按原键或 ID 对账，保留已收选择和工具片段。 |
 | [`65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md) | [核对计算机动作](#核对计算机动作)的声明、顺序和待确认项。对包含这些动作的流保留原始记录，旧包可能无法完整读取。 |
 | [`aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md) | 自行对照[客户端动作的结果](#客户端动作的结果)、原调用、截图选择和执行记录。 |
@@ -1347,6 +1348,8 @@ Batch 的 [metadata 约束](SERVE_ACCESS.md#batch-提交查询与丢失响应恢
 [已知 Batch ID](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)时使用同版源码按 ID 读取。任务未完成时保留 ID，失败时查诊断。有结果的终态再核对文件元数据。Python 同步、异步和 Node 共 [790 组离线 SDK 对照](evidence/serve-batch-snapshot-20261221/README.md)，其中 90 组继续核对到结果行。文件内容需调用方另行取得。
 
 [Batch 文件核对](SERVE_ACCESS.md#按原输入核对-batch-结果文件)只需同版源码。Python 与 Node 都在完整核对后返回逐行位置、摘要、HTTP 和 Responses 状态，支持分块读取。独立 Chat 和 Responses 包不含此功能。[业务样本与反例](evidence/serve-batch-result-index-20261221/README.md)包括取消、失败和回退。
+
+对 Chat 和 Responses 另可[绑定输入与结果行](SERVE_ACCESS.md#核对-batch-的-chat-和-responses-生成行)。Python 使用 `bind_inputs=True` 和 `read_batch_generation`，Node 使用 `bindInputs: true` 和 `readBatchGeneration`。先按状态和拒答处理，再核对执行台账。旧索引仍可按原用途使用。
 
 [Batch 单次查回](evidence/serve-sdk-batch-receipts-20261218/README.md)可配合 rev794 使用。Python 同步、异步及 Node 客户端用原键和原请求核对当前任务。六版 SDK 的 1,150 组新旧对照中，390 次异常回执误收已修正。[调用示例](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)会核对服务能力、任务、计数、文件和用量。返回原始 Batch 对象，调用者仍须按任务状态处理失败和部分文件。
 

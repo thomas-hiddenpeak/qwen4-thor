@@ -455,6 +455,55 @@ for (const row of rows) {
 `request_id` 应出现在成功正文的 `id` 中。索引中的 `request_id` 是服务端执行请求的标识。
 最后按对应接口检查正文、拒答、调用参数和工具执行记录，再决定能否交付或执行。
 
+### 核对 Batch 的 Chat 和 Responses 生成行
+
+使用同一提交的完整源码。保留建索引时的可信输入和下载文件。下例的 `inputs` 是原输入文件字节，
+`by_id` 按文件 ID 提供原下载字节。为便于展示，示例用内存切片。大文件请按相同的偏移和长度从文件读取。
+`downloads` 中的字节流必须未消费。旧索引没有绑定输入，需要用原文件重新建索引，无需重交 Batch。
+
+```python
+from tools.serve_responses.batch_results import index_batch_results, read_batch_generation
+
+rows = index_batch_results(batch, request=original, batch_id=saved_id, input_bytes=inputs,
+                           files=downloads, input_sha256=saved_input_sha256, bind_inputs=True)
+for ref in rows:
+    if ref["status_code"] != 200:
+        continue  # 另行处理错误行
+    i, j = ref["input_offset"], ref["offset"]
+    value = read_batch_generation(
+        ref, input_line=inputs[i:i + ref["input_bytes"]],
+        result_line=by_id[ref["file_id"]][j:j + ref["bytes"]])
+    print(ref["custom_id"], value["status"] if ref["endpoint"] == "/v1/responses" else value.id)
+```
+
+```js
+import {indexBatchResults, readBatchGeneration} from './tools/serve_responses/batch_results.mjs';
+
+const refs = await indexBatchResults(batch, {
+  request: original, batchId: savedId, inputBytes: inputs, files: downloads,
+  inputSha256: savedInputSha256, bindInputs: true,
+});
+for (const ref of refs) {
+  if (ref.status_code !== 200) continue;  // 另行处理错误行
+  const value = readBatchGeneration(ref, {
+    inputLine: inputs.subarray(ref.input_offset, ref.input_offset + ref.input_bytes),
+    resultLine: byId.get(ref.file_id).subarray(ref.offset, ref.offset + ref.bytes),
+  });
+  console.log(ref.custom_id, ref.endpoint === '/v1/responses' ? value.status : value.id);
+}
+```
+
+两段原文都包含原有换行。助手先重核长度与摘要，再核对该行请求和生成结果。仅信任应用自己从完整文件生成并保护的索引。
+不要接收下载方随附的引用或摘要作为信任依据。输入中可能有取消凭据，请私下保存。
+数字若超出安全整数范围，或转为双精度后不能按原十进制值往返，读取停止，保留原件供核对。
+
+* Chat 返回单个完成结果或多选择结果。逐个检查 `finish_reason`、`message.refusal` 和工具计划，截断内容不能交给工具。
+* Responses 返回核验后的资源。先检查 `status` 和拒答，再按[工具回填指南](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)处理。
+  需要历史或 MCP 审批时，Python 传 `tool_history`、`mcp_approval_requests`，Node 传 `toolHistory`、`mcpApprovalRequests`。
+  HTTP 200 也可能是取消、失败或未完成。
+* 重读没有执行副作用。应用仍需核对权限、参数和业务执行记录。按任务、行和工具调用标识防止重做。
+  校验失败时保留输入和回包定位，不要重发任务。独立八文件包不含 Batch 助手。
+
 ### 核对合成音频与转录结果
 
 需要把合成音频交给转录时，先等合成结果通过检查。下面两种写法任选一种。

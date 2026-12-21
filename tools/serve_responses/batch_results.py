@@ -1,5 +1,7 @@
 """Index downloaded q4t Batch JSONL after checking the entire input and both result files."""
+from decimal import Decimal
 import hashlib
+import math
 import re
 
 from .write_client import _batch_file_bytes, _parse_object, validate_batch_receipt
@@ -65,9 +67,10 @@ def _model_name(value):
             and not re.search(r'[\x00-\x20\x7f]', value))
 
 
-def _original(source, endpoint, model, count, expected):
+def _original(source, endpoint, model, count, expected, bind_inputs):
     _check(_model_name(model), 'invalid batch model')
     positions = {}
+    offset = 0
     for raw in _lines(source, expected=expected):
         _check(len(positions) < count, 'extra input row')
         row = _parse_object(raw.decode('utf-8'))
@@ -91,7 +94,12 @@ def _original(source, endpoint, model, count, expected):
             _check(_text(external) and re.fullmatch('[A-Za-z0-9_-]{1,128}', external)
                    and not external.startswith(('chatcmpl-auto-', 'cmpl-auto-'))
                    and _text(token) and re.fullmatch('[0-9a-f]{64}', token), 'invalid row credentials')
-        positions[key] = (len(positions), requested if echo else model, external)
+        binding = None
+        if bind_inputs:
+            binding = dict(endpoint=endpoint, model=requested, input_offset=offset,
+                           input_bytes=len(raw), input_sha256=hashlib.sha256(raw).hexdigest())
+        positions[key] = (len(positions), requested if echo else model, external, binding)
+        offset += len(raw)
     _check(len(positions) == count, 'missing input row')
     return positions
 
@@ -171,21 +179,26 @@ def _outcome(row, lane, endpoint, model, external, request_ids):
     return ident, status, state, None
 
 
-def index_batch_results(batch, *, request, batch_id, input_bytes, files, input_sha256=None):
+def index_batch_results(batch, *, request, batch_id, input_bytes, files,
+                        input_sha256=None, bind_inputs=False):
     """Return byte references in original order, never a partial result or an execution grant.
 
     Pass a raw resource, its pinned ID and create body, the saved JSONL, and
     one {file, chunks} entry per download. Use trusted bytes for each File.
     Recheck the row digest (including LF) before parsing the endpoint body.
+    For Chat and Responses use bind_inputs=True to also pin the original
+    input line for read_batch_generation, including its LF if present.
     """
     validate_batch_receipt(batch, request)
     status, endpoint = batch['status'], batch['endpoint']
+    _check(type(bind_inputs) is bool and (not bind_inputs or endpoint in
+           ('/v1/chat/completions', '/v1/responses')), 'expected Chat or Responses input binding')
     model = batch.get('model')
     counts = dict(batch['request_counts'])
     _check(batch_id == batch['id'] and status in ('completed', 'cancelled', 'expired')
            and counts['total'] > 0, 'expected a finalized batch with rows')
     plan = _files(batch, files, request.get('output_expires_after', {}).get('seconds', 2592000))
-    positions = _original(input_bytes, endpoint, model, counts['total'], input_sha256)
+    positions = _original(input_bytes, endpoint, model, counts['total'], input_sha256, bind_inputs)
     rows = [None] * len(positions)
     identifiers, requests = set(), set()
     for lane, ident, size, chunks, expected in plan:
@@ -196,7 +209,7 @@ def index_batch_results(batch, *, request, batch_id, input_bytes, files, input_s
             _check(row.keys() == _FIELDS and _text(key) and key in positions
                    and _text(rid) and _ROW_ID.fullmatch(rid) and rid not in identifiers, 'invalid result row')
             identifiers.add(rid)
-            index, expected_model, external = positions[key]
+            index, expected_model, external, binding = positions[key]
             _check(index > previous and rows[index] is None, 'duplicate or out-of-order result')
             previous = index
             req, code, state, error = _outcome(row, lane, endpoint, expected_model, external, requests)
@@ -204,8 +217,76 @@ def index_batch_results(batch, *, request, batch_id, input_bytes, files, input_s
                                file_id=ident, lane=lane, offset=offset, bytes=len(raw),
                                sha256=hashlib.sha256(raw).hexdigest(), request_id=req,
                                status_code=code, response_status=state, error_code=error)
+            if binding is not None:
+                rows[index].update(binding)
             offset += len(raw)
             seen += 1
         _check(seen == counts['completed' if lane == 'output' else 'failed'], 'result count mismatch')
     _check(all(rows), 'missing result row')
     return rows
+
+
+def _generation_numbers(value):
+    # The file reader preserves fractional tokens as Decimal. The endpoint
+    # clients expect JSON numbers, including ordinary negative logprobs.
+    # Use the same loss check as Node before handing over typed fields.
+    if isinstance(value, Decimal):
+        number = float(value)
+        _check(math.isfinite(number) and Decimal(str(number)) == value, 'lossy generation number')
+        if not number.is_integer():
+            return number
+        value = int(number)
+    if type(value) is int:
+        _check(abs(value) < 2**53, 'unsafe generation integer')
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            value[key] = _generation_numbers(item)
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            value[i] = _generation_numbers(item)
+    return value
+
+
+def _bound_line(raw, size, digest, limit):
+    _check(isinstance(raw, (bytes, bytearray)) and type(size) is int and
+           0 < size == len(raw) <= limit, 'line length mismatch')
+    # Hash and decode the same snapshot, even for a reusable input buffer.
+    data = bytes(raw)
+    _check(hashlib.sha256(data).hexdigest() == digest, 'line digest mismatch')
+    return _generation_numbers(_parse_object(data.decode('utf-8')))
+
+
+def read_batch_generation(ref, *, input_line, result_line, tool_history=None, mcp_approval_requests=None):
+    """Read one indexed HTTP 200. Pass the trusted reference and both original byte ranges.
+
+    Returns a checked Chat completion or a Responses resource, including
+    refusals and non-answer states. Never authorizes or executes a tool.
+    """
+    _check(isinstance(ref, dict) and ref.get('lane') == 'output' and ref.get('status_code') == 200
+           and ref.get('endpoint') in ('/v1/chat/completions', '/v1/responses'),
+           'expected a bound HTTP 200 generation')
+    src = _bound_line(input_line, ref.get('input_bytes'), ref.get('input_sha256'), _INPUT_LINE + 1)
+    row = _bound_line(result_line, ref.get('bytes'), ref.get('sha256'), _RESULT_LINE)
+    _check(src.get('url') == ref['endpoint'] and src.get('method') == 'POST' and
+           src.get('custom_id') == row.get('custom_id') == ref.get('custom_id') and
+           row.get('id') == ref.get('id'), 'row identity mismatch')
+    request = src['body']
+    model = ref.get('model')
+    _check(_model_name(model) and request.get('model', model) == model, 'input model mismatch')
+    outcome = _outcome(row, 'output', ref['endpoint'], model, request.get('request_id'), set())
+    _check(outcome == tuple(ref.get(k) for k in ('request_id', 'status_code', 'response_status', 'error_code')),
+           'indexed outcome mismatch')
+    body = row['response']['body']
+    if ref['endpoint'] == '/v1/responses':
+        from .stream_client import read_response_resource
+        return read_response_resource(body, request=request, tool_history=tool_history,
+                                      mcp_approval_requests=mcp_approval_requests)
+    from tools.examples import chat_client as chat
+    _check(tool_history is None and mcp_approval_requests is None, 'unexpected Responses history')
+    if 'request_id' not in request:
+        _check(re.fullmatch('chatcmpl-auto-[0-9a-f]{32}', body['id']), 'unexpected generated Chat ID')
+    parsed = chat.parse_completion(body)
+    chat.validate_choice_count(request, parsed)
+    chat.validate_output_receipts(request, parsed)
+    chat.validate_tool_selection(request, parsed)
+    return parsed

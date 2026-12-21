@@ -1,0 +1,257 @@
+{
+  "python": {
+    "chat": [
+      "stop",
+      "error"
+    ],
+    "responses": [
+      [
+        "completed",
+        [
+          "function_call"
+        ]
+      ],
+      [
+        "completed",
+        [
+          "message"
+        ]
+      ]
+    ],
+    "cancel": [
+      [
+        "cancelled",
+        []
+      ]
+    ],
+    "rollback": [
+      "stop"
+    ],
+    "program": [
+      "error",
+      "blocked",
+      "error",
+      "blocked",
+      "blocked"
+    ],
+    "exact": [
+      "stop",
+      "error"
+    ],
+    "crlf": [
+      "stop",
+      "error"
+    ],
+    "unicode": [
+      "stop",
+      "error"
+    ],
+    "row-error": [
+      "stop",
+      "error"
+    ],
+    "expired": [
+      "stop",
+      "error"
+    ],
+    "inner-failed": [
+      [
+        "failed",
+        []
+      ]
+    ],
+    "inner-incomplete": [
+      [
+        "incomplete",
+        []
+      ]
+    ],
+    "custom-ttl": [
+      "stop",
+      "error"
+    ],
+    "alias-chat": [
+      "stop",
+      "error"
+    ],
+    "omitted-chat": [
+      "stop",
+      "error"
+    ],
+    "alias-responses": [
+      [
+        "completed",
+        [
+          "function_call"
+        ]
+      ],
+      [
+        "completed",
+        [
+          "message"
+        ]
+      ]
+    ],
+    "omitted-responses": [
+      [
+        "completed",
+        [
+          "function_call"
+        ]
+      ],
+      [
+        "completed",
+        [
+          "message"
+        ]
+      ]
+    ],
+    "explicit-chat": [
+      "stop",
+      "error"
+    ]
+  },
+  "node": {
+    "chat": [
+      "stop",
+      "error"
+    ],
+    "responses": [
+      [
+        "completed",
+        [
+          "function_call"
+        ]
+      ],
+      [
+        "completed",
+        [
+          "message"
+        ]
+      ]
+    ],
+    "cancel": [
+      [
+        "cancelled",
+        []
+      ]
+    ],
+    "rollback": [
+      "stop"
+    ],
+    "program": [
+      "error",
+      "blocked",
+      "error",
+      "blocked",
+      "blocked"
+    ],
+    "exact": [
+      "stop",
+      "error"
+    ],
+    "crlf": [
+      "stop",
+      "error"
+    ],
+    "unicode": [
+      "stop",
+      "error"
+    ],
+    "row-error": [
+      "stop",
+      "error"
+    ],
+    "expired": [
+      "stop",
+      "error"
+    ],
+    "inner-failed": [
+      [
+        "failed",
+        []
+      ]
+    ],
+    "inner-incomplete": [
+      [
+        "incomplete",
+        []
+      ]
+    ],
+    "custom-ttl": [
+      "stop",
+      "error"
+    ],
+    "alias-chat": [
+      "stop",
+      "error"
+    ],
+    "omitted-chat": [
+      "stop",
+      "error"
+    ],
+    "alias-responses": [
+      [
+        "completed",
+        [
+          "function_call"
+        ]
+      ],
+      [
+        "completed",
+        [
+          "message"
+        ]
+      ]
+    ],
+    "omitted-responses": [
+      [
+        "completed",
+        [
+          "function_call"
+        ]
+      ],
+      [
+        "completed",
+        [
+          "message"
+        ]
+      ]
+    ],
+    "explicit-chat": [
+      "stop",
+      "error"
+    ]
+  },
+  "local": {
+    "anchors": {
+      "input": {
+        "request": "c61a96db190c2ffe4b159948ce85d7c37bbde599c0f9d7f725e85627cbbdd189",
+        "reply": "0a2444bc8ed44e2893277006ea998ff5f9635bd5bcce9aa79a1307da59a380af"
+      },
+      "batch": {
+        "request": "f7bbceb8489f3b35172a9a0c6e7f9e26b7721d64eb464c6953c519fed7c70922",
+        "reply": "14e5d50fdc4700a8991341d349fbfbb1a68151bf6aec2edc4daad6ce79aa7bb7"
+      },
+      "poll8": {
+        "request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply": "e804863367c65433493598c412a70dcfcf1c87c8703396a2b5e260c7309ad928"
+      },
+      "output": {
+        "request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply": "f1cd17b55a44f298ac5d7db9a92e9281dcd8c3f31f4c6d55d188871ff7ccc45d"
+      },
+      "errors": {
+        "request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply": "00b8ded8ae97e04514c5cbed94a7018b7cf2800738642ac19a4b12297f0dc3d6"
+      }
+    },
+    "verified_values": [
+      null,
+      219,
+      null,
+      219,
+      219
+    ]
+  }
+}
