@@ -218,6 +218,25 @@ for (const beta of [false, true]) {
     assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
   });
 
+  test('offline release proof preserves the integer revision, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    const proof = await f.job().start(f);
+    const path = join(f.directory, 'final');
+    execFileSync('python3', ['-IB', '-c', [
+      'import sys; sys.path.insert(0, ".")',
+      'from pathlib import Path',
+      'from tools.examples import response_project_receipt as lookup',
+      'path = Path(sys.argv[1]); row = lookup._load(path)',
+      'path.rename(path.with_name("original-final"))',
+      'row["answer"]["publication_revision"] = float(row["answer"]["publication_revision"])',
+      'lookup._save(path, row)',
+    ].join('\n'), path], { cwd: root });
+    await assert.rejects(f.job().resume(f), hasCode('lookup_invalid'));
+    renameSync(join(f.directory, 'original-final'), path);
+    assert.deepEqual(await f.job().resume(f), proof);
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+  });
+
   test('pending ID, typed answer, offline reopen, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onCall = call => Response.json({ ...call, status: 'queued', output: [], usage: null, completed_at: null });

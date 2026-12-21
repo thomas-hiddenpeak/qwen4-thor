@@ -1,0 +1,134 @@
+{
+  "792": {
+    "cases": {
+      "bool-version": [
+        "lookup_invalid"
+      ],
+      "changed-answer-key": [
+        "lookup_invalid"
+      ],
+      "different-job": [
+        "lookup_invalid"
+      ],
+      "typed-temperature": [
+        "lookup_invalid"
+      ],
+      "answer-key": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "parent": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "call-id": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "output": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "numeric-store": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "nested-strict": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "operation": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "hash": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "citation": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "revision": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "claim": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ]
+    },
+    "reads": [
+      32,
+      16
+    ],
+    "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "stable": true
+  },
+  "794": {
+    "cases": {
+      "bool-version": [
+        "lookup_invalid"
+      ],
+      "changed-answer-key": [
+        "lookup_invalid"
+      ],
+      "different-job": [
+        "lookup_invalid"
+      ],
+      "typed-temperature": [
+        "lookup_invalid"
+      ],
+      "answer-key": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "parent": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "call-id": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "output": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "numeric-store": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "nested-strict": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "operation": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "hash": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "citation": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "revision": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ],
+      "claim": [
+        "lookup_invalid",
+        "lookup_invalid"
+      ]
+    },
+    "reads": [
+      32,
+      16
+    ],
+    "sha256": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "stable": true
+  }
+}

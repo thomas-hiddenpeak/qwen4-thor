@@ -1,0 +1,25 @@
+{
+  "previous_sha256": "5a8410204b23dbec210aab9b59ffaaf799b5a75d8ee5b442c4fa417ab474e65a",
+  "cases": {
+    "upgrade/prepared": {
+      "executed_on_handoff": true,
+      "unchanged": true,
+      "revision": 792
+    },
+    "upgrade/answered": {
+      "executed_on_handoff": false,
+      "unchanged": true,
+      "revision": 792
+    },
+    "rollback/prepared": {
+      "executed_on_handoff": true,
+      "unchanged": true,
+      "revision": 792
+    },
+    "rollback/answered": {
+      "executed_on_handoff": false,
+      "unchanged": true,
+      "revision": 792
+    }
+  }
+}
