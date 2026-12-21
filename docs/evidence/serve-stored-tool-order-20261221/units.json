@@ -1,0 +1,27 @@
+{
+  "summary": {
+    "python": {
+      "exit_code": 0,
+      "tests": 373
+    },
+    "node": {
+      "exit_code": 0,
+      "tests": 363
+    }
+  },
+  "python": [
+    "Ran 373 tests in 0.975s",
+    "",
+    "OK"
+  ],
+  "node": [
+    "ℹ tests 363",
+    "ℹ suites 0",
+    "ℹ pass 363",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 859.146586"
+  ]
+}

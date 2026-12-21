@@ -526,6 +526,13 @@ export function resumeStoredResponse<R extends Resource = Resource>(
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
+/** One full streaming GET, preserving the cursor. Supply observed for a terminal cursor. */
+export function replayStoredResponse<R extends Resource = Resource>(
+  client: Parameters<typeof resumeStoredResponse>[0],
+  request: object,
+  options: Parameters<typeof resumeStoredResponse>[2] & { observed?: Resource },
+): ReturnType<typeof resumeStoredResponse<R>>;
+
 /** Cancel one known background ID. An HTTP error does not trigger another request. */
 export function cancelBackgroundResponse<R extends Resource = Resource,
   B extends { background: true } = { background: true; [key: string]: unknown }>(

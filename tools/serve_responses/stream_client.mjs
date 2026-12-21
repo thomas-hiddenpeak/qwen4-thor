@@ -5345,6 +5345,8 @@ export class ResponseStreamCursor {
   #text;
   #toolPin;
   #promptTools; // Observed values only. The q4t_rc1 format does not store them.
+  #replayCheck;
+  #progressIdentity = {};
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -5373,7 +5375,24 @@ export class ResponseStreamCursor {
   get _text() { return this.#text; }
   get _toolPin() { return this.#toolPin; }
   get _promptTools() { return this.#promptTools; }
+  get _replayCheck() { return this.#replayCheck; }
+  _rememberProgress(identity) {
+    for (const [key, value] of Object.entries(identity)) {
+      if (!Object.hasOwn(this.#progressIdentity, key)) this.#progressIdentity[key] = value;
+    }
+  }
   get prompt_version() { return this.#prompt?.version ?? null; }
+
+  _forReplay(observed) {
+    // Start before sequence zero without dropping the original local bindings.
+    const fresh = new ResponseStreamCursor(this.#responseId);
+    fresh.#prompt = this.#prompt;
+    fresh.#text = this.#text;
+    fresh.#toolPin = this.#toolPin;
+    fresh.#promptTools = this.#promptTools;
+    fresh.#replayCheck = replayCheck(this, observed, { ...this.#progressIdentity });
+    return fresh;
+  }
 
   checkpoint({ key, scope }) {
     if (!this.#canCheckpoint || !cursorPhases.includes(this.#progress)) {
@@ -5506,6 +5525,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  // A prompt-only request may still dispatch tools. Full replay needs their
+  // events even when ordinary readers allow a projected terminal.
+  if (cursor?._replayCheck) calls.plain = false;
   let terminal;
   let terminalSequence;
   for await (const event of events) {
@@ -5585,7 +5607,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
     }
     progress ??= 'projected';
+    const identity = cursor && snapshots.has(kind) ? replayIdentity(event.response, responseId, true) : null;
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context);
+    // Pending output may switch to a private cursor before the terminal.
+    checkpoint?._replayCheck?.(event.sequence_number, kind, progress, sawOutput, event.response, terminal);
+    if (identity) cursor._rememberProgress(identity);
   }
   const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
   if (!terminal) {
@@ -7537,6 +7563,86 @@ export async function resumeStoredResponse(client, request, params = {}) {
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
     events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }),
     {signal:options.signal});
+}
+
+function replayIdentity(resource, id, partial = false) {
+  // Never retain a snapshot or infer absent fields from a projected event.
+  const result = {};
+  for (const key of ['created_at', 'model', 'previous_response_id', 'conversation']) {
+    if (partial && !Object.hasOwn(resource, key)) continue;
+    let value = resource[key] ?? null;
+    if (key === 'conversation' && value !== null) {
+      value = value.id;
+      if (value == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
+    }
+    if (key === 'created_at') {
+      if (value !== null && !Number.isFinite(value)) throw new ResponseStreamProtocolError('Invalid response timestamp', id);
+      result[key] = value;
+    } else {
+      if (value !== null && (typeof value !== 'string' || !value)) {
+        throw new ResponseStreamProtocolError('Invalid response identity', id);
+      }
+      result[key] = toolDigest(value, id);
+    }
+  }
+  return result;
+}
+
+function replaySignature(resource, id) {
+  if (resource?.object !== 'response' || resource.id !== id || typeof resource.status !== 'string' ||
+      !terminals.has('response.' + resource.status) || !Array.isArray(resource.output)) {
+    throw new ResponseStreamProtocolError('Expected the observed terminal for this response', id);
+  }
+  // The original projection includes ordered calls and exact argument strings.
+  return toolDigest(['status', 'prompt', 'tools', 'tool_choice',
+    'parallel_tool_calls', 'max_tool_calls', 'text', 'output'].map(key => resource[key]), id);
+}
+
+function replayCheck(cursor, observed, identity) {
+  const { response_id: id, sequence_number: at, _progress: phase, saw_output: output, terminal } = cursor;
+  const signature = terminal || observed != null ? replaySignature(observed, id) : null;
+  function bind(resource, partial = false) {
+    for (const [key, value] of Object.entries(replayIdentity(resource, id, partial))) {
+      if (Object.hasOwn(identity, key) && identity[key] !== value) {
+        throw new ResponseStreamProtocolError('Replay changed response identity', id);
+      }
+      identity[key] = value;
+    }
+  }
+  if (signature !== null) bind(observed);
+  return (sequence, kind, progress, sawOutput, snapshot, response) => {
+    if (sequence === 0 && kind !== 'response.created') {
+      throw new ResponseStreamProtocolError('Replay requires response.created at sequence zero', id);
+    }
+    if (snapshots.has(kind)) bind(snapshot, true);
+    if (sequence === at) {
+      // A numeric resume cannot prove absence of output before the cut.
+      const exact = phase !== 'resumed' && phase !== 'terminal';
+      const marker = phase === 'starting' ? 'response.created' : 'response.' + phase;
+      if ((output && !sawOutput) || (exact && (progress !== phase ||
+          output !== sawOutput || (!output && kind !== marker)))) {
+        throw new ResponseStreamProtocolError('Replay conflicts with saved progress', id);
+      }
+    }
+    if (response) {
+      bind(response);
+      if (at !== null && (terminal ? sequence !== at : sequence <= at)) {
+        throw new ResponseStreamProtocolError('Replay conflicts with saved position', id);
+      }
+      if (signature !== null && replaySignature(response, id) !== signature) {
+        throw new ResponseStreamProtocolError('Replay differs from observed terminal', id);
+      }
+    }
+  };
+}
+
+/** One full, read-only GET. The original cursor and observed result remain local. */
+export async function replayStoredResponse(client, request, params = {}) {
+  const { cursor, observed, ...options } = params;
+  if (!(cursor instanceof ResponseStreamCursor)) {
+    throw new ResponseStreamProtocolError('Expected a stored Response cursor');
+  }
+  return resumeStoredResponse(client, request, { ...options, cursor: cursor._forReplay(observed) });
 }
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */
