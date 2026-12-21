@@ -1446,6 +1446,54 @@ class GenerationSchema(unittest.TestCase):
         self.responses(False, input=[saved], tools=[limited], tool_choice=ref)
         self.responses(False, input=[dict(saved, tools=old["tools"] * 2)], tools=[server], tool_choice=ref)
 
+    def test_mcp_targets_follow_native_url_and_byte_limits(self):
+        ref = dict(type="mcp", server_label="docs")
+        server = dict(ref, server_url="https://example.invalid")
+        for url in ("http://a", "HTTP://Docs.Example./mcp?a=1", "https://[2001:db8::1]:9443",
+                    "https://example.invalid:" + "0" * 4500 + "80", "http://a:65535/x#note"):
+            self.responses(True, tools=[dict(ref, server_url=url)], tool_choice=ref)
+        for url in ("no-url", "ftp://example.invalid", "http://a..b", "https://[127.0.0.1]",
+                    "http://[::1]:", "https://a:0", "https://a:65536", "https://a:123x",
+                    "https://abc@example.invalid", "http://a/空", "http://a\\b", "http://a\n"):
+            invalid = dict(ref, server_url=url)
+            self.responses(False, tools=[invalid], tool_choice=ref)
+            self.responses(False, tools=[server], input=[dict(type="additional_tools", role="developer",
+                                                               tools=[invalid])])
+        for length in (128, 129):
+            self.responses(length == 128, tools=[dict(ref, tunnel_id="é" * length)], tool_choice=ref)
+        self.responses(True, tools=[dict(ref, connector_id="connector_gmail")])
+
+    def test_mcp_description_and_approval_filter_limits(self):
+        tool = dict(type="mcp", server_label="docs", server_url="https://example.invalid")
+        for size in (0, 32768, 32769):
+            self.responses(size <= 32768, tools=[dict(tool, server_description="é" * size)])
+        for mode in ("always", "never"):
+            for valid, names in ((True, ["read"] * 256), (True, ["é" * 128]), (True, []),
+                                 (False, ["read"] * 257), (False, ["é" * 129]), (False, [""])):
+                approval = {mode: dict(tool_names=names)}
+                self.responses(valid, tools=[dict(tool, require_approval=approval)])
+
+    def test_mcp_parameters_checked_after_filtering_and_before_choice(self):
+        ref = dict(type="mcp", server_label="docs")
+        server = dict(ref, server_url="https://example.invalid")
+        good = dict(name="read", input_schema={"type": "object", "additionalProperties": True})
+        listed = dict(type="mcp_list_tools", id="cat", server_label="docs", tools=[good])
+        for invalid in (dict(properties=True), dict(properties={"n": {"$ref": "#/$defs/missing"}}),
+                        dict(properties={"n": {"multipleOf": 0}})):
+            bad = dict(name="write", input_schema=dict(type="object", **invalid))
+            both = dict(listed, id="both", tools=[good, bad])
+            self.responses(False, tools=[server], input=[both], tool_choice=dict(ref, name="read"))
+            self.responses(False, tools=[server], input=[both], tool_choice="none")
+            self.responses(True, tools=[dict(server, allowed_tools=["read"])], input=[both], tool_choice=ref)
+            self.responses(True, tools=[server], input=[both, listed])
+            self.responses(False, tools=[server], input=[listed, both])
+            # Neither a changed declaration nor a privately issued catalog
+            # guarantees which input schemas the server will bind.
+            replacement = dict(server, server_url="https://another.invalid")
+            change = dict(type="additional_tools", role="developer", tools=[replacement])
+            self.responses(True, tools=[server], input=[both, change])
+            self.responses(True, tools=[server], input=[dict(both, id="mcpl_" + "1" * 32)])
+
     def test_mcp_expansion_budget_counts_filtered_tools(self):
         tool = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")
         items = [dict(name="op"+str(i), input_schema={"type": "object"}) for i in range(129)]
