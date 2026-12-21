@@ -38279,6 +38279,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "conversation_item_read": {
+          "level": 1,
+          "issue": 1154,
+          "source_base": "f4d2f10dfd308762c1c398b5fa41420ed40aa872",
+          "evidence": "evidence/serve-conversation-item-read-20261221/README.md",
+          "receipt": "evidence/serve-conversation-item-read-20261221/change-validation.json",
+          "helpers": "evidence/serve-conversation-item-read-20261221/helpers.json",
+          "matrix": "evidence/serve-conversation-item-read-20261221/matrix.csv",
+          "sdk": "evidence/serve-conversation-item-read-20261221/sdk.csv",
+          "public_tags": 29,
+          "offline_reads": 324,
+          "offline_controls": 5328,
+          "page_regression": 9072,
+          "recovery_rows": 7588,
+          "beta_rows_in_recovery": 1882,
+          "changed_standalone_bundle": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "history_function_contract": {
           "level": 1,
           "issue": 1152,

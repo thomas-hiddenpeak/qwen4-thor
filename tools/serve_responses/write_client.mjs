@@ -1246,12 +1246,77 @@ export async function readResponseInputPage(client, responseId, options = {}) {
     {order, limit, include, beta, multiAgent, signal});
 }
 
+// BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
+const itemFields = new Map([
+  ['additional_tools', {"required":["role","tools"],"fields":{"role":["=assistant","=critic","=developer","=discriminator","=system","=tool","=unknown","=user"],"tools":["array"]}}],
+  ['apply_patch_call', {"required":["call_id","operation","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"operation":["object"],"status":["=completed","=in_progress"]}}],
+  ['apply_patch_call_output', {"required":["call_id","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"output":["null","string"],"status":["=completed","=failed"]}}],
+  ['code_interpreter_call', {"required":["code","container_id","outputs","status"],"fields":{"code":["null","string"],"container_id":["string"],"outputs":["array","null"],"status":["=completed","=failed","=in_progress","=incomplete","=interpreting"]}}],
+  ['compaction', {"required":["encrypted_content"],"fields":{"created_by":["string"],"encrypted_content":["string"]}}],
+  ['computer_call', {"required":["call_id","pending_safety_checks","status"],"fields":{"action":["object"],"actions":["array"],"call_id":["string"],"pending_safety_checks":["array"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['computer_call_output', {"required":["call_id","output","status"],"fields":{"acknowledged_safety_checks":["array"],"call_id":["string"],"created_by":["string"],"output":["object"],"status":["=completed","=failed","=in_progress","=incomplete"]}}],
+  ['configuration_update', {"required":[],"fields":{"reasoning":["object"],"text":["object"]}}],
+  ['custom_tool_call', {"required":["call_id","input","name"],"fields":{"async":["false","true"],"call_id":["string"],"caller":["null","object"],"input":["string"],"name":["string"],"namespace":["string"]}}],
+  ['custom_tool_call_output', {"required":["call_id","output"],"fields":{"call_id":["string"],"caller":["null","object"],"output":["array","string"]}}],
+  ['file_search_call', {"required":["queries","status"],"fields":{"queries":["array"],"results":["array","null"],"status":["=completed","=failed","=in_progress","=incomplete","=searching"]}}],
+  ['function_call', {"required":["arguments","call_id","name","status"],"fields":{"arguments":["string"],"async":["false","true"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['function_call_output', {"required":["output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"name":["string"],"namespace":["string"],"output":["array","string"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['image_generation_call', {"required":["result","status"],"fields":{"action":["=auto","=edit","=generate","null"],"background":["=auto","=opaque","=transparent","null"],"error":["object"],"output_format":["=jpeg","=png","=webp","null"],"quality":["=auto","=high","=low","=max","=medium","=xhigh","null"],"result":["null","string"],"revised_prompt":["null","string"],"size":["=1024x1024","=1024x1536","=1536x1024","null","string"],"status":["=completed","=failed","=generating","=in_progress"]}}],
+  ['local_shell_call', {"required":["action","call_id","status"],"fields":{"action":["object"],"call_id":["string"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['local_shell_call_output', {"required":["call_id","output"],"fields":{"output":["string"],"status":["=completed","=in_progress","=incomplete","null"],"call_id":["string"]}}],
+  ['mcp_approval_request', {"required":["arguments","name","server_label"],"fields":{"arguments":["string"],"name":["string"],"server_label":["string"]}}],
+  ['mcp_approval_response', {"required":["approval_request_id","approve","request_id"],"fields":{"approval_request_id":["string"],"approve":["boolean"],"reason":["null","string"],"request_id":["string"]}}],
+  ['mcp_call', {"required":["arguments","name","server_label"],"fields":{"approval_request_id":["null","string"],"arguments":["string"],"error":["null","object"],"name":["string"],"output":["null","string"],"server_label":["string"],"status":["=calling","=completed","=failed","=in_progress","=incomplete"]}}],
+  ['mcp_list_tools', {"required":["server_label","tools"],"fields":{"error":["null","string"],"server_label":["string"],"tools":["array"]}}],
+  ['message', {"required":["content","role","status"],"fields":{"content":["array"],"phase":["=commentary","=final_answer","null"],"role":["=assistant","=critic","=developer","=discriminator","=system","=tool","=unknown","=user"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['program', {"required":["call_id","code","fingerprint"],"fields":{"call_id":["string"],"code":["string"],"fingerprint":["string"]}}],
+  ['program_output', {"required":["call_id","result","status"],"fields":{"call_id":["string"],"result":["string"],"status":["=completed","=incomplete"]}}],
+  ['reasoning', {"required":["summary"],"fields":{"content":["array"],"encrypted_content":["null","string"],"status":["=completed","=in_progress","=incomplete"],"summary":["array"]}}],
+  ['shell_call', {"required":["action","call_id","environment","status"],"fields":{"action":["object"],"call_id":["string"],"caller":["null","object"],"created_by":["string"],"environment":["null","object"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['shell_call_output', {"required":["call_id","max_output_length","output","status"],"fields":{"call_id":["string"],"caller":["null","object"],"created_by":["string"],"max_output_length":["null","number"],"output":["array"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['tool_search_call', {"required":["arguments","call_id","execution","status"],"fields":{"arguments":["any"],"call_id":["null","string"],"created_by":["string"],"execution":["=client","=server"],"status":["=completed","=in_progress","=incomplete"]}}],
+  ['tool_search_output', {"required":["call_id","execution","status","tools"],"fields":{"call_id":["null","string"],"created_by":["string"],"execution":["=client","=server"],"status":["=completed","=in_progress","=incomplete"],"tools":["array"]}}],
+  ['web_search_call', {"required":["status"],"fields":{"action":["object"],"status":["=completed","=failed","=in_progress","=incomplete","=searching"],"results":["array","null"]}}],
+]);
+// END generated conversation shapes
+
+function itemValue(value, allowed) {
+  if (allowed.includes('any')) return true;
+  if (typeof value === 'string')
+    return allowed.includes('string') || allowed.some(x => x.startsWith('=') && value === x.slice(1));
+  if (typeof value === 'boolean')
+    return allowed.includes('boolean') || allowed.includes(String(value));
+  return allowed.includes(value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value);
+}
+
+function conversationItemsPath(id) {
+  if (!inputId(id) || !/^conv_.+/.test(id)) throw new TypeError('Invalid conversation ID');
+  return '/conversations/'+id+'/items';
+}
+
+/** Read one known item. A read cannot confirm an unacknowledged write. */
+export async function readConversationItem(client, conversationId, itemId, options = {}) {
+  const {include = [], signal, ...extra} = options;
+  if (Object.keys(extra).length || !inputId(itemId) ||
+      !Array.isArray(include) || ![...include].every(k => text(k, 128) && k))
+    throw new TypeError('Invalid conversation item request');
+  const path = conversationItemsPath(conversationId)+'/'+itemId;
+  const [row, selected] = await historyGet(client, path, {}, include, signal);
+  const shape = itemFields.get(row.type);
+  if (row.id !== itemId || !shape || !shape.required.every(k => Object.hasOwn(row, k)) ||
+      !Object.entries(row).every(([k,v]) => k === 'id' || k === 'type' ||
+        Object.hasOwn(shape.fields,k) && itemValue(v,shape.fields[k])))
+    throw new TypeError('Unexpected conversation item');
+  checkHistoryProjection(row, selected);
+  return row;
+}
+
 /** Supply all processed IDs in reading order. Do not advance on failure. */
 export async function readConversationItemPage(client, conversationId, options = {}) {
   const {processedIds = [], order = 'desc', limit = 20, include = [], signal, ...extra} = options;
-  if (Object.keys(extra).length || !inputId(conversationId) || !/^conv_.+/.test(conversationId))
+  if (Object.keys(extra).length)
     throw new TypeError('Invalid conversation page options');
-  return historyPage(client, '/conversations/'+conversationId+'/items', processedIds,
+  return historyPage(client, conversationItemsPath(conversationId), processedIds,
     {order, limit, include, beta:false, multiAgent:false, signal});
 }
 
@@ -1369,6 +1434,20 @@ function checkHistoryProjection(row, selected) {
   }
 }
 
+async function historyGet(client, path, query, include, signal, multiAgent = false) {
+  if (include.length) query.include = [...include];
+  const selected = new Set(query.include);
+  const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
+  const scoped = singleRequestClient(client);
+  if (path.startsWith('/responses/')) checkResponseHeaders(scoped);
+  const wire = await scoped.get(path, {
+    query, headers, signal, maxRetries:0, fetchOptions:{redirect:'error'},
+  }).asResponse();
+  // Item bodies can include arbitrary tool data. Do not apply the receipt
+  // timestamp policy to an unrelated field with the same name.
+  return [await parseObject(wire, new Set()), selected];
+}
+
 async function historyPage(client, path, processed, {order, limit, include, beta, multiAgent, signal}) {
   if (!['asc', 'desc'].includes(order) || !count(limit, 100) || !limit ||
       typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
@@ -1382,17 +1461,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   const query = {limit, order};
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;
-  if (include.length) query.include = [...include];
-  const selected = new Set(query.include);
-  const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
-  const scoped = singleRequestClient(client);
-  if (path.startsWith('/responses/')) checkResponseHeaders(scoped);
-  const wire = await scoped.get(path, {
-    query, headers, signal, maxRetries:0, fetchOptions:{redirect:'error'},
-  }).asResponse();
-  // Item bodies can include arbitrary tool data. Do not apply the receipt
-  // timestamp policy to an unrelated field with the same name.
-  const page = await parseObject(wire, new Set());
+  const [page, selected] = await historyGet(client, path, query, include, signal, multiAgent);
   const {data:rows, has_more:more} = page;
   if (page.object !== 'list' || !Array.isArray(rows) || rows.length > limit ||
       typeof more !== 'boolean' || (more && !rows.length)) {

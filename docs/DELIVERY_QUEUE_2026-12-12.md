@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 按 ID 查回会话中已知的一条记录 | A07、A08、A12、Q01。用[公开读取样本](evidence/serve-history-function-contract-20261221/README.md)核对六版 SDK 的单项 GET、目标 ID、字段投影、首次错误与断线。对照现有页面入口。回退保留原件与已验游标，不重复写入 | L1 约 45 至 90 分钟，独立于长稳和发行。服务状态改动另走 L2 |
+| 在提交分页游标前核对每条历史 | A07、A08、A12、Q01。对照[单项读取](evidence/serve-conversation-item-read-20261221/README.md)和实际会话、普通及多代理输入页，检查损坏条目是否可能被当成完整一页交出。按各自合同验证顶层字段，保留合法投影和首次错误。回退保留原页和已验游标 | L1 约 45 至 90 分钟，复用原生样本和六版 SDK。服务状态改动另走 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**历史与引用**　[应用合同与单文件 OpenAPI](evidence/serve-history-function-contract-20261221/README.md)已区分读取历史和直接追加。引用后若因已存字段不匹配而失败，按 `items[i]` 查原记录。回退到 `182aa57a5` 时，对照原件与[同版分页助手](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)判断合法空值。
+**历史与引用**　[单项读取](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原条目 ID、29 类顶层字段和选择投影。回退至 `f4d2f10df` 后自行核对首次 GET。[应用合同与单文件 OpenAPI](evidence/serve-history-function-contract-20261221/README.md)已区分读取历史和直接追加。引用后若因已存字段不匹配而失败，按 `items[i]` 查原记录。回退到 `182aa57a5` 时，对照原件与[同版分页助手](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)判断合法空值。
 
 **函数结果回填**　[独立包 `2a390cd367f5`](evidence/serve-function-media-continuation-20261221/README.md)保留 Responses 函数结果的合法空值。直接追加须传原会话 ID。回退到 `2b6fccb77ff9` 需自行按原请求及目标合同核对这些字段，避免改写原文或重复执行。
 
@@ -114,8 +114,8 @@ Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-response-recovery-join-20261221/sdk.csv)关联[7,264 条恢复明细](evidence/serve-response-recovery-join-20261221/matrix.csv)，
-其中 1,882 条使用 beta。保留原 4,884 条，新增 1,900 条流读取及 480 条项目查询重开。
+**断线处理**　[SDK 兼容索引](evidence/serve-conversation-item-read-20261221/sdk.csv)关联[7,588 条恢复明细](evidence/serve-conversation-item-read-20261221/matrix.csv)，
+其中 1,882 条使用 beta。保留原 7,264 条，新增 324 条[单项读取记录](evidence/serve-conversation-item-read-20261221/README.md)。
 [错误索引](SDK_METHOD_COMPATIBILITY.md#按-responses-操作查-sdk-错误)分开报告协议、断线、业务错误和终态。
 回退到 `3caad80b9` 时单查[两组原始资料](evidence/serve-response-recovery-join-20261221/README.md)。
 原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。

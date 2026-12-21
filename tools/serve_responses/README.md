@@ -134,8 +134,14 @@ Keep the outcome unknown on errors. Do not repeat the cancellation.
 
 Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-sdk-operation-headers-20261221/helpers.json) are separate from the reader archive.
 
+To read [one saved item](../../docs/SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项),
+use `read_conversation_item`, `read_conversation_item_async` or
+`readConversationItem` with both original IDs. Each call issues one GET.
+Check nested arguments and original tool receipts before acting. A successful
+lookup cannot establish the outcome of a write with a missing receipt.
+
 For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择),
-use the [source helpers](../../docs/evidence/serve-history-selectors-20261221/helpers.json).
+use the [source helpers](../../docs/evidence/serve-conversation-item-read-20261221/helpers.json).
 The helpers check all eight selectors against the requested page.
 Select web results and web action sources separately. A hidden screenshot
 omits the URL, while a hidden message image retains a null URL in place
@@ -154,7 +160,7 @@ The [public history views](../../docs/evidence/serve-history-function-contract-2
 can also contain function results persisted by Responses. Read those with
 the matching GET schema. An append using an item ID still checks its
 resolved content against the destination rules.
-Both readers use the generated forms for messages submitted with a replay-only append. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
+Both readers use the generated forms for messages submitted with a replay-only append. The two write_client modules also check top-level fields on individual conversation reads. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both readers and both write_client modules and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
 
 [Conversation tool receipts](../../docs/evidence/serve-conversation-tool-receipts-20261218/README.md) check function and custom tool fields, caller shapes, and MCP approval IDs. Results may arrive before their direct calls or in a separate archive. An ambiguous or answered direct call cannot bind another result in the same append. Recovery grants no execution rights. Program ownership still requires the sealed server state.
 

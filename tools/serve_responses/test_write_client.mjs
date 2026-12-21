@@ -6,7 +6,7 @@ import {createUploadOnce, addUploadPartOnce, createFileOnce, recoverFileWrite, r
 import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploadOnce,
         countResponseInputTokens, createDecision, createEmbeddings, createModeration,
         deleteResponseOnce, readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
-        readContainerVisibility, readConversationItemPage,
+        readContainerVisibility, readConversationItem, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
@@ -270,6 +270,53 @@ test('input pages reject repeated IDs, malformed cursors and invalid options', a
     await assert.rejects(readResponseInputPage(client, 'resp_a', options), TypeError);
   }
   await assert.rejects(readResponseInputPage(client, 'resp_a?beta=true'), TypeError);
+});
+
+test('single conversation item uses the exact target and original selection once', async () => {
+  const signal = new AbortController().signal;
+  const field = 'reasoning.encrypted_content';
+  const item = {id:'i',type:'reasoning',summary:[],encrypted_content:'x'};
+  const include = [field];
+  let calls = 0;
+  const {client} = fixture({get(path, options) {
+    calls++;
+    assert.equal(path, '/conversations/conv_A/items/i');
+    assert.equal(options.signal, signal);
+    assert.equal(options.maxRetries, 0);
+    assert.equal(options.fetchOptions.redirect, 'error');
+    include.length = 0;
+    assert.deepEqual(options.query, {include:[field]});
+    return {asResponse:async () => Response.json(item)};
+  }});
+  assert.deepEqual(await readConversationItem(client,'conv_A','i',{include,signal}), item);
+  for (const bad of ['', '..', 'p/q', 'a?b', 'a#b', 'a%2F', 'a\n', 'x'.repeat(129), null])
+    await assert.rejects(readConversationItem(client,'conv_A',bad), TypeError);
+  await assert.rejects(readConversationItem(client,'conv_A/x','i'), TypeError);
+  await assert.rejects(readConversationItem(client,'conv_A','i',{include:['']}), TypeError);
+  await assert.rejects(readConversationItem(client,'conv_A','i',{limit:1}), TypeError);
+  assert.equal(calls, 1);
+});
+
+test('single conversation item rejects mismatches, wrong projections and propagates loss', async () => {
+  const item = {id:'i',type:'function_call_output',output:[{type:'input_image',file_id:'f'}],call_id:'c'};
+  const ok = {...item,status:'completed'};
+  for (const row of [ok,item,{...ok,id:'j'},{...ok,type:'constructor'},{...ok,type:[]},
+      {...ok,output:[{type:'input_image'}]},{id:'i',type:'reasoning',summary:[],encrypted_content:'x'},null]) {
+    let calls = 0;
+    const {client} = fixture({get(path,opts) {
+      calls++;
+      assert.deepEqual(opts.query, {});
+      return {asResponse:async () => {
+        if (row === null) throw new Error('lost');
+        return Response.json(row);
+      }};
+    }});
+    const result = readConversationItem(client,'conv_A','i');
+    if (row === ok) assert.deepEqual(await result, ok);
+    else if (row === null) await assert.rejects(result, /lost/);
+    else await assert.rejects(result, TypeError);
+    assert.equal(calls, 1);
+  }
 });
 
 test('history masks only message images and captures the requested projection before awaiting', async () => {

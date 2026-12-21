@@ -7,6 +7,20 @@ from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _OUTPUT_SH
 
 
 class ReceiptShapeTest(unittest.TestCase):
+    def test_retrieved_item_envelopes_distinguish_null_and_omitted(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        profiles = shapes.item_fields(defs)
+        self.assertEqual(set(profiles), set(_CONVERSATION_SHAPES))
+        code = profiles['code_interpreter_call']
+        self.assertIn('outputs', code['required'])
+        self.assertEqual(code['fields']['outputs'], ['array', 'null'])
+        self.assertNotIn('null', profiles['function_call_output']['fields']['status'])
+        self.assertNotIn('status', profiles['custom_tool_call_output']['fields'])
+        self.assertIn('array', profiles['web_search_call']['fields']['results'])
+        defs['web_history_images'] = {'$ref': '#/$defs/web_history_images'}
+        with self.assertRaisesRegex(ValueError, 'conversation item reference'):
+            shapes.item_fields(defs)
+
     def test_function_result_requires_one_input_shape(self):
         defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
         resolve = lambda ref: defs[ref['$ref'].split('/')[-1]]
