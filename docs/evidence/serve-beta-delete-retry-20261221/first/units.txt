@@ -1,0 +1,39 @@
+.....................................F.........................................
+======================================================================
+FAIL: test_response_delete_evidence_is_not_shared_across_selectors (tools.serve_audit.test_single_attempt_guide.SingleAttemptGuideTests.test_response_delete_evidence_is_not_shared_across_selectors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_single_attempt_guide.py", line 191, in test_response_delete_evidence_is_not_shared_across_selectors
+    self.assertEqual((marked['outcomes'],marked['get_target']), ('disconnect',guide.DELETE))
+AssertionError: Tuples differ: ('409/stored_write_outcome_unknown disconne[40 chars]rue') != ('disconnect', '/v1/responses/{response_id}?beta=true')
+
+First differing element 0:
+'409/stored_write_outcome_unknown disconnect'
+'disconnect'
+
+- ('409/stored_write_outcome_unknown disconnect',
+-  '/v1/responses/{response_id}?beta=true')
++ ('disconnect', '/v1/responses/{response_id}?beta=true')
+? ++++++++++++++
+
+
+----------------------------------------------------------------------
+Ran 79 tests in 9.272s
+
+FAILED (failures=1)
+.....................................F.........................................
+======================================================================
+FAIL: test_response_delete_evidence_is_not_shared_across_selectors (tools.serve_audit.test_single_attempt_guide.SingleAttemptGuideTests.test_response_delete_evidence_is_not_shared_across_selectors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_single_attempt_guide.py", line 193, in test_response_delete_evidence_is_not_shared_across_selectors
+    self.assertEqual(ordinary['evidence'], guide.sdk.recovery.SESSION_WRITES)
+AssertionError: 'serve-sdk-session-resources-20261218 serve-session-write-retry-20261218' != 'serve-session-write-retry-20261218'
+- serve-sdk-session-resources-20261218 serve-session-write-retry-20261218
++ serve-session-write-retry-20261218
+
+
+----------------------------------------------------------------------
+Ran 79 tests in 9.301s
+
+FAILED (failures=1)

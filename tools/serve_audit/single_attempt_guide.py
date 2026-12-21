@@ -22,7 +22,7 @@ CANCEL = {
     '/v1/threads/{thread_id}/runs/{run_id}': 'cancelled',
     '/v1/vector_stores/{vector_store_id}/file_batches/{batch_id}': 'cancelled',
 }
-DELETE = '/v1/responses/{response_id}?beta=true'
+DELETE = sdk.recovery.beta_delete.TARGET
 CHATKIT = '/v1/chatkit/sessions/{session_id}/cancel'
 UPLOAD = '/v1/uploads/{upload_id}/'
 STORE = '/v1/vector_stores/{vector_store_id}'
@@ -58,18 +58,24 @@ def verify_packages(publication, readback):
                 'Recheck Upload receipt support on ' + role)
 
 
-def classify(rows, versions):
+def classify(rows, versions, *, table=sdk.recovery.CURRENT_TABLE):
     index = {(r['method'], r['target'], r['sdk']): r for r in rows}
     require(len(index) == len(rows), 'Duplicate SDK route')
     expected = {(*op, version) for op in RULES for version in versions}
     actual = {k for k, r in index.items() if r['single_attempt_only'] == 'yes'}
-    require(actual == expected, 'Unclassified or missing single-attempt route or version')
-    for method, target, version in sorted(actual):
+    # A demonstrated rejection of retries is still not a deletion receipt.
+    guarded = {k for k, r in index.items() if sdk.recovery.beta_delete.TABLE in r['evidence'].split()}
+    guards = set() if table == sdk.recovery.ITEM_READS else {('DELETE', DELETE, v) for v in versions}
+    require(guarded == guards and actual == expected - guards,
+            'Unclassified or missing single-attempt route or version')
+    for method, target, version in sorted(expected):
         row = index[method, target, version]
-        # Only these two single-attempt operations also have native fixture
-        # records. Neither has an operation receipt on either installed package.
         upload = target in (UPLOAD + 'complete', UPLOAD + 'cancel')
         sources = 'native_tls_fixture offline_variant' if upload else 'offline_variant'
+        if (method, target, version) in guarded:
+            sources = 'offline_variant thor_tls'
+            require(row['outcomes'] == '409/stored_write_outcome_unknown disconnect'
+                    and not row['single_attempt_only'], 'Changed beta deletion guard')
         require(row['publication_revision'] == '794' and row['scope'] == 'official'
                 and row['sources'] == sources and int(row['observations']) > 0
                 and (sdk.recovery.UPLOAD_SESSION in row['evidence'].split()) == upload,
@@ -248,14 +254,15 @@ def with_direct_results(rows, records):
     return rows
 
 
-def build():
-    catalogue = sdk.build(table=sdk.recovery.CURRENT_TABLE)
-    require((sdk.EVIDENCE / sdk.recovery.CURRENT_TABLE / 'sdk.csv').read_bytes() == catalogue.encode(),
+def build(*, table=sdk.recovery.ITEM_READS):
+    """The published upload-session verifier calls build() without arguments."""
+    catalogue = sdk.build(table=table)
+    require((sdk.EVIDENCE / table / 'sdk.csv').read_bytes() == catalogue.encode(),
             'Stale SDK recovery index')
     inputs = sdk.inputs()
     verify_packages(inputs['reference']['publication'],
                     bound_record(sdk.EVIDENCE, files.STAGE, 'readback.json'))
-    rows = list(classify(list(csv.DictReader(io.StringIO(catalogue))), inputs['versions']))
+    rows = list(classify(list(csv.DictReader(io.StringIO(catalogue))), inputs['versions'], table=table))
     rows = with_reads(rows, {stage: read_pairs(stage) for stage in (CANCEL_READ, OTHER_READ)})
     records = {stage: bound_record(sdk.EVIDENCE, stage, 'observed.json.gz')
                for stage in sorted({spec.stage for spec in DIRECT.values()})}
@@ -278,7 +285,7 @@ if __name__ == '__main__':
     cli.add_argument('--sdk')
     args = cli.parse_args()
     try:
-        view = select(build(), **vars(args))
+        view = select(build(table=sdk.recovery.CURRENT_TABLE), **vars(args))
     except ValueError as exc:
         cli.error(str(exc))
     writer = csv.DictWriter(sys.stdout, fieldnames=list(view[0]), lineterminator='\n')

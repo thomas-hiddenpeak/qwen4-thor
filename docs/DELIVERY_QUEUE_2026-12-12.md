@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 合入后核对本轮源码与实际可用渠道 | A07、A12、Q01、Q02。用[交接检查](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)和[发行影响检查](#验收依赖与排期)区分源码、独立包和已登记设备，复核是否有新增且未分组的运行时改动。若有遗漏先保留当前登记、补齐条件 | L1，约 5 至 10 分钟，无设备切换。涉及运行时的修复另按 L2 |
+| 核对 Responses 计数与压缩中断后的处理 | A08、A12、Q01。对照普通与 beta 两种选择器、SDK 单次发送助手、请求错误和响应丢失。核对是否有查询误发或错误重试，保留无法恢复的原结果。异常时使用原单次副本并手工核对，保护已签发版本 | L1，约 15 至 30 分钟。若涉及服务状态或推理另按 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -57,7 +57,7 @@
 **需要更新服务包的场景**　需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。以下场景均按上文关闭自动重试和跳转。
 
 * 删除会话或会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)、[Agent 会话写入](evidence/serve-agent-session-retry-20261218/README.md)及[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)。
-* [向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)、[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)、[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)、[ChatKit 浏览器与直接上传](evidence/serve-chatkit-browser-retry-20261218/README.md)。
+* [向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)、[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)、[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)、[beta 删除重试](evidence/serve-beta-delete-retry-20261221/README.md)、[ChatKit 浏览器与直接上传](evidence/serve-chatkit-browser-retry-20261218/README.md)。
 
 依赖这些新保护的部署需等待下次综合发行。
 
@@ -140,11 +140,11 @@ Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-conversation-item-read-20261221/sdk.csv)关联[7,588 条恢复明细](evidence/serve-conversation-item-read-20261221/matrix.csv)，
-其中 1,882 条使用 beta。保留原 7,264 条，新增 324 条[单项读取记录](evidence/serve-conversation-item-read-20261221/README.md)。
+**断线处理**　[SDK 兼容索引](evidence/serve-beta-delete-retry-20261221/sdk.csv)关联[7,600 条恢复明细](evidence/serve-beta-delete-retry-20261221/matrix.csv)，
+其中 1,894 条使用 beta。保留含[单项读取](evidence/serve-conversation-item-read-20261221/README.md)的原 7,588 条，新增 12 条[beta 删除实机记录](evidence/serve-beta-delete-retry-20261221/README.md)。
 [错误索引](SDK_METHOD_COMPATIBILITY.md#按-responses-操作查-sdk-错误)分开报告协议、断线、业务错误和终态。
 回退到 `3caad80b9` 时单查[两组原始资料](evidence/serve-response-recovery-join-20261221/README.md)。
-原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+19 个方法共 114 组仅验证了单次发送。beta 删除另有六组验证拒绝自动重试，仍需单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
 [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)列出 120 个首次发送时检查回包的组合和源码入口。
 [向量搜索](evidence/serve-vector-search-direct-20261221/README.md)的六个组合校验终页，回退到 `cee77eb21` 时手工核对，失联后只能查库的活动时间。
@@ -182,7 +182,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [容器集合查询](evidence/serve-container-observation-20261220/README.md)已完成源码 L1。按已知 ID 查询不会续期，未找到不能证明删除。回退到 `c00210e99` 后手工翻页。
 [容器闲置期限](evidence/serve-container-expiry-20261220/README.md)已完成源码 L2。使用 rev794 或退回 `0a0cde358` 时，创建前先查整分钟与存储上限。下次综合发行复查旧工作区的续期和租户隔离。
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
-[单次发送指南](evidence/serve-upload-session-client-20261221/guide.csv)保留 540 组离线观测，增加 20 组上传完成或取消的夹具观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
+[单次发送指南](evidence/serve-beta-delete-retry-20261221/guide.csv)保留 540 组离线和 20 组上传完成或取消的夹具观测，增加 12 组 beta 删除实机观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
 **交接客户端**　用 `python3 -IB tools/ci/serve_handoff.py --check` 查看两版摘要和说明。按[取包与核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)确认实物。
 在途任务保留签发版本。按[旧包摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)复核当时的限制。项目查询和单次写入助手另取同一提交的源码。

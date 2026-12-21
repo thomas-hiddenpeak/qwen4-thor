@@ -12,10 +12,88 @@ def rows(raw):
     return list(csv.DictReader(io.StringIO(raw)))
 
 
-class ConversationItemRecovery(unittest.TestCase):
-    def test_current_index_only_adds_item_reads(self):
-        before = rows(matrix.build(table=recovery.responses.TABLE))
+class BetaDeleteRecovery(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.beta = recovery.beta_delete
+        cls.versions = recovery.sdk_index(matrix.EVIDENCE)
+        cls.business = recovery.bound_record(
+            matrix.EVIDENCE, cls.beta.TABLE, 'observation.json.gz')['business']
+
+    def test_only_the_beta_deletion_cells_gain_retry_evidence(self):
+        before = rows(matrix.build(table=recovery.ITEM_READS))
         table = matrix.build(table=recovery.CURRENT_TABLE)
+        self.assertEqual(table.encode(), (matrix.EVIDENCE/self.beta.TABLE/'sdk.csv').read_bytes())
+        report = matrix.summary(table)
+        self.assertEqual([report[k] for k in ('observations', 'with_observations', 'beta_observations',
+                                              'single_attempt_only')], [7600, 852, 1894, 114])
+        changed = [(a, b) for a, b in zip(before, rows(table), strict=True) if a != b]
+        self.assertEqual(sorted(b['sdk'] for _, b in changed), self.versions)
+        for old, new in changed:
+            self.assertEqual((new['method'], new['target'], new['single_attempt_only']),
+                             ('DELETE', self.beta.TARGET, ''))
+            self.assertEqual(new['historical_http_status_counts'], old['historical_http_status_counts'])
+            extra = (2 if new['sdk'].startswith('python-') else 1)
+            extra += new['sdk'] in ('node-7.47.0', 'python-3.55.1')
+            self.assertEqual(int(new['observations']) - int(old['observations']), extra)
+            self.assertEqual(new['outcomes'], '409/stored_write_outcome_unknown disconnect')
+            self.assertEqual(new['sources'], 'offline_variant thor_tls')
+
+    def test_lost_request_and_lost_reply_are_distinct(self):
+        pairs = list(self.beta.rows(self.versions, self.business))
+        for case, count in [('lost_request', 10), ('lost_reply', 2)]:
+            self.assertEqual(sum(row[6] == case for row in pairs), count)
+        self.assertTrue(all(row[7:11] == ('thor_tls', 2, '0 1', '409/' + self.beta.UNKNOWN)
+                            for row in pairs))
+
+    def test_reject_cross_selector_replays_and_unproven_outcomes(self):
+        for case in ('query', 'beta', 'tenant', 'id', 'delete', 'body', 'retry', 'stop',
+                     'code', 'error', 'extra', 'missing', 'retained', 'gone', 'chat', 'first'):
+            data = deepcopy(self.business)
+            events = data['events']
+            record = next(e for e in events if e.get('mode') == 'node' and e['loss'] == 'after')
+            first, retry = record['calls']
+            by_name = {e['name']: e for e in events if 'name' in e}
+            if case == 'query':
+                retry['path'] = retry['path'].split('?')[0]
+            elif case == 'beta':
+                retry['beta'] = None
+            elif case == 'tenant':
+                by_name['foreign']['tenant'] = 'alpha'
+            elif case == 'id':
+                first['body']['id'] = by_name['plain-before']['body']['id']
+            elif case == 'delete':
+                first['body']['deleted'] = 1
+            elif case == 'body':
+                first['body']['object'] = 'response'
+            elif case == 'retry':
+                retry['count'] = '0'
+            elif case == 'stop':
+                retry['retry'] = ['true']
+            elif case == 'code':
+                record['code'] = 'conflict'
+            elif case == 'error':
+                retry['body']['error']['code'] = 'object_not_found'
+            elif case == 'extra':
+                record['calls'].append(retry)
+            elif case == 'missing':
+                events.remove(record)
+            elif case == 'retained':
+                by_name['plain-retained']['body']['output'] = []
+            elif case == 'gone':
+                by_name['agent-gone']['status'] = 200
+            elif case == 'chat':
+                by_name['chat']['body']['choices'][0]['message']['content'] = '0'
+            elif case == 'first':
+                next(e for e in events if e.get('loss') == 'before')['calls'][0]['status'] = 200
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                list(self.beta.rows(self.versions, data))
+
+
+class ConversationItemRecovery(unittest.TestCase):
+    def test_item_index_only_adds_item_reads(self):
+        before = rows(matrix.build(table=recovery.responses.TABLE))
+        table = matrix.build(table=recovery.ITEM_READS)
         self.assertEqual(table.encode(), (matrix.EVIDENCE/recovery.ITEM_READS/'sdk.csv').read_bytes())
         report = matrix.summary(table)
         self.assertEqual([report[k] for k in ('observations', 'with_observations', 'beta_observations',
