@@ -1057,6 +1057,135 @@ class GenerationSchema(unittest.TestCase):
         self.responses(True, tools=[dict(type="namespace", name="项目", description="",
                                          tools=[tool])], tool_choice=dict(tool, name="项目.查询"))
 
+    def test_responses_infer_from_an_independent_generation_graph(self):
+        params = dict(type="object", properties=dict(v=dict(type="array", items=TEXT)))
+        tool = dict(type="function", name="查询", parameters=params)
+        before = json.dumps(tool)
+        for fn in (tool, dict(tool, strict=None), dict(tool, parameters={
+                "$ref": "#/$defs/x", "$defs": {"x": params}})):
+            self.responses(False, tools=[fn])
+            self.responses(True, tools=[fn], tool_choice="none")
+        self.assertEqual(json.dumps(tool), before)
+        self.responses(True, tools=[dict(tool, strict=False)])
+        # An open child stops normalization after its parent has been visited.
+        raw = dict(tool, parameters=dict(params, properties=dict(
+            x=dict(type="object", additionalProperties=True))))
+        before = json.dumps(raw)
+        self.responses(True, tools=[raw])
+        self.assertEqual(json.dumps(raw), before)
+        self.responses(True, tools=[dict(tool, parameters={"$ref": "#"})])
+
+    def test_responses_implicit_limits_precede_tool_selection(self):
+        for key in ("minLength", "maxLength", "minItems", "maxItems"):
+            leaf = dict(type="array", items=TEXT) if key.endswith("Items") else dict(TEXT)
+            params = dict(type="object", properties=dict(value=leaf))
+            fn = dict(type="function", name="read", parameters=params)
+            leaf[key] = 2147483647
+            self.responses(True, tools=[fn])
+            leaf[key] += 1
+            for tool in (fn, dict(fn, strict=None)):
+                before = json.dumps(tool)
+                self.responses(False, tools=[tool])
+                self.responses(False, tools=[tool], tool_choice="none")
+                self.assertEqual(json.dumps(tool), before)
+            self.responses(True, tools=[dict(fn, strict=False)])
+            self.responses(True, tools=[dict(fn, parameters=dict(params, additionalProperties=True))])
+        for accepted, node in ((True, dict(type="number", minLength=2147483648)),
+                               (True, dict(type="string", unknown=True, minLength=2147483648)),
+                               (False, dict(type="string", minLength=2147483648, unknown=True)),
+                               (False, dict(type="string", minLength=2147483648, maxLength=4))):
+            self.responses(accepted, tools=[dict(fn, parameters=closed(q=node))])
+
+    def test_responses_program_only_defaults_before_filter(self):
+        fn = dict(type="function", name="read", allowed_callers=["programmatic"],
+                  parameters=closed(path=dict(type="string", maxLength=2147483648)))
+        self.responses(False, tools=[fn])
+        self.responses(False, tools=[dict(fn, strict=None)], tool_choice="none")
+        self.responses(True, tools=[dict(fn, strict=False)])
+        # A hidden strict function is not a reason to compile direct siblings.
+        open_fn = dict(type="function", name="lookup", parameters={"$ref": "#/missing"}, strict=False)
+        self.responses(True, tools=[open_fn, dict(fn, parameters=closed())])
+
+    def test_responses_implicit_reference_capacity(self):
+        for size in (63, 64, 65):
+            defs = {str(i): {"$ref": f"#/$defs/{i+1}"} for i in range(size - 1)}
+            defs[str(size - 1)] = dict(type="object")
+            params = {"$ref": "#/$defs/0", "$defs": defs}
+            fn = dict(type="function", name="read", parameters=params)
+            self.responses(size < 64, tools=[fn], tool_choice="none")
+            self.responses(True, tools=[dict(fn, strict=False)])
+        self.responses(True, tools=[dict(fn, parameters={"$ref": "#"})])
+
+    def test_responses_builtin_keeps_direct_function_checks(self):
+        fn = dict(type="function", name="read", strict=False, parameters={"$ref": "#/missing"})
+        for kind in ("apply_patch", "local_shell"):
+            tools = [fn, dict(type=kind)]
+            self.responses(True, tools=tools)
+            self.responses(False, tools=tools, parallel_tool_calls=False)
+            self.responses(False, tools=tools, tool_choice="required")
+            self.responses(False, tools=tools, text=dict(format=dict(type="json_object")))
+            self.responses(True, tools=tools, tool_choice="none", parallel_tool_calls=False)
+            self.responses(True, tools=tools, parallel_tool_calls=False, previous_response_id="resp1")
+        for adapter in (dict(type="programmatic_tool_calling"), dict(type="web_search"),
+                        dict(type="file_search", vector_store_ids=["vs_docs"])):
+            self.responses(False, tools=[fn, adapter])
+            self.responses(True, tools=[fn, adapter], tool_choice="none")
+            self.responses(True, tools=[dict(fn, parameters=dict(type="object")), adapter])
+
+    def test_responses_strict_adapters_follow_activated_catalog(self):
+        fn = dict(type="function", name="查询", strict=False, parameters=dict(type="object"))
+        add = dict(type="additional_tools", role="developer", tools=[dict(type="web_search")])
+        call = dict(type="tool_search_call", call_id="s", arguments={})
+        out = dict(type="tool_search_output", call_id="s", tools=add["tools"])
+        for history in ([add], [call, out]):
+            self.responses(False, tools=[fn], input=history)
+            self.responses(True, tools=[fn], input=history, tool_choice="none")
+        self.responses(True, tools=[fn], input=[call, dict(out, status="incomplete")])
+        self.responses(True, tools=[fn], input=[
+            call, dict(out, status="in_progress"), dict(out, tools=[])])
+
+    def test_responses_compiled_arguments_and_opaque_history(self):
+        fn = dict(type="function", name="read", strict=False,
+                  parameters={"$ref": "#/$defs/missing"})
+        sibling = dict(type="function", name="list", parameters=dict(
+            type="object", properties=dict(id=TEXT)))
+        self.responses(True, tools=[fn])
+        self.responses(True, tools=[fn, dict(sibling, strict=False)])
+        self.responses(False, tools=[fn, sibling])
+        self.responses(True, tools=[fn, sibling], tool_choice="none")
+        self.responses(False, tools=[fn], parallel_tool_calls=False)
+        self.responses(False, tools=[fn], text=dict(format=dict(type="json_object")))
+        scoped = dict(type="namespace", name="docs", description="help", tools=[fn])
+        self.responses(False, tools=[scoped], tool_choice=dict(type="function", name="docs.read"))
+        # The server must resolve earlier declarations before deciding whether
+        # the caller's function remains active at all.
+        self.responses(True, tools=[fn, sibling], previous_response_id="resp_prior")
+        self.responses(True, tools=[fn, sibling], input=[dict(type="item_reference", id="msg_1")])
+        request = dict(input="read", tools=[fn], q4t_replay_only=True)
+        self.routes["responses"].validate(request)
+        self.assertFalse(self.routes["responses"].is_valid(dict(request, tool_choice="required")))
+
+    def test_responses_discovery_checks_raw_declarations_before_replacement(self):
+        fn = dict(type="function", name="read")
+        broken = dict(fn, parameters=dict(properties=dict(v=dict(type="unknown"))))
+        deferred = dict(fn, name="other", defer_loading=True)
+        group = dict(type="namespace", name="n", description="d", tools=[deferred])
+        add = dict(type="additional_tools", role="developer", tools=[fn])
+        self.responses(True, tools=[broken], tool_choice="none")
+        self.responses(False, tools=[broken, group], tool_choice="none")
+        self.responses(False, tools=[broken], input=[add])
+        self.responses(False, input=[dict(add, tools=[broken])])
+        self.responses(False, tools=[dict(broken, defer_loading=True)])
+        self.responses(True, tools=[dict(fn, defer_loading=True, parameters=dict(
+            properties=dict(v=True), additionalProperties=True))])
+        search = dict(type="tool_search", execution="client")
+        unsafe = dict(fn, name="查询", strict=False)
+        self.responses(False, tools=[search, unsafe])
+        self.responses(True, tools=[search, unsafe], tool_choice="none")
+        call = dict(type="tool_search_call", call_id="s", arguments={})
+        output = dict(type="tool_search_output", call_id="s", status="incomplete", tools=[broken])
+        self.responses(False, input=[call, output])
+
     def test_response_allowlist_capacity_precedes_catalog_resolution(self):
         # A prompt-supplied catalog is not available to the local checker.
         # The original public list has a fixed limit before expansion.

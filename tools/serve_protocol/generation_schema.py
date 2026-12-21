@@ -7,6 +7,10 @@ from jsonschema import ValidationError
 _JSON_TYPES = ("null", "boolean", "object", "array", "number", "integer", "string")
 
 
+class SchemaCapacityError(ValidationError):
+    """A fixed native limit that cannot fall back to advisory generation."""
+
+
 def _pointer(ref):
     """Match schema_graph.cpp Pointer, decoding the URI before JSON Pointer."""
     if not isinstance(ref, str) or not ref.startswith("#") or re.search(r"%(?![0-9A-Fa-f]{2})", ref):
@@ -50,7 +54,7 @@ def _walk(root, field, result):
             continue  # The recursive schemaNode definition checks shape.
         count += 1
         if count > 20000 or level > 64:
-            raise ValidationError("schema graph capacity exceeded", path=[field, *path])
+            raise SchemaCapacityError("schema graph capacity exceeded", path=[field, *path])
         children = []
         for suffix, child in _children(node):
             if suffix[0] == "properties":
@@ -60,6 +64,35 @@ def _walk(root, field, result):
             children.append((path + suffix, child, level + 1))
         stack.extend(reversed(children))
         yield path, node
+
+
+def length_counter_reached(shape, root, error):
+    """Decide whether Definition reaches the offending length keyword."""
+    _, *path, key = error.absolute_path
+    nodes = dict(_walk(root, "parameters", False))
+    paths = {tuple(map(str, p)) for p in nodes}
+    for current, node in nodes.items():
+        target = current == tuple(path)
+        if target:
+            # Type is checked first. Other fields are processed in wire
+            # order, before requiring items or checking the effective root.
+            keys = list(node)
+            typed = bool(node.keys() & {"type", "$ref", "anyOf", "const", "enum"})
+            keep = set(keys[:keys.index(key) + 1]) | {"type"}
+            node = {k: v for k, v in node.items() if k in keep}
+        if "$ref" in node and _pointer(node["$ref"]) not in paths:
+            return False
+        for issue in shape.iter_errors(node):
+            if target:
+                if issue.validator == "maximum" and list(issue.path) == [key]:
+                    continue
+                if not issue.path and (issue.validator == "required" or
+                                       (issue.validator == "anyOf" and typed)):
+                    continue
+            return False
+        if target:
+            return True
+    return False
 
 
 def _verify(validator, field, spec, *, result=False):
@@ -124,7 +157,9 @@ def _verify(validator, field, spec, *, result=False):
     effective = ()
     seen = set()
     while effective in targets:
-        if effective in seen or len(seen) >= 64:
+        if len(seen) >= 64:
+            raise SchemaCapacityError("root reference traversal exhausted", path=[field, "$ref"])
+        if effective in seen:
             raise ValidationError("invalid root reference chain", path=[field, "$ref"])
         seen.add(effective)
         effective = targets[effective]
@@ -138,7 +173,9 @@ def _verify(validator, field, spec, *, result=False):
     def visit(path, depth):
         if path in active or path not in nodes:
             return
-        if len(active) >= 64 or depth > (64 if result else 10):
+        if len(active) >= 64:
+            raise SchemaCapacityError("reference traversal exhausted", path=[field, *path])
+        if depth > (64 if result else 10):
             raise ValidationError("schema depth exceeded", path=[field, *path])
         if depths.get(path, -1) >= depth:
             return

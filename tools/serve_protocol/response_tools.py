@@ -1,13 +1,78 @@
 """Request-local checks for Responses function and custom tool identities."""
 from collections import deque
+from copy import deepcopy
 import re
 
 from jsonschema import ValidationError
 
+from tools.serve_protocol.build_contract import compiled_parameters, schema_node
+from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
-    _check_schema_value, _receipt_json, _stored_tool_item, _write_item_matches,
-    _write_value_matches,
+    _WEB_SEARCH_TYPES, _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
+    _write_item_matches, _write_value_matches,
 )
+
+
+_PARAMETERS = dict(compiled_parameters(), **{"$defs": dict(
+    schemaNode=schema_node(), response_result_node=schema_node(tool_result=True))})
+
+
+# Visit one definition at a time in native order, without recursively
+# validating its children before their parent.
+_LOCAL_NODE = dict(_PARAMETERS["$defs"]["schemaNode"], **{"$defs": dict(schemaNode={})})
+_STRICT_ADAPTERS = ("programmatic_tool_calling", "file_search", *_WEB_SEARCH_TYPES)
+
+
+def _strict_function(check, tool, path):
+    # Responses StrictDefaults runs *before* validating the normalized
+    # generation graph. Failure keeps the submitted open schema intact.
+    strict = tool.get("strict")
+    if strict is not None:
+        return strict is True
+    params = tool.get("parameters")
+    if params is None:
+        return True
+    if not isinstance(params, dict):
+        return False  # Rejected separately by the wire schema.
+    normalized = deepcopy(params)
+    if not _search_defaults(normalized):
+        return False
+    error = next(check.iter_errors(dict(strict=True, parameters=normalized)), None)
+    if error is None:
+        return True
+    if isinstance(error, SchemaCapacityError) or (
+            error.validator == "maximum" and
+            length_counter_reached(type(check)(_LOCAL_NODE), normalized, error)):
+        raise ValidationError("function parameter schema exceeds native capacity",
+                              path=[*path[:-1], *error.absolute_path])
+    return False
+
+
+def _check_open(check, tool, name_path):
+    params = tool.get("parameters")
+    if not isinstance(params, dict):
+        return
+    error = next(check.iter_errors(dict(strict=False, parameters=params)), None)
+    if error is not None:
+        raise ValidationError("invalid function parameter schema",
+                              path=[*name_path[:-1], *error.absolute_path])
+
+
+def _discovery(tools, history):
+    # Match HasResponsesToolDiscovery, including namespace children.
+    for item in history:
+        if item.get("type") in ("tool_search_call", "tool_search_output", "additional_tools"):
+            return True
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        if tool.get("type") == "tool_search" or tool.get("defer_loading") is True:
+            return True
+        children = tool.get("tools")
+        if tool.get("type") == "namespace" and isinstance(children, list):
+            if any(isinstance(t, dict) and t.get("defer_loading") is True for t in children):
+                return True
+    return False
 
 
 def _resolve(ref, active):
@@ -51,7 +116,7 @@ def _select(choice, active, indirect):
         seen.add(target)
 
 
-def _catalog(tools, prefix, *, initial):
+def _catalog(tools, prefix, *, initial, discovery):
     """Normalize a single declaration batch without mutating the request."""
     declared, namespaces, visible = set(), set(), {}
     complete = True
@@ -85,6 +150,11 @@ def _catalog(tools, prefix, *, initial):
                 continue
             if kind not in ("function", "custom"):
                 complete = False  # A built-in may map to other callables.
+                # Track strict adapters by their native catalog slot. Like
+                # direct functions, they activate only on completed updates.
+                if not space and kind in _STRICT_ADAPTERS and (
+                        not initial or not tool.get("defer_loading")):
+                    visible[None, kind] = (tool, path)
                 continue
             if not isinstance(name, str):
                 return {}, False
@@ -93,6 +163,10 @@ def _catalog(tools, prefix, *, initial):
             if key in declared:
                 raise ValidationError("duplicate public tool", path=field)
             declared.add(key)
+            # Discovery checks the raw declarations even for deferred,
+            # disabled or subsequently replaced functions.
+            if discovery is not None and kind == "function":
+                _check_open(discovery, tool, field)
             # Discovery loads the returned definition even if its original
             # declaration was deferred. Only the initial catalog hides it.
             if not initial or not tool.get("defer_loading"):
@@ -546,7 +620,7 @@ def _pair_outputs(validator, items, bindings):
                                   path=["input", i, "arguments"])
 
 
-def _history(items, catalog, resolved, bindings):
+def _history(items, catalog, resolved, bindings, discovery):
     """Apply completed searches and developer declarations in input order."""
     seen, pending = set(), set()
     servers = activations = 0
@@ -599,7 +673,7 @@ def _history(items, catalog, resolved, bindings):
         if not isinstance(tools, list) or len(tools) > 128:
             return False
         path = ["input", i, "tools"]
-        loaded, known = _catalog(tools, path, initial=False)
+        loaded, known = _catalog(tools, path, initial=False, discovery=discovery)
         if status != "completed":
             continue
         activations += 1
@@ -637,16 +711,20 @@ def response_tools(validator, enabled, request, schema):
     resolved = not any(request.get(k) is not None for k in (
         "prompt", "previous_response_id", "conversation", "multi_agent"))
     resolved = resolved and not any(_opaque(item) for item in history)
+    # Start at a private root. The enclosing schema can be either an
+    # application definition or a rewritten OpenAPI bundle.
+    check = type(validator)(_PARAMETERS)
+    discovery = check if _discovery(tools, history) else None
     try:
-        catalog, complete = _catalog(tools, ["tools"], initial=True)
+        catalog, complete = _catalog(tools, ["tools"], initial=True, discovery=discovery)
         bindings = {}
-        complete &= _history(history, catalog, resolved, bindings)
+        complete &= _history(history, catalog, resolved, bindings, discovery)
         if resolved:
             _pair_outputs(validator, history, bindings)
     except ValidationError as error:
         yield error
         return
-    if not complete or not resolved:
+    if not resolved:
         return
     choice = request.get("tool_choice")
     text = request.get("text")
@@ -654,22 +732,43 @@ def response_tools(validator, enabled, request, schema):
     constrained = (isinstance(choice, dict) or choice == "required" or
                    request.get("parallel_tool_calls") is False or
                    (isinstance(fmt, dict) and fmt.get("type") in ("json_object", "json_schema")))
-    active, indirect, unsafe_names = {}, set(), []
+    active, indirect, unsafe_names, advisory = {}, set(), [], []
     for key, (tool, path) in catalog.items():
         space, name = key
         active[key] = tool["type"]
         if space is None:
+            constrained = True  # Search and program adapters are strict.
             continue
+        try:
+            strict = tool["type"] == "custom" or _strict_function(check, tool, path)
+        except ValidationError as error:
+            yield error
+            return
+        # Normalize all callable declarations before removing the direct
+        # route. Program-only functions cannot activate sibling constraints.
         callers = tool.get("allowed_callers")
         if isinstance(callers, list) and "direct" not in callers:
             indirect.add(key)
             continue
-        strict = tool.get("strict")
-        if tool["type"] == "custom" or strict is True or (strict is None and tool.get("parameters") is None):
+        if strict:
             constrained = True
+        elif discovery is None:
+            advisory.append((tool, path))
         if (not space and not name.startswith(("q4t_ns_", "q4t_builtin_")) and
                 not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name)):
             unsafe_names.append(path)
-    yield from _select(choice, active, indirect)
-    if constrained and choice != "none" and unsafe_names:
+    # A built-in may add private slots. It does not remove a known direct
+    # function from the planner's argument checks.
+    if complete:
+        yield from _select(choice, active, indirect)
+    if not constrained or choice == "none":
+        return
+    if unsafe_names:
         yield ValidationError("invalid constrained tool name", path=unsafe_names[0])
+        return
+    for tool, path in advisory:
+        try:
+            _check_open(check, tool, path)
+        except ValidationError as error:
+            yield error
+            return

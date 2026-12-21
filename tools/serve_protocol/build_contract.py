@@ -132,6 +132,17 @@ def generation_root_schema():
         dict(allOf=[present("type", dict(const="object")), {"not": present("anyOf")}])])])
 
 
+def compiled_parameters():
+    # PlanOutputConstraints can defer checking an open argument schema
+    # until completion. Its graph must still be valid at planning time.
+    return {
+        "if": present("strict", dict(const=True)),
+        "then": {"properties": dict(parameters=generation_root_schema()),
+                 "x-q4t-generation-schema": "parameters"},
+        "else": {"properties": dict(parameters=ref("response_result_node")),
+                 "x-q4t-tool-result-schema": "parameters"}}
+
+
 def audio_part_limit(limit):
     # Standard JSON Schema can count audio parts in each array. The companion
     # also enforces the shared totals across messages.
@@ -279,14 +290,6 @@ def chat_schema():
     # definition before filtering, including names outside the subset.
     skip_tools = present("tool_choice", dict(anyOf=[dict(const="none"),
         dict(type="object", **present("allowed_tools", present("tools", dict(maxItems=0))))]))
-    # PlanOutputConstraints can defer checking an open argument schema
-    # until completion. Its graph must still be valid at planning time.
-    compiled_parameters = {
-        "if": present("strict", dict(const=True)),
-        "then": {"properties": dict(parameters=root_schema),
-                 "x-q4t-generation-schema": "parameters"},
-        "else": {"properties": dict(parameters=ref("response_result_node")),
-                 "x-q4t-tool-result-schema": "parameters"}}
     compiled = dict(properties=dict(tools=dict(items=dict(properties=dict(
         function=dict(properties=dict(name=safe), **ref("compiledParameters")))))))
     # NormalizeLegacyTools defaults parallel_tool_calls to false. With
@@ -384,7 +387,7 @@ def chat_schema():
         "$defs": dict(cacheBreakpoint=breakpoint, textPart=text_part, refusalPart=refusal_part,
                        audioPart=audio_part,
                        message=message, historyCall=call,
-                       tool=tool, schemaNode=node, compiledParameters=compiled_parameters,
+                       tool=tool, schemaNode=node, compiledParameters=compiled_parameters(),
                        response_result_node=schema_node(tool_result=True)),
         "oneOf": [present("messages"), present("prompt")],
         "x-q4t-tool-selection": True,

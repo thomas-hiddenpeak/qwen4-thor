@@ -38279,6 +38279,53 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "response_parameter_selection": {
+          "history_review": {
+            "previous": "82d90c02db15e0bdbe4fd4d816d5fb498210ce49",
+            "observations": "evidence/serve-response-parameter-selection-20261221/history.json.gz",
+            "extra_preparations": 320,
+            "previous_false_accepts": 48,
+            "extra_checks": 2240,
+            "remaining_differences_in_selection": 0,
+            "targeted_tests": 61
+          },
+          "caller_review": {
+            "previous": "18c3f4e5171a202aea2cdde5a402ffbbdd8ca440",
+            "observations": "evidence/serve-response-parameter-selection-20261221/caller.json.gz",
+            "extra_preparations": 144,
+            "previous_false_accepts": 56,
+            "extra_checks": 1008,
+            "remaining_differences_in_selection": 0,
+            "targeted_tests": 60
+          },
+          "review": {
+            "first": "cdc141b85e12f661e4c04f0dd6fa816f84507ca5",
+            "observations": "evidence/serve-response-parameter-selection-20261221/review.json.gz",
+            "extra_preparations": 344,
+            "first_false_accepts": 120,
+            "extra_checks": 2408,
+            "remaining_differences_in_selection": 0,
+            "targeted_tests": 59
+          },
+          "level": 1,
+          "issue": 1127,
+          "evidence": "evidence/serve-response-parameter-selection-20261221/README.md",
+          "receipt": "evidence/serve-response-parameter-selection-20261221/change-validation.json",
+          "observations": "evidence/serve-response-parameter-selection-20261221/observed.json.gz",
+          "probe": "evidence/serve-response-parameter-selection-20261221/probe-link.json",
+          "source_base": "5a0c988929c974a54ab57dd1e2a95fcf9f537174",
+          "inputs": 335,
+          "preparations": 1340,
+          "accepted": 770,
+          "previous_false_accepts": 458,
+          "checks_per_version": 9380,
+          "remaining_differences_in_selection": 0,
+          "targeted_tests": 56,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "chat_parameter_selection": {
           "level": 1,
           "issue": 1125,
