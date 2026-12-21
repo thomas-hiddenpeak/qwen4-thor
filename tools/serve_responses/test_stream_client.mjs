@@ -4201,6 +4201,28 @@ test('structured parent preserves text and checks all speakers', () => {
   assert.throws(() => responseStructuredText({ ...response, q4t_audio: {} }, { request }), /speech/);
 });
 
+test('stored JSON checks supplied output_text before the SDK can replace it', async () => {
+  const { response } = structuredFixture('🔍', 'hello');
+  const request = {input:'Q', background:true};
+  const { id:responseId } = response;
+  const base = {...response, store:true, metadata:{}, background:true};
+  for (const status of ['completed','incomplete','failed','cancelled']) {
+    const decoded = {...base, status, output_text:'🔍hello'};
+    let calls = 0;
+    const read = output_text => retrieveStoredResponse({responses:{retrieve:id => {
+      assert.equal(id, responseId);
+      ++calls;
+      return compactRequest(decoded, JSON.stringify({...decoded, output_text}));
+    }}}, request, {responseId});
+    for (const value of [undefined, null, '🔍hello']) assert.equal(await read(value), decoded);
+    for (const value of ['', '🔍', 'hello🔍', '🔍hello ', 0, false, {}, []]) {
+      await assert.rejects(read(value), error => error instanceof ResponseStreamProtocolError &&
+        error.response_id === responseId && error.message === 'Invalid output_text projection');
+    }
+    assert.equal(calls, 11);
+  }
+});
+
 test('projection includes only visible message text even on truncation', () => {
   const { response } = structuredFixture('🔍', 'hello');
   response.output[0].content.push({ type: 'refusal', refusal: 'hidden' });

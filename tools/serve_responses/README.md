@@ -421,23 +421,26 @@ cursor only covers events received on this read. Visible `created_at`
 and `completed_at` must be finite numbers when present. Only the latter
 may be null. These checks apply to fields retained by the SDK.
 
-The Python reader checks the original `output_text` retained in SDK
-`model_extra`. The Node SDK replaces the field during a normal JSON lookup.
-To verify the supplied wire value on recovery, pass a raw lookup callback
-to `readResponseTerminal`. This uses the same request and SDK credentials.
+The Python reader checks the original `output_text` in SDK `model_extra`.
+For Node JSON recovery use `retrieveStoredResponse`, or return the SDK
+request directly from the same-ID callback. The reader checks any supplied
+non-null `output_text` against visible message text and checks file search
+scores from the same body before the SDK rebuilds the text. A conflict
+leaves the cursor at the last verified event.
 
 ```js
-const retrieveStored = async id => (await client.responses.retrieve(id).asResponse()).json();
-const resource = await readResponseTerminal(stream, { request: body, cursor, retrieveStored });
+const retrievalInclude = ['file_search_call.results'];
+const retrieveStored = id => client.responses.retrieve(id, { include: retrievalInclude });
+const resource = await readResponseTerminal(stream, {
+  request: body, cursor, retrievalInclude, retrieveStored,
+});
 ```
 
-For a standalone JSON check, pass that raw object to `readResponseResource`.
-The example preserves the wire text field, but JSON parsing can round numbers.
-For file search recovery, return the SDK request directly from the callback
-so the reader can inspect the original scores. If both fields matter, retain
-the original body from the same GET for a separate text check.
-An already transformed object can only establish the consistency of the
-fields still visible. A truncated turn must also preserve its visible text.
+Use the same route, tenant and selectors as the original stored read.
+An `async` callback or `await` can resolve the request before the reader
+sees its `asResponse()` method. Parsing the body with `.json()` can round
+scores. For already decoded objects, `readResponseResource` can check only
+the visible fields. Preserve the original body if a separate check is needed.
 
 Keep the cursor before the first unverified message or reasoning item until the terminal
 passes. A clean partial stream may use the same-ID stored lookup. A saved
