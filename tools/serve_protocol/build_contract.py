@@ -279,12 +279,24 @@ def chat_schema():
     # definition before filtering, including names outside the subset.
     skip_tools = present("tool_choice", dict(anyOf=[dict(const="none"),
         dict(type="object", **present("allowed_tools", present("tools", dict(maxItems=0))))]))
-    # Only compiled strict functions use the closed generation dialect.
-    # Non-strict neighbours may validate an open schema at completion.
-    strict_parameters = when(present("strict", dict(const=True)),
-        {"properties": dict(parameters=root_schema), "x-q4t-generation-schema": "parameters"})
+    # PlanOutputConstraints can defer checking an open argument schema
+    # until completion. Its graph must still be valid at planning time.
+    compiled_parameters = {
+        "if": present("strict", dict(const=True)),
+        "then": {"properties": dict(parameters=root_schema),
+                 "x-q4t-generation-schema": "parameters"},
+        "else": {"properties": dict(parameters=ref("response_result_node")),
+                 "x-q4t-tool-result-schema": "parameters"}}
     compiled = dict(properties=dict(tools=dict(items=dict(properties=dict(
-        function=dict(properties=dict(name=safe), **strict_parameters))))))
+        function=dict(properties=dict(name=safe), **ref("compiledParameters")))))))
+    # NormalizeLegacyTools defaults parallel_tool_calls to false. With
+    # explicit true, auto is advisory unless another constraint is active.
+    legacy_compiled = dict(allOf=[
+        present("functions", nonempty_tools),
+        {"not": present("function_call", dict(const="none"))},
+        dict(anyOf=[{"not": present("parallel_tool_calls", dict(const=True))},
+                    present("function_call", dict(type="object")), json_output,
+                    present("functions", dict(contains=present("strict", dict(const=True))))])])
     stops = nullable(dict(anyOf=[dict(type="string", minLength=1, maxLength=256,
         **{"x-q4t-max-utf8-bytes": 256}), dict(type="array", maxItems=4,
             items=dict(type="string", minLength=1, maxLength=256,
@@ -372,7 +384,8 @@ def chat_schema():
         "$defs": dict(cacheBreakpoint=breakpoint, textPart=text_part, refusalPart=refusal_part,
                        audioPart=audio_part,
                        message=message, historyCall=call,
-                       tool=tool, schemaNode=node),
+                       tool=tool, schemaNode=node, compiledParameters=compiled_parameters,
+                       response_result_node=schema_node(tool_result=True)),
         "oneOf": [present("messages"), present("prompt")],
         "x-q4t-tool-selection": True,
         "dependentRequired": dict(request_id=["cancel_token"], cancel_token=["request_id"]),
@@ -412,8 +425,8 @@ def chat_schema():
                 present("allowed_tools", present("mode", dict(const="required")))])),
                 present("tool_choice", present("allowed_tools", present("tools", dict(minItems=1))))),
             when(constrained, dict(allOf=[parsed, {"if": skip_tools, "else": compiled}])),
-            {"if": present("function_call", dict(const="none")),
-             "else": dict(properties=dict(functions=dict(items=strict_parameters)))},
+            when(legacy_compiled, dict(properties=dict(
+                functions=dict(items=ref("compiledParameters"))))),
             when(dict(anyOf=[present(key, {"not": dict(type="null")})
                 for key in ("prompt_cache_key", "prompt_cache_retention", "prompt_cache_options")]),
                  {"not": dict(required=["prefix_cache_scope"])}),

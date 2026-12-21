@@ -65,6 +65,51 @@ class GenerationSchema(unittest.TestCase):
             self.assertFalse(self.chat.is_valid(dict(legacy, **extra)))
         self.chat.validate(dict(cases.base(), tools=[good, cases.tool("open", parameters=dict(type="object"))]))
 
+    def test_compiled_advisory_schema_on_all_chat_inputs(self):
+        ref = {"$ref": "#/$defs/missing"}
+        body = dict(cases.base(), tools=[cases.tool(parameters=ref)])
+        self.chat.validate(body)
+        for options in (dict(tool_choice="required"), dict(parallel_tool_calls=False),
+                        dict(response_format=dict(type="json_object"))):
+            request = dict(body, **options)
+            paths = [list(e.absolute_path) for e in self.chat.iter_errors(request)]
+            self.assertIn(["tools", 0, "function", "parameters", "$ref"], paths)
+            self.assertFalse(self.routes["preflight"].is_valid(dict(request=request)))
+            self.assertFalse(self.routes["chat"].is_valid(request))
+            self.assertFalse(self.routes["chat"].is_valid(
+                dict(request, store=True, q4t_replay_only=True)))
+            self.chat.validate(dict(request, tool_choice="none"))
+
+    def test_open_arguments_use_their_own_graph_before_selection(self):
+        allowed = dict(type="allowed_tools", allowed_tools=dict(mode="auto", tools=[]))
+        open_args = {"$defs": {"x": True}, "additionalProperties": {"$ref": "#/$defs/x"}}
+        other = cases.tool("other", strict=True)
+        other["function"]["parameters"]["$defs"] = {"foreign": TEXT}
+        body = dict(cases.base(), tools=[other, cases.tool(parameters=open_args)])
+        self.chat.validate(body)
+        allowed["allowed_tools"]["tools"].append(dict(type="function", function=dict(name="other")))
+        self.chat.validate(dict(body, tool_choice=allowed))
+        for invalid in ({"$ref": "#/$defs/foreign"}, {"properties": {"v": {"type": "bad"}}}):
+            body["tools"][1]["function"]["parameters"] = invalid
+            self.assertFalse(self.chat.is_valid(body))
+            self.assertFalse(self.chat.is_valid(dict(body, tool_choice=allowed)))
+            empty = dict(allowed, allowed_tools=dict(mode="auto", tools=[]))
+            self.chat.validate(dict(body, tool_choice=empty))
+
+    def test_legacy_parallel_auto_skips_only_unconstrained_definitions(self):
+        fn = dict(name="read", strict=None, parameters=dict(additionalProperties=dict(
+            minLength=2, maxLength=1)))
+        body = dict(cases.base(), functions=[fn], function_call="auto")
+        self.assertFalse(self.chat.is_valid(body))
+        self.chat.validate(dict(body, function_call="none"))
+        parallel = dict(body, parallel_tool_calls=True)
+        self.chat.validate(parallel)
+        self.chat.validate(dict(parallel, function_call=None, tool_choice=None))
+        for options in (dict(function_call=dict(name="read")),
+                        dict(response_format=dict(type="json_object")),
+                        dict(functions=[fn, dict(name="other", strict=True)])):
+            self.assertFalse(self.chat.is_valid(dict(parallel, **options)))
+
     def test_nested_required_and_replay(self):
         for child in (dict(type="array", items=MISSING), dict(anyOf=[TEXT, MISSING])):
             body = output(closed(value=child))
