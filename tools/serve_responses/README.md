@@ -430,17 +430,29 @@ leaves the cursor at the last verified event.
 
 ```js
 const retrievalInclude = ['file_search_call.results'];
-const retrieveStored = id => client.responses.retrieve(id, { include: retrievalInclude });
+const retrieveStored = id => client.responses.retrieve(id, { include: retrievalInclude }, {
+  maxRetries: 0, fetchOptions: { redirect: 'error' },
+});
 const resource = await readResponseTerminal(stream, {
   request: body, cursor, retrievalInclude, retrieveStored,
 });
 ```
 
-Use the same route, tenant and selectors as the original stored read.
+This example uses a static API key at the final endpoint. A custom callback
+controls its own transport. Use the same route, tenant and selectors as the
+original stored read. Check for independent retries in custom authentication
+or proxy code.
 An `async` callback or `await` can resolve the request before the reader
 sees its `asResponse()` method. Parsing the body with `.json()` can round
 scores. For already decoded objects, `readResponseResource` can check only
 the visible fields. Preserve the original body if a separate check is needed.
+
+For streaming recovery, use `resumeStoredResponse` in Node or
+`resume_stored_response` and its async counterpart in Python. The readers
+[check citation and event positions](../../docs/evidence/serve-raw-positions-20261222/README.md)
+on the original wire. An offset such as `59.0` denotes the same position
+as `59`. An offset of `59.00000000000000001` fails even if the SDK would
+round it to `59`. Already decoded streams cannot establish this distinction.
 
 Keep the cursor before the first unverified message or reasoning item until the terminal
 passes. A clean partial stream may use the same-ID stored lookup. A saved

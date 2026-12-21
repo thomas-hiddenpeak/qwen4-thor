@@ -1,0 +1,86 @@
+{
+  "node-6.34.0": [
+    {
+      "status": 200,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    },
+    {
+      "status": 307,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    },
+    {
+      "status": 429,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    },
+    {
+      "status": 503,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    }
+  ],
+  "node-7.47.0": [
+    {
+      "status": 200,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    },
+    {
+      "status": 307,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    },
+    {
+      "status": 429,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    },
+    {
+      "status": 503,
+      "reads": [
+        [
+          "GET",
+          "error"
+        ]
+      ],
+      "sequence": 0
+    }
+  ]
+}

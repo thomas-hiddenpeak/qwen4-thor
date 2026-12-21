@@ -6355,7 +6355,7 @@ function inspectWireNumbers(root, invalid, lossy) {
   return numbers;
 }
 
-function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) {
+function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false) {
   // Check declarations, search arguments, attributes and MCP errors before
   // SDK conversion. Scores, logprobs and result strings keep their own rules.
   let numbers = false;
@@ -6368,7 +6368,36 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
     if (lossy?.get(row)?.has(key)) invalid();
     inspect(row?.[key]);
   }
+  function annotation(ref) {
+    if (['file_citation', 'file_path'].includes(ref?.type)) count(ref, 'index');
+    if (['url_citation', 'container_file_citation'].includes(ref?.type)) {
+      count(ref, 'start_index');
+      count(ref, 'end_index');
+    }
+  }
+  function part(value) {
+    if (value?.type === 'output_text' && Array.isArray(value.annotations)) value.annotations.forEach(annotation);
+  }
+  function positions(kind) {
+    if (kind === 'response.output_text.annotation.added') {
+      count(event, 'content_index');
+      count(event, 'annotation_index');
+      annotation(event.annotation);
+    } else if (kind === 'response.content_part.added' || kind === 'response.content_part.done') {
+      count(event, 'content_index');
+      part(event.part);
+    } else if (kind === 'response.reasoning_summary_part.added' || kind === 'response.reasoning_summary_part.done') {
+      count(event, 'summary_index');
+    } else if (textEvents.has(kind)) {
+      count(event, textEvents.get(kind)[1] === 'summary_text' ? 'summary_index' : 'content_index');
+    } else if (['shell_call', 'shell_call_output'].includes(hostedEvents.get(kind)?.[0])) {
+      count(event, 'command_index');
+    } else if (!['response.output_item.added', 'response.output_item.done'].includes(kind) &&
+               !argEvents.has(kind) && !hostedEvents.has(kind)) return;
+    count(event, 'output_index');
+  }
   function declaration(row) {
+    if (row?.type === 'message' && Array.isArray(row.content)) row.content.forEach(part);
     if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
     if (row?.type === 'mcp_call') field(row, 'error');
     if (row?.type === 'tool_search_call') field(row, 'arguments');
@@ -6431,7 +6460,10 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
   if (Array.isArray(response?.tools)) inspect(response.tools);
   if (Array.isArray(response?.output)) response.output.forEach(results);
   if (Array.isArray(response?.data)) response.data.forEach(declaration);
-  results(item);
+  if (event) {
+    positions(event.type);
+    results(event.item);
+  }
   return numbers;
 }
 
@@ -6469,7 +6501,7 @@ function checkEventRecord(record, id, position) {
     return recoveryDone;
   } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
-    checkWireNumbers(obj.response, obj.item, invalid);
+    checkWireNumbers(obj.response, obj, invalid);
     // The SDK handles nested errors even without a named SSE event.
     if (obj.error != null) {
       if ((name && name !== 'message' && name !== 'error') || !streamDiagnostic(obj.error) ||

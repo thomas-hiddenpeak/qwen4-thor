@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`b6a50ff6daa2`](evidence/serve-search-raw-answer-20261222/README.md) | 逐条对照原始引用与事件位置，避免将 SDK 已舍入的索引当成有效位置。旧版 Python 遇到整数值小数的引用事件时保留原页与游标。 |
 | [`0cdbc97ad24b`](evidence/serve-search-history-exact-20261222/README.md) | Node 在 SDK 解析前保留原响应。对照同一 GET 的 `output_text`、可见消息正文和原始分数，缺原文时暂停交付。 |
 | [`54b768514769`](evidence/serve-search-history-decimals-20261222/README.md) | 旧版无法接收 Node 精确数字对象。按原始页复核高精度筛选与分数阈值，保留精确模式的原签发包。 |
 | [`e4a1adb3accc`](evidence/serve-history-declarations-20261222/README.md) | 按原始历史检查文件检索筛选条件、上限和分数阈值。对照转换前的 JSON 或 SSE 核对命中分数。 |
@@ -1740,7 +1741,9 @@ Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-look
 Python 保留分页助手提供的 `Decimal` 参与属性比较。断流后通过 `retrieve_stored_response`
 或异步对应方法查回。Node 回调直接返回未解析的 SDK 请求对象，避免先调用 `.json()`。
 使用 [Node 查回助手](evidence/serve-search-raw-answer-20261222/README.md)时，即使调用端使用异步代码，也要让续读回调直接返回 SDK 请求。
-例如 `id => client.responses.retrieve(id, params)`，其中 `params` 保留原路由及读取选项。
+使用静态密钥时，按[示例](../tools/serve_responses/README.md)保留原路由及选择器，并在 SDK 的第三个参数里关闭重试和重定向。
+要核对流中位置，请用 `resumeStoredResponse` 或 Python 的 `resume_stored_response` 及异步方法读取原报文。
+[引用与事件位置](evidence/serve-raw-positions-20261222/README.md)只接受精确整数。已经解码的事件不能证明原值。
 回调加上 `async` 会提前解析 SDK 请求。原始 `output_text` 可省略或为空值，有值时须与各消息中可见文本按序拼接的结果相同。
 若 Node 在读取历史时报告 `Inexact file search history constraint`，保留原页与游标。
 当筛选条件为 `rank < 0.70000000000000001` 时，`rank = 0.7` 实际符合条件。
