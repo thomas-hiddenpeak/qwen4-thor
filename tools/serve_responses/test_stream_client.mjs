@@ -8319,6 +8319,71 @@ function delegatedFixture() {
   return { target, done, child, pair, read };
 }
 
+test('agent receipts check wire fields and reusable IDs', () => {
+  const { pair, read } = delegatedFixture();
+  const [call, result] = pair('list_agents', {}, { agents: [] });
+  const limit = 'é'.repeat(128);
+  read({ ...call, call_id: limit, id: limit }, { ...result, call_id: limit });
+  for (const change of [{ agent: { agent_name: 'root', id: null } }, { status: null }, { agent: null },
+    { unrelated: true }, { model_extra: {} }, { id: limit + 'x' }, { call_id: limit + 'x' }]) {
+    assert.throws(() => read({ ...call, ...change }, result), ResponseStreamProtocolError);
+    assert.throws(() => read(call, { ...result, ...change }), ResponseStreamProtocolError);
+  }
+});
+
+test('interrupted agent output checks only visible items', () => {
+  const { target, done, child, pair } = delegatedFixture();
+  const request = { input: 'delegate', multi_agent: { enabled: true } };
+  const [call, result] = pair('wait_agent', { target }, done);
+  const [, wrong] = pair('wait_agent', { target }, { ...done, output: '88' });
+  for (const status of ['failed', 'cancelled', 'incomplete']) {
+    const end = { object: 'response', id: 'r', status, output: [call, child] };
+    assert.equal(readResponseResource(end, { request }), end);
+    end.output.push(result);
+    assert.equal(readResponseResource(end, { request }), end);
+    for (const output of [[{ ...call, status: null }], [{ ...call, action: 'unknown' }],
+      [{ ...child, agent: { agent_name: target, extra: true } }],
+      [{ ...call, arguments: '{' }], [result], [call, child, wrong],
+      [call, { ...result, call_id: 'other' }], [call, result, { ...result, id: 'd' }]]) {
+      assert.throws(() => readResponseResource({ ...end, output }, { request }), ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('wait requires the visible child turn', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  const [call, result] = pair('wait_agent', { target }, done);
+  const { content, ...missing } = child;
+  const split = ['3', '7'].map(text => ({ ...content[0], text }));
+  read(call, result);
+  read(call, child, result, { ...child, id: 'parent', agent: { agent_name: 'root' }, content: split });
+  for (const item of [missing, { ...child, content: [] }, { ...child, content: split },
+    { ...child, content: [{ type: 'refusal', refusal: '37', text: '88' }] }]) {
+    assert.throws(() => read(call, item, result), ResponseStreamProtocolError);
+    assert.throws(() => read(child, call, { ...item, id: 'next' }, result), ResponseStreamProtocolError);
+  }
+  for (const value of [{ error: 'tool_call_budget_exhausted' },
+    { agent_name: target, parent: 'root', status: 'queued' }]) {
+    const [, receipt] = pair('wait_agent', { target }, value);
+    assert.throws(() => read(call, child, receipt), ResponseStreamProtocolError);
+  }
+  const [, error] = pair('wait_agent', { target }, { error: 'executor error' });
+  read(child, call, error);
+});
+
+test('nested agent identity is a path', () => {
+  const { done, child, pair, read } = delegatedFixture();
+  for (const depth of [15, 16, 511]) {
+    const owner = 'root' + ('/' + 'a'.repeat(64)).repeat(depth);
+    const target = owner + '/' + 'b'.repeat(64);
+    const [call, result] = pair('wait_agent', { target }, { ...done, agent_name: target, parent: owner }, owner);
+    read(call, { ...child, agent: { agent_name: target } }, result);
+    if (depth === 511) {
+      assert.throws(() => read({ ...child, agent: { agent_name: target + 'x' } }), ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('wait matches the visible answer and rejects duplicate result keys', () => {
   const { target, done, child, pair, read } = delegatedFixture();
   const [call, result] = pair('wait_agent', { target }, done);
