@@ -694,6 +694,33 @@ class SingleWrite(unittest.TestCase):
                 single_write_client(source)
             send.assert_not_called()
 
+    def test_cancel_and_delete_validate_original_response_id_before_sending(self):
+        for method, path in [('POST', '/responses/cancel'), ('DELETE', '/responses'),
+                             ('DELETE', '/./responses/msg_other'),
+                             ('POST', '/other/../responses/resp_x/cancel'),
+                             ('POST', '/responses/resp_x/cancel/')]:
+            source, send = client()
+            with self.assertRaisesRegex(ValueError, 'Invalid response ID'):
+                single_write_client(source).request(str, options(method, path))
+            send.assert_not_called()
+        for method, action in [('DELETE', ''), ('POST', '/cancel')]:
+            for prefix in ('/responses/', '/v1/responses/'):
+                for rid in ('', 'resp_', 'msg_other', 'resp_x%2F', 'resp_x/y', 'resp_' + 'a'*124):
+                    source, send = client()
+                    view = single_write_client(source)
+                    with self.assertRaisesRegex(ValueError, 'Invalid response ID'):
+                        view.request(str, options(method, prefix + rid + action))
+                    with self.assertRaisesRegex(ValueError, 'already used'):
+                        view.request(str, options(method, prefix + 'resp_ok' + action))
+                    send.assert_not_called()
+                for rid in ('resp_x', 'resp_' + 'a'*123):
+                    source, send = client()
+                    single_write_client(source).request(str, options(method, prefix + rid + action))
+                    send.assert_called_once()
+        source, send = client()
+        single_write_client(source).request(str, options('POST', '/batches/batch_test/cancel'))
+        send.assert_called_once()
+
     def test_only_fixed_beta_write_targets_can_embed_queries(self):
         for method, path in [('POST', '/responses'), ('DELETE', '/responses/resp_x'),
                              ('POST', '/responses/compact'), ('POST', '/responses/input_tokens'),

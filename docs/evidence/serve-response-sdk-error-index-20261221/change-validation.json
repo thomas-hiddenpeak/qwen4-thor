@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Responses error provenance and local cancellation and deletion ID checks in single-write clients. CPU probes, six SDKs in memory and an archived 404. No listener, model, service or installed change.",
+  "inputs": {
+    "docs/evidence/serve-mcp-mixed-resume-20261221/after-link.json": "b9a87c68502af18cabaa7ef6bcd82fe79f90fe070798d2eb84d2619fbe89f70a",
+    "docs/evidence/serve-mcp-mixed-resume-20261221/sources.json.gz": "437991f284a0b0d4abbb89f6d71ea760d50a402cbb0a61cfc097ebd544b76b24",
+    "docs/evidence/serve-stored-tool-order-20261221/change-validation.json": "1199880b9861faa936c12f24a2117526c81e5a775cb6bc5d60dc9f1b05533f6a",
+    "docs/evidence/serve-stored-tool-order-20261221/matrix.csv": "5cbcb3eb80d96df5d6c099acf6d73cec633083ab18815fa4a8a531ade21e416f",
+    "docs/evidence/serve-stored-tool-order-20261221/sdk.csv": "c2c8edac1dcff2f9adba939b100862b5778c740047184e27d5d4a128f809204f",
+    "docs/evidence/serve-structured-timeout-ops-20261216/change-validation.json": "556c6d96c77f6a794239565eb67059a4715d852291bd040db05ead5ff0cd810e",
+    "docs/evidence/serve-structured-timeout-ops-20261216/http.json.gz": "a169128d2b21d86e0715536447e0fe75c69e10286bd46d653ecc67cf8dc81bd7",
+    "include/q4t/server/application_routes.h": "5966d86e756daa9e650764a6e022c6aab39da53af0f7f59e9d8dd0c95d1a2430",
+    "src/server/chat_http.cpp": "3865f1851b9bae4dcf64f9d2b5bc70565d2dc799496b5112a75ca590d77eb5d1",
+    "src/server/http_response.cpp": "4127d6c7a819cb4778cf344bc475441759b519ce95f35bbed49d9416a1151d42",
+    "src/server/responses_api.cpp": "af9c9fee096e80822356e2f9de6c48ee01a0ca220faa77aa4bfdd88ba3461568",
+    "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
+    "src/server/responses_tokens.cpp": "1e928c87897a591f85046f812bd18abd44badfeb9fd4b227f6e4c26bfc8ed8af",
+    "tools/serve_audit/response_error_index.py": "06c072d87ea77660585608997f5d36e29f9478d1da81ea089225330b29b4cbf5",
+    "tools/serve_audit/test_response_error_index.py": "ba1c3fcb0dbd1e5a3c699822d586ae2515d5f2bff90a3a9e0dcd25b0d604e074",
+    "tools/serve_responses/test_write_client.mjs": "d0c908f84bc6925f750447acfbbdcaf029411c80deae5231252290ce50d3a90e",
+    "tools/serve_responses/test_write_client.py": "468fc4156f9bae27ae582da072bfb3e210c758a3674c6b24aeea728f3e4dcef4",
+    "tools/serve_responses/write_client.d.mts": "dc3c6d7e25dcd4607b88c56469ec43b8c07147840386a7473900056ce79e8310",
+    "tools/serve_responses/write_client.mjs": "3ea96e97c973728c7b84388fcc3a2d5e8ce574746578df9fa45ef513c23d2aba",
+    "tools/serve_responses/write_client.py": "f306e31ed1f40219f99533117f5b5265e5ceebd97f0a1ebe0a6006c00fde041c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-sdk-error-index-20261221/README.md": "3298ad1c520fab0e4e9d79938ab26a40710984f4505d3f6abc2fdc90c0e6fb15",
+    "docs/evidence/serve-response-sdk-error-index-20261221/after.json.gz": "36728826dede12952fa9095b123c56e50cd24b246852a1074b36145bc379d4b7",
+    "docs/evidence/serve-response-sdk-error-index-20261221/before.json.gz": "9ae7eb7b42fbdaf7d72317d52671f43a2ba2b858012c88bbe41af4e5be3cddca",
+    "docs/evidence/serve-response-sdk-error-index-20261221/cases.py": "22150968c86288133d342357aa5d34dd7099acc2f1e973d47b8e0e006ef01d40",
+    "docs/evidence/serve-response-sdk-error-index-20261221/client.mjs": "18770b8e075b2afcca5ff0f8184df460c336129947b44b2fa6c4e495cb68b262",
+    "docs/evidence/serve-response-sdk-error-index-20261221/client.py": "b4287e14e7f877bf848f2af600e1d9b0c3660114f4d4eb599ac9dd8aff72e34c",
+    "docs/evidence/serve-response-sdk-error-index-20261221/errors.csv": "3d28033be56bfd82d549181e14b8194af8bb325b03e80e9289da9346042aaf76",
+    "docs/evidence/serve-response-sdk-error-index-20261221/helpers.json": "b2ef7a4345f5adc59a1aac965f496816fc5750d888669067e7a70e40146fa5e7",
+    "docs/evidence/serve-response-sdk-error-index-20261221/host-link.json": "327dc73bf6d97fe11c974b30481531251716de4648843e7c8dcd506f69d81971",
+    "docs/evidence/serve-response-sdk-error-index-20261221/probe.cpp": "05f7ca684d5cb6ac0d1f2957aea4601f7518d54da9ed4d712da6c6f3628821d6",
+    "docs/evidence/serve-response-sdk-error-index-20261221/replies.json": "345134f257afdf1b772503498e59e1e67553e875af45ed4ef945c8b3ee4e5b57",
+    "docs/evidence/serve-response-sdk-error-index-20261221/run.py": "c6b9c46639e7e12eebcd756c40ca231d172fb66765231cec439cc475255af9f7",
+    "docs/evidence/serve-response-sdk-error-index-20261221/units.json": "780a4de157301773ff97f6bea9a9adfaa01f28027f7c180af643e1b7f55b181e",
+    "docs/evidence/serve-response-sdk-error-index-20261221/verify.py": "3c5e630af858841d49cde6a7254aa314b77afc7d269afe0c2ca9783a607c6d2b"
+  },
+  "verify": "docs/evidence/serve-response-sdk-error-index-20261221/verify.py"
+}

@@ -391,6 +391,35 @@ test('ordinary and paginated SDK methods share one budget even when preparation 
   assert.equal(attempts.length, 1);
 });
 
+test('plain cancellations and deletions check the original response ID before sending', async () => {
+  for (const [method, path] of [['POST', '/responses/cancel'], ['DELETE', '/responses'],
+    ['DELETE', '/./responses/msg_other'], ['POST', '/other/../responses/resp_x/cancel'],
+    ['POST', '/responses/resp_x/cancel/']]) {
+    const {client, attempts} = fixture();
+    await assert.rejects(singleWriteClient(client).request({method, path}), /Invalid response ID/);
+    assert.equal(attempts.length, 0);
+  }
+  for (const [method, action] of [['DELETE', ''], ['POST', '/cancel']]) {
+    for (const prefix of ['/responses/', '/v1/responses/']) {
+      for (const rid of ['', 'resp_', 'msg_other', 'resp_x%2F', 'resp_x/y', 'resp_' + 'a'.repeat(124)]) {
+        const {client, attempts} = fixture();
+        const once = singleWriteClient(client);
+        await assert.rejects(once.request({method, path: prefix + rid + action}), /Invalid response ID/);
+        await assert.rejects(once.request({method, path: prefix + 'resp_ok' + action}), /already used/);
+        assert.equal(attempts.length, 0);
+      }
+      for (const rid of ['resp_x', 'resp_' + 'a'.repeat(123)]) {
+        const {client, attempts} = fixture();
+        await singleWriteClient(client).request({method, path: prefix + rid + action});
+        assert.equal(attempts.length, 1);
+      }
+    }
+  }
+  const {client, attempts} = fixture();
+  await singleWriteClient(client).request({method:'POST', path:'/batches/batch_test/cancel'});
+  assert.equal(attempts.length, 1);
+});
+
 test('only exact named beta write paths may carry a query', async () => {
   for (const [method, target] of [['POST',''], ['DELETE','/resp_x'],
     ['POST','/compact'], ['POST','/input_tokens'], ['POST','/resp_x/cancel']]) {

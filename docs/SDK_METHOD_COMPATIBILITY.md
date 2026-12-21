@@ -294,6 +294,8 @@ const answer = await recoverStoredResponse(client, checked, {
 
 ### 单次写入
 
+用源码助手取消或删除 Responses 时，传入原始 ID。普通和 beta 路径均要求 `resp_` 后接 1 至 123 个英文字母、数字、下划线或短横线。不要对 ID 转义或改写路径。无效目标会在传输前被拒绝，当前副本随之耗尽。旧版普通路径须由应用先检查。见[按操作查错](#按-responses-操作查-sdk-错误)。
+
 **操作键逐次传入。** 清除 SDK、底层 HTTP 客户端和 `OPENAI_CUSTOM_HEADERS` 中的默认
 `Idempotency-Key` 与 `X-Stainless-Retry-Count`。需要回执时只对本次请求设置一个键，
 查回沿用原键。重试计数交由 SDK 生成，不能手动改为首次请求。保留原请求和已发送的键，
@@ -1884,6 +1886,13 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 ## 旧式 MOV 的错误与持久读回
 
 在 rev780 主包和回退包上，截断的旧式 MOV 得到 HTTP 400，字段路径为 `/content/0`，代码为 `invalid_file_video`。另一租户读取已存响应得到 HTTP 404 和 `object_not_found`。所有者读到实际红转蓝的识别结果及 992 个输入 token。四版 Python 同步和异步、两版 Node 用签封设备的原始报文完成 60 次本机 HTTP 读取，默认重试未增加请求。 [逐版错误、字段与读回](evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json) · [实机原始 HTTP](evidence/serve-observer-mov-release-20261213/registration/managed.http.tar.gz)
+
+## 按 Responses 操作查 SDK 错误
+
+在[错误索引](evidence/serve-response-sdk-error-index-20261221/errors.csv)按 HTTP 方法、完整目标和 SDK 版本查找。普通和 `?beta=true` 各有 42 行。
+直接调用 SDK 时，原生输入校验错误会映射为 `BadRequestError`。使用本项目单次写入助手时，无效的取消或删除 ID 在本地触发 Python `ValueError` 或 Node `TypeError`。
+容量不足的 `503` 为模拟对照。只有普通 GET 的六行回放了本次核实的异租户 `404` 原文。拒绝访问时不要根据该结果判断其他租户的对象是否存在。
+对已发出但未收到确认的操作，保留原键与 ID，另查恢复明细。离线核对可执行 `python3 -IB tools/serve_audit/response_error_index.py`。见[来源与计数](evidence/serve-response-sdk-error-index-20261221/README.md)。
 
 ## 按方法查真实业务回包
 

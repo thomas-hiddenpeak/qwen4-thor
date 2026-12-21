@@ -51,6 +51,22 @@ def _responses_path(path):
     return path.rpartition('/v1/')[2].lstrip('/').partition('/')[0] == 'responses'
 
 
+def _check_response_target(method, path):
+    # Generated resource methods and generic calls share the same ID limit.
+    # Validate the original segment before the transport normalizes a URL.
+    raw = path.partition('?')[0]
+    normalized = posixpath.normpath(raw)
+    if not any(re.match(r'/(?:v1/)?responses(?:/|$)', p) for p in (raw, normalized)):
+        return
+    suffix = ''
+    if method == 'POST' and (raw.endswith('/cancel') or normalized.endswith('/cancel')):
+        suffix = '/cancel'
+    elif method != 'DELETE':
+        return
+    if not re.fullmatch(r'/(?:v1/)?responses/resp_[A-Za-z0-9_-]{1,123}' + suffix, raw):
+        raise ValueError('Invalid response ID')
+
+
 def _single_request_client(client):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
@@ -139,6 +155,7 @@ def single_write_client(client: _Client) -> _Client:
             raise ValueError('Expected a relative SDK resource path')
         if _responses_path(path):
             _check_response_headers(scoped)
+        _check_response_target(method, path)
         # The SDK retry budget and HTTP redirect policy are independent.
         if not hasattr(options, 'max_retries') or not hasattr(options, 'follow_redirects'):
             raise ValueError('Cannot disable SDK retries and redirects')
