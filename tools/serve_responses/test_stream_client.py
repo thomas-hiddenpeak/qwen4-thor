@@ -3811,6 +3811,21 @@ class ClientActionTests(unittest.TestCase):
                 read_response_terminal([event], request=typed, cursor=cursor)
             self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
 
+    def test_interruption_binds_actual_results_and_keeps_diagnostics(self):
+        patch = dict(type='apply_patch_call_output', id='p', call_id='pa', status='failed')
+        local = dict(type='local_shell_call_output', id='l', call_id='lb', output='done')
+        request = dict(input=[self.patch, patch, self.local, local])
+        marker = dict(type='custom_tool_call_output', status='incomplete')
+        for status in ('failed', 'incomplete', 'cancelled'):
+            good = dict(self.response(patch, local, marker, dict(diagnostic='stop')), status=status)
+            self.assertIs(read_response_resource(good, request=request), good)
+            self.assertEqual(response_client_calls(good, request=request), [])
+            for items in ([dict(patch, output=None)], [dict(patch, call_id='other')],
+                          [local, dict(local, id='dup')], [dict(local, output='changed')],
+                          [dict(marker, status='completed')]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(dict(good, output=items), request=request)
+
     def test_patch_result_in_resolved_history_preserves_optional_output(self):
         row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
         variants = [row, dict(row, output=None), dict(row, output='')]
@@ -6078,6 +6093,23 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         done = dict(self.response, prompt=reply['prompt'], tool_choice='none')
         self.assertIs(read_response_resource(done, request=followup), done)
 
+    def test_interrupted_approval_echo_does_not_establish_execution(self):
+        echo = dict(self.decision, request_id='a', id='receipt')
+        for status in ('failed', 'incomplete', 'cancelled'):
+            value = dict(self.response, status=status, output=[echo])
+            self.assertIs(read_response_resource(value, request=self.request), value)
+            self.assertEqual(response_client_calls(value, request=self.request), [])
+            for change in (dict(approve=False), dict(approve=None), dict(reason=''), dict(request_id='other')):
+                bad = dict(value, output=[self.call, dict(echo, **change)])
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(bad, request=self.request)
+                if status != 'cancelled':
+                    cursor = ResponseStreamCursor('r', 2)
+                    event = dict(type='response.'+status, sequence_number=3, response=bad)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal([event], request=self.request, cursor=cursor)
+                    self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
     def test_extra_approval_cannot_replace_or_contradict_the_review(self):
         echo = dict(self.decision, request_id='a', id='receipt')
         self.read(self.call, echo)
@@ -6216,8 +6248,10 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             history = dict(inherited=dict(previous_response_id='p',items=items))
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
                 response_structured_text(turn, request=parent, tool_history=history)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
+                response_structured_text(dict(turn, status='failed'), request=parent, tool_history=history)
         self.assertIsNone(response_structured_text(dict(turn, status='failed'), request=parent,
-                                                   tool_history=history))
+                                                   tool_history=known))
 
     def test_mcp_decisions_keep_reviewed_arguments_order_and_explicit_consent(self):
         reply, opts, no = self.proposals()

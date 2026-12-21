@@ -761,7 +761,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         for item in output:
             kind = _field(item, 'type')
             if ((check_items and _other_output(item, response_id) and completed)
-                    or (not snapshot and _screenshot_receipt(item))):
+                    or (not snapshot and _returned_client_result(item))):
                 view = _output_view(item, response_id)
                 if (not _short_text(view.get('id'), 1024)
                         or not _conversation_shape(view, _OUTPUT_SHAPES[kind])
@@ -2200,11 +2200,16 @@ def _client_key(kind, key):
     return _short_text(key, 1024 if kind == 'mcp_approval_response' else 256)
 
 
-def _screenshot_receipt(item):
-    # Interrupted responses can have diagnostic fragments. A supplied
-    # screenshot or an explicitly completed receipt still binds its call.
-    return (_field(item, 'type') == 'computer_call_output'
-            and (_receipt_field(item, 'output') is not ... or _field(item, 'status') == 'completed'))
+def _returned_client_result(item):
+    # A response can stop after a client result has already settled.
+    # Leave unfinished markers alone. A denied approval is a decision,
+    # and a failed patch need not have an output field.
+    kind = _field(item, 'type')
+    if kind not in _CLIENT_RESULTS or _managed_prefix(item):
+        return False
+    field = 'approve' if kind == 'mcp_approval_response' else 'output'
+    return (_receipt_field(item, field) is not ...
+            or _field(item, 'status') in ('completed', 'failed'))
 
 
 def _other_output(item, rid):
@@ -4537,7 +4542,7 @@ class _Catalog:
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
         selected = projection is not None and _SCREENSHOT_URL in projection
         for item in output:
-            if not completed and not _screenshot_receipt(item):
+            if not completed and not _returned_client_result(item):
                 continue
             kind, key = _field(item, 'type'), _field(item, 'call_id')
             if kind == 'mcp_approval_response':

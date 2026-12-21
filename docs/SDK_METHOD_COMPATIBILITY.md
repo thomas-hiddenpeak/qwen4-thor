@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`4410430f2f9e`](evidence/serve-terminal-screenshots-20261222/README.md) | 失败、未完成或取消时，自行核对[客户端结果和审批](evidence/serve-interrupted-receipts-20261222/README.md)与原调用、原件及执行回执。 |
 | [`7e8b183700cb`](evidence/serve-screenshot-write-receipts-20261222/README.md) | 自行检查 [Responses 的截图结果](#客户端动作的结果)，含地址选择、原件、已知调用和非成功终态。 |
 | [`a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) | [会话追加查回](#会话追加查回与原结果)时，由应用核对计算机动作、确认项、投影前后的截图来源和原件。旧包不能用 `stored_tool_items` 核对这两类条目。 |
 | [`cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) | [重放前](#按原-id-复核工具事件顺序)核对本地保存终态的任务标签、后台与存储标志。 |
@@ -252,6 +253,9 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 
 ### 客户端动作的结果
 
+[独立包 `661ece65b791`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在整轮失败、未完成或取消时也检查已经返回的函数、自定义工具、补丁和本地命令结果。
+原请求和历史一致时保留远端状态，不派发动作或交付结构化回答。没有返回结果的中断标记可用于诊断。返回的结果发生冲突时会报协议错误。保留执行记录，勿重复执行。
+
 [独立包 `65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md)在交付工具、结构化回答或组装回填前，核对成功终态中附带的三种结果。
 保留原请求，传入可信的已解析引用和父轮记录。与[函数结果](#工具结果的历史归属)一样，完整历史须能找到唯一、类型相符的调用。历史不全时仍拒绝已知冲突。
 
@@ -388,6 +392,9 @@ const answer = await recoverStoredResponse(client, checked, {
 混合消息、额外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
 
 ### 核对附加的审批决定
+
+[独立包 `661ece65b791`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在失败、未完成和取消时也核对附加决定。
+拒绝同样是已作出的决定。若原件与查回的决定冲突，即使只提取结构化回答也会收到协议错误。原件一致且仅整轮失败时，提取结果为空。
 
 [独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)检查成功终态里另附的 `mcp_approval_response`。
 保留原始审批和 `mcp_approval_requests`。读取、流式查回和断点续读时，核对条目 ID、提案、决定和理由。

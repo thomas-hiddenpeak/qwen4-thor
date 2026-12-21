@@ -471,7 +471,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
     let compacted = false;
     for (const item of resource.output) {
       if ((checkItems && otherOutput(item, id) && resource.status === 'completed') ||
-          (!snapshot && screenshotReceipt(item))) {
+          (!snapshot && returnedClientResult(item))) {
         checkOtherOutput(item, id);
         if (item.type === 'compaction') {
           if (compacted || !item.encrypted_content || Object.hasOwn(item, 'status')) {
@@ -1833,11 +1833,12 @@ function clientKey(type, key) {
   return shortText(key, type === 'mcp_approval_response' ? 1024 : 256);
 }
 
-// Interrupted diagnostics can omit the receipt. An actual screenshot
-// or an explicitly completed receipt still binds its call.
-function screenshotReceipt(item) {
-  return item?.type === 'computer_call_output' &&
-    (Object.hasOwn(item, 'output') || item.status === 'completed');
+// Interrupted diagnostics can omit a receipt. A denial is still a
+// decision and a failed patch need not have an output field.
+function returnedClientResult(item) {
+  if (!clientResults.includes(item?.type) || managedPrefix(item)) return false;
+  const field = item.type === 'mcp_approval_response' ? 'approve' : 'output';
+  return Object.hasOwn(item, field) || item.status === 'completed' || item.status === 'failed';
 }
 
 // Calls and messages have dedicated, projection-aware validators. Use the
@@ -3798,7 +3799,7 @@ class Catalog {
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
     const selected = projection?.has(screenshotUrl);
     for (const item of resource.output) {
-      if (resource.status !== 'completed' && !screenshotReceipt(item)) continue;
+      if (resource.status !== 'completed' && !returnedClientResult(item)) continue;
       if (item?.type === 'mcp_approval_response') {
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
       }
