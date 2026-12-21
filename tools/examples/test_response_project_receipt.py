@@ -1403,6 +1403,122 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
         self.read.assert_called_once()
 
+    def test_late_error_cannot_erase_a_verified_terminal(self):
+        original = self.api.events
+        for kind in ("phase", "failed", "incomplete"):
+            with self.subTest(kind=kind):
+                self.root = self.root.with_name(kind)
+                self.api.requests.clear()
+                self.read.reset_mock()
+
+                def changed():
+                    rows = [deepcopy(event) for event in original()]
+                    end = rows[-1]["response"]
+                    if kind == "phase":
+                        end["output"][0]["phase"] = "commentary"
+                    else:
+                        rows[-1]["type"] = "response." + kind
+                        end.update(status=kind, completed_at=None)
+                        if kind == "failed":
+                            end.update(error=dict(code="server_error", message="failure"))
+                        else:
+                            end.update(incomplete_details=dict(reason="max_output_tokens"))
+                    return rows
+
+                self.api.stream_failure = (9, 'data: {"error":{"message":"late","code":"error"}}\n\n')
+                with patch.object(self.api, "events", changed), self.assertRaises(
+                        lookup.responses.ResponseStreamError):
+                    self.job().start(capabilities=self.caps)
+                self.assertFalse((self.root / "final").exists())
+                saved = (self.root / "answer-history").read_bytes()
+                with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "phase or content"):
+                    self.resume()
+                self.assertEqual((self.root / "answer-history").read_bytes(), saved)
+                self.assertFalse((self.root / "final").exists())
+                self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+                self.read.assert_called_once()
+
+    def test_invalid_terminal_before_disconnect_does_not_pin_history(self):
+        original = self.api.events
+
+        def malformed():
+            events = [deepcopy(event) for event in original()]
+            events[-1]["response"]["output"][0]["id"] = "msg_other"
+            return events
+
+        self.api.stream_failure = (9, 'data: {"error":{"message":"late","code":"error"}}\n\n')
+        with patch.object(self.api, "events", malformed), self.assertRaisesRegex(
+                lookup.responses.ResponseStreamProtocolError, "different message"):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "answer-id").exists())
+        self.assertFalse((self.root / "answer-tip").exists())
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_projected_failures_need_output_details_and_valid_siblings(self):
+        original = self.api.events
+        omitted = object()
+        for i, output in enumerate((omitted, None, [None], [{}], [{"type": "message"}],
+                                    [{"type": "other"}], [])):
+            with self.subTest(index=i):
+                self.root = self.root.with_name(f"projected-{i}")
+                self.api.requests.clear()
+                self.read.reset_mock()
+
+                def projected():
+                    rows = [deepcopy(event) for event in original()]
+                    end = rows[-1]["response"]
+                    end.update(status="failed", completed_at=None,
+                               error=dict(code="server_error", message="failure"))
+                    if output is omitted:
+                        del end["output"]
+                    else:
+                        end["output"] = output
+                    return [*rows[:2], dict(rows[-1], type="response.failed", sequence_number=2)]
+
+                with patch.object(self.api, "events", projected), self.assertRaises(ValueError) as failure:
+                    self.job().start(capabilities=self.caps)
+                self.assertEqual(lookup.release_lookup_error_code(failure.exception), "lookup_invalid")
+                self.assertEqual((self.root / "answer-tip").exists(), output == [])
+                self.assertFalse((self.root / "final").exists())
+                if output == []:
+                    with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                        self.resume()
+                else:
+                    self.assertEqual(self.resume()["publication_revision"], 792)
+                self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+                self.read.assert_called_once()
+
+    def test_answer_history_rejects_incomplete_diagnostics_and_trailing_items(self):
+        for state in ("failed", "incomplete"):
+            reply = dict(self.api.answer, status=state, completed_at=None)
+            for invalid in (reply, dict(reply, error=None, incomplete_details=None)):
+                history = lookup._AnswerHistory(self.root, {})
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    history.observe(invalid)
+            end = without_tool(reply, state)
+            item = reply["output"][0]
+            for tail in (None, item, {"type": "other", "status": "completed", "id": "alien"}):
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    history.observe(dict(end, output=[item, tail]))
+        self.assertFalse(self.root.exists())
+
+    def test_interrupted_terminal_commit_requires_matching_get(self):
+        with patch.object(lookup._AnswerHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        pending = self.root / "answer-tip.next"
+        self.assertTrue(pending.exists())
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["output"][0]["phase"] = "final_answer"
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertFalse(pending.exists())
+        self.assertFalse((self.root / "final").exists())
+        del self.api.answer["output"][0]["phase"]
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
     def test_first_explicit_phase_in_terminal_survives_resume(self):
         original = self.api.events
 
@@ -1991,6 +2107,26 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         create, replay, answer = self.api.requests
         self.assertEqual(replay, ("call-lookup", create[1], dict(create[2], q4t_replay_only=True)))
         self.assertEqual(answer[0], "answer-create")
+        self.read.assert_called_once()
+
+    async def test_cancel_after_terminal_checks_the_same_answer_on_sync_resume(self):
+        original = self.api.events
+
+        def interrupted():
+            rows = [deepcopy(event) for event in original()]
+            rows[-1]["type"] = "response.incomplete"
+            rows[-1]["response"].update(status="incomplete", completed_at=None,
+                                        incomplete_details=dict(reason="max_output_tokens"))
+            return [*rows, {}]
+
+        with patch.object(self.api, "events", interrupted):
+            await self.cancel(9)
+        self.assertTrue(self.closed)
+        self.assertTrue((self.root / "answer-tip").exists())
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "phase or content"):
+            self.job(sync=True).resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
         self.read.assert_called_once()
 
     async def test_cancel_in_stream_then_sync_only_gets_pinned_id(self):

@@ -51,7 +51,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [独立包 `ec14a54ee34e`](SDK_METHOD_COMPATIBILITY.md#工具结果的历史归属)在交出工具、结构化回答或组装续答前按可见历史核对结果归属、正文和状态，含精简结果和已知异类调用。回退至 `2a390cd367f5` 需自行核对。
 * [独立包 `aa9cc9240fbd`](SDK_METHOD_COMPATIBILITY.md#核对附加的审批决定)核对成功终态中附加的 MCP 决定、理由与执行回执。跨轮复用同一决定时分别核对条目。回退至 `ec14a54ee34e` 时按保留原件核对。
 * [独立包 `65c3a4d0e121`](SDK_METHOD_COMPATIBILITY.md#客户端动作的结果)比对补丁、本地 Shell、计算机操作的结果和原调用。回退至 `aa9cc9240fbd` 时由应用核对。
-* [计算机工具源码](evidence/serve-native-computer-20261221/README.md)与[独立包 `914885299e1b`](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)已验证动作、截图、断点恢复、原件冲突及压缩重开。[源码预检](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)覆盖计算机、Shell、补丁、搜索及[程序工具和混合列表](evidence/serve-program-tool-choice-20261221/README.md)。[原生选择](evidence/serve-public-search-callers-20261221/README.md)已核对搜索别名、解释器调用方、提前检查的错误下标和内存空值。rev794 未换包。[MCP 预检](evidence/serve-mcp-choice-20261221/README.md)已核对精确数值、选择及目录刷新条件。历史 `mcpl_` 的原策略由服务确认。[#1181](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1181) 待修复项目查询终态后断线时的历史核对。
+* [计算机工具源码](evidence/serve-native-computer-20261221/README.md)与[独立包 `914885299e1b`](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)已验证动作、截图、断点恢复、原件冲突及压缩重开。[源码预检](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)覆盖计算机、Shell、补丁、搜索及[程序工具和混合列表](evidence/serve-program-tool-choice-20261221/README.md)。[原生选择](evidence/serve-public-search-callers-20261221/README.md)已核对搜索别名、解释器调用方、提前检查的错误下标和内存空值。rev794 未换包。[MCP 预检](evidence/serve-mcp-choice-20261221/README.md)已核对精确数值、选择及目录刷新条件。历史 `mcpl_` 的原策略由服务确认。下步核对 [#1182](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1182) 的目标与参数。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。
@@ -68,7 +68,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
 * [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。
-* [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答、空正文和凭据损坏，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
+* [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。[终态后断线](evidence/serve-project-terminal-loss-20261221/README.md)保留已核对的状态与输出约束。缺失输出或条目损坏时不写入历史。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答、空正文和凭据损坏，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
 * [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [Chat 原样文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)可用独立客户端创建和查回。正文标签不可执行。旧版仅用已解析的消息请求新建任务。

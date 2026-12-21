@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#1181 项目资料查询的跨客户端恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1181) | A07、A08、A12、Q01。沿用[真实业务回执](evidence/serve-project-async-20261220/README.md)。已复现终态后断线再查回可能接受冲突答案。修复后需兼容同一内容恢复，阻止错配与重复派发，回退保留原操作目录 | L2，针对性实机与 SDK 接手，预计 60 至 100 分钟 |
+| [#1182 MCP 地址与参数](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1182) | A01、A07、A12。已复现非法服务地址和错误参数类型被放行。按原生四入口与应用、打包合同核对，保留合法过滤与目录刷新。回退由服务检查 | L1，本机离线，预计 45 至 90 分钟 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -124,7 +124,7 @@
 
 **两轮项目查询**　用[本轮 Chat 示例](evidence/serve-chat-answer-proof-20261220/README.md)配合 rev794 和同版源码客户端。
 [Responses 首轮](evidence/serve-project-first-turn-results-20261221/README.md)认领前核对所有输出。退回 `a3f42f95c` 时先排除其他工具结果和代理消息。
-Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/README.md)按原目录重开。
+Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/README.md)按原目录重开。[终态后断开](evidence/serve-project-terminal-loss-20261221/README.md)仍保留已核对的回答约束。旧版在途操作先对照原始响应。
 退回 `5472bae3e` 时另行核对嵌套诊断，保留原键及已确认的回答 ID。
 可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。
 新建的 Chat 和 Responses 任务保留[v4 读取器](evidence/serve-project-event-tail-20261220/README.md)。查回前会核对事件文件是否被截短。旧目录按原版本接续。

@@ -120,6 +120,22 @@ for (const beta of [false, true]) {
     assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
   });
 
+  test('late error cannot turn a failed terminal into a successful GET, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    const end = f.frames.at(-1);
+    end.type = 'response.failed';
+    end.response = { ...end.response, status: 'failed', completed_at: null,
+      error: { code: 'server_error', message: 'private note' } };
+    f.onAnswer = data => data.join('') + 'data: {"error":{"message":"late","code":"error"}}\n\n';
+    await assert.rejects(f.job().start(f), hasCode('lookup_remote'));
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    const history = readFileSync(join(f.directory, 'answer-history'));
+    await assert.rejects(f.job().resume(f), hasCode('lookup_invalid'));
+    assert.deepEqual(readFileSync(join(f.directory, 'answer-history')), history);
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+  });
+
   test('missing first terminal output preserves the original lookup key, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onCall = call => Response.json({ ...call, status: 'cancelled', completed_at: null, output: null });
