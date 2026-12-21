@@ -1718,6 +1718,22 @@ test('only the original operation can yield a pending ID', async () => {
   }
 });
 
+test('lookup diagnostics retain only IDs confirmed before a malformed event', async () => {
+  const request = {input:'Q',stream:true};
+  const base = {id:'resp_ok',object:'response',status:'in_progress',store:true,metadata:{},output:[],background:false};
+  for (const responseId of [undefined, 'resp_ok']) {
+    for (const [change,number] of [[{},0],[{id:'msg_wrong'},0],[{object:'message'},0],[{},1]]) {
+      async function* events() {
+        yield {type:'response.created',sequence_number:number,response:{...base,...change}};
+        throw new ResponseStreamProtocolError('bad next event');
+      }
+      const expected = Object.keys(change).length || number ? responseId : 'resp_ok';
+      await assert.rejects(recoverStoredResponse({responses:{create:events}},request,{...lookup,responseId}),
+        e => e instanceof ResponseStreamProtocolError && e.response_id === expected);
+    }
+  }
+});
+
 test('a foreign receipt closes the stream before any later tool output', async () => {
   let closed = false;
   async function* events() {

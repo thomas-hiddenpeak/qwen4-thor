@@ -12,7 +12,7 @@ import cases
 root, plan, out = map(Path,sys.argv[1:])
 sdks = json.loads(plan.read_bytes())
 assert sdks.keys() == cases.sdks()
-data = json.dumps(dict(cases.rows()))
+data = json.dumps(dict(cases.review() if out.name.startswith("review-") else cases.rows()))
 
 
 def run(tag):

@@ -63,7 +63,7 @@ def check_sources():
         else:
             raise AssertionError("lost recorded error")
     assert json.loads((here/"units.json").read_bytes()) == {
-        "python":{"exit_code":0,"tests":380},"node":{"exit_code":0,"tests":371}}
+        "python":{"exit_code":0,"tests":381},"node":{"exit_code":0,"tests":372}}
     runpy.run_path(str(here.parent/"serve-response-stream-end-20261221/verify.py"))["regression"](load("repeat"))
 
 
@@ -95,6 +95,72 @@ def expect(name, tag, row, current):
     bound = None if sdk_error or name == "lookup_first_malformed" else rid
     return ["APIError" if sdk_error else "ResponseStreamError",last.get("code"),msg,
             last.get("param"),last.get("sequence_number"),bound]
+
+
+def check_review():
+    before, after = load("review-first"), load("review-after")
+    assert before.keys() == after.keys() == cases.sdks()
+    data = dict(cases.review())
+    assert len(data) == 90
+    nested = {"message_bad","message_mixed","unnamed_bad","unnamed_mixed","mixed_progress"}
+    identity = {"wrong_id","long_id"}
+    initial = identity | {"wrong_status","wrong_sequence","wrong_object","wrong_metadata"}
+    known = {"wrong_status":"Progress event and resource status differ",
+             "wrong_sequence":"Unexpected response event sequence",
+             "wrong_object":"Invalid progress response snapshot",
+             "wrong_metadata":"Response metadata differs from original operation",
+             "later_mismatch":"Response ID changed in stream"}
+    counts = Counter()
+    for tag, modes in after.items():
+        assert modes.keys() == before[tag].keys() == ({"node"} if tag.startswith("node-") else {"sync","asynchronous"})
+        for mode, results in modes.items():
+            assert data.keys() == results.keys() == before[tag][mode].keys()
+            for label, row in data.items():
+                name, entry, selector = label.split("/")
+                rid = row["rid"]
+                old = before[tag][mode][label]
+                target, info, seq, terminal, closed = results[label]
+                path = urlsplit(target)
+                params = {"beta":"true"} if selector == "beta" else {}
+                by_id = entry == "by_id"
+                if by_id:
+                    params["stream"] = "true"
+                assert path.path == "/v1/responses" + ("/" + rid if by_id else "")
+                assert not path.scheme and not path.netloc and not path.fragment
+                assert sorted(parse_qsl(path.query,keep_blank_values=True)) == sorted(params.items())
+                if by_id:
+                    assert seq == (None if name in initial else 0 if name in {"mixed_progress","later_mismatch"} else 1)
+                    assert terminal is False
+                else:
+                    assert seq is terminal is None
+                assert closed == 1 and old[0] == target and old[2:] == [seq,terminal,closed]
+                unknown = entry == "by_key"
+                if name.endswith("_valid"):
+                    assert info == old[1] == ["APIError","server_error","legacy",None,None,None]
+                    counts["legacy"] += 1
+                    continue
+                reason = "Invalid stored Response identity" if name in identity else known.get(name,"Invalid recovery event")
+                assert info == ["ResponseStreamProtocolError",reason,None if unknown and name in initial else rid]
+                if name in nested:
+                    assert old[1][0] == "APIError" and old[1][3:] == [None,None,None]
+                    if name.endswith("_bad"):
+                        assert old[1][1] == ("[]" if tag.startswith("python-3") else [])
+                        assert old[1][2] == ("123" if tag.startswith("node") else "An error occurred during streaming")
+                    else:
+                        assert old[1][1:3] == ["server_error","legacy"]
+                    counts["nested"] += 1
+                elif unknown and name in initial - {"wrong_metadata"}:
+                    first = cases.events(row["wire"])[0]["response"]
+                    assert old[1][0] == "ResponseStreamProtocolError" and old[1][-1] == first["id"]
+                    counts["removed"] += 1
+                elif name in identity:
+                    assert old[1] == ["ResponseStreamProtocolError","Response ID changed in stream",rid]
+                    counts["earlier"] += 1
+                else:
+                    assert old[1] == info
+                    counts["same"] += 1
+    assert counts == dict(nested=300,removed=100,earlier=80,legacy=120,same=300)
+    print("900 review pairs, 300 nested rejections and 100 untrusted IDs removed")
 
 
 def matrix():
@@ -152,5 +218,6 @@ def matrix():
 
 if __name__ == "__main__":
     check_sources()
+    check_review()
     assert matrix().encode() == (here/"matrix.csv").read_bytes()
-    print("880 pairs, 304 reclassified, 36 diagnostic differences, 540 identical, 751 reader tests")
+    print("880 pairs, 304 reclassified, 36 diagnostic differences, 540 identical, 753 reader tests")

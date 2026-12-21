@@ -902,6 +902,13 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         msg = dict(type='error', message='read the original', sequence_number=9)
         legacy = encode({'error': {'message': 'legacy'}})
         self.assertEqual(_check_event_record(legacy, 'resp_test'), legacy)
+        for name in (b'', b'event: message\n', b'event: error\n'):
+            raw = name + b'data: {"error":{"message":"old"}}\n\n'
+            self.assertEqual(_check_event_record(raw, 'resp_test'), raw)
+            for invalid in ({'error': {'message': 1}}, {'error': {'message': 'old'}, 'code': 'new'},
+                            {'type': 'response.in_progress', 'error': {'message': 'old'}}):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _check_event_record(name + b'data: ' + json.dumps(invalid).encode(), 'resp_test')
         for invalid in ({'message': 'flat'}, {'error': {'message': 7}},
                         {'error': {'message': 'nested'}, 'code': 'different'}):
             with self.assertRaises(ResponseStreamProtocolError):
@@ -990,6 +997,37 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
     receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
+
+    async def test_lookup_diagnostics_only_retain_verified_positions(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock, AsyncMock
+        request = dict(input='Q', stream=True)
+        base = dict(id='resp_ok', object='response', status='in_progress', store=True,
+                    metadata={}, output=[], background=False)
+        opts = dict(key='chosen', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        for prior in (None, 'resp_ok'):
+            for fields, number in [({}, 0), ({'id': 'msg_wrong'}, 0), ({'object': 'message'}, 0), ({}, 1)]:
+                start = dict(type='response.created', sequence_number=number, response=dict(base, **fields))
+
+                def events():
+                    yield start
+                    raise ResponseStreamProtocolError('bad next event', None)
+
+                async def asynchronous():
+                    for event in events():
+                        yield event
+
+                for sync in (True, False):
+                    client = Mock()
+                    client.with_options.return_value.responses.create = (
+                        Mock(return_value=nullcontext(events())) if sync else
+                        AsyncMock(return_value=nullcontext(asynchronous())))
+                    with self.assertRaises(ResponseStreamProtocolError) as caught:
+                        if sync:
+                            recover_stored_response(client, request, response_id=prior, **opts)
+                        else:
+                            await recover_stored_response_async(client, request, response_id=prior, **opts)
+                    self.assertEqual(caught.exception.response_id, prior if fields or number else 'resp_ok')
 
     async def test_write_recovery_rejects_operation_defaults(self):
         from unittest.mock import Mock

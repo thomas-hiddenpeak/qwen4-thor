@@ -118,3 +118,34 @@ def rows():
 
 def sdks():
     return set(json.loads((COVERAGE / "sources.json").read_bytes())["sdk_versions"])
+
+def review():
+    source, body = inputs()["function_reasoning"]
+    initial, active = events(source)[:2]
+    rid = initial["response"]["id"]
+    wire = render(initial) + render(active)
+    bad = render(dict(type="error", message=7, sequence_number=2))
+    nested = {"error":{"message":"legacy","code":"server_error","param":None}}
+    cases = {}
+    for tag, name in [("unnamed",""), ("message","event: message\r\n")]:
+        for label, item in [("valid",nested), ("bad",{"error":{"code":[],"message":123}}),
+                            ("mixed",dict(nested, message="conflict"))]:
+            cases[tag+"_"+label] = wire + name + "data: " + json.dumps(item) + "\r\n\r\n"
+    cases["mixed_progress"] = render(initial) + render(dict(active, **nested))
+    cases["wrong_id"] = render(dict(initial, response=dict(initial["response"], id="msg_other"))) + render(
+        dict(type="error", sequence_number=1, message=7))
+    cases["long_id"] = render(dict(initial, response=dict(initial["response"], id="resp_"+"a"*124))) + bad
+    cases["wrong_object"] = render(dict(initial, response=dict(initial["response"], object="message")))
+    cases["wrong_sequence"] = render(dict(initial, sequence_number=1))
+    cases["wrong_status"] = render(dict(initial, response=dict(initial["response"], status="completed")))
+    cases["wrong_metadata"] = render(dict(initial, response=dict(initial["response"], metadata={"test":"other"})))
+    cases["second_bad"] = wire + bad
+    cases["later_mismatch"] = render(initial) + render(dict(active,response=dict(active["response"],id="resp_other")))
+    for name,row in rows():
+        if name.split("/")[0] not in ("ordinary_error","lookup_ordinary_error"):
+            continue
+        lookup = bool(row.get("lookup"))
+        for label, exchange in cases.items():
+            for known in ((True,False) if lookup else (True,)):
+                key = ("by_key_known" if known else "by_key") if lookup else "by_id"
+                yield "/".join((label,key,name.split("/")[-1])),dict(row,rid=rid,body=body,wire=exchange,known=known)

@@ -2059,13 +2059,13 @@ Python 异步入口为 `await read_response_terminal_async(events)`。续读已�
 ### Responses 流内错误与失败终态
 
 收到 HTTP 200 后仍要读到终态并确认连接正常结束。仅把验证完成的 `completed` 结果交给后续工具检查。
-[独立包 `8669747ba7be`](evidence/serve-response-stream-errors-20261221/README.md)在按原键只查和按 ID 续读时先检查错误原文。按[场景与 SDK 对照](evidence/serve-response-stream-errors-20261221/matrix.csv)区分下列情况。
+[独立包 `33bc9a10c8b4`](evidence/serve-response-stream-errors-20261221/README.md)在按原键只查和按 ID 续读时先检查错误原文。按[场景与 SDK 对照](evidence/serve-response-stream-errors-20261221/matrix.csv)区分下列情况。
 
 | 观察到的结果 | 应用处理 |
 |---|---|
 | `response.failed` 或 `response.incomplete` | 保留失败原因或截断信息。不要派发其中的调用，也不要当成断线续写。 |
 | `error` | `ResponseStreamError` 保留错误字段、序号和已见 ID。Node 7.47.0 可能先抛出 `APIError`，原异常保留，应用另存 ID。收到 `object_commit_unknown` 时按可信 ID 查询，只有原键时先核实创建回执能力再只查。不要从消息文本提取新的操作目标。 |
-| `ResponseStreamProtocolError` | 出现诊断冲突、序号错误、缺帧等情况。保留已核对的前缀，按原操作检查。未取得可信 ID 时保持未决。 |
+| `ResponseStreamProtocolError` | 出现诊断冲突、序号错误、缺帧等情况。只沿用调用方已知的 ID 或通过进度检查的 ID。按键查回时，损坏的首帧不能建立该 ID。未取得可信 ID 时保持未决。 |
 | 底层断开 | Python 2.x 可能给出 `ReadError`，3.x 可能用 `APIConnectionError` 包装。保留原因、已确认游标及原键，不自动补发写入。 |
 
 错误序号可沿用已发送位置或使用下一位置，不能作为续读位置。收到已解析的事件迭代器时，读取器无法重新检查原始字节。[实机错误来源](evidence/serve-responses-terminal-readers-20261209/http.json)

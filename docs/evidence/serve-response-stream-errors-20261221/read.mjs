@@ -55,7 +55,7 @@ for (const [name, row] of Object.entries(rows)) {
   let info;
   try {
     const value = row.lookup ? await reader.recoverStoredResponse(sdk, body,
-      {beta,key:'original-key',capabilities:row.capabilities}) : await reader.resumeStoredResponse(sdk, body, {cursor,beta});
+      {beta,key:'original-key',capabilities:row.capabilities,responseId:row.known ? rid : undefined}) : await reader.resumeStoredResponse(sdk, body, {cursor,beta});
     assert.equal(value.id, rid);
     const calls = reader.responseClientCalls(value,{request:body});
     info = [value.status, calls.map(c=>c.call_id), value.error?.code, value.error?.type, value.incomplete_details?.reason];

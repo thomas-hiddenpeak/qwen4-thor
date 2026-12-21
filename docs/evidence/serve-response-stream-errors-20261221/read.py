@@ -75,7 +75,8 @@ async def run(sync):
             try:
                 if row.get("lookup"):
                     read = reader.recover_stored_response if sync else reader.recover_stored_response_async
-                    value = read(sdk, body, key="original-key", capabilities=row["capabilities"], beta=row["beta"])
+                    value = read(sdk, body, key="original-key", response_id=rid if row.get("known") else None,
+                                 capabilities=row["capabilities"], beta=row["beta"])
                 else:
                     read = reader.resume_stored_response if sync else reader.resume_stored_response_async
                     value = read(sdk, body, cursor=cursor, beta=row["beta"])
@@ -89,7 +90,7 @@ async def run(sync):
                 assert exc is loss or exc.__cause__ is loss
                 info = ["lost", type(exc).__name__]
             except openai.APIError as exc:
-                assert "duplicate_diagnostic/" in name or "legacy_nested/" in name
+                assert "duplicate_diagnostic/" in name or "legacy_nested/" in name or name.count("/")==2
                 info = [type(exc).__name__, exc.code, str(exc), exc.param, None, None]
             else:
                 assert value.id == rid

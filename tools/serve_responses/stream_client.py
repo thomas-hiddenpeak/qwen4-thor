@@ -6536,18 +6536,6 @@ class _Terminal:
         self.response = None
         self.terminal_sequence = None
 
-    @contextmanager
-    def reading(self):
-        try:
-            yield
-        except ResponseStreamProtocolError as exc:
-            # A lookup may start without an ID. Only a previously accepted
-            # position can supply one if the decoder rejects the next frame.
-            if (exc.response_id is None and self.cursor is not None
-                    and self.cursor.sequence_number is not None):
-                exc.response_id = self.cursor.response_id
-            raise
-
     def accept(self, event):
         kind = _field(event, 'type')
         if kind == 'error':
@@ -6694,9 +6682,8 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
     """Pass the original request with stream=True to check message and reasoning events."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
                          mcp_approval_requests, tool_history)
-    with terminal.reading():
-        for event in events:
-            terminal.accept(event)
+    for event in events:
+        terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
         return terminal.verify(retrieve_stored(terminal.response_id), stored=True)
@@ -6708,9 +6695,8 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     """As read_response_terminal, awaiting the optional lookup once on clean exhaustion."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
                          mcp_approval_requests, tool_history)
-    with terminal.reading():
-        async for event in events:
-            terminal.accept(event)
+    async for event in events:
+        terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
         return terminal.verify(await retrieve_stored(terminal.response_id), stored=True)
@@ -6778,7 +6764,9 @@ def _recovery_event(event, original, response_id):
     if terminal or kind in ('response.created', 'response.queued', 'response.in_progress'):
         # Validate the stored snapshot before the reader commits a terminal cursor.
         resource = _field(event, 'response')
-        if terminal and _field(resource, 'object') != 'response':
+        rid = _field(resource, 'id')
+        if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
+                or terminal and _field(resource, 'object') != 'response'):
             raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
         _check_recovery_binding(resource, original, response_id)
     return event
@@ -6867,12 +6855,15 @@ def _check_event_record(record, rid, searches=None, position=None):
         _check_wire_declarations(obj.get('response'), rid, obj.get('item'))
         _check_wire_searches(obj.get('response'), rid, searches)
         _check_search_attributes(obj.get('item'), rid)
-        if name not in (None, '', 'message') and name != obj.get('type'):
-            # Keep genuine untyped SDK error envelopes. A flat error must
-            # carry its discriminator even when the SSE name is present.
-            if (name != 'error' or 'type' in obj or not _stream_diagnostic(obj.get('error'))
-                    or any(k in obj for k in ('message', 'code', 'param'))):
+        # SDKs also raise for a nested error on unnamed or message frames.
+        # Keep the legacy envelope distinct from typed Responses events.
+        nested = obj.get('error') is not None
+        if nested:
+            if (name not in (None, '', 'message', 'error') or not _stream_diagnostic(obj['error'])
+                    or any(k in obj for k in ('type', 'message', 'code', 'param'))):
                 raise invalid
+        elif name not in (None, '', 'message') and name != obj.get('type'):
+            raise invalid
         n = obj.get('sequence_number')
         if 'sequence_number' in obj:
             if (type(n) not in (int, Decimal) or n < 0 or n > (1 << 53) - 1
@@ -6881,7 +6872,7 @@ def _check_event_record(record, rid, searches=None, position=None):
         # A subscriber fault can report the last delivered position. A
         # producer fault uses the next one. Neither commits a cursor.
         if obj.get('type') == 'error':
-            if (not _stream_diagnostic(obj) or n is None or obj.get('error') is not None
+            if (not _stream_diagnostic(obj) or n is None
                     or position is not None and n not in (position.last, position.last + 1)):
                 raise invalid
         elif position is not None and n is not None:
@@ -7185,6 +7176,21 @@ def _stored_checks(original, response_id, tool_history, approvals):
                 mcp_approval_requests=deepcopy(approvals))
 
 
+@contextmanager
+def _lookup_progress(checks):
+    # The first ID may arrive in this lookup. A snapshot that failed
+    # validation or a terminal still awaiting EOF cannot establish it.
+    cursor = ResponseStreamCursor()
+    checks['cursor'] = cursor
+    try:
+        yield
+    except ResponseStreamProtocolError as exc:
+        exc.response_id = checks['response_id']
+        if exc.response_id is None and cursor.sequence_number is not None:
+            exc.response_id = cursor.response_id
+        raise
+
+
 def recover_stored_response(client, request, *, key, capabilities, multi_agent=False, beta=False,
                             response_id=None, tool_history=None, mcp_approval_requests=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
@@ -7192,7 +7198,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
-        with reply as events:
+        with reply as events, _lookup_progress(checks):
             _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id) for event in events)
             return _recovered(read_response_terminal(checked, **checks), original, response_id)
@@ -7209,7 +7215,8 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
         async with reply as events:
             _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id) async for event in events)
-            return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
+            with _lookup_progress(checks):
+                return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
 
 
