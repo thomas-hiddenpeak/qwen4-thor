@@ -1356,6 +1356,64 @@ class GenerationSchema(unittest.TestCase):
                 self.responses(True, previous_response_id="resp_1", tools=[tool, server],
                                tool_choice=choice)
 
+    def test_mcp_selection_checks_active_server_filters_and_names(self):
+        server = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")
+        ref = dict(type="mcp", server_label="docs")
+        lookup = dict(ref, name="lookup")
+        fn = dict(type="function", name="lookup")
+        read = dict(name="lookup", input_schema={"type": "object"}, annotations={"readOnlyHint": True})
+        write = dict(name="edit", input_schema={"type": "object"})
+        listed = dict(type="mcp_list_tools", id="dir", server_label="docs", tools=[read, write])
+        update = dict(type="additional_tools", role="developer", tools=[dict(server, allowed_tools=["edit"])])
+        for selected, ok in ((ref, True), (lookup, True), (dict(ref, name=None), True),
+                             (dict(ref, name="other"), False), (dict(lookup, server_label="more"), False),
+                             (dict(lookup, name=""), False), (dict(ref, server_label=""), False)):
+            for choice in (selected, dict(type="allowed_tools", mode="required", tools=[fn, selected])):
+                self.responses(ok, input=[listed], tools=[server, fn], tool_choice=choice)
+        for allowed, ok in ((None, True), ([], False), (["edit"], False), (["lookup"], True),
+                            (dict(read_only=False), False), (dict(read_only=True), True),
+                            (dict(tool_names=["lookup"], read_only=False), False)):
+            self.responses(ok, tools=[dict(server, allowed_tools=allowed)], input=[listed],
+                           tool_choice=lookup)
+        self.responses(False, tools=[server], input=[listed, update], tool_choice=lookup)
+        self.responses(True, tools=[server], input=[listed, update], tool_choice=dict(ref, name="edit"))
+        self.responses(False, tools=[server], input=[listed, dict(listed, id="next", tools=[write])],
+                       tool_choice=lookup)
+        self.responses(False, tools=[server], input=[dict(listed, tools=[])], tool_choice="required")
+        self.responses(True, tools=[server, fn], input=[dict(listed, tools=[])], tool_choice=fn)
+        self.responses(False, tools=[server, server], input=[listed], tool_choice=lookup)
+        for callers in ([], ["unknown"], ["direct", "direct"], ["programmatic"]):
+            self.responses(False, tools=[dict(server, allowed_callers=callers)], input=[listed],
+                           tool_choice=lookup)
+
+    def test_mcp_missing_history_defers_only_unresolved_choices(self):
+        ref = dict(type="mcp", server_label="docs")
+        named = dict(ref, name="lookup")
+        server = dict(ref, server_url="https://no-request.invalid/mcp")
+        # A real directory may be fetched later. A name excluded by a
+        # supplied filter is already impossible without a parent.
+        self.responses(True, tools=[server], tool_choice=named)
+        self.responses(True, tools=[dict(server, allowed_tools={"read_only": True})], tool_choice=named)
+        restricted = dict(server, allowed_tools=["edit"])
+        self.responses(False, tools=[restricted], tool_choice=named)
+        self.responses(True, tools=[restricted], previous_response_id="resp_1", tool_choice=named)
+        self.responses(True, conversation="c", tool_choice=named)
+        self.responses(True, input=[dict(type="item_reference", id="item")], tool_choice=named)
+        self.responses(False, tools=[server], tool_choice=dict(ref, server_label="wrong"))
+        self.responses(False, tools=[dict(server, defer_loading=True)], tool_choice=named)
+        for other in (ref, named, dict(ref, name=None)):
+            overlap = dict(type="allowed_tools", mode="auto", tools=[named, other])
+            self.responses(False, tools=[server], tool_choice=overlap)
+            self.responses(False, previous_response_id="resp_1", tool_choice=overlap)
+        self.responses(False, previous_response_id="resp_1", tool_choice=dict(ref, name=""))
+
+    def test_mcp_expansion_budget_counts_filtered_tools(self):
+        tool = dict(type="mcp", server_label="docs", server_url="https://no-request.invalid/mcp")
+        items = [dict(name="op"+str(i), input_schema={"type": "object"}) for i in range(129)]
+        for size, allowed, ok in ((128, None, True), (129, None, False), (129, ["op0"], True)):
+            catalog = dict(type="mcp_list_tools", id="dir", server_label="docs", tools=items[:size])
+            self.responses(ok, tools=[dict(tool, allowed_tools=allowed)], input=[catalog])
+
     def test_search_tool_selection_expands_only_the_declared_family(self):
         def allowed(*refs):
             return dict(type="allowed_tools", mode="required", tools=list(refs))

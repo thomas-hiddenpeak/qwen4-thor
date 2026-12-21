@@ -38434,6 +38434,20 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "mcp_choice_preflight": {
+          "level": 1,
+          "issue": 1178,
+          "source_base": "6b7e80ce7f83624ce25d77391dad671f3166cbdb",
+          "evidence": "evidence/serve-mcp-choice-20261221/README.md",
+          "receipt": "evidence/serve-mcp-choice-20261221/change-validation.json",
+          "inputs": 117,
+          "native_preparation_modes": 4,
+          "preflight_surfaces": 10,
+          "corrected_false_acceptances": 67,
+          "network_requests": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "native_search_python_selection": {
           "level": 2,
           "issue": 1175,

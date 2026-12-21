@@ -91,6 +91,10 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 当前源码对 `POST /v1/responses/{id}/cancel` 的[终态回包](evidence/serve-response-cancel-memory-20261217/README.md)检查可用内存。收到 `503 response_read_memory_exhausted` 和 `X-Should-Retry: false` 时，停止重发取消。余量恢复后使用原租户 `GET /v1/responses/{id}`。原任务可能已完成，也可能确实被取消。其他 503 仍可能早于取消信号。设备 rev792 尚未包含本项检查。
 
+### Responses 的 MCP 选择
+
+[提交前核对 MCP](SDK_METHOD_COMPATIBILITY.md#mcp-工具目录与审批)时使用服务器标签和可选工具名。创建与计数都检查已给出的声明、调用方限制和可见目录。没有可核对的目录时由服务确认。不要把只读提示当作执行或自动重试许可。
+
 ### Responses 的程序工具和函数选择
 
 [提交前检查](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)区分程序工具和同名公开函数。选择解释器时确认允许直接调用。把容器和调用方放在声明中。混合允许列表只放选择项，创建和计数使用同样的写法。
