@@ -1137,6 +1137,42 @@ test('cancel an ambiguous event before reading a later chunk or advancing the cu
   assert.equal(cursor.terminal, false);
 });
 
+test('recovery checks error fields and positions before SDK conversion', async () => {
+  const request = {model:'q4t',stream:true,input:'test'};
+  const msg = {type:'error',message:'read the original',sequence_number:9};
+  for (const [patch,valid] of [[{},true],[{sequence_number:8},true],[{code:null,param:'part'},true],
+    [{code:[]},false],[{param:false},false],[{message:7},false],[{message:undefined},false],
+    [{type:undefined},false],[{type:undefined,error:{message:'conflict'}},false],
+    [{sequence_number:undefined},false],[{sequence_number:7},false],[{sequence_number:10},false],
+    [{error:{message:'different'}},false]]) {
+    const data = JSON.stringify({...msg,...patch});
+    const wire = 'event: error\ndata: ' + data + '\n\n';
+    const response = new Response(wire,{headers:{'content-type':'text/event-stream'}});
+    let seen = 0;
+    const client = {responses:{retrieve() {
+      return {
+        responsePromise:Promise.resolve({response}),
+        asResponse:async () => response,
+        then(resolve,reject) {
+          this.responsePromise.then(({response}) => (async function* () {
+            for await (const chunk of response.body) {
+              assert.equal(Buffer.from(chunk).toString(),wire);
+              seen++;
+              yield JSON.parse(data);
+            }
+          })()).then(resolve,reject);
+        },
+      };
+    }}};
+    const cursor = new ResponseStreamCursor('resp_a',8);
+    await assert.rejects(resumeStoredResponse(client, request, {cursor}),
+      err => err instanceof (valid ? ResponseStreamError : ResponseStreamProtocolError) && err.response_id === 'resp_a');
+    assert.equal(seen,Number(valid));
+    assert.equal(cursor.sequence_number,8);
+    assert.equal(cursor.terminal,false);
+  }
+});
+
 test('check data after a recovery end marker even if the SDK stops at that marker', async () => {
   const done = 'event: message\r\ndata: [DONE]\r\n\r\n';
   for (const tail of [done, 'data: {"type":"error"}\n\n', 'data: {}\n', 'event: error\n\n']) {
@@ -1679,6 +1715,37 @@ test('only the original operation can yield a pending ID', async () => {
       Object.keys(fields).length ? error instanceof ResponseStreamProtocolError && error.response_id == null
         : error instanceof ResponsePending && error.response_id === pending.id);
     assert.equal(attempts, 1);
+  }
+});
+
+test('lookup diagnostics retain only IDs confirmed before a malformed event', async () => {
+  const request = {input:'Q',stream:true};
+  const base = {id:'resp_ok',object:'response',status:'in_progress',store:true,metadata:{},output:[],background:false};
+  for (const responseId of [undefined, 'resp_ok']) {
+    for (const [change,number] of [[{},0],[{id:'msg_wrong'},0],[{object:'message'},0],[{},1]]) {
+      async function* events() {
+        yield {type:'response.created',sequence_number:number,response:{...base,...change}};
+        throw new ResponseStreamProtocolError('bad next event');
+      }
+      const expected = Object.keys(change).length || number ? responseId : 'resp_ok';
+      await assert.rejects(recoverStoredResponse({responses:{create:events}},request,{...lookup,responseId}),
+        e => e instanceof ResponseStreamProtocolError && e.response_id === expected);
+    }
+  }
+});
+
+test('a late lookup error retains the event but cannot publish an unconfirmed terminal ID', async () => {
+  const request = {input:'Q',stream:true};
+  const response = {id:'resp_x',object:'response',status:'failed',error:null,
+    store:true,metadata:{},output:[],background:false};
+  const diagnostic = {type:'error',sequence_number:1,code:'object_commit_unknown',message:'check'};
+  async function* events() {
+    yield {type:'response.failed',sequence_number:0,response};
+    yield diagnostic;
+  }
+  for (const responseId of [undefined, 'resp_x']) {
+    await assert.rejects(recoverStoredResponse({responses:{create:events}},request,{...lookup,responseId}),
+      e => e instanceof ResponseStreamError && e.response_id === responseId && e.event === diagnostic);
   }
 });
 

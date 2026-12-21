@@ -5720,7 +5720,8 @@ async function* recoveryEvents(events, original, responseId) {
   for await (const event of events) {
     if (snapshots.has(event?.type) || terminals.has(event?.type)) {
       // A rejected terminal must not advance a resumable cursor.
-      if (terminals.has(event.type) && event.response?.object !== 'response') {
+      if (typeof event.response?.id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(event.response.id) ||
+          (terminals.has(event.type) && event.response.object !== 'response')) {
         throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
       }
       checkRecoveryBinding(event.response, original, responseId);
@@ -5869,7 +5870,12 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
 
 const recoveryDone = Symbol('recovery end marker');
 
-function checkEventRecord(record, id) {
+function streamDiagnostic(value) {
+  return typeof value?.message === 'string' &&
+    ['code', 'param'].every(k => value[k] == null || typeof value[k] === 'string');
+}
+
+function checkEventRecord(record, id, position) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid recovery event', id); };
   let text, name;
   try { text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(record); }
@@ -5897,11 +5903,21 @@ function checkEventRecord(record, id) {
   } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
     checkWireNumbers(obj.response, obj.item, invalid);
-    if (name && name !== 'message' && name !== obj.type &&
-        !(name === 'error' && !Object.hasOwn(obj, 'type'))) invalid();
+    // The SDK handles nested errors even without a named SSE event.
+    if (obj.error != null) {
+      if ((name && name !== 'message' && name !== 'error') || !streamDiagnostic(obj.error) ||
+          ['type', 'message', 'code', 'param'].some(k => Object.hasOwn(obj, k))) invalid();
+    } else if (name && name !== 'message' && name !== obj.type) invalid();
     const n = obj.sequence_number;
     if (Object.hasOwn(obj, 'sequence_number') && (!(n instanceof DecimalToken) ||
         n.sign < 0 || n.power < 0 || n.compare(new DecimalToken('9007199254740991', invalid)) > 0)) invalid();
+    // Check the diagnostic before an SDK can throw its own APIError or
+    // coerce the message. Subscriber faults can repeat the last position.
+    const sequence = n === undefined ? undefined : n.sign ? Number(n.digits + 'e' + n.power) : 0;
+    if (obj.type === 'error') {
+      if (!streamDiagnostic(obj) || sequence === undefined ||
+          (sequence !== position.last && sequence !== position.last + 1)) invalid();
+    } else if (sequence !== undefined) position.last = sequence;
   }
   // Some SDK versions strip a BOM again at the start of each line.
   // Forward only the event name and the exact data that we checked.
@@ -5911,8 +5927,9 @@ function checkEventRecord(record, id) {
 
 // A failed event must not erase a valid prefix in the same network chunk.
 // Yield one record per pull without cloning or buffering the rest of the body.
-function checkedEventBody(body, id, transport) {
+function checkedEventBody(body, id, transport, after) {
   const reader = body.getReader();
+  const position = {last: after ?? -1};
   async function* records() {
     let buffer = Buffer.alloc(4096), size = 0, afterCR = false, first = true, ended = false;
     for (;;) {
@@ -5943,7 +5960,7 @@ function checkedEventBody(body, id, transport) {
         if (complete) {
           const record = buffer.subarray(0, size);
           size = 0;
-          const checked = checkEventRecord(record, id);
+          const checked = checkEventRecord(record, id, position);
           if (checked === null) continue;
           if (ended) throw new ResponseStreamProtocolError('Event after SSE end marker', id);
           // Keep the optional marker out of the SDK. It may stop consuming
@@ -5954,7 +5971,7 @@ function checkedEventBody(body, id, transport) {
       }
     }
     // Complete comments or retry lines need no dispatch at EOF.
-    if (size && (buffer[size-1] !== 10 || checkEventRecord(buffer.subarray(0, size), id) !== null))
+    if (size && (buffer[size-1] !== 10 || checkEventRecord(buffer.subarray(0, size), id, position) !== null))
       throw new ResponseStreamProtocolError('Incomplete recovery event', id);
   }
   const iterator = records();
@@ -6017,7 +6034,7 @@ function checkWebDimensions(data, tokens, invalid) {
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
 async function checkedRecoveryReply(request, responseId, consume = null,
-                                    {compact = false, signal, writeReceipt = false} = {}) {
+                                    {compact = false, signal, writeReceipt = false, after} = {}) {
   // Custom adapters returning only objects retain field checks, but cannot
   // supply transport evidence. Official SDKs expose asResponse().
   if (typeof request?.asResponse !== 'function') return consume ? consume(await request) : request;
@@ -6036,7 +6053,7 @@ async function checkedRecoveryReply(request, responseId, consume = null,
     if (consume) {
       if (!request.responsePromise?.then || !wire.body) throw invalid;
       const transport = {};
-      const response = new Response(checkedEventBody(wire.body, responseId, transport),
+      const response = new Response(checkedEventBody(wire.body, responseId, transport, after),
         {headers:h, status:wire.status});
       try {
         request.responsePromise = request.responsePromise.then(props => ({...props, response}));
@@ -6260,8 +6277,20 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
   const pending = api.create({ ...original, q4t_replay_only: true }, options);
-  const resource = await checkedRecoveryReply(pending, responseId, original.stream ?
-    events => readResponseTerminal(recoveryEvents(events, original, responseId), checks) : null, {signal});
+  const consume = async events => {
+    // Only a confirmed progress position can supply a previously unknown
+    // ID. A bad first event or an uncommitted terminal cannot do so.
+    const cursor = new ResponseStreamCursor();
+    try {
+      return await readResponseTerminal(recoveryEvents(events, original, responseId), {...checks, cursor});
+    } catch (error) {
+      if (error instanceof ResponseStreamProtocolError || error instanceof ResponseStreamError) {
+        error.response_id = responseId ?? (cursor.sequence_number == null ? undefined : cursor.response_id);
+      }
+      throw error;
+    }
+  };
+  const resource = await checkedRecoveryReply(pending, responseId, original.stream ? consume : null, {signal});
   recoveredResource(resource, original, responseId);
   return original.stream ? resource : readResponseResource(resource, checks);
 }
@@ -7631,7 +7660,7 @@ export async function resumeStoredResponse(client, request, params = {}) {
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
     events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }),
-    {signal:options.signal});
+    {signal:options.signal, after:query.starting_after});
 }
 
 function bindResponseIdentity(identity, resource, id, partial = false, observed = false) {

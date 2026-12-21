@@ -377,6 +377,16 @@ position inside a message checks only the received interval. To verify all
 the fragments start at the beginning. Treat displayed deltas as provisional
 and use the verified terminal before acting on the answer.
 
+### Errors after HTTP 200
+
+Use the [error and recovery table](../../docs/evidence/serve-response-stream-errors-20261221/README.md)
+for ordinary and beta responses. Stored lookups and GET streams validate error
+fields before SDK conversion. An error may repeat the last sequence or use
+the next one. Always resume from the confirmed cursor. Preserve the original
+key and verified ID on an unknown outcome. A failed or incomplete resource
+cannot authorize a tool call. Node 7.47.0 can throw its own APIError before
+the reader receives the event. Keep the original exception.
+
 ### Cross-process checkpoints
 
 [Response identity checks](../../docs/evidence/serve-response-checkpoint-identity-20261221/README.md)

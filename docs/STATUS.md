@@ -45,7 +45,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
 * [Chat](SDK_METHOD_COMPATIBILITY.md#chat-提交前的工具参数检查)和 [Responses](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)可按实际工具目录校验请求。[独立客户端](SDK_METHOD_COMPATIBILITY.md#responses-向业务交付工具参数)按可见事件顺序和注册提示限制核对同批函数参数。已错过托管完成事件时，可[按原 ID 复核完整流](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)。[初始目录和旧会话](evidence/serve-inherited-tool-projection-20261221/README.md)分别核对。有完整可信前缀时，未启用的工具在认领前拒绝。[检查点更新](evidence/serve-prompt-checkpoint-20261221/README.md)跨进程核对注册提示的工具约束，拒绝损坏的格式回显。[新读端](SDK_METHOD_COMPATIBILITY.md#恢复前核对响应归属)还核对响应归属，覆盖无序号的精简通知。回退至 `f1ea1a6752fd` 后，已有 `q4t_rc3` 的任务保留签发包。
-* [单次写入源码](SDK_METHOD_COMPATIBILITY.md#单次写入)在普通和 beta 取消或删除前核对 ID。旧助手配合 Python 2.8.1 时，先排除 ID 内混入的查询，避免删除其他目标。下一步检查 HTTP 200 后的流内错误。
+* [单次写入源码](SDK_METHOD_COMPATIBILITY.md#单次写入)在普通和 beta 取消或删除前核对 ID。旧助手配合 Python 2.8.1 时，先排除 ID 内混入的查询，避免删除其他目标。[独立读取器](SDK_METHOD_COMPATIBILITY.md#responses-流内错误与失败终态)检查嵌套诊断，协议异常和迟到的流错误均不采用未确认的首帧 ID。下一步检查项目资料查询遭遇流错误后的重开。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。

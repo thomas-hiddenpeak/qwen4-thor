@@ -1,0 +1,529 @@
+scenario,method,selector,sdk,modes,before,after,changed,cursor,terminal,client_calls
+ordinary_error,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+early_error,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,,False,0
+early_error,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,,False,0
+legacy_projection,GET,ordinary,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+legacy_projection,GET,beta,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+failed,GET,ordinary,node-6.34.0,node,failed,failed,no,4,True,0
+failed,GET,beta,node-6.34.0,node,failed,failed,no,4,True,0
+resume_failed,GET,ordinary,node-6.34.0,node,failed,failed,no,4,True,0
+resume_failed,GET,beta,node-6.34.0,node,failed,failed,no,4,True,0
+incomplete,GET,ordinary,node-6.34.0,node,incomplete,incomplete,no,8,True,0
+incomplete,GET,beta,node-6.34.0,node,incomplete,incomplete,no,8,True,0
+complete,GET,ordinary,node-6.34.0,node,completed,completed,no,126,True,1
+complete,GET,beta,node-6.34.0,node,completed,completed,no,126,True,1
+resume_complete,GET,ordinary,node-6.34.0,node,completed,completed,no,126,True,1
+resume_complete,GET,beta,node-6.34.0,node,completed,completed,no,126,True,1
+eof,GET,ordinary,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+eof,GET,beta,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,ordinary,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,beta,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+drop,GET,ordinary,node-6.34.0,node,lost,lost,no,1,False,0
+drop,GET,beta,node-6.34.0,node,lost,lost,no,1,False,0
+late_drop,GET,ordinary,node-6.34.0,node,lost,lost,no,1,False,0
+late_drop,GET,beta,node-6.34.0,node,lost,lost,no,1,False,0
+pending_error,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+pending_error,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+after_done,GET,ordinary,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+after_done,GET,beta,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+subscriber_error,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+subscriber_error,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+wrong_error_sequence,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_error_sequence,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_subscriber,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_subscriber,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_stale,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_stale,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,ordinary,node-6.34.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,beta,node-6.34.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+first_malformed,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+first_malformed,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+flat_untyped,GET,ordinary,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+flat_untyped,GET,beta,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+legacy_nested,GET,ordinary,node-6.34.0,node,APIError,APIError,no,1,False,0
+legacy_nested,GET,beta,node-6.34.0,node,APIError,APIError,no,1,False,0
+malformed_code,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_code,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+nullable,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+nullable,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,POST lookup only,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,,,0
+ordinary_error,POST lookup only,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,,,0
+failed,POST lookup only,ordinary,node-6.34.0,node,failed,failed,no,,,0
+failed,POST lookup only,beta,node-6.34.0,node,failed,failed,no,,,0
+complete,POST lookup only,ordinary,node-6.34.0,node,completed,completed,no,,,1
+complete,POST lookup only,beta,node-6.34.0,node,completed,completed,no,,,1
+late_drop,POST lookup only,ordinary,node-6.34.0,node,lost,lost,no,,,0
+late_drop,POST lookup only,beta,node-6.34.0,node,lost,lost,no,,,0
+malformed_message,POST lookup only,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_message,POST lookup only,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,ordinary,node-6.34.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,beta,node-6.34.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+late_error,POST lookup only,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,,,0
+late_error,POST lookup only,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamError,no,,,0
+first_malformed,POST lookup only,ordinary,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+first_malformed,POST lookup only,beta,node-6.34.0,node,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,ordinary,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,beta,node-6.34.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+legacy_nested,POST lookup only,ordinary,node-6.34.0,node,APIError,APIError,no,,,0
+legacy_nested,POST lookup only,beta,node-6.34.0,node,APIError,APIError,no,,,0
+ordinary_error,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+ordinary_error,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+resume_error,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+resume_error,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+early_error,GET,ordinary,node-7.47.0,node,APIError,APIError,no,,False,0
+early_error,GET,beta,node-7.47.0,node,APIError,APIError,no,,False,0
+legacy_projection,GET,ordinary,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+legacy_projection,GET,beta,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+failed,GET,ordinary,node-7.47.0,node,failed,failed,no,4,True,0
+failed,GET,beta,node-7.47.0,node,failed,failed,no,4,True,0
+resume_failed,GET,ordinary,node-7.47.0,node,failed,failed,no,4,True,0
+resume_failed,GET,beta,node-7.47.0,node,failed,failed,no,4,True,0
+incomplete,GET,ordinary,node-7.47.0,node,incomplete,incomplete,no,8,True,0
+incomplete,GET,beta,node-7.47.0,node,incomplete,incomplete,no,8,True,0
+complete,GET,ordinary,node-7.47.0,node,completed,completed,no,126,True,1
+complete,GET,beta,node-7.47.0,node,completed,completed,no,126,True,1
+resume_complete,GET,ordinary,node-7.47.0,node,completed,completed,no,126,True,1
+resume_complete,GET,beta,node-7.47.0,node,completed,completed,no,126,True,1
+eof,GET,ordinary,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+eof,GET,beta,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,ordinary,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,beta,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+drop,GET,ordinary,node-7.47.0,node,lost,lost,no,1,False,0
+drop,GET,beta,node-7.47.0,node,lost,lost,no,1,False,0
+late_drop,GET,ordinary,node-7.47.0,node,lost,lost,no,1,False,0
+late_drop,GET,beta,node-7.47.0,node,lost,lost,no,1,False,0
+pending_error,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+pending_error,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+late_error,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+late_error,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+after_done,GET,ordinary,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+after_done,GET,beta,node-7.47.0,node,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+subscriber_error,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+subscriber_error,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+wrong_error_sequence,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+wrong_error_sequence,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+resume_subscriber,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+resume_subscriber,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+resume_stale,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+resume_stale,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+first_malformed,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,False,0
+first_malformed,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,False,0
+flat_untyped,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+flat_untyped,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+legacy_nested,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+legacy_nested,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+malformed_code,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+malformed_code,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,1,False,0
+nullable,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+nullable,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+optional,GET,ordinary,node-7.47.0,node,APIError,APIError,no,1,False,0
+optional,GET,beta,node-7.47.0,node,APIError,APIError,no,1,False,0
+ordinary_error,POST lookup only,ordinary,node-7.47.0,node,APIError,APIError,no,,,0
+ordinary_error,POST lookup only,beta,node-7.47.0,node,APIError,APIError,no,,,0
+failed,POST lookup only,ordinary,node-7.47.0,node,failed,failed,no,,,0
+failed,POST lookup only,beta,node-7.47.0,node,failed,failed,no,,,0
+complete,POST lookup only,ordinary,node-7.47.0,node,completed,completed,no,,,1
+complete,POST lookup only,beta,node-7.47.0,node,completed,completed,no,,,1
+late_drop,POST lookup only,ordinary,node-7.47.0,node,lost,lost,no,,,0
+late_drop,POST lookup only,beta,node-7.47.0,node,lost,lost,no,,,0
+malformed_message,POST lookup only,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_message,POST lookup only,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+late_error,POST lookup only,ordinary,node-7.47.0,node,APIError,APIError,no,,,0
+late_error,POST lookup only,beta,node-7.47.0,node,APIError,APIError,no,,,0
+first_malformed,POST lookup only,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+first_malformed,POST lookup only,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,ordinary,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,beta,node-7.47.0,node,APIError,ResponseStreamProtocolError,yes,,,0
+legacy_nested,POST lookup only,ordinary,node-7.47.0,node,APIError,APIError,no,,,0
+legacy_nested,POST lookup only,beta,node-7.47.0,node,APIError,APIError,no,,,0
+ordinary_error,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+early_error,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+early_error,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+legacy_projection,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+legacy_projection,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+failed,GET,ordinary,python-2.33.0,sync asynchronous,failed,failed,no,4,True,0
+failed,GET,beta,python-2.33.0,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,ordinary,python-2.33.0,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,beta,python-2.33.0,sync asynchronous,failed,failed,no,4,True,0
+incomplete,GET,ordinary,python-2.33.0,sync asynchronous,incomplete,incomplete,no,8,True,0
+incomplete,GET,beta,python-2.33.0,sync asynchronous,incomplete,incomplete,no,8,True,0
+complete,GET,ordinary,python-2.33.0,sync asynchronous,completed,completed,no,126,True,1
+complete,GET,beta,python-2.33.0,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,ordinary,python-2.33.0,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,beta,python-2.33.0,sync asynchronous,completed,completed,no,126,True,1
+eof,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+eof,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+drop,GET,ordinary,python-2.33.0,sync asynchronous,lost,lost,no,1,False,0
+drop,GET,beta,python-2.33.0,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,ordinary,python-2.33.0,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,beta,python-2.33.0,sync asynchronous,lost,lost,no,1,False,0
+pending_error,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+pending_error,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+after_done,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+after_done,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+subscriber_error,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+subscriber_error,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+wrong_error_sequence,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_error_sequence,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_subscriber,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_subscriber,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_stale,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_stale,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,ordinary,python-2.33.0,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,beta,python-2.33.0,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+first_malformed,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+first_malformed,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+flat_untyped,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+flat_untyped,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+legacy_nested,GET,ordinary,python-2.33.0,sync asynchronous,APIError,APIError,no,1,False,0
+legacy_nested,GET,beta,python-2.33.0,sync asynchronous,APIError,APIError,no,1,False,0
+malformed_code,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_code,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+nullable,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+nullable,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,POST lookup only,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+ordinary_error,POST lookup only,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+failed,POST lookup only,ordinary,python-2.33.0,sync asynchronous,failed,failed,no,,,0
+failed,POST lookup only,beta,python-2.33.0,sync asynchronous,failed,failed,no,,,0
+complete,POST lookup only,ordinary,python-2.33.0,sync asynchronous,completed,completed,no,,,1
+complete,POST lookup only,beta,python-2.33.0,sync asynchronous,completed,completed,no,,,1
+late_drop,POST lookup only,ordinary,python-2.33.0,sync asynchronous,lost,lost,no,,,0
+late_drop,POST lookup only,beta,python-2.33.0,sync asynchronous,lost,lost,no,,,0
+malformed_message,POST lookup only,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_message,POST lookup only,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,ordinary,python-2.33.0,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,beta,python-2.33.0,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+late_error,POST lookup only,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+late_error,POST lookup only,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+first_malformed,POST lookup only,ordinary,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+first_malformed,POST lookup only,beta,python-2.33.0,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,ordinary,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,beta,python-2.33.0,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+legacy_nested,POST lookup only,ordinary,python-2.33.0,sync asynchronous,APIError,APIError,no,,,0
+legacy_nested,POST lookup only,beta,python-2.33.0,sync asynchronous,APIError,APIError,no,,,0
+ordinary_error,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+early_error,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+early_error,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+legacy_projection,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+legacy_projection,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+failed,GET,ordinary,python-2.8.1,sync asynchronous,failed,failed,no,4,True,0
+failed,GET,beta,python-2.8.1,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,ordinary,python-2.8.1,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,beta,python-2.8.1,sync asynchronous,failed,failed,no,4,True,0
+incomplete,GET,ordinary,python-2.8.1,sync asynchronous,incomplete,incomplete,no,8,True,0
+incomplete,GET,beta,python-2.8.1,sync asynchronous,incomplete,incomplete,no,8,True,0
+complete,GET,ordinary,python-2.8.1,sync asynchronous,completed,completed,no,126,True,1
+complete,GET,beta,python-2.8.1,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,ordinary,python-2.8.1,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,beta,python-2.8.1,sync asynchronous,completed,completed,no,126,True,1
+eof,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+eof,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+drop,GET,ordinary,python-2.8.1,sync asynchronous,lost,lost,no,1,False,0
+drop,GET,beta,python-2.8.1,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,ordinary,python-2.8.1,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,beta,python-2.8.1,sync asynchronous,lost,lost,no,1,False,0
+pending_error,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+pending_error,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+after_done,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+after_done,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+subscriber_error,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+subscriber_error,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+wrong_error_sequence,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_error_sequence,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_subscriber,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_subscriber,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_stale,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_stale,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,ordinary,python-2.8.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,beta,python-2.8.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+first_malformed,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+first_malformed,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+flat_untyped,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+flat_untyped,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+legacy_nested,GET,ordinary,python-2.8.1,sync asynchronous,APIError,APIError,no,1,False,0
+legacy_nested,GET,beta,python-2.8.1,sync asynchronous,APIError,APIError,no,1,False,0
+malformed_code,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_code,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+nullable,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+nullable,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,POST lookup only,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+ordinary_error,POST lookup only,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+failed,POST lookup only,ordinary,python-2.8.1,sync asynchronous,failed,failed,no,,,0
+failed,POST lookup only,beta,python-2.8.1,sync asynchronous,failed,failed,no,,,0
+complete,POST lookup only,ordinary,python-2.8.1,sync asynchronous,completed,completed,no,,,1
+complete,POST lookup only,beta,python-2.8.1,sync asynchronous,completed,completed,no,,,1
+late_drop,POST lookup only,ordinary,python-2.8.1,sync asynchronous,lost,lost,no,,,0
+late_drop,POST lookup only,beta,python-2.8.1,sync asynchronous,lost,lost,no,,,0
+malformed_message,POST lookup only,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_message,POST lookup only,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,ordinary,python-2.8.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,beta,python-2.8.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+late_error,POST lookup only,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+late_error,POST lookup only,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+first_malformed,POST lookup only,ordinary,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+first_malformed,POST lookup only,beta,python-2.8.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,ordinary,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,beta,python-2.8.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+legacy_nested,POST lookup only,ordinary,python-2.8.1,sync asynchronous,APIError,APIError,no,,,0
+legacy_nested,POST lookup only,beta,python-2.8.1,sync asynchronous,APIError,APIError,no,,,0
+ordinary_error,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+early_error,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+early_error,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+legacy_projection,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+legacy_projection,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+failed,GET,ordinary,python-3.42.1,sync asynchronous,failed,failed,no,4,True,0
+failed,GET,beta,python-3.42.1,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,ordinary,python-3.42.1,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,beta,python-3.42.1,sync asynchronous,failed,failed,no,4,True,0
+incomplete,GET,ordinary,python-3.42.1,sync asynchronous,incomplete,incomplete,no,8,True,0
+incomplete,GET,beta,python-3.42.1,sync asynchronous,incomplete,incomplete,no,8,True,0
+complete,GET,ordinary,python-3.42.1,sync asynchronous,completed,completed,no,126,True,1
+complete,GET,beta,python-3.42.1,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,ordinary,python-3.42.1,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,beta,python-3.42.1,sync asynchronous,completed,completed,no,126,True,1
+eof,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+eof,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+drop,GET,ordinary,python-3.42.1,sync asynchronous,lost,lost,no,1,False,0
+drop,GET,beta,python-3.42.1,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,ordinary,python-3.42.1,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,beta,python-3.42.1,sync asynchronous,lost,lost,no,1,False,0
+pending_error,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+pending_error,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+after_done,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+after_done,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+subscriber_error,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+subscriber_error,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+wrong_error_sequence,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_error_sequence,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_subscriber,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_subscriber,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_stale,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_stale,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,ordinary,python-3.42.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,beta,python-3.42.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+first_malformed,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+first_malformed,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+flat_untyped,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+flat_untyped,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+legacy_nested,GET,ordinary,python-3.42.1,sync asynchronous,APIError,APIError,no,1,False,0
+legacy_nested,GET,beta,python-3.42.1,sync asynchronous,APIError,APIError,no,1,False,0
+malformed_code,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_code,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+nullable,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+nullable,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,POST lookup only,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+ordinary_error,POST lookup only,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+failed,POST lookup only,ordinary,python-3.42.1,sync asynchronous,failed,failed,no,,,0
+failed,POST lookup only,beta,python-3.42.1,sync asynchronous,failed,failed,no,,,0
+complete,POST lookup only,ordinary,python-3.42.1,sync asynchronous,completed,completed,no,,,1
+complete,POST lookup only,beta,python-3.42.1,sync asynchronous,completed,completed,no,,,1
+late_drop,POST lookup only,ordinary,python-3.42.1,sync asynchronous,lost,lost,no,,,0
+late_drop,POST lookup only,beta,python-3.42.1,sync asynchronous,lost,lost,no,,,0
+malformed_message,POST lookup only,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_message,POST lookup only,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,ordinary,python-3.42.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,beta,python-3.42.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+late_error,POST lookup only,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+late_error,POST lookup only,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+first_malformed,POST lookup only,ordinary,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+first_malformed,POST lookup only,beta,python-3.42.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,ordinary,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,beta,python-3.42.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+legacy_nested,POST lookup only,ordinary,python-3.42.1,sync asynchronous,APIError,APIError,no,,,0
+legacy_nested,POST lookup only,beta,python-3.42.1,sync asynchronous,APIError,APIError,no,,,0
+ordinary_error,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_error,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+early_error,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+early_error,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,False,0
+legacy_projection,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+legacy_projection,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,,False,0
+failed,GET,ordinary,python-3.55.1,sync asynchronous,failed,failed,no,4,True,0
+failed,GET,beta,python-3.55.1,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,ordinary,python-3.55.1,sync asynchronous,failed,failed,no,4,True,0
+resume_failed,GET,beta,python-3.55.1,sync asynchronous,failed,failed,no,4,True,0
+incomplete,GET,ordinary,python-3.55.1,sync asynchronous,incomplete,incomplete,no,8,True,0
+incomplete,GET,beta,python-3.55.1,sync asynchronous,incomplete,incomplete,no,8,True,0
+complete,GET,ordinary,python-3.55.1,sync asynchronous,completed,completed,no,126,True,1
+complete,GET,beta,python-3.55.1,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,ordinary,python-3.55.1,sync asynchronous,completed,completed,no,126,True,1
+resume_complete,GET,beta,python-3.55.1,sync asynchronous,completed,completed,no,126,True,1
+eof,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+eof,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+partial,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+drop,GET,ordinary,python-3.55.1,sync asynchronous,lost,lost,no,1,False,0
+drop,GET,beta,python-3.55.1,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,ordinary,python-3.55.1,sync asynchronous,lost,lost,no,1,False,0
+late_drop,GET,beta,python-3.55.1,sync asynchronous,lost,lost,no,1,False,0
+pending_error,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+pending_error,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+late_error,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+after_done,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+after_done,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,no,1,False,0
+subscriber_error,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+subscriber_error,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+wrong_error_sequence,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_error_sequence,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+wrong_suffix_sequence,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_subscriber,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_subscriber,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+resume_stale,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_stale,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+resume_skip,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,ordinary,python-3.55.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+duplicate_diagnostic,GET,beta,python-3.55.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,1,False,0
+first_malformed,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+first_malformed,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,False,0
+flat_untyped,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+flat_untyped,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,1,False,0
+legacy_nested,GET,ordinary,python-3.55.1,sync asynchronous,APIError,APIError,no,1,False,0
+legacy_nested,GET,beta,python-3.55.1,sync asynchronous,APIError,APIError,no,1,False,0
+malformed_code,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_code,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_message,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+malformed_param,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_message,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+missing_sequence,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,1,False,0
+nullable,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+nullable,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+optional,GET,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,1,False,0
+ordinary_error,POST lookup only,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+ordinary_error,POST lookup only,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+failed,POST lookup only,ordinary,python-3.55.1,sync asynchronous,failed,failed,no,,,0
+failed,POST lookup only,beta,python-3.55.1,sync asynchronous,failed,failed,no,,,0
+complete,POST lookup only,ordinary,python-3.55.1,sync asynchronous,completed,completed,no,,,1
+complete,POST lookup only,beta,python-3.55.1,sync asynchronous,completed,completed,no,,,1
+late_drop,POST lookup only,ordinary,python-3.55.1,sync asynchronous,lost,lost,no,,,0
+late_drop,POST lookup only,beta,python-3.55.1,sync asynchronous,lost,lost,no,,,0
+malformed_message,POST lookup only,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_message,POST lookup only,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,ordinary,python-3.55.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+duplicate_diagnostic,POST lookup only,beta,python-3.55.1,sync asynchronous,APIError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+malformed_code,POST lookup only,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+late_error,POST lookup only,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+late_error,POST lookup only,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamError,no,,,0
+first_malformed,POST lookup only,ordinary,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+first_malformed,POST lookup only,beta,python-3.55.1,sync asynchronous,ResponseStreamError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,ordinary,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+flat_untyped,POST lookup only,beta,python-3.55.1,sync asynchronous,ResponseStreamProtocolError,ResponseStreamProtocolError,yes,,,0
+legacy_nested,POST lookup only,ordinary,python-3.55.1,sync asynchronous,APIError,APIError,no,,,0
+legacy_nested,POST lookup only,beta,python-3.55.1,sync asynchronous,APIError,APIError,no,,,0
