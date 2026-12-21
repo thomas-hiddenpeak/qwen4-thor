@@ -477,6 +477,89 @@ class ChatReleaseTests(unittest.TestCase):
         self.read.assert_called_once()
         self.assertEqual(len(self.client.calls), 3)
 
+    def test_stream_diagnostic_preserves_call_after_repeated_interruption(self):
+        first = self.client.wire["tool-first"].split("\r\n\r\n")
+        call = json.loads(first[1][6:])["choices"][0]["delta"]["tool_calls"][0]["id"]
+        error = 'data: {"error":\r\ndata: {"message":"busy","code":"lookup_refused"}}\r\n\r\n'
+        self.client.wire["tool-first"] = "\r\n\r\n".join(first[:2] + [error])
+        with self.assertRaises(lookup.chat_client.RemoteError) as reported:
+            self.job().start(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(reported.exception), "lookup_remote")
+        received = self.root / "received"
+        saved = received.read_bytes()
+        wire = self.client.wire["tool-lookup"]
+        for changed, failure in ((error, lookup.chat_client.RemoteError),
+                                 (wire.replace(call, "wrong"), lookup.chat_client.ProtocolError)):
+            self.client.wire["tool-lookup"] = changed
+            with self.assertRaises(failure):
+                self.job().resume(capabilities=self.caps)
+            self.assertEqual(received.read_bytes(), saved)
+            self.assertFalse((self.root / "claim").exists())
+            self.read.assert_not_called()
+        self.client.wire["tool-lookup"] = wire
+        self.assertEqual(self.job().resume(capabilities=self.caps)["call_id"], call)
+        self.assertEqual([name for name, _ in self.client.calls],
+                         ["tool-first", "tool-lookup", "tool-lookup", "tool-lookup", "answer-first"])
+        self.assertEqual(len({key for _, key in self.client.calls[:-1]}), 1)
+        self.read.assert_called_once()
+
+    def test_diagnostic_only_replaced_after_successful_prefix_commit(self):
+        self.client.wire["tool-first"] = 'data: {"error":{"message":"busy"}}\n\n'
+        with self.assertRaises(lookup.chat_client.RemoteError):
+            self.job().start(capabilities=self.caps)
+        path = self.root / "received"
+        original = path.read_bytes()
+        path.write_bytes(original[:32])
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 1)
+        path.write_bytes(original)
+        with patch.object(lookup.os, "replace", side_effect=OSError), self.assertRaises(OSError):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(original, path.read_bytes())
+        self.read.assert_not_called()
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_replay_legacy_chat_stream_diagnostics_with_original_key(self):
+        for version in ("chat-release-v2", "chat-release-v3"):
+            with self.subTest(version=version):
+                self.root = self.root.with_name(version)
+                self.client.calls.clear()
+                self.root.mkdir(mode=0o700)
+                job = self.job()
+                intent = dict(version=version, scope=job._scope(version=version), **job.source,
+                              call=dict(body=job._first(), key="a" * 32 + "-call"),
+                              answer_key="a" * 32 + "-answer")
+                lookup._save(self.root / "intent", intent)
+                capture = lookup._ChatEvents(self.root, intent)
+                capture.create()
+                capture.record(b'data: {"error":{"message":"busy"}}\r\n\r\n')
+                self.assertEqual(job.resume(capabilities=self.caps)["publication_revision"], 792)
+                self.assertEqual(self.client.calls, [("tool-lookup", intent["call"]["key"]),
+                                                     ("answer-first", intent["answer_key"])])
+        self.assertEqual(self.read.call_count, 2)
+
+    def test_invalid_or_late_diagnostic_cannot_authorize_lookup(self):
+        wire = self.client.wire["tool-first"]
+        valid = dict(error=dict(message="busy"))
+        for i, (prefix, payload) in enumerate((
+                ("", dict(valid, choices=[])), ("", dict(error=None)),
+                ("", dict(error=dict(message="busy", type=42))),
+                ("", dict(error=dict(message="busy", code={}))),
+                ("", dict(error=dict(message="busy", choices=[]))),
+                (wire, valid))):
+            with self.subTest(case=i):
+                self.root = self.root.with_name(str(i))
+                self.client.wire["tool-first"] = prefix + "data: " + json.dumps(payload) + "\n\n"
+                with self.assertRaises((lookup.chat_client.RemoteError, lookup.chat_client.ProtocolError)):
+                    self.job().start(capabilities=self.caps)
+                with self.assertRaises(lookup.chat_client.ProtocolError):
+                    self.job().resume(capabilities=self.caps)
+                self.assertEqual(len(self.client.calls), i + 1)
+                self.assertFalse((self.root / "claim").exists())
+        self.read.assert_not_called()
+
     def test_incomplete_tool_turn_has_no_read_authority(self):
         self.client.wire["tool-first"] = self.client.wire["tool-first"].split("data: [DONE]")[0]
         with self.assertRaises(lookup.chat_client.ProtocolError):
@@ -623,7 +706,8 @@ class ChatReleaseTests(unittest.TestCase):
         with patch.object(lookup.os, "write", return_value=1):
             with self.assertRaises(lookup.UnresolvedRead):
                 capture(b"\n")
-        self.assertIsNone(capture.read())
+        self.assertEqual(list(capture.frames()), [])
+        self.assertIsNone(capture.prepare({}, start=False))
         self.read.assert_not_called()
 
 
@@ -2252,6 +2336,10 @@ class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("private note", str(failure.exception))
         self.assertFalse((self.root / "claim").exists())
         self.assertEqual(len(self.data.calls), 1)
+        proof = await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual([name for name, _ in self.data.calls], ["tool-first", "tool-lookup", "answer-first"])
+        self.assertEqual(self.data.calls[0][1], self.data.calls[1][1])
 
     async def test_chat_failure_codes_keep_the_first_answer(self):
         for fault in ("refused", "mismatch", "invalid"):

@@ -1,0 +1,24 @@
+{
+  "start": {
+    "result": "lookup_remote",
+    "methods": [
+      "tool-first"
+    ],
+    "version": "6.34.0",
+    "reads": [],
+    "final": false,
+    "claim": false,
+    "unchanged": true
+  },
+  "resume": {
+    "result": "lookup_invalid",
+    "methods": [
+      "tool-lookup"
+    ],
+    "version": "2.8.1",
+    "reads": [],
+    "final": false,
+    "claim": false,
+    "unchanged": true
+  }
+}
