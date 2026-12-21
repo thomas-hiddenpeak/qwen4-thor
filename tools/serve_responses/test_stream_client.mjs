@@ -2608,6 +2608,105 @@ function actions() {
   return { patch, local, request, response };
 }
 
+test('unbound action receipts block delivery and resume', async () => {
+  const {response} = actions();
+  const call = {id:'f',type:'function_call',name:'lookup',call_id:'new',arguments:'{}'};
+  const message = {type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'{}'}]};
+  const request = {input:'lookup',tools:[{type:'function',name:'lookup'}]};
+  for (const result of [{type:'apply_patch_call_output',status:'failed',output:null},
+    {type:'local_shell_call_output',output:'ok'},
+    {type:'computer_call_output',status:'completed',output:{type:'computer_screenshot',file_id:'file_1'}}]) {
+    const row = {...result,id:'done',call_id:'unknown'}, resource = response(call,row);
+    const opts = {request,responseId:'resp'};
+    assert.throws(() => responseClientCalls(resource,opts),/historical tool result/);
+    assert.throws(() => responseToolOutputs(resource,new Map([['new','42']]),opts),/historical tool result/);
+    const typed = {request:{...request,text:{format:{type:'json_object'}}}};
+    const answer = response(row,message);
+    assert.throws(() => responseStructuredText(answer,typed),/historical tool result/);
+    const cursor = new ResponseStreamCursor('resp',2);
+    const event = {type:'response.completed',response:answer,sequence_number:3};
+    await assert.rejects(readResponseTerminal([event],{...typed,cursor}),/historical tool result/);
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+  }
+});
+
+test('patch results in resolved history preserve optional output', () => {
+  const {patch,response} = actions();
+  const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};
+  const variants = [row,{...row,output:null},{...row,output:''}];
+  const request = {input:[{type:'item_reference',id:'a'},{type:'item_reference',id:'out'}]};
+  for (const prior of variants) {
+    const options = {request,toolHistory:{referenced_items:[patch,prior]}};
+    for (const item of variants) {
+      const resource = response(item);
+      const run = () => readResponseResource(resource,options);
+      if (item === prior) assert.equal(run(),resource);
+      else assert.throws(run,/historical tool result/);
+    }
+  }
+});
+
+test('actions cannot take a visible item ID or drop their program caller', () => {
+  const {patch:direct,response} = actions();
+  const patch = {...direct,caller:{type:'program',caller_id:'p'}};
+  const call = {id:'f',type:'function_call',name:'lookup',call_id:'new',arguments:'{}'};
+  const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};
+  const bound = {...row,caller:patch.caller};
+  const message = {type:'message',role:'user',id:'msg',content:'help'};
+  const ref = {type:'item_reference',id:'out'};
+  for (const [input,item] of [[[patch],row],[[patch,bound],{...row,caller:null}],
+    [[patch],{...bound,id:'a'}],[[patch,message],{...bound,id:'msg'}],[[direct,ref,message],{...row,id:'msg'}]]) {
+    const resource = response(call,item);
+    const opts = {request:{input,tools:[{type:'function',name:'lookup'}]},responseId:'resp'};
+    assert.throws(() => responseClientCalls(resource,opts),/historical tool result/);
+    assert.throws(() => responseToolOutputs(resource,new Map([['new','42']]),opts),/historical tool result/);
+  }
+  const resource = response(bound);
+  assert.equal(readResponseResource(resource,{request:{input:[patch,ref]}}),resource);
+});
+
+test('local results must resolve both visible aliases', () => {
+  const {local,response} = actions();
+  const second = {...local,id:'c',call_id:'lc'};
+  const legacy = {type:'local_shell_call_output',id:local.id,output:'ok'};
+  const request = {input:[local,legacy,second]};
+  for (const call_id of [local.call_id,local.id]) {
+    const resource = response({...legacy,call_id});
+    assert.equal(readResponseResource(resource,{request}),resource);
+  }
+  for (const change of [{id:'c',call_id:local.call_id},{id:local.id,call_id:'lc'},
+    {id:'q',call_id:local.id},{id:'q',call_id:local.call_id},{call_id:local.id,output:'changed'}]) {
+    assert.throws(() => readResponseResource(response({...legacy,...change}),{request}),/historical tool result/);
+  }
+  const dup = response({...legacy,call_id:local.id},{...legacy,id:'q',call_id:local.call_id});
+  assert.throws(() => readResponseResource(dup,{request}),/historical tool result/);
+});
+
+test('computer results follow the retrieval projection', () => {
+  const {response} = actions();
+  const selector = 'computer_call_output.output.image_url';
+  const call = {type:'computer_call',id:'screen',call_id:'old',status:'completed'};
+  const shot = {type:'computer_screenshot',image_url:'data:image/png;base64,AA=='};
+  const receipt = {type:'computer_call_output',id:'o',call_id:'old',output:shot};
+  const visible = {...receipt,status:'completed'};
+  const hidden = {...visible,output:{type:'computer_screenshot'}};
+  const request = {input:[call,receipt],include:[selector]};
+  const restored = response(visible);
+  assert.throws(() => readResponseResource(restored,{request:{...request,input:[call,hidden]}}),/historical tool result/);
+  const ref = {type:'item_reference',id:'o'};
+  assert.equal(readResponseResource(restored,{request:{...request,input:[call,ref]},
+    toolHistory:{referenced_items:[hidden]}}),restored);
+  for (const [row,retrievalInclude,ok] of [[visible,undefined,true],[hidden,[],true],[visible,[],false],
+    [hidden,[selector],false],[{...visible,status:'failed'},undefined,false],
+    [{...visible,output:{...shot,image_url:'other'}},undefined,false],
+    [{...hidden,output:{...hidden.output,file_id:'file_2'}},[],false]]) {
+    const resource = response(row);
+    const run = () => readResponseResource(resource,{request,retrievalInclude});
+    if (ok) assert.equal(run(),resource);
+    else assert.throws(run,/historical tool result/);
+  }
+});
+
 test('local shell reserves both aliases without reserving unrelated item IDs', () => {
   const { local, patch, request, response } = actions();
   const result = {type:'local_shell_call_output',id:'result',call_id:local.call_id,output:'ok'};

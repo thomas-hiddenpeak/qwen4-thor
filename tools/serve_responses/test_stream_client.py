@@ -3620,6 +3620,105 @@ class ClientActionTests(unittest.TestCase):
     def response(*output):
         return dict(object='response', id='resp', status='completed', output=list(output))
 
+    def test_unbound_action_receipts_block_delivery_and_resume(self):
+        call = dict(id='f', type='function_call', name='lookup', call_id='new', arguments='{}')
+        message = dict(type='message', role='assistant', status='completed',
+                       content=[dict(type='output_text', text='{}')])
+        request = dict(input='lookup', tools=[dict(type='function', name='lookup')])
+        for result in [dict(type='apply_patch_call_output', status='failed', output=None),
+                       dict(type='local_shell_call_output', output='ok'),
+                       dict(type='computer_call_output', status='completed',
+                            output=dict(type='computer_screenshot', file_id='file_1'))]:
+            row = dict(result, id='done', call_id='unknown')
+            resource = self.response(call, row)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_client_calls(resource, request=request)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_tool_outputs(resource, {'new': '42'}, request=request, response_id='resp')
+            typed = dict(request, text=dict(format=dict(type='json_object')))
+            answer = self.response(row, message)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_structured_text(answer, request=typed)
+            cursor = ResponseStreamCursor('resp', 2)
+            event = dict(type='response.completed', response=answer, sequence_number=3)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                read_response_terminal([event], request=typed, cursor=cursor)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
+    def test_patch_result_in_resolved_history_preserves_optional_output(self):
+        row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
+        variants = [row, dict(row, output=None), dict(row, output='')]
+        request = dict(input=[dict(type='item_reference', id='a'), dict(type='item_reference', id='out')])
+        for prior in variants:
+            options = dict(request=request, tool_history=dict(referenced_items=[self.patch, prior]))
+            for item in variants:
+                resource = self.response(item)
+                if item == prior:
+                    self.assertIs(read_response_resource(resource, **options), resource)
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                        read_response_resource(resource, **options)
+
+    def test_action_cannot_take_a_visible_item_id_or_drop_its_program_caller(self):
+        call = dict(id='f', type='function_call', name='lookup', call_id='new', arguments='{}')
+        patch = dict(self.patch, caller=dict(type='program', caller_id='p'))
+        row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
+        bound = dict(row, caller=patch['caller'])
+        message = dict(type='message', role='user', id='msg', content='help')
+        ref = dict(type='item_reference', id='out')
+        for prior, item in [([patch], row), ([patch, bound], dict(row, caller=None)),
+                            ([patch], dict(bound, id='a')), ([patch, message], dict(bound, id='msg')),
+                            ([self.patch, ref, message], dict(row, id='msg'))]:
+            resource = self.response(call, item)
+            opts = dict(request=dict(input=prior, tools=[dict(type='function', name='lookup')]), response_id='resp')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_client_calls(resource, **opts)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_tool_outputs(resource, {'new': '42'}, **opts)
+        resource = self.response(bound)
+        self.assertIs(read_response_resource(resource, request=dict(input=[patch, ref])), resource)
+
+    def test_local_result_must_resolve_both_visible_aliases(self):
+        second = dict(self.local, id='c', call_id='lc')
+        legacy = dict(type='local_shell_call_output', id='b', output='ok')
+        request = dict(input=[self.local, legacy, second])
+        for target in ('lb', 'b'):
+            resource = self.response(dict(legacy, call_id=target))
+            self.assertIs(read_response_resource(resource, request=request), resource)
+        for change in (dict(id='c', call_id='lb'), dict(id='b', call_id='lc'),
+                       dict(id='q', call_id='b'), dict(id='q', call_id='lb'),
+                       dict(call_id='b', output='changed')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                read_response_resource(self.response(dict(legacy, **change)), request=request)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+            read_response_resource(self.response(dict(legacy, call_id='b'), dict(legacy, id='q', call_id='lb')),
+                                   request=request)
+
+    def test_computer_result_follows_the_retrieval_projection(self):
+        selector = 'computer_call_output.output.image_url'
+        call = dict(type='computer_call', id='screen', call_id='old', status='completed')
+        shot = dict(type='computer_screenshot', image_url='data:image/png;base64,AA==')
+        receipt = dict(type='computer_call_output', id='o', call_id='old', output=shot)
+        visible = dict(receipt, status='completed')
+        hidden = dict(visible, output=dict(type='computer_screenshot'))
+        request = dict(input=[call, receipt], include=[selector])
+        restored = self.response(visible)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+            read_response_resource(restored, request=dict(request, input=[call, hidden]))
+        ref = dict(type='item_reference', id='o')
+        self.assertIs(read_response_resource(restored, request=dict(request, input=[call, ref]),
+                                             tool_history=dict(referenced_items=[hidden])), restored)
+        for row, include, ok in [(visible, None, True), (hidden, [], True), (visible, [], False),
+                                 (hidden, [selector], False), (dict(visible, status='failed'), None, False),
+                                 (dict(visible, output=dict(shot, image_url='other')), None, False),
+                                 (dict(hidden, output=dict(hidden['output'], file_id='file_2')), [], False)]:
+            resource = self.response(row)
+            if ok:
+                self.assertIs(read_response_resource(resource, request=request, retrieval_include=include), resource)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                    read_response_resource(resource, request=request, retrieval_include=include)
+
     def test_local_shell_reserves_both_aliases_but_not_unrelated_item_ids(self):
         old = self.local
         result = dict(type='local_shell_call_output', id='result', call_id=old['call_id'], output='ok')

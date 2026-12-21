@@ -551,6 +551,16 @@ SDK models may expose the field as `async_`. Conflicting spellings make a call
 unsafe to dispatch. Pass the original SDK object or the field-preserving JSON.
 Check the application ledger before executing any retrieved call.
 
+[Check action receipts](../../docs/evidence/serve-client-action-receipts-20261221/README.md) against the original request and trusted history.
+Keep failed patch results and distinguish missing output, null and empty text.
+Keep the parent of a program-issued patch. A result cannot take the ID of
+an unrelated item. Retain the original local shell IDs and target when present.
+For computer screenshots, pass the actual GET selectors as `retrieval_include`
+or `retrievalInclude`, including an empty list when the URL is hidden.
+A file-only submission cannot gain a URL. A retrieved prefix can omit one.
+Keep the last verified cursor on a conflict. The readers do not execute actions.
+Missing history cannot establish whether a prior action ran.
+
 The output item `id` and its argument event `item_id` have the same 256-byte
 UTF-8 limit. Item IDs must be unique across a completed response, including
 messages and tool calls. A call ID identifies the operation independently.
