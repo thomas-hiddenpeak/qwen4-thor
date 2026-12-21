@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`4f2bba3fb4e6`](evidence/serve-compact-agent-readers-20261221/README.md) | 对照原件核对[代理调用和子代理回答](#代理调用和子代理回答)。旧版可能接受署名或调用的附加字段，也可能在中断后交付错配结果。 |
 | [`78007155ae59`](evidence/serve-history-structured-20261221/README.md) | 旧 Node 读取器拒绝保留代理回合的压缩窗口。保留原历史及回包，使用[新读取器](#代理历史压缩)检查在途任务。 |
 | [`97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md) | 回退后按[新版](evidence/serve-history-structured-20261221/README.md)另查搜索位置末尾的换行及域名字符、长度和标签。历史分页另取完整源码。 |
 | [`49b10851fe16`](evidence/serve-chat-diagnostic-prefix-20261221/README.md) | Node 没有单独导出 `validateOutputReceipts`。独立客户端发送和查回时仍执行原检查。使用 Batch 助手请整套取[同版源码](evidence/serve-batch-generation-20261221/README.md)。 |
@@ -1146,6 +1147,16 @@ const checked = await replayStoredResponse(client, body, { cursor, observed: rep
 不要重复执行或回填已完成的调用。记录过期、事件缺失、响应不符或传输失败时暂停派发，保留原操作。
 仅有数字位置的游标不含请求绑定。恢复旧检查点时仍需保留模板首个快照。
 旧独立包 `278304ac7d74` 和 rev794 随包版本需要应用自行核对完整事件。
+
+### 代理调用和子代理回答
+
+用[独立包 `b46927b32583`](evidence/serve-agent-output-owners-20261222/README.md)或同版源码，传原请求、响应 ID 和实际读取选项。
+调用、结果及其事件的署名只含 `agent_name`。主消息可以没有署名。调用和结果的条目 ID、调用 ID 各为 1 至 256 个 UTF-8 字节。
+调用与结果不能带 `status`，显式传空也会被拒绝。原文中有额外字段时，保留未经 SDK 转换的回包以便对账。
+
+失败、截断或取消时，已看到的子代理回答须与等待结果一致。中断可能只留下调用。保留该调用的参数和未决状态，
+核对执行记录后再决定如何处理。若身份冲突，停止交付，保留原检查点和事件，不重发工具或创建请求。
+已确认过的前缀缺失时，按[完整重放步骤](#按原-id-复核工具事件顺序)另查。取消只查已存结果。
 
 ### 失败或截断时核对已见调用
 

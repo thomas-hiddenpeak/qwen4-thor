@@ -1639,13 +1639,8 @@ class _Messages:
         return value
 
     def _speaker(self, value, rid):
-        agent = _field(value, 'agent')
-        if agent is None:
-            return None
-        name = self._value(_field(agent, 'agent_name'), rid)
-        if not name:
-            raise ResponseStreamProtocolError('Missing message agent name', rid)
-        return name
+        name = _agent_owner(value, rid)
+        return None if name is None else self._value(name, rid)
 
     def remember_output(self, index, item, rid, event):
         running = _field(event, 'type') == 'response.compaction.compacting'
@@ -2449,11 +2444,37 @@ def _verify_shell_events(seen, item, digests, begins, ends, rid):
                 raise ResponseStreamProtocolError('Shell fragment differs from terminal', rid)
 
 
+_AGENT_ACTIONS = ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
+                  'followup_task', 'interrupt_agent')
+
+
+def _agent_fields(value, rid):
+    # Python SDKs may decode an agent action as ResponseOutputMessage.
+    # Only id and type are declared there. The other wire fields live in
+    # model_extra, while omitted status and content appear as attributes.
+    fields = _supplied_fields(value, rid, 'agent')
+    if not isinstance(value, Mapping):
+        extra = getattr(value, 'model_extra', None)
+        if isinstance(extra, Mapping):
+            fields.update(extra)
+    return fields
+
+
+def _agent_owner(value, rid):
+    agent = _field(value, 'agent')
+    if agent is None:
+        return None
+    fields = _agent_fields(agent, rid)
+    if set(fields) != {'agent_name'} or not _short_text(fields['agent_name'], 1024):
+        raise ResponseStreamProtocolError('Invalid agent identity', rid)
+    return fields['agent_name']
+
+
 def _agent_result(item, rid):
     parts = _field(item, 'output')
     if not isinstance(parts, list) or len(parts) != 1:
         raise ResponseStreamProtocolError('Invalid agent output', rid)
-    part = _supplied_fields(parts[0], rid, 'agent result')
+    part = _agent_fields(parts[0], rid)
     if (part.get('type') != 'output_text' or set(part) - {'type', 'text', 'annotations', 'logprobs'}
             or part.get('annotations', []) != [] or part.get('logprobs', []) != []
             or not _short_text(part.get('text'), 16 << 20)):
@@ -2471,9 +2492,6 @@ def _agent_charge(call, item, answers, rid):
     args = _json_object(_field(call, 'arguments'), rid, 'agent arguments')
     text = _agent_result(item, rid)
     result = _json_object(text, rid, 'agent result')
-    if action not in ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
-                      'followup_task', 'interrupt_agent'):
-        invalid()
     # An invalid request can legitimately receive an executor error.
     if set(result) == {'error'} and _short_text(result['error'], 1 << 20):
         return int(text != '{"error":"tool_call_budget_exhausted"}')
@@ -2690,12 +2708,50 @@ def _hosted_identity(item, kind, rid):
             elif fields[-1] != 'local':
                 raise ResponseStreamProtocolError('Invalid shell environment', rid)
     elif kind in ('multi_agent_call', 'multi_agent_call_output'):
-        fields = (_field(item, 'call_id'), _field(item, 'action'), _field(_field(item, 'agent'), 'agent_name'))
+        payload = 'arguments' if kind == 'multi_agent_call' else 'output'
+        supplied = _agent_fields(item, rid)
+        if (set(supplied) != {'type', 'id', 'call_id', 'action', 'agent', payload}
+                or supplied['action'] not in _AGENT_ACTIONS
+                or not _short_text(supplied['id'], 256)
+                or not _short_text(supplied['call_id'], 256)):
+            raise ResponseStreamProtocolError('Invalid agent item', rid)
+        fields = (supplied['call_id'], supplied['action'], _agent_owner(item, rid))
     else:
         fields = ()
     if not all(_short_text(value, 1024) for value in fields):
         raise ResponseStreamProtocolError('Invalid hosted tool identity', rid)
     return fields
+
+
+def _check_agent_receipts(output, rid, managed, interrupted):
+    """An interruption may leave a call open, never a contradictory result."""
+    agents, answers = {}, {}
+    for index, item in enumerate(output):
+        kind, status = _field(item, 'type'), _field(item, 'status')
+        call = _field(item, 'call_id')
+        if kind == 'message' and _field(item, 'agent') is not None:
+            name = _agent_owner(item, rid)
+            parts = _field(item, 'content')
+            if isinstance(name, str) and isinstance(parts, list) and len(parts) == 1:
+                key = 'refusal' if _field(parts[0], 'type') == 'refusal' else 'text'
+                answers[name] = (status, _field(parts[0], key))
+        elif kind == 'multi_agent_call':
+            if call in agents:
+                raise ResponseStreamProtocolError('Duplicate agent call', rid)
+            agents[call] = item
+        elif kind == 'multi_agent_call_output':
+            source = agents.get(call)
+            if (source is None or _hosted_identity(source, 'multi_agent_call', rid)
+                    != _hosted_identity(item, kind, rid)):
+                raise ResponseStreamProtocolError('Invalid agent result', rid)
+            managed[index] = _agent_charge(source, item, answers, rid)
+            agents[call] = None
+    for source in agents.values():
+        if source is None:
+            continue
+        if not interrupted:
+            raise ResponseStreamProtocolError('Missing hosted result', rid)
+        _json_object(_field(source, 'arguments'), rid, 'agent arguments', exact=False)
 
 
 def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals):
@@ -2704,7 +2760,6 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
     waiting = False
     running = set()
     programs, exhausted, children = set(), set(), set()
-    agents, answers = {}, {}
     # A direct call observed before a hosted item's done event cannot
     # belong to a continuation after that item. JSON alone lacks this
     # ordering evidence. A partial stream can retain it through lookup.
@@ -2763,24 +2818,6 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             used += 1
         elif kind == 'shell_call_output':
             used += 1
-        elif kind == 'message' and _field(item, 'agent') is not None:
-            name = _field(_field(item, 'agent'), 'agent_name')
-            parts = _field(item, 'content')
-            if isinstance(name, str) and isinstance(parts, list) and len(parts) == 1:
-                key = 'refusal' if _field(parts[0], 'type') == 'refusal' else 'text'
-                answers[name] = (status, _field(parts[0], key))
-        elif kind == 'multi_agent_call':
-            if call in agents:
-                raise ResponseStreamProtocolError('Duplicate agent call', rid)
-            agents[call] = item
-        elif kind == 'multi_agent_call_output':
-            source = agents.get(call)
-            if source is None or _hosted_identity(source, kind, rid) != _hosted_identity(item, kind, rid):
-                raise ResponseStreamProtocolError('Invalid agent result', rid)
-            used += _agent_charge(source, item, answers, rid)
-            agents[call] = None
-    if any(agents.values()):
-        raise ResponseStreamProtocolError('Missing hosted result', rid)
     if used + max(int(requires_program), len((programs - exhausted) | children)) > limit:
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
@@ -5092,7 +5129,7 @@ class _Calls:
             row['snapshot'] = True
             row[key] = _snapshot_item(item, response_id, self.catalog, self.projection)
             if _field(item, 'type') in ('multi_agent_call', 'multi_agent_call_output'):
-                if _field(_field(event, 'agent'), 'agent_name') != _field(_field(item, 'agent'), 'agent_name'):
+                if _agent_owner(event, response_id) != _agent_owner(item, response_id):
                     raise ResponseStreamProtocolError('Agent event owner differs from item', response_id)
             if _field(item, 'type') == 'mcp_call':
                 # An interrupted item is diagnostic. The terminal budget check
@@ -5520,6 +5557,8 @@ class _Calls:
         # together, even when a later part of the response fails.
         if self.catalog.pending:
             raise ResponseStreamProtocolError('Missing server search output', response_id)
+        if self.catalog.agent_enabled:
+            _check_agent_receipts(output, response_id, managed, interrupted)
         if interrupted:
             return
         if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
@@ -6046,21 +6085,20 @@ def _awaits_client(item):
 def _check_text_states(resource, rid):
     """A child can be truncated even when the parent finishes normally."""
     outer, output = _field(resource, 'status'), _field(resource, 'output')
-    if outer not in ('completed', 'incomplete') or not isinstance(output, list):
+    if not isinstance(output, list):
         return
     native = _progress_has(resource, 'created_at')
     for item in output:
         kind = _field(item, 'type')
         if kind not in ('message', 'reasoning'):
             continue
-        status = _field(item, 'status')
+        owner = _agent_owner(item, rid)
+        if outer not in ('completed', 'incomplete'):
+            continue
         if not native and not _progress_has(item, 'status'):
             continue
-        agent = _field(item, 'agent')
-        owner = _field(agent, 'agent_name')
-        if agent is not None and (not isinstance(owner, str) or not owner):
-            raise ResponseStreamProtocolError('Missing message agent name', rid)
-        child = kind == 'message' and agent is not None and owner != 'root'
+        status = _field(item, 'status')
+        child = kind == 'message' and owner not in (None, 'root')
         if status != 'completed' and not (status == 'incomplete' and (child or outer == 'incomplete')):
             raise ResponseStreamProtocolError('Invalid terminal text item status', rid)
 

@@ -8638,6 +8638,46 @@ class DelegatedResultTests(unittest.TestCase):
         end = dict(object='response', id='r', status='completed', output=list(items))
         self.assertIs(read_response_resource(end, request=self.request), end)
 
+    def test_agent_receipts_check_wire_fields_and_reusable_ids(self):
+        call, result = self.pair('list_agents', {}, dict(agents=[]))
+        limit = 'é' * 128
+        self.read(dict(call, call_id=limit, id=limit), dict(result, call_id=limit))
+        for change in (dict(agent=dict(agent_name='root', id=None)), dict(status=None),
+                       dict(agent=None), dict(unrelated=True), dict(model_extra={}),
+                       dict(id=limit + 'x'), dict(call_id=limit + 'x')):
+            for left, right in ((dict(call, **change), result), (call, dict(result, **change))):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    self.read(left, right)
+
+    def test_agent_sdk_extras_distinguish_absent_status_from_null(self):
+        call, result = self.pair('list_agents', {}, dict(agents=[]))
+        extra = {k: v for k, v in call.items() if k not in ('id', 'type')}
+        supplied = {'id', 'type'}
+        item = SimpleNamespace(**call, status=None, model_fields_set=supplied, model_extra=extra)
+        self.read(item, result)
+        supplied.add('status')
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(item, result)
+        supplied.remove('status')
+        extra['unrelated'] = None
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(item, result)
+
+    def test_interrupted_agent_output_checks_only_visible_items(self):
+        call, result = self.pair('wait_agent', dict(target=self.target), self.done)
+        _, wrong = self.pair('wait_agent', dict(target=self.target), dict(self.done, output='88'))
+        for status in ('failed', 'cancelled', 'incomplete'):
+            end = dict(object='response', id='r', status=status, output=[call, self.child])
+            self.assertIs(read_response_resource(end, request=self.request), end)
+            end['output'].append(result)
+            self.assertIs(read_response_resource(end, request=self.request), end)
+            for items in ([dict(call, status=None)], [dict(call, action='unknown')],
+                          [dict(self.child, agent=dict(agent_name=self.target, extra=True))],
+                          [dict(call, arguments='{')], [result], [call, self.child, wrong],
+                          [call, dict(result, call_id='other')], [call, result, dict(result, id='d')]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(dict(end, output=items), request=self.request)
+
     def test_wait_matches_visible_answer_and_rejects_duplicate_keys(self):
         call, result = self.pair('wait_agent', dict(target=self.target), self.done)
         self.read(call, self.child, result)

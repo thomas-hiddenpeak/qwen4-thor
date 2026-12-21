@@ -1388,10 +1388,8 @@ class Messages {
   }
 
   speaker(value, id) {
-    if (value?.agent == null) return null;
-    const name = this.value(value.agent.agent_name, id);
-    if (!name) throw new ResponseStreamProtocolError('Missing message agent name', id);
-    return name;
+    const name = agentOwner(value, id);
+    return name == null ? null : this.value(name, id);
   }
 
   annotation(ref, id, limit = Infinity) {
@@ -2065,6 +2063,18 @@ function verifyShellEvents(seen, item, digests, begins, ends, id) {
   }
 }
 
+const agentActions = new Set(['list_agents', 'spawn_agent', 'wait_agent', 'send_message',
+  'followup_task', 'interrupt_agent']);
+
+function agentOwner(value, id) {
+  const agent = value?.agent;
+  if (agent == null) return null;
+  if (!keys(agent, ['agent_name']) || !shortText(agent.agent_name, 1024)) {
+    throw new ResponseStreamProtocolError('Invalid agent identity', id);
+  }
+  return agent.agent_name;
+}
+
 function agentResult(item, id) {
   const parts = item.output;
   const part = parts?.[0];
@@ -2083,9 +2093,6 @@ function agentCharge(call, item, answers, id) {
   const args = jsonObject(call.arguments, id, 'agent arguments');
   const text = agentResult(item, id);
   const result = jsonObject(text, id, 'agent result');
-  if (!['list_agents', 'spawn_agent', 'wait_agent', 'send_message', 'followup_task', 'interrupt_agent'].includes(action)) {
-    invalid();
-  }
   // An invalid request can legitimately receive an executor error.
   if (keys(result, ['error']) && shortText(result.error, 1 << 20)) {
     return text === '{"error":"tool_call_budget_exhausted"}' ? 0 : 1;
@@ -2277,7 +2284,12 @@ function hostedIdentity(item, id) {
       }
     }
   } else if (['multi_agent_call', 'multi_agent_call_output'].includes(item.type)) {
-    fields = [item.call_id, item.action, item.agent?.agent_name];
+    const payload = item.type === 'multi_agent_call' ? 'arguments' : 'output';
+    if (!keys(item, ['type', 'id', 'call_id', 'action', 'agent', payload]) ||
+        !agentActions.has(item.action) || !shortText(item.id, 256) || !shortText(item.call_id, 256)) {
+      throw new ResponseStreamProtocolError('Invalid agent item', id);
+    }
+    fields = [item.call_id, item.action, agentOwner(item, id)];
   }
   if (!fields.every(v => shortText(v, 1024))) {
     throw new ResponseStreamProtocolError('Invalid hosted tool identity', id);
@@ -2285,12 +2297,39 @@ function hostedIdentity(item, id) {
   return fields;
 }
 
+// An interruption may leave a call open, never a contradictory result.
+function checkAgentReceipts(output, id, managed, interrupted) {
+  const agents = new Map(), answers = new Map();
+  for (const [index, item] of output.entries()) {
+    const { type, status, call_id: call } = item ?? {};
+    if (type === 'message' && item.agent != null &&
+        Array.isArray(item.content) && item.content.length === 1) {
+      const part = item.content[0];
+      answers.set(agentOwner(item, id), [status, part?.type === 'refusal' ? part.refusal : part?.text]);
+    } else if (type === 'multi_agent_call') {
+      if (agents.has(call)) throw new ResponseStreamProtocolError('Duplicate agent call', id);
+      agents.set(call, item);
+    } else if (type === 'multi_agent_call_output') {
+      const source = agents.get(call);
+      if (!source || !isDeepStrictEqual(hostedIdentity(source, id), hostedIdentity(item, id))) {
+        throw new ResponseStreamProtocolError('Invalid agent result', id);
+      }
+      managed.set(index, agentCharge(source, item, answers, id));
+      agents.set(call, null);
+    }
+  }
+  for (const source of agents.values()) {
+    if (!source) continue;
+    if (!interrupted) throw new ResponseStreamProtocolError('Missing hosted result', id);
+    jsonObject(source.arguments, id, 'agent arguments', false);
+  }
+}
+
 // Count visible work charged by ResponsesExecution, across the whole turn.
 function checkNativeBudget(output, limit, id, managed, requiresProgram, conditional, intervals) {
   let used = 0, spent = 0, searches = 0, waiting = false;
   const running = new Set();
   const programs = new Set(), exhausted = new Set(), children = new Set();
-  const agents = new Map(), answers = new Map();
   // A direct call seen before a hosted item's done event cannot be a
   // continuation after that item. Only use observed stream order.
   let dispatch;
@@ -2344,24 +2383,7 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram, conditio
       used++;
     } else if (type === 'shell_call_output') {
       used++;
-    } else if (type === 'message' && item.agent?.agent_name &&
-        Array.isArray(item.content) && item.content.length === 1) {
-      const part = item.content[0];
-      answers.set(item.agent.agent_name, [status, part?.type === 'refusal' ? part.refusal : part?.text]);
-    } else if (type === 'multi_agent_call') {
-      if (agents.has(call)) throw new ResponseStreamProtocolError('Duplicate agent call', id);
-      agents.set(call, item);
-    } else if (type === 'multi_agent_call_output') {
-      const source = agents.get(call);
-      if (!source || !isDeepStrictEqual(hostedIdentity(source, id), hostedIdentity(item, id))) {
-        throw new ResponseStreamProtocolError('Invalid agent result', id);
-      }
-      used += agentCharge(source, item, answers, id);
-      agents.set(call, null);
     }
-  }
-  if ([...agents.values()].some(Boolean)) {
-    throw new ResponseStreamProtocolError('Missing hosted result', id);
   }
   for (const call of exhausted) programs.delete(call);
   for (const parent of children) programs.add(parent);
@@ -4346,7 +4368,7 @@ class Calls {
       row.snapshot = true;
       row[key] = snapshotItem(event.item, id, this.catalog, this.projection);
       if (['multi_agent_call', 'multi_agent_call_output'].includes(event.item.type) &&
-          event.agent?.agent_name !== event.item.agent?.agent_name) {
+          agentOwner(event, id) !== agentOwner(event.item, id)) {
         throw new ResponseStreamProtocolError('Agent event owner differs from item', id);
       }
       if (event.item.type === 'mcp_call') {
@@ -4789,6 +4811,7 @@ class Calls {
     }
     // Completed server searches and their results share one checkpoint.
     if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
+    if (this.catalog.agentEnabled) checkAgentReceipts(resource.output, id, managed, interrupted);
     if (interrupted) return;
     if (!this.prewarm) {
       for (const key of this.catalog.approvals.decisions.keys()) {
@@ -5168,14 +5191,14 @@ function awaitsClient(item) {
 
 // A child can be truncated even when the parent finishes normally.
 function checkTextStates(resource, id) {
-  if (!['completed', 'incomplete'].includes(resource.status) || !Array.isArray(resource.output)) return;
+  if (!Array.isArray(resource.output)) return;
   const native = Object.hasOwn(resource, 'created_at');
   for (const item of resource.output) {
     if (!['message', 'reasoning'].includes(item?.type)) continue;
+    const owner = agentOwner(item, id);
+    if (!['completed', 'incomplete'].includes(resource.status)) continue;
     if (!native && !Object.hasOwn(item, 'status')) continue;
-    const owner = item.agent?.agent_name;
-    if (item.agent != null && !nonempty(owner)) throw new ResponseStreamProtocolError('Missing message agent name', id);
-    const child = item.type === 'message' && item.agent != null && owner !== 'root';
+    const child = item.type === 'message' && owner != null && owner !== 'root';
     if (item.status !== 'completed' && !(item.status === 'incomplete' && (child || resource.status === 'incomplete'))) {
       throw new ResponseStreamProtocolError('Invalid terminal text item status', id);
     }
