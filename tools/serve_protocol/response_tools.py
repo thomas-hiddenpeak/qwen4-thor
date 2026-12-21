@@ -3,6 +3,7 @@ from collections import deque
 from copy import deepcopy
 from decimal import Decimal
 import re
+import socket
 
 from jsonschema import ValidationError
 
@@ -107,6 +108,38 @@ def _search_family(kind):
     return "web_search_preview" if kind.startswith("web_search_preview") else "web_search"
 
 
+def _mcp_url(value):
+    # Match file_detail::ParseUrl and ParseAuthority without resolving a
+    # name. Leave network and deployment policy to the service.
+    if (len(value) > 8192 or "\\" in value or not re.fullmatch(r"[!-~]+", value)):
+        return False
+    scheme, sep, rest = value.partition("://")
+    if not sep or scheme.lower() not in ("http", "https"):
+        return False
+    authority = re.split(r"[/#?]", rest, 1)[0]
+    if authority.startswith("["):
+        host, closed, suffix = authority[1:].partition("]")
+        if not closed or "%" in host or (suffix and not suffix.startswith(":")):
+            return False
+        try:
+            socket.inet_pton(socket.AF_INET6, host)
+        except OSError:
+            return False
+        port = suffix[1:] if suffix else None
+    else:
+        host, colon, digits = authority.partition(":")
+        if len(host) > 253 or any(
+                not re.fullmatch(r"[A-Za-z0-9-]{1,63}", label) or label.startswith("-") or label.endswith("-")
+                for label in host.removesuffix(".").split(".")):
+            return False
+        port = digits if colon else None
+    if port is None:
+        return True
+    # Parse the port by value, including long runs of leading zeros.
+    number = port.lstrip("0")
+    return 1 <= len(number) <= 5 and number.isdigit() and int(number) <= 65535
+
+
 def _mcp_declaration(tool, path):
     label = tool.get("server_label")
     if not _short_text(label, 256):
@@ -114,6 +147,15 @@ def _mcp_declaration(tool, path):
     targets = [k for k in ("server_url", "connector_id", "tunnel_id") if k in tool]
     if len(targets) != 1 or not isinstance(tool[targets[0]], str) or not tool[targets[0]]:
         raise ValidationError("expected one MCP target", path=path)
+    target = targets[0]
+    if target == "server_url":
+        if not _mcp_url(tool[target]):
+            raise ValidationError("invalid MCP HTTP(S) URL", path=path + [target])
+    elif not _short_text(tool[target], 256):
+        raise ValidationError("MCP target exceeds capacity", path=path + [target])
+    description = tool.get("server_description", "")
+    if description != "" and not _short_text(description, 65536):
+        raise ValidationError("invalid MCP server description", path=path + ["server_description"])
     if "defer_loading" in tool and not isinstance(tool["defer_loading"], bool):
         raise ValidationError("expected boolean", path=path + ["defer_loading"])
     _check_callers(tool, path)
@@ -123,6 +165,13 @@ def _mcp_declaration(tool, path):
         raise ValidationError("expected a concrete MCP filter", path=field)
     try:
         _mcp_filter(allowed, None, allow_list=True)
+        approval = tool.get("require_approval")
+        if isinstance(approval, dict):
+            for mode, rule in approval.items():
+                field = path + ["require_approval", mode]
+                if not isinstance(rule, dict) or any(value is None for value in rule.values()):
+                    raise ValidationError("expected a concrete MCP approval rule", path=field)
+                _mcp_filter(rule, None)
     except ResponseStreamProtocolError as error:
         raise ValidationError(str(error), path=field) from None
     return label
@@ -161,7 +210,7 @@ def _mcp_policy(tool):
                                        "allowed_tools", "allowed_callers", "require_approval"))
 
 
-def _mcp_bindings(latest, catalog):
+def _mcp_bindings(latest, catalog, check):
     """Use the latest visible listing only while its declaration still applies."""
     bindings = {}
     expanded = sum(tool.get("type") != "mcp" for tool, _ in catalog.values())
@@ -184,6 +233,17 @@ def _mcp_bindings(latest, catalog):
                 expanded += len(names)
                 if expanded > 128:
                     raise ValidationError("more than 128 expanded tools", path=path)
+                # Native binding checks every retained entry, including
+                # indirect tools, before applying tool_choice.
+                for index, entry in enumerate(item["tools"]):
+                    if entry["name"] not in names:
+                        continue
+                    spec = dict(strict=False, parameters=entry["input_schema"])
+                    error = next(check.iter_errors(spec), None)
+                    if error is not None:
+                        field = ["input", i, "tools", index, "input_schema"]
+                        raise ValidationError("invalid MCP input schema",
+                                              path=field + list(error.absolute_path)[1:])
         bindings[label] = (matches, names)
     return bindings
 
@@ -1072,7 +1132,7 @@ def response_tools(validator, enabled, request, schema):
         _computer_history(history, resolved=resolved)
         if resolved:
             _pair_outputs(validator, history, bindings)
-            mcp = _mcp_bindings(listings, catalog)
+            mcp = _mcp_bindings(listings, catalog, check)
     except ValidationError as error:
         yield error
         return
