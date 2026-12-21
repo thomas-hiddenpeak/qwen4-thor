@@ -684,7 +684,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-conversation-item-read-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-page-fields-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
 
@@ -711,6 +711,19 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 助手检查页长、首尾 ID、页内重复和本次游标重现。跨页去重与变化检测由调用方负责，多次读取不保证同一快照。
 工具历史只供核对，不能触发执行或代替写入回执。Python 中小数可为 `Decimal`，Node 的普通数值受
 `Number` 精度限制。需要逐字节核对参数时保留原始报文。参见[六版 SDK 离线验证](evidence/serve-input-item-recovery-20261220/README.md)。
+
+### 提交历史游标前的检查
+
+用同一提交的 [write_client 源码](evidence/serve-history-page-fields-20261221/helpers.json)、应用 Schema 和单文件 OpenAPI。读取助手会先核对整页外层、游标、每条记录的 ID、顶层必填字段、类型及枚举。任意一条失败就拒绝整页。处理成功后再保存进度。
+
+| 原始入口 | 查回时注意 |
+|---|---|
+| 会话列表 | 自定义工具调用和结果不带 `status`，普通函数结果要求有状态。旧非助手消息可能保留历史阶段 |
+| Responses 输入项 | 自定义工具调用与结果保留状态。输入消息可保留 `phase: null`，助手提交的输入分段也能读回。不能把生成文本和输入分段混作一条助手消息 |
+| 多代理输入项 | 沿用原多代理选项。单独使用 `beta` 不会在助手中打开多代理字段。具名代理的消息、调用和结果按多代理合同核对 |
+
+MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准 JSON Schema 只检查这两个字段的形态。项目校验器通过 `x-q4t-approval-alias` 比较其值，源码助手也执行此检查。
+[实录与反例](evidence/serve-history-page-fields-20261221/README.md)覆盖六版 SDK。嵌套消息请再用相应的合同校验，参数含义、工具权限和原件比对由应用负责。读页失败时保留前一页进度及已有回执，不要重放工具。
 
 ### 历史分页的字段选择
 
@@ -758,7 +771,7 @@ Python 抛出 `ValueError`，Node 抛出 `TypeError`。
 
 ### 按 ID 查回会话单项
 
-已有会话和条目 ID 时，用[同版源码助手](evidence/serve-conversation-item-read-20261221/helpers.json)只取该条原件。
+已有会话和条目 ID 时，用[同版源码助手](evidence/serve-history-page-fields-20261221/helpers.json)只取该条原件。
 使用原租户的客户端和原 ID。按需要传 `include`，默认不选择附加字段。
 下面三个例子各发送一次请求，按所用客户端选一个。
 
@@ -792,7 +805,7 @@ const row = await readConversationItem(client, conversationId, itemId, {
 
 ### 会话历史分页与重取
 
-会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-conversation-item-read-20261221/helpers.json)，
+会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-page-fields-20261221/helpers.json)，
 为一次读取保存身份、会话 ID、排序、页长、字段和按处理顺序排列的所有条目 ID。
 首次读取传空列表。示例使用升序，`processed_ids` 和 `processedIds` 是上次处理成功后保存的列表。
 

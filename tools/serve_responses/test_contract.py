@@ -154,6 +154,22 @@ class ApplicationContract(unittest.TestCase):
         self.assertTrue(errors(dict(custom, status='completed'), 'conversation_item'))
         self.assertTrue(errors(dict(custom, output=[part]), 'conversation_item'))
 
+    def test_input_pages_keep_submitted_messages_separate_from_generated_text(self):
+        part = dict(type='input_text', text='question')
+        output = dict(type='output_text', text='ok', annotations=[], logprobs=[])
+        row = dict(type='message', id='i', status='completed', phase=None, content=[part])
+        for name in ('input_items_list', 'agent_history_input_items_list'):
+            def check(msg, valid):
+                page = dict(object='list', first_id='i', last_id='i', has_more=False, data=[msg])
+                self.assertEqual(not errors(page, name), valid, (name, msg))
+            for role in ('user', 'system', 'developer', 'assistant'):
+                msg = dict(row, role=role)
+                check(msg, True)
+                check(dict(msg, phase='commentary'), role == 'assistant')
+                check(dict(msg, phase='invalid'), False)
+                check(dict(msg, content=[part, output]), False)
+            check(dict(row, role='assistant', content=[output]), True)
+
     def test_web_history_allows_observations_without_actions(self):
         web = dict(type='web_search_call', id='ws', status='incomplete')
         image = dict(type='image_result', image_url='https://example.org/a',

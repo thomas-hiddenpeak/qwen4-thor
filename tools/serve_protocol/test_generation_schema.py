@@ -756,6 +756,22 @@ class GenerationSchema(unittest.TestCase):
                     self.assertFalse(accepted(dict(tool, output=[hidden])))
                     self.assertFalse(accepted(dict(tool, output=[dict(type='input_file')])))
 
+    def test_public_approval_alias_must_match_on_single_items_and_pages(self):
+        defs = json.loads((build_contract.ROOT/'docs/serve-application-v1.schema.json').read_bytes())['$defs']
+        approval = dict(type='mcp_approval_response', id='r', approve=False,
+                        request_id='target', approval_request_id='target')
+        for route in ('conversation_item', 'conversation_items', 'conversation_append',
+                      'input_items_list', 'agent_history_input_items_list'):
+            single = route == 'conversation_item'
+            reader = Validator({'$defs':defs, '$ref':'#/$defs/'+route})
+            for target in ('target', 'other'):
+                row = dict(approval, request_id=target)
+                value = row if single else dict(object='list', first_id='r', last_id='r',
+                                                data=[row], has_more=False)
+                errors = list(reader.iter_errors(value))
+                expected = [] if target == 'target' else [['request_id'] if single else ['data',0,'request_id']]
+                self.assertEqual([list(err.path) for err in errors], expected, route)
+
     def test_item_pages_bind_both_cursors_and_append_has_no_next_page(self):
         defs = json.loads((build_contract.ROOT/'docs/serve-application-v1.schema.json').read_bytes())['$defs']
         bundle = json.loads((build_contract.ROOT/'docs/serve-openapi-bundle-v1.json').read_bytes())

@@ -1,0 +1,12 @@
+{
+  "before": {
+    "tools/serve_responses/write_client.py": "8da6c5914e70fa2704d5ba6f57c344e34b9a5fff7d2bde41c424f44b6c2a8bfa",
+    "tools/serve_responses/write_client.mjs": "02b6341c9d77ada2970c32ba9207e8f0f2a4d92705846a1f939ccb826a7fc858",
+    "tools/serve_responses/write_client.d.mts": "5ba951f92c0a05d28a9d5c0c994017053b1844a15850530ced5e8f030b0e71dc"
+  },
+  "after": {
+    "tools/serve_responses/write_client.py": "fbda75b2da4f8a9b149b9fd22224eb32f251da637994728a04ac2e2dd97c07a7",
+    "tools/serve_responses/write_client.mjs": "6f37b2cc745122a9cf3e2cb6f5ace8a04cc4a6813fa76848c2283d09ea079bf8",
+    "tools/serve_responses/write_client.d.mts": "5ba951f92c0a05d28a9d5c0c994017053b1844a15850530ced5e8f030b0e71dc"
+  }
+}

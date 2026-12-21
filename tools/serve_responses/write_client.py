@@ -1620,7 +1620,8 @@ def _history_request(client, path, processed, order, limit, include, *, beta=Fal
     if after is not None:
         params['after'] = after
     result, selected = _history_get(client, path, params, include, multi_agent)
-    return result, seen, limit, selected
+    profiles = _AGENT_FIELDS if multi_agent else _INPUT_FIELDS
+    return result, seen, limit, selected, profiles if path.startswith('/responses/') else _ITEM_FIELDS
 
 
 def _history_get(client, path, params, include, multi_agent=False):
@@ -1797,18 +1798,18 @@ def _check_history_projection(row, selected):
             raise ValueError('Unexpected history media type')
 
 
-def _history_page(result, seen, limit, selected):
+def _history_page(result, seen, limit, selected, profiles):
     page = _read_object(result)
     rows, more = page.get('data'), page.get('has_more')
-    if (page.get('object') != 'list' or not isinstance(rows, list) or len(rows) > limit
+    if (page.keys() != {'object', 'data', 'first_id', 'last_id', 'has_more'}
+            or page.get('object') != 'list' or not isinstance(rows, list) or len(rows) > limit
             or type(more) is not bool or (more and not rows)):
         raise ValueError('Unexpected history page')
     for row in rows:
         key = row.get('id') if isinstance(row, dict) else None
-        if (not isinstance(key, str) or not _ITEM_ID.fullmatch(key)
-                or key in seen or not _batch_text(row.get('type'), 128) or not row['type']):
+        if not isinstance(key, str) or not _ITEM_ID.fullmatch(key) or key in seen:
             raise ValueError('Unexpected history item')
-        _check_history_projection(row, selected)
+        _check_history_item(row, selected, profiles)
         seen.add(key)
     if (page.get('first_id') != (rows[0]['id'] if rows else '')
             or page.get('last_id') != (rows[-1]['id'] if rows else '')):
@@ -1825,41 +1826,54 @@ def read_response_input_page(client, response_id: str, **options) -> dict:
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
     """Async single page. Reuse the last committed cursor after a lost reply."""
-    result, seen, limit, selected = _input_page_request(client, response_id, **options)
-    return _history_page(await result, seen, limit, selected)
+    result, *context = _input_page_request(client, response_id, **options)
+    return _history_page(await result, *context)
 
 
 # BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
 _ITEM_FIELDS = {
-    'additional_tools': {'required': ['role', 'tools'], 'fields': {'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'tools': ['array']}},
-    'apply_patch_call': {'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}},
-    'apply_patch_call_output': {'required': ['call_id', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['null', 'string'], 'status': ['=completed', '=failed']}},
-    'code_interpreter_call': {'required': ['code', 'container_id', 'outputs', 'status'], 'fields': {'code': ['null', 'string'], 'container_id': ['string'], 'outputs': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=interpreting']}},
-    'compaction': {'required': ['encrypted_content'], 'fields': {'created_by': ['string'], 'encrypted_content': ['string']}},
-    'computer_call': {'required': ['call_id', 'pending_safety_checks', 'status'], 'fields': {'action': ['object'], 'actions': ['array'], 'call_id': ['string'], 'pending_safety_checks': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'computer_call_output': {'required': ['call_id', 'output', 'status'], 'fields': {'acknowledged_safety_checks': ['array'], 'call_id': ['string'], 'created_by': ['string'], 'output': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete']}},
-    'configuration_update': {'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}},
-    'custom_tool_call': {'required': ['call_id', 'input', 'name'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'input': ['string'], 'name': ['string'], 'namespace': ['string']}},
-    'custom_tool_call_output': {'required': ['call_id', 'output'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'output': ['array', 'string']}},
-    'file_search_call': {'required': ['queries', 'status'], 'fields': {'queries': ['array'], 'results': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching']}},
-    'function_call': {'required': ['arguments', 'call_id', 'name', 'status'], 'fields': {'arguments': ['string'], 'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'function_call_output': {'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'image_generation_call': {'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}},
-    'local_shell_call': {'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'local_shell_call_output': {'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['nonempty_string']}},
-    'mcp_approval_request': {'required': ['arguments', 'name', 'server_label'], 'fields': {'arguments': ['string'], 'name': ['string'], 'server_label': ['string']}},
-    'mcp_approval_response': {'required': ['approval_request_id', 'approve', 'request_id'], 'fields': {'approval_request_id': ['string'], 'approve': ['boolean'], 'reason': ['null', 'string'], 'request_id': ['string']}},
-    'mcp_call': {'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}},
-    'mcp_list_tools': {'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}},
-    'message': {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'program': {'required': ['call_id', 'code', 'fingerprint'], 'fields': {'call_id': ['string'], 'code': ['string'], 'fingerprint': ['string']}},
-    'program_output': {'required': ['call_id', 'result', 'status'], 'fields': {'call_id': ['string'], 'result': ['string'], 'status': ['=completed', '=incomplete']}},
-    'reasoning': {'required': ['summary'], 'fields': {'content': ['array'], 'encrypted_content': ['null', 'string'], 'status': ['=completed', '=in_progress', '=incomplete'], 'summary': ['array']}},
-    'shell_call': {'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'shell_call_output': {'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'tool_search_call': {'required': ['arguments', 'call_id', 'execution', 'status'], 'fields': {'arguments': ['any'], 'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete']}},
-    'tool_search_output': {'required': ['call_id', 'execution', 'status', 'tools'], 'fields': {'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete'], 'tools': ['array']}},
-    'web_search_call': {'required': ['status'], 'fields': {'action': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching'], 'results': ['array', 'null']}},
+    'additional_tools': [{'required': ['role', 'tools'], 'fields': {'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'tools': ['array']}}],
+    'apply_patch_call': [{'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}}],
+    'apply_patch_call_output': [{'required': ['call_id', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['null', 'string'], 'status': ['=completed', '=failed']}}],
+    'code_interpreter_call': [{'required': ['code', 'container_id', 'outputs', 'status'], 'fields': {'code': ['null', 'string'], 'container_id': ['string'], 'outputs': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=interpreting']}}],
+    'compaction': [{'required': ['encrypted_content'], 'fields': {'created_by': ['string'], 'encrypted_content': ['string']}}],
+    'computer_call': [{'required': ['call_id', 'pending_safety_checks', 'status'], 'fields': {'action': ['object'], 'actions': ['array'], 'call_id': ['string'], 'pending_safety_checks': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'computer_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'acknowledged_safety_checks': ['array'], 'call_id': ['string'], 'created_by': ['string'], 'output': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete']}}],
+    'configuration_update': [{'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}}],
+    'custom_tool_call': [{'required': ['call_id', 'input', 'name'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'input': ['string'], 'name': ['string'], 'namespace': ['string']}}],
+    'custom_tool_call_output': [{'required': ['call_id', 'output'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'output': ['array', 'string']}}],
+    'file_search_call': [{'required': ['queries', 'status'], 'fields': {'queries': ['array'], 'results': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching']}}],
+    'function_call': [{'required': ['arguments', 'call_id', 'name', 'status'], 'fields': {'arguments': ['string'], 'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'function_call_output': [{'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'image_generation_call': [{'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}}],
+    'local_shell_call': [{'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'local_shell_call_output': [{'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['nonempty_string']}}],
+    'mcp_approval_request': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'arguments': ['string'], 'name': ['string'], 'server_label': ['string']}}],
+    'mcp_approval_response': [{'required': ['approval_request_id', 'approve', 'request_id'], 'fields': {'approval_request_id': ['string'], 'approve': ['boolean'], 'reason': ['null', 'string'], 'request_id': ['string']}}],
+    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}}],
+    'mcp_list_tools': [{'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}}],
+    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'program': [{'required': ['call_id', 'code', 'fingerprint'], 'fields': {'call_id': ['string'], 'code': ['string'], 'fingerprint': ['string']}}],
+    'program_output': [{'required': ['call_id', 'result', 'status'], 'fields': {'call_id': ['string'], 'result': ['string'], 'status': ['=completed', '=incomplete']}}],
+    'reasoning': [{'required': ['summary'], 'fields': {'content': ['array'], 'encrypted_content': ['null', 'string'], 'status': ['=completed', '=in_progress', '=incomplete'], 'summary': ['array']}}],
+    'shell_call': [{'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'shell_call_output': [{'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'tool_search_call': [{'required': ['arguments', 'call_id', 'execution', 'status'], 'fields': {'arguments': ['any'], 'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'tool_search_output': [{'required': ['call_id', 'execution', 'status', 'tools'], 'fields': {'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete'], 'tools': ['array']}}],
+    'web_search_call': [{'required': ['status'], 'fields': {'action': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching'], 'results': ['array', 'null']}}],
+}
+_INPUT_FIELDS = {
+    **_ITEM_FIELDS,
+    'custom_tool_call': [{'required': ['call_id', 'input', 'name', 'status'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'input': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'custom_tool_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object', 'string'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}}],
+    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}],
+}
+_AGENT_FIELDS = {
+    **_INPUT_FIELDS,
+    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}, {'required': ['content', 'role', 'status'], 'fields': {'agent': ['null', 'object'], 'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
+    'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}}],
+    'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}}],
 }
 # END generated conversation shapes
 
@@ -1875,16 +1889,24 @@ def _item_value(value, allowed):
     return kind.get(type(value)) in allowed
 
 
+def _check_history_item(row, selected, profiles):
+    def matches(shape):
+        return (all(k in row for k in shape['required'])
+                and all(_item_value(v, shape['fields'].get(k, ()))
+                        for k, v in row.items() if k not in ('type', 'id')))
+
+    kind = row.get('type')
+    if (not isinstance(kind, str) or not any(map(matches, profiles.get(kind, ())))
+            or kind == 'mcp_approval_response' and row.get('request_id') != row.get('approval_request_id')):
+        raise ValueError('Unexpected history item')
+    _check_history_projection(row, selected)
+
+
 def _conversation_item(result, item_id, selected):
     row = _read_object(result)
-    kind = row.get('type')
-    shape = _ITEM_FIELDS.get(kind) if isinstance(kind, str) else None
-    if (row.get('id') != item_id or not shape or any(k not in row for k in shape['required'])
-            or kind == 'mcp_approval_response' and row['request_id'] != row['approval_request_id']
-            or any(not _item_value(v, shape['fields'].get(k, ()))
-                   for k, v in row.items() if k not in ('type', 'id'))):
+    if row.get('id') != item_id:
         raise ValueError('Unexpected conversation item')
-    _check_history_projection(row, selected)
+    _check_history_item(row, selected, _ITEM_FIELDS)
     return row
 
 
@@ -1907,5 +1929,5 @@ def read_conversation_item_page(client, conversation_id: str, **options) -> dict
 
 async def read_conversation_item_page_async(client, conversation_id: str, **options) -> dict:
     """Read once and propagate a removed cursor without restarting at the first page."""
-    result, seen, limit, selected = _conversation_page_request(client, conversation_id, **options)
-    return _history_page(await result, seen, limit, selected)
+    result, *context = _conversation_page_request(client, conversation_id, **options)
+    return _history_page(await result, *context)
