@@ -180,6 +180,41 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     recover_stored_write(sdk, target, dict(items=[original]), **self.options())
 
+    def test_keyed_append_rejects_rounded_rewrites(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        from unittest.mock import Mock
+
+        part = dict(type='output_text', text='x', annotations=[dict(type='file_path', file_id='f', index=1)],
+                    logprobs=[dict(token='x', bytes=[120], logprob=0,
+                                   top_logprobs=[dict(token='y', bytes=[121], logprob=-0.3)])])
+        row = dict(id='msg_a', type='message', role='assistant', status='completed', content=[part])
+        page = dict(object='list', data=[row], first_id='msg_a', last_id='msg_a', has_more=False)
+        target = self.target + '?include=message.output_text.logprobs'
+        sdk = Mock()
+        sdk.with_options.return_value.post.side_effect = lambda *a, **kw: _checked_recovery_json(
+            raw, None, write_receipt=True)
+        body = dict(items=[deepcopy(row)])
+        source = json.dumps(page, separators=(',', ':'))
+        for key, token, ok in [('"index":1', '"index":1e0', True),
+                               ('"index":1', '"index":1.00000000000000001', False),
+                               ('"logprob":0', '"logprob":1e-400', False),
+                               ('"logprob":0', '"logprob":-1e-400', False),
+                               ('[120]', '[120.000000000000001]', False),
+                               ('[121]', '[121.000000000000001]', False),
+                               ('-0.3', '-0.29999999999999999', True),
+                               ('-0.3', '-0.30000000000000001', False)]:
+            with self.subTest(token=token):
+                text = source.replace(key, token)
+                self.assertNotEqual(text, source)
+                self.assertEqual(json.loads(text), page)
+                wire = SimpleNamespace(status_code=200, content=text.encode(), headers={'content-type':'application/json'})
+                raw = SimpleNamespace(http_response=wire, parse=lambda:json.loads(text))
+                if ok:
+                    self.assertEqual(recover_stored_write(sdk, target, body, **self.options()), page)
+                else:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        recover_stored_write(sdk, target, body, **self.options())
+
     def test_append_coordinates_must_survive_sdk_decoding(self):
         from tools.serve_responses.stream_client import _checked_recovery_json
         row = dict(type='computer_call', actions=[dict(type='drag', path=[dict(x=1, y=0)])])

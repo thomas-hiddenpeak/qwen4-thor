@@ -184,7 +184,8 @@ numeric checks. Both readers reject unpaired surrogates in typed text and
 log probabilities that overflow or underflow to zero. Request `message.output_text.logprobs` to inspect stored scores.
 Missing or masked values cannot establish the validity of the original.
 A keyed append lookup can recover matching historical messages with
-out-of-range scores, token bytes or citation positions for audit. Check
+out-of-range scores, token bytes or citation positions for audit. The
+raw response must preserve their values across SDK conversion. Check
 the original and the selected projection before continuing. A historical
 receipt alone cannot authorize tool execution. For this lookup, skip
 standalone package `28d395280d1a`, which can reject old citation positions.

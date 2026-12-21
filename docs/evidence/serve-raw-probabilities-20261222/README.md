@@ -6,7 +6,7 @@
 
 ## 使用与回退
 
-按[交接说明](../../SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)取得并核验[独立包](readback.json) `f6785e94a955`。
+按[交接说明](../../SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)取得并核验[独立包](readback.json) `a62a40f406e2`。
 用原请求及相同查询选项读取，详见[调用示例](../../../tools/serve_responses/README.md#token-probabilities)。
 专用 JSON 和 SSE 读取器在 SDK 转换前核对可见数值。对数概率允许正常的浮点舍入，
 正数、非有限值和下溢成零的非零值不能用于交付。字节可以按小数或指数表示，数值必须是 0 至 255 的整数。
@@ -38,26 +38,35 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 同步和异步，Node 6.34.0、7.47.0�
 
 Python 纠正 1,024 次，其中包含 SDK 转换字符串或布尔值的情形，Node 纠正 128 次。
 完整流在失败时保留位置 1，续读失败保留 8，查回保留 1。合法流确认到 9。
-单次 JSON 无额外请求。54 项定向单测另含拆分 UTF-8、投影和工具可见性。
+单次 JSON 无额外请求。56 项定向单测另含拆分 UTF-8、投影和工具可见性。
 从含工具的回答取出调用前先核对原始数据。没有派发真实工具或启动模型。
 
 ## 按键查回历史追加记录
 
 [首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1277#pullrequestreview-6450572118)发现新业务校验影响历史查账。
 对照[相同的 82 组原始记录和反例](../serve-history-content-parts-20261221/cases.py)，
-按六版 SDK 共十种模式保存[四轮查回结果](audit.json.gz)。每项一次请求。
+按六版 SDK 共十种模式保存[五轮查回结果](audit.json.gz)。每项一次请求。
 
 | 轮次 | 独立包 | 原件可查 | 错拒原件 | 改写或类型错误被拒 |
 |---|---|---:|---:|---:|
 | audit | `b6a50ff6daa2` | 780 | 0 | 40 |
 | old | `28d395280d1a` | 700 | 80 | 40 |
 | new | [首稿](readback-first.json) `f4b13a44bfe7` | 620 | 160 | 40 |
-| revised | `f6785e94a955` | 780 | 0 | 40 |
+| revised | [首次修订](readback-second.json) `f6785e94a955` | 780 | 0 | 40 |
+| final | `a62a40f406e2` | 780 | 0 | 40 |
 
 [#1272](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1272) 的误拒涉及负数和小数引用位置，两种投影均受影响。
 首稿又误拒可见的旧分数和字节。修订只在按键查回列表的消息内容上沿用历史匹配，保留身份、顺序、类型和原件核对。
 按键核账请使用修订包，必要时用 `b6a50ff6daa2` 对照，跳过 `28d395280d1a`。历史回执不能证明新回答合格或授权工具动作。
 修订前后新业务 2,800 组结果逐字节相同。新增 Node 用例首次缺少查询 URL 构造器，补齐测试客户端后通过。
+
+### 舍入后冒充原件的反例
+
+独立复审指出首次修订跳过整段消息的数值检查。Python 复现 6 项误收，Node 在首项引用误收时停止。
+新增 [Python](../../../tools/serve_responses/test_stream_client.py) 和
+[Node](../../../tools/serve_responses/test_stream_client.mjs) 按键回归，先确认普通 JSON 解码后和原件相同，再走查回路径。
+两端均拒绝位置 `1.00000000000000001`、正负非零分数下溢、采样与候选字节的隐蔽小数及候选分数改写。
+允许 `1e0` 和 `-0.3` 的原生 17 位表示 `-0.29999999999999999`。这组检查单独计数，未折入上表。
 
 ## 复核
 
@@ -66,6 +75,6 @@ Python 纠正 1,024 次，其中包含 SDK 转换字符串或布尔值的情形�
 设 `d` 为本目录，用 `legacy`、`old` 和 `new` 分别执行
 `python3 -IB "$d/collect.py" "$sdk" "$root" "$mode" "$out"`，每次使用单独的输出。
 
-按键查回另用 `python3 -IB "$d/keyed.py" "$sdk" "$work" revised`。在 `$work` 准备
-`revised.tar.gz` 与同名解包目录 `revised/`。其余轮次使用表中的名称替换 `revised`。
-首稿从提交 `b968194626d5e024f9d7f18893b2c5937a861176` 取得，仅用于复现。
+按键查回另用 `python3 -IB "$d/keyed.py" "$sdk" "$work" final`。在 `$work` 准备
+`final.tar.gz` 与同名解包目录 `final/`。其余轮次使用表中的名称替换 `final`。
+首稿和首次修订分别从提交 `b968194626d5e024f9d7f18893b2c5937a861176`、`10971535e6d138da8badcd6a3bbb28ceb661a79a` 取得，仅用于复现。

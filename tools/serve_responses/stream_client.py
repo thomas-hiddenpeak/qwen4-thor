@@ -293,8 +293,9 @@ def _indexed_declarations(tools, rid):
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
 
-def _wire_double(value, upper, invalid):
-    if type(value) not in (int, Decimal) or value < 0 or (upper is not None and value > upper):
+def _wire_double(value, upper, invalid, *, signed=False):
+    if (type(value) not in (int, Decimal) or (not signed and value < 0)
+            or (upper is not None and value > upper)):
         raise invalid
     number = float(value)
     # OutputJson preserves the original token or renders a double using
@@ -498,13 +499,38 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
         inspect(tools)
         declaration_flags(tools)
 
+    def audit_part(part):
+        # Match the original without letting conversion hide a rewrite.
+        # Historical positions and bytes need only be lossless here.
+        if not isinstance(part, dict) or part.get('type') != 'output_text':
+            return
+        inspect(part.get('annotations'))
+
+        def token(row):
+            if not isinstance(row, dict):
+                raise invalid
+            inspect(row.get('bytes'))
+            _wire_double(row.get('logprob'), None, invalid, signed=True)
+
+        rows = part.get('logprobs')
+        if isinstance(rows, list):
+            for row in rows:
+                token(row)
+                top = row.get('top_logprobs')
+                if isinstance(top, list):
+                    for candidate in top:
+                        token(candidate)
+
     def entry(row, *, audit=False):
         if isinstance(row, dict):
             # A keyed append receipt may reproduce legacy scores and
             # positions. _write_receipt must still match the original.
-            if not audit and row.get('type') == 'message' and isinstance(row.get('content'), list):
+            if row.get('type') == 'message' and isinstance(row.get('content'), list):
                 for part in row['content']:
-                    _wire_part(part, rid)
+                    if audit:
+                        audit_part(part)
+                    else:
+                        _wire_part(part, rid)
             elif row.get('type') in ('additional_tools', 'tool_search_output'):
                 declarations(row.get('tools'))
             elif row.get('type') == 'mcp_list_tools':

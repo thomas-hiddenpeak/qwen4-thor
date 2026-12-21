@@ -59,11 +59,13 @@ def audit():
     history = HERE.parent/'serve-history-content-parts-20261221'
     expected = read(history/'observed.json.gz')['keyed']
     stages = read(HERE/'audit.json.gz')
-    assert set(stages) == {'audit','old','new','revised'}
+    assert set(stages) == {'audit','old','new','revised','final'}
     assert read(PREV/'readback.json')['previous_archive_sha256'] == read(before/'readback.json')['final_archive_sha256']
     first = read(HERE/'readback-first.json')
     assert first['previous_archive_sha256'] == read(PREV/'readback.json')['final_archive_sha256']
-    assert first['final_archive_sha256'] != read(HERE/'readback.json')['final_archive_sha256']
+    second, final = [read(HERE/key) for key in ('readback-second.json','readback.json')]
+    assert first['previous_archive_sha256'] == second['previous_archive_sha256'] == final['previous_archive_sha256']
+    assert len({p['final_archive_sha256'] for p in (first,second,final)}) == 3
     assert expected.keys() == set(runpy.run_path(str(HERE/'collect.py'))['TAGS'])
     positions = {f'metadata/{key}/{view}' for key in
                  ('url_negative','url_fraction','file_negative','path_fraction')

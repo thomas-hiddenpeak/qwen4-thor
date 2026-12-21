@@ -6327,13 +6327,15 @@ function nativeDouble(n, invalid) {
   // to_chars rounds exact halfway cases to even. JS rounds up. With
   // k fractional places, multiplying by 2^k exposes the half because
   // the remaining factor (5^k) is odd.
+  const sign = n < 0 ? '-' : '';
+  n = Math.abs(n);
   const [mantissa, exponent] = n.toExponential(16).split('e');
   const k = 16 - Number(exponent);
   let digits = mantissa.replace('.', '');
   if (k >= 0 && n * 2 ** k % 1 === 0.5 && Number(digits.at(-1)) % 2) {
     digits = String(BigInt(digits) - 1n);
   }
-  return new DecimalToken(digits + 'e' + (-k), invalid);
+  return new DecimalToken(sign + digits + 'e' + (-k), invalid);
 }
 
 const decimalValue = value => Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
@@ -6418,10 +6420,27 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
                !argEvents.has(kind) && !hostedEvents.has(kind)) return;
     count(event, 'output_index');
   }
+  function auditPart(value) {
+    // Historical positions and bytes need only be lossless here.
+    // The matcher checks the resulting projection against the original.
+    if (value?.type !== 'output_text') return;
+    inspect(value.annotations);
+    function token(row) {
+      if (!row || typeof row !== 'object') invalid();
+      field(row, 'bytes');
+      real('logprob', Infinity, row, -Infinity);
+    }
+    if (Array.isArray(value.logprobs)) {
+      for (const row of value.logprobs) {
+        token(row);
+        if (Array.isArray(row.top_logprobs)) row.top_logprobs.forEach(token);
+      }
+    }
+  }
   function declaration(row, audit = false) {
     // A keyed append can reproduce legacy scores and positions. The
     // receipt matcher still checks the original message and projection.
-    if (!audit && row?.type === 'message' && Array.isArray(row.content)) row.content.forEach(part);
+    if (row?.type === 'message' && Array.isArray(row.content)) row.content.forEach(audit ? auditPart : part);
     if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
     if (row?.type === 'mcp_call') field(row, 'error');
     if (row?.type === 'tool_search_call') field(row, 'arguments');
@@ -6447,7 +6466,7 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     const n = token instanceof DecimalToken ? decimalValue(token) : token;
     if (!Number.isSafeInteger(n) || n < lower || n > upper) invalid();
   }
-  function real(key, upper = Infinity, row = response) {
+  function real(key, upper = Infinity, row = response, lower = 0) {
     const value = row[key];
     if (value == null && row === response) return;
     // OutputJson can emit the original token or max_digits10. Keep this
@@ -6455,7 +6474,7 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     const raw = lossy?.get(row)?.get(key);
     const exact = value instanceof DecimalToken ? value : raw && new DecimalToken(raw, invalid);
     const n = value instanceof DecimalToken ? decimalValue(value) : value;
-    if (!Number.isFinite(n) || n < 0 || n > upper) invalid();
+    if (!Number.isFinite(n) || n < lower || n > upper) invalid();
     numbers = true;
     if (exact && exact.compare(new DecimalToken(String(n), invalid)) &&
         exact.compare(nativeDouble(n, invalid))) invalid();

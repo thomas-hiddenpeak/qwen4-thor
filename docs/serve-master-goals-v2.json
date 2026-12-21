@@ -43813,7 +43813,7 @@
       "prior_reader_delivery": "evidence/serve-raw-positions-20261222/README.md",
       "prior_sha256": "28d395280d1aa455f10c18f1e21686d9d54a303fbffc27530f674f12890de2f6",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "f6785e94a9556d3d90ff2c1f75ca5661a2a333f5d9db640c423d6a559e309bf7",
+      "sha256": "a62a40f406e2a60288834c6cfd001ad6d089380def87cfbff48c22894eb04543",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

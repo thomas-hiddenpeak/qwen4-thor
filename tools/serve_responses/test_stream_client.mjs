@@ -547,6 +547,33 @@ test('keyed append retains old annotations and scores only for matching receipts
   await assert.rejects(read(), ResponseStreamProtocolError);
 });
 
+test('keyed append rejects rounded rewrites, including top probabilities', async () => {
+  const part = {type:'output_text', text:'x', annotations:[{type:'file_path',file_id:'f',index:1}],
+    logprobs:[{token:'x',bytes:[120],logprob:0,top_logprobs:[{token:'y',bytes:[121],logprob:-0.3}]}]};
+  const row = {id:'msg_a',type:'message',role:'assistant',status:'completed',content:[part]};
+  const page = {object:'list',data:[row],first_id:'msg_a',last_id:'msg_a',has_more:false};
+  const body = {items:[structuredClone(row)]};
+  const target = writePath + '?include=message.output_text.logprobs';
+  function read(key, token) {
+    const raw = JSON.stringify(page).replace(key, token);
+    assert.notEqual(raw, JSON.stringify(page));
+    assert.equal(JSON.stringify(JSON.parse(raw)), JSON.stringify(page));
+    return recoverStoredWrite({
+      buildURL:route => '/v1' + route,
+      withOptions() { return {...this}; },
+      post:() => compactRequest(JSON.parse(raw), raw),
+    }, target, body, writeOptions());
+  }
+  assert.deepEqual(await read('"index":1', '"index":1e0'), page);
+  assert.deepEqual(await read('-0.3', '-0.29999999999999999'), page);
+  for (const [key, token] of [['"index":1','"index":1.00000000000000001'],
+    ['"logprob":0','"logprob":1e-400'],['"logprob":0','"logprob":-1e-400'],
+    ['[120]','[120.000000000000001]'],['[121]','[121.000000000000001]'],
+    ['-0.3','-0.30000000000000001']]) {
+    await assert.rejects(read(key, token), ResponseStreamProtocolError, token);
+  }
+});
+
 test('append coordinates compare numeric zero but reject lost precision', async () => {
   const original = {id:'origin', type:'computer_call', status:'completed', call_id:'c',
     pending_safety_checks:[], actions:[{type:'drag', path:[{x:1, y:-0}]}]};

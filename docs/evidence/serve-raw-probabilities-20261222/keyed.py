@@ -14,7 +14,8 @@ def replay(sdk, work, side):
     cases = runpy.run_path(str(history/'cases.py'))['keyed']()
     pin = {'audit':HERE.parent/'serve-search-raw-answer-20261222/readback.json',
            'old':HERE.parent/'serve-raw-positions-20261222/readback.json',
-           'new':HERE/'readback-first.json','revised':HERE/'readback.json'}[side]
+           'new':HERE/'readback-first.json','revised':HERE/'readback-second.json',
+           'final':HERE/'readback.json'}[side]
     result = collect(work, json.loads(sdk.read_bytes()), cases, {side:json.loads(pin.read_bytes())})
     assert result[side] == json.loads(gzip.decompress((HERE/'audit.json.gz').read_bytes()))[side]
     print(side, sum(map(len,result[side].values())), 'matched')
