@@ -684,6 +684,10 @@ class ClientContracts(unittest.TestCase):
                        function=dict(name="lookup", arguments='{"key":"au'))
         seen = first + frame(chunk(dict(tool_calls=[partial])))
         complete = stream(tool_deltas())
+        diagnostic = frame(dict(error=dict(message="busy", type="server_error", code="busy", param=None)))
+        done = b"data: [DONE]\r\n\r\n"
+        with self.assertRaises(client.RemoteError):
+            client.read_sse(io.BytesIO(seen + diagnostic + done))
         for get in (True, False):
             def recover(prefix):
                 api.opener.reset_mock()
@@ -693,10 +697,12 @@ class ClientContracts(unittest.TestCase):
                 api.opener.open.return_value = Response(complete)
                 return api.recover_stored_completion(body, received_sse=prefix, **self.creation_options())
 
-            for prefix in (first, seen + b"data: \xe4\xb8", complete):
+            for prefix in (first, seen + b"data: \xe4\xb8", complete, seen + diagnostic,
+                           seen + diagnostic + done, complete.removesuffix(done) + diagnostic):
                 self.assertEqual(recover(prefix).message, MESSAGE)
                 api.opener.open.assert_called_once()
             for prefix in (seen.replace(b"au", b"XX"), seen.replace(b"call-0", b"call-9"),
+                           seen.replace(b"call-0", b"call-9") + diagnostic + done,
                            seen.replace(b"lookup", b"look"), first.replace("思".encode(), b"?"),
                            complete.replace(b'"finish_reason": "tool_calls"', b'"finish_reason": "length"'),
                            complete.replace(b'": 10,', b'": 11,').replace(b'": 14,', b'": 15,')):
@@ -704,7 +710,12 @@ class ClientContracts(unittest.TestCase):
                     recover(prefix)
                 api.opener.open.assert_called_once()
             for prefix in (b"", b"data: {", b": note\n\n", first + b"data: }\n\n",
-                           first.replace(b"request-1", b"other"), complete + b"data: {"):
+                           first.replace(b"request-1", b"other"), complete + b"data: {",
+                           diagnostic, first + diagnostic * 2, first + diagnostic + done * 2,
+                           first + diagnostic + b": \xff\r\n\r\n", first + b"data: \xe4X",
+                           first + diagnostic + first, complete + diagnostic,
+                           first + diagnostic.replace(b'"param": null', b'"param": 9'),
+                           first + diagnostic.replace(b'{"error"', b'{"choices":[],"error"')):
                 with self.assertRaises(client.ProtocolError):
                     recover(prefix)
                 api.opener.open.assert_not_called()

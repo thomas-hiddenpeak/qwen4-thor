@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
-import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
+import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, RemoteError, parseJson, parseJsonWire, parseSseWire,
   validateToolSelection, prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
@@ -906,6 +906,8 @@ test('Chat recovery compares complete received events before returning a replay 
   const parts = [event({ role: 'assistant' }), event({ content: '中' })];
   const prefix = encode(parts, false);
   const complete = encode(streamEvents());
+  const diagnostic = { error: { message: 'busy', type: 'server_error', code: 'busy', param: null } };
+  assert.throws(() => parseSseWire(encode([...parts, diagnostic])), RemoteError);
   for (const lookup of [true, false]) {
     const { api, requests } = client(lookup ? complete : Buffer.from(JSON.stringify(jsonResponse())),
       { stream: lookup });
@@ -914,12 +916,14 @@ test('Chat recovery compares complete received events before returning a replay 
       return lookup ? api.recoverStoredCompletion(input, { ...creationOptions(), receivedSse })
         : api.storedCompletion(ID, input, { receivedSse });
     }
-    for (const captured of [prefix, Buffer.concat([prefix, Buffer.from('data: '), Buffer.of(0xe4)]), complete]) {
+    for (const captured of [prefix, Buffer.concat([prefix, Buffer.from('data: '), Buffer.of(0xe4)]), complete,
+      encode([...parts, diagnostic], false), encode([...parts, diagnostic]), encode([...streamEvents(), diagnostic])]) {
       const answer = await recover(captured);
       assert.equal(answer.message.content, '中文710003');
       assert.equal(requests.length, 1);
     }
     for (const captured of [encode([parts[0], event({ content: '文' })], false),
+      encode([parts[0], event({ content: '文' }), diagnostic]),
       encode([parts[0], event({ content: '中' }, 'stop')], false),
       encode([parts[0], event({ refusal: '中' })], false),
       encode([parts[0], event({ reasoning: '中' })], false),
@@ -930,6 +934,11 @@ test('Chat recovery compares complete received events before returning a replay 
       assert.equal(requests.length, 1);
     }
     for (const captured of [Buffer.alloc(0), Buffer.from('data: {'), encode([], false),
+      encode([diagnostic]), encode([...parts, diagnostic, diagnostic]), encode([...parts, diagnostic, parts[0]]),
+      Buffer.concat([encode([...parts, diagnostic], false), Buffer.from([58, 32, 255, 13, 10])]),
+      encode([...parts, { ...diagnostic, choices: [] }]),
+      encode([...parts, { error: { ...diagnostic.error, param: 9 } }]),
+      Buffer.concat([complete, encode([diagnostic], false)]),
       Buffer.concat([prefix, Buffer.from('data: }\n\n')]), encode([{ ...parts[0], id: 'wrong' }], false),
       Buffer.concat([complete, Buffer.from('data: {')])]) {
       await assert.rejects(recover(captured), ProtocolError);

@@ -7,6 +7,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 import base64
+import codecs
 import hashlib
 import io
 import json
@@ -1690,6 +1691,7 @@ class _ChoiceStream:
 class _Stream:
     def __init__(self):
         self.identity = None
+        self.diagnostic = False
         self.service_tier = None
         self.choices = {}
         self.usage = None
@@ -1827,6 +1829,21 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
     return state.result(require_usage, preserve_tool_arguments)
 
 
+def _received_diagnostic(event):
+    """Recognize a native ErrorJson envelope only in a captured prefix."""
+    if not isinstance(event, dict) or "error" not in event:
+        return False
+    error = event["error"]
+    require(set(event) == {"error"} and isinstance(error, dict) and
+            set(error) == {"message", "type", "code", "param"}, "invalid Chat stream diagnostic")
+    _text(error["message"], "missing error message")
+    _text(error["type"], "missing error type", True)
+    _text(error["code"], "missing error code", True)
+    if error["param"] is not None:
+        _text(error["param"], "invalid error param")
+    return True
+
+
 def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, prefix=False):
     require(type(require_usage) is bool, "require_usage must be boolean")
     require(type(max_bytes) is int and max_bytes > 0 and
@@ -1840,7 +1857,14 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
         require(event_size <= max_event_bytes, "SSE event byte budget exceeded")
         if sink:
             sink(raw)
-        if prefix and not done and not raw.endswith((b"\r", b"\n")):
+        if prefix and not raw.isascii():
+            # Check comments and undispatched data too. Only the final line
+            # can end mid-codepoint because all other lines contain CR or LF.
+            try:
+                codecs.utf_8_decode(raw, "strict", False)
+            except UnicodeDecodeError as error:
+                raise ProtocolError("invalid received SSE UTF-8") from error
+        if prefix and not (done or state.diagnostic) and not raw.endswith((b"\r", b"\n")):
             break  # Only events already dispatched by a blank line are evidence.
         require(raw.endswith((b"\r", b"\n")), "incomplete SSE line")
         line = raw.removesuffix(b"\n").removesuffix(b"\r")
@@ -1852,12 +1876,18 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
                 require(not done, "SSE event after DONE")
                 payload = b"\n".join(data)
                 if payload == b"[DONE]":
-                    require(state.finish is not None, "DONE before finish")
-                    require(not require_usage or state.usage is not None,
-                            "DONE before requested usage")
+                    if not state.diagnostic:
+                        require(state.finish is not None, "DONE before finish")
+                        require(not require_usage or state.usage is not None,
+                                "DONE before requested usage")
                     done = True
                 else:
-                    state.feed(_wire_event(payload))
+                    require(not state.diagnostic, "SSE event after Chat error")
+                    event = _wire_event(payload)
+                    if prefix and _received_diagnostic(event):
+                        state.diagnostic = True
+                    else:
+                        state.feed(event)
             data, event_size = [], 0
         elif line.startswith(b":"):
             continue
@@ -1866,9 +1896,11 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
             data.append(value[1:] if value.startswith(b" ") else value)
         else:
             raise ProtocolError("unsupported SSE field")
-    if done or not prefix:
-        require(done and not data, "missing DONE or incomplete SSE event at EOF")
-    return state, done
+    if done or state.diagnostic or not prefix:
+        require((done or state.diagnostic) and not data, "missing DONE or incomplete SSE event at EOF")
+    # DONE following a service error ends the transport, even if a choice
+    # was still in progress. Compare only what the caller actually received.
+    return state, done and not state.diagnostic
 
 
 def _received_stream(raw, request, expected_id):

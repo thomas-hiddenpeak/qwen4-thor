@@ -1075,16 +1075,19 @@ function completion(id, model, msg, finish, checkedUsage, preserveToolArguments)
   return { id, model, message: result, finish_reason: finish, usage: checkedUsage };
 }
 
+function diagnosticEnvelope(value) {
+  if (!object(value) || !Object.hasOwn(value, 'error')) return false;
+  fields(value, ['error']);
+  fields(value.error, ['message', 'type', 'code', 'param']);
+  text(value.error.message, 'missing error message'); text(value.error.type, 'missing error type', true);
+  text(value.error.code, 'missing error code', true);
+  if (value.error.param !== null) text(value.error.param, 'invalid error param');
+  return true;
+}
+
 function envelope(value, kind) {
   requireValue(object(value), 'response must be an object');
-  if (Object.hasOwn(value, 'error')) {
-    fields(value, ['error']);
-    fields(value.error, ['message', 'type', 'code', 'param']);
-    text(value.error.message, 'missing error message'); text(value.error.type, 'missing error type', true);
-    text(value.error.code, 'missing error code', true);
-    requireValue(value.error.param === null || typeof value.error.param === 'string', 'invalid error param');
-    throw new RemoteError(value.error);
-  }
+  if (diagnosticEnvelope(value)) throw new RemoteError(value.error);
   requireValue(value.object === kind && Number.isSafeInteger(value.created) && Array.isArray(value.choices), 'invalid response envelope');
   requireValue(Object.hasOwn(value, 'q4t_moderation_usage') === (value.moderation != null) &&
     (value.moderation == null || value.q4t_moderation_usage != null), 'incomplete moderation receipt');
@@ -1114,9 +1117,15 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   // Keep the leading BOM until its original bytes have been counted.
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const source = decoder.decode(raw, { stream: prefix });
+  let source;
+  try {
+    source = decoder.decode(raw, { stream: prefix });
+  } catch (error) {
+    if (!prefix || !(error instanceof TypeError)) throw error;
+    throw new ProtocolError('invalid received SSE UTF-8');
+  }
   requireValue(prefix || source.endsWith('\r') || source.endsWith('\n'), 'incomplete SSE line');
-  let data = [], eventBytes = 0, done = false, identity, counts = null;
+  let data = [], eventBytes = 0, done = false, diagnostic = false, identity, counts = null;
   const states = new Map(), events = [];
   let metadata = {}, serviceTier;
   const finished = () => states.size > 0 && [...states.values()].every(state => state.finish !== null);
@@ -1238,10 +1247,17 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
         requireValue(!done, 'SSE data after DONE');
         const payload = data.join('\n');
         if (payload === '[DONE]') {
-          requireValue(finished(), 'DONE before finish');
-          requireValue(!requireUsage || counts !== null, 'DONE before requested usage');
+          if (!diagnostic) {
+            requireValue(finished(), 'DONE before finish');
+            requireValue(!requireUsage || counts !== null, 'DONE before requested usage');
+          }
           done = true;
-        } else feed(parseJson(payload));
+        } else {
+          requireValue(!diagnostic, 'SSE event after Chat error');
+          const event = parseJson(payload);
+          if (prefix && diagnosticEnvelope(event)) diagnostic = true;
+          else feed(event);
+        }
       }
       data = []; eventBytes = 0;
     } else if (line.startsWith(':')) { /* heartbeat */
@@ -1252,9 +1268,10 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
   if (prefix) {
     // Only a blank line commits an SSE event, even when a UTF-8 character was cut.
     const tail = raw.length - Buffer.byteLength(source.slice(0, start));
-    requireValue(eventBytes + tail <= MAX_EVENT_BYTES && (!done || (!data.length && !tail)),
+    requireValue(eventBytes + tail <= MAX_EVENT_BYTES && (!(done || diagnostic) || (!data.length && !tail)),
       'invalid received SSE tail');
-    return { identity, states, counts, metadata, serviceTier, done };
+    // An error's optional DONE says nothing about unfinished choices.
+    return { identity, states, counts, metadata, serviceTier, done: done && !diagnostic };
   }
   requireValue(done && !data.length && identity && finished(), 'incomplete SSE terminal');
   const choices = [...states.entries()].map(([index, state]) => {

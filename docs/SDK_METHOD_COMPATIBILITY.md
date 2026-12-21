@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`914885299e1b`](evidence/serve-computer-actions-20261221/README.md) | [含服务错误的 Chat 原文](#chat-断流后的原键查询)可能在本地重复报错，请按原键或 ID 对账，保留已收选择和工具片段。 |
 | [`65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md) | [核对计算机动作](#核对计算机动作)的声明、顺序和待确认项。对包含这些动作的流保留原始记录，旧包可能无法完整读取。 |
 | [`aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md) | 自行对照[客户端动作的结果](#客户端动作的结果)、原调用、截图选择和执行记录。 |
 | [`ec14a54ee34e`](evidence/serve-response-result-owners-20261221/README.md) | [核对附加的审批决定](#核对附加的审批决定)，逐项与原件及实际执行回执比对。 |
@@ -1875,6 +1876,8 @@ python3 -B tools/examples/tool_recovery.py --directory "$RUN" --output .q4t-work
 已存的流式 Chat 拿不到完整回答时，先确认入口支持[创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)。
 用原键和未修改的首发参数调用恢复助手，助手会自动添加 `q4t_replay_only=true`。直接用 SDK 或 HTTP 只查询时才手动加标记。
 把已收的连续原始字节从头传给 Python 的 `received_sse` 或 Node 的 `receivedSse`。缺少完整选择事件时省略此参数，此时无法核对首发片段。
+[完整源码与独立包 `49b10851fe16` 支持含服务错误的前缀](evidence/serve-chat-diagnostic-prefix-20261221/README.md)。原键查询或已知 ID 的 GET 都会核对错误之前的选择、工具、用量和结束状态。
+错误后的单个可选 `[DONE]` 不能补齐缺失的选择。查回时再次遇到服务错误仍抛出异常。退回 `914885299e1b` 或使用设备包时保留原始字节并人工核对这类诊断。
 查询返回的流从头重建，分片可以不同。确认已收字段和终态一致后，再以工具调用 ID 核对实际执行记录。
 使用[独立客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)可复核
 [六组原始流](evidence/serve-chat-stream-prefixes-20261220/README.md)，包括并行工具、拒答和语音。
