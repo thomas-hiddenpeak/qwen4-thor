@@ -24,3 +24,13 @@ python3 -IB "$d/verify.py"
 ```
 
 生成合同用例还覆盖真实未知历史、显式代理开关、容量 127 与 128、同名函数。未声明为公开函数的内部搜索名称仍可能被原生接受，见 [#1175](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1175)。程序工具与函数选择的相邻差异见 [#1174](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1174)。
+
+## 网页合同检查环境
+
+提交 `203d2dbd8` 的受影响检查通过前四组后，网页合同因系统环境缺少 `referencing` 停在导入阶段。另查到测试必须读取显式的 `Q4T_WEB_API_OUTPUT`。现由受影响检查选择器选择仓库固定的校验环境。未指定目录时使用[七份无损原生 CPU 记录](web-cpu.json.gz)。显式指定时只读所给目录，缺少文件会失败。
+
+[原生测试与链接摘要](web-cpu-source.json)对应[测试入口](../serve-responses-creation-receipt-20261217/entry.cpp)和[网页测试源码](../../../tests/server_responses_web_test.cpp)。原生四项检查使用示例索引、模拟增量和进程内对象存储，未向外发送请求或执行模型。输出按文件校验后保存，保留原始换行。五项网页合同在两个数据入口均通过。显式传入不存在的目录时，三个依赖数据的用例如期报缺少文件。可从仓库根目录运行以下检查。
+
+```bash
+python3 -IB tools/ci/selected_unit.py tools/serve_responses/test_web_contract.py
+```

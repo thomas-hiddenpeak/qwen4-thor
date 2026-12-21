@@ -54,7 +54,8 @@ SCHEMA_REQUIREMENTS = Path('tools/serve_protocol/requirements-schema.txt')
 SCHEMA_DRIVERS = {'tools/serve_chat_input/test_acceptance.py',
                   'tools/serve_sampling/test_acceptance.py'}
 SCHEMA_SUITES = SCHEMA_DRIVERS | {'tools/serve_chat_storage/test_contract.py',
-                                   'tools/serve_responses/test_contract.py'}
+                                   'tools/serve_responses/test_contract.py',
+                                   'tools/serve_responses/test_web_contract.py'}
 POLICY_SUITES = {'tools/serve_recovery/test_' + name + '.py' for name in (
     'quota_admin', 'quota_usage_admin', 'quota_runtime', 'quota_managed',
     'usage_management', 'usage_runtime', 'usage_store')}

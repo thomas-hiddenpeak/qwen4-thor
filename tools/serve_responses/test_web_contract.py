@@ -1,5 +1,6 @@
 """Validate native CPU captures and strict web schemas; no model invocation."""
 import copy
+import gzip
 import io
 import json
 import os
@@ -13,19 +14,27 @@ from tools.serve_protocol.check_contract import Validator
 from tools.serve_responses.test_contract import errors
 
 ROOT = Path(__file__).resolve().parents[2]
-CAPTURES = Path(os.environ['Q4T_WEB_API_OUTPUT'])
+FIXTURE = ROOT / 'docs/evidence/serve-search-tool-choice-20261221/web-cpu.json.gz'
+
+
+def capture(name):
+    # A newly generated run must never fall back to archived data if a
+    # supplied directory or one of its records is incomplete.
+    if 'Q4T_WEB_API_OUTPUT' in os.environ:
+        return (Path(os.environ['Q4T_WEB_API_OUTPUT']) / name).read_bytes()
+    return json.loads(gzip.decompress(FIXTURE.read_bytes()))[name].encode()
 
 
 def events(name):
     return [json.loads(line[6:]) for line in
-            (CAPTURES / (name + '.wire')).read_text().splitlines()
+            capture(name + '.wire').decode().splitlines()
             if line.startswith('data: ') and line[6:] != '[DONE]']
 
 
 class WebContract(unittest.TestCase):
     def test_native_responses_json_sse_and_sources(self):
         for name in ('response', 'response-included'):
-            response = json.loads((CAPTURES / (name + '.json')).read_text())
+            response = json.loads(capture(name + '.json'))
             self.assertFalse(errors(response, 'response'))
             wire = events(name)
             for event in wire:
@@ -71,7 +80,7 @@ class WebContract(unittest.TestCase):
             self.assertTrue(errors(request, 'response_create'))
 
     def test_optional_config_is_redacted_and_strict(self):
-        value = json.loads((CAPTURES / 'config.json').read_text())
+        value = json.loads(capture('config.json'))
         schema = json.loads((ROOT / 'docs/serve-config-v1.schema.json').read_text())
         validator = Draft202012Validator(schema)
         validator.validate(value)
@@ -93,9 +102,9 @@ class WebContract(unittest.TestCase):
         self.assertFalse(validator.is_valid(invalid))
 
     def test_python_client_json_stream_and_bad_offsets(self):
-        raw = (CAPTURES / 'chat.json').read_bytes()
+        raw = capture('chat.json')
         finite = chat_client.read_json(io.BytesIO(raw))
-        stream = chat_client.read_sse(io.BytesIO((CAPTURES / 'chat.wire').read_bytes()))
+        stream = chat_client.read_sse(io.BytesIO(capture('chat.wire')))
         self.assertEqual(stream.message, finite.message)
         self.assertEqual(len(stream.message['annotations']), 1)
         invalid = json.loads(raw)

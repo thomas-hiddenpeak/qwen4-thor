@@ -1,5 +1,6 @@
 """Verify offline search selection evidence, including delayed constraints."""
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -52,6 +53,14 @@ def verify():
                 false_reject = sum(not v and expected[k] for k, v in decisions.items())
                 assert (false_accept, false_reject) == (
                     (64, 12) if "input_tokens" in path else (76, 0))
+    web = json.loads((HERE / "web-cpu-source.json").read_bytes())
+    files = json.loads(load("web-cpu.json"))
+    assert set(files) == {"config.json", "chat.json", "chat.wire", "response.json",
+                          "response.wire", "response-included.json", "response-included.wire"}
+    assert web["sha256"] == {k: hashlib.sha256(v.encode()).hexdigest() for k, v in files.items()}
+    assert web["test_result"][-1] == "4 tests, 4 passed, 0 failed, 0 skipped"
+    previous = HERE.parent / "serve-public-tool-choice-20261221"
+    assert web["link"]["linked"] == json.loads((previous / "preparation-link.json").read_bytes())["linked"]
     print("144 search requests, 4 native preparation modes, 10 local validators, 14 late rejections")
 
 
