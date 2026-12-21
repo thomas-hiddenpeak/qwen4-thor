@@ -38835,6 +38835,26 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_answer_poll_id": {
+          "level": 2,
+          "issue": 1247,
+          "source_base": "23f04599de092345eed7193df9d3498b7b38b3b5",
+          "evidence": "evidence/serve-project-answer-pin-20261222/README.md",
+          "receipt": "evidence/serve-project-answer-pin-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "isolated_tasks_per_revision": 16,
+          "invalid_ids_rejected_before_get": 16,
+          "prevented_inconsistent_proofs": 16,
+          "pending_history_conflicts_unchanged": 16,
+          "pending_history_after_reconciliation": 16,
+          "verified_missing_file_recoveries": 16,
+          "format": "responses-release-v5",
+          "preserves_v4_records": true,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_first_poll_claim": {
           "level": 2,
           "issue": 1243,

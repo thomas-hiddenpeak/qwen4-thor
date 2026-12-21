@@ -142,6 +142,8 @@
 
 **已存 Chat**　[整轮恢复](evidence/serve-chat-stored-turn-wire-20261221/README.md)先核对原始字段，再生成续答消息。输入全失时须提供可信历史标识。回退到 `dd86db4fe974` 后先人工核对原件与工具账本。
 
+**回答 ID 核对**　[恢复第二轮](evidence/serve-project-answer-pin-20261222/README.md)时，已有文件中的空 ID 会在查回前被拒绝。文件尚未写入时仍可凭已校验的创建事件恢复。退至 `23f04599d` 前核对任务的 `answer-id`、原操作和事件。
+
 **首轮 ID 核对**　[项目查询示例](evidence/serve-project-call-pin-20261222/README.md)重开已认领的 Responses 任务时仍比较首轮轮询记录。回退到 `b017878c4` 前核对已有 `call-id`、原请求和工具认领记录。冲突任务保留现场。
 
 **两轮项目查询**　用[本轮 Chat 示例](evidence/serve-chat-answer-proof-20261220/README.md)配合 rev794 和同版源码客户端。
