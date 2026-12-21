@@ -1896,6 +1896,39 @@ function contentMatches(value, index, rounded, inexact = false) {
     (typeof value === 'boolean' && (!node.type || node.type === 'boolean'));
 }
 
+// As with compact input, inspect the embedded object without replacing its
+// spelling or treating its numeric fields as application timestamps.
+function checkAgentArguments(source) {
+  function number(_, spelling) {
+    if (typeof spelling !== 'string' || spelling.length > 16384) {
+      throw new TypeError('Invalid agent argument number');
+    }
+    return true;
+  }
+  const value = decodeResponseObject(source, new Set(), number);
+  let remaining = 65536, stringBytes = 16 << 20;
+  function visit(item, depth) {
+    if (--remaining < 0) throw new TypeError('Too many agent argument values');
+    if (typeof item === 'string') {
+      stringBytes -= Buffer.byteLength(item);
+      if (stringBytes < 0 || /[\uD800-\uDFFF]/u.test(item)) {
+        throw new TypeError('Invalid agent argument string');
+      }
+    } else if (item !== null && typeof item === 'object') {
+      if (depth >= 64) throw new TypeError('Excessive agent argument depth');
+      if (Array.isArray(item)) {
+        for (const child of item) visit(child, depth+1);
+      } else {
+        for (const name of Object.keys(item)) {
+          visit(name, depth+1);
+          visit(item[name], depth+1);
+        }
+      }
+    }
+  }
+  visit(value, 0);
+}
+
 function checkHistoryItem(row, selected, profiles, rounded) {
   const matches = shape => shape.required.every(k => Object.hasOwn(row, k)) &&
     Object.entries(row).every(([k,v]) => k === 'id' || k === 'type' ||
@@ -1905,6 +1938,12 @@ function checkHistoryItem(row, selected, profiles, rounded) {
   if (!profiles.get(row.type)?.some(matches) ||
       (row.type === 'mcp_approval_response' && row.request_id !== row.approval_request_id))
     throw new TypeError('Unexpected history item');
+  if (row.type === 'multi_agent_call' || row.type === 'multi_agent_call_output') {
+    if (!row.call_id || !text(row.call_id, 256) || Buffer.byteLength(row.call_id) > 256) {
+      throw new TypeError('Invalid agent history call ID');
+    }
+    if (row.type === 'multi_agent_call') checkAgentArguments(row.arguments);
+  }
   checkHistoryProjection(row, selected, profiles === itemFields, rounded);
 }
 

@@ -42955,6 +42955,14 @@
       ],
       "scope": "Offline committed client sources and archive only. No task migration or device changes."
     },
+    "responses_agent_input_pages": {
+      "state": "source_verified",
+      "level": 1,
+      "issue": 1214,
+      "scope": "Check embedded action arguments and call identifiers before advancing agent input pages. Six SDKs, 1296 observations per version of the source helpers, no execution or change to stored data.",
+      "evidence": "evidence/serve-agent-page-arguments-20261222/change-validation.json",
+      "installed": false
+    },
     "responses_agent_compaction": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

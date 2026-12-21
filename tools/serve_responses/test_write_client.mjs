@@ -354,6 +354,35 @@ test('one malformed item rejects the page before committing progress', async () 
   assert.equal(calls,17);
 });
 
+test('check agent arguments before accepting page progress', async () => {
+  const prior = ['start'];
+  const prefix = {id:'one',type:'compaction',encrypted_content:'stored'};
+  const call = {type:'multi_agent_call', id:'two', call_id:'🌱'.repeat(64), action:'wait_agent',
+    arguments:' {"target":"root/worker","created_at":1.00000000000000001} '};
+  const result = {type:'multi_agent_call_output', id:'two', call_id:'c', action:'list_agents', output:[]};
+  const ordinary = {type:'function_call',id:'two',call_id:'c',status:'completed',
+    name:'read',arguments:'invalid model text'};
+  let page, attempts = 0;
+  const {client} = fixture({get() {
+    attempts++;
+    return {asResponse:async () => Response.json(page)};
+  }});
+  async function read(item) {
+    page = {object:'list', first_id:'one', last_id:'two', data:[prefix,item], has_more:true};
+    const value = await readResponseInputPage(client, 'resp_a', {multiAgent:true, beta:true, processedIds:prior});
+    assert.deepEqual(value, page);
+  }
+  for (const item of [call, result, ordinary, {...call,arguments:'{"n":1e9999}'}]) await read(item);
+  for (const item of [{...call,call_id:call.call_id+'a'}, {...result,call_id:''},
+    ...['[]', 'null', 'invalid', '{"v":NaN}', '{"v":"\\ud800"}', '{"v":[{"k":0,"\\u006b":1}]}',
+      '{"x":'+'['.repeat(64)+'0'+']'.repeat(64)+'}'].map(args => ({...call,arguments:args}))]) {
+    await assert.rejects(read(item), TypeError);
+    assert.deepEqual(prior, ['start']);
+  }
+  await read(call);
+  assert.equal(attempts, 14);
+});
+
 test('beta alone does not select agent fields', async () => {
   const item = {id:'call',type:'multi_agent_call',action:'list_agents',call_id:'c',arguments:'{}'};
   const page = {object:'list',first_id:'call',last_id:'call',has_more:false,data:[item]};

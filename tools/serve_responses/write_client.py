@@ -2441,6 +2441,55 @@ def _item_value(value, allowed):
     return kind.get(type(value)) in allowed
 
 
+def _check_agent_arguments(source):
+    """Check kSchemaJsonLimits without converting or replacing the original JSON text."""
+    def token(spelling):
+        if len(spelling) > 16384:
+            raise ValueError('Oversized agent argument number')
+
+    def invalid(_):
+        raise ValueError('Invalid agent argument number')
+
+    # Keep the pair sequence so a duplicate never disappears inside a nested object.
+    class Object(list):
+        pass
+
+    remaining, string_bytes = 65536, 16 << 20
+
+    def visit(value, depth):
+        nonlocal remaining, string_bytes
+        remaining -= 1
+        if remaining < 0:
+            raise ValueError('Too many agent argument values')
+        if isinstance(value, str):
+            string_bytes -= len(value.encode())
+            if string_bytes < 0:
+                raise ValueError('Oversized agent argument strings')
+        elif isinstance(value, list):
+            if depth >= 64:
+                raise ValueError('Excessive agent argument depth')
+            if isinstance(value, Object):
+                seen = set()
+                for name, child in value:
+                    if name in seen:
+                        raise ValueError('Duplicate agent argument key')
+                    seen.add(name)
+                    visit(name, depth + 1)
+                    visit(child, depth + 1)
+            else:
+                for child in value:
+                    visit(child, depth + 1)
+
+    try:
+        obj = json.loads(source, object_pairs_hook=Object, parse_int=token,
+                         parse_float=token, parse_constant=invalid)
+    except RecursionError:
+        raise ValueError('Excessive agent argument depth') from None
+    if not isinstance(obj, Object):
+        raise ValueError('Expected an agent argument object')
+    visit(obj, 0)
+
+
 def _check_history_item(row, selected, profiles):
     def matches(shape):
         return (all(k in row for k in shape['required'])
@@ -2453,6 +2502,11 @@ def _check_history_item(row, selected, profiles):
     if (not isinstance(kind, str) or not any(map(matches, profiles.get(kind, ())))
             or kind == 'mcp_approval_response' and row.get('request_id') != row.get('approval_request_id')):
         raise ValueError('Unexpected history item')
+    if kind in ('multi_agent_call', 'multi_agent_call_output'):
+        if not 1 <= len(row['call_id'].encode()) <= 256:
+            raise ValueError('Invalid agent history call ID')
+        if kind == 'multi_agent_call':
+            _check_agent_arguments(row['arguments'])
     _check_history_projection(row, selected, profiles is _ITEM_FIELDS)
 
 
