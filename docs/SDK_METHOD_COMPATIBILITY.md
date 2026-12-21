@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`ebe6f191b535`](evidence/serve-agent-output-owners-20261222/README.md) | [重放完整事件](#按原-id-复核工具事件顺序)后手动比对错误、截断详情及 SDK 扩展字段中的调用 ID 和原始参数。 |
 | [`4f2bba3fb4e6`](evidence/serve-compact-agent-readers-20261221/README.md) | 对照原件核对[代理调用和子代理回答](#代理调用和子代理回答)。旧版可能接受署名或调用的附加字段，也可能在中断后交付错配结果。 |
 | [`78007155ae59`](evidence/serve-history-structured-20261221/README.md) | 旧 Node 读取器拒绝保留代理回合的压缩窗口。保留原历史及回包，使用[新读取器](#代理历史压缩)检查在途任务。 |
 | [`97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md) | 回退后按[新版](evidence/serve-history-structured-20261221/README.md)另查搜索位置末尾的换行及域名字符、长度和标签。历史分页另取完整源码。 |
@@ -1121,9 +1122,14 @@ Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回�
 ### 按原 ID 复核工具事件顺序
 
 当函数与文件搜索或 MCP 的先后顺序会影响参数要求，而断点已经跳过相关事件时，
-请在认领前使用[独立客户端 `c1900b55043a`](evidence/serve-stored-tool-order-20261221/README.md)或同版源码复核。
-它另发一次 GET，从 0 号 `response.created` 起核对同一响应，保留传入的游标。
+请在认领前[重放完整事件](evidence/serve-stored-tool-order-20261221/README.md)。
+重放另发一次 GET，从 0 号 `response.created` 起核对同一响应，保留传入的游标。
 原有续读仍只看可见事件，不会自动增加请求。
+
+[独立包 `04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) 和同版源码还核对已收终态的错误、截断详情及工具扩展字段。
+例如，同一响应先后给出 `max_output_tokens` 和 `content_filter` 时，重放会报冲突。
+外层诊断字段省略或为 `null` 都表示没有该项诊断。诊断对象内部的字段和值须一致。
+冲突时保留原响应、事件及检查点，核对来源。不能用第二次的错误更新业务状态，也不要自动重发请求或工具。
 
 下例中的 `reply` 是已经收到的终态。终态游标必须同时提供这份原结果。
 若通过 JSON 查到终态，也请传入。尚未收到终态且游标未结束时可省略 `observed`。

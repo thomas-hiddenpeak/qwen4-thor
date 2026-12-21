@@ -1649,6 +1649,38 @@ test('resume after a tool default conflict keeps the last confirmed position', a
   assert.deepEqual(reads, [undefined, 0]);
 });
 
+test('full replay binds the observed diagnostic', async () => {
+  const request = { input: 'Q', stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', store: true,
+    background: false, metadata: {}, output: [] };
+  const created = { type: 'response.created', sequence_number: 0, response: base };
+  const failure = { code: 'server_error', message: 'Execution stopped', type: 'provider_error' };
+  for (const [status, key, diagnostic, changed] of [
+    ['failed', 'error', failure, { ...failure, code: 'invalid_prompt' }],
+    ['failed', 'error', failure, { ...failure, type: 'other' }],
+    ['failed', 'error', failure, { ...failure, message: 'Other' }],
+    ['incomplete', 'incomplete_details', { reason: 'max_output_tokens' }, { reason: 'content_filter' }],
+    ['incomplete', 'incomplete_details', {}, { reason: null }],
+  ]) {
+    const frames = info => [created, { type: 'response.' + status, sequence_number: 1,
+      response: { ...base, status, [key]: info } }];
+    const cursor = new ResponseStreamCursor(base.id);
+    const observed = await readResponseTerminal(frames(diagnostic), { cursor, request });
+    const saved = structuredClone(observed);
+    const reads = [];
+    const client = { responses: { retrieve: async (id, query) => {
+      reads.push([id, query]);
+      return frames(reads.length === 1 ? changed : diagnostic);
+    } } };
+    const replay = () => replayStoredResponse(client, request, { cursor, observed });
+    await assert.rejects(replay(), /Replay differs/);
+    assert.deepEqual(reads, [[base.id, { stream: true }]]);
+    assert.deepEqual(await replay(), saved);
+    assert.deepEqual(observed, saved);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, true]);
+  }
+});
+
 test('full replay uses one GET and preserves the verified cursor', async () => {
   const body = { input: 'Q', stream: true };
   const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
