@@ -1628,9 +1628,9 @@ def _history_request(client, path, processed, order, limit, include, *, beta=Fal
     scoped = _single_request_client(client)
     if path.startswith('/responses/'):
         _check_response_headers(scoped)
-    reveal = 'message.input_image.image_url' in params.get('include', ())
+    selected = frozenset(params.get('include', ()))
     result = scoped.get(path, cast_to=object, options=options)
-    return result, seen, limit, reveal
+    return result, seen, limit, selected
 
 
 def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
@@ -1722,12 +1722,45 @@ def _history_media(part, mask, function_result):
     return _history_data(value, image)
 
 
-def _check_history_media(row, reveal):
+def _history_records(value):
+    return isinstance(value, list) and all(isinstance(entry, dict) for entry in value)
+
+
+def _check_history_projection(row, selected):
+    # Public pages null some fields but remove others. A selected field
+    # may have no stored value. Do not inspect arbitrary tool payloads.
+    kind = row['type']
+    if kind in ('file_search_call', 'web_search_call', 'code_interpreter_call'):
+        field = 'outputs' if kind == 'code_interpreter_call' else 'results'
+        if field == 'outputs' and field not in row:
+            raise ValueError('Missing history outputs')
+        value = row.get(field)
+        if value is not None and (kind + '.' + field not in selected or not _history_records(value)):
+            raise ValueError('Unexpected history projection')
+        if kind == 'web_search_call' and 'action' in row:
+            action = row['action']
+            if not isinstance(action, dict) or action.get('type') not in ('search', 'open_page', 'find_in_page'):
+                raise ValueError('Unexpected history action')
+            if 'sources' in action and ('web_search_call.action.sources' not in selected
+                                       or action['type'] != 'search' or not _history_records(action['sources'])):
+                raise ValueError('Unexpected history sources')
+    elif kind == 'reasoning':
+        value = row.get('encrypted_content')
+        if value is not None and ('reasoning.encrypted_content' not in selected or not isinstance(value, str)):
+            raise ValueError('Unexpected history reasoning')
+    elif kind == 'computer_call_output':
+        output = row.get('output')
+        if (not isinstance(output, dict) or output.get('type') != 'computer_screenshot'
+                or 'image_url' in output and ('computer_call_output.output.image_url' not in selected
+                                               or not isinstance(output['image_url'], str))):
+            raise ValueError('Unexpected history screenshot')
+
     # ProjectStoredItem masks message URLs only. Tool strings are opaque
     # even when the application stores JSON in them.
-    message = row['type'] == 'message'
-    if not message and row['type'] not in ('function_call_output', 'custom_tool_call_output'):
+    message = kind == 'message'
+    if not message and kind not in ('function_call_output', 'custom_tool_call_output'):
         return
+    mask = message and 'message.input_image.image_url' not in selected
     parts = row.get('content' if message else 'output')
     if isinstance(parts, str):
         return
@@ -1736,14 +1769,19 @@ def _check_history_media(row, reveal):
     for part in parts:
         if not isinstance(part, dict) or not isinstance(part.get('type'), str) or not part['type']:
             raise ValueError('Unexpected history part')
+        # Older public pages may omit logprobs. Current pages default to [].
+        if 'logprobs' in part and (not message or part['type'] != 'output_text'
+                                  or not _history_records(part['logprobs'])
+                                  or part['logprobs'] and 'message.output_text.logprobs' not in selected):
+            raise ValueError('Unexpected history logprobs')
         if part['type'] in ('input_image', 'input_file'):
-            if not _history_media(part, message and not reveal, row['type'] == 'function_call_output'):
+            if not _history_media(part, mask, kind == 'function_call_output'):
                 raise ValueError('Unexpected history media source')
         elif part.keys() & {'image_url', 'file_data', 'file_url', 'file_id'}:
             raise ValueError('Unexpected history media type')
 
 
-def _history_page(result, seen, limit, reveal):
+def _history_page(result, seen, limit, selected):
     page = _read_object(result)
     rows, more = page.get('data'), page.get('has_more')
     if (page.get('object') != 'list' or not isinstance(rows, list) or len(rows) > limit
@@ -1754,7 +1792,7 @@ def _history_page(result, seen, limit, reveal):
         if (not isinstance(key, str) or not _ITEM_ID.fullmatch(key)
                 or key in seen or not _batch_text(row.get('type'), 128) or not row['type']):
             raise ValueError('Unexpected history item')
-        _check_history_media(row, reveal)
+        _check_history_projection(row, selected)
         seen.add(key)
     if (page.get('first_id') != (rows[0]['id'] if rows else '')
             or page.get('last_id') != (rows[-1]['id'] if rows else '')):
@@ -1771,8 +1809,8 @@ def read_response_input_page(client, response_id: str, **options) -> dict:
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
     """Async single page. Reuse the last committed cursor after a lost reply."""
-    result, seen, limit, reveal = _input_page_request(client, response_id, **options)
-    return _history_page(await result, seen, limit, reveal)
+    result, seen, limit, selected = _input_page_request(client, response_id, **options)
+    return _history_page(await result, seen, limit, selected)
 
 
 def read_conversation_item_page(client, conversation_id: str, **options) -> dict:
@@ -1782,5 +1820,5 @@ def read_conversation_item_page(client, conversation_id: str, **options) -> dict
 
 async def read_conversation_item_page_async(client, conversation_id: str, **options) -> dict:
     """Read once and propagate a removed cursor without restarting at the first page."""
-    result, seen, limit, reveal = _conversation_page_request(client, conversation_id, **options)
-    return _history_page(await result, seen, limit, reveal)
+    result, seen, limit, selected = _conversation_page_request(client, conversation_id, **options)
+    return _history_page(await result, seen, limit, selected)
