@@ -1,18 +1,18 @@
-.........................................................................................
+...........................................................................................
 ----------------------------------------------------------------------
-Ran 89 tests in 1.439s
+Ran 91 tests in 1.472s
 
 OK
-✔ structured answer with a late error requires a single GET, beta=false (757.997669ms)
-✔ answer polling distinguishes an absent file from a null ID, beta=false (1173.073149ms)
-✔ offline release proof preserves the integer revision, beta=false (939.727488ms)
-✔ pending ID, typed answer, offline reopen, beta=false (2358.830449ms)
-✔ lost response, marked lookup, abort after first frame, beta=false (950.466081ms)
-✔ structured answer with a late error requires a single GET, beta=true (714.356603ms)
-✔ answer polling distinguishes an absent file from a null ID, beta=true (1170.345961ms)
-✔ offline release proof preserves the integer revision, beta=true (944.053828ms)
-✔ pending ID, typed answer, offline reopen, beta=true (2335.416267ms)
-✔ lost response, marked lookup, abort after first frame, beta=true (950.804127ms)
+✔ structured answer with a late error requires a single GET, beta=false (747.973147ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1176.472257ms)
+✔ offline release proof preserves the integer revision, beta=false (936.781222ms)
+✔ pending ID, typed answer, offline reopen, beta=false (2333.901562ms)
+✔ lost response, marked lookup, abort after first frame, beta=false (951.586195ms)
+✔ structured answer with a late error requires a single GET, beta=true (727.504146ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1179.572315ms)
+✔ offline release proof preserves the integer revision, beta=true (941.271827ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2328.434968ms)
+✔ lost response, marked lookup, abort after first frame, beta=true (949.556524ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -20,11 +20,11 @@ OK
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 12944.193122
+ℹ duration_ms 12924.100651
 
 Node SDK 6.34.0
-✔ offline release proof preserves the integer revision, beta=false (975.936684ms)
-✔ offline release proof preserves the integer revision, beta=true (942.434775ms)
+✔ offline release proof preserves the integer revision, beta=false (971.935289ms)
+✔ offline release proof preserves the integer revision, beta=true (939.172124ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -32,11 +32,11 @@ Node SDK 6.34.0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2578.952644
+ℹ duration_ms 2578.330155
 
 Node SDK 7.47.0
-✔ offline release proof preserves the integer revision, beta=false (964.352561ms)
-✔ offline release proof preserves the integer revision, beta=true (944.704351ms)
+✔ offline release proof preserves the integer revision, beta=false (956.180754ms)
+✔ offline release proof preserves the integer revision, beta=true (940.671146ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -44,4 +44,4 @@ Node SDK 7.47.0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2624.490043
+ℹ duration_ms 2600.285762

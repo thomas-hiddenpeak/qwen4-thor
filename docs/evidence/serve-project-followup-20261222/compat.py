@@ -12,6 +12,37 @@ from tools.examples.test_response_project_receipt import RecordedResponses, look
 OLD = '5a8410204b23dbec210aab9b59ffaaf799b5a75d8ee5b442c4fa417ab474e65a'
 
 
+def paired_changes(writer):
+    # Change two correlated values, but only in a single well-formed file.
+    api = RecordedResponses()
+    with tempfile.TemporaryDirectory(dir='.q4t-work') as tmp:
+        path = Path(tmp).resolve()/'operation'
+        opts = dict(api.options)
+        opts.pop('tenant')
+        first = writer.prepare(path,scope='thor',**opts)
+        api.call['metadata'] = first['body']['metadata']
+        request = dict(scope='thor',resource=api.call)
+        answer, proof, executed = writer.answer_request(path,**request)
+        assert executed and proof['publication_revision']==792
+        current = path/'result'
+        saved = lookup._load(current)
+        current.rename(path/'original')
+        saved['source']['publication_revision'] = 100
+        saved['answer']['body']['input'][0]['output'] = json.dumps(dict(publication_revision=100))
+        lookup._save(current,saved)
+        before = {p:p.read_bytes() for p in path.iterdir()}
+        try:
+            _, changed, again = lookup.answer_request(path,**request)
+            assert not again and changed['publication_revision']==100
+            outcome = 'undetected_legacy_conflict'
+        except lookup.ReleaseLookupError as error:
+            outcome = error.code
+        assert {p:p.read_bytes() for p in path.iterdir()} == before
+        (path/'original').replace(current)
+        assert lookup.answer_request(path,**request)==(answer,proof,False)
+        return outcome
+
+
 def exercise(writer, reader, finish):
     api = RecordedResponses()
     with tempfile.TemporaryDirectory(dir='.q4t-work') as tmp:
@@ -49,4 +80,5 @@ if __name__ == '__main__':
     cases = {direction+'/'+label:exercise(writer,reader,finished)
              for direction,writer,reader in [('upgrade',previous,lookup),('rollback',lookup,previous)]
              for label,finished in [('prepared',False),('answered',True)]}
-    print(json.dumps(dict(previous_sha256=OLD,cases=cases),indent=2))
+    print(json.dumps(dict(previous_sha256=OLD,cases=cases,
+                          same_file=dict(legacy=paired_changes(previous),current=paired_changes(lookup))),indent=2))

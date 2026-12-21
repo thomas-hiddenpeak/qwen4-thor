@@ -21,5 +21,9 @@
       "unchanged": true,
       "revision": 792
     }
+  },
+  "same_file": {
+    "legacy": "undetected_legacy_conflict",
+    "current": "lookup_invalid"
   }
 }

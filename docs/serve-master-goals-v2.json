@@ -38850,6 +38850,8 @@
           "rejected_before": 2,
           "rejected_after": 52,
           "manual_rollback_cases": 4,
+          "manual_result_proof_on_new_writes": true,
+          "legacy_paired_change_detected": false,
           "sdk_versions": 6,
           "unchanged_handoffs": 16,
           "automatic_version_controls": 4,

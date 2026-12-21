@@ -210,6 +210,9 @@ def _check_call_pin(root, intent, rid):
 def _checked_claim(root, intent):
     """Reconcile the first decision under the intent lock, before any I/O to the service."""
     end, result, claim = (root / name for name in ("call-end", "result", "claim"))
+    if os.path.lexists(root / "result-proof") and (
+            intent["version"] != 1 or not os.path.lexists(claim) or not os.path.lexists(result)):
+        raise UnresolvedRead("incomplete manual result publication")
     if not os.path.lexists(end):
         if os.path.lexists(claim):
             binding = _load(claim)
@@ -377,6 +380,13 @@ def _checked_result(root, intent, binding):
             or type(source["publication_revision"]) is not int or source["publication_revision"] <= 0):
         raise _invalid("invalid Responses release source")
     expected = dict(binding=binding, source=source, answer=_answer(intent, binding, source))
+    proof = root / "result-proof"
+    if intent["version"] == 1 and ("proof" in saved or os.path.lexists(proof)):
+        expected["proof"] = "result-proof"
+        if not os.path.lexists(proof):
+            raise UnresolvedRead("missing manual result proof")
+        if _load(proof) != dict(result=store.digest(saved)):
+            raise _invalid("unrelated manual result proof")
     if store.encode(saved) != store.encode(expected):
         raise _invalid("unrelated Responses tool result")
     return saved
@@ -387,6 +397,12 @@ def _commit_read(root, intent, binding):
     source = _read_revision(intent)
     saved = dict(binding=binding, answer=_answer(intent, binding, source), source=source)
     version = intent["version"]
+    if version == 1:
+        # The manual result holds both the revision and its tool output.
+        # Bind it separately before handing it out. The marker distinguishes
+        # loss of the second file from a pre-existing single-file result.
+        saved["proof"] = "result-proof"
+        _save(root / "result-proof", dict(result=store.digest(saved)))
     if version in ("responses-release-v2", *_RESPONSES_HISTORY):
         _AnswerEvents(root, saved["answer"], version).create()
     if version in _RESPONSES_HISTORY:

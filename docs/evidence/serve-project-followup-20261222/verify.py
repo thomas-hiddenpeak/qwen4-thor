@@ -35,7 +35,7 @@ if __name__ == '__main__':
     cases = {direction+'/'+label:dict(executed_on_handoff=label=='prepared',unchanged=True,revision=792)
              for direction in ('upgrade','rollback') for label in ('prepared','answered')}
     expected = dict(previous_sha256='5a8410204b23dbec210aab9b59ffaaf799b5a75d8ee5b442c4fa417ab474e65a',
-                    cases=cases)
+                    cases=cases, same_file=dict(legacy='undetected_legacy_conflict',current='lookup_invalid'))
     assert json.dumps(json.loads((HERE/'compat.json').read_bytes()),sort_keys=True)==json.dumps(expected,sort_keys=True)
     previous = HERE.parent/'serve-project-answer-pin-20261222'
     assert (HERE/'cross.json.gz').read_bytes()==(previous/'after.json.gz').read_bytes()
@@ -43,3 +43,4 @@ if __name__ == '__main__':
     assert json.loads((HERE/'device.json').read_bytes())==dict(
         arch='aarch64',model='NVIDIA Jetson AGX Thor Developer Kit')
     print('4 manual version controls, 16 automatic handoffs, 4 automatic version controls')
+    print('Same-file conflict detected on new writes, undetected for legacy single-file results')

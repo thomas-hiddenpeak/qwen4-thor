@@ -2263,6 +2263,50 @@ class ReleaseLookup(unittest.TestCase):
         self.assertEqual(self.dispatch(), (answer, proof, False))
         self.read.assert_called_once()
 
+    def test_manual_result_keeps_an_independent_digest_and_does_not_downgrade(self):
+        answer, source, _ = self.dispatch()
+        path, proof = self.root / "result", self.root / "result-proof"
+        saved = lookup._load(path)
+        path.rename(self.root / "saved")
+        saved["source"]["publication_revision"] = 100
+        saved["answer"]["body"]["input"][0]["output"] = json.dumps(dict(publication_revision=100))
+        for legacy in (False, True):
+            if legacy:
+                del saved["proof"]
+            lookup._save(path, saved)
+            for fn in (self.dispatch, lambda: lookup.original(self.root, scope=self.scope)):
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    fn()
+            path.unlink()
+        (self.root / "saved").replace(path)
+        proof.rename(self.root / "saved-proof")
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.dispatch()
+        (self.root / "saved-proof").replace(proof)
+        self.assertEqual(self.dispatch(), (answer, source, False))
+        self.read.assert_called_once()
+
+    def test_interrupted_manual_result_publication_is_never_another_read(self):
+        save = lookup._save
+
+        def crash(path, row):
+            if path.name == "result":
+                raise OSError("after binding the result")
+            save(path, row)
+
+        with patch.object(lookup, "_save", crash), self.assertRaises(OSError):
+            self.dispatch()
+        self.assertTrue((self.root / "result-proof").exists())
+        for claim in (True, False):
+            if not claim:
+                (self.root / "claim").rename(self.root / "old-claim")
+            files = {p: p.read_bytes() for p in self.root.iterdir()}
+            for fn in (self.dispatch, lambda: lookup.original(self.root, scope=self.scope)):
+                with self.assertRaises(lookup.UnresolvedRead):
+                    fn()
+            self.assertEqual(files, {p: p.read_bytes() for p in self.root.iterdir()})
+        self.read.assert_called_once()
+
     def test_manual_dispatch_checks_the_pinned_operation_before_read_and_reuse(self):
         pin = self.root / "call-id"
         foreign = dict(id="resp_other", operation=store.digest(self.first))
