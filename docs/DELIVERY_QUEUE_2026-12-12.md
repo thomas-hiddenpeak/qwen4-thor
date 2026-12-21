@@ -171,7 +171,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 使用[本版助手](evidence/serve-history-selectors-20261221/helpers.json)限制 Node 分页发送并[核验 Batch 和状态回包](evidence/serve-batch-wire-20261220/README.md)。
 [历史分页的八项选择](SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择)按本次请求核对，回退至 `adfc9570f` 后应用还需自行检查消息图片以外的字段。
 [检索与解释器成员](evidence/serve-history-tool-members-20261221/README.md)在交付整页前核对。退回 `83258fbdd` 时按原合同逐项核实后再保存进度。
-[动作、截图、工具声明及其他结构化成员](evidence/serve-history-structured-20261221/README.md)用同版完整源码读取。独立包 `1a9e223dc462` 同步共享搜索模式。回退到 `97ffd04adf30` 可继续按键查回，回退源码至 `93b4c9053` 需自行核对嵌套成员和搜索字段末尾的换行。
+[动作、截图、工具声明及其他结构化成员](evidence/serve-history-structured-20261221/README.md)用同版完整源码读取。独立包 `78007155ae59` 同步共享搜索模式。回退到 `97ffd04adf30` 需另核对域名。回退源码至 `93b4c9053` 还需自行核对嵌套成员和搜索字段末尾的换行。
 [历史分页中的媒体](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)已按消息和工具结果分别核对。回退至 `0833ab30e` 时，保存游标前由应用核对来源及屏蔽。
 [Files 分页](evidence/serve-files-page-identity-20261220/README.md)在首次 401 和不精确的创建时间处停止。源码 L1 已验。回退至 `e12e18ffa` 时 Node 使用普通密钥并复核原始时间。
 [已知 ID 的文件下载](evidence/serve-file-content-20261221/README.md)完成源码 L1。用同一客户、可信原始长度和摘要核对，按需限制返回字节。退回 `0ac320af3` 时由应用完成相同检查。

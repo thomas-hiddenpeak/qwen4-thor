@@ -4,11 +4,11 @@
     "write_client.mjs": "e30c92462164ee7f678501c5a5f675f29964bd6094991e321e32bb4f8525cad7"
   },
   "after": {
-    "write_client.py": "9ab51dbaacb02e037c025452eba8fe38eb2fe3eb39b9c156b6404bac40e6ba63",
-    "write_client.mjs": "c495e1530b8b3d197e4020fec7555b895572c6fc994e1cad382205776760d87d"
+    "write_client.py": "60caefb69b07bccc818471bd60228e066daea8227733349fdafe893be1c0311c",
+    "write_client.mjs": "213645400c7257fff447737959009b1a81ce20b09b0aacf4c0b914d2a34edf6b"
   },
   "schemas": {
-    "serve-application-v1.schema.json": "7382852d8f20c91a1e835a9f9d4975a4fedec60458c3928f84213233c85f360e",
-    "serve-openapi-bundle-v1.json": "399d37c7ba92cbc6a27d5d0e4f54d4ef22c0a73ee6478bfb2952b8d864083a30"
+    "serve-application-v1.schema.json": "570e0744c768d9bcf6d4ad0695aeb5e1d30129699fd0174e749d7404d6d2da3e",
+    "serve-openapi-bundle-v1.json": "c309933b5de9632e03df67b532b98f0ea80e8018582a69c3c909a0bb7445af4b"
   }
 }

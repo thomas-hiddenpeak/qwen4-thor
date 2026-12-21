@@ -11,6 +11,7 @@ ROOT = Path.cwd()
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from tools.ci import client_handoff as client
+from tools.serve_responses.web_contract import DOMAIN_PATTERN
 
 
 def lookups():
@@ -54,7 +55,10 @@ def collect(tree, target, old):
     for filename in readers:
         original = (target / "old" / filename).read_bytes()
         updated = (target / "new" / filename).read_bytes()
-        for pattern in (rb'^[A-Z]{2}', rb'^[^\\r\\n\\u0000]*', rb'^[^/:?#@%\\[\\]\\s]+'):
+        domain = rb'^[^/:?#@%\\[\\]\\s]+$'
+        assert original.count(domain) == 1
+        original = original.replace(domain, json.dumps(DOMAIN_PATTERN)[1:-1].encode())
+        for pattern in (rb'^[A-Z]{2}', rb'^[^\\r\\n\\u0000]*'):
             assert original.count(pattern+b"$") == 1
             original = original.replace(pattern+b"$", pattern+rb"(?![\\s\\S])")
         assert updated == original

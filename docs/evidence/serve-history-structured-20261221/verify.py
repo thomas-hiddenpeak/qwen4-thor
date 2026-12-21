@@ -274,6 +274,9 @@ def verify():
     parser.add_argument("--contracts", action="store_true")
     args = parser.parse_args()
     pins = json.loads((HERE / "helpers.json").read_bytes())
+    sys.path.insert(0, str(HERE))
+    import domain_check
+    domain_check.check(TAGS, pins, args.sdk, ROOT / "tools/serve_responses")
     previous = json.loads((HERE.parent / "serve-history-tool-members-20261221/helpers.json").read_bytes())
     initial = json.loads((HERE / "original-contract.json").read_bytes())
     assert initial["files"] == previous["schemas"] and previous["after"] == pins["before"]

@@ -67,7 +67,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [ChatKit 状态查询](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)和[会话防缓存](evidence/serve-chatkit-session-cache-20261220/README.md)已验源码。可选 nginx 前置需重新生成配置以免重复响应头。rev794 双包没有查询入口，取消回执丢失时保留未决操作。
 * [容器有效期](SDK_METHOD_COMPATIBILITY.md#容器与文件生命周期)按闲置整分钟计算。源码会提示当前上限，rev794 先由调用方校验。轮询详情会续期。用[源码助手](evidence/serve-container-observation-20261220/README.md)按列表核对 ID，未找到时保留未决操作。
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
-* [工具历史](SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择)用完整源码核对动作、截图、待确认项、调用方、工具声明和代理身份等成员。坏页保留上次进度。[独立包 `1a9e223dc462`](evidence/serve-history-structured-20261221/README.md)同步搜索字段的结尾规则。分页助手另取源码。
+* [工具历史](SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择)用完整源码核对动作、截图、待确认项、调用方、工具声明和代理身份等成员。坏页保留上次进度。[独立包 `78007155ae59`](evidence/serve-history-structured-20261221/README.md)同步搜索位置和域名规则。分页助手另取源码。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
 * [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。
 * [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)可由同步、异步 Python 和 Node 接手。[Chat 首轮流错误](evidence/serve-chat-lookup-errors-20261221/README.md)后可显式按原键只查。接手先核对生成身份和事件顺序，保留已收工具片段。[Responses 终态后断线](evidence/serve-project-terminal-loss-20261221/README.md)保留已核对的状态和输出。缺失输出或条目损坏时不写入历史。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处置，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。

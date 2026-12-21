@@ -7,8 +7,13 @@ in the readers because they also depend on the original request.
 import argparse
 import json
 from pathlib import Path
+import sys
 
 HOME = Path(__file__).resolve().parent
+if str(HOME.parents[1]) not in sys.path:
+    sys.path.insert(0, str(HOME.parents[1]))
+from tools.serve_responses.web_contract import DOMAIN_PATTERN
+
 SCHEMA = HOME.parents[1]/'docs/serve-application-v1.schema.json'
 START = 'BEGIN generated conversation shapes'
 END = 'END generated conversation shapes'
@@ -17,7 +22,7 @@ ITEM_READERS = ('write_client.py', 'write_client.mjs')
 PATTERNS = {r'^[A-Za-z0-9_-]{1,128}(?![\s\S])',
             r'^(?!\.{1,2}$)[^\\:/\x00-\x1f\x7f]+(?![\s\S])',
             r'^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*(?![\s\S])',
-            r'^[^/:?#@%\[\]\s]+(?![\s\S])', r'^[^\r\n\u0000]*(?![\s\S])',
+            DOMAIN_PATTERN, r'^[^\r\n\u0000]*(?![\s\S])',
             r'^[A-Z]{2}(?![\s\S])'}
 
 

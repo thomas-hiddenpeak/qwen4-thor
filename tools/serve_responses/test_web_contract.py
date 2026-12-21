@@ -32,6 +32,17 @@ def events(name):
 
 
 class WebContract(unittest.TestCase):
+    def test_domain_filters_match_the_native_ascii_host_limits(self):
+        longest = ('A' * 63 + '.') * 3 + 'b' * 61
+        valid = ('A-a', 'a.', 'EXAMPLE.org.', '127.0.0.1', 'b' * 63, longest, longest[:-1]+'.')
+        invalid = ('', '.', '.x', 'x..y', 'x..', 'x.-a', 'a-.x', 'x_a', 'x\\a',
+                   'x\u0085', 'x\ufeff', 'x\0', 'x\n', 'x:80', 'x/ab', 'ä', 'a'*64, longest+'.')
+        for name in valid + invalid:
+            for key in ('allowed_domains', 'blocked_domains'):
+                tool = dict(type='web_search', filters={key:[name]})
+                request = dict(model='cpu', input='q', tools=[tool])
+                self.assertEqual(bool(errors(request, 'response_create')), name in invalid, repr(name))
+
     def test_search_fields_cannot_end_in_a_line_feed(self):
         validators = [cls(chat_schema()) for cls in (Validator, Draft202012Validator)]
         for field, valid in [('country', 'CN'), ('city', '上海'), ('timezone', 'UTC'), ('region', 'east')]:

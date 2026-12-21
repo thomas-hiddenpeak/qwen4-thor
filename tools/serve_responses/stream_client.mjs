@@ -6983,7 +6983,7 @@ const conversationNodes = [
   {"const":"computer_use_preview"},  // 178
   {"type":"object","properties":{"display_height":3,"display_width":3,"environment":177,"type":178},"required":["display_height","display_width","environment","type"],"additionalProperties":false},  // 179
   {"type":"boolean"},  // 180
-  {"type":"string","minLength":1,"pattern":"^[^/:?#@%\\[\\]\\s]+(?![\\s\\S])"},  // 181
+  {"type":"string","minLength":1,"pattern":"^(?=[A-Za-z0-9.-]{1,253}(?![\\s\\S]))[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?(?![\\s\\S])"},  // 181
   {"type":"array","maxItems":100,"items":181},  // 182
   {"anyOf":[182,2]},  // 183
   {"type":"object","properties":{"allowed_domains":183,"blocked_domains":183},"required":[],"additionalProperties":false},  // 184

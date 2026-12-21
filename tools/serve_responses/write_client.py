@@ -2148,7 +2148,7 @@ _CONTENT_NODES = (
   {'const': 'computer_use_preview'},  # 203
   {'type': 'object', 'properties': {'display_height': 22, 'display_width': 22, 'environment': 202, 'type': 203}, 'required': ['display_height', 'display_width', 'environment', 'type'], 'additionalProperties': False},  # 204
   {'type': 'boolean'},  # 205
-  {'type': 'string', 'minLength': 1, 'pattern': '^[^/:?#@%\\[\\]\\s]+(?![\\s\\S])'},  # 206
+  {'type': 'string', 'minLength': 1, 'pattern': '^(?=[A-Za-z0-9.-]{1,253}(?![\\s\\S]))[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\\.?(?![\\s\\S])'},  # 206
   {'type': 'array', 'maxItems': 100, 'items': 206},  # 207
   {'anyOf': [207, 13]},  # 208
   {'type': 'object', 'properties': {'allowed_domains': 208, 'blocked_domains': 208}, 'required': [], 'additionalProperties': False},  # 209
