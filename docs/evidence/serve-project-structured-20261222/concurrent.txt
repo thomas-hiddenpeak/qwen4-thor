@@ -1,0 +1,4 @@
+AssertionError: ([32, 16, 32, 16], {'result': 'lookup_remote', 'methods': ['call', 'answer'], 'version': '2.8.1'})
+AssertionError: ([32, 16, 32, 16], {'result': 'lookup_remote', 'methods': ['call', 'answer'], 'version': '7.47.0'})
+AssertionError: ([32, 16, 32, 16], {'result': 'lookup_remote', 'methods': ['call', 'answer'], 'version': '7.47.0'})
+AssertionError: ([32, 16, 32, 16], {'result': 'lookup_remote', 'methods': ['call', 'answer'], 'version': '3.42.1'})

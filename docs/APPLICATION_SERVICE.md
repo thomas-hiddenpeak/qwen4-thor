@@ -881,7 +881,9 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 切换格式会在请求前停止。保持客户端和传输配置稳定。查询在每次发送和返回时核对身份。
 遇到地址或密钥变化时保留整个操作目录，按原身份核对。已收到并核验的完整回答不能用不同的查回结果替换。
 已有最终凭据可以离线核对，使用原身份和格式调用 `resume(capabilities=None)`。
-旧源码仅处理其支持的原有任务。回退前同时核对目录版本和回答格式。
+若升级后旧任务报 `unrelated stream event record`，保留原目录，用[能读取两种历史的完整源码](evidence/serve-project-structured-20261222/README.md)接续。
+两代 Chat 记录的目录版本相同，起始摘要不同。新版按原任务校验每一帧，保留原文件。
+仍有冲突时停下核对，不要删掉历史或重新执行工具。回退到 `0b4e659c7` 时，较早的 Chat 历史须保留新版读端。
 [发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
 若返回拒答字符串（含空串），同步示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
 旧版已经结案的凭据无法补证当时没有拒答。需要复查时请核实首份原始回答。
@@ -1079,15 +1081,17 @@ v4 缺少所需流记录时返回 `lookup_unresolved`。此时请核对原件和
 空数组和合法的未完成工具调用都不能授权读取。
 旧程序没保存的拒答无法自动补证，升级前先对照在途任务的首次响应。
 
-新操作使用 [`responses-release-v5`](evidence/serve-project-restore-ledger-20261222/README.md)。在收到通过校验的终态后，应用先同步私有的 `answer-history`。
-除回答 ID、状态和有序输出外，摘要还核对完成时间、业务与审核用量、审核结果、失败和未完成诊断。
-即使发行号和总用量一致，输入与输出用量对不上也会返回 `lookup_invalid`，不会写入 `final`。
+自动查询新建 [`responses-release-v6`](evidence/serve-project-structured-20261222/README.md) 目录。
+收到通过校验的终态后，应用先同步私有的 `answer-history`。历史摘要保留回答 ID、状态、有序输出和
+[v5 的时间、用量、审核与诊断](evidence/serve-project-restore-ledger-20261222/README.md)，另核对归属标识、
+工具声明、回答格式、采样、服务档位和缓存设置。即使发行号和总用量一致，只要原记录与查回的设置冲突，
+就返回 `lookup_invalid`，不写 `final`。核实原服务记录后以原身份调用 `resume`，只查原回答 ID。
 既有记录相符时，过程消息之后仍可追加独立的最终消息。
 
 保留 `answer-tip` 和可能出现的 `answer-tip.next`。同步已完成时重开可以接续提交。
 出现冲突、缺件或不完整写入错误时，保留整个操作目录，核实原服务记录，不删除文件重试。
-v4 及更早目录仍按原有证据接续，不能追补此前没有保存的账目。回退时为 v5 任务保留新版完整源码和相应 SDK。
-旧程序遇到 v5 目录会在发送请求前停止。
+旧目录按原版本接续。v5 尚未绑定上述额外设置，v4 及更早也没有保存账目摘要。升级不能补证。
+回退时为 v6 任务保留对应完整源码和 SDK。v4 和 v5 读端遇到新目录会在发送请求前停止。
 
 手动管理两轮请求时按以下步骤操作。
 

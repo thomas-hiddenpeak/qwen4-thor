@@ -1,0 +1,186 @@
+{
+  "writers": [
+    "6378cfb678ca754d4b7d749a974858c9033cdf105a72648aab5a8acac058f49c",
+    "6c101691972878c28d2c8cdb8d2460f434cbbb4d2786c86a9fc0eccd92bacc92"
+  ],
+  "responses": [
+    {
+      "writer": "responses-release-v4",
+      "completed": false,
+      "accepted": true,
+      "original_records_unchanged": true,
+      "sends": [
+        "answer-get"
+      ]
+    },
+    {
+      "writer": "responses-release-v4",
+      "completed": true,
+      "accepted": true,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v6",
+      "completed": false,
+      "accepted": false,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v6",
+      "completed": true,
+      "accepted": false,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v5",
+      "completed": false,
+      "accepted": true,
+      "original_records_unchanged": true,
+      "sends": [
+        "answer-get"
+      ]
+    },
+    {
+      "writer": "responses-release-v5",
+      "completed": true,
+      "accepted": true,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v6",
+      "completed": false,
+      "accepted": false,
+      "original_records_unchanged": true,
+      "sends": []
+    },
+    {
+      "writer": "responses-release-v6",
+      "completed": true,
+      "accepted": false,
+      "original_records_unchanged": true,
+      "sends": []
+    }
+  ],
+  "chat": {
+    "old-baseline": [
+      {
+        "done": false,
+        "structured": false,
+        "sends": [],
+        "result": "unrelated stream event record"
+      },
+      {
+        "done": false,
+        "structured": true,
+        "sends": [],
+        "result": "unrelated stream event record"
+      },
+      {
+        "done": true,
+        "structured": false,
+        "sends": [],
+        "result": "unrelated stream event record"
+      },
+      {
+        "done": true,
+        "structured": true,
+        "sends": [],
+        "result": "unrelated stream event record"
+      }
+    ],
+    "old-new": [
+      {
+        "done": false,
+        "structured": false,
+        "sends": [
+          "answer-lookup"
+        ],
+        "result": "ok"
+      },
+      {
+        "done": false,
+        "structured": true,
+        "sends": [
+          "answer-lookup"
+        ],
+        "result": "ok"
+      },
+      {
+        "done": true,
+        "structured": false,
+        "sends": [],
+        "result": "ok"
+      },
+      {
+        "done": true,
+        "structured": true,
+        "sends": [],
+        "result": "ok"
+      }
+    ],
+    "baseline-new": [
+      {
+        "done": false,
+        "structured": false,
+        "sends": [
+          "answer-lookup"
+        ],
+        "result": "ok"
+      },
+      {
+        "done": false,
+        "structured": true,
+        "sends": [
+          "answer-lookup"
+        ],
+        "result": "ok"
+      },
+      {
+        "done": true,
+        "structured": false,
+        "sends": [],
+        "result": "ok"
+      },
+      {
+        "done": true,
+        "structured": true,
+        "sends": [],
+        "result": "ok"
+      }
+    ],
+    "new-baseline": [
+      {
+        "done": false,
+        "structured": false,
+        "sends": [
+          "answer-lookup"
+        ],
+        "result": "ok"
+      },
+      {
+        "done": false,
+        "structured": true,
+        "sends": [
+          "answer-lookup"
+        ],
+        "result": "ok"
+      },
+      {
+        "done": true,
+        "structured": false,
+        "sends": [],
+        "result": "ok"
+      },
+      {
+        "done": true,
+        "structured": true,
+        "sends": [],
+        "result": "ok"
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对结构化回答和工具结果交接 | A07、A12、Q01。对照 Python 与 Node 在工具回填后读取 JSON、完整流和续流时交出的结果，核对拒答或中断不得交出可执行结果。复用原始 SDK 和工具回执。回退时保留原始终态与已确认游标 | L1，约 25 至 45 分钟。涉及持久状态或模型的改动另走 L2 |
+| 核对 MCP 审批中断后的交接 | A07、A11、A12。用存档提案和执行回执对照 Python、Node 的普通与 beta 查询。已处理、被拒或尚未确认的调用不得因重放而再次交付执行。保留合法待审批项。回退时保存原决定、凭据和游标 | L1，约 25 至 45 分钟。若涉及服务状态另走 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -160,8 +160,10 @@
 Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/README.md)按原目录重开。[终态后断开](evidence/serve-project-terminal-loss-20261221/README.md)仍保留已核对的回答约束。旧版在途操作先对照原始响应。
 退回 `5472bae3e` 时另行核对嵌套诊断，保留原键及已确认的回答 ID。
 可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。
-Chat 的 v4 目录和 Responses 的 v5 目录均检查[事件文件是否被截短](evidence/serve-project-event-tail-20261220/README.md)。
-[Responses 新任务](evidence/serve-project-restore-ledger-20261222/README.md)重开还核对完成时间、用量与诊断。旧目录按原版本接续，回退至 `0e67094a0` 时为已有 v5 任务保留新版完整源码。
+Chat 的 v4 目录和 Responses 的 v4 及更新目录均检查[事件文件是否被截短](evidence/serve-project-event-tail-20261220/README.md)。
+[Responses v5](evidence/serve-project-restore-ledger-20261222/README.md)重开还核对完成时间、用量与诊断。
+[新建 v6 任务](evidence/serve-project-structured-20261222/README.md)另核对归属和推理设置。旧目录按原版本接续。
+回退到 `0b4e659c7` 时为 v6 任务和早期 Chat 回答历史保留新版完整源码。独立包不含操作目录实现。
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
