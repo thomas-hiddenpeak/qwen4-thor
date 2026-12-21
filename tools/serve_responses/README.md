@@ -1080,6 +1080,15 @@ request. Use `items: []` only after verifying an empty prefix. An incomplete
 or later page cannot prove the original state. The reader binds the supplied
 history to the cursor and applies it before visible input updates.
 
+Keep the numeric values returned by the
+[page readers](../../docs/evidence/serve-sdk-history-numbers-20261222/README.md).
+Python accepts their `Decimal` values in local history. Converting them to
+strings changes the JSON type and converting them to floats can lose digits.
+Node rejects a structured MCP error on the page when its numbers would
+change in the SDK. Preserve the raw record for reconciliation. Ordinary
+Node numbers retain their usual precision limits. The page helpers ship
+with the source tree separately from the streaming archive.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,

@@ -2225,6 +2225,37 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         options = dict(self.auth, response_id='resp_a')
         return ResponseStreamCursor.from_checkpoint(token, **{**options, **changes})
 
+    def test_page_numbers_bind_exactly_on_resume(self):
+        request = dict(input='read', conversation='conv_a', stream=True)
+        opening = dict(self.created, response=dict(id='resp_a', conversation=dict(id='conv_a')))
+        score = dict(logprob=Decimal('-0.250000000000000000000000000001'))
+        message = dict(type='message', role='assistant', id='m',
+                       content=[dict(type='output_text', text='x', logprobs=[score])])
+        history = dict(inherited=dict(conversation='conv_a', items=[message]))
+
+        def checkpoint():
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([opening], request=request, cursor=cursor, tool_history=history)
+            return cursor.checkpoint(**self.auth)
+
+        original = score['logprob']
+        token = checkpoint()
+        self.assertIs(score['logprob'], original)
+        saved = self.restore(token)
+        for value in (float(original), str(original), False, None, Decimal('-0.250000000000000000000000000002'),
+                      Decimal('NaN'), Decimal('-Infinity')):
+            score['logprob'] = value
+            with self.subTest(value=value), self.assertRaises(ResponseStreamProtocolError):
+                resume_stored_response(None, request, cursor=saved, tool_history=history)
+            self.assertEqual(saved.checkpoint(**self.auth), token)
+        score['logprob'] = original
+        self.assertEqual(checkpoint(), token)
+        score['logprob'] = -0.25
+        compatible = checkpoint()
+        score['logprob'] = Decimal('-0.250')
+        self.assertEqual(checkpoint(), compatible)
+
     def test_signed_agent_settings_precede_lookup(self):
         settings = dict(enabled=True, max_concurrent_subagents=2)
         request = dict(input='delegate', multi_agent=settings)
@@ -6194,6 +6225,36 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
             read_response_terminal(events(), request=self.request, cursor=cursor)
         self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+
+    def test_numeric_page_directory_and_mcp_error(self):
+        listing = self.proposals()[0]['output'][0]
+        listing['tools'][0]['input_schema']['multipleOf'] = Decimal('0.125')
+        error = dict(type='mcp_tool_execution_error', content=dict(code='busy', retry=0.5))
+        call = dict(self.call, status='failed', output=None, error=error)
+        saved = deepcopy(call)
+        saved['error']['content']['retry'] = Decimal('0.50')
+        history = dict(inherited=dict(previous_response_id='p', items=[listing, saved]))
+        resource = dict(self.response, previous_response_id='p', output=[call])
+        options = dict(request=dict(self.request, previous_response_id='p'), tool_history=history)
+        self.assertIs(read_response_resource(resource, **options), resource)
+        saved['error']['content']['retry'] = Decimal('0.50000000000000001')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+            read_response_resource(resource, **options)
+        saved['error'] = json.dumps(error).replace('0.5', '0.50000000000000001')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+            read_response_resource(resource, **options)
+        error['content']['retry'] = 1.0
+        saved['error'] = dict(error, content=dict(code='busy', retry=1))
+        self.assertIs(read_response_resource(resource, **options), resource)
+        saved['error']['content']['retry'] = True
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+            read_response_resource(resource, **options)
+
+    def test_mcp_wire_error_before_sdk_rounding(self):
+        for token in ('0.50000000000000001', '1e-400', '1e500'):
+            raw = b'data: {"item":{"type":"mcp_call","error":{"content":[%s]}}}' % token.encode()
+            with self.subTest(token=token), self.assertRaises(ResponseStreamProtocolError):
+                _check_event_record(raw, 'r')
 
     def test_approval_reuses_known_terminal_without_replacing_the_call(self):
         decision = dict(self.decision, id='old', request_id='a', reason='first')

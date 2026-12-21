@@ -1918,10 +1918,13 @@ function mcpReceipt(item, id, decision, history = false) {
   const { status, output = null } = item;
   let error = item.error ?? null;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid MCP receipt', id); };
-  function parsed(text) {
+  function parsed(text, result = false) {
     // Check duplicate keys and bounds before comparing to SDK-decoded fields.
     if (!shortText(text, 4 << 20)) invalid();
-    jsonObject(text, id, 'MCP receipt', false);
+    const exact = jsonObject(text, id, 'MCP receipt');
+    // Only content is compared with the decoded error. The complete
+    // original output, including opaque metadata, remains bound as text.
+    inspectWireNumbers(result ? exact.content : exact, invalid);
     return JSON.parse(text);
   }
   function digest(value) {
@@ -1956,7 +1959,7 @@ function mcpReceipt(item, id, decision, history = false) {
         denied = ['mcp_approval_denied', 'denied'].includes(error.content.code);
       } else {
         // A known tool-reported failure preserves the native result as well.
-        const native = parsed(output);
+        const native = parsed(output, true);
         if (native.isError !== true || !Array.isArray(error.content) || error.content.length > 256 ||
             !isDeepStrictEqual(native.content, error.content) ||
             ['structuredContent', '_meta'].some(k => Object.hasOwn(native, k) && !object(native[k]))) invalid();
@@ -6283,11 +6286,10 @@ function nativeDouble(n, invalid) {
   return new DecimalToken(digits + 'e' + (-k), invalid);
 }
 
-function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) {
-  // Check declarations, search arguments and attributes before the SDK
-  // rounds them. Scores, logprobs and result strings keep their own rules.
+const decimalValue = value => Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
+
+function inspectWireNumbers(root, invalid, lossy) {
   let numbers = false;
-  const decimalValue = value => Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
   function inspect(value) {
     if (value instanceof DecimalToken) {
       const number = decimalValue(value);
@@ -6299,6 +6301,17 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
       for (const child of Object.values(value)) inspect(child);
     }
   }
+  inspect(root);
+  return numbers;
+}
+
+function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) {
+  // Check declarations, search arguments, attributes and MCP errors before
+  // SDK conversion. Scores, logprobs and result strings keep their own rules.
+  let numbers = false;
+  function inspect(value) {
+    if (inspectWireNumbers(value, invalid, lossy)) numbers = true;
+  }
   function field(row, key) {
     // A client search can take a scalar root. Its loss is recorded against
     // the parent, possibly alongside unrelated fields such as scores.
@@ -6307,6 +6320,7 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
   }
   function declaration(row) {
     if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
+    if (row?.type === 'mcp_call') field(row, 'error');
     if (row?.type === 'tool_search_call') field(row, 'arguments');
     if (writeReceipt && row?.type === 'computer_call') {
       // Check both scalar coordinates and nested drag paths before matching.
