@@ -230,6 +230,57 @@ test('ChatKit read requires the original grant and an advertised status endpoint
   }
 });
 
+test('input pages capture the committed prefix before awaiting a reply', async () => {
+  const processedIds = ['item_B','item_A'];
+  let count = 0;
+  const {client} = fixture({get(path, opts) {
+    count++;
+    assert.equal(path, '/responses/resp_x/input_items');
+    assert.deepEqual(opts.query,{order:'asc',limit:20,after:'item_A'});
+    processedIds.length = 0;
+    const item = {type:'message',id:'item_B',role:'user',content:[]};
+    return {asResponse:async () => Response.json({object:'list',data:[item],first_id:'item_B',
+      last_id:'item_B',has_more:false})};
+  }});
+  await assert.rejects(readResponseInputPage(client,'resp_x',{order:'asc',processedIds}), /history/);
+  assert.equal(count,1);
+});
+
+test('input pages require one valid bounded progress list', async () => {
+  const item = {type:'message',id:'item_B',role:'user',content:[]};
+  const page = {object:'list',data:[item],first_id:'item_B',last_id:'item_B',has_more:false};
+  let payload = page;
+  const queries = [];
+  const {client} = fixture({get(path, opts) {
+    queries.push(opts.query);
+    return {asResponse:async () => Response.json(payload)};
+  }});
+  const prior = Object.freeze(Array.from({length:4096},(_,i) => 'p'+i));
+  const read = options => readResponseInputPage(client,'resp_x',options);
+  for (const processedIds of [null,'a',{},[1],['a','a'],['a',''],['a','b\n'],Array(2),[...prior,'x']])
+    await assert.rejects(read({processedIds}),TypeError);
+  const empty = [];
+  empty[empty.length - 1] = 'a';
+  for (const processedIds of [[],empty,['a','b']])
+    await assert.rejects(read({processedIds,after:'a'}),TypeError);
+  assert.equal(queries.length,0);
+  let reads = 0;
+  const prefix = ['a'];
+  Object.defineProperty(prefix,0,{get() { return ++reads === 1 ? 'a' : 'b'; }});
+  assert.deepEqual(await read({processedIds:prefix,after:'a'}),page);
+  assert.equal(queries.at(-1).after,'a');
+  assert.equal(reads,1);
+  assert.deepEqual(await read({processedIds:[],after:null}),page);
+  assert.ok(!Object.hasOwn(queries.at(-1),'after'));
+  assert.deepEqual(await read({processedIds:prior.slice(0,-1),after:prior.at(-2)}),page);
+  await assert.rejects(read({processedIds:prior}),/limit/);
+  payload = {...page,has_more:true};
+  await assert.rejects(read({processedIds:prior.slice(0,-1)}),/limit/);
+  payload = {...page,data:[],first_id:'',last_id:''};
+  assert.deepEqual((await read({processedIds:prior})).data,[]);
+  assert.equal(queries.length,6);
+});
+
 test('input pages keep the original selector and explicit cursor', async () => {
   const page = {object:'list', data:[{type:'message', id:'item_B', role:'user',
     content:[{type:'input_text',text:'hello'}]}], first_id:'item_B',

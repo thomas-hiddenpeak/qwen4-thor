@@ -1642,18 +1642,25 @@ async def read_container_visibility_async(client, container_id: str, *, max_page
 _ITEM_ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
 
 
-def _history_request(client, path, processed, order, limit, include, *, beta=False, multi_agent=False):
+def _history_request(client, path, processed, order, limit, include, *, beta=False, multi_agent=False,
+                     expected_after=None):
     if (order not in ('asc', 'desc') or not _batch_count(limit, 100) or not limit
             or type(beta) is not bool or type(multi_agent) is not bool
             or not isinstance(include, (list, tuple)) or not all(_batch_text(k, 128) and k for k in include)):
         raise ValueError('Invalid history page options')
-    if (not isinstance(processed, (list, tuple)) or len(processed) > 4096
-            or not all(isinstance(k, str) and _ITEM_ID.fullmatch(k) for k in processed)):
+    if not isinstance(processed, (list, tuple)) or len(processed) > 4096:
         raise ValueError('Invalid history progress')
-    seen = set(processed)
-    if len(seen) != len(processed):
-        raise ValueError('Repeated history progress')
-    after = processed[-1] if processed else None
+    seen = set()
+    after = None
+    for key in processed:
+        if len(seen) == 4096 or not isinstance(key, str) or not _ITEM_ID.fullmatch(key):
+            raise ValueError('Invalid history progress')
+        if key in seen:
+            raise ValueError('Repeated history progress')
+        seen.add(key)
+        after = key
+    if expected_after is not None and (not isinstance(expected_after, str) or expected_after != after):
+        raise ValueError('Conflicting response input progress')
     # A single query source preserves beta on SDKs that replace embedded
     # parameters. Keep selection validation on the server.
     params = dict(limit=limit, order=order)
@@ -1681,13 +1688,18 @@ def _history_get(client, path, params, include, multi_agent=False):
     return result, selected
 
 
-def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
-                        include=(), beta=False, multi_agent=False):
+_CURSOR_ONLY = object()
+
+
+def _input_page_request(client, response_id, *, after=None, processed_ids=_CURSOR_ONLY,
+                        order='desc', limit=20, include=(), beta=False, multi_agent=False):
     if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
         raise ValueError('Invalid response ID')
+    if processed_ids is _CURSOR_ONLY:
+        processed_ids = () if after is None else (after,)
     return _history_request(client, '/responses/'+response_id+'/input_items',
-                            () if after is None else (after,), order, limit, include,
-                            beta=beta, multi_agent=multi_agent)
+                            processed_ids, order, limit, include,
+                            beta=beta, multi_agent=multi_agent, expected_after=after)
 
 
 def _conversation_items_path(conversation_id):
@@ -1885,12 +1897,12 @@ def _history_page(result, seen, limit, selected, profiles):
 
 
 def read_response_input_page(client, response_id: str, **options) -> dict:
-    """Read a single native input page. Save last_id only after processing the page."""
+    """Read once. Pass processed_ids in reading order to reject earlier items across pages."""
     return _history_page(*_input_page_request(client, response_id, **options))
 
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
-    """Async single page. Reuse the last committed cursor after a lost reply."""
+    """Async single page. Reuse the last committed processed_ids or after on explicit retry."""
     result, *context = _input_page_request(client, response_id, **options)
     return _history_page(await result, *context)
 

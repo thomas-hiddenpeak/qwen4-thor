@@ -40316,6 +40316,22 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_input_page_progress": {
+          "level": 1,
+          "issue": 1203,
+          "source_base": "78df3822e4cd6bf6a2261d42e3043d432f4862c5",
+          "evidence": "evidence/serve-response-input-progress-20261221/README.md",
+          "receipt": "evidence/serve-response-input-progress-20261221/change-validation.json",
+          "helpers": "evidence/serve-response-input-progress-20261221/helpers.json",
+          "delivery": "full_source",
+          "offline_reads_per_revision": 1296,
+          "local_rejections_no_get": 576,
+          "prior_id_rejections": 432,
+          "lost_replies_per_revision": 144,
+          "cursor_only_accepts_prior_id": 144,
+          "legacy_observations_unchanged": 504,
+          "whole_task_complete": false
+        },
         "sdk_input_page_recovery": {
           "level": 1,
           "issue": 1041,

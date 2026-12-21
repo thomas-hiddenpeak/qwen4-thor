@@ -1280,14 +1280,14 @@ export async function readContainerVisibility(client, containerId, {maxPages = 1
 
 const inputId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
-/** Read one native input page. Commit last_id only after processing the page. */
+/** Pass processedIds in reading order to check earlier pages on the same response. */
 export async function readResponseInputPage(client, responseId, options = {}) {
-  const {after = null, order = 'desc', limit = 20, include = [], beta = false,
-    multiAgent = false, signal, ...extra} = options;
+  const {after = null, processedIds = after === null ? [] : [after],
+    order = 'desc', limit = 20, include = [], beta = false, multiAgent = false, signal, ...extra} = options;
   if (Object.keys(extra).length || !inputId(responseId) || !/^resp_.+/.test(responseId))
     throw new TypeError('Invalid response input page options');
-  return historyPage(client, '/responses/'+responseId+'/input_items', after === null ? [] : [after],
-    {order, limit, include, beta, multiAgent, signal});
+  return historyPage(client, '/responses/'+responseId+'/input_items', processedIds,
+    {order, limit, include, beta, multiAgent, signal, expectedAfter:after});
 }
 
 // BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
@@ -1987,16 +1987,27 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   return [decodeResponseObject(await responseText(wire),new Set(),null,rounded), selected, rounded];
 }
 
-async function historyPage(client, path, processed, {order, limit, include, beta, multiAgent, signal}) {
+async function historyPage(client, path, processed,
+                           {order, limit, include, beta, multiAgent, signal, expectedAfter = null}) {
   if (!['asc', 'desc'].includes(order) || !count(limit, 100) || !limit ||
       typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
       !Array.isArray(include) || ![...include].every(k => text(k, 128) && k))
     throw new TypeError('Invalid history page options');
-  if (!Array.isArray(processed) || processed.length > 4096 || ![...processed].every(inputId))
-    throw new TypeError('Invalid history progress');
-  const seen = new Set(processed);
-  if (seen.size !== processed.length) throw new TypeError('Repeated history progress');
-  const after = processed.length ? processed[processed.length - 1] : null;
+  const length = Array.isArray(processed) ? processed.length : null;
+  if (!count(length,4096)) throw new TypeError('Invalid history progress');
+  const seen = new Set();
+  let after = null;
+  // Read each entry once. An empty array has no cursor, even if it owns a "-1" key.
+  for (let i = 0; i < length; ++i) {
+    if (!Object.hasOwn(processed,i)) throw new TypeError('Invalid history progress');
+    const id = processed[i];
+    if (!inputId(id)) throw new TypeError('Invalid history progress');
+    if (seen.has(id)) throw new TypeError('Repeated history progress');
+    seen.add(id);
+    after = id;
+  }
+  if (expectedAfter !== null && expectedAfter !== after)
+    throw new TypeError('Conflicting response input progress');
   const query = {limit, order};
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;

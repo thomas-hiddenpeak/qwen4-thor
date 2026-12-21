@@ -148,7 +148,14 @@ Check nested arguments and original tool receipts before acting. A successful
 lookup cannot establish the outcome of a write with a missing receipt.
 
 For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择),
-use the [source helpers](../../docs/evidence/serve-history-structured-20261221/helpers.json).
+use the [source helpers](../../docs/evidence/serve-response-input-progress-20261221/helpers.json).
+Pass all committed IDs in reading order as `processed_ids` or `processedIds`.
+Keep a separate list per response, tenant and set of read options. The
+helper sends only the last ID as `after` and rejects earlier IDs in a new
+page. If you supply a non-null `after` as well, it must match that ID.
+Passing only `after` retains the original single-cursor check.
+Commit a page only after processing all its items. Keep the same progress
+on errors. [Cross-page examples](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)
 Check [the page contract](../../docs/SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查) before saving progress.
 A malformed entry rejects the entire page. Send the original multi-agent
 option independently of beta. Custom calls and results have a status on

@@ -263,6 +263,42 @@ class InputPages(unittest.IsolatedAsyncioTestCase):
                     content=[dict(type='input_text', text='hello')])], first_id='item_B',
                 last_id='item_B', has_more=False)
 
+    async def test_input_progress_is_captured_before_await_and_never_sent(self):
+        ids = ['item_B', 'item_A']
+        async def get(path, **kwargs):
+            self.assertEqual(path, '/responses/resp_x/input_items')
+            self.assertEqual(kwargs['options']['params'], dict(order='asc', limit=20, after='item_A'))
+            ids.clear()
+            return response(self.page)
+        call = AsyncMock(side_effect=get)
+        with self.assertRaisesRegex(ValueError, 'history'):
+            await read_response_input_page_async(client(get=call)[0], 'resp_x', order='asc', processed_ids=ids)
+        call.assert_awaited_once()
+
+    def test_input_progress_must_describe_one_bounded_prefix(self):
+        get = Mock(return_value=response(self.page))
+        api = client(get=get)[0]
+        prior = tuple(f'p{i}' for i in range(4096))
+        for progress in (None, 'a', {}, [1], ['a', 'a'], ['a', ''], ['a', 'b\n'], prior + ('x',)):
+            with self.assertRaises(ValueError):
+                read_response_input_page(api, 'resp_x', processed_ids=progress)
+        for progress in ((), ('a', 'b')):
+            with self.assertRaises(ValueError):
+                read_response_input_page(api, 'resp_x', processed_ids=progress, after='a')
+        get.assert_not_called()
+        self.assertEqual(read_response_input_page(api, 'resp_x', processed_ids=(), after=None), self.page)
+        self.assertNotIn('after', get.call_args.kwargs['options']['params'])
+        self.assertEqual(read_response_input_page(api, 'resp_x', processed_ids=prior[:-1],
+                                                  after=prior[-2]), self.page)
+        with self.assertRaisesRegex(ValueError, 'limit'):
+            read_response_input_page(api, 'resp_x', processed_ids=prior)
+        get.return_value = response(dict(self.page, has_more=True))
+        with self.assertRaisesRegex(ValueError, 'limit'):
+            read_response_input_page(api, 'resp_x', processed_ids=prior[:-1])
+        get.return_value = response(dict(self.page, data=[], first_id='', last_id=''))
+        self.assertFalse(read_response_input_page(api, 'resp_x', processed_ids=prior)['data'])
+        self.assertEqual(get.call_count, 5)
+
     async def test_single_explicit_page(self):
         get = AsyncMock(return_value=response(self.page))
         base = client(get=get)[0]
