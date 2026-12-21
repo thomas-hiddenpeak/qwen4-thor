@@ -1708,6 +1708,10 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 两者都从 `tools.serve_protocol.check_contract` 导入。用原始请求校验，保留字段的省略与空值。
 两种模式都检查内联声明和已知历史。多代理请求另外选择 `responses_multi_agent=v1`。
 
+[程序工具与混合列表](evidence/serve-program-tool-choice-20261221/README.md)中的 `programmatic_tool_calling` 和 `code_interpreter` 必须先声明。按类型选择时只传 `type`。解释器的 `container` 放在声明上，可以引用 `cntr_` 开头的有效容器 ID 或指定自动创建。只允许 `programmatic` 调用的工具不能直接选，也不能列入直接调用的允许列表。
+
+`function` 和 `custom` 的选择只传 `type` 和 `name`，说明、参数等放在声明上。避免重复选择。同名函数与程序工具按类型分别选择。MCP 目录中的名称要按 MCP 工具选择，不能当作已声明的函数。预检会应用已提供的 `additional_tools` 更新。只给父响应 ID 时仍需服务核对继承的工具。
+
 [选择搜索工具](evidence/serve-search-tool-choice-20261221/README.md)时，创建与计数可使用同样的 `tools` 和 `tool_choice`。选择 `web_search` 匹配普通版及 `web_search_2025_08_26`。选择 `web_search_preview` 匹配预览版及 `web_search_preview_2025_03_11`。普通和预览不能互代。`file_search` 只匹配文件搜索。声明多个来源时，每类只选一次，选择会展开到这一类的所有声明。不要把内部生成的名字当作公开函数。
 
 下面的片段可把搜索限制在普通网页工具。用固定 SDK 时可用这一列表形式。显式按类型选择也适用于 q4t 原始请求。
