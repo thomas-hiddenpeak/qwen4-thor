@@ -1084,6 +1084,12 @@ Keep the numeric values returned by the
 [page readers](../../docs/evidence/serve-sdk-history-numbers-20261222/README.md).
 Python accepts their `Decimal` values in local history. Converting them to
 strings changes the JSON type and converting them to floats can lose digits.
+For functions in `additional_tools` and `tool_search_output`, an omitted or
+null `strict` can still make every property required. Check the effective
+schema before dispatch and the result schema before submitting output.
+The Node page reader stops if a numeric constraint would be rounded. Keep
+the original page and cursor and verify the declaration at its original
+[precision](../../docs/evidence/serve-history-declarations-20261222/README.md).
 Node rejects a structured MCP error or tool listing on the page when its
 numbers would change in the SDK. Preserve the raw record for reconciliation. Ordinary
 Node numbers retain their usual precision limits. The page helpers ship

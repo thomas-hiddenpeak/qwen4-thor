@@ -1116,8 +1116,10 @@ function decodeResponseObject(text, exactFields, checkNumber, rounded, lossy) {
       if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
       // Revivers visit children first. Mark only their enclosing objects
       // so a rounded score outside an MCP receipt cannot invalidate the page.
-      if (lossy && (lossy.has(value) || (typeof value === 'number' && !exactHistoryNumber(value, context?.source))))
-        lossy.add(this);
+      if (lossy && (lossy.has(value) || (typeof value === 'number' && !exactHistoryNumber(value, context?.source)))) {
+        if (!lossy.has(this)) lossy.set(this, new Set());
+        lossy.get(this).add(key);
+      }
       // Only typed content below will inspect these containers. Opaque tool
       // arguments may have properties with the same names.
       if (rounded && Number.isSafeInteger(value) && !exactInteger(context?.source)) {
@@ -2065,6 +2067,33 @@ function checkHistoryProjection(row, selected, conversation, rounded) {
   }
 }
 
+// Only follow schema locations. Application data and annotations can have
+// the same key names without affecting a function's validation contract.
+const numericConstraints = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
+  'multipleOf', 'minItems', 'maxItems', 'minLength', 'maxLength', 'const', 'enum']);
+
+function checkHistoryFunctionNumbers(tools, lossy) {
+  if (!Array.isArray(tools) || !lossy.has(tools)) return;
+  const pending = [];
+  for (const group of tools) {
+    const children = group?.type === 'namespace' && Array.isArray(group.tools) ? group.tools : [group];
+    for (const tool of children) {
+      if (tool?.type === 'function') pending.push(tool.parameters, tool.output_schema);
+    }
+  }
+  while (pending.length) {
+    const node = pending.pop();
+    for (const key of lossy.get(node) ?? []) {
+      if (numericConstraints.has(key)) throw new TypeError('Inexact function history constraint');
+      const child = node[key];
+      if (key === 'items' || key === 'additionalProperties') pending.push(child);
+      if (['properties', '$defs', 'anyOf', 'oneOf', 'allOf'].includes(key) && lossy.has(child)) {
+        for (const name of lossy.get(child)) pending.push(child[name]);
+      }
+    }
+  }
+}
+
 async function historyGet(client, path, query, include, signal, multiAgent = false) {
   if (include.length) query.include = [...include];
   const selected = new Set(query.include);
@@ -2076,10 +2105,12 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   }).asResponse();
   // Item bodies can include arbitrary tool data. Do not apply the receipt
   // timestamp policy to an unrelated field with the same name.
-  const rounded = new WeakMap(), lossy = new WeakSet();
+  const rounded = new WeakMap(), lossy = new WeakMap();
   const body = decodeResponseObject(await responseText(wire), new Set(), null, rounded, lossy);
   const items = body.object === 'list' && Array.isArray(body.data) ? body.data : [body];
   for (const item of items) {
+    if (item?.type === 'additional_tools' || item?.type === 'tool_search_output')
+      checkHistoryFunctionNumbers(item.tools, lossy);
     if (item?.type === 'mcp_call' && lossy.has(item.error))
       throw new TypeError('Inexact MCP history error');
     if (item?.type === 'mcp_list_tools' && lossy.has(item.tools))

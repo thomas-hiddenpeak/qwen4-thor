@@ -4627,6 +4627,36 @@ class ResponseCallTests(unittest.TestCase):
                 read_response_terminal([dict(self.events[0], response=value)], cursor=cursor, request=request)
             self.assertIsNone(cursor.sequence_number)
 
+    def test_exact_history_numbers_keep_implicit_strict_arguments(self):
+        minimum = Decimal('0.25000000000000001')
+        fn = dict(type='function', name='lookup', strict=None, output_schema=dict(type='number', minimum=minimum))
+        record = dict(type='additional_tools', id='t', role='developer', tools=[fn])
+        history = dict(inherited=dict(conversation='conv_q', items=[record]))
+        opts = dict(request=dict(input='read', conversation='conv_q'), tool_history=history)
+        response = dict(self.response, conversation=dict(id='conv_q'))
+        for rule in (dict(minimum=minimum), dict(exclusiveMinimum=Decimal('0.25')),
+                     dict(maximum=minimum), dict(exclusiveMaximum=Decimal('0.5')),
+                     dict(multipleOf=minimum), dict(const=minimum), dict(enum=[minimum, 1])):
+            fn['parameters'] = dict(type='object', properties=dict(score=dict(type='number', **rule)))
+            self.call['arguments'] = '{}'
+            with self.subTest(rule=rule), self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(response, **opts)
+            self.call['arguments'] = '{"score":0.25000000000000001}'
+            self.assertEqual(response_client_calls(response, **opts), [self.call])
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(response, {'call_a': '0.25'}, response_id='resp_a', **opts)
+            self.assertEqual(response_tool_outputs(response, {'call_a': str(minimum)},
+                                                   response_id='resp_a', **opts)[0]['output'], str(minimum))
+        self.call['arguments'] = '{"score":0.25}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            response_client_calls(response, **opts)
+        self.call['arguments'] = '{}'
+        fn['strict'] = False
+        self.assertEqual(response_client_calls(response, **opts), [self.call])
+        del fn['strict']
+        fn['parameters']['additionalProperties'] = True
+        self.assertEqual(response_client_calls(response, **opts), [self.call])
+
     def test_compaction_keeps_known_tools_and_replacements_in_order(self):
         seal = dict(type='compaction', id='s', encrypted_content='sealed')
         strict = dict(self.request['tools'][0], strict=True, parameters=dict(

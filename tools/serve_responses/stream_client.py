@@ -3032,6 +3032,17 @@ def _peer_keywords(node, kinds, rid):
     # Invalid annotations, bounds or enum values also cause a fallback.
     # Union and reference nodes can carry object keywords without a
     # type or properties. StrictDefaults leaves those keywords untouched.
+    def number(value):
+        # Local history pages preserve the exact token as Decimal. Treating
+        # it as an unknown type would silently drop implicit required fields.
+        return (type(value) is int or type(value) is float and math.isfinite(value)
+                or type(value) is Decimal and value.is_finite())
+
+    def integer(value):
+        if type(value) is Decimal:
+            return value.is_finite() and value == value.to_integral_value()
+        return type(value) is int or type(value) is float and value.is_integer()
+
     if node.get('additionalProperties', False) is not False:
         return False
     required = node.get('required', ())
@@ -3043,13 +3054,13 @@ def _peer_keywords(node, kinds, rid):
         return False
     if 'examples' in node and not isinstance(node['examples'], (list, tuple)):
         return False
-    if any(type(node[k]) not in (int, float) for k in node.keys() & _NUMERIC_FIELDS):
+    if any(not number(node[k]) for k in node.keys() & _NUMERIC_FIELDS):
         return False
     if node.get('multipleOf', 1) <= 0:
         return False
     for suffix in ('Length', 'Items'):
         bounds = node.get('min' + suffix, 0), node.get('max' + suffix, 2147483647)
-        if not all(type(n) is int or type(n) is float and n.is_integer() for n in bounds):
+        if not all(map(integer, bounds)):
             return False
         if not 0 <= bounds[0] <= bounds[1] <= 2147483647:
             return False
@@ -3064,13 +3075,15 @@ def _peer_keywords(node, kinds, rid):
         seen = set()
         for value in values:
             if kinds:
-                kind = {int: 'number', float: 'number', bool: 'boolean', str: 'string', list: 'array',
-                        tuple: 'array', dict: 'object', type(None): 'null'}.get(type(value))
-                if kind not in kinds and not (kind == 'number' and 'integer' in kinds
-                                               and (type(value) is int or value.is_integer())):
+                kind = 'number' if number(value) else {
+                    bool: 'boolean', str: 'string', list: 'array', tuple: 'array',
+                    dict: 'object', type(None): 'null'}.get(type(value))
+                if kind not in kinds and not ('integer' in kinds and integer(value)):
                     return False
             if len(values) > 1:
-                seen.add(_tool_digest(_schema_numbers(value, rid), rid))
+                # Compare mathematical numbers, keeping true and 1 distinct.
+                seen.add(Decimal(str(value)) if number(value) else _json_digest(
+                    _schema_numbers(value, rid), rid, 'enum', chunks=partial(_history_json, receipt=True)))
         if len(values) > 1 and len(seen) != len(values):
             return False
     return True
