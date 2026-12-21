@@ -1,0 +1,28 @@
+test_chat_reader_damage_stays_outside_model_verification (tools.serve_service.test_service.PackageTests.test_chat_reader_damage_stays_outside_model_verification) ... ok
+test_chat_reader_inventory_is_complete_and_historical_repack_is_preserved (tools.serve_service.test_service.PackageTests.test_chat_reader_inventory_is_complete_and_historical_repack_is_preserved) ... ok
+test_chat_reader_requires_stream_usage_capability (tools.serve_service.test_service.PackageTests.test_chat_reader_requires_stream_usage_capability) ... ok
+test_chat_reader_ships_with_its_import_and_parses_retained_wire (tools.serve_service.test_service.PackageTests.test_chat_reader_ships_with_its_import_and_parses_retained_wire) ... ok
+test_compact_readers_require_all_siblings_even_without_streaming (tools.serve_service.test_service.PackageTests.test_compact_readers_require_all_siblings_even_without_streaming) ... ok
+test_critical_floor_is_explicit_bounded_and_pinned (tools.serve_service.test_service.PackageTests.test_critical_floor_is_explicit_bounded_and_pinned) ... ok
+test_eval_reader_version_keeps_or_rejects_exact_file_sets (tools.serve_service.test_service.PackageTests.test_eval_reader_version_keeps_or_rejects_exact_file_sets) ... ok
+test_eval_readers_are_bound_to_the_served_capability (tools.serve_service.test_service.PackageTests.test_eval_readers_are_bound_to_the_served_capability) ... ok
+test_historical_eval_package_keeps_its_original_client_files (tools.serve_service.test_service.PackageTests.test_historical_eval_package_keeps_its_original_client_files) ... ok
+test_inconsistent_acceptance_rejected_before_output_creation (tools.serve_service.test_service.PackageTests.test_inconsistent_acceptance_rejected_before_output_creation) ... ok
+test_invalid_port_or_unbounded_restart_rejected (tools.serve_service.test_service.PackageTests.test_invalid_port_or_unbounded_restart_rejected) ... ok
+test_legacy_package_inventory_keeps_legacy_configuration (tools.serve_service.test_service.PackageTests.test_legacy_package_inventory_keeps_legacy_configuration) ... ok
+test_old_package_without_responses_needs_no_client_files (tools.serve_service.test_service.PackageTests.test_old_package_without_responses_needs_no_client_files) ... ok
+test_package_or_model_changes_are_rejected (tools.serve_service.test_service.PackageTests.test_package_or_model_changes_are_rejected) ... ok
+test_python_only_chat_package_keeps_its_two_readers_on_repack (tools.serve_service.test_service.PackageTests.test_python_only_chat_package_keeps_its_two_readers_on_repack) ... ok
+test_recovery_wrapper_repackages_readers_from_its_bound_engine (tools.serve_service.test_service.PackageTests.test_recovery_wrapper_repackages_readers_from_its_bound_engine) ... ok
+test_response_readers_ship_independently_of_the_engine (tools.serve_service.test_service.PackageTests.test_response_readers_ship_independently_of_the_engine) ... ok
+test_responses_terminal_reader_versions_and_repack (tools.serve_service.test_service.PackageTests.test_responses_terminal_reader_versions_and_repack) ... ok
+test_snapshot_is_independent_of_worktree_and_original_pair (tools.serve_service.test_service.PackageTests.test_snapshot_is_independent_of_worktree_and_original_pair) ... ok
+test_stream_only_parent_repackages_its_original_client_inventory (tools.serve_service.test_service.PackageTests.test_stream_only_parent_repackages_its_original_client_inventory) ... ok
+test_unit_has_no_automatic_activation_and_binds_snapshot (tools.serve_service.test_service.PackageTests.test_unit_has_no_automatic_activation_and_binds_snapshot) ... ok
+test_unknown_config_or_inventory_rejected (tools.serve_service.test_service.PackageTests.test_unknown_config_or_inventory_rejected) ... ok
+test_v2_inventory_retains_memory_without_inspection (tools.serve_service.test_service.PackageTests.test_v2_inventory_retains_memory_without_inspection) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.720s
+
+OK

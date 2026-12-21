@@ -1,0 +1,36 @@
+{
+  "before/stream": {
+    "tools/serve_responses/compact_client.py": "d8935d66e41891f6ce766be9550ce3eed559060e9ddd0f62187db7248db73378",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.py": "90320a8aaf820c9210ea3c20c249f9e7313b525b75cb28050004e906ccdf5883",
+    "tools/serve_responses/stream_client.mjs": "f809c17b1a5ec6152e8daffc220be8ea4d1249719b827cec287703e75d2abb3b",
+    "tools/serve_responses/stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68"
+  },
+  "before/compact": {
+    "tools/serve_responses/compact_client.py": "d8935d66e41891f6ce766be9550ce3eed559060e9ddd0f62187db7248db73378"
+  },
+  "after/stream": {
+    "tools/serve_responses/compact_client.py": "d8935d66e41891f6ce766be9550ce3eed559060e9ddd0f62187db7248db73378",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/write_client.py": "ccbbab414e719e95b0ab3d6d6e11fab0e520f3c63f5610ad8f6e1c69f4769f67",
+    "tools/serve_responses/write_client.mjs": "e4991807eef151d5d57e557b69ee60867913a3cb161788bd0eede4bfdf6e68b0",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/compact_client.mjs": "8f2fd75ebc3786d7df10a6ca50f986154b4060c950198806de3d4873d6f88462",
+    "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+    "tools/serve_responses/stream_client.py": "90320a8aaf820c9210ea3c20c249f9e7313b525b75cb28050004e906ccdf5883",
+    "tools/serve_responses/stream_client.mjs": "f809c17b1a5ec6152e8daffc220be8ea4d1249719b827cec287703e75d2abb3b",
+    "tools/serve_responses/stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68"
+  },
+  "after/compact": {
+    "tools/serve_responses/compact_client.py": "d8935d66e41891f6ce766be9550ce3eed559060e9ddd0f62187db7248db73378",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/write_client.py": "ccbbab414e719e95b0ab3d6d6e11fab0e520f3c63f5610ad8f6e1c69f4769f67",
+    "tools/serve_responses/write_client.mjs": "e4991807eef151d5d57e557b69ee60867913a3cb161788bd0eede4bfdf6e68b0",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/compact_client.mjs": "8f2fd75ebc3786d7df10a6ca50f986154b4060c950198806de3d4873d6f88462",
+    "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+    "tools/serve_responses/stream_client.py": "90320a8aaf820c9210ea3c20c249f9e7313b525b75cb28050004e906ccdf5883",
+    "tools/serve_responses/stream_client.mjs": "f809c17b1a5ec6152e8daffc220be8ea4d1249719b827cec287703e75d2abb3b",
+    "tools/serve_responses/stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68"
+  }
+}

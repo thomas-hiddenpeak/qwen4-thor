@@ -650,8 +650,10 @@ class PackageTests(unittest.TestCase):
         target = Path(receipt['package'])
         digest = receipt['manifest_sha256']
         files = pkg.verify_response_readers(target, digest)
-        self.assertEqual(files, {name: pkg.sha(ROOT/name)
-                                 for name in pkg.RESPONSE_READERS.values()})
+        expected = {*pkg.RESPONSE_READERS.values(), *pkg.RESPONSE_COMPUTE_READERS,
+                    *pkg.RESPONSE_TERMINAL_READERS}
+        self.assertEqual(files, {name: pkg.sha(ROOT/name) for name in expected})
+        self.assertEqual(pkg.read(target/'manifest.json')['response_sdk_readers_version'], 2)
         with mock.patch.object(pkg, 'ROOT', target/'source'):
             repacked = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
         self.assertEqual(pkg.verify_response_readers(repacked['package'],
@@ -715,8 +717,9 @@ class PackageTests(unittest.TestCase):
         target = Path(receipt['package'])
         manifest = pkg.read(target/'manifest.json')
         pins = pkg.verify_response_readers(target, receipt['manifest_sha256'])
-        self.assertEqual(set(pins), {pkg.RESPONSE_READERS['compaction'], *pkg.RESPONSE_TERMINAL_READERS})
-        self.assertEqual(set(manifest['response_sdk_readers']), {pkg.RESPONSE_READERS['compaction']})
+        compact = {*pkg.RESPONSE_READERS.values(), *pkg.RESPONSE_COMPUTE_READERS}
+        self.assertEqual(set(pins), compact | set(pkg.RESPONSE_TERMINAL_READERS))
+        self.assertEqual(set(manifest['response_sdk_readers']), compact)
         self.assertEqual(set(manifest['response_terminal_sdk_readers']), set(pkg.RESPONSE_TERMINAL_READERS))
         with mock.patch.object(pkg, 'ROOT', target/'source'):
             copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
@@ -726,14 +729,61 @@ class PackageTests(unittest.TestCase):
         pkg.save(target/'manifest.json', manifest)
         with self.assertRaisesRegex(RuntimeError, 'Responses terminal readers'):
             pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
-        # Historical parent inventories are preserved even when the release served SSE.
         del manifest['response_terminal_sdk_readers']
+        pkg.save(target/'manifest.json', manifest)
+        with self.assertRaisesRegex(RuntimeError, 'Responses terminal readers'):
+            pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
+        # Historical parent inventories are preserved even when the release served SSE.
+        del manifest['response_sdk_readers_version']
+        for name in pkg.RESPONSE_COMPUTE_READERS:
+            del manifest['response_sdk_readers'][name]
+        del manifest['response_sdk_readers'][pkg.RESPONSE_READERS['programmatic_tools']]
         pkg.save(target/'manifest.json', manifest)
         with mock.patch.object(pkg, 'ROOT', target/'source'):
             legacy = pkg.prepare(binary, release, model, self.root/'legacy', repository=ROOT)
         self.assertEqual(pkg.verify_response_readers(legacy['package'], legacy['manifest_sha256']),
                          manifest['response_sdk_readers'])
         self.assertFalse((Path(legacy['package'])/'clients'/first).exists())
+        self.assertNotIn('response_sdk_readers_version', pkg.read(Path(legacy['package'])/'manifest.json'))
+        for name in pkg.RESPONSE_COMPUTE_READERS:
+            self.assertFalse((Path(legacy['package'])/'clients'/name).exists())
+
+    def test_compact_readers_require_all_siblings_even_without_streaming(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['responses'] = {'compaction': {'enabled': True}}
+        pkg.save(release, metadata)
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        path = target/'manifest.json'
+        manifest = pkg.read(path)
+        self.assertNotIn('response_terminal_sdk_readers', manifest)
+        files = manifest['response_sdk_readers']
+        self.assertEqual(set(files), {'tools/serve_responses/program_client.py'} |
+                         {'tools/serve_responses/'+name+ext
+                          for name in ('compact_client', 'write_client', 'stream_client')
+                          for ext in ('.py', '.mjs', '.d.mts')})
+        for version in (1, 3, True, 2.0, None):
+            with self.subTest(version=version), self.assertRaises(RuntimeError):
+                pkg.save(path, dict(manifest, response_sdk_readers_version=version))
+                pkg.verify_response_readers(target, pkg.sha(path))
+        for name in files:
+            subset = dict(files)
+            del subset[name]
+            with self.subTest(name=name), self.assertRaisesRegex(RuntimeError, 'Responses SDK readers'):
+                pkg.save(path, dict(manifest, response_sdk_readers=subset))
+                pkg.verify_response_readers(target, pkg.sha(path))
+        pkg.save(path, manifest)
+        helper = target/'clients/tools/serve_responses/write_client.py'
+        helper.chmod(0o600)
+        helper.write_bytes(b'changed')
+        with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
+            pkg.verify_response_readers(target, receipt['manifest_sha256'])
+        helper.unlink()
+        with self.assertRaises(FileNotFoundError):
+            pkg.verify_response_readers(target, receipt['manifest_sha256'])
+        # A client-only failure cannot prevent the engine from being verified.
+        self.assertEqual(pkg.verify(target, receipt['manifest_sha256'])['files']['q4t'], pkg.sha(binary))
 
     def test_stream_only_parent_repackages_its_original_client_inventory(self):
         binary, release, model = self.fixture()
@@ -919,7 +969,8 @@ class PackageTests(unittest.TestCase):
             receipt = pkg.prepare(binary, release, model, self.root/'historical')
         target = Path(receipt['package'])
         original = pkg.verify_response_readers(target, receipt['manifest_sha256'])
-        self.assertEqual(set(original), {pkg.RESPONSE_READERS['compaction']})
+        self.assertEqual(set(original), {*pkg.RESPONSE_READERS.values(),
+                                        *pkg.RESPONSE_COMPUTE_READERS, *pkg.RESPONSE_TERMINAL_READERS})
         with mock.patch.object(pkg, 'ROOT', target/'source'):
             copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
         self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), original)
