@@ -5602,6 +5602,40 @@ test('extra approval cannot replace or contradict the review', async () => {
   assert.deepEqual([cursor.sequence_number,cursor.terminal],[1,false]);
 });
 
+test('extra approval distinguishes reused choice from item identity', () => {
+  const {decision,proposal,call,read,request:standalone,response:base} = approvalFixture();
+  const prior = {...decision,request_id:'a',id:'stored',reason:'original'};
+  const toolHistory = {inherited:{previous_response_id:'p',items:[proposal,prior]}};
+  const request = {previous_response_id:'p',input:[decision]};
+  const response = {...base,previous_response_id:'p'};
+  const current = {...decision,request_id:'a',id:'next'};
+  for (const extra of [[],[prior],[current]]) {
+    readResponseResource({...response,output:[call,...extra]},{request,toolHistory});
+  }
+  for (const wrong of [{...prior,reason:null},{...current,reason:'original'},{...prior,approve:false}]) {
+    assert.throws(() => readResponseResource({...response,output:[call,wrong]},
+      {request,toolHistory}),/MCP approval echo/);
+  }
+  const seal = {type:'compaction',encrypted_content:'sealed',id:'s'};
+  standalone.input = [proposal,prior,seal,current];
+  read(call);
+  read(call,current);
+  standalone.input[1] = {...prior,approve:false};
+  assert.throws(() => read(call),/MCP approval history/);
+  for (const mcpApprovalRequests of [undefined,[proposal]]) {
+    const output = [call,{...current,id:'a'}];
+    assert.throws(() => readResponseResource({...response,output},{request,mcpApprovalRequests}),/MCP approval echo/);
+  }
+  const second = {...proposal,id:'b'}, call2 = {...call,id:'n',approval_request_id:'b'};
+  for (const output of [[call2,{...current,id:'b'}],[{...current,id:'b'},call2]]) {
+    assert.throws(() => readResponseResource({...response,output},{request:{previous_response_id:'p'}}),
+      /MCP approval echo/);
+  }
+  const both = {...request,input:[decision,{...decision,approval_request_id:'b'}]};
+  assert.throws(() => readResponseResource({...response,output:[call,call2,{...current,id:'b'}]},
+    {request:both,mcpApprovalRequests:[proposal,second]}),/MCP approval echo/);
+});
+
 test('extra approval can only constrain the execution receipt', () => {
   const {decision,call,response} = approvalFixture();
   const request = {previous_response_id:'p'};

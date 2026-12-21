@@ -5692,6 +5692,40 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             read_response_terminal(events(), request=self.request, cursor=cursor)
         self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
 
+    def test_extra_approval_distinguishes_reused_choice_from_item_identity(self):
+        prior = dict(self.decision, request_id='a', id='stored', reason='original')
+        history = dict(inherited=dict(previous_response_id='p',items=[self.proposal,prior]))
+        request = dict(previous_response_id='p', input=[self.decision])
+        args = dict(request=request, tool_history=history)
+        response = dict(self.response, previous_response_id='p')
+        current = dict(self.decision, request_id='a', id='next')
+        for extra in ([], [prior], [current]):
+            read_response_resource(dict(response, output=[self.call,*extra]), **args)
+        for wrong in (dict(prior, reason=None), dict(current, reason='original'), dict(prior, approve=False)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
+                read_response_resource(dict(response, output=[self.call,wrong]), **args)
+        seal = dict(type='compaction', encrypted_content='sealed', id='s')
+        self.request['input'] = [self.proposal, prior, seal, current]
+        self.read(self.call)
+        self.read(self.call, current)
+        self.request['input'][1] = dict(prior, approve=False)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval history'):
+            self.read(self.call)
+        for proposals in (None,[self.proposal]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
+                forged = dict(current, id='a')
+                read_response_resource(dict(response, output=[self.call,forged]), request=request,
+                                       mcp_approval_requests=proposals)
+        second = dict(self.proposal, id='b')
+        call2 = dict(self.call, id='n', approval_request_id='b')
+        for pair in ([call2, dict(current,id='b')], [dict(current,id='b'), call2]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
+                read_response_resource(dict(response, output=pair), request=dict(previous_response_id='p'))
+        both = dict(request, input=[self.decision,dict(self.decision,approval_request_id='b')])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP approval echo'):
+            read_response_resource(dict(response, output=[self.call,call2,dict(current,id='b')]),
+                                   request=both, mcp_approval_requests=[self.proposal,second])
+
     def test_extra_approval_uses_supplied_sdk_extras(self):
         # Python SDK 2.8.1 projects the extra result as a message. The
         # approval fields still exist, outside model_fields_set.

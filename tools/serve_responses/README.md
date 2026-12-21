@@ -934,7 +934,9 @@ were checked with isolated transports.
 checks any extra `mcp_approval_response` on a completed turn. Preserve the
 submitted target, decision and reason. An absent reason, null and an empty
 string remain distinct. An echoed decision cannot replace the execution
-receipt. Resolved local references and inherited history may expose conflicts
+receipt. The same choice can appear in different turns under different item
+IDs. Each echo must preserve its own reason and avoid known proposal IDs.
+Resolved local references and inherited history may expose conflicts
 but cannot issue a new approval. Keep the last confirmed position and
 reconcile the original operation if an item disagrees.
 

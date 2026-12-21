@@ -70,7 +70,7 @@
 
 **历史与引用**　[续答前的检查](SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段)覆盖消息和工具结果分段、引用与可见概率。回退至 `b47a2e520` 时自行核对分段。[分页读取](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)检查每条顶层字段，整页成功后再提交。回退至 `068037d88` 后自行核对每条记录。[单项读取](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原条目 ID、29 类顶层字段和选择投影。回退至 `f4d2f10df` 后自行核对首次 GET。[应用合同与单文件 OpenAPI](evidence/serve-history-function-contract-20261221/README.md)已区分读取历史和直接追加。引用后若因已存字段不匹配而失败，按 `items[i]` 查原记录。回退到 `182aa57a5` 时，对照原件与[同版分页助手](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)判断合法空值。
 
-**MCP 审批回显**　[独立包 `ea1d0118eda3`](evidence/serve-mcp-decision-echo-20261221/README.md)拒绝和原件或执行回执矛盾的附加决定。回退至 `ec14a54ee34e` 须手工检查条目、提案、决定与理由。rev794 继续分轮提交。
+**MCP 审批回显**　[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)拒绝和原件或执行回执矛盾的附加决定。回退至 `ec14a54ee34e` 须手工检查条目、提案、决定与理由。rev794 继续分轮提交。
 
 **工具结果的归属**　[独立包 `ec14a54ee34e`](evidence/serve-response-result-owners-20261221/README.md)核对函数与自定义工具结果的调用来源、已知正文和可见状态。回退至 `2a390cd367f5` 须按原输入逐项核对。未知历史仍需应用补证。
 

@@ -38446,7 +38446,7 @@
           "approved": 480,
           "denied": 480,
           "unchanged_mixed_followups": 6560,
-          "sha256": "ea1d0118eda30ad12ac362d1d50fb606a54862117b88236c1145c4a3343edf63",
+          "sha256": "aa9cc9240fbd267f94f3058065ca1b741443c31fbede093a5e0edeb231c27745",
           "installed": false,
           "whole_task_complete": false
         },
@@ -42814,7 +42814,7 @@
       "prior_reader_delivery": "evidence/serve-response-result-owners-20261221/README.md",
       "prior_sha256": "ec14a54ee34e78eec47c7f97d4de02494ea43a2076ec2ab67bf3931f385610e2",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "ea1d0118eda30ad12ac362d1d50fb606a54862117b88236c1145c4a3343edf63",
+      "sha256": "aa9cc9240fbd267f94f3058065ca1b741443c31fbede093a5e0edeb231c27745",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

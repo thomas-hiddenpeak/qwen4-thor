@@ -310,10 +310,12 @@ const answer = await recoverStoredResponse(client, checked, {
 
 ### 核对附加的审批决定
 
-[独立包 `ea1d0118eda3`](evidence/serve-mcp-decision-echo-20261221/README.md)检查成功终态里另附的 `mcp_approval_response`。
+[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)检查成功终态里另附的 `mcp_approval_response`。
 保留原始审批和 `mcp_approval_requests`。读取、流式查回和断点续读时，核对条目 ID、提案、决定和理由。
 不写理由、传 `null`、传空字符串含义分开。理由上限为 65,536 字节。
 即使实际 MCP 调用和回答看起来正确，附带相反决定也会阻止交付工具和回答。
+历史和本轮可以记录同一提案的相同决定。确认执行结果时，按批准或拒绝核对。
+回包另附决定条目时，按该条目的原件核对理由。条目 ID 不得占用本提案或其他已知提案的 ID。
 
 附加决定不能代替 `mcp_call` 执行回执。只看到部分历史时，可读到来源未知的条目。
 可信的父响应、会话快照和已解析引用能帮助核对提案及决定，不能签发新审批。

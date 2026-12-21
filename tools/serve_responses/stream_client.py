@@ -3938,8 +3938,10 @@ class _McpApprovals:
         self.expected = {}
         self.history = {}
         self.item_targets = {}
+        self.unassigned = {}
         self.echoes = {}
         self.proposals = {}
+        self.receipt_targets = set()
         items = inputs if isinstance(inputs, (list, tuple)) else ()
         # RunMcpApprovals only consumes decisions following the last sealed
         # compaction. A later unresolved item reference cannot erase them.
@@ -3980,34 +3982,47 @@ class _McpApprovals:
         identifier = _field(item, 'id')
         decision = _field(item, 'type') == 'mcp_approval_response'
         key = _field(item, 'approval_request_id') if decision else None
+        reason = _approval_field(item, 'reason') if decision else ...
+        if _field(item, 'type') == 'mcp_call' and isinstance(target := _field(item, 'approval_request_id'), str):
+            self.receipt_targets.add(target)
         if isinstance(identifier, str) and not _item_reference(item):
-            self.item_targets[identifier] = None if identifier in self.item_targets else key
+            target = (key, reason) if decision else None
+            self.item_targets[identifier] = None if identifier in self.item_targets else target
             if _field(item, 'type') == 'mcp_approval_request':
                 target = tuple(_field(item, k) for k in ('server_label', 'name', 'arguments'))
                 self.proposals[identifier] = target if identifier not in self.proposals else None
         if not decision or not _short_text(key, 1024):
             return
+        # Reusing an existing terminal requires the same boolean. Item
+        # IDs and reasons describe each submission, not the execution.
+        if identifier is None:
+            self.unassigned[key] = (key, reason)
         approve = _field(item, 'approve')
-        reason = _approval_field(item, 'reason')
-        record = (identifier, approve, reason)
         if (type(approve) is not bool or _approval_field(item, 'request_id', key) != key
-                or self.history.get(key, record) != record):
-            record = None
-        self.history[key] = record
+                or self.history.get(key, approve) is not approve):
+            approve = None
+        self.history[key] = approve
 
-    def check_echo(self, item, complete, owners, rid):
+    def check_echo(self, item, complete, owners, rid, output):
         key, identifier = _field(item, 'approval_request_id'), _field(item, 'id')
         approve = _field(item, 'approve')
         reason = _approval_field(item, 'reason')
-        if (self.item_targets.get(identifier, key) != key
+        if not self.echoes:
+            # A different receipt in this same response can expose a
+            # proposal ID even when the parent turn is not available.
+            for row in output:
+                target = _field(row, 'approval_request_id')
+                if _field(row, 'type') in ('mcp_call', 'mcp_approval_response') and isinstance(target, str):
+                    self.receipt_targets.add(target)
+        if (identifier in self.receipt_targets or identifier in self.history or identifier in self.expected
+                or identifier in self.proposals
                 or (reason is not ... and reason is not None and reason != '' and not _short_text(reason, 65536))):
             raise ResponseStreamProtocolError('Invalid MCP approval echo', rid)
         if key in self.history:
-            record = self.history[key]
-            if (not record or record[0] not in (None, identifier) or record[1] is not approve
-                    or record[2] != reason):
+            record = self.item_targets.get(identifier, self.unassigned.get(key))
+            if self.history[key] is not approve or record != (key, reason):
                 raise ResponseStreamProtocolError('Changed MCP approval echo', rid)
-        elif complete or self.decisions or key in owners:
+        elif complete or self.decisions or key in owners or identifier in self.item_targets:
             raise ResponseStreamProtocolError('Unrelated MCP approval echo', rid)
         # This can only constrain a matching execution result. An echo
         # cannot satisfy a missing receipt or authorize an execution.
@@ -4043,10 +4058,10 @@ class _McpApprovals:
                         (prior[2].startswith(text) if partial else prior[2] == text)))):
                 raise ResponseStreamProtocolError('MCP approval conflicts with prior proposal', rid)
         if key in self.history:
-            record = self.history[key]
-            if record is None or self.decisions.get(key, record[1]) is not record[1]:
+            choice = self.history[key]
+            if choice is None or self.decisions.get(key, choice) is not choice:
                 raise ResponseStreamProtocolError('Ambiguous MCP approval history', rid)
-            return record[1]
+            return choice
         return self.decisions.get(key)
 
 
@@ -4326,7 +4341,7 @@ class _Catalog:
         for item in _field(resource, 'output') or ():
             kind, key = _field(item, 'type'), _field(item, 'call_id')
             if kind == 'mcp_approval_response':
-                self.approvals.check_echo(item, complete, self.prior_owners[0], rid)
+                self.approvals.check_echo(item, complete, self.prior_owners[0], rid, _field(resource, 'output'))
             if kind not in ('function_call_output', 'custom_tool_call_output') or _managed_prefix(item):
                 continue
             # Even without the parent call we can check a previously

@@ -38,6 +38,14 @@
 本表仅描述定向反例。另与原 6,560 次[混合回填观察](regression.json.gz)逐条相等。
 原生启动、业务记录和消息投影沿用原验收，未新增设备结论。
 
+## 独立评审修正
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1163#pullrequestreview-6436243060)复现两项首轮对照未覆盖的问题。
+按 `src/server/responses_mcp_execution.cpp` 的已存终态复用规则，跨轮决定相同就可以核对实际执行。
+旧条目和本次提交各自的理由仍须匹配。保留前一轮条目、压缩封存与明确相反决定的反例。
+把提案 ID 和附加决定条目 ID 分开检查，包括独立传入的审阅提案、单独的执行回执和同批的其他提案。
+两端各补充定向单元，重新取包复核上述矩阵，结果一致。
+
 ## 复现与回退
 
 仓库根执行 `python3 -IB docs/evidence/serve-mcp-decision-echo-20261221/verify.py`。
