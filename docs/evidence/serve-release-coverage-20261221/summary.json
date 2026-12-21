@@ -1,0 +1,61 @@
+{
+  "runtime": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+  "previous": "c23bf9903b251d58f54afe4fc89ad4fe44ab6368",
+  "counts": {
+    "total": 31,
+    "by_status": {
+      "source_qualified_not_in_registered_pair": 30,
+      "observed_on_installed_pair": 1,
+      "requires_package_review": 0,
+      "other": 0
+    },
+    "source_mapping": {
+      "conditions": 15,
+      "other_conditions": 16,
+      "issues": 27,
+      "receipts": 26
+    }
+  },
+  "assigned": {
+    "docs/evidence/serve-file-list-memory-20261217/change-validation.json": {
+      "pr": 807
+    },
+    "docs/evidence/serve-item-projection-20261218/change-validation.json": {
+      "pr": 827
+    },
+    "docs/evidence/serve-gateway-write-headers-20261218/change-validation.json": {
+      "pr": 831
+    },
+    "docs/evidence/serve-mcp-mixed-resume-20261221/change-validation.json": {
+      "issue": 1089
+    },
+    "docs/evidence/serve-native-computer-20261221/change-validation.json": {
+      "issue": 1166
+    },
+    "docs/evidence/serve-public-search-callers-20261221/change-validation.json": {
+      "issue": 1175
+    }
+  },
+  "other": {
+    "previous_release": [
+      "docs/evidence/serve-combined-continuity-20261217/change-validation.json",
+      "docs/evidence/serve-combined-delivery-20261217/change-validation.json",
+      "docs/evidence/serve-combined-delivery-20261217/registration/change-validation.json"
+    ],
+    "sdk_and_examples": [
+      "docs/evidence/serve-beta-async-20261220/change-validation.json",
+      "docs/evidence/serve-beta-live-20261219/change-validation.json",
+      "docs/evidence/serve-chat-answer-proof-20261220/change-validation.json",
+      "docs/evidence/serve-chat-lookup-errors-20261221/change-validation.json",
+      "docs/evidence/serve-chat-project-async-20261220/change-validation.json",
+      "docs/evidence/serve-chat-release-schema-20261220/change-validation.json",
+      "docs/evidence/serve-project-async-20261220/change-validation.json",
+      "docs/evidence/serve-project-beta-20261220/change-validation.json",
+      "docs/evidence/serve-project-call-decision-20261220/change-validation.json",
+      "docs/evidence/serve-project-event-tail-20261220/change-validation.json",
+      "docs/evidence/serve-project-terminal-loss-20261221/change-validation.json",
+      "docs/evidence/serve-project-typed-20261220/change-validation.json",
+      "docs/evidence/serve-structured-phase-20261219/change-validation.json"
+    ]
+  }
+}
