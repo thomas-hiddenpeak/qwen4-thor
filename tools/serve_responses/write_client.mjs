@@ -1255,6 +1255,86 @@ export async function readConversationItemPage(client, conversationId, options =
     {order, limit, include, beta:false, multiAgent:false, signal});
 }
 
+function historyData(value, image) {
+  let offset = 0;
+  if (value.startsWith('data:')) {
+    const end = value.indexOf(',');
+    if (end < 0 || end > 320) return false;
+    const header = value.slice(5, end);
+    if (image) {
+      if (!/^image\/(png|jpeg|gif|webp);base64$/.test(header)) return false;
+    } else {
+      const mime = /^([a-z0-9+.-]+\/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64$/i.exec(header);
+      if (!mime || mime[1].length > 255) return false;
+    }
+    offset = end + 1;
+  }
+  const length = value.length - offset;
+  if (!length) return !image;
+  // Check alphabet and unused bits in place, without materialising a second attachment.
+  const encoded = /[A-Za-z0-9+/]*={0,2}$/y;
+  encoded.lastIndex = offset;
+  if (length % 4 || !encoded.test(value)) return false;
+  if (value.endsWith('==')) return 'AQgw'.includes(value.at(-3));
+  return !value.endsWith('=') || 'AEIMQUYcgkosw048'.includes(value.at(-2));
+}
+
+function historyMedia(part, mask, functionResult) {
+  // Stored Responses function results can also appear in a bound conversation.
+  const supplied = k => Object.hasOwn(part, k) && !(functionResult && part[k] === null);
+  const image = part.type === 'input_image';
+  const fields = image ? ['image_url','file_id'] : ['file_data','file_id','file_url'];
+  const allowed = [...fields, 'type', 'detail', 'prompt_cache_breakpoint'];
+  if (!image) allowed.push('filename');
+  if (Object.keys(part).some(k => !allowed.includes(k))) return false;
+  if (supplied('prompt_cache_breakpoint')) {
+    const point = part.prompt_cache_breakpoint;
+    if (!record(point) || Object.keys(point).some(k => !['mode','ttl'].includes(k)) ||
+        point.mode !== 'explicit' || (Object.hasOwn(point, 'ttl') && !['30m','12h'].includes(point.ttl)))
+      return false;
+  }
+  if (image) {
+    if ((!functionResult || Object.hasOwn(part, 'detail')) &&
+        !['auto','low','high','original'].includes(part.detail)) return false;
+  } else {
+    if (Object.hasOwn(part, 'detail') && !['auto','high','low'].includes(part.detail)) return false;
+    if (supplied('filename') && (!uploadText(part.filename, 1024) ||
+        /[\x00-\x1f\x7f]/.test(part.filename))) return false;
+    if (['file_data','file_url'].some(k => supplied(k) && typeof part[k] !== 'string')) return false;
+  }
+  if (image && mask && part.file_id == null) return part.image_url === null;
+  const selected = fields.filter(k => part[k] != null);
+  if (selected.length !== 1) return false;
+  const value = part[selected[0]];
+  if (typeof value !== 'string') return false;
+  if (selected[0] === 'file_id') return inputId(value);
+  if (selected[0] === 'file_url' || (image && /^https?:\/\//.test(value))) {
+    const authority = /^https?:\/\/([^/?#]+)/.exec(value);
+    return !!authority && !authority[1].includes('@') && value.length <= 8192 &&
+      uploadText(value, 8192) && !/[\x00-\x20\x7f\\]/.test(value);
+  }
+  return historyData(value, image);
+}
+
+function checkHistoryMedia(row, reveal) {
+  // ProjectStoredItem masks message URLs only. Never parse application strings.
+  const message = row.type === 'message';
+  if (!message && !['function_call_output','custom_tool_call_output'].includes(row.type)) return;
+  const parts = message ? row.content : row.output;
+  if (typeof parts === 'string') return;
+  if (!Array.isArray(parts)) throw new TypeError('Unexpected history content');
+  for (const part of parts) {
+    if (!record(part) || typeof part.type !== 'string' || !part.type)
+      throw new TypeError('Unexpected history part');
+    if (part.type === 'input_image' || part.type === 'input_file') {
+      if (!historyMedia(part, message && !reveal, row.type === 'function_call_output'))
+        throw new TypeError('Unexpected history media source');
+    } else if (['image_url','file_data','file_url','file_id'].some(k => Object.hasOwn(part, k))) {
+      throw new TypeError('Unexpected history media type');
+    }
+  }
+}
+
 async function historyPage(client, path, processed, {order, limit, include, beta, multiAgent, signal}) {
   if (!['asc', 'desc'].includes(order) || !count(limit, 100) || !limit ||
       typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
@@ -1269,6 +1349,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;
   if (include.length) query.include = [...include];
+  const reveal = query.include?.includes('message.input_image.image_url') ?? false;
   const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
   const scoped = singleRequestClient(client);
   if (path.startsWith('/responses/')) checkResponseHeaders(scoped);
@@ -1286,6 +1367,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   for (const row of rows) {
     if (!record(row) || !inputId(row.id) || seen.has(row.id) ||
         !text(row.type, 128) || !row.type) throw new TypeError('Unexpected history item');
+    checkHistoryMedia(row, reveal);
     seen.add(row.id);
   }
   if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))

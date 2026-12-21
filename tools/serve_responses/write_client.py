@@ -1628,8 +1628,9 @@ def _history_request(client, path, processed, order, limit, include, *, beta=Fal
     scoped = _single_request_client(client)
     if path.startswith('/responses/'):
         _check_response_headers(scoped)
+    reveal = 'message.input_image.image_url' in params.get('include', ())
     result = scoped.get(path, cast_to=object, options=options)
-    return result, seen, limit
+    return result, seen, limit, reveal
 
 
 def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
@@ -1649,7 +1650,100 @@ def _conversation_page_request(client, conversation_id, *, processed_ids=(), ord
                             processed_ids, order, limit, include)
 
 
-def _history_page(result, seen, limit):
+_HISTORY_BASE64 = re.compile(r'[A-Za-z0-9+/]*={0,2}')
+
+
+def _history_data(value, image):
+    """Check inline metadata and padding without decoding another media copy."""
+    offset = 0
+    if value.startswith('data:'):
+        end = value.find(',', 5, 321)
+        if end < 0:
+            return False
+        header = value[5:end]
+        if image:
+            if not re.fullmatch(r'image/(png|jpeg|gif|webp);base64', header):
+                return False
+        else:
+            mime = re.fullmatch(r'([a-z0-9+.-]+/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64',
+                                header, re.ASCII | re.IGNORECASE)
+            if not mime or len(mime[1]) > 255:
+                return False
+        offset = end + 1
+    length = len(value) - offset
+    if not length:
+        return not image
+    if length % 4 or not _HISTORY_BASE64.fullmatch(value, offset):
+        return False
+    if value.endswith('=='):
+        return value[-3] in 'AQgw'
+    return not value.endswith('=') or value[-2] in 'AEIMQUYcgkosw048'
+
+
+def _history_media(part, mask, function_result):
+    # A Responses function result keeps its input shape even when it is
+    # appended to a conversation. Only some optional fields accept null.
+    def supplied(key):
+        return key in part and not (function_result and part[key] is None)
+
+    image = part['type'] == 'input_image'
+    fields = ('image_url', 'file_id') if image else ('file_data', 'file_id', 'file_url')
+    if set(part) - set(fields) - {'type', 'detail', 'prompt_cache_breakpoint'} - (
+            set() if image else {'filename'}):
+        return False
+    if supplied('prompt_cache_breakpoint'):
+        point = part['prompt_cache_breakpoint']
+        if (not isinstance(point, dict) or point.keys() - {'mode', 'ttl'}
+                or point.get('mode') != 'explicit' or point.get('ttl', '30m') not in ('30m', '12h')):
+            return False
+    if image:
+        if (not function_result or 'detail' in part) and part.get('detail') not in (
+                'auto', 'low', 'high', 'original'):
+            return False
+    else:
+        if 'detail' in part and part['detail'] not in ('auto', 'high', 'low'):
+            return False
+        if supplied('filename') and (not _upload_text(part['filename'], 1024) or
+                                     re.search(r'[\x00-\x1f\x7f]', part['filename'])):
+            return False
+        if any(supplied(k) and not isinstance(part[k], str) for k in ('file_data', 'file_url')):
+            return False
+    if image and mask and part.get('file_id') is None:
+        return 'image_url' in part and part['image_url'] is None
+    selected = [key for key in fields if part.get(key) is not None]
+    if len(selected) != 1 or not isinstance(value := part[selected[0]], str):
+        return False
+    if selected[0] == 'file_id':
+        return _ITEM_ID.fullmatch(value) is not None
+    if selected[0] == 'file_url' or (image and value.startswith(('http://', 'https://'))):
+        authority = re.match(r'https?://([^/?#]+)', value)
+        return bool(authority and '@' not in authority[1] and len(value) <= 8192 and
+                    _upload_text(value, 8192) and not re.search(r'[\x00-\x20\x7f\\]', value))
+    return _history_data(value, image)
+
+
+def _check_history_media(row, reveal):
+    # ProjectStoredItem masks message URLs only. Tool strings are opaque
+    # even when the application stores JSON in them.
+    message = row['type'] == 'message'
+    if not message and row['type'] not in ('function_call_output', 'custom_tool_call_output'):
+        return
+    parts = row.get('content' if message else 'output')
+    if isinstance(parts, str):
+        return
+    if not isinstance(parts, list):
+        raise ValueError('Unexpected history content')
+    for part in parts:
+        if not isinstance(part, dict) or not isinstance(part.get('type'), str) or not part['type']:
+            raise ValueError('Unexpected history part')
+        if part['type'] in ('input_image', 'input_file'):
+            if not _history_media(part, message and not reveal, row['type'] == 'function_call_output'):
+                raise ValueError('Unexpected history media source')
+        elif part.keys() & {'image_url', 'file_data', 'file_url', 'file_id'}:
+            raise ValueError('Unexpected history media type')
+
+
+def _history_page(result, seen, limit, reveal):
     page = _read_object(result)
     rows, more = page.get('data'), page.get('has_more')
     if (page.get('object') != 'list' or not isinstance(rows, list) or len(rows) > limit
@@ -1660,6 +1754,7 @@ def _history_page(result, seen, limit):
         if (not isinstance(key, str) or not _ITEM_ID.fullmatch(key)
                 or key in seen or not _batch_text(row.get('type'), 128) or not row['type']):
             raise ValueError('Unexpected history item')
+        _check_history_media(row, reveal)
         seen.add(key)
     if (page.get('first_id') != (rows[0]['id'] if rows else '')
             or page.get('last_id') != (rows[-1]['id'] if rows else '')):
@@ -1676,8 +1771,8 @@ def read_response_input_page(client, response_id: str, **options) -> dict:
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
     """Async single page. Reuse the last committed cursor after a lost reply."""
-    result, seen, limit = _input_page_request(client, response_id, **options)
-    return _history_page(await result, seen, limit)
+    result, seen, limit, reveal = _input_page_request(client, response_id, **options)
+    return _history_page(await result, seen, limit, reveal)
 
 
 def read_conversation_item_page(client, conversation_id: str, **options) -> dict:
@@ -1687,5 +1782,5 @@ def read_conversation_item_page(client, conversation_id: str, **options) -> dict
 
 async def read_conversation_item_page_async(client, conversation_id: str, **options) -> dict:
     """Read once and propagate a removed cursor without restarting at the first page."""
-    result, seen, limit = _conversation_page_request(client, conversation_id, **options)
-    return _history_page(await result, seen, limit)
+    result, seen, limit, reveal = _conversation_page_request(client, conversation_id, **options)
+    return _history_page(await result, seen, limit, reveal)

@@ -1,0 +1,727 @@
+{
+  "image": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_image",
+                "image_url": "https://example.invalid/image"
+              }
+            ],
+            "status": "completed",
+            "id": "item_85894eb321093eea10f2e5e65311de3e"
+          }
+        ],
+        "first_id": "item_85894eb321093eea10f2e5e65311de3e",
+        "last_id": "item_85894eb321093eea10f2e5e65311de3e",
+        "has_more": false
+      }
+    }
+  },
+  "image-message": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].content[0].detail"
+      }
+    }
+  },
+  "image-custom_tool_call_output": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].detail"
+      }
+    }
+  },
+  "cache": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": "low",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_image",
+                "image_url": "https://example.invalid/image",
+                "detail": "low",
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_25375146fce57fd4f95892b5749ecaa4"
+          }
+        ],
+        "first_id": "item_25375146fce57fd4f95892b5749ecaa4",
+        "last_id": "item_25375146fce57fd4f95892b5749ecaa4",
+        "has_more": false
+      }
+    }
+  },
+  "cache-message": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": "low",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].content[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "cache-custom_tool_call_output": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": "low",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "filename": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": null,
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": null,
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_bf4d0f44ae7819eb35b3296a037e2a57"
+          }
+        ],
+        "first_id": "item_bf4d0f44ae7819eb35b3296a037e2a57",
+        "last_id": "item_bf4d0f44ae7819eb35b3296a037e2a57",
+        "has_more": false
+      }
+    }
+  },
+  "filename-message": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": null,
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].content[0].filename"
+      }
+    }
+  },
+  "filename-custom_tool_call_output": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": null,
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].filename"
+      }
+    }
+  },
+  "data": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": null,
+                "file_id": "file_ref"
+              }
+            ],
+            "status": "completed",
+            "id": "item_bbaa42a4283628cb92052b4c3ed9862d"
+          }
+        ],
+        "first_id": "item_bbaa42a4283628cb92052b4c3ed9862d",
+        "last_id": "item_bbaa42a4283628cb92052b4c3ed9862d",
+        "has_more": false
+      }
+    }
+  },
+  "data-message": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].content[0].file_data"
+      }
+    }
+  },
+  "data-custom_tool_call_output": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].file_data"
+      }
+    }
+  },
+  "location": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": "https://example.invalid/file",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": null,
+                "filename": "a.txt",
+                "file_url": "https://example.invalid/file",
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_e6d4b39eaa53da8636e8df4de0079c5e"
+          }
+        ],
+        "first_id": "item_e6d4b39eaa53da8636e8df4de0079c5e",
+        "last_id": "item_e6d4b39eaa53da8636e8df4de0079c5e",
+        "has_more": false
+      }
+    }
+  },
+  "location-message": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": "https://example.invalid/file",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].content[0].file_data"
+      }
+    }
+  },
+  "location-custom_tool_call_output": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": "https://example.invalid/file",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].file_data"
+      }
+    }
+  },
+  "explicit-detail": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].detail"
+      }
+    }
+  },
+  "conflict": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null,
+              "file_id": "file_b"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0]"
+      }
+    }
+  },
+  "empty": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0]"
+      }
+    }
+  },
+  "cache-false": {
+    "task": {
+      "op": "resolve",
+      "body": [
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": false
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "input[0].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "create": {
+    "task": {
+      "op": "POST",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_f30c268e9f19f4dcb53ceee2e8ac402b",
+        "object": "conversation",
+        "created_at": 1797827869,
+        "metadata": {}
+      }
+    }
+  },
+  "inputs": {
+    "task": {
+      "op": "page",
+      "body": {
+        "model": "cpu",
+        "conversation": "conv_f30c268e9f19f4dcb53ceee2e8ac402b",
+        "input": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_aa825de1f5540fc6275ef25c7412fd16"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_b56b6414fbc03a4237e9529edd02441b"
+          }
+        ],
+        "first_id": "item_aa825de1f5540fc6275ef25c7412fd16",
+        "last_id": "item_b56b6414fbc03a4237e9529edd02441b",
+        "has_more": false
+      }
+    }
+  },
+  "conversation": {
+    "task": {
+      "op": "GET",
+      "path": "/v1/conversations/conv_f30c268e9f19f4dcb53ceee2e8ac402b/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_aa825de1f5540fc6275ef25c7412fd16"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_b56b6414fbc03a4237e9529edd02441b"
+          },
+          {
+            "id": "msg_122d82eb164d3964ef93bc537cd5c6dc",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "ok",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "first_id": "item_aa825de1f5540fc6275ef25c7412fd16",
+        "last_id": "msg_122d82eb164d3964ef93bc537cd5c6dc",
+        "has_more": false
+      }
+    }
+  }
+}
