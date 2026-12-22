@@ -238,9 +238,12 @@ class _Followup:
                 or type(limit) is not int or not 1 <= limit <= 100
                 or type(max_pages) is not int or not 1 <= max_pages <= 4096):
             raise self.error
+        # Typed variables in expanded messages must never refer back to the
+        # caller's mutable request after a transport callback or await.
+        self.body = responses._stored_request(submitted, self.rid)
         self.prompt_version = deepcopy(followup_prompt_version)
-        self.messages, _ = _prompt_messages(submitted, self.prompt_version, self.error)
-        self.count = len(before['items']) + len(self.messages) + len(submitted['input'])
+        self.messages, _ = _prompt_messages(self.body, self.prompt_version, self.error)
+        self.count = len(before['items']) + len(self.messages) + len(self.body['input'])
         if self.count > min(4096, limit * max_pages):
             raise self.error
         self.pages = (self.count + limit - 1) // limit
@@ -249,15 +252,14 @@ class _Followup:
                 request.get('previous_response_id') == followup_id):
             raise self.error
         if self.fixed:
-            if (self.owner != response_id or submitted.get(selector) != response_id
-                    or submitted.get('conversation') is not None
+            if (self.owner != response_id or self.body.get(selector) != response_id
+                    or self.body.get('conversation') is not None
                     or request.get('store') is False or parent.get('store') is False):
                 raise self.error
-        elif (any(_owner(source) != self.owner for source in (parent, request, submitted))
-              or submitted.get('previous_response_id') is not None
-              or responses._result_owner(submitted.get('conversation'), self.rid) != self.owner):
+        elif (any(_owner(source) != self.owner for source in (parent, request, self.body))
+              or self.body.get('previous_response_id') is not None
+              or responses._result_owner(self.body.get('conversation'), self.rid) != self.owner):
             raise self.error
-        self.body = responses._stored_request(submitted, self.rid)
         self.before = deepcopy(before)
         self.proof = deepcopy(submission_targets)
         self.parent, self.results = deepcopy(parent), deepcopy(results)

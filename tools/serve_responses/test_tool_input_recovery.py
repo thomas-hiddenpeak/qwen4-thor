@@ -76,6 +76,37 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             helper.tool_followup_bindings(*self.args[1:], **opts)
 
+    async def test_prompt_pages_use_the_submission_snapshot_across_callbacks(self):
+        version = dict(id='p', object='prompt.version', version='1',
+                       definition=dict(variables=dict(word='input_text'), request=dict(input='{{word}}')))
+        opts = dict(self.opts, followup_prompt_version=version)
+        for asynchronous in (False, True):
+            for text in ('original', 'later'):
+                with self.subTest(asynchronous=asynchronous, text=text):
+                    variable = dict(type='input_text', text='original')
+                    self.body['prompt'] = dict(id='p', variables=dict(word=variable))
+                    item = dict(type='message', role='user', status='completed', id='template',
+                                content=[dict(type='input_text', text=text)])
+                    rows = [dict(data=self.before, has_more=True), dict(data=[item, self.result], has_more=False)]
+
+                    def receive(client, posted, **options):
+                        variable['text'] = 'later'
+                        self.assertEqual(posted['prompt']['variables']['word']['text'], 'original')
+                        return self.reply
+
+                    suffix = '_async' if asynchronous else ''
+                    with patch.object(helper.responses, 'retrieve_stored_response' + suffix, side_effect=receive), \
+                            patch.object(helper.pages, 'read_response_input_page' + suffix, side_effect=rows):
+                        try:
+                            result = getattr(helper, 'read_tool_followup' + suffix)(*self.args, **opts)
+                            reply = await result if asynchronous else result
+                        except ResponseStreamProtocolError:
+                            self.assertEqual(text, 'later')
+                        else:
+                            self.assertEqual(text, 'original')
+                            self.assertIs(reply, self.reply)
+                        self.assertEqual(variable['text'], 'later')
+
     def test_resume_checks_saved_position_before_reading(self):
         self.body['stream'] = True
         proof = {k: v for k, v in self.opts.items() if k != 'followup_id'}

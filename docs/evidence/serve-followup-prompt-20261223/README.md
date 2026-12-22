@@ -27,6 +27,10 @@
 * 首次模拟给文档父轮指定了可见概率，但实录没有对应行。保留 `missing-visible-scores` 拒绝，
   合法覆盖改用显式空值。视频父轮的原投影未记录模型，组合用例补入同次续答的模型名。
   初版仅传版本，父轮仍因隐含工具历史无法匹配函数。现按原件和展开副本分别核对。
+* [首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1369#pullrequestreview-6464789500)
+  指出 Python 展开后的类型化变量仍指向调用方字典。在首次请求回调中修改字典，原页面被误拒、替换页被误收，
+  同步与异步共四例均复现。修正后统一从未对外暴露的提交副本展开，这四例均通过。
+  保留[原失败提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/3225e9ce893446253a5de51c263009f6b514d5a8)，不交付首版包。
 * 这组证明只覆盖可独立核对的消息前缀、版本与概率设置。模板内工具条目及仅靠模板声明的父轮工具，
   仍须独立处理来源和顺序。多代理头仅核实传递。未据此判定全部模板语义或业务完成。
 
@@ -35,6 +39,6 @@
 `python3 -IB docs/evidence/serve-followup-prompt-20261223/verify.py` 重建输入并核对两批记录。
 实际 SDK 回放在项目独占租约下追加 SDK 路径表，键为 [VERSIONS](verify.py) 列出的版本，
 值为 Python 解释器或 Node 的 openai 包目录的绝对路径。旧对照由上一组的 `collect` 使用 `dict(simple(samples()))` 生成。
-Python 18 项、Node 14 项定向单元通过。TypeScript 5.9.3 用
+Python 19 项、Node 14 项定向单元通过。TypeScript 5.9.3 用
 `--strict --exactOptionalPropertyTypes --module NodeNext --target ES2022 --noEmit` 核对 [contract.mts](contract.mts)。
 回退时原件与已选版本同存，依赖注册提示的任务保留支持双版本的客户端。
