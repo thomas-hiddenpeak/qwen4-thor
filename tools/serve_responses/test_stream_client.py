@@ -2430,6 +2430,49 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_text_format_binds_before_the_first_echo(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        fmt = dict(type='json_schema', name='read_title', schema=dict(type='object'), strict=True)
+        for event in frames:
+            if 'response' in event:
+                event['response']['text'] = dict(format=deepcopy(fmt), verbosity='medium')
+        settings = dict(text=dict(format=fmt), tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor, prompt_version=version)
+        auth = dict(key=b'x'*32, scope='test')
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('read_title', token)
+        for change in (dict(format=dict(fmt, name='other')), dict(format=fmt, verbosity='high'),
+                       dict(format=dict(fmt, schema=dict(type='object', required=['x']))), {}):
+            other = deepcopy(version)
+            other['definition']['request']['text'] = change
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(frames[3:], request=request, cursor=restored, prompt_version=other)
+            self.assertEqual(restored.checkpoint(**auth), token)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(frames[3:], request=dict(request, text=settings['text']),
+                                   cursor=cursor, prompt_version=version)
+        self.assertIs(read_response_terminal(frames[3:], request=request, cursor=cursor,
+                                            prompt_version=version), reply)
+        self.assertNotIn('text', request)
+
+    def test_registered_text_invalid_before_io(self):
+        request = dict(prompt=dict(id='pmpt_test'), background=True)
+        for text in (None, False, dict(format=None), dict(unexpected=True), dict(verbosity='invalid'),
+                     dict(format=dict(type='json_object', strict=True)),
+                     dict(format=dict(type='json_schema', name='n', schema={}, description=None)),
+                     dict(format=dict(type='json_schema', name='n', schema={'$ref':'#/missing'}))):
+            version = dict(id='pmpt_test', object='prompt.version', version='1',
+                           definition=dict(variables={}, request=dict(text=text)))
+            for read in (retrieve_stored_response, cancel_background_response):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(None, request, response_id='resp_original', prompt_version=version)
+
     def test_registered_original_result_precedes_direct_submission(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)

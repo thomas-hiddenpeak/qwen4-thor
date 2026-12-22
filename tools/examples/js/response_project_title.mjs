@@ -23,7 +23,7 @@ function parse(text) {
 
 // Use retrievalInclude: [] for an ID lookup. The follow-up reader must already
 // have verified every input page. A refusal has no publishable title.
-export function verifiedProjectTitle(reply, {submitted, review, record, retrievalInclude}) {
+export function verifiedProjectTitle(reply, {submitted, review, record, retrievalInclude, bindings}) {
   const proposal = review?.proposal;
   requireMatch(review?.approve === true && proposal?.type === 'mcp_approval_request' &&
     same(Object.keys(review).sort(), Object.hasOwn(review, 'reason') ?
@@ -42,8 +42,15 @@ export function verifiedProjectTitle(reply, {submitted, review, record, retrieva
     Object.hasOwn(decision, 'reason') === Object.hasOwn(review, 'reason') &&
     same(decision.reason, review.reason));
 
+  // Retain the same toolFollowupBindings used for the verified operation.
+  if (bindings != null) {
+    requireMatch(Object.keys(bindings).every(k => ['toolHistory','mcpApprovalRequests','promptVersion'].includes(k)) &&
+      bindings.toolHistory && typeof bindings.toolHistory === 'object' && !Array.isArray(bindings.toolHistory) &&
+      same(bindings.mcpApprovalRequests,[proposal]));
+  }
+  if (submitted.prompt != null) requireMatch(bindings?.promptVersion != null);
   const text = responseStructuredText(reply, {request: submitted, retrievalInclude,
-    mcpApprovalRequests: [proposal]});
+    mcpApprovalRequests: [proposal], toolHistory:bindings?.toolHistory, promptVersion:bindings?.promptVersion});
   if (text === null) return null;
 
   const calls = reply.output.filter(item => item.type === 'mcp_call' &&
