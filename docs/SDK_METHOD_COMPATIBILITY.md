@@ -2239,7 +2239,8 @@ Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript �
 
 命令输出中的 `commit` 是登记这套交付的提交，`source_commit` 是打包使用的源码版本。
 `--source-commit` 选择含有交付记录的提交，默认 HEAD。查看交接 JSON 的 `tool_followup_client.matches_tree`。
-若为 false，构建须能读取登记的源码提交，浅克隆可改用完整历史的检出。
+完整历史使用固定的源码提交。浅克隆仅在所选文件的内容和执行位都吻合时可直接复建，
+否则还需取得登记的源码提交。归档摘要必须与交付记录一致。
 只读验包只需交付记录所在的提交和待验归档。无法验包时暂停使用收到的文件。
 回退可从已核验的 `source_commit` 取三个模块的整套源码，保留相同原件、调用键和已确认的位置。
 

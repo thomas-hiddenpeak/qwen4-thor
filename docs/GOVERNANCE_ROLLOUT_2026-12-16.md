@@ -73,7 +73,7 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
   早于独立验包工具的提交返回 `standalone_client: null`。
   即使加 `--installed`，`archives_checked` 也为 `false`。收到文件还需按[同版提交验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。
 * [工具续答包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)另列 `tool_followup_client`。旧提交无记录时为 null。
-  `matches_tree` 比对所选提交的十个文件。`source_commit` 指向固定的源码版本，构建时按需使用。
+  `matches_tree` 比对所选提交十个文件的内容和执行位。`source_commit` 指向固定的源码版本，构建时按需使用。
   `archives_checked` 仍为 false，核实收到的归档须显式使用 `--tool-followup --check`。
 * 终端与 GitHub 检查摘要分别列出部署条件的包状态和来源映射。JSON 的 `deployment_counts.by_status`
   按包状态计数，`other` 汇总旧版未知状态。已在登记双包观察到的行为可能是限制。

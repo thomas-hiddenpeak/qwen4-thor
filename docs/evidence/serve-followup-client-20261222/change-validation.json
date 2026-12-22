@@ -6,9 +6,9 @@
     "README.md": "f5fa2e6370b2ea72bbe47b18f2f3cfeeb069bbd746bc77bae917af40f032158d",
     "docs/APPLICATION_SERVICE.md": "b8c293306cdce767f68848840344b5fcfcf5129120c97c0d000d50b943ada06e",
     "docs/DELIVERY_QUEUE_2026-12-12.md": "4c36f92b711a179e214eb7dcf9798d8484bd4576bcf6fc95b72f11bd87311a81",
-    "docs/GOVERNANCE_ROLLOUT_2026-12-16.md": "a2a5c95667edce663ed8aa82b84726c7270b4a2b78cfd10395fc4956624e2f90",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "80028e5070150a75153798dfd470442555d70d2e9bb0ef1c3408e1903544b6a7",
-    "docs/STATUS.md": "7c5452cd6a2900a03fb9a3e75b14805a54c5db2b3c01dc988fa74f12bdc1d5ea",
+    "docs/GOVERNANCE_ROLLOUT_2026-12-16.md": "ce554487aeca934a2110b7b12db04bccdc89b50df2eca6314823e5f4853c18e0",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "955c54adeb2a86c6a64af4deee02dfa61e59db8376d4c041a864c63aa352adfe",
+    "docs/STATUS.md": "85a00383def7c96b8f0d6188712f852460837cebd98e5ee482163d703d165489",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-native.json.gz": "53512b06fe85a2dbbbc726722d4aedf8cab17811dfa0bb8884fa233af9366ac2",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-sources.json.gz": "e7365bdaf109ba315cfe042a764924a68656161a56b38ef4b2fbf13fa02127ec",
     "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
@@ -76,15 +76,15 @@
     "docs/evidence/serve-tool-video-20261220/device.json.gz": "16d06d611d037f47f0475db68d613c8dbbb1b99f5a5ce83bf407cfd8a1de23f9",
     "docs/evidence/serve-tool-wire-decimal-20261221/cases.py": "d441aa2f045c9b9ab934ffd882cc988fcca28208940d6d073831d0b0a2784457",
     "docs/evidence/serve-tool-wire-decimal-20261221/readback.json": "a3882b3f7ccb3d3b4144f43fdceb995df3196d4d96d97144b6959ce7d42606f8",
-    "docs/log/2026-12-22.md": "6ac82be8d5151d44b7e26aac94689ef97a3348cdf8a9ce74282bc819d633c61d",
+    "docs/log/2026-12-22.md": "ffc695cbba51c454d903f4c192a3689024d25f4606d7320cd4da40dc1dc26a26",
     "docs/serve-application-v1.schema.json": "bb2698ea4e12c44d072bc3b867968e68a517e34e274155d680a52a90ee7f7edf",
     "docs/serve-master-goals-v2.json": "d959dc44bd6be3c5ed56eda02838805ff966d4040547c0006ca8f482e78dcb13",
     "tools/ci/check_change.py": "d4c852ddacc64b431cae7c10c2d148e0eecab7205503b978bd39bc0134338b60",
-    "tools/ci/client_handoff.py": "ad9228976ea975319d3ea5395cb39700dff056133e885235f6dc94826d73a41b",
+    "tools/ci/client_handoff.py": "f735c6dcd7c62dbd9ee9be5be82687c0914778e9a62987bf1de9785d0c31438c",
     "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
     "tools/ci/serve_handoff.py": "d46b256d55df277c0c731ae739b8261b920deef58510525ed1d0afd6aea89702",
     "tools/ci/test_check_change.py": "d5e9660e2586dce3f3875628fdac43f7baf07e98403d54427ec7bd1220953308",
-    "tools/ci/test_client_handoff.py": "d96cfe045f06f6aab748bfdedd67807a59978d2e25f7ff6d8a79f0deb7185079",
+    "tools/ci/test_client_handoff.py": "b7745a55bf1399c64e798c21bc6a9fe790a28957d5cbad5fb3ed89c3bd967999",
     "tools/ci/test_serve_handoff.py": "fc0539b0412fbd3b8b69cf24b0bb483672beca299c3953fdf5932c77aa87347b",
     "tools/examples/chat_client.py": "107bd3afd833ca49795b751b54b5b2d205d2a05cd38cf5c72828b4677e8ca651",
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
@@ -104,11 +104,11 @@
     "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d"
   },
   "artifacts": {
-    "docs/evidence/serve-followup-client-20261222/README.md": "620a5464c0a422b3fa03884702b30e7d94224361ecbe5c2df07dabcb48c95f14",
+    "docs/evidence/serve-followup-client-20261222/README.md": "fc13653bed1fe22597c697823e77d151c47eae909c3a64fe4434215c9d0fa41b",
     "docs/evidence/serve-followup-client-20261222/observed.json": "670e31090e6e062286dc9118e509c124451bf168096cd25aa62aca44bb2f2ba0",
     "docs/evidence/serve-followup-client-20261222/readback.json": "8bf1847d462807844976540ac26e6f9c42f1f898f62195cdbd985c93a1bc5811",
     "docs/evidence/serve-followup-client-20261222/types.mts": "40023a575d2fc754f242cc445f7ebfcfb89070f1da3d38c3de237b6f680483d0",
-    "docs/evidence/serve-followup-client-20261222/verify.py": "98de4269c5301de3525bd1e36d68f39f38f58f3a4538b9df85eb6392cc6a5719"
+    "docs/evidence/serve-followup-client-20261222/verify.py": "55b7e67350e3a865082b3b012411eb323194926b99cb4fd4b5c0ad5a4865df9d"
   },
   "verify": "docs/evidence/serve-followup-client-20261222/verify.py"
 }

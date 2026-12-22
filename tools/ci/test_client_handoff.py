@@ -122,6 +122,27 @@ class ClientHandoffTests(unittest.TestCase):
         self.assertFalse(handoff.followup_delivery(
             handoff.Snapshot(self.root), later, self.queue)['matches_tree'])
 
+    def test_followup_rebuild_uses_pinned_modes_even_when_file_bytes_match(self):
+        data = self.qualify_followup()
+        changed = 'tools/serve_responses/write_client.py'
+        self.git('update-index', '--chmod=+x', changed)
+        later = self.commit()
+        repo = handoff.Snapshot(self.root)
+        self.assertEqual(repo.hashes(later, handoff.FOLLOWUP_FILES), self.proof['files'])
+        self.assertNotEqual(handoff.archive(repo, later, handoff.FOLLOWUP_FILES), data)
+        self.assertFalse(handoff.followup_delivery(repo, later, self.queue)['matches_tree'])
+        self.assertEqual(Path(handoff.run(self.root, tool_followup=True)['archive']).read_bytes(), data)
+
+    def test_shallow_checkout_can_reproduce_an_unchanged_followup_tree(self):
+        data = self.qualify_followup()
+        shallow = self.root / 'shallow'
+        self.git('clone', '--quiet', '--no-local', '--depth=1', str(self.root), str(shallow))
+        repo = handoff.Snapshot(shallow)
+        self.assertEqual(repo.git('rev-list', '--count', 'HEAD').strip(), b'1')
+        result = handoff.run(shallow, tool_followup=True)
+        self.assertEqual(Path(result['archive']).read_bytes(), data)
+        self.assertEqual(result, handoff.run(shallow, check=Path(result['archive']), tool_followup=True))
+
     def test_followup_read_only_check_rejects_mixing_and_damage(self):
         data = self.qualify_followup()
         candidate = self.root / 'received'

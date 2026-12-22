@@ -114,6 +114,14 @@ def _followup(repo, commit, row):
     return proof['files']
 
 
+def _followup_matches(repo, commit, sources):
+    # All ten distributed files are non-executable. Git archive preserves
+    # the execute bit even when the content hash has not changed.
+    modes = {}
+    return (repo.hashes(commit, sources, modes=modes) == sources
+            and set(modes.values()) == {'100644'})
+
+
 def followup_delivery(repo, commit, queue):
     if 'tool_followup_client_handoff' not in queue:
         return None
@@ -121,7 +129,7 @@ def followup_delivery(repo, commit, queue):
     sources = _followup(repo, commit, row)
     return dict(package=FOLLOWUP_PACKAGE, sha256=row['sha256'], files=len(sources),
                 guide='docs/' + row['reader_delivery'], source_commit=row['source_commit'],
-                matches_tree=repo.hashes(commit, sources) == sources, archives_checked=False)
+                matches_tree=_followup_matches(repo, commit, sources), archives_checked=False)
 
 
 def archive(repo, commit, files=FILES):
@@ -182,11 +190,16 @@ def run(root, source_commit=None, check=None, *, tool_followup=False):
             raise ValueError('No standalone tool follow-up package at this commit')
         sources = _followup(repo, commit, row)
         digest, package = row['sha256'], FOLLOWUP_PACKAGE
-        if check is None and repo.hashes(commit, sources) != sources:
-            source = row['source_commit']
-            require_commit(repo, source)
-            if repo.hashes(source, sources) != sources:
-                raise ValueError('Pinned tool follow-up sources differ from the receipt')
+        if check is None:
+            # Prefer the pinned tree, including its Git archive attributes.
+            # A depth-limited checkout can also reproduce the exact bytes
+            # locally. The final archive digest remains mandatory either way.
+            shallow = repo.git('rev-parse', '--is-shallow-repository').strip() == b'true'
+            if not shallow or not _followup_matches(repo, commit, sources):
+                source = row['source_commit']
+                require_commit(repo, source)
+                if not _followup_matches(repo, source, sources):
+                    raise ValueError('Pinned tool follow-up sources differ from the receipt')
     else:
         digest, sources = identities(repo, commit)
         package = PACKAGE
