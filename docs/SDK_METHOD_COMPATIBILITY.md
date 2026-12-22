@@ -549,6 +549,13 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 `tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
 使用固定账号、原地址和可信传输。若还没有续答 ID，改用[从原操作键核对续答输入](#从原操作键核对续答输入)。
 
+普通与 beta 入口、已知 ID 与原键查回都使用[同一份项目配置](evidence/serve-followup-project-20261222/README.md)。
+实际发出操作前就要用原服务地址、原静态密钥、项目、组织及默认头构造客户端。
+操作中更改应用默认头或环境变量不能切换查回的项目。保留专用传输，不要更改代理、钩子或底层凭据。
+Python 检出共享 HTTP 默认头变化后停止，任何未收齐输入的回答都不要交付。
+恢复原身份和传输设置后，从已知 ID 或原键重新核对，不重发工具结果。
+回退旧客户端时，应让客户端及其运行环境在整个核对期间保持不变。
+
 * `before` 为第二次写入前独立保存的完整快照。可变会话用 `{"conversation": conversation_id, "items": rows}`。
   以固定父响应续答时改用 `{"previous_response_id": parent_id, "items": rows}`。
   两种选择器只能使用一个。固定父响应必须已存储，禁止用同父其他分支的结果补足缺项。

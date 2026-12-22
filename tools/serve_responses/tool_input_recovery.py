@@ -71,10 +71,21 @@ def _reader(client):
             any(getattr(client, attr, None) is not None for attr in
                 ('_api_key_provider', '_workload_identity_auth', '_provider'))):
         raise ValueError('Expected a static SDK client for this operation')
-    scoped = client.with_options(max_retries=0)
-    if scoped is client or any(getattr(scoped, k, None) != getattr(client, k, None)
-                               for k in ('api_key', 'base_url', 'project', 'organization')):
-        raise ValueError('Expected a private SDK copy for the same operation')
+    def pin(parent, copy):
+        if (copy is client or copy is parent or any(getattr(copy, k, None) != getattr(parent, k, None)
+                                                   for k in ('api_key', 'base_url', 'project', 'organization'))):
+            raise ValueError('Expected a private SDK copy for the same operation')
+        pages._pin_operation_defaults(parent, copy)
+        if pages._transport_headers(copy) != copy._q4t_operation_headers:
+            raise ValueError('Shared HTTP headers changed during tool follow-up')
+        return copy
+
+    scoped = pin(client, client.with_options(max_retries=0))
+    # The initial response reader and page reader each derive disposable
+    # request clients. Neither should pick up new environment defaults.
+    derive = getattr(scoped, 'with_options', None)
+    if derive is not None:
+        scoped.with_options = lambda **options: pin(scoped, derive(**options))
     return scoped
 
 

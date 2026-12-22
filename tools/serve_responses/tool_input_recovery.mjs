@@ -2,7 +2,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamError, ResponseStreamProtocolError, recoverStoredResponse, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
-import {readResponseInputPage} from './write_client.mjs';
+import {pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
 const itemId = id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[^\w-]/.test(id);
 const owner = item => typeof item?.conversation === 'string' ? item.conversation : item?.conversation?.id;
@@ -77,10 +77,19 @@ function reader(client) {
       client._workloadIdentityAuth != null || client._provider != null) {
     throw new TypeError('Expected a static SDK client for this operation');
   }
-  const scoped = client.withOptions({maxRetries:0,apiKey:client.apiKey});
-  if (scoped === client || ['apiKey','baseURL','project','organization'].some(k => scoped[k] !== client[k])) {
-    throw new TypeError('Expected a private SDK copy for the same operation');
+  function pin(parent, copy) {
+    if (!copy || copy === client || copy === parent ||
+        ['apiKey','baseURL','project','organization'].some(k => copy[k] !== parent[k])) {
+      throw new TypeError('Expected a private SDK copy for the same operation');
+    }
+    pinOperationDefaults(parent, copy);
+    return copy;
   }
+  const scoped = pin(client, client.withOptions({maxRetries:0,apiKey:client.apiKey}));
+  // The separately shipped stream reader also creates a disposable SDK
+  // copy for the initial lookup. Keep it on the same defaults as every page.
+  const derive = scoped.withOptions?.bind(scoped);
+  if (derive) scoped.withOptions = options => pin(scoped, derive(options));
   return scoped;
 }
 

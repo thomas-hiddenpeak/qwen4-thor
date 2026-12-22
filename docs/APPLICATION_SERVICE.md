@@ -353,6 +353,9 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 查项目标题时，[按任务当时的文档版本核验](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)。
 同名标题可能来自不同版本。核实实际输入后，用独立保存的原记录核对读取回执、正文与引用，再交付答案。
 
+普通和 beta 的[工具续答核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)沿用原项目的默认请求头。
+遇到共享传输变更或断线，丢弃本次未核完的页，恢复原项目和传输配置后从头只读核对。
+
 未收到续答 ID 时，保留原键和全部前序，使用[工具续答包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)或同版源码[查回并核实实际输入](SDK_METHOD_COMPATIBILITY.md#从原操作键核对续答输入)。
 排队 ID 仅供轮询，核对通过后再交付结果。
 若已保留完整前序和续答 ID，可用[只读输入页核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)。

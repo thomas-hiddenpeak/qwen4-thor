@@ -166,6 +166,34 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             helper.read_tool_followup(*self.args, **self.opts)
 
+    def test_project_defaults_detached_even_for_first_derived_reader(self):
+        headers = {'OpenAI-Project':'one'}
+        transport = SimpleNamespace(headers=SimpleNamespace(raw=[]))
+
+        def derive(**_):
+            return SimpleNamespace(api_key='fixture', _client=transport, with_options=derive,
+                                   _custom_headers={'x-environment':'other'})
+
+        self.client._custom_headers = headers
+        self.client.with_options = derive
+        reader = helper._reader(self.client)
+        headers['OpenAI-Project'] = 'two'
+        child = reader.with_options(max_retries=0)
+        self.assertEqual(child._custom_headers, {'OpenAI-Project':'one'})
+        child._custom_headers.clear()
+        self.assertEqual(reader._custom_headers, {'OpenAI-Project':'one'})
+        self.assertEqual(self.client._custom_headers, {'OpenAI-Project':'two'})
+        transport.headers.raw.append((b'x-project', b'other'))
+        with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
+            reader.with_options(max_retries=0)
+
+    def test_cannot_return_caller_as_nested_private_view(self):
+        self.client.with_options = lambda **_: SimpleNamespace(
+            api_key='fixture', with_options=lambda **_: self.client)
+        with self.assertRaisesRegex(ValueError, 'private SDK copy'):
+            helper._reader(self.client).with_options(max_retries=0)
+        self.assertFalse(hasattr(self.client, '_q4t_operation_headers'))
+
     async def test_async_commit_only_after_the_whole_page_sequence(self):
         pages = [dict(data=self.before, has_more=True), dict(data=[self.result], has_more=False)]
         with patch.object(helper.responses, 'retrieve_stored_response_async', return_value=self.reply), \
