@@ -9087,6 +9087,11 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   // requestContext already checked the resolved options for a registered version.
   if (checks.promptVersion == null) scoreOptions(original, responseId);
   checks.retrievalInclude = cancellationInclude;
+  // Validate the terminal reader's local inputs before the cancellation
+  // write. The actual receipt still needs its own independent checks.
+  answerFormat(original, responseId);
+  reviewPolicy(original, responseId);
+  callsFor(original, false, responseId, mcpApprovalRequests, toolHistory, cancellationInclude);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.

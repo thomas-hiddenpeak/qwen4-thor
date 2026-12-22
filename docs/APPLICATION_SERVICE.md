@@ -63,6 +63,8 @@ Responses 使用[核对原始 HTTP 响应的读取器](evidence/serve-response-w
 
 ### 取消确认丢失后的任务查询
 
+Responses 后台任务可在[发送前核对本地记录](SDK_METHOD_COMPATIBILITY.md#发送取消前核对本地记录)。普通和 beta 入口都只尝试一次取消。回复丢失或归属不符，按原目标显式 GET，保留真实状态。
+
 Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态查询](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)。
 按原目标核对父对象与任务，区分取消、等待和其他终态。查不到时保持未知，避免重复取消。
 [六版 SDK 的组合检查](evidence/serve-cancellation-readback-20261220/README.md)复用原生记录。

@@ -6002,6 +6002,55 @@ test('check programs that finished in the original dispatch against history', ()
   }
 });
 
+test('cancel resolves supplied history before selecting the SDK endpoint', async () => {
+  for (const beta of [false, true]) {
+    for (const edit of ['parent', 'result', 'proof', 'reference', 'approval', 'schema', 'mode']) {
+      const { options } = dispatchCase();
+      const { request, toolHistory } = options;
+      const params = { responseId:'resp_current', beta, toolHistory };
+      Object.assign(request, { background:true, store:true });
+      if (edit === 'parent') toolHistory.inherited.previous_response_id = 'other';
+      if (edit === 'result') request.input[0].output = '1';
+      if (edit === 'proof') toolHistory.program_dispatches[0].response_id = 'wrong';
+      if (edit === 'reference') request.input = [{type:'item_reference', id:'missing'}];
+      if (edit === 'schema') request.text = {
+        format:{type:'json_schema', name:'example', schema:{$ref:'#/$defs/missing'}} };
+      if (edit === 'mode') request.moderation = {policy:{output:{mode:'wrong'}}};
+      if (edit === 'approval') {
+        delete params.toolHistory;
+        params.mcpApprovalRequests = [{type:'mcp_approval_request', id:'a', server_label:'docs',
+          name:'read', arguments:'{}'}];
+      }
+      const frozen = structuredClone({request, params});
+      const client = { get responses() { assert.fail('unexpected responses call'); },
+        get beta() { assert.fail('unexpected beta call'); } };
+      await assert.rejects(cancelBackgroundResponse(client, request, params),
+        e => e instanceof ResponseStreamProtocolError && e.response_id === 'resp_current');
+      assert.deepEqual({request, params}, frozen);
+    }
+  }
+});
+
+test('cancel uses one frozen copy and still checks the reply', async () => {
+  for (const bad of [false,true]) {
+    const { reply, options:{request, toolHistory} } = dispatchCase();
+    Object.assign(request, {background:true, store:true});
+    Object.assign(reply, {id:'resp_current', background:true, store:true, metadata:{}});
+    if (bad) reply.output[0].arguments = '{"extra":true}';
+    let sent = 0;
+    const client = {responses:{cancel:async id => {
+      assert.equal(id, 'resp_current');
+      sent++;
+      toolHistory.program_dispatches.length = 0;
+      return reply;
+    }}};
+    const pending = cancelBackgroundResponse(client, request, {responseId:reply.id, toolHistory});
+    if (bad) await assert.rejects(pending, /Function arguments/);
+    else assert.equal(await pending, reply);
+    assert.equal(sent, 1);
+  }
+});
+
 test('distinct program slots travel together with direct and custom results', () => {
   const { reply, options } = dispatchCase();
   const history = options.toolHistory;

@@ -279,7 +279,9 @@ For a lost conversation write or stored Chat metadata acknowledgement, use [reco
 
 For [cancelled stream recovery](../../docs/evidence/serve-cancelled-stream-binding-20261217/README.md), supply the original background stream request and a single-ID retrieval callback. A clean EOF can trigger one lookup. Treat a cancelled result as diagnostic, even when a tool argument looks complete.
 
-To [cancel a known background ID once](../../docs/evidence/serve-cancel-recovery-matrix-20261217/README.md), use `cancel_background_response`, `cancel_background_response_async` or `cancelBackgroundResponse` with the original request. Confirm the target ID before calling. Check the returned status and use an explicit GET after a lost reply.
+To [cancel a known background ID once](../../docs/evidence/serve-cancel-recovery-matrix-20261217/README.md), use `cancel_background_response`, `cancel_background_response_async` or `cancelBackgroundResponse` with the original request. Confirm the tenant and target ID before calling. Pass the original local tool history and MCP approvals when available.
+[Local checks](../../docs/evidence/serve-cancel-preflight-20261222/README.md) run before sending, including the format root and moderation mode.
+The task may finish first. Check the actual receipt and use an explicit GET with the same ID and selectors after a lost or inconsistent reply. Never repeat the cancellation.
 
 See the [read-only recovery examples](../../docs/evidence/serve-responses-receipt-client-20261217/README.md) for Python and Node. For a [known response ID](../../docs/evidence/serve-stored-response-read-20261217/README.md), use `retrieve_stored_response`, `retrieve_stored_response_async` or `retrieveStoredResponse` for one checked GET. Lookup by creation key requires an endpoint advertising Responses creation receipts. See [request matching](../../docs/evidence/serve-recovery-request-binding-20261217/README.md) before resuming a job without a known ID.
 

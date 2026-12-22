@@ -10212,6 +10212,12 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])
+    # Validate the local inputs used by the terminal reader before sending
+    # a cancellation. The receipt still needs its own independent checks.
+    _answer_format(original, response_id)
+    _review_policy(original, response_id)
+    _calls_for(original, response_id=response_id, tool_history=checks['tool_history'],
+               mcp_approval_requests=checks['mcp_approval_requests'], projection=frozenset(CANCELLATION_INCLUDE))
     return options, checks
 
 
