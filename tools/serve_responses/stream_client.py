@@ -462,7 +462,7 @@ def _wire_event_positions(event, rid):
                  if isinstance(event['annotation'].get(key), Decimal))
 
 
-def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
+def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False, raw=None):
     # Check decimal/exponent tokens before conversion to float. Plain JSON
     # integers pass through Python exactly. Do not constrain unrelated data
     # such as scores, probabilities or the contents of result strings.
@@ -550,18 +550,14 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
         if isinstance(resource, dict):
             if not write_receipt:
                 _check_wire_settings(resource, rid)
-            elif resource.get('object') == 'chat.completion' and isinstance(resource.get('choices'), list):
-                # Metadata recovery returns the full Chat reply. The SDK
-                # may round an invalid fractional offset before parsing it.
-                for choice in resource['choices']:
-                    refs = _field(_field(choice, 'message'), 'annotations')
-                    if not isinstance(refs, list):
-                        continue
-                    for ref in refs:
-                        citation = _field(ref, 'url_citation')
-                        if isinstance(citation, dict):
-                            _wire_position(citation, 'start_index', rid)
-                            _wire_position(citation, 'end_index', rid)
+            elif resource.get('object') == 'chat.completion':
+                # Inspect the exact Decimal view before the SDK converts
+                # near-integers, including bytes, counts and timestamps.
+                reader = _chat_reader()
+                try:
+                    reader._chat_integers(resource, raw, receipt=True)
+                except reader.ProtocolError as error:
+                    raise ResponseStreamProtocolError('Invalid recovery position', rid) from error
             declarations(resource.get('tools'))
             flags(resource, 'parallel_tool_calls')
             limit = resource.get('max_tool_calls')
@@ -8531,7 +8527,7 @@ def _checked_recovery_json(response, rid, searches=None, *, write_receipt=False)
             _check_web_dimensions(checked, invalid)
     except (ValueError, RecursionError, InvalidOperation, OverflowError):
         raise invalid from None
-    _check_wire_declarations(checked, rid, write_receipt=write_receipt)
+    _check_wire_declarations(checked, rid, write_receipt=write_receipt, raw=data)
     _check_wire_searches(checked, rid, searches)
     # The SDK compares the media token literally when cast_to is object.
     # Normalize only for parsing, leaving the original response intact.
@@ -10099,21 +10095,23 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
         metadata = original.get('metadata')
         if metadata is None and not chat:
             metadata = {}
+        view = reply
+        if chat:
+            reader = _chat_reader()
+            try:
+                # Validate a projection. The caller gets its original receipt,
+                # including argument text, choice order and SDK number types.
+                view = reader._chat_integers(reply)
+                reader._parsed_completion(view, preserve_tool_arguments=True)
+            except (reader.ProtocolError, reader.RemoteError) as error:
+                raise invalid from error
         if (reply.get('object') != ('chat.completion' if chat else 'conversation')
-                or not _valid_sequence(reply.get('created' if chat else 'created_at'))
+                or not _valid_sequence(view.get('created' if chat else 'created_at'))
                 or 'metadata' not in reply or reply['metadata'] != metadata
                 or (identifier is not None and reply.get('id') != identifier)
                 or (identifier is None and (not isinstance(reply.get('id'), str)
                     or not re.fullmatch(r'conv_[A-Za-z0-9_-]{1,123}', reply['id'])))):
             raise invalid
-        if chat:
-            reader = _chat_reader()
-            try:
-                # Recovery returns the original tool arguments for inspection.
-                # It does not authorize a tool invocation.
-                reader.parse_completion(reply, preserve_tool_arguments=True)
-            except (reader.ProtocolError, reader.RemoteError) as error:
-                raise invalid from error
     return reply
 
 

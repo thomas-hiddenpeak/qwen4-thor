@@ -5702,17 +5702,21 @@ function jsonObject(text, id, label = 'structured response', exact = true) {
   return receiptJson(text, id, label, object, exact);
 }
 
-// Chat citation positions use IsExactJsonInteger's signed 32-bit exponent.
+// Chat integer fields use IsExactJsonInteger's signed 32-bit exponent.
 // A zero coefficient never requires expansion. Keep declaration limits for
 // other tokens and never infer a zero coefficient from a rounded Number.
-function chatPositionToken(key, token) {
-  if (key !== 'start_index' && key !== 'end_index') return token;
+function chatNumberToken(token) {
   const zero = /^-?0(?:\.0+)?[eE]([+-]?\d+)$/.exec(token);
   return zero && Number(zero[1]) >= -2147483648 && Number(zero[1]) <= 2147483647 ? '0' : token;
 }
 
+function markWireNumber(lossy, row, key, token) {
+  if (!lossy.has(row)) lossy.set(row, new Map());
+  lossy.get(row).set(key, token);
+}
+
 function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20, widths = null,
-  chatReceipt = false) {
+  chatLossy = null) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
@@ -5757,7 +5761,13 @@ function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 <
       if (c === 't' || c === 'f' || c === 'n') add(c === 'n' ? null : c === 't');
       else {
         const token = text.slice(start, pos);
-        const number = exact ? new DecimalToken(chatReceipt ? chatPositionToken(key, token) : token, invalid) : null;
+        // Older revivers cannot expose the raw lexeme. Retain the same
+        // deferred decision as the native reviver for large zero exponents.
+        const number = exact ? new DecimalToken(token, !chatLossy ? invalid : () => {
+          const parent = stack.at(-1);
+          if (!parent || chatNumberToken(token) !== '0') invalid();
+          markWireNumber(chatLossy, parent, Array.isArray(parent) ? String(parent.length) : key, token);
+        }) : null;
         widths?.set(number, pos - start);
         add(number);
       }
@@ -7121,6 +7131,10 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
   }
   function count(row, key, lower = 0, upper = Number.MAX_SAFE_INTEGER) {
     if (!row || !Object.hasOwn(row, key)) return;
+    if (writeReceipt && response?.object === 'chat.completion' && lower === 0) {
+      const raw = lossy?.get(row)?.get(key);
+      if (raw && raw.length <= 16384 && chatNumberToken(raw) === '0') return;
+    }
     field(row, key);
     const token = row[key];
     const n = token instanceof DecimalToken ? decimalValue(token) : token;
@@ -7161,16 +7175,37 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
   // Chat metadata receipts contain the full reply. Check original digits
   // before using the SDK projection, including on runtimes without source.
   if (writeReceipt && response?.object === 'chat.completion' && Array.isArray(response.choices)) {
+    const counts = (row, keys) => {
+      for (const key of keys) count(row, key);
+    };
+    const bytes = entry => {
+      if (!Array.isArray(entry?.bytes)) return;
+      for (let i = 0; i < entry.bytes.length; i++) count(entry.bytes, String(i), 0, 255);
+    };
+    count(response, 'created');
+    counts(response.q4t_moderation_usage, ['input_tokens','output_tokens','model_steps']);
+    const usage = response.usage;
+    counts(usage, ['prompt_tokens','completion_tokens','total_tokens']);
+    counts(usage?.prompt_tokens_details, ['cached_tokens','audio_tokens','text_tokens','image_tokens','cache_write_tokens']);
+    counts(usage?.completion_tokens_details,
+      ['reasoning_tokens','audio_tokens','text_tokens','accepted_prediction_tokens','rejected_prediction_tokens']);
+    counts(usage?.q4t_thinking_budget, ['limit','consumed','forced_closure_tokens']);
+    counts(usage?.q4t_audio_preparation, ['input_tokens','output_tokens','audio_tokens']);
+    counts(usage?.q4t_audio_synthesis, ['input_tokens','output_tokens']);
     for (const choice of response.choices) {
+      count(choice, 'index');
+      count(choice?.message?.audio, 'expires_at');
+      for (const entries of [choice?.logprobs?.content, choice?.logprobs?.refusal]) {
+        if (!Array.isArray(entries)) continue;
+        for (const entry of entries) {
+          bytes(entry);
+          if (Array.isArray(entry?.top_logprobs)) entry.top_logprobs.forEach(bytes);
+        }
+      }
       const refs = choice?.message?.annotations;
       if (!Array.isArray(refs)) continue;
       for (const ref of refs) {
-        const citation = ref?.url_citation;
-        for (const key of ['start_index', 'end_index']) {
-          const raw = lossy?.get(citation)?.get(key);
-          if (raw && citation[key] === 0 && chatPositionToken(key, raw) === '0') continue;
-          count(citation, key);
-        }
+        counts(ref?.url_citation, ['start_index','end_index']);
       }
     }
   }
@@ -7400,11 +7435,9 @@ async function checkedRecoveryReply(request, responseId, consume = null,
           if (!context?.source) missingSource = true;
           else {
             // Decide after the enclosing declaration or result is known.
-            const mark = () => {
-              if (!lossy.has(this)) lossy.set(this, new Map());
-              lossy.get(this).set(key, context.source);
-            };
-            if (!Number.isFinite(value) || new DecimalToken(context.source, mark).compare(
+            const mark = () => markWireNumber(lossy, this, key, context.source);
+            if (!Number.isFinite(value) || (writeReceipt && context.source.length > 16384) ||
+                new DecimalToken(context.source, mark).compare(
                 new DecimalToken(String(value), mark))) mark();
           }
         }
@@ -7445,9 +7478,9 @@ async function checkedRecoveryReply(request, responseId, consume = null,
       if (checkWireNumbers(data, null, reject, lossy, writeReceipt) && missingSource) {
         // Older revivers omit context.source. Reparse only when a number
         // actually appeared in a checked part of the response or receipt.
+        const chatLossy = writeReceipt && data.object === 'chat.completion' ? new WeakMap() : null;
         checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes,
-          null, writeReceipt && data.object === 'chat.completion'),
-          null, reject, undefined, writeReceipt);
+          null, chatLossy), null, reject, chatLossy, writeReceipt);
       }
     }
     // The official SDK eagerly builds output_text. Check the rows it will

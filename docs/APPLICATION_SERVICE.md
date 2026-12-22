@@ -61,6 +61,10 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 404 不代表成功删除。活动时间也不能证明搜索已执行。使用新版单次写入助手以避免 Node 分页入口重发。
 Responses 使用[核对原始 HTTP 响应的读取器](evidence/serve-response-wire-20261220/README.md)，以免把分段或冲突的结果当作完整回答。
 
+### 从 Chat 回复继续请求
+
+JSON、SSE 和按键查回的元数据写入回执应使用同一套[生成字段检查](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)。保留完整回执，避免先转成普通浮点数而丢失序号或用量的原始精度。
+
 ### 带引用的 Chat 历史
 
 [引用位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)按完整原文中的 Unicode 码点计算，包含交错的拒答片段。保存原始响应和消息页，使用同一版客户端恢复对话及查回元数据写入结果。

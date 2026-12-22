@@ -416,6 +416,20 @@ test('stored Chat failures and cancellation never return a partial page or retry
   }
 });
 
+test('saved audio verifies exact expiry before projecting the ID', () => {
+  const audio = {id:'audio_one',data:'AQ==',transcript:'hi'};
+  const messages = [{role:'assistant',content:null,audio}];
+  for (const expiry of [42n,new ExactJsonNumber('420e-1'),Number.MAX_SAFE_INTEGER]) {
+    audio.expires_at = expiry;
+    assert.deepEqual(makeRequest(messages).messages[0].audio,{id:audio.id});
+    assert.equal(audio.expires_at,expiry);
+  }
+  for (const token of ['0','1e-400','42.00000000000000001','9007199254740992']) {
+    audio.expires_at = new ExactJsonNumber(token);
+    assert.throws(() => makeRequest(messages), /audio expiry/);
+  }
+});
+
 test('exact integer citation tokens retain their spelling in saved input', () => {
   const citation = {url:'x:doc', title:'', start_index:1n, end_index:new ExactJsonNumber('20e-1')};
   const messages = [{role:'assistant', content:'北🌱', annotations:[{type:'url_citation',url_citation:citation}]}];
@@ -916,6 +930,46 @@ test('creation history requires one header and a complete answer before use', as
     await assert.rejects(api.createStoredCompletion(input, options), ProtocolError);
     await assert.rejects(api.recoverStoredCompletion(input, { ...options, expectedHistoryId: 'bad' }), ProtocolError);
     assert.equal(requests.length, 0);
+  }
+});
+
+test('Chat integer wire limits include interrupted events', async () => {
+  const input = {...request(true),store:true}, parts = streamEvents();
+  const body = JSON.stringify(jsonResponse()), events = encode(parts);
+  const {api} = client(events,{stream:true});
+  for (const [token,valid] of [['0.0E+2147483647',true],['-0.0e-2147483648',true],
+    ['0.0E+2147483648',false],['-0e-2147483649',false],
+    ['0.'+'0'.repeat(16382),true],['0.'+'0'.repeat(16383),false]]) {
+    const raw = bytes => Buffer.from(bytes.toString().replace('"index":0','"index":'+token));
+    const receivedSse = raw(encode(parts.slice(0,1),false));
+    const recover = () => api.recoverStoredCompletion(input,{...creationOptions(),receivedSse});
+    if (valid) {
+      parseJsonWire(raw(body));
+      parseSseWire(raw(events));
+      await recover();
+    } else {
+      assert.throws(() => parseJsonWire(raw(body)),ProtocolError);
+      assert.throws(() => parseSseWire(raw(events)),ProtocolError);
+      await assert.rejects(recover(),ProtocolError);
+    }
+  }
+});
+
+test('Chat recovery compares signed zeros in timestamps, usage and token bytes', async () => {
+  const input = {...request(true),store:true,logprobs:true};
+  const parts = streamEvents();
+  for (const part of parts) part.created = 0;
+  const token = {token:'A',logprob:-0.1234567890123456,bytes:[0],top_logprobs:[]};
+  parts[1].choices[0].logprobs = {content:[token],refusal:null};
+  parts.at(-1).usage = {...COUNTS,prompt_tokens_details:{cached_tokens:0}};
+  const response = encode(parts);
+  const prefix = Buffer.from(response.toString().replace('"created":0','"created":-0.0')
+    .replace('"bytes":[0]', '"bytes":[-0.0]').replace('"cached_tokens":0','"cached_tokens":-0.0'));
+  const {api} = client(response,{stream:true});
+  const read = receivedSse => api.recoverStoredCompletion(input,{...creationOptions(),receivedSse});
+  assert.equal((await read(prefix)).created,0);
+  for (const [a,b] of [['"bytes":[-0.0]', '"bytes":[1]'],['"cached_tokens":-0.0','"cached_tokens":1']]) {
+    await assert.rejects(read(Buffer.from(prefix.toString().replace(a,b))),/conflicts/);
   }
 });
 

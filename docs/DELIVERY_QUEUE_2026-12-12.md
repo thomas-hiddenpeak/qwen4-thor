@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [Chat 生成字段与写入回执](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1302) | A01、A07、A12、Q01。用同一组 JSON、SSE、工具回填和元数据查询，检查选择和工具调用的序号、时间戳、用量、音频有效期及 token 字节。保留工具参数原文、令牌与音频边界。回退 `ffd026653b63` 时在 SDK 转换前核对原件 | L1，约 45 至 90 分钟。依赖本地 SDK 和已存项目查询记录，可独立于设备发行 |
+| [Chat 正文与拒答的对数概率](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1304) | A01、A07、A12、Q01。核对 token 与候选项，正数、非有限值和非零下溢均须拒绝，普通负数可按浮点读取。覆盖 JSON、分段和断流 SSE、元数据回执。回退 `bd5e79c644ed` 时在 SDK 舍入前核对原始值 | L1，约 30 至 60 分钟。依赖本地 SDK 和同一份 Chat 记录，可独立于设备发行 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -71,6 +71,8 @@
   [单段拒答和语音引用](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)须避免把引用位置套到另一段转写。
 
 ## 已核验的源码与独立客户端
+
+**Chat 生成字段**　[独立包 `bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md)对齐 JSON、SSE 与写入查回，按原始整数核对序号、时间、用量和 token 字节。[工具回填和音频续聊](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)
 
 **Chat 引用位置**　[独立包 `ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md)按精确整数与原文长度核对引用。保留原请求、原始数字和拒答顺序。[续聊与元数据回执](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)
 

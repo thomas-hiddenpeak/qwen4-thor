@@ -369,7 +369,9 @@ def _audio_identity(key, value):
                 re.fullmatch(r"audio_[A-Za-z0-9_-]{1,250}", value),
                 "invalid audio id")
     else:
-        require(type(value) is int and 0 < value <= (1 << 53) - 1,
+        require(type(value) in (int, float, Decimal) and
+                (not isinstance(value, Decimal) or value.is_finite()) and
+                0 < value < (1 << 53) and int(value) == value,
                 "invalid audio expiry")
 
 
@@ -1468,59 +1470,100 @@ def _chat_metadata(value):
     return dict(value)
 
 
-def _wire_event(raw):
-    event = load_json(raw)
+# Only projected Chat integer fields are normalized. Preserve arbitrary
+# scores, metadata and tool argument strings. A tuple is an array schema.
+_TOKEN_FIELDS = {"bytes": ("token byte",)}
+_LOGPROB_FIELDS = ({**_TOKEN_FIELDS, "top_logprobs": (_TOKEN_FIELDS,)},)
+_MESSAGE_FIELDS = {
+    "audio": {"expires_at": "audio expiry"},
+    "annotations": ({"url_citation": {"start_index": "citation offset: start_index",
+                                     "end_index": "citation offset: end_index"}},),
+}
+_USAGE_FIELDS = {
+    **{key: "usage field: " + key for key in _USAGE_COUNTS},
+    "prompt_tokens_details": {key: "usage field: " + key for key in _PROMPT_COUNTS},
+    "completion_tokens_details": {key: "usage field: " + key for key in _OUTPUT_COUNTS + _PREDICTION_COUNTS},
+    "q4t_thinking_budget": {key: "thinking budget field: " + key for key in
+                            ("limit", "consumed", "forced_closure_tokens")},
+    "q4t_audio_preparation": {key: "audio preparation usage" for key in
+                              ("input_tokens", "output_tokens", "audio_tokens")},
+    "q4t_audio_synthesis": {key: "audio synthesis usage" for key in ("input_tokens", "output_tokens")},
+}
+_CHAT_CHOICE_FIELDS = {
+    "index": "choice index",
+    "logprobs": {key: _LOGPROB_FIELDS for key in ("content", "refusal")},
+}
+_CHAT_FIELDS = {
+    "created": "response creation time",
+    "q4t_moderation_usage": {key: "moderation usage" for key in ("input_tokens", "output_tokens", "model_steps")},
+    "usage": _USAGE_FIELDS,
+    "choices": ({**_CHAT_CHOICE_FIELDS, "message": _MESSAGE_FIELDS},),
+}
+_CHUNK_FIELDS = {
+    **_CHAT_FIELDS,
+    "choices": ({**_CHAT_CHOICE_FIELDS,
+                 "delta": {**_MESSAGE_FIELDS, "tool_calls": ({"index": "tool index"},)}},),
+}
+
+
+def _chat_integers(event, raw=None, *, receipt=False):
+    """Return a normalized view. Copy only paths that actually change."""
     if not isinstance(event, dict) or "error" in event:
         return event
-    # JSON Schema integers may use decimal or exponent notation. Recheck
-    # the original digits for projected counters and citation offsets, never tool arguments.
     exact = None
 
-    def integers(values, keys, path, error="invalid usage field: "):
+    def project(value, spec, path):
         nonlocal exact
-        for key in keys:
-            if type(values.get(key)) is not float:
-                continue
-            if exact is None:
-                exact = load_json(raw, exact_numbers=True)
-            item = exact
-            for name in path:
-                item = item[name]
-            number = Decimal(str(item[key]))
-            require(0 <= number < (1 << 53) and number == number.to_integral_value(),
-                    error + key)
-            values[key] = int(number)
+        if isinstance(spec, str):
+            lower = -(2**53 - 1) if not receipt and path == ("created",) else 0
+            if type(value) is int:
+                require(abs(value) < (1 << 53) and (not receipt or value >= 0), "invalid " + spec)
+                return value
+            if type(value) not in (float, Decimal):
+                # Check a raw receipt before any SDK coercion. On the direct
+                # route preserve the field validator's existing diagnosis.
+                require(not receipt, "invalid " + spec)
+                return value
+            number = value
+            if raw is not None:
+                if exact is None:
+                    # The JSON was already checked. Preserve float spellings
+                    # here because Decimal folds the fractional width into
+                    # the exponent, even for -0.0e-2147483648.
+                    exact = json.loads(raw, parse_float=str)
+                number = exact
+                for key in path:
+                    number = number[key]
+                require(isinstance(number, str) and len(number) <= 16384, "invalid " + spec)
+                exponent = float(number.lower().partition("e")[2] or 0)
+                require(-(1 << 31) <= exponent < (1 << 31), "invalid " + spec)
+                number = Decimal(number)
+            elif isinstance(number, Decimal) and number.is_zero():
+                require(-(1 << 31) <= number.as_tuple().exponent < (1 << 31), "invalid " + spec)
+            require((not isinstance(number, Decimal) or number.is_finite()) and
+                    lower <= number < (1 << 53) and int(number) == number, "invalid " + spec)
+            return int(number)
+        if isinstance(spec, tuple) and isinstance(value, list):
+            fields = ((i, spec[0]) for i in range(len(value)))
+        elif isinstance(spec, dict) and isinstance(value, dict):
+            fields = ((k, sub) for k, sub in spec.items() if k in value)
+        else:
+            return value
+        out = value
+        for k, sub in fields:
+            child = project(value[k], sub, path + (k,))
+            if child is not value[k]:
+                if out is value:
+                    out = value.copy()
+                out[k] = child
+        return out
 
-    usage = event.get("usage")
-    if isinstance(usage, dict):
-        integers(usage, _USAGE_COUNTS, ("usage",))
-        for name, keys in (("prompt_tokens_details", _PROMPT_COUNTS),
-                           ("completion_tokens_details", _OUTPUT_COUNTS + _PREDICTION_COUNTS)):
-            if isinstance(usage.get(name), dict):
-                integers(usage[name], keys, ("usage", name))
-    # A decimal rounded to an integer must not enter assembled messages or
-    # an interrupted stream prefix. Text length is checked after assembly.
-    choices = event.get("choices")
-    if isinstance(choices, list):
-        field = "delta" if event.get("object") == "chat.completion.chunk" else "message"
-        for i, choice in enumerate(choices):
-            message = choice.get(field) if isinstance(choice, dict) else None
-            refs = message.get("annotations") if isinstance(message, dict) else None
-            if not isinstance(refs, list):
-                continue
-            for j, ref in enumerate(refs):
-                citation = ref.get("url_citation") if isinstance(ref, dict) else None
-                if isinstance(citation, dict):
-                    integers(citation, ("start_index", "end_index"),
-                             ("choices", i, field, "annotations", j, "url_citation"),
-                             "invalid citation offset: ")
-    if type(event.get("created")) is float:
-        # JSON integers can use fractional or exponent notation. Inspect their
-        # exact decimal value before accepting a timestamp rounded by binary64.
-        stamp = Decimal(str((exact or load_json(raw, exact_numbers=True))["created"]))
-        require(stamp == stamp.to_integral_value(), "invalid response creation time")
-        event["created"] = int(stamp)
-    return event
+    shape = _CHUNK_FIELDS if event.get("object") == "chat.completion.chunk" else _CHAT_FIELDS
+    return project(event, shape, ())
+
+
+def _wire_event(raw):
+    return _chat_integers(load_json(raw), raw)
 
 
 def _envelope(value, kind):
@@ -2076,11 +2119,15 @@ def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES, preserve_too
     require(len(raw) <= max_bytes, "response byte budget exceeded")
     if sink:
         sink(raw)
-    return parse_completion(_wire_event(raw), preserve_tool_arguments=preserve_tool_arguments)
+    return _parsed_completion(_wire_event(raw), preserve_tool_arguments=preserve_tool_arguments)
 
 
 def parse_completion(event, *, preserve_tool_arguments=False):
     """Validate one decoded Chat completion without a JSON round trip."""
+    return _parsed_completion(_chat_integers(event), preserve_tool_arguments=preserve_tool_arguments)
+
+
+def _parsed_completion(event, *, preserve_tool_arguments):
     _envelope(event, "chat.completion")
     return _choices_completion(event["id"], event["model"], event["choices"],
                                event.get("usage"), event.get("moderation"),

@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md) | 应用自行核对 [Chat 生成字段](#核对-chat-生成字段)。Python 可能误拒以小数或指数书写的整数，Node 查回元数据时可能误收被舍入的数值。 |
 | [`a7579b919d5d`](evidence/serve-stream-origin-20261222/README.md) | 应用自行核对 [Chat 引用位置](#核对-chat-引用位置)原始数字。Python 对小数和指数形式的整数可能误拒，Node 查回元数据时可能误收已舍入的位置。 |
 | [`1d2d281427a3`](evidence/serve-pending-ledger-20261222/README.md) | 使用[流式断点](#流式断点的任务归属)前，应用须从可信账本排除上一响应和原派发的 ID，尤其是按创建键首次查回后立即断流的情况。 |
 | [`cd718d21ebdf`](evidence/serve-cancel-preflight-20261222/README.md) | 在应用侧确认[轮询 ID](#按创建键或-id-查回)与本地工具记录，排除错误终态中的陌生 ID 和前序响应。 |
@@ -1777,13 +1778,21 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 
 当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。
 
+### 核对 Chat 生成字段
+
+从[独立包 `bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md)起，Python 和 Node 在 JSON、分段 SSE 和按键查回 Chat 元数据写入回执时，按字段检查原始数字。覆盖选择和流式工具序号、创建时间、音频到期时间、用量明细、审核计数及正文和拒答的 token 字节。
+
+* 对非负整数字段，`1.0`、`10e-1` 和 `1` 等值，正负零等值。`1e-400` 和 `1.00000000000000001` 不得舍入为整数。数字最多 16,384 字节，显式指数须在有符号 32 位范围内。仍须满足字节范围、序号顺序及用量关系。
+* 保留原始字节、调用 ID 和工具参数字符串。断流恢复应按同一请求核对已收片段。续聊时先检查音频到期字段，再按音频 ID 引用。仅有普通浮点对象时无法补回丢失的数字。
+* 对数概率可以是小数。对极小值的保护进度见 [#1304](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1304)。
+
 ### 核对 Chat 引用位置
 
 从[独立包 `ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md)起，Python 和 Node 的 Chat 历史、已存消息页、JSON、SSE 和元数据写入回执统一按原始整数值核对 `url_citation`。
 
 * 以 Unicode 码点计数。按原顺序拼接正文与拒答片段，允许 `0 ≤ start_index ≤ end_index ≤ 原文长度`。例如 `A北🌱` 中的“北”占区间 `[1, 2)`。
 * `1`、`1.0` 和 `10e-1` 均为整数。断流记录中的 `-0` 和查回的 `0` 是同一位置。Node 手工历史还可保留 `BigInt` 和 `ExactJsonNumber` 整数。手工保留的零值若以指数形式发送，指数须在有符号 32 位范围内。历史字节请用 Python `load_json(raw, exact_numbers=True)` 或 Node `parseJson(raw, { exactNumbers: true })` 读取。仅有经普通浮点解析的对象时无法判断 `1.00000000000000001` 是否曾被舍入。
-* 保留 SDK 的原始回执入口。自定义适配器若只交付解码对象，调用方须先核对原始数字。查回错误时保留原页和创建记录，避免重复写入。选择序号、时间和用量的差异另见 [#1302](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1302)。
+* 保留 SDK 的原始回执入口。自定义适配器若只交付解码对象，调用方须先核对原始数字。查回错误时保留原页和创建记录，避免重复写入。序号、时间和用量见[生成字段](#核对-chat-生成字段)。
 
 ### 恢复 Chat 视频消息
 
