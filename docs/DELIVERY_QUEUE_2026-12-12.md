@@ -73,7 +73,7 @@
 
 ## 已核验的源码与独立客户端
 
-**续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)须取同版完整源码。独立包 `a03b92d1809f` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
+**续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)须取同版完整源码。独立包 `4397d63ba34b` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
 
 **会话续答与实际输入**　使用[同版完整源码](evidence/serve-confirmed-tool-inputs-20261222/README.md)按已知响应 ID 读取此前快照和本轮结果。可[按固定父 ID 核实本轮分支](evidence/serve-fixed-parent-inputs-20261222/README.md)。可变会话可凭整批回执[核对异步补交](evidence/serve-split-tool-inputs-20261222/README.md)，也可[同轮核对批准与拒绝](evidence/serve-confirmed-mcp-inputs-20261222/README.md)。退回原版须由应用逐页核对。独立包与设备版本未变。
 

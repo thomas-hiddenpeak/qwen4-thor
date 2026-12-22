@@ -69,4 +69,7 @@ def cases():
     same['reply']['id'] = same['source']['resource']['id']
     foreground = add('receipt/queued-foreground', current, 'rejected', 1)
     foreground['body']['background'] = foreground['reply']['background'] = False
+    stale = add('receipt/truncated-parent', video['capture'], 'rejected', 1)
+    assert recorded['first'].count(stale['rid']) == 1
+    stale['reply'] = recorded['first'].replace(stale['rid'], stale['source']['resource']['id'])
     return samples

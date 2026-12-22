@@ -68,7 +68,11 @@ async def run(sync):
             except api.ResponsePending as exc:
                 assert exc.response_id == sample['rid'] and exc.status == 'queued'
                 value = 'pending'
-            except api.ResponseStreamProtocolError:
+            except api.ResponseStreamProtocolError as exc:
+                if name == 'receipt/truncated':
+                    assert exc.response_id == sample['rid']
+                elif name == 'receipt/truncated-parent':
+                    assert exc.response_id is None
                 value = 'rejected'
             except ValueError as exc:
                 if not (name.endswith('/wrong-page') and type(exc) is ValueError and str(exc) == 'Unexpected history item'):

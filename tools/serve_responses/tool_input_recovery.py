@@ -294,13 +294,22 @@ class _Followup:
     def _valid_id(rid):
         return responses._application_id(rid) and rid.startswith('resp_') and len(rid) > 5
 
+    def _new_id(self, rid):
+        return (self._valid_id(rid) and rid != self.options['response_id']
+                and rid != self.options['request'].get('previous_response_id'))
+
     def bind_lookup(self, rid):
-        # A conversation write has no previous_response_id on the wire.
-        # Check the application parent before exposing even a polling ID.
-        if (not self._valid_id(rid) or rid == self.options['response_id']
-                or rid == self.options['request'].get('previous_response_id')):
+        if not self._new_id(rid):
             raise self.error from None
         self.rid = rid
+
+    def check_lookup_error(self, error):
+        # A conversation write omits the application parent on the wire.
+        # Even a diagnostic from a committed first event must not reuse it.
+        if isinstance(error, responses.ResponsePending):
+            self.bind_lookup(error.response_id)
+        elif error.response_id is not None and not self._new_id(error.response_id):
+            error.response_id = None
 
     def request(self):
         return dict(response_id=self.rid, tool_history=deepcopy(self.history),
@@ -371,8 +380,8 @@ def recover_tool_followup(client, parent, results, submitted, *, key, capabiliti
     try:
         reply = responses.recover_stored_response(
             scoped, check.body, key=key, capabilities=capabilities, **check.request())
-    except responses.ResponsePending as pending:
-        check.bind_lookup(pending.response_id)
+    except (responses.ResponsePending, responses.ResponseStreamError, responses.ResponseStreamProtocolError) as error:
+        check.check_lookup_error(error)
         raise
     check.bind_lookup(responses._field(reply, 'id'))
     return _read_pages(scoped, check, reply)
@@ -401,8 +410,8 @@ async def recover_tool_followup_async(client, parent, results, submitted, *, key
     try:
         reply = await responses.recover_stored_response_async(
             scoped, check.body, key=key, capabilities=capabilities, **check.request())
-    except responses.ResponsePending as pending:
-        check.bind_lookup(pending.response_id)
+    except (responses.ResponsePending, responses.ResponseStreamError, responses.ResponseStreamProtocolError) as error:
+        check.check_lookup_error(error)
         raise
     check.bind_lookup(responses._field(reply, 'id'))
     return await _read_pages_async(scoped, check, reply)

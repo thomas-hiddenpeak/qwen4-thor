@@ -6775,6 +6775,16 @@ test('implicit program results require one open child at the submitted position'
   read(out);
   read({...out,call_id:null,name:'read',namespace:''});
   assert.equal(Object.hasOwn(out,'call_id'),false);
+  const direct = {...child,id:'direct',caller:{type:'direct'}};
+  const {arguments:input,...other} = direct;
+  for (const prior of [direct,{...other,type:'custom_tool_call',input}]) {
+    items.unshift(prior);
+    assert.throws(() => read(out),ResponseStreamProtocolError);
+    items.shift();
+  }
+  items.unshift({...direct,call_id:'distinct'});
+  read(out);
+  items.shift();
   for (const change of [{id:'stored'},{call_id:''},{name:'other'},{namespace:'else'},
     {caller:{type:'program',caller_id:'another'}}]) {
     assert.throws(() => read({...out,...change}),ResponseStreamProtocolError);

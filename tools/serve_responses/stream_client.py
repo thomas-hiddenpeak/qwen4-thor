@@ -5034,9 +5034,16 @@ def _pending_program_children(items, rid, submitted, known_results):
     programs = {_field(t, 'call_id') for t in items if _field(t, 'type') == 'program'}
     direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
     opened, owners = {}, {}
+    # PendingFunctions shares a single ID set across direct functions,
+    # custom tools and program children up to each implicit output.
+    seen_calls, consistent = set(), True
     start = len(items) - len(submitted) if isinstance(submitted, (tuple, list)) else len(items)
     for index, item in enumerate(items):
         kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if kind in _CALL_TYPES and isinstance(call, str) and call:
+            if call in seen_calls:
+                consistent = False
+            seen_calls.add(call)
         if kind == 'program':
             opened[call] = set()
             continue
@@ -5062,6 +5069,8 @@ def _pending_program_children(items, rid, submitted, known_results):
         if (call is None and kind == 'function_call_output' and index >= start
                 and item is submitted[index - start] and _field(item, 'id') is None
                 and dict(_supplied_fields(caller, rid, 'tool caller')) == {'type': 'program', 'caller_id': parent}):
+            if not consistent:
+                raise ResponseStreamProtocolError('Duplicate tool call before implicit program result', rid)
             name, space = _field(item, 'name'), _field(item, 'namespace')
             matches = []
             for key in opened[parent]:

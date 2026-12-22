@@ -71,8 +71,8 @@ def check(samples, records):
                         requests[method] += 1
     assert not errors, (len(errors), errors[:6])
     print(sum(counts.values()), dict(counts), dict(requests))
-    assert counts == dict(answer=420, rejected=560, disconnect=80, pending=40, conflict=20)
-    assert requests == dict(POST=900, GET=1580)
+    assert counts == dict(answer=420, rejected=580, disconnect=80, pending=40, conflict=20)
+    assert requests == dict(POST=920, GET=1580)
 
 
 def verify_existing(sdk):

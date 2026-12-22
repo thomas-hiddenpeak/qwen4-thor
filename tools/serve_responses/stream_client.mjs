@@ -4095,9 +4095,17 @@ function pendingProgramChildren(items, id, submitted, knownResults) {
   const start = items.length - (Array.isArray(submitted) ? submitted.length : 0);
   const programs = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
   const open = new Map(), owners = new Map();
+  // PendingFunctions shares IDs across direct and program tools. Only the
+  // prefix ending at the current implicit result affects its inference.
+  const seenCalls = new Set();
+  let consistent = true;
   for (const [index,item] of items.entries()) {
     const kind = item?.type;
     let call = item?.call_id;
+    if (callTypes.includes(kind) && typeof call === 'string' && call) {
+      if (seenCalls.has(call)) consistent = false;
+      seenCalls.add(call);
+    }
     if (kind === 'program') {
       open.set(call, new Set());
       continue;
@@ -4123,6 +4131,7 @@ function pendingProgramChildren(items, id, submitted, knownResults) {
     // missing or null field and never repairs incomplete stored history.
     if (call == null && kind === 'function_call_output' && index >= start &&
         item === submitted[index-start] && item.id == null && keys(item.caller,['type','caller_id'])) {
+      if (!consistent) throw new ResponseStreamProtocolError('Duplicate tool call before implicit program result', id);
       const matches = [...open.get(parent)].filter(key => {
         const {type, item:child} = owners.get(key);
         if (type === kind && !toolName(child.name)) {

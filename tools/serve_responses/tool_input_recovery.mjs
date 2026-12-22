@@ -1,6 +1,6 @@
 /** Reconcile a Responses follow-up by ID or replay-only key before delivering an answer. */
 import {isDeepStrictEqual} from 'node:util';
-import {ResponsePending, ResponseStreamProtocolError, recoverStoredResponse, responseMcpDecisions,
+import {ResponsePending, ResponseStreamError, ResponseStreamProtocolError, recoverStoredResponse, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {readResponseInputPage} from './write_client.mjs';
 
@@ -289,6 +289,8 @@ async function followup(client, parent, results, submitted, options, recovery) {
     } catch (error) {
       // A conversation write omits the application parent on the wire.
       if (error instanceof ResponsePending && !validId(error.response_id)) invalid();
+      if ((error instanceof ResponseStreamError || error instanceof ResponseStreamProtocolError) &&
+          error.response_id != null && !validId(error.response_id)) error.response_id = undefined;
       throw error;
     }
   } else {

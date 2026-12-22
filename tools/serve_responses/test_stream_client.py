@@ -7184,6 +7184,18 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         read(out)
         read(dict(out, call_id=None, name='read', namespace=''))
         self.assertNotIn('call_id', out)
+        direct = dict(self.child, id='direct', caller=dict(type='direct'))
+        for kind in ('function_call', 'custom_tool_call'):
+            other = dict(direct, type=kind)
+            if kind == 'custom_tool_call':
+                other['input'] = other.pop('arguments')
+            items.insert(0, other)
+            with self.subTest(kind=kind), self.assertRaises(ResponseStreamProtocolError):
+                read(out)
+            items.pop(0)
+        items.insert(0, dict(direct, call_id='distinct'))
+        read(out)
+        items.pop(0)
         for change in (dict(id='stored'), dict(call_id=''), dict(name='other'), dict(namespace='else'),
                        dict(caller=dict(type='program', caller_id='another'))):
             with self.assertRaises(ResponseStreamProtocolError):

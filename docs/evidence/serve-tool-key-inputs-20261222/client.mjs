@@ -59,8 +59,11 @@ for (const [name,fixture] of Object.entries(JSON.parse(readFileSync(0,'utf8'))))
         assert.equal(error.response_id,row.rid);
         assert.equal(error.status,'queued');
         value = 'pending';
-      } else if (error instanceof api.ResponseStreamProtocolError) value = 'rejected';
-      else if (name.endsWith('/wrong-page') && error.constructor === TypeError &&
+      } else if (error instanceof api.ResponseStreamProtocolError) {
+        if (name === 'receipt/truncated') assert.equal(error.response_id,row.rid);
+        if (name === 'receipt/truncated-parent') assert.equal(error.response_id,undefined);
+        value = 'rejected';
+      } else if (name.endsWith('/wrong-page') && error.constructor === TypeError &&
           error.message === 'Unexpected history item') value = 'rejected';
       else throw error;
     }
