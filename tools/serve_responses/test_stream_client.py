@@ -6433,6 +6433,35 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read(output, **fields)
 
+    def test_paged_local_program_shell_result_preserves_decimal_fields(self):
+        from tools.serve_responses.write_client import read_response_input_page
+        command = dict(type='shell_call', id='sh', call_id='local', status='completed',
+                       caller=self.child['caller'], action=dict(commands=['pwd']), environment=dict(type='local'))
+        value = dict(type='shell_call_output', id='row', call_id='local', caller=command['caller'],
+                     status='completed', max_output_length=5.5,
+                     output=[dict(stdout='', stderr='', outcome=dict(type='exit', exit_code=1.25))])
+        page = dict(object='list', data=[value], first_id='row', last_id='row', has_more=False)
+        wire = SimpleNamespace(status_code=200, headers={'content-type':'application/json'},
+                               content=json.dumps(page).encode())
+        client = SimpleNamespace(with_options=lambda **_: SimpleNamespace(
+            request=lambda: None, get=lambda *args, **kw: SimpleNamespace(http_response=wire)))
+        row, = read_response_input_page(client, 'resp_a')['data']
+        code = row['output'][0]['outcome']
+        self.assertIsInstance(code['exit_code'], Decimal)
+        self.assertIsInstance(row['max_output_length'], Decimal)
+        inherited = dict(previous_response_id='prior', items=[self.program, command, row])
+        reply = dict(self.response, previous_response_id='prior', output=[self.result])
+        options = dict(request=dict(self.request, previous_response_id='prior'), tool_history=dict(inherited=inherited))
+        self.assertIs(read_response_resource(reply, **options), reply)
+        self.assertIsInstance(code['exit_code'], Decimal)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(self.response, output=[self.result]),
+                                   request=dict(self.request, input=inherited['items']))
+        for bad in (False, Decimal('Infinity'), Decimal('NaN'), Decimal('1E309')):
+            code['exit_code'] = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **options)
+
     def test_interrupted_program_ids_remain_reserved(self):
         owner = dict(self.program, id='other', call_id='other')
         caller = dict(type='program', caller_id='other')

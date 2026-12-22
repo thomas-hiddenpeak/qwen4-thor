@@ -1,7 +1,7 @@
 # 续答时核对父程序和子调用
 
 [#1290](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1290) · A07、A08、A12、Q01 · L1。
-基线 `9179665e40475e4aa3e4ebe4b0206e64ac93bc50`。[八文件独立包](readback.json) `e16821e16d13`，回退 [`d9892c68e1e0`](../serve-cancel-tools-20261222/README.md)。
+基线 `9179665e40475e4aa3e4ebe4b0206e64ac93bc50`。[八文件独立包](readback.json) `589d1cbf91a5`，回退 [`d9892c68e1e0`](../serve-cancel-tools-20261222/README.md)。
 只改 Python 和 Node 的 Responses 读取器、声明及测试。服务器、设备与存储不变。
 
 ## 为什么要保留原派发
@@ -56,6 +56,13 @@
 - 中断时完整发布的程序子项不能复用父 ID、历史调用或本轮调用 ID。错误查回保留原游标，直接调用仍可提供部分诊断。
 - 只能由程序发起的新 MCP 动作需要可能存在的父程序。未知历史、既有审批回执单独判定。
 - 已终止程序的子项不能代替结构化答案，其他活跃程序仍然可以等待工具结果。
+
+## 从输入页恢复本地 Shell 的结果
+
+[第三轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1293#pullrequestreview-6453754438)追到[分页助手](../../../tools/serve_responses/write_client.py)会保留小数。
+新增 Python 测试从模拟的 JSON 响应调用 `read_response_input_page`，保留 `Decimal` 的退出码和长度，再将该条目和原调用按顺序交给读取器。
+`bbf2c80e4` 误拒，修复后原值不变，非有限值、越界值、布尔值和直接提交的非 JSON 类型仍被拒绝。
+Python 475 项通过，Node 代码与 455 项测试未变。修订包重采 SDK 矩阵和相邻回放。分页助手仍需同版本源码。
 
 ## 复核
 

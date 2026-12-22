@@ -4912,10 +4912,39 @@ def _result_keys(item, key):
             yield field, value
 
 
-def _pending_program_children(items, rid):
+def _local_shell_result(item, rid, *, historical):
+    # Local input rows have no created_by field and use JSON numbers.
+    # The page reader preserves exact decimals. Check their native range
+    # without replacing the value in the history or its cursor signature.
+    def number(value):
+        if type(value) is Decimal:
+            return (historical and value.is_finite() and math.isfinite(float(value))
+                    and (value.is_zero() or float(value) != 0))
+        if type(value) is int:
+            return abs(value) <= sys.float_info.max
+        return type(value) is float and math.isfinite(value)
+
+    view = _output_view(item, rid)
+    rows, limit = view.get('output'), view.get('max_output_length')
+    if not isinstance(rows, list) or (limit is not None and not number(limit)):
+        return False
+    for row in rows:
+        if (not isinstance(row, Mapping) or set(row) != {'stdout', 'stderr', 'outcome'}
+                or not isinstance(row['stdout'], str) or not isinstance(row['stderr'], str)):
+            return False
+        outcome = row['outcome']
+        if outcome != {'type': 'timeout'} and not (
+                isinstance(outcome, Mapping) and set(outcome) == {'type', 'exit_code'}
+                and outcome['type'] == 'exit' and number(outcome['exit_code'])):
+            return False
+    return True
+
+
+def _pending_program_children(items, rid, submitted):
     # OpenResponsesPrograms resolves child calls in order. A resolved
     # directory proves caller IDs, never the permissions in a fingerprint.
     programs = {_field(t, 'call_id') for t in items if _field(t, 'type') == 'program'}
+    direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
     opened, owners = {}, {}
     for item in items:
         kind, call = _field(item, 'type'), _field(item, 'call_id')
@@ -4958,12 +4987,9 @@ def _pending_program_children(items, rid):
             # Only the input union applies to a client's local result.
             if status not in (None, 'completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid program shell child status', rid)
-            if _field(_field(source, 'environment'), 'type') == 'local':
-                props = _CONVERSATION_NODES[_CONVERSATION_SHAPES[kind]]['properties']
-                view = _output_view(item, rid)
-                if (not all(_conversation_shape(view.get(k), props[k]) for k in ('output', 'max_output_length'))
-                        or any('created_by' in row for row in view['output'])):
-                    raise ResponseStreamProtocolError('Invalid local program shell result', rid)
+            if (_field(_field(source, 'environment'), 'type') == 'local'
+                    and not _local_shell_result(item, rid, historical=id(item) not in direct)):
+                raise ResponseStreamProtocolError('Invalid local program shell result', rid)
         elif kind == 'apply_patch_call_output':
             if status not in ('completed', 'failed') or (value is not None and not isinstance(value, str)):
                 raise ResponseStreamProtocolError('Invalid program patch child result', rid)
@@ -5076,7 +5102,7 @@ class _Catalog:
             # collision checks without claiming the full dispatch history.
             complete = self.closed and (self.prior_programs or request.get('model') is not None)
             if self.known_prefix and (inherited or complete):
-                self.pending_programs = _pending_program_children(inputs, response_id)
+                self.pending_programs = _pending_program_children(inputs, response_id, request.get('input'))
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
         self.client_catalog_complete = self.closed or (visible_tools and inherited)
