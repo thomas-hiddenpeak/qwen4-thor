@@ -43,6 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
+* [工具续答类型声明](../tools/serve_responses/tool_input_recovery.d.mts)区分原键查回与已知 ID 读取。独立交付由 [#1340](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1340) 跟踪。
 * [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)需同版完整源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。
 * [逐批保存同步结果](evidence/serve-partial-sync-inputs-20261222/README.md)只在直接追加时显式开启，续答前须收齐同步结果。
 * 同版完整源码按 ID 核对[会话各批回执](evidence/serve-split-tool-inputs-20261222/README.md)或[固定父分支](evidence/serve-fixed-parent-inputs-20261222/README.md)和实际输入页。支持[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)与[同轮 MCP 审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)，预热完成不能证明审批已执行。
