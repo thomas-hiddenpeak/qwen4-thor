@@ -842,6 +842,23 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     metadata=metadata, usage=dict(prompt_tokens=2, completion_tokens=1, total_tokens=3),
                     choices=[dict(index=0, message=dict(role='assistant', content='OK'), finish_reason='stop')])
 
+    def test_chat_receipt_wire_limits_before_decimal_projection(self):
+        from unittest.mock import Mock
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        raw = json.dumps(self.chat_reply(None))
+        for token, valid in (('0.0E+2147483647', True), ('-0.0e-2147483648', True),
+                             ('0.0E+2147483648', False), ('-0e-2147483649', False),
+                             ('0.'+'0'*16382, True), ('0.'+'0'*16383, False)):
+            data = raw.replace('"index": 0', '"index": '+token).replace('"created": 42', '"created": 42.0')
+            wire = SimpleNamespace(status_code=200, content=data.encode(), headers={'content-type':'application/json'})
+            projected = SimpleNamespace(http_response=wire, parse=Mock(return_value=json.loads(data)))
+            if valid:
+                self.assertEqual(_checked_recovery_json(projected, None, write_receipt=True), self.chat_reply(None))
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _checked_recovery_json(projected, None, write_receipt=True)
+                projected.parse.assert_not_called()
+
     def test_chat_receipt_checks_integer_digits_and_retains_sdk_reply(self):
         from unittest.mock import Mock
         from tools.serve_responses.stream_client import _checked_recovery_json

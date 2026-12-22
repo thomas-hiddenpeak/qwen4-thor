@@ -1527,10 +1527,19 @@ def _chat_integers(event, raw=None, *, receipt=False):
             number = value
             if raw is not None:
                 if exact is None:
-                    exact = load_json(raw, exact_numbers=True)
+                    # The JSON was already checked. Preserve float spellings
+                    # here because Decimal folds the fractional width into
+                    # the exponent, even for -0.0e-2147483648.
+                    exact = json.loads(raw, parse_float=str)
                 number = exact
                 for key in path:
                     number = number[key]
+                require(isinstance(number, str) and len(number) <= 16384, "invalid " + spec)
+                exponent = float(number.lower().partition("e")[2] or 0)
+                require(-(1 << 31) <= exponent < (1 << 31), "invalid " + spec)
+                number = Decimal(number)
+            elif isinstance(number, Decimal) and number.is_zero():
+                require(-(1 << 31) <= number.as_tuple().exponent < (1 << 31), "invalid " + spec)
             require((not isinstance(number, Decimal) or number.is_finite()) and
                     lower <= number < (1 << 53) and int(number) == number, "invalid " + spec)
             return int(number)

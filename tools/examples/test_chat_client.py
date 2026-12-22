@@ -1242,6 +1242,26 @@ class ClientContracts(unittest.TestCase):
             with self.assertRaises(client.ProtocolError):
                 read(token)
 
+    def test_chat_integer_wire_limits_include_interrupted_events(self):
+        request = dict(model="qwen3.8-flash-next", stream=True)
+        body = json.dumps(whole()).encode()
+        events = stream(tool_deltas())
+        end = events.index(b"\r\n\r\n") + 4
+        for token, valid in ((b"0.0E+2147483647", True), (b"-0.0e-2147483648", True),
+                             (b"0.0E+2147483648", False), (b"-0e-2147483649", False),
+                             (b"0." + b"0" * 16382, True), (b"0." + b"0" * 16383, False)):
+            def raw(data):
+                return data.replace(b'"index": 0', b'"index": ' + token, 1)
+            for read in (lambda: client.read_json(io.BytesIO(raw(body))),
+                         lambda: client.read_sse(io.BytesIO(raw(events))),
+                         lambda: client._received_stream(raw(events[:end]), request, "request-1")):
+                with self.subTest(token=token[:16], size=len(token)):
+                    if valid:
+                        read()
+                    else:
+                        with self.assertRaises(client.ProtocolError):
+                            read()
+
     def test_stream_indices_keep_original_tool_text_and_prefix(self):
         arguments = '{"index":1.0000000000000000001, "bytes":[0.25]}'
         call = dict(CALL, index="#tool", function=dict(name="lookup", arguments=arguments))

@@ -117,11 +117,16 @@ function exactInteger(token) {
   return shift >= 0 || (digits.length + shift > 0 && /^0+$/.test(digits.slice(digits.length + shift)));
 }
 
+function integerExponent(token) {
+  const exponent = Number(token.split(/[eE]/)[1] ?? 0);
+  return exponent >= -2147483648 && exponent <= 2147483647;
+}
+
 export function parseJson(source, { exactNumbers = false } = {}) {
   return readJsonValue(source, exactNumbers, 65536);
 }
 
-function readJsonValue(source, exactNumbers, nodeLimit, budget = null) {
+function readJsonValue(source, exactNumbers, nodeLimit, budget = null, shape = null) {
   // JSON.parse alone discards duplicate keys and rounds near-integer lexemes.
   text(source, 'JSON must be Unicode text');
   let offset = 0, nodes = 0, stringBytes = 0;
@@ -147,7 +152,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, budget = null) {
     }
     throw new ProtocolError('unterminated JSON string');
   }
-  function value(depth) {
+  function value(depth, fields) {
     requireValue(depth <= 64 && ++nodes <= nodeLimit, 'JSON complexity limit');
     whitespace();
     const char = source[offset];
@@ -168,7 +173,8 @@ function readJsonValue(source, exactNumbers, nodeLimit, budget = null) {
           requireValue(!seen.has(key) && source[offset++] === ':', 'duplicate key or missing colon');
           seen.add(key);
         }
-        const item = value(depth + 1);
+        const member = mapping ? key : 0;
+        const item = value(depth + 1, fields && Object.hasOwn(fields, member) ? fields[member] : null);
         if (mapping) result[key] = item; else result.push(item);
         whitespace();
         if (source[offset] === end) { offset++; return result; }
@@ -188,12 +194,14 @@ function readJsonValue(source, exactNumbers, nodeLimit, budget = null) {
         decimalIdentity(token) !== decimalIdentity(String(result))))
       return new ExactJsonNumber(token);
     requireValue(Number.isFinite(result), 'nonfinite JSON number');
+    if (fields === true && result === 0)
+      requireValue(integerExponent(token), 'Chat integer exponent out of range');
     if (Number.isInteger(result)) {
       requireValue(Number.isSafeInteger(result) && exactInteger(token), 'unsafe or rounded integer');
     }
     return result;
   }
-  const result = value(0); whitespace();
+  const result = value(0, shape); whitespace();
   requireValue(offset === source.length, 'trailing JSON data');
   // Return ordinary dictionaries without interpreting __proto__ as setters.
   return clone(result, nodeLimit);
@@ -305,8 +313,7 @@ function savedInteger(value, error) {
   const index = exact ? Number(value.lexeme) : value;
   if (exact && index === 0) {
     // The raw token is sent unchanged, including its signed exponent.
-    const exponent = Number(value.lexeme.split(/[eE]/)[1] ?? 0);
-    requireValue(exponent >= -2147483648 && exponent <= 2147483647, error);
+    requireValue(integerExponent(value.lexeme), error);
   }
   requireValue(integer(index) && (!exact || decimalIdentity(value.lexeme) === decimalIdentity(String(index))), error);
   return index;
@@ -1110,9 +1117,31 @@ function envelope(value, kind) {
   text(value.id, 'missing response ID', true); text(value.model, 'missing response model', true);
 }
 
+// Only Chat integer positions have a signed 32-bit exponent on the wire.
+// Check before Number discards the original exponent of a zero coefficient.
+const counts = (...keys) => Object.fromEntries(keys.map(key => [key, true]));
+const scoredTokens = [{ bytes: [true], top_logprobs: [{ bytes: [true] }] }];
+const messageNumbers = { audio: { expires_at: true },
+  annotations: [{ url_citation: counts('start_index', 'end_index') }] };
+const chatNumbers = {
+  created: true,
+  q4t_moderation_usage: counts('input_tokens', 'output_tokens', 'model_steps'),
+  usage: {
+    ...counts('prompt_tokens', 'completion_tokens', 'total_tokens'),
+    prompt_tokens_details: counts('cached_tokens', 'audio_tokens', 'text_tokens', 'image_tokens', 'cache_write_tokens'),
+    completion_tokens_details: counts('reasoning_tokens', 'audio_tokens', 'text_tokens',
+      'accepted_prediction_tokens', 'rejected_prediction_tokens'),
+    q4t_thinking_budget: counts('limit', 'consumed', 'forced_closure_tokens'),
+    q4t_audio_preparation: counts('input_tokens', 'output_tokens', 'audio_tokens'),
+    q4t_audio_synthesis: counts('input_tokens', 'output_tokens'),
+  },
+  choices: [{ index: true, message: messageNumbers, delta: { ...messageNumbers, tool_calls: [{ index: true }] },
+    logprobs: { content: scoredTokens, refusal: scoredTokens } }],
+};
+
 export function parseJsonWire(raw, { preserveToolArguments = false } = {}) {
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
-  const event = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+  const event = readJsonValue(new TextDecoder('utf-8', { fatal: true }).decode(raw), false, 65536, null, chatNumbers);
   return { result: parseCompletion(event, { preserveToolArguments }), events: [event] };
 }
 
@@ -1268,7 +1297,7 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
           done = true;
         } else {
           requireValue(!diagnostic, 'SSE event after Chat error');
-          const event = parseJson(payload);
+          const event = readJsonValue(payload, false, 65536, null, chatNumbers);
           if (prefix && diagnosticEnvelope(event)) diagnostic = true;
           else feed(event);
         }

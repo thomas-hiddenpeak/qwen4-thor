@@ -5710,8 +5710,13 @@ function chatNumberToken(token) {
   return zero && Number(zero[1]) >= -2147483648 && Number(zero[1]) <= 2147483647 ? '0' : token;
 }
 
+function markWireNumber(lossy, row, key, token) {
+  if (!lossy.has(row)) lossy.set(row, new Map());
+  lossy.get(row).set(key, token);
+}
+
 function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20, widths = null,
-  chatReceipt = false) {
+  chatLossy = null) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
@@ -5756,7 +5761,13 @@ function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 <
       if (c === 't' || c === 'f' || c === 'n') add(c === 'n' ? null : c === 't');
       else {
         const token = text.slice(start, pos);
-        const number = exact ? new DecimalToken(chatReceipt ? chatNumberToken(token) : token, invalid) : null;
+        // Older revivers cannot expose the raw lexeme. Retain the same
+        // deferred decision as the native reviver for large zero exponents.
+        const number = exact ? new DecimalToken(token, !chatLossy ? invalid : () => {
+          const parent = stack.at(-1);
+          if (!parent || chatNumberToken(token) !== '0') invalid();
+          markWireNumber(chatLossy, parent, Array.isArray(parent) ? String(parent.length) : key, token);
+        }) : null;
         widths?.set(number, pos - start);
         add(number);
       }
@@ -7120,9 +7131,9 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
   }
   function count(row, key, lower = 0, upper = Number.MAX_SAFE_INTEGER) {
     if (!row || !Object.hasOwn(row, key)) return;
-    if (writeReceipt && response?.object === 'chat.completion' && row[key] === 0 && lower === 0) {
+    if (writeReceipt && response?.object === 'chat.completion' && lower === 0) {
       const raw = lossy?.get(row)?.get(key);
-      if (raw && chatNumberToken(raw) === '0') return;
+      if (raw && raw.length <= 16384 && chatNumberToken(raw) === '0') return;
     }
     field(row, key);
     const token = row[key];
@@ -7424,11 +7435,9 @@ async function checkedRecoveryReply(request, responseId, consume = null,
           if (!context?.source) missingSource = true;
           else {
             // Decide after the enclosing declaration or result is known.
-            const mark = () => {
-              if (!lossy.has(this)) lossy.set(this, new Map());
-              lossy.get(this).set(key, context.source);
-            };
-            if (!Number.isFinite(value) || new DecimalToken(context.source, mark).compare(
+            const mark = () => markWireNumber(lossy, this, key, context.source);
+            if (!Number.isFinite(value) || (writeReceipt && context.source.length > 16384) ||
+                new DecimalToken(context.source, mark).compare(
                 new DecimalToken(String(value), mark))) mark();
           }
         }
@@ -7469,9 +7478,9 @@ async function checkedRecoveryReply(request, responseId, consume = null,
       if (checkWireNumbers(data, null, reject, lossy, writeReceipt) && missingSource) {
         // Older revivers omit context.source. Reparse only when a number
         // actually appeared in a checked part of the response or receipt.
+        const chatLossy = writeReceipt && data.object === 'chat.completion' ? new WeakMap() : null;
         checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes,
-          null, writeReceipt && data.object === 'chat.completion'),
-          null, reject, undefined, writeReceipt);
+          null, chatLossy), null, reject, chatLossy, writeReceipt);
       }
     }
     // The official SDK eagerly builds output_text. Check the rows it will

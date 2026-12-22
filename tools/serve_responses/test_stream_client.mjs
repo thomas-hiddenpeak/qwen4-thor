@@ -1232,13 +1232,20 @@ test('Chat metadata receipts reject rounded counts and nested token bytes', asyn
     }
     for (const [key,valid,invalid] of [
       ['"index":0','"index":0e1000001','"index":1e-400'],
+      ['"index":0','"index":0.0E+2147483647','"index":0.0E+2147483648'],
+      ['"index":0','"index":-0.0e-2147483648','"index":-0e-2147483649'],
+      ['"index":0','"index":0.'+'0'.repeat(16382),'"index":0.'+'0'.repeat(16383)],
+      ['"created":42','"created":42.'+'0'.repeat(16381),'"created":42.'+'0'.repeat(16382)],
+      ['[0]','[0e1000001]','[0e2147483648]'],
       ['"created":42','"created":420e-1','"created":42.000000000000001'],
       ['"prompt_tokens":2','"prompt_tokens":2.00','"prompt_tokens":1.99999999999999999'],
       ['[65]','[65e0]','[65.000000000000001]'],
     ]) {
-      assert.deepEqual(await lookup(key, valid),reply);
+      assert.deepEqual(await lookup(key, valid),JSON.parse(JSON.stringify(reply).replace(key,valid)));
       await assert.rejects(lookup(key, invalid),ResponseStreamProtocolError);
     }
+    await assert.rejects(lookup('"created":42','"created":42,"tools":[{"minimum":0e1000001}]'),
+      ResponseStreamProtocolError);
   }
 });
 

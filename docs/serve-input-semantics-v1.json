@@ -841,8 +841,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "3b3c0f2c696c8e3e07e9fbf2b33773d1436df1fec483a0fccc0fcb2b951081bf",
-    "tools/examples/js/chat_client.mjs": "f68532f9cf5e77daadf1668ed5f593be719f1e2b0487bcf91915a3bc4860f5d5",
+    "tools/examples/chat_client.py": "91ad9b5f907a6bea9f84d31e81a196e1e5e1927b18ba8ed3529cbeda3c45457e",
+    "tools/examples/js/chat_client.mjs": "121956a3f41a1cddeef3b6644832cb9da8f4dda6dead5006f3482740f6fcae9b",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

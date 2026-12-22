@@ -44075,7 +44075,7 @@
       "prior_reader_delivery": "evidence/serve-chat-citation-offsets-20261222/README.md",
       "prior_sha256": "ffd026653b63040d4ab6c99ce4700914fc2f5a68a3f391b18e1b53363edf6be2",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "1d0c34df6fdb341bab4dbd995b22eae00f18238aa1c3ee765a0144189efa8eb0",
+      "sha256": "bd5e79c644ed892cfd51bbb92475e87c71587d7acd13daa52f4fae67000c3a43",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

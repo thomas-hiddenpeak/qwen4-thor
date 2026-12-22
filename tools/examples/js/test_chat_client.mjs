@@ -933,6 +933,28 @@ test('creation history requires one header and a complete answer before use', as
   }
 });
 
+test('Chat integer wire limits include interrupted events', async () => {
+  const input = {...request(true),store:true}, parts = streamEvents();
+  const body = JSON.stringify(jsonResponse()), events = encode(parts);
+  const {api} = client(events,{stream:true});
+  for (const [token,valid] of [['0.0E+2147483647',true],['-0.0e-2147483648',true],
+    ['0.0E+2147483648',false],['-0e-2147483649',false],
+    ['0.'+'0'.repeat(16382),true],['0.'+'0'.repeat(16383),false]]) {
+    const raw = bytes => Buffer.from(bytes.toString().replace('"index":0','"index":'+token));
+    const receivedSse = raw(encode(parts.slice(0,1),false));
+    const recover = () => api.recoverStoredCompletion(input,{...creationOptions(),receivedSse});
+    if (valid) {
+      parseJsonWire(raw(body));
+      parseSseWire(raw(events));
+      await recover();
+    } else {
+      assert.throws(() => parseJsonWire(raw(body)),ProtocolError);
+      assert.throws(() => parseSseWire(raw(events)),ProtocolError);
+      await assert.rejects(recover(),ProtocolError);
+    }
+  }
+});
+
 test('Chat recovery compares signed zeros in timestamps, usage and token bytes', async () => {
   const input = {...request(true),store:true,logprobs:true};
   const parts = streamEvents();

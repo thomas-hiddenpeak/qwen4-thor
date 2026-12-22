@@ -462,7 +462,7 @@ def _wire_event_positions(event, rid):
                  if isinstance(event['annotation'].get(key), Decimal))
 
 
-def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
+def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False, raw=None):
     # Check decimal/exponent tokens before conversion to float. Plain JSON
     # integers pass through Python exactly. Do not constrain unrelated data
     # such as scores, probabilities or the contents of result strings.
@@ -555,7 +555,7 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
                 # near-integers, including bytes, counts and timestamps.
                 reader = _chat_reader()
                 try:
-                    reader._chat_integers(resource, receipt=True)
+                    reader._chat_integers(resource, raw, receipt=True)
                 except reader.ProtocolError as error:
                     raise ResponseStreamProtocolError('Invalid recovery position', rid) from error
             declarations(resource.get('tools'))
@@ -8527,7 +8527,7 @@ def _checked_recovery_json(response, rid, searches=None, *, write_receipt=False)
             _check_web_dimensions(checked, invalid)
     except (ValueError, RecursionError, InvalidOperation, OverflowError):
         raise invalid from None
-    _check_wire_declarations(checked, rid, write_receipt=write_receipt)
+    _check_wire_declarations(checked, rid, write_receipt=write_receipt, raw=data)
     _check_wire_searches(checked, rid, searches)
     # The SDK compares the media token literally when cast_to is object.
     # Normalize only for parsing, leaving the original response intact.
