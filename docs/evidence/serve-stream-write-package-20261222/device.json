@@ -1,0 +1,12 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "node": "v24.18.0",
+  "packager": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
+  "lease": {
+    "status": "COMPLETED",
+    "compute_backend": "nvml",
+    "child_returncode": 0,
+    "exit_sha256": "df8d7e3455cced1ccd2e1082178aa964f6c9680d63e6d2cff1f0d001053b44f0"
+  }
+}

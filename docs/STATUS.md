@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [部署证据核对](evidence/serve-deployment-impact-20261222/README.md)补入 beta 恢复和过程消息后选取最终答复两项双包条件。下一步[补齐仅流式包的写入助手](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1310)。rev794 继续使用匹配的独立读取器与同源助手。
+* [仅流式包的写入助手](evidence/serve-stream-write-package-20261222/README.md)已在主机隔离包核验，纳入[双包恢复条件](evidence/serve-deployment-impact-20261222/README.md)。rev794 继续使用匹配的独立读取器与同源助手。下一步[补充长稳证据盘余量](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1312)。
 * [Chat 项目查询 v5](evidence/serve-chat-answer-ledger-20261222/README.md)查回末轮回答时核对账目、审核与服务档位。回退时为 Chat v5 和 Responses v6 保留[能读取原目录的完整源码](APPLICATION_SERVICE.md#客户端与恢复边界)。[对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)沿用独立包 `b64ef9ff578e`。
 * [SDK 结构化项目查询](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)用独立包 `d9892c68e1e0`，按最终正文与原程序回执核账，拒绝额外回执。
 * [后台取消与工具结果](evidence/serve-cancel-tools-20261222/README.md)用独立包 `d9892c68e1e0`。取消时核对已保存的来源和日志，查回时按 GET 选择项核对。
