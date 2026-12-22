@@ -4,7 +4,7 @@
   "inputs": {
     "docs/DELIVERY_QUEUE_2026-12-12.md": "94c949b0355e84f7fbf1c2dabd945840197da2000ad60a9fec139448abdef8e4",
     "docs/STATUS.md": "d383066d61a12440f8193c1ef25262435619ac6a8eb10eac44bcfc059de76558",
-    "docs/log/2026-12-22.md": "8f4ea0c710d5c4f93c41a8dec126101add0586f135f617dcbb61e37673e06c31",
+    "docs/log/2026-12-22.md": "671a52bd85343821cd166513c290f832a9aa20cd1b43cdd397484f66a9fdc7e2",
     "tools/release/release.py": "0ec48519479f4ffc92346255309af0353d7e495cbc61d6915cddbc0ecf6d27ab",
     "tools/serve_service/memory.py": "ec6f2aed8ad622acd0d3ebf1937147bf4935eac32f2fc8491b0523788b4b2814",
     "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
@@ -15,7 +15,7 @@
     "docs/evidence/serve-orphan-outcome-20261222/README.md": "5db238865fe965962c4450622e9b626ce518e653e964c27a51731724f3c167ba",
     "docs/evidence/serve-orphan-outcome-20261222/outcomes.json": "32558447e4a37fe52b5ad782dd719772123223d384c6d318d1934b856649c268",
     "docs/evidence/serve-orphan-outcome-20261222/prior.json": "620046261201fa9ac67bd998b029c3eef00f783f1c778e91fb04ab964c6dff9f",
-    "docs/evidence/serve-orphan-outcome-20261222/probe.py": "e40564ca3b3d036aa22ef9ed055f9706ed42b3583cf15b1f71b6b3a451f96bb7",
+    "docs/evidence/serve-orphan-outcome-20261222/probe.py": "83fc3a963f84740fb5113a3fca639f9ee9762b63ac5c1582b4a88ef547825b3a",
     "docs/evidence/serve-orphan-outcome-20261222/verify.py": "eb858dc6adc8b4416f7fae82dcad8188d312c1229194e8554fea777026ca4176"
   },
   "verify": "docs/evidence/serve-orphan-outcome-20261222/verify.py"

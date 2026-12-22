@@ -19,6 +19,7 @@ def run(fault):
     groups = set()
     children = set()
     supplied = None
+    old_descendant = None
 
     def record(first, second, msg=None):
         nonlocal supplied
@@ -36,9 +37,7 @@ def run(fault):
     def visible(path):
         # Inject a stale observation at the fixture only. Actual teardown
         # always uses the normal process-group implementation.
-        if (fault == 'visible' and path.parent == Path('/proc') and
-                path.name.isdigit() and (test.root/'grandchild.pid').is_file() and
-                path.name == (test.root/'grandchild.pid').read_text().strip()):
+        if fault == 'visible' and path == old_descendant:
             return True
         return exists(path)
 
@@ -48,8 +47,13 @@ def run(fault):
         return save(path, *args, **kwargs)
 
     def clean(managed, *args, **kwargs):
+        nonlocal old_descendant
         groups.add(managed['backend'].pid)
         stop(managed, *args, **kwargs)
+        if fault == 'visible' and len(groups) == 1:
+            # The replacement may overwrite this file before its first observation.
+            pid = int((test.root/'grandchild.pid').read_text())
+            old_descendant = Path(f'/proc/{pid}')
         if fault == 'confirmation' and len(groups) == 2:
             raise RuntimeError('cleanup confirmation unavailable')
 
