@@ -1403,7 +1403,13 @@ after checking all items. Keep progress unchanged on any error. Restart
 the read explicitly when appropriate. See the
 [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填).
 
-For a mutable conversation containing MCP decisions, also pass the
+Use `before = {previous_response_id: parentId, items: rows}` when continuing
+a stored response by ID. Use `{conversation: conversationId, items: rows}`
+for a mutable conversation. Save the entire parent input and output in the
+default input-list view before submitting a result. The parent's own incoming
+history retains its original selector, even if the follow-up uses another one.
+
+For an operation containing MCP decisions, also pass the
 independently reviewed records as `mcp_decisions` in Python or `mcpDecisions`
 in Node. Preserve the submitted order. Skip approval entries when listing
 `call_ids`. For approvals alone, use an empty results dictionary or Map

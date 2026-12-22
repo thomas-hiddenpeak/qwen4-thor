@@ -1,4 +1,4 @@
-"""Read a known conversation follow-up and verify its recorded tool input before delivery."""
+"""Read a known Responses follow-up and verify its recorded tool input before delivery."""
 from copy import deepcopy
 from decimal import Decimal
 
@@ -79,12 +79,14 @@ class _Followup:
     """No partial progress escapes an interrupted read."""
 
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
-                 before, submission_targets, tool_history, mcp_decisions=None,
+                 before, submission_targets, tool_history=None, mcp_decisions=None,
                  beta=False, limit=100, max_pages=41):
         self.rid = followup_id
-        self.error = responses.ResponseStreamProtocolError('Unverified conversation tool input', self.rid)
+        self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
+        self.fixed = isinstance(before, dict) and 'previous_response_id' in before
+        selector = 'previous_response_id' if self.fixed else 'conversation'
         if (not isinstance(parent, dict) or not isinstance(request, dict) or not isinstance(submitted, dict)
-                or not isinstance(before, dict) or set(before) != {'conversation', 'items'}
+                or not isinstance(before, dict) or set(before) != {selector, 'items'}
                 or not isinstance(before['items'], list) or not before['items']
                 or not isinstance(submission_targets, dict) or submission_targets.keys() - {'call_ids', 'stored_items'}
                 or not isinstance(submitted.get('input'), list) or not submitted['input']
@@ -97,12 +99,18 @@ class _Followup:
         if self.count > min(4096, limit * max_pages):
             raise self.error
         self.pages = (self.count + limit - 1) // limit
-        self.owner = before['conversation']
+        self.owner = before[selector]
         if (not responses._application_id(self.owner) or 'extra_body' in request or
-                any(_owner(source) != self.owner for source in (parent, request, submitted)) or
-                submitted.get('previous_response_id') is not None):
+                request.get('previous_response_id') == followup_id):
             raise self.error
-        if responses._result_owner(submitted.get('conversation'), self.rid) != self.owner:
+        if self.fixed:
+            if (self.owner != response_id or submitted.get(selector) != response_id
+                    or submitted.get('conversation') is not None
+                    or request.get('store') is False or parent.get('store') is False):
+                raise self.error
+        elif (any(_owner(source) != self.owner for source in (parent, request, submitted))
+              or submitted.get('previous_response_id') is not None
+              or responses._result_owner(submitted.get('conversation'), self.rid) != self.owner):
             raise self.error
         self.body = responses._stored_request(submitted, self.rid)
         self.before = deepcopy(before)
@@ -114,6 +122,35 @@ class _Followup:
         self.beta, self.limit = beta, limit
         self.ids, self.outputs = [], []
         self._check_prefix()
+
+    def _parent_targets(self, prefix):
+        # ResolveFunctionOutputIds ran on the parent's own input too.
+        # Check the saved target against the calls pending *at that slot*.
+        # Only the private request copy used for validation may change.
+        request, history = self.options['request'], self.options['tool_history']
+        rows = request.get('input')
+        if not isinstance(rows, list):
+            return
+        implicit = [i for i, row in enumerate(rows) if isinstance(row, dict)
+                    and row.get('type') == 'function_call_output' and row.get('call_id') is None]
+        if not implicit:
+            return
+        start = len(responses._tool_inputs(request, history, self.rid)) - len(rows)
+        if start < 0 or start + len(rows) > len(prefix):
+            raise self.error
+        for i in implicit:
+            index = start + i
+            saved = prefix[index]
+            caller = saved.get('caller')
+            if caller is not None and caller != {'type': 'direct'} and not (
+                    isinstance(caller, dict) and set(caller) == {'type', 'caller_id'}
+                    and caller['type'] == 'program' and responses._short_text(caller['caller_id'], 256)):
+                raise self.error
+            if (rows[i].get('id') is not None or saved.get('type') != 'function_call_output'
+                    or not responses._short_text(saved.get('call_id'), 256)):
+                raise self.error
+            responses._check_pending_targets(prefix[:index], request, history, [saved], {0}, {}, self.rid)
+            rows[i] = dict(rows[i], call_id=saved['call_id'])
 
     def _result_positions(self):
         # Approval IDs and function call IDs have separate namespaces. Bind
@@ -151,6 +188,7 @@ class _Followup:
             raise self.error
         if len({r['id'] for r in prefix}) != len(prefix):
             raise self.error
+        self._parent_targets(prefix)
         positions = self._result_positions()
         if positions:
             rows = responses.response_tool_outputs(self.parent, self.results, **self.options)
@@ -166,11 +204,22 @@ class _Followup:
             raise self.error
         # This composition handles the immediate next turn. Account for
         # every earlier input and output; a concurrent append changes the boundary.
-        history = self.options['tool_history']
+        request, history = self.options['request'], self.options['tool_history']
         inherited = history.get('inherited') if isinstance(history, dict) else None
-        if not isinstance(inherited, dict) or inherited.get('conversation') != self.owner:
+        # This is the parent's own incoming history. It can differ from the
+        # selector used later to continue that response on a new branch.
+        if request.get('conversation') is not None or request.get('previous_response_id') is not None:
+            if not isinstance(inherited, dict):
+                raise self.error
+        elif not responses._fresh_input(request) or inherited is not None:
             raise self.error
-        inputs = responses._tool_inputs(self.options['request'], history, self.rid)
+        inputs = responses._tool_inputs(request, history, self.rid)
+        if isinstance(inputs, str):
+            inputs = [dict(type='message', role='user', content=inputs)]
+        if inputs is None and 'input' not in request:
+            inputs = []
+        if not isinstance(inputs, (list, tuple)):
+            raise self.error
         parent_rows = [*inputs, *self.parent['output']]
         if len(parent_rows) != len(prefix):
             raise self.error
@@ -179,7 +228,7 @@ class _Followup:
                 raise self.error
             # An inherited page is already in the input-list view. Never fill
             # a missing ID or restore a dropped field from the later page.
-            expected = original if index < len(inherited['items']) else _input_row(original, saved)
+            expected = original if inherited and index < len(inherited['items']) else _input_row(original, saved)
             if not _same(saved, expected):
                 raise self.error
 
@@ -207,7 +256,13 @@ class _Followup:
                     mcp_approval_requests=deepcopy(self.proposals), beta=self.beta)
 
     def page(self, reply):
-        if (responses._field(reply, 'id') != self.rid or _owner(reply) != self.owner
+        previous = responses._field(reply, 'previous_response_id')
+        if self.fixed:
+            if previous != self.owner or responses._field(reply, 'conversation') is not None:
+                raise self.error
+        elif previous is not None or _owner(reply) != self.owner:
+            raise self.error
+        if (responses._field(reply, 'id') != self.rid
                 or responses._field(reply, 'status') != 'completed'):
             raise self.error
         # A prewarm may complete without running approvals. Even a valid

@@ -13,7 +13,7 @@ function setup() {
     toolHistory:{inherited:{conversation:'c',items:[]}},
     before:{conversation:'c',items:[user,{...call}]},submissionTargets:{call_ids:['one']}};
   const client = {apiKey:'fixture',withOptions() { throw Error('Unexpected read'); }};
-  return {client,body,options,run:(extra={}) => readToolFollowup(client,parent,new Map([['one','794']]),
+  return {client,parent,body,options,run:(extra={}) => readToolFollowup(client,parent,new Map([['one','794']]),
     body,{...options,...extra})};
 }
 
@@ -47,6 +47,40 @@ test('a function call ID cannot replace an independently reviewed approval', asy
   for (const mcpDecisions of [undefined,[],[{proposal:options.before.items[1],approve:true}]]) {
     await assert.rejects(run({mcpDecisions}),ResponseStreamProtocolError);
   }
+});
+
+test('a fixed parent requires one matching selector and a complete incoming history', async () => {
+  const {parent,body,options,run} = setup();
+  delete options.request.conversation;
+  delete parent.conversation;
+  delete options.toolHistory;
+  const items = options.before.items;
+  options.before = {items,previous_response_id:'resp_a'};
+  body.previous_response_id = 'resp_a';
+  await assert.rejects(run(),ResponseStreamProtocolError);
+  delete body.conversation;
+  await assert.rejects(run({before:{items,previous_response_id:'resp_other'}}),ResponseStreamProtocolError);
+  await assert.rejects(run({before:{...options.before,conversation:'c'}}),ResponseStreamProtocolError);
+  await assert.rejects(run({request:{...options.request,store:false}}),ResponseStreamProtocolError);
+  await assert.rejects(run(),/Unexpected read/);
+  parent.previous_response_id = options.request.previous_response_id = 'resp_older';
+  await assert.rejects(run(),ResponseStreamProtocolError);
+});
+
+test('check implicit parent targets without rewriting a null selector', async () => {
+  const {options,run} = setup();
+  const [user,call] = options.before.items;
+  const earlier = {...call,id:'prev',call_id:'old'};
+  const raw = {type:'function_call_output',output:'ok',call_id:null};
+  const saved = {...raw,id:'saved',status:'completed',call_id:'old'};
+  options.request.input = [raw];
+  options.toolHistory.inherited.items = [user,earlier];
+  options.before.items = [user,earlier,saved,call];
+  options.limit = 5;
+  await assert.rejects(run(),/Unexpected read/);
+  assert.equal(options.request.input[0].call_id,null);
+  delete saved.call_id;
+  await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
 test('refuse a copied SDK that changes the operation owner', async () => {
