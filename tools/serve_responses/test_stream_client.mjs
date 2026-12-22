@@ -8034,6 +8034,53 @@ test('generation default errors precede progress and lookup', async () => {
   }
 });
 
+test('native defaults reject first terminal before binding ID', async () => {
+  const last = promptFrames().at(-1), saved = last.response;
+  saved.top_p = .5;
+  const request = {model:saved.model, prompt:saved.prompt, background:true, stream:true, top_p:null};
+  const cursor = new ResponseStreamCursor();
+  async function* cut() {
+    yield {...last,sequence_number:0};
+    assert.fail('advanced past the invalid terminal');
+  }
+  await assert.rejects(readResponseTerminal(cut(), {cursor, request}), /top_p/);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal],[null,null,false]);
+});
+
+test('legacy queue pins old effort only for the original response', async () => {
+  const frames = promptFrames();
+  for (const event of frames) if (event.response) {
+    event.response.prompt = null;
+    event.response.reasoning.effort = 'xhigh';
+  }
+  const first = frames[0].response, saved = frames.at(-1).response;
+  const body = {input:'Q', stream:true, background:true, temperature:0,
+    tools:first.tools, tool_choice:'required', parallel_tool_calls:false};
+  const opts = {responseId:first.id, legacyQueue:structuredClone(first)};
+  for (const patch of [{}, {reasoning:null}, {reasoning:{effort:null}}]) {
+    const request = {...body,...patch};
+    assert.throws(() => responseClientCalls(saved,{request}), /reasoning.effort/);
+    assert.deepEqual(responseClientCalls(saved,{request,...opts}),saved.output);
+    const results = new Map([[saved.output[0].call_id,'ok']]);
+    assert.equal(responseToolOutputs(saved, results, {request,...opts})[0].output,'ok');
+    assert.equal(await readResponseTerminal(frames,{request,...opts}), saved);
+  }
+  for (const change of [{created_at:first.created_at+1}, {max_output_tokens:3},
+      {model:'other'}, {reasoning:{...saved.reasoning,effort:'medium'}}]) {
+    assert.throws(() => readResponseResource({...saved,...change},{request:body,...opts}), ResponseStreamProtocolError);
+  }
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+  for (const change of [{id:'resp_other'}, {status:'in_progress'}, {background:false},
+      {previous_response_id:'resp_other'}, {conversation:{id:'conv_other'}},
+      {metadata:{wrong:'owner'}}, {reasoning:{effort:'medium'}}]) {
+    await assert.rejects(retrieveStoredResponse(client,body,{
+      responseId:first.id,legacyQueue:{...first,...change}}), /legacy queued|metadata|context/);
+  }
+  for (const change of [{background:false}, {reasoning:{effort:'medium'}}, {max_output_tokens:1}]) {
+    await assert.rejects(retrieveStoredResponse(client,{...body,...change},opts), /legacy queued/);
+  }
+});
+
 test('check sampling before acknowledging a snapshot', async () => {
   const frames = promptFrames();
   const cursor = new ResponseStreamCursor();

@@ -19,33 +19,35 @@ def packages():
     assert current['previous_archive_sha256'] == previous['final_archive_sha256'] != current['final_archive_sha256']
     assert previous['files'].keys() == current['files'].keys() and len(current['files']) == 8
     assert sorted(k for k,v in current['files'].items() if previous['files'][k] != v) == sorted(
-        current['changed']) == ['tools/serve_responses/stream_client.mjs','tools/serve_responses/stream_client.py']
+        current['changed']) == ['tools/serve_responses/stream_client.d.mts','tools/serve_responses/stream_client.mjs','tools/serve_responses/stream_client.py']
     for p,h in current['files'].items():
         assert sha256((ROOT/p).read_bytes()).hexdigest() == h, p
 
 
 def expected(key, old):
     source,rule,mode,route = key.split('/')
-    valid = old or rule in ('original','nullable','preference','override')
+    valid = old or rule in ('original','nullable','preference','override','legacy_null','legacy_empty','legacy_omitted')
     if valid:
         message = 'returned'
     elif rule.startswith('missing-'):
         message = 'Missing native Response setting: ' + rule.removeprefix('missing-')
     else:
-        message = 'Response differs from native default: ' + rule
+        attr = {'legacy_effort':'reasoning.effort','legacy_budget':'max_output_tokens'}.get(rule,rule)
+        message = 'Response differs from native default: ' + attr
     calls = [] if route=='local' else ['POST' if mode.startswith('keyed') else 'GET']
     terminal = valid and mode in ('live','suffix')
     seq = None
     if mode in ('live','suffix','lookup'):
-        seq = (17 if source=='answer' else 29) if terminal else 1
+        extra = int(rule.startswith('legacy_') and mode!='lookup')
+        seq = ((17 if source=='answer' else 29) if terminal else 1) + extra
     return [calls,message,terminal,seq]
 
 
 def compare():
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==510 and sum(v['beta'] for v in plan.values())==204
+    assert len(plan)==660 and sum(v['beta'] for v in plan.values())==264
     assert sha256(json.dumps(plan).encode()).hexdigest()==(
-        'aeaa3ada426657c45c79fb98322a80dec3f5bc743e715ad018229a4b42e2fa4b')
+        'd092160a6d1f388f0579fc5e6dd1cdb72ea75ed64efec8f9cf02e407dbfbd763')
     versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
     old,new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
     assert old.keys()==new.keys()==set(versions)
@@ -66,9 +68,9 @@ def compare():
                 requests.update(row[0])
                 if case['mode']=='suffix':
                     positions[row[3]] += 1
-    assert totals=={('answer',True):600,('tool',True):600,('answer',False):1800,('tool',False):2100}
-    assert requests=={'GET':2720,'POST':1360}
-    assert positions=={1:520,17:80,29:80}
+    assert totals=={('answer',True):1050,('tool',True):1050,('answer',False):2100,('tool',False):2400}
+    assert requests=={'GET':3520,'POST':1760}
+    assert positions=={1:520,2:80,17:80,29:80,18:60,30:60}
     print('checked',sum(totals.values()),totals,requests,positions)
 
 

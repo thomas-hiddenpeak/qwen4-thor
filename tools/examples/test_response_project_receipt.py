@@ -1939,7 +1939,11 @@ class ResponsesRecoveryTests(unittest.TestCase):
                            ("prompt_cache_key", "another-cache"), ("prompt_cache_retention", "24h")):
             with self.subTest(key=key):
                 self.api.answer = dict(original, **{key: value})
-                with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "terminal details"):
+                # Deterministic generation conflicts stop in the reader before
+                # the project ledger compares the remaining terminal fields.
+                reason = (f"native default: {key}$" if key in ("top_p", "service_tier", "truncation")
+                          else "terminal details")
+                with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, reason):
                     job.resume(capabilities=self.caps)
                 self.assertEqual(saved, {p.name: p.read_bytes() for p in self.root.iterdir()})
         self.api.answer = dict(original, top_p=1.0, prompt_cache_retention="in-memory")

@@ -39,6 +39,9 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
   let cursor = new reader.ResponseStreamCursor(id);
   const params = {beta, toolHistory:history ?? undefined};
   const local = {request:body, responseId:id, toolHistory:params.toolHistory};
+  if (row.legacy && root.endsWith('/new')) {
+    params.legacyQueue = local.legacyQueue = structuredClone(row.legacy);
+  }
   let result, outcome;
   try {
     const resource = JSON.parse(row.saved);

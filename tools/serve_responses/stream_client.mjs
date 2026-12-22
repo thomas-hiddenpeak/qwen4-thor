@@ -441,7 +441,28 @@ function freshInput(request) {
     ['prompt', 'previous_response_id', 'conversation', 'agent', 'session'].every(k => request[k] == null);
 }
 
-function nativeDefaults(request) {
+function queuedSettings(request, snapshot, id) {
+  // Only a separately trusted, pre-upgrade queued receipt can pin the old default.
+  if (!object(snapshot) || typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
+      snapshot.id !== id || snapshot.object !== 'response' || snapshot.status !== 'queued' ||
+      !Array.isArray(snapshot.output) || snapshot.output.length || snapshot.background !== true ||
+      snapshot.store !== true || snapshot.reasoning?.effort !== 'xhigh' ||
+      request.background !== true || request.store === false || !creationSource(request) ||
+      request.agent != null || request.session != null || request.prompt != null ||
+      request.reasoning?.effort != null || !nonempty(snapshot.model) ||
+      (request.model !== undefined && request.model !== snapshot.model) ||
+      !validSequence(snapshot.created_at) || !Number.isInteger(snapshot.max_output_tokens) ||
+      snapshot.max_output_tokens < 1 || snapshot.max_output_tokens > 2147483647 ||
+      (request.max_output_tokens != null && request.max_output_tokens !== snapshot.max_output_tokens)) {
+    throw new ResponseStreamProtocolError('Invalid legacy queued Response', id);
+  }
+  checkOperation(snapshot, operationSettings(request, id, true), id, true);
+  return {'reasoning.effort':'xhigh', id, created_at:snapshot.created_at,
+    model:snapshot.model, max_output_tokens:snapshot.max_output_tokens};
+}
+
+function nativeDefaults(request, id, legacyQueue) {
+  const queued = legacyQueue == null ? {} : queuedSettings(request, legacyQueue, id);
   if (!creationSource(request)) return {};
   // ResponsesExecution reports the local scheduler's actual tier. The
   // maximum output budget varies with the deployment and client quota.
@@ -463,13 +484,13 @@ function nativeDefaults(request) {
     if (request.text?.verbosity == null) defaults['text.verbosity'] = 'medium';
     if (request.text?.format == null) defaults['text.format'] = {type:'text'};
   }
-  return defaults;
+  return {...defaults, ...queued};
 }
 
 function checkNativeDefaults(resource, defaults, id) {
   // A projected tool receipt can have a timestamp without generation settings.
-  if (!Object.hasOwn(resource, 'created_at') ||
-      (!Object.hasOwn(resource, 'model') && !Object.hasOwn(resource, 'max_output_tokens'))) return;
+  if (!defaults || (!Object.hasOwn(defaults, 'id') && (!Object.hasOwn(resource, 'created_at') ||
+      (!Object.hasOwn(resource, 'model') && !Object.hasOwn(resource, 'max_output_tokens'))))) return;
   for (const [path, expected] of Object.entries(defaults)) {
     const [key, field] = path.split('.');
     const target = field ? resource[key] : resource;
@@ -483,7 +504,7 @@ function checkNativeDefaults(resource, defaults, id) {
   }
 }
 
-function requestContext(request, id, cursor, history, proposals, stored = false) {
+function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue) {
   request ??= {};
   // With a reference, preserve partial options unless the SDK request also supplies its model.
   const fresh = freshInput(request);
@@ -494,7 +515,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
   // Input-only item projections can carry unrelated server limits.
   expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
   expected.toolPolicy.localBudget = !stored;
-  if (complete) expected.nativeDefaults = nativeDefaults(request);
+  if (complete || legacyQueue != null) expected.nativeDefaults = nativeDefaults(request, id, legacyQueue);
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);
@@ -524,6 +545,8 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
     expected.previous_response_id = previous;
     expected.conversation = conversation ?? null;
   }
+  // This is a retained full resource, never an ID-only notification.
+  if (legacyQueue != null) checkContext(legacyQueue, id, expected);
   return expected;
 }
 
@@ -5677,9 +5700,9 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests, toolHistory } = {}, structuredText, outputBindings, approvalTargets) {
+  mcpApprovalRequests, toolHistory, legacyQueue } = {}, structuredText, outputBindings, approvalTargets) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
-  const context = requestContext(request, responseId);
+  const context = requestContext(request, responseId, undefined, undefined, undefined, false, legacyQueue);
   const format = answerFormat(request, responseId);
   if (structuredText && !format) {
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
@@ -6196,7 +6219,7 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
 export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
-  retrievalInclude, mcpApprovalRequests, toolHistory } = {}) {
+  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
@@ -6204,7 +6227,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   // The original request may rely on instructions or stored history.
   const complete = retrieveStored != null && request?.stream === true &&
     (request.background === true || creationSource(request));
-  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete);
+  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete, legacyQueue);
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
   const identity = cursor?._progressIdentity ?? {};
@@ -6301,6 +6324,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         // _record binds the ID even before EOF confirms the terminal.
         checkOperation(resource, context.operation, responseId);
         checkToolPolicy(resource, responseId, context.toolPolicy);
+        checkNativeDefaults(resource, context.nativeDefaults, responseId);
         terminal = resource;
         terminalSequence = event.sequence_number;
       } else if (resource.output?.length || resource.q4t_audio != null || resource.output_text) {
@@ -6344,16 +6368,16 @@ export class ResponsePending extends Error {
   }
 }
 
-function checkRecoveryBinding(resource, original, responseId, tools) {
+function checkRecoveryBinding(resource, original, responseId, tools, legacyQueue) {
   // The application may have no ID until this lookup. Check even the snapshots
   // that yield a pending ID, without relying on object member order.
   checkOperation(resource, operationSettings(original, responseId, true), responseId, true);
-  if (!tools) checkNativeDefaults(resource, nativeDefaults(original), responseId);
+  if (!tools) checkNativeDefaults(resource, nativeDefaults(original, responseId, legacyQueue), responseId);
   checkToolSettings(resource, responseId, tools ?? toolSettings(original, responseId, true));
   checkGenerationSettings(resource, original, responseId);
 }
 
-async function* recoveryEvents(events, original, responseId) {
+async function* recoveryEvents(events, original, responseId, legacyQueue) {
   for await (const event of events) {
     if (snapshots.has(event?.type) || terminals.has(event?.type)) {
       // A rejected terminal must not advance a resumable cursor.
@@ -6362,7 +6386,7 @@ async function* recoveryEvents(events, original, responseId) {
         throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
       }
       checkQueue(event.type.slice(9), original.background === true, responseId);
-      checkRecoveryBinding(event.response, original, responseId);
+      checkRecoveryBinding(event.response, original, responseId, undefined, legacyQueue);
     }
     yield event;
   }
@@ -6380,15 +6404,15 @@ function storedRequest(request, responseId) {
   return structuredClone(request);
 }
 
-function recoveredResource(resource, original, responseId) {
+function recoveredResource(resource, original, responseId, legacyQueue) {
   const id = resource?.id;
   if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
       (responseId != null && id !== responseId) || resource.object !== 'response') {
     throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
   }
-  checkRecoveryBinding(resource, original, responseId);
+  checkRecoveryBinding(resource, original, responseId, undefined, legacyQueue);
   if (resource.status === 'queued' || resource.status === 'in_progress') {
-    checkContext(resource, id, requestContext(original, id));
+    checkContext(resource, id, requestContext(original, id, undefined, undefined, undefined, false, legacyQueue));
     checkProgress('response.created', resource, id, null, false, null);
     throw new ResponsePending(id, resource.status);
   }
@@ -7035,15 +7059,16 @@ function snapshotToolHistory(history, responseId) {
   }
 }
 
-function storedChecks(request, responseId, toolHistory, mcpApprovalRequests) {
+function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue) {
+  if (legacyQueue != null) requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue);
   // The caller's local evidence must survive both transport and iteration.
-  return { request, responseId, toolHistory: snapshotToolHistory(toolHistory, responseId),
+  return { request, responseId, legacyQueue: structuredClone(legacyQueue), toolHistory: snapshotToolHistory(toolHistory, responseId),
     mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
 }
 
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta,
-  responseId, toolHistory, mcpApprovalRequests, signal } = {}) {
+  responseId, toolHistory, mcpApprovalRequests, legacyQueue, signal } = {}) {
   const receipt = capabilities?.responses?.creation_receipt;
   if (receipt?.header !== 'Idempotency-Key' || receipt.requires_store !== true ||
       receipt.lookup_field !== 'q4t_replay_only' || receipt.lookup_value !== true ||
@@ -7058,7 +7083,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   // A null request header clears a default added during async assembly.
   const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
-  const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests);
+  const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue);
   const { api, query } = responseAPI(client, '/responses', responseId, beta, true);
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
@@ -7068,7 +7093,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
     // ID. A bad first event or an uncommitted terminal cannot do so.
     const cursor = new ResponseStreamCursor();
     try {
-      return await readResponseTerminal(recoveryEvents(events, original, responseId), {...checks, cursor});
+      return await readResponseTerminal(recoveryEvents(events, original, responseId, checks.legacyQueue), {...checks, cursor});
     } catch (error) {
       if (error instanceof ResponseStreamProtocolError || error instanceof ResponseStreamError) {
         error.response_id = responseId ?? (cursor.sequence_number == null ? undefined : cursor.response_id);
@@ -7077,7 +7102,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
     }
   };
   const resource = await checkedRecoveryReply(pending, responseId, original.stream ? consume : null, {signal});
-  recoveredResource(resource, original, responseId);
+  recoveredResource(resource, original, responseId, checks.legacyQueue);
   return original.stream ? resource : readResponseResource(resource, checks);
 }
 
@@ -8481,14 +8506,14 @@ export async function recoverStoredWrite(client, target, request,
 }
 
 function knownResponse(client, request, { responseId, multiAgent = false,
-  toolHistory, mcpApprovalRequests, signal }) {
+  toolHistory, mcpApprovalRequests, legacyQueue, signal }) {
   if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
     throw new ResponseStreamProtocolError('Expected a stored response ID');
   }
   if (typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }
-  const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests);
+  const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests, legacyQueue);
   const options = recoveryOptions(client, signal, responseId);
   options.headers = { 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   return { checks, options };
@@ -8513,7 +8538,7 @@ export async function retrieveStoredResponse(client, request, params = {}) {
   const { checks, api, query, options } = retrieval(client, request, params);
   const { responseId } = checks;
   const reply = await checkedRecoveryReply(api.retrieve(responseId, query, options), responseId);
-  return readResponseResource(recoveredResource(reply, checks.request, responseId), checks);
+  return readResponseResource(recoveredResource(reply, checks.request, responseId, checks.legacyQueue), checks);
 }
 
 /** One streaming GET from the last verified event. No re-creation or automatic retries. */
@@ -8533,7 +8558,7 @@ export async function resumeStoredResponse(client, request, params = {}) {
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
-    events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }),
+    events => readResponseTerminal(recoveryEvents(events, checks.request, responseId, checks.legacyQueue), { ...checks, cursor }),
     {signal:options.signal, after:query.starting_after});
 }
 
@@ -8646,7 +8671,7 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   // The named beta resource takes header parameters before the SDK options.
   const pending = named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options);
   const reply = await checkedRecoveryReply(pending, responseId);
-  return readResponseResource(recoveredResource(reply, original, responseId), checks);
+  return readResponseResource(recoveredResource(reply, original, responseId, checks.legacyQueue), checks);
 }
 
 const assistantRunEnd = new Set(['requires_action', 'cancelled', 'failed', 'completed',

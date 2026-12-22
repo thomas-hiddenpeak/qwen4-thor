@@ -14,6 +14,13 @@ stored recovery. A partial request can only bind the options supplied.
 Keep the last verified cursor on a conflict and reconcile the operation
 before using any output.
 
+For an older background job whose implicit reasoning effort was frozen as
+`xhigh`, pass the original response ID and a trusted copy of the original
+queued JSON as Python `legacy_queue` or Node `legacyQueue`. Keep it local,
+separate from the creation body and cursor. Supply it again on each read,
+resume, cancellation and result handoff. Never derive it from a later reply.
+See [effective settings and limits](../../docs/SDK_METHOD_COMPATIBILITY.md#核对生成设置).
+
 Pass the original `tools` to [check client declarations](../../docs/evidence/serve-response-tools-echo-20261220/README.md).
 Native snapshots must confirm the submitted functions, custom tools and
 their public contracts, including namespace descriptions and grammars.

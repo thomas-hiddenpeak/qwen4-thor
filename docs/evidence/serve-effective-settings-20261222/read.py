@@ -48,6 +48,8 @@ async def run(sync):
             history = None
             params = dict(beta=row['beta'],tool_history=history)
             local = dict(request=body,response_id=rid,tool_history=history)
+            if 'legacy' in row and Path(sys.argv[1]).name == 'new':
+                params['legacy_queue'] = local['legacy_queue'] = deepcopy(row['legacy'])
             try:
                 if mode in ('direct','deliver'):
                     resource = json.loads(row['saved'])

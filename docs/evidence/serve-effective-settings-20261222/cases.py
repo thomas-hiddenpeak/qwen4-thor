@@ -76,23 +76,51 @@ def sample(source,rule):
     return body,rows
 
 
+LEGACY = ('legacy_omitted','legacy_null','legacy_empty','legacy_effort','legacy_budget')
+
+
+def legacy_sample(source,rule):
+    body,rows = snapshots(source)
+    body['background'] = True
+    del body['reasoning'],body['max_output_tokens']
+    if rule=='legacy_null':
+        body['reasoning']=None
+    if rule=='legacy_empty':
+        body['reasoning']=dict(effort=None)
+    for event in rows:
+        if 'response' in event:
+            event['response']['background'] = True
+            event['response']['reasoning']['effort'] = 'xhigh'
+    rows[0]['response']['status']='queued'
+    rows.insert(1,dict(deepcopy(rows[0]),type='response.queued'))
+    for n,event in enumerate(rows):
+        event['sequence_number']=n
+    if rule=='legacy_effort':
+        rows[-1]['response']['reasoning']['effort']='medium'
+    if rule=='legacy_budget':
+        rows[-1]['response']['max_output_tokens']+=1
+    return body,rows
+
+
 def cases():
     caps = {'responses':{'creation_receipt':dict(header='Idempotency-Key',requires_store=True,
         lookup_field='q4t_replay_only',lookup_value=True,recovery='retrieve_original_resource_or_stream',
         missing_receipt='stored_write_outcome_unknown')}}
     for source in SOURCES:
         extra = ('instructions','text.format') if source=='tool' else ()
-        for rule in (*GOOD,*DIFFERENT,'missing-reasoning.summary','missing-service_tier','missing-top_p',*extra):
-            original,rows = sample(source,rule)
+        for rule in (*GOOD,*DIFFERENT,'missing-reasoning.summary','missing-service_tier','missing-top_p',*extra,*LEGACY):
+            original,rows = legacy_sample(source,rule) if rule in LEGACY else sample(source,rule)
             saved = rows[-1]['response']
             for mode in ('direct','deliver','live','get','lookup','replay','suffix','keyed','keyed-json'):
                 body = deepcopy(original)
                 if mode=='keyed-json':
                     del body['stream'],body['stream_options']
                 prefix = wire(rows[:2])
-                data = dict(body=body,id=saved['id'],source=source,mode=mode,valid=rule in GOOD,
+                data = dict(body=body,id=saved['id'],source=source,mode=mode,valid=rule in (*GOOD,*LEGACY[:3]),
                     wire=prefix if mode=='lookup' else wire(rows[2:] if mode=='suffix' else rows),
                     saved=json.dumps(saved),capabilities=caps)
+                if rule in LEGACY:
+                    data.update(legacy=deepcopy(rows[0]['response']))
                 if mode=='suffix':
                     data.update(prefix=prefix,after=1)
                 routes = ['local'] if mode in ('direct','deliver','live') else ['ordinary','beta']

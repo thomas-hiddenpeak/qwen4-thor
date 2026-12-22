@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [按实际设置读回回答和工具](evidence/serve-effective-settings-20261222/README.md)用独立包 `1d197f70d8c8`。下一步对比官方 SDK 高层解析与原始回答的交付条件。
+* [按实际设置读回回答和工具](evidence/serve-effective-settings-20261222/README.md)用独立包 `f1c1433d977c`。旧队列须另附可信快照。下一步核查注册提示的概率选项和官方 SDK 解析。
 * [工具交付与原请求](evidence/serve-instructions-tools-20261222/README.md)从独立包 `9603a2217f10` 起核对纯指令请求、普通输入及历史目录。
 * [Python 原始查回对象](evidence/serve-python-raw-lookup-20261222/README.md)从独立包 `7f52e9106229` 起支持在解析前核对原件。
 * [前台流查回](evidence/serve-foreground-recovery-20261222/README.md)用独立包 `3132ed5e1a18` 和完整流式创建体。
