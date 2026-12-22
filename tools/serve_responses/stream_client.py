@@ -3192,7 +3192,8 @@ def _check_agent_receipts(output, rid, managed, interrupted):
         _json_object(_field(pending[1], 'arguments'), rid, 'agent arguments', exact=False)
 
 
-def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals):
+def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals,
+                         *, interrupted):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = spent = searches = 0
     waiting = False
@@ -3232,6 +3233,8 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
         if kind in _PROGRAM_TYPES:
             # One VM invocation can emit many children and a final result.
             # A resumed invocation may have no new program item.
+            if not _short_text(call, 256):
+                raise ResponseStreamProtocolError('Invalid program identity', rid)
             programs.add(call)
             if kind == 'program':
                 running.add(call)
@@ -3241,6 +3244,11 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
                     and _field(item, 'result') == '{"error":"program_call_budget_exhausted"}'):
                 exhausted.add(call)
         elif kind in (*_HOSTED_SEARCH, 'tool_search_call'):
+            if interrupted and kind == 'tool_search_call' and status == 'in_progress':
+                continue  # Only an unopened cancelled search survives catalog.search.
+            if interrupted and kind in _HOSTED_SEARCH and status == 'failed':
+                used += 1  # Execution started before the failure was recorded.
+                continue
             if status not in ('completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid search terminal', rid)
             used += status == 'completed'  # Surplus proposals are skipped.
@@ -3249,9 +3257,15 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
         elif kind == 'tool_search_output':
             searches -= 1
         elif kind in ('code_interpreter_call', 'mcp_call'):
-            if status not in ('completed', 'failed'):
+            if interrupted and kind == 'mcp_call' and status in ('incomplete', 'in_progress', 'calling'):
+                continue
+            if status not in ('completed', 'failed') and not (interrupted and status == 'incomplete'):
                 raise ResponseStreamProtocolError('Unfinished hosted tool', rid)
-            used += 1  # The native counter advances before execution.
+            # StartPython requires an available slot even if interrupted
+            # before dispatch. Program children are charged before publication.
+            if kind == 'code_interpreter_call' and re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
+                requires_program = True  # A resumed child still consumes a VM invocation.
+            used += 1
         elif kind == 'mcp_approval_request':
             used += 1
         elif kind == 'shell_call_output':
@@ -5117,8 +5131,8 @@ class _Catalog:
                     self.history_mcp[label] = self.mcp[label]
             if kind == 'code_interpreter':
                 owner = _field(tool, 'container')
-                if isinstance(owner, str):
-                    self.containers['code_interpreter_call'] = owner
+                # A history update can replace a fixed binding with auto.
+                self.containers['code_interpreter_call'] = owner if isinstance(owner, str) else None
             elif kind == 'shell':
                 env = _field(tool, 'environment')
                 local = _field(env, 'type') == 'local'
@@ -5257,8 +5271,6 @@ class _Catalog:
             if _field(_field(item, 'caller'), 'type') == 'program':
                 return
             item = _field(item, 'environment')
-        elif re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
-            return  # A resumed child may use its own sealed workspace.
         if _field(item, 'container_id') != owner:
             raise ResponseStreamProtocolError('Tool container differs from request', rid)
 
@@ -5267,6 +5279,11 @@ class _Catalog:
             # Native program Python items carry an invocation ID, no caller.
             # A visible history must have an open program at this position.
             if re.fullmatch(r'ci_p_[0-9a-f]{56}', identifier):
+                # A sealed program can supply a missing declaration, but the
+                # current one, when known, must still permit its Python child.
+                owners = self.actions.get('code_interpreter')
+                if owners is not None and 'programmatic' not in owners:
+                    return False
                 if not parents:
                     return not self.closed
                 return any(self.permits_action(kind, parent) for parent in parents)
@@ -5948,8 +5965,8 @@ class _Calls:
             if not self.catalog.permits_action('shell_call', parent):
                 raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
 
-        check_program = interrupted and any(_field(t, 'type') in (*_MCP_TYPES, 'shell_call', 'shell_call_output')
-                                            for t in output)
+        check_program = interrupted and any(_field(t, 'type') in (
+            *_MCP_TYPES, 'shell_call', 'shell_call_output', 'code_interpreter_call') for t in output)
         direct = 0
         managed, conditional = {}, {}
         pending = None
@@ -6025,6 +6042,9 @@ class _Calls:
                 if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output',
                                              'multi_agent_call', 'multi_agent_call_output'):
                     receipt = _snapshot_item(item, response_id, self.catalog, self.projection)
+                    if kind in (*_HOSTED_SEARCH, 'code_interpreter_call') and not self.catalog.permits_hosted(
+                            kind, identifier, parents):
+                        raise ResponseStreamProtocolError('Hosted call conflicts with request', response_id)
                     row = self.rows.get(index, {})
                     if (row.get('done', receipt) != receipt or (
                             receipt[0] in ('multi_agent_call', 'multi_agent_call_output')
@@ -6169,12 +6189,13 @@ class _Calls:
         self._managed_interval(managed, response_id, stored)
         if self.catalog.agent_enabled:
             _check_agent_receipts(output, response_id, managed, interrupted)
-        if interrupted:
-            return
-        if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
+        if not interrupted and not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         _check_native_budget(output, self.catalog.max_calls, response_id, managed,
-                             self.catalog.mcp_requires_program, conditional, self.intervals)
+                             self.catalog.mcp_requires_program, conditional, self.intervals,
+                             interrupted=interrupted)
+        if interrupted:
+            return
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
@@ -8324,10 +8345,13 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     return read_response_resource(_checked_recovery(reply, checks), **checks)
 
 
-_RETRIEVAL_FIELDS = frozenset((
-    'file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources',
+# Cancel returns the stored snapshot. Web images are synthesized separately
+# for selected views. Scores and encrypted reasoning still require generation.
+CANCELLATION_INCLUDE = (
+    'file_search_call.results', 'web_search_call.action.sources',
     'message.input_image.image_url', 'computer_call_output.output.image_url',
-    'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE))
+    'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE)
+_RETRIEVAL_FIELDS = frozenset((*CANCELLATION_INCLUDE, 'web_search_call.results'))
 
 
 _WRITE_ROOT = '/v1/conversations'
@@ -9897,11 +9921,11 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     original = checks['request']
     if original.get('background') is not True:
         raise ResponseStreamProtocolError('Expected a background request', response_id)
-    # Cancellation returns the stored resource directly, even if the
-    # original subscriber used a GET with a narrower projection.
-    profile = _prompt_scores(original, checks['prompt_version'], response_id)
-    selectors = profile[2] if profile is not None else _score_options(original, response_id)[1]
-    checks['retrieval_include'] = (*selectors, _SCORE_INCLUDE)
+    # Validate creation options before sending the cancellation. A registered
+    # version is checked with its defaults by _request_context below.
+    if checks['prompt_version'] is None:
+        _score_options(original, response_id)
+    checks['retrieval_include'] = CANCELLATION_INCLUDE
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])

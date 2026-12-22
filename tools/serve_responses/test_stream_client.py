@@ -17,7 +17,7 @@ from tools.serve_responses.stream_client import (
     retrieve_stored_response, retrieve_stored_response_async,
     resume_stored_response, resume_stored_response_async,
     replay_stored_response, replay_stored_response_async,
-    cancel_background_response, cancel_background_response_async)
+    CANCELLATION_INCLUDE, cancel_background_response, cancel_background_response_async)
 
 
 class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
@@ -1396,6 +1396,8 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                 dict(multi_agent='true'), dict(request={}), dict(request={'background': 1}),
                 dict(request={'background': False}), dict(request={'background': True, 'store': False}),
                 dict(request={'background': True, 'extra_headers': {}}),
+                dict(request={'background': True, 'include': 'file_search_call.results'}),
+                dict(request={'background': True, 'top_logprobs': 21}),
                 dict(request={'background': True, 'model': ''}),
                 dict(request={'background': True, 'previous_response_id': 'resp_b', 'conversation': 'conv_a'})]:
             args = dict(request={'background': True}, response_id='resp_a')
@@ -4589,6 +4591,10 @@ class ClientActionTests(unittest.TestCase):
         hidden = dict(visible, output=dict(type='computer_screenshot'))
         request = dict(input=[call, receipt], include=[selector])
         restored = self.response(visible)
+        cancel = dict(request=dict(request, include=[]), retrieval_include=CANCELLATION_INCLUDE)
+        self.assertIs(read_response_resource(restored, **cancel), restored)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+            read_response_resource(self.response(hidden), **cancel)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
             read_response_resource(restored, request=dict(request, input=[call, hidden]))
         ref = dict(type='item_reference', id='o')
@@ -7592,6 +7598,53 @@ class HostedCallTests(unittest.TestCase):
         self.response['output'] = list(items)
         return read_response_resource(self.response, request=self.request)
 
+    def test_interruption_preserves_search_selection_status_and_charged_work(self):
+        for status in ('cancelled', 'failed', 'incomplete'):
+            self.response.update(status=status)
+            self.request.update(tool_choice='auto')
+            for search in (self.file, self.web):
+                second = dict(search, id='next')
+                self.assertIs(self.read(search, dict(second, status='incomplete')), self.response)
+                for other in ('completed', 'failed', None, 'in_progress', 'searching'):
+                    with self.subTest(status=status, other=other), self.assertRaises(ResponseStreamProtocolError):
+                        self.read(search, dict(second, status=other))
+            self.request.update(tool_choice='none')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                self.read(self.file)
+
+    def test_interrupted_interpreter_respects_the_open_program_and_budget(self):
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        child = dict(type='code_interpreter_call', id='ci_p_'+'a'*56, status='completed',
+                     container_id='box', code='pass', outputs=None)
+        program = dict(type='programmatic_tool_calling')
+        tools = [program, dict(type='code_interpreter', allowed_callers=['programmatic'])]
+        self.response.update(status='cancelled')
+        self.request.update(input='go', tools=tools, tool_choice=program, max_tool_calls=2)
+        self.assertIs(self.read(run, child), self.response)
+        for items in ([child], [run, dict(child, id='ci_direct')]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                self.read(*items)
+        for result in (child, dict(child, status='incomplete')):
+            for previous, output in (('go', [run, result]), ([run], [result])):
+                self.request.update(input=previous, max_tool_calls=2)
+                self.assertIs(self.read(*output), self.response)
+                self.request.update(max_tool_calls=1)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                    self.read(*output)
+        self.request.update(input=[run], max_tool_calls=2)
+        tools[1].update(container='other')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'container'):
+            self.read(child)
+        self.request.update(input=[dict(type='additional_tools', tools=[dict(tools[1], container=dict(type='auto'))]),
+                                   run])
+        self.assertIs(self.read(child), self.response)
+        self.request.update(input=[run])
+        tools[1].update(container='box', allowed_callers=['direct'])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+            self.read(child)
+        self.request.update(tools=[], tool_choice='none')
+        self.assertIs(self.read(child), self.response)
+
     def test_forced_program_does_not_open_direct_dispatch_after_resume(self):
         choice = dict(type='programmatic_tool_calling')
         tool = dict(type='function', name='read', allowed_callers=['direct', 'programmatic'])
@@ -9037,10 +9090,13 @@ class ManagedPairTests(unittest.TestCase):
         for order in (False, True):
             original = list(pair) + self.response['output'] if order else self.response['output'] + list(pair)
             value = dict(self.response, status='failed', output=original)
-            self.assertEqual(response_client_calls(value, request=request), [])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                response_client_calls(value, request=request)
+            two = dict(request, max_tool_calls=2)
+            self.assertEqual(response_client_calls(value, request=two), [])
             changed = [dict(x, call_id='c') for x in original]
             with self.assertRaises(ResponseStreamProtocolError):
-                read_response_resource(dict(value, output=changed), request=request)
+                read_response_resource(dict(value, output=changed), request=two)
 
     def test_other_events_cannot_split_one_managed_checkpoint(self):
         item = dict(type='response.output_item.added', sequence_number=2, output_index=0, item=self.call)
@@ -9063,7 +9119,11 @@ class ManagedPairTests(unittest.TestCase):
         events = [dict(item, sequence_number=seq) for seq, item in enumerate(frames, start=2)]
         for after, part in [(1, events[:5]), (5, events[4:])]:
             cursor = ResponseStreamCursor('r', after)
-            self.assertIs(read_response_terminal(part, cursor=cursor, request=self.request,
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                read_response_terminal(part, cursor=cursor, request=self.request, retrieve_stored=lambda _: saved)
+            self.assertFalse(cursor.terminal)
+            cursor = ResponseStreamCursor('r', after)
+            self.assertIs(read_response_terminal(part, cursor=cursor, request=dict(self.request, max_tool_calls=2),
                                                  retrieve_stored=lambda _: saved), saved)
             self.assertEqual(cursor.terminal, after == 5)
 
@@ -9103,6 +9163,26 @@ class FileSearchReceipts(unittest.TestCase):
 
     def end(self, **item):
         return dict(object='response', id='r', status='completed', output=[dict(self.item, **item)])
+
+    def test_cancel_reads_stored_search_even_for_a_redacted_subscription(self):
+        from unittest.mock import Mock
+        client = Mock()
+        cancel = client.with_options.return_value.responses.cancel
+        request = dict(self.request, include=[], background=True, stream=True)
+        for status in ('completed', 'cancelled'):
+            snapshot = dict(self.end(), id='resp_a', status=status, store=True, background=True, metadata={})
+            cancel.return_value = snapshot
+            self.assertIs(cancel_background_response(client, request, response_id='resp_a'), snapshot)
+            cancel.assert_called_with('resp_a')
+            checks = dict(request=request, response_id='resp_a', retrieval_include=CANCELLATION_INCLUDE)
+            self.assertEqual(response_client_calls(snapshot, **checks), [])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search receipt'):
+                read_response_resource(snapshot, **dict(checks, retrieval_include=[]))
+            snapshot['output'][0]['results'] = None
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search receipt'):
+                cancel_background_response(client, request, response_id='resp_a')
+            self.assertIs(read_response_resource(snapshot, **dict(checks, retrieval_include=[])), snapshot)
+        self.assertNotIn('web_search_call.results', CANCELLATION_INCLUDE)
 
     def test_search_echo_binds_initial_stores_and_slots(self):
         other = dict(self.tool, vector_store_ids=['vs_b'])

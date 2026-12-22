@@ -87,6 +87,11 @@ Batch 有产物时可[一次接收文件和索引](SERVE_ACCESS.md#一次取回-
 [源码短验](evidence/serve-chatkit-session-status-20261220/README.md)覆盖真实 TLS 取消和查回。
 rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)保留未决操作，避免再次取消。
 
+### 后台回答的取消结果
+
+取消可能返回已完成的回答，也可能返回含已完成工具的取消记录。按[回包来源](SDK_METHOD_COMPATIBILITY.md#核对取消返回的工具结果)核对文件检索、网页来源和解释器日志。
+即使发起订阅时隐藏了这些字段，取消回包也可能包含原文。限制访问和日志留存。网页图片另用 GET 选择。取消状态下不派发工具。
+
 ### 取消后台任务时内存不足
 
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。应用须传入原请求并使用原租户。没有收齐流式事件时，查询仅核对实际观察到的片段。

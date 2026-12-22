@@ -625,8 +625,13 @@ not expose rows on either GET. A cancellation returns the stored resource
 directly. Dedicated helpers account for these differences. When passing a
 recovered resource to another reader, supply the actual selectors again
 as `retrieval_include` or `retrievalInclude`, including an empty list for
-a hidden GET. For an unprojected cancellation result, retain the effective
-selectors and include the probability selector if scores were generated.
+a hidden GET. To recheck the same cancellation reply locally, use Python
+`CANCELLATION_INCLUDE` or Node `cancellationInclude` from this module.
+Keep the original request and any local evidence. The cancellation helper
+sends no selectors. A cancellation can expose previously hidden search
+text, web sources or interpreter logs. Protect this data. Fetch web images
+separately with an explicit GET and check that GET's own selectors.
+See [cancellation results](../../docs/SDK_METHOD_COMPATIBILITY.md#核对取消返回的工具结果).
 See the [projection table](../../docs/SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率).
 
 Pass the original creation body to bind the requested top count and the
@@ -979,7 +984,15 @@ A terminal response must close its shell and interpreter items. A historical
 hosted result that omits its limit inherits the original call's limit.
 It cannot settle the same dispatch twice. Keep partial results for diagnosis only.
 
-The source readers check the visible work in a completed turn against the
+A cancellation, failure or truncation still requires authorization for
+hosted search and interpreter calls. Their items must have a terminal
+status. A failed search consumes a slot. A skipped search does not.
+A visible Python child, even if interrupted, requires a slot for the
+program and another for the child. A direct interpreter item also requires
+admission, which alone cannot establish execution. A sealed continuation
+may omit the declaration. An active declaration must allow programmatic
+use and its fixed container, if any, must match the receipt.
+The readers check known charges across the visible turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
 MCP approvals and calls, interpreter runs, hosted shell executions, programs
 and agent actions share that limit. A program and its result use one slot
