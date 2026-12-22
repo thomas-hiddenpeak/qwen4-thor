@@ -244,6 +244,17 @@ test('input counts reject lossy integers and require the exact response envelope
   assert.equal(await countResponseInputTokens(client, {}), Number.MAX_SAFE_INTEGER);
 });
 
+test('input page validation also classifies malformed JSON and repeated fields', async () => {
+  const {InputPageError} = await import('./write_client.mjs');
+  for (const raw of ['{"object":"list","data":[{"id":"first","id":"second"}]}',
+    '{"object":',new Uint8Array([0xff]),'{"data":[{"type":"mcp_list_tools","tools":[9007199254740993]}]}']) {
+    const {client} = fixture({get() {
+      return {asResponse:async () => new Response(raw,{headers:{'Content-Type':'application/json'}})};
+    }});
+    await assert.rejects(readResponseInputPage(client,'resp_1'),InputPageError);
+  }
+});
+
 test('input page transport errors keep their identity after a failed fetch or body read', async () => {
   for (const stage of ['fetch','body']) {
     const error = new TypeError('disconnected');

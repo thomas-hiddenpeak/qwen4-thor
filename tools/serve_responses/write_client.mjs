@@ -1102,6 +1102,10 @@ export async function responseText(wire, expectedMedia = 'application/json', cap
 }
 
 export async function responseBytes(wire, expectedMedia, captured, allowEmpty = false) {
+  return checkedResponseBytes(wire, expectedMedia, captured, allowEmpty, TypeError);
+}
+
+async function checkedResponseBytes(wire, expectedMedia, captured, allowEmpty, Invalid) {
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
@@ -1111,11 +1115,11 @@ export async function responseBytes(wire, expectedMedia, captured, allowEmpty = 
       coding.some(v => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(v)) ||
       (length !== null && (!/^[0-9]+$/.test(length) || (!allowEmpty && !/[1-9]/.test(length))))) {
     if (!captured) await wire.body?.cancel().catch(() => {});
-    throw new TypeError('Unexpected status response');
+    throw new Invalid('Unexpected status response');
   }
   const bytes = captured ?? await wire.arrayBuffer();
   if (length !== null && coding.every(v => v === 'identity') &&
-      (length.replace(/^0+/, '') || '0') !== String(bytes.byteLength)) throw new TypeError('Unexpected status response length');
+      (length.replace(/^0+/, '') || '0') !== String(bytes.byteLength)) throw new Invalid('Unexpected status response length');
   return bytes;
 }
 
@@ -2200,10 +2204,26 @@ async function historyGet(client, path, query, include, signal, multiAgent, exac
   const wire = await scoped.get(path, {
     query, headers, signal, maxRetries:0, fetchOptions:{redirect:'error'},
   }).asResponse();
+  const Invalid = path.startsWith('/responses/') ? InputPageError : TypeError;
+  const bytes = await checkedResponseBytes(wire,'application/json',undefined,false,Invalid);
+  return checkedHistory(path, () => decodeHistory(bytes,selected,exactFileSearch));
+}
+
+function checkedHistory(path, validate) {
+  try {
+    return validate();
+  } catch (error) {
+    if (!path.startsWith('/responses/') || !(error instanceof TypeError)) throw error;
+    throw new InputPageError(error.message,{cause:error});
+  }
+}
+
+function decodeHistory(bytes, selected, exactFileSearch) {
   // Item bodies can include arbitrary tool data. Do not apply the receipt
   // timestamp policy to an unrelated field with the same name.
   const rounded = new WeakMap(), lossy = new WeakMap();
-  const body = decodeResponseObject(await responseText(wire), new Set(), null, rounded, lossy);
+  const text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+  const body = decodeResponseObject(text, new Set(), null, rounded, lossy);
   const items = body.object === 'list' && Array.isArray(body.data) ? body.data : [body];
   const retained = exactFileSearch ? [] : null;
   for (const item of items) {
@@ -2251,12 +2271,7 @@ async function historyPage(client, path, processed,
   if (after !== null) query.after = after;
   const [page, selected, rounded, finish] = await historyGet(client, path, query, include, signal,
     multiAgent, exactFileSearch);
-  try {
-    return checkedHistoryPage(page,selected,rounded,finish,path,multiAgent,limit,seen);
-  } catch (error) {
-    if (!path.startsWith('/responses/') || !(error instanceof TypeError)) throw error;
-    throw new InputPageError(error.message,{cause:error});
-  }
+  return checkedHistory(path, () => checkedHistoryPage(page,selected,rounded,finish,path,multiAgent,limit,seen));
 }
 
 function checkedHistoryPage(page, selected, rounded, finish, path, multiAgent, limit, seen) {

@@ -4956,14 +4956,31 @@ const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_o
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
 export function resolveRegisteredCalls(rows, request, history, id) {
-  if (!rows.some(row => registeredCalls.includes(row?.type))) return rows;
+  if (!rows.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const prior = history?.inherited?.items ?? [];
   if (!Array.isArray(prior)) invalid();
   const seen = new Set(prior.map(row => row?.call_id));
   const ids = new Set(prior.map(row => row?.id));
+  // A developer declaration or message flushes a synchronous batch,
+  // including calls that were pending when the parent turn ended.
+  const waiting = new Set();
+  let returning = false, steering = false, searches = 0;
+  for (const item of prior) {
+    if (registeredCalls.includes(item?.type) && item.caller?.type !== 'program') {
+      if (!shortText(item.call_id,256)) invalid();
+      if (callTypes.includes(item.type)) {
+        if (item.async !== true) waiting.add(item.call_id);
+      } else {
+        waiting.delete(item.call_id);
+        returning = waiting.size > 0;
+      }
+    } else if (item?.type === 'message' && item.role === 'user') {
+      steering = waiting.size > 0;
+    }
+    if (!waiting.size) steering = false;
+  }
   const pending = new Map(), projected = [], calls = [], inferred = [];
-  let returning = false;
   for (let row of rows) {
     const kind = row?.type;
     if (row?.id != null) {
@@ -4971,9 +4988,26 @@ export function resolveRegisteredCalls(rows, request, history, id) {
       ids.add(row.id);
     }
     const call = callTypes.includes(kind);
-    if (kind === 'additional_tools' || (call && returning)) {
-      if ([...pending.values()].some(t => !t.async)) invalid();
-      returning = false;
+    if ((waiting.size || searches) && (kind === 'message' || kind == null)) {
+      if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
+      else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
+          (row.status ?? 'completed') === 'completed' && Array.isArray(row.content) &&
+          row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
+    }
+    if (kind === 'additional_tools' || call || kind === 'tool_search_call') {
+      if ((waiting.size || searches) && (kind === 'additional_tools' || returning || steering)) invalid();
+      returning = steering = false;
+    }
+    if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
+      ++searches;
+      if ((row.execution ?? 'client') === 'client') {
+        if (!shortText(row.call_id,256) || seen.has(row.call_id)) invalid();
+        seen.add(row.call_id);
+      }
+    }
+    if (kind === 'tool_search_output' && row.status !== 'in_progress') {
+      --searches;
+      returning = !!(waiting.size || searches);
     }
     if (!registeredCalls.includes(kind)) {
       projected.push(row);
@@ -5010,11 +5044,13 @@ export function resolveRegisteredCalls(rows, request, history, id) {
           (Object.hasOwn(row,'namespace') && !toolName(row.namespace))) invalid();
       seen.add(key);
       pending.set(key,row);
+      if (!row.async) waiting.add(key);
     } else {
       const target = pending.get(key);
       if (!target || target.type + '_output' !== kind ||
           ['name','namespace'].some(f => Object.hasOwn(view,f) && view[f] !== (target[f] ?? ''))) invalid();
       pending.delete(key);
+      waiting.delete(key);
       returning = true;
     }
     projected.push(row);
@@ -5065,7 +5101,10 @@ function promptCatalog(version, id) {
         throw new ResponseStreamProtocolError('Invalid registered declaration', id);
       }
       prefix.push(row);
-    } else if (row?.type !== 'message' && !(row?.type == null && row?.role)) {
+    } else if (row?.type === 'message' || (row?.type == null && row?.role)) {
+      // Message order affects both the pending batch and cursor identity.
+      prefix.push(row);
+    } else {
       // A reference or another opaque source can also change this catalog.
       return null;
     }

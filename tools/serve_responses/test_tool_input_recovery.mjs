@@ -92,6 +92,9 @@ test('charge template messages to the page budget and check cache boundaries', a
   const request = {input:[{role:'developer',content:[part]}]};
   proof.followupPromptVersion = {id:'p',object:'prompt.version',version:'2',
     definition:{variables:{x:'input_text'},request}};
+  await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+  proof.request.tools[0].async = true;
+  parent.output[0].async = proof.before.items[1].async = true;
   const bindings = await toolFollowupBindings(parent,values,body,proof);
   assert.deepEqual(bindings.promptVersion,proof.followupPromptVersion);
   bindings.promptVersion.definition.request.input.length = 0;

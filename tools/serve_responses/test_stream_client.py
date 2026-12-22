@@ -2375,6 +2375,25 @@ class PromptBindingTests(unittest.TestCase):
                 response_client_calls(dict(reply, output=[changed]), request=request, prompt_version=version)
         self.assertNotIn('status', output)
 
+    def test_registered_search_and_client_calls_share_identifiers(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        settings = dict(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        search = [dict(type='tool_search_call', call_id='settled', arguments={}),
+                  dict(type='tool_search_output', call_id='settled', tools=[])]
+        for kind, payload in (('function_call', dict(arguments='{}')), ('custom_tool_call', dict(input='literal'))):
+            call = dict(type=kind, name='old', call_id='settled', **payload)
+            result = dict(type=kind + '_output', call_id='settled', output='done')
+            for items in ([call, result, *search], [*search, call, result],
+                          [call, dict(role='developer', content='more'), result]):
+                settings['input'] = items
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(reply, request=request, prompt_version=version)
+            server = [dict(row, call_id=None, execution='server') for row in search]
+            settings['input'] = [*server, call, dict(role='user', content='wait'), result]
+            self.assertEqual(response_client_calls(reply, request=request, prompt_version=version), reply['output'])
+
     def test_registered_result_target_is_pinned_before_resume(self):
         from unittest.mock import Mock
         frames = self.frames()

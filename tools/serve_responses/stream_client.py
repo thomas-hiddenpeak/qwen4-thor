@@ -5685,7 +5685,7 @@ class _Catalog:
 
     def _history(self, items, rid, submitted, registered):
         searches = _SearchHistory(rid, self.closed)
-        outputs = {row['call_id']: row['output'] for row in registered if row['type'] == 'function_call_output'}
+        outputs = {row['call_id']: row['output'] for row in registered if row.get('type') == 'function_call_output'}
         direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
         reserved = []
         for index, item in enumerate(items):
@@ -5883,7 +5883,7 @@ def _check_prompt_searches(prefix, rid):
     """A reusable definition must pair its own searches before expansion."""
     searches = _SearchHistory(rid, True)
     for row in prefix:
-        kind = row['type']
+        kind = row.get('type')
         if kind not in _SEARCH_TYPES:
             continue
         # Stored rows have generated IDs and defaults. Only status and the
@@ -5907,7 +5907,7 @@ _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_out
 
 def _registered_calls(rows, request, history, rid):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
-    if not any(_field(row, 'type') in _REGISTERED_CALLS for row in rows):
+    if not rows:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
     prior = _field(_field(history, 'inherited'), 'items')
@@ -5917,8 +5917,27 @@ def _registered_calls(rows, request, history, rid):
         raise invalid
     seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
     ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
+    # ResponsesInput keeps synchronous calls pending across the history
+    # boundary. Only output rows in the original history may settle them.
+    waiting = set()
+    returning = steering = False
+    for item in prior:
+        kind, key = _field(item, 'type'), _field(item, 'call_id')
+        if kind in _REGISTERED_CALLS and _field(_field(item, 'caller'), 'type') != 'program':
+            if not _short_text(key, 256):
+                raise invalid
+            if kind in _CALL_TYPES:
+                if _call_async(item, rid) is not True:
+                    waiting.add(key)
+            else:
+                waiting.discard(key)
+                returning = bool(waiting)
+        elif kind == 'message' and _field(item, 'role') == 'user':
+            steering = bool(waiting)
+        if not waiting:
+            steering = False
     pending, projected, calls, inferred = {}, [], [], set()
-    returning = False
+    searches = 0
     for row in rows:
         kind = _field(row, 'type')
         item_id = _field(row, 'id')
@@ -5927,10 +5946,29 @@ def _registered_calls(rows, request, history, rid):
                 raise invalid
             ids.add(item_id)
         call = kind in _CALL_TYPES
-        if kind == 'additional_tools' or (call and returning):
-            if any(not t.get('async') for t in pending.values()):
+        if (waiting or searches) and kind in ('message', None):
+            parts = row.get('content')
+            if row.get('role') == 'user' and 'agent' not in row:
+                steering = True
+            elif not (row.get('role') == 'assistant' and not steering and not returning
+                      and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
+                      and isinstance(parts, list) and parts
+                      and all(_field(p, 'type') == 'output_text' for p in parts)):
                 raise invalid
-            returning = False
+        if kind == 'additional_tools' or call or kind == 'tool_search_call':
+            if (waiting or searches) and (kind == 'additional_tools' or returning or steering):
+                raise invalid
+            returning = steering = False
+        if kind == 'tool_search_call' and (row.get('status') or 'completed') == 'completed':
+            searches += 1
+            if row.get('execution', 'client') == 'client':
+                key = row.get('call_id')
+                if not _short_text(key, 256) or key in seen:
+                    raise invalid
+                seen.add(key)
+        if kind == 'tool_search_output' and row.get('status') != 'in_progress':
+            searches -= 1
+            returning = bool(waiting or searches)
         if kind not in _REGISTERED_CALLS:
             projected.append(row)
             continue
@@ -5969,11 +6007,14 @@ def _registered_calls(rows, request, history, rid):
                 raise invalid
             seen.add(key)
             pending[key] = row
+            if not row.get('async'):
+                waiting.add(key)
         else:
             target = pending.pop(key, None)
             if (not target or target['type'] + '_output' != kind or
                     any(f in view and view[f] != target.get(f, '') for f in ('name', 'namespace'))):
                 raise invalid
+            waiting.discard(key)
             returning = True
         projected.append(row)
         calls.append(view)
@@ -6022,7 +6063,10 @@ def _prompt_catalog(version, rid):
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
                 raise ResponseStreamProtocolError('Invalid registered declaration', rid)
             prefix.append(row)
-        elif _field(row, 'type') != 'message' and not (_field(row, 'type') is None and _field(row, 'role')):
+        elif _field(row, 'type') == 'message' or (_field(row, 'type') is None and _field(row, 'role')):
+            # Keep message order in the cursor and in the pending-call check.
+            prefix.append(row)
+        else:
             # A reference or another opaque source can also change this catalog.
             return None
     _check_prompt_searches(prefix, rid)
