@@ -607,6 +607,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
     const results = new Set();
     const outstanding = new Set();
     const localAliases = new Set(history?.localAliases);
+    const running = history && ['queued', 'in_progress'].includes(resource.status);
     let compacted = false;
     for (const item of resource.output) {
       if ((checkItems && otherOutput(item, id) && resource.status === 'completed') ||
@@ -629,7 +630,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
           results.add(key);
         }
       }
-      if (checkItems && awaitsClient(item)) {
+      if ((checkItems && awaitsClient(item)) || (running && visibleClientId(item))) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
         if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
@@ -2044,15 +2045,20 @@ function returnedClientResult(item) {
 
 // An unfinished call already owns its visible ID. It need not be
 // dispatchable and an absent ID does not prove a collision.
+function visibleClientId(item) {
+  const kind = item?.type;
+  let key;
+  if (kind === 'mcp_approval_request') key = item.id;
+  else if ((historyCalls.includes(kind) && !managedPrefix(item)) ||
+           (kind === 'tool_search_call' && item.execution === 'client') ||
+           (kind === 'shell_call' && item.environment?.type === 'local')) key = item.call_id;
+  return nonempty(key) ? key : null;
+}
+
 function* visibleClientIds(output) {
   for (const item of output) {
-    const kind = item?.type;
-    let key;
-    if (kind === 'mcp_approval_request') key = item.id;
-    else if ((historyCalls.includes(kind) && !managedPrefix(item)) ||
-             (kind === 'tool_search_call' && item.execution === 'client') ||
-             (kind === 'shell_call' && item.environment?.type === 'local')) key = item.call_id;
-    if (nonempty(key)) yield key;
+    const key = visibleClientId(item);
+    if (key !== null) yield key;
   }
 }
 
@@ -3814,8 +3820,9 @@ class McpApprovals {
       let prefix = '';
       for (const [label, name, part, status] of this.fragments.get(key) ?? []) {
         require(status !== 'calling' || decision);
-        targets.push([label, name, null]);
-        if (part != null) {
+        // CallingMcp runs only after the last argument byte.
+        targets.push([label, name, status === 'calling' ? part : null]);
+        if (part != null && status !== 'calling') {
           require(typeof part === 'string' && (part.startsWith(prefix) || prefix.startsWith(part)));
           if (part.length > prefix.length) prefix = part;
         }
@@ -3870,6 +3877,14 @@ class McpApprovals {
           (prior[2] != null && !(typeof prior[2] === 'string' &&
             (partial ? prior[2].startsWith(text) : prior[2] === text)))) {
         throw new ResponseStreamProtocolError('MCP approval conflicts with prior proposal', id);
+      }
+    }
+    // A prior fragment may be the only surviving record of this approval.
+    for (const [label, name, part, status] of this.fragments.get(key) ?? []) {
+      if ((label != null && label !== identity[0]) || (name != null && name !== identity[1]) ||
+          (part != null && !(typeof part === 'string' && (text === part ||
+              (partial && part.startsWith(text)) || (status !== 'calling' && text.startsWith(part)))))) {
+        throw new ResponseStreamProtocolError('MCP call differs from earlier fragment', id);
       }
     }
     if (this.history.has(key)) {
@@ -4726,14 +4741,14 @@ class Catalog {
       throw new ResponseStreamProtocolError('Missing search history result', id);
     }
   }
-  search(row, id, openCancel = false, native = false) {
+  search(row, id, allowStart = false, native = false) {
     const { type, execution, status, payload } = row;
     if (this.blocked || ((this.clientCatalogComplete || this.execution) && this.execution !== execution)) {
       throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
     }
     if (type === 'tool_search_call') {
-      // Cancel can preserve the unopened argument object.
-      if (openCancel && status === 'in_progress' && keys(payload, [])) return;
+      // The writer publishes this marker before collecting arguments.
+      if (allowStart && status === 'in_progress' && keys(payload, [])) return;
       if (status === 'incomplete' && keys(payload, [])) return;
       if (status !== 'completed' && status !== 'incomplete') {
         throw new ResponseStreamProtocolError('Invalid completed search call', id);
@@ -5250,6 +5265,7 @@ class Calls {
   verify(resource, id, stored) {
     if (this.catalog.origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', id);
     const interrupted = resource.status !== 'completed';
+    const running = ['queued', 'in_progress'].includes(resource.status);
     if (interrupted) {
       this.interrupted(resource.output, id, resource.status, stored);
       if (!Array.isArray(resource.output)) return;
@@ -5407,6 +5423,9 @@ class Calls {
           callIds.add(key);
         }
       }
+      // A live checkpoint can publish program children and MCP receipts
+      // while unrelated hosted actions are still open.
+      if (running && ![...mcpTypes, ...programTypes, ...searchTypes].includes(item?.type)) continue;
       if (interrupted && !searchTypes.includes(item?.type)) {
         if (resource.status === 'incomplete' && callTypes.includes(item?.type) &&
             item.status === 'in_progress') {
@@ -5512,8 +5531,8 @@ class Calls {
         } else if (programTypes.includes(item.type)) {
           program(snapshot);
         } else if (searchTypes.includes(item.type)) {
-          this.catalog.search(snapshot, id, resource.status === 'cancelled' && !row?.done,
-            Object.hasOwn(resource, 'created_at'));
+          const allowStart = ['in_progress', 'cancelled'].includes(resource.status) && !row?.done;
+          this.catalog.search(snapshot, id, allowStart, Object.hasOwn(resource, 'created_at'));
         }
         if (snapshot.call != null) callIds.add(snapshot.call);
         continue;
@@ -5558,6 +5577,7 @@ class Calls {
     if (receipts.size && resource.output.some(t => t?.type === 'mcp_approval_request' && receipts.has(t.id))) {
       throw new ResponseStreamProtocolError('MCP proposal already has a receipt', id);
     }
+    if (running) return;
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
     if (this.capturePrograms) {
       for (const key of declared) this.capturePrograms.set(key, programs.get(key));
@@ -6116,6 +6136,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, calls?.catalog.shells.calls);
   calls?.verify(resource, id, stored);
+  calls?.catalog.approvals.checkLocal(id);
   if (calls) {
     checkFileCitations(resource, id);
     checkWebCitations(resource, id, calls.catalog);
@@ -6851,25 +6872,47 @@ function storedRequest(request, responseId) {
   return structuredClone(request);
 }
 
-function recoveredResource(resource, {request:original, responseId, legacyQueue, promptVersion}) {
+function localResponseCalls({request, responseId, toolHistory, mcpApprovalRequests, promptVersion, retrievalInclude}) {
+  // requestContext checks effective options for registered prompts.
+  if (promptVersion == null) scoreOptions(request, responseId);
+  answerFormat(request, responseId);
+  reviewPolicy(request, responseId);
+  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  calls.catalog.approvals.checkLocal(responseId);
+  return calls;
+}
+
+function recoveredResource(resource, checks) {
+  const {request:original, responseId, legacyQueue, promptVersion} = checks;
   const id = resource?.id;
   if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
       (responseId != null && id !== responseId) || resource.object !== 'response') {
     throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
   }
+  if (id === original.previous_response_id) {
+    throw new ResponseStreamProtocolError('Stored response reuses its previous response ID', responseId);
+  }
   checkRecoveryBinding(resource, original, responseId, undefined, legacyQueue);
   const pending = resource.status === 'queued' || resource.status === 'in_progress';
+  let context;
   if (pending || promptVersion != null) {
-    // A lookup without a known ID must validate the prompt before disclosing it.
-    const context = requestContext(original, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
-    if (pending) checkContext(resource, responseId, context);
-    else {
+    context = requestContext(original, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
+    if (!pending) {
       matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
       checkPromptTop(resource, context.promptScores, responseId);
     }
   }
   if (pending) {
     checkProgress('response.created', resource, responseId, null, false, null);
+    // Do not expose an ID first seen in a lookup until the ledger agrees.
+    const calls = localResponseCalls(checks);
+    if (calls.catalog.origins?.has(id)) {
+      throw new ResponseStreamProtocolError('Pending response reuses an earlier response ID', responseId);
+    }
+    checkContext(resource, responseId, context, false, calls.catalog.priorOwners);
+    calls.catalog.checkResultSources(resource, responseId, calls.projection);
+    calls.restrictPrompt(resource, context.toolPolicy, responseId);
+    calls.verify(resource, responseId, true);
     throw new ResponsePending(id, resource.status);
   }
   return resource;
@@ -7568,8 +7611,14 @@ export async function recoverStoredResponse(client, request, { key, capabilities
     }
   };
   const resource = await checkedRecoveryReply(pending, responseId, original.stream ? consume : null, {signal});
-  recoveredResource(resource, checks);
-  return original.stream ? resource : readResponseResource(resource, checks);
+  if (original.stream) return recoveredResource(resource, checks);
+  try {
+    return readResponseResource(recoveredResource(resource, checks), checks);
+  } catch (error) {
+    // A rejected JSON reply has no committed progress to establish a new ID.
+    if (error instanceof ResponseStreamProtocolError) error.response_id = responseId;
+    throw error;
+  }
 }
 
 // Cancel returns the stored snapshot. Web images are synthesized separately
@@ -9144,15 +9193,8 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
-  // requestContext already checked the resolved options for a registered version.
-  if (checks.promptVersion == null) scoreOptions(original, responseId);
   checks.retrievalInclude = cancellationInclude;
-  // Validate the terminal reader's local inputs before the cancellation
-  // write. The actual receipt still needs its own independent checks.
-  answerFormat(original, responseId);
-  reviewPolicy(original, responseId);
-  const calls = callsFor(original, false, responseId, mcpApprovalRequests, toolHistory, cancellationInclude);
-  calls.catalog.approvals.checkLocal(responseId);
+  localResponseCalls(checks);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.
