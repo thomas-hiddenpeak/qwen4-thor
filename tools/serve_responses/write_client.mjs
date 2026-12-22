@@ -113,12 +113,29 @@ function requestCopyOptions(client) {
   return options;
 }
 
-function singleRequestClient(client) {
+const pinnedDefaults = Symbol('pinned operation defaults');
+
+function pinOperationDefaults(client, scoped) {
+  // withOptions may merge fresh environment headers into each SDK copy.
+  // Even an absent header or project is part of the operation's settings.
+  if (client._options) {
+    scoped._options = {...scoped._options, defaultHeaders:client._options.defaultHeaders};
+  }
+  for (const name of ['project','organization']) {
+    if (name in client) scoped[name] = client[name];
+  }
+  if (!explicitHeaders(scoped, [])) throw new TypeError('Expected reusable SDK headers');
+  copyDefaultHeaders(scoped);
+  scoped[pinnedDefaults] = true;
+}
+
+function singleRequestClient(client, pin = false) {
   const scoped = client.withOptions(requestCopyOptions(client));
   if (scoped === client || typeof scoped.request !== 'function' ||
       typeof scoped.buildURL !== 'function') {
     throw new TypeError('Expected a private SDK request client');
   }
+  if (pin || client[pinnedDefaults]) pinOperationDefaults(client, scoped);
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
     throw new TypeError('Unexpected SDK query');
   }
@@ -141,10 +158,7 @@ function singleRequestClient(client) {
 // Hold the SDK settings used for the first request across every metadata and
 // content read. Keep the original provider for per-request authentication.
 export function fileOperationClient(client) {
-  const scoped = singleRequestClient(client);
-  if (!explicitHeaders(scoped, [])) throw new TypeError('Expected reusable SDK headers');
-  copyDefaultHeaders(scoped);
-  return scoped;
+  return singleRequestClient(client, true);
 }
 
 /** Use one generated SDK write with retries and redirect following disabled.

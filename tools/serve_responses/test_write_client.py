@@ -51,6 +51,17 @@ def response(value):
 
 
 class InferenceResults(unittest.IsolatedAsyncioTestCase):
+    def test_file_copy_cannot_add_project_defaults_from_environment(self):
+        base, _ = client(project=None, organization=None, _custom_headers={})
+        reader = _single_request_client(base, file_operation=True)
+        injected = dict(project='new', organization='new', _custom_headers={'x-scope':'new'})
+        reader.with_options = lambda **_: SimpleNamespace(request=Mock(), **injected)
+        child = _single_request_client(reader)
+        self.assertIsNone(child.project)
+        self.assertIsNone(child.organization)
+        self.assertEqual(child._custom_headers, {})
+        self.assertEqual(injected['_custom_headers'], {'x-scope':'new'})
+
     def test_shared_http_headers_checked_on_later_file_build(self):
         transport = SimpleNamespace(headers=SimpleNamespace(raw=[]))
         build = Mock()

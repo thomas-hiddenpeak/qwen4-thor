@@ -12,6 +12,18 @@ import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploa
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
+test('a derived SDK cannot inject environment headers or a project during a file read', () => {
+  const {client} = fixture({_options:{},project:null,organization:null});
+  const reader = fileOperationClient(client);
+  const injected = {'x-scope':'next'};
+  reader.withOptions = () => ({...reader,_options:{defaultHeaders:injected},project:'next',organization:'next'});
+  const child = fileOperationClient(reader);
+  assert.equal(child.project,null);
+  assert.equal(child.organization,null);
+  assert.equal(child._options.defaultHeaders,undefined);
+  assert.equal(injected['x-scope'],'next');
+});
+
 test('file read defaults keep multi-value fields independent of the application', () => {
   const values = ['original','scope'];
   const fields = {'x-project':values};

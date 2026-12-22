@@ -13,11 +13,12 @@ const {job,files} = data;
 const {original:upload,digest:sha256,request} = data;
 const node = {};
 for (const name of data.cases) {
+  for (const field of ['OPENAI_CUSTOM_HEADERS','OPENAI_PROJECT_ID','OPENAI_ORG_ID']) delete process.env[field];
   const trace = [],defaults = {'x-scope':'original'};
   const batch = name.startsWith('batch-'), fault = name.replace(/^batch-/,'');
   let issued = 0;
   const client = new OpenAI({apiKey:fault==='dynamic'? async () => 'issued-'+ (++issued) : 'fixture',
-    project:'one',organization:'original',baseURL:'https://fixture.invalid/record/v1',
+    project:fault.startsWith('env')?undefined:'one',organization:fault.startsWith('env')?undefined:'original',baseURL:'https://fixture.invalid/record/v1',
     defaultHeaders:defaults,maxRetries:2,fetch:async (url,opts) => {
       const u = new URL(url), h = new Headers(opts.headers);
       const number = trace.length+1,expected = fault==='dynamic' ? 'issued-'+number : 'fixture';
@@ -25,6 +26,10 @@ for (const name of data.cases) {
         h.get('x-scope'),h.get('idempotency-key'),opts.body ? JSON.parse(opts.body) : null,
         h.get('openai-project'),h.get('openai-organization'),h.get('x-scope-extra')]);
       assert.equal(opts.redirect,'error');
+      if (fault.startsWith('env') && number===(fault.endsWith('last')?4:1)) {
+        process.env.OPENAI_CUSTOM_HEADERS='X-Scope-Extra: next';
+        process.env.OPENAI_PROJECT_ID=process.env.OPENAI_ORG_ID='next';
+      }
       if (number===(fault==='second'?4:1)) {
         if (['key','all','second','first'].includes(fault)) client.apiKey='other';
         if (['base','all','second','first','dynamic'].includes(fault)) client.baseURL='https://other.invalid/next/v1';

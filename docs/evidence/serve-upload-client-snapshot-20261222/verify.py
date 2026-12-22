@@ -36,9 +36,15 @@ def fixture():
                 cases=cases+['batch-'+case for case in cases+['first','second']])
 
 
-def collect(sdk):
+ENV = ['env','batch-env','batch-env-last']
+
+
+def collect(sdk,environment=False):
     assert set(sdk)==set(VERSIONS)
-    payload=json.dumps(fixture()).encode()
+    data=fixture()
+    if environment:
+        data['cases']=ENV
+    payload=json.dumps(data).encode()
     def run(name):
         cmd=([sdk[name],'-IB',HERE/'probe.py'] if name.startswith('python-')
              else ['node',HERE/'probe.mjs',sdk[name]])
@@ -84,7 +90,36 @@ def saved(file):
     return json.loads(gzip.decompress(file.read_bytes()))
 
 
+def check_environment():
+    # The first candidate failed to isolate SDK constructor defaults.
+    for before in (True,False):
+        history=saved(HERE/('environment-before.json.gz' if before else 'environment-after.json.gz'))
+        assert set(history)==set(VERSIONS)
+        for tag,results in history.items():
+            python=tag.startswith('python-')
+            modes=['sync','async_'] if python else ['node']
+            assert set(results)=={'version',*modes} and results['version']==tag.split('-')[1]
+            for mode in modes:
+                cases=ENV+(['transport','batch-transport'] if python else [])
+                assert set(results[mode])==set(cases)
+                for case,row in results[mode].items():
+                    batch=case.startswith('batch-')
+                    target=expected(batch,case.removeprefix('batch-'),False)
+                    if case in ENV:
+                        first=4 if case.endswith('last') else 3 if batch else 1
+                        for i,request in enumerate(target[1]):
+                            request[7:]=[None]*3
+                            if before and i>=first:
+                                if python:
+                                    request[7:9]=['next','next']
+                                if tag.startswith(('python-3','node-7')):
+                                    request[9]='next'
+                    assert row==target, (tag,mode,case)
+    print('30 environment changes paired, 27 former drifts, 16 repeated shared transport stops')
+
+
 def check():
+    check_environment()
     data=fixture()
     for before, count in ((True,646),(False,606)):
         history=saved(HERE/('before.json.gz' if before else 'after.json.gz'))
@@ -106,7 +141,9 @@ def check():
 
 
 def replay(settings):
-    assert collect(json.loads(settings.read_bytes()))==saved(HERE/'after.json.gz')
+    sdk=json.loads(settings.read_bytes())
+    assert collect(sdk)==saved(HERE/'after.json.gz')
+    assert collect(sdk,True)==saved(HERE/'environment-after.json.gz')
     def verify_previous(old,file):
         assert old['collect'](settings)==saved(old['HERE']/file)
     with ThreadPoolExecutor(max_workers=2) as pool:

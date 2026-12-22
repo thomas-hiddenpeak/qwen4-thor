@@ -90,6 +90,18 @@ def _transport_headers(client):
     return tuple(headers.raw) if headers is not None and hasattr(headers, 'raw') else None
 
 
+def _pin_operation_defaults(client, scoped):
+    # Constructors may consult the environment again, even when copying
+    # a client with no explicit project or default headers. Preserve absence.
+    for name in ('project', 'organization'):
+        if hasattr(client, name):
+            setattr(scoped, name, getattr(client, name))
+    headers = getattr(client, '_custom_headers', getattr(scoped, '_custom_headers', None))
+    if headers is not None:
+        scoped._custom_headers = dict(headers)
+    scoped._q4t_operation_headers = getattr(client, '_q4t_operation_headers', _transport_headers(scoped))
+
+
 def _single_request_client(client, *, file_operation=False):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
@@ -99,15 +111,11 @@ def _single_request_client(client, *, file_operation=False):
     # with_options may share header mappings and always shares the HTTP
     # transport. Detach SDK defaults, and stop on changed transport defaults
     # before any later request, including after async key resolution.
-    original_headers = getattr(client, '_q4t_file_headers', None)
-    if file_operation:
-        if getattr(scoped, '_custom_headers', None) is not None:
-            scoped._custom_headers = dict(scoped._custom_headers)
-        if original_headers is None:
-            original_headers = _transport_headers(scoped)
-        scoped._q4t_file_headers = original_headers
+    if file_operation or hasattr(client, '_q4t_operation_headers'):
+        _pin_operation_defaults(client, scoped)
+    original_headers = getattr(scoped, '_q4t_operation_headers', None)
 
-    def check_query():
+    def check_defaults():
         if original_headers is not None and _transport_headers(scoped) != original_headers:
             raise ValueError('Shared HTTP headers changed during file verification')
         base = str(getattr(scoped, 'base_url', ''))
@@ -115,7 +123,7 @@ def _single_request_client(client, *, file_operation=False):
                 or getattr(getattr(scoped, '_client', None), 'params', None)):
             raise ValueError('Unexpected SDK query')
 
-    check_query()
+    check_defaults()
     # The supported SDKs budget a workload-identity 401 replay separately
     # from max_retries. Exhaust only that replay on this disposable copy.
     if getattr(scoped, '_workload_identity_auth', None) is not None:
@@ -128,10 +136,10 @@ def _single_request_client(client, *, file_operation=False):
     build = getattr(scoped, '_build_request', None)
     if callable(build):
         def checked(*args, **kwargs):
-            check_query()
+            check_defaults()
             expected = _operation_query(scoped, args[0] if args else kwargs.get('options'))
             request = build(*args, **kwargs)
-            check_query()
+            check_defaults()
             query = urlsplit(str(request.url)).query
             actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
             if actual != expected:

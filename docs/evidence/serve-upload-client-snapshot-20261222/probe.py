@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import openai
+import os
 
 http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
 sys.path.insert(0,str(Path.cwd()))
@@ -17,6 +18,8 @@ upload = data['original']
 
 async def verify(sync,case):
     trace = []
+    for name in ('OPENAI_CUSTOM_HEADERS','OPENAI_PROJECT_ID','OPENAI_ORG_ID'):
+        os.environ.pop(name,None)
     batch = case.startswith('batch-')
     fault = case.removeprefix('batch-')
     job, files = data['job'], data['files']
@@ -34,6 +37,9 @@ async def verify(sync,case):
                       req.headers.get('idempotency-key'),json.loads(req.content) if req.content else None,
                       req.headers.get('openai-project'),req.headers.get('openai-organization'),
                       req.headers.get('x-scope-extra')])
+        if fault.startswith('env') and number==(4 if fault.endswith('last') else 1):
+            os.environ['OPENAI_CUSTOM_HEADERS']='X-Scope-Extra: next'
+            os.environ['OPENAI_PROJECT_ID']=os.environ['OPENAI_ORG_ID']='next'
         if number==(4 if fault=='second' else 1):
             if fault in ('key','all','second','first'):
                 client.api_key = 'other'
@@ -60,7 +66,7 @@ async def verify(sync,case):
         transport=http.MockTransport(handle),trust_env=False,follow_redirects=True)
     client = (openai.OpenAI if sync else openai.AsyncOpenAI)(
         api_key=(provider if sync else async_provider) if fault=='dynamic' else 'fixture',
-        project='one',organization='original',base_url='https://fixture.invalid/record/v1',default_headers=defaults,
+        project=None if fault.startswith('env') else 'one',organization=None if fault.startswith('env') else 'original',base_url='https://fixture.invalid/record/v1',default_headers=defaults,
         http_client=transport,max_retries=2)
     opts = dict(key='receipt',upload_id=upload['id'],file_id=upload['file']['id'],
                 sha256=data['digest'],capabilities=data['caps'])
