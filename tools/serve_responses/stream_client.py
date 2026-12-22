@@ -4800,6 +4800,26 @@ def _opaque_tools(item, index):
     return _item_reference(item) or (index == 0 and _field(item, 'type') == 'compaction')
 
 
+def _projected_result(row):
+    return (_field(row, 'type') == 'function_call_output' and _field(row, 'id') is not None
+            and _field(row, 'call_id') is None)
+
+
+def _original_result(source, original, rid):
+    """Only the saved item can restore the omitted target of a known result."""
+    invalid = ResponseStreamProtocolError('Invalid original function result', rid)
+    if (not isinstance(source, dict) or not isinstance(original, dict)
+            or original.get('type') != 'function_call_output' or 'created_by' in original
+            or not _short_text(original.get('call_id'), 256)
+            or original.get('status') not in ('completed', 'incomplete', 'in_progress')
+            or not _stored_tool_json(original, local=True) or not _write_reference(original, ())):
+        raise invalid
+    expected = _result_page_item(dict(source, call_id=original['call_id']), source['id'], False)
+    if not _write_value_matches(original, expected):
+        raise invalid
+    return original
+
+
 def _tool_inputs(request, history, rid):
     """Resolve local tool declarations and program identities without amending the request."""
     inputs = request.get('input')
@@ -4850,6 +4870,11 @@ def _tool_inputs(request, history, rid):
             require(isinstance(key, str) and key in by_id and
                     _supplied_fields(item, rid, 'reference').keys() <= {'type', 'id'})
             item = by_id.pop(key)
+        elif _projected_result(item):
+            key = _field(item, 'id')
+            require(_application_id(key))
+            if key in by_id:
+                item = _original_result(item, by_id.pop(key), rid)
         resolved.append(item)
     require(not by_id)
 
@@ -5911,7 +5936,7 @@ _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_out
 def _registered_rows(rows, history, rid, exact):
     """Resolve only the registered part. The full input consumes each original once."""
     invalid = ResponseStreamProtocolError('Invalid registered item reference', rid)
-    refs = [t for t in rows if _item_reference(t)]
+    refs = [t for t in rows if _item_reference(t) or _projected_result(t)]
     if not refs and not exact:
         return rows
     if not all(isinstance(t, dict) and _application_id(t.get('id')) for t in refs):
@@ -5925,6 +5950,8 @@ def _registered_rows(rows, history, rid, exact):
         originals = [t for t in originals if _application_id(_field(t, 'id')) and _field(t, 'id') in keys]
     resolved = _tool_inputs(dict(input=rows), dict(referenced_items=originals), rid)
     for i, (source, item) in enumerate(zip(rows, resolved)):
+        if _projected_result(source) and _projected_result(item):
+            raise invalid
         if not _item_reference(source):
             continue
         kind = _field(item, 'type')
@@ -5987,7 +6014,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     searches = 0
     stored_calls = set()
     for source, row in zip(sources, rows):
-        reference = _item_reference(source)
+        reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
@@ -6128,7 +6155,7 @@ def _prompt_catalog(version, rid):
             prefix.append(row)
         else:
             # Never silently discard a reference and the rest of its catalog.
-            if any(_item_reference(t) for t in rows):
+            if any(_item_reference(t) or _projected_result(t) for t in rows):
                 raise ResponseStreamProtocolError('Unverified registered prompt context', rid)
             return None
     # A complete q4t definition always contains the variable type table.
@@ -9346,7 +9373,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
-            if any(_item_reference(t) for t in prefix):
+            if any(_item_reference(t) or _projected_result(t) for t in prefix):
                 # A missing original must also stop a lookup or cancellation
                 # before the SDK can send it, including an ID-less replay.
                 _calls_for(original, response_id=response_id, tool_history=tool_history,

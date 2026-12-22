@@ -3922,6 +3922,21 @@ const itemReference = item => item?.type === 'item_reference' || (item?.type == 
 // window. Only a seal without a supplied prefix can hide more declarations.
 const opaqueTools = (item, index) => itemReference(item) || (index === 0 && item?.type === 'compaction');
 
+const projectedResult = row => row?.type === 'function_call_output' && row.id != null && row.call_id == null;
+
+export function originalResult(source, original, id) {
+  // Only the saved item can restore the omitted target of a known result.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid original function result', id); };
+  if (!object(source) || !object(original) || original.type !== 'function_call_output' ||
+      Object.hasOwn(original,'created_by') ||
+      !shortText(original.call_id,256) || !['completed','incomplete','in_progress'].includes(original.status) ||
+      !storedToolJson(original) ||
+      !writeReference(original,new Set())) invalid();
+  const expected = resultPageItem({...source,call_id:original.call_id},source.id,false);
+  if (!isDeepStrictEqual(original,expected)) invalid();
+  return original;
+}
+
 function toolInputs(request, history, id) {
   let input = request.input;
   if (history == null) return input;
@@ -3956,12 +3971,14 @@ function toolInputs(request, history, id) {
   }
   let resolved = [];
   for (const item of input) {
-    if (!itemReference(item)) resolved.push(item);
-    else {
+    if (itemReference(item)) {
       require(byId.has(item?.id) && Object.keys(item).every(k => k === 'type' || k === 'id'));
       resolved.push(byId.get(item.id));
       byId.delete(item.id);
-    }
+    } else if (projectedResult(item) && byId.has(item.id)) {
+      resolved.push(originalResult(item,byId.get(item.id),id));
+      byId.delete(item.id);
+    } else resolved.push(item);
   }
   require(!byId.size);
   if (resolved[0]?.type === 'compaction') require(Object.hasOwn(history, 'sealed_prefix'));
@@ -4957,7 +4974,7 @@ const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_o
 
 function registeredRows(rows, history, id, exact) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered item reference', id); };
-  const refs = rows.filter(itemReference);
+  const refs = rows.filter(t => itemReference(t) || projectedResult(t));
   if (!refs.length && !exact) return rows;
   if (refs.some(t => !object(t) || !applicationId(t.id))) invalid();
   let originals = history?.referenced_items ?? [];
@@ -4971,6 +4988,7 @@ function registeredRows(rows, history, id, exact) {
   const resolved = toolInputs({input:rows},{referenced_items:originals},id);
   const includes = new Set();
   for (const [i, source] of rows.entries()) {
+    if (projectedResult(source) && projectedResult(resolved[i])) invalid();
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
@@ -5022,7 +5040,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   const storedCalls = new Set();
   for (const [i, source] of sources.entries()) {
     let row = rows[i];
-    const reference = itemReference(source);
+    const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
@@ -5155,7 +5173,9 @@ function promptCatalog(version, id) {
       prefix.push(row);
     } else {
       // Never silently discard a reference and the rest of its catalog.
-      if (rows.some(itemReference)) throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
+      if (rows.some(t => itemReference(t) || projectedResult(t))) {
+        throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
+      }
       return null;
     }
   }
@@ -8133,7 +8153,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       // A missing original must stop lookup and cancellation before SDK I/O.
-      if (catalog[1].some(itemReference)) {
+      if (catalog[1].some(t => itemReference(t) || projectedResult(t))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         checkPromptSearches(catalog[1],responseId);

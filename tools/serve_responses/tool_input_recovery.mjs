@@ -1,7 +1,8 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse, responseMcpDecisions,
+  originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
+  responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -227,7 +228,8 @@ function reader(client) {
 // its new calls. No later call, result or GET can disambiguate an earlier one.
 function bindParentTargets(request, history, prefix, invalid) {
   const rows = request.input;
-  const inferred = row => row?.type === 'function_call_output' && row.call_id == null;
+  // Known result IDs use retained originals. Only infer a brand new result.
+  const inferred = row => row?.type === 'function_call_output' && row.call_id == null && row.id == null;
   if (!Array.isArray(rows) || !rows.some(inferred)) return;
   const start = (history?.inherited?.items?.length ?? 0) + (history?.sealed_prefix?.items?.length ?? 0);
   if (!Number.isInteger(start) || start < 0 || start + rows.length > prefix.length ||
@@ -249,7 +251,7 @@ function bindParentTargets(request, history, prefix, invalid) {
         (row.type === 'reasoning' && row.encrypted_content != null)) invalid();
     if (i >= start && inferred(rows[i-start])) {
       const source = rows[i-start];
-      if (source.id != null || row.type !== 'function_call_output') invalid();
+      if (row.type !== 'function_call_output') invalid();
       const matches = [...pending.values()].filter(call => caller(call) === caller(source) &&
         (source.name == null || source.name === call.name) &&
         (source.namespace == null || source.namespace === (call.namespace ?? '')));
@@ -429,7 +431,9 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const references = new Map((toolHistory?.referenced_items ?? []).map(r => [r.id,r]));
   const inputs = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
   if (!Array.isArray(inputs)) invalid();
-  const current = inputs.map(row => reference(row) ? references.get(row?.id) : row);
+  const current = inputs.map(row => reference(row) ||
+    (row?.type === 'function_call_output' && row.id != null && row.call_id == null)
+    ? references.get(row?.id) : row);
   const parentRows = [...inherited,...(toolHistory?.sealed_prefix?.items ?? []),...current,...parent.output];
   if (parentRows.length + entries.length !== before.items.length ||
       !isDeepStrictEqual(before.items.slice(parentRows.length),entries)) invalid();
@@ -442,17 +446,21 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   // Resolve program children only on a GET comparison copy. Keep the
   // original operation and all saved IDs for the final page verification.
   const lookup = structuredClone(body), idsNeeded = new Set();
+  const stored = Object.hasOwn(proof,'stored_items') ? proof.stored_items : [];
+  if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
+  const byId = new Map(stored.map(row => [row.id,row]));
+  if (byId.size !== stored.length) invalid();
   for (const [i,pos] of positions.entries()) {
     const item = lookup.input[pos];
     if (reference(item)) {
       if (!itemId(item?.id)) invalid();
       idsNeeded.add(item.id);
     } else if (item.type === 'function_call_output') {
+      if (item.id != null && item.call_id == null &&
+          originalResult(item,byId.get(item.id),known).call_id !== proof.call_ids[i]) invalid();
       item.call_id ??= proof.call_ids[i];
     }
   }
-  const stored = Object.hasOwn(proof,'stored_items') ? proof.stored_items : [];
-  if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
   if (originals.some(row => idsNeeded.has(row.id))) invalid();
   const history = {inherited:before,referenced_items:[...originals,...stored.filter(row => idsNeeded.has(row.id))]};
   const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),

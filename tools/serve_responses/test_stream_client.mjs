@@ -9268,6 +9268,38 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered original result is bound before I/O and resume', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'function_call',name:'old',arguments:'{}',call_id:'prior'};
+  const result = {type:'function_call_output',id:'saved',output:'done',status:null,name:null};
+  const settings = {input:[call,result],tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const item = {type:'function_call_output',id:'saved',call_id:'prior',output:'done',status:'completed'};
+  const client = {withOptions:() => assert.fail('no transport')};
+  for (const referenced_items of [[],[{...item,status:'incomplete'}],[{...item,call_id:'wrong'}],
+    [{...item,output:'other'}],[{...item,caller:{type:'direct'}}]]) {
+    for (const read of [retrieveStoredResponse,cancelBackgroundResponse]) {
+      await assert.rejects(read(client,request,{responseId:'resp_original',promptVersion,
+        toolHistory:{referenced_items}}),ResponseStreamProtocolError);
+    }
+  }
+  for (const source of [result,{...result,call_id:null}]) {
+    settings.input = [call,source];
+    const cursor = new ResponseStreamCursor();
+    const options = {request,cursor,promptVersion,toolHistory:{referenced_items:[item]}};
+    await assert.rejects(readResponseTerminal(frames.slice(0,3),options),/before a terminal/);
+    assert.ok(source.call_id == null);
+    for (const modified of [{...item,call_id:'other'},{...item,output:'different'}]) {
+      await assert.rejects(readResponseTerminal(frames.slice(3),
+        {...options,toolHistory:{referenced_items:[modified]}}),ResponseStreamProtocolError);
+      assert.equal(cursor.sequence_number,2);
+    }
+    assert.equal(await readResponseTerminal(frames.slice(3),options),reply);
+  }
+  assert.equal(Object.hasOwn(result,'call_id'),false);
+});
+
 test('registered reference cursor pins literal and identity', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
