@@ -170,7 +170,7 @@ export class ResponseStreamCursor {
  * For structured final text, check the JSON object and root keys against the
  * submitted format. The service validates the full schema. */
 export interface ResponseReadOptions {
-  /** Trusted registry version for inherited probability controls. Never sent to the server. */
+  /** Trusted registry version for inherited probabilities and client tool declarations. Never sent to the server. */
   promptVersion?: {
     id: string; object: 'prompt.version'; version: string;
     definition: { api?: 'responses'; request: object; readonly [key: string]: unknown };

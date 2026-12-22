@@ -262,7 +262,9 @@ class _Followup:
         # caller's mutable request after a transport callback or await.
         self.body = responses._stored_request(submitted, self.rid)
         self.prompt_version = deepcopy(followup_prompt_version)
-        self.template, _ = _prompt_prefix(self.body, self.prompt_version, self.error)
+        self.template, followup_defaults = _prompt_prefix(self.body, self.prompt_version, self.error)
+        if 'tools' in followup_defaults and 'tools' not in self.body:
+            _registered_tools(followup_defaults['tools'], self.error)
         self.count = len(before['items']) + len(self.template) + len(self.body['input'])
         if self.count > min(4096, limit * max_pages):
             raise self.error
@@ -292,9 +294,8 @@ class _Followup:
                 rows = [dict(role='user', content=rows)]
             if rows is not None and not isinstance(rows, list):
                 raise self.error
-            original['input'] = prefix + (rows or [])
-            # Both checks need the same ordered declarations. The reference
-            # check still sees the posted prompt and unmodified selectors.
+            # The original reader resolves declarations from the version.
+            # Only the later, unregistered comparison copy needs the prefix.
             responses.read_response_resource(self.parent, request=original, response_id=response_id,
                                              tool_history=tool_history, prompt_version=version)
             if responses._field(self.parent.get('prompt'), 'version') != version['version']:
@@ -306,6 +307,7 @@ class _Followup:
             # Only the private comparison pair has its prompt expanded. No
             # new tool permission may come from a response or a template.
             original = {**defaults, **original}
+            original['input'] = prefix + (rows or [])
             del original['prompt'], self.parent['prompt']
         self.options = dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history))
         self.decisions = deepcopy(mcp_decisions)

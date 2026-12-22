@@ -9206,6 +9206,30 @@ test('native defaults reject first terminal before binding ID', async () => {
   assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal],[null,null,false]);
 });
 
+test('changed registered declarations stop a saved read before transport', async () => {
+  const frames = promptFrames(), saved = frames.at(-1).response;
+  const request = {prompt:{id:saved.prompt.id},stream:true,background:true};
+  const tools = structuredClone(saved.tools);
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:{tools}}};
+  assert.deepEqual(responseClientCalls(saved,{request:{...request,tools:undefined},promptVersion}),saved.output);
+  let cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}),/before a terminal/);
+  const auth = {scope:'fixture',key:Buffer.alloc(32)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('read_project_record'));
+  cursor = ResponseStreamCursor.fromCheckpoint(token,{...auth,responseId:saved.id});
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+  for (const settings of [{},{tools:[]},{tools:[{type:'custom',name:tools[0].name}]},
+    {input:[{type:'additional_tools',role:'developer',tools}]}]) {
+    const changed = {...promptVersion,definition:{variables:{},request:settings}};
+    await assert.rejects(resumeStoredResponse(client,request,{cursor,promptVersion:changed}),/changed/);
+    assert.equal(cursor.checkpoint(auth),token);
+  }
+  assert.throws(() => responseClientCalls(saved,{request,
+    promptVersion:{...promptVersion,definition:{variables:{},request:{}}}}),ResponseStreamProtocolError);
+  assert.equal(await readResponseTerminal(frames.slice(3),{cursor,request,promptVersion}),saved);
+});
+
 test('registered prompt scores bind both tool delivery and results', async () => {
   const frames = promptFrames();
   for (const event of frames) if (event.response) event.response.top_logprobs = 1;

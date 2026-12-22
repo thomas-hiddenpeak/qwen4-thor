@@ -355,7 +355,10 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
       (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
   const body = structuredClone(submitted);
-  const [template] = promptPrefix(body,followupPromptVersion,invalid);
+  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid);
+  if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
+    registeredTools(followupDefaults.tools,invalid);
+  }
   const count = before.items.length + template.length + body.input.length;
   if (count > Math.min(4096,limit*maxPages)) invalid();
   parent = structuredClone(parent);
@@ -364,14 +367,14 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   if (parentPromptVersion != null) {
     const supplied = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
     if (!Array.isArray(supplied)) invalid();
-    // A template addition can override an explicit schema even during the
-    // first check. Keep the original prompt and all selectors for that check.
-    request.input = [...prefix,...supplied];
+    // The original reader resolves declarations from the version. Only
+    // the later, unregistered comparison copy needs the explicit prefix.
     readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
     if (parent.prompt?.version !== parentPromptVersion.version) invalid();
     // [] replaces all defaults. The catalog applies additions at their slots.
-    if (Object.hasOwn(defaults,'tools') && !Object.hasOwn(request,'tools')) registeredTools(defaults.tools,invalid);
-    request = {...defaults,...request};
+    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid);
+    for (const key of Object.keys(defaults)) if (request[key] === undefined) request[key] = defaults[key];
+    request.input = [...prefix,...supplied];
     delete request.prompt;
     delete parent.prompt;
   }

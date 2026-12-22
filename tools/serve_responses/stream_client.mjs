@@ -520,7 +520,10 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const complete = stored || fresh || legacyQueue != null || promptVersion != null ||
     (request.model != null && creationSource(request));
   const profile = promptScores(request, promptVersion, id);
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, profile),
+  // The local catalog belongs in the checkpoint, never in the submitted JSON.
+  const catalog = profile && cursor ? promptCatalog(promptVersion, id) : null;
+  const pin = catalog ? [...profile,catalog] : profile;
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pin),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(request, id) };
   // Input-only item projections can carry unrelated server limits.
@@ -4901,10 +4904,51 @@ class Catalog {
   }
 }
 
-function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude) {
+function promptCatalog(version, id) {
+  if (version == null) return null;
+  const settings = version.definition?.request;
+  if (!object(settings)) throw new ResponseStreamProtocolError('Invalid registered prompt catalog', id);
+  const rows = typeof settings.input === 'string' ? [] : (settings.input ?? []);
+  if (!Array.isArray(rows) || rows.length > 512) {
+    throw new ResponseStreamProtocolError('Invalid registered prompt input', id);
+  }
+  const prefix = [];
+  for (const row of rows) {
+    if (row?.type === 'additional_tools') {
+      if (row.role !== 'developer' || !Array.isArray(row.tools)) {
+        throw new ResponseStreamProtocolError('Invalid registered declaration', id);
+      }
+      prefix.push(row);
+    } else if (row?.type !== 'message' && !(row?.type == null && row?.role)) {
+      // A reference or another opaque source can also change this catalog.
+      return null;
+    }
+  }
+  // Partial score-only records cannot prove the absence of tools.
+  if (!prefix.length && !Object.hasOwn(settings,'tools') && !object(version.definition.variables)) return null;
+  if (Object.hasOwn(settings,'tools') && !Array.isArray(settings.tools)) {
+    throw new ResponseStreamProtocolError('Invalid registered tools', id);
+  }
+  const fields = ['tools','tool_choice','parallel_tool_calls','max_tool_calls','prompt_cache_options'];
+  const defaults = Object.fromEntries(fields.filter(k => Object.hasOwn(settings,k)).map(k => [k,settings[k]]));
+  return [{tools:[], ...defaults},prefix];
+}
+
+function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude, promptVersion) {
   // A GET can expose stored results that the original creation did not select.
   const projection = request == null ? null :
     new Set(retrievalInclude ?? request.include ?? []);
+  const registered = promptCatalog(promptVersion,id);
+  if (registered) {
+    const [defaults,prefix] = registered;
+    request = {...request};
+    for (const key of Object.keys(defaults)) if (request[key] === undefined) request[key] = defaults[key];
+    delete request.prompt;
+    const rows = typeof request.input === 'string' ? [{role:'user',content:request.input}] :
+      (request.input === undefined ? [] : request.input);
+    if (!Array.isArray(rows)) throw new ResponseStreamProtocolError('Invalid registered request input', id);
+    request.input = [...prefix,...rows];
+  }
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
@@ -6238,7 +6282,8 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   }
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(false);
-  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude ?? probabilities?.include);
+  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory,
+    retrievalInclude ?? probabilities?.include, promptVersion);
   calls.outputBindings = outputBindings;
   calls.catalog.approvalTargets = approvalTargets;
   if (capturePrograms) {
@@ -6952,7 +6997,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude ?? probabilities?.include);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory,
+    retrievalInclude ?? probabilities?.include, promptVersion);
   checkResponseOrigin(responseId, context, responseId, {identity});
   calls.catalog.approvals.checkLocal(responseId);
   // An explicit target guides fallback reads. Only a checked event may
@@ -7126,7 +7172,7 @@ function localResponseCalls({request, responseId, toolHistory, mcpApprovalReques
   if (promptVersion == null) scoreOptions(request, responseId);
   answerFormat(request, responseId);
   reviewPolicy(request, responseId);
-  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude, promptVersion);
   calls.catalog.approvals.checkLocal(responseId);
   return calls;
 }
@@ -7847,9 +7893,12 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue, promptVersion);
   }
   if (promptVersion != null) {
-    // Do not retain template inputs, documents or tool declarations during I/O.
+    // Snapshot the catalog without retaining prompt messages or documents.
     const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
-    promptVersion = {id, version, object:'prompt.version', definition:{request:{include:structuredClone(include), top_logprobs}}};
+    const saved = {include,top_logprobs};
+    const catalog = promptCatalog(promptVersion,responseId);
+    if (catalog) Object.assign(saved,catalog[0],{input:catalog[1]});
+    promptVersion = {id,version,object:'prompt.version',definition:{request:structuredClone(saved)}};
   }
   // The caller's local evidence must survive both transport and iteration.
   return { request, responseId, legacyQueue: structuredClone(legacyQueue), promptVersion,

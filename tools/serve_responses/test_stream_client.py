@@ -2336,6 +2336,35 @@ class PromptBindingTests(unittest.TestCase):
             read_response_terminal(cut(), request=body, cursor=cursor)
         self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
 
+    def test_registered_catalog_pins_new_calls_before_resume(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        tools = deepcopy(reply['tools'])
+        definition = dict(variables={}, request=dict(tools=tools))
+        version = dict(reply['prompt'], object='prompt.version', definition=definition)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], cursor=cursor, request=request, prompt_version=version)
+        auth = dict(scope='fixture', key=bytes(32))
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('read_project_record', token)
+        cursor = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+        client = Mock()
+        for settings in ({}, dict(tools=[]), dict(tools=[dict(type='custom', name=tools[0]['name'])]),
+                         dict(input=[dict(type='additional_tools', role='developer', tools=tools)])):
+            changed = dict(version, definition=dict(variables={}, request=settings))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                resume_stored_response(client, request, cursor=cursor, prompt_version=changed)
+            self.assertEqual(cursor.checkpoint(**auth), token)
+        client.with_options.assert_not_called()
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, request=request,
+                                  prompt_version=dict(version, definition=dict(variables={}, request={})))
+        self.assertEqual(read_response_terminal(frames[3:], cursor=cursor, request=request,
+                                                prompt_version=version), reply)
+
     def test_prompt_version_inherits_score_count_and_binds_tool_delivery(self):
         from unittest.mock import Mock
         frames = self.frames()
