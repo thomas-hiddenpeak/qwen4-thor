@@ -629,11 +629,16 @@ def _tool_settings(request, rid, *, stored=False):
                 check_limit=defaults or 'max_tool_calls' in request)
 
 
-def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores):
+def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores, catalog):
+    original = request
+    if catalog is not None:
+        request = {**catalog[0], **request}
     settings = _tool_settings(request, rid, stored=stored)
     pin = None
     if cursor is not None:
-        pin = _tool_pin(request, rid, history, proposals, prompt_scores)
+        # Keep the submitted JSON distinct from the inherited settings.
+        profile = (*prompt_scores, catalog) if catalog is not None else prompt_scores
+        pin = _tool_pin(original, rid, history, proposals, profile)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
         if settings['prompt_tools'] is not None:
@@ -965,7 +970,11 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     complete = (stored or fresh or legacy_queue is not None or prompt_version is not None
                 or (request.get('model') is not None and _creation_source(request)))
     profile = _prompt_scores(request, prompt_version, response_id)
-    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete, profile)}
+    # Bind the local catalog separately from the original submitted JSON.
+    # Keep the original signature for partial, score-only version records.
+    catalog = _prompt_catalog(prompt_version, response_id)
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
+                                            complete, profile, catalog)}
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -5848,9 +5857,54 @@ class _Catalog:
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
+def _prompt_catalog(version, rid):
+    """Only independently retained declarations. Never read response.tools."""
+    if version is None:
+        return None
+    settings = _field(_field(version, 'definition'), 'request')
+    if not isinstance(settings, Mapping):
+        raise ResponseStreamProtocolError('Invalid registered prompt catalog', rid)
+    rows = settings.get('input')
+    if rows is None or isinstance(rows, str):
+        rows = []
+    if not isinstance(rows, list) or len(rows) > 512:
+        raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
+    prefix = []
+    for row in rows:
+        if _field(row, 'type') == 'additional_tools':
+            if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
+                raise ResponseStreamProtocolError('Invalid registered declaration', rid)
+            prefix.append(row)
+        elif _field(row, 'type') != 'message' and not (_field(row, 'type') is None and _field(row, 'role')):
+            # A reference or another opaque source can also change this catalog.
+            return None
+    # A complete q4t definition always contains the variable type table.
+    # A historical probability-only record cannot prove an empty catalog.
+    if 'tools' in settings and not isinstance(settings['tools'], list):
+        raise ResponseStreamProtocolError('Invalid registered tools', rid)
+    fields = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls', 'prompt_cache_options')
+    defaults = {k: settings[k] for k in fields if k in settings}
+    if isinstance(_field(version['definition'], 'variables'), Mapping):
+        defaults.setdefault('tools', [])
+    return (defaults, prefix) if defaults or prefix else None
+
+
 def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
-               projection=None):
+               projection=None, prompt_version=None):
     """Freeze identities and direct-call limits before consuming the first event."""
+    registered = _prompt_catalog(prompt_version, response_id)
+    if registered is not None:
+        defaults, prefix = registered
+        request = {**defaults, **request}
+        # Partial records can constrain choice without proving a full catalog.
+        if 'tools' in defaults:
+            request.pop('prompt', None)
+        rows = request.get('input', [])
+        if isinstance(rows, str):
+            rows = [dict(role='user', content=rows)]
+        if not isinstance(rows, (list, tuple)):
+            raise ResponseStreamProtocolError('Invalid registered request input', response_id)
+        request['input'] = [*prefix, *rows]
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
@@ -7355,7 +7409,8 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
         messages = _Messages(False, scores, scores.include, retrieval_include)
     calls = _calls_for(request, response_id=response_id, mcp_approval_requests=mcp_approval_requests,
-                       tool_history=tool_history, projection=_tool_projection(retrieval_include, scores))
+                       tool_history=tool_history, projection=_tool_projection(retrieval_include, scores),
+                       prompt_version=prompt_version)
     calls.output_bindings = output_bindings
     calls.catalog.approval_targets = approval_targets
     if capture_programs is not None:
@@ -8175,7 +8230,7 @@ class _Terminal:
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
-                                _tool_projection(retrieval_include, self.probabilities))
+                                _tool_projection(retrieval_include, self.probabilities), prompt_version)
         _check_response_origin(self.response_id, self.context, self.response_id, identity=self.identity)
         self.calls.catalog.approvals.check_local(self.response_id)
         # An explicit target guides validation and fallback reads. Only
@@ -8471,7 +8526,8 @@ def _local_response_calls(original, response_id, tool_history, approvals, prompt
     _review_policy(original, response_id)
     calls = _calls_for(original, response_id=response_id, tool_history=tool_history,
                        mcp_approval_requests=approvals,
-                       projection=frozenset(retrieval_include) if retrieval_include is not None else None)
+                       projection=frozenset(retrieval_include) if retrieval_include is not None else None,
+                       prompt_version=prompt_version)
     calls.catalog.approvals.check_local(response_id)
     return calls
 
@@ -9030,11 +9086,16 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
     if legacy_queue is not None or prompt_version is not None:
         _request_context(original, response_id, stored=True, legacy_queue=legacy_queue, prompt_version=prompt_version)
     if prompt_version is not None:
-        # Do not retain template inputs, documents or tool declarations during I/O.
+        # Snapshot the active catalog independently of the SDK caller. Do not
+        # retain prompt messages, documents or variable values during I/O.
         fields = prompt_version['definition']['request']
+        saved = {k: fields[k] for k in ('top_logprobs', 'include') if k in fields}
+        catalog = _prompt_catalog(prompt_version, response_id)
+        if catalog is not None:
+            defaults, prefix = catalog
+            saved.update(defaults, input=prefix)
         prompt_version = dict(id=prompt_version['id'], version=prompt_version['version'],
-                              object='prompt.version', definition=dict(request={
-                                  k: deepcopy(fields[k]) for k in ('top_logprobs', 'include') if k in fields}))
+                              object='prompt.version', definition=dict(request=deepcopy(saved)))
     return dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
                 legacy_queue=deepcopy(legacy_queue), prompt_version=prompt_version,
                 mcp_approval_requests=deepcopy(approvals))

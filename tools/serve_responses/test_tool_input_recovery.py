@@ -43,6 +43,32 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             helper.tool_followup_bindings(*self.args[1:], **opts)
 
+    def test_explicit_empty_tools_replace_the_registered_default(self):
+        opts = dict(self.opts)
+        del opts['followup_id']
+        request = opts['request']
+        request['prompt'] = dict(id='p')
+        self.parent['prompt'] = dict(id='p', version='1')
+        defaults = dict(tools=request.pop('tools'))
+        opts['parent_prompt_version'] = dict(id='p', object='prompt.version', version='1',
+                                             definition=dict(variables={}, request=defaults))
+        helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertNotIn('tools', request)
+        request['tools'] = []
+        self.parent['tools'] = defaults['tools']
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+
+    def test_registered_namespace_requires_client_declarations(self):
+        invalid = ResponseStreamProtocolError('invalid', 'resp_b')
+        child = dict(type='function', name='lookup')
+        group = dict(type='namespace', name='books', tools=[child])
+        helper._registered_tools([group], invalid)
+        for other in (group, dict(child, type='mcp'), dict(child, headers={}),
+                      dict(child, authorization='private'), dict(child, name='')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper._registered_tools([dict(group, tools=[other])], invalid)
+
     def test_never_post_version_or_inherit_a_tool_from_message_proof(self):
         opts = dict(self.opts)
         version = dict(id='p', object='prompt.version', version='1', definition=dict(variables={}, request={}))
