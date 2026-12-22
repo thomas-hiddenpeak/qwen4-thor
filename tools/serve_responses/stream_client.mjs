@@ -307,6 +307,12 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
 
 function checkToolPolicy(resource, id, policy) {
   const native = checkToolSettings(resource, id, policy);
+  // Early Responses snapshots omitted both public cache fields.
+  if (policy.cache && (Object.hasOwn(resource,'prompt_cache_options') ||
+      (native && (policy.cacheExplicit || Object.hasOwn(resource,'prompt_cache_retention')))) &&
+      !isDeepStrictEqual(resource.prompt_cache_options, policy.cache)) {
+    throw new ResponseStreamProtocolError('Response cache settings differ from prompt', id);
+  }
   const {clientTools, searches} = policy;
   // Check the original public declarations. Later discoveries and
   // replacements belong to the separate active catalog used for calls.
@@ -533,9 +539,10 @@ const localHistoryKeys = ['program_dispatches','programDispatches','tool_history
   'partial_append','partialAppend','confirmed_appends','confirmedAppends','confirmed_call_ids','confirmedCallIds',
   'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
-const registeredKeys = [...generationSettings, 'model', 'truncation', 'reasoning'];
+const registeredKeys = [...generationSettings, 'model', 'truncation', 'reasoning',
+  'moderation', 'prompt_cache_options'];
 
-function registeredGeneration(request, version, id) {
+function registeredOptions(request, version, id) {
   if (version == null) return {};
   const {request:source,variables:types} = version.definition;
   const invalid = new ResponseStreamProtocolError('Invalid registered generation settings', id);
@@ -543,6 +550,7 @@ function registeredGeneration(request, version, id) {
   for (const key of registeredKeys) if (source[key] !== undefined) settings[key] = source[key];
   // Registration validates the template before any explicit replacement.
   inferenceSettings(settings, id);
+  reviewPolicy(settings, id);
   const variables = request.prompt.variables ?? {};
   if (types !== undefined) {
     if (!object(types) || Object.keys(types).length !== Object.keys(variables).length) throw invalid;
@@ -651,7 +659,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     checkPromptText(promptVersion.definition.request.text,id,effective !== request);
   }
   // Keep explicit and inherited options distinct, including at the first event.
-  const inherited = registeredGeneration(request,promptVersion,id);
+  const inherited = registeredOptions(request,promptVersion,id);
   if (effective !== request && Object.keys(effective.text).length) inherited.text = effective.text;
   const pinProfile = Object.keys(inherited).length ? [...profile,inherited] : profile;
   if (pinProfile !== profile) effective = {...effective,...inherited};
@@ -661,6 +669,15 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(effective, id) };
   request = effective;
+  const registered = promptVersion?.definition.variables !== undefined;
+  expected.toolPolicy.review = reviewPolicy(request,id,registered);
+  if (registered) expected.toolPolicy.mayPrewarm = false;
+  if (registered || (promptVersion != null && request.prompt_cache_options !== undefined)) {
+    expected.toolPolicy.cacheExplicit = request.prompt_cache_options !== undefined;
+    const {mode='implicit',ttl='30m',comparison_response_id} = request.prompt_cache_options ?? {};
+    expected.toolPolicy.cache = {mode,ttl};
+    if (comparison_response_id != null) expected.toolPolicy.cache.comparison_response_id = comparison_response_id;
+  }
   // Input-only item projections can carry unrelated server limits.
   expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
   expected.toolPolicy.localBudget = !stored;
@@ -897,12 +914,24 @@ function checkUsage(resource, id) {
   }
 }
 
-function reviewPolicy(request, id) {
+function reviewPolicy(request, id, registered = false) {
   if (request == null) return null;
   if (!object(request)) throw new ResponseStreamProtocolError('Expected the original request options', id);
+  const extra = (value, allowed) => Object.keys(value).some(k => value[k] !== undefined && !allowed.includes(k));
+  const cache = request.prompt_cache_options;
+  if (cache !== undefined && (!object(cache) || extra(cache,['mode','ttl','prewarm','comparison_response_id']) ||
+      (cache.mode !== undefined && !['implicit','explicit'].includes(cache.mode)) ||
+      (cache.ttl !== undefined && !['30m','12h'].includes(cache.ttl)) ||
+      (cache.prewarm !== undefined && typeof cache.prewarm !== 'boolean') ||
+      (cache.comparison_response_id != null && !applicationId(cache.comparison_response_id)))) {
+    throw new ResponseStreamProtocolError('Invalid prompt cache options', id);
+  }
   const options = request.moderation;
-  if (options == null) return null;
-  if (!object(options) || (options.policy != null && !object(options.policy))) {
+  // An incomplete projection cannot prove a policy was disabled.
+  if (options == null) return registered || options === null ? false : null;
+  if (!object(options) || extra(options,['model','policy']) || !shortText(options.model,256) ||
+      /[\x00-\x20\x7f]/.test(options.model) ||
+      (options.policy != null && (!object(options.policy) || extra(options.policy,['input','output'])))) {
     throw new ResponseStreamProtocolError('Invalid moderation policy', id);
   }
   // Copy only the original decision modes before the first await.
@@ -910,7 +939,7 @@ function reviewPolicy(request, id) {
   for (const direction of ['input', 'output']) {
     const rule = options.policy?.[direction];
     const mode = rule == null ? 'score' : rule.mode;
-    if (!['score', 'block'].includes(mode)) {
+    if ((rule != null && (!object(rule) || extra(rule,['mode']))) || !['score', 'block'].includes(mode)) {
       throw new ResponseStreamProtocolError('Invalid moderation mode', id);
     }
     policy[direction] = mode;
@@ -950,6 +979,7 @@ function review(resource, policy, id, sawOutput) {
     }
     return resource;
   }
+  if (policy === false) throw new ResponseStreamProtocolError('Unexpected moderation receipt', id);
   if (!keys(reports, ['input', 'output']) || !Object.values(reports).every(validReport)) {
     throw new ResponseStreamProtocolError('Invalid moderation reports', id);
   }
@@ -5335,7 +5365,9 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   request = registeredRequest(request,id,toolHistory,promptVersion,outputs);
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
-  const prewarm = request?.prompt_cache_options?.prewarm === true;
+  // A reasoning item can prevent catalog projection without affecting cache options.
+  const cache = request?.prompt_cache_options ?? promptVersion?.definition.request.prompt_cache_options;
+  const prewarm = cache?.prewarm === true;
   // The local catalog needs an empty input. Never rewrite the original
   // submission or its checkpoint signature.
   const source = request?.input === undefined && freshInput(request) ? {...request, input:[]} : request;
@@ -5732,15 +5764,17 @@ class Calls {
     if (this.catalog.origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', id);
     const interrupted = resource.status !== 'completed';
     const running = ['queued', 'in_progress'].includes(resource.status);
+    if (this.prewarm && ['completed','incomplete'].includes(resource.status) &&
+        (!directoryOnly(resource.output) || resource.output_text || resource.q4t_audio != null ||
+         (resource.usage != null && resource.usage.output_tokens !== 0))) {
+      throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
+    }
     if (interrupted) {
       this.interrupted(resource.output, id, resource.status, stored);
       if (!Array.isArray(resource.output)) return;
     }
     if (!Array.isArray(resource.output) || resource.output.length > 512) {
       throw new ResponseStreamProtocolError('Invalid response output', id);
-    }
-    if (!interrupted && this.prewarm && !directoryOnly(resource.output)) {
-      throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
     }
     const ids = new Set(), receipts = new Set(), parents = new Set(this.catalog.priorPrograms);
     const directories = new Map(this.catalog.priorDirectories);
@@ -6678,7 +6712,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
     calls.capturePrograms = capturePrograms;
   }
   if (outputBindings || capturePrograms) calls.catalog.ambiguousOutputs = new Set();
-  return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
+  return verifyTerminal(resource, responseId, { messages, probabilities, policy:context.toolPolicy.review,
     context, format, structuredText, calls, stored: true,
     speech: request?.q4t_audio == null ? null : new Speech() });
 }
@@ -7358,11 +7392,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor && responseId != null) cursor._checkId(responseId);
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
-  const policy = reviewPolicy(request, responseId);
   // The original request may rely on instructions or stored history.
   const complete = retrieveStored != null && request?.stream === true &&
     (request.background === true || creationSource(request));
   const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete, legacyQueue, promptVersion);
+  const policy = context.toolPolicy.review;
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
   const identity = cursor?._progressIdentity ?? {};

@@ -362,6 +362,7 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 已有流式检查点时，可用[工具续答恢复助手](SDK_METHOD_COMPATIBILITY.md#从检查点续读工具续答)续读剩余事件并复查全部输入。
 保留原提交、审批和选择器。最后一页核实前不交付，业务确认后再更新进度。
 使用注册提示时，[分别保留父轮与续答的版本原件](SDK_METHOD_COMPATIBILITY.md#核实两轮注册提示)，核对模板消息与后续回填。
+工具结果交付前，先对照原件核实[审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)，避免把拦截或预热当作正常回答。
 按[注册时的生成设置和显式覆盖](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)核实读回结果。
 省略 `text` 时按原版[核对输出格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)。传入对象时整体覆盖。
 [项目标题示例](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)提取答案时沿用首读的版本、原审批和工具历史。

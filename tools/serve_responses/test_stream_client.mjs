@@ -9273,6 +9273,105 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered moderation prewarm with reasoning', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  for (const frame of frames) if (frame.response) {
+    frame.response.prompt_cache_options = {mode:'implicit',ttl:'30m'};
+    frame.response.prompt_cache_retention = 'in_memory';
+  }
+  const request = {prompt:{id:reply.prompt.id},tools:reply.tools,background:true,stream:true,moderation:null};
+  const input = [{role:'user',content:'query'},
+    {type:'reasoning',id:'rs_a',summary:[],content:[{type:'reasoning_text',text:'read'}]},
+    {role:'assistant',content:'ok'}];
+  const settings = {...replayGeneration(),input,prompt_cache_options:{prewarm:true}};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const override = {...request,prompt_cache_options:{}};
+  assert.equal(readResponseResource(reply,{request:override,promptVersion}),reply);
+  await readResponseTerminal(frames,{request:override,promptVersion});
+  assert.throws(() => readResponseResource(reply,{request,promptVersion}),/prewarm/);
+  await assert.rejects(readResponseTerminal(frames,{request,promptVersion}),/prewarm/);
+});
+
+test('registered moderation retained receipts', () => {
+  const folder = new URL('../../docs/evidence/serve-moderation-business-20261110/', import.meta.url);
+  for (const name of ['tool','input_block','output_block','score','score-failure','prewarm']) {
+    const body = JSON.parse(readFileSync(new URL(name+'.request.json',folder),'utf8')).request;
+    const wire = readFileSync(new URL(name+'.wire',folder),'utf8');
+    const result = wire.startsWith('{') ? JSON.parse(wire) : wire.split(/\r?\n/).filter(l => l.startsWith('data: {'))
+      .map(l => JSON.parse(l.slice(5))).filter(e => e.response).at(-1).response;
+    assert.equal(readResponseResource(result,{request:body}),result);
+    // Keep the recorded reports and cost. Move only the request policy.
+    const settings = {};
+    for (const k of ['moderation','prompt_cache_options']) if (Object.hasOwn(body,k)) {
+      settings[k] = body[k];
+      delete body[k];
+    }
+    const promptVersion = {id:'pmpt_review',object:'prompt.version',version:'1',definition:{variables:{},request:settings}};
+    body.prompt = {id:promptVersion.id};
+    result.prompt = {...body.prompt,version:promptVersion.version};
+    assert.equal(readResponseResource(result,{request:body,promptVersion}),result);
+    for (const k of ['moderation','q4t_moderation_usage']) {
+      const other = {...result};
+      delete other[k];
+      assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
+    }
+    if (name === 'score') {
+      const other = {...result,prompt_cache_options:{mode:'explicit',ttl:'12h'}};
+      assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
+      delete other.prompt_cache_options;
+      assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
+    }
+    if (name === 'prewarm') {
+      for (const cache of [{},{mode:'explicit',ttl:'12h',prewarm:true}]) {
+        const other = {...result,prompt_cache_options:cache};
+        assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
+      }
+      const bare = {...result};
+      delete bare.moderation;
+      delete bare.q4t_moderation_usage;
+      const request = {...body,moderation:null};
+      assert.equal(readResponseResource(bare,{request,promptVersion}),bare);
+      bare.usage = {...bare.usage,output_tokens:1,total_tokens:bare.usage.total_tokens+1};
+      assert.throws(() => readResponseResource(bare,{request,promptVersion}),/prewarm/);
+      Object.assign(bare,{status:'incomplete',completed_at:null,incomplete_details:{reason:'max_output_tokens'}});
+      assert.throws(() => readResponseResource(bare,{request,promptVersion}),/prewarm/);
+    }
+  }
+});
+
+test('registered moderation binds before resume and cancel', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {...replayGeneration(),tools:reply.tools,moderation:{model:'local'}};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'fixture',key:Buffer.alloc(32)};
+  const token = cursor.checkpoint(auth);
+  let sent = 0;
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup'),cancel:() => {
+    sent++;
+    settings.moderation = null;
+    return reply;
+  }}};
+  for (const change of [{moderation:null},{moderation:{model:'other'}},
+    {moderation:{model:'local',policy:{output:{mode:'block'}}}},{prompt_cache_options:{prewarm:true}}]) {
+    const edited = structuredClone(promptVersion);
+    Object.assign(edited.definition.request,change);
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion:edited}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  const options = {responseId:reply.id,promptVersion};
+  for (const change of [{moderation:{}},{moderation:{model:'local',policy:{input:{}}}},
+    {prompt_cache_options:{prewarm:null}}]) {
+    await assert.rejects(cancelBackgroundResponse(client,{...request,...change},options),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+  await assert.rejects(cancelBackgroundResponse(client,request,options),/Missing requested moderation/);
+  assert.equal(sent,1);
+});
+
 test('registered generation binds cursor before lookup', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

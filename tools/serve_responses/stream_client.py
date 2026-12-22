@@ -716,6 +716,12 @@ def _check_tool_settings(resource, rid, policy):
 
 def _check_tool_policy(resource, rid, policy):
     native = _check_tool_settings(resource, rid, policy)
+    # Early Responses snapshots omitted both public cache fields.
+    if 'cache' in policy and (_progress_has(resource, 'prompt_cache_options')
+            or native and (policy['cache_explicit'] or _progress_has(resource, 'prompt_cache_retention'))):
+        echo = _supplied_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
+        if echo != policy['cache']:
+            raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
     _check_client_tool_echo(resource, rid, policy['client_tools'], policy['searches'], native)
 
 
@@ -969,19 +975,21 @@ _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history'
                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
 
 
-_REGISTERED_GENERATION = (*_GENERATION_SETTINGS, 'model', 'truncation', 'reasoning')
+_REGISTERED_OPTIONS = (*_GENERATION_SETTINGS, 'model', 'truncation', 'reasoning',
+                       'moderation', 'prompt_cache_options')
 
 
-def _registered_generation(request, version, rid):
-    """Render only generation fields. Never change the request or inherit transport options."""
+def _registered_options(request, version, rid):
+    """Render local comparison fields. Never change the request or inherit transport options."""
     if version is None:
         return {}
     definition = version['definition']
     source = definition['request']
     invalid = ResponseStreamProtocolError('Invalid registered generation settings', rid)
-    settings = {key: source[key] for key in _REGISTERED_GENERATION if key in source}
+    settings = {key: source[key] for key in _REGISTERED_OPTIONS if key in source}
     # Registration validates the template before any explicit replacement.
     _inference_settings(settings, rid)
+    _review_policy(settings, rid)
     types = definition.get('variables')
     variables = _field(request['prompt'], 'variables') or {}
     if 'variables' in definition:
@@ -1117,7 +1125,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
                            active=effective is not request)
     # Keep explicit and inherited options distinct on resumption. Bind the
     # inherited format even before an event echoes any text settings.
-    inherited = _registered_generation(request, prompt_version, response_id)
+    inherited = _registered_options(request, prompt_version, response_id)
     if effective is not request and effective['text']:
         inherited['text'] = effective['text']
     pin_profile = (*profile, inherited) if inherited else profile
@@ -1127,6 +1135,17 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
     request = {**effective, **inherited} if inherited else effective
+    registered = prompt_version is not None and 'variables' in prompt_version['definition']
+    expected['tool_policy']['review'] = _review_policy(request, response_id, registered=registered)
+    if registered:
+        expected['tool_policy']['may_prewarm'] = False
+    if registered or (prompt_version is not None and 'prompt_cache_options' in request):
+        expected['tool_policy']['cache_explicit'] = 'prompt_cache_options' in request
+        cache = _supplied_fields(request.get('prompt_cache_options', {}), response_id, 'prompt cache')
+        public = dict(mode=cache.get('mode', 'implicit'), ttl=cache.get('ttl', '30m'))
+        if cache.get('comparison_response_id') is not None:
+            public['comparison_response_id'] = cache['comparison_response_id']
+        expected['tool_policy']['cache'] = public
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -1403,21 +1422,35 @@ def _check_usage(resource, response_id):
             raise ResponseStreamProtocolError('Invalid response cache writes', response_id)
 
 
-def _review_policy(request, response_id):
+def _review_policy(request, response_id, *, registered=False):
+    cache = {}
+    if 'prompt_cache_options' in request:
+        cache = _supplied_fields(request['prompt_cache_options'], response_id, 'prompt cache')
+        comparison = cache.get('comparison_response_id')
+        if (cache.keys() - {'mode', 'ttl', 'prewarm', 'comparison_response_id'}
+                or cache.get('mode', 'implicit') not in ('implicit', 'explicit')
+                or cache.get('ttl', '30m') not in ('30m', '12h')
+                or type(cache.get('prewarm', False)) is not bool
+                or comparison is not None and not _application_id(comparison)):
+            raise ResponseStreamProtocolError('Invalid prompt cache options', response_id)
     options = request.get('moderation')
     if options is None:
-        return None
-    policy = _field(options, 'policy')
-    if not isinstance(options, Mapping) or (policy is not None and not isinstance(policy, Mapping)):
+        # An incomplete projection cannot prove a policy was disabled.
+        return False if registered or 'moderation' in request else None
+    options = _supplied_fields(options, response_id, 'moderation')
+    policy = options.get('policy')
+    policy = {} if policy is None else _supplied_fields(policy, response_id, 'moderation policy')
+    if (options.keys() - {'model', 'policy'} or not _short_text(options.get('model'), 256)
+            or re.search(r'[\x00-\x20\x7f]', options['model']) or policy.keys() - {'input', 'output'}):
         raise ResponseStreamProtocolError('Invalid moderation policy', response_id)
     modes = []
     for direction in ('input', 'output'):
-        rule = _field(policy, direction)
-        mode = 'score' if rule is None else _field(rule, 'mode')
-        if mode not in ('score', 'block'):
+        rule = policy.get(direction)
+        rule = {'mode': 'score'} if rule is None else _supplied_fields(rule, response_id, 'moderation rule')
+        if set(rule) != {'mode'} or rule['mode'] not in ('score', 'block'):
             raise ResponseStreamProtocolError('Invalid moderation mode', response_id)
-        modes.append(mode)
-    return (*modes, _field(request.get('prompt_cache_options'), 'prewarm') is True)
+        modes.append(rule['mode'])
+    return (*modes, cache.get('prewarm', False))
 
 
 def _short_text(value, limit):
@@ -1459,9 +1492,11 @@ def _review(resource, policy, response_id, saw_output=False):
         raise ResponseStreamProtocolError('Null moderation usage', response_id)
     # Cancellation and failure may precede either classifier.
     if reports is None and cost is None:
-        if policy is not None and status in ('completed', 'incomplete'):
+        if policy and status in ('completed', 'incomplete'):
             raise ResponseStreamProtocolError('Missing requested moderation receipt', response_id)
         return resource
+    if policy is False:
+        raise ResponseStreamProtocolError('Unexpected moderation receipt', response_id)
     # The 2.x SDK keeps the wire dictionary. The 3.x SDK builds typed reports.
     if hasattr(reports, 'model_dump'):
         reports = reports.model_dump(exclude_unset=True)
@@ -6340,7 +6375,10 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     request = _registered_request(request, response_id, tool_history, prompt_version, outputs)
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
-    prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
+    # A reasoning item can prevent catalog projection without affecting cache options.
+    settings = prompt_version['definition']['request'] if prompt_version is not None else {}
+    cache = request.get('prompt_cache_options', settings.get('prompt_cache_options'))
+    prewarm = _field(cache, 'prewarm') is True
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
     # Make the empty input local to the catalog. The original request and
     # its checkpoint signature must distinguish omission from an empty list.
@@ -6743,14 +6781,17 @@ class _Calls:
         state = _field(resource, 'status')
         interrupted = state != 'completed'
         running = state in ('queued', 'in_progress')
+        if (self.prewarm and state in ('completed', 'incomplete')
+                and (not _directory_only(output) or _wire_text(resource)
+                     or _field(resource, 'q4t_audio') is not None
+                     or _field(resource, 'usage') is not None and not _zero_usage(_field(resource, 'usage'), 'output_tokens'))):
+            raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         if interrupted:
             self._interrupted(output, response_id, state, stored=stored)
             if not isinstance(output, list):
                 return
         if not isinstance(output, list) or len(output) > 512:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
-        if not interrupted and self.prewarm and not _directory_only(output):
-            raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
         parents = self.catalog.prior_programs - self.catalog.ended_programs
@@ -7853,7 +7894,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
         calls.capture_programs = capture_programs
     if output_bindings is not None or capture_programs is not None:
         calls.catalog.ambiguous_outputs = set()
-    return _verify_terminal(resource, response_id, _review_policy(request, response_id),
+    return _verify_terminal(resource, response_id, context['tool_policy']['review'],
                             context=context,
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
                             speech=speech, calls=calls, messages=messages, stored=True)
@@ -8651,7 +8692,7 @@ class _Terminal:
             request if original is not None else None, retrieval_include, self.response_id,
             self.context.get('prompt_scores'))
         self.answer_format = _answer_format(request, self.response_id, prompt_version)
-        self.policy = _review_policy(request, self.response_id)
+        self.policy = self.context['tool_policy']['review']
         self.checkpoint = cursor
         # Pending calls can switch to a private cursor. Keep the original
         # binding until the terminal and EOF have both been verified.
@@ -9525,7 +9566,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         # Freeze ordered template rows (including messages) for the cursor
         # and pending-call checks. Never copy them into the posted request.
         fields = prompt_version['definition']['request']
-        saved = {k: fields[k] for k in ('top_logprobs', 'include', *_REGISTERED_GENERATION) if k in fields}
+        saved = {k: fields[k] for k in ('top_logprobs', 'include', *_REGISTERED_OPTIONS) if k in fields}
         saved = _with_prompt_text(saved, prompt_version)
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:

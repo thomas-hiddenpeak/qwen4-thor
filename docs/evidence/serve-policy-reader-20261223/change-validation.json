@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "Verify retained moderation and prewarm receipts and cancellation in the isolated eight-file reader.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-generation-reader-20261223/readback.json": "37f98ec6b1caa8b8f3d5ef6359b0cf9d5fbb345def0be308e2c3a3cb52ad317d",
+    "docs/evidence/serve-moderation-business-20261110/input_block.request.json": "7e54cd3da7892072330ee18954c781632d73c4a26b95b7431b442f19a1f4b7c8",
+    "docs/evidence/serve-moderation-business-20261110/input_block.wire": "364cf9c41e77f73ab82b4cff4d49c30913f27719599610be9dc35b0298c4de99",
+    "docs/evidence/serve-moderation-business-20261110/output_block.request.json": "4e5a4243201cea8f148763e5068a14ceff405c94f19f02242a39a3b0f85f6006",
+    "docs/evidence/serve-moderation-business-20261110/output_block.wire": "c30b3e411ed0d0ec77d127bef9830ed511d065676a15a729bf6e5b158459a1a5",
+    "docs/evidence/serve-moderation-business-20261110/prewarm.request.json": "737fc07fc9a3934670832725d044b95b46d9f67e75cf35ca778e33fed941ae0d",
+    "docs/evidence/serve-moderation-business-20261110/prewarm.wire": "228a5293c25434855746a081b2880cbc91794f53f2d6499cff910431eaafcf3d",
+    "docs/evidence/serve-moderation-business-20261110/score-failure.request.json": "ccde3f4456f592229ce249a5ea672eb0deea0447b22cb1257d9cbdaac4f529bb",
+    "docs/evidence/serve-moderation-business-20261110/score-failure.wire": "c6bf75167fc8c48444e2a25c4694c881199f022385363d8555cf4784855b70dc",
+    "docs/evidence/serve-moderation-business-20261110/score.request.json": "23ebaaf1f7f9c85f051fe936e0a6722eb7c4b19de8bf3a07090440075c5b6378",
+    "docs/evidence/serve-moderation-business-20261110/score.wire": "fa155cb61eabbab2dae3286830c0ff27b3ac2ac745da37afbce71c2d7b75cbaf",
+    "docs/evidence/serve-moderation-business-20261110/tool.request.json": "f49a0e43efdcb3ee06b02bceebaa747f381b7dd0eb35b2d1c39d334fb8f6c850",
+    "docs/evidence/serve-moderation-business-20261110/tool.wire": "273b8fa2217b8363fd5505587bbc6b8d648bc316d5c3d02837eabca438de4e3d",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "tools/ci/client_handoff.py": "f735c6dcd7c62dbd9ee9be5be82687c0914778e9a62987bf1de9785d0c31438c",
+    "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
+    "tools/ci/serve_handoff.py": "d46b256d55df277c0c731ae739b8261b920deef58510525ed1d0afd6aea89702",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "3e99025bd18c7c129d4ae32c59cfbb6b03771f87af92ea6cacf77025a7feb09a",
+    "tools/serve_responses/stream_client.mjs": "1996afcd75392ad25df43a52cfa391f250f6517c8ad1ad463891555e781c4a69",
+    "tools/serve_responses/stream_client.py": "5e91979def112e9baf722521d213cd9f0888636628903d41ee4238be5e051827",
+    "tools/serve_responses/test_stream_client.mjs": "8726af4db3a3f9d2451777c5dee9271d7faec221b1fc0171d15eba7a1bcb3b3a",
+    "tools/serve_responses/test_stream_client.py": "77c64cc303a47e6db4edadb5ee8b000a80db45612e0bef877297104c45ca704c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-policy-reader-20261223/README.md": "0ef7d69b94adb851173c64c44748241b2a4ce7f404457f9b2aacc716dfac70e1",
+    "docs/evidence/serve-policy-reader-20261223/readback.json": "1f5c67997c5eb58c894074224ca4b384b27922170b362f1f52ed4b08295aa395",
+    "docs/evidence/serve-policy-reader-20261223/verify.py": "cf4c6eda7c91c09bfef4103b31e901018f55ef5fa1c1a31aef09a5f68d556a53"
+  },
+  "verify": "docs/evidence/serve-policy-reader-20261223/verify.py"
+}
