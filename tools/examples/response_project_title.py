@@ -33,12 +33,13 @@ def _field(item, key):
     return item.get(key) if isinstance(item, Mapping) else getattr(item, key, None)
 
 
-def verified_project_title(reply, *, submitted, review, record, retrieval_include=None):
+def verified_project_title(reply, *, submitted, review, record, retrieval_include=None, bindings=None):
     """Return the verified title and citation, or None if there is no answer.
 
     Use retrieval_include=[] for an ID lookup. The original submission must
     contain exactly one explicit project approval. Inputs must already have
-    been verified by the tool follow-up reader.
+    been verified by the tool follow-up reader. With a registered prompt
+    retain tool_followup_bindings from that same operation.
     """
     _require(isinstance(review, Mapping) and review.get("approve") is True
              and set(review) in ({"approve", "proposal"}, {"approve", "proposal", "reason"}))
@@ -61,8 +62,17 @@ def verified_project_title(reply, *, submitted, review, record, retrieval_includ
              and ("reason" in decisions[0]) == ("reason" in review)
              and same_json_value(decisions[0].get("reason"), review.get("reason")))
 
+    local = {}
+    if bindings is not None:
+        _require(isinstance(bindings, Mapping)
+                 and set(bindings) <= {'tool_history', 'mcp_approval_requests', 'prompt_version'}
+                 and isinstance(bindings.get('tool_history'), Mapping)
+                 and same_json_value(bindings.get('mcp_approval_requests'), [proposal]))
+        local = dict(tool_history=bindings['tool_history'], prompt_version=bindings.get('prompt_version'))
+    if submitted.get('prompt') is not None:
+        _require(local.get('prompt_version') is not None)
     text = response_structured_text(reply, request=submitted, retrieval_include=retrieval_include,
-                                    mcp_approval_requests=[proposal])
+                                    mcp_approval_requests=[proposal], **local)
     if text is None:
         return None
 

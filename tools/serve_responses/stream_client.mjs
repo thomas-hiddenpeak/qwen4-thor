@@ -350,6 +350,9 @@ function inferenceSettings(request, id) {
   if (request.text === null || request.text?.format === null) {
     throw new ResponseStreamProtocolError('Invalid null response text settings', id);
   }
+  if (request.text !== undefined && !object(request.text)) {
+    throw new ResponseStreamProtocolError('Invalid response text object', id);
+  }
   for (const name of generationSettings) {
     const value = request[name];
     if (value == null) continue;
@@ -521,6 +524,34 @@ const localHistoryKeys = ['program_dispatches','programDispatches','tool_history
   'partial_append','partialAppend','confirmed_appends','confirmedAppends','confirmed_call_ids','confirmedCallIds',
   'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
+function withPromptText(request, version) {
+  // PromptRegistry replaces the entire option. Never edit the replay body.
+  if (version == null || request?.text !== undefined) return request;
+  const {request:settings,variables} = version.definition;
+  if (settings.text !== undefined) return {...request,text:settings.text};
+  // A partial score record cannot prove native text defaults.
+  return object(variables) ? {...request,text:{}} : request;
+}
+
+function checkPromptText(text, id, active) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered text settings', id); };
+  if (!object(text) || Object.keys(text).some(k => !['format','verbosity'].includes(k)) ||
+      (text.verbosity != null && !['low','medium','high'].includes(text.verbosity))) invalid();
+  const fmt = text.format;
+  if (fmt === undefined) return;
+  if (!object(fmt)) invalid();
+  if (['text','json_object'].includes(fmt.type)) {
+    if (Object.keys(fmt).length !== 1) invalid();
+    return;
+  }
+  if (fmt.type !== 'json_schema' || Object.keys(fmt).some(k =>
+      !['type','name','schema','strict','description'].includes(k)) || !toolName(fmt.name) ||
+      !object(fmt.schema) || (fmt.strict != null && typeof fmt.strict !== 'boolean') ||
+      (fmt.description !== undefined && typeof fmt.description !== 'string')) invalid();
+  // Registration checks the envelope. Only the expanded request resolves references.
+  if (active) answerFormat({text},id);
+}
+
 function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
   request ??= {};
   if (localHistoryKeys.some(k => Object.hasOwn(request, k))) {
@@ -531,11 +562,19 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const complete = stored || fresh || legacyQueue != null || promptVersion != null ||
     (request.model != null && creationSource(request));
   const profile = promptScores(request, promptVersion, id);
+  const effective = withPromptText(request,promptVersion);
+  if (promptVersion?.definition.request.text !== undefined) {
+    checkPromptText(promptVersion.definition.request.text,id,effective !== request);
+  }
+  // Keep explicit and inherited options distinct, including at the first event.
+  const pinProfile = effective !== request && Object.keys(effective.text).length ?
+    [...profile,{text:effective.text}] : profile;
   // The local catalog belongs in the checkpoint, never in the submitted JSON.
   const catalog = promptCatalog(promptVersion, id);
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, profile, catalog),
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
     operation: operationSettings(request, id, complete),
-    ...inferenceSettings(request, id) };
+    ...inferenceSettings(effective, id) };
+  request = effective;
   // Input-only item projections can carry unrelated server limits.
   expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
   expected.toolPolicy.localBudget = !stored;
@@ -5189,6 +5228,7 @@ function promptCatalog(version, id) {
 function registeredRequest(request, id, toolHistory, promptVersion, outputs) {
   // Use the same private prefix for parent validation and submitted targets.
   const registered = promptCatalog(promptVersion,id);
+  request = withPromptText(request,promptVersion);
   if (registered) {
     const prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id,{outputs});
     request = withRegisteredDefaults(request, registered);
@@ -5974,7 +6014,8 @@ function schemaRef(root, ref, invalid) {
 }
 
 // Check root references and freeze all constraints before the first event.
-function answerFormat(request, id) {
+function answerFormat(request, id, promptVersion) {
+  request = withPromptText(request,promptVersion);
   const fmt = request?.text?.format;
   if (fmt == null || fmt.type === 'text') return null;
   const visited = new Set();
@@ -6535,7 +6576,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   capturePrograms) {
   const context = requestContext(request, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId, context.promptScores);
-  const format = answerFormat(request, responseId);
+  const format = answerFormat(request, responseId, promptVersion);
   if (structuredText && !format) {
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
   }
@@ -7240,7 +7281,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
   const identity = cursor?._progressIdentity ?? {};
-  const format = answerFormat(request, responseId);
+  const format = answerFormat(request, responseId, promptVersion);
   const checkpoint = cursor;
   let progress = cursor?._progress ?? null;
   checkQueue(progress, context.operation.background, responseId);
@@ -7431,7 +7472,7 @@ function storedRequest(request, responseId) {
 function localResponseCalls({request, responseId, toolHistory, mcpApprovalRequests, promptVersion, retrievalInclude}) {
   // requestContext checks effective options for registered prompts.
   if (promptVersion == null) scoreOptions(request, responseId);
-  answerFormat(request, responseId);
+  answerFormat(request, responseId, promptVersion);
   reviewPolicy(request, responseId);
   const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude, promptVersion);
   calls.catalog.approvals.checkLocal(responseId);
@@ -8157,7 +8198,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     // Freeze ordered template rows (including messages) for the cursor
     // and pending-call checks. Never copy them into the posted request.
     const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
-    const saved = {include,top_logprobs};
+    const saved = withPromptText({include,top_logprobs},promptVersion);
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       // A missing original must stop lookup and cancellation before SDK I/O.

@@ -762,6 +762,8 @@ def _inference_settings(request, rid):
     if (('text' in request and text is None) or
             (_progress_has(text, 'format') and _field(text, 'format') is None)):
         raise ResponseStreamProtocolError('Invalid null response text settings', rid)
+    if text is not None:
+        _supplied_fields(text, rid, 'response text')
     for name in _GENERATION_SETTINGS:
         value = request.get(name)
         if value is None:
@@ -962,6 +964,45 @@ _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history'
                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
 
 
+def _with_prompt_text(request, version):
+    """Expand one whole option on a private view, never on the submitted body."""
+    if version is None or 'text' in request:
+        return request
+    definition = version['definition']
+    settings = definition['request']
+    if 'text' in settings:
+        return dict(request, text=settings['text'])
+    if isinstance(definition.get('variables'), Mapping):
+        # A complete registration can also prove native defaults. A partial
+        # score-only record says nothing about the omitted response format.
+        return dict(request, text={})
+    return request
+
+
+def _check_prompt_text(text, rid, *, active):
+    invalid = ResponseStreamProtocolError('Invalid registered text settings', rid)
+    if (not isinstance(text, dict) or text.keys() - {'format', 'verbosity'}
+            or text.get('verbosity') not in (None, 'low', 'medium', 'high')):
+        raise invalid
+    if 'format' not in text:
+        return
+    fmt = text['format']
+    if not isinstance(fmt, dict):
+        raise invalid
+    if fmt.get('type') in ('json_object', 'text'):
+        if set(fmt) != {'type'}:
+            raise invalid
+        return
+    if (fmt.get('type') != 'json_schema' or fmt.keys() - {'type', 'name', 'schema', 'strict', 'description'}
+            or not _tool_name(fmt.get('name')) or not isinstance(fmt.get('schema'), dict)
+            or fmt.get('strict') is not None and type(fmt['strict']) is not bool
+            or 'description' in fmt and not isinstance(fmt['description'], str)):
+        raise invalid
+    # Registration checks the envelope. Only the expanded request resolves references.
+    if active:
+        _answer_format(dict(text=text), rid)
+
+
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False,
                      legacy_queue=None, prompt_version=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
@@ -973,11 +1014,21 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     complete = (stored or fresh or legacy_queue is not None or prompt_version is not None
                 or (request.get('model') is not None and _creation_source(request)))
     profile = _prompt_scores(request, prompt_version, response_id)
+    effective = _with_prompt_text(request, prompt_version)
+    if prompt_version is not None and 'text' in prompt_version['definition']['request']:
+        _check_prompt_text(prompt_version['definition']['request']['text'], response_id,
+                           active=effective is not request)
+    # Keep explicit and inherited options distinct on resumption. Bind the
+    # inherited format even before an event echoes any text settings.
+    pin_profile = profile
+    if effective is not request and effective['text']:
+        pin_profile = (*profile, {'text': effective['text']})
     # Bind the local catalog separately from the original submitted JSON.
     # Keep the original signature for partial, score-only version records.
     catalog = _prompt_catalog(prompt_version, response_id)
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
-                                            complete, profile, catalog)}
+                                            complete, pin_profile, catalog)}
+    request = effective
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -6170,6 +6221,7 @@ def _prompt_catalog(version, rid):
 def _registered_request(request, response_id, tool_history, prompt_version, outputs=None):
     """Use the same private prefix for parent validation and submitted targets."""
     registered = _prompt_catalog(prompt_version, response_id)
+    request = _with_prompt_text(request, prompt_version)
     if registered is not None:
         defaults, prefix = registered
         prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs)
@@ -6951,8 +7003,9 @@ def _schema_ref(root, ref):
     return node
 
 
-def _answer_format(request, rid):
+def _answer_format(request, rid, prompt_version=None):
     """Check root references and freeze all constraints before the first event."""
+    request = _with_prompt_text(request, prompt_version)
     fmt = _field(request.get('text'), 'format')
     kind = _field(fmt, 'type')
     if fmt is None or kind == 'text':
@@ -7687,7 +7740,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     context = _request_context(request, response_id, legacy_queue=legacy_queue, prompt_version=prompt_version)
     scores = _Probabilities.for_request(request if original is not None else None, retrieval_include,
                                         response_id, context.get('prompt_scores'))
-    fmt = _answer_format(request, response_id)
+    fmt = _answer_format(request, response_id, prompt_version)
     if structured_text and fmt is None:
         raise ResponseStreamProtocolError('Original structured text format required', response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
@@ -8502,7 +8555,7 @@ class _Terminal:
         self.probabilities = _Probabilities.for_request(
             request if original is not None else None, retrieval_include, self.response_id,
             self.context.get('prompt_scores'))
-        self.answer_format = _answer_format(request, self.response_id)
+        self.answer_format = _answer_format(request, self.response_id, prompt_version)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         # Pending calls can switch to a private cursor. Keep the original
@@ -8810,7 +8863,7 @@ def _local_response_calls(original, response_id, tool_history, approvals, prompt
     # _request_context checks the effective options for registered prompts.
     if prompt_version is None:
         _score_options(original, response_id)
-    _answer_format(original, response_id)
+    _answer_format(original, response_id, prompt_version)
     _review_policy(original, response_id)
     calls = _calls_for(original, response_id=response_id, tool_history=tool_history,
                        mcp_approval_requests=approvals,
@@ -9378,6 +9431,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         # and pending-call checks. Never copy them into the posted request.
         fields = prompt_version['definition']['request']
         saved = {k: fields[k] for k in ('top_logprobs', 'include') if k in fields}
+        saved = _with_prompt_text(saved, prompt_version)
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog

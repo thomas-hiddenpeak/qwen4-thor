@@ -9268,6 +9268,74 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered text format binds before the first echo', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const format = {type:'json_schema',name:'read_title',schema:{type:'object'},strict:true};
+  for (const event of frames) if (event.response) {
+    event.response.text = {format:structuredClone(format),verbosity:'medium'};
+  }
+  const settings = {text:{format},tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {key:Buffer.alloc(32,1),scope:'test'};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('read_title'));
+  for (const change of [{format:{...format,name:'other'}},{format,verbosity:'high'},
+    {format:{...format,schema:{type:'object',required:['x']}}},{}]) {
+    const other = structuredClone(promptVersion);
+    other.definition.request.text = change;
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(readResponseTerminal(frames.slice(3),
+      {request,cursor:restored,promptVersion:other}),ResponseStreamProtocolError);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  await assert.rejects(readResponseTerminal(frames.slice(3),
+    {request:{...request,text:settings.text},cursor,promptVersion}),ResponseStreamProtocolError);
+  assert.equal(await readResponseTerminal(frames.slice(3),{request,cursor,promptVersion}),reply);
+  assert.equal(Object.hasOwn(request,'text'),false);
+});
+
+test('registered text replaces inactive schema', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const format = {type:'json_schema',name:'unused',schema:{$ref:'#/missing'}};
+  const settings = {text:{format},tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const [text,type] of [[{format:{type:'json_object'}},'json_object'],[{verbosity:'high'},'text']]) {
+    for (const event of frames) if (event.response) {
+      event.response.text = {format:{type},verbosity:text.verbosity ?? 'medium'};
+    }
+    assert.equal(await readResponseTerminal(frames,{request:{...request,text},promptVersion}),reply);
+  }
+  const client = {withOptions:() => assert.fail('no transport')};
+  for (const read of [retrieveStoredResponse,cancelBackgroundResponse]) {
+    const options = {responseId:reply.id,promptVersion};
+    for (const text of [false,[],'text']) {
+      await assert.rejects(read(client,{...request,text},options),ResponseStreamProtocolError);
+    }
+    format.schema = [];
+    await assert.rejects(read(client,{...request,text:{}},options),ResponseStreamProtocolError);
+    format.schema = {$ref:'#/missing'};
+  }
+});
+
+test('registered text invalid before I/O', async () => {
+  const request = {prompt:{id:'pmpt_test'},background:true};
+  const client = {withOptions:() => assert.fail('no transport')};
+  for (const text of [null,false,{format:null},{unexpected:true},{verbosity:'invalid'},
+    {format:{type:'json_object',strict:true}},
+    {format:{type:'json_schema',name:'n',schema:{},description:null}},
+    {format:{type:'json_schema',name:'n',schema:{$ref:'#/missing'}}}]) {
+    const promptVersion = {id:'pmpt_test',object:'prompt.version',version:'1',
+      definition:{variables:{},request:{text}}};
+    for (const read of [retrieveStoredResponse,cancelBackgroundResponse]) {
+      await assert.rejects(read(client,request,{responseId:'resp_original',promptVersion}),ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('registered original result precedes direct submission', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
