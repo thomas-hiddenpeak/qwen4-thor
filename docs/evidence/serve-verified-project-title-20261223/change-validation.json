@@ -167,10 +167,10 @@
     "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
     "tools/examples/test_response_project_title.py": "d0e4b0cbd60f478517f37b564f10c064778781b05b0c69a0a12c92742511ec46",
     "tools/serve_responses/stream_client.d.mts": "9ab7d7f206c177e7472ce4b849cb01166a109e278351d7af98fe43cf8ac9cad4",
-    "tools/serve_responses/stream_client.mjs": "58f383229b2c926a58bcb12b48ba5237ec6a04f89900a2de1535850d719cacc3",
-    "tools/serve_responses/stream_client.py": "2714a897a9df0130d6433b014a1de0c3549ced9d8695b80d722a12017e6deed1",
-    "tools/serve_responses/test_stream_client.mjs": "4fa84b575b1e91ad2137f22f8e87ec2aaae03d524e643b18853f9dadad48b388",
-    "tools/serve_responses/test_stream_client.py": "60e3e67b04777464aad1ab914d6bf9ccad8ece37cf8835f952be5c9ee63ad155",
+    "tools/serve_responses/stream_client.mjs": "627a4876f1fefb29e329ff676f161d3a8dc94046ee84c2bf182f9e121d700a2b",
+    "tools/serve_responses/stream_client.py": "3adfbb4c1dfdd17f6c240bc8eaf33cdde7ae87f915445cf91acf2c672bb20197",
+    "tools/serve_responses/test_stream_client.mjs": "a35a11ecce74d9a643c757a0e4dedbc3b53be6b51ac77abfe2e9fc3784c99a6a",
+    "tools/serve_responses/test_stream_client.py": "5fa84d07b95b8d0ada1365847b15994185938da9092dc90d06ded3cc7fdc2cbe",
     "tools/serve_responses/tool_input_recovery.d.mts": "ed5f1b11e4d0ba978138b186c18f49f5008be35f765588723cb1981676ea098b",
     "tools/serve_responses/tool_input_recovery.mjs": "d4ed8349fb71786fea6666355418d4cb3d07073ce38fe8a690d4fcd2921dc1d7",
     "tools/serve_responses/tool_input_recovery.py": "a80edfc71c93ea0d2c569f3c4f57745014d7076824bdb1e0387d0cfb5aea2dff",
@@ -179,7 +179,7 @@
     "tools/serve_responses/write_client.py": "b55ecb11a62a522f4f23bde89578290a75bbe8290fa4f0eb1fecc54cb92f25b5"
   },
   "artifacts": {
-    "docs/evidence/serve-verified-project-title-20261223/README.md": "cd551145e540aa8ea5ff9dad709ab1e3eef8869f1a6849332b4d6b2c795acaf9",
+    "docs/evidence/serve-verified-project-title-20261223/README.md": "d02231f6be85a77b91fee6c5168928442917d82211e8691a9415a18faa3de5e8",
     "docs/evidence/serve-verified-project-title-20261223/before.json.gz": "81ae136e1e17a798c96d1d0b4c7ee96335da766abcb25e8ff48c2af2f6a9b96c",
     "docs/evidence/serve-verified-project-title-20261223/cases.py": "2be06a378d669247d1199797e94fedaa214292ed51541e4f9767a3d8ec4eb67c",
     "docs/evidence/serve-verified-project-title-20261223/client.mjs": "3e3eef68d44be6b481350567d7dfd63e5e6cd15d8b533ad291c3e6632220d257",

@@ -2461,6 +2461,27 @@ class PromptBindingTests(unittest.TestCase):
                                             prompt_version=version), reply)
         self.assertNotIn('text', request)
 
+    def test_registered_text_replaces_inactive_schema(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        fmt = dict(type='json_schema', name='unused', schema={'$ref': '#/missing'})
+        settings = dict(text=dict(format=fmt), tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        for text, kind in ((dict(format=dict(type='json_object')), 'json_object'), (dict(verbosity='high'), 'text')):
+            for event in frames:
+                if 'response' in event:
+                    event['response']['text'] = dict(format=dict(type=kind), verbosity=text.get('verbosity', 'medium'))
+            self.assertIs(read_response_terminal(frames, request=dict(request, text=text), prompt_version=version), reply)
+        for read in (retrieve_stored_response, cancel_background_response):
+            for text in (False, [], 'text'):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(None, dict(request, text=text), response_id=reply['id'], prompt_version=version)
+            fmt['schema'] = []
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(None, dict(request, text={}), response_id=reply['id'], prompt_version=version)
+            fmt['schema'] = {'$ref': '#/missing'}
+
     def test_registered_text_invalid_before_io(self):
         request = dict(prompt=dict(id='pmpt_test'), background=True)
         for text in (None, False, dict(format=None), dict(unexpected=True), dict(verbosity='invalid'),

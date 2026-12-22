@@ -762,6 +762,8 @@ def _inference_settings(request, rid):
     if (('text' in request and text is None) or
             (_progress_has(text, 'format') and _field(text, 'format') is None)):
         raise ResponseStreamProtocolError('Invalid null response text settings', rid)
+    if text is not None:
+        _supplied_fields(text, rid, 'response text')
     for name in _GENERATION_SETTINGS:
         value = request.get(name)
         if value is None:
@@ -977,7 +979,7 @@ def _with_prompt_text(request, version):
     return request
 
 
-def _check_prompt_text(text, rid):
+def _check_prompt_text(text, rid, *, active):
     invalid = ResponseStreamProtocolError('Invalid registered text settings', rid)
     if (not isinstance(text, dict) or text.keys() - {'format', 'verbosity'}
             or text.get('verbosity') not in (None, 'low', 'medium', 'high')):
@@ -996,7 +998,9 @@ def _check_prompt_text(text, rid):
             or fmt.get('strict') is not None and type(fmt['strict']) is not bool
             or 'description' in fmt and not isinstance(fmt['description'], str)):
         raise invalid
-    _answer_format(dict(text=text), rid)
+    # Registration checks the envelope. Only the expanded request resolves references.
+    if active:
+        _answer_format(dict(text=text), rid)
 
 
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False,
@@ -1012,7 +1016,8 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     profile = _prompt_scores(request, prompt_version, response_id)
     effective = _with_prompt_text(request, prompt_version)
     if prompt_version is not None and 'text' in prompt_version['definition']['request']:
-        _check_prompt_text(prompt_version['definition']['request']['text'], response_id)
+        _check_prompt_text(prompt_version['definition']['request']['text'], response_id,
+                           active=effective is not request)
     # Keep explicit and inherited options distinct on resumption. Bind the
     # inherited format even before an event echoes any text settings.
     pin_profile = profile

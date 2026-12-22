@@ -350,6 +350,9 @@ function inferenceSettings(request, id) {
   if (request.text === null || request.text?.format === null) {
     throw new ResponseStreamProtocolError('Invalid null response text settings', id);
   }
+  if (request.text !== undefined && !object(request.text)) {
+    throw new ResponseStreamProtocolError('Invalid response text object', id);
+  }
   for (const name of generationSettings) {
     const value = request[name];
     if (value == null) continue;
@@ -530,7 +533,7 @@ function withPromptText(request, version) {
   return object(variables) ? {...request,text:{}} : request;
 }
 
-function checkPromptText(text, id) {
+function checkPromptText(text, id, active) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered text settings', id); };
   if (!object(text) || Object.keys(text).some(k => !['format','verbosity'].includes(k)) ||
       (text.verbosity != null && !['low','medium','high'].includes(text.verbosity))) invalid();
@@ -545,7 +548,8 @@ function checkPromptText(text, id) {
       !['type','name','schema','strict','description'].includes(k)) || !toolName(fmt.name) ||
       !object(fmt.schema) || (fmt.strict != null && typeof fmt.strict !== 'boolean') ||
       (fmt.description !== undefined && typeof fmt.description !== 'string')) invalid();
-  answerFormat({text},id);
+  // Registration checks the envelope. Only the expanded request resolves references.
+  if (active) answerFormat({text},id);
 }
 
 function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
@@ -559,7 +563,9 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     (request.model != null && creationSource(request));
   const profile = promptScores(request, promptVersion, id);
   const effective = withPromptText(request,promptVersion);
-  if (promptVersion?.definition.request.text !== undefined) checkPromptText(promptVersion.definition.request.text,id);
+  if (promptVersion?.definition.request.text !== undefined) {
+    checkPromptText(promptVersion.definition.request.text,id,effective !== request);
+  }
   // Keep explicit and inherited options distinct, including at the first event.
   const pinProfile = effective !== request && Object.keys(effective.text).length ?
     [...profile,{text:effective.text}] : profile;

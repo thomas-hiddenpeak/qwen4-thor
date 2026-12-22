@@ -9297,6 +9297,30 @@ test('registered text format binds before the first echo', async () => {
   assert.equal(Object.hasOwn(request,'text'),false);
 });
 
+test('registered text replaces inactive schema', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const format = {type:'json_schema',name:'unused',schema:{$ref:'#/missing'}};
+  const settings = {text:{format},tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const [text,type] of [[{format:{type:'json_object'}},'json_object'],[{verbosity:'high'},'text']]) {
+    for (const event of frames) if (event.response) {
+      event.response.text = {format:{type},verbosity:text.verbosity ?? 'medium'};
+    }
+    assert.equal(await readResponseTerminal(frames,{request:{...request,text},promptVersion}),reply);
+  }
+  const client = {withOptions:() => assert.fail('no transport')};
+  for (const read of [retrieveStoredResponse,cancelBackgroundResponse]) {
+    const options = {responseId:reply.id,promptVersion};
+    for (const text of [false,[],'text']) {
+      await assert.rejects(read(client,{...request,text},options),ResponseStreamProtocolError);
+    }
+    format.schema = [];
+    await assert.rejects(read(client,{...request,text:{}},options),ResponseStreamProtocolError);
+    format.schema = {$ref:'#/missing'};
+  }
+});
+
 test('registered text invalid before I/O', async () => {
   const request = {prompt:{id:'pmpt_test'},background:true};
   const client = {withOptions:() => assert.fail('no transport')};
