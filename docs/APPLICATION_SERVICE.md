@@ -474,6 +474,8 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 
 ### Chat 工具调用与严格 Python 客户端
 
+Python 和 Node 在请求发送和恢复前[核对本轮工具选择](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。以带类型和名称的引用选择工具，把描述与参数留在声明里。使用 rev794 随包文件时，应用还需自行检查这些条件。
+
 函数工具的终态消息携带 `id`、`type: function`、`function.name` 和字符串 `function.arguments`。自定义工具使用 `type: custom`、`custom.name` 和字符串 `custom.input`。SSE 通过 `index` 关联分片，后续片段可以只携带参数或输入的一部分。已存回答沿用相同的终态结构。[传输声明](serve-transport-v1.schema.json)
 
 四版 Python SDK 启用严格响应类型校验时，内置的工具分片类型只接受 `function`。使用自定义工具且需要严格校验时，可通过官方 SDK 接收字节，再交给项目解析器。请求应包含用量终态。解析器收到完整调用、用量、`[DONE]` 与 EOF 后才返回结果。[实际 SDK 版本与回放记录](evidence/serve-chat-wire-contract-20261207/result.json)

@@ -39,6 +39,8 @@ Python 可用 `make_request(messages, [], parse_response=False)`，Node 可用 `
 
 ## 从已存 Chat 恢复输入历史
 
+用原请求[核对本轮工具声明和选择](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。历史里出现旧式函数，不会使本轮的现代工具接受空选择。恢复检查失败时保留当前记录，暂停工具派发。
+
 如启用了 `logprobs`，请把正文、拒答与候选项的[对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)连同原始 SSE 一起保留。收到的完整事件无效时，恢复前先核对记录，避免重新执行工具。
 
 请保留原始回包，用同一版读取器[核对生成字段](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)。回填工具时沿用原调用 ID 和参数字符串，音频回复通过到期字段检查后再按 ID 续聊。

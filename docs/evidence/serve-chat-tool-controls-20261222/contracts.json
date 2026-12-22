@@ -1,0 +1,820 @@
+{
+  "binary": "f142c0eb084a680d540cf751a13fb2298baa928c1fa30cf642865b6c08e68352",
+  "rows": {
+    "omitted": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "auto": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "named": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "allowed": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "legacy-parallel": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "legacy-null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "media disabled; experimental --allow-media required",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "messages[0].content[0]"
+          }
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "modern-null-aliases": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "empty-list": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "media disabled; experimental --allow-media required",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "messages[0].content[0]"
+          }
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "none": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "media disabled; experimental --allow-media required",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "messages[0].content[0]"
+          }
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "strict-null": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "custom-text": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "custom-grammar": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "limit": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "above-limit": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "tools must contain at most 128 declarations",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "legacy-empty": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "functions requires 1 to 128 definitions",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "functions"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "legacy-rich": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported field: description",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "function_call.description"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "legacy-mixed": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "legacy and current tool controls cannot be mixed",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "parallel-null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "parallel_tool_calls requires parsed messages / bool",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "parallel_tool_calls"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "expected constraint object",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "null-no-tools": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "expected constraint object",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "null-with-null-aliases": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "expected constraint object",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "wrong-kind": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "named tool is not declared",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.custom.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "named-with-description": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported constraint field: description",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.function.description"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "named-extra": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported constraint field: custom",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.custom"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "allowed-extra": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported constraint field: other",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.other"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "subset-extra": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported constraint field: other",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.allowed_tools.other"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "rich-reference": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported constraint field: description",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.allowed_tools.tools[0].function.description"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "duplicate": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "invalid or duplicate name",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.allowed_tools.tools[1].function.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "undeclared": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "tool is not declared",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.allowed_tools.tools[0].custom.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "required-empty": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "required mode needs an allowed tool",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tool_choice.allowed_tools.tools"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "declaration-extra": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported field: other",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[0].other"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "strict-int": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "function.strict must be boolean or null",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[0].function.strict"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "parameters-null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "function.parameters must be an object",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[0].function.parameters"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "properties-null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "function properties must be an object",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[0].function.parameters.properties"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "description-null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "function.description must be a string",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[0].function.description"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "function-extra": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported field: extra",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[0].function.extra"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "format-null": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "expected JSON object",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].custom.format"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "text-extra": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "unsupported field: grammar",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].custom.format.grammar"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "syntax": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "expected regex or lark",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].custom.format.grammar.syntax"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "grammar-long": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "grammar definition must contain 1 to 16384 UTF-8 bytes",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].custom.format.grammar.definition"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "wide-required": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "invalid or duplicate constrained tool name",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].function.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "wide-named": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "invalid or duplicate constrained tool name",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].function.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "wide-subset": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "invalid or duplicate constrained tool name",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].function.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "wide-parallel": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "invalid or duplicate constrained tool name",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].function.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "wide-structured": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "invalid or duplicate constrained tool name",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "tools[1].function.name"
+          }
+        }
+      },
+      "schemas": [
+        false,
+        false
+      ]
+    },
+    "timing": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "media disabled; experimental --allow-media required",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "messages[0].content[0]"
+          }
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "swap-frames": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "media disabled; experimental --allow-media required",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "messages[0].content[0]"
+          }
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "replace-source": {
+      "native": {
+        "accepted": false,
+        "response": {
+          "error": {
+            "message": "media disabled; experimental --allow-media required",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "messages[0].content[0]"
+          }
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "result": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "args": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    },
+    "refusal": {
+      "native": {
+        "accepted": true,
+        "plan": {
+          "legacy_output": false,
+          "parallel_tool_calls": true
+        }
+      },
+      "schemas": [
+        true,
+        true
+      ]
+    }
+  }
+}

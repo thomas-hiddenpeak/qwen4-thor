@@ -198,6 +198,20 @@ test('Retain refusal and length, reject undeclared tools', async () => {
   }
 });
 
+test('raw Chat success requires compatible original controls', async () => {
+  for (const controls of [{tools:[{type:'function',function:{name:'read'}}]},
+    {tool_choice:'auto'}, {parallel_tool_calls:false}]) {
+    const { batch, options } = fixture();
+    const rows = options.inputBytes.toString().trimEnd().split('\n').map(line => JSON.parse(line));
+    Object.assign(rows[0].body, {parse_response:false}, controls);
+    options.inputBytes = Buffer.from(rows.map(row => JSON.stringify(row)+'\n').join(''));
+    const [ref] = await indexBatchResults(batch, {...options,bindInputs:true});
+    const read = () => readBatchGeneration(ref, ranges(ref, options));
+    if (controls.tools) assert.equal(read().message.content, '42');
+    else assert.throws(read, /require parsed messages/);
+  }
+});
+
 test('Chat echoes the original row alias while Batch reports the canonical model', async () => {
   const {batch,options} = fixture();
   const alias = bytes => Buffer.from(bytes.toString().replace(batch.model, 'org/test-alias'));

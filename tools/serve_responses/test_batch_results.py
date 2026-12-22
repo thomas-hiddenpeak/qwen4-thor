@@ -176,6 +176,21 @@ class BatchGenerations(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read_batch_generation(ref, **ranges(ref, options))
 
+    def test_raw_chat_success_requires_compatible_original_controls(self):
+        for controls in (dict(tools=[dict(type="function", function=dict(name="read"))]),
+                         dict(tool_choice="auto"), dict(parallel_tool_calls=False)):
+            batch, options = fixture()
+            rows = [json.loads(line) for line in options['input_bytes'].splitlines()]
+            rows[0]['body'].update(parse_response=False, **controls)
+            options['input_bytes'] = b''.join((json.dumps(row)+'\n').encode() for row in rows)
+            ref = index_batch_results(batch, **options, bind_inputs=True)[0]
+            if "tools" in controls:
+                reply = read_batch_generation(ref, **ranges(ref, options))
+                self.assertEqual(reply.message['content'], '42')
+            else:
+                with self.assertRaisesRegex(ValueError, 'require parsed messages'):
+                    read_batch_generation(ref, **ranges(ref, options))
+
     def test_chat_incomplete_refused_and_undeclared(self):
         for finish, msg in [
             ('length', {'content': '4'}),
