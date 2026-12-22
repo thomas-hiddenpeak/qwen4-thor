@@ -13,12 +13,14 @@
 
 [查回记录](readers.json.gz)使用独立 Python、四版 Python SDK 的同步与异步助手和两版 Node SDK，共 11 条路径。使用已核对的八文件包与另取的同源 Python SDK 助手，复用 [Python](../serve-chat-stored-turn-wire-20261221/read.py) 和 [Node](../serve-chat-stored-turn-wire-20261221/read.mjs) 内存传输，逐项检查详情、分页、历史标识和结果。每包分别有以下观测。
 
-| 预期 | 旧包 `b64ef9ff578e` | 新包 `8dc561649042` |
+| 预期 | 旧包 `b64ef9ff578e` | 新包 `b4f04eb5d4a2` |
 |---|---|---|
 | 13 组合法输入 | 143 次正常交付 | 143 次正常交付 |
 | 32 组无效控制 | 275 次仍交付结果，77 次先 GET 再拒绝 | 352 次均在 GET 之前拒绝 |
 | 6 组历史不一致 | 66 次拒绝 | 66 次拒绝 |
 
 所有计数都是夹具观察次数。旧包误收中包括文本终态，未实际执行工具。初版 Node 对精确数字的包装对象误判，导致 `parameters` 或 `properties` 能传入数字。修正后复核两版 Node 的全部 51 组，其他路径按参与文件摘要复用。创建、按键查回与离线检查另在双端单元测试中验证。没有发出真实业务请求、启动模型或替换 rev794。旧包或设备随包客户端需由应用补查原始请求。
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1318#pullrequestreview-6457795601)指出直接离线复核普通文本时会跳过原样模式限制。两端均复现选择、并行、严格函数和自定义工具四类误收。修正后独立包改为 `b4f04eb5d4a2`，重新核对 11 条路径，保留无输入字段的历史摘要。另在两端用已录制的 Batch 成功行检查合法普通函数和不适用的工具控制。
 
 在对应提交根目录运行 `python3 -IB docs/evidence/serve-chat-tool-controls-20261222/verify.py` 复核记录。重新采集时对每条请求分别送入 [CPU 探针](../../../tools/serve_protocol/contract_probe.cpp) 的 `chat` 和 `preflight` 入口，设置 `report_plan=true`，后者用 `request` 包裹。同一包的查回驱动接收 `cases.py` 的 `rows()` JSON。保留旧包与原请求供回退，不通过改写历史或重新创建任务绕过检查。

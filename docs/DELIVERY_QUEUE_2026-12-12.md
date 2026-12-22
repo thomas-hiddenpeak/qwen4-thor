@@ -73,7 +73,7 @@
 
 ## 已核验的源码与独立客户端
 
-**Chat 工具选择**　[独立包 `8dc561649042`](evidence/serve-chat-tool-controls-20261222/README.md)检查本轮声明、具名引用、允许列表和工具名称。查回前遇到不一致时保留原始记录。退回 `b64ef9ff578e` 时由应用[补做检查](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
+**Chat 工具选择**　[独立包 `b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md)检查本轮声明、具名引用、允许列表和工具名称。查回前遇到不一致时保留原始记录。退回 `b64ef9ff578e` 时由应用[补做检查](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
 
 **Chat 对数概率**　[独立包 `b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md)核对正文、拒答及候选项。已收片段中的正数或非零下溢会在恢复请求前被拒绝。[按原始记录核对](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)
 

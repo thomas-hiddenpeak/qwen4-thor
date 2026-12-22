@@ -581,6 +581,7 @@ function checkRawChoice(request, message, finish) {
 function toolPolicy(request) {
   const declarations = toolDeclarations(request);
   const { legacy, legacyOutput, tools, declared } = declarations;
+  if (!parsedChat(request)) checkRawControls(request, tools);
   let { parallel } = declarations;
 
   function reference(tool) {
@@ -1066,12 +1067,12 @@ function checkChatMode(request, requireInput) {
   requireValue(!(prompt && messages) && (prompt || messages || !requireInput),
     'provide exactly one of prompt or messages');
   if (messages) requireValue(Array.isArray(request.messages) && request.messages.length, 'messages are required');
-  if (parsedChat(request)) {
-    toolPolicy(request);
-    return;
-  }
+  toolPolicy(request);
+}
+
+function checkRawControls(request, tools) {
   const has = k => Object.hasOwn(request, k);
-  if (prompt) {
+  if (has('prompt')) {
     text(request.prompt, 'invalid Chat prompt', true);
     requireValue(!['tools', 'verbosity', 'enable_thinking', 'preserve_thinking',
       'reasoning_effort', 'add_vision_id', 'chat_template_kwargs'].some(has),
@@ -1084,11 +1085,8 @@ function checkChatMode(request, requireInput) {
   requireValue(fmt == null || (object(fmt) && Object.keys(fmt).length === 1 && fmt.type === 'text'),
     'output constraints require parsed messages');
   // Non-strict functions can be part of the input template even in raw mode.
-  if (request.tools != null) {
-    const { tools } = toolDeclarations(request);
-    requireValue(tools.every(t => t.type === 'function' && (t.function.strict == null ||
-      t.function.strict === false)), 'constrained tools require parsed messages');
-  }
+  requireValue(tools.every(t => t.type === 'function' && t.function.strict !== true),
+    'constrained tools require parsed messages');
 }
 
 export function validateOutputReceipts(request, result) {

@@ -2287,10 +2287,11 @@ rev794 随包客户端和 `18cf19d97828` 缺少这项完整流保护。依赖它
 
 ## 核对 Chat 工具选择
 
-从[独立包 `8dc561649042`](evidence/serve-chat-tool-controls-20261222/README.md)起，Python 和 Node 的 Chat 客户端在创建、按键查回和按 ID 读取前检查本轮声明与选择。离线用 `validate_tool_selection` 或 `validateToolSelection` 核对原请求和完整回复。工具是否允许执行、参数能否用于本次业务仍由应用判断。
+从[独立包 `b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md)起，Python 和 Node 的 Chat 客户端在创建、按键查回和按 ID 读取前检查本轮声明与选择。离线用 `validate_tool_selection` 或 `validateToolSelection` 核对原请求和完整回复。工具是否允许执行、参数能否用于本次业务仍由应用判断。
 
 * 现代工具默认自动选择。没有指定选择时省略 `tool_choice`。仅在本轮使用非空的 `functions` 或 `function_call` 时，`tool_choice` 才能为 `null`。历史中已完成的函数调用不改变此规则。
 * 将说明、参数和格式放进声明。具名选择及允许列表中的引用只放类型与名称。例如 `{"type":"function","function":{"name":"read_release"}}`。不要把完整声明当作引用传入。
+* `parse_response=false` 的消息可保留普通非严格函数供模板使用，省略选择与并行开关。离线复核和 Batch 成功行也按此检查。即使正文是普通文本，原请求含不适用的控制时也会失败。
 * 现代工具最多 128 项，旧式函数声明为 1 至 128 项。需要编译工具约束时，全部声明的名称都须由 1 至 64 个英文字母、数字、下划线或短横线组成，包含未被选中的工具。无约束的自动选择、禁用调用或空的自动允许列表仍可使用普通函数名称。
 
 新建前遇到本地错误先修正请求。恢复已有任务时保留原始请求和回包，核对客户端版本与原有选择，不得为通过检查改写原请求或重发创建。参数模式、语法可编译性和服务配置仍需由服务端检查。

@@ -1330,6 +1330,20 @@ test('explicit parallel functions use IDs even for one named call', async () => 
   }
 });
 
+test('offline raw Chat obeys tool controls even for a plain text terminal', () => {
+  const { result } = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse())));
+  const { messages, tools } = readRequest(false);
+  for (const base of [{parse_response:false}, {parse_response:false, messages}]) {
+    validateToolSelection({...base, tools}, result);
+    for (const extra of [{tool_choice:'auto'}, {parallel_tool_calls:false}, {functions:[{name:'read'}]},
+      {tools:[{type:'function', function:{name:'read', strict:true}}]},
+      {tools:[{type:'custom', custom:{name:'read'}}]}])
+      assert.throws(() => validateToolSelection({...base, ...extra}, result), ProtocolError);
+  }
+  validateToolSelection({prompt:'q'}, result);
+  assert.throws(() => validateToolSelection({prompt:'q', tools}, result), ProtocolError);
+});
+
 test('Chat rejects malformed current controls before submission, lookup or dispatch', async () => {
   const fn = readRequest(false).tools[0], custom = { type:'custom', custom:{ name:'read' } };
   const rich = { type:'function', function:{name:'read', description:'lookup'} };

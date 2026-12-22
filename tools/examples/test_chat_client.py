@@ -2705,6 +2705,21 @@ class ClientContracts(unittest.TestCase):
                     self.assertRaises(client.ProtocolError):
                 api.complete(body, sink=widen)
 
+    def test_offline_raw_text_obeys_tool_controls_even_without_calls(self):
+        answer = completion(dict(role="assistant", content="plain"), "stop")
+        messages = [dict(role="user", content="q")]
+        for base in (dict(parse_response=False), dict(parse_response=False, messages=messages)):
+            client.validate_tool_selection(dict(base, tools=LOOKUP_TOOLS), answer)
+            for extra in (dict(tool_choice="auto"), dict(parallel_tool_calls=False),
+                          dict(functions=[dict(name="lookup")]),
+                          dict(tools=[dict(type="function", function=dict(name="lookup", strict=True))]),
+                          dict(tools=[dict(type="custom", custom=dict(name="read"))])):
+                with self.assertRaises(client.ProtocolError):
+                    client.validate_tool_selection(dict(base, **extra), answer)
+        client.validate_tool_selection(dict(prompt="q"), answer)
+        with self.assertRaises(client.ProtocolError):
+            client.validate_tool_selection(dict(prompt="q", tools=LOOKUP_TOOLS), answer)
+
     def test_tool_controls_checked_before_submission_lookup_or_dispatch(self):
         api = client.ChatClient("https://q4t.invalid/v1")
         api.opener = MagicMock()

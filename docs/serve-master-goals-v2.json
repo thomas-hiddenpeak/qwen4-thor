@@ -44163,7 +44163,7 @@
       "prior_reader_delivery": "evidence/serve-chat-token-probabilities-20261222/README.md",
       "prior_sha256": "b64ef9ff578eabf9bb3e161835a22d5ea7ec74c1439e0a8e29f13445588cd701",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "8dc561649042bfde4f70d6a1c5320a1c06e2d7d24a3edff543929539915ae5f9",
+      "sha256": "b4f04eb5d4a2246ad53c63e4ad8d62115c8f05d535e6b0bae06bc2bb6d732092",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

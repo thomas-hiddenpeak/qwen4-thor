@@ -1295,6 +1295,8 @@ def _check_raw_choice(request, message, finish):
 def _tool_policy(request):
     """Check controls before I/O and again on independent offline receipts."""
     legacy, parallel, by_name = _tool_declarations(request)
+    if not _parsed_chat(request):
+        _check_raw_controls(request, by_name)
     legacy_output = legacy and not parallel
     declared = set(by_name)
 
@@ -1428,10 +1430,11 @@ def _check_chat_mode(request, *, require_input):
             "provide exactly one of prompt or messages")
     if messages:
         require(isinstance(request["messages"], list) and request["messages"], "messages are required")
-    if _parsed_chat(request):
-        _tool_policy(request)
-        return
-    if prompt:
+    _tool_policy(request)
+
+
+def _check_raw_controls(request, tools):
+    if "prompt" in request:
         _text(request["prompt"], "invalid Chat prompt", True)
         require(not {"tools", "verbosity", "enable_thinking", "preserve_thinking",
                      "reasoning_effort", "add_vision_id", "chat_template_kwargs"}.intersection(request),
@@ -1443,10 +1446,8 @@ def _check_chat_mode(request, *, require_input):
     fmt = request.get("response_format")
     require(fmt is None or fmt == {"type": "text"}, "output constraints require parsed messages")
     # A non-strict function can still be rendered into the input template.
-    if request.get("tools") is not None:
-        _, _, tools = _tool_declarations(request)
-        require(all(kind == "function" and (spec.get("strict") is None or spec["strict"] is False)
-                    for (kind, _), spec in tools.items()), "constrained tools require parsed messages")
+    require(all(kind == "function" and spec.get("strict") is not True
+                for (kind, _), spec in tools.items()), "constrained tools require parsed messages")
 
 
 def validate_output_receipts(request, result):
