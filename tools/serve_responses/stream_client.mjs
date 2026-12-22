@@ -629,7 +629,8 @@ function checkContext(resource, id, context, snapshot = false, history) {
           results.add(key);
         }
       }
-      if (checkItems && awaitsClient(item)) {
+      const visible = history && ['queued', 'in_progress'].includes(resource.status);
+      if ((checkItems || visible) && awaitsClient(item)) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
         if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
@@ -3872,6 +3873,14 @@ class McpApprovals {
         throw new ResponseStreamProtocolError('MCP approval conflicts with prior proposal', id);
       }
     }
+    // A prior fragment may be the only surviving record of this approval.
+    for (const [label, name, part] of this.fragments.get(key) ?? []) {
+      if ((label != null && label !== identity[0]) || (name != null && name !== identity[1]) ||
+          (part != null && !(typeof part === 'string' && (text.startsWith(part) ||
+              (partial && part.startsWith(text)))))) {
+        throw new ResponseStreamProtocolError('MCP call differs from earlier fragment', id);
+      }
+    }
     if (this.history.has(key)) {
       const choice = this.history.get(key);
       if (choice === null || (this.decisions.has(key) && this.decisions.get(key) !== choice)) {
@@ -5250,6 +5259,7 @@ class Calls {
   verify(resource, id, stored) {
     if (this.catalog.origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', id);
     const interrupted = resource.status !== 'completed';
+    const running = ['queued', 'in_progress'].includes(resource.status);
     if (interrupted) {
       this.interrupted(resource.output, id, resource.status, stored);
       if (!Array.isArray(resource.output)) return;
@@ -5407,6 +5417,9 @@ class Calls {
           callIds.add(key);
         }
       }
+      // A live checkpoint can publish program children and MCP receipts
+      // while unrelated hosted actions are still open.
+      if (running && ![...mcpTypes, ...programTypes, ...searchTypes].includes(item?.type)) continue;
       if (interrupted && !searchTypes.includes(item?.type)) {
         if (resource.status === 'incomplete' && callTypes.includes(item?.type) &&
             item.status === 'in_progress') {
@@ -5558,6 +5571,7 @@ class Calls {
     if (receipts.size && resource.output.some(t => t?.type === 'mcp_approval_request' && receipts.has(t.id))) {
       throw new ResponseStreamProtocolError('MCP proposal already has a receipt', id);
     }
+    if (running) return;
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
     if (this.capturePrograms) {
       for (const key of declared) this.capturePrograms.set(key, programs.get(key));
@@ -6116,6 +6130,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, calls?.catalog.shells.calls);
   calls?.verify(resource, id, stored);
+  calls?.catalog.approvals.checkLocal(id);
   if (calls) {
     checkFileCitations(resource, id);
     checkWebCitations(resource, id, calls.catalog);
@@ -6851,14 +6866,14 @@ function storedRequest(request, responseId) {
   return structuredClone(request);
 }
 
-function localResponseOrigins({request, responseId, toolHistory, mcpApprovalRequests, promptVersion, retrievalInclude}) {
+function localResponseCalls({request, responseId, toolHistory, mcpApprovalRequests, promptVersion, retrievalInclude}) {
   // requestContext checks effective options for registered prompts.
   if (promptVersion == null) scoreOptions(request, responseId);
   answerFormat(request, responseId);
   reviewPolicy(request, responseId);
   const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   calls.catalog.approvals.checkLocal(responseId);
-  return calls.catalog.origins;
+  return calls;
 }
 
 function recoveredResource(resource, checks) {
@@ -6873,11 +6888,10 @@ function recoveredResource(resource, checks) {
   }
   checkRecoveryBinding(resource, original, responseId, undefined, legacyQueue);
   const pending = resource.status === 'queued' || resource.status === 'in_progress';
+  let context;
   if (pending || promptVersion != null) {
-    // A lookup without a known ID must validate the prompt before disclosing it.
-    const context = requestContext(original, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
-    if (pending) checkContext(resource, responseId, context);
-    else {
+    context = requestContext(original, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
+    if (!pending) {
       matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
       checkPromptTop(resource, context.promptScores, responseId);
     }
@@ -6885,10 +6899,14 @@ function recoveredResource(resource, checks) {
   if (pending) {
     checkProgress('response.created', resource, responseId, null, false, null);
     // Do not expose an ID first seen in a lookup until the ledger agrees.
-    const origins = localResponseOrigins(checks);
-    if (origins?.has(id)) {
+    const calls = localResponseCalls(checks);
+    if (calls.catalog.origins?.has(id)) {
       throw new ResponseStreamProtocolError('Pending response reuses an earlier response ID', responseId);
     }
+    checkContext(resource, responseId, context, false, calls.catalog.priorOwners);
+    calls.catalog.checkResultSources(resource, responseId, calls.projection);
+    calls.restrictPrompt(resource, context.toolPolicy, responseId);
+    calls.verify(resource, responseId, true);
     throw new ResponsePending(id, resource.status);
   }
   return resource;
@@ -9170,7 +9188,7 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
   checks.retrievalInclude = cancellationInclude;
-  localResponseOrigins(checks);
+  localResponseCalls(checks);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.

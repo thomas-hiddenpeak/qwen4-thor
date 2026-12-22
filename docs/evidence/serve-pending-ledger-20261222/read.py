@@ -61,7 +61,7 @@ async def run(sync):
                 outcome = [str(exc),exc.response_id]
             else:
                 data = result if isinstance(result,dict) else vars(result)
-                assert data['status']=='completed'
+                assert data['status'] in ('completed','cancelled')
                 outcome = [data['status'],data['id']]
             assert original==row
             results[name] = [calls,outcome]

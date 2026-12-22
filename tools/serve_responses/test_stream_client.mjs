@@ -1813,6 +1813,27 @@ test('pending recovery checks frozen history before handing out a polling ID', a
   }
 });
 
+test('pending work binds published approvals without closing open items', async () => {
+  const decision = {type:'mcp_approval_response', approval_request_id:'ask', approve:true};
+  const proposal = {type:'mcp_approval_request', id:'ask', name:'read', server_label:'project', arguments:'{}'};
+  const body = {input:[decision], previous_response_id:'resp_prior', background:true};
+  const call = {...proposal, type:'mcp_call', id:'call', approval_request_id:'ask', status:'calling',
+    output:null, error:null};
+  const snap = {object:'response', id:'resp_found', previous_response_id:'resp_prior',
+    status:'in_progress', store:true, background:true, metadata:{}};
+  for (const [item, valid] of [[call, true], [{...call, name:'other'}, false],
+    [{...call, status:'in_progress', arguments:'{'}, true],
+    [{...call, status:'in_progress', arguments:'['}, false],
+    [{type:'code_interpreter_call', id:'ci', status:'interpreting'}, true]]) {
+    let sent = 0;
+    const client = {responses:{create:async () => { sent++; return {...snap, output:[item]}; }}};
+    await assert.rejects(recoverStoredResponse(client, body, {...lookup, mcpApprovalRequests:[proposal]}),
+      e => valid ? e instanceof ResponsePending && e.response_id === 'resp_found' :
+        e instanceof ResponseStreamProtocolError && e.response_id == null);
+    assert.equal(sent, 1);
+  }
+});
+
 test('invalid JSON lookups cannot supply a new ID', async () => {
   const body = {input:'Q', previous_response_id:'resp_prior'};
   const reply = {object:'response', id:'resp_found', previous_response_id:'wrong', status:'completed',

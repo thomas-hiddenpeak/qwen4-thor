@@ -1106,7 +1106,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                     if key in results:
                         raise ResponseStreamProtocolError('Duplicate client result', response_id)
                     results.add(key)
-            if check_items and _awaits_client(item):
+            visible = history is not None and _field(resource, 'status') in ('queued', 'in_progress')
+            if (check_items or visible) and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
                 if kind == 'computer_call' and (not _client_key(kind, call) or not _application_id(_field(item, 'id'))):
                     raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
@@ -4738,6 +4739,13 @@ class _McpApprovals:
                     or (prior[2] is not None and not (isinstance(prior[2], str) and
                         (prior[2].startswith(text) if partial else prior[2] == text)))):
                 raise ResponseStreamProtocolError('MCP approval conflicts with prior proposal', rid)
+        # A local checkpoint may be the only surviving evidence of a
+        # target. Two incomplete argument strings must share a prefix.
+        for label, name, part, _ in self.fragments.get(key, ()):
+            if (label not in (None, identity[0]) or name not in (None, identity[1])
+                    or part is not None and not (isinstance(part, str) and
+                        (text.startswith(part) or partial and part.startswith(text)))):
+                raise ResponseStreamProtocolError('MCP call differs from earlier fragment', rid)
         if key in self.history:
             choice = self.history[key]
             if choice is None or self.decisions.get(key, choice) is not choice:
@@ -6192,6 +6200,7 @@ class _Calls:
         output = _field(resource, 'output')
         state = _field(resource, 'status')
         interrupted = state != 'completed'
+        running = state in ('queued', 'in_progress')
         if interrupted:
             self._interrupted(output, response_id, state, stored=stored)
             if not isinstance(output, list):
@@ -6338,6 +6347,10 @@ class _Calls:
                         if key in call_ids or key in self.catalog.prior_owners[0] or interrupted_ids[key] != 1:
                             raise ResponseStreamProtocolError('Duplicate interrupted program child', response_id)
                         call_ids.add(key)
+            # Stored progress can already publish a program child or an
+            # approval execution. Other hosted work can still be open.
+            if running and kind not in (*_MCP_TYPES, *_PROGRAM_TYPES, *_SEARCH_TYPES):
+                continue
             if interrupted and kind not in _SEARCH_TYPES:
                 if (state == 'incomplete' and kind in _CALL_TYPES
                         and _field(item, 'status') == 'in_progress'):
@@ -6486,6 +6499,8 @@ class _Calls:
         if receipts and any(_field(t, 'type') == 'mcp_approval_request' and _field(t, 'id') in receipts
                             for t in output):
             raise ResponseStreamProtocolError('MCP proposal already has a receipt', response_id)
+        if running:
+            return  # No terminal pairs, dispatch or final usage to assert yet.
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
         if self.capture_programs is not None:
             self.capture_programs.update((key, programs[key]) for key in declared)
@@ -7231,6 +7246,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         _check_container_owners(resource, response_id, calls.catalog.shells.calls if calls else {})
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
+        calls.catalog.approvals.check_local(response_id)
         _check_file_citations(resource, response_id)
         _check_web_citations(resource, response_id, calls.catalog)
     _check_text_states(resource, response_id)
@@ -8159,7 +8175,8 @@ def _recovery_event(event, original, response_id, records=None, legacy_queue=Non
     return event
 
 
-def _local_response_origins(original, response_id, tool_history, approvals, prompt_version):
+def _local_response_calls(original, response_id, tool_history, approvals, prompt_version,
+                          retrieval_include=None):
     """Validate the terminal reader's local inputs even without a terminal."""
     # _request_context checks the effective options for registered prompts.
     if prompt_version is None:
@@ -8167,19 +8184,21 @@ def _local_response_origins(original, response_id, tool_history, approvals, prom
     _answer_format(original, response_id)
     _review_policy(original, response_id)
     calls = _calls_for(original, response_id=response_id, tool_history=tool_history,
-                       mcp_approval_requests=approvals)
+                       mcp_approval_requests=approvals,
+                       projection=frozenset(retrieval_include) if retrieval_include is not None else None)
     calls.catalog.approvals.check_local(response_id)
-    return calls.catalog.origins
+    return calls
 
 
 def _checked_recovery(resource, checks):
     return _recovered(resource, checks['request'], checks['response_id'], checks['legacy_queue'],
                       tool_history=checks['tool_history'], approvals=checks['mcp_approval_requests'],
+                      retrieval_include=checks.get('retrieval_include'),
                       prompt_version=checks['prompt_version'])
 
 
 def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_version=None,
-               tool_history=None, approvals=None):
+               tool_history=None, approvals=None, retrieval_include=None):
     """Shared by the SDK helpers and the project receipt bridge."""
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
@@ -8195,9 +8214,7 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
         # the prompt, its effective budget and the original operation match.
         context = _request_context(original, response_id, legacy_queue=legacy_queue,
                                    prompt_version=prompt_version)
-        if pending:
-            _check_context(resource, response_id, context)
-        else:
+        if not pending:
             _match_prompt(context['prompt'], _prompt_signature(_field(resource, 'prompt'), response_id,
                                                                resolved=True), response_id)
             _check_prompt_top(resource, context['prompt_scores'], response_id)
@@ -8205,9 +8222,14 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
         _check_progress('response.created', resource, response_id, None, False, None)
         # A replay-only lookup can be our first sight of the ID. Keep all
         # errors bound to the caller's known ID until the ledger agrees.
-        origins = _local_response_origins(original, response_id, tool_history, approvals, prompt_version)
-        if rid in origins:
+        calls = _local_response_calls(original, response_id, tool_history, approvals, prompt_version,
+                                      retrieval_include)
+        if rid in calls.catalog.origins:
             raise ResponseStreamProtocolError('Pending response reuses an earlier response ID', response_id)
+        _check_context(resource, response_id, context, history=calls.catalog.prior_owners)
+        calls.catalog.check_result_sources(resource, response_id, calls.projection)
+        calls.restrict_prompt(resource, context['tool_policy'], response_id)
+        calls.verify(resource, response_id, stored=True)
         raise ResponsePending(rid, _field(resource, 'status'))
     return resource
 
@@ -10295,8 +10317,8 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])
-    _local_response_origins(original, response_id, checks['tool_history'],
-                            checks['mcp_approval_requests'], checks['prompt_version'])
+    _local_response_calls(original, response_id, checks['tool_history'],
+                          checks['mcp_approval_requests'], checks['prompt_version'])
     return options, checks
 
 

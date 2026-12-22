@@ -281,6 +281,8 @@ For [cancelled stream recovery](../../docs/evidence/serve-cancelled-stream-bindi
 
 For [JSON recovery](../../docs/SDK_METHOD_COMPATIBILITY.md#按创建键或-id-查回),
 pass the original tool history, dispatch records and MCP approvals when available.
+A running snapshot can already contain a published program child or MCP call.
+The reader checks them against local records and accepts matching partial arguments.
 Poll the ID in `ResponsePending` with the original tenant and selectors.
 A rejected keyed JSON reply cannot establish a new response ID.
 Check stream cursors separately for reuse of a previous or dispatch ID.

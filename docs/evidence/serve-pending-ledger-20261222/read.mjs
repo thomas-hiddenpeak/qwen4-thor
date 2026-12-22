@@ -41,7 +41,7 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
     const result = lookup ?
       await reader.recoverStoredResponse(sdk,body,{...params,key:'saved',capabilities}) :
       await reader.retrieveStoredResponse(sdk,body,{...params,responseId:id});
-    assert.equal(result.status,'completed');
+    assert.ok(['completed','cancelled'].includes(result.status));
     outcome = [result.status,result.id];
   } catch (e) {
     if (e instanceof reader.ResponsePending) outcome = [e.status,e.response_id];

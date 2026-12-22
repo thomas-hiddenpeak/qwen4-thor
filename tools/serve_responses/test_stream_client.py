@@ -1529,6 +1529,33 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                             send.assert_called_once()
                             sdk.cancel.assert_not_called()
 
+    async def test_pending_work_binds_published_approvals_without_closing_open_items(self):
+        from unittest.mock import Mock, AsyncMock
+        decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
+        proposal = dict(type='mcp_approval_request', id='ask', name='read', server_label='project', arguments='{}')
+        body = dict(input=[decision], previous_response_id='resp_prior', background=True)
+        call = dict(proposal, type='mcp_call', id='call', approval_request_id='ask', status='calling',
+                    output=None, error=None)
+        snap = dict(object='response', id='resp_found', previous_response_id='resp_prior',
+                    status='in_progress', store=True, background=True, metadata={})
+        for item, valid in ((call, True), (dict(call, name='other'), False),
+                            (dict(call, status='in_progress', arguments='{'), True),
+                            (dict(call, status='in_progress', arguments='['), False),
+                            (dict(type='code_interpreter_call', id='ci', status='interpreting'), True)):
+            for sync in (True, False):
+                client = Mock()
+                send = (Mock if sync else AsyncMock)(return_value=dict(snap, output=[item]))
+                client.with_options.return_value.responses.create = send
+                opts = dict(key='saved', capabilities=dict(responses=dict(creation_receipt=self.receipt)),
+                            mcp_approval_requests=[proposal])
+                with self.assertRaises(ResponsePending if valid else ResponseStreamProtocolError) as error:
+                    if sync:
+                        recover_stored_response(client, body, **opts)
+                    else:
+                        await recover_stored_response_async(client, body, **opts)
+                self.assertEqual(error.exception.response_id, 'resp_found' if valid else None)
+                send.assert_called_once()
+
     async def test_invalid_json_lookup_cannot_supply_a_new_id(self):
         from unittest.mock import Mock, AsyncMock
         body = dict(input='Q', previous_response_id='resp_prior')

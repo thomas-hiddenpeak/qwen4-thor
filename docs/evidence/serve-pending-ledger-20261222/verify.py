@@ -26,10 +26,24 @@ def packages():
 
 
 TAGS = ('python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0')
-PENDING = ('complete','opaque','no-history','reference','mcp-same','mcp-partial')
+VISIBLE = ('live-program','live-result','live-mcp','live-part','live-denied','live-echo',
+           'live-history','live-history-cut','cancel-agree')
+MCP = 'MCP approval target or arguments changed'
+FRAGMENT = 'MCP call differs from earlier fragment'
+PENDING = (*VISIBLE,'complete','opaque','no-history','reference','mcp-same','mcp-partial')
 DISPATCH = 'Invalid or mismatched original program dispatch'
 PARENT = 'Stored response reuses its previous response ID'
 CONFLICT = {
+    'live-parent':'Unexpected or ended program',
+    'live-schema':'Function arguments differ from declaration',
+    'live-altered':'Changed historical tool result',
+    'live-prior-id':'Client call ID already in history',
+    'live-name':MCP, 'live-server':MCP, 'live-args':MCP, 'live-cut':MCP,
+    'live-unknown':'MCP approval conflicts with request',
+    'live-reused':'Duplicate MCP approval receipt',
+    'live-calling':'Invalid MCP receipt', 'live-wrong-echo':'Changed MCP approval echo',
+    'live-history-args':FRAGMENT, 'live-history-name':FRAGMENT,
+    'cancel-mismatch':'Conflicting local MCP approval records',
     **{name:'Invalid or mismatched local tool history' for name in ('wrong-history','missing-reference')},
     'dispatch-id':DISPATCH, 'dispatch-duplicate':DISPATCH,
     'replaced-result':'Tool result differs from declaration',
@@ -43,8 +57,8 @@ def check(side):
     data = read(HERE/(side+'.json.gz'))
     assert set(data)==set(TAGS)
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==168
-    assert sha256(json.dumps(plan).encode()).hexdigest()=='7d87a5de16a575c7227c0733afc60b4abffe2f203213f174e4c3c6a170aa0f05'
+    assert len(plan)==264
+    assert sha256(json.dumps(plan).encode()).hexdigest()=='9d2857ef9a13c3dcef08cecc57f2ca46f3a9560e94ba6e337cde4c6b5ae19bb5'
     totals = Counter()
     old = side=='old'
     for tag in TAGS:
@@ -58,6 +72,8 @@ def check(side):
                 lookup = method=='key'
                 assert lookup==row['lookup'] and row['beta']==(route=='beta')
                 assert state==row['stored']['status']
+                if rule.startswith('live-'):
+                    assert row['stored']['output'] and state=='in_progress'
                 conflict = dict(CONFLICT)
                 conflict['schema-reference'] = ('Invalid response schema root' if tag.startswith('node-')
                                                  else 'Invalid local response schema reference')
@@ -81,11 +97,13 @@ def check(side):
                 totals['POST' if lookup else 'GET'] += 1
                 totals['error' if result!=state else state] += 1
                 totals['withheld'] += int(not trusted)
-    assert totals['POST']==totals['GET']==840
-    assert totals['queued']==totals['in_progress']==(720 if old else 240)
+    assert totals['POST']==totals['GET']==1320
+    assert totals['queued']==(720 if old else 240)
+    assert totals['in_progress']==(1600 if old else 560)
+    assert totals['cancelled']==(80 if old else 40)
     assert totals['completed']==(80 if old else 40)
-    assert totals['error']==(160 if old else 1160)
-    assert totals['withheld']==(40 if old else 580)
+    assert totals['error']==(160 if old else 1760)
+    assert totals['withheld']==(40 if old else 880)
     print(side,totals)
 
 
