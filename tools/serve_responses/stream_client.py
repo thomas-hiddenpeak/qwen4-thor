@@ -1137,8 +1137,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
                     # An MCP proposal's ID is also its item ID. Even an
                     # unresolved input reference exposes that identifier.
-                    if kind == 'computer_call' and _field(item, 'id') in prior_ids:
-                        raise ResponseStreamProtocolError('Computer item ID already in history', response_id)
+                    if kind in (*_CALL_TYPES, 'computer_call') and _field(item, 'id') in prior_ids:
+                        raise ResponseStreamProtocolError('Client item ID already in history', response_id)
                     if call in owners or kind == 'mcp_approval_request' and call in prior_ids:
                         raise ResponseStreamProtocolError('Client call ID already in history', response_id)
                     if kind == 'local_shell_call':
@@ -5270,7 +5270,7 @@ class _SearchHistory:
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
-    def __init__(self, request, response_id, mcp_approval_requests, tool_history):
+    def __init__(self, request, response_id, mcp_approval_requests, tool_history, registered=()):
         inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners, self.result_sources, self.local_targets = _historical_owners(inputs)
         tools = request.get('tools')
@@ -5364,7 +5364,7 @@ class _Catalog:
         self.program_history_complete = self.closed or inherited
         self.pending_programs = set()
         if isinstance(inputs, (list, tuple)):
-            self._history(inputs, response_id, request.get('input'))
+            self._history(inputs, response_id, request.get('input'), registered)
             # Input-only projections can supply isolated result IDs for
             # collision checks without claiming the full dispatch history.
             complete = self.closed and (self.prior_programs or request.get('model') is not None)
@@ -5683,13 +5683,21 @@ class _Catalog:
         self.result_slots.update(keys)
         self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
-    def _history(self, items, rid, submitted):
+    def _history(self, items, rid, submitted, registered):
         searches = _SearchHistory(rid, self.closed)
+        outputs = {row['call_id']: row['output'] for row in registered if row.get('type') == 'function_call_output'}
         direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
         reserved = []
         for index, item in enumerate(items):
             kind = _field(item, 'type')
             self.approvals.observe(item, rid)
+            # Bind historical output at invocation time, before any later
+            # replacement. Historical argument text is never re-executed.
+            if kind == 'function_call' and outputs and _field(item, 'call_id') in outputs:
+                slot = (_field(item, 'name'), _field(item, 'namespace'))
+                binding = self.schemas.get(slot) if slot in self.result_slots else None
+                if binding is not None:
+                    _check_function_result(outputs[item['call_id']], binding.output, rid)
             if kind == 'computer_call' and isinstance(key := _field(item, 'call_id'), str):
                 self.pending_checks[key] = _computer_checks(_receipt_field(item, 'pending_safety_checks'))
             if kind in _HISTORY_RESULTS and not _managed_prefix(item):
@@ -5875,7 +5883,7 @@ def _check_prompt_searches(prefix, rid):
     """A reusable definition must pair its own searches before expansion."""
     searches = _SearchHistory(rid, True)
     for row in prefix:
-        kind = row['type']
+        kind = row.get('type')
         if kind not in _SEARCH_TYPES:
             continue
         # Stored rows have generated IDs and defaults. Only status and the
@@ -5892,6 +5900,131 @@ def _check_prompt_searches(prefix, rid):
             raise ResponseStreamProtocolError('Invalid registered tool search history', rid)
         searches.observe(view)
     searches.finish()
+
+
+_REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
+
+
+def _registered_calls(rows, request, history, rid):
+    """Resolve settled direct calls in a private copy. Never dispatch history."""
+    if not rows:
+        return rows
+    invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
+    prior = _field(_field(history, 'inherited'), 'items')
+    if prior is None:
+        prior = []
+    if not isinstance(prior, (tuple, list)):
+        raise invalid
+    seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
+    ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
+    # ResponsesInput keeps synchronous calls pending across the history
+    # boundary. Only output rows in the original history may settle them.
+    waiting = set()
+    returning = steering = False
+    for item in prior:
+        kind, key = _field(item, 'type'), _field(item, 'call_id')
+        if kind in _REGISTERED_CALLS and _field(_field(item, 'caller'), 'type') != 'program':
+            if not _short_text(key, 256):
+                raise invalid
+            if kind in _CALL_TYPES:
+                if _call_async(item, rid) is not True:
+                    waiting.add(key)
+            else:
+                waiting.discard(key)
+                returning = bool(waiting)
+        elif kind == 'message' and _field(item, 'role') == 'user':
+            steering = bool(waiting)
+        if not waiting:
+            steering = False
+    pending, projected, calls, inferred = {}, [], [], set()
+    searches = 0
+    for row in rows:
+        kind = _field(row, 'type')
+        item_id = _field(row, 'id')
+        if item_id is not None:
+            if not _application_id(item_id) or item_id in ids:
+                raise invalid
+            ids.add(item_id)
+        call = kind in _CALL_TYPES
+        if (waiting or searches) and kind in ('message', None):
+            parts = row.get('content')
+            if row.get('role') == 'user' and 'agent' not in row:
+                steering = True
+            elif not (row.get('role') == 'assistant' and not steering and not returning
+                      and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
+                      and isinstance(parts, list) and parts
+                      and all(_field(p, 'type') == 'output_text' for p in parts)):
+                raise invalid
+        if kind == 'additional_tools' or call or kind == 'tool_search_call':
+            if (waiting or searches) and (kind == 'additional_tools' or returning or steering):
+                raise invalid
+            returning = steering = False
+        if kind == 'tool_search_call' and (row.get('status') or 'completed') == 'completed':
+            searches += 1
+            if row.get('execution', 'client') == 'client':
+                key = row.get('call_id')
+                if not _short_text(key, 256) or key in seen:
+                    raise invalid
+                seen.add(key)
+        if kind == 'tool_search_output' and row.get('status') != 'in_progress':
+            searches -= 1
+            returning = bool(waiting or searches)
+        if kind not in _REGISTERED_CALLS:
+            projected.append(row)
+            continue
+        if (not isinstance(row, dict) or not _stored_tool_json(row) or 'created_by' in row
+                or row.get('caller') not in (None, {'type': 'direct'})
+                or (kind != 'function_call_output' and 'id' in row and item_id is None)):
+            raise invalid
+        view = dict(row, id=item_id or 'shape_only')
+        if kind.startswith('custom_'):
+            if 'status' in row:
+                raise invalid
+        elif kind == 'function_call_output' and row.get('status') is None:
+            view['status'] = 'completed'
+        elif view.setdefault('status', 'completed') != 'completed':
+            raise invalid
+        key = row.get('call_id')
+        if kind == 'function_call_output':
+            for field in ('name', 'namespace'):
+                if view.get(field) is None:
+                    view.pop(field, None)
+            if key is None:
+                # First identify an independent local pair. Check it against
+                # every inherited rival at the original position below.
+                matches = [k for k, t in pending.items() if t['type'] == 'function_call'
+                           and all(f not in view or view[f] == t.get(f, '') for f in ('name', 'namespace'))]
+                if item_id is not None or len(matches) != 1:
+                    raise invalid
+                key = view['call_id'] = matches[0]
+                row = dict(row, call_id=key)
+                inferred.add(len(calls))
+        if not _short_text(key, 256) or not _write_reference(view, ()):
+            raise invalid
+        if call:
+            if (key in seen or not _tool_name(row['name']) or
+                    'namespace' in row and not _tool_name(row['namespace'])):
+                raise invalid
+            seen.add(key)
+            pending[key] = row
+            if not row.get('async'):
+                waiting.add(key)
+        else:
+            target = pending.pop(key, None)
+            if (not target or target['type'] + '_output' != kind or
+                    any(f in view and view[f] != target.get(f, '') for f in ('name', 'namespace'))):
+                raise invalid
+            waiting.discard(key)
+            returning = True
+        projected.append(row)
+        calls.append(view)
+    if pending:
+        raise invalid
+    if inferred:
+        posted = dict(request)
+        posted.pop('prompt', None)
+        _check_pending_targets(prior, posted, history, calls, inferred, {}, rid)
+    return projected
 
 
 def _prompt_catalog(version, rid):
@@ -5924,13 +6057,16 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _field(row, 'type') in _SEARCH_TYPES:
+        if _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS):
             prefix.append(row)
         elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
                 raise ResponseStreamProtocolError('Invalid registered declaration', rid)
             prefix.append(row)
-        elif _field(row, 'type') != 'message' and not (_field(row, 'type') is None and _field(row, 'role')):
+        elif _field(row, 'type') == 'message' or (_field(row, 'type') is None and _field(row, 'role')):
+            # Keep message order in the cursor and in the pending-call check.
+            prefix.append(row)
+        else:
             # A reference or another opaque source can also change this catalog.
             return None
     _check_prompt_searches(prefix, rid)
@@ -5947,8 +6083,10 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
                projection=None, prompt_version=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     registered = _prompt_catalog(prompt_version, response_id)
+    prefix = ()
     if registered is not None:
         defaults, prefix = registered
+        prefix = _registered_calls(prefix, request, tool_history, response_id)
         request = {**defaults, **request}
         # Partial records can constrain choice without proving a full catalog.
         if 'tools' in defaults:
@@ -5966,7 +6104,7 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     # Make the empty input local to the catalog. The original request and
     # its checkpoint signature must distinguish omission from an empty list.
     source = dict(request, input=[]) if 'input' not in request and _fresh_input(request) else request
-    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history)
+    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, prefix)
     plain = plain and not catalog.approvals.decisions
     permits, named, required = _call_selection(catalog, choice)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,

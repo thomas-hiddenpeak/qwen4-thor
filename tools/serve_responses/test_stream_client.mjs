@@ -9231,6 +9231,62 @@ test('only paired completed template searches supply a client tool', () => {
   }
 });
 
+test('registered results reserve both identifiers', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'custom_tool_call',name:'old',input:'{{ literal }}',id:'past',call_id:'settled'};
+  const result = {type:'custom_tool_call_output',call_id:'settled',output:'done'};
+  const settings = {input:[call,result],tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  for (const key of ['id','call_id']) {
+    const output = [{...reply.output[0],[key]:call[key]}];
+    assert.throws(() => responseClientCalls({...reply,output},{request,promptVersion}),ResponseStreamProtocolError);
+  }
+  assert.equal(Object.hasOwn(result,'status'),false);
+});
+
+test('registered search and client calls share identifiers', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const search = [{type:'tool_search_call',call_id:'settled',arguments:{}},
+    {type:'tool_search_output',call_id:'settled',tools:[]}];
+  for (const payload of [{type:'function_call',arguments:'{}'},{type:'custom_tool_call',input:'literal'}]) {
+    const call = {...payload,name:'old',call_id:'settled'};
+    const result = {type:call.type+'_output',call_id:'settled',output:'done'};
+    for (const items of [[call,result,...search],[...search,call,result],
+      [call,{role:'developer',content:'more'},result]]) {
+      settings.input = items;
+      assert.throws(() => responseClientCalls(reply,{request,promptVersion}),ResponseStreamProtocolError);
+    }
+    const server = search.map(row => ({...row,call_id:null,execution:'server'}));
+    settings.input = [...server,call,{role:'user',content:'wait'},result];
+    assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  }
+});
+
+test('changed registered result target stops before resume', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'function_call',name:'old',call_id:'stored',arguments:'rejected text'};
+  const result = {type:'function_call_output',name:'old',output:'rejected'};
+  const settings = {input:[call,result],tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}),/before a terminal/);
+  for (const change of [{call_id:'stored'},{output:'other'}]) {
+    const changed = structuredClone(promptVersion);
+    Object.assign(changed.definition.request.input[1],change);
+    const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+    await assert.rejects(resumeStoredResponse(client,request,{cursor,promptVersion:changed}),/changed/);
+    assert.equal(cursor.sequence_number,2);
+  }
+  assert.equal(Object.hasOwn(result,'call_id'),false);
+  assert.equal(await readResponseTerminal(frames.slice(3),{cursor,request,promptVersion}),reply);
+});
+
 test('changed registered search query stops before resume', async () => {
   const frames = promptFrames(), saved = frames.at(-1).response;
   const request = {prompt:{id:saved.prompt.id},stream:true,background:true};

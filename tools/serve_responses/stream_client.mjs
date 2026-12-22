@@ -649,8 +649,8 @@ function checkContext(resource, id, context, snapshot = false, history) {
         }
         if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
         // An MCP approval ID is also the item ID, even for an unresolved reference.
-        if (item.type === 'computer_call' && history?.priorIds.has(item.id)) {
-          throw new ResponseStreamProtocolError('Computer item ID already in history',id);
+        if ((callTypes.includes(item.type) || item.type === 'computer_call') && history?.priorIds.has(item.id)) {
+          throw new ResponseStreamProtocolError('Client item ID already in history',id);
         }
         if (history?.owners.has(key) || (item.type === 'mcp_approval_request' && history?.priorIds.has(key))) {
           throw new ResponseStreamProtocolError('Client call ID already in history', id);
@@ -4356,7 +4356,7 @@ class SearchHistory {
 }
 
 class Catalog {
-  constructor(request, id, mcpApprovalRequests, toolHistory) {
+  constructor(request, id, mcpApprovalRequests, toolHistory, registered = []) {
     const input = toolInputs(request, toolHistory, id);
     this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
@@ -4435,7 +4435,7 @@ class Catalog {
     this.programHistoryComplete = this.closed || inherited;
     this.pendingPrograms = new Set();
     if (Array.isArray(input)) {
-      this.history(input, id, request.input);
+      this.history(input, id, request.input, registered);
       // Input-only projections may carry isolated result IDs for collision checks.
       const complete = this.closed && (this.priorPrograms.size || request.model != null);
       if (this.knownPrefix && (inherited || complete)) {
@@ -4739,11 +4739,19 @@ class Catalog {
       if (schemas.has(key)) this.schemas.set(key, schemas.get(key));
     }
   }
-  history(input, id, submitted) {
+  history(input, id, submitted, registered) {
     const searches = new SearchHistory(id, this.closed);
+    const outputs = new Map(registered.filter(t => t.type === 'function_call_output').map(t => [t.call_id,t.output]));
     const direct = new Set(Array.isArray(submitted) ? submitted : []), reserved = [];
     for (const [index, item] of input.entries()) {
       this.approvals.observe(item, id);
+      // Apply the invocation-time schema. A later replacement can change
+      // new calls only. Do not try to execute historical arguments.
+      if (item?.type === 'function_call' && outputs.has(item.call_id)) {
+        const key = slot(item);
+        const binding = this.resultSlots.has(key) ? this.schemas.get(key) : null;
+        if (binding) checkFunctionResult(outputs.get(item.call_id),binding.output,id);
+      }
       if (historyResults.includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
         // Only a retrieved prefix may already have hidden a URL.
@@ -4943,6 +4951,121 @@ function checkPromptSearches(prefix, id) {
   searches.finish();
 }
 
+const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
+
+// Internal shared projection for the single reader and the follow-up page
+// reader. The pinned definition and the original write are never modified.
+export function resolveRegisteredCalls(rows, request, history, id) {
+  if (!rows.length) return rows;
+  const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
+  const prior = history?.inherited?.items ?? [];
+  if (!Array.isArray(prior)) invalid();
+  const seen = new Set(prior.map(row => row?.call_id));
+  const ids = new Set(prior.map(row => row?.id));
+  // A developer declaration or message flushes a synchronous batch,
+  // including calls that were pending when the parent turn ended.
+  const waiting = new Set();
+  let returning = false, steering = false, searches = 0;
+  for (const item of prior) {
+    if (registeredCalls.includes(item?.type) && item.caller?.type !== 'program') {
+      if (!shortText(item.call_id,256)) invalid();
+      if (callTypes.includes(item.type)) {
+        if (item.async !== true) waiting.add(item.call_id);
+      } else {
+        waiting.delete(item.call_id);
+        returning = waiting.size > 0;
+      }
+    } else if (item?.type === 'message' && item.role === 'user') {
+      steering = waiting.size > 0;
+    }
+    if (!waiting.size) steering = false;
+  }
+  const pending = new Map(), projected = [], calls = [], inferred = [];
+  for (let row of rows) {
+    const kind = row?.type;
+    if (row?.id != null) {
+      if (!applicationId(row.id) || ids.has(row.id)) invalid();
+      ids.add(row.id);
+    }
+    const call = callTypes.includes(kind);
+    if ((waiting.size || searches) && (kind === 'message' || kind == null)) {
+      if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
+      else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
+          (row.status ?? 'completed') === 'completed' && Array.isArray(row.content) &&
+          row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
+    }
+    if (kind === 'additional_tools' || call || kind === 'tool_search_call') {
+      if ((waiting.size || searches) && (kind === 'additional_tools' || returning || steering)) invalid();
+      returning = steering = false;
+    }
+    if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
+      ++searches;
+      if ((row.execution ?? 'client') === 'client') {
+        if (!shortText(row.call_id,256) || seen.has(row.call_id)) invalid();
+        seen.add(row.call_id);
+      }
+    }
+    if (kind === 'tool_search_output' && row.status !== 'in_progress') {
+      --searches;
+      returning = !!(waiting.size || searches);
+    }
+    if (!registeredCalls.includes(kind)) {
+      projected.push(row);
+      continue;
+    }
+    if (!object(row) || !storedToolJson(row) || Object.hasOwn(row,'created_by') ||
+        (row.caller != null && !isDeepStrictEqual(row.caller,{type:'direct'})) ||
+        (kind !== 'function_call_output' && Object.hasOwn(row,'id') && row.id == null)) invalid();
+    const view = {...row,id:row.id ?? 'shape_only'};
+    if (kind.startsWith('custom_')) {
+      if (Object.hasOwn(row,'status')) invalid();
+    } else if (kind === 'function_call_output' && row.status == null) {
+      view.status = 'completed';
+    } else {
+      if (Object.hasOwn(row,'status') && row.status !== 'completed') invalid();
+      view.status = 'completed';
+    }
+    let key = row.call_id;
+    if (kind === 'function_call_output') {
+      for (const field of ['name','namespace']) if (view[field] == null) delete view[field];
+      if (key == null) {
+        // Match locally, then include inherited rivals at the original slot.
+        const matches = [...pending.values()].filter(t => t.type === 'function_call' &&
+          ['name','namespace'].every(f => view[f] == null || view[f] === (t[f] ?? '')));
+        if (row.id != null || matches.length !== 1) invalid();
+        key = view.call_id = matches[0].call_id;
+        row = {...row,call_id:key};
+        inferred.push(calls.length);
+      }
+    }
+    if (!shortText(key,256) || !writeReference(view,new Set())) invalid();
+    if (call) {
+      if (seen.has(key) || !toolName(row.name) ||
+          (Object.hasOwn(row,'namespace') && !toolName(row.namespace))) invalid();
+      seen.add(key);
+      pending.set(key,row);
+      if (!row.async) waiting.add(key);
+    } else {
+      const target = pending.get(key);
+      if (!target || target.type + '_output' !== kind ||
+          ['name','namespace'].some(f => Object.hasOwn(view,f) && view[f] !== (target[f] ?? ''))) invalid();
+      pending.delete(key);
+      waiting.delete(key);
+      returning = true;
+    }
+    projected.push(row);
+    calls.push(view);
+  }
+  if (pending.size) invalid();
+  if (inferred.length) {
+    const posted = {...request};
+    delete posted.prompt;
+    checkPendingTargets(prior,posted,history,calls,inferred,new Map(),id);
+  }
+  return projected;
+}
+
+
 function promptCatalog(version, id) {
   if (version == null) return null;
   const settings = version.definition?.request;
@@ -4971,14 +5094,17 @@ function promptCatalog(version, id) {
   }
   const prefix = [];
   for (const row of rows) {
-    if (searchTypes.includes(row?.type)) {
+    if (searchTypes.includes(row?.type) || registeredCalls.includes(row?.type)) {
       prefix.push(row);
     } else if (row?.type === 'additional_tools') {
       if (row.role !== 'developer' || !Array.isArray(row.tools)) {
         throw new ResponseStreamProtocolError('Invalid registered declaration', id);
       }
       prefix.push(row);
-    } else if (row?.type !== 'message' && !(row?.type == null && row?.role)) {
+    } else if (row?.type === 'message' || (row?.type == null && row?.role)) {
+      // Message order affects both the pending batch and cursor identity.
+      prefix.push(row);
+    } else {
       // A reference or another opaque source can also change this catalog.
       return null;
     }
@@ -4996,8 +5122,9 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   const projection = request == null ? null :
     new Set(retrievalInclude ?? request.include ?? []);
   const registered = promptCatalog(promptVersion,id);
+  let prefix = [];
   if (registered) {
-    const [,prefix] = registered;
+    prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id);
     request = withRegisteredDefaults(request, registered);
     // Partial records can constrain choice without proving a full catalog.
     if (Object.hasOwn(registered[0],'tools')) delete request.prompt;
@@ -5012,7 +5139,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   // The local catalog needs an empty input. Never rewrite the original
   // submission or its checkpoint signature.
   const source = request?.input === undefined && freshInput(request) ? {...request, input:[]} : request;
-  const catalog = new Catalog(source ?? {}, id, mcpApprovalRequests, toolHistory);
+  const catalog = new Catalog(source ?? {}, id, mcpApprovalRequests, toolHistory, prefix);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   const { permits, named, required } = callSelection(catalog, choice);

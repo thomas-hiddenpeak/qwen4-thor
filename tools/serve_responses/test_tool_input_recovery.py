@@ -90,6 +90,11 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         defaults = dict(input=[dict(role='developer', content=[part])])
         opts['followup_prompt_version'] = dict(id='p', object='prompt.version', version='2',
                 definition=dict(variables=dict(x='input_text'), request=defaults))
+        # A developer message may precede an asynchronous result only.
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+        opts['request']['tools'][0]['async'] = True
+        self.parent['output'][0]['async'] = self.before[1]['async'] = True
         bindings = helper.tool_followup_bindings(*self.args[1:], **opts)
         self.assertEqual(bindings['prompt_version'], opts['followup_prompt_version'])
         bindings['prompt_version']['definition']['request'].clear()
@@ -273,6 +278,37 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 await helper.recover_tool_followup_async(*self.args, **opts)
             get.assert_not_called()
+
+    async def test_repeated_page_fields_are_protocol_errors(self):
+        raw = b'{"object":"list","data":[{"id":"first","id":"second"}]}'
+        wire = SimpleNamespace(headers={'content-type': 'application/json'}, status_code=200, content=raw)
+        result = SimpleNamespace(http_response=wire)
+        for suffix in ('', '_async'):
+            with patch.object(helper.responses, 'retrieve_stored_response' + suffix, return_value=self.reply), \
+                    patch.object(helper.pages, '_input_page_request') as send:
+                async def receive():
+                    return result
+                send.return_value = (receive() if suffix else result, set(), 2, (), helper.pages._INPUT_FIELDS)
+                with self.assertRaises(ResponseStreamProtocolError) as raised:
+                    if suffix:
+                        await helper.read_tool_followup_async(*self.args, **self.opts)
+                    else:
+                        helper.read_tool_followup(*self.args, **self.opts)
+                self.assertIn('Duplicate', str(raised.exception.__cause__))
+                send.assert_called_once()
+
+    async def test_keep_input_page_transport_failures_distinct(self):
+        for suffix in ('', '_async'):
+            with patch.object(helper.responses, 'retrieve_stored_response' + suffix, return_value=self.reply):
+                for error in (ValueError('transport'), ConnectionError('lost body')):
+                    with patch.object(helper.pages, 'read_response_input_page' + suffix, side_effect=error) as page:
+                        with self.assertRaises(type(error)) as raised:
+                            if suffix:
+                                await helper.read_tool_followup_async(*self.args, **self.opts)
+                            else:
+                                helper.read_tool_followup(*self.args, **self.opts)
+                        self.assertIs(raised.exception, error)
+                        page.assert_called_once()
 
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \

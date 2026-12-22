@@ -114,7 +114,7 @@ def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
             raise invalid
 
 
-def _prompt_prefix(request, version, invalid):
+def _prompt_prefix(request, version, invalid, history):
     """Project a retained template in input order, without dispatching tools."""
     ref = request.get('prompt')
     if _PROMPT_RECORDS & request.keys():
@@ -204,6 +204,9 @@ def _prompt_prefix(request, version, invalid):
         raise invalid
     result = []
     for row in items:
+        if isinstance(row, dict) and row.get('type') in responses._REGISTERED_CALLS:
+            result.append(row)
+            continue
         if isinstance(row, dict) and row.get('type') in responses._SEARCH_TYPES:
             if row['type'] == 'tool_search_output':
                 _registered_tools(row.get('tools'), invalid)
@@ -246,7 +249,7 @@ def _prompt_prefix(request, version, invalid):
         result.append(dict(row, content=parts))
     if used != types.keys():
         raise invalid
-    return result, settings
+    return responses._registered_calls(result, request, history, invalid.response_id), settings
 
 
 class _Followup:
@@ -275,7 +278,8 @@ class _Followup:
         # caller's mutable request after a transport callback or await.
         self.body = responses._stored_request(submitted, self.rid)
         self.prompt_version = deepcopy(followup_prompt_version)
-        self.template, followup_defaults = _prompt_prefix(self.body, self.prompt_version, self.error)
+        self.template, followup_defaults = _prompt_prefix(
+            self.body, self.prompt_version, self.error, dict(inherited=before))
         if 'tools' in followup_defaults and 'tools' not in self.body:
             _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
         self.count = len(before['items']) + len(self.template) + len(self.body['input'])
@@ -300,7 +304,7 @@ class _Followup:
         self.parent, self.results = deepcopy(parent), deepcopy(results)
         original = deepcopy(request)
         version = deepcopy(parent_prompt_version)
-        prefix, defaults = _prompt_prefix(original, version, self.error)
+        prefix, defaults = _prompt_prefix(original, version, self.error, tool_history)
         if version is not None:
             rows = original.get('input')
             if isinstance(rows, str):
@@ -541,6 +545,11 @@ class _Followup:
         if (responses._field(reply, 'id') != self.rid
                 or responses._field(reply, 'status') != 'completed'):
             raise self.error
+        # Generated IDs were absent from the retained template. Verify
+        # disjointness again once storage supplies those IDs on its pages.
+        if not self.ids:
+            self.new_calls = {responses._field(item, 'id') for item in responses._field(reply, 'output') or ()
+                              if responses._field(item, 'type') in responses._CALL_TYPES}
         # A prewarm may complete without running approvals. Even a valid
         # input page cannot establish that the decision was processed.
         if self.proposals and not self.ids:
@@ -559,6 +568,8 @@ class _Followup:
         if len(page['data']) != min(self.limit, self.count - len(self.ids)):
             raise self.error
         for row in page['data']:
+            if row['id'] in self.new_calls:
+                raise self.error
             index = len(self.ids)
             if index < len(prefix):
                 if not _same(row, prefix[index]):
@@ -626,7 +637,10 @@ def recover_tool_followup(client, parent, results, submitted, *, key, capabiliti
 
 def _read_pages(scoped, check, reply):
     for _ in range(check.pages):
-        page = pages.read_response_input_page(scoped, check.rid, **check.page(reply))
+        try:
+            page = pages.read_response_input_page(scoped, check.rid, **check.page(reply))
+        except pages._InputPageError as error:
+            raise check.error from error
         if check.accept(page):
             return reply
     raise check.error
@@ -666,7 +680,10 @@ async def recover_tool_followup_async(client, parent, results, submitted, *, key
 
 async def _read_pages_async(scoped, check, reply):
     for _ in range(check.pages):
-        page = await pages.read_response_input_page_async(scoped, check.rid, **check.page(reply))
+        try:
+            page = await pages.read_response_input_page_async(scoped, check.rid, **check.page(reply))
+        except pages._InputPageError as error:
+            raise check.error from error
         if check.accept(page):
             return reply
     raise check.error
