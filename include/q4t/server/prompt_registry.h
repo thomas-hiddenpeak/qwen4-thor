@@ -34,9 +34,12 @@ class PromptRegistry {
   ObjectReply List(ObjectRequest request, const StateAccess& access);
   // Bounded object-worker lookup and single-pass rendering only. On failure
   // the caller's snapshot is unchanged. No model, quota or tool is acquired.
+  // The caller selects the history format on every use. A version cannot
+  // grant access to agent execution or change the Realtime input union.
   ObjectReply Resolve(const io::Json& reference, const StateAccess& access,
                       PromptSnapshot* snapshot,
-                      size_t maximum_bytes = kExpandedApplicationBytes);
+                      size_t maximum_bytes = kExpandedApplicationBytes,
+                      bool multi_agent = false);
   // Returns an effective Responses request with a pinned public prompt
   // reference. This executes no model/tool. Restore uses the saved effective
   // request, never expands it again or depends on the live registry.

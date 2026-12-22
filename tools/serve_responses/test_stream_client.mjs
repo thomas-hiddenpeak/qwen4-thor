@@ -9373,6 +9373,31 @@ test('registered program projected child result', () => {
   }
 });
 
+test('registered agent literal requires named view before IO', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const pair = {call_id:'agent',action:'wait_agent'};
+  const call = {...pair,type:'multi_agent_call',id:null,arguments:'{"target":"root/reader"}'};
+  const parts = [{type:'output_text',text:'794',annotations:[]}];
+  const child = {type:'message',id:'child',role:'assistant',agent:{agent_name:'root/reader'},status:'completed',content:parts};
+  const result = {...pair,type:'multi_agent_call_output',output:parts};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[call,child,result]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const before = structuredClone(promptVersion);
+  assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  assert.deepEqual(promptVersion,before);
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const [multiAgent,items] of [[false,[call,child,result]],[false,[child]],
+    [true,[call,{...child,id:null},result]],[true,[call,child,{...result,id:'child'}]],
+    [true,[call,child,{...result,action:'list_agents'}]],[true,[{...call,id:'bad id'},result]]]) {
+    settings.input = items;
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion,multiAgent,beta:true}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered agent reference requires selector before IO', async () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

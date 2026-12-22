@@ -1158,6 +1158,22 @@ def schema(graph):
         if name == 'response_create':
             body['properties']['multi_agent'] = nullable(ref('agent_configuration'))
         definitions['agent_history_'+name] = body
+    # The named registration view only changes the Responses input union.
+    # Retain the template's own size, variable and credential checks. An
+    # immutable version is readable even after the caller leaves that view.
+    selected = copy.deepcopy(definitions['prompt_responses_definition'])
+    field = selected['properties']['request']['properties']['input']
+    assert field.pop('$ref') == request['properties']['input']['$ref']
+    field.update(copy.deepcopy(definitions['agent_history_response_create']['properties']['input']))
+    definitions['agent_history_prompt_responses_definition'] = selected
+    definition = copy.deepcopy(definitions['prompt_definition'])
+    variants = definition['oneOf']
+    variants[variants.index(ref('prompt_responses_definition'))] = ref('agent_history_prompt_responses_definition')
+    definitions['agent_history_prompt_definition'] = definition
+    for name in ('prompt_create', 'prompt_append', 'prompt_version'):
+        body = copy.deepcopy(definitions[name])
+        body['properties']['definition'] = ref('agent_history_prompt_definition')
+        definitions[name if name == 'prompt_version' else 'agent_history_'+name] = body
     # A sealed prefix preserves the submitted shape, including omitted
     # logprobs. An identified retained call is never a new output action.
     agent_window = copy.deepcopy(root('compacted_response'))
@@ -1477,6 +1493,11 @@ def add_openapi(paths, response, error):
                 description='Comma-separated feature selectors. '
                             'responses_multi_agent=v1 selects hosted multi-agent execution and typed history.'))
             query_contract = query + ' with optional beta' if query else 'optional beta'
+        if body in ('prompt_create', 'prompt_append'):
+            parameters.append(dict(name='OpenAI-Beta', **{'in': 'header'},
+                required=False, schema=dict(type='string'), example='responses_multi_agent=v1',
+                description='Select responses_multi_agent=v1 for literal agent history. '
+                            'Select it again when using the prompt. This does not enable agent execution.'))
         event_stream = path.endswith('/events') and method == 'get'
         accepted = body == 'agent_session_event_batch'
         if path.endswith('/report') and path.startswith('/v1/evals/'):
@@ -1624,7 +1645,8 @@ def add_openapi(paths, response, error):
                 'Sessions without an environment require initial input. '
                 'Client function results are submitted to the session events endpoint. '
                 'stream=true selects server-sent events.')
-        if body in ('response_create', 'response_compact', 'input_tokens_request'):
+        if body in ('response_create', 'response_compact', 'input_tokens_request',
+                    'prompt_create', 'prompt_append'):
             media = operation['requestBody']['content']['application/json']
             media['schema'] = dict(anyOf=[media['schema'], external('agent_history_'+body)])
             media['x-q4t-selector-schemas'] = {

@@ -1,0 +1,30 @@
+ready 574147
+unselected-new 400 input[1].type None None
+other-selector 400 input[1].type None None
+no-authority 400 definition.request.multi_agent None None
+no-realtime 400 input[1].type None None
+new 200 None None None
+version-1 200 None None None
+unselected-append 400 input[1].type None None
+append 200 None None None
+stale 409 None None None
+version-1-again 200 None None None
+version-2 200 None None None
+query-only-count 400 prompt None None
+unselected-default 400 input[1].type None None
+direct-count 200 None 185 None
+version-count 400 prompt None None
+default-count 400 prompt None None
+duplicate-call 400 prompt None None
+Traceback (most recent call last):
+  File ".q4t-work/serve-prompt-agent-20261223/device.py", line 234, in <module>
+    run(repo, stage, Path(sys.argv[1]).resolve()/'build', Path(sys.argv[2]).resolve())
+  File ".q4t-work/serve-prompt-agent-20261223/device.py", line 102, in run
+    business(work, proc, port, result)
+  File ".q4t-work/serve-prompt-agent-20261223/device.py", line 210, in business
+    response = send('stored', responses+'?beta=true',dict(live,**b,store=True),selected=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".q4t-work/serve-prompt-agent-20261223/device.py", line 154, in send
+    print(name, row['status'], body.get('error',{}).get('param'),
+                               ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'

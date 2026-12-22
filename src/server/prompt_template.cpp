@@ -110,7 +110,7 @@ class Renderer {
     *value = String(std::move(text));
     return {};
   }
-  ObjectReply Input(Json* input) {
+  ObjectReply Input(Json* input, bool multi_agent) {
     if (input->IsNull()) return {};
     if (input->IsString())
       *input = Array({Object({{"role", String("user")}, {"content", *input}})});
@@ -166,8 +166,8 @@ class Renderer {
         }
       }
       ChatPlanError error;
-      auto status = ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
-                                               &error, path);
+      auto status = ValidateResponsesItemShape(
+          item, ResponsesItemShape::kInput, &error, path, multi_agent);
       if (!status) return Invalid(status.message(), error.param);
     }
     return {};
@@ -183,7 +183,7 @@ class Renderer {
 }  // namespace
 
 ObjectReply Render(const Json& definition, const Json& variables,
-                   size_t maximum_bytes) {
+                   size_t maximum_bytes, bool multi_agent) {
   const auto* types = definition.Find("variables");
   const auto* base = definition.Find("request");
   if (!types || !types->IsObject() || !base || !base->IsObject() ||
@@ -216,7 +216,7 @@ ObjectReply Render(const Json& definition, const Json& variables,
     if (!checked.ok()) return checked;
   }
   if (result.value.Has("input")) {
-    auto checked = render.Input(&Field(result.value, "input"));
+    auto checked = render.Input(&Field(result.value, "input"), multi_agent);
     if (!checked.ok()) return checked;
   }
   if (render.Used().size() != types->object.size())
@@ -294,7 +294,8 @@ ObjectReply ValidateDefinition(const Json& definition,
     else
       return Invalid("Unknown variable type", "definition.variables." + name);
   }
-  auto rendered = Render(definition, dummy);
+  auto rendered = Render(definition, dummy, kExpandedBytes,
+                         !realtime && config.responses_multi_agent);
   if (!rendered.ok()) return rendered;
   if (RemoveContainerToolSecrets(rendered.value))
     return Invalid(

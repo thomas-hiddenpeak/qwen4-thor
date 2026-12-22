@@ -74735,7 +74735,7 @@
           "minimum": 0
         },
         "definition": {
-          "$ref": "#/$defs/prompt_definition"
+          "$ref": "#/$defs/agent_history_prompt_definition"
         }
       },
       "required": [
@@ -79877,6 +79877,310 @@
           }
         }
       ]
+    },
+    "agent_history_prompt_responses_definition": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": "responses"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "$ref": "#/$defs/683"
+            },
+            "instructions": {
+              "$ref": "#/$defs/20"
+            },
+            "input": {
+              "maxItems": 512,
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/prompt_public_tool"
+                      }
+                    }
+                  }
+                }
+              },
+              "x-q4t-prompt-search-history": true,
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/3"
+                },
+                {
+                  "type": "array",
+                  "maxItems": 4096,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/response_request_item"
+                      },
+                      {
+                        "$ref": "#/$defs/agent_input_call"
+                      },
+                      {
+                        "$ref": "#/$defs/agent_input_result"
+                      },
+                      {
+                        "$ref": "#/$defs/agent_submitted_message"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "array",
+                  "maxItems": 4096,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/response_request_item"
+                          },
+                          {
+                            "$ref": "#/$defs/compact_legacy_mcp_call"
+                          }
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/agent_input_call"
+                      },
+                      {
+                        "$ref": "#/$defs/agent_input_result"
+                      },
+                      {
+                        "$ref": "#/$defs/agent_submitted_message"
+                      }
+                    ]
+                  },
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "compaction"
+                      },
+                      "encrypted_content": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "encrypted_content"
+                    ]
+                  },
+                  "x-q4t-sealed-mcp-errors": {
+                    "error": {
+                      "$ref": "#/$defs/523"
+                    },
+                    "stored": false
+                  }
+                }
+              ]
+            },
+            "reasoning": {
+              "$ref": "#/$defs/818",
+              "default": {
+                "effort": "medium"
+              }
+            },
+            "text": {
+              "$ref": "#/$defs/837"
+            },
+            "tools": {
+              "$ref": "#/$defs/859",
+              "items": {
+                "$ref": "#/$defs/prompt_public_tool"
+              }
+            },
+            "tool_choice": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/843"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "web_search",
+                        "web_search_2025_08_26"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "parallel_tool_calls": {
+              "$ref": "#/$defs/368"
+            },
+            "temperature": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "top_p": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "top_logprobs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_output_tokens": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_tool_calls": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "truncation": {
+              "$ref": "#/$defs/860"
+            },
+            "include": {
+              "$ref": "#/$defs/668"
+            },
+            "context_management": {
+              "$ref": "#/$defs/663"
+            },
+            "prompt_cache_key": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "prompt_cache_retention": {
+              "$ref": "#/$defs/815"
+            },
+            "prompt_cache_options": {
+              "$ref": "#/$defs/810"
+            },
+            "moderation": {
+              "$ref": "#/$defs/794"
+            },
+            "access_programs": {
+              "$ref": "#/$defs/657"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "variables": {
+          "$ref": "#/$defs/prompt_variables"
+        }
+      },
+      "required": [
+        "request",
+        "variables"
+      ],
+      "additionalProperties": false
+    },
+    "agent_history_prompt_definition": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/agent_history_prompt_responses_definition"
+        },
+        {
+          "$ref": "#/$defs/prompt_realtime_definition"
+        }
+      ],
+      "x-q4t-prompt-variables": true
+    },
+    "agent_history_prompt_create": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/agent_history_prompt_definition"
+        }
+      },
+      "required": [
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "agent_history_prompt_append": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/agent_history_prompt_definition"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "definition",
+        "expected_revision"
+      ],
+      "additionalProperties": false
     },
     "compact_agent_item": {
       "allOf": [

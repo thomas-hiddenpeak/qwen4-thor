@@ -20291,6 +20291,16 @@
         "operationId": "post_v1_prompts",
         "parameters": [
           {
+            "name": "OpenAI-Beta",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "responses_multi_agent=v1",
+            "description": "Select responses_multi_agent=v1 for literal agent history. Select it again when using the prompt. This does not enable agent execution."
+          },
+          {
             "name": "X-Stainless-Retry-Count",
             "in": "header",
             "required": false,
@@ -20389,7 +20399,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_create"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_create"
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_create"
+                  }
+                ]
+              },
+              "x-q4t-selector-schemas": {
+                "default": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_create"
+                },
+                "responses_multi_agent=v1": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_create"
+                }
               }
             }
           }
@@ -20821,6 +20846,16 @@
             }
           },
           {
+            "name": "OpenAI-Beta",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "responses_multi_agent=v1",
+            "description": "Select responses_multi_agent=v1 for literal agent history. Select it again when using the prompt. This does not enable agent execution."
+          },
+          {
             "name": "X-Stainless-Retry-Count",
             "in": "header",
             "required": false,
@@ -20919,7 +20954,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_append"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_append"
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_append"
+                  }
+                ]
+              },
+              "x-q4t-selector-schemas": {
+                "default": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_append"
+                },
+                "responses_multi_agent=v1": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_append"
+                }
               }
             }
           }
@@ -114152,7 +114202,7 @@
                 "minimum": 0
               },
               "definition": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_definition"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_definition"
               }
             },
             "required": [
@@ -119294,6 +119344,310 @@
                 }
               }
             ]
+          },
+          "agent_history_prompt_responses_definition": {
+            "type": "object",
+            "properties": {
+              "api": {
+                "const": "responses"
+              },
+              "request": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/683"
+                  },
+                  "instructions": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+                  },
+                  "input": {
+                    "maxItems": 512,
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "x-q4t-prompt-search-history": true,
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 4096,
+                        "items": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 4096,
+                        "items": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+                                },
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                                }
+                              ]
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
+                            }
+                          ]
+                        },
+                        "contains": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "const": "compaction"
+                            },
+                            "encrypted_content": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "encrypted_content"
+                          ]
+                        },
+                        "x-q4t-sealed-mcp-errors": {
+                          "error": {
+                            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+                          },
+                          "stored": false
+                        }
+                      }
+                    ]
+                  },
+                  "reasoning": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/818",
+                    "default": {
+                      "effort": "medium"
+                    }
+                  },
+                  "text": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/837"
+                  },
+                  "tools": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/859",
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                    }
+                  },
+                  "tool_choice": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/843"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "web_search",
+                              "web_search_2025_08_26"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "parallel_tool_calls": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/368"
+                  },
+                  "temperature": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "top_p": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "top_logprobs": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "max_output_tokens": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "max_tool_calls": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "truncation": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/860"
+                  },
+                  "include": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/668"
+                  },
+                  "context_management": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/663"
+                  },
+                  "prompt_cache_key": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 512
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "prompt_cache_retention": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/815"
+                  },
+                  "prompt_cache_options": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/810"
+                  },
+                  "moderation": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/794"
+                  },
+                  "access_programs": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/657"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "variables": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_variables"
+              }
+            },
+            "required": [
+              "request",
+              "variables"
+            ],
+            "additionalProperties": false
+          },
+          "agent_history_prompt_definition": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_responses_definition"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_realtime_definition"
+              }
+            ],
+            "x-q4t-prompt-variables": true
+          },
+          "agent_history_prompt_create": {
+            "type": "object",
+            "properties": {
+              "definition": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_definition"
+              }
+            },
+            "required": [
+              "definition"
+            ],
+            "additionalProperties": false
+          },
+          "agent_history_prompt_append": {
+            "type": "object",
+            "properties": {
+              "definition": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_history_prompt_definition"
+              },
+              "expected_revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "definition",
+              "expected_revision"
+            ],
+            "additionalProperties": false
           },
           "compact_agent_item": {
             "allOf": [

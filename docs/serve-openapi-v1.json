@@ -20291,6 +20291,16 @@
         "operationId": "post_v1_prompts",
         "parameters": [
           {
+            "name": "OpenAI-Beta",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "responses_multi_agent=v1",
+            "description": "Select responses_multi_agent=v1 for literal agent history. Select it again when using the prompt. This does not enable agent execution."
+          },
+          {
             "name": "X-Stainless-Retry-Count",
             "in": "header",
             "required": false,
@@ -20389,7 +20399,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "serve-application-v1.schema.json#/$defs/prompt_create"
+                "anyOf": [
+                  {
+                    "$ref": "serve-application-v1.schema.json#/$defs/prompt_create"
+                  },
+                  {
+                    "$ref": "serve-application-v1.schema.json#/$defs/agent_history_prompt_create"
+                  }
+                ]
+              },
+              "x-q4t-selector-schemas": {
+                "default": {
+                  "$ref": "serve-application-v1.schema.json#/$defs/prompt_create"
+                },
+                "responses_multi_agent=v1": {
+                  "$ref": "serve-application-v1.schema.json#/$defs/agent_history_prompt_create"
+                }
               }
             }
           }
@@ -20821,6 +20846,16 @@
             }
           },
           {
+            "name": "OpenAI-Beta",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "responses_multi_agent=v1",
+            "description": "Select responses_multi_agent=v1 for literal agent history. Select it again when using the prompt. This does not enable agent execution."
+          },
+          {
             "name": "X-Stainless-Retry-Count",
             "in": "header",
             "required": false,
@@ -20919,7 +20954,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "serve-application-v1.schema.json#/$defs/prompt_append"
+                "anyOf": [
+                  {
+                    "$ref": "serve-application-v1.schema.json#/$defs/prompt_append"
+                  },
+                  {
+                    "$ref": "serve-application-v1.schema.json#/$defs/agent_history_prompt_append"
+                  }
+                ]
+              },
+              "x-q4t-selector-schemas": {
+                "default": {
+                  "$ref": "serve-application-v1.schema.json#/$defs/prompt_append"
+                },
+                "responses_multi_agent=v1": {
+                  "$ref": "serve-application-v1.schema.json#/$defs/agent_history_prompt_append"
+                }
               }
             }
           }

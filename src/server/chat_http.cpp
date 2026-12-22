@@ -441,8 +441,10 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
       context.SetChatCreationRetry(method == "POST" &&
                                    path == "/v1/chat/completions" &&
                                    headers.sdk_retry_count != 0);
-      context.SetResponsesMultiAgent(headers.responses_multi_agent &&
-                                     IsResponsesTarget(path));
+      context.SetResponsesMultiAgent(
+          headers.responses_multi_agent &&
+          (IsResponsesTarget(path) ||
+           (method == "POST" && IsPromptTarget(path))));
       if (IsResponsesTarget(path) || IsVectorBatchResource(method, path)) {
         const auto profile = headers.ResponsesProfile();
         context.SetResponsesView(profile.view, profile.stream_output_text);

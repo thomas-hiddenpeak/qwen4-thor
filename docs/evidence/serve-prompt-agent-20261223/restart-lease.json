@@ -1,0 +1,24 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "python3",
+    "-IB",
+    ".q4t-work/serve-prompt-agent-20261223/restart.py",
+    "<deployment>",
+    ".q4t-work/serve-prompt-agent-20261223/restart-065800"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "<deployment>/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "finished": {
+    "utc": "2026-12-22T22:58:37.439624+00:00",
+    "monotonic": 6170399.956501459,
+    "pid": 575665
+  }
+}

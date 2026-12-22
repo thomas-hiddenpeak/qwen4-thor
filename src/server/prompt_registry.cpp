@@ -219,7 +219,7 @@ ObjectReply PromptRegistry::List(ObjectRequest request,
 ObjectReply PromptRegistry::Resolve(const Json& reference,
                                     const StateAccess& access,
                                     PromptSnapshot* snapshot,
-                                    size_t maximum_bytes) {
+                                    size_t maximum_bytes, bool multi_agent) {
   if (!snapshot)
     return Error(500, "prompt_owner_missing", "Prompt snapshot owner missing");
   if (!maximum_bytes || maximum_bytes > pd::kExpandedBytes)
@@ -252,7 +252,7 @@ ObjectReply PromptRegistry::Resolve(const Json& reference,
   const auto* variables = reference.Find("variables");
   auto result = pd::Render(
       definition, variables && !variables->IsNull() ? *variables : Object(),
-      maximum_bytes);
+      maximum_bytes, multi_agent && (!api || api->str == "responses"));
   if (!result.ok()) return result;
   PromptSnapshot next;
   next.api = api && api->str == "realtime" ? PromptApi::kRealtime
@@ -273,7 +273,8 @@ ObjectReply PromptRegistry::Expand(const Json& request,
   const auto* reference = request.Find("prompt");
   if (!reference) return pd::Invalid("Invalid prompt reference", "prompt");
   PromptSnapshot snapshot;
-  auto result = Resolve(*reference, access, &snapshot);
+  auto result = Resolve(*reference, access, &snapshot, pd::kExpandedBytes,
+                        config.responses_multi_agent);
   if (!result.ok()) return result;
   if (snapshot.api != PromptApi::kResponses)
     return pd::Invalid("A Realtime prompt requires a Realtime session",

@@ -2548,6 +2548,33 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(reply, **opts)
 
+    def test_registered_agent_literal_requires_named_view_before_io(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        pair = dict(call_id='agent', action='wait_agent')
+        call = dict(pair, type='multi_agent_call', id=None, arguments='{"target":"root/reader"}')
+        parts = [dict(type='output_text', text='794', annotations=[])]
+        child = dict(type='message', id='child', role='assistant', agent=dict(agent_name='root/reader'),
+                     status='completed', content=parts)
+        result = dict(pair, type='multi_agent_call_output', output=parts)
+        settings = self.replay_settings(tools=reply['tools'], input=[call, child, result])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        before = deepcopy(version)
+        self.assertEqual(response_client_calls(reply, request=request, prompt_version=version), reply['output'])
+        self.assertEqual(version, before)
+        client = Mock()
+        for view, items in ((False, [call, child, result]), (False, [child]),
+                            (True, [call, dict(child, id=None), result]),
+                            (True, [call, child, dict(result, id='child')]),
+                            (True, [call, child, dict(result, action='list_agents')]),
+                            (True, [dict(call, id='bad id'), result])):
+            settings['input'] = items
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=version,
+                                           multi_agent=view, beta=True)
+        client.with_options.assert_not_called()
+
     def test_registered_agent_reference_requires_selector_before_io(self):
         from unittest.mock import Mock
         reply = self.frames()[-1]['response']
