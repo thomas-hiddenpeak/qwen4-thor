@@ -1330,6 +1330,57 @@ test('explicit parallel functions use IDs even for one named call', async () => 
   }
 });
 
+test('Chat rejects malformed current controls before submission, lookup or dispatch', async () => {
+  const fn = readRequest(false).tools[0], custom = { type:'custom', custom:{ name:'read' } };
+  const rich = { type:'function', function:{name:'read', description:'lookup'} };
+  const old = { role:'assistant', function_call:{name:'old',arguments:'{}'} };
+  const base = { ...readRequest(false), store:true, messages:[
+    old, {role:'function', name:'old', content:null}, {role:'user', content:'q'}] };
+  const raw = Buffer.from(JSON.stringify(jsonResponse(toolMessage(), 'tool_calls')));
+  const { result } = parseJsonWire(raw), { api, requests } = client(raw);
+  for (const patch of [
+    {tool_choice:null}, {tools:null, functions:[]},
+    {tools:null, functions:[fn.function], function_call:rich.function},
+    {tool_choice:rich}, {tool_choice:{...fn, custom:custom.custom}},
+    {tool_choice:{type:'allowed_tools', allowed_tools:{mode:'auto', tools:[rich]}}},
+    {tool_choice:{type:'allowed_tools', allowed_tools:{mode:'auto', tools:[fn], extra:null}}},
+    {tools:[fn, custom]}, {tools:[{...fn, extra:null}]},
+    {tools:[{...fn, function:{name:'read', strict:1}}]},
+    {tools:[{...fn, function:{name:'read', parameters:null}}]},
+    {tools:[{...fn, function:{name:'read', parameters:new ExactJsonNumber('2')}}]},
+    {tools:[{...fn, function:{name:'read', parameters:{properties:new ExactJsonNumber('1')}}}]},
+    {tools:Array.from({length:129}, (_, i) => ({type:'function', function:{name:'f' + i}}))},
+  ]) {
+    const input = {...base, ...patch};
+    assert.throws(() => validateToolSelection(input, result), ProtocolError);
+    await assert.rejects(api.chat(input), ProtocolError);
+    await assert.rejects(api.createStoredCompletion(input, creationOptions()), ProtocolError);
+    await assert.rejects(api.recoverStoredCompletion(input, creationOptions()), ProtocolError);
+    await assert.rejects(api.storedCompletion(ID, input), ProtocolError);
+  }
+  assert.equal(requests.length, 0);
+});
+
+test('tool compilation and legacy selection follow the current turn', () => {
+  const fn = readRequest(false).tools[0], tools = [fn, {type:'function', function:{name:'查资料'}}];
+  const msg = toolMessage();
+  msg.tool_calls.length = 1;
+  const reply = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'tool_calls')))).result;
+  const final = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse()))).result;
+  validateToolSelection({tools}, reply);
+  for (const tool_choice of ['none', {type:'allowed_tools', allowed_tools:{mode:'auto', tools:[]}}])
+    validateToolSelection({tools, tool_choice}, final);
+  for (const controls of [{tool_choice:fn}, {parallel_tool_calls:false},
+    {response_format:{type:'json_object'}}, {tool_choice:'required'}])
+    assert.throws(() => validateToolSelection({tools, ...controls}, reply), /constrained/);
+  const legacy = {functions:[fn.function], tools:null, tool_choice:null};
+  const old = {role:'assistant', content:null, function_call:msg.tool_calls[0].function};
+  const raw = Buffer.from(JSON.stringify(jsonResponse(old, 'function_call')));
+  validateToolSelection(legacy, parseJsonWire(raw).result);
+  validateToolSelection({...legacy, parallel_tool_calls:true}, reply);
+  assert.throws(() => validateToolSelection(legacy, reply), ProtocolError);
+});
+
 test('selection binds the original request to the whole batch before dispatch', async () => {
   const raw = Buffer.from(JSON.stringify(jsonResponse(toolMessage(), 'tool_calls')));
   const other = {type:'function', function:{name:'other'}};

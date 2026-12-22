@@ -2705,6 +2705,64 @@ class ClientContracts(unittest.TestCase):
                     self.assertRaises(client.ProtocolError):
                 api.complete(body, sink=widen)
 
+    def test_tool_controls_checked_before_submission_lookup_or_dispatch(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        fn = LOOKUP_TOOLS[0]
+        other = dict(type="custom", custom=dict(name="lookup"))
+        rich = dict(type="function", function=dict(name="lookup", description="read"))
+        old = dict(role="assistant", function_call=dict(name="old", arguments="{}"))
+        base = dict(model="qwen3.8-flash-next", messages=[
+            old, dict(role="function", name="old", content=None),
+            dict(role="user", content="q")], tools=[fn], store=True)
+        reply = completion()
+        for patch in (
+                dict(tool_choice=None), dict(tools=None, functions=[]),
+                dict(tools=None, functions=[fn["function"]], function_call=rich["function"]),
+                dict(tool_choice=rich), dict(tool_choice=dict(fn, custom=other["custom"])),
+                dict(tool_choice=dict(type="allowed_tools", allowed_tools=dict(
+                    mode="auto", tools=[rich]))),
+                dict(tool_choice=dict(type="allowed_tools", allowed_tools=dict(
+                    mode="auto", tools=[fn], extra=None))),
+                dict(tools=[fn, other]), dict(tools=[dict(fn, extra=None)]),
+                dict(tools=[dict(fn, function=dict(name="lookup", strict=1))]),
+                dict(tools=[dict(fn, function=dict(name="lookup", parameters=None))]),
+                dict(tools=[dict(type="function", function=dict(name=f"f{i}")) for i in range(129)])):
+            body = dict(base, **patch)
+            with self.subTest(patch=patch):
+                with self.assertRaises(client.ProtocolError):
+                    client.validate_tool_selection(body, reply)
+                with self.assertRaises(client.ProtocolError):
+                    api.complete(body)
+                with self.assertRaises(client.ProtocolError):
+                    api.create_stored_completion(body, **self.creation_options())
+                with self.assertRaises(client.ProtocolError):
+                    api.recover_stored_completion(body, **self.creation_options())
+                with self.assertRaises(client.ProtocolError):
+                    api.stored_completion("request-1", body)
+        api.opener.open.assert_not_called()
+
+    def test_tool_compilation_and_legacy_selection_follow_this_turn(self):
+        fn = LOOKUP_TOOLS[0]
+        tools = [fn, dict(type="function", function=dict(name="查资料"))]
+        reply = completion()
+        client.validate_tool_selection(dict(tools=tools), reply)
+        final = completion(dict(role="assistant", content="done"), "stop")
+        empty = dict(type="allowed_tools", allowed_tools=dict(mode="auto", tools=[]))
+        for choice in ("none", empty):
+            client.validate_tool_selection(dict(tools=tools, tool_choice=choice), final)
+        for controls in (dict(tool_choice=fn), dict(parallel_tool_calls=False),
+                         dict(response_format=dict(type="json_object")), dict(tool_choice="required")):
+            with self.assertRaisesRegex(client.ProtocolError, "constrained"):
+                client.validate_tool_selection(dict(tools=tools, **controls), reply)
+        legacy = dict(functions=[fn["function"]], tools=None, tool_choice=None)
+        old = completion(dict(role="assistant", content=None, function_call=CALL["function"]),
+                         "function_call")
+        client.validate_tool_selection(legacy, old)
+        client.validate_tool_selection(dict(legacy, parallel_tool_calls=True), reply)
+        with self.assertRaises(client.ProtocolError):
+            client.validate_tool_selection(legacy, reply)
+
     def test_tool_authority_checks_all_choices_and_keeps_nonexecuting_terminals(self):
         controls = dict(tools=LOOKUP_TOOLS, tool_choice="required")
         reply = completion()

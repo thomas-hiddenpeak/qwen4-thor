@@ -1211,29 +1211,65 @@ def _bind_stream_names(result, by_choice):
     return result
 
 
+def _tool_identity(tool):
+    require(isinstance(tool, dict), "invalid tool")
+    kind = tool.get("type")
+    require(kind in ("function", "custom") and isinstance(tool.get(kind), dict),
+            "invalid tool type")
+    return kind, _tool_name(tool[kind].get("name"), kind)
+
+
+def _check_declaration(kind, spec):
+    if "description" in spec:
+        _text(spec["description"], "invalid tool description")
+    if kind == "function":
+        require(set(spec) <= {"name", "description", "parameters", "strict"} and
+                (spec.get("strict") is None or type(spec["strict"]) is bool),
+                "invalid function declaration")
+        if "parameters" in spec:
+            params = spec["parameters"]
+            require(isinstance(params, dict) and
+                    ("properties" not in params or isinstance(params["properties"], dict)),
+                    "invalid tool parameters")
+        return
+    require(set(spec) <= {"name", "description", "format"}, "invalid custom declaration")
+    if "format" not in spec or spec["format"] == {"type": "text"}:
+        return
+    fmt = spec["format"]
+    require(isinstance(fmt, dict) and set(fmt) == {"type", "grammar"} and
+            fmt["type"] == "grammar", "invalid custom format")
+    grammar = fmt["grammar"]
+    require(isinstance(grammar, dict) and set(grammar) == {"syntax", "definition"} and
+            grammar["syntax"] in ("regex", "lark"), "invalid custom grammar")
+    definition = _text(grammar["definition"], "missing grammar definition", True)
+    require(len(definition.encode()) <= 16384, "custom grammar exceeds limit")
+
+
 def _tool_declarations(request):
     legacy = request.get("functions") is not None or request.get("function_call") is not None
     require(not legacy or (request.get("tools") is None and request.get("tool_choice") is None),
             "mixed tool controls")
     parallel = request.get("parallel_tool_calls", not legacy)
     require(type(parallel) is bool, "invalid tool parallelism")
-
-    def reference(tool):
-        require(isinstance(tool, dict), "invalid tool declaration")
-        kind = tool.get("type")
-        require(kind in ("function", "custom") and isinstance(tool.get(kind), dict),
-                "invalid tool type")
-        return kind, _tool_name(tool[kind].get("name"), "legacy" if legacy else kind)
-
     definitions = request.get("functions" if legacy else "tools")
     if definitions is None:
         definitions = []
-    require(isinstance(definitions, list), "invalid tool declarations")
-    tools = [dict(type="function", function=t) if legacy else t for t in definitions]
-    by_name = {reference(tool): tool[tool["type"]] for tool in tools}
-    declared = set(by_name)
-    require(len({name for _, name in declared}) == len(definitions), "ambiguous tool names")
-    return legacy, parallel, reference, by_name
+    else:
+        require(isinstance(definitions, list) and len(definitions) <= 128 and
+                (not legacy or definitions), "invalid tool declarations")
+    by_name = {}
+    names = set()
+    for item in definitions:
+        tool = dict(type="function", function=item) if legacy else item
+        kind, name = _tool_identity(tool)
+        require(set(tool) == {"type", kind}, "invalid tool declaration")
+        if legacy:
+            _tool_name(name, "legacy")
+        _check_declaration(kind, tool[kind])
+        require(name not in names, "ambiguous tool names")
+        names.add(name)
+        by_name[kind, name] = tool[kind]
+    return legacy, parallel, by_name
 
 
 def _check_stream_names(extensions, declared):
@@ -1256,25 +1292,29 @@ def _check_raw_choice(request, message, finish):
                 "parsed fields in raw Chat output")
 
 
-def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
-    """Bind each completed tool turn to its parsed Chat request.
-
-    Check the whole batch. Applications still authorize execution and check
-    domain-specific constraints through prepare_tool_calls.
-    """
-    legacy, parallel, reference, by_name = _tool_declarations(request)
+def _tool_policy(request):
+    """Check controls before I/O and again on independent offline receipts."""
+    legacy, parallel, by_name = _tool_declarations(request)
     legacy_output = legacy and not parallel
     declared = set(by_name)
-    for names in getattr(result, "_extended_names", {}).values():
-        _check_stream_names(names, declared)
-    checks = {}
+
+    def reference(tool):
+        kind, name = _tool_identity(tool)
+        require(set(tool) == {"type", kind} and set(tool[kind]) == {"name"},
+                "invalid tool reference")
+        return kind, name
+
     selected = request.get("function_call" if legacy else "tool_choice")
+    require(legacy or "tool_choice" not in request or selected is not None,
+            "null tool_choice requires legacy controls")
     if legacy and isinstance(selected, dict):
         selected = dict(type="function", function=selected)
     if isinstance(selected, dict) and selected.get("type") == "allowed_tools":
         policy = selected.get("allowed_tools")
-        require(isinstance(policy, dict) and policy.get("mode") in ("auto", "required")
-                and isinstance(policy.get("tools"), list), "invalid allowed tools")
+        require(set(selected) == {"type", "allowed_tools"} and isinstance(policy, dict)
+                and set(policy) == {"mode", "tools"} and policy["mode"] in ("auto", "required")
+                and isinstance(policy["tools"], list) and len(policy["tools"]) <= 128,
+                "invalid allowed tools")
         allowed = {reference(t) for t in policy["tools"]}
         require(allowed <= declared and len(allowed) == len(policy["tools"]), "unknown allowed tool")
         required = policy["mode"] == "required"
@@ -1288,6 +1328,29 @@ def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
         allowed = set() if selected == "none" else declared
         required = selected == "required"
     require(not required or allowed, "missing required tool declaration")
+
+    # PlanOutputConstraints compiles all names before applying a nonempty
+    # subset. Unconstrained auto, none and an empty allowlist skip this step.
+    fmt = request.get("response_format")
+    if allowed and (required or isinstance(selected, dict) or not parallel or
+                    isinstance(fmt, dict) and fmt.get("type") in ("json_object", "json_schema") or
+                    any(k == "custom" or spec.get("strict") is True
+                        for (k, _), spec in by_name.items())):
+        for _, name in by_name:
+            _tool_name(name, "constrained")
+    return legacy_output, parallel, by_name, allowed, required
+
+
+def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
+    """Bind each completed tool turn to its parsed Chat request.
+
+    Check the whole batch. Applications still authorize execution and check
+    domain-specific constraints through prepare_tool_calls.
+    """
+    legacy_output, parallel, by_name, allowed, required = _tool_policy(request)
+    for names in getattr(result, "_extended_names", {}).values():
+        _check_stream_names(names, by_name)
+    checks = {}
     choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
     for choice in choices:
         message, finish = choice["message"], choice["finish_reason"]
@@ -1302,7 +1365,7 @@ def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
         calls = _invocation_calls(message)
         require(parallel or len(calls) == 1, "unexpected parallel tool calls")
         for call in calls:
-            identity = reference(call)
+            identity = _tool_identity(call)
             require(identity in allowed, "tool outside request selection")
             spec = by_name[identity]
             if identity[0] != "function" or spec.get("strict") is False:
@@ -1366,6 +1429,7 @@ def _check_chat_mode(request, *, require_input):
     if messages:
         require(isinstance(request["messages"], list) and request["messages"], "messages are required")
     if _parsed_chat(request):
+        _tool_policy(request)
         return
     if prompt:
         _text(request["prompt"], "invalid Chat prompt", True)
@@ -1380,7 +1444,7 @@ def _check_chat_mode(request, *, require_input):
     require(fmt is None or fmt == {"type": "text"}, "output constraints require parsed messages")
     # A non-strict function can still be rendered into the input template.
     if request.get("tools") is not None:
-        _, _, _, tools = _tool_declarations(request)
+        _, _, tools = _tool_declarations(request)
         require(all(kind == "function" and (spec.get("strict") is None or spec["strict"] is False)
                     for (kind, _), spec in tools.items()), "constrained tools require parsed messages")
 

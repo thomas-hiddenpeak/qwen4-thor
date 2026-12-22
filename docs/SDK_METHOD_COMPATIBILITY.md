@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md) | 提交、查回和执行前由应用[核对本轮工具声明与选择](#核对-chat-工具选择)。不要靠旧读取器接受回包来判断请求合法。 |
 | [`bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md) | 应用须核对[对数概率](#核对-chat-对数概率)原始数字。Python 和 Node 部分入口把极小值读成零，Node 直接读取可能拒绝舍入为整数的正常负数。 |
 | [`ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md) | 应用自行核对 [Chat 生成字段](#核对-chat-生成字段)。Python 可能误拒以小数或指数书写的整数，Node 查回元数据时可能误收被舍入的数值。 |
 | [`a7579b919d5d`](evidence/serve-stream-origin-20261222/README.md) | 应用自行核对 [Chat 引用位置](#核对-chat-引用位置)原始数字。Python 对小数和指数形式的整数可能误拒，Node 查回元数据时可能误收已舍入的位置。 |
@@ -2283,6 +2284,16 @@ python3 -B tools/examples/tool_recovery.py --directory "$RUN" --output .q4t-work
 在原解析结果上检查并制订计划。只保存拼接后的消息或复制为普通 JSON 会丢失分片边界。
 断线查回可提供原始 SSE 前缀。开始收到参数后，查回结果的名称须与已见名称一致。
 rev794 随包客户端和 `18cf19d97828` 缺少这项完整流保护。依赖它时使用[新独立包及回退说明](evidence/serve-chat-tool-name-20261219/README.md)。
+
+## 核对 Chat 工具选择
+
+从[独立包 `8dc561649042`](evidence/serve-chat-tool-controls-20261222/README.md)起，Python 和 Node 的 Chat 客户端在创建、按键查回和按 ID 读取前检查本轮声明与选择。离线用 `validate_tool_selection` 或 `validateToolSelection` 核对原请求和完整回复。工具是否允许执行、参数能否用于本次业务仍由应用判断。
+
+* 现代工具默认自动选择。没有指定选择时省略 `tool_choice`。仅在本轮使用非空的 `functions` 或 `function_call` 时，`tool_choice` 才能为 `null`。历史中已完成的函数调用不改变此规则。
+* 将说明、参数和格式放进声明。具名选择及允许列表中的引用只放类型与名称。例如 `{"type":"function","function":{"name":"read_release"}}`。不要把完整声明当作引用传入。
+* 现代工具最多 128 项，旧式函数声明为 1 至 128 项。需要编译工具约束时，全部声明的名称都须由 1 至 64 个英文字母、数字、下划线或短横线组成，包含未被选中的工具。无约束的自动选择、禁用调用或空的自动允许列表仍可使用普通函数名称。
+
+新建前遇到本地错误先修正请求。恢复已有任务时保留原始请求和回包，核对客户端版本与原有选择，不得为通过检查改写原请求或重发创建。参数模式、语法可编译性和服务配置仍需由服务端检查。
 
 ## Chat 多轮历史的空值与工具结果
 

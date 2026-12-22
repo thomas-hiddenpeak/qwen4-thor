@@ -510,24 +510,56 @@ function checkStreamNames(names, declared) {
     requireValue(declared.get(name) !== kind, 'declared tool name changed after input began');
 }
 
+function toolIdentity(tool) {
+  const type = tool?.type;
+  requireValue(object(tool) && ['function', 'custom'].includes(type) && object(tool[type]), 'invalid tool type');
+  return [toolName(tool[type].name, type), type];
+}
+
+function checkDeclaration(type, spec) {
+  if (Object.hasOwn(spec, 'description')) text(spec.description, 'invalid tool description');
+  if (type === 'function') {
+    fields(spec, ['name', 'description', 'parameters', 'strict']);
+    requireValue(spec.strict == null || typeof spec.strict === 'boolean', 'invalid function declaration');
+    const params = spec.parameters;
+    // Exact numeric tokens have an object wrapper until JSON serialization.
+    const mapping = value => object(value) && !(value instanceof ExactJsonNumber);
+    if (Object.hasOwn(spec, 'parameters'))
+      requireValue(mapping(params) && (!Object.hasOwn(params, 'properties') || mapping(params.properties)),
+        'invalid tool parameters');
+    return;
+  }
+  fields(spec, ['name', 'description', 'format']);
+  if (!Object.hasOwn(spec, 'format')) return;
+  const fmt = spec.format;
+  if (fmt?.type === 'text') return fields(fmt, ['type']);
+  fields(fmt, ['type', 'grammar']);
+  requireValue(fmt.type === 'grammar', 'invalid custom format');
+  fields(fmt.grammar, ['syntax', 'definition']);
+  requireValue(['regex', 'lark'].includes(fmt.grammar.syntax), 'invalid custom grammar');
+  const definition = text(fmt.grammar.definition, 'missing grammar definition', true);
+  requireValue(Buffer.byteLength(definition) <= 16384, 'custom grammar exceeds limit');
+}
+
 function toolDeclarations(request) {
   const legacy = request.functions != null || request.function_call != null;
   requireValue(!legacy || (request.tools == null && request.tool_choice == null), 'mixed tool controls');
   const parallel = Object.hasOwn(request, 'parallel_tool_calls') ? request.parallel_tool_calls : !legacy;
   requireValue(typeof parallel === 'boolean', 'invalid tool parallelism');
-  const legacyOutput = legacy && !parallel;
-
-  function reference(tool) {
-    const type = tool?.type;
-    requireValue(['function', 'custom'].includes(type) && object(tool[type]), 'invalid tool type');
-    return [toolName(tool[type].name, legacy ? 'legacy' : type), type];
-  }
   const definitions = (legacy ? request.functions : request.tools) ?? [];
-  requireValue(Array.isArray(definitions), 'invalid tool declarations');
+  requireValue(Array.isArray(definitions) && definitions.length <= 128 &&
+    (request.functions == null || definitions.length), 'invalid tool declarations');
   const tools = legacy ? definitions.map(t => ({ type: 'function', function: t })) : definitions;
-  const declared = new Map(tools.map(reference));
-  requireValue(declared.size === definitions.length, 'ambiguous tool names');
-  return { legacy, legacyOutput, parallel, reference, tools, declared };
+  const declared = new Map();
+  for (const tool of tools) {
+    const [name, type] = toolIdentity(tool);
+    fields(tool, ['type', type]);
+    if (legacy) toolName(name, 'legacy');
+    checkDeclaration(type, tool[type]);
+    requireValue(!declared.has(name), 'ambiguous tool names');
+    declared.set(name, type);
+  }
+  return { legacy, legacyOutput: legacy && !parallel, parallel, tools, declared };
 }
 
 function parsedChat(request) {
@@ -545,19 +577,29 @@ function checkRawChoice(request, message, finish) {
   }
 }
 
-// Check the whole batch before exposing any complete reply to the application.
-// Business validation and execution rights still belong to prepareToolCalls.
-export function validateToolSelection(request, result, { preserveToolArguments = false } = {}) {
+// Use the same policy before I/O and on independent offline receipts.
+function toolPolicy(request) {
   const declarations = toolDeclarations(request);
-  const { legacy, legacyOutput, reference, tools, declared } = declarations;
+  const { legacy, legacyOutput, tools, declared } = declarations;
   let { parallel } = declarations;
-  const byName = new Map(tools.map(t => [t[t.type].name, t[t.type]])), checks = new Map();
+
+  function reference(tool) {
+    const [name, type] = toolIdentity(tool);
+    fields(tool, ['type', type]);
+    fields(tool[type], ['name']);
+    return [name, type];
+  }
+
   let selected = legacy ? request.function_call : request.tool_choice;
+  requireValue(legacy || selected !== null, 'null tool_choice requires legacy controls');
   if (legacy && object(selected)) selected = {type:'function', function:selected};
   let allowed, required;
   if (selected?.type === 'allowed_tools') {
+    fields(selected, ['type', 'allowed_tools']);
     const policy = selected.allowed_tools;
-    requireValue(['auto', 'required'].includes(policy?.mode) && Array.isArray(policy.tools), 'invalid allowed tools');
+    fields(policy, ['mode', 'tools']);
+    requireValue(['auto', 'required'].includes(policy.mode) && Array.isArray(policy.tools) &&
+      policy.tools.length <= 128, 'invalid allowed tools');
     allowed = new Map(policy.tools.map(reference));
     requireValue(allowed.size === policy.tools.length, 'ambiguous allowed tools');
     required = policy.mode === 'required';
@@ -573,6 +615,21 @@ export function validateToolSelection(request, result, { preserveToolArguments =
   }
   for (const [name, type] of allowed) requireValue(declared.get(name) === type, 'unknown selected tool');
   requireValue(!required || allowed.size > 0, 'missing required tool declaration');
+
+  // The planner compiles every declared name before applying a nonempty subset.
+  if (allowed.size && (required || object(selected) || !parallel ||
+      ['json_object', 'json_schema'].includes(request.response_format?.type) ||
+      tools.some(t => t.type === 'custom' || t.function.strict === true))) {
+    for (const name of declared.keys()) toolName(name, 'constrained');
+  }
+  return { legacyOutput, parallel, tools, declared, allowed, required };
+}
+
+// Check the whole batch before exposing any complete reply to the application.
+// Business validation and execution rights still belong to prepareToolCalls.
+export function validateToolSelection(request, result, { preserveToolArguments = false } = {}) {
+  const { legacyOutput, parallel, tools, declared, allowed, required } = toolPolicy(request);
+  const byName = new Map(tools.map(t => [t[t.type].name, t[t.type]])), checks = new Map();
   for (const {message, finish_reason:finish} of result.choices ?? [result]) {
     // This public check is also used on offline wire data.
     checkRawChoice(request, message, finish);
@@ -586,7 +643,7 @@ export function validateToolSelection(request, result, { preserveToolArguments =
     const calls = invocationCalls(message);
     requireValue(parallel || calls.length === 1, 'unexpected parallel tool calls');
     for (const call of calls) {
-      const [name, type] = reference(call);
+      const [name, type] = toolIdentity(call);
       requireValue(allowed.get(name) === type, 'tool outside request selection');
       const spec = byName.get(name);
       if (type !== 'function' || spec.strict === false || (spec.parameters == null && spec.strict !== true)) continue;
@@ -1009,7 +1066,10 @@ function checkChatMode(request, requireInput) {
   requireValue(!(prompt && messages) && (prompt || messages || !requireInput),
     'provide exactly one of prompt or messages');
   if (messages) requireValue(Array.isArray(request.messages) && request.messages.length, 'messages are required');
-  if (parsedChat(request)) return;
+  if (parsedChat(request)) {
+    toolPolicy(request);
+    return;
+  }
   const has = k => Object.hasOwn(request, k);
   if (prompt) {
     text(request.prompt, 'invalid Chat prompt', true);

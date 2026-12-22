@@ -1,0 +1,76 @@
+{
+  "binary": "42e360f0f1a5f45180274cdbbed981d4e2d698181c5d0dbea67140d168052da9",
+  "rows": {
+    "legacy-null": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": true,
+        "parallel_tool_calls": false
+      }
+    },
+    "empty-list": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": false,
+        "parallel_tool_calls": true
+      }
+    },
+    "none": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": false,
+        "parallel_tool_calls": true
+      }
+    },
+    "timing": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": false,
+        "parallel_tool_calls": true
+      }
+    },
+    "swap-frames": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": false,
+        "parallel_tool_calls": true
+      }
+    },
+    "replace-source": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": false,
+        "parallel_tool_calls": true
+      }
+    },
+    "null-no-tools": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "expected constraint object",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "tool_choice"
+        }
+      }
+    },
+    "legacy-empty": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "functions requires 1 to 128 definitions",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "functions"
+        }
+      }
+    },
+    "omitted": {
+      "accepted": true,
+      "plan": {
+        "legacy_output": false,
+        "parallel_tool_calls": true
+      }
+    }
+  }
+}
