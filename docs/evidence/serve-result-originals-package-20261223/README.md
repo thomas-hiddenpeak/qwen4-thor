@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#工具续答独立包) · [任务与原件](../serve-result-originals-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/871bc025727fe0761d9b8c961b7703b9c95bf8e8)为 `871bc025727fe0761d9b8c961b7703b9c95bf8e8`。
-SHA-256 为 `079195b26f7360ce6a3b2244754f4436c2eb305be6a30f697c688013cfba0c62`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/9d0dcbfb1b7fbff956fedaf4644027f94a4c72d5)为 `9d0dcbfb1b7fbff956fedaf4644027f94a4c72d5`。
+SHA-256 为 `8fea4b740a84167af3fea8b90a9b5dbb569aceb697e8f8246749f1232af1ffe4`。
 对比[上一包](../serve-prompt-references-package-20261223/README.md)，更新 `tool_input_recovery` 和 `stream_client` 的 Python、Node 实现和类型声明。
 共享文件与[八文件包](../serve-registered-target-reader-20261223/README.md)一致。两套包分别解压，保留原目录和类型声明。
 
@@ -11,10 +11,10 @@ SHA-256 为 `079195b26f7360ce6a3b2244754f4436c2eb305be6a30f697c688013cfba0c62`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/079195b26f7360ce6a3b2244754f4436c2eb305be6a30f697c688013cfba0c62/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/8fea4b740a84167af3fea8b90a9b5dbb569aceb697e8f8246749f1232af1ffe4/q4t-responses-tool-followup.tar.gz
 ```
 
-已从原始提交重建并对照归档字节。独立目录下六版 SDK 的 12,160 项与源码逐项一致，TypeScript 严格检查通过。
+已从原始提交重建并对照归档字节。独立目录下六版 SDK 的 13,840 项与源码逐项一致，TypeScript 严格检查通过。
 用 `python3 -IB docs/evidence/serve-result-originals-package-20261223/verify.py` 检查清单。
 若需在项目独占租约内复跑，依次追加包路径、SDK 路径表和 TypeScript 的 `bin/tsc`。
 服务端未切换，未在设备登记独立包。项目标题的业务示例仍用同版完整源码。

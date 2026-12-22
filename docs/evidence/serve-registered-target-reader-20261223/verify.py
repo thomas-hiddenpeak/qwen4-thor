@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-reference-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'c686268c30e3954ff0ff8b55fcb768f494be8533416535c8295882b2aa610bc0'
+    assert proof['final_archive_sha256'] == 'abdf52c7f792b2fddc594654e539e50627a2cb1cda337422cd3e4acdbda77f37'
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
@@ -44,7 +44,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_original_result_is_bound_before_io_and_resume',
+        tests = ['registered_original_result_precedes_direct_submission',
+                 'registered_original_result_is_bound_before_io_and_resume',
                  'registered_reference_pins_lossless_page_numbers',
                  'registered_references_require_independent_originals',
                  'registered_reference_cursor_pins_literal_and_identity',
@@ -65,8 +66,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 13' in results.splitlines()
-        print('fourteen Python and thirteen Node checks passed in the isolated reader')
+        assert '# pass 14' in results.splitlines()
+        print('fifteen Python and fourteen Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
