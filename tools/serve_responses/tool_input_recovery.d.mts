@@ -34,10 +34,12 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently saved originals for references and ID-bearing function results with
    * omitted or null call_id, and saved local shell results with an omitted call_id.
+   * Keep program callers and the optional participant on each agent item separately.
    * Applies to the follow-up template. Body originals go in submissionTargets. */
   followupPromptItems?: NonNullable<ResponseReadOptions['toolHistory']>['referenced_items'];
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;
+  /** Required for registered multi-agent references. Independent of beta. */
   multiAgent?: boolean;
   limit?: number;
   maxPages?: number;

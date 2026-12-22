@@ -2443,6 +2443,135 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_program_projects_children_only_as_history(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        program = dict(type='program', id='p', code='text(42)', call_id='run', fingerprint='opaque_fingerprint')
+        caller = dict(type='program', caller_id='run')
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='42')
+        patch = dict(type='apply_patch_call', id='pa', call_id='patch', caller=caller, status='completed',
+                     operation=dict(type='delete_file', path='example'))
+        failed = dict(type='apply_patch_call_output', call_id='patch', status='failed', caller=caller)
+        shell = dict(type='shell_call', id='s', call_id='shell', caller=caller, status='completed',
+                     environment=dict(type='local'), action=dict(commands=['read_record']))
+        output = dict(type='shell_call_output', call_id='shell', caller=caller, output=[
+            dict(stdout='old', stderr='', outcome=dict(type='exit',exit_code=0))])
+        rows = [program, patch, failed, shell, output, end]
+        settings = self.replay_settings(tools=reply['tools'], input=rows)
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        opts = dict(request=request, prompt_version=version)
+        original = deepcopy(opts)
+        self.assertEqual(response_client_calls(reply, **opts), reply['output'])
+        self.assertEqual(opts, original)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], cursor=cursor, **opts)
+        auth = dict(scope='program-history', key=b'7'*32)
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('opaque_fingerprint', token)
+        client = Mock()
+        for change in (dict(fingerprint='other'), dict(code='text(43)')):
+            settings['input'] = [dict(program, **change), *rows[1:]]
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                resume_stored_response(client, request, cursor=restored, prompt_version=version)
+            self.assertEqual(restored.checkpoint(**auth), token)
+        for invalid in ([program,patch,end], [program,patch,dict(failed,caller=None),end],
+                        [program,shell,dict(output,caller=dict(type='program',caller_id='other')),end],
+                        [program,dict(patch,call_id='run'),dict(failed,call_id='run'),end],
+                        [program,end,shell,output], [program,dict(end,status='failed')]):
+            settings['input'] = invalid
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=version)
+        client.with_options.assert_not_called()
+
+    def test_registered_agent_and_program_batch_order(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        direct = dict(type='function_call', call_id='lookup', name='read', arguments='{}')
+        output = dict(type='function_call_output', call_id='lookup', output='794')
+        call = dict(type='multi_agent_call', id='a', call_id='wait', action='wait_agent',
+                    arguments='{"target":"root/reader"}')
+        parts = [dict(type='output_text', text='794', annotations=[])]
+        child = dict(type='message', id='child', role='assistant', status='completed',
+                     content=[dict(parts[0], logprobs=[])],
+                     agent=dict(agent_name='root/reader'))
+        result = dict(type='multi_agent_call_output', id='b', call_id='wait', action='wait_agent', output=parts)
+        program = dict(type='program', id='p', code='text(42)', call_id='run', fingerprint='opaque_fingerprint')
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='42')
+        reasoning = dict(type='reasoning', id='why', summary=[])
+        settings = self.replay_settings(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        client = Mock()
+
+        def options(rows):
+            saved = [r for r in rows if 'agent' in r or r.get('type', '').startswith('multi_agent_')]
+            settings['input'] = [dict(type='item_reference', id=r['id']) if r in saved else r for r in rows]
+            return dict(prompt_version=version, tool_history=dict(referenced_items=saved) if saved else None)
+
+        for rows in ([direct, call, child, result, output],
+                     [direct, call, dict(role='user', content='go'), dict(child, status='incomplete'), result, output],
+                     [direct, program, end, output]):
+            self.assertEqual(response_client_calls(reply, request=request, **options(rows)), reply['output'])
+        for rows in ([call, dict(role='developer', content='interrupt'), result],
+                     [direct, call, dict(child, agent=dict(agent_name='root/other')), result, output],
+                     [call, child, dict(child, id='extra'), result],
+                     [direct, call, result, child, output],
+                     [direct, program, end, reasoning, output],
+                     [direct, call, result, program, end, output]):
+            with self.subTest(items=[r.get('type') for r in rows]), self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], multi_agent=True, **options(rows))
+        client.with_options.assert_not_called()
+
+    def test_registered_program_projected_child_result(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        parent = dict(type='program', id='p', code='text(42)', call_id='run', fingerprint='opaque_fingerprint')
+        caller = dict(type='program', caller_id='run')
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='42')
+        call = dict(type='function_call', id='f', call_id='lookup', caller=caller, name='read',
+                    arguments='{}', status='completed')
+        submitted = dict(type='function_call_output', id='r', caller=caller, output='794')
+        saved = dict(submitted, status='completed', call_id='lookup')
+        settings = self.replay_settings(tools=reply['tools'], input=[
+            parent, dict(type='item_reference', id='f'), submitted, end])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        opts = dict(request=request, prompt_version=version, tool_history=dict(referenced_items=[call, saved]))
+        for value in (submitted, dict(submitted, call_id=None)):
+            settings['input'][2] = value
+            self.assertEqual(response_client_calls(reply, **opts), reply['output'])
+        for originals in ([call], [call, dict(saved, caller=dict(caller, caller_id='other'))]):
+            opts['tool_history']['referenced_items'] = originals
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(reply, **opts)
+
+    def test_registered_agent_reference_requires_selector_before_io(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        ident = dict(call_id='agent', agent=dict(agent_name='root'), action='wait_agent')
+        call = dict(ident, type='multi_agent_call', id='a', arguments='{"target":"root/reader"}')
+        result = dict(ident, type='multi_agent_call_output', id='b', output=[dict(type='output_text', text='ok')])
+        history = dict(referenced_items=[call, result])
+        settings = self.replay_settings(tools=reply['tools'],input=[dict(type='item_reference',id=k) for k in ('a','b')])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={},request=settings))
+        self.assertEqual(response_client_calls(reply, request=request, prompt_version=version, tool_history=history),
+                         reply['output'])
+        history['referenced_items'][1] = {k: v for k, v in result.items() if k != 'agent'}
+        self.assertEqual(response_client_calls(reply, request=request, prompt_version=version, tool_history=history),
+                         reply['output'])
+        client = Mock()
+        for selected, changes in ((False,{}),(True,dict(action='send_message')),(True,dict(call_id='other')),
+                                  (True,dict(agent=dict(agent_name='')))):
+            history['referenced_items'][1] = dict(result, **changes)
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=version,
+                                           tool_history=history, multi_agent=selected)
+        client.with_options.assert_not_called()
+
     def test_registered_mcp_requires_current_approval_across_history(self):
         prompt = dict(id='pmpt_project', version='1')
         proposal = dict(type='mcp_approval_request', id='a', name='read', server_label='project', arguments='{"line":1}')

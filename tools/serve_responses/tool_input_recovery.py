@@ -115,7 +115,7 @@ def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
             raise invalid
 
 
-def _prompt_prefix(request, version, invalid, history, *, materialize=False):
+def _prompt_prefix(request, version, invalid, history, multi_agent, *, materialize=False):
     """Project a retained template in input order, without dispatching tools."""
     ref = request.get('prompt')
     if _PROMPT_RECORDS & request.keys():
@@ -253,7 +253,7 @@ def _prompt_prefix(request, version, invalid, history, *, materialize=False):
         raise invalid
     # Apply identical follow-up restrictions after resolving references.
     prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
-                                         check_tools=lambda tools: _registered_tools(tools, invalid))
+                                         multi_agent=multi_agent, check_tools=lambda tools: _registered_tools(tools, invalid))
     return prefix, settings
 
 
@@ -290,7 +290,7 @@ class _Followup:
         self.prompt_items = deepcopy(followup_prompt_items or [])
         self.template, followup_defaults = _prompt_prefix(
             self.body, self.prompt_version, self.error,
-            dict(inherited=before, referenced_items=self.prompt_items), materialize=True)
+            dict(inherited=before, referenced_items=self.prompt_items), multi_agent, materialize=True)
         if 'tools' in followup_defaults and 'tools' not in self.body:
             _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
         self.count = len(before['items']) + len(self.template) + len(self.body['input'])
@@ -316,7 +316,7 @@ class _Followup:
         original = deepcopy(request)
         version = deepcopy(parent_prompt_version)
         parent_proposals = deepcopy(parent_mcp_approval_requests)
-        prefix, defaults = _prompt_prefix(original, version, self.error, tool_history)
+        prefix, defaults = _prompt_prefix(original, version, self.error, tool_history, multi_agent)
         if version is not None:
             rows = original.get('input')
             if isinstance(rows, str):

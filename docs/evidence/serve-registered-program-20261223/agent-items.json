@@ -1,0 +1,49 @@
+[
+  {
+    "role": "user",
+    "content": [
+      {
+        "type": "input_text",
+        "text": "Ask the worker for the rainfall measurement."
+      }
+    ],
+    "type": "message",
+    "status": "completed",
+    "id": "item_e2ca94f6d85d2b8e7ee0b4365b9828ae"
+  },
+  {
+    "type": "multi_agent_call",
+    "action": "list_agents",
+    "call_id": "call_review",
+    "arguments": "{}",
+    "agent": {
+      "agent_name": "root"
+    },
+    "id": "item_8d2b6471e00b7f444ee79189273cd7e1"
+  },
+  {
+    "type": "multi_agent_call_output",
+    "action": "list_agents",
+    "call_id": "call_review",
+    "output": [
+      {
+        "type": "output_text",
+        "text": "The weather station recorded 37 millimeters of rain yesterday.",
+        "annotations": []
+      }
+    ],
+    "id": "item_92a39c183fc6d7f1b53f216a295b1bc0"
+  },
+  {
+    "role": "user",
+    "content": [
+      {
+        "type": "input_text",
+        "text": "How many millimeters of rain did the station record yesterday? Answer only with the decimal integer from the tool result."
+      }
+    ],
+    "type": "message",
+    "status": "completed",
+    "id": "item_eb90bda191a504bb02e659c71779f378"
+  }
+]

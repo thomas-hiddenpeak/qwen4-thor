@@ -11,7 +11,7 @@ import unicodedata
 from datetime import date, timedelta
 import sys
 import urllib.parse
-from collections import Counter, namedtuple
+from collections import Counter, deque, namedtuple
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
@@ -6290,15 +6290,97 @@ _REGISTERED_ACTION_CALLS = (*_ACTION_TYPES, 'shell_call')
 _REGISTERED_ACTIONS = (*_REGISTERED_ACTION_CALLS, *(k + '_output' for k in _REGISTERED_ACTION_CALLS))
 _REGISTERED_MCP = (*_MCP_TYPES, 'mcp_approval_response')
 _REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC, *_REGISTERED_ACTIONS,
-                       *_REGISTERED_MCP)
+                       *_REGISTERED_MCP, *_PROGRAM_TYPES)
 _REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)
+
+
+_REGISTERED_AGENT = ('multi_agent_call', 'multi_agent_call_output')
+
+
+def _agent_history_row(row):
+    kind = _field(row, 'type')
+    return kind in _REGISTERED_AGENT or kind == 'message' and _field(row, 'agent') is not None
+
+
+def _registered_nested(rows, prior, sources, rid, multi_agent):
+    """Bind the public relationships. No tool permissions come from these items."""
+    invalid = ResponseStreamProtocolError('Invalid registered program or agent history', rid)
+    programs = set()
+    for item in prior:
+        key = _field(item, 'call_id')
+        if _short_text(key, 256):
+            if _field(item, 'type') == 'program':
+                programs.add(key)
+            elif _field(item, 'type') == 'program_output':
+                programs.discard(key)
+    agents = {}
+    check_children = False
+    references = set()
+    for source, row in zip(sources, rows):
+        kind, key = _field(row, 'type'), _field(row, 'call_id')
+        reference = _item_reference(source) or _projected_result(source)
+        if _agent_history_row(row):
+            # Prompt registration validates the ordinary union. The named
+            # Responses view can resolve an independently saved reference.
+            if (not reference or multi_agent is False or
+                    not _conversation_shape(row, _COMPACT_AGENT_SHAPES[kind])):
+                raise invalid
+            if kind == 'message':
+                if not row['content']:
+                    raise invalid
+                continue
+            if not _short_text(key, 256):
+                raise invalid
+            # The native input projection keeps call_agent and agent separately.
+            # A retained output can omit the participant or name a different one.
+            _agent_owner(row, rid)
+            if kind == 'multi_agent_call':
+                _json_object(row['arguments'], rid, 'agent arguments')
+                if key in agents:
+                    raise invalid
+                agents[key] = row['action']
+            else:
+                target = agents.pop(key, None)
+                if not target or row['action'] != target:
+                    raise invalid
+        elif kind in _PROGRAM_TYPES:
+            _snapshot_item(row, rid)
+            if kind == 'program':
+                if key in programs:
+                    raise invalid
+                programs.add(key)
+            elif key not in programs:
+                raise invalid
+            else:
+                programs.remove(key)
+            check_children = True
+        elif _field(_field(row, 'caller'), 'type') == 'program':
+            caller = row['caller']
+            if (not isinstance(caller, dict) or set(caller) != {'type','caller_id'}
+                    or not _short_text(caller['caller_id'], 256) or caller['caller_id'] not in programs
+                    or kind not in (*_REGISTERED_CALLS, 'shell_call', 'shell_call_output',
+                                    'apply_patch_call', 'apply_patch_call_output') or
+                    not _short_text(key, 256) and not (key is None and kind == 'function_call_output')):
+                raise invalid
+            if kind == 'function_call':
+                _json_object(row.get('arguments'), rid, 'program child arguments')
+            if kind in (*_CALL_TYPES, 'shell_call', 'apply_patch_call'):
+                if reference:
+                    references.add(key)
+            elif key in references and not reference:
+                raise invalid
+            check_children = True
+    if agents:
+        raise invalid
+    return check_children
 
 
 def _registered_action(row, rid, reference, pending, seen, aliases):
     """Check a historical pair. Do not grant the runner permission to repeat it."""
     invalid = ResponseStreamProtocolError('Invalid registered client action history', rid)
     if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference)
-            or 'created_by' in row or row.get('caller') not in (None, {'type':'direct'})):
+            or 'created_by' in row or (row.get('caller') not in (None, {'type':'direct'}) and
+                                       _field(row.get('caller'), 'type') != 'program')):
         raise invalid
     kind, key, item_id = row['type'], row.get('call_id'), row.get('id')
     if not reference and not _conversation_shape(row, _ACTION_INPUT_SHAPES[kind]):
@@ -6463,7 +6545,7 @@ def _registered_rows(rows, request, history, rid, exact):
             continue
         kind = _field(item, 'type')
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS)):
+                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS, *_REGISTERED_AGENT)):
             raise invalid
         view = dict(_mcp_page_item(item, rid))
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
@@ -6476,14 +6558,15 @@ def _registered_rows(rows, request, history, rid, exact):
             # Input-list copies have status, the conversation shape does not.
             view.pop('status')
         public = dict(view)
-        if (not _response_reference(view) or not _write_projection(public, ())
+        if ((not _agent_history_row(view) and not _response_reference(view)) or not _write_projection(public, ())
                 or not _write_value_matches(public, view)):
             raise invalid
         resolved[i] = view
     return resolved
 
 
-def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None):
+def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None,
+                      multi_agent=None):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
     rows = _registered_rows(rows, request, history, rid, materialize)
@@ -6502,11 +6585,13 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             raise invalid
         prior = [*prefix, *prior]
     rows = _registered_mcp(rows, prior, request, rid, followup=materialize)
+    program_rows = list(rows) if _registered_nested(rows, prior, sources, rid, multi_agent) else None
     seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
     ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
     # ResponsesInput keeps one batch across the history boundary. Template
     # call/result ownership is still validated separately, below.
     waiting = set()
+    agent_waits = {}
     searches = 0
     returning = steering = automatic = False
 
@@ -6516,7 +6601,16 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         if kind == 'local_shell_call_output' and key is None:
             key = aliases.get(_field(row, 'id'))
         active = bool(waiting or searches)
-        call = kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
+        child = _field(_field(row, 'caller'), 'type') == 'program'
+        call = not child and kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
+        # The native projection consumes at most one child message per open
+        # wait. Never treat an arbitrary agent message as a tool result.
+        if (kind == 'message' and _field(row, 'role') == 'assistant'
+                and _field(row, 'status') in ('completed', 'incomplete') and _field(row, 'agent') is not None):
+            queue = agent_waits.get(_agent_owner(row, rid))
+            while queue:
+                if queue.popleft() in waiting:
+                    return
         terminal = _mcp_has_result(row)
         if terminal:
             identity = _field(row, 'id')
@@ -6539,17 +6633,32 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             elif kind in _REGISTERED_AUTOMATIC:
                 if steering:
                     raise invalid
-            elif kind in ('reasoning', 'tool_search_call'):
+            elif kind == 'multi_agent_call' or kind == 'program_output' or child and kind.endswith('_call'):
+                if steering:
+                    raise invalid
+            elif kind in ('reasoning', 'tool_search_call', 'program'):
                 if returning or automatic or steering:
                     raise invalid
             elif kind == 'additional_tools' or call and (returning or steering):
                 raise invalid
-        if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call')
-                           or call and returning):
+        if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call',
+                                    'program', 'multi_agent_call') or call and returning):
             returning = automatic = steering = False
-        if kind == 'mcp_approval_response' and active:
+        if kind == 'multi_agent_call':
+            waiting.add(key)
+            if _field(row, 'action') == 'wait_agent':
+                parent = _agent_owner(row, rid) or 'root'
+                target = _json_object(_field(row, 'arguments'), rid, 'agent arguments').get('target')
+                if isinstance(target, str) and target.startswith(parent + '/') and len(target) > len(parent) + 1:
+                    agent_waits.setdefault(target, deque()).append(key)
+        elif kind == 'multi_agent_call_output':
+            waiting.discard(key)
+            automatic = True
+            if not waiting and not searches:
+                steering = False
+        elif kind == 'mcp_approval_response' and active:
             steering = True
-        elif kind in _REGISTERED_AUTOMATIC or terminal:
+        elif kind in _REGISTERED_AUTOMATIC or terminal or kind == 'program_output':
             automatic = True
         elif kind == 'tool_search_call' and (_field(row, 'status') or 'completed') == 'completed':
             searches += 1
@@ -6561,7 +6670,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             returning = bool(waiting or searches)
             if not returning:
                 automatic = steering = False
-        elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and _field(_field(row, 'caller'), 'type') != 'program':
+        elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and not child:
             if not _short_text(key, 256):
                 raise invalid
             if call:
@@ -6584,7 +6693,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         observe(item, inherited=True)
     pending, projected, calls, inferred = {}, [], [], set()
     stored_calls = set()
-    for source, row in zip(sources, rows):
+    for index, (source, row) in enumerate(zip(sources, rows)):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
         if kind in _REGISTERED_HISTORY and kind not in (*_REGISTERED_ACTIONS, *_REGISTERED_MCP):
@@ -6597,6 +6706,10 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                 raise invalid
             ids.add(item_id)
         call = kind in _CALL_TYPES
+        if kind in ('program', 'multi_agent_call'):
+            if row['call_id'] in seen:
+                raise invalid
+            seen.add(row['call_id'])
         if kind == 'tool_search_call' and (row.get('status') or 'completed') == 'completed':
             if row.get('execution', 'client') == 'client':
                 key = row.get('call_id')
@@ -6609,7 +6722,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             projected.append(source if reference and not materialize else row)
             continue
         if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
-                or row.get('caller') not in (None, {'type': 'direct'})
+                or (row.get('caller') not in (None, {'type': 'direct'}) and
+                    _field(row.get('caller'), 'type') != 'program')
                 or (kind != 'function_call_output' and 'id' in row and item_id is None)):
             raise invalid
         view = dict(row, id=item_id or 'shape_only')
@@ -6628,12 +6742,15 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             if key is None:
                 # First identify an independent local pair. Check it against
                 # every inherited rival at the original position below.
+                owner = _field(row.get('caller'), 'caller_id')
                 matches = [k for k, t in pending.items() if t['type'] == 'function_call'
-                           and all(f not in view or view[f] == t.get(f, '') for f in ('name', 'namespace'))]
+                           and _field(t.get('caller'), 'caller_id') == owner and all(f not in view or view[f] == t.get(f, '') for f in ('name', 'namespace'))]
                 if item_id is not None or len(matches) != 1:
                     raise invalid
                 key = view['call_id'] = matches[0]
                 row = dict(row, call_id=key)
+                if program_rows is not None:
+                    program_rows[index] = row
                 inferred.add(len(calls))
         if not _short_text(key, 256) or not _response_reference(view):
             raise invalid
@@ -6655,7 +6772,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                 # contract. Only accept an independently saved historical pair.
                 if not reference:
                     raise invalid
-            elif kind == 'function_call_output' and outputs is not None:
+            elif (kind == 'function_call_output' and outputs is not None and
+                  _field(row.get('caller'), 'type') != 'program'):
                 outputs[key] = row['output']
         observe(row)
         projected.append(source if reference and not materialize else row)
@@ -6666,6 +6784,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         posted = dict(request)
         posted.pop('prompt', None)
         _check_pending_targets(prior, posted, history, calls, inferred, {}, rid)
+    if program_rows is not None:
+        _pending_program_children([*prior, *program_rows], rid, None, {})
     return projected
 
 
@@ -9936,7 +10056,8 @@ def _response_api(client, response_id, beta, options, original=None, *, writing=
     return lookup.responses
 
 
-def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=None, prompt_version=None):
+def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=None, prompt_version=None,
+                   multi_agent=False):
     """Freeze local evidence before either an SDK request or event iteration."""
     if legacy_queue is not None or prompt_version is not None:
         _request_context(original, response_id, stored=True, legacy_queue=legacy_queue, prompt_version=prompt_version)
@@ -9949,6 +10070,9 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
+            originals = _field(tool_history, 'referenced_items')
+            if not multi_agent and isinstance(originals, (list, tuple)) and any(map(_agent_history_row, originals)):
+                raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
             if any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
                    for t in prefix):
                 # A missing original must also stop a lookup or cancellation
@@ -10009,7 +10133,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
                             response_id=None, tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
-    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version, multi_agent)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
     _check_stream_target(checks)
@@ -10027,7 +10151,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
                                         legacy_queue=None, prompt_version=None):
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
-    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version, multi_agent)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
     _check_stream_target(checks)
@@ -11412,7 +11536,7 @@ def _known_response(request, response_id, multi_agent, tool_history, approvals, 
     options = {}
     if multi_agent:
         options['extra_headers'] = {'OpenAI-Beta': 'responses_multi_agent=v1'}
-    checks = _stored_checks(original, response_id, tool_history, approvals, legacy_queue, prompt_version)
+    checks = _stored_checks(original, response_id, tool_history, approvals, legacy_queue, prompt_version, multi_agent)
     return options, checks
 
 

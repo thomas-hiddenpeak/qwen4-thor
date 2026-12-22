@@ -175,7 +175,9 @@ export interface ResponseReadOptions {
    * declarations and searches. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions
-   * (computer, patch, shell and local shell). For a leading compaction
+   * (computer, patch, shell and local shell). Keep program fingerprints, child callers and results.
+   * Agent references require their independent originals and the named view on SDK requests.
+   * For a leading compaction
    * use one prefix only (a nonempty inherited snapshot or the matching sealed_prefix).
    * Each explicit request option replaces the entire default for that field.
    * Keep the original arguments and results, including omitted targets. Never posted. */
