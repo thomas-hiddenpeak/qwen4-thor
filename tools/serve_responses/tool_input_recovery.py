@@ -1,9 +1,12 @@
-"""Read a known Responses follow-up and verify its recorded tool input before delivery."""
+"""Read a Responses follow-up by ID or original key and verify its stored input."""
 from copy import deepcopy
 from decimal import Decimal
 
 from . import stream_client as responses
 from . import write_client as pages
+
+
+_LOOKUP = object()
 
 
 def _owner(item):
@@ -81,7 +84,7 @@ class _Followup:
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
                  before, submission_targets, tool_history=None, mcp_decisions=None,
                  confirmed_appends=None, beta=False, limit=100, max_pages=41):
-        self.rid = followup_id
+        self.rid = None if followup_id is _LOOKUP else followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
         self.fixed = isinstance(before, dict) and 'previous_response_id' in before
         selector = 'previous_response_id' if self.fixed else 'conversation'
@@ -90,7 +93,7 @@ class _Followup:
                 or not isinstance(before['items'], list) or not before['items']
                 or not isinstance(submission_targets, dict) or submission_targets.keys() - {'call_ids', 'stored_items'}
                 or not isinstance(submitted.get('input'), list) or not submitted['input']
-                or not responses._application_id(followup_id) or not followup_id.startswith('resp_') or len(followup_id) <= 5
+                or followup_id is not _LOOKUP and not self._valid_id(followup_id)
                 or response_id == followup_id or parent.get('id') != response_id
                 or type(beta) is not bool or type(limit) is not int or not 1 <= limit <= 100
                 or type(max_pages) is not int or not 1 <= max_pages <= 4096):
@@ -287,6 +290,27 @@ class _Followup:
             raise self.error
         self.history = dict(inherited=self.before, referenced_items=[r for r in saved if r['id'] in references])
 
+    @staticmethod
+    def _valid_id(rid):
+        return responses._application_id(rid) and rid.startswith('resp_') and len(rid) > 5
+
+    def _new_id(self, rid):
+        return (self._valid_id(rid) and rid != self.options['response_id']
+                and rid != self.options['request'].get('previous_response_id'))
+
+    def bind_lookup(self, rid):
+        if not self._new_id(rid):
+            raise self.error from None
+        self.rid = rid
+
+    def check_lookup_error(self, error):
+        # A conversation write omits the application parent on the wire.
+        # Even a diagnostic from a committed first event must not reuse it.
+        if isinstance(error, responses.ResponsePending):
+            self.bind_lookup(error.response_id)
+        elif error.response_id is not None and not self._new_id(error.response_id):
+            error.response_id = None
+
     def request(self):
         return dict(response_id=self.rid, tool_history=deepcopy(self.history),
                     mcp_approval_requests=deepcopy(self.proposals), beta=self.beta)
@@ -346,6 +370,24 @@ def read_tool_followup(client, parent, results, submitted, **options):
     check = _Followup(parent, results, submitted, **options)
     scoped = _reader(client)
     reply = responses.retrieve_stored_response(scoped, check.lookup, **check.request())
+    return _read_pages(scoped, check, reply)
+
+
+def recover_tool_followup(client, parent, results, submitted, *, key, capabilities, **options):
+    """One replay-only lookup with the unmodified submission, then input GETs."""
+    check = _Followup(parent, results, submitted, followup_id=_LOOKUP, **options)
+    scoped = _reader(client)
+    try:
+        reply = responses.recover_stored_response(
+            scoped, check.body, key=key, capabilities=capabilities, **check.request())
+    except (responses.ResponsePending, responses.ResponseStreamError, responses.ResponseStreamProtocolError) as error:
+        check.check_lookup_error(error)
+        raise
+    check.bind_lookup(responses._field(reply, 'id'))
+    return _read_pages(scoped, check, reply)
+
+
+def _read_pages(scoped, check, reply):
     for _ in range(check.pages):
         page = pages.read_response_input_page(scoped, check.rid, **check.page(reply))
         if check.accept(page):
@@ -358,6 +400,24 @@ async def read_tool_followup_async(client, parent, results, submitted, **options
     check = _Followup(parent, results, submitted, **options)
     scoped = _reader(client)
     reply = await responses.retrieve_stored_response_async(scoped, check.lookup, **check.request())
+    return await _read_pages_async(scoped, check, reply)
+
+
+async def recover_tool_followup_async(client, parent, results, submitted, *, key, capabilities, **options):
+    """No ordinary create, automatic retry or return before the final input page."""
+    check = _Followup(parent, results, submitted, followup_id=_LOOKUP, **options)
+    scoped = _reader(client)
+    try:
+        reply = await responses.recover_stored_response_async(
+            scoped, check.body, key=key, capabilities=capabilities, **check.request())
+    except (responses.ResponsePending, responses.ResponseStreamError, responses.ResponseStreamProtocolError) as error:
+        check.check_lookup_error(error)
+        raise
+    check.bind_lookup(responses._field(reply, 'id'))
+    return await _read_pages_async(scoped, check, reply)
+
+
+async def _read_pages_async(scoped, check, reply):
     for _ in range(check.pages):
         page = await pages.read_response_input_page_async(scoped, check.rid, **check.page(reply))
         if check.accept(page):

@@ -5028,14 +5028,22 @@ def _local_shell_result(item, rid, *, historical):
     return True
 
 
-def _pending_program_children(items, rid, submitted):
+def _pending_program_children(items, rid, submitted, known_results):
     # OpenResponsesPrograms resolves child calls in order. A resolved
     # directory proves caller IDs, never the permissions in a fingerprint.
     programs = {_field(t, 'call_id') for t in items if _field(t, 'type') == 'program'}
     direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
     opened, owners = {}, {}
-    for item in items:
+    # PendingFunctions shares a single ID set across direct functions,
+    # custom tools and program children up to each implicit output.
+    seen_calls, consistent = set(), True
+    start = len(items) - len(submitted) if isinstance(submitted, (tuple, list)) else len(items)
+    for index, item in enumerate(items):
         kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if kind in _CALL_TYPES and isinstance(call, str) and call:
+            if call in seen_calls:
+                consistent = False
+            seen_calls.add(call)
         if kind == 'program':
             opened[call] = set()
             continue
@@ -5055,6 +5063,30 @@ def _pending_program_children(items, rid, submitted):
         parent = _field(caller, 'caller_id')
         if not _short_text(parent, 256) or parent not in opened:
             raise ResponseStreamProtocolError('Unexpected or ended program in history', rid)
+        # A replay-only POST must keep the originally omitted or null ID.
+        # Resolve a fresh result only within its still-open program, without
+        # changing the submission or filling holes in stored history.
+        if (call is None and kind == 'function_call_output' and index >= start
+                and item is submitted[index - start] and _field(item, 'id') is None
+                and dict(_supplied_fields(caller, rid, 'tool caller')) == {'type': 'program', 'caller_id': parent}):
+            if not consistent:
+                raise ResponseStreamProtocolError('Duplicate tool call before implicit program result', rid)
+            name, space = _field(item, 'name'), _field(item, 'namespace')
+            matches = []
+            for key in opened[parent]:
+                tag, _, child = owners[key]
+                if tag == kind and not _tool_name(_field(child, 'name')):
+                    raise ResponseStreamProtocolError('Invalid pending program function', rid)
+                if (tag == kind
+                        and name in (None, _field(child, 'name'))
+                        and space in (None, _result_namespace(kind, _field(child, 'namespace')))):
+                    matches.append(key)
+            if len(matches) == 1:
+                call = matches[0]
+                selector = ('call_id', call)
+                if selector in known_results:
+                    raise ResponseStreamProtocolError('Repeated program child result', rid)
+                known_results[selector] = dict(_historical_result(item, rid), call_id=call)
         if not _short_text(call, 256):
             raise ResponseStreamProtocolError('Invalid program child ID', rid)
         status = _field(item, 'status')
@@ -5284,7 +5316,8 @@ class _Catalog:
             # collision checks without claiming the full dispatch history.
             complete = self.closed and (self.prior_programs or request.get('model') is not None)
             if self.known_prefix and (inherited or complete):
-                self.pending_programs = _pending_program_children(inputs, response_id, request.get('input'))
+                self.pending_programs = _pending_program_children(
+                    inputs, response_id, request.get('input'), self.known_results)
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
         self.client_catalog_complete = self.closed or (visible_tools and inherited)

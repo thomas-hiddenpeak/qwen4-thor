@@ -1,7 +1,7 @@
-/** Reconcile a known Responses follow-up without writing or publishing partial progress. */
+/** Reconcile a Responses follow-up by ID or replay-only key before delivering an answer. */
 import {isDeepStrictEqual} from 'node:util';
-import {ResponseStreamProtocolError, responseMcpDecisions, responseToolOutputs, retrieveStoredResponse,
-  verifiedResponseToolSubmission} from './stream_client.mjs';
+import {ResponsePending, ResponseStreamError, ResponseStreamProtocolError, recoverStoredResponse, responseMcpDecisions,
+  responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {readResponseInputPage} from './write_client.mjs';
 
 const itemId = id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[^\w-]/.test(id);
@@ -186,19 +186,32 @@ function confirmedInputs(batches, parent, original, before, fixed, invalid) {
  * before is an independently saved pre-write input projection, in the same tenant.
  */
 export async function readToolFollowup(client, parent, results, submitted, options) {
-  const {request,responseId,followupId,before,submissionTargets:proof,toolHistory,mcpDecisions,
+  return followup(client,parent,results,submitted,options);
+}
+
+/** Look up an unknown ID once by its original operation key. Never create. */
+export async function recoverToolFollowup(client, parent, results, submitted, options) {
+  const {key,capabilities,...rest} = options;
+  if (Object.hasOwn(rest,'followupId')) throw new TypeError('Unexpected follow-up ID for key lookup');
+  return followup(client,parent,results,submitted,rest,{key,capabilities});
+}
+
+async function followup(client, parent, results, submitted, options, recovery) {
+  const {request,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
     confirmedAppends,beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
-  const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',followupId); };
+  const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
+  const validId = id => itemId(id) && id.startsWith('resp_') && id.length > 5 &&
+    id !== responseId && id !== request?.previous_response_id;
   const fixed = before && Object.hasOwn(before,'previous_response_id');
   const selector = fixed ? 'previous_response_id' : 'conversation';
   if (Object.keys(extra).length || !before || Object.keys(before).length !== 2 ||
       !Array.isArray(before.items) || !before.items.length || !itemId(before[selector]) ||
       !proof || Object.hasOwn(proof,'resolved_items') || !Array.isArray(submitted?.input) ||
-      !submitted.input.length || !itemId(followupId) || !followupId.startsWith('resp_') || followupId.length <= 5 ||
-      responseId === followupId || parent?.id !== responseId || typeof beta !== 'boolean' ||
+      !submitted.input.length || (!recovery && !validId(known)) ||
+      parent?.id !== responseId || typeof beta !== 'boolean' ||
       !Number.isInteger(limit) || limit < 1 || limit > 100 ||
       !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 4096 ||
-      !request || Object.hasOwn(request,'extra_body') || request.previous_response_id === followupId) invalid();
+      !request || Object.hasOwn(request,'extra_body')) invalid();
   if (fixed) {
     if (before.previous_response_id !== responseId || submitted.previous_response_id !== responseId ||
         submitted.conversation != null || request.store === false || parent.store === false) invalid();
@@ -225,10 +238,10 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   const targets = new Set(proof.call_ids);
   if (proof.call_ids.length !== rows.length ||
       rows.length !== positions.length || rows.some(row => !targets.has(row.call_id))) invalid();
-  const known = new Set();
+  const itemIds = new Set();
   for (const row of before.items) {
-    if (!itemId(row?.id) || known.has(row.id)) invalid();
-    known.add(row.id);
+    if (!itemId(row?.id) || itemIds.has(row.id)) invalid();
+    itemIds.add(row.id);
   }
   // The parent may itself have been created from a different selector.
   const prior = toolHistory?.inherited;
@@ -266,10 +279,25 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
   const history = {inherited:before,referenced_items:stored.filter(row => idsNeeded.has(row.id))};
   const scoped = reader(client);
-  const reply = await retrieveStoredResponse(scoped,lookup,{
-    responseId:followupId,beta,toolHistory:structuredClone(history),mcpApprovalRequests
-  });
-  if (reply.id !== followupId || reply.status !== 'completed') invalid();
+  const checks = {beta,toolHistory:structuredClone(history),mcpApprovalRequests};
+  // The replay marker must accompany the exact original operation. The
+  // resolved comparison copy is only for a GET with a previously known ID.
+  let reply;
+  if (recovery) {
+    try {
+      reply = await recoverStoredResponse(scoped,body,{...checks,...recovery});
+    } catch (error) {
+      // A conversation write omits the application parent on the wire.
+      if (error instanceof ResponsePending && !validId(error.response_id)) invalid();
+      if ((error instanceof ResponseStreamError || error instanceof ResponseStreamProtocolError) &&
+          error.response_id != null && !validId(error.response_id)) error.response_id = undefined;
+      throw error;
+    }
+  } else {
+    reply = await retrieveStoredResponse(scoped,lookup,{...checks,responseId:known});
+  }
+  const followupId = recovery ? reply.id : known;
+  if (!validId(followupId) || reply.id !== followupId || reply.status !== 'completed') invalid();
   if (fixed) {
     if (reply.previous_response_id !== responseId || reply.conversation != null) invalid();
   } else if (reply.previous_response_id != null || owner(reply) !== before.conversation) invalid();

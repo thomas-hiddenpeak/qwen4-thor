@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`2bba9d471dc3`](evidence/serve-partial-sync-inputs-20261222/README.md) | 按原键读取省略调用 ID 的程序子结果时保留[新版读取器](#从原操作键核对续答输入)。不要改写原请求。 |
 | [`0d3163fc5e17`](evidence/serve-implicit-tool-targets-20261222/README.md) | [分批追加同步结果](#逐批保存同步工具结果)须保留新版助手，或按每笔原件人工核实。 |
 | [`af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md) | 核对[隐式函数目标与已有条目](#省略调用-id-时如何查回)时保留新版读取器和原件。不能根据结果内容猜测目标。 |
 | [`b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md) | 核对带可选字段的[工具回填原件](#工具回填丢失回执)时沿用新版读取器。旧版可能拒绝有效字段，不要删掉字段重发。 |
@@ -545,7 +546,7 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 适用于已知续答 ID、已完成父响应后的函数、自定义结果或 MCP 审批。
 从[同版源码](evidence/serve-fixed-parent-inputs-20261222/README.md)取得
 `tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
-使用固定账号、原地址和可信传输。若只保存了原键，先按[原操作查回](#工具回填丢失回执)获取可信 ID。
+使用固定账号、原地址和可信传输。若还没有续答 ID，改用[从原操作键核对续答输入](#从原操作键核对续答输入)。
 
 * `before` 为第二次写入前独立保存的完整快照。可变会话用 `{"conversation": conversation_id, "items": rows}`。
   以固定父响应续答时改用 `{"previous_response_id": parent_id, "items": rows}`。
@@ -594,6 +595,44 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 保留原始操作和上次确认的位置。显式重读会重新核对响应和全部输入页，不会续写或重新派发。
 应用确认业务值后再提交进度。[混合结果与审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)
 需要包含原生混合输入修复的服务和同版完整客户端源码。
+
+### 从原操作键核对续答输入
+
+已发起可存储的工具续答，但完整响应或流的首帧丢失时，从[同一提交](evidence/serve-tool-key-inputs-20261222/README.md)
+取完整的 `tools/serve_responses` 源码。按[已知 ID 示例](#从续答输入页确认实际回填)保存相同的独立记录。
+传入该次续答的原键和同一入口 `GET /v1/capabilities` 的结果，省略续答 ID。
+保持原账号、原入口和原 beta 选择。本例为普通函数结果。
+
+```python
+from tools.serve_responses.tool_input_recovery import recover_tool_followup
+
+answer = recover_tool_followup(
+    client, parent, results, submitted, key=key, capabilities=capabilities,
+    request=original_request, response_id=parent_id, before=before,
+    tool_history=history, submission_targets={"call_ids": ordered_ids},
+    beta=was_beta,
+)
+```
+
+```js
+import {recoverToolFollowup} from './tools/serve_responses/tool_input_recovery.mjs';
+
+const answer = await recoverToolFollowup(client, parent, results, submitted, {
+  key, capabilities, request: originalRequest, responseId: parentId, before,
+  toolHistory: history, submissionTargets: {call_ids: orderedIds}, beta: wasBeta,
+});
+```
+
+Python 异步入口为 `recover_tool_followup_async`。同轮有审批或[早先追加的结果](#核对同一轮早先追加的工具结果)
+时照常提供独立记录。查回 POST 带 `Idempotency-Key` 和 `q4t_replay_only=true`，保留原字段与数组顺序。
+程序子调用仅在当时有唯一匹配且记录相符时接受省略或为 null 的调用 ID。不要自行补写。
+
+收到 `ResponsePending` 后可保存其轮询 ID，待完成后再按已知 ID 核实。收到 409、
+连接中断、身份或输入不符时保留原件和上次进度。不要重新创建响应或再次执行工具。
+只有助手成功读完实际输入并且应用确认业务结果后才提交进度。
+
+八文件独立包只含底层读取器。退回早先完整源码时，先按[原操作查回](#工具回填丢失回执)，
+再用已知 ID 核对所有输入。旧包无法核对的程序结果须保留新版助手。
 
 ### 核对同一轮早先追加的工具结果
 
