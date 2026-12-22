@@ -8047,6 +8047,82 @@ test('native defaults reject first terminal before binding ID', async () => {
   assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal],[null,null,false]);
 });
 
+test('registered prompt scores bind both tool delivery and results', async () => {
+  const frames = promptFrames();
+  for (const event of frames) if (event.response) event.response.top_logprobs = 1;
+  const saved = frames.at(-1).response, ref = saved.prompt, responseId = saved.id;
+  const promptVersion = {...ref,object:'prompt.version',definition:{request:{top_logprobs:1}}};
+  const request = {prompt:{id:ref.id},stream:true,background:true,top_logprobs:undefined};
+  const options = {request, responseId, promptVersion};
+  assert.deepEqual(responseClientCalls(saved, options),saved.output);
+  const results = new Map([[saved.output[0].call_id,'ok']]);
+  assert.throws(() => responseToolOutputs(saved,results,options), /Missing original tool declaration/);
+  const input = [{type:'additional_tools',role:'developer',tools:structuredClone(frames[0].response.tools)}];
+  const declared = {...options,request:{...request,input}};
+  assert.equal(responseToolOutputs(saved, results, declared)[0].output,'ok');
+  for (const value of [null,0]) {
+    const explicit = {...options,request:{...request,top_logprobs:value}};
+    assert.throws(() => responseClientCalls(saved,explicit), /top_logprobs/);
+    responseClientCalls({...saved,top_logprobs:0},explicit);
+  }
+  assert.throws(() => responseClientCalls(saved,{request}), /top_logprobs/);
+  for (const change of [{prompt:{...ref,version:'2'}},{prompt:null},{top_logprobs:true},{top_logprobs:2}]) {
+    assert.throws(() => responseClientCalls({...saved,...change}, options), /prompt|top_logprobs/);
+  }
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+  for (const change of [{version:'2'}, {id:'prompt_other'}, {object:'prompt'}, {version:1},
+      {definition:{api:'realtime',request:{}}}, {definition:{request:{top_logprobs:21}}}]) {
+    await assert.rejects(retrieveStoredResponse(client,{...request,prompt:ref},{
+      responseId,promptVersion:{...promptVersion,...change}}), /prompt|top_logprobs/);
+  }
+});
+
+test('signed prompt cursor binds the effective score settings before GET', async () => {
+  const frames = promptFrames();
+  for (const event of frames) if (event.response) event.response.top_logprobs = 1;
+  const saved = frames.at(-1).response, responseId = saved.id;
+  const request = {prompt:{id:saved.prompt.id}, stream:true, background:true};
+  const promptVersion = {...saved.prompt, object:'prompt.version',
+    definition:{request:{top_logprobs:1,input:'private-template'}}};
+  let cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}), /before a terminal/);
+  const auth = {scope:'fixture',key:Buffer.alloc(32)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('private-template'));
+  cursor = ResponseStreamCursor.fromCheckpoint(token,{...auth,responseId});
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+  for (const changed of [null,{...promptVersion,version:'2'},{...promptVersion,definition:{request:{}}},
+      {...promptVersion,definition:{request:{top_logprobs:1,include:['message.output_text.logprobs']}}}]) {
+    await assert.rejects(resumeStoredResponse(client,request,{cursor,promptVersion:changed}), /changed|prompt/);
+    assert.equal(cursor.sequence_number,2);
+  }
+  assert.equal(await readResponseTerminal(frames.slice(3), {cursor,request,promptVersion}),saved);
+  const terminal = {...frames.at(-1),sequence_number:0,response:{...saved,top_logprobs:0}};
+  cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([terminal],{cursor,request,promptVersion}),/top_logprobs/);
+  assert.equal(cursor.response_id,null);
+});
+
+test('registered prompt score visibility uses the effective include and GET projection', () => {
+  const {request,response} = probabilityFixture();
+  const {include} = request;
+  request.include = undefined;
+  request.prompt = {id:'prompt_score'};
+  response.prompt = {...request.prompt,version:'1'};
+  response.top_logprobs = 0;
+  const promptVersion = {...response.prompt,object:'prompt.version',definition:{request:{include}}};
+  const opts = {request,promptVersion};
+  readResponseResource(response,opts);
+  readResponseResource(response,{...opts,retrievalInclude:include});
+  assert.throws(() => readResponseResource(response,{...opts,retrievalInclude:[]}),/logprobs/);
+  for (const value of [[],null]) {
+    assert.throws(() => readResponseResource(response,{...opts,request:{...request,include:value}}),/logprobs/);
+  }
+  response.output[1].content[0].logprobs = [];
+  readResponseResource(response,{...opts,retrievalInclude:[]});
+  assert.throws(() => readResponseResource(response,opts),/Logprobs do not match visible content/);
+});
+
 test('legacy queue pins old effort only for the original response', async () => {
   const frames = promptFrames();
   for (const event of frames) if (event.response) {

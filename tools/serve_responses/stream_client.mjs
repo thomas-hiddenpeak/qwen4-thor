@@ -154,12 +154,13 @@ function toolDigest(value, id) {
   }
 }
 
-function toolPin(request, id, history, proposals) {
+function toolPin(request, id, history, proposals, profile) {
   // Bind the submitted JSON, including nulls and options absent from the
   // response (e.g. seed). Only the digest survives on the cursor.
   const values = Object.keys(request).length ? { request } : {};
   if (history != null) values.history = history;
   if (proposals != null) values.proposals = proposals;
+  if (profile != null) values.prompt_scores = profile;
   return toolDigest(values, id);
 }
 
@@ -206,11 +207,11 @@ function toolSettings(request, id, stored = false) {
     stored, emptyCatalog, checkLimit: defaults || limit !== undefined};
 }
 
-function toolPolicy(request, id, cursor, history, proposals, stored) {
+function toolPolicy(request, id, cursor, history, proposals, stored, profile) {
   const settings = toolSettings(request, id, stored);
   let pin;
   if (cursor) {
-    pin = toolPin(request, id, history, proposals);
+    pin = toolPin(request, id, history, proposals, profile);
     if (cursor._toolPin != null && pin !== cursor._toolPin) {
       throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
@@ -505,12 +506,14 @@ function checkNativeDefaults(resource, defaults, id) {
   }
 }
 
-function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue) {
+function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
   request ??= {};
   // With a reference, preserve partial options unless the SDK request also supplies its model.
   const fresh = freshInput(request);
-  const complete = stored || fresh || legacyQueue != null || (request.model != null && creationSource(request));
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete),
+  const complete = stored || fresh || legacyQueue != null || promptVersion != null ||
+    (request.model != null && creationSource(request));
+  const profile = promptScores(request, promptVersion, id);
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, profile),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(request, id) };
   // Input-only item projections can carry unrelated server limits.
@@ -526,6 +529,10 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   if (text) expected.text = text;
   if (complete || Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
     expected.prompt = promptSignature(request.prompt, id, false);
+    if (profile != null) {
+      expected.prompt = Object.freeze({...expected.prompt, version:profile[0]});
+      expected.promptScores = profile;
+    }
   }
   if (pinned !== undefined) {
     matchPrompt(expected.prompt, pinned, id);
@@ -662,6 +669,10 @@ function checkContext(resource, id, context, snapshot = false, history) {
   }
   for (const [key, value] of Object.entries(context)) {
     if (key === 'prompt') continue;
+    if (key === 'promptScores') {
+      checkPromptTop(resource, value, id);
+      continue;
+    }
     if (key === 'nativeDefaults') {
       checkNativeDefaults(resource, value, id);
       continue;
@@ -951,28 +962,57 @@ const textEvents = new Map([
 
 // Full content carries token bytes. Delta and done events carry only the
 // ordered scores, including each sampled token's alternatives.
+function scoreInclude(options, id) {
+  if (options == null) return false;
+  if (!Array.isArray(options) || Array.from(options).some(k => typeof k !== 'string')) {
+    throw new ResponseStreamProtocolError('Invalid include selectors', id);
+  }
+  return options.includes('message.output_text.logprobs');
+}
+
+function scoreOptions(request, id, defaults = {}) {
+  // PromptRegistry replaces the whole field, including an explicit null.
+  const { top_logprobs: top = defaults.top_logprobs, include = defaults.include } = request;
+  if (top != null && (!Number.isInteger(top) || top < 0 || top > 20)) {
+    throw new ResponseStreamProtocolError('Invalid top_logprobs', id);
+  }
+  return [top ?? 0, scoreInclude(include, id)];
+}
+
+function promptScores(request, source, id) {
+  // Score settings must come from an independently retained registry version.
+  if (source == null) return null;
+  const selected = promptSignature(request.prompt, id, false);
+  const { definition, version } = source;
+  if (!selected || !object(source) || source.object !== 'prompt.version' ||
+      source.id !== request.prompt.id || typeof version !== 'string' || !/^[1-9][0-9]{0,8}$/.test(version) ||
+      (selected.version != null && selected.version !== version) || !object(definition) ||
+      (definition.api !== undefined && definition.api !== 'responses') || !object(definition.request)) {
+    throw new ResponseStreamProtocolError('Invalid registered prompt version', id);
+  }
+  return [version, ...scoreOptions(request, id, definition.request)];
+}
+
+function checkPromptTop(resource, profile, id) {
+  if (profile && (Object.hasOwn(resource, 'created_at') || Object.hasOwn(resource, 'top_logprobs')) &&
+      resource.top_logprobs !== profile[1]) {
+    throw new ResponseStreamProtocolError('Response top_logprobs differs from prompt', id);
+  }
+}
+
 class Probabilities {
-  static forRequest(request, retrievalInclude, id) {
+  static forRequest(request, retrievalInclude, id, profile) {
     if (request == null && retrievalInclude != null) {
       throw new ResponseStreamProtocolError('GET projection requires the original request', id);
     }
-    return request == null ? null : new Probabilities(request, retrievalInclude, id);
+    return request == null ? null : new Probabilities(request, retrievalInclude, id, profile);
   }
 
-  constructor(request, retrievalInclude, id) {
-    this.top = request.top_logprobs ?? 0;
-    if (!Number.isInteger(this.top) || this.top < 0 || this.top > 20) {
-      throw new ResponseStreamProtocolError('Invalid top_logprobs', id);
-    }
-    function selected(options) {
-      if (options == null) return false;
-      if (!Array.isArray(options) || options.some(k => typeof k !== 'string')) {
-        throw new ResponseStreamProtocolError('Invalid include selectors', id);
-      }
-      return options.includes('message.output_text.logprobs');
-    }
-    const scored = selected(request.include) || this.top > 0;
-    this.visible = retrievalInclude == null ? scored : selected(retrievalInclude) && scored;
+  constructor(request, retrievalInclude, id, profile) {
+    const [top, selected] = profile ? profile.slice(1) : scoreOptions(request, id);
+    this.top = top;
+    const scored = selected || top > 0;
+    this.visible = retrievalInclude == null ? scored : scoreInclude(retrievalInclude, id) && scored;
     this.rows = new Map();
     this.remaining = 32 * 1024 * 1024;
   }
@@ -5701,9 +5741,9 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests, toolHistory, legacyQueue } = {}, structuredText, outputBindings, approvalTargets) {
-  const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
-  const context = requestContext(request, responseId, undefined, undefined, undefined, false, legacyQueue);
+  mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}, structuredText, outputBindings, approvalTargets) {
+  const context = requestContext(request, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
+  const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId, context.promptScores);
   const format = answerFormat(request, responseId);
   if (structuredText && !format) {
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
@@ -6220,7 +6260,7 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
 export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
-  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue } = {}) {
+  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
@@ -6228,7 +6268,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   // The original request may rely on instructions or stored history.
   const complete = retrieveStored != null && request?.stream === true &&
     (request.background === true || creationSource(request));
-  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete, legacyQueue);
+  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete, legacyQueue, promptVersion);
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
   const identity = cursor?._progressIdentity ?? {};
@@ -6239,7 +6279,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   let sawOutput = cursor?.saw_output ?? false;
   // Only a cursor that skipped output or lacks prefix history can start mid-item.
   const suffix = sawOutput || progress === 'resumed';
-  const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId, context.promptScores);
   let lookup;
   if (complete) {
     // Snapshot only the binding fields before advancing a mutable SDK iterator.
@@ -6326,6 +6366,10 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         checkOperation(resource, context.operation, responseId);
         checkToolPolicy(resource, responseId, context.toolPolicy);
         checkNativeDefaults(resource, context.nativeDefaults, responseId);
+        if (context.promptScores) {
+          matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
+          checkPromptTop(resource, context.promptScores, responseId);
+        }
         terminal = resource;
         terminalSequence = event.sequence_number;
       } else if (resource.output?.length || resource.q4t_audio != null || resource.output_text) {
@@ -7060,16 +7104,24 @@ function snapshotToolHistory(history, responseId) {
   }
 }
 
-function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue) {
-  if (legacyQueue != null) requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue);
+function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion) {
+  if (legacyQueue != null || promptVersion != null) {
+    requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue, promptVersion);
+  }
+  if (promptVersion != null) {
+    // Do not retain template inputs, documents or tool declarations during I/O.
+    const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
+    promptVersion = {id, version, object:'prompt.version', definition:{request:{include:structuredClone(include), top_logprobs}}};
+  }
   // The caller's local evidence must survive both transport and iteration.
-  return { request, responseId, legacyQueue: structuredClone(legacyQueue), toolHistory: snapshotToolHistory(toolHistory, responseId),
+  return { request, responseId, legacyQueue: structuredClone(legacyQueue), promptVersion,
+    toolHistory: snapshotToolHistory(toolHistory, responseId),
     mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
 }
 
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta,
-  responseId, toolHistory, mcpApprovalRequests, legacyQueue, signal } = {}) {
+  responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal } = {}) {
   const receipt = capabilities?.responses?.creation_receipt;
   if (receipt?.header !== 'Idempotency-Key' || receipt.requires_store !== true ||
       receipt.lookup_field !== 'q4t_replay_only' || receipt.lookup_value !== true ||
@@ -7084,7 +7136,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   // A null request header clears a default added during async assembly.
   const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
-  const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue);
+  const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion);
   const { api, query } = responseAPI(client, '/responses', responseId, beta, true);
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
@@ -8507,14 +8559,14 @@ export async function recoverStoredWrite(client, target, request,
 }
 
 function knownResponse(client, request, { responseId, multiAgent = false,
-  toolHistory, mcpApprovalRequests, legacyQueue, signal }) {
+  toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal }) {
   if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
     throw new ResponseStreamProtocolError('Expected a stored response ID');
   }
   if (typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }
-  const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests, legacyQueue);
+  const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion);
   const options = recoveryOptions(client, signal, responseId);
   options.headers = { 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   return { checks, options };
@@ -8555,7 +8607,8 @@ export async function resumeStoredResponse(client, request, params = {}) {
   }
   // Reject a changed request before GET as well as on stream entry.
   checkQueue(cursor._progress, checks.request.background === true, responseId);
-  requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests);
+  requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests,
+    false, checks.legacyQueue, checks.promptVersion);
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
@@ -8666,7 +8719,8 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   if (original.background !== true) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);
   }
-  requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests);
+  requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
+    false, checks.legacyQueue, checks.promptVersion);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.

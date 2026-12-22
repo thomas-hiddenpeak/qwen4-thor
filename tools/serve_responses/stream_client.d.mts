@@ -170,6 +170,12 @@ export class ResponseStreamCursor {
  * For structured final text, check the JSON object and root keys against the
  * submitted format. The service validates the full schema. */
 export interface ResponseReadOptions {
+  /** Trusted registry version for inherited probability controls. Never sent to the server. */
+  promptVersion?: {
+    id: string; object: 'prompt.version'; version: string;
+    definition: { api?: 'responses'; request: object; readonly [key: string]: unknown };
+    readonly [key: string]: unknown;
+  };
   /** Trusted, previously retained pre-upgrade queued JSON. Never sent to the server. */
   legacyQueue?: {
     id: string; object: 'response'; status: 'queued'; background: true; store: true;
@@ -332,7 +338,7 @@ export function recoverStoredResponse<R extends Resource = Resource>(
     fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: object,
-  options: Pick<ResponseReadOptions, 'responseId' | 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue'> & {
+  options: Pick<ResponseReadOptions, 'responseId' | 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue' | 'promptVersion'> & {
     key: string; capabilities: object; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
@@ -583,7 +589,7 @@ export function retrieveStoredResponse<R extends Resource = Resource>(
     fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: object,
-  options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue'> & {
+  options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue' | 'promptVersion'> & {
     responseId: string; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
@@ -595,7 +601,7 @@ export function resumeStoredResponse<R extends Resource = Resource>(
     fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: object,
-  options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue'> & {
+  options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue' | 'promptVersion'> & {
     cursor: ResponseStreamCursor; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
@@ -615,7 +621,7 @@ export function cancelBackgroundResponse<R extends Resource = Resource,
     fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: B,
-  options: Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue'> & {
+  options: Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests' | 'legacyQueue' | 'promptVersion'> & {
     responseId: string; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & {
