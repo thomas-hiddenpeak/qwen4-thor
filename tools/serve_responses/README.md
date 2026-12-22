@@ -987,6 +987,11 @@ It cannot settle the same dispatch twice. Keep partial results for diagnosis onl
 A cancellation, failure or truncation still requires authorization for
 hosted search and interpreter calls. Their items must have a terminal
 status. A failed search consumes a slot. A skipped search does not.
+A visible Python child, even if interrupted, requires a slot for the
+program and another for the child. A direct interpreter item also requires
+admission, which alone cannot establish execution. A sealed continuation
+may omit the declaration. An active declaration must allow programmatic
+use and its fixed container, if any, must match the receipt.
 The readers check known charges across the visible turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
 MCP approvals and calls, interpreter runs, hosted shell executions, programs

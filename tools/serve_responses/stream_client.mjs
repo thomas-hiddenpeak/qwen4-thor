@@ -2628,14 +2628,16 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram, conditio
     } else if (type === 'tool_search_output') {
       searches--;
     } else if (type === 'code_interpreter_call' || type === 'mcp_call') {
-      // An interrupted proposal can precede the execution charge.
-      if (interrupted && (status === 'incomplete' ||
-          (type === 'mcp_call' && ['in_progress', 'calling'].includes(status)))) continue;
-      if (!['completed', 'failed'].includes(status)) throw new ResponseStreamProtocolError('Unfinished hosted tool', id);
+      if (interrupted && type === 'mcp_call' && ['incomplete', 'in_progress', 'calling'].includes(status)) continue;
+      if (!['completed', 'failed'].includes(status) && !(interrupted && status === 'incomplete')) {
+        throw new ResponseStreamProtocolError('Unfinished hosted tool', id);
+      }
+      // StartPython requires an available slot even if interrupted
+      // before dispatch. Program children are charged before publication.
       if (type === 'code_interpreter_call' && /^ci_p_[0-9a-f]{56}$/.test(item.id)) {
         requiresProgram = true; // A resumed child still consumes a VM invocation.
       }
-      used++; // The native counter advances before execution.
+      used++;
     } else if (type === 'mcp_approval_request') {
       used++;
     } else if (type === 'shell_call_output') {
@@ -4191,8 +4193,9 @@ class Catalog {
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
         if (merge) this.historyMcp.set(tool.server_label, this.mcp.get(tool.server_label));
       }
-      if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
-        this.containers.set('code_interpreter_call', tool.container);
+      if (tool?.type === 'code_interpreter') {
+        // A history update can replace a fixed binding with auto.
+        this.containers.set('code_interpreter_call', typeof tool.container === 'string' ? tool.container : null);
       } else if (tool?.type === 'shell') {
         const container = tool.environment?.type === 'container_reference' ? tool.environment.container_id : null;
         this.shellEnv = { local: tool.environment?.type === 'local', container };
@@ -4331,7 +4334,7 @@ class Catalog {
     if (item.type === 'shell_call') {
       if (item.caller?.type === 'program') return;
       item = item.environment;
-    } else if (/^ci_p_[0-9a-f]{56}$/.test(item.id)) return; // A sealed child owns its workspace.
+    }
     if (item?.container_id !== owner) throw new ResponseStreamProtocolError('Tool container differs from request', id);
   }
   permitsHosted(type, identifier, parents) {
@@ -4339,6 +4342,10 @@ class Catalog {
       // Native program Python items carry an invocation ID, no caller.
       // A visible history must have an open program at this position.
       if (/^ci_p_[0-9a-f]{56}$/.test(identifier)) {
+        // A sealed program can supply a missing declaration, but the
+        // current one, when known, must still permit its Python child.
+        const owners = this.actions.get('code_interpreter');
+        if (owners && !owners.includes('programmatic')) return false;
         if (!parents.size) return !this.closed;
         return [...parents].some(parent => this.permitsAction(type, parent));
       }

@@ -28,7 +28,7 @@ def expected(key, old):
     source,rule,mode,route = key.split('/')
     assert route in ('ordinary','beta')
     invalid = dict(file='Invalid file search receipt',web='Invalid web search receipt',
-                   python='Wrong interpreter output visibility')[source]
+                   python='Wrong interpreter output visibility',program='Wrong interpreter output visibility')[source]
     outcome = 'cancelled' if rule in ('closed','failure','interrupted','page') else 'completed'
     if rule in ('leaked','lost','missing','closed-missing','excess','bad-url','images-only',
                 'projected','foreign-image','premature'):
@@ -77,6 +77,19 @@ def expected(key, old):
             outcome = 'completed'
         if rule=='closed-missing':
             outcome = 'cancelled'
+    if rule in ('admission','admitted'):
+        outcome = invalid if old else 'cancelled' if rule=='admitted' else 'Native tool call budget exceeded'
+    if source=='program':
+        outcome = 'cancelled'
+        if rule in ('fresh','resume'):
+            outcome = invalid if old and mode=='cancel' else 'completed'
+        if not old:
+            if rule.endswith('-one'):
+                outcome = 'Native tool call budget exceeded'
+            elif rule.endswith('-box'):
+                outcome = 'Tool container differs from request'
+            elif rule.endswith('-denied') or rule=='opaque':
+                outcome = 'Hosted call conflicts with request'
     calls = [] if rule=='invalid-selector' else ['POST' if mode=='cancel' else 'GET']
     seq = dict(file=81,python=18,web=16)[source] if mode=='resume' else None
     return [calls,outcome,mode=='resume',seq]
@@ -84,9 +97,9 @@ def expected(key, old):
 
 def compare():
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==190 and sum(v['beta'] for v in plan.values())==95
+    assert len(plan)==226 and sum(v['beta'] for v in plan.values())==113
     assert sha256(json.dumps(plan).encode()).hexdigest()==(
-        '157e34a3802cdef06580237c3eb05d95b3fe46d74a5ce112bcddb5acae4471e1')
+        '85f3de722ca6469cbc86e3f910621704c7dfda23e462bc1c72d202b7b1c18110')
     versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
     old,new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
     assert old.keys()==new.keys()==set(versions)
@@ -110,8 +123,8 @@ def compare():
                 if row[2]:
                     assert row[3]==case['last']
                     positions[row[3]] += 1
-    assert totals=={(True,True):400,(False,True):380,(True,False):240,(False,False):880}
-    assert methods=={'GET':400,'POST':1440} and positions=={81:20,18:40,16:40}
+    assert totals=={(True,True):540,(False,True):440,(True,False):380,(False,False):900}
+    assert methods=={'GET':460,'POST':1740} and positions=={81:20,18:40,16:40}
     # The first candidate ran before an explicit interpreter limit was
     # supplied. Its original Python pairs are legal controls, not overages.
     baseline = read(HERE/'first-head.json.gz')

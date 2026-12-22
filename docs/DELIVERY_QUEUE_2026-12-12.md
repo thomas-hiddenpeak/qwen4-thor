@@ -72,7 +72,7 @@
 
 ## 已核验的源码与独立客户端
 
-**后台取消与工具结果**　[独立包 `a92f26aeaf40`](evidence/serve-cancel-tools-20261222/README.md)核对取消返回的原件。[复核同一份回包](SDK_METHOD_COMPATIBILITY.md#核对取消返回的工具结果)时使用包内选择项。出错按原 ID 查回，不重复取消。
+**后台取消与工具结果**　[独立包 `d9892c68e1e0`](evidence/serve-cancel-tools-20261222/README.md)核对取消返回的原件。[复核同一份回包](SDK_METHOD_COMPATIBILITY.md#核对取消返回的工具结果)时使用包内选择项。出错按原 ID 查回，不重复取消。
 
 **注册提示的概率继承**　[独立包 `6ff85750d140`](evidence/serve-prompt-scores-20261222/README.md)按原提示版本核对概率设置和 GET 可见性。沿用[原请求与签发方式](SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率)，冲突保留最后确认位置。
 

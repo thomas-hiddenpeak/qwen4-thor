@@ -3257,15 +3257,15 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
         elif kind == 'tool_search_output':
             searches -= 1
         elif kind in ('code_interpreter_call', 'mcp_call'):
-            # An interrupted proposal can precede the execution charge.
-            if interrupted and (status == 'incomplete' or (
-                    kind == 'mcp_call' and status in ('in_progress', 'calling'))):
+            if interrupted and kind == 'mcp_call' and status in ('incomplete', 'in_progress', 'calling'):
                 continue
-            if status not in ('completed', 'failed'):
+            if status not in ('completed', 'failed') and not (interrupted and status == 'incomplete'):
                 raise ResponseStreamProtocolError('Unfinished hosted tool', rid)
+            # StartPython requires an available slot even if interrupted
+            # before dispatch. Program children are charged before publication.
             if kind == 'code_interpreter_call' and re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
                 requires_program = True  # A resumed child still consumes a VM invocation.
-            used += 1  # The native counter advances before execution.
+            used += 1
         elif kind == 'mcp_approval_request':
             used += 1
         elif kind == 'shell_call_output':
@@ -5131,8 +5131,8 @@ class _Catalog:
                     self.history_mcp[label] = self.mcp[label]
             if kind == 'code_interpreter':
                 owner = _field(tool, 'container')
-                if isinstance(owner, str):
-                    self.containers['code_interpreter_call'] = owner
+                # A history update can replace a fixed binding with auto.
+                self.containers['code_interpreter_call'] = owner if isinstance(owner, str) else None
             elif kind == 'shell':
                 env = _field(tool, 'environment')
                 local = _field(env, 'type') == 'local'
@@ -5271,8 +5271,6 @@ class _Catalog:
             if _field(_field(item, 'caller'), 'type') == 'program':
                 return
             item = _field(item, 'environment')
-        elif re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
-            return  # A resumed child may use its own sealed workspace.
         if _field(item, 'container_id') != owner:
             raise ResponseStreamProtocolError('Tool container differs from request', rid)
 
@@ -5281,6 +5279,11 @@ class _Catalog:
             # Native program Python items carry an invocation ID, no caller.
             # A visible history must have an open program at this position.
             if re.fullmatch(r'ci_p_[0-9a-f]{56}', identifier):
+                # A sealed program can supply a missing declaration, but the
+                # current one, when known, must still permit its Python child.
+                owners = self.actions.get('code_interpreter')
+                if owners is not None and 'programmatic' not in owners:
+                    return False
                 if not parents:
                     return not self.closed
                 return any(self.permits_action(kind, parent) for parent in parents)

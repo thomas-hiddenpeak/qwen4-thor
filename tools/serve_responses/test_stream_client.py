@@ -7624,11 +7624,26 @@ class HostedCallTests(unittest.TestCase):
         for items in ([child], [run, dict(child, id='ci_direct')]):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
                 self.read(*items)
-        self.request.update(input=[run])
-        self.assertIs(self.read(child), self.response)
-        self.request.update(max_tool_calls=1)
-        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+        for result in (child, dict(child, status='incomplete')):
+            for previous, output in (('go', [run, result]), ([run], [result])):
+                self.request.update(input=previous, max_tool_calls=2)
+                self.assertIs(self.read(*output), self.response)
+                self.request.update(max_tool_calls=1)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                    self.read(*output)
+        self.request.update(input=[run], max_tool_calls=2)
+        tools[1].update(container='other')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'container'):
             self.read(child)
+        self.request.update(input=[dict(type='additional_tools', tools=[dict(tools[1], container=dict(type='auto'))]),
+                                   run])
+        self.assertIs(self.read(child), self.response)
+        self.request.update(input=[run])
+        tools[1].update(container='box', allowed_callers=['direct'])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+            self.read(child)
+        self.request.update(tools=[], tool_choice='none')
+        self.assertIs(self.read(child), self.response)
 
     def test_forced_program_does_not_open_direct_dispatch_after_resume(self):
         choice = dict(type='programmatic_tool_calling')

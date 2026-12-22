@@ -1,6 +1,7 @@
 """Hold the original tool evidence constant while changing only the reader's view."""
 from copy import deepcopy
 from pathlib import Path
+import gzip
 import json
 import tarfile
 
@@ -118,6 +119,9 @@ def cases():
         else:
             add('undeclared',dict(watching,tools=[],tool_choice='auto'),
                 dict(stopped,tools=[],tool_choice='auto'),False)
+            pair = dict(stopped,output=[item,dict(unfinished,id='second')])
+            add('admission',dict(watching,max_tool_calls=1),dict(pair,max_tool_calls=1),False)
+            add('admitted',dict(watching,max_tool_calls=2),dict(pair,max_tool_calls=2))
             failed = dict(item,status='failed')
         for label,second in (('over-limit',item),('failed-after-limit',failed)):
             pair = dict(stopped,output=[item,dict(second,id='second')])
@@ -173,4 +177,49 @@ def cases():
             rid = saved['id']
             add('selected' if include else 'redacted',dict(body,stream=True,background=True,include=include),
                 saved,include=include,stream=stream)
+    # The native cancellation stopped before the new child was published.
+    source = 'program'
+    archive = BASE/'serve-program-python-20261212'
+    trace = json.loads(gzip.decompress((archive/'recovery-wire.json.gz').read_bytes()))
+    cancelled = json.loads(trace['cancel'])
+    assert cancelled==json.loads(trace['cancelled'])
+    rid = cancelled['id']
+    primary = json.loads(trace['stored'])
+    run,child = primary['output'][:2]
+    assert run['type']=='program' and child['id'].startswith('ci_p_')
+    choice = dict(type='programmatic_tool_calling')
+    tool = dict(type='code_interpreter',allowed_callers=['programmatic'],container=child['container_id'])
+    code = "with open('/mnt/data/cancel-probe.txt','w') as f: f.write('uncommitted')\nprint(sum(i % 97 for i in range(8000000)))"
+    js = 'const r=await tools.code_interpreter({code:'+json.dumps(code)+'}); text(r.logs);'
+    original = dict(model='qwen3.8-flash-next',tools=[choice,tool],
+                    input='Use one program invocation with the following exact JavaScript, then report its result.\n'+js,
+                    tool_choice=choice,temperature=0,reasoning=dict(effort='none'),background=True,
+                    max_tool_calls=2,max_output_tokens=650,store=True)
+    assert cancelled['output'][0]['code']==js and cancelled['tools']==original['tools']
+    add('native',original,cancelled)
+    add('native',original,cancelled,include=[])
+
+    # Preserve the actual program, child, continuation, logs and final text.
+    # The workflow uses public tools only. No credential is replayed.
+    trace = json.loads(gzip.decompress((archive/'execution-wire.json.gz').read_bytes()))
+    resumed = events(trace['resume'].encode())[-1]['response']
+    assert resumed['output'][0]==child and resumed['tool_choice']=='none'
+    for name,packet,prior,selection in [('fresh',primary,'read the project record',choice),('resume',resumed,[run],'none')]:
+        rid = packet['id']
+        body = dict(original,input=prior,tool_choice=selection,max_output_tokens=550)
+        raw = dict(packet,background=True,tools=body['tools'])
+        add(name,body,raw)
+        add(name,body,raw,include=[LOGS])
+        partial = dict(child,status='incomplete',outputs=None)
+        output = ([run] if name=='fresh' else [])+[partial]
+        cut = dict(raw,status='cancelled',usage=None,completed_at=None,output=output)
+        add(name+'-partial',body,cut)
+        add(name+'-one',dict(body,max_tool_calls=1),dict(cut,max_tool_calls=1),False)
+        add(name+'-box',body,dict(cut,output=output[:-1]+[dict(partial,container_id='cntr_other')]),False)
+        denied = [choice,dict(tool,allowed_callers=['direct'])]
+        add(name+'-denied',dict(body,tools=denied),dict(cut,tools=denied),False)
+        if name=='resume':
+            add('sealed',dict(body,tools=[]),dict(cut,tools=[]))
+            add('opaque',dict(body,input='continue',previous_response_id=primary['id'],tools=denied),
+                dict(cut,previous_response_id=primary['id'],tools=denied),False)
     return rows.items()

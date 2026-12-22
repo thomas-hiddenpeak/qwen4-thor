@@ -7104,10 +7104,24 @@ test('interrupted interpreter respects the open program and budget', () => {
   assert.equal(read(run, child), response);
   assert.throws(() => read(child), /Hosted call/);
   assert.throws(() => read(run, {...child, id:'ci_direct'}), /Hosted call/);
-  request.input = [run];
+  for (const result of [child, {...child, status:'incomplete'}]) {
+    for (const [input, output] of [['go', [run, result]], [[run], [result]]]) {
+      Object.assign(request, {input, max_tool_calls:2});
+      assert.equal(read(...output), response);
+      request.max_tool_calls = 1;
+      assert.throws(() => read(...output), /budget/);
+    }
+  }
+  Object.assign(request, {input:[run], max_tool_calls:2});
+  tools[1].container = 'other';
+  assert.throws(() => read(child), /container/);
+  request.input = [{type:'additional_tools', tools:[{...tools[1], container:{type:'auto'}}]}, run];
   assert.equal(read(child), response);
-  request.max_tool_calls = 1;
-  assert.throws(() => read(child), /budget/);
+  request.input = [run];
+  Object.assign(tools[1], {container:'box', allowed_callers:['direct']});
+  assert.throws(() => read(child), /Hosted call/);
+  Object.assign(request, {tools:[], tool_choice:'none'});
+  assert.equal(read(child), response);
 });
 
 test('forced program does not open direct dispatch after resume', () => {
