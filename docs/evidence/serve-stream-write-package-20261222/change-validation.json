@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "scope": "Package and repackage Responses streaming clients without compaction on Thor. Verify CLI inventories, retain legacy packages and test 80 regular and beta SDK write/lookup pairs on in-memory transports. No engine execution or device registration.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-stream-write-package-20261222/device.json"
+  },
+  "inputs": {
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "6554b9021d7a184074e91c3f8257040500704746a8ab099831ab7718156eb7cf",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "9d6cf68c995e0d0198963acee3821879985c66a3c1bed5df5561e51b6537d9dc",
+    "docs/SERVE_ACCESS.md": "92d76ba1073fcb04db670e57e61cf679698e99fe73980398e82b020be0821a73",
+    "docs/STATUS.md": "10bf572bf92e94a79a6ad898abf1a8cdc433a707ee0e41dafe3bebcb190ff789",
+    "docs/evidence/serve-response-control-targets-20261218/cases.py": "c8a58ef2463a1882ada79a40a2c26e89708619ac2305b3ff1b831fc3f12be55d",
+    "docs/evidence/serve-responses-creation-receipt-20261217/change-validation.json": "8de8d3673266cc103bbc73d3d03bbafc4d355c72449d0461f81db2b61a6ba2e3",
+    "docs/evidence/serve-responses-creation-receipt-20261217/observation.json.gz": "e632f37b259e49189534e8b3cd780ddbf94dbb3dca186c25679a53535744f229",
+    "docs/log/2026-12-22.md": "409519b5cc0af18d1cabf55caf79b3fc4f29bbbca5b4a5a8261c9e9709b8b7d4",
+    "docs/serve-master-goals-v2.json": "9e7284f514b6182f453ceeb87c023f8775eb8719bb08679029621814563be3f2",
+    "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
+    "tools/ci/serve_handoff.py": "a4b79e7b4c51809fc60f5538382bc61bb91587edf47f7735c39e0cac84eee6b3",
+    "tools/serve_audit/check_inventory.py": "3451946af24dad3a1d72f9c7261c482c1b3db0ea158a443db0783ce60d690cae",
+    "tools/serve_audit/inventory.json": "8c0925a240c76a5ad61f5174cc26fb719eec04e3a8fb6d4d331936eaffb6eadd",
+    "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+    "tools/serve_responses/compact_client.mjs": "9df6a591f0637a9f9ee1a8576d9154df39afa251ae01aded0c5a5791613996cb",
+    "tools/serve_responses/compact_client.py": "a6fb78f7f65b16e1f038d9f6e25b0bae83f9355d3958959c15efdbfee335efc4",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.d.mts": "1ead05dcfd12db9180d68fac048e3fb5184ae5e8d4a1415d9fd242726e6e926c",
+    "tools/serve_responses/stream_client.mjs": "7998661df686ebd5e4473b9d1c98bb86d4e340eee81de7f8d6e75f9704776bf1",
+    "tools/serve_responses/stream_client.py": "1e776642a9e40e93f9740b15b5554c13216e3fead61ea25053aefe5bf8e554a7",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "23278ad13cfed5acedaee217a3041d2d20a784569b9935c36ec1a4c3c90f0786",
+    "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d",
+    "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
+    "tools/serve_service/service.py": "4559420bc4e01f277723f76e6733c8348c2cbeb41a6e26c7790213b29d916136",
+    "tools/serve_service/test_service.py": "beee45dc197f6f647e9c2edbfcab540a57661c437ddfaddce4c93021ca94ddbf"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stream-write-package-20261222/README.md": "585ed5e4ded38f25266bca186a8620ca54762eb2d972f328159be996466925a0",
+    "docs/evidence/serve-stream-write-package-20261222/clients.mjs": "433fd88d6aa08f4dbacecb50c0620a2a352da18c0f35f9ef0ec9e2bf3c0ffddc",
+    "docs/evidence/serve-stream-write-package-20261222/clients.py": "2477498bb7ae8467c10b7052e70fc9d85d44986c7a2a2d8bc305ffe8b182e841",
+    "docs/evidence/serve-stream-write-package-20261222/device.json": "4b946712acd7f2a934e536fbe57b6ddd13df2cf453a7fe51a609d15590c7f192",
+    "docs/evidence/serve-stream-write-package-20261222/device.py": "02c5ad8015a46acbcabd93b574d5125b932073b2ae0c1028b0d2836de38729db",
+    "docs/evidence/serve-stream-write-package-20261222/inventory-first.txt": "988b69a58b708922de6e854aec76a1630255621450f7635717f9612676edfc7b",
+    "docs/evidence/serve-stream-write-package-20261222/inventory.json": "84781189046d6e0ff4df9e2b492615d51e96280b579f75fa228a2ed86b62fcde",
+    "docs/evidence/serve-stream-write-package-20261222/new.json.gz": "c631cf8ad07b749d937037233a592c249b1fe799b2044cd021f15b12576d1b37",
+    "docs/evidence/serve-stream-write-package-20261222/old.json.gz": "0d060f9aecec181569dba93ce09936e0690c5aaa405d4fc3fec9d8f81574a679",
+    "docs/evidence/serve-stream-write-package-20261222/units.txt": "c1d808d95d735398c31a2cd1e2a4b41aee5f25dced8248fa021fc84eed86d9de",
+    "docs/evidence/serve-stream-write-package-20261222/verify.py": "ebab847ad63da97b1c580f5c477d6c516bcda589e2fe7a55ae2873f0809492b0"
+  },
+  "verify": "docs/evidence/serve-stream-write-package-20261222/verify.py"
+}

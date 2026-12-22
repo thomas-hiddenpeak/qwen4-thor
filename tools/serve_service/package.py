@@ -42,9 +42,10 @@ RESPONSE_READERS = {
 RESPONSE_TERMINAL_READERS = ('tools/serve_responses/stream_client.py',
                              'tools/serve_responses/stream_client.mjs',
                              'tools/serve_responses/stream_client.d.mts')
-RESPONSE_COMPUTE_READERS = ('tools/serve_responses/write_client.py',
-                            'tools/serve_responses/write_client.mjs',
-                            'tools/serve_responses/write_client.d.mts',
+RESPONSE_WRITE_READERS = ('tools/serve_responses/write_client.py',
+                          'tools/serve_responses/write_client.mjs',
+                          'tools/serve_responses/write_client.d.mts')
+RESPONSE_COMPUTE_READERS = (*RESPONSE_WRITE_READERS,
                             'tools/serve_responses/compact_client.mjs',
                             'tools/serve_responses/compact_client.d.mts')
 CHAT_READERS_V1 = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
@@ -996,9 +997,16 @@ def response_reader_paths(metadata, *, version=1):
     return paths
 
 
-def response_terminal_paths(metadata):
+def response_terminal_paths(metadata, *, version=1):
     responses = metadata.get('chat_protocol', {}).get('responses', {})
-    return RESPONSE_TERMINAL_READERS if responses.get('stream') is True else ()
+    paths = RESPONSE_TERMINAL_READERS if responses.get('stream') is True else ()
+    require(type(version) is int and version in (1, 2), 'unknown Responses terminal reader version')
+    if version == 2:
+        # Compaction already owns these files in its own versioned inventory.
+        require(paths and responses.get('compaction', {}).get('enabled') is not True,
+                'Responses terminal v2 requires streaming without compaction')
+        return (*paths, *RESPONSE_WRITE_READERS)
+    return paths
 
 
 def chat_reader_paths(metadata):
@@ -1030,8 +1038,10 @@ def _verified_client_files(package, digest):
     require(type(files) is dict and set(files) == set(paths),
             'package lacks the declared Responses SDK readers')
     if ('response_terminal_sdk_readers' in manifest or
+            'response_terminal_sdk_readers_version' in manifest or
             (version == 2 and response_terminal_paths(metadata))):
-        expected = response_terminal_paths(metadata)
+        expected = response_terminal_paths(
+            metadata, version=manifest.get('response_terminal_sdk_readers_version', 1))
         terminal_files = manifest.get('response_terminal_sdk_readers')
         require(expected and type(terminal_files) is dict and set(terminal_files) == set(expected),
                 'package lacks the declared Responses terminal readers')
@@ -1266,6 +1276,12 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         eval_paths = [name for name in eval_paths if name in retained_readers]
         reader_root = reader_package/'clients'
     response_paths = response_reader_paths(metadata, version=response_version)
+    # Preserve pre-writer parents, including packages predating terminal readers.
+    terminal_version = 1
+    if (terminal_paths and RESPONSE_READERS['compaction'] not in response_paths and
+            (retained_readers is None or set(RESPONSE_WRITE_READERS) <= retained_readers.keys())):
+        terminal_version = 2
+        terminal_paths = response_terminal_paths(metadata, version=terminal_version)
     if retained_readers is not None:
         require(set(response_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
     reader_paths = [*response_paths, *terminal_paths, *chat_paths, *eval_paths]
@@ -1375,6 +1391,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
                 manifest['response_sdk_readers_version'] = response_version
         if terminal_paths:
             manifest['response_terminal_sdk_readers'] = {name: files[name] for name in terminal_paths}
+            if terminal_version == 2:
+                manifest['response_terminal_sdk_readers_version'] = terminal_version
         if chat_paths:
             manifest['chat_sdk_readers'] = {name: files[name] for name in chat_paths}
             if tuple(chat_paths) != CHAT_READERS_V1:

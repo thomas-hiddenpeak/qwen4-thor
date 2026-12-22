@@ -785,6 +785,83 @@ class PackageTests(unittest.TestCase):
         # A client-only failure cannot prevent the engine from being verified.
         self.assertEqual(pkg.verify(target, receipt['manifest_sha256'])['files']['q4t'], pkg.sha(binary))
 
+    def test_streaming_packages_bind_writers_without_requiring_compaction(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        for program in (False, True):
+            caps = dict(stream=True, compaction=dict(enabled=False),
+                        programmatic_tools=dict(enabled=program))
+            metadata['chat_protocol']['responses'] = caps
+            pkg.save(release, metadata)
+            parent = self.root/f'stream-{program}'
+            built = pkg.prepare(binary, release, model, parent)
+            pin = built['manifest_sha256']
+            manifest = pkg.verify(parent, pin)
+            self.assertEqual(manifest['response_terminal_sdk_readers_version'], 2)
+            self.assertNotIn('response_sdk_readers_version', manifest)
+            expected = {'tools/serve_responses/'+stem+suffix
+                        for stem in ('stream_client', 'write_client')
+                        for suffix in ('.py', '.mjs', '.d.mts')}
+            self.assertEqual(set(manifest['response_terminal_sdk_readers']), expected)
+            if program:
+                expected.add('tools/serve_responses/program_client.py')
+            files = pkg.verify_response_readers(parent, pin)
+            self.assertEqual(set(files), expected)
+            with mock.patch.object(pkg, 'ROOT', parent/'source'):
+                copy = pkg.prepare(binary, release, model, self.root/f'copy-{program}', repository=ROOT)
+            self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), files)
+
+    def test_streaming_writers_are_required_only_in_the_new_inventory(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['responses'] = dict(stream=True)
+        pkg.save(release, metadata)
+        parent = self.root/'stream'
+        built = pkg.prepare(binary, release, model, parent)
+        path = parent/'manifest.json'
+        manifest = pkg.read(path)
+        group = 'response_terminal_sdk_readers'
+        version = group+'_version'
+        self.assertEqual(manifest[version], 2)
+        for bad in (None, True, 1, 2.0, 3, '2'):
+            with self.subTest(version=bad), self.assertRaises(RuntimeError):
+                pkg.save(path, {**manifest, version: bad})
+                pkg.verify_response_readers(parent, pkg.sha(path))
+        for missing in [None, *manifest[group]]:
+            row = copy.deepcopy(manifest)
+            if missing is None:
+                del row[group]
+            else:
+                del row[group][missing]
+            with self.subTest(missing=missing), self.assertRaisesRegex(RuntimeError, 'terminal readers'):
+                pkg.save(path, row)
+                pkg.verify_response_readers(parent, pkg.sha(path))
+        pkg.save(path, manifest)
+        helper = parent/'clients/tools/serve_responses/write_client.mjs'
+        helper.chmod(0o600)
+        helper.write_bytes(b'changed')
+        with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
+            pkg.verify_response_readers(parent, built['manifest_sha256'])
+        helper.unlink()
+        with self.assertRaises(FileNotFoundError):
+            pkg.verify_response_readers(parent, built['manifest_sha256'])
+        self.assertEqual(pkg.verify(parent, built['manifest_sha256'])['files']['q4t'], pkg.sha(binary))
+
+        # A pre-writer package has only its original terminal files. Never
+        # source missing clients from the checkout or copy unlisted siblings.
+        del manifest[version]
+        legacy = {k: manifest[group][k] for k in pkg.RESPONSE_TERMINAL_READERS}
+        manifest[group] = legacy
+        pkg.save(path, manifest)
+        self.assertEqual(pkg.verify_response_readers(parent, pkg.sha(path)), legacy)
+        with mock.patch.object(pkg, 'ROOT', parent/'source'):
+            pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        clone = self.root/'copy'
+        self.assertNotIn(version, pkg.read(clone/'manifest.json'))
+        self.assertEqual(pkg.verify_response_readers(clone, pkg.sha(clone/'manifest.json')), legacy)
+        self.assertEqual({str(p.relative_to(clone/'clients')) for p in (clone/'clients').rglob('*')
+                          if p.is_file()}, set(legacy))
+
     def test_stream_only_parent_repackages_its_original_client_inventory(self):
         binary, release, model = self.fixture()
         metadata = pkg.read(release)

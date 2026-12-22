@@ -966,9 +966,14 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
   --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
 ```
 
-验证成功后复制整个 `clients/` 目录，保留相对路径。Python 把这个目录加入 `PYTHONPATH`，
-Node 从对应目录导入模块。各客户端使用自己的 SDK。服务启动不需要这些客户端依赖。
+验证成功后，从 `clients/` 下只复制 `verify-clients` 返回的路径，保留相对目录，放入新的空目录。
+逐件核对复制后的 SHA-256 与返回值。旧目录可能有未登记的助手，不能随同分发。
+Python 把新目录加入 `PYTHONPATH`，Node 从对应目录导入模块。各客户端使用自己的 SDK。服务启动不需要这些客户端依赖。
 
+* 新打包器只开流式、未开压缩时，`response_terminal_sdk_readers_version` 为 2。
+  `response_terminal_sdk_readers` 含 `stream_client` 与 `write_client` 的 Python、Node 和声明文件共六件。
+  [丢包后查回](evidence/serve-stream-write-package-20261222/README.md)需要服务支持创建回执，沿用原租户、原键和普通或 beta 选择。
+  回退打包程序时保留随新包签发的核验命令。旧终态清单只有三件，不会在重封装时补入助手。
 * 引擎清单含 `response_sdk_readers_version` 为 2 时，压缩包提供[计数和压缩](#按原选择器计数和压缩)所需的
   Python、Node 及声明文件。若另有 `response_terminal_sdk_readers`，一起校验及复制。
   仅启用压缩时也会带上原文读取器和保留历史所需的程序类型。这不会开启流式服务或程序执行。

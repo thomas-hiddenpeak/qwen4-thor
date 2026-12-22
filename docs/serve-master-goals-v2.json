@@ -32843,6 +32843,9 @@
         "source_qualified": "evidence/serve-sdk-beta-recovery-20261219/change-validation.json",
         "sync_reader": "evidence/serve-beta-live-20261219/change-validation.json",
         "async_readers": "evidence/serve-beta-async-20261220/change-validation.json",
+        "source_cases": {
+          "1310": "evidence/serve-stream-write-package-20261222/change-validation.json"
+        },
         "remaining": "Use matching standalone readers and source write helpers on rev794. Recheck the actual readers and single-write helpers of both sealed packages, including rollback. Preserve the beta selector on lookup by key, resume from zero after TLS replacement, deny foreign lookups and settle cancellation exactly once. Earlier live runs used standalone readers on the private primary only."
       },
       {
@@ -43767,6 +43770,14 @@
         "standalone": "4f2bba3fb4e61bd3c3d2747796682e4285c888f5d43c0f466142bf230a2affe1",
         "installed": false
       }
+    },
+    "responses_stream_writer_inventory": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1310,
+      "scope": "When streaming without compaction, terminal inventory v2 includes the Python and Node single-write helpers and declarations. Verified isolated first build and repack on Thor, 80 regular and beta SDK recoveries. No engine execution. Retain earlier inventories on repack and check actual client delivery on both sealed packages.",
+      "evidence": "evidence/serve-stream-write-package-20261222/change-validation.json",
+      "installed": false
     },
     "responses_compute_reader_inventory": {
       "state": "source_verified_pending_integrated_release",
