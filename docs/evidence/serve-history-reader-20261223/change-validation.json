@@ -39,18 +39,18 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "f4a9a7bff0b56836ca621274d861e6f1df27da183293a37238b0f46042473926",
-    "tools/serve_responses/stream_client.mjs": "020a8a3c6cf72e6ee3ced7f641428e12d0660c8bba1dbaaf74e9661a57d1d30a",
-    "tools/serve_responses/stream_client.py": "76c5b7df8f9f11e8badaac89865f9937ef7d40a7483135047148d23cdbb3f75f",
-    "tools/serve_responses/test_stream_client.mjs": "049bf0f6a981c9bb6d6a12c06b4dae5436f525d53e96c4c90fcc4f09cb76c458",
-    "tools/serve_responses/test_stream_client.py": "a621bb3e78917f75d9a13245ca24207b73bd2b47162e76d630844cb5a116fe0c",
+    "tools/serve_responses/stream_client.mjs": "7a08aec587ec0bf543210cdf74874cc7420c38fe81ff590dbfa44d367fcee6a7",
+    "tools/serve_responses/stream_client.py": "5236a9c9e7efa3d855b2e73a72c79e6e1a2b538a7c95ed4d73c2f7a16af5f1d1",
+    "tools/serve_responses/test_stream_client.mjs": "fedb4cdbc991bf4b9689a81085b79a1ae81fd05eaeac0a2961ca74c7bb7dcc1c",
+    "tools/serve_responses/test_stream_client.py": "1e3ed0dbcc0262300b193eef405f32d8f6757da9a22fc63aff4c76dadbfc6d5b",
     "tools/serve_responses/tool_input_recovery.d.mts": "ed1d1a79f830257a98fcd6f28a765e749424e30c78b13717b95ede9e9964900e",
     "tools/serve_responses/tool_input_recovery.mjs": "2d5ae0a3f5b8f5230f01225f8fb29e901a6680f866abd16d6c11fcdffe49c1eb",
     "tools/serve_responses/tool_input_recovery.py": "2d5fadc638f869c9a519310a08d5e21208b3647c5c861bbb6d0d8c2d19bed142"
   },
   "artifacts": {
-    "docs/evidence/serve-history-reader-20261223/README.md": "52109d9823b8ff43d7368156dc7dba2284f5d76301364c83e128e50967477f94",
-    "docs/evidence/serve-history-reader-20261223/readback.json": "d877bdc816693eaf883335d653331f4169f9ebf234b2e9ddc1a109b657fb4202",
-    "docs/evidence/serve-history-reader-20261223/verify.py": "c2d229f10088c330d4dad622c06c3af195eccbf35196f6a0f192bb5f54028994"
+    "docs/evidence/serve-history-reader-20261223/README.md": "f8b2e3615b29e31402985f6c0a3e0dec32669f111a20b1232e52251ab4c664a7",
+    "docs/evidence/serve-history-reader-20261223/readback.json": "ba1c668f8f7ed2928813ff2f39d4a0a40d052827fac42f7394520017e15a4e16",
+    "docs/evidence/serve-history-reader-20261223/verify.py": "f2d859ea1c00864073da5648380e21ff8a5ab4866dbf4e8e4d2d1050bef3f856"
   },
   "verify": "docs/evidence/serve-history-reader-20261223/verify.py"
 }

@@ -6,11 +6,11 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/13ff35fef4cc6b4a2bd518109b1d286bb506bdd98afd95ab9bd77d6c9803c909/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/220fb8f1688c17bf9df495d43914d5405544033e342bb841dedbe816585e5d88/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-history-reader-20261223/verify.py
 ```
 
-SHA-256 为 `13ff35fef4cc6b4a2bd518109b1d286bb506bdd98afd95ab9bd77d6c9803c909`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `220fb8f1688c17bf9df495d43914d5405544033e342bb841dedbe816585e5d88`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-selection-reader-20261223/README.md)更新 Responses 读取器和类型说明。
 Python 32 项、Node 31 项覆盖原机记录、混合历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务程序和设备登记保持原样。
 

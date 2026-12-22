@@ -758,7 +758,7 @@ proof = {
 
 ### 保留注册提示中的推理与压缩历史
 
-单轮用[八文件包 `13ff35fef4cc`](evidence/serve-history-reader-20261223/README.md)，工具续答用[十文件包 `cbcf4292f6b4`](evidence/serve-history-package-20261223/README.md)。
+单轮用[八文件包 `220fb8f1688c`](evidence/serve-history-reader-20261223/README.md)，工具续答用[十文件包 `0fa4d56f1792`](evidence/serve-history-package-20261223/README.md)。
 当注册版本的 `definition.request.input` 同时有消息、推理记录、压缩条目或已结算的工具时，按提交顺序保留全部原件。
 [两轮提示](#核实两轮注册提示)分别保存。拿到响应后再从公开字段拼装历史会丢掉原件和投影之间的区别。
 
