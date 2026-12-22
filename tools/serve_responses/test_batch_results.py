@@ -43,6 +43,11 @@ class BatchDownloads(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         batch, options = fixture()
         files = list(reversed(options['files']))
+        self.headers = {'x-scope': 'original'}
+        def operation(**_):
+            self.headers['x-scope'] = 'original'
+            return SimpleNamespace(request=lambda: None, _custom_headers=self.headers)
+        self.client = SimpleNamespace(with_options=operation)
         self.contents = {v['file']['id']: v['chunks'] for v in files}
         self.snapshot = dict(batch=batch, files=[v['file'] for v in files])
         source = bytearray(options['input_bytes'])
@@ -52,6 +57,8 @@ class BatchDownloads(unittest.IsolatedAsyncioTestCase):
         self.pins = {k: sha256(v).hexdigest() for k, v in self.contents.items()}
 
     def transfer(self, client, reader):
+        self.headers['x-scope'] = 'other'
+        self.assertEqual(client._custom_headers['x-scope'], 'original')
         reader.start(SimpleNamespace(status_code=200, headers={'content-type': 'application/octet-stream'}))
         reader.accept(self.contents[reader.id])
         return reader.finish()
@@ -63,16 +70,16 @@ class BatchDownloads(unittest.IsolatedAsyncioTestCase):
                            dict(input_sha256='0' * 64), dict(file_digests={}), dict(max_bytes=True),
                            dict(file_digests=dict(list(self.pins.items())[:1]))):
                 with self.assertRaises(ValueError):
-                    read_batch_results(None, **{**self.params, **change})
+                    read_batch_results(self.client, **{**self.params, **change})
             self.snapshot['files'].clear()
             with self.assertRaises(ValueError):
-                read_batch_results(None, **self.params)
+                read_batch_results(self.client, **self.params)
             download.assert_not_called()
 
     async def test_receipt_from_first_read_can_pin_a_later_async_read(self):
         with patch.object(batch_results, 'read_batch_snapshot', return_value=self.snapshot), \
                 patch.object(batch_results, '_download_file', side_effect=self.transfer):
-            result = read_batch_results(None, **self.params)
+            result = read_batch_results(self.client, **self.params)
         self.assertEqual(result['verification'], 'from_origin')
         self.assertEqual([r['status_code'] for r in result['rows']], [200, 502])
         self.params['file_digests'] = {v['file']['id']: v['sha256'] for v in result['files']}
@@ -87,7 +94,7 @@ class BatchDownloads(unittest.IsolatedAsyncioTestCase):
             return self.transfer(*args)
         with patch.object(batch_results, 'read_batch_snapshot_async', side_effect=lookup), \
                 patch.object(batch_results, '_download_file_async', side_effect=read):
-            again = await read_batch_results_async(None, **self.params)
+            again = await read_batch_results_async(self.client, **self.params)
         self.assertEqual(again, dict(result, verification='pinned'))
 
     def test_second_file_is_rechecked_even_when_same_length(self):
@@ -96,9 +103,9 @@ class BatchDownloads(unittest.IsolatedAsyncioTestCase):
         with patch.object(batch_results, 'read_batch_snapshot', return_value=self.snapshot), \
                 patch.object(batch_results, '_download_file', side_effect=self.transfer):
             with self.assertRaisesRegex(ValueError, 'duplicate'):
-                read_batch_results(None, **self.params)
+                read_batch_results(self.client, **self.params)
             with self.assertRaisesRegex(ValueError, 'SHA-256'):
-                read_batch_results(None, **dict(self.params, file_digests=self.pins))
+                read_batch_results(self.client, **dict(self.params, file_digests=self.pins))
 
 
 class BatchGenerations(unittest.TestCase):

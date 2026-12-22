@@ -6,7 +6,7 @@ import re
 
 from .write_client import (
     _FileContent, _batch_file_bytes, _batch_request, _download_file,
-    _download_file_async, _parse_object, read_batch_snapshot, read_batch_snapshot_async,
+    _download_file_async, _parse_object, _single_request_client, read_batch_snapshot, read_batch_snapshot_async,
     validate_batch_receipt,
 )
 
@@ -286,6 +286,7 @@ def read_batch_results(client, request, *, batch_id, input_bytes, input_sha256, 
     and parsing overhead. Observed first-read digests only bind future reads.
     """
     state = _Downloads(request, input_bytes, input_sha256, file_digests, max_bytes)
+    client = _single_request_client(client, file_operation=True)
     snapshot = read_batch_snapshot(client, state.request, batch_id=batch_id)
     for file, transfer in state.prepare(snapshot):
         data = _download_file(client, transfer)
@@ -297,6 +298,7 @@ async def read_batch_results_async(client, request, *, batch_id, input_bytes, in
                                    file_digests, max_bytes):
     """Async read_batch_results. A failed stream never yields a partial result."""
     state = _Downloads(request, input_bytes, input_sha256, file_digests, max_bytes)
+    client = _single_request_client(client, file_operation=True)
     snapshot = await read_batch_snapshot_async(client, state.request, batch_id=batch_id)
     for file, transfer in state.prepare(snapshot):
         data = await _download_file_async(client, transfer)

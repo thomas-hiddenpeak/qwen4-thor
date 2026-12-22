@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 from tools.serve_responses.write_client import (
+    _single_request_client,
     read_verified_file, read_verified_file_async, verify_file_content, verify_file_content_async,
     create_upload_once, create_upload_once_async,
     add_upload_part_once, add_upload_part_once_async, create_file_once, create_file_once_async,
@@ -40,6 +41,7 @@ def options(method='post', path='/containers'):
 
 def client(**extra):
     copy = SimpleNamespace(request=Mock(return_value='answer'), **extra)
+    copy.with_options = lambda **opts: SimpleNamespace(request=Mock(return_value='answer'), **extra)
     return SimpleNamespace(with_options=Mock(return_value=copy), max_retries=3), copy.request
 
 
@@ -49,6 +51,19 @@ def response(value):
 
 
 class InferenceResults(unittest.IsolatedAsyncioTestCase):
+    def test_shared_http_headers_checked_on_later_file_build(self):
+        transport = SimpleNamespace(headers=SimpleNamespace(raw=[]))
+        build = Mock()
+        base, _ = client(_client=transport, _build_request=build)
+        reader = _single_request_client(base, file_operation=True)
+        child = _single_request_client(reader)
+        transport.headers.raw.append((b'x-project', b'new'))
+        with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
+            child._build_request(options())
+        build.assert_not_called()
+        with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
+            _single_request_client(reader, file_operation=True)
+
     def test_shapes_before_submission(self):
         post = Mock()
         base = client(post=post)[0]

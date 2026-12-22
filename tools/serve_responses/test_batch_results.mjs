@@ -29,6 +29,7 @@ function transport(name = 'chat', poll = 6) {
   const calls = [];
   const client = {withOptions() {
     return {
+      withOptions:client.withOptions,
       request() { assert.fail('unexpected SDK request'); },
       baseURL:'https://q4t.invalid/v1', buildURL:path => 'https://q4t.invalid/v1' + path,
       get(path) {

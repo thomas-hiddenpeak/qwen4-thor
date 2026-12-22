@@ -416,6 +416,9 @@ console.log(batch.status, files.map(file => file.id));
 
 ### 一次取回 Batch 文件和行索引
 
+使用同版完整源码。读取批次、元数据和两份文件共用[操作开始时的客户端配置](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)。
+动态凭据须始终对应同一租户。任何一步失败都不能先发布一部分结果，重新读取时保留已知文件摘要。
+
 任务有结果时，用[同版完整源码](evidence/serve-batch-download-20261221/README.md)取回全部下载和索引。
 准备原任务的 `saved_id`、创建正文 `original`、原 JSONL 字节 `inputs` 和提交时保存的 `saved_input_sha256`。
 `max_bytes` 或 `maxBytes` 是两份下载正文合计上限，下例按 16 MiB 示意。输入原件、索引、解析和网络缓冲另计。

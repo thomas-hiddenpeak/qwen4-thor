@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash} from 'node:crypto';
-import {readVerifiedFile, verifyFileContent} from './write_client.mjs';
+import {fileOperationClient, readVerifiedFile, verifyFileContent} from './write_client.mjs';
 import {createUploadOnce, addUploadPartOnce, createFileOnce, recoverFileWrite, recoverUploadPart} from './write_client.mjs';
 import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploadOnce,
         countResponseInputTokens, createDecision, createEmbeddings, createModeration,
@@ -12,6 +12,21 @@ import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploa
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
+test('file read defaults keep multi-value fields independent of the application', () => {
+  const values = ['original','scope'];
+  const fields = {'x-project':values};
+  for (const defaults of [fields, Object.entries(fields), new Map(Object.entries(fields))]) {
+    const {client} = fixture({_options:{defaultHeaders:defaults}});
+    const copy = fileOperationClient(client)._options.defaultHeaders;
+    values[0] = 'other';
+    const stored = copy instanceof Map ? copy.get('x-project') :
+      Array.isArray(copy) ? copy[0][1] : copy['x-project'];
+    assert.deepEqual(stored,['original','scope']);
+    assert.equal(fields['x-project'][0], 'other');
+    values[0] = 'original';
+  }
+});
+
 test('a write view keeps an empty query after the caller changes defaults', async () => {
   const defaults = {};
   const {client} = fixture({_options:{defaultQuery:defaults}});
@@ -27,6 +42,7 @@ function fixture(overrides = {}) {
     withOptions(options) {
       assert.deepEqual(options, {maxRetries:0});
       return {
+        withOptions: client.withOptions,
         baseURL:url, buildURL:path => url+path,
         async request(input, retries) {
           assert.equal(retries, 0);
