@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`a18ea7c067f1`](evidence/serve-registered-call-reader-20261223/README.md) | [注册版含搜索历史](#核对注册提示中的搜索历史)时保留新版，原始搜索和工具声明须独立核对。 |
 | [`b4399e9c1b11`](evidence/serve-chat-page-snapshot-20261223/README.md) | [核对注册提示](#核实两轮注册提示)时，新调用仍须由应用逐项对照原声明、参数及实际类型。不要跨版本续读已签发的检查点。 |
 | [`3f1b92ffda03`](evidence/serve-chat-audio-transcript-20261223/README.md) | [离线还原 Chat 页](#离线还原已保存的-chat-消息页)前先把每页转成普通、稳定的 JSON 数据，避免动态列表或属性刷新。 |
 | [`31189308e7bf`](evidence/serve-sdk-project-defaults-20261222/README.md) | 从[语音回答续聊](#使用已有语音回答续聊)或准备工具前检查完整转写，须为 1 至 1,048,576 字节的有效 UTF-8 且不含 NUL。 |
@@ -657,8 +658,24 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
 [八文件包 `a18ea7c067f1`](evidence/serve-registered-call-reader-20261223/README.md)也支持传入
 `prompt_version` 或 `promptVersion`。请保留完整定义，包括空的变量类型表。旧的概率记录无法证明工具目录为空。
 断点同时绑定原版工具设置和追加声明。已有任务保留签发包。冲突时，在新版按已知 ID 与原件从头核实，勿重发工具。
-模板中还有工具发现结果、调用、结果或引用等条目时，保留原件并暂停自动交付。
 回退 `a2940138d61d` 时仅使用[旧版已核对的模板消息和设置](evidence/serve-followup-prompt-20261223/README.md)。
+
+### 核对注册提示中的搜索历史
+
+[十文件包 `cd944ee4a5d9`](evidence/serve-prompt-search-package-20261223/README.md)核实两轮工具回填。
+单轮可用[八文件包 `93a82056ad3c`](evidence/serve-registered-search-reader-20261223/README.md)。
+沿用[两轮的版本原件](#核实两轮注册提示)，保留搜索参数、声明及父轮输入页中的条目顺序。
+模板顶层的 `tools` 可含一项 `tool_search`，注册版的 `input` 可含已配对的
+`tool_search_call` 和 `tool_search_output`。无需重新搜索。
+
+* 历史条目省略 `execution` 时按 `client`，显式 `null` 无效。客户端的结果须有原调用 ID。
+  服务端用 `server`，调用 ID 省略或为空，结果按发起顺序配对。顶层搜索配置省略执行方式时为 `server`。
+* 历史状态省略或为 `null` 时按 `completed`。`in_progress` 不结算，`incomplete` 结算但不启用工具。
+  完成结果里的客户端工具只影响后续调用。旧结果仍按原调用的参数与结果格式核实。
+* 断点绑定查询和结果。变更、缺失或错页时用原件核对已知响应 ID，保留签发包，不重做工具。
+  回退 `602b8c89c7de` 或 `a18ea7c067f1` 时，含模板搜索的任务保留新版。
+  跨模板才能配对、其他调用及结果、条目引用和托管权限仍需独立核实，暂停自动交付。
+  [回放和范围](evidence/serve-prompt-search-20261223/README.md)
 
 ### 从检查点续读工具续答
 
@@ -2398,7 +2415,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-prompt-declarations-package-20261223/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-prompt-search-package-20261223/README.md)共 10 个文件。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
