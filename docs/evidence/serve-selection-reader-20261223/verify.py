@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-policy-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'f070a51a8b1178e2ae2a4c539f57c3be17f3d9ca0fbf872d12daa777a7acf521'
+    assert proof['final_archive_sha256'] == '0e3ad72b8f81495a919759d46389c65b8afc446b6a57996d78b92d54cbbb02e4'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -55,7 +55,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_selection_retained_responses',
+        tests = ['registered_selection_partial_progress',
+                 'registered_selection_retained_responses',
                  'registered_selection_resume_and_cancel',
                  'registered_moderation_prewarm_with_reasoning',
                  'registered_moderation_retained_receipts',
@@ -89,8 +90,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 26' in results.splitlines()
-        print('twenty-seven Python and twenty-six Node checks passed in the isolated reader')
+        assert '# pass 27' in results.splitlines()
+        print('twenty-eight Python and twenty-seven Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

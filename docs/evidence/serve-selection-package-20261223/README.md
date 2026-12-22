@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#核对注册提示的缓存压缩与访问设置) · [项目标题验证](../serve-registered-selection-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/4d2807dd40f9fac23b46d770428e766b2c81e5e9)为 `4d2807dd40f9fac23b46d770428e766b2c81e5e9`。
-SHA-256 为 `15bc2ef6d22ea3bab49fffdcdc9cdcf7c62596a6d7e1e72a5b296af64dad9a34`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/e8b33a5467ac071d69ac767943408f37bfbb8d5e)为 `e8b33a5467ac071d69ac767943408f37bfbb8d5e`。
+SHA-256 为 `17aa71981337d6c551e964bd237ead1f294e4550576c3e80d9a105c6a6d6554b`。
 与[前包](../serve-policy-package-20261223/README.md)相比，变更了 Responses 读取器和类型声明。
 共享文件与[八文件包](../serve-selection-reader-20261223/README.md)一致。两包分别解压，保留原目录和声明文件。
 
@@ -11,7 +11,7 @@ SHA-256 为 `15bc2ef6d22ea3bab49fffdcdc9cdcf7c62596a6d7e1e72a5b296af64dad9a34`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/15bc2ef6d22ea3bab49fffdcdc9cdcf7c62596a6d7e1e72a5b296af64dad9a34/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/17aa71981337d6c551e964bd237ead1f294e4550576c3e80d9a105c6a6d6554b/q4t-responses-tool-followup.tar.gz
 ```
 
 [验证程序](verify.py)核对交付身份。需要在项目独占租约内复跑时，依次追加归档路径、SDK 路径表和 TypeScript 的 `bin/tsc`。

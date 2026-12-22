@@ -758,7 +758,7 @@ proof = {
 
 ### 核对注册提示的缓存、压缩与访问设置
 
-单轮用[八文件包 `f070a51a8b11`](evidence/serve-selection-reader-20261223/README.md)，工具续答用[十文件包 `15bc2ef6d22e`](evidence/serve-selection-package-20261223/README.md)。
+单轮用[八文件包 `0e3ad72b8f81`](evidence/serve-selection-reader-20261223/README.md)，工具续答用[十文件包 `17aa71981337`](evidence/serve-selection-package-20261223/README.md)。
 按每一轮当时选中的注册版本[保留原件](#核实两轮注册提示)，连同原始请求交给读取器。
 请求中显式给出的字段会整体替换同名模板字段。保留省略、空值和空对象的区别。
 
@@ -769,6 +769,8 @@ proof = {
 | `context_management` | 至多一条 `compaction` 规则。阈值可省略、为 `null` 或 1 至 2147483647 的整数。读取器核对原件和断点，服务不回显阈值。是否发生压缩要查实际输出 |
 | `access_programs` | 空对象使用服务的默认选择，显式选择需要与回包一致。普通默认值可回显为 `null`。本地读取器核对实际选择与适用的策略记录，不授予权限 |
 
+仅含 ID 和状态的进度通知仍可续读。进度已给出访问选择时，还须保留同一快照的 `tool_choice`，以便将两者一起绑定到断点。
+缺少创建时间的回包只要仍含存储或计量字段，也要核对上述设置。
 断点恢复遇到设置变化，保留现场并用原始请求、所选版本和原响应 ID 核对。旧断点保留签发包。
 若已发出取消，先查终态，不重复提交。回退到 `533495eee7e9` 和 `89a99d0368cd` 时，这些任务保留新版。
 [21 个可注册字段的核对入口及验证结果](evidence/serve-registered-selection-20261223/README.md)同时列出混合输入历史的待核实范围。

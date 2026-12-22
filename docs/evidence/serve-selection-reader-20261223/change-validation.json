@@ -39,15 +39,15 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "54804df081c70296c152283ccdee89dc8a2095b12d0508839b5bc13a4549257e",
-    "tools/serve_responses/stream_client.mjs": "8a9452ba1f5d428979a48f99fabbad26ef30085333e4c21831b6836d3f9a7f23",
-    "tools/serve_responses/stream_client.py": "a5e4b6a4234435bcc4e0465a7287fb5d7a1de3572377dd451d7cd68b06a678c2",
-    "tools/serve_responses/test_stream_client.mjs": "195419246ae3fc7c47b5de84caa2f0a876aa4be7ff475cd52bb0c22fce38de53",
-    "tools/serve_responses/test_stream_client.py": "3b4d95752a887fb5aac0dd030a554f04dccfb7cac194ea718a9cf80a31ca16f3"
+    "tools/serve_responses/stream_client.mjs": "e3c72ea9725e84581470dc79c2e4c778fb7dfd54fb314d2b946dfdd2bad5fb0e",
+    "tools/serve_responses/stream_client.py": "f4c76cba9da4e4cdbf98348d0e3d61488eb153441e617d7e674a2a3aebaeae4d",
+    "tools/serve_responses/test_stream_client.mjs": "48318694bc7b3f20de0bd6351bd6880fd99df6281a395cc86d744f5a24bcbd3f",
+    "tools/serve_responses/test_stream_client.py": "8143c0b3cdeeca0c2107565d0fc4e626c99cdd8e58cbae924cb4cbcfd161cfa5"
   },
   "artifacts": {
-    "docs/evidence/serve-selection-reader-20261223/README.md": "7e9660a6f6f95fe91db89ae009a0c23826371c85033edd96ba5e65e66e604325",
-    "docs/evidence/serve-selection-reader-20261223/readback.json": "724933c915230a62a93bbea55ff152aacaae8063fdc71af9196c6f2651b15c12",
-    "docs/evidence/serve-selection-reader-20261223/verify.py": "c3ce5c550692867b65ae62fbb79ca83b73b085fbc50f9967342cd242f420421a"
+    "docs/evidence/serve-selection-reader-20261223/README.md": "9eeaac3ad1eed61918e6e1056596c126a9a1c9aed3f3ec2a9c6735fe09ce4c46",
+    "docs/evidence/serve-selection-reader-20261223/readback.json": "3ef2e3ac143b1a1bf547cc0fe68902eae22a1cdc993d36dcc7fac03b7eb52b40",
+    "docs/evidence/serve-selection-reader-20261223/verify.py": "ed245b6f7967431cda7a13ffc9223c180591aad4dcf2e2446c0bd1344f93ac33"
   },
   "verify": "docs/evidence/serve-selection-reader-20261223/verify.py"
 }
