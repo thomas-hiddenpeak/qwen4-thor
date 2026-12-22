@@ -7010,6 +7010,27 @@ function approvalFixture() {
   return { proposal, decision, request, call, response, read };
 }
 
+test('cancel checks active MCP decisions and parent before POST', async () => {
+  const { proposal, decision, call } = approvalFixture();
+  const denied = { ...call, status:'failed', output:null, error:JSON.stringify(
+    {type:'mcp_tool_execution_error',content:{code:'denied'}}) };
+  for (const [items, mcpApprovalRequests] of [
+    [[proposal], [{...proposal,name:'other'}]],
+    [[{...decision,approve:false}], undefined],
+    [[proposal, {...call,server_label:'other'}], undefined],
+    [[{...call,arguments:'{}'}], [proposal]],
+    [[denied], undefined],
+  ]) {
+    const request = { background:true, previous_response_id:'resp_prior', input:[decision] };
+    const toolHistory = { inherited:{previous_response_id:'resp_prior', items} };
+    for (const [responseId, message] of [['resp_prior', /previous response/], ['resp_current', /local MCP/]]) {
+      const client = {get responses() { assert.fail('unexpected call'); }};
+      await assert.rejects(cancelBackgroundResponse(client, request, {responseId, toolHistory, mcpApprovalRequests}),
+        { name:ResponseStreamProtocolError.name, message });
+    }
+  }
+});
+
 function proposals() {
   const { proposal, request, response } = approvalFixture();
   const listing = { id:'list', type:'mcp_list_tools', server_label:'project',

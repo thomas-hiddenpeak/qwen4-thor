@@ -2138,8 +2138,14 @@ function mcpReceipt(item, id, decision, history = false) {
   if ((history || status === 'failed') && typeof error === 'string') error = parsed(error);
   if (history) {
     // Bind each projected field independently. Only absence is unknown.
-    return [Object.hasOwn(item, 'output') ? digest(output) : null,
+    const known = [Object.hasOwn(item, 'output') ? digest(output) : null,
       Object.hasOwn(item, 'error') ? digest(error) : null];
+    // A failed status alone does not distinguish denial from execution.
+    let approved = status === 'completed' || output != null ? true : null;
+    if (['http_error','mcp_protocol_error'].includes(error?.type)) approved = true;
+    if (error?.type === 'mcp_tool_execution_error' &&
+        ['mcp_approval_denied','denied'].includes(error.content?.code)) approved = false;
+    return {digest:known, approved};
   }
   if (['in_progress', 'incomplete', 'calling'].includes(status)) {
     if (error != null || output != null || (status === 'calling' && decision === false)) invalid();
@@ -3762,13 +3768,41 @@ class McpApprovals {
     }
     let record = null;
     try {
-      const digest = mcpReceipt(item, id, undefined, true);
-      record = { identifier, label: item.server_label, name: item.name, args: item.arguments, status, digest };
+      const {digest, approved} = mcpReceipt(item, id, undefined, true);
+      record = { identifier, label: item.server_label, name: item.name, args: item.arguments, status, digest, approved };
     } catch (error) {
       if (!(error instanceof ResponseStreamProtocolError)) throw error;
     }
     if (this.settled.has(key) && !isDeepStrictEqual(this.settled.get(key), record)) record = null;
     this.settled.set(key, record);
+  }
+  checkLocal(id) {
+    // A cancelled response may have no execution to pass to match().
+    // Compare only fields known for decisions in this submission.
+    const require = ok => {
+      if (!ok) throw new ResponseStreamProtocolError('Conflicting local MCP approval records', id);
+    };
+    for (const [key, decision] of this.decisions) {
+      require(!this.history.has(key) || this.history.get(key) === decision);
+      const targets = [];
+      if (this.expected.has(key)) {
+        const [target, text] = this.expected.get(key);
+        targets.push([...target, text]);
+      }
+      if (this.proposals.has(key)) {
+        require(this.proposals.get(key) != null);
+        targets.push(this.proposals.get(key));
+      }
+      if (this.settled.has(key)) {
+        const prior = this.settled.get(key);
+        require(prior && (prior.approved == null || prior.approved === decision));
+        targets.push([prior.label, prior.name, prior.args]);
+      }
+      for (let i = 0; i < 3; ++i) {
+        const values = targets.map(t => t[i]).filter(v => v != null);
+        require(values.every(v => typeof v === 'string' && v === values[0]));
+      }
+    }
   }
   checkReceipt({ id: identifier, status, payload: [identity] }, digest, id) {
     const key = identity[2];
@@ -9082,6 +9116,9 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   if (original.background !== true) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);
   }
+  if (original.previous_response_id === responseId) {
+    throw new ResponseStreamProtocolError('Cancellation targets the previous response', responseId);
+  }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
   // requestContext already checked the resolved options for a registered version.
@@ -9091,7 +9128,8 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   // write. The actual receipt still needs its own independent checks.
   answerFormat(original, responseId);
   reviewPolicy(original, responseId);
-  callsFor(original, false, responseId, mcpApprovalRequests, toolHistory, cancellationInclude);
+  const calls = callsFor(original, false, responseId, mcpApprovalRequests, toolHistory, cancellationInclude);
+  calls.catalog.approvals.checkLocal(responseId);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.

@@ -1258,9 +1258,10 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 
 #### 发送取消前核对本地记录
 
-使用[独立包 `decdc5176a66`](evidence/serve-cancel-preflight-20261222/README.md)时，先从本租户账本确认后台任务 ID、取消意图和原始请求。
+使用[独立包 `e98fef5f4fbb`](evidence/serve-cancel-preflight-20261222/README.md)时，先从本租户账本确认后台任务 ID、取消意图和原始请求。
 向上表的取消助手传入当时留存的 `tool_history` 和 `mcp_approval_requests`，Node 对应 `toolHistory` 和 `mcpApprovalRequests`。
 若原始派发、已知历史、输入项引用、MCP 审批或原请求的格式根引用和审核模式冲突，助手会在发送前报错。
+取消目标不能是原请求的 `previous_response_id`。有本轮审批决定时，按同一审批 ID 核实已知的目标、参数、历史决定和既有执行回执。不能把未说明原因的失败当作拒绝。
 未提供历史时仍可取消。助手无法替应用证明隐藏记录或实际任务归属。
 
 调用期间不修改业务账本。取消可能赶不上正常完成，按回执的实际状态处理。

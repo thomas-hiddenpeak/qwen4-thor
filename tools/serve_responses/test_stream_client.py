@@ -7454,6 +7454,27 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         opts = dict(response_id='r', request=dict(input='read', tools=self.request['tools']))
         return reply, opts, dict(proposal=self.proposal.copy(), approve=False)
 
+    async def test_cancel_checks_active_mcp_decisions_and_parent_before_post(self):
+        from unittest.mock import Mock
+        denied = dict(self.call, status='failed', output=None, error=json.dumps(
+            dict(type='mcp_tool_execution_error', content=dict(code='denied'))))
+        for history, proposals in (
+                ([self.proposal], [dict(self.proposal, name='other')]),
+                ([dict(self.decision, approve=False)], None),
+                ([self.proposal, dict(self.call, server_label='other')], None),
+                ([dict(self.call, arguments='{}')], [self.proposal]),
+                ([denied], None)):
+            request = dict(background=True, previous_response_id='resp_prior', input=[self.decision])
+            local = dict(inherited=dict(previous_response_id='resp_prior', items=history))
+            options = dict(tool_history=local, mcp_approval_requests=proposals)
+            for response_id, error in [('resp_prior', 'previous response'), ('resp_current', 'local MCP')]:
+                client = Mock()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, error):
+                    cancel_background_response(client, request, response_id=response_id, **options)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, error):
+                    await cancel_background_response_async(client, request, response_id=response_id, **options)
+                self.assertFalse(client.mock_calls)
+
     def test_prompt_does_not_permit_new_mcp_approval_when_tools_are_disabled(self):
         reply, opts, review = self.proposals()
         opts['request']['tools'][0]['allowed_callers'] = ['direct']

@@ -47,8 +47,8 @@ def check(side):
     data = read(HERE/(side+'.json.gz'))
     assert set(data)==set(TAGS)
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==100
-    assert sha256(json.dumps(plan).encode()).hexdigest()=='ab69602af888b82b8137ab714862267b9d7e99d71cf0a977139e4ff612cd2b86'
+    assert len(plan)==132
+    assert sha256(json.dumps(plan).encode()).hexdigest()=='6a52ca06aaf046e14f1e6519ca16f56fb62614d8fa7098edcdafd63495a00647'
     totals = Counter()
     old = side=='old'
     for tag in TAGS:
@@ -60,6 +60,18 @@ def check(side):
         for mode in modes:
             rows = data[tag][mode]
             assert rows.keys()==plan.keys()
+            wrong = ('previous-target','previous-no-history','mcp-name','mcp-label','mcp-arguments',
+                     'mcp-choice','mcp-receipt','mcp-without-proposal','mcp-denied','mcp-executed')
+            valid = ('mcp-same','mcp-unrelated','mcp-unresolved','mcp-partial','mcp-prior','mcp-no-history')
+            for rule in (*wrong,*valid):
+                for route in ('ordinary','beta'):
+                    key = '/'.join(('target',rule,route))
+                    assert plan[key]['beta']==(route=='beta')
+                    error = ('Cancellation targets the previous response' if rule.startswith('previous-')
+                             else 'Conflicting local MCP approval records')
+                    want = [['POST'],['cancelled']] if old or rule in valid else [[],[error]]
+                    assert rows[key]==want,(tag,mode,key,rows[key],want)
+                    totals[tuple(rows[key][0])] += 1
             for parent in ('previous_response_id','conversation'):
                 for rule in (*local,*FOLLOW,*SINGLE):
                     for route in ('ordinary','beta'):
@@ -73,8 +85,8 @@ def check(side):
                             want = [['POST'],['cancelled' if rule=='cancelled' else 'completed']]
                         assert rows[key]==want,(tag,mode,key,rows[key],want)
                         totals[tuple(rows[key][0])] += 1
-    assert totals==({('POST','GET'):760, ('POST',):240} if old else
-                    {():640,('POST','GET'):120,('POST',):240})
+    assert totals==({('POST','GET'):760, ('POST',):560} if old else
+                    {():840,('POST','GET'):120,('POST',):360})
     print(side,totals)
 
 

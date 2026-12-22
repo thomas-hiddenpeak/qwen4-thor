@@ -13,6 +13,7 @@ OUTCOMES = ('complete','cancelled','no-history','no-proof','reference','opaque',
 
 
 def cases():
+    yield from extra_cases()
     for name,entry in runpy.run_path(str(ORIGIN/'cases.py'))['cases']():
         key, state, variant = name.split('/')
         if (state,variant)!=('original','resolved'):
@@ -82,3 +83,61 @@ def cases():
                 label = '/'.join((key,rule,'beta' if beta else 'ordinary'))
                 yield label, dict(body=body,id=rid,beta=beta,history=history,approvals=approvals,
                                   post=post,stored=receipt,lost=rule=='lost')
+
+MCP_CONFLICTS = ('mcp-name','mcp-label','mcp-arguments','mcp-choice','mcp-receipt','mcp-without-proposal',
+                 'mcp-denied','mcp-executed')
+MCP_OK = ('mcp-same','mcp-unrelated','mcp-unresolved','mcp-partial','mcp-prior','mcp-no-history')
+
+
+def extra_cases():
+    proposal = dict(type='mcp_approval_request',id='ask',server_label='project',name='read',arguments='{}')
+    choice = dict(type='mcp_approval_response',approval_request_id='ask',approve=True)
+    call = dict(proposal,type='mcp_call',id='call',approval_request_id='ask',status='completed',output='record')
+    for rule in ('previous-target','previous-no-history',*MCP_CONFLICTS,*MCP_OK):
+        for route in ('ordinary','beta'):
+            body = dict(input=[choice.copy()],previous_response_id='resp_previous',background=True,store=True)
+            rid = 'resp_current'
+            items = [proposal.copy()]
+            history = dict(inherited=dict(previous_response_id='resp_previous',items=items))
+            approvals = [proposal.copy()]
+            if rule.startswith('previous-'):
+                rid = 'resp_previous'
+                body['input'] = 'status'
+                items.clear()
+                approvals = None
+                if rule=='previous-no-history':
+                    history = None
+            if rule=='mcp-name':
+                approvals[0]['name'] = 'other'
+            if rule=='mcp-label':
+                items[0]['server_label'] = 'archive'
+            if rule=='mcp-arguments':
+                items[0]['arguments'] = '{ }'
+            if rule in ('mcp-same','mcp-choice'):
+                items.append(dict(choice,id='prior',approve=rule=='mcp-same',reason='before'))
+            if rule in ('mcp-receipt','mcp-without-proposal'):
+                items.append(dict(call,name='other'))
+                if rule=='mcp-without-proposal':
+                    approvals = None
+            if rule=='mcp-denied':
+                error = dict(type='mcp_tool_execution_error',content=dict(code='mcp_approval_denied'))
+                items.append(dict(call,status='failed',output=None,error=error))
+            if rule=='mcp-executed':
+                body['input'][0]['approve'] = False
+                items.append(call.copy())
+            if rule=='mcp-unrelated':
+                items.append(dict(choice,id='old',approval_request_id='another',approve=False))
+            if rule=='mcp-unresolved':
+                history = approvals = None
+                body['input'].insert(0,dict(type='item_reference',id='old'))
+            if rule=='mcp-no-history':
+                history = None
+            if rule=='mcp-partial':
+                items[0].pop('arguments')
+                items.append(dict(type='mcp_call',id='call',approval_request_id='ask',status='failed'))
+            if rule=='mcp-prior':
+                items.append(call.copy())
+            saved = dict(id=rid,object='response',status='cancelled',output=[],store=True,
+                         background=True,metadata={},previous_response_id='resp_previous')
+            yield 'target/'+rule+'/'+route,dict(body=body,id=rid,beta=route=='beta',history=history,
+                                                approvals=approvals,post=saved,stored=saved,lost=False)
