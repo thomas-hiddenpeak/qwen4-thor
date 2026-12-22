@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [项目标题与引用](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用[十六文件包 `e9eb610e6c98`](evidence/serve-project-title-package-20261223/README.md)，沿用原审批、版本和文档记录。普通续答包 `0fa4d56f1792`、单轮包 `220fb8f1688c` 与设备 rev794 保持原样。下一步[核对其他已结算工具的注册历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1397)。
+* [已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)可用单轮包 `0beb58ab627f`、续答包 `14811e9700a6` 和[项目标题包 `6523482aef20`](evidence/serve-action-project-title-20261223/README.md)核对。保留两轮原件与审批。设备仍为 rev794。下一步[核对注册提示的 MCP 历史与审批](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1399)。
 * [工具续答断流恢复](SDK_METHOD_COMPATIBILITY.md#从检查点续读工具续答)在流结束后核实全部输入。从十文件包 `9591ab110a2c` 起支持。回退 `6577fea7b4db` 时按已知 ID 从头核对，多代理任务保留新版。
 * [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。
 * [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。从八文件包 `3f1b92ffda03` 起可用，回退 `31189308e7bf` 时应用先核对原转写。
