@@ -948,7 +948,8 @@ def _check_native_defaults(resource, defaults, rid):
             raise ResponseStreamProtocolError('Response differs from native default: ' + path, rid)
 
 
-_LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory'}
+_LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                       'submission_targets', 'submissionTargets'}
 
 
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False,
@@ -7622,16 +7623,167 @@ def _submitted_result_matches(row, expected, binding, *, append):
     return _write_value_matches(row, expected)
 
 
+def _check_pending_targets(resource, request, history, outputs, inferred, confirmed, rid):
+    """Check the original selectors before accepting a locally recorded target."""
+    posted = _posted(request, rid)
+    inputs = _tool_inputs(posted, history, rid)
+    invalid = ResponseStreamProtocolError('Unproven pending function target', rid)
+    if (any(posted.get(k) is not None for k in ('prompt', 'session', 'agent')) or
+            any(posted.get(k) is not None for k in ('conversation', 'previous_response_id'))
+            and (not history or 'inherited' not in history)):
+        raise invalid
+    if isinstance(inputs, str) or 'input' not in posted and 'instructions' in posted:
+        inputs = []
+    if (not isinstance(inputs, (list, tuple)) or
+            len(inputs) + len(outputs) + len(_field(resource, 'output')) > 4096):
+        raise invalid
+    # Include all possible rivals. An unanswered async call is pending even
+    # if this particular submission intentionally supplies no result for it.
+    prior = []
+    for item in (*inputs, *_field(resource, 'output')):
+        kind = _field(item, 'type')
+        if (_item_reference(item) or kind == 'compaction' or
+                kind == 'reasoning' and _field(item, 'encrypted_content') is not None):
+            raise invalid
+        if kind not in (*_CALL_TYPES, 'function_call_output'):
+            continue
+        key = _field(item, 'call_id')
+        if not _short_text(key, 256):
+            raise invalid
+        row = dict(type=kind, call_id=key)
+        caller = _field(item, 'caller')
+        if caller is not None:
+            caller = dict(_supplied_fields(caller, rid, 'tool caller'))
+            if caller != {'type': 'direct'} and not (
+                    set(caller) == {'type', 'caller_id'} and caller['type'] == 'program'
+                    and _short_text(caller['caller_id'], 256)):
+                raise invalid
+            row['caller'] = caller
+        if kind == 'function_call':
+            name, space = _field(item, 'name'), _field(item, 'namespace')
+            status = _field(item, 'status')
+            if (not _tool_name(name) or space is not None and not _tool_name(space)
+                    or status not in (None, 'completed', 'in_progress', 'incomplete')):
+                raise invalid
+            row.update(name=name, namespace=space or '', status=status or 'completed')
+        prior.append(row)
+    # A confirmed sibling write changes a mutable conversation only.
+    for key in confirmed:
+        prior.append(dict(type='function_call_output', call_id=key, caller=confirmed[key]))
+    if not _write_inferred_targets(prior + outputs, {len(prior) + i for i in inferred}, {}):
+        raise invalid
+
+
+def _result_page_item(row, item_id, append):
+    # CanonicalItem removes null selectors. Only the conversation view
+    # hides the custom status. Never apply these defaults to the write.
+    expected = dict(row, id=item_id)
+    if row['type'] == 'function_call_output':
+        for name in ('name', 'namespace'):
+            if expected.get(name) is None:
+                expected.pop(name, None)
+        if expected.get('status') is None:
+            expected['status'] = 'completed'
+    elif not append:
+        expected['status'] = 'completed'
+    return expected
+
+
+def _submission_rows(rows, targets, resource, request, history, bindings, confirmed, mutable, append, rid):
+    """Resolve on private comparison copies only. Never rewrite the operation."""
+    if targets is None:
+        return rows
+    invalid = ResponseStreamProtocolError('Invalid saved tool submission targets', rid)
+    if (not isinstance(targets, dict) or not targets.keys() <= {'call_ids', 'stored_items', 'resolved_items'}
+            or not all(isinstance(row, dict) for row in rows)):
+        raise invalid
+    try:
+        if not _stored_tool_json(targets):
+            raise invalid
+    except RecursionError:
+        raise invalid from None
+    submitted = [row for row in rows if row.get('type') != 'mcp_approval_response']
+    keys = targets.get('call_ids')
+    if (not isinstance(keys, list) or not keys or len(keys) != len(submitted)
+            or not all(_short_text(key, 256) for key in keys) or len(set(keys)) != len(keys)):
+        raise invalid
+    stored = targets.get('stored_items', [])
+    if (not isinstance(stored, list) or 'stored_items' in targets and not stored
+            or len(stored) > len(submitted)):
+        raise invalid
+    originals = {}
+    for saved in stored:
+        if not isinstance(saved, dict) or not _application_id(saved.get('id')) or saved['id'] in originals:
+            raise invalid
+        originals[saved['id']] = saved
+    observed = targets.get('resolved_items')
+    if 'resolved_items' in targets and (not isinstance(observed, list) or len(observed) != len(keys)):
+        raise invalid
+    if mutable and observed is None and any(row.get('call_id') is None for row in submitted):
+        raise invalid
+    checked, inferred, ids = [], set(), set()
+    for index, (source, key) in enumerate(zip(submitted, keys)):
+        # Only a trusted existing identity can bypass pending-call inference.
+        saved, row = None, source
+        item_id = source.get('id')
+        if item_id is not None:
+            if not _application_id(item_id) or item_id not in originals:
+                raise invalid
+            saved = originals.pop(item_id)
+            if _item_reference(source):
+                if source.keys() - {'type', 'id'}:
+                    raise invalid
+                row = saved
+            row = {k: v for k, v in row.items() if k != 'id'}
+            if _item_reference(source) and not append and row.get('type') == 'custom_tool_call_output':
+                if row.pop('status', None) != 'completed':
+                    raise invalid
+        elif source.get('call_id') is None:
+            inferred.add(index)
+        kind = row.get('type')
+        if (kind not in ('function_call_output', 'custom_tool_call_output')
+                or row.get('call_id') != key and not (kind == 'function_call_output' and row.get('call_id') is None)):
+            raise invalid
+        row = dict(row, call_id=key)
+        checked.append(row)
+        # Validate the result (including media) against its original call below.
+        if observed is not None or saved is not None:
+            actual = observed[index] if observed is not None else saved
+            if (not isinstance(actual, dict) or not _application_id(actual.get('id'))
+                    or actual['id'] in ids or item_id is not None and item_id != actual['id']):
+                raise invalid
+            ids.add(actual['id'])
+            expected = _result_page_item(row, actual['id'], append)
+            if (not _write_value_matches(actual, expected)
+                    or saved is not None and not _write_value_matches(saved, expected)):
+                raise invalid
+    if originals:
+        raise invalid
+    if inferred:
+        previous = {}
+        if mutable:
+            for key in confirmed:
+                identity, _ = bindings[key]
+                if identity[0] == 'function_call':
+                    previous[key] = dict(type='program', caller_id=identity[-1]) if identity[-1] else None
+        _check_pending_targets(resource, request, history, checked, inferred, previous, rid)
+    replacements = iter(checked)
+    return [row if row.get('type') == 'mcp_approval_response' else next(replacements) for row in rows]
+
+
 def verified_response_tool_submission(resource, results, submitted, *, request, response_id,
                                       conversation_id=None, confirmed_call_ids=(), retrieval_include=None,
                                       mcp_approval_requests=None, tool_history=None, mcp_decisions=None,
-                                      legacy_queue=None, prompt_version=None):
+                                      legacy_queue=None, prompt_version=None, submission_targets=None):
     """Check a saved tool-only write and return its original body for lookup.
 
     The tool builder emits call order, but the receipt binds submitted order.
     For an items append pass the original target conversation ID. This does
     not confirm that the write succeeded, or perform any I/O. Supply this
     write's mcp_decisions separately from any approvals of the parent turn.
+    For implicit targets supply the original ordered call_ids independently of
+    the body. A mutable conversation also requires verified resolved_items.
+    Supply trusted stored_items separately for existing item identities.
     """
     rid = response_id
     invalid = ResponseStreamProtocolError('Tool submission differs from the original calls', rid)
@@ -7675,6 +7827,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         else:
             conversation_id = _result_owner(body.get('conversation'), rid)
     _check_result_owner(request, resource, conversation_id, rid)
+    rows = _submission_rows(rows, submission_targets, resource, request, tool_history,
+                            bindings, confirmed_call_ids, conversation_id is not None, 'items' in body, rid)
     pending = {row['call_id']: row for row in outputs}
     for row in rows:
         if _field(row, 'type') == 'mcp_approval_response':

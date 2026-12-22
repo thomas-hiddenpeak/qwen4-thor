@@ -506,7 +506,8 @@ function checkNativeDefaults(resource, defaults, id) {
   }
 }
 
-const localHistoryKeys = ['program_dispatches','programDispatches','tool_history','toolHistory'];
+const localHistoryKeys = ['program_dispatches','programDispatches','tool_history','toolHistory',
+  'submission_targets','submissionTargets'];
 
 function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
   request ??= {};
@@ -6457,6 +6458,122 @@ function submittedResultMatches(row, expected, {kind, name, namespace, parent}, 
   return isDeepStrictEqual(row, expected);
 }
 
+function checkPendingTargets(resource, request, history, outputs, inferred, confirmed, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Unproven pending function target', id); };
+  let inputs = toolInputs(request, history, id);
+  if (['prompt','session','agent'].some(k => request[k] != null) ||
+      (['previous_response_id','conversation'].some(k => request[k] != null) && !history?.inherited)) invalid();
+  if (typeof inputs === 'string' || (inputs === undefined && Object.hasOwn(request,'instructions'))) inputs = [];
+  if (!Array.isArray(inputs) || inputs.length + outputs.length + resource.output.length > 4096) invalid();
+  // Include outstanding asynchronous calls even when this write omits them.
+  const prior = [];
+  for (const item of [...inputs, ...resource.output]) {
+    if (itemReference(item) || item.type === 'compaction' ||
+        (item.type === 'reasoning' && item.encrypted_content != null)) invalid();
+    if (!callTypes.includes(item.type) && item.type !== 'function_call_output') continue;
+    if (!shortText(item.call_id, 256)) invalid();
+    const row = {type:item.type, call_id:item.call_id};
+    const caller = item.caller;
+    if (caller != null) {
+      if (!isDeepStrictEqual(caller, {type:'direct'}) &&
+          !(keys(caller,['type','caller_id']) && caller.type === 'program' && shortText(caller.caller_id,256))) invalid();
+      row.caller = caller;
+    }
+    if (item.type === 'function_call') {
+      if (!toolName(item.name) || (item.namespace != null && !toolName(item.namespace)) ||
+          !['completed','in_progress','incomplete'].includes(item.status ?? 'completed')) invalid();
+      Object.assign(row, {name:item.name,namespace:item.namespace ?? '',status:item.status ?? 'completed'});
+    }
+    prior.push(row);
+  }
+  for (const [call_id,caller] of confirmed) prior.push({type:'function_call_output',call_id,caller});
+  const positions = new Set(inferred.map(i => prior.length + i));
+  if (!writeInferredTargets([...prior, ...outputs], positions, new Map())) invalid();
+}
+
+function resultPageItem(row, id, append) {
+  // Match CanonicalItem and the destination view without editing the write.
+  const expected = {...row,id};
+  if (row.type === 'function_call_output') {
+    for (const name of ['name','namespace']) if (expected[name] == null) delete expected[name];
+    expected.status ??= 'completed';
+  } else if (!append) {
+    expected.status = 'completed';
+  }
+  return expected;
+}
+
+function submissionRows(rows, targets, resource, request, history, bindings, confirmed, mutable, append, id) {
+  if (targets == null) return rows;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid saved tool submission targets', id); };
+  if (!object(targets) || Object.keys(targets).some(k => !['call_ids','stored_items','resolved_items'].includes(k)) ||
+      !rows.every(object)) invalid();
+  try { if (!storedToolJson(targets)) invalid(); } catch { invalid(); }
+  const submitted = rows.filter(row => row.type !== 'mcp_approval_response');
+  const {call_ids:keys,stored_items:stored,resolved_items:observed} = targets;
+  if (!Array.isArray(keys) || !keys.length || keys.length !== submitted.length ||
+      !Array.from(keys).every(key => shortText(key,256)) || new Set(keys).size !== keys.length) invalid();
+  if (Object.hasOwn(targets,'stored_items') &&
+      (!Array.isArray(stored) || !stored.length || stored.length > submitted.length)) invalid();
+  const originals = new Map();
+  for (const saved of stored ?? []) {
+    if (!object(saved) || !applicationId(saved.id) || originals.has(saved.id)) invalid();
+    originals.set(saved.id,saved);
+  }
+  if (Object.hasOwn(targets,'resolved_items') && (!Array.isArray(observed) || observed.length !== keys.length)) invalid();
+  if (mutable && !observed && submitted.some(row => row.call_id == null)) invalid();
+  const checked = [], inferred = [], ids = new Set();
+  for (const [index,source] of submitted.entries()) {
+    const key = keys[index];
+    let saved, row = source;
+    if (source.id != null) {
+      // Only a trusted existing item can bypass pending-call inference.
+      saved = originals.get(source.id);
+      if (!saved) invalid();
+      originals.delete(source.id);
+      if (itemReference(source)) {
+        if (Object.keys(source).some(k => !['type','id'].includes(k))) invalid();
+        row = saved;
+      }
+      row = {...row};
+      delete row.id;
+      if (itemReference(source) && !append && row.type === 'custom_tool_call_output') {
+        if (row.status !== 'completed') invalid();
+        delete row.status;
+      }
+    } else if (source.call_id == null) {
+      inferred.push(index);
+    }
+    if (!['function_call_output','custom_tool_call_output'].includes(row.type) ||
+        (row.call_id !== key && !(row.type === 'function_call_output' && row.call_id == null))) invalid();
+    row = {...row,call_id:key};
+    checked.push(row);
+    // Use the destination's exact projection. Only the conversation view
+    // hides the custom status. Validate result content against its call below.
+    if (observed || saved) {
+      const actual = observed ? observed[index] : saved;
+      if (!object(actual) || !applicationId(actual.id) || ids.has(actual.id) ||
+          (source.id != null && source.id !== actual.id)) invalid();
+      ids.add(actual.id);
+      const expected = resultPageItem(row,actual.id,append);
+      if (!isDeepStrictEqual(actual,expected) || (saved && !isDeepStrictEqual(saved,expected))) invalid();
+    }
+  }
+  if (originals.size) invalid();
+  if (inferred.length) {
+    const previous = new Map();
+    if (mutable) {
+      for (const key of confirmed) {
+        const {kind,parent} = bindings.get(key);
+        if (kind === 'function_call') previous.set(key,parent == null ? null : {type:'program',caller_id:parent});
+      }
+    }
+    checkPendingTargets(resource,request,history,checked,inferred,previous,id);
+  }
+  let index = 0;
+  return rows.map(row => row.type === 'mcp_approval_response' ? row : checked[index++]);
+}
+
 /** Verify a saved tool-only write locally. Return a private copy in the
  * original submission order, which is part of the server's receipt key. */
 export function verifiedResponseToolSubmission(resource, results, submitted, options) {
@@ -6498,6 +6615,8 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     }
   }
   checkResultOwner(request, resource, conversation, id);
+  rows = submissionRows(rows, options.submissionTargets, resource, request, options.toolHistory,
+    bindings, confirmedCallIds, conversation != null, Object.hasOwn(body,'items'), id);
   const pending = new Map(outputs.map(row => [row.call_id, row]));
   for (const row of rows) {
     if (row?.type === 'mcp_approval_response') {

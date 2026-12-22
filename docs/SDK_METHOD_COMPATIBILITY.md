@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md) | 核对[隐式函数目标与已有条目](#省略调用-id-时如何查回)时保留新版读取器和原件。不能根据结果内容猜测目标。 |
 | [`b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md) | 核对带可选字段的[工具回填原件](#工具回填丢失回执)时沿用新版读取器。旧版可能拒绝有效字段，不要删掉字段重发。 |
 | [`b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md) | 提交、查回和执行前由应用[核对本轮工具声明与选择](#核对-chat-工具选择)。不要靠旧读取器接受回包来判断请求合法。 |
 | [`bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md) | 应用须核对[对数概率](#核对-chat-对数概率)原始数字。Python 和 Node 部分入口把极小值读成零，Node 直接读取可能拒绝舍入为整数的正常负数。 |
@@ -417,8 +418,8 @@ Python 2.x 可能保留 `cache_write_tokens: 0.0`，应用可按零理解。助�
 
 回填应用拒绝或工具错误时，结果仍须符合原声明。示例中的 `{"error":"denied"}` 需要能表达此对象的
 `output_schema`。保留结果字符串的原始空白。助手核对结果及调用归属，状态字段须另与可信原件比对，
-不能据此推断执行或业务成功。没有明确调用 ID 或已有条目 ID 时保留原操作，
-按[前序目标和存储原件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1322)另行对账。
+不能据此推断执行或业务成功。没有明确调用 ID 或引用已有条目时，
+按[隐式目标与原件](#省略调用-id-时如何查回)核对。
 
 下例适用于只有工具结果的续答，首次请求无继承历史，第二次写入带 `previous_response_id`，
 尚未收到第二个响应 ID。传入第二次实际发送的正文 `submitted`，使用第二次的键与原选择器。
@@ -461,6 +462,48 @@ const answer = await recoverStoredResponse(client, checked, {
 沿用上节的可信历史、异步确认集合和读取选项。
 将副本交给原路径的 `recover_stored_write` 或 `recoverStoredWrite`。确认追加只说明这些条目已收录。
 混合消息、表外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
+
+### 省略调用 ID 时如何查回
+
+新请求建议明确写出 `call_id`。追回已发送的原件时，若函数结果省略它或写了 `null`，
+用[独立包 `499915bf3d43`](evidence/serve-implicit-tool-targets-20261222/README.md)和应用独立保存的记录。
+为上面的核对助手传入 Python 的 `submission_targets` 或 Node 的 `submissionTargets`。
+下列字段两端同名，仅供本地核对，不能放进请求体。
+
+| 字段 | 来源和顺序 |
+|---|---|
+| `call_ids` | 必填。按实际提交顺序列出全部函数和自定义工具结果的调用 ID。取自首次发送前的执行记录，跳过 MCP 审批。 |
+| `stored_items` | 引用已有条目或带非空条目 ID 时，另交同一所有者先前保留的完整原件。按条目 ID 对应，使用与目标一致的公开视图。 |
+| `resolved_items` | 可变会话有隐式目标或引用时必填。按提交顺序提供此操作实际收录的全部函数和自定义结果。不得用本地结果、旧页或新构造的条目替代。 |
+
+* **指定父响应**。对 `previous_response_id` 先核对再按 ID 或原键读取。其他分支写入的结果不改变这个父响应。
+* **追加到会话**。先核对原身份、键、路径和完整正文，原样执行仅查询。引用已有条目时查回助手也要传
+  `stored_tool_items` 或 `storedToolItems`。用回执中经核对的 `data` 比对实际目标，成功后才确认写入。
+* **以会话续答**。先查回续答，核实响应 ID 和会话。按原选择器读取该响应[完整的输入页](#提交历史游标前的检查)，
+  独立核对本轮范围后再比对结果。自定义结果在输入页有状态，在追加回执无状态。无法确认来源时保留未决状态。
+
+例如，原写是一次只含新工具结果的会话追加，`receipt` 为上述仅查询返回的回执，
+`ordered_ids` 是发送前保存的调用 ID 列表，`history` 是第一轮调用前的完整历史。
+
+```python
+checked = verified_response_tool_submission(
+    reply, results, submitted, request=original_request, response_id=saved_id,
+    conversation_id=conversation_id, tool_history=history,
+    submission_targets={"call_ids": ordered_ids, "resolved_items": receipt["data"]},
+)
+```
+
+```js
+const checked = verifiedResponseToolSubmission(reply, results, submitted, {
+  request: originalRequest, responseId: savedId, conversationId, toolHistory: history,
+  submissionTargets: {call_ids: orderedIds, resolved_items: receipt.data},
+});
+```
+
+挂起集合包含尚未回填的异步调用。逐条按直接调用或所属程序、可选名称与命名空间筛选。
+只有当时恰好剩一个候选且与原记录一致才接受。多个同名候选不能靠结果值、后续条目或返回顺序消歧。
+第一轮有父对象时须提供对应的完整 `inherited`。遇到未解析的历史、密封内容或缺少可核对的目标时保留原件。
+助手不验证历史来源、执行权限或业务成功，不重写正文或重新派发。
 
 ### 核对附加的审批决定
 
