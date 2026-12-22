@@ -24,6 +24,7 @@ def packages():
     assert previous['files'].keys()==current['files'].keys() and len(current['files'])==8
     assert sorted(k for k,v in current['files'].items() if previous['files'][k]!=v)==sorted(current['changed'])==[
         'tools/examples/chat_client.py',
+        'tools/examples/js/chat_client.mjs',
         'tools/serve_responses/stream_client.mjs',
         'tools/serve_responses/stream_client.py']
     for p,h in current['files'].items():

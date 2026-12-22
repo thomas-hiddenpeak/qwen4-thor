@@ -1215,7 +1215,7 @@ function chatReply(metadata) {
     choices: [{ index: 0, message: { role: 'assistant', content: 'OK' }, finish_reason: 'stop' }] };
 }
 
-test('Chat metadata receipts check citation positions before trusting rounded offsets', async () => {
+test('Chat metadata receipts check citation positions before trusting rounded offsets', async t => {
   const path = '/v1/chat/completions/user_id', body = {metadata:null};
   const reply = chatReply(null);
   reply.choices.push({...structuredClone(reply.choices[0]),index:1});
@@ -1225,9 +1225,18 @@ test('Chat metadata receipts check citation positions before trusting rounded of
     const raw = JSON.stringify(reply).replace('"#end"',token);
     return recoverStoredWrite({post:() => compactRequest(JSON.parse(raw),raw)}, path, body, writeOptions());
   }
-  for (const token of ['1.0','1e0']) assert.equal((await lookup(token)).choices.length, 2);
-  for (const token of ['1.00000000000000001','1e-400'])
-    await assert.rejects(lookup(token), ResponseStreamProtocolError);
+  for (const fallback of [false,true]) {
+    if (fallback) {
+      const parse = JSON.parse;
+      t.mock.method(JSON, 'parse', (text,fn) => parse(text, fn && function(key,value) {
+        return fn.call(this,key,value);
+      }));
+    }
+    for (const token of ['1.0','1e0','0e1000001','-0.0e-2147483648'])
+      assert.equal((await lookup(token)).choices.length, 2);
+    for (const token of ['1.00000000000000001','1e-400','1e-1000001','0e2147483648'])
+      await assert.rejects(lookup(token), ResponseStreamProtocolError);
+  }
 });
 
 test('Chat metadata lookup checks every choice without mutating the receipt', async () => {

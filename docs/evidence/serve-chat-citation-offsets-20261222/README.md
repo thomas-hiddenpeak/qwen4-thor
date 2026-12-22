@@ -1,7 +1,7 @@
 # Chat 引用位置与历史恢复
 
 [#1300](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1300) · A01、A12、Q01 · L1
-基线 `bddb685cd1c4ef8f9416cbe531cf11d91b5e577d`。[当前独立包](readback.json) `2fc8e0e67468`，回退 [`a7579b919d5d`](../serve-stream-origin-20261222/README.md)。应用使用[原始数字和原始消息](../../SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)。
+基线 `bddb685cd1c4ef8f9416cbe531cf11d91b5e577d`。[当前独立包](readback.json) `930bba47f758`，回退 [`a7579b919d5d`](../serve-stream-origin-20261222/README.md)。应用使用[原始数字和原始消息](../../SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)。
 
 ## 同一段话的起点
 
@@ -15,6 +15,12 @@
 | Chat 元数据写入回执，单次带键且仅查回的 POST | 250 次中 Python 误拒 56 次，Node 误收 8 次 | 80 次通过、170 次拒绝，符合原文 |
 
 读取器按语言各有 125 个独立检查，随 Python 四个环境、Node 两个环境重复核对。元数据回执使用官方 Python 2.8.1、2.33.0、3.42.1、3.55.1 同步和异步及 Node 6.34.0、7.47.0。传输均在进程内模拟，核对目标、方法、请求体、原键和单次发送。没有真实写入、工具执行、模型启动或换包。另补两端非首选项和 Python 中断前缀反例。其他生成字段见 [#1302](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1302)。
+
+## 首轮检查后的补验
+
+[独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1303#pullrequestreview-6455492174)指出，旧 Node 恢复逻辑会把零与负零的等值位置误判为冲突。新增回归覆盖按 ID 查询或按键重放、已见或未见结束标记、两种零的先后顺序，并保留位置真正改变时的拒绝。另验手工历史中的 BigInt 和显式精确数值。元数据查询还核对指数较大的零系数和非零下溢，在带原始数字及省略原始数字的两种解析方式下均通过。附加单元不计入上表。
+
+首轮分级检查曾因输入语义清单中的 Python 摘要过期而失败。用项目生成器复核，更新两端客户端源文件摘要，其他规则未变。
 
 ## 复核
 

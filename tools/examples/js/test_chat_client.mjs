@@ -416,6 +416,19 @@ test('stored Chat failures and cancellation never return a partial page or retry
   }
 });
 
+test('exact integer citation tokens retain their spelling in saved input', () => {
+  const citation = {url:'x:doc', title:'', start_index:1n, end_index:new ExactJsonNumber('20e-1')};
+  const messages = [{role:'assistant', content:'北🌱', annotations:[{type:'url_citation',url_citation:citation}]}];
+  const original = stringifyJson(messages);
+  assert.equal(stringifyJson(makeRequest(messages).messages), original);
+  assert.equal(citation.start_index, 1n);
+  assert.equal(citation.end_index.lexeme, '20e-1');
+  for (const token of ['1.00000000000000001','1e-400','-1e-400','3.0','9007199254740993']) {
+    citation.start_index = new ExactJsonNumber(token);
+    assert.throws(() => makeRequest(messages), /citation offsets/);
+  }
+});
+
 test('historical citations use request capacity while JSON and split SSE keep the generation bound', () => {
   const { id, pages, source } = storedTrace();
   const ref = { type: 'url_citation', url_citation: { url: 'x:doc', title: '', start_index: 0, end_index: 1 } };
@@ -898,6 +911,33 @@ test('creation history requires one header and a complete answer before use', as
     await assert.rejects(api.createStoredCompletion(input, options), ProtocolError);
     await assert.rejects(api.recoverStoredCompletion(input, { ...options, expectedHistoryId: 'bad' }), ProtocolError);
     assert.equal(requests.length, 0);
+  }
+});
+
+test('Chat recovery compares signed zero citation positions by value', async () => {
+  const input = {...request(true),store:true};
+  const annotations = [{type:'url_citation',url_citation:{url:'x:doc',title:'',start_index:0,end_index:1}}];
+  const parts = streamEvents();
+  parts[1].choices[0].delta.annotations = annotations;
+  const msg = {role:'assistant', content:'中文710003', annotations};
+  const signed = raw => Buffer.from(raw.toString().replace('"start_index":0','"start_index":-0.0'));
+  for (const lookup of [true,false]) {
+    const response = lookup ? encode(parts) : Buffer.from(JSON.stringify(jsonResponse(msg)));
+    for (const reverse of [false,true]) {
+      const {api} = client(reverse ? signed(response) : response, {stream:lookup});
+      const recover = receivedSse => lookup ?
+        api.recoverStoredCompletion(input,{...creationOptions(),receivedSse}) :
+        api.storedCompletion(ID,input,{receivedSse});
+      for (const size of [2,3]) {
+        const raw = encode(parts.slice(0,size),false);
+        const prefix = reverse ? raw : signed(raw);
+        const saved = Buffer.from(prefix);
+        assert.equal((await recover(prefix)).message.content,msg.content);
+        assert.deepEqual(prefix,saved);
+        const wrong = Buffer.from(raw.toString().replace('"start_index":0','"start_index":1'));
+        await assert.rejects(recover(wrong),/conflicts/);
+      }
+    }
   }
 });
 
