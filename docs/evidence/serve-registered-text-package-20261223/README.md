@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#工具续答独立包) · [任务与原件](../serve-verified-project-title-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/26f27300b201e91b6ba3cdb49794aa2380a42bff)为 `26f27300b201e91b6ba3cdb49794aa2380a42bff`。
-SHA-256 为 `68b2759ecff6264584f95562e6f03f12e390ace1b0d072b0502570f186638bb2`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/4e217c9734c9e91ec7578ced037fc8e9eba1755d)为 `4e217c9734c9e91ec7578ced037fc8e9eba1755d`。
+SHA-256 为 `45ceaf76d80ac6537dd8971051368dc95334c669b0d072b0502570f186638bb2`。
 对比[上一包](../serve-result-originals-package-20261223/README.md)，更新 `stream_client` 的 Python、Node 实现和类型声明。
 共享文件与[八文件包](../serve-registered-text-reader-20261223/README.md)一致。两套包分别解压，保留原目录和类型声明。
 
@@ -11,7 +11,7 @@ SHA-256 为 `68b2759ecff6264584f95562e6f03f12e390ace1b0d072b0502570f186638bb2`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/68b2759ecff6264584f95562e6f03f12e390ace1b0d072b0502570f186638bb2/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/45ceaf76d80ac6537dd8971051368dc95334c669b0d072b0502570f186638bb2/q4t-responses-tool-followup.tar.gz
 ```
 
 已从原始提交重建并对照归档字节。独立目录下六版 SDK 的 3,120 项与源码逐项一致，TypeScript 严格检查通过。

@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-target-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '0ba16599793632407fe14e215ef8f84de0b69ab43364392f2d9cb03a6639e773'
+    assert proof['final_archive_sha256'] == '552b9b9ff6065693960f242c5cd24bbb9876f92c12345effc957240a64dd40d5'
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
@@ -44,7 +44,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_text_format_binds_before_the_first_echo',
+        tests = ['registered_text_replaces_inactive_schema',
+                 'registered_text_format_binds_before_the_first_echo',
                  'registered_text_invalid_before_io',
                  'registered_original_result_precedes_direct_submission',
                  'registered_original_result_is_bound_before_io_and_resume',
@@ -68,8 +69,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 16' in results.splitlines()
-        print('seventeen Python and sixteen Node checks passed in the isolated reader')
+        assert '# pass 17' in results.splitlines()
+        print('eighteen Python and seventeen Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

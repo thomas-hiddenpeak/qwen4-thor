@@ -758,8 +758,8 @@ proof = {
 
 ### 核对继承的输出格式
 
-单轮使用[八文件读取器 `0ba165997936`](evidence/serve-registered-text-reader-20261223/README.md)，
-两轮用[十文件续答包 `68b2759ecff6`](evidence/serve-registered-text-package-20261223/README.md)。
+单轮使用[八文件读取器 `552b9b9ff606`](evidence/serve-registered-text-reader-20261223/README.md)，
+两轮用[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)。
 保留本次实际选中的 `prompt.version` 原件。单轮用 `prompt_version` 或 `promptVersion`，
 续答随[两轮证明](#核实两轮注册提示)提供。没有完整版本时不能从回显推断输出约束。
 
@@ -767,7 +767,9 @@ proof = {
 |---|---|
 | 省略 | 继承注册版的格式与详细程度。完整定义也未设置时，原生默认为普通文本、`medium` |
 | 提供对象 | 整体覆盖。例如只写 `verbosity` 时，模板的 JSON Schema 不再生效 |
-| 显式 `null` 或 `format` 为 `null` | 请求无效，不启动读取 |
+| 非对象（含 `null`）或 `format` 为 `null` | 请求无效，不启动查回或取消 |
+
+客户端始终核对注册版的字段结构。请求整体覆盖后，只解析生效格式里的引用。
 
 生成、按原键查回、GET 和续读使用同一份原提交。不要把模板值补写进请求。
 核实声明、返回格式和最终答案，拒答不得转成空对象。断点只保留约束摘要。
