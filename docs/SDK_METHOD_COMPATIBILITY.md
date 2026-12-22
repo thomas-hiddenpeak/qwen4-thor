@@ -756,9 +756,26 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 核对注册提示的审核与预热
+
+单轮用[八文件包 `aec856b028cb`](evidence/serve-policy-reader-20261223/README.md)，工具续答用[十文件包 `4f612c628f7b`](evidence/serve-policy-package-20261223/README.md)。
+保留每一轮的请求和当时选中的完整注册版本。首读、按 ID 或原键查回、续读和取消时沿用
+[原件](#核实两轮注册提示)。只提供模板 ID 无法核实具体的审核策略。
+
+| 原任务 | 交付前的判断 |
+|---|---|
+| 继承 `moderation` | 正常完成或因额度中断时，核对 `moderation` 和 `q4t_moderation_usage`。报告与计量缺一不可。取消或失败可能早于审核 |
+| 只评分或拦截 | `score` 允许在报告中记录命中或评分失败，应用仍能读取原回答。`block` 触发拦截时不能交付普通回答 |
+| 请求另给审核配置 | 整体替换该字段，省略的方向按评分处理。`moderation: null` 关闭审核，此时若出现审核回执则停止交付 |
+| 缓存预热 | `prewarm` 从原件核实，服务仅公开模式、保留时间和可选的比较响应 ID。预热不能交付普通回答，产生输出 token 也会拒绝。显式提供空的 `prompt_cache_options` 可覆盖模板预热 |
+
+遇到回执冲突时保留原记录，不重复执行工具。若已发出取消，凭原 ID 核对最终状态。旧断点保留签发包，
+不兼容时用原 ID 和原件重查。回退到 `8c17cba27ca9` 与 `7f980d9102b4` 时，涉及审核与预热的任务保留新版。
+[六份原机回包与六版 SDK 对照](evidence/serve-registered-moderation-20261223/README.md)分别覆盖真实记录及组合反例。
+
 ### 核对注册提示的生成设置
 
-单轮用[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)，工具续答用[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)。
+从单轮[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)和工具续答[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)起支持此项。当前包见[审核与预热](#核对注册提示的审核与预热)。
 保留原始请求和当时实际选中的 `prompt.version`，包括 `definition.variables` 与 `definition.request`。
 按 ID、原键、流式续读及取消时用同一份 `prompt_version` 或 `promptVersion`。续答[逐轮保留原件](#核实两轮注册提示)。
 不要把展开值写回原请求。模板选择的模型和部署别名是否可用仍由服务端决定。
@@ -778,7 +795,7 @@ proof = {
 ### 核对继承的输出格式
 
 从[八文件读取器 `552b9b9ff606`](evidence/serve-registered-text-reader-20261223/README.md)，
-及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[生成设置](#核对注册提示的生成设置)。
+及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[审核与预热](#核对注册提示的审核与预热)。
 保留本次实际选中的 `prompt.version` 原件。单轮用 `prompt_version` 或 `promptVersion`，
 续答随[两轮证明](#核实两轮注册提示)提供。没有完整版本时不能从回显推断输出约束。
 
