@@ -756,9 +756,25 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 区分注册提示中的历史与本轮审批
+
+[单轮包 `919c77889137`](evidence/serve-registered-mcp-reader-20261223/README.md)、[续答包 `e0294ba50a37`](evidence/serve-registered-mcp-package-20261223/README.md)与[项目标题包 `82e48ba1c63d`](evidence/serve-mcp-project-title-20261223/README.md)共用同一版读取器。
+例如，昨天批准的文档查询出现在模板历史中，今天要查另一份文档时，应用仍需核对今天的提案并单独决定。
+保留每轮实际选中的模板版本，按原顺序核对工具目录、提案、决定、调用及失败信息。
+对条目引用，另存原件到 `tool_history.referenced_items` 或 `toolHistory.referenced_items`。不可用待核对的输入页补写原件。
+
+| 操作 | Python / Node 应用提供的材料 |
+|---|---|
+| 单轮读取、续读或取消 | 对模板中本轮生效的审批决定，用 `mcp_approval_requests` / `mcpApprovalRequests` 提供独立留存的提案。最后一次有效压缩之前的决定只作历史核对 |
+| 工具续答中核实父轮 | 用 `parent_mcp_approval_requests` / `parentMcpApprovalRequests` 单独核对父轮生效的决定。这份材料留在本地 |
+| 工具续答中核实当前提交 | 按待审批提案和 `mcp_decisions` / `mcpDecisions` 核对实际提交。模板额外引入的生效决定不在原提交中，读取器会拒绝 |
+
+即使传过 `previous_response_id`，旧决定也不能证明本轮获批。调用标识冲突、提案被改写或断点不匹配时停止交付，
+保留原件再核实。历史核对不会重做调用或发送审批。[原生边界与回放](evidence/serve-registered-mcp-20261223/README.md)列出了覆盖的路径。
+
 ### 读取注册提示中已结算的客户端动作
 
-[单轮包 `502f743160ef`](evidence/serve-registered-action-reader-20261223/README.md)、[续答包 `7d7fa2a30598`](evidence/serve-registered-action-package-20261223/README.md)与[项目标题包 `19ec7f7f64ee`](evidence/serve-action-project-title-20261223/README.md)共用同一版读取器。
+以下历史从[单轮包 `502f743160ef`](evidence/serve-registered-action-reader-20261223/README.md)、[续答包 `7d7fa2a30598`](evidence/serve-registered-action-package-20261223/README.md)与[项目标题包 `19ec7f7f64ee`](evidence/serve-action-project-title-20261223/README.md)起支持。当前版本见[本轮审批](#区分注册提示中的历史与本轮审批)。
 保留每一轮注册版本中原有的调用、结果、条目引用和顺序。在同一段模板历史内配对调用和结果，
 避免把过去的结果交给本轮正等待的工具。核对历史时无需启动命令、应用补丁或操作桌面。
 
@@ -777,7 +793,7 @@ proof = {
 
 ### 保留注册提示中的推理与压缩历史
 
-以下行为从[八文件包 `220fb8f1688c`](evidence/serve-history-reader-20261223/README.md)和[十文件包 `0fa4d56f1792`](evidence/serve-history-package-20261223/README.md)起支持。当前版本见[客户端动作](#读取注册提示中已结算的客户端动作)。
+以下行为从[八文件包 `220fb8f1688c`](evidence/serve-history-reader-20261223/README.md)和[十文件包 `0fa4d56f1792`](evidence/serve-history-package-20261223/README.md)起支持。当前版本见[本轮审批](#区分注册提示中的历史与本轮审批)。
 当注册版本的 `definition.request.input` 同时有消息、推理记录、压缩条目或已结算的工具时，按提交顺序保留全部原件。
 [两轮提示](#核实两轮注册提示)分别保存。拿到响应后再从公开字段拼装历史会丢掉原件和投影之间的区别。
 
@@ -923,8 +939,8 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-action-project-title-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/d05b693154f6bc00697b9f0a4e54b1f73efabf12)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-mcp-project-title-20261223/README.md)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/85cde5e8772926027b3a8e34af23192630cb9229)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。
@@ -2623,7 +2639,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-registered-action-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-registered-mcp-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
