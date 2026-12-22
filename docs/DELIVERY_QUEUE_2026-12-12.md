@@ -73,7 +73,7 @@
 
 ## 已核验的源码与独立客户端
 
-**固定 Python 客户端项目**　[八文件包 `31189308e7bf`](evidence/serve-sdk-project-defaults-20261222/README.md)用于 Responses 查回、取消与续读，写入助手和 Evals 另取对应源码。回退 `c772d3528d2d` 时隔离原项目的 SDK、HTTP 客户端与进程环境。
+**固定 Python 客户端项目**　[八文件包 `31189308e7bf`](evidence/serve-sdk-project-defaults-20261222/README.md)用于 Responses 查回、取消与续读，写入助手可用[工具续答包](evidence/serve-sdk-project-package-20261222/README.md)，Evals 另取源码。回退 `c772d3528d2d` 时隔离原项目的 SDK、HTTP 客户端与进程环境。
 
 **从同一项目核对 Chat**　[八文件包 `c772d3528d2d`](evidence/serve-chat-history-project-20261222/README.md)固定一次读取的入口和传输。Python SDK 助手另取完整源码。退回 `02a4152a79d1` 时，应用须自行固定项目和环境。
 
@@ -87,7 +87,7 @@
 
 **核实同一项目的输入**　[续答读取](evidence/serve-followup-project-20261222/README.md)的首个请求与后续各页保留原项目默认头。共享传输变化或断线时不交付，恢复后沿用原键或已知 ID 从头核对。
 
-**应用侧核对工具续答**　[工具续答包 `0fc211b6dd52`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可独立运行，含三个模块和类型声明。无仓库应用先在可信检出验包再取文件。退回同版完整源码时保留原件。
+**应用侧核对工具续答**　[工具续答包 `6577fea7b4db`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可独立运行，含三个模块和类型声明。无仓库应用先在可信检出验包再取文件。退回同版完整源码时保留原件。
 
 **续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。八文件包 `4397d63ba34b` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
 

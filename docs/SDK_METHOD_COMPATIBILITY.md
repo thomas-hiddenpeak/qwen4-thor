@@ -744,7 +744,7 @@ Python 先用原客户端配置好入口、组织、项目、默认请求头和�
 底层 HTTP 默认头在构造请求前后发生变化时停止。自定义传输和钩子须自行保持原路由和身份。
 
 * 按 ID 或原键读 Responses、恢复流、取消后台请求和核实已存写入，取八文件包 `31189308e7bf` 或同版源码。
-* 单次写入和按原目标删除 Responses 需要 `write_client`。Evals、Chat 历史、Files 等源码助手请取配套版本。
+* 单次写入和按原目标删除 Responses 需要 `write_client`，可取[十文件工具续答包](#工具续答独立包)。Evals、Chat 历史、Files 等源码助手请取配套版本。
 * 断线后按原项目和原键[核实操作](#单次写入)。未确认的恢复不能推进游标、改用另一套默认值或补发创建。
   当前 rev794 的写入回执和条件读取限制保持不变。
 
@@ -2297,7 +2297,9 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-page-project-20261222/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-sdk-project-package-20261222/README.md)共 10 个文件。
+Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
+退回 `0fc211b6dd52` 时仍须按项目隔离客户端与环境。
 其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
 容器列表也可从本包读取。合并 Batch 结果和遍历 Files 仍须取完整源码。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。

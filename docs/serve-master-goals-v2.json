@@ -38877,6 +38877,20 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_project_package": {
+          "level": 1,
+          "issue": 1354,
+          "source_commit": "39a90b9b3d4081057ed55f1e72d3602b07087271",
+          "evidence": "evidence/serve-sdk-project-package-20261222/README.md",
+          "receipt": "evidence/serve-sdk-project-package-20261222/change-validation.json",
+          "python_sdk_versions": 4,
+          "package_cases": 1040,
+          "ordinary_beta": 336,
+          "followup": 288,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_project_defaults": {
           "level": 1,
           "issue": 1354,
@@ -44500,10 +44514,10 @@
     "tool_followup_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
-      "reader_delivery": "evidence/serve-page-project-20261222/README.md",
+      "reader_delivery": "evidence/serve-sdk-project-package-20261222/README.md",
       "package": "q4t-responses-tool-followup.tar.gz",
-      "sha256": "0fc211b6dd52e495f85eb8f431747a1488d1904bc9b38caba8b673425b8b86ec",
-      "source_commit": "b03311e10714e966db7631bebf2e4f1b8f4a5356",
+      "sha256": "6577fea7b4dbd209c2dc58d971167ed16b5a3a626e24f9ad636c1f0a64a4d711",
+      "source_commit": "39a90b9b3d4081057ed55f1e72d3602b07087271",
       "sdk_versions": 6,
       "model_starts": 0,
       "installed": false
