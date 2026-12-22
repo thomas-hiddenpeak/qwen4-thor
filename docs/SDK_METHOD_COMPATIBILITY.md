@@ -509,7 +509,7 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 
 ### 从续答输入页确认实际回填
 
-适用于已知续答 ID、紧接已完成父响应的一批函数、自定义结果或 MCP 审批。
+适用于已知续答 ID、已完成父响应后的函数、自定义结果或 MCP 审批。
 从[同版源码](evidence/serve-fixed-parent-inputs-20261222/README.md)取得
 `tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
 使用固定账号、原地址和可信传输。若只保存了原键，先按[原操作查回](#工具回填丢失回执)获取可信 ID。
@@ -560,7 +560,29 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 页数预算不足时不会发送。遗漏、重复、换绑、并发写入改变快照或第二页断线时均不交出回答。
 保留原始操作和上次确认的位置。显式重读会重新核对响应和全部输入页，不会续写或重新派发。
 应用确认业务值后再提交进度。[混合结果与审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)
-需要包含原生混合输入修复的服务和同版完整客户端源码。异步补交仍按上节逐项核对。
+需要包含原生混合输入修复的服务和同版完整客户端源码。
+
+### 核对同一轮早先追加的工具结果
+
+同一会话中，若先通过 `/v1/conversations/{id}/items` 提交了全部同步结果，
+再把迟到的异步结果或审批决定放在续答中，用[同版源码](evidence/serve-split-tool-inputs-20261222/README.md)
+为上例传入 Python 的 `confirmed_appends=[batch]` 或 Node 的 `confirmedAppends: [batch]`。
+多笔按实际写入顺序排列。没有早先追加时省略。固定父分支不能使用此选项。
+
+| 每笔 batch 的字段 | 由应用保留的原件 |
+|---|---|
+| `conversation` | 本次写入路径中的原会话 ID，须与父轮和最后提交一致 |
+| `results` | 该笔工具结果，Python 字典或 Node Map，按调用 ID 索引 |
+| `submitted` | 该笔实际提交的完整 `{"items": [...]}`，保持顺序与省略字段 |
+| `targets` | 该笔的 `call_ids`，按提交顺序从独立记录获取。已有条目另提供会话视图的 `stored_items` |
+| `receipt` | 同一账号和操作的原始成功回执对象。包含 `object`、`data`、首末 ID 和 `has_more: false`，每笔 1 至 20 条 |
+
+`before.items` 包含这些已确认结果，按续答写入前的输入列表默认视图保存。
+会话回执会隐藏自定义结果的状态，不能直接作为完整前序。
+续答的 `results`、提交正文和目标只记录这一次的结果，勿重复提交早先的调用。
+先[查回遗失的写入回执](#单次发送后如何核实结果)。助手不能凭调用 ID 或最新会话页推断已经送达。
+身份、原文或任何一页不一致时保留原件，按原入口逐项核对。
+多个同步调用分成几笔追加仍见[单独跟踪](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1335)。
 
 ### 核对附加的审批决定
 

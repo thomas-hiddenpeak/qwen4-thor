@@ -158,12 +158,36 @@ function resultPositions(parent, body, original, decisions, invalid) {
   return {positions,approvals,mcpApprovalRequests:reviewed?.mcpApprovalRequests};
 }
 
+function confirmedInputs(batches, parent, original, before, fixed, invalid) {
+  const confirmedCallIds = [], entries = [];
+  if (batches == null) return {confirmedCallIds,entries};
+  if (fixed || !Array.isArray(batches) || !batches.length || batches.length > before.items.length) invalid();
+  for (const batch of batches) {
+    if (!batch || Object.keys(batch).length !== 5 || batch.conversation !== before.conversation) invalid();
+    const {receipt,results,submitted,targets} = batch;
+    if (!receipt || Object.keys(receipt).length !== 5 || receipt.object !== 'list' || receipt.has_more !== false ||
+        !targets || Object.keys(targets).some(k => !['call_ids','stored_items'].includes(k))) invalid();
+    const rows = receipt.data;
+    if (!Array.isArray(rows) || !rows.length || rows.length > 20 || entries.length + rows.length > before.items.length ||
+        rows.some(row => !itemId(row?.id)) || receipt.first_id !== rows[0].id || receipt.last_id !== rows.at(-1).id) invalid();
+    // Confirm this write against the original calls, independent results and
+    // conversation receipt before using any of its IDs in the next write.
+    verifiedResponseToolSubmission(parent,results,submitted,{
+      ...original,conversationId:before.conversation,confirmedCallIds,
+      submissionTargets:{...targets,resolved_items:rows}
+    });
+    confirmedCallIds.push(...targets.call_ids);
+    for (const row of rows) entries.push(inputRow(row,row));
+  }
+  return {confirmedCallIds,entries};
+}
+
 /** Read the response and its complete stored history in ascending order.
  * before is an independently saved pre-write input projection, in the same tenant.
  */
 export async function readToolFollowup(client, parent, results, submitted, options) {
   const {request,responseId,followupId,before,submissionTargets:proof,toolHistory,mcpDecisions,
-    beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
+    confirmedAppends,beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',followupId); };
   const fixed = before && Object.hasOwn(before,'previous_response_id');
   const selector = fixed ? 'previous_response_id' : 'conversation';
@@ -189,12 +213,13 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   const original = {request,responseId,toolHistory};
   bindParentTargets(request,toolHistory,before.items,invalid);
   const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
+  const {confirmedCallIds,entries} = confirmedInputs(confirmedAppends,parent,original,before,fixed,invalid);
   let rows = [];
   if (positions.length) {
-    rows = responseToolOutputs(parent,results,original);
+    rows = responseToolOutputs(parent,results,{...original,confirmedCallIds});
   } else {
     if (Object.hasOwn(proof,'stored_items')) invalid();
-    verifiedResponseToolSubmission(parent,results,body,{...original,mcpDecisions});
+    verifiedResponseToolSubmission(parent,results,body,{...original,mcpDecisions,confirmedCallIds});
   }
   if (!Array.isArray(proof.call_ids) || Object.keys(proof).some(k => !['call_ids','stored_items'].includes(k))) invalid();
   const targets = new Set(proof.call_ids);
@@ -217,7 +242,8 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   if (!Array.isArray(inputs)) invalid();
   const current = inputs.map(row => reference(row) ? references.get(row?.id) : row);
   const parentRows = [...inherited,...(toolHistory?.sealed_prefix?.items ?? []),...current,...parent.output];
-  if (parentRows.length !== before.items.length) invalid();
+  if (parentRows.length + entries.length !== before.items.length ||
+      !isDeepStrictEqual(before.items.slice(parentRows.length),entries)) invalid();
   for (const [i,row] of parentRows.entries()) {
     const saved = before.items[i];
     if (!row || (row.id != null && row.id !== saved.id)) invalid();
@@ -278,7 +304,8 @@ export async function readToolFollowup(client, parent, results, submitted, optio
     if (page.has_more !== (ids.length < count)) invalid();
   }
   verifiedResponseToolSubmission(parent,results,body,{
-    ...original,mcpDecisions,submissionTargets:resolved.length ? {...proof,resolved_items:resolved} : undefined
+    ...original,mcpDecisions,confirmedCallIds,
+    submissionTargets:resolved.length ? {...proof,resolved_items:resolved} : undefined
   });
   return reply;
 }

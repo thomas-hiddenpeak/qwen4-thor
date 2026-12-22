@@ -98,6 +98,40 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
                 helper.read_tool_followup(*self.args, **self.opts)
             get.assert_called_once()
 
+    def _earlier_write(self):
+        self.opts['limit'] = 3
+        call = dict(type='function_call', name='earlier', id='f0', call_id='old',
+                    status='completed', arguments='{}')
+        self.opts['request']['tools'][0]['async'] = True
+        self.opts['request']['tools'].append(dict(type='function', name='earlier'))
+        self.parent['output'][0]['async'] = self.before[1]['async'] = True
+        self.parent['output'].append(call)
+        out = dict(type='function_call_output', output='first', call_id='old')
+        entry = dict(out, id='early', status='completed')
+        self.before.extend([call.copy(), entry.copy()])
+        return dict(conversation='c', submitted=dict(items=[out]), results={'old': 'first'},
+                    targets=dict(call_ids=['old']),
+                    receipt=dict(object='list', data=[entry], first_id='early', last_id='early', has_more=False))
+
+    async def test_late_call_uses_the_receipt_and_page_without_rewriting_the_operation(self):
+        batch = self._earlier_write()
+        pages = [dict(data=self.before[:3], has_more=True), dict(data=[self.before[3], self.result], has_more=False)]
+        with patch.object(helper.responses, 'retrieve_stored_response_async', return_value=self.reply), \
+                patch.object(helper.pages, 'read_response_input_page_async', side_effect=pages):
+            reply = await helper.read_tool_followup_async(*self.args, **self.opts, confirmed_appends=[batch])
+            self.assertIs(reply, self.reply)
+            self.assertNotIn('call_id', self.out)
+            self.assertEqual(batch['targets'], dict(call_ids=['old']))
+
+    def test_do_not_trust_an_id_list_or_an_incomplete_append(self):
+        batch = self._earlier_write()
+        batch['receipt']['has_more'] = True
+        with patch.object(helper.responses, 'retrieve_stored_response') as get:
+            for saved in (None, [], ['old'], [batch]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    helper.read_tool_followup(*self.args, **self.opts, confirmed_appends=saved)
+            get.assert_not_called()
+
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \
                 patch.object(helper.pages, 'read_response_input_page',

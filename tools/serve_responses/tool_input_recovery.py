@@ -80,7 +80,7 @@ class _Followup:
 
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
                  before, submission_targets, tool_history=None, mcp_decisions=None,
-                 beta=False, limit=100, max_pages=41):
+                 confirmed_appends=None, beta=False, limit=100, max_pages=41):
         self.rid = followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
         self.fixed = isinstance(before, dict) and 'previous_response_id' in before
@@ -121,7 +121,40 @@ class _Followup:
         self.proposals, self.approvals = None, {}
         self.beta, self.limit = beta, limit
         self.ids, self.outputs = [], []
-        self._check_prefix()
+        self._check_prefix(confirmed_appends)
+
+    def _confirmed(self, batches):
+        # Earlier writes are complete receipts for this same conversation.
+        # Never use the response input list alone to invent an earlier ACK.
+        confirmed, entries = [], []
+        if batches is None:
+            return confirmed, entries
+        if self.fixed or not isinstance(batches, list) or not 1 <= len(batches) <= len(self.before['items']):
+            raise self.error
+        for batch in batches:
+            if (not isinstance(batch, dict)
+                    or set(batch) != {'conversation', 'results', 'submitted', 'targets', 'receipt'}
+                    or batch['conversation'] != self.owner):
+                raise self.error
+            page, targets = batch['receipt'], batch['targets']
+            if (not isinstance(page, dict) or set(page) != {'object', 'data', 'first_id', 'last_id', 'has_more'}
+                    or page['object'] != 'list' or page['has_more'] is not False
+                    or not isinstance(targets, dict) or targets.keys() - {'call_ids', 'stored_items'}):
+                raise self.error
+            rows = page['data']
+            if (not isinstance(rows, list) or not 1 <= len(rows) <= 20
+                    or len(entries) + len(rows) > len(self.before['items'])
+                    or not all(isinstance(row, dict) and responses._application_id(row.get('id')) for row in rows)
+                    or page['first_id'] != rows[0]['id'] or page['last_id'] != rows[-1]['id']):
+                raise self.error
+            responses.verified_response_tool_submission(
+                self.parent, batch['results'], batch['submitted'], **self.options,
+                conversation_id=self.owner, confirmed_call_ids=confirmed,
+                submission_targets=dict(targets, resolved_items=rows))
+            confirmed.extend(targets['call_ids'])
+            # A custom result has status only in the Responses input view.
+            entries.extend(_input_row(row, row) for row in rows)
+        return confirmed, entries
 
     def _parent_targets(self, prefix):
         # ResolveFunctionOutputIds ran on the parent's own input too.
@@ -180,7 +213,7 @@ class _Followup:
             raise self.error
         return positions
 
-    def _check_prefix(self):
+    def _check_prefix(self, batches):
         # Never identify a turn by a suffix of a newly read history. Bind its
         # entire pre-write snapshot, including the calls of the known parent.
         prefix = self.before['items']
@@ -190,20 +223,23 @@ class _Followup:
             raise self.error
         self._parent_targets(prefix)
         positions = self._result_positions()
+        self.confirmed, earlier = self._confirmed(batches)
         if positions:
-            rows = responses.response_tool_outputs(self.parent, self.results, **self.options)
+            rows = responses.response_tool_outputs(self.parent, self.results, **self.options,
+                                                   confirmed_call_ids=self.confirmed)
         else:
             if 'stored_items' in self.proof:
                 raise self.error
             responses.verified_response_tool_submission(
-                self.parent, self.results, self.body, **self.options, mcp_decisions=self.decisions)
+                self.parent, self.results, self.body, **self.options, mcp_decisions=self.decisions,
+                confirmed_call_ids=self.confirmed)
             rows = []
         keys = self.proof.get('call_ids')
         if (not isinstance(keys, list) or len(keys) != len(rows) or len(keys) != len(positions)
                 or not all(isinstance(k, str) for k in keys) or set(keys) != {r['call_id'] for r in rows}):
             raise self.error
-        # This composition handles the immediate next turn. Account for
-        # every earlier input and output; a concurrent append changes the boundary.
+        # Every item between the original turn and this submission must
+        # belong to one of the independently verified earlier writes.
         request, history = self.options['request'], self.options['tool_history']
         inherited = history.get('inherited') if isinstance(history, dict) else None
         # This is the parent's own incoming history. It can differ from the
@@ -221,7 +257,7 @@ class _Followup:
         if not isinstance(inputs, (list, tuple)):
             raise self.error
         parent_rows = [*inputs, *self.parent['output']]
-        if len(parent_rows) != len(prefix):
+        if len(parent_rows) + len(earlier) != len(prefix) or not _same(prefix[len(parent_rows):], earlier):
             raise self.error
         for index, (original, saved) in enumerate(zip(parent_rows, prefix)):
             if not isinstance(original, dict) or original.get('id') not in (None, saved['id']):
@@ -300,7 +336,7 @@ class _Followup:
             return False
         responses.verified_response_tool_submission(
             self.parent, self.results, self.body, **self.options,
-            mcp_decisions=self.decisions,
+            mcp_decisions=self.decisions, confirmed_call_ids=self.confirmed,
             submission_targets=dict(self.proof, resolved_items=self.outputs) if self.outputs else None)
         return True
 
