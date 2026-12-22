@@ -2552,13 +2552,16 @@ class PromptBindingTests(unittest.TestCase):
         fn = dict(type='function_call', arguments='{}', name='read', call_id='op')
         result = dict(type='function_call_output', call_id='op', output='old')
         decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
+        success = {k: v for k, v in call.items() if k != 'status'}
+        failure = dict(success, output=None, error=dict(type='http_error', code=503, message='offline'))
         for rows in ([call, fn, result], [fn, result, call], [proposal, decision],
+                     [success, fn, result], [fn, result, success], [failure, fn, result], [fn, result, failure],
                      [dict(call, status='incomplete')], [dict(call, arguments='[]')]):
             settings['input'] = rows
             with self.assertRaises(ResponseStreamProtocolError):
                 cancel_background_response(client, request, response_id=reply['id'], prompt_version=version)
         settings['input'] = [fn, result]
-        for old in (call, dict(call, status='failed', output=None, error=dict(type='http_error',code=500,message='error'))):
+        for old in (call, success, failure, dict(failure, status='failed')):
             prior = dict(inherited=dict(previous_response_id='resp_old', items=[old]))
             with self.assertRaises(ResponseStreamProtocolError):
                 cancel_background_response(client, dict(request, previous_response_id='resp_old'), tool_history=prior,

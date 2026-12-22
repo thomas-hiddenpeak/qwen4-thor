@@ -9368,14 +9368,18 @@ test('registered MCP binds cursor and call IDs before IO', async () => {
   const fn = {type:'function_call',arguments:'{}',name:'read',call_id:'op'};
   const result = {type:'function_call_output',call_id:'op',output:'old'};
   const decision = {type:'mcp_approval_response',approval_request_id:'ask',approve:true};
+  const success = {...call};
+  delete success.status;
+  const failure = {...success,output:null,error:{type:'http_error',code:503,message:'offline'}};
   for (const input of [[call,fn,result],[fn,result,call],[proposal,decision],
+    [success,fn,result],[fn,result,success],[failure,fn,result],[fn,result,failure],
     [{...call,status:'incomplete'}],[{...call,arguments:'[]'}]]) {
     settings.input = input;
     await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion}),
       ResponseStreamProtocolError);
   }
   settings.input = [fn,result];
-  for (const old of [call,{...call,status:'failed',output:null,error:{type:'http_error',code:500,message:'error'}}]) {
+  for (const old of [call,success,failure,{...failure,status:'failed'}]) {
     const toolHistory = {inherited:{previous_response_id:'resp_old',items:[old]}};
     await assert.rejects(cancelBackgroundResponse(client,{...request,previous_response_id:'resp_old'},
       {toolHistory,responseId:reply.id,promptVersion}),ResponseStreamProtocolError);

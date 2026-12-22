@@ -35,6 +35,10 @@ Python 和 Node 过去在调用 SDK 之前就拒绝含 MCP 历史的模板。
   `registered_mcp_checks_fragments_and_partial_errors` 和 Node 对应用例保留了失败条件与对照。
   [原 117 组结果](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/4b832141e0588d3f8b5338a0ff8000df0fc22fa0/docs/evidence/serve-registered-mcp-20261223/final.json.gz)中的字符串新登记用例不符合原生输入。
   现将其作为反例，另以 HTTP 503、改写为 502、重复键和提案不符等覆盖实际读回路径。
+* [复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1402#pullrequestreview-6469535858)指出，
+  有实际结果却省略状态时，模板与继承记录仍须保留 MCP 调用 ID。
+  `registered_mcp_binds_cursor_and_call_ids_before_io` 与对应 Node 测试覆盖正反顺序和继承。
+  两端各有六次进入模拟客户端，修复后均在本地拒绝，实际取消请求为零。
 * [Python](client.py) 与 [Node](client.mjs) 使用六版 SDK 进程内模拟传输。
   [最终结果](final.json.gz)共 147 组、5,880 次。正确交付标题与引用 2,880 次，发送前拒绝 2,240 次，在冲突页拒绝 760 次。
   覆盖按 ID、原键只查、从断点续读、beta 和多代理标记。另通过 Python 122 项、Node 158 项针对性检查。

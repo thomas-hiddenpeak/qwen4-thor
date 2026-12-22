@@ -3002,6 +3002,13 @@ def _mcp_directory(item, rid):
     return error, tuple((name, *entry) for name, entry in entries.items())
 
 
+def _mcp_has_result(item):
+    # A stored projection may omit status while keeping a visible result.
+    return (_field(item, 'type') == 'mcp_call' and
+            (_field(item, 'status') in ('completed', 'failed') or
+             _field(item, 'status') is None and any(_field(item, k) is not None for k in ('output', 'error'))))
+
+
 def _mcp_page_item(item, rid):
     """Older SDK views serialize an MCP error. Never write it into a new template."""
     if isinstance(item, dict) and item.get('type') == 'mcp_call' and isinstance(item.get('error'), str):
@@ -4947,8 +4954,7 @@ class _McpApprovals:
         reason = _receipt_field(item, 'reason') if decision else ...
         if _field(item, 'type') == 'mcp_call' and isinstance(target := _field(item, 'approval_request_id'), str):
             self.receipt_targets.add(target)
-            if (_field(item, 'status') in ('completed', 'failed') or
-                    _field(item, 'status') is None and any(_field(item, k) is not None for k in ('output', 'error'))):
+            if _mcp_has_result(item):
                 self._settled(item, target, identifier, rid)
             else:
                 self.fragments.setdefault(target, []).append(tuple(
@@ -5333,7 +5339,7 @@ def _historical_owners(inputs):
             remember(_field(item, 'id'))
         if kind in ('mcp_approval_response', 'mcp_call'):
             remember(_field(item, 'approval_request_id'))
-        if kind == 'mcp_call' and _field(item, 'status') in ('completed', 'failed'):
+        if _mcp_has_result(item):
             remember(_field(item, 'id'))
         if _field(caller, 'type') == 'program':
             remember(_field(caller, 'caller_id'))
@@ -6511,7 +6517,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             key = aliases.get(_field(row, 'id'))
         active = bool(waiting or searches)
         call = kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
-        terminal = kind == 'mcp_call' and _field(row, 'status') in ('completed', 'failed')
+        terminal = _mcp_has_result(row)
         if terminal:
             identity = _field(row, 'id')
             if not _application_id(identity) or identity in seen:

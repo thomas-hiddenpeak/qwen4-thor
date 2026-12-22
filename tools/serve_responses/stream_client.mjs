@@ -2371,6 +2371,12 @@ function mcpDirectory(item, id) {
   return [error, entries];
 }
 
+// A stored projection may omit status while keeping a visible result.
+function mcpHasResult(item) {
+  return item?.type === 'mcp_call' && (['completed','failed'].includes(item.status) ||
+    (item.status == null && (item.output != null || item.error != null)));
+}
+
 // Internal SDK view conversion shared with the follow-up input-list reader.
 // A serialized error is readback data, never a new template declaration.
 export function mcpPageItem(item, id) {
@@ -3999,8 +4005,7 @@ class McpApprovals {
     const key = decision ? item.approval_request_id : null;
     if (item?.type === 'mcp_call' && typeof item.approval_request_id === 'string') {
       this.receiptTargets.add(item.approval_request_id);
-      if (['completed', 'failed'].includes(item.status) ||
-          (item.status == null && (item.output != null || item.error != null))) this.rememberReceipt(item, id);
+      if (mcpHasResult(item)) this.rememberReceipt(item, id);
       else {
         const parts = this.fragments.get(item.approval_request_id) ?? [];
         parts.push([item.server_label, item.name, item.arguments, item.status]);
@@ -4363,7 +4368,7 @@ function historicalOwners(input) {
     }
     if (item?.type === 'mcp_approval_request') remember(item.id);
     if (item?.type === 'mcp_approval_response' || item?.type === 'mcp_call') remember(item.approval_request_id);
-    if (item?.type === 'mcp_call' && ['completed','failed'].includes(item.status)) remember(item.id);
+    if (mcpHasResult(item)) remember(item.id);
     if (item?.caller?.type === 'program') remember(item.caller.caller_id);
   }
   return {owners, localAliases, priorIds, resultSources, localTargets};
@@ -5441,7 +5446,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     const kind = row?.type;
     const key = row?.call_id ?? (kind === 'local_shell_call_output' ? aliases.get(row.id) : undefined);
     const active = !!(waiting.size || searches), call = callTypes.includes(kind) || registeredActionCalls.includes(kind);
-    const terminal = kind === 'mcp_call' && ['completed','failed'].includes(row.status);
+    const terminal = mcpHasResult(row);
     if (terminal) {
       if (!applicationId(row.id) || seen.has(row.id)) invalid();
       seen.add(row.id);
