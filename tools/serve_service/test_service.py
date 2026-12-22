@@ -246,24 +246,49 @@ class Case(unittest.TestCase):
         seen, orphan = [], []
         visible_at_restart = None
         stop_written = False
+        started = time.monotonic_ns()
+        timeline, groups = [], []
+        stop_children = sup.processes.stop_children
+
+        def mark(event):
+            # Two generations, at most one final cleanup. No I/O or
+            # process scans on the path under observation.
+            timeline.append((event, (time.monotonic_ns() - started) // 1_000_000))
+
+        def trace_cleanup(children, *args, **kwargs):
+            pid = children['backend'].pid
+            if pid not in groups:
+                groups.append(pid)
+            attempt = str(groups.index(pid) + 1)
+            mark('clean-' + attempt)
+            try:
+                stop_children(children, *args, **kwargs)
+            except Exception:
+                mark('failed-' + attempt)
+                raise
+            mark('drained-' + attempt)
 
         def observe(pid, _port):
             nonlocal visible_at_restart, stop_written
             if pid not in seen:
                 seen.append(pid)
+                mark('observed-' + str(len(seen)))
                 if len(seen) == 2:
                     visible_at_restart = Path(f'/proc/{orphan[0]}').exists()
                     self.assertFalse(visible_at_restart, 'descendant visible at replacement')
                     pkg.save(self.root/'runtime/stop.request.json', {})
                     stop_written = True
+                    mark('stop-written')
             if len(seen) == 1 and pid_file.exists() and not orphan:
                 value = pid_file.read_text()
                 if value:
                     orphan.append(int(value))
                     os.kill(pid, signal.SIGKILL)
+                    mark('kill-requested')
             return self.observation(pid)
 
-        rc, state = self.run_supervisor(observe, restarts=1, script=script)
+        with mock.patch.object(sup.processes, 'stop_children', trace_cleanup):
+            rc, state = self.run_supervisor(observe, restarts=1, script=script)
         # The supervisor records observer and cleanup exceptions as FAILED.
         # Preserve the transition that failed before the private fixture exits.
         error = str(state.get('error', '')).replace(str(self.root), '<fixture>')[:160]
@@ -271,8 +296,10 @@ class Case(unittest.TestCase):
                        cleanup=state.get('cleanup_confirmed'), error=error,
                        memory=state.get('memory', {}).get('reason'),
                        parents_seen=len(seen), descendant_recorded=bool(orphan),
-                       visible_at_restart=visible_at_restart, stop_written=stop_written)
+                       visible_at_restart=visible_at_restart, stop_written=stop_written,
+                       timeline_ms=timeline)
         self.assertEqual((rc, state['attempts'], state['restarts']), (0, 2, 1), context)
+        self.assertEqual(groups, seen, context)
         self.assertTrue(orphan, context)
         self.assertIs(visible_at_restart, False, context)
         self.assertTrue(stop_written, context)
