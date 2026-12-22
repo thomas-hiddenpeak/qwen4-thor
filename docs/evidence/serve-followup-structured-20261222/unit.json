@@ -1,0 +1,204 @@
+{
+  "reply": {
+    "id": "resp_694b89c5991eab78cf28ab069cd9341c",
+    "object": "response",
+    "created_at": 1797797377,
+    "completed_at": 1797797388,
+    "status": "completed",
+    "error": null,
+    "incomplete_details": null,
+    "output": [
+      {
+        "id": "mcp_b21b41184657da1807e35e2f26fa7268",
+        "type": "mcp_call",
+        "name": "read_project_record",
+        "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}",
+        "server_label": "project",
+        "approval_request_id": "mcpr_0106026fe773f44efabd99dbfae15595",
+        "status": "completed",
+        "output": "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"ok\\\": true, \\\"source\\\": {\\\"path\\\": \\\"docs/MODEL.md\\\", \\\"sha256\\\": \\\"d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d\\\", \\\"start_line\\\": 1, \\\"end_line\\\": 3, \\\"citation\\\": \\\"[docs/MODEL.md:L1-L3]\\\", \\\"text\\\": \\\"1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\\\\n2: \\\\n3: > 对目标模型的理解笔记, 随研读深入持续更新。\\\", \\\"truncated\\\": false}, \\\"total_lines\\\": 318}\"},{\"type\":\"resource_link\",\"uri\":\"project://docs/MODEL.md\",\"name\":\"docs/MODEL.md\",\"mimeType\":\"text/plain\"}],\"structuredContent\":{\"ok\":true,\"source\":{\"path\":\"docs/MODEL.md\",\"sha256\":\"d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d\",\"start_line\":1,\"end_line\":3,\"citation\":\"[docs/MODEL.md:L1-L3]\",\"text\":\"1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\\n2: \\n3: > 对目标模型的理解笔记, 随研读深入持续更新。\",\"truncated\":false},\"total_lines\":318},\"isError\":false}",
+        "error": null
+      },
+      {
+        "id": "msg_f15cba879c05498f28bfad6f0e7f5611",
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"title\":\"MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\",\"citation\":\"[docs/MODEL.md:L1-L3]\"}",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "role": "assistant",
+        "status": "completed"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1153,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 1146
+      },
+      "output_tokens": 40,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1193
+    },
+    "model": "qwen3.8-flash-next",
+    "instructions": "Use only the actual tool result to give its first-line document title and exact citation. If denied or unavailable, state that; do not invent a document.",
+    "metadata": {},
+    "temperature": 0,
+    "top_p": 1,
+    "parallel_tool_calls": false,
+    "tools": [
+      {
+        "type": "mcp",
+        "server_label": "project",
+        "server_url": "https://project.invalid/mcp",
+        "allowed_tools": [
+          "read_project_record"
+        ]
+      }
+    ],
+    "tool_choice": "none",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "document",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "citation": {
+              "type": "string",
+              "pattern": "^\\[docs/MODEL\\.md:L1-L3\\]$"
+            }
+          },
+          "required": [
+            "title",
+            "citation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "verbosity": "medium"
+    },
+    "reasoning": {
+      "effort": "none",
+      "context": "all_turns",
+      "mode": "standard",
+      "summary": null
+    },
+    "store": true,
+    "background": false,
+    "max_output_tokens": 384,
+    "max_tool_calls": 1,
+    "previous_response_id": "resp_06e8c9846bd50c438d16a19a5e4f6ed5",
+    "prompt_cache_options": {
+      "mode": "implicit",
+      "ttl": "30m"
+    },
+    "prompt_cache_retention": "in_memory",
+    "service_tier": "default",
+    "truncation": "disabled",
+    "top_logprobs": 0,
+    "access_programs": null
+  },
+  "submitted": {
+    "model": "qwen3.8-flash-next",
+    "temperature": 0,
+    "max_output_tokens": 384,
+    "reasoning": {
+      "effort": "none"
+    },
+    "max_tool_calls": 1,
+    "parallel_tool_calls": false,
+    "input": [
+      {
+        "type": "mcp_approval_response",
+        "approval_request_id": "mcpr_0106026fe773f44efabd99dbfae15595",
+        "approve": true
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "call_resp_06e8c9846bd50c438d16a19a5e4f6ed5_0",
+        "output": "794"
+      }
+    ],
+    "tools": [
+      {
+        "type": "mcp",
+        "server_label": "project",
+        "server_url": "https://project.invalid/mcp",
+        "allowed_tools": [
+          "read_project_record"
+        ],
+        "authorization": "[redacted]"
+      }
+    ],
+    "tool_choice": "none",
+    "instructions": "Use only the actual tool result to give its first-line document title and exact citation. If denied or unavailable, state that; do not invent a document.",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "document",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "citation": {
+              "type": "string",
+              "pattern": "^\\[docs/MODEL\\.md:L1-L3\\]$"
+            }
+          },
+          "required": [
+            "title",
+            "citation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "store": true,
+    "previous_response_id": "resp_06e8c9846bd50c438d16a19a5e4f6ed5"
+  },
+  "review": {
+    "proposal": {
+      "id": "mcpr_0106026fe773f44efabd99dbfae15595",
+      "type": "mcp_approval_request",
+      "name": "read_project_record",
+      "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}",
+      "server_label": "project"
+    },
+    "approve": true
+  },
+  "record": {
+    "ok": true,
+    "source": {
+      "path": "docs/MODEL.md",
+      "sha256": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+      "start_line": 1,
+      "end_line": 3,
+      "citation": "[docs/MODEL.md:L1-L3]",
+      "text": "1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\n2: \n3: > 对目标模型的理解笔记, 随研读深入持续更新。",
+      "truncated": false
+    },
+    "total_lines": 318
+  },
+  "expected": {
+    "title": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+    "citation": "[docs/MODEL.md:L1-L3]"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "current": {
+    "commit": "b3c0b0eda81c49704f926405e20a4bb313d99bff",
+    "record": {
+      "ok": true,
+      "source": {
+        "path": "docs/MODEL.md",
+        "sha256": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+        "start_line": 1,
+        "end_line": 3,
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "text": "1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\n2: \n3: > 对目标模型的理解笔记, 随研读深入持续更新。",
+        "truncated": false
+      },
+      "total_lines": 318
+    }
+  },
+  "older": {
+    "commit": "3be22b04af74db412d49fc6c3770bbe8c33b3199",
+    "record": {
+      "ok": true,
+      "source": {
+        "path": "docs/MODEL.md",
+        "sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "start_line": 1,
+        "end_line": 3,
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "text": "1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\n2: \n3: > 对目标模型的理解笔记, 随研读深入持续更新。",
+        "truncated": false
+      },
+      "total_lines": 311
+    }
+  }
+}
