@@ -22,7 +22,9 @@ function parsed(reply) {
 function confirm(reply,request) {
   const text=reader.responseStructuredText(reply,{request,responseId:id});
   if (text == null) return 'withheld';
-  if (reply.output.filter(item=>item.type==='program_output').length!==1) return 'program-conflict';
+  // This exact workflow authorizes one program followed by assistant messages.
+  if (!reply.output.length || reply.output.slice(1).some(
+    item=>item.type!=='message' || item.role!=='assistant')) return 'program-conflict';
   const result=reply.output[0];
   if (result.type!=='program_output'||result.status!=='completed'||result.call_id!==program.call_id||
       result.result!==String(expected)) return 'program-conflict';
@@ -46,7 +48,9 @@ for (const [name,row] of Object.entries(data.plan)) {
     let posted,gets=0;
     const disconnect=new Error('fixture disconnect');
     const sdk=new OpenAI({baseURL:'https://q4t.invalid/v1',apiKey:'fixture',maxRetries:0,
+      fetchOptions:{redirect:'error'},
       fetch:async (url,init)=>{
+        assert.equal(init.redirect,'error');
         assert.equal(new Headers(init.headers).get('x-stainless-retry-count'),'0');
         if (init.method==='GET') {
           assert.ok(row.lookup && posted && gets===0);

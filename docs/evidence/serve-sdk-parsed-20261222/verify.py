@@ -12,9 +12,9 @@ TAGS = ('python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.3
 ANSWERS = ('original','commentary','prose')
 WITHHELD = ('declined','refusal','truncated','failed')
 RECEIPTS = ('result','partial','caller')
-REGULAR = (*ANSWERS,*WITHHELD,*RECEIPTS,'string','fraction','duplicate','different','extra-program')
+REGULAR = (*ANSWERS,*WITHHELD,*RECEIPTS,'string','fraction','duplicate','different','extra-program','extra-receipt')
 STREAM = ('eof','after-terminal','mismatch','failed-program','truncated-program')
-LOOKUP = ('recover','moved','stale','changed-work','changed-call','failed-get','drop')
+LOOKUP = ('recover','moved','stale','changed-work','changed-call','failed-get','drop','extra-recovered')
 
 
 def decision(tag, rule, mode):
@@ -31,7 +31,7 @@ def decision(tag, rule, mode):
         return 'delivered'
     if rule in WITHHELD:
         return 'withheld'
-    if rule in RECEIPTS:
+    if rule in (*RECEIPTS,'extra-receipt','extra-recovered'):
         return 'program-conflict'
     if rule in ('string','fraction'):
         return 'Structured response fields differ from request'
@@ -49,9 +49,9 @@ def expected(tag, rule, mode):
     node7 = tag.startswith('node-7.')
     stream = mode in ('events','stream')
     outcome = decision(tag,rule,mode)
-    closed = stream and outcome in ('delivered','withheld','answer-conflict','program-conflict') and rule!='recover'
+    closed = stream and outcome in ('delivered','withheld','answer-conflict','program-conflict') and rule not in LOOKUP
     if closed:
-        n = 16 if rule in ('prose','commentary','declined') else 10 if rule in ('different','refusal') else 17
+        n = 19 if rule=='extra-receipt' else 16 if rule in ('prose','commentary','declined') else 10 if rule in ('different','refusal') else 17
     else:
         n = 1 if stream else None
     warned = py2 and (mode=='stream' or mode=='parse' and rule!='prose')
@@ -79,17 +79,19 @@ def expected(tag, rule, mode):
 def verify(observations):
     payload = runpy.run_path(str(HERE/'cases.py'))['fixtures'](HERE.parent)
     assert sha256(json.dumps(payload).encode()).hexdigest() == (
-        '65c89abee2c00ba7489ebb081a298ac428bc85061890bcaad5f4f7a14380b497')
+        '8a59a4db9b95b0e3586a552b77b3f22e92de0e91f2eec125454494415288625a')
     assert set(payload['plan']) == set(REGULAR+STREAM+LOOKUP)
     archive = HERE.parent/'serve-cancel-tools-20261222/readback.json'
     assert json.loads(archive.read_bytes())['final_archive_sha256'] == (
         'd9892c68e1e0bccdfd7bc0e7025f8913b25aa2aa31775495302dd7e2e32aaafd')
     recorded = json.loads(gzip.decompress(observations.read_bytes()))
-    assert set(recorded) == set(TAGS)
+    before = json.loads(gzip.decompress((HERE/'before.json.gz').read_bytes()))
+    assert set(recorded) == set(before) == set(TAGS)
     results = Counter()
     for tag,data in recorded.items():
         variants = ('node',) if tag.startswith('node-') else ('sync','asynchronous')
         assert data['tag']==tag and set(data)=={'tag',*variants}
+        assert before[tag]['tag']==tag and set(before[tag])==set(data)
         targets = {}
         for rule in REGULAR+STREAM+LOOKUP:
             modes = ('events',) if rule in LOOKUP else ('stream','events') if rule in STREAM else (
@@ -98,14 +100,22 @@ def verify(observations):
                 targets[rule+'/'+mode] = expected(tag,rule,mode)
         for variant in variants:
             rows = data[variant]
-            assert set(rows)==set(targets) and len(rows)==77
+            assert set(rows)==set(targets) and len(rows)==82
+            prior = before[tag][variant]
+            assert set(prior)=={k for k in targets if k.startswith(('extra-receipt/','extra-recovered/'))}
+            for key,row in prior.items():
+                previous = targets[key].copy()
+                assert previous[1]=='program-conflict'
+                previous[1]='delivered'
+                assert json.dumps(row)==json.dumps(previous),(tag,variant,key,row)
+                results['fixed'] += 1
             for key,row in rows.items():
                 assert json.dumps(row)==json.dumps(targets[key]),(tag,variant,key,row,targets[key])
                 results['cases'] += 1
                 results['delivered'] += int(row[1]=='delivered')
                 results['GET'] += row[-1]
                 results['cursor_closed'] += int(row[2])
-    assert results == dict(cases=770,delivered=121,GET=60,cursor_closed=216)
+    assert results == dict(cases=820,delivered=121,GET=70,cursor_closed=236,fixed=50)
     print(dict(results))
 
 

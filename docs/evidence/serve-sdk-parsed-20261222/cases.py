@@ -54,11 +54,11 @@ def fixtures(evidence):
                 e['item_id'] = identifier
         return group
 
-    lookups = ('recover','moved','stale','changed-work','changed-call','failed-get','drop')
+    lookups = ('recover','moved','stale','changed-work','changed-call','failed-get','drop','extra-recovered')
     conflicts = ('mismatch','failed-program','truncated-program')
     plan = {}
     for rule in ('original','commentary','prose','declined','refusal','truncated','failed','string','fraction',
-                 'duplicate','different','result','caller','partial','extra-program',
+                 'duplicate','different','result','caller','partial','extra-program','extra-receipt',
                  'eof','after-terminal',*conflicts,*lookups):
         events = deepcopy(rows)
         terminal = events[-1]
@@ -91,9 +91,12 @@ def fixtures(evidence):
         if rule=='partial':
             for item in (value['output'][0],events[2]['item'],events[3]['item']):
                 item['status'] = 'incomplete'
-        if rule=='extra-program':
-            other = deepcopy(value['output'][0])
-            other.update(call_id='call_prog_other',id='prog_out_other')
+        if rule in ('extra-program','extra-receipt','extra-recovered'):
+            if rule=='extra-program':
+                other = dict(value['output'][0],call_id='call_prog_other',id='prog_out_other')
+            else:
+                other = dict(type='function_call_output',id='fco_extra',call_id='call_other',
+                             name='read_release',status='completed',output='{"revision":700}')
             value['output'].insert(1,other)
             for e in events[4:-1]:
                 e['output_index'] = 2
@@ -108,6 +111,8 @@ def fixtures(evidence):
             value['output'][-1]['content'][0]['text'] = '{"revision": 700}'
         if rule=='eof' or rule in lookups:
             events.pop()
+        if rule=='extra-recovered':
+            events = events[:4]  # The extra receipt appears only in the GET.
         if rule=='after-terminal':
             events.append(dict(type='response.keep_alive'))
         for n,e in enumerate(events):

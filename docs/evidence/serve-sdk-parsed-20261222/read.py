@@ -59,7 +59,9 @@ def confirm(reply,request):
     if text is None:
         return 'withheld'
     items = field(reply,'output')
-    if sum(field(item,'type')=='program_output' for item in items)!=1:
+    # This exact workflow authorizes one program followed by assistant messages.
+    if not items or any(field(item,'type')!='message' or field(item,'role')!='assistant'
+                        for item in items[1:]):
         return 'program-conflict'
     result = items[0]
     if not (field(result,'type')=='program_output' and field(result,'status')=='completed'
@@ -106,7 +108,8 @@ async def run(sync):
         payload = {'stream':Disconnect(wire.encode())} if name=='drop' else {'content':wire.encode()}
         return httpx.Response(200,headers={'content-type':'text/event-stream'},**payload)
 
-    http = (httpx.Client if sync else httpx.AsyncClient)(transport=httpx.MockTransport(send),trust_env=False)
+    http = (httpx.Client if sync else httpx.AsyncClient)(
+        transport=httpx.MockTransport(send),trust_env=False,follow_redirects=False)
     sdk = (openai.OpenAI if sync else openai.AsyncOpenAI)(api_key='fixture',base_url='https://q4t.invalid/v1',
                                                          http_client=http,max_retries=0)
     results = {}
