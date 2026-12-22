@@ -954,6 +954,9 @@ def _check_native_defaults(resource, defaults, rid):
 
 
 _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                       'referenced_items', 'referencedItems', 'followup_prompt_items', 'followupPromptItems',
+                       'prompt_version', 'promptVersion', 'parent_prompt_version', 'parentPromptVersion',
+                       'followup_prompt_version', 'followupPromptVersion',
                        'partial_append', 'partialAppend', 'confirmed_appends', 'confirmedAppends',
                        'confirmed_call_ids', 'confirmedCallIds',
                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
@@ -5270,7 +5273,7 @@ class _SearchHistory:
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
-    def __init__(self, request, response_id, mcp_approval_requests, tool_history, registered=()):
+    def __init__(self, request, response_id, mcp_approval_requests, tool_history, registered_outputs):
         inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners, self.result_sources, self.local_targets = _historical_owners(inputs)
         tools = request.get('tools')
@@ -5364,7 +5367,7 @@ class _Catalog:
         self.program_history_complete = self.closed or inherited
         self.pending_programs = set()
         if isinstance(inputs, (list, tuple)):
-            self._history(inputs, response_id, request.get('input'), registered)
+            self._history(inputs, response_id, request.get('input'), registered_outputs)
             # Input-only projections can supply isolated result IDs for
             # collision checks without claiming the full dispatch history.
             complete = self.closed and (self.prior_programs or request.get('model') is not None)
@@ -5683,9 +5686,8 @@ class _Catalog:
         self.result_slots.update(keys)
         self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
-    def _history(self, items, rid, submitted, registered):
+    def _history(self, items, rid, submitted, outputs):
         searches = _SearchHistory(rid, self.closed)
-        outputs = {row['call_id']: row['output'] for row in registered if row.get('type') == 'function_call_output'}
         direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
         reserved = []
         for index, item in enumerate(items):
@@ -5879,10 +5881,10 @@ class _Catalog:
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
-def _check_prompt_searches(prefix, rid):
+def _check_prompt_searches(prefix, rid, sources=None):
     """A reusable definition must pair its own searches before expansion."""
     searches = _SearchHistory(rid, True)
-    for row in prefix:
+    for index, row in enumerate(prefix):
         kind = row.get('type')
         if kind not in _SEARCH_TYPES:
             continue
@@ -5895,7 +5897,8 @@ def _check_prompt_searches(prefix, rid):
             view['status'] = 'completed'
         view.setdefault('execution', 'client')
         view.setdefault('call_id', None)
-        if ('created_by' in view or not _application_id(view['id']) or not _stored_tool_json(row)
+        local = sources is not None and _item_reference(sources[index])
+        if ('created_by' in view or not _application_id(view['id']) or not _stored_tool_json(row, local=local)
                 or not _write_projection(view, ()) or not _write_reference(view, ())):
             raise ResponseStreamProtocolError('Invalid registered tool search history', rid)
         searches.observe(view)
@@ -5905,8 +5908,52 @@ def _check_prompt_searches(prefix, rid):
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
 
 
-def _registered_calls(rows, request, history, rid):
+def _registered_rows(rows, history, rid, exact):
+    """Resolve only the registered part. The full input consumes each original once."""
+    invalid = ResponseStreamProtocolError('Invalid registered item reference', rid)
+    refs = [t for t in rows if _item_reference(t)]
+    if not refs and not exact:
+        return rows
+    if not all(isinstance(t, dict) and _application_id(t.get('id')) for t in refs):
+        raise invalid
+    originals = history.get('referenced_items', ()) if isinstance(history, Mapping) else ()
+    if not isinstance(originals, (list, tuple)) or len(originals) > 4096:
+        raise invalid
+    if not exact:
+        # Parent and single readers share the list with ordinary input.
+        keys = {t['id'] for t in refs}
+        originals = [t for t in originals if _application_id(_field(t, 'id')) and _field(t, 'id') in keys]
+    resolved = _tool_inputs(dict(input=rows), dict(referenced_items=originals), rid)
+    for i, (source, item) in enumerate(zip(rows, resolved)):
+        if not _item_reference(source):
+            continue
+        kind = _field(item, 'type')
+        if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
+                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS)):
+            raise invalid
+        view = dict(item)
+        if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
+            raise invalid
+        if kind == 'additional_tools' and item.get('role') != 'developer':
+            raise invalid
+        if kind in _REGISTERED_CALLS and item.get('status') != 'completed':
+            raise invalid
+        if kind.startswith('custom_'):
+            # Input-list copies have status, the conversation shape does not.
+            view.pop('status')
+        public = dict(view)
+        if (not _write_reference(view, ()) or not _write_projection(public, ())
+                or not _write_value_matches(public, view)):
+            raise invalid
+        resolved[i] = view
+    return resolved
+
+
+def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
+    sources = rows
+    rows = _registered_rows(rows, history, rid, materialize)
+    _check_prompt_searches(rows, rid, sources)
     if not rows:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
@@ -5938,8 +5985,12 @@ def _registered_calls(rows, request, history, rid):
             steering = False
     pending, projected, calls, inferred = {}, [], [], set()
     searches = 0
-    for row in rows:
+    stored_calls = set()
+    for source, row in zip(sources, rows):
+        reference = _item_reference(source)
         kind = _field(row, 'type')
+        if check_tools and kind in ('additional_tools', 'tool_search_output'):
+            check_tools(row.get('tools'))
         item_id = _field(row, 'id')
         if item_id is not None:
             if not _application_id(item_id) or item_id in ids:
@@ -5970,9 +6021,9 @@ def _registered_calls(rows, request, history, rid):
             searches -= 1
             returning = bool(waiting or searches)
         if kind not in _REGISTERED_CALLS:
-            projected.append(row)
+            projected.append(source if reference and not materialize else row)
             continue
-        if (not isinstance(row, dict) or not _stored_tool_json(row) or 'created_by' in row
+        if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
                 or row.get('caller') not in (None, {'type': 'direct'})
                 or (kind != 'function_call_output' and 'id' in row and item_id is None)):
             raise invalid
@@ -6007,6 +6058,8 @@ def _registered_calls(rows, request, history, rid):
                 raise invalid
             seen.add(key)
             pending[key] = row
+            if reference:
+                stored_calls.add(key)
             if not row.get('async'):
                 waiting.add(key)
         else:
@@ -6014,9 +6067,16 @@ def _registered_calls(rows, request, history, rid):
             if (not target or target['type'] + '_output' != kind or
                     any(f in view and view[f] != target.get(f, '') for f in ('name', 'namespace'))):
                 raise invalid
+            if key in stored_calls:
+                # A referenced invocation carries its own private result
+                # contract. Only accept an independently saved historical pair.
+                if not reference:
+                    raise invalid
+            elif kind == 'function_call_output' and outputs is not None:
+                outputs[key] = row['output']
             waiting.discard(key)
             returning = True
-        projected.append(row)
+        projected.append(source if reference and not materialize else row)
         calls.append(view)
     if pending:
         raise invalid
@@ -6057,7 +6117,7 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS):
+        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS):
             prefix.append(row)
         elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
@@ -6067,9 +6127,10 @@ def _prompt_catalog(version, rid):
             # Keep message order in the cursor and in the pending-call check.
             prefix.append(row)
         else:
-            # A reference or another opaque source can also change this catalog.
+            # Never silently discard a reference and the rest of its catalog.
+            if any(_item_reference(t) for t in rows):
+                raise ResponseStreamProtocolError('Unverified registered prompt context', rid)
             return None
-    _check_prompt_searches(prefix, rid)
     # A complete q4t definition always contains the variable type table.
     # A historical probability-only record cannot prove an empty catalog.
     fields = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls', 'prompt_cache_options')
@@ -6083,10 +6144,10 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
                projection=None, prompt_version=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     registered = _prompt_catalog(prompt_version, response_id)
-    prefix = ()
+    outputs = {}
     if registered is not None:
         defaults, prefix = registered
-        prefix = _registered_calls(prefix, request, tool_history, response_id)
+        prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs)
         request = {**defaults, **request}
         # Partial records can constrain choice without proving a full catalog.
         if 'tools' in defaults:
@@ -6104,7 +6165,7 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     # Make the empty input local to the catalog. The original request and
     # its checkpoint signature must distinguish omission from an empty list.
     source = dict(request, input=[]) if 'input' not in request and _fresh_input(request) else request
-    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, prefix)
+    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, outputs)
     plain = plain and not catalog.approvals.decisions
     permits, named, required = _call_selection(catalog, choice)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,
@@ -9278,13 +9339,20 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
     if legacy_queue is not None or prompt_version is not None:
         _request_context(original, response_id, stored=True, legacy_queue=legacy_queue, prompt_version=prompt_version)
     if prompt_version is not None:
-        # Snapshot the active catalog independently of the SDK caller. Do not
-        # retain prompt messages, documents or variable values during I/O.
+        # Freeze ordered template rows (including messages) for the cursor
+        # and pending-call checks. Never copy them into the posted request.
         fields = prompt_version['definition']['request']
         saved = {k: fields[k] for k in ('top_logprobs', 'include') if k in fields}
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
+            if any(_item_reference(t) for t in prefix):
+                # A missing original must also stop a lookup or cancellation
+                # before the SDK can send it, including an ID-less replay.
+                _calls_for(original, response_id=response_id, tool_history=tool_history,
+                           mcp_approval_requests=approvals, prompt_version=prompt_version)
+            else:
+                _check_prompt_searches(prefix, response_id)
             saved.update(defaults, input=prefix)
         prompt_version = dict(id=prompt_version['id'], version=prompt_version['version'],
                               object='prompt.version', definition=dict(request=deepcopy(saved)))

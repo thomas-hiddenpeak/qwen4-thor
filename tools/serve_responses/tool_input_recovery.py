@@ -9,6 +9,7 @@ from . import write_client as pages
 
 _LOOKUP = object()
 _PROMPT_RECORDS = {'prompt_version', 'promptVersion', 'parent_prompt_version', 'parentPromptVersion',
+                   'followup_prompt_items', 'followupPromptItems',
                    'followup_prompt_version', 'followupPromptVersion'}
 
 
@@ -114,12 +115,14 @@ def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
             raise invalid
 
 
-def _prompt_prefix(request, version, invalid, history):
+def _prompt_prefix(request, version, invalid, history, *, materialize=False):
     """Project a retained template in input order, without dispatching tools."""
     ref = request.get('prompt')
     if _PROMPT_RECORDS & request.keys():
         raise invalid
     if ref is None and version is None:
+        if materialize and history['referenced_items']:
+            raise invalid
         return [], {}
     if (not isinstance(ref, dict) or not isinstance(version, dict) or
             version.get('object') != 'prompt.version' or ref.get('id') != version.get('id')
@@ -204,18 +207,19 @@ def _prompt_prefix(request, version, invalid, history):
         raise invalid
     result = []
     for row in items:
+        if isinstance(row, dict) and responses._item_reference(row):
+            # References are resolved after rendering. Stored text is literal.
+            result.append(row)
+            continue
         if isinstance(row, dict) and row.get('type') in responses._REGISTERED_CALLS:
             result.append(row)
             continue
         if isinstance(row, dict) and row.get('type') in responses._SEARCH_TYPES:
-            if row['type'] == 'tool_search_output':
-                _registered_tools(row.get('tools'), invalid)
             result.append(row)
             continue
         if isinstance(row, dict) and row.get('type') == 'additional_tools':
             if (row.get('role') != 'developer' or row.keys() - {'type', 'id', 'role', 'tools'}):
                 raise invalid
-            _registered_tools(row.get('tools'), invalid)
             result.append(row)
             continue
         if (not isinstance(row, dict) or row.get('type', 'message') != 'message'
@@ -249,7 +253,10 @@ def _prompt_prefix(request, version, invalid, history):
         result.append(dict(row, content=parts))
     if used != types.keys():
         raise invalid
-    return responses._registered_calls(result, request, history, invalid.response_id), settings
+    # Apply identical follow-up restrictions after resolving references.
+    prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
+                                         check_tools=lambda tools: _registered_tools(tools, invalid))
+    return prefix, settings
 
 
 class _Followup:
@@ -258,6 +265,7 @@ class _Followup:
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
                  before, submission_targets, tool_history=None, mcp_decisions=None,
                  confirmed_appends=None, parent_prompt_version=None, followup_prompt_version=None,
+                 followup_prompt_items=None,
                  beta=False, multi_agent=False, limit=100, max_pages=41):
         self.rid = None if followup_id is _LOOKUP else followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
@@ -278,8 +286,13 @@ class _Followup:
         # caller's mutable request after a transport callback or await.
         self.body = responses._stored_request(submitted, self.rid)
         self.prompt_version = deepcopy(followup_prompt_version)
+        if followup_prompt_items is not None and (
+                not isinstance(followup_prompt_items, list) or len(followup_prompt_items) > 512):
+            raise self.error
+        self.prompt_items = deepcopy(followup_prompt_items or [])
         self.template, followup_defaults = _prompt_prefix(
-            self.body, self.prompt_version, self.error, dict(inherited=before))
+            self.body, self.prompt_version, self.error,
+            dict(inherited=before, referenced_items=self.prompt_items), materialize=True)
         if 'tools' in followup_defaults and 'tools' not in self.body:
             _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
         self.count = len(before['items']) + len(self.template) + len(self.body['input'])
@@ -496,7 +509,10 @@ class _Followup:
         if not isinstance(saved, list) or len(saved) > len(keys) or not all(
                 isinstance(item, dict) and responses._application_id(item.get('id')) for item in saved):
             raise self.error
-        self.history = dict(inherited=self.before, referenced_items=[r for r in saved if r['id'] in references])
+        if any(r['id'] in references for r in self.prompt_items):
+            raise self.error
+        submitted = [r for r in saved if r['id'] in references]
+        self.history = dict(inherited=self.before, referenced_items=self.prompt_items + submitted)
 
     @staticmethod
     def _valid_id(rid):

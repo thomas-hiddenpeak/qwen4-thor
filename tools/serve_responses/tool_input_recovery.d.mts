@@ -28,6 +28,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   /** Retain the two registry selections separately. Neither is sent on the wire. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
+  /** Independently saved input-list originals for references in the follow-up template only. */
+  followupPromptItems?: NonNullable<ResponseReadOptions['toolHistory']>['referenced_items'];
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;
   multiAgent?: boolean;
