@@ -620,6 +620,34 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 应用确认业务值后再提交进度。[混合结果与审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)
 依赖包含原生混合输入修复的服务。客户端可用工具续答包或同版源码。
 
+### 核实两轮注册提示
+
+使用[工具续答包](#工具续答独立包)从 `8818a1a49752` 起，父轮和续答用到注册提示时，
+分别保留当时选中的 `prompt.version` 资源（含 `id`、`version`、`definition.variables` 和 `definition.request`）。
+只给使用注册提示的轮次传对应原件。即使两轮使用相同提示 ID，也可能选中了不同版本。
+不要用当前默认版本替代，也不要把版本记录加进发往服务的请求体。
+
+沿用[实际回填核对](#从续答输入页确认实际回填)的证明参数，在首读、按 ID、原键只查与续读时传入同一组记录。
+两轮都使用注册提示时，可按下面的方式扩充已有的 `proof`。
+
+```python
+proof = dict(proof, parent_prompt_version=parent_version,
+             followup_prompt_version=followup_version)
+answer = read_tool_followup(client, parent, results, submitted, **proof,
+                            followup_id=followup_id)
+```
+
+```js
+const saved = {...proof, parentPromptVersion: parentVersion, followupPromptVersion: followupVersion};
+const answer = await readToolFollowup(client, parent, results, submitted, {...saved, followupId});
+```
+
+应用的 `before.items` 需包含父轮已展开的模板消息。续答模板消息由助手放在原前序和本次回填之间核对，
+也占分页预算。不能自行往 `submitted.input` 再加一份。模板变量只展开一次。
+助手核对[概率设置和版本](#查回生成结果的概率)及原输入页，不能据此授权执行工具。
+父轮只靠模板授予工具，或模板输入内还有工具、结果、引用等非消息条目时，保留原件，暂停自动交付。
+这些来源和覆盖顺序仍待补齐。[回放与限制](evidence/serve-followup-prompt-20261223/README.md)
+
 ### 从检查点续读工具续答
 
 适用于已存储的流式续答。用[十文件包](#工具续答独立包)或同版源码。
@@ -630,7 +658,8 @@ Node 使用对应的驼峰名称。另存原选择器。普通和 beta、是否�
 
 首读前用 `tool_input_recovery` 的 `tool_followup_bindings(parent, results, submitted, **proof)`
 或 `await toolFollowupBindings(parent, results, submitted, proof)` 取得 `bindings`。
-这里不传续答 ID 和写入键。把原提交、空的 `ResponseStreamCursor` 和这份本地记录交给 `stream_client`。
+这里不传续答 ID 和写入键。使用注册提示时将[两轮记录](#核实两轮注册提示)放在 `proof` 里。
+把原提交、空的 `ResponseStreamCursor` 和这份本地记录交给 `stream_client`。
 Python 使用 `read_response_terminal(events, request=submitted, cursor=cursor, **bindings)`，
 Node 使用 `await readResponseTerminal(events, {request: submitted, cursor, ...bindings})`。
 即使首读正常完成，仍需按 ID 核对实际输入才能确认回填。
@@ -663,6 +692,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 用原 ID 从头核对。不要改造旧检查点、重新创建或重复执行工具。
 结构化文字用 `response_structured_text(reply, request=submitted, response_id=followup_id, retrieval_include=[])`
 或 `responseStructuredText(reply, {request: submitted, responseId: followupId, retrievalInclude: []})` 提取。
+续答使用注册提示时，提取文字还需传 `prompt_version=followup_version` 或 `promptVersion: followupVersion`。
 核对拒答、预期类型和[业务原件](#核对工具续答里的项目标题)后再交付。
 
 ### 核对工具续答里的项目标题
@@ -2356,7 +2386,8 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-followup-resume-package-20261223/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-followup-prompt-package-20261223/README.md)共 10 个文件。
+退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
 退回 `0fc211b6dd52` 时仍须按项目隔离客户端与环境。
