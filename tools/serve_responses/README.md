@@ -1443,8 +1443,22 @@ A new program must be allowed by the current request. A previous program
 can continue or return a result even with `tool_choice: "none"`. A visible
 parent must precede a function or custom child and cannot dispatch again
 once the result has appeared. A result with status `incomplete` also ends
-the program. Check that status before using the result. If history is
-external, resolve the original program and permissions before acting.
+the program. Check that status before using the result. Supply the same trusted
+`inherited` snapshot on JSON, SSE and recovery reads. Include every prior
+program, child and result in order, excluding the new request. A verified
+empty history rules out prior programs. Missing pages and hidden prefixes
+do not prove that a program is absent. With a resolved history the readers
+reject unmatched or repeated client results, premature completion and
+children of unknown or ended programs, including in interrupted turns.
+The call selectors exclude children whose program has already ended.
+Keep the full diagnostic record. A local shell child needs its client
+result before the program can report completion. A patch cannot change
+its program owner or operation between events or on recovery.
+See the [two-turn checks](../../docs/evidence/serve-parent-history-20261222/README.md).
+
+Keep the original dispatch and tool ledger. A matching program ID cannot
+prove sealed permissions or authorize a result using today's declaration.
+Resolve the original contract before acting on a resumed child.
 
 ## Assistants Run streams
 

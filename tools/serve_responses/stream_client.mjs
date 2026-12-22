@@ -1896,7 +1896,7 @@ class ProjectedAnnotations extends Messages {
     if (!['completed', 'incomplete'].includes(resource.status) && !this.rows.size) return;
     let matched = 0;
     if (Array.isArray(resource.output)) {
-      const handoff = resource.status === 'completed' && resource.output.some(awaitsClient);
+      const handoff = resource.status === 'completed' && resource.output.some(item => awaitsClient(item));
       if (handoff) {
         if (this.refusals.has(null)) throw new ResponseStreamProtocolError('Unbound projected refusal', id);
         for (const {index, position, owner, speaker} of this.refusals.values()) {
@@ -4006,6 +4006,89 @@ function* resultKeys(item, key) {
   if (nonempty(key)) yield 'call_id:'+key;
 }
 
+// OpenResponsesPrograms resolves child calls in order. A resolved directory
+// proves caller IDs, never the permissions in a program fingerprint.
+function pendingProgramChildren(items, id) {
+  const programs = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
+  const open = new Map(), owners = new Map();
+  for (const item of items) {
+    const kind = item?.type, call = item?.call_id;
+    if (kind === 'program') {
+      open.set(call, new Set());
+      continue;
+    }
+    if (kind === 'program_output') {
+      if (open.get(call)?.size && item.status === 'completed') {
+        throw new ResponseStreamProtocolError('Program completed before child result', id);
+      }
+      open.delete(call);
+      continue;
+    }
+    if (![...historyCalls, ...historyResults, 'shell_call', 'shell_call_output'].includes(kind)) continue;
+    if (programs.has(call)) throw new ResponseStreamProtocolError('Program child reuses program ID', id);
+    if (item.caller?.type !== 'program') {
+      if (owners.has(call)) throw new ResponseStreamProtocolError('Program child caller changed', id);
+      continue;
+    }
+    const parent = item.caller.caller_id;
+    if (!shortText(parent, 256) || !open.has(parent)) {
+      throw new ResponseStreamProtocolError('Unexpected or ended program in history', id);
+    }
+    if (!shortText(call, 256)) throw new ResponseStreamProtocolError('Invalid program child ID', id);
+    const status = item.status ?? 'completed';
+    if ([...callTypes, 'apply_patch_call', 'shell_call'].includes(kind)) {
+      if (owners.has(call) || status !== 'completed') {
+        throw new ResponseStreamProtocolError('Invalid or duplicate program child call', id);
+      }
+      owners.set(call, { type: kind+'_output', parent, item });
+      open.get(parent).add(call);
+      continue;
+    }
+    const owner = owners.get(call);
+    if (!open.get(parent).has(call) || owner.type !== kind || owner.parent !== parent) {
+      throw new ResponseStreamProtocolError('Unmatched program child result', id);
+    }
+    if (['name','namespace'].some(k => item[k] != null && item[k] !== owner.item[k])) {
+      throw new ResponseStreamProtocolError('Program child result identity changed', id);
+    }
+    if (kind === 'shell_call_output') {
+      if (!['completed','incomplete'].includes(status)) {
+        throw new ResponseStreamProtocolError('Invalid program shell child status', id);
+      }
+      // ShellHistory checks hosted rows against the frozen command.
+      // Only the input union applies to a client's local result.
+      if (owner.item.environment?.type === 'local') {
+        const props = conversationNodes[conversationShapes[kind]].properties;
+        if (!conversationShape(item.output, props.output) ||
+            !conversationShape(item.max_output_length ?? null, props.max_output_length) ||
+            item.output.some(row => Object.hasOwn(row, 'created_by'))) {
+          throw new ResponseStreamProtocolError('Invalid local program shell result', id);
+        }
+      }
+    } else if (kind === 'apply_patch_call_output') {
+      if (!['completed','failed'].includes(item.status) || (item.output != null && typeof item.output !== 'string')) {
+        throw new ResponseStreamProtocolError('Invalid program patch child result', id);
+      }
+    } else {
+      const shape = kind === 'function_call_output' ? functionResultShape : conversationNodes[conversationShapes[kind]].properties.output;
+      if (status !== 'completed' || !conversationShape(item.output, shape)) {
+        throw new ResponseStreamProtocolError('Invalid program child result', id);
+      }
+    }
+    open.get(parent).delete(call);
+  }
+  // Hosted Shell can finish in this response. The pairing check binds its
+  // command contract. A local call needs a client reply.
+  const pending = new Set();
+  for (const [parent,calls] of open) {
+    for (const key of calls) {
+      const owner = owners.get(key);
+      if (owner.type !== 'shell_call_output' || shellSource(owner.item).owner == null) pending.add(parent);
+    }
+  }
+  return pending;
+}
+
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
@@ -4077,11 +4160,20 @@ class Catalog {
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
     this.knownResults = new Map();
-    if (Array.isArray(input)) this.history(input, id, request.input);
+    const inherited = this.knownPrefix && Boolean(toolHistory?.inherited);
+    this.programHistoryComplete = this.closed || inherited;
+    this.pendingPrograms = new Set();
+    if (Array.isArray(input)) {
+      this.history(input, id, request.input);
+      // Input-only projections may carry isolated result IDs for collision checks.
+      const complete = this.closed && (this.priorPrograms.size || request.model != null);
+      if (this.knownPrefix && (inherited || complete)) {
+        this.pendingPrograms = pendingProgramChildren(input, id);
+      }
+    }
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
-    this.clientCatalogComplete = this.closed ||
-      (visibleTools && this.knownPrefix && Boolean(toolHistory?.inherited));
+    this.clientCatalogComplete = this.closed || (visibleTools && inherited);
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
@@ -4158,6 +4250,9 @@ class Catalog {
       const source = this.priorOwners.resultSources.get(key);
       if (item.type === 'computer_call_output' && !computerConfirmed(item,source?.checks)) {
         throw new ResponseStreamProtocolError('Unconfirmed historical tool result',id);
+      }
+      if (key == null && complete && item.caller?.type === 'program') {
+        throw new ResponseStreamProtocolError('Unrelated historical tool result', id);
       }
       if (key == null || (!complete && !this.priorOwners.resultSources.has(key))) continue;
       if (!source || item.type !== source.family ||
@@ -4288,7 +4383,7 @@ class Catalog {
       // turn an explicitly direct-only target into a program child.
       const visible = this.loadedMcp.has(label) ? policy : null;
       if (!selected || (visible && !visible.direct)) {
-        if (visible && !visible.programmatic) {
+        if ((visible && !visible.programmatic) || (this.programHistoryComplete && !parents.size)) {
           throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
         }
         // Charge at least one program even when its start is hidden.
@@ -4324,7 +4419,7 @@ class Catalog {
     const family = computer ?? type.slice(0, -'_call'.length);
     if (parent == null && this.actionChoices && !this.actionChoices.includes(family)) return false;
     const owners = this.actions.get(family);
-    if (computer && this.clientCatalogComplete && !owners) return false;
+    if ((computer || parent != null) && this.clientCatalogComplete && !owners) return false;
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
@@ -4346,7 +4441,7 @@ class Catalog {
         // current one, when known, must still permit its Python child.
         const owners = this.actions.get('code_interpreter');
         if (owners && !owners.includes('programmatic')) return false;
-        if (!parents.size) return !this.closed;
+        if (!parents.size) return !this.programHistoryComplete;
         return [...parents].some(parent => this.permitsAction(type, parent));
       }
       return this.permitsAction(type, null);
@@ -4403,7 +4498,7 @@ class Catalog {
         }
         if (type === 'program') this.priorPrograms.add(call);
         else {
-          if (this.closed && !this.priorPrograms.has(call)) {
+          if (this.programHistoryComplete && !this.priorPrograms.has(call)) {
             throw new ResponseStreamProtocolError('Orphan program history result', id);
           }
           this.endedPrograms.add(call);
@@ -4942,6 +5037,12 @@ class Calls {
           continue;
         }
         if (searchTypes.includes(item.type)) continue; // Verify both snapshots and pairing in output order.
+        if (item.type === 'apply_patch_call' && row.start) {
+          const final = snapshotItem(item, id, this.catalog, this.projection);
+          if ((row.start.parent != null || final.parent != null) && !isDeepStrictEqual(row.start, final)) {
+            throw new ResponseStreamProtocolError('Interrupted program patch changed', id);
+          }
+        }
         const immutable = programTypes.includes(item.type);
         const expected = row.done ?? (immutable ? row.start : null);
         if (expected && !isDeepStrictEqual(expected, snapshotItem(item, id, this.catalog, this.projection))) {
@@ -4982,11 +5083,29 @@ class Calls {
     const directories = new Map(this.catalog.priorDirectories);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
     const callIds = new Set([...parents, ...this.catalog.endedPrograms]);
+    // Partial direct diagnostics still reserve their visible IDs.
+    const interruptedIds = new Map();
+    if (interrupted) {
+      for (const key of visibleClientIds(resource.output)) {
+        interruptedIds.set(key, (interruptedIds.get(key) ?? 0) + 1);
+      }
+    }
     const programs = new Map();
     const declared = new Set(resource.output.filter(t => t?.type === 'program').map(t => t.call_id));
+    const pendingPrograms = new Set(this.catalog.pendingPrograms);
+    const programEvents = new Map();
+    const observed = (parent, index) => {
+      // A suffix can omit the parent, never reverse two observed items.
+      const interval = this.intervals.get(index);
+      if (!interval) return;
+      if (programEvents.has(parent) && !(programEvents.get(parent) < interval.start)) {
+        throw new ResponseStreamProtocolError('Program events out of order', id);
+      }
+      programEvents.set(parent, interval.end);
+    };
     const requireParent = parent => {
       if (!parents.has(parent)) {
-        if (this.catalog.closed || callIds.has(parent) || declared.has(parent)) {
+        if (this.catalog.programHistoryComplete || callIds.has(parent) || declared.has(parent)) {
           throw new ResponseStreamProtocolError('Unexpected or ended program', id);
         }
         // An opaque prior turn can own a continuation without a new program item.
@@ -4996,27 +5115,29 @@ class Calls {
     };
     const program = snapshot => {
       if (snapshot.type === 'program') {
-        if (this.catalog.program === false || (this.catalog.closed && !this.catalog.program)) {
+        if (this.catalog.program === false || (this.catalog.clientCatalogComplete && !this.catalog.program)) {
           throw new ResponseStreamProtocolError('Unexpected new program', id);
         }
-        if (callIds.has(snapshot.call)) throw new ResponseStreamProtocolError('Duplicate program call', id);
+        if (callIds.has(snapshot.call) || this.catalog.priorOwners.owners.has(snapshot.call)) {
+          throw new ResponseStreamProtocolError('Duplicate program call', id);
+        }
         parents.add(snapshot.call);
         if (this.outputBindings) programs.set(snapshot.call, this.catalog.programOutputs());
       } else {
         requireParent(snapshot.call);
+        if (pendingPrograms.has(snapshot.call) && snapshot.status === 'completed') {
+          throw new ResponseStreamProtocolError('Program completed before child result', id);
+        }
         parents.delete(snapshot.call);
       }
       callIds.add(snapshot.call);
     };
     const shell = item => {
       const { parent } = shellSource(item);
-      if (parent != null) requireParent(parent);
       if (!this.catalog.permitsAction('shell_call', parent)) {
         throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
       }
     };
-    const checkProgram = interrupted && resource.output.some(t =>
-      [...mcpTypes, 'shell_call', 'shell_call_output', 'code_interpreter_call'].includes(t?.type));
     let direct = 0, matched = 0, pending = null, otherCalls;
     const managed = new Map(), conditional = new Map();
     for (const [index, item] of resource.output.entries()) {
@@ -5071,6 +5192,34 @@ class Calls {
         continue;
       }
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
+      // An interrupted call is diagnostic, but its visible parent must
+      // still be live. Client results arrive on the next request.
+      if (programTypes.includes(item?.type)) observed(item.call_id, index);
+      if ([...callTypes, 'apply_patch_call', 'shell_call', 'shell_call_output'].includes(item?.type) &&
+          item.caller?.type === 'program') {
+        const parent = item.caller.caller_id;
+        if (!shortText(parent, 256)) throw new ResponseStreamProtocolError('Invalid program caller', id);
+        requireParent(parent);
+        observed(parent, index);
+        if ([...callTypes, 'apply_patch_call'].includes(item.type) ||
+            (item.type === 'shell_call' && item.environment?.type === 'local')) pendingPrograms.add(parent);
+        if (interrupted && item.type === 'apply_patch_call') {
+          const snapshot = snapshotItem(item, id, this.catalog, this.projection);
+          if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, parent)) {
+            throw new ResponseStreamProtocolError('Client action conflicts with request', id);
+          }
+        }
+        if (interrupted && callTypes.includes(item.type) && !this.permits(callItem(item, id).identity, parents)) {
+          throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
+        }
+        if (interrupted && (callTypes.includes(item.type) || item.type === 'apply_patch_call')) {
+          const key = item.call_id;
+          if (callIds.has(key) || this.catalog.priorOwners.owners.has(key) || interruptedIds.get(key) !== 1) {
+            throw new ResponseStreamProtocolError('Duplicate interrupted program child', id);
+          }
+          callIds.add(key);
+        }
+      }
       if (interrupted && !searchTypes.includes(item?.type)) {
         if (resource.status === 'incomplete' && callTypes.includes(item?.type) &&
             item.status === 'in_progress') {
@@ -5079,7 +5228,7 @@ class Calls {
         if (item?.type === 'code_interpreter_call' && !['completed', 'failed', 'incomplete'].includes(item.status)) {
           throw new ResponseStreamProtocolError('Unfinished interpreter in terminal', id);
         }
-        if (checkProgram && programTypes.includes(item?.type)) {
+        if (programTypes.includes(item?.type)) {
           const snapshot = snapshotItem(item, id, this.catalog, this.projection);
           if (row && (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, snapshot)) ||
               (row.done && !isDeepStrictEqual(row.done, snapshot)))) {
@@ -5161,8 +5310,7 @@ class Calls {
         if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, parents, id);
         if (item.type === 'mcp_call') this.mcpCall(snapshot, row, item, receipts, id);
         if (actionTypes.includes(item.type)) {
-          if (snapshot.parent != null) requireParent(snapshot.parent);
-          else direct++;
+          if (snapshot.parent == null) direct++;
           const computer = item.type === 'computer_call' ? snapshot.payload[0] : null;
           if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, snapshot.parent, computer) ||
               (this.single && direct > 1)) {
@@ -5186,7 +5334,6 @@ class Calls {
       if (!callTypes.includes(item?.type)) continue;
       if (row?.snapshot) throw new ResponseStreamProtocolError('Snapshot replaced by tool call', id);
       const { identity, data, status, owner } = callItem(item, id);
-      if (owner === 'program') requireParent(item.caller.caller_id);
       if (!this.permits(identity, parents)) {
         throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
       }
@@ -5606,7 +5753,13 @@ function checkSchemaValue(data, root, id, reason) {
 }
 
 // Finished hosted work continues to an answer. Only client handoffs can wait.
-function awaitsClient(item) {
+function endedPrograms(output) {
+  return new Set(output.filter(t => t?.type === 'program_output' && typeof t.call_id === 'string')
+    .map(t => t.call_id));
+}
+
+function awaitsClient(item, ended) {
+  if (ended && item?.caller?.type === 'program' && ended.has(item.caller.caller_id)) return false;
   const kind = item?.type, status = item?.status;
   if (kind === 'mcp_approval_request') return status == null;
   if (callTypes.includes(kind)) return !managedPrefix(item) && (status == null || status === 'completed');
@@ -5661,14 +5814,15 @@ function verifyAnswer(resource, id, format, calls) {
     if (!structured) return;
     throw new ResponseStreamProtocolError('Missing structured response output', id);
   }
-  const pending = output.some(awaitsClient);
+  const ended = endedPrograms(output);
+  const pending = output.some(item => awaitsClient(item, ended));
   if (!format && !pending) return;
   // Only the parent answers the request. Never parse the SDK aggregate.
   const check = new Messages(false);
   let parent, parts, blocked = false, commentaryRefused = false;
   const label = structured ? 'structured' : 'final';
   for (const item of output) {
-    if (awaitsClient(item)) {
+    if (awaitsClient(item, ended)) {
       // ContinueAsyncTools permits a separate answer after an all-async
       // dispatch. An approval, client action or synchronous call must wait.
       if (parent || !callTypes.includes(item.type) || item.async !== true) blocked = true;
@@ -5822,7 +5976,8 @@ export function responseClientCalls(resource, options) {
   readResponseResource(resource, options);
   if (resource.status !== 'completed') return [];
   if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', resource.id);
-  return resource.output.filter(item => callTypes.includes(item?.type) && !managedPrefix(item));
+  const ended = endedPrograms(resource.output);
+  return resource.output.filter(item => callTypes.includes(item?.type) && awaitsClient(item, ended));
 }
 
 function checkMcpSource(request, id) {
