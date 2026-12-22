@@ -298,7 +298,7 @@ function citationLength(content) {
   return length;
 }
 
-function citationOffset(value) {
+function savedInteger(value, error) {
   // cloneRequest preserves BigInt and exact number tokens in saved input.
   // Compare the value without changing the lexeme sent by the application.
   const exact = value instanceof ExactJsonNumber;
@@ -306,11 +306,9 @@ function citationOffset(value) {
   if (exact && index === 0) {
     // The raw token is sent unchanged, including its signed exponent.
     const exponent = Number(value.lexeme.split(/[eE]/)[1] ?? 0);
-    requireValue(exponent >= -2147483648 && exponent <= 2147483647,
-      'citation offsets outside original text');
+    requireValue(exponent >= -2147483648 && exponent <= 2147483647, error);
   }
-  requireValue(integer(index) && (!exact || decimalIdentity(value.lexeme) === decimalIdentity(String(index))),
-    'citation offsets outside original text');
+  requireValue(integer(index) && (!exact || decimalIdentity(value.lexeme) === decimalIdentity(String(index))), error);
   return index;
 }
 
@@ -327,8 +325,9 @@ function annotations(value, content, limit = MAX_GENERATED_CITATIONS) {
     requireValue(Buffer.byteLength(url) <= 8192 && /^[A-Za-z][A-Za-z0-9+.-]*:/.test(url) &&
       !/[\x00-\x20\x7f]/.test(url), 'invalid citation URI');
     text(citation.title, 'invalid citation title');
-    const start = citationOffset(citation.start_index), end = citationOffset(citation.end_index);
-    requireValue(start <= end && end <= length, 'citation offsets outside original text');
+    const error = 'citation offsets outside original text';
+    const start = savedInteger(citation.start_index, error), end = savedInteger(citation.end_index, error);
+    requireValue(start <= end && end <= length, error);
   }
 }
 
@@ -337,7 +336,7 @@ function audioIdentity(key, value) {
     requireValue(typeof value === 'string' && value.startsWith('audio_') &&
       value.length > 6 && value.length <= 256 && !/[^A-Za-z0-9_-]/.test(value), 'invalid audio id');
   } else {
-    requireValue(integer(value) && value > 0, 'invalid audio expiry');
+    requireValue(savedInteger(value, 'invalid audio expiry') > 0, 'invalid audio expiry');
   }
 }
 
@@ -1148,7 +1147,7 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
     envelope(event, 'chat.completion.chunk');
     const current = [event.id, event.model, event.created];
     identity ??= current;
-    requireValue(isDeepStrictEqual(current, identity), 'response identity changed');
+    requireValue(sameChatField(current, identity), 'response identity changed');
     if (Object.hasOwn(event, 'service_tier')) {
       requireValue(serviceTier == null || event.service_tier == null || serviceTier === event.service_tier,
         'response service_tier changed mid-stream');
@@ -1338,23 +1337,29 @@ function receivedStream(raw, request, expectedId) {
   return state;
 }
 
+function sameChatField(actual, saved) {
+  // Wire numbers already passed exact checks. A replay may spell zero
+  // with the opposite sign, including timestamps, token bytes and counts.
+  return isDeepStrictEqual(actual, saved) || sameJsonValue(actual, saved, () => {});
+}
+
 function checkReceivedStream(state, result) {
   if (!state) return;
   const mismatch = 'stored Chat conflicts with received stream';
   const starts = (value, prefix) =>
     requireValue(typeof value === 'string' && value.startsWith(prefix), mismatch);
   const items = (value, prefix) => requireValue(Array.isArray(value) &&
-    isDeepStrictEqual(value.slice(0, prefix.length), prefix), mismatch);
+    sameChatField(value.slice(0, prefix.length), prefix), mismatch);
   function checkCall(actual, seen) {
     const key = Object.hasOwn(seen, 'input') ? 'input' : 'arguments';
     starts(actual?.[key], seen[key]);
     if (seen[key]) requireValue(actual.name === seen.name, mismatch);
     else starts(actual.name, seen.name);
   }
-  requireValue(isDeepStrictEqual(state.identity, [result.id, result.model, result.created]), mismatch);
+  requireValue(sameChatField(state.identity, [result.id, result.model, result.created]), mismatch);
   for (const [key, value] of Object.entries({ service_tier: state.serviceTier,
     usage: state.counts, ...state.metadata })) {
-    requireValue(value == null || isDeepStrictEqual(value, result[key]), mismatch);
+    requireValue(value == null || sameChatField(value, result[key]), mismatch);
   }
   const choices = result.choices ?? [result];
   for (const [index, part] of state.states) {
@@ -1363,16 +1368,14 @@ function checkReceivedStream(state, result) {
       const finished = streamMessage(part);
       // Filtered GETs use null where the stream has no content delta.
       if (part.finish === 'content_filter' && finished.content === '' && msg.content === null) finished.content = null;
-      // A stored reply can spell the same citation offset as 0 or -0.
-      requireValue(part.finish === choice.finish_reason && sameJsonValue(finished, msg, () => {}) &&
-        isDeepStrictEqual(part.logprobs, choice.logprobs ?? null), mismatch);
+      requireValue(part.finish === choice.finish_reason && sameChatField(finished, msg) &&
+        sameChatField(part.logprobs, choice.logprobs ?? null), mismatch);
       continue;
     }
     if (part.content) starts(msg.content, part.content);
     if (part.reasoningField !== undefined) starts(msg[part.reasoningField], part.reasoning);
     if (part.refusal !== null) starts(msg.refusal, part.refusal);
-    if (part.annotations) requireValue(Array.isArray(msg.annotations) &&
-      sameJsonValue(msg.annotations.slice(0, part.annotations.length), part.annotations, () => {}), mismatch);
+    if (part.annotations) items(msg.annotations, part.annotations);
     for (const [key, values] of Object.entries(part.logprobs ?? {})) {
       if (values !== null) items(choice.logprobs?.[key], values);
     }

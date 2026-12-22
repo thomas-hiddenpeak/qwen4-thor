@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Chat 引用位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)在独立包 `ffd026653b63` 按原文字符和精确整数核对。保留 [Responses 断点恢复](SDK_METHOD_COMPATIBILITY.md#流式断点的任务归属)。下一步核对[生成序号、时间和用量](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1302)。
+* [Chat 生成字段](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)在独立包 `1d0c34df6fdb` 按原始数字核对序号、时间、用量和字节。保留[引用位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)与[断点恢复](SDK_METHOD_COMPATIBILITY.md#流式断点的任务归属)。下一步核对[token 对数概率](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1304)。
 * [SDK 结构化项目查询](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)用独立包 `d9892c68e1e0`，按最终正文与原程序回执核账，拒绝额外回执。
 * [后台取消与工具结果](evidence/serve-cancel-tools-20261222/README.md)用独立包 `d9892c68e1e0`。取消时核对已保存的来源和日志，查回时按 GET 选择项核对。
 * [注册提示与概率](evidence/serve-prompt-scores-20261222/README.md)用独立包 `6ff85750d140`。留存原提示版本与检查点。

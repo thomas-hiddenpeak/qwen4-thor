@@ -842,6 +842,32 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     metadata=metadata, usage=dict(prompt_tokens=2, completion_tokens=1, total_tokens=3),
                     choices=[dict(index=0, message=dict(role='assistant', content='OK'), finish_reason='stop')])
 
+    def test_chat_receipt_checks_integer_digits_and_retains_sdk_reply(self):
+        from unittest.mock import Mock
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        path = '/v1/chat/completions/user_id'
+        reply = self.chat_reply(None)
+        reply['created'] = 42.0
+        reply['choices'][0]['index'] = 0.0
+        reply['usage']['completion_tokens'] = 1.0
+        original = json.dumps(reply)
+        for token in ('1e0', '1.00000000000000001', '1e-400', 'true'):
+            raw = original.replace('"completion_tokens": 1.0', '"completion_tokens": '+token)
+            wire = SimpleNamespace(status_code=200, content=raw.encode(),
+                                   headers={'content-type':'application/json'})
+            projected = SimpleNamespace(http_response=wire, parse=Mock(return_value=reply))
+            client = Mock()
+            client.with_options.return_value.post.side_effect = lambda *a, **kw: _checked_recovery_json(
+                projected, None, write_receipt=True)
+            if token=='1e0':
+                self.assertIs(recover_stored_write(client, path, dict(metadata=None), **self.options()), reply)
+                self.assertEqual(json.dumps(reply), original)
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    recover_stored_write(client, path, dict(metadata=None), **self.options())
+                projected.parse.assert_not_called()
+            client.with_options.return_value.post.assert_called_once()
+
     def test_chat_receipt_offsets_checked_before_the_sdk_rounds_them(self):
         from tools.serve_responses.stream_client import _checked_recovery_json
         reply = self.chat_reply(None)

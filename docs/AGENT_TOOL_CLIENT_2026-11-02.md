@@ -39,6 +39,8 @@ Python 可用 `make_request(messages, [], parse_response=False)`，Node 可用 `
 
 ## 从已存 Chat 恢复输入历史
 
+请保留原始回包，用同一版读取器[核对生成字段](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)。回填工具时沿用原调用 ID 和参数字符串，音频回复通过到期字段检查后再按 ID 续聊。
+
 带引用的消息请先[核对原文和位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)。恢复时保留原有正文与拒答的交错顺序，提前移除拒答可能让同一位置指向另一段话。
 
 用 `stored_turn` 或 `storedTurn` 恢复整轮时，传入保留字段存在性的原请求。

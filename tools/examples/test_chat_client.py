@@ -1138,6 +1138,19 @@ class ClientContracts(unittest.TestCase):
         projected[1]["audio"]["id"] = "audio_changed"
         self.assertEqual(saved, original)
 
+    def test_saved_audio_checks_exact_expiry_before_projecting_the_id(self):
+        audio = dict(id="audio_one", data="AQ==", transcript="hi")
+        history = [dict(role="assistant", content=None, audio=audio)]
+        for value in (42.0, Decimal("420e-1"), 2**53 - 1):
+            audio["expires_at"] = value
+            sent = client.make_request(history, [])["messages"]
+            self.assertEqual(sent[0]["audio"], dict(id="audio_one"))
+            self.assertIs(audio["expires_at"], value)
+        for value in (0, False, None, Decimal("42.00000000000000001"), 2**53):
+            audio["expires_at"] = value
+            with self.assertRaises(client.ProtocolError):
+                client.make_request(history, [])
+
     def test_saved_audio_cannot_hide_invalid_fields_behind_a_valid_id(self):
         audio = dict(id="audio_ok", expires_at=42, transcript="hi", data="AQ==")
         for invalid in ({}, False, dict(id="bad"), dict(id="audio_ok", data="AQ=="),
@@ -1228,6 +1241,42 @@ class ClientContracts(unittest.TestCase):
         for token in ("4.00000000000000000001", "1e-1000", "9007199254740992.0"):
             with self.assertRaises(client.ProtocolError):
                 read(token)
+
+    def test_stream_indices_keep_original_tool_text_and_prefix(self):
+        arguments = '{"index":1.0000000000000000001, "bytes":[0.25]}'
+        call = dict(CALL, index="#tool", function=dict(name="lookup", arguments=arguments))
+        raw = stream([dict(tool_calls=[call])]).replace(b'"index": 0', b'"index": 0e0')
+        request = dict(model="qwen3.8-flash-next", stream=True)
+        prefix = raw.split(b'"finish_reason": "tool_calls"')[0]
+        final = client.read_sse(io.BytesIO(raw.replace(b'"#tool"', b'0.0')))
+        self.assertEqual(final.message["tool_calls"][0]["function"]["arguments"], arguments)
+        for token in (b"-0.0", b"0e2"):
+            state = client._received_stream(prefix.replace(b'"#tool"', token), request, final.id)
+            client._check_received_stream(state, final)
+        for token in (b"true", b"1e-400", b"1e0", b"-1", b"1.5"):
+            with self.subTest(token=token), self.assertRaises(client.ProtocolError):
+                client._received_stream(prefix.replace(b'"#tool"', token), request, final.id)
+        with self.assertRaises(client.ProtocolError):
+            client._check_received_stream(client._received_stream(
+                prefix.replace(b'"#tool"', b"0").replace(b"0.25", b"0.26"), request, final.id), final)
+
+    def test_rechecked_integer_fields_keep_other_numbers_and_choice_order(self):
+        first = dict(index=0.0, message=dict(role="assistant", content="A"), finish_reason="stop")
+        event = dict(whole(), created=42.0, choices=[dict(first, index=1.0), first])
+        event["usage"]["completion_tokens_details"] = dict(reasoning_tokens=1.0)
+        event["usage"]["q4t_thinking_budget"] = dict(limit=1.0, consumed=1.0, forced_closure_tokens=0.0)
+        event["usage"]["unrelated"] = dict(index=0.5)
+        before = client.dump_json(event)
+        view = client._chat_integers(event)
+        self.assertEqual(client.parse_completion(event), client.parse_completion(view))
+        self.assertEqual([c["index"] for c in client.parse_completion(view).choices], [0, 1])
+        self.assertEqual(client.dump_json(event), before)
+        self.assertIs(view["usage"]["unrelated"], event["usage"]["unrelated"])
+        for change in (dict(consumed=0.0), dict(limit=0.0), dict(consumed=True)):
+            bad = deepcopy(event)
+            bad["usage"]["q4t_thinking_budget"].update(change)
+            with self.assertRaises(client.ProtocolError):
+                client.read_json(io.BytesIO(client.dump_json(bad).encode()))
 
     def test_preparation_and_thinking_usage_in_json_and_sse(self):
         fixture = Path(__file__).resolve().parents[2] / "tests/fixtures/chat_usage_accounting.json"

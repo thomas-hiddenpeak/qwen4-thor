@@ -1215,6 +1215,33 @@ function chatReply(metadata) {
     choices: [{ index: 0, message: { role: 'assistant', content: 'OK' }, finish_reason: 'stop' }] };
 }
 
+test('Chat metadata receipts reject rounded counts and nested token bytes', async t => {
+  const path = '/v1/chat/completions/user_id', reply = chatReply(null);
+  const alt = {token:'A',bytes:[0],logprob:-0.1234567890123456};
+  reply.choices[0].logprobs = {content:[{...alt,top_logprobs:[{...alt,bytes:[65]}]}],refusal:null};
+  function lookup(key,token) {
+    const raw = JSON.stringify(reply).replace(key,token);
+    return recoverStoredWrite({post:() => compactRequest(JSON.parse(raw),raw)},path,{metadata:null},writeOptions());
+  }
+  for (const fallback of [false,true]) {
+    if (fallback) {
+      const parse = JSON.parse;
+      t.mock.method(JSON,'parse',(text,fn) => parse(text,fn && function(key,value) {
+        return fn.call(this,key,value);
+      }));
+    }
+    for (const [key,valid,invalid] of [
+      ['"index":0','"index":0e1000001','"index":1e-400'],
+      ['"created":42','"created":420e-1','"created":42.000000000000001'],
+      ['"prompt_tokens":2','"prompt_tokens":2.00','"prompt_tokens":1.99999999999999999'],
+      ['[65]','[65e0]','[65.000000000000001]'],
+    ]) {
+      assert.deepEqual(await lookup(key, valid),reply);
+      await assert.rejects(lookup(key, invalid),ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('Chat metadata receipts check citation positions before trusting rounded offsets', async t => {
   const path = '/v1/chat/completions/user_id', body = {metadata:null};
   const reply = chatReply(null);
