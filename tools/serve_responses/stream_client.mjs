@@ -341,6 +341,10 @@ function checkGenerationSettings(resource, original, responseId, snapshot = fals
 }
 
 function inferenceSettings(request, id) {
+  if (Object.hasOwn(request,'model') &&
+      (!shortText(request.model,256) || /[\x00-\x20\x7f]/.test(request.model))) {
+    throw new ResponseStreamProtocolError('Invalid request model', id);
+  }
   // These explicit choices also apply to partial projections.
   const expected = {};
   if (request.service_tier != null &&
@@ -357,7 +361,8 @@ function inferenceSettings(request, id) {
     const value = request[name];
     if (value == null) continue;
     let valid;
-    if (name === 'instructions') valid = typeof value === 'string';
+    if (name === 'instructions') valid = typeof value === 'string' &&
+      (value.length <= (16 << 20) || codePoints(value) <= (16 << 20));
     else if (name === 'max_output_tokens') valid = Number.isInteger(value) && value >= 1 && value <= 2147483647;
     else valid = Number.isFinite(value) && value >= 0 && value <= (name === 'temperature' ? 2 : 1);
     if (!valid) throw new ResponseStreamProtocolError('Invalid generation option', id);
@@ -372,6 +377,10 @@ function inferenceSettings(request, id) {
   const fields = request.reasoning;
   if (fields == null) return expected;
   if (!object(fields)) throw new ResponseStreamProtocolError('Invalid reasoning object', id);
+  if (Object.keys(fields).some(k => fields[k] !== undefined &&
+      !['effort','mode','context','summary','generate_summary'].includes(k))) {
+    throw new ResponseStreamProtocolError('Invalid reasoning option', id);
+  }
   const reasoning = {};
   for (const [name, choices] of [
     ['effort', ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']],
@@ -524,6 +533,81 @@ const localHistoryKeys = ['program_dispatches','programDispatches','tool_history
   'partial_append','partialAppend','confirmed_appends','confirmedAppends','confirmed_call_ids','confirmedCallIds',
   'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
+const registeredKeys = [...generationSettings, 'model', 'truncation', 'reasoning'];
+
+function registeredGeneration(request, version, id) {
+  if (version == null) return {};
+  const {request:source,variables:types} = version.definition;
+  const invalid = new ResponseStreamProtocolError('Invalid registered generation settings', id);
+  const settings = {};
+  for (const key of registeredKeys) if (source[key] !== undefined) settings[key] = source[key];
+  // Registration validates the template before any explicit replacement.
+  inferenceSettings(settings, id);
+  const variables = request.prompt.variables ?? {};
+  if (types !== undefined) {
+    if (!object(types) || Object.keys(types).length !== Object.keys(variables).length) throw invalid;
+    for (const [name,kind] of Object.entries(types)) {
+      if (!Object.hasOwn(variables,name)) throw invalid;
+      const value = variables[name];
+      if (kind === 'string' ? typeof value !== 'string' :
+          !['input_text','input_file','input_image'].includes(kind) || value?.type !== kind) throw invalid;
+    }
+    // A partial record cannot prove omission. Never guess the deployed model or quota.
+    for (const key of ['instructions','top_p','temperature','reasoning','truncation']) {
+      if (settings[key] === undefined) settings[key] = null;
+    }
+  }
+  if (settings.instructions != null) {
+    settings.instructions = renderInstructions(settings.instructions, types, variables, invalid,
+      request.instructions === undefined);
+  }
+  for (const key of registeredKeys) if (request[key] !== undefined) delete settings[key];
+  return settings;
+}
+
+function renderInstructions(text, types, variables, invalid, active) {
+  // PromptRegistry renders once. Braces introduced by a variable are literal.
+  const parts = [];
+  // Expansion counts serialized parts. Only the final instruction has a character limit.
+  const sizes = new Map();
+  let remainingBytes = 192 << 20, remainingChars = 16 << 20;
+  function append(value, name) {
+    if (typeof value !== 'string' || parts.length >= 1024) throw invalid;
+    let size = sizes.get(name);
+    if (!size) {
+      if (/[\uD800-\uDFFF]/u.test(value)) throw invalid;
+      const bytes = Buffer.byteLength(JSON.stringify({type:'input_text',text:value}));
+      size = {bytes,chars:active ? codePoints(value) : 0};
+      if (name !== undefined) sizes.set(name,size);
+    }
+    remainingBytes -= size.bytes;
+    remainingChars -= size.chars;
+    if (remainingBytes < 0 || remainingChars < 0) throw invalid;
+    parts.push(value);
+  }
+  let start = 0;
+  while (start < text.length) {
+    const opening = text.indexOf('{{',start);
+    if (opening < 0) { append(text.slice(start)); break; }
+    if (opening > start) append(text.slice(start,opening));
+    const closing = text.indexOf('}}',opening + 2);
+    if (closing < 0 || !types) throw invalid;
+    let left = opening + 2, right = closing;
+    while (left < right && text[left] === ' ') left++;
+    while (right > left && text[right - 1] === ' ') right--;
+    const name = text.slice(left,right);
+    if (!Object.hasOwn(types,name) || !Object.hasOwn(variables,name)) throw invalid;
+    let value = variables[name];
+    if (types[name] === 'input_text') {
+      if (value?.type !== 'input_text' || Object.keys(value).some(k => !['type','text'].includes(k))) throw invalid;
+      value = value.text;
+    } else if (types[name] !== 'string') throw invalid;
+    append(value,name);
+    start = closing + 2;
+  }
+  return active ? parts.join('') : null;
+}
+
 function withPromptText(request, version) {
   // PromptRegistry replaces the entire option. Never edit the replay body.
   if (version == null || request?.text !== undefined) return request;
@@ -562,13 +646,15 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const complete = stored || fresh || legacyQueue != null || promptVersion != null ||
     (request.model != null && creationSource(request));
   const profile = promptScores(request, promptVersion, id);
-  const effective = withPromptText(request,promptVersion);
+  let effective = withPromptText(request,promptVersion);
   if (promptVersion?.definition.request.text !== undefined) {
     checkPromptText(promptVersion.definition.request.text,id,effective !== request);
   }
   // Keep explicit and inherited options distinct, including at the first event.
-  const pinProfile = effective !== request && Object.keys(effective.text).length ?
-    [...profile,{text:effective.text}] : profile;
+  const inherited = registeredGeneration(request,promptVersion,id);
+  if (effective !== request && Object.keys(effective.text).length) inherited.text = effective.text;
+  const pinProfile = Object.keys(inherited).length ? [...profile,inherited] : profile;
+  if (pinProfile !== profile) effective = {...effective,...inherited};
   // The local catalog belongs in the checkpoint, never in the submitted JSON.
   const catalog = promptCatalog(promptVersion, id);
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
@@ -598,7 +684,6 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     expected.prompt = pinned;
   }
   if (Object.hasOwn(request, 'model')) {
-    if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
     expected.model = request.model;
   }
   if (complete || ['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
@@ -8199,6 +8284,10 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     // and pending-call checks. Never copy them into the posted request.
     const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
     const saved = withPromptText({include,top_logprobs},promptVersion);
+    for (const key of registeredKeys) {
+      const value = promptVersion.definition.request[key];
+      if (value !== undefined) saved[key] = value;
+    }
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       // A missing original must stop lookup and cancellation before SDK I/O.
@@ -8209,7 +8298,11 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
       }
       Object.assign(saved,catalog[0],{input:catalog[1]});
     }
-    promptVersion = {id,version,object:'prompt.version',definition:{request:structuredClone(saved)}};
+    const definition = {request:structuredClone(saved)};
+    if (promptVersion.definition.variables !== undefined) {
+      definition.variables = structuredClone(promptVersion.definition.variables);
+    }
+    promptVersion = {id,version,object:'prompt.version',definition};
   }
   // The caller's local evidence must survive both transport and iteration.
   return { request, responseId, legacyQueue: structuredClone(legacyQueue), promptVersion,

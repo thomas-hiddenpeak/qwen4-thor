@@ -756,10 +756,29 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 核对注册提示的生成设置
+
+单轮用[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)，工具续答用[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)。
+保留原始请求和当时实际选中的 `prompt.version`，包括 `definition.variables` 与 `definition.request`。
+按 ID、原键、流式续读及取消时用同一份 `prompt_version` 或 `promptVersion`。续答[逐轮保留原件](#核实两轮注册提示)。
+不要把展开值写回原请求。模板选择的模型和部署别名是否可用仍由服务端决定。
+
+| 情况 | 读取器如何核对 |
+|---|---|
+| 请求没有指定该字段 | 按所选版本核对模型、温度、top_p、输出上限、截断、推理设置和指令。只有完整定义能证明模板也省略了某项 |
+| 请求提供了字段 | 整体替换。例如只给推理强度时，其他推理选项按原生默认值核对 |
+| 显式空值 | 模型不能为 `null`。温度与 top_p 的 `null` 取 1，指令为 `null` 与空串不同。未指定有效上限时，额度由部署和客户端配额决定 |
+| 模板指令有变量 | 按原绑定的字符串或 `input_text` 只展开一次。替换值中的花括号保持原文，显式请求里的指令也按原文核对 |
+| 推理设置 | 上下文 `auto` 按 `all_turns` 核对。旧 `generate_summary` 对应 `summary`，两者冲突时拒绝 |
+
+发现不符时不交付工具结果，也不推进已有断点。若取消请求已发出，先按原 ID 核实最终状态，避免重复操作。
+回退到 `45ceaf76d80a` 和 `552b9b9ff606` 时，这些任务保留新版。旧断点仍需签发包，遇到不兼容时凭原 ID 与原件重新核对。
+[六版 SDK 对照](evidence/serve-registered-generation-20261223/README.md)使用进程内模拟传输，设备登记未变。
+
 ### 核对继承的输出格式
 
-单轮使用[八文件读取器 `552b9b9ff606`](evidence/serve-registered-text-reader-20261223/README.md)，
-两轮用[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)。
+从[八文件读取器 `552b9b9ff606`](evidence/serve-registered-text-reader-20261223/README.md)，
+及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[生成设置](#核对注册提示的生成设置)。
 保留本次实际选中的 `prompt.version` 原件。单轮用 `prompt_version` 或 `promptVersion`，
 续答随[两轮证明](#核实两轮注册提示)提供。没有完整版本时不能从回显推断输出约束。
 

@@ -755,6 +755,9 @@ def _check_generation_settings(resource, original, response_id, *, snapshot=Fals
 def _inference_settings(request, rid):
     # These explicit choices also apply to partial projections.
     expected = {}
+    if 'model' in request and (not _short_text(request['model'], 256)
+                               or re.search(r'[\x00-\x20\x7f]', request['model'])):
+        raise ResponseStreamProtocolError('Invalid request model', rid)
     tier = request.get('service_tier')
     if tier is not None and tier not in ('auto', 'default', 'flex', 'scale', 'priority', 'fast', 'ultrafast'):
         raise ResponseStreamProtocolError('Invalid service tier preference', rid)
@@ -769,7 +772,7 @@ def _inference_settings(request, rid):
         if value is None:
             continue
         if name == 'instructions':
-            valid = type(value) is str
+            valid = type(value) is str and len(value) <= 16 << 20
         elif type(value) not in (float, int):
             valid = False
         elif name == 'max_output_tokens':
@@ -788,6 +791,8 @@ def _inference_settings(request, rid):
     if value is None:
         return expected
     fields = _supplied_fields(value, rid, 'reasoning')
+    if fields.keys() - {'effort', 'mode', 'context', 'summary', 'generate_summary'}:
+        raise ResponseStreamProtocolError('Invalid reasoning option', rid)
     reasoning = {}
     for key, choices in (
             ('effort', ('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max')),
@@ -964,6 +969,98 @@ _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history'
                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
 
 
+_REGISTERED_GENERATION = (*_GENERATION_SETTINGS, 'model', 'truncation', 'reasoning')
+
+
+def _registered_generation(request, version, rid):
+    """Render only generation fields. Never change the request or inherit transport options."""
+    if version is None:
+        return {}
+    definition = version['definition']
+    source = definition['request']
+    invalid = ResponseStreamProtocolError('Invalid registered generation settings', rid)
+    settings = {key: source[key] for key in _REGISTERED_GENERATION if key in source}
+    # Registration validates the template before any explicit replacement.
+    _inference_settings(settings, rid)
+    types = definition.get('variables')
+    variables = _field(request['prompt'], 'variables') or {}
+    if 'variables' in definition:
+        if not isinstance(types, Mapping) or types.keys() != variables.keys():
+            raise invalid
+        for name, kind in types.items():
+            value = variables[name]
+            if not (kind == 'string' and isinstance(value, str)
+                    or kind in ('input_text', 'input_file', 'input_image') and _field(value, 'type') == kind):
+                raise invalid
+        # Only a complete definition proves omission. The selected deployment
+        # still determines its own model and client-specific output budget.
+        for name in ('instructions', 'top_p', 'temperature', 'reasoning', 'truncation'):
+            settings.setdefault(name, None)
+    value = settings.get('instructions')
+    if value is not None:
+        settings['instructions'] = _render_instructions(
+            value, types, variables, invalid, active='instructions' not in request)
+    return {key: value for key, value in settings.items() if key not in request}
+
+
+def _render_instructions(text, types, variables, invalid, *, active):
+    # PromptRegistry renders once. Braces introduced by a variable are literal.
+    parts = []
+    # Render counts serialized input_text parts before top-level replacement.
+    # Only the final instruction string has the character limit.
+    remaining_bytes, remaining_chars = 192 << 20, 16 << 20
+    sizes = {}
+
+    def append(value, name=None):
+        nonlocal remaining_bytes, remaining_chars
+        if not isinstance(value, str) or len(parts) >= 1024:
+            raise invalid
+        remaining_chars -= len(value)
+        if active and remaining_chars < 0:
+            raise invalid
+        if name is not None and name in sizes:
+            size = sizes[name]
+        else:
+            try:
+                part = dict(type='input_text', text=value)
+                size = len(json.dumps(part, ensure_ascii=False, separators=(',', ':')).encode())
+            except UnicodeError:
+                raise invalid from None
+            if name is not None:
+                sizes[name] = size
+        remaining_bytes -= size
+        if remaining_bytes < 0:
+            raise invalid
+        parts.append(value)
+
+    start = 0
+    while start < len(text):
+        opening = text.find('{{', start)
+        if opening < 0:
+            append(text[start:])
+            break
+        if opening > start:
+            append(text[start:opening])
+        closing = text.find('}}', opening + 2)
+        if closing < 0 or types is None:
+            raise invalid
+        name = text[opening + 2:closing].strip(' ')
+        if name not in variables:
+            raise invalid
+        value = variables[name]
+        kind = types.get(name)
+        if kind == 'input_text':
+            item = _supplied_fields(value, invalid.response_id, 'prompt input_text')
+            if item.get('type') != kind or item.keys() - {'type', 'text'}:
+                raise invalid
+            value = item.get('text')
+        elif kind != 'string':
+            raise invalid
+        append(value, name)
+        start = closing + 2
+    return ''.join(parts) if active else None
+
+
 def _with_prompt_text(request, version):
     """Expand one whole option on a private view, never on the submitted body."""
     if version is None or 'text' in request:
@@ -1020,15 +1117,16 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
                            active=effective is not request)
     # Keep explicit and inherited options distinct on resumption. Bind the
     # inherited format even before an event echoes any text settings.
-    pin_profile = profile
+    inherited = _registered_generation(request, prompt_version, response_id)
     if effective is not request and effective['text']:
-        pin_profile = (*profile, {'text': effective['text']})
+        inherited['text'] = effective['text']
+    pin_profile = (*profile, inherited) if inherited else profile
     # Bind the local catalog separately from the original submitted JSON.
     # Keep the original signature for partial, score-only version records.
     catalog = _prompt_catalog(prompt_version, response_id)
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
-    request = effective
+    request = {**effective, **inherited} if inherited else effective
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -1055,10 +1153,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         _match_prompt(expected.get('prompt', ...), pinned, response_id)
         expected['prompt'] = pinned
     if 'model' in request:
-        model = request['model']
-        if not isinstance(model, str) or not model:
-            raise ResponseStreamProtocolError('Invalid request model', response_id)
-        expected['model'] = model
+        expected['model'] = request['model']
     if complete or any(key in request for key in ('input', 'previous_response_id', 'conversation')):
         previous = request.get('previous_response_id')
         conversation = request.get('conversation')
@@ -9430,7 +9525,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         # Freeze ordered template rows (including messages) for the cursor
         # and pending-call checks. Never copy them into the posted request.
         fields = prompt_version['definition']['request']
-        saved = {k: fields[k] for k in ('top_logprobs', 'include') if k in fields}
+        saved = {k: fields[k] for k in ('top_logprobs', 'include', *_REGISTERED_GENERATION) if k in fields}
         saved = _with_prompt_text(saved, prompt_version)
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
@@ -9443,8 +9538,11 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             else:
                 _check_prompt_searches(prefix, response_id)
             saved.update(defaults, input=prefix)
+        definition = dict(request=deepcopy(saved))
+        if 'variables' in prompt_version['definition']:
+            definition['variables'] = deepcopy(prompt_version['definition']['variables'])
         prompt_version = dict(id=prompt_version['id'], version=prompt_version['version'],
-                              object='prompt.version', definition=dict(request=deepcopy(saved)))
+                              object='prompt.version', definition=definition)
     return dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
                 legacy_queue=deepcopy(legacy_queue), prompt_version=prompt_version,
                 mcp_approval_requests=deepcopy(approvals))
