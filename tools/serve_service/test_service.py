@@ -244,21 +244,40 @@ class Case(unittest.TestCase):
                   f'pathlib.Path({str(pid_file)!r}).write_text(str(pid)) if pid else None\n'
                   'time.sleep(30)\n')
         seen, orphan = [], []
+        visible_at_restart = None
+        stop_written = False
+
         def observe(pid, _port):
+            nonlocal visible_at_restart, stop_written
             if pid not in seen:
                 seen.append(pid)
                 if len(seen) == 2:
-                    self.assertFalse(Path(f'/proc/{orphan[0]}').exists())
+                    visible_at_restart = Path(f'/proc/{orphan[0]}').exists()
+                    self.assertFalse(visible_at_restart, 'descendant visible at replacement')
                     pkg.save(self.root/'runtime/stop.request.json', {})
+                    stop_written = True
             if len(seen) == 1 and pid_file.exists() and not orphan:
                 value = pid_file.read_text()
                 if value:
                     orphan.append(int(value))
                     os.kill(pid, signal.SIGKILL)
             return self.observation(pid)
+
         rc, state = self.run_supervisor(observe, restarts=1, script=script)
-        self.assertEqual((rc, state['attempts']), (0, 2))
-        self.assertTrue(orphan)
+        # The supervisor records observer and cleanup exceptions as FAILED.
+        # Preserve the transition that failed before the private fixture exits.
+        error = str(state.get('error', '')).replace(str(self.root), '<fixture>')[:160]
+        context = dict(state=state['state'], attempts=state['attempts'], restarts=state['restarts'],
+                       cleanup=state.get('cleanup_confirmed'), error=error,
+                       memory=state.get('memory', {}).get('reason'),
+                       parents_seen=len(seen), descendant_recorded=bool(orphan),
+                       visible_at_restart=visible_at_restart, stop_written=stop_written)
+        self.assertEqual((rc, state['attempts'], state['restarts']), (0, 2, 1), context)
+        self.assertTrue(orphan, context)
+        self.assertIs(visible_at_restart, False, context)
+        self.assertTrue(stop_written, context)
+        self.assertEqual(state['state'], 'STOPPED', context)
+        self.assertIs(state.get('cleanup_confirmed'), True, context)
 
     def test_log_write_error_stops_and_is_reported(self):
         original = sup.RotatingLog.write

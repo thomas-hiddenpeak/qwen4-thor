@@ -1,0 +1,74 @@
+{
+  "none": {
+    "outcome": "pass",
+    "groups_drained": 2
+  },
+  "visible": {
+    "outcome": "assertion",
+    "groups_drained": 2,
+    "details": {
+      "state": "FAILED",
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup": true,
+      "error": "True is not false : descendant visible at replacement",
+      "memory": null,
+      "parents_seen": 2,
+      "descendant_recorded": true,
+      "visible_at_restart": true,
+      "stop_written": false,
+      "rc": 1
+    }
+  },
+  "identity": {
+    "outcome": "assertion",
+    "groups_drained": 2,
+    "details": {
+      "state": "FAILED",
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup": true,
+      "error": "replacement identity unavailable",
+      "memory": null,
+      "parents_seen": 1,
+      "descendant_recorded": true,
+      "visible_at_restart": null,
+      "stop_written": false,
+      "rc": 1
+    }
+  },
+  "stop": {
+    "outcome": "assertion",
+    "groups_drained": 2,
+    "details": {
+      "state": "FAILED",
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup": true,
+      "error": "stop request write failed",
+      "memory": null,
+      "parents_seen": 2,
+      "descendant_recorded": true,
+      "visible_at_restart": false,
+      "stop_written": false,
+      "rc": 1
+    }
+  },
+  "confirmation": {
+    "outcome": "assertion",
+    "groups_drained": 2,
+    "details": {
+      "state": "FAILED",
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup": false,
+      "error": "cleanup confirmation unavailable",
+      "memory": null,
+      "parents_seen": 2,
+      "descendant_recorded": true,
+      "visible_at_restart": false,
+      "stop_written": true,
+      "rc": 1
+    }
+  }
+}
