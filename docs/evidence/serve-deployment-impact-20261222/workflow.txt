@@ -1,0 +1,7 @@
+test_execution_modes_preserve_phase_checks (tools.ci.test_check_change.ImpactTests.test_execution_modes_preserve_phase_checks) ... ok
+test_phase_binds_exact_head_and_rejects_stale_or_skipped_gates (tools.ci.test_check_change.ImpactTests.test_phase_binds_exact_head_and_rejects_stale_or_skipped_gates) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

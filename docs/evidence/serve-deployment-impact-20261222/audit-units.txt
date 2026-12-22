@@ -1,0 +1,22 @@
+test_bad_receipt_shape_is_unknown (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_bad_receipt_shape_is_unknown) ... ok
+test_dmem_and_internal_backend_both_need_real_validation (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_dmem_and_internal_backend_both_need_real_validation) ... ok
+test_missing_controls_cannot_be_replaced_by_telemetry (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_missing_controls_cannot_be_replaced_by_telemetry) ... ok
+test_missing_or_unreadable_inputs_never_qualify (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_missing_or_unreadable_inputs_never_qualify) ... ok
+test_only_exported_definitions_count (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_only_exported_definitions_count) ... ok
+test_platform_scan_only_uses_cache_and_dynamic_symbols (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_platform_scan_only_uses_cache_and_dynamic_symbols) ... ok
+test_real_scopes_are_not_an_aggregate_ceiling (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_real_scopes_are_not_an_aggregate_ceiling) ... ok
+test_system_library_ambiguity_is_unknown (tools.serve_audit.test_physical_limit_preflight.PhysicalLimitTests.test_system_library_ambiguity_is_unknown) ... ok
+test_all_issued_receipts_refresh_idempotently (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_all_issued_receipts_refresh_idempotently) ... ok
+test_candidate_and_invalid_method_counts_preserve_handoff (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_candidate_and_invalid_method_counts_preserve_handoff) ... ok
+test_deployment_conditions_follow_both_package_identities (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_deployment_conditions_follow_both_package_identities) ... ok
+test_inflight_publication_preserves_handoff (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_inflight_publication_preserves_handoff) ... ok
+test_installed_release_updates_delivery_task_and_retains_its_prior_entry (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_installed_release_updates_delivery_task_and_retains_its_prior_entry) ... ok
+test_issuance_without_operator_keeps_frozen_candidate_and_marks_plan_pending (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_issuance_without_operator_keeps_frozen_candidate_and_marks_plan_pending) ... ok
+test_refresh_does_not_promote_source_or_pending_review (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_refresh_does_not_promote_source_or_pending_review) ... ok
+test_registration_must_bind_both_payloads (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_registration_must_bind_both_payloads) ... ok
+test_same_binary_and_packages_on_another_revision (tools.serve_audit.test_release_handoff.ReleaseHandoffTest.test_same_binary_and_packages_on_another_revision) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.020s
+
+OK

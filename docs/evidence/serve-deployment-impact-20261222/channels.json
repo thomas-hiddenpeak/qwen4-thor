@@ -1,0 +1,232 @@
+{
+  "docs/evidence/serve-beta-async-20261220/change-validation.json": {
+    "pr": 939,
+    "merge": "cdbb10f5ecbe1c0e93b2e3d6cee2e15a9be2ad3a",
+    "channel": "beta",
+    "outside_docs": []
+  },
+  "docs/evidence/serve-beta-live-20261219/change-validation.json": {
+    "pr": 867,
+    "merge": "17bf899bbd84a1db66751da63929b478927b4c18",
+    "channel": "beta",
+    "outside_docs": []
+  },
+  "docs/evidence/serve-chat-answer-ledger-20261222/change-validation.json": {
+    "pr": 1309,
+    "merge": "503c051702c783eacc5a5547fa6f69aaa0c0d4ca",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-chat-answer-proof-20261220/change-validation.json": {
+    "pr": 994,
+    "merge": "d6cd60cee175253e8e35acc42ea34834221fb3f3",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-chat-claim-20261222/change-validation.json": {
+    "pr": 1254,
+    "merge": "a1e78908ec182f33eb42dad15320352eba853df3",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-chat-first-decision-20261222/change-validation.json": {
+    "pr": 1250,
+    "merge": "ed748199b37c62c50b382fc15ba531d538cbb353",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-chat-lookup-errors-20261221/change-validation.json": {
+    "pr": 1186,
+    "merge": "82925fff98ec6c1b2426604f25ebf26984ab827d",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-chat-project-async-20261220/change-validation.json": {
+    "pr": 1052,
+    "merge": "d91764dde83e4e86c2729008783c6a003afcf7f1",
+    "channel": "example",
+    "outside_docs": [
+      "tools/ci/check_change.py",
+      "tools/ci/test_check_change.py",
+      "tools/examples/js/response_project_receipt.mjs",
+      "tools/examples/js/response_project_store.py",
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-chat-release-schema-20261220/change-validation.json": {
+    "pr": 1012,
+    "merge": "d633ae946fff4fbb3791ec1bf0b2d32a47096b9a",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-combined-continuity-20261217/change-validation.json": {
+    "pr": 795,
+    "merge": "8fa0ebd7d3e3e33b64799b00a12616e1381c0f8d",
+    "channel": "registered",
+    "outside_docs": [
+      "tools/project_tasks/compatible_protocols.json",
+      "tools/project_tasks/compatible_runtimes.json"
+    ]
+  },
+  "docs/evidence/serve-combined-delivery-20261217/change-validation.json": {
+    "pr": 794,
+    "merge": "389545e93ecaf46113274932813be566398f22e1",
+    "channel": "registered",
+    "outside_docs": [
+      "tools/serve_audit/inventory.json",
+      "tools/serve_recovery/profile_live_reuse.py",
+      "tools/serve_recovery/test_profile_migration.py"
+    ]
+  },
+  "docs/evidence/serve-combined-delivery-20261217/registration/change-validation.json": {
+    "pr": 796,
+    "merge": "6507f16c0f014d3e30592abf3d301cc2b110e2b7",
+    "channel": "registered",
+    "outside_docs": []
+  },
+  "docs/evidence/serve-project-answer-pin-20261222/change-validation.json": {
+    "pr": 1248,
+    "merge": "86ecd1fab81d8db40613e13172c945fcf6d5dd15",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-async-20261220/change-validation.json": {
+    "pr": 1008,
+    "merge": "1cbb65dc0d6cbbcdf59ac9b223a74e400b0214aa",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/response_project_receipt.mjs",
+      "tools/examples/js/response_project_store.py",
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-beta-20261220/change-validation.json": {
+    "pr": 940,
+    "merge": "b35d1b962496c58b8f032077dc340a58c1a61a0c",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-call-decision-20261220/change-validation.json": {
+    "pr": 1060,
+    "merge": "4be9502baeea618355d04f574d37b4cab48483a7",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/response_project_receipt.mjs",
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-call-pin-20261222/change-validation.json": {
+    "pr": 1246,
+    "merge": "23f04599de092345eed7193df9d3498b7b38b3b5",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-event-tail-20261220/change-validation.json": {
+    "pr": 1058,
+    "merge": "7059b137ace35a6745a452cbddc1b599e5455468",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-followup-20261222/change-validation.json": {
+    "pr": 1253,
+    "merge": "90218a5637e9084560ea90fea03225d91d795601",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-restore-ledger-20261222/change-validation.json": {
+    "pr": 1232,
+    "merge": "716e38b6c6090c1a5d7d828955b504c951f29922",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-structured-20261222/change-validation.json": {
+    "pr": 1260,
+    "merge": "5c70b0f493ebef7301e009cc30e5564f01774cdc",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-terminal-loss-20261221/change-validation.json": {
+    "pr": 1183,
+    "merge": "eb4a11047c6e4cfea31fd1bd01e6aab1693025b3",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/js/test_response_project_receipt.mjs",
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-project-typed-20261220/change-validation.json": {
+    "pr": 1006,
+    "merge": "725dabf4f2e112d6309363e49172e1c9e28ec2ae",
+    "channel": "example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py"
+    ]
+  },
+  "docs/evidence/serve-structured-phase-20261219/change-validation.json": {
+    "pr": 902,
+    "merge": "612dc3aa9e5175647dddc1b595fa1fef8ec011b3",
+    "channel": "phase_and_example",
+    "outside_docs": [
+      "tools/examples/response_project_receipt.py",
+      "tools/examples/test_response_project_receipt.py",
+      "tools/serve_responses/stream_client.mjs",
+      "tools/serve_responses/stream_client.py",
+      "tools/serve_responses/test_stream_client.mjs",
+      "tools/serve_responses/test_stream_client.py"
+    ]
+  }
+}
