@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-action-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '919c7788913789c51467eb07c9fd74ee522dd94070ea63d26e418e1ba716d0aa'
+    assert proof['final_archive_sha256'] == '1ac860c34963a324a9a7ea3b29deda66c8b3e0e3d290b2a36208637561610078'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -55,7 +55,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_mcp_requires_current_approval_across_history',
+        tests = ['registered_mcp_checks_fragments_and_partial_errors',
+                 'registered_mcp_requires_current_approval_across_history',
                  'registered_mcp_binds_cursor_and_call_ids_before_io',
                  'registered_actions_use_original_local_result_and_submitted_shell_shape',
                  'registered_actions_only_publish_current_calls',
@@ -99,8 +100,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 36' in results.splitlines()
-        print('thirty-seven Python and thirty-six Node checks passed in the isolated reader')
+        assert '# pass 37' in results.splitlines()
+        print('thirty-eight Python and thirty-seven Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

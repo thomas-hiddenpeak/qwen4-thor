@@ -17,10 +17,10 @@ SUITE = HERE.parent/'serve-registered-mcp-20261223'
 def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     previous = json.loads((HERE.parent/'serve-action-project-title-20261223'/'readback.json').read_bytes())
-    assert proof['source_commit'] == '85cde5e8772926027b3a8e34af23192630cb9229'
+    assert proof['source_commit'] == '97f9534fce1a6a2dfd01b5ce3e539868540fcafe'
     assert proof['previous_archive_sha256'] == previous['final_archive_sha256']
     digest = proof['final_archive_sha256']
-    assert digest == '82e48ba1c63d6ba9d8caec478e88f0739a8ace436b4ea90a6f857de98affa50a'
+    assert digest == '5486393ab13eb641a352fa2c0627b90917f9048728434fa207d7e22568b0df3c'
     assert f'build/clients/{digest}/{clients.PROJECT_TITLE_PACKAGE}' in (HERE/'README.md').read_text()
     files = proof['files']
     assert len(files) == 16 and set(files) == set(previous['files']) == set(clients.PROJECT_TITLE_FILES)
@@ -48,7 +48,7 @@ def replay(archive, sdk, proof):
             suite = runpy.run_path(str(SUITE/'verify.py'))
             for samples, expected in suite['verify']():
                 assert suite['collect'](root,json.loads(sdk.read_bytes()),samples) == expected
-            print('4680 registered MCP cases matched')
+            print('5880 registered MCP cases matched')
         assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()} == set(proof['files'])
         print('18 direct checks passed with only the 16 archive files present')
 

@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批) · [项目标题验证](../serve-registered-mcp-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/85cde5e8772926027b3a8e34af23192630cb9229)为 `85cde5e8772926027b3a8e34af23192630cb9229`。
-SHA-256 为 `e0294ba50a3784f60d8fb96651eb032b80bece496dcf055790341c04c5bb9f0c`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/97f9534fce1a6a2dfd01b5ce3e539868540fcafe)为 `97f9534fce1a6a2dfd01b5ce3e539868540fcafe`。
+SHA-256 为 `f7c63477d25a1eff709d8d9e8c077c76b7460516cc59e3616059f93c4b43f922`。
 与[前包](../serve-registered-action-package-20261223/README.md)相比，变更了 Responses 单轮读取器、工具续答读取器及其类型声明。
 共享文件与[八文件包](../serve-registered-mcp-reader-20261223/README.md)一致。两包分别解压，保留原目录和声明文件。
 
@@ -11,11 +11,11 @@ SHA-256 为 `e0294ba50a3784f60d8fb96651eb032b80bece496dcf055790341c04c5bb9f0c`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/e0294ba50a3784f60d8fb96651eb032b80bece496dcf055790341c04c5bb9f0c/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/f7c63477d25a1eff709d8d9e8c077c76b7460516cc59e3616059f93c4b43f922/q4t-responses-tool-followup.tar.gz
 ```
 
 [验证程序](verify.py)核对交付身份。需要在项目独占租约内复跑时，依次追加归档路径、SDK 路径表和 TypeScript 的 `bin/tsc`。
-六版 SDK 的 4,680 项与源码逐项一致，TypeScript 严格检查通过。隔离验证另取同版示例及其依赖。也可直接选择[十六文件包](../serve-mcp-project-title-20261223/README.md)。
+六版 SDK 的 5,880 项与源码逐项一致，TypeScript 严格检查通过。隔离验证另取同版示例及其依赖。也可直接选择[十六文件包](../serve-mcp-project-title-20261223/README.md)。
 两个包均未替换设备服务。
 
 回退时从含上一登记的可信检出核对。涉及注册提示中 MCP 审批的任务须保留新版及原件。
