@@ -509,15 +509,18 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 
 ### 从续答输入页确认实际回填
 
-适用于已知续答 ID、可变会话、紧接父响应的一批函数、自定义结果或 MCP 审批。
-从[同版源码](evidence/serve-confirmed-tool-inputs-20261222/README.md)取得
+适用于已知续答 ID、紧接已完成父响应的一批函数、自定义结果或 MCP 审批。
+从[同版源码](evidence/serve-fixed-parent-inputs-20261222/README.md)取得
 `tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
 使用固定账号、原地址和可信传输。若只保存了原键，先按[原操作查回](#工具回填丢失回执)获取可信 ID。
 
-* `before` 为第二次写入前独立保存的完整快照，含 `conversation` 字符串 ID 和 `items` 数组。
-  条目按从旧到新的顺序，含第一轮输入与工具调用，采用 Responses 输入列表默认公开视图。
+* `before` 为第二次写入前独立保存的完整快照。可变会话用 `{"conversation": conversation_id, "items": rows}`。
+  以固定父响应续答时改用 `{"previous_response_id": parent_id, "items": rows}`。
+  两种选择器只能使用一个。固定父响应必须已存储，禁止用同父其他分支的结果补足缺项。
+  条目按从旧到新的顺序，含父轮全部输入与父输出，采用 Responses 输入列表默认公开视图。
   会话页可能少了自定义结果的状态。不得补猜，缺少原件时暂停。
-* `tool_history` 或 `toolHistory` 属于第一轮调用前的历史。两次快照指向同一会话。
+* `tool_history` 或 `toolHistory` 属于父轮调用前的历史。父轮本身若从会话或其他响应接续，
+  `inherited` 仍按父轮的原选择器核对。普通首轮没有继承或引用时，可省略此参数。
   继承条目也用已确认的输入列表默认视图，保留其 ID、可见消息、工具声明、参数与结果原文。
   按实际提交顺序保存 `call_ids`。程序子调用省略调用 ID 时，查回校验副本按这份记录对照，
   交付前仍用原提交核对唯一候选和实际回填。

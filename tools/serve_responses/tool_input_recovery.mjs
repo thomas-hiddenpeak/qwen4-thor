@@ -1,4 +1,4 @@
-/** Reconcile a known conversation follow-up without writing or publishing partial progress. */
+/** Reconcile a known Responses follow-up without writing or publishing partial progress. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponseStreamProtocolError, responseMcpDecisions, responseToolOutputs, retrieveStoredResponse,
   verifiedResponseToolSubmission} from './stream_client.mjs';
@@ -113,16 +113,23 @@ function resultPositions(parent, body, original, decisions, invalid) {
 export async function readToolFollowup(client, parent, results, submitted, options) {
   const {request,responseId,followupId,before,submissionTargets:proof,toolHistory,mcpDecisions,
     beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
-  const invalid = () => { throw new ResponseStreamProtocolError('Unverified conversation tool input',followupId); };
+  const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',followupId); };
+  const fixed = before && Object.hasOwn(before,'previous_response_id');
+  const selector = fixed ? 'previous_response_id' : 'conversation';
   if (Object.keys(extra).length || !before || Object.keys(before).length !== 2 ||
-      !Array.isArray(before.items) || !before.items.length || !itemId(before.conversation) ||
+      !Array.isArray(before.items) || !before.items.length || !itemId(before[selector]) ||
       !proof || Object.hasOwn(proof,'resolved_items') || !Array.isArray(submitted?.input) ||
       !submitted.input.length || !itemId(followupId) || !followupId.startsWith('resp_') || followupId.length <= 5 ||
       responseId === followupId || parent?.id !== responseId || typeof beta !== 'boolean' ||
       !Number.isInteger(limit) || limit < 1 || limit > 100 ||
       !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 4096 ||
-      submitted.previous_response_id != null || !request || Object.hasOwn(request,'extra_body') ||
-      [parent,request,submitted].some(source => owner(source) !== before.conversation)) invalid();
+      !request || Object.hasOwn(request,'extra_body') || request.previous_response_id === followupId) invalid();
+  if (fixed) {
+    if (before.previous_response_id !== responseId || submitted.previous_response_id !== responseId ||
+        submitted.conversation != null || request.store === false || parent.store === false) invalid();
+  } else if (submitted.previous_response_id != null ||
+      [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
+      (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
   const count = before.items.length + submitted.input.length;
   if (count > Math.min(4096,limit*maxPages)) invalid();
   const body = structuredClone(submitted);
@@ -146,19 +153,23 @@ export async function readToolFollowup(client, parent, results, submitted, optio
     if (!itemId(row?.id) || known.has(row.id)) invalid();
     known.add(row.id);
   }
-  // Bind the entire turn. A concurrent append cannot silently become part of the prefix.
-  const inherited = toolHistory?.inherited;
-  if (!Array.isArray(inherited?.items) || inherited.conversation !== before.conversation ||
-      (typeof body.conversation === 'object' && Object.keys(body.conversation).length !== 1)) invalid();
-  const references = new Map((toolHistory.referenced_items ?? []).map(r => [r.id,r]));
+  // The parent may itself have been created from a different selector.
+  const prior = toolHistory?.inherited;
+  if (request.conversation != null || request.previous_response_id != null) {
+    if (!Array.isArray(prior?.items)) invalid();
+  } else if (prior != null || request.prompt != null || request.agent != null || request.session != null ||
+      (request.input == null && (Object.hasOwn(request,'input') || request.instructions == null))) invalid();
+  const inherited = prior?.items ?? [];
+  const references = new Map((toolHistory?.referenced_items ?? []).map(r => [r.id,r]));
   const inputs = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
+  if (!Array.isArray(inputs)) invalid();
   const current = inputs.map(row => reference(row) ? references.get(row?.id) : row);
-  const parentRows = [...inherited.items,...(toolHistory.sealed_prefix?.items ?? []),...current,...parent.output];
+  const parentRows = [...inherited,...(toolHistory?.sealed_prefix?.items ?? []),...current,...parent.output];
   if (parentRows.length !== before.items.length) invalid();
   for (const [i,row] of parentRows.entries()) {
     const saved = before.items[i];
     if (!row || (row.id != null && row.id !== saved.id)) invalid();
-    if (!isDeepStrictEqual(saved,i < inherited.items.length ? row : inputRow(row,saved))) invalid();
+    if (!isDeepStrictEqual(saved,i < inherited.length ? row : inputRow(row,saved))) invalid();
   }
 
   // Resolve program children only on a GET comparison copy. Keep the
@@ -180,7 +191,10 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   const reply = await retrieveStoredResponse(scoped,lookup,{
     responseId:followupId,beta,toolHistory:structuredClone(history),mcpApprovalRequests
   });
-  if (reply.id !== followupId || owner(reply) !== before.conversation || reply.status !== 'completed') invalid();
+  if (reply.id !== followupId || reply.status !== 'completed') invalid();
+  if (fixed) {
+    if (reply.previous_response_id !== responseId || reply.conversation != null) invalid();
+  } else if (reply.previous_response_id != null || owner(reply) !== before.conversation) invalid();
   // A valid prewarm response can omit execution. Input pages alone do
   // not confirm whether the service actually processed each decision.
   if (mcpApprovalRequests?.length) {
