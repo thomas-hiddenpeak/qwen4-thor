@@ -7173,6 +7173,33 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'program'):
             read([returned])
 
+    def test_implicit_program_result_needs_one_open_child_at_the_submitted_position(self):
+        items = [self.program, self.child]
+        history = dict(inherited=dict(previous_response_id='prior', items=items))
+        reply = dict(self.response, previous_response_id='prior', output=[self.result])
+        out = dict(type='function_call_output', caller=self.child['caller'], output='42')
+        def read(*rows):
+            request = dict(previous_response_id='prior', input=list(rows))
+            self.assertIs(read_response_resource(reply, request=request, tool_history=history), reply)
+        read(out)
+        read(dict(out, call_id=None, name='read', namespace=''))
+        self.assertNotIn('call_id', out)
+        for change in (dict(id='stored'), dict(call_id=''), dict(name='other'), dict(namespace='else'),
+                       dict(caller=dict(type='program', caller_id='another'))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(dict(out, **change))
+        items.append(dict(self.child, id='f2', call_id='next'))
+        explicit = dict(out, call_id='next')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(out, explicit)
+        read(explicit, out)
+        items[-1] = out
+        with self.assertRaises(ResponseStreamProtocolError):
+            read()
+        items[-1] = self.result
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(out)
+
     def test_inherited_unknown_program_does_not_commit_a_cursor(self):
         req = dict(previous_response_id='prior',input='go')
         history = dict(inherited=dict(previous_response_id='prior',items=[self.program]))

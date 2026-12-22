@@ -1410,6 +1410,14 @@ after checking all items. Keep progress unchanged on any error. Restart
 the read explicitly when appropriate. See the
 [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填).
 
+If the first receipt was lost, use `recover_tool_followup`,
+`recover_tool_followup_async` or `recoverToolFollowup` with the same proof.
+Omit the follow-up ID and pass the original `key` and `capabilities` from that
+endpoint. One replay-only POST preserves the original JSON fields, including
+omitted child IDs. Only a completed response proceeds to input page GETs.
+Use a pending ID solely for polling. Never repeat the tool or create another
+response after a conflict or disconnect. See [the key lookup examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从原操作键核对续答输入).
+
 Use `before = {previous_response_id: parentId, items: rows}` when continuing
 a stored response by ID. Use `{conversation: conversationId, items: rows}`
 for a mutable conversation. Save the entire parent input and output in the

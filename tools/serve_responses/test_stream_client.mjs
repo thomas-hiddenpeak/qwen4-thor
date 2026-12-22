@@ -6763,6 +6763,32 @@ test('inherited programs pair prior client dispatch and result', () => {
   assert.throws(()=>read([returned]),/program/);
 });
 
+test('implicit program results require one open child at the submitted position', () => {
+  const {program,result,child,response} = programFixture();
+  const items = [program,child], inherited = {previous_response_id:'prior',items};
+  const reply = {...response,previous_response_id:'prior',output:[result]};
+  const out = {type:'function_call_output',caller:child.caller,output:'42'};
+  const read = (...input) => {
+    const request = {previous_response_id:'prior',input};
+    assert.equal(readResponseResource(reply,{request,toolHistory:{inherited}}),reply);
+  };
+  read(out);
+  read({...out,call_id:null,name:'read',namespace:''});
+  assert.equal(Object.hasOwn(out,'call_id'),false);
+  for (const change of [{id:'stored'},{call_id:''},{name:'other'},{namespace:'else'},
+    {caller:{type:'program',caller_id:'another'}}]) {
+    assert.throws(() => read({...out,...change}),ResponseStreamProtocolError);
+  }
+  items.push({...child,id:'f2',call_id:'next'});
+  const explicit = {...out,call_id:'next'};
+  assert.throws(() => read(out,explicit),ResponseStreamProtocolError);
+  read(explicit,out);
+  items[2] = out;
+  assert.throws(() => read(),ResponseStreamProtocolError);
+  items[2] = result;
+  assert.throws(() => read(out),ResponseStreamProtocolError);
+});
+
 test('an unknown inherited program never commits a cursor', async () => {
   const { program, result, response } = programFixture();
   const request = { previous_response_id:'prior',input:'go' };

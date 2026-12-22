@@ -4091,11 +4091,13 @@ function* resultKeys(item, key) {
 
 // OpenResponsesPrograms resolves child calls in order. A resolved directory
 // proves caller IDs, never the permissions in a program fingerprint.
-function pendingProgramChildren(items, id) {
+function pendingProgramChildren(items, id, submitted, knownResults) {
+  const start = items.length - (Array.isArray(submitted) ? submitted.length : 0);
   const programs = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
   const open = new Map(), owners = new Map();
-  for (const item of items) {
-    const kind = item?.type, call = item?.call_id;
+  for (const [index,item] of items.entries()) {
+    const kind = item?.type;
+    let call = item?.call_id;
     if (kind === 'program') {
       open.set(call, new Set());
       continue;
@@ -4116,6 +4118,26 @@ function pendingProgramChildren(items, id) {
     const parent = item.caller.caller_id;
     if (!shortText(parent, 256) || !open.has(parent)) {
       throw new ResponseStreamProtocolError('Unexpected or ended program in history', id);
+    }
+    // Resolve fresh results only. A replay lookup preserves the original
+    // missing or null field and never repairs incomplete stored history.
+    if (call == null && kind === 'function_call_output' && index >= start &&
+        item === submitted[index-start] && item.id == null && keys(item.caller,['type','caller_id'])) {
+      const matches = [...open.get(parent)].filter(key => {
+        const {type, item:child} = owners.get(key);
+        if (type === kind && !toolName(child.name)) {
+          throw new ResponseStreamProtocolError('Invalid pending program function', id);
+        }
+        return type === kind &&
+          (item.name == null || item.name === child.name) &&
+          (item.namespace == null || item.namespace === resultNamespace(kind,child.namespace));
+      });
+      if (matches.length === 1) {
+        call = matches[0];
+        const selector = 'call_id:'+call;
+        if (knownResults.has(selector)) throw new ResponseStreamProtocolError('Repeated program child result', id);
+        knownResults.set(selector,{...historicalResult(item,id),call_id:call});
+      }
     }
     if (!shortText(call, 256)) throw new ResponseStreamProtocolError('Invalid program child ID', id);
     const status = item.status ?? 'completed';
@@ -4351,7 +4373,7 @@ class Catalog {
       // Input-only projections may carry isolated result IDs for collision checks.
       const complete = this.closed && (this.priorPrograms.size || request.model != null);
       if (this.knownPrefix && (inherited || complete)) {
-        this.pendingPrograms = pendingProgramChildren(input, id);
+        this.pendingPrograms = pendingProgramChildren(input, id, request.input, this.knownResults);
       }
     }
     // Trusted inherited items cover the client directory, not the server's

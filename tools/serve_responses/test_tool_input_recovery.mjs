@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readToolFollowup} from './tool_input_recovery.mjs';
+import {readToolFollowup,recoverToolFollowup} from './tool_input_recovery.mjs';
 import {ResponseStreamProtocolError} from './stream_client.mjs';
 
 function setup() {
@@ -103,6 +103,18 @@ test('a late tool needs the complete independently confirmed earlier write', asy
   for (const confirmedAppends of [null,[],['old'],[batch]]) {
     await assert.rejects(run({confirmedAppends}),ResponseStreamProtocolError);
   }
+});
+
+test('keep key lookups distinct from known-ID reads', async () => {
+  const {client,parent,body,options,run} = setup();
+  const values = new Map([['one','794']]);
+  const key = {key:'original',capabilities:{}};
+  await assert.rejects(recoverToolFollowup(client,parent,values,body,{...options,...key}),/Unexpected follow-up ID/);
+  await assert.rejects(run(key),ResponseStreamProtocolError);
+  delete options.followupId;
+  client.withOptions = () => ({apiKey:'fixture'});
+  await assert.rejects(recoverToolFollowup(client,parent,values,body,{...options,...key}),/lookup is unavailable/);
+  assert.equal(Object.hasOwn(body.input[0],'call_id'),false);
 });
 
 test('refuse a copied SDK that changes the operation owner', async () => {

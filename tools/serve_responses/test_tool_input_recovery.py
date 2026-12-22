@@ -132,6 +132,27 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
                     helper.read_tool_followup(*self.args, **self.opts, confirmed_appends=saved)
             get.assert_not_called()
 
+    def test_replay_lookup_preserves_the_omitted_target(self):
+        opts = dict(self.opts, key='original', capabilities={})
+        del opts['followup_id']
+        rows = [dict(data=self.before, has_more=True), dict(data=[self.result], has_more=False)]
+        with patch.object(helper.responses, 'recover_stored_response', return_value=self.reply) as recover, \
+                patch.object(helper.pages, 'read_response_input_page', side_effect=rows) as get:
+            self.assertIs(helper.recover_tool_followup(*self.args, **opts), self.reply)
+            self.assertEqual(recover.call_args.args[1], self.body)
+            self.assertIsNone(recover.call_args.kwargs['response_id'])
+            self.assertEqual([c.args[1] for c in get.call_args_list], ['resp_b', 'resp_b'])
+            self.assertNotIn('call_id', self.out)
+
+    async def test_key_lookup_rejects_reused_parent_before_page_reads(self):
+        opts = dict(self.opts, key='original', capabilities={})
+        del opts['followup_id']
+        with patch.object(helper.responses, 'recover_stored_response_async', return_value=self.parent), \
+                patch.object(helper.pages, 'read_response_input_page_async') as get:
+            with self.assertRaises(ResponseStreamProtocolError):
+                await helper.recover_tool_followup_async(*self.args, **opts)
+            get.assert_not_called()
+
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \
                 patch.object(helper.pages, 'read_response_input_page',
