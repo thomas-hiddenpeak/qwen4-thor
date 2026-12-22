@@ -2520,6 +2520,28 @@ class PromptBindingTests(unittest.TestCase):
                 read_response_resource(reply, request=request, prompt_version=version)
         settings['input'] = [*calls, hosted, *results, reason]
         self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+        discovery = [dict(type='tool_search_call', call_id='s', arguments={}), hosted,
+                     dict(type='tool_search_output', call_id='s', tools=[])]
+        fresh = [calls[1], reason, results[1]]
+        previous = dict(previous_response_id='resp_old')
+        for batch in (discovery, [hosted, calls[0], results[0]]):
+            with self.subTest(batch=batch[0]['type'], source='template'):
+                settings['input'] = batch + fresh
+                self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+            with self.subTest(batch=batch[0]['type'], source='previous'):
+                settings['input'] = fresh
+                saved = [dict(row, id=f'item_{i}', status='completed') for i, row in enumerate(batch)]
+                history = dict(inherited=dict(previous, items=saved))
+                resource = dict(reply, **previous)
+                self.assertIs(read_response_resource(resource, request=dict(request, **previous),
+                                                     prompt_version=version, tool_history=history), resource)
+        # A discovery result only flushes if every synchronous sibling is settled.
+        saved = [dict(row, id=f'item_{i}', status='completed') for i, row in
+                 enumerate([discovery[0], calls[0], discovery[2]])]
+        settings['input'] = [reason]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=dict(request, **previous, input=[results[0]]),
+                                   prompt_version=version, tool_history=dict(inherited=dict(previous, items=saved)))
 
     def test_registered_history_before_lookup_and_cancel(self):
         from unittest.mock import Mock

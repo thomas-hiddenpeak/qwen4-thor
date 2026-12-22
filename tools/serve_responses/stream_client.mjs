@@ -5277,72 +5277,69 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   if (!Array.isArray(prior)) invalid();
   const seen = new Set(prior.map(row => row?.call_id));
   const ids = new Set(prior.map(row => row?.id));
-  // A developer declaration or message flushes a synchronous batch,
-  // including calls that were pending when the parent turn ended.
+  // One pending batch spans inherited and registered input. The template
+  // must still pair its own calls and results, checked separately below.
   const waiting = new Set();
   let returning = false, steering = false, searches = 0, automatic = false;
-  for (const item of prior) {
-    if (registeredAutomatic.includes(item?.type)) automatic = true;
-    else if (!waiting.size && ['message','additional_tools','reasoning'].includes(item?.type)) automatic = false;
-    if (registeredCalls.includes(item?.type) && item.caller?.type !== 'program') {
-      if (!shortText(item.call_id,256)) invalid();
-      if (callTypes.includes(item.type)) {
-        if (item.async !== true) waiting.add(item.call_id);
-      } else {
-        waiting.delete(item.call_id);
-        returning = waiting.size > 0;
-      }
-    } else if (item?.type === 'message' && item.role === 'user') {
-      steering = waiting.size > 0;
+  function observe(row, inherited = false) {
+    const kind = row?.type, key = row?.call_id;
+    const active = !!(waiting.size || searches), call = callTypes.includes(kind);
+    if (active && !inherited) {
+      if (kind === 'message' || kind == null) {
+        if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
+        else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
+            (row.status ?? 'completed') === 'completed' && Array.isArray(row.content) &&
+            row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
+      } else if (registeredAutomatic.includes(kind)) {
+        if (steering) invalid();
+      } else if (kind === 'reasoning' || kind === 'tool_search_call') {
+        if (returning || automatic || steering) invalid();
+      } else if (kind === 'additional_tools' || (call && (returning || steering))) invalid();
     }
-    if (!waiting.size) steering = false;
+    if (!active && (kind == null || ['message','additional_tools','reasoning','tool_search_call'].includes(kind) ||
+        (call && returning))) returning = automatic = steering = false;
+    if (registeredAutomatic.includes(kind)) {
+      automatic = true;
+    } else if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
+      ++searches;
+    } else if (kind === 'tool_search_output' && row.status !== 'in_progress') {
+      if (searches) --searches;
+      // Discovery only flushes after the last synchronous sibling result.
+      returning = !!(waiting.size || searches);
+      if (!returning) automatic = steering = false;
+    } else if (registeredCalls.includes(kind) && row.caller?.type !== 'program') {
+      if (!shortText(key,256)) invalid();
+      if (call) {
+        if (row.async !== true) waiting.add(key);
+      } else {
+        waiting.delete(key);
+        returning = true;
+        if (!waiting.size && !searches) steering = false;
+      }
+    } else if (inherited && kind === 'message' && row.role === 'user') steering = active;
   }
+  for (const item of prior) observe(item,true);
   const pending = new Map(), projected = [], calls = [], inferred = [];
   const storedCalls = new Set();
   for (const [i, source] of sources.entries()) {
     let row = rows[i];
     const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
-    if (registeredHistory.includes(kind)) {
-      row = registeredHistoryItem(row,id);
-      // Reasoning flushes any results, even automatic ones. A user
-      // interruption also closes a pending batch to additional calls.
-      if ((waiting.size || searches) && kind !== 'compaction' &&
-          (steering || (kind === 'reasoning' && (returning || automatic)))) invalid();
-    }
-    if (registeredAutomatic.includes(kind)) automatic = true;
-    else if (!(waiting.size || searches) && (kind == null ||
-        ['message','additional_tools','reasoning'].includes(kind))) automatic = false;
+    if (registeredHistory.includes(kind)) row = registeredHistoryItem(row,id);
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
       ids.add(row.id);
     }
     const call = callTypes.includes(kind);
-    if ((waiting.size || searches) && (kind === 'message' || kind == null)) {
-      if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
-      else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
-          (row.status ?? 'completed') === 'completed' && Array.isArray(row.content) &&
-          row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
-    }
-    if (kind === 'additional_tools' || call || kind === 'tool_search_call') {
-      if ((waiting.size || searches) && (kind === 'additional_tools' || returning || steering ||
-          (kind === 'tool_search_call' && automatic))) invalid();
-      if (returning || kind === 'tool_search_call') automatic = false;
-      returning = steering = false;
-    }
     if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
-      ++searches;
       if ((row.execution ?? 'client') === 'client') {
         if (!shortText(row.call_id,256) || seen.has(row.call_id)) invalid();
         seen.add(row.call_id);
       }
     }
-    if (kind === 'tool_search_output' && row.status !== 'in_progress') {
-      --searches;
-      returning = !!(waiting.size || searches);
-    }
     if (!registeredCalls.includes(kind)) {
+      observe(row);
       projected.push(reference && !materialize ? source : row);
       continue;
     }
@@ -5378,7 +5375,6 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       seen.add(key);
       pending.set(key,row);
       if (reference) storedCalls.add(key);
-      if (!row.async) waiting.add(key);
     } else {
       const target = pending.get(key);
       if (!target || target.type + '_output' !== kind ||
@@ -5390,9 +5386,8 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
         outputs?.set(key,row.output);
       }
       pending.delete(key);
-      waiting.delete(key);
-      returning = true;
     }
+    observe(row);
     projected.push(reference && !materialize ? source : row);
     calls.push(view);
   }

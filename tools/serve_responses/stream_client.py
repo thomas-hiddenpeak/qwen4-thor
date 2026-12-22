@@ -6308,46 +6308,73 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         raise invalid
     seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
     ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
-    # ResponsesInput keeps synchronous calls pending across the history
-    # boundary. Only output rows in the original history may settle them.
+    # ResponsesInput keeps one batch across the history boundary. Template
+    # call/result ownership is still validated separately, below.
     waiting = set()
+    searches = 0
     returning = steering = automatic = False
-    for item in prior:
-        kind, key = _field(item, 'type'), _field(item, 'call_id')
+
+    def observe(row, *, inherited=False):
+        nonlocal returning, steering, automatic, searches
+        kind, key = _field(row, 'type'), _field(row, 'call_id')
+        active = bool(waiting or searches)
+        call = kind in _CALL_TYPES
+        if active and not inherited:
+            if kind in ('message', None):
+                parts = row.get('content')
+                if row.get('role') == 'user' and 'agent' not in row:
+                    steering = True
+                elif not (row.get('role') == 'assistant' and not steering and not returning
+                          and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
+                          and isinstance(parts, list) and parts
+                          and all(_field(p, 'type') == 'output_text' for p in parts)):
+                    raise invalid
+            elif kind in _REGISTERED_AUTOMATIC:
+                if steering:
+                    raise invalid
+            elif kind in ('reasoning', 'tool_search_call'):
+                if returning or automatic or steering:
+                    raise invalid
+            elif kind == 'additional_tools' or call and (returning or steering):
+                raise invalid
+        if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call')
+                           or call and returning):
+            returning = automatic = steering = False
         if kind in _REGISTERED_AUTOMATIC:
             automatic = True
-        elif not waiting and kind in ('message', 'additional_tools', 'reasoning'):
-            automatic = False
-        if kind in _REGISTERED_CALLS and _field(_field(item, 'caller'), 'type') != 'program':
+        elif kind == 'tool_search_call' and (_field(row, 'status') or 'completed') == 'completed':
+            searches += 1
+        elif kind == 'tool_search_output' and _field(row, 'status') != 'in_progress':
+            if searches:
+                searches -= 1
+            # A discovery result closes the batch only after all synchronous
+            # calls (including calls in the previous response) have settled.
+            returning = bool(waiting or searches)
+            if not returning:
+                automatic = steering = False
+        elif kind in _REGISTERED_CALLS and _field(_field(row, 'caller'), 'type') != 'program':
             if not _short_text(key, 256):
                 raise invalid
-            if kind in _CALL_TYPES:
-                if _call_async(item, rid) is not True:
+            if call:
+                if _call_async(row, rid) is not True:
                     waiting.add(key)
             else:
                 waiting.discard(key)
-                returning = bool(waiting)
-        elif kind == 'message' and _field(item, 'role') == 'user':
-            steering = bool(waiting)
-        if not waiting:
-            steering = False
+                returning = True
+                if not waiting and not searches:
+                    steering = False
+        elif inherited and kind == 'message' and _field(row, 'role') == 'user':
+            steering = active
+
+    for item in prior:
+        observe(item, inherited=True)
     pending, projected, calls, inferred = {}, [], [], set()
-    searches = 0
     stored_calls = set()
     for source, row in zip(sources, rows):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
         if kind in _REGISTERED_HISTORY:
             row = _registered_history(row, rid)
-            # ResponsesInput flushes on reasoning after any result, including
-            # hosted work. A user interruption also closes the batch to calls.
-            if (waiting or searches) and kind != 'compaction' and (
-                    steering or kind == 'reasoning' and (returning or automatic)):
-                raise invalid
-        if kind in _REGISTERED_AUTOMATIC:
-            automatic = True
-        elif not (waiting or searches) and kind in (None, 'message', 'additional_tools', 'reasoning'):
-            automatic = False
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
         item_id = _field(row, 'id')
@@ -6356,33 +6383,14 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                 raise invalid
             ids.add(item_id)
         call = kind in _CALL_TYPES
-        if (waiting or searches) and kind in ('message', None):
-            parts = row.get('content')
-            if row.get('role') == 'user' and 'agent' not in row:
-                steering = True
-            elif not (row.get('role') == 'assistant' and not steering and not returning
-                      and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
-                      and isinstance(parts, list) and parts
-                      and all(_field(p, 'type') == 'output_text' for p in parts)):
-                raise invalid
-        if kind == 'additional_tools' or call or kind == 'tool_search_call':
-            if (waiting or searches) and (kind == 'additional_tools' or returning or steering
-                                          or kind == 'tool_search_call' and automatic):
-                raise invalid
-            if returning or kind == 'tool_search_call':
-                automatic = False
-            returning = steering = False
         if kind == 'tool_search_call' and (row.get('status') or 'completed') == 'completed':
-            searches += 1
             if row.get('execution', 'client') == 'client':
                 key = row.get('call_id')
                 if not _short_text(key, 256) or key in seen:
                     raise invalid
                 seen.add(key)
-        if kind == 'tool_search_output' and row.get('status') != 'in_progress':
-            searches -= 1
-            returning = bool(waiting or searches)
         if kind not in _REGISTERED_CALLS:
+            observe(row)
             projected.append(source if reference and not materialize else row)
             continue
         if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
@@ -6422,8 +6430,6 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             pending[key] = row
             if reference:
                 stored_calls.add(key)
-            if not row.get('async'):
-                waiting.add(key)
         else:
             target = pending.pop(key, None)
             if (not target or target['type'] + '_output' != kind or
@@ -6436,8 +6442,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                     raise invalid
             elif kind == 'function_call_output' and outputs is not None:
                 outputs[key] = row['output']
-            waiting.discard(key)
-            returning = True
+        observe(row)
         projected.append(source if reference and not materialize else row)
         calls.append(view)
     if pending:

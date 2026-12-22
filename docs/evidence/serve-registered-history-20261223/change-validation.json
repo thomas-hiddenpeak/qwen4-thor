@@ -211,10 +211,10 @@
     "tools/serve_responses/moderation_acceptance.py": "c93a385c31f1e7182307cf53b5a6a751afc56e7cc60e0cec42e55e2e600933e9",
     "tools/serve_responses/prompt_acceptance.py": "6a937f2500a5d050682d91cf86cca18c9492b0035c7d9db0d27d89c64a27c012",
     "tools/serve_responses/stream_client.d.mts": "f4a9a7bff0b56836ca621274d861e6f1df27da183293a37238b0f46042473926",
-    "tools/serve_responses/stream_client.mjs": "020a8a3c6cf72e6ee3ced7f641428e12d0660c8bba1dbaaf74e9661a57d1d30a",
-    "tools/serve_responses/stream_client.py": "76c5b7df8f9f11e8badaac89865f9937ef7d40a7483135047148d23cdbb3f75f",
-    "tools/serve_responses/test_stream_client.mjs": "049bf0f6a981c9bb6d6a12c06b4dae5436f525d53e96c4c90fcc4f09cb76c458",
-    "tools/serve_responses/test_stream_client.py": "a621bb3e78917f75d9a13245ca24207b73bd2b47162e76d630844cb5a116fe0c",
+    "tools/serve_responses/stream_client.mjs": "7a08aec587ec0bf543210cdf74874cc7420c38fe81ff590dbfa44d367fcee6a7",
+    "tools/serve_responses/stream_client.py": "5236a9c9e7efa3d855b2e73a72c79e6e1a2b538a7c95ed4d73c2f7a16af5f1d1",
+    "tools/serve_responses/test_stream_client.mjs": "fedb4cdbc991bf4b9689a81085b79a1ae81fd05eaeac0a2961ca74c7bb7dcc1c",
+    "tools/serve_responses/test_stream_client.py": "1e3ed0dbcc0262300b193eef405f32d8f6757da9a22fc63aff4c76dadbfc6d5b",
     "tools/serve_responses/test_tool_input_recovery.mjs": "1642da03acf8015563de2b40ac94f95edcd94f3d24dcb694325b7875314c5bf7",
     "tools/serve_responses/test_tool_input_recovery.py": "c3fa9715ae5cd1bc1249ff4917084c301d4ec06e8bbbd1b27cd810774068e3b4",
     "tools/serve_responses/tool_input_recovery.d.mts": "ed1d1a79f830257a98fcd6f28a765e749424e30c78b13717b95ede9e9964900e",
@@ -225,7 +225,7 @@
     "tools/serve_responses/write_client.py": "b55ecb11a62a522f4f23bde89578290a75bbe8290fa4f0eb1fecc54cb92f25b5"
   },
   "artifacts": {
-    "docs/evidence/serve-registered-history-20261223/README.md": "de0f012810232e71395f959092231705a6cb78e351a54b1e496e6782742b736d",
+    "docs/evidence/serve-registered-history-20261223/README.md": "392e790d54072fef32a33b690492ffc48f06d0e8b27006d2ca277562578192a3",
     "docs/evidence/serve-registered-history-20261223/before.json.gz": "85c9f8016fe2eb40fade6b407c03cf6d34f407bb14aa3c81d51d35a07532e5df",
     "docs/evidence/serve-registered-history-20261223/cases.py": "205442b53a9714d32857ee640ce9bc28a314bada29011d3878ef449ac3bfafea",
     "docs/evidence/serve-registered-history-20261223/client.mjs": "3e3eef68d44be6b481350567d7dfd63e5e6cd15d8b533ad291c3e6632220d257",

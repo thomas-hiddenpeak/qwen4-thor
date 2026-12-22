@@ -9349,6 +9349,23 @@ test('registered history reasoning cannot split parallel results', () => {
   }
   settings.input = [...calls,hosted,...results,reason];
   assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+  const discovery = [{type:'tool_search_call',call_id:'s',arguments:{}},hosted,
+    {type:'tool_search_output',call_id:'s',tools:[]}];
+  const fresh = [calls[1],reason,results[1]];
+  const previous = {previous_response_id:'resp_old'};
+  for (const batch of [discovery,[hosted,calls[0],results[0]]]) {
+    settings.input = [...batch,...fresh];
+    assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+    settings.input = fresh;
+    const items = batch.map((row,i) => ({...row,id:'item_'+i,status:'completed'}));
+    const toolHistory = {inherited:{...previous,items}};
+    const resource = {...reply,...previous};
+    assert.equal(readResponseResource(resource,{request:{...request,...previous},promptVersion,toolHistory}),resource);
+  }
+  const items = [discovery[0],calls[0],discovery[2]].map((row,i) => ({...row,id:'item_'+i,status:'completed'}));
+  settings.input = [reason];
+  assert.throws(() => readResponseResource({...reply,...previous},{request:{...request,...previous,input:[results[0]]},
+    promptVersion,toolHistory:{inherited:{...previous,items}}}),ResponseStreamProtocolError);
 });
 
 test('registered history before lookup and cancel', async () => {
