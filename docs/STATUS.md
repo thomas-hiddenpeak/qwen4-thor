@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Responses 项目查询](evidence/serve-project-scope-20261222/README.md)在接收和交付时复核身份。100 组跨客户端交接分别只读一次项目记录。使用同版完整源码。下一步核对[只查本地凭据](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1357)。
+* [Responses 项目查询](evidence/serve-project-scope-20261222/README.md)在接收回包、交付凭据和挂起通知时复核身份。100 组跨客户端交接分别只读一次项目记录。使用同版完整源码。下一步核对[只查本地凭据](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1357)。
 * [Python SDK 写入与恢复](SDK_METHOD_COMPATIBILITY.md#为一次写入或恢复保留原项目)保留原项目，覆盖 Responses 普通和 beta。八文件包 `31189308e7bf`，回退 `c772d3528d2d` 时自行隔离配置。Evals 和完整示例另取同版源码。
 * [Chat 整轮和消息页](SDK_METHOD_COMPATIBILITY.md#从同一项目读取-chat-历史)沿用原项目配置。从八文件包 `c772d3528d2d` 起可用，更早版本须自行隔离项目。Python SDK 同步与异步助手另取同版源码。rev794 仍须使用唯一完成 ID。
 * [容器可见性与 Files 分页](SDK_METHOD_COMPATIBILITY.md#跨页读取容器与文件列表)沿用原项目和入口。共享 HTTP 默认头变化时 Python 停止，Files 可从最后处理成功的游标续读。

@@ -38890,6 +38890,7 @@
           "stops_after_change": 80,
           "cross_client_reopens": 100,
           "project_reads": 100,
+          "pending_handoff_rechecks": 6,
           "offline_followup": 1357,
           "model_starts": 0,
           "installed": false,

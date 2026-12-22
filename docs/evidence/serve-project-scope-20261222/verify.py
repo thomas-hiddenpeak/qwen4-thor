@@ -65,4 +65,10 @@ if __name__ == '__main__':
         raise SystemExit('Enable assertions')
     for name in ('before', 'after'):
         verify(name)
+    before, first, final = (HERE / 'notice.txt').read_text().strip().split('\n\n')
+    assert before.count('ResponsePending: Stored response is queued') == 6
+    assert before.count('# fail 2') == 2
+    assert first.count('AssertionError: ResponsePending') == 2 and first.count('# pass 2') == 2
+    assert final.count(' ... ok') == 2 and '\nOK\n' in final
+    assert final.count('# pass 2') == 2 and final.count('# fail 0') == 2
     print('100 pairs, 80 scope stops before handoff, 100 cross-client resumes, one project read each')

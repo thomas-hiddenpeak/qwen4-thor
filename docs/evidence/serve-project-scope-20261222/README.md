@@ -36,6 +36,14 @@ Python 定向单元 148 项通过。Node 初次 39 项通过，另两项在缓�
 按原接口传入能力信息，重验该两项并用两版 Node SDK 各检查四项均通过。
 原输出格式使用 `ℹ`，首轮摘要只识别 `#`，按进程回执和原输出复核。
 
+## 挂起通知
+
+[独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1358#pullrequestreview-6463373595)发现，
+保存轮询 ID 后的 `ResponsePending` 仍可能在身份变化后交到新调用方。
+同步和异步 Python 各一项、两版 Node SDK 各两项都能复现。首次修正后 Python 的异常上下文仍保留旧通知。
+最终在退出处理器并释放锁后核对身份，六项均停止交付，原身份按 ID 查回并各执行一次工具。
+见[三次结果摘录](notice.txt)。Python 两项另查异常链，Node 按普通和 beta 各查一次。
+
 ## 复核
 
 从仓库根目录运行 `python3 -IB docs/evidence/serve-project-scope-20261222/verify.py`，

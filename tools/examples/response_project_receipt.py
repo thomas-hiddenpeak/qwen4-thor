@@ -586,41 +586,53 @@ class ResponsesReleaseLookup:
             None, self._accept, steps, identity, value)
         return await _finish_local(work)
 
+    def _handoff(self, identity, step):
+        # Outside the handler, a scope failure cannot chain a notice
+        # containing the original ID. The writer lock is already released.
+        self._check_scope(identity)
+        if isinstance(step, responses.ResponsePending):
+            raise step
+        return step["proof"]
+
     def _drive(self, capabilities, *, start):
         identity = self._identity()
-        with closing(self._open(capabilities, start, asynchronous=False)) as steps:
-            step = next(steps)
-            while "proof" not in step:
-                reply = self._request(step, identity)
-                if not step["options"].get("stream"):
-                    step = self._accept(steps, identity, reply)
-                    continue
-                with reply as stream:
-                    self._check_scope(identity)
-                    _check_answer_stream(stream)
-                    for event in stream:
-                        self._accept(steps, identity, event)
-                step = self._accept(steps, identity, _END)
-            self._check_scope(identity)
-            return step["proof"]
+        try:
+            with closing(self._open(capabilities, start, asynchronous=False)) as steps:
+                step = next(steps)
+                while "proof" not in step:
+                    reply = self._request(step, identity)
+                    if not step["options"].get("stream"):
+                        step = self._accept(steps, identity, reply)
+                        continue
+                    with reply as stream:
+                        self._check_scope(identity)
+                        _check_answer_stream(stream)
+                        for event in stream:
+                            self._accept(steps, identity, event)
+                    step = self._accept(steps, identity, _END)
+        except responses.ResponsePending as pending:
+            step = pending
+        return self._handoff(identity, step)
 
     async def _drive_async(self, capabilities, *, start):
         identity = self._identity()
-        with closing(self._open(capabilities, start, asynchronous=True)) as steps:
-            step = await self._advance(steps, identity, None)
-            while "proof" not in step:
-                reply = await self._request(step, identity)
-                if not step["options"].get("stream"):
-                    step = await self._advance(steps, identity, reply)
-                    continue
-                async with reply as stream:
-                    self._check_scope(identity)
-                    _check_answer_stream(stream)
-                    async for event in stream:
-                        await self._advance(steps, identity, event)
-                step = await self._advance(steps, identity, _END)
-            self._check_scope(identity)
-            return step["proof"]
+        try:
+            with closing(self._open(capabilities, start, asynchronous=True)) as steps:
+                step = await self._advance(steps, identity, None)
+                while "proof" not in step:
+                    reply = await self._request(step, identity)
+                    if not step["options"].get("stream"):
+                        step = await self._advance(steps, identity, reply)
+                        continue
+                    async with reply as stream:
+                        self._check_scope(identity)
+                        _check_answer_stream(stream)
+                        async for event in stream:
+                            await self._advance(steps, identity, event)
+                    step = await self._advance(steps, identity, _END)
+        except responses.ResponsePending as pending:
+            step = pending
+        return self._handoff(identity, step)
 
     def _steps(self, capabilities, *, start):
         # Only the SDK transport varies. Keep one writer across both turns

@@ -187,7 +187,7 @@ async function drive(client, command, signal) {
     if (item.pending) throw new ResponsePending(item.pending.id, item.pending.status);
     return item;
   }
-  let proof;
+  let proof, pending;
   try {
     let item = await exchange();
     while (item.request) {
@@ -212,6 +212,9 @@ async function drive(client, command, signal) {
       throw new Error('Expected an exact publication revision');
     }
     proof = item.proof;
+  } catch (error) {
+    if (!(error instanceof ResponsePending)) throw error;
+    pending = error;
   } finally {
     // EOF abandons a partial request without signalling clean HTTP end.
     // Wait until any in-flight local commit has released the writer lock.
@@ -221,6 +224,7 @@ async function drive(client, command, signal) {
   }
   // Even a local reopen waits for the worker to release the writer lock.
   checkScope();
+  if (pending) throw pending;
   return proof;
 }
 

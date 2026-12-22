@@ -1077,7 +1077,8 @@ const proof = await job.resume({ capabilities, signal });
 ```
 
 新任务用 `job.start({ capabilities, signal })`。可省略 `signal`。遇到 `ResponsePending`，保留
-`response_id` 和 `status`。取消本地等待不会取消远端后台任务。等原调用退出、释放目录锁再接手。
+`response_id` 和 `status`。若在保存轮询 ID 后检测到身份变化，通知会停止交付。用原身份重开即可按已保存的 ID 查询。
+取消本地等待不会取消远端后台任务。等原调用退出、释放目录锁再接手。
 若认领已写入而资料结果缺失，或查不到原创建回执，先对账。不要重复读取或自动重发。
 Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时保留目录与配套读取器，用同步 Python 接手。
 

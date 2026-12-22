@@ -274,6 +274,21 @@ for (const beta of [false, true]) {
     assert.deepEqual(f.requests, ['call-create', 'answer-create']);
   });
 
+  test('pending handoff checks identity after saving the ID, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    const project = f.client.project;
+    const pin = join(f.directory, 'call-id');
+    Object.defineProperty(f.client, 'project', { configurable: true,
+      get: () => existsSync(pin) ? 'changed' : project });
+    f.onCall = call => Response.json({ ...call, status: 'queued', output: [], usage: null, completed_at: null });
+    await assert.rejects(f.job().start(f), /scope changed/);
+    assert.ok(existsSync(pin));
+    assert.ok(!existsSync(join(f.directory, 'claim')));
+    Object.defineProperty(f.client, 'project', { value: project, writable: true });
+    assert.equal((await f.job().resume(f)).publication_revision, 792);
+    assert.deepEqual(f.requests, ['call-create', 'call-get', 'answer-create']);
+  });
+
   test('pending ID, typed answer, offline reopen, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onCall = call => Response.json({ ...call, status: 'queued', output: [], usage: null, completed_at: null });

@@ -1188,6 +1188,27 @@ class ResponsesRecoveryTests(unittest.TestCase):
                          ["call-create", "call-lookup", "answer-create"])
         self.read.assert_called_once()
 
+    def test_pending_handoff_checks_identity_after_saving_the_id(self):
+        self.api.pending = "queued"
+        job = self.job()
+        save = lookup._save
+
+        def change_on_pin(path, value):
+            save(path, value)
+            if path.name == "call-id":
+                job.api.project = "other"
+
+        with patch.object(lookup, "_save", side_effect=change_on_pin):
+            with self.assertRaisesRegex(ValueError, "scope changed") as failure:
+                job.start(capabilities=self.caps)
+        self.assertIsNone(failure.exception.__context__)
+        self.read.assert_not_called()
+        job.api.project = self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-get", "answer-create"])
+        self.read.assert_called_once()
+
     def test_rotation_during_answer_stops_before_first_event(self):
         original = self.api.events
 
@@ -2885,6 +2906,30 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
                          ["call-create", "answer-create", "answer-get", "answer-get"])
         self.read.assert_called_once()
         self.assertFalse((self.root / "final").exists())
+
+    async def test_pending_handoff_checks_identity_after_worker_finishes(self):
+        self.api.pending = "queued"
+        job = self.job()
+        finish = lookup._finish_local
+
+        async def switch(work):
+            try:
+                return await finish(work)
+            except lookup.responses.ResponsePending:
+                job.api.organization = "other"
+                raise
+
+        with patch.object(lookup, "_finish_local", switch):
+            with self.assertRaisesRegex(ValueError, "scope changed") as failure:
+                await job.start_async(capabilities=self.caps)
+        self.assertIsNone(failure.exception.__context__)
+        self.read.assert_not_called()
+        self.api.pending = None
+        proof = self.job(sync=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-get", "answer-create"])
+        self.read.assert_called_once()
 
     async def test_pending_sync_handoff_and_offline_proof(self):
         self.api.pending = "queued"
