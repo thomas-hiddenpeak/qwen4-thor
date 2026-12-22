@@ -45,7 +45,7 @@
     "tools/serve_responses/stream_client.py": "65767e2b60cfe8ab5e24aaa55737c431013a7adaa822e036b1502e16b5a68f13",
     "tools/serve_responses/test_contract.py": "f651969161c62d7cab1ea18aeb21aa092d2c6243c133000ea45d06ffe77b109e",
     "tools/serve_responses/test_stream_client.mjs": "77a20c2d9820d7fe902ac3a158d0219f06f9a78b539e72f53b30742a19f88606",
-    "tools/serve_responses/test_stream_client.py": "0480a3400bf9c1a722b95c2c5843d71d95f71637a5e9f4c8191a7af8e6da19e7",
+    "tools/serve_responses/test_stream_client.py": "858b71d616d562ef21d31b09974477795533616f608949b664c909468be643bf",
     "tools/serve_responses/tool_input_recovery.d.mts": "1d84be140591cd6e67a4679ef7790c59007fc3cfb463061415e8c901b2912cd9",
     "tools/serve_responses/tool_input_recovery.mjs": "a5bddf725868888bca79533a11ac3d777a84d11b1b4131b1839bf628d4c50312",
     "tools/serve_responses/tool_input_recovery.py": "bdf2d02204c2aeb1c523db73cccb60bb6e131e88cc13f107262089a888be0e4b",
