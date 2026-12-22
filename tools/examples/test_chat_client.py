@@ -855,6 +855,44 @@ class ClientContracts(unittest.TestCase):
                     with self.assertRaises(client.ProtocolError):
                         append([], altered, {"call-0": "review"})
 
+    def test_citation_positions_are_integers_in_the_original_text(self):
+        cite = dict(url="x:log", title="", start_index=1.0, end_index=Decimal("3.00"))
+        parts = [dict(type="text", text="北🌱"), dict(type="refusal", refusal="乙")]
+        message = dict(role="assistant", content=parts,
+                       annotations=[dict(type="url_citation", url_citation=cite)])
+        saved = client.dump_json(message)
+        sent = client.make_request([message], [])["messages"][0]
+        self.assertEqual(client.dump_json(message), saved)
+        self.assertEqual(client.dump_json(sent), saved)
+        for token in ("0e2147483647", "-0e-2147483648"):
+            cite["start_index"] = Decimal(token)
+            sent = client.make_request([message], [])["messages"][0]
+            self.assertEqual(client.dump_json(sent), client.dump_json(message))
+        for value in (False, None, 1.5, Decimal("1.00000000000000001"), -1.0, 4.0,
+                      Decimal("0e2147483648"), Decimal("-0e-2147483649"),
+                      Decimal("NaN"), Decimal("1e1000000"), float("inf")):
+            with self.subTest(value=value), self.assertRaises(client.ProtocolError):
+                cite["start_index"] = value
+                client.make_request([message], [])
+
+    def test_json_and_split_stream_keep_exact_citation_positions(self):
+        item = dict(type="url_citation", url_citation=dict(
+            url="x:log", title="", start_index="#start", end_index=2))
+        msg = dict(role="assistant", content="北🌱", annotations=[item])
+        reply = json.dumps(whole(msg, "stop")).encode()
+        events = stream([dict(content=msg["content"]), dict(annotations=[item])], finish="stop")
+        for raw, read in ((reply, client.read_json), (events, client.read_sse)):
+            for token in (b"1e0", b"1.00", b"10e-1"):
+                turn = read(io.BytesIO(raw.replace(b'"#start"', token)))
+                self.assertEqual(turn.message["annotations"][0]["url_citation"]["start_index"], 1)
+                client.make_request(client.append_final([], turn), [])
+            for token in (b"1.00000000000000001", b"1e-400", b"1.2", b"true", b"null"):
+                with self.subTest(token=token), self.assertRaises(client.ProtocolError):
+                    read(io.BytesIO(raw.replace(b'"#start"', token)))
+        prefix = events.split(b'"finish_reason": "stop"')[0].replace(b'"#start"', b"1e-400")
+        with self.assertRaisesRegex(client.ProtocolError, "citation offset"):
+            client._received_stream(prefix, dict(model="qwen3.8-flash-next", stream=True), None)
+
     def test_citation_uri_saved_assistant_parts_keep_offsets(self):
         cite = dict(url="q4t+test.1-a:资料", title="🌱", start_index=1, end_index=3)
         parts = [dict(type="text", text="甲🌱"), dict(type="refusal", refusal="乙")]

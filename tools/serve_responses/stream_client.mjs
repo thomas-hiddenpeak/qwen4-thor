@@ -5702,7 +5702,17 @@ function jsonObject(text, id, label = 'structured response', exact = true) {
   return receiptJson(text, id, label, object, exact);
 }
 
-function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20, widths = null) {
+// Chat citation positions use IsExactJsonInteger's signed 32-bit exponent.
+// A zero coefficient never requires expansion. Keep declaration limits for
+// other tokens and never infer a zero coefficient from a rounded Number.
+function chatPositionToken(key, token) {
+  if (key !== 'start_index' && key !== 'end_index') return token;
+  const zero = /^-?0(?:\.0+)?[eE]([+-]?\d+)$/.exec(token);
+  return zero && Number(zero[1]) >= -2147483648 && Number(zero[1]) <= 2147483647 ? '0' : token;
+}
+
+function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20, widths = null,
+  chatReceipt = false) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
@@ -5746,7 +5756,8 @@ function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 <
       if (pos - start > 16384) invalid();
       if (c === 't' || c === 'f' || c === 'n') add(c === 'n' ? null : c === 't');
       else {
-        const number = exact ? new DecimalToken(text.slice(start, pos), invalid) : null;
+        const token = text.slice(start, pos);
+        const number = exact ? new DecimalToken(chatReceipt ? chatPositionToken(key, token) : token, invalid) : null;
         widths?.set(number, pos - start);
         add(number);
       }
@@ -7147,6 +7158,22 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(cost, key);
     count(cost, 'model_steps', 0, 2);
   }
+  // Chat metadata receipts contain the full reply. Check original digits
+  // before using the SDK projection, including on runtimes without source.
+  if (writeReceipt && response?.object === 'chat.completion' && Array.isArray(response.choices)) {
+    for (const choice of response.choices) {
+      const refs = choice?.message?.annotations;
+      if (!Array.isArray(refs)) continue;
+      for (const ref of refs) {
+        const citation = ref?.url_citation;
+        for (const key of ['start_index', 'end_index']) {
+          const raw = lossy?.get(citation)?.get(key);
+          if (raw && citation[key] === 0 && chatPositionToken(key, raw) === '0') continue;
+          count(citation, key);
+        }
+      }
+    }
+  }
   field(response?.text?.format, 'schema');
   field(response, 'max_tool_calls');
   if (Array.isArray(response?.tools)) inspect(response.tools);
@@ -7418,7 +7445,8 @@ async function checkedRecoveryReply(request, responseId, consume = null,
       if (checkWireNumbers(data, null, reject, lossy, writeReceipt) && missingSource) {
         // Older revivers omit context.source. Reparse only when a number
         // actually appeared in a checked part of the response or receipt.
-        checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes),
+        checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes,
+          null, writeReceipt && data.object === 'chat.completion'),
           null, reject, undefined, writeReceipt);
       }
     }

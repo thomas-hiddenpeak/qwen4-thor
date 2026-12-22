@@ -842,6 +842,24 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     metadata=metadata, usage=dict(prompt_tokens=2, completion_tokens=1, total_tokens=3),
                     choices=[dict(index=0, message=dict(role='assistant', content='OK'), finish_reason='stop')])
 
+    def test_chat_receipt_offsets_checked_before_the_sdk_rounds_them(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        reply = self.chat_reply(None)
+        reply['choices'].append(dict(deepcopy(reply['choices'][0]), index=1))
+        reply['choices'][1]['message']['annotations'] = [dict(type='url_citation', url_citation=dict(
+            url='x:log', title='', start_index=0, end_index='#end'))]
+        for token in ('1.0', '1e0', '1.00000000000000001', '1e-400'):
+            raw = json.dumps(reply).replace('"#end"', token)
+            wire = SimpleNamespace(status_code=200, content=raw.encode(),
+                                   headers={'content-type':'application/json'})
+            response = SimpleNamespace(http_response=wire, parse=lambda:json.loads(raw))
+            if token in ('1.0', '1e0'):
+                self.assertEqual(_checked_recovery_json(response, None, write_receipt=True), json.loads(raw))
+            else:
+                response.parse = lambda:self.fail('should reject before parsing')
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'recovery position'):
+                    _checked_recovery_json(response, None, write_receipt=True)
+
     async def test_chat_metadata_lookup_checks_every_choice_without_mutating_the_receipt(self):
         from unittest.mock import AsyncMock, Mock
 

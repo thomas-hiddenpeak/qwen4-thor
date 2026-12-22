@@ -298,6 +298,22 @@ function citationLength(content) {
   return length;
 }
 
+function citationOffset(value) {
+  // cloneRequest preserves BigInt and exact number tokens in saved input.
+  // Compare the value without changing the lexeme sent by the application.
+  const exact = value instanceof ExactJsonNumber;
+  const index = exact ? Number(value.lexeme) : value;
+  if (exact && index === 0) {
+    // The raw token is sent unchanged, including its signed exponent.
+    const exponent = Number(value.lexeme.split(/[eE]/)[1] ?? 0);
+    requireValue(exponent >= -2147483648 && exponent <= 2147483647,
+      'citation offsets outside original text');
+  }
+  requireValue(integer(index) && (!exact || decimalIdentity(value.lexeme) === decimalIdentity(String(index))),
+    'citation offsets outside original text');
+  return index;
+}
+
 function annotations(value, content, limit = MAX_GENERATED_CITATIONS) {
   requireValue(Array.isArray(value) && value.length <= limit, 'invalid annotation list');
   const length = value.length ? citationLength(content) : 0;
@@ -311,9 +327,8 @@ function annotations(value, content, limit = MAX_GENERATED_CITATIONS) {
     requireValue(Buffer.byteLength(url) <= 8192 && /^[A-Za-z][A-Za-z0-9+.-]*:/.test(url) &&
       !/[\x00-\x20\x7f]/.test(url), 'invalid citation URI');
     text(citation.title, 'invalid citation title');
-    requireValue(integer(citation.start_index) && integer(citation.end_index) &&
-      citation.start_index <= citation.end_index && citation.end_index <= length,
-    'citation offsets outside original text');
+    const start = citationOffset(citation.start_index), end = citationOffset(citation.end_index);
+    requireValue(start <= end && end <= length, 'citation offsets outside original text');
   }
 }
 
@@ -1348,14 +1363,16 @@ function checkReceivedStream(state, result) {
       const finished = streamMessage(part);
       // Filtered GETs use null where the stream has no content delta.
       if (part.finish === 'content_filter' && finished.content === '' && msg.content === null) finished.content = null;
-      requireValue(part.finish === choice.finish_reason && isDeepStrictEqual(finished, msg) &&
+      // A stored reply can spell the same citation offset as 0 or -0.
+      requireValue(part.finish === choice.finish_reason && sameJsonValue(finished, msg, () => {}) &&
         isDeepStrictEqual(part.logprobs, choice.logprobs ?? null), mismatch);
       continue;
     }
     if (part.content) starts(msg.content, part.content);
     if (part.reasoningField !== undefined) starts(msg[part.reasoningField], part.reasoning);
     if (part.refusal !== null) starts(msg.refusal, part.refusal);
-    if (part.annotations) items(msg.annotations, part.annotations);
+    if (part.annotations) requireValue(Array.isArray(msg.annotations) &&
+      sameJsonValue(msg.annotations.slice(0, part.annotations.length), part.annotations, () => {}), mismatch);
     for (const [key, values] of Object.entries(part.logprobs ?? {})) {
       if (values !== null) items(choice.logprobs?.[key], values);
     }
