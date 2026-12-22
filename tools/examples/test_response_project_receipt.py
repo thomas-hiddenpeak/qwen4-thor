@@ -1168,6 +1168,44 @@ class ResponsesRecoveryTests(unittest.TestCase):
     def resume(self):
         return self.job().resume(capabilities=self.caps)
 
+    def test_proof_only_never_repairs_a_stream_or_retrieves_by_id(self):
+        job = self.job()
+        self.api.cut = 4
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            job.start(capabilities=self.caps)
+        pin = self.root / "answer-id"
+        for options in ({}, {"capabilities": None}):
+            before = {p.name: p.read_bytes() for p in self.root.iterdir()}
+            with self.assertRaises(lookup.ReleaseLookupError) as failure:
+                job.resume(**options)
+            self.assertEqual(failure.exception.code, "lookup_no_proof")
+            self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, before)
+            pin.unlink(missing_ok=True)
+        self.assertEqual(len(self.api.requests), 2)
+        proof = self.resume()
+        self.assertTrue(pin.is_file())
+        self.assertEqual(job.resume(), proof)
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
+    def test_proof_only_does_not_publish_a_pending_tip(self):
+        job = self.job()
+        proof = job.start(capabilities=self.caps)
+        tip, pending = self.root / "answer-tip", self.root / "answer-tip.next"
+        tip.rename(pending)
+        original = pending.read_bytes()
+        with self.assertRaises(lookup.UnresolvedRead):
+            job.resume()
+        self.assertEqual(pending.read_bytes(), original)
+        self.assertFalse(tip.exists())
+        self.assertEqual(self.resume(), proof)
+        self.assertEqual(tip.read_bytes(), original)
+        self.assertFalse(pending.exists())
+        self.assertEqual(job.resume(), proof)
+        self.assertEqual(len(self.api.requests), 2)
+        self.read.assert_called_once()
+
     def test_rotated_call_reply_stops_before_claim_and_reopens_by_key(self):
         old = self.api.api_key
         create = self.api.create
@@ -2930,6 +2968,22 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([r[0] for r in self.api.requests],
                          ["call-create", "call-get", "answer-create"])
         self.read.assert_called_once()
+
+    async def test_proof_only_never_uses_a_saved_call_id(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job(sync=True).start(capabilities=self.caps)
+        self.api.pending = None
+        with self.assertRaises(lookup.ReleaseLookupError) as failure:
+            await self.job().resume_async()
+        self.assertEqual(failure.exception.code, "lookup_no_proof")
+        self.read.assert_not_called()
+        self.assertEqual(len(self.api.requests), 1)
+        proof = self.job(sync=True).resume(capabilities=self.caps)
+        self.assertEqual(await self.job().resume_async(), proof)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-get", "answer-create"])
 
     async def test_pending_sync_handoff_and_offline_proof(self):
         self.api.pending = "queued"

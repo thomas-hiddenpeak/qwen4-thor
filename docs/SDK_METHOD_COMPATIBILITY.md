@@ -213,8 +213,12 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
 普通和 beta 的[项目查询身份核对](evidence/serve-project-scope-20261222/README.md)覆盖 Python 同步、异步和 Node。
-使用同版完整源码，给每次调用传 `capabilities`。检测到密钥、项目或组织变化时停止交付。
+使用同版完整源码，创建或继续业务时传 `capabilities`。检测到密钥、项目或组织变化时停止交付。
 用原身份重开，已确认的事件与工具结果保留。独立包只提供读取器，更新它不能单独更新查询示例。
+
+[只查本地成功凭据](evidence/serve-project-offline-20261222/README.md)时，Python 使用 `resume()` 或
+`resume_async()`，Node 使用 `resume({})`。新版显式传空值也只读。若应用原先靠空值恢复已知 ID，
+应改为传入原服务的能力信息。旧版缺少这一离线保证。详见[操作与异常](APPLICATION_SERVICE.md#客户端与恢复边界)。
 
 [beta 两轮工具恢复](evidence/serve-project-beta-20261220/README.md)在同一私有实例上切换四版同步 Python SDK，
 覆盖首发回复丢失、原键查到在途任务、按 ID 查询、单次资料读取和流式回答中断。

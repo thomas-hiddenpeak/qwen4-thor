@@ -38877,6 +38877,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_local_proof": {
+          "level": 2,
+          "issue": 1357,
+          "source_base": "4617dacce5cf0ce1f7a9efc701e9d04d39168fd0",
+          "evidence": "evidence/serve-project-offline-20261222/README.md",
+          "receipt": "evidence/serve-project-offline-20261222/change-validation.json",
+          "channel": "Python and Node source examples",
+          "paired_cases": 320,
+          "prior_transport_attempts": 40,
+          "prior_changes": 40,
+          "offline_sends": 0,
+          "offline_changes": 0,
+          "successful_proofs": 40,
+          "explicit_recoveries": 8,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_scope": {
           "level": 2,
           "issue": 1356,
