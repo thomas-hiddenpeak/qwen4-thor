@@ -279,6 +279,12 @@ For a lost conversation write or stored Chat metadata acknowledgement, use [reco
 
 For [cancelled stream recovery](../../docs/evidence/serve-cancelled-stream-binding-20261217/README.md), supply the original background stream request and a single-ID retrieval callback. A clean EOF can trigger one lookup. Treat a cancelled result as diagnostic, even when a tool argument looks complete.
 
+For [JSON recovery](../../docs/SDK_METHOD_COMPATIBILITY.md#按创建键或-id-查回),
+pass the original tool history, dispatch records and MCP approvals when available.
+Poll the ID in `ResponsePending` with the original tenant and selectors.
+A rejected keyed JSON reply cannot establish a new response ID.
+Check stream cursors separately for reuse of a previous or dispatch ID.
+
 To [cancel a known background ID once](../../docs/evidence/serve-cancel-recovery-matrix-20261217/README.md), use `cancel_background_response`, `cancel_background_response_async` or `cancelBackgroundResponse` with the original request. Confirm the tenant and target ID before calling. Pass the original local tool history and MCP approvals when available.
 [Local checks](../../docs/evidence/serve-cancel-preflight-20261222/README.md) run before sending, including the format root and moderation mode.
 The task may finish first. Check the actual receipt and use an explicit GET with the same ID and selectors after a lost or inconsistent reply. Never repeat the cancellation.

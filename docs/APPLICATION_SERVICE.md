@@ -63,6 +63,8 @@ Responses 使用[核对原始 HTTP 响应的读取器](evidence/serve-response-w
 
 ### 取消确认丢失后的任务查询
 
+Responses 后台任务[按创建键或 ID 查回](SDK_METHOD_COMPATIBILITY.md#按创建键或-id-查回)时，保留创建时的工具和审批记录。JSON 检查失败后只沿用原先已确认的任务 ID。
+
 Responses 后台任务可在[发送前核对本地记录](SDK_METHOD_COMPATIBILITY.md#发送取消前核对本地记录)。普通和 beta 入口都只尝试一次取消。回复丢失或归属不符，按原目标显式 GET，保留真实状态。
 
 Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态查询](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)。

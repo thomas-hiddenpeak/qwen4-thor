@@ -1781,6 +1781,60 @@ test('one known-ID GET pins the context, projection and cancellation signal', as
   assert.equal(sent, 1);
 });
 
+test('pending recovery checks frozen history before handing out a polling ID', async () => {
+  for (const byKey of [true, false]) {
+    for (const status of ['queued','in_progress']) {
+      for (const conflict of [null,'history','previous','approval']) {
+        const rid = conflict === 'previous' ? 'resp_prior' : 'resp_found';
+        const body = {input:'Q', previous_response_id:'resp_prior', background:true};
+        const snap = {object:'response', id:rid, previous_response_id:'resp_prior', status,
+          store:true, background:true, output:[], metadata:{}};
+        const items = [];
+        if (conflict === 'approval') {
+          const decision = {type:'mcp_approval_response', approval_request_id:'ask', approve:true};
+          items.push({...decision, id:'old', approve:false});
+          body.input = [decision];
+        }
+        const inherited = {previous_response_id:conflict === 'history' ? 'wrong' : 'resp_prior', items};
+        const options = {...(byKey ? lookup : {responseId:rid}), toolHistory:{inherited}};
+        let calls = 0;
+        const client = {responses:{[byKey ? 'create' : 'retrieve']:async () => {
+          calls++;
+          Object.assign(inherited,{previous_response_id:conflict ? 'resp_prior' : 'changed', items:[]});
+          return snap;
+        }}};
+        const read = byKey ? recoverStoredResponse : retrieveStoredResponse;
+        await assert.rejects(read(client, body, options), e =>
+          e instanceof (conflict ? ResponseStreamProtocolError : ResponsePending) &&
+          (byKey && conflict ? e.response_id == null : e.response_id === rid));
+        assert.equal(calls, 1);
+      }
+    }
+  }
+});
+
+test('invalid JSON lookups cannot supply a new ID', async () => {
+  const body = {input:'Q', previous_response_id:'resp_prior'};
+  const reply = {object:'response', id:'resp_found', previous_response_id:'wrong', status:'completed',
+    output:[], store:true, background:false, metadata:{}};
+  for (const responseId of [undefined, 'resp_found']) {
+    const client = {responses:{create:async () => reply}};
+    await assert.rejects(recoverStoredResponse(client, body, {...lookup,responseId}),
+      e => e instanceof ResponseStreamProtocolError && /context differs/.test(e.message) && e.response_id === responseId);
+  }
+});
+
+test('a self-parent is neither a polling ID nor a completed answer', async () => {
+  const body = {input:'Q', previous_response_id:'resp_prev', background:true};
+  for (const status of ['queued','in_progress','completed']) {
+    const reply = {object:'response', id:'resp_prev', previous_response_id:'resp_prev', status,
+      output:[], store:true, background:true, metadata:{}};
+    const client = {responses:{create:async () => reply}};
+    await assert.rejects(recoverStoredResponse(client, body, lookup),
+      e => e instanceof ResponseStreamProtocolError && /reuses its previous/.test(e.message) && e.response_id == null);
+  }
+});
+
 test('recovery checks tool defaults before returning a pending ID', async () => {
   const base = {id:'resp_pending',object:'response',status:'queued',store:true,background:true,
     metadata:{},output:[],created_at:1,tools:[],tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};

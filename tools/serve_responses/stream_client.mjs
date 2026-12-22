@@ -6851,11 +6851,25 @@ function storedRequest(request, responseId) {
   return structuredClone(request);
 }
 
-function recoveredResource(resource, {request:original, responseId, legacyQueue, promptVersion}) {
+function localResponseOrigins({request, responseId, toolHistory, mcpApprovalRequests, promptVersion, retrievalInclude}) {
+  // requestContext checks effective options for registered prompts.
+  if (promptVersion == null) scoreOptions(request, responseId);
+  answerFormat(request, responseId);
+  reviewPolicy(request, responseId);
+  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  calls.catalog.approvals.checkLocal(responseId);
+  return calls.catalog.origins;
+}
+
+function recoveredResource(resource, checks) {
+  const {request:original, responseId, legacyQueue, promptVersion} = checks;
   const id = resource?.id;
   if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
       (responseId != null && id !== responseId) || resource.object !== 'response') {
     throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
+  }
+  if (id === original.previous_response_id) {
+    throw new ResponseStreamProtocolError('Stored response reuses its previous response ID', responseId);
   }
   checkRecoveryBinding(resource, original, responseId, undefined, legacyQueue);
   const pending = resource.status === 'queued' || resource.status === 'in_progress';
@@ -6870,6 +6884,11 @@ function recoveredResource(resource, {request:original, responseId, legacyQueue,
   }
   if (pending) {
     checkProgress('response.created', resource, responseId, null, false, null);
+    // Do not expose an ID first seen in a lookup until the ledger agrees.
+    const origins = localResponseOrigins(checks);
+    if (origins?.has(id)) {
+      throw new ResponseStreamProtocolError('Pending response reuses an earlier response ID', responseId);
+    }
     throw new ResponsePending(id, resource.status);
   }
   return resource;
@@ -7568,8 +7587,14 @@ export async function recoverStoredResponse(client, request, { key, capabilities
     }
   };
   const resource = await checkedRecoveryReply(pending, responseId, original.stream ? consume : null, {signal});
-  recoveredResource(resource, checks);
-  return original.stream ? resource : readResponseResource(resource, checks);
+  if (original.stream) return recoveredResource(resource, checks);
+  try {
+    return readResponseResource(recoveredResource(resource, checks), checks);
+  } catch (error) {
+    // A rejected JSON reply has no committed progress to establish a new ID.
+    if (error instanceof ResponseStreamProtocolError) error.response_id = responseId;
+    throw error;
+  }
 }
 
 // Cancel returns the stored snapshot. Web images are synthesized separately
@@ -9144,15 +9169,8 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
-  // requestContext already checked the resolved options for a registered version.
-  if (checks.promptVersion == null) scoreOptions(original, responseId);
   checks.retrievalInclude = cancellationInclude;
-  // Validate the terminal reader's local inputs before the cancellation
-  // write. The actual receipt still needs its own independent checks.
-  answerFormat(original, responseId);
-  reviewPolicy(original, responseId);
-  const calls = callsFor(original, false, responseId, mcpApprovalRequests, toolHistory, cancellationInclude);
-  calls.catalog.approvals.checkLocal(responseId);
+  localResponseOrigins(checks);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.

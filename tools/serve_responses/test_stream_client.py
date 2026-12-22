@@ -1488,6 +1488,81 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                                          extra_headers={'OpenAI-Beta': 'responses_multi_agent=v1'})
             client.with_options.return_value.responses.create.assert_not_called()
 
+    async def test_pending_recovery_checks_frozen_history_before_handling_an_id(self):
+        from unittest.mock import Mock, AsyncMock
+        for by_key in (True, False):
+            for sync in (True, False):
+                for status in ('queued', 'in_progress'):
+                    for conflict in (None, 'history', 'previous', 'approval'):
+                        rid = 'resp_prior' if conflict == 'previous' else 'resp_found'
+                        body = dict(input='Q', previous_response_id='resp_prior', background=True)
+                        snap = dict(object='response', id=rid, previous_response_id='resp_prior', status=status,
+                                    store=True, background=True, output=[], metadata={})
+                        items = []
+                        if conflict == 'approval':
+                            decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
+                            items.append(dict(decision, id='old', approve=False))
+                            body['input'] = [decision]
+                        prior = dict(previous_response_id='wrong' if conflict == 'history' else 'resp_prior', items=items)
+                        options = dict(tool_history=dict(inherited=prior))
+                        client = Mock()
+                        def received(*args, **kwargs):
+                            prior.update(previous_response_id='resp_prior' if conflict else 'changed', items=[])
+                            return snap
+                        send = (Mock if sync else AsyncMock)(side_effect=received)
+                        sdk = client.with_options.return_value.responses
+                        if by_key:
+                            sdk.create = send
+                            options.update(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+                            read = recover_stored_response if sync else recover_stored_response_async
+                        else:
+                            sdk.retrieve = send
+                            options.update(response_id=rid)
+                            read = retrieve_stored_response if sync else retrieve_stored_response_async
+                        with self.subTest(by_key=by_key, sync=sync, status=status, conflict=conflict):
+                            with self.assertRaises(ResponseStreamProtocolError if conflict else ResponsePending) as err:
+                                if sync:
+                                    read(client, body, **options)
+                                else:
+                                    await read(client, body, **options)
+                            self.assertEqual(err.exception.response_id, None if by_key and conflict else rid)
+                            send.assert_called_once()
+                            sdk.cancel.assert_not_called()
+
+    async def test_invalid_json_lookup_cannot_supply_a_new_id(self):
+        from unittest.mock import Mock, AsyncMock
+        body = dict(input='Q', previous_response_id='resp_prior')
+        reply = dict(object='response', id='resp_found', previous_response_id='wrong', status='completed',
+                     output=[], store=True, background=False, metadata={})
+        for known in (None, 'resp_found'):
+            opts = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)), response_id=known)
+            for sync in (True, False):
+                client = Mock()
+                client.with_options.return_value.responses.create = (Mock if sync else AsyncMock)(return_value=reply)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'context differs') as error:
+                    if sync:
+                        recover_stored_response(client, body, **opts)
+                    else:
+                        await recover_stored_response_async(client, body, **opts)
+                self.assertEqual(error.exception.response_id, known)
+
+    async def test_self_parent_is_neither_a_polling_id_nor_a_completed_answer(self):
+        from unittest.mock import Mock, AsyncMock
+        body = dict(input='Q', previous_response_id='resp_prev', background=True)
+        for status in ('queued', 'in_progress', 'completed'):
+            reply = dict(object='response', id='resp_prev', previous_response_id='resp_prev', status=status,
+                         output=[], store=True, background=True, metadata={})
+            opts = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+            for sync in (True, False):
+                client = Mock()
+                client.with_options.return_value.responses.create = (Mock if sync else AsyncMock)(return_value=reply)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'reuses its previous') as err:
+                    if sync:
+                        recover_stored_response(client, body, **opts)
+                    else:
+                        await recover_stored_response_async(client, body, **opts)
+                self.assertIsNone(err.exception.response_id)
+
     async def test_recovery_checks_tool_defaults_before_returning_a_pending_id(self):
         from unittest.mock import Mock, AsyncMock
         options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))

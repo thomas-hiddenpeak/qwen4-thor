@@ -8159,18 +8159,35 @@ def _recovery_event(event, original, response_id, records=None, legacy_queue=Non
     return event
 
 
+def _local_response_origins(original, response_id, tool_history, approvals, prompt_version):
+    """Validate the terminal reader's local inputs even without a terminal."""
+    # _request_context checks the effective options for registered prompts.
+    if prompt_version is None:
+        _score_options(original, response_id)
+    _answer_format(original, response_id)
+    _review_policy(original, response_id)
+    calls = _calls_for(original, response_id=response_id, tool_history=tool_history,
+                       mcp_approval_requests=approvals)
+    calls.catalog.approvals.check_local(response_id)
+    return calls.catalog.origins
+
+
 def _checked_recovery(resource, checks):
     return _recovered(resource, checks['request'], checks['response_id'], checks['legacy_queue'],
+                      tool_history=checks['tool_history'], approvals=checks['mcp_approval_requests'],
                       prompt_version=checks['prompt_version'])
 
 
-def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_version=None):
+def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_version=None,
+               tool_history=None, approvals=None):
     """Shared by the SDK helpers and the project receipt bridge."""
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
             or response_id is not None and rid != response_id
             or _field(resource, 'object') != 'response'):
         raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
+    if rid == original.get('previous_response_id'):
+        raise ResponseStreamProtocolError('Stored response reuses its previous response ID', response_id)
     _check_recovery_binding(resource, original, response_id, legacy_queue=legacy_queue)
     pending = _field(resource, 'status') in ('queued', 'in_progress')
     if pending or prompt_version is not None:
@@ -8186,6 +8203,11 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
             _check_prompt_top(resource, context['prompt_scores'], response_id)
     if pending:
         _check_progress('response.created', resource, response_id, None, False, None)
+        # A replay-only lookup can be our first sight of the ID. Keep all
+        # errors bound to the caller's known ID until the ledger agrees.
+        origins = _local_response_origins(original, response_id, tool_history, approvals, prompt_version)
+        if rid in origins:
+            raise ResponseStreamProtocolError('Pending response reuses an earlier response ID', response_id)
         raise ResponsePending(rid, _field(resource, 'status'))
     return resource
 
@@ -8645,6 +8667,16 @@ def _lookup_progress(checks):
         raise
 
 
+def _lookup_json(reply, checks):
+    # A JSON lookup has no committed stream position. A rejected reply
+    # cannot supply a new recovery ID via a protocol exception.
+    try:
+        return read_response_resource(_checked_recovery(reply, checks), **checks)
+    except ResponseStreamProtocolError as exc:
+        exc.response_id = checks['response_id']
+        raise
+
+
 def recover_stored_response(client, request, *, key, capabilities, multi_agent=False, beta=False,
                             response_id=None, tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
@@ -8658,7 +8690,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) for event in events)
             return _checked_recovery(read_response_terminal(checked, **checks), checks)
-    return read_response_resource(_checked_recovery(reply, checks), **checks)
+    return _lookup_json(reply, checks)
 
 
 async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False, beta=False,
@@ -8676,7 +8708,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) async for event in events)
             with _lookup_progress(checks):
                 return _checked_recovery(await read_response_terminal_async(checked, **checks), checks)
-    return read_response_resource(_checked_recovery(reply, checks), **checks)
+    return _lookup_json(reply, checks)
 
 
 # Cancel returns the stored snapshot. Web images are synthesized separately
@@ -10259,21 +10291,12 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
         raise ResponseStreamProtocolError('Expected a background request', response_id)
     if original.get('previous_response_id') == response_id:
         raise ResponseStreamProtocolError('Cancellation targets the previous response', response_id)
-    # Validate creation options before sending the cancellation. A registered
-    # version is checked with its defaults by _request_context below.
-    if checks['prompt_version'] is None:
-        _score_options(original, response_id)
     checks['retrieval_include'] = CANCELLATION_INCLUDE
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])
-    # Validate the local inputs used by the terminal reader before sending
-    # a cancellation. The receipt still needs its own independent checks.
-    _answer_format(original, response_id)
-    _review_policy(original, response_id)
-    calls = _calls_for(original, response_id=response_id, tool_history=checks['tool_history'],
-                       mcp_approval_requests=checks['mcp_approval_requests'])
-    calls.catalog.approvals.check_local(response_id)
+    _local_response_origins(original, response_id, checks['tool_history'],
+                            checks['mcp_approval_requests'], checks['prompt_version'])
     return options, checks
 
 

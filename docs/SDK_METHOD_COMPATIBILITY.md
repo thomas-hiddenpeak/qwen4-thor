@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`cd718d21ebdf`](evidence/serve-cancel-preflight-20261222/README.md) | 在应用侧确认[轮询 ID](#按创建键或-id-查回)与本地工具记录，排除错误终态中的陌生 ID 和前序响应。 |
 | [`e19ce06aa2af`](evidence/serve-program-dispatch-20261222/README.md) | 可能先发出取消再报告本地历史、审批或格式冲突。发送前由应用[核实原记录](#发送取消前核对本地记录)。 |
 | [`589d1cbf91a5`](evidence/serve-parent-history-20261222/README.md) | 能列出续接的子调用，无法按首次派发组装再次调用的结果。另验[原始声明及 HTTP 回填目标](#原程序的第二次工具调用)。保留原业务账本。 |
 | [`d9892c68e1e0`](evidence/serve-cancel-tools-20261222/README.md) | 可能放过陌生或已结束的程序、错序调用和错误回填。按[前序快照](#续答时核对程序归属)另行核对，失败和截断也要检查。 |
@@ -1266,11 +1267,15 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 
 调用期间不修改业务账本。取消可能赶不上正常完成，按回执的实际状态处理。
 若可能已经发送且没有可信回执，用同租户、原选择器和原响应 ID 显式查询一次，避免重发。
-已有挂起记录时，请在应用侧先核对本地历史和 ID，再继续轮询。见 [#1296](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1296)。
 
 #### 按创建键或 ID 查回
 
 五个 Python 入口均提供同名加 `_async` 的异步函数。以下示例分别演示不同中断点，假定已有客户端及原始请求 `body`。从实际服务读取 `capabilities`，使用原来的 `key`。查回失败或 409 结果未知时不重建任务。已知 ID 时请直接读取。
+
+从[独立包 `047335cf99f8`](evidence/serve-pending-ledger-20261222/README.md)起，查回 JSON 时请传入创建时的工具历史、原始派发与 MCP 审批记录。
+助手先核对已有记录、格式引用、审核模式和任务 ID，再交出挂起结果。应用仍需确认租户和历史中未提供的记录。
+按创建键查回的 JSON 若未通过协议检查，错误中不会带上首次读到的响应 ID。已知 ID 的查询出错时仍保留原 ID。
+当前 ID 不能等于上一条响应或已记录的原始派发。使用流式断点时也请另行检查这项约束，见 [#1298](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1298)。
 
 后台任务仍处于 queued 或 in_progress 时，Python 和 Node 查回助手会抛出
 `ResponsePending`。保存异常的 `response_id`，按应用的时间预算用同一租户和选择器查询该 ID。
