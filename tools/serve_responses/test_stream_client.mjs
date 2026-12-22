@@ -9166,6 +9166,86 @@ test('unsequenced progress binds identity before a lookup or terminal', async ()
   }
 });
 
+test('a predecessor cannot establish a cursor even without an echo', async () => {
+  const earlier = 'resp_prior';
+  const request = {input:'check', previous_response_id:earlier, stream:true};
+  for (const type of ['response.created', 'response.completed']) {
+    for (const [original, echo] of [[request, {}], [request, {previous_response_id:earlier}],
+      [undefined, {previous_response_id:earlier}]]) {
+      const response = {id:earlier, ...echo};
+      if (type === 'response.completed') response.status = 'completed';
+      async function* source() {
+        yield {type, sequence_number:0, response};
+        assert.fail('the first contradiction should stop the reader');
+      }
+      for (const responseId of [undefined, earlier]) {
+        const cursor = new ResponseStreamCursor();
+        await assert.rejects(readResponseTerminal(source(), {cursor, request:original, responseId}),
+          e => e instanceof ResponseStreamProtocolError && /previous response ID/.test(e.message) &&
+            (responseId == null ? e.response_id == null : e.response_id === earlier));
+        assert.equal(cursor.response_id, null);
+        assert.equal(cursor.sequence_number, null);
+      }
+    }
+  }
+});
+
+test('the first stream event cannot redirect to a different parent', async () => {
+  for (const [key, correct, other] of [['previous_response_id', 'resp_A', 'resp_C'],
+    ['conversation', {id:'conv_A'}, {id:'conv_C'}]]) {
+    const request = {input:'check', stream:true, [key]:correct};
+    for (const type of ['response.created', 'response.completed']) {
+      for (const echo of [other, null, undefined]) {
+        if (echo === undefined && type === 'response.created') continue; // Partial progress.
+        const response = {id:'resp_B'};
+        if (type === 'response.completed') response.status = 'completed';
+        if (echo !== undefined) response[key] = echo;
+        async function* interrupted() {
+          yield {type, sequence_number:0, response};
+          assert.fail('cannot wait for EOF to check the parent');
+        }
+        for (const responseId of [null, 'resp_B']) {
+          const cursor = new ResponseStreamCursor();
+          await assert.rejects(readResponseTerminal(interrupted(), {cursor, request, responseId}),
+            e => e instanceof ResponseStreamProtocolError && /context differs/.test(e.message) &&
+              e.response_id === responseId);
+          assert.equal(cursor.response_id, null);
+          assert.equal(cursor.sequence_number, null);
+        }
+      }
+    }
+  }
+});
+
+test('a conflicting snapshot preserves the original checkpoint', async () => {
+  const request = {input:'read', stream:true, previous_response_id:'resp_parent'};
+  const cursor = await checkpointPrefix([], request);
+  const token = cursor.checkpoint(auth);
+  for (const current of [cursor, restoreCursor(token)]) {
+    const event = {type:'response.in_progress', sequence_number:1,
+      response:{id:'resp_a', previous_response_id:'resp_a'}};
+    await assert.rejects(readResponseTerminal([event], {cursor:current, request}),
+      e => e instanceof ResponseStreamProtocolError && /previous response ID/.test(e.message) &&
+        e.response_id === 'resp_a');
+    assert.equal(current.checkpoint(auth), token);
+    assert.equal(current.terminal, false);
+  }
+  const result = {id:'resp_a', object:'response', previous_response_id:'resp_a', status:'cancelled', output:[]};
+  assert.throws(() => readResponseResource(result), /previous response ID/);
+});
+
+test('old checkpoints cannot resume an ID that was its own parent', async () => {
+  // Issued by the previous Python reader for a response.created with id and
+  // previous_response_id both set to resp_a and no request.
+  const token = 'q4t_rc3.0.0.created.u.-.-.-.RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o.' +
+    '-.-.cR4HjAs71BiqrhKfct-c12yadqBYkHL_G2pwZBGeqv8.-.' +
+    'd744e7951c20e515f8a7f087d738eaaa3567f2c23a25b62715fc1b15a74ede02';
+  const cursor = restoreCursor(token);
+  await assert.rejects(readResponseTerminal([], {cursor, retrieveStored() { assert.fail('unexpected GET'); }}),
+    /previous response ID/);
+  assert.equal(cursor.checkpoint(auth), token);
+});
+
 test('checkpoint identity survives partial notifications and pending tool output', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = { prompt: { id: reply.prompt.id }, stream: true };

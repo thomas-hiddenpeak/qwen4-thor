@@ -714,15 +714,19 @@ function checkContext(resource, id, context, snapshot = false, history) {
       }
       continue;
     }
-    // Progress notifications can be projections containing only the ID.
-    if (snapshot && !Object.hasOwn(resource, key)) continue;
-    let observed = resource[key] ?? null;
-    if (key === 'conversation' && observed !== null) {
-      observed = observed.id;
-      if (observed == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
-    }
-    if (observed !== value) throw new ResponseStreamProtocolError('Response context differs from request', id);
+    checkContextField(resource, id, key, value, snapshot);
   }
+}
+
+function checkContextField(resource, id, key, value, snapshot) {
+  // Progress notifications can be projections containing only the ID.
+  if (snapshot && !Object.hasOwn(resource, key)) return;
+  let observed = resource[key] ?? null;
+  if (key === 'conversation' && observed !== null) {
+    observed = observed.id;
+    if (observed == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
+  }
+  if (observed !== value) throw new ResponseStreamProtocolError('Response context differs from request', id);
 }
 
 function checkUsage(resource, id) {
@@ -6111,11 +6115,30 @@ function checkTerminalDetails(resource, id) {
   }
 }
 
+function checkResponseOrigin(id, context, known, {resource, origins, identity, snapshot} = {}) {
+  if (!nonempty(id)) return; // The caller checks malformed and missing IDs.
+  if (id === context.previous_response_id || id === resource?.previous_response_id ||
+      (identity?.previous_response_id != null && identity.previous_response_id === toolDigest(id, known))) {
+    throw new ResponseStreamProtocolError('Response reuses its previous response ID', known);
+  }
+  if (origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', known);
+  // A distinct ID may still belong to a different parent. Compare saved
+  // digests and incoming frames to the normalized request.
+  for (const key of ['previous_response_id', 'conversation']) {
+    if (!Object.hasOwn(context, key)) continue;
+    if (identity?.[key] != null && identity[key] !== toolDigest(context[key], known)) {
+      throw new ResponseStreamProtocolError('Response context differs from request', known);
+    }
+    if (snapshot != null) checkContextField(resource, known, key, context[key], snapshot);
+  }
+}
+
 function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
   format, probabilities, structuredText }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
+  checkResponseOrigin(id, context, id, {resource});
   checkContext(resource, id, context, false, calls?.catalog.priorOwners);
   calls?.catalog.checkResultSources(resource, id, calls.projection);
   calls?.restrictPrompt(resource, context.toolPolicy, id);
@@ -6627,13 +6650,17 @@ export class ResponseStreamCursor {
     this.#progressIdentity = verified.#progressIdentity;
   }
 
-  _bind(id) {
+  _checkId(id) {
     if (typeof id !== 'string' || !id) {
       throw new ResponseStreamProtocolError('Missing response ID for stream cursor', this.#responseId ?? undefined);
     }
     if (this.#responseId !== null && this.#responseId !== id) {
       throw new ResponseStreamProtocolError('Response ID differs from stream cursor', this.#responseId);
     }
+  }
+
+  _bind(id) {
+    this._checkId(id);
     this.#responseId = id;
   }
 
@@ -6683,7 +6710,7 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
 export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
   retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}) {
-  if (cursor && responseId != null) cursor._bind(responseId);
+  if (cursor && responseId != null) cursor._checkId(responseId);
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
@@ -6713,6 +6740,10 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     ? new Messages(suffix, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude ?? probabilities?.include);
+  checkResponseOrigin(responseId, context, responseId, {identity});
+  calls.catalog.approvals.checkLocal(responseId);
+  // An explicit target guides fallback reads. Only a checked event may
+  // publish it to an initially empty cursor.
   // A prompt-only request may still dispatch tools. Full replay needs their
   // events even when ordinary readers allow a projected terminal.
   if (cursor?._replayCheck) calls.plain = false;
@@ -6737,6 +6768,18 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         (responseId == null || snapshots.has(kind))) {
       throw new ResponseStreamProtocolError('Missing initial response.created', responseId);
     }
+    const lifecycle = terminals.has(kind) || snapshots.has(kind);
+    const resource = lifecycle ? event.response : undefined;
+    if (lifecycle) {
+      if (typeof resource?.id !== 'string' || !resource.id) {
+        throw new ResponseStreamProtocolError('Response event has no resource ID', responseId);
+      }
+      if (responseId != null && resource.id !== responseId) {
+        throw new ResponseStreamProtocolError('Response ID changed in stream', responseId);
+      }
+      checkResponseOrigin(resource.id, context, responseId,
+        {resource, origins:calls.catalog.origins, snapshot:snapshots.has(kind)});
+    }
     let pending = false;
     // Retain explicit phases even in projected streams without a request.
     if (['response.output_item.added', 'response.output_item.done', 'response.compaction.compacting'].includes(kind)) {
@@ -6760,14 +6803,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (kind.endsWith('.delta') || kind.startsWith('response.output_item.') || event.output_index != null) {
       sawOutput = true;
     }
-    if (terminals.has(kind) || snapshots.has(kind)) {
-      const resource = event.response;
-      if (typeof resource?.id !== 'string' || !resource.id) {
-        throw new ResponseStreamProtocolError('Response event has no resource ID', responseId);
-      }
-      if (responseId != null && resource.id !== responseId) {
-        throw new ResponseStreamProtocolError('Response ID changed in stream', responseId);
-      }
+    if (lifecycle) {
       responseId = resource.id;
       if (!cursor && Object.hasOwn(resource, 'created_at')) {
         throw new ResponseStreamProtocolError('Missing response event sequence', responseId);
@@ -7573,6 +7609,14 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
 }
 
+function checkStreamTarget(checks, cursor, context = checks.request) {
+  const {responseId, request, toolHistory, mcpApprovalRequests} = checks;
+  if (responseId == null || !request.stream) return;
+  checkResponseOrigin(responseId, context, responseId, {identity:cursor?._progressIdentity});
+  // A known ID must also differ from every retained dispatch.
+  if (toolHistory != null || mcpApprovalRequests != null) localResponseCalls(checks);
+}
+
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta,
   responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal } = {}) {
@@ -7593,6 +7637,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion);
   // PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
   checks.retrievalInclude = original.include ?? [];
+  checkStreamTarget(checks);
   const { api, query } = responseAPI(client, '/responses', responseId, beta, true);
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
@@ -9076,8 +9121,9 @@ export async function resumeStoredResponse(client, request, params = {}) {
   }
   // Reject a changed request before GET as well as on stream entry.
   checkQueue(cursor._progress, checks.request.background === true, responseId);
-  requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests,
+  const context = requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
+  checkStreamTarget(checks, cursor, context);
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,

@@ -1181,15 +1181,19 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
             elif observed != requested:
                 raise ResponseStreamProtocolError('Response truncation differs from request', response_id)
             continue
-        if snapshot and not _progress_has(resource, key):
-            continue
-        observed = _field(resource, key)
-        if key == 'conversation' and observed is not None:
-            observed = _field(observed, 'id')
-            if observed is None:
-                raise ResponseStreamProtocolError('Invalid response conversation', response_id)
-        if observed != requested:
-            raise ResponseStreamProtocolError('Response context differs from request', response_id)
+        _check_context_field(resource, response_id, key, requested, snapshot)
+
+
+def _check_context_field(resource, response_id, key, requested, snapshot):
+    if snapshot and not _progress_has(resource, key):
+        return
+    observed = _field(resource, key)
+    if key == 'conversation' and observed is not None:
+        observed = _field(observed, 'id')
+        if observed is None:
+            raise ResponseStreamProtocolError('Invalid response conversation', response_id)
+    if observed != requested:
+        raise ResponseStreamProtocolError('Response context differs from request', response_id)
 
 
 def _check_usage(resource, response_id):
@@ -7222,11 +7226,35 @@ def _check_terminal_details(resource, status, rid):
             raise ResponseStreamProtocolError('Invalid incomplete response reason', rid)
 
 
+def _check_response_origin(identifier, context, known, *, resource=None, origins=(), identity=None,
+                           snapshot=None):
+    """Do not let an earlier response establish a new recovery target."""
+    if not isinstance(identifier, str) or not identifier:
+        return  # The caller checks missing and malformed IDs separately.
+    if (identifier == context.get('previous_response_id')
+            or identifier == _field(resource, 'previous_response_id')
+            or identity and 'previous_response_id' in identity
+            and identity['previous_response_id'] == _tool_digest(identifier, known)):
+        raise ResponseStreamProtocolError('Response reuses its previous response ID', known)
+    if identifier in origins:
+        raise ResponseStreamProtocolError('Reused original program response ID', known)
+    # A distinct ID may still belong to a different parent. Check the
+    # normalized request against a saved position or the incoming frame.
+    for key in ('previous_response_id', 'conversation'):
+        if key not in context:
+            continue
+        if identity and key in identity and identity[key] != _tool_digest(context[key], known):
+            raise ResponseStreamProtocolError('Response context differs from request', known)
+        if snapshot is not None:
+            _check_context_field(resource, known, key, context[key], snapshot)
+
+
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
                      messages=None, *, stored, context, answer_format, probabilities,
                      structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
+    _check_response_origin(response_id, context, response_id, resource=resource)
     _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else None)
     if calls is not None:
         calls.catalog.check_result_sources(resource, response_id, calls.projection)
@@ -7813,11 +7841,14 @@ class ResponseStreamCursor:
         """Persist this version with the original request before numeric-only resume."""
         return self._prompt[1] if self._prompt not in (..., None) else None
 
-    def _bind(self, identifier):
+    def _check_id(self, identifier):
         if not isinstance(identifier, str) or not identifier:
             raise ResponseStreamProtocolError('Missing response ID for stream cursor', self.response_id)
         if self.response_id is not None and identifier != self.response_id:
             raise ResponseStreamProtocolError('Response ID differs from stream cursor', self.response_id)
+
+    def _bind(self, identifier):
+        self._check_id(identifier)
         self._response_id = identifier
 
     def _record(self, identifier, sequence, *, commit, progress, saw_output=False):
@@ -7862,8 +7893,8 @@ class _Terminal:
         self.cursor = cursor
         self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
-            cursor._bind(response_id)
-        self.response_id = cursor.response_id if cursor is not None else response_id
+            cursor._check_id(response_id)
+        self.response_id = cursor.response_id if cursor is not None and response_id is None else response_id
         if cursor is not None and cursor.terminal:
             raise ResponseStreamProtocolError('Event after terminal response', self.response_id)
         original = request
@@ -7901,6 +7932,10 @@ class _Terminal:
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(retrieval_include, self.probabilities))
+        _check_response_origin(self.response_id, self.context, self.response_id, identity=self.identity)
+        self.calls.catalog.approvals.check_local(self.response_id)
+        # An explicit target guides validation and fallback reads. Only
+        # a checked event may publish it to an initially empty cursor.
         # Even a prompt-only request with auto selection must prove every
         # dispatched item on a full GET. A terminal projection cannot do so.
         if cursor is not None and cursor._replay_check is not None:
@@ -7927,6 +7962,16 @@ class _Terminal:
             if kind != 'response.created' and (self.response_id is None
                     or kind in ('response.queued', 'response.in_progress')):
                 raise ResponseStreamProtocolError('Missing initial response.created', self.response_id)
+        lifecycle = kind in _TERMINALS or kind in ('response.created', 'response.queued', 'response.in_progress')
+        if lifecycle:
+            resource = _field(event, 'response')
+            identifier = _field(resource, 'id')
+            if not isinstance(identifier, str) or not identifier:
+                raise ResponseStreamProtocolError('Response event has no resource ID', self.response_id)
+            if self.response_id is not None and identifier != self.response_id:
+                raise ResponseStreamProtocolError('Response ID changed in stream', self.response_id)
+            _check_response_origin(identifier, self.context, self.response_id, resource=resource,
+                                   origins=self.calls.catalog.origins, snapshot=kind not in _TERMINALS)
         pending = False
         if self.messages is not None:
             # Retain explicit phases even in projected streams without a request.
@@ -7954,16 +7999,7 @@ class _Terminal:
         if (kind.endswith('.delta') or kind.startswith('response.output_item.')
                 or _field(event, 'output_index') is not None):
             self.saw_output = True
-        if kind in _TERMINALS or kind in (
-                'response.created', 'response.queued', 'response.in_progress'):
-            resource = _field(event, 'response')
-            identifier = _field(resource, 'id')
-            if not isinstance(identifier, str) or not identifier:
-                raise ResponseStreamProtocolError(
-                    'Response event has no resource ID', self.response_id)
-            if self.response_id is not None and identifier != self.response_id:
-                raise ResponseStreamProtocolError(
-                    'Response ID changed in stream', self.response_id)
+        if lifecycle:
             self.response_id = identifier
             if self.cursor is None and _progress_has(resource, 'created_at'):
                 raise ResponseStreamProtocolError('Missing response event sequence', identifier)
@@ -8695,6 +8731,18 @@ def _lookup_progress(checks):
         raise
 
 
+def _check_stream_target(checks, cursor=None, context=None):
+    rid = checks['response_id']
+    if rid is None or not checks['request'].get('stream'):
+        return
+    _check_response_origin(rid, context if context is not None else checks['request'], rid,
+                           identity=cursor._progress_identity if cursor is not None else None)
+    # A known ID also has to be distinct from every retained dispatch.
+    if checks['tool_history'] is not None or checks['mcp_approval_requests'] is not None:
+        _local_response_calls(checks['request'], rid, checks['tool_history'],
+                              checks['mcp_approval_requests'], checks['prompt_version'])
+
+
 def _lookup_json(reply, checks):
     # A JSON lookup has no committed stream position. A rejected reply
     # cannot supply a new recovery ID via a protocol exception.
@@ -8712,6 +8760,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
+    _check_stream_target(checks)
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         with reply as events, _lookup_progress(checks):
@@ -8729,6 +8778,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
+    _check_stream_target(checks)
     reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
@@ -10130,9 +10180,10 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
         raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
     # Check local bindings before GET, then recheck on stream entry.
     _check_queue(cursor._progress, checks['request'].get('background') is True, rid)
-    _request_context(checks['request'], rid, cursor, checks['tool_history'],
-                     checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
-                     prompt_version=checks['prompt_version'])
+    context = _request_context(checks['request'], rid, cursor, checks['tool_history'],
+                               checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
+                               prompt_version=checks['prompt_version'])
+    _check_stream_target(checks, cursor, context)
     options['stream'] = True
     if cursor.sequence_number is not None:
         options['starting_after'] = cursor.sequence_number
