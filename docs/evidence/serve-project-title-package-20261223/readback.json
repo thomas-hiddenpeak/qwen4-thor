@@ -1,0 +1,26 @@
+{
+  "source_commit": "288d342a7a68609080130b7cd495041b954dfd82",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6",
+    "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
+    "tools/serve_responses/stream_client.d.mts": "f4a9a7bff0b56836ca621274d861e6f1df27da183293a37238b0f46042473926",
+    "tools/serve_responses/stream_client.mjs": "7a08aec587ec0bf543210cdf74874cc7420c38fe81ff590dbfa44d367fcee6a7",
+    "tools/serve_responses/stream_client.py": "5236a9c9e7efa3d855b2e73a72c79e6e1a2b538a7c95ed4d73c2f7a16af5f1d1",
+    "tools/serve_responses/tool_input_recovery.d.mts": "ed1d1a79f830257a98fcd6f28a765e749424e30c78b13717b95ede9e9964900e",
+    "tools/serve_responses/tool_input_recovery.mjs": "2d5ae0a3f5b8f5230f01225f8fb29e901a6680f866abd16d6c11fcdffe49c1eb",
+    "tools/serve_responses/tool_input_recovery.py": "2d5fadc638f869c9a519310a08d5e21208b3647c5c861bbb6d0d8c2d19bed142",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "8bd93709ae8a6af8214c9200de781b63c80618ad7a5504160f1afe1496e6cda7",
+    "tools/serve_responses/write_client.py": "b55ecb11a62a522f4f23bde89578290a75bbe8290fa4f0eb1fecc54cb92f25b5"
+  },
+  "final_archive_sha256": "e9eb610e6c9845cf5d194b4ebd566cb03ce8ac9a9baf6391e6561ceda8cd662c",
+  "compared_archives": {
+    "standalone": "220fb8f1688c17bf9df495d43914d5405544033e342bb841dedbe816585e5d88",
+    "followup": "0fa4d56f17929a19912737b6e6a376a1c3f784b8fe50dc0bc12ca08a8f8137dd"
+  }
+}

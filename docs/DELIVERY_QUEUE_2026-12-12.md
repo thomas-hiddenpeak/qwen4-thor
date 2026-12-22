@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [独立核对项目标题和引用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1395) | A07、A08、A12、Q01。复用独立交付工具，核对示例依赖。仅凭交付文件在隔离目录复核真实资料、原键、断点、错误和错引，保留两包及旧版身份。回退使用同版完整源码 | L1，约 1 至 2 小时。不依赖设备换包 |
+| [补齐已结算的客户端工具历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1397) | A01、A07、A12、Q01。核对原生登记条件和公开投影，按可复现差异补单轮和两轮的 Python、Node 读取。保留合法配对，拒绝变更和冲突，只读历史。回退保留原件和当时已验版本 | L1，约 2 至 4 小时。若需改执行或持久状态单列 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -87,7 +87,7 @@
 
 **从同一项目核对 Chat**　[八文件包 `c772d3528d2d`](evidence/serve-chat-history-project-20261222/README.md)固定一次读取的入口和传输。Python SDK 助手另取完整源码。退回 `02a4152a79d1` 时，应用须自行固定项目和环境。
 
-**核对文档标题**　[完整源码示例](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)按原始批准与独立文档快照核实标题和引用。使用注册版时保留[读取器返回的证明](evidence/serve-verified-project-title-20261223/README.md)。回退后由应用逐项核对。设备与独立包均未附带示例。
+**核对文档标题**　[十六文件包 `e9eb610e6c98`](evidence/serve-project-title-package-20261223/README.md)含工具续答、标题和引用核对。按[应用步骤](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)保留原审批与独立文档快照。注册版还需[读取器返回的证明](evidence/serve-verified-project-title-20261223/README.md)。可退回同版完整源码。原八文件、十文件包及设备 rev794 未附带标题示例。
 
 **保留工具结果简写**　[八文件包 `02a4152a79d1`](evidence/serve-chat-result-parts-20261222/README.md)在显式开启时接受省略类型的原生文本段。退回 `4397d63ba34b` 后新回填使用显式类型，已提交的原文保持不变。
 

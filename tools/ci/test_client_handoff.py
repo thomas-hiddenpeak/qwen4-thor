@@ -100,6 +100,71 @@ class ClientHandoffTests(unittest.TestCase):
         self.commit()
         return data
 
+    def qualify_title(self):
+        self.qualify_followup()
+        names = handoff.PROJECT_TITLE_FILES
+        files = {name: self.write(name, name) for name in names}
+        self.git('add', *names)
+        source = self.commit()
+        data = handoff.archive(handoff.Snapshot(self.root), source, names)
+        stage = 'docs/evidence/test-title/'
+        guide, readback = stage + 'README.md', stage + 'readback.json'
+        digest = sha256(data).hexdigest()
+        self.title = dict(self.row, source_commit=source, sha256=digest, package=handoff.PROJECT_TITLE_PACKAGE,
+                          reader_delivery=guide.removeprefix('docs/'))
+        proof = dict(source_commit=source, files=files, final_archive_sha256=digest)
+        self.write(stage + 'change-validation.json', dict(inputs=files, artifacts={
+            guide: self.write(guide, 'title'), readback: self.write(readback, proof)}))
+        self.queue['project_title_client_handoff'] = self.title
+        self.write(handoff.GOALS, dict(execution_queue=self.queue))
+        self.commit()
+        return data
+
+    def test_title_package_is_independent_and_pinned_after_changes(self):
+        with self.assertRaisesRegex(ValueError, 'No standalone'):
+            handoff.run(self.root, project_title=True)
+        with self.assertRaisesRegex(ValueError, 'Choose one'):
+            handoff.run(self.root, project_title=True, tool_followup=True)
+        data = self.qualify_title()
+        result = handoff.run(self.root, project_title=True)
+        path = Path(result['archive'])
+        self.assertEqual(result['files'], 16)
+        self.assertEqual(path.name, handoff.PROJECT_TITLE_PACKAGE)
+        self.assertEqual(path.read_bytes(), data)
+        self.assertEqual(result, handoff.run(self.root, project_title=True, check=path))
+        self.assertEqual(handoff.run(self.root)['sha256'], self.digest)
+        self.assertEqual(handoff.run(self.root, tool_followup=True)['sha256'], self.followup['sha256'])
+        self.assertEqual(set(handoff.PROJECT_TITLE_FILES) - set(handoff.FILES) - set(handoff.FOLLOWUP_FILES),
+                         {'tools/examples/response_project_title.py', 'tools/examples/js/response_project_title.mjs'})
+        shallow = self.root / 'shallow'
+        self.git('clone', '--quiet', '--no-local', '--depth=1', str(self.root), str(shallow))
+        self.assertEqual(Path(handoff.run(shallow, project_title=True)['archive']).read_bytes(), data)
+        self.write('tools/examples/response_project_title.py', 'new title reader')
+        self.git('add', 'tools/examples/response_project_title.py')
+        later = self.commit()
+        repo = handoff.Snapshot(self.root)
+        self.assertFalse(handoff.pinned_delivery(repo, later, self.queue, handoff.PROJECT_TITLE)['matches_tree'])
+        self.assertTrue(handoff.followup_delivery(repo, later, self.queue)['matches_tree'])
+        path.unlink()
+        self.assertEqual(handoff.run(self.root, project_title=True)['source_commit'], self.title['source_commit'])
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_title_package_refuses_mixing_and_overwrite(self):
+        data = self.qualify_title()
+        path = Path(handoff.run(self.root, project_title=True)['archive'])
+        followup = Path(handoff.run(self.root, tool_followup=True)['archive'])
+        for wrong in (self.data, followup.read_bytes(), data[:-1], data + b'x'):
+            path.write_bytes(wrong)
+            for check in (None, path):
+                with self.assertRaises(ValueError):
+                    handoff.run(self.root, project_title=True, check=check)
+                self.assertEqual(path.read_bytes(), wrong)
+        self.title['source_commit'] = self.source
+        self.write(handoff.GOALS, dict(execution_queue=self.queue))
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'source commit'):
+            handoff.run(self.root, project_title=True, check=followup)
+
     def test_followup_package_is_separate_and_reproducible_after_source_changes(self):
         with self.assertRaisesRegex(ValueError, 'No standalone'):
             handoff.run(self.root, tool_followup=True)

@@ -1,0 +1,30 @@
+{
+  "python": {
+    "approved": {
+      "title": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+      "citation": "[docs/MODEL.md:L1-L3]"
+    },
+    "wrong-citation": "invalid",
+    "wrong-lines": "mismatch",
+    "changed-snapshot": "mismatch",
+    "wrong-source": "mismatch",
+    "approval": "mismatch",
+    "incomplete": null,
+    "failed": null,
+    "refusal": null
+  },
+  "node": {
+    "approved": {
+      "title": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+      "citation": "[docs/MODEL.md:L1-L3]"
+    },
+    "wrong-citation": "invalid",
+    "wrong-lines": "mismatch",
+    "changed-snapshot": "mismatch",
+    "wrong-source": "mismatch",
+    "approval": "mismatch",
+    "incomplete": null,
+    "failed": null,
+    "refusal": null
+  }
+}

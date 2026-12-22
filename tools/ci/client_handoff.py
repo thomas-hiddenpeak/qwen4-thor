@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -41,6 +42,22 @@ FOLLOWUP_FILES = ('LICENSE',) + tuple(
     for module in ('stream_client', 'tool_input_recovery', 'write_client')
     for suffix in ('d.mts', 'mjs', 'py')
 )
+PROJECT_TITLE_PACKAGE = 'q4t-responses-project-title.tar.gz'
+PROJECT_TITLE_FILES = tuple(dict.fromkeys(FILES + FOLLOWUP_FILES + (
+    'tools/examples/response_project_title.py',
+    'tools/examples/js/response_project_title.mjs',
+)))
+
+
+class PinnedClient(NamedTuple):
+    key: str
+    package: str
+    files: tuple[str, ...]
+    name: str
+
+
+FOLLOWUP = PinnedClient('tool_followup_client_handoff', FOLLOWUP_PACKAGE, FOLLOWUP_FILES, 'tool follow-up')
+PROJECT_TITLE = PinnedClient('project_title_client_handoff', PROJECT_TITLE_PACKAGE, PROJECT_TITLE_FILES, 'project title')
 
 
 def _delivery(repo, commit, handoff, *, files=FILES, package=PACKAGE):
@@ -104,32 +121,36 @@ def delivery_pair(repo, commit, queue):
                 package=PACKAGE, archives_checked=False)
 
 
-def _followup(repo, commit, row):
-    proof, _ = _delivery(repo, commit, row, files=FOLLOWUP_FILES, package=FOLLOWUP_PACKAGE)
+def _pinned_sources(repo, commit, row, client):
+    proof, _ = _delivery(repo, commit, row, files=client.files, package=client.package)
     pinned = row['source_commit']
     if not re.fullmatch('[a-f0-9]{40}', pinned) or pinned != proof['source_commit']:
-        raise ValueError('Tool follow-up source commit differs from its receipt')
+        raise ValueError(f'{client.name.capitalize()} source commit differs from its receipt')
     # A shallow checkout can verify a received archive from the release
     # records even when the original source commit is outside its history.
     return proof['files']
 
 
-def _followup_matches(repo, commit, sources):
-    # All ten distributed files are non-executable. Git archive preserves
+def _matches(repo, commit, sources):
+    # All distributed files are non-executable. Git archive preserves
     # the execute bit even when the content hash has not changed.
     modes = {}
     return (repo.hashes(commit, sources, modes=modes) == sources
             and set(modes.values()) == {'100644'})
 
 
-def followup_delivery(repo, commit, queue):
-    if 'tool_followup_client_handoff' not in queue:
+def pinned_delivery(repo, commit, queue, client):
+    if client.key not in queue:
         return None
-    row = queue['tool_followup_client_handoff']
-    sources = _followup(repo, commit, row)
-    return dict(package=FOLLOWUP_PACKAGE, sha256=row['sha256'], files=len(sources),
+    row = queue[client.key]
+    sources = _pinned_sources(repo, commit, row, client)
+    return dict(package=client.package, sha256=row['sha256'], files=len(sources),
                 guide='docs/' + row['reader_delivery'], source_commit=row['source_commit'],
-                matches_tree=_followup_matches(repo, commit, sources), archives_checked=False)
+                matches_tree=_matches(repo, commit, sources), archives_checked=False)
+
+
+def followup_delivery(repo, commit, queue):
+    return pinned_delivery(repo, commit, queue, FOLLOWUP)
 
 
 def archive(repo, commit, files=FILES):
@@ -178,28 +199,31 @@ def publish(root, data, digest, package=PACKAGE):
     return target
 
 
-def run(root, source_commit=None, check=None, *, tool_followup=False):
+def run(root, source_commit=None, check=None, *, tool_followup=False, project_title=False):
+    if tool_followup and project_title:
+        raise ValueError('Choose one standalone client package')
+    client = PROJECT_TITLE if project_title else FOLLOWUP if tool_followup else None
     repo = Snapshot(root)
     commit = (repo.git('rev-parse', '--verify', 'HEAD').decode().strip()
               if source_commit is None else source_commit)
     source = commit
-    if tool_followup:
+    if client:
         require_commit(repo, commit)
-        row = repo.read(commit, GOALS)['execution_queue'].get('tool_followup_client_handoff')
+        row = repo.read(commit, GOALS)['execution_queue'].get(client.key)
         if row is None:
-            raise ValueError('No standalone tool follow-up package at this commit')
-        sources = _followup(repo, commit, row)
-        digest, package = row['sha256'], FOLLOWUP_PACKAGE
+            raise ValueError(f'No standalone {client.name} package at this commit')
+        sources = _pinned_sources(repo, commit, row, client)
+        digest, package = row['sha256'], client.package
         if check is None:
             # Prefer the pinned tree, including its Git archive attributes.
             # A depth-limited checkout can also reproduce the exact bytes
             # locally. The final archive digest remains mandatory either way.
             shallow = repo.git('rev-parse', '--is-shallow-repository').strip() == b'true'
-            if not shallow or not _followup_matches(repo, commit, sources):
+            if not shallow or not _matches(repo, commit, sources):
                 source = row['source_commit']
                 require_commit(repo, source)
-                if not _followup_matches(repo, source, sources):
-                    raise ValueError('Pinned tool follow-up sources differ from the receipt')
+                if not _matches(repo, source, sources):
+                    raise ValueError(f'Pinned {client.name} sources differ from the receipt')
     else:
         digest, sources = identities(repo, commit)
         package = PACKAGE
@@ -214,7 +238,7 @@ def run(root, source_commit=None, check=None, *, tool_followup=False):
             verify_archive(stream, digest, sources)
         path = check
     result = dict(commit=commit, archive=str(path), sha256=digest, files=len(sources))
-    if tool_followup:
+    if client:
         result['source_commit'] = row['source_commit']
     return result
 
@@ -222,14 +246,18 @@ def run(root, source_commit=None, check=None, *, tool_followup=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-commit', help='Exact Git commit ID (default: HEAD)')
-    parser.add_argument('--tool-followup', action='store_true',
-                        help='Use the separately qualified Responses tool follow-up client')
+    package = parser.add_mutually_exclusive_group()
+    package.add_argument('--tool-followup', action='store_true',
+                         help='Use the separately qualified Responses tool follow-up client')
+    package.add_argument('--project-title', action='store_true',
+                         help='Include the project title and citation checks with the Responses tool client')
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--build', action='store_true', help='Write under build/clients/<sha256>/')
     action.add_argument('--check', type=Path, metavar='ARCHIVE', help='Read only')
     args = parser.parse_args()
     try:
-        result = run(ROOT, args.source_commit, args.check, tool_followup=args.tool_followup)
+        result = run(ROOT, args.source_commit, args.check, tool_followup=args.tool_followup,
+                     project_title=args.project_title)
     except (KeyError, ValueError, TypeError, OSError, tarfile.TarError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

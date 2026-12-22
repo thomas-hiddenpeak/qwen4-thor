@@ -134,19 +134,27 @@ class ServeHandoffTest(unittest.TestCase):
             handoff.snapshot(self.root, self.commit(), check=True)
 
     def test_followup_identity_and_snapshot_drift_are_visible(self):
+        self.check_pinned_client(client_handoff.FOLLOWUP, 'tool_followup_client', '工具续答',
+                                 'tools/serve_responses/write_client.py')
+
+    def test_project_title_identity_and_snapshot_drift_are_visible(self):
+        self.check_pinned_client(client_handoff.PROJECT_TITLE, 'project_title_client', '项目标题与引用',
+                                 'tools/examples/js/response_project_title.mjs')
+
+    def check_pinned_client(self, client, key, label, changed):
         pinned = self.clients()
-        self.assertIsNone(handoff.snapshot(self.root, pinned, check=True)['tool_followup_client'])
+        self.assertIsNone(handoff.snapshot(self.root, pinned, check=True)[key])
         sources = {}
-        for name in client_handoff.FOLLOWUP_FILES:
+        for name in client.files:
             if name not in client_handoff.FILES:
                 self.write(name, name)
             sources[name] = hashlib.sha256((self.root / name).read_bytes()).hexdigest()
         pinned = self.commit()
-        folder = 'docs/evidence/standalone-followup/'
+        folder = f'docs/evidence/{key.replace("_", "-")}/'
         digest = '1' * 64
-        self.queue['tool_followup_client_handoff'] = dict(
+        self.queue[client.key] = dict(
             reader_delivery=folder[5:] + 'README.md', sha256=digest, source_commit=pinned,
-            package=client_handoff.FOLLOWUP_PACKAGE, state='source_and_standalone_verified')
+            package=client.package, state='source_and_standalone_verified')
         self.write(folder + 'README.md', 'read me')
         self.write(folder + 'readback.json', json.dumps(dict(files=sources, source_commit=pinned,
                                                             final_archive_sha256=digest)))
@@ -154,13 +162,14 @@ class ServeHandoffTest(unittest.TestCase):
                   for k in ('README.md', 'readback.json')}
         self.write(folder + 'change-validation.json', json.dumps(dict(inputs=sources, artifacts=hashes)))
         view = handoff.snapshot(self.root, self.commit(), check=True)
-        self.assertTrue(view['tool_followup_client']['matches_tree'])
-        self.assertFalse(view['tool_followup_client']['archives_checked'])
+        self.assertTrue(view[key]['matches_tree'])
+        self.assertFalse(view[key]['archives_checked'])
         self.assertIn(digest[:12], handoff.job_summary(view))
         self.assertNotIn(folder, handoff.job_summary(view))
-        self.write('tools/serve_responses/write_client.py', 'updated')
+        self.assertIn(label, handoff.client_summary(view))
+        self.write(changed, 'updated')
         view = handoff.snapshot(self.root, self.commit(), check=True)
-        self.assertFalse(view['tool_followup_client']['matches_tree'])
+        self.assertFalse(view[key]['matches_tree'])
         self.assertIn('构建需原提交', handoff.job_summary(view))
         self.write(folder + 'readback.json', '{}')
         with self.assertRaisesRegex(ValueError, 'proof'):
