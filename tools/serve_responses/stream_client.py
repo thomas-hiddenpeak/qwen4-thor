@@ -966,6 +966,7 @@ def _check_native_defaults(resource, defaults, rid):
 _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
                        'referenced_items', 'referencedItems', 'followup_prompt_items', 'followupPromptItems',
                        'prompt_version', 'promptVersion', 'parent_prompt_version', 'parentPromptVersion',
+                       'parent_mcp_approval_requests', 'parentMcpApprovalRequests',
                        'followup_prompt_version', 'followupPromptVersion',
                        'partial_append', 'partialAppend', 'confirmed_appends', 'confirmedAppends',
                        'confirmed_call_ids', 'confirmedCallIds',
@@ -4854,8 +4855,9 @@ def _receipt_field(item, key, default=...):
 class _McpApprovals:
     """Freeze current decisions and any locally available proposals before iteration."""
 
-    def __init__(self, inputs, proposals, rid):
+    def __init__(self, inputs, proposals, rid, registered=0):
         self.decisions = {}
+        self.bound = bool(registered)
         self.expected = {}
         self.history = {}
         self.item_targets = {}
@@ -4869,12 +4871,16 @@ class _McpApprovals:
         items = inputs if isinstance(inputs, (list, tuple)) else ()
         # RunMcpApprovals only consumes decisions following the last sealed
         # compaction. A later unresolved item reference cannot erase them.
-        for item in reversed(items):
+        for index in reversed(range(len(items))):
+            item = items[index]
             kind = _field(item, 'type')
             if kind == 'compaction' and _field(item, 'encrypted_content') is not None:
+                self.bound = True
                 break
             if kind != 'mcp_approval_response':
                 continue
+            if index < registered and proposals is None:
+                raise ResponseStreamProtocolError('Missing independent MCP approval request', rid)
             key = _field(item, 'approval_request_id')
             decision = _field(item, 'approve')
             if (not _short_text(key, 1024) or type(decision) is not bool
@@ -4947,15 +4953,17 @@ class _McpApprovals:
         if self.settled.setdefault(key, prior) != prior:
             self.settled[key] = None
 
-    def check_local(self, rid):
+    def check_local(self, rid, retained=()):
         # A cancelled response may have no execution to pass to match().
-        # Compare only fields known for decisions in this submission.
+        # A retained target may have a proposal and a terminal, but no
+        # visible decision. Checking it must not add to the live decisions.
         def require(ok):
             if not ok:
                 raise ResponseStreamProtocolError('Conflicting local MCP approval records', rid)
 
-        for key, decision in self.decisions.items():
-            require(self.history.get(key, decision) is decision)
+        for key in (*self.decisions, *retained):
+            decision = self.decisions.get(key, self.history.get(key))
+            require(key not in self.history or (decision is not None and self.history[key] is decision))
             targets = []
             if key in self.expected:
                 target, text = self.expected[key]
@@ -4965,7 +4973,7 @@ class _McpApprovals:
                 targets.append(self.proposals[key])
             if key in self.settled:
                 prior = self.settled[key]
-                require(prior is not None and (prior[6] is None or prior[6] is decision))
+                require(prior is not None and (decision is None or prior[6] is None or prior[6] is decision))
                 targets.append(prior[1:4])
             # A cut call can only attest an argument prefix. The longest
             # visible prefix must agree with every shorter one.
@@ -5037,7 +5045,7 @@ class _McpApprovals:
         if len(identity) != 3:
             return None
         key = identity[2]
-        if self.decisions and key not in self.decisions:
+        if (self.bound or self.decisions) and key not in self.decisions:
             raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
         if key in self.settled:
             prior = self.settled[key]
@@ -5597,7 +5605,8 @@ class _SearchHistory:
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
-    def __init__(self, request, response_id, mcp_approval_requests, tool_history, registered_outputs):
+    def __init__(self, request, response_id, mcp_approval_requests, tool_history, registered_outputs,
+                 registered=0):
         inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners, self.result_sources, self.local_targets = _historical_owners(inputs)
         tools = request.get('tools')
@@ -5658,7 +5667,13 @@ class _Catalog:
         self.mcp_choices = None
         self.prior_directories = {}
         self.mcp_requires_program = False
-        self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
+        own = request.get('input')
+        if (registered or mcp_approval_requests is not None) and isinstance(own, (list, tuple)):
+            # Use the exact suffix for this request. References must retain
+            # their slots, and no inherited decision can become current.
+            start = len(inputs) - len(own)
+            own = inputs[start:]
+        self.approvals = _McpApprovals(own, mcp_approval_requests, response_id, registered)
         self.approval_targets = None
         self.has_input = inputs is not None
         self.parallel = request.get('parallel_tool_calls') is not False
@@ -6233,7 +6248,9 @@ _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_out
 _REGISTERED_AUTOMATIC = (*_HOSTED_SEARCH, 'code_interpreter_call')
 _REGISTERED_ACTION_CALLS = (*_ACTION_TYPES, 'shell_call')
 _REGISTERED_ACTIONS = (*_REGISTERED_ACTION_CALLS, *(k + '_output' for k in _REGISTERED_ACTION_CALLS))
-_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC, *_REGISTERED_ACTIONS)
+_REGISTERED_MCP = (*_MCP_TYPES, 'mcp_approval_response')
+_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC, *_REGISTERED_ACTIONS,
+                       *_REGISTERED_MCP)
 _REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)
 
 
@@ -6293,6 +6310,74 @@ def _registered_action(row, rid, reference, pending, seen, aliases):
                 or not _computer_confirmed(view, _computer_checks(target['pending_safety_checks']))):
             raise invalid
     return view
+
+
+def _registered_mcp(rows, prior, request, rid, *, followup):
+    """Compare retained MCP records without promoting historical decisions."""
+    if not any(_field(t, 'type') in _REGISTERED_MCP for t in rows):
+        return rows
+    invalid = ResponseStreamProtocolError('Invalid registered MCP history', rid)
+    records = _McpApprovals([], None, rid)
+    targets = set()
+    for item in prior:
+        if _field(item, 'type') in _REGISTERED_MCP:
+            records.observe(item, rid)
+    # Only an authenticated compaction can make a decision historical.
+    # The service authenticates the envelope. We require its public identity.
+    body = request.get('input')
+    sealed = isinstance(body, (list, tuple)) and any(
+        _field(t, 'type') == 'compaction' and _compaction_id(t) for t in body)
+    result = list(rows)
+    for i in reversed(range(len(rows))):
+        row = rows[i]
+        kind = _field(row, 'type')
+        if kind == 'compaction':
+            sealed = True
+        if kind not in _REGISTERED_MCP:
+            continue
+        if not isinstance(row, dict) or not _stored_tool_json(row, local=True):
+            raise invalid
+        key = row.get('approval_request_id')
+        view = row
+        if kind == 'mcp_approval_response':
+            # The tool-only continuation verifies reviewed decisions against
+            # the actual submission. An extra live template decision is not
+            # one of those submitted outputs.
+            if followup and not sealed:
+                raise invalid
+            view = dict(row, id='shape_only' if row.get('id') is None else row['id'])
+            view.setdefault('request_id', key)
+            if not _short_text(key, 1024):
+                raise invalid
+        else:
+            _hosted_identity(row, kind, rid)
+            if kind == 'mcp_list_tools':
+                _mcp_directory(row, rid)
+            else:
+                status = row.get('status')
+                if status not in ('incomplete', 'in_progress'):
+                    _json_object(row.get('arguments'), rid, 'MCP arguments')
+                if kind == 'mcp_approval_request':
+                    key = row.get('id')
+                else:
+                    if key is not None and not _short_text(key, 1024):
+                        raise invalid
+                    if isinstance(row.get('error'), str):
+                        if not sealed or status != 'failed':
+                            raise invalid
+                        error = _receipt_json(row['error'], rid, 'MCP receipt', dict, wire=True)
+                        result[i] = view = dict(row, error=error)
+                    if status in ('in_progress', 'incomplete', 'calling') or (
+                            status in ('completed', 'failed') and
+                            (view.get('output') is not None or view.get('error') is not None)):
+                        _mcp_receipt(view, rid)
+        if not _application_id(view.get('id')) or not _response_reference(view):
+            raise invalid
+        if key is not None:
+            targets.add(key)
+        records.observe(view, rid)
+    records.check_local(rid, targets)
+    return result
 
 
 def _registered_history(row, rid):
@@ -6379,6 +6464,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         prior = []
     if not isinstance(prior, (tuple, list)):
         raise invalid
+    rows = _registered_mcp(rows, prior, request, rid, followup=materialize)
     seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
     ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
     # ResponsesInput keeps one batch across the history boundary. Template
@@ -6394,6 +6480,12 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             key = aliases.get(_field(row, 'id'))
         active = bool(waiting or searches)
         call = kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
+        terminal = kind == 'mcp_call' and _field(row, 'status') in ('completed', 'failed')
+        if terminal:
+            identity = _field(row, 'id')
+            if not _application_id(identity) or identity in seen:
+                raise invalid
+            seen.add(identity)
         if active and not inherited:
             if kind in ('message', None):
                 parts = row.get('content')
@@ -6403,6 +6495,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                           and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
                           and isinstance(parts, list) and parts
                           and all(_field(p, 'type') == 'output_text' for p in parts)):
+                    raise invalid
+            elif kind in _REGISTERED_MCP:
+                if steering and kind != 'mcp_approval_response' or terminal and returning:
                     raise invalid
             elif kind in _REGISTERED_AUTOMATIC:
                 if steering:
@@ -6415,7 +6510,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call')
                            or call and returning):
             returning = automatic = steering = False
-        if kind in _REGISTERED_AUTOMATIC:
+        if kind == 'mcp_approval_response' and active:
+            steering = True
+        elif kind in _REGISTERED_AUTOMATIC or terminal:
             automatic = True
         elif kind == 'tool_search_call' and (_field(row, 'status') or 'completed') == 'completed':
             searches += 1
@@ -6453,7 +6550,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     for source, row in zip(sources, rows):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
-        if kind in _REGISTERED_HISTORY and kind not in _REGISTERED_ACTIONS:
+        if kind in _REGISTERED_HISTORY and kind not in (*_REGISTERED_ACTIONS, *_REGISTERED_MCP):
             row = _registered_history(row, rid)
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
@@ -6621,7 +6718,9 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     # Make the empty input local to the catalog. The original request and
     # its checkpoint signature must distinguish omission from an empty list.
     source = dict(request, input=[]) if 'input' not in request and _fresh_input(request) else request
-    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, outputs)
+    registered = settings.get('input')
+    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, outputs,
+                       len(registered) if isinstance(registered, list) else 0)
     plain = plain and not catalog.approvals.decisions
     permits, named, required = _call_selection(catalog, choice)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,

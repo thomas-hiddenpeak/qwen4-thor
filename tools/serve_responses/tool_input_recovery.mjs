@@ -348,7 +348,8 @@ export async function recoverToolFollowup(client, parent, results, submitted, op
 
 async function followup(client, parent, results, submitted, options, {recovery,resume,bindingsOnly=false}={}) {
   const {request:posted,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
-    confirmedAppends,parentPromptVersion,followupPromptVersion,followupPromptItems,beta=false,multiAgent=false,
+    confirmedAppends,parentPromptVersion,parentMcpApprovalRequests,followupPromptVersion,followupPromptItems,
+    beta=false,multiAgent=false,
     limit=100,maxPages=41,...extra} = structuredClone(options);
   let request = posted;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
@@ -388,7 +389,8 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     if (!Array.isArray(supplied)) invalid();
     // The original reader resolves declarations from the version. Only
     // the later, unregistered comparison copy needs the explicit prefix.
-    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
+    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion,
+      mcpApprovalRequests:parentMcpApprovalRequests});
     if (parent.prompt?.version !== parentPromptVersion.version) invalid();
     // [] replaces all defaults. The catalog applies additions at their slots.
     if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,false,true);
@@ -397,7 +399,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     delete request.prompt;
     delete parent.prompt;
   }
-  const original = {request,responseId,toolHistory};
+  const original = {request,responseId,toolHistory,mcpApprovalRequests:parentMcpApprovalRequests};
   bindParentTargets(request,toolHistory,before.items,invalid);
   const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
   const {confirmedCallIds,entries} = confirmedInputs(confirmedAppends,parent,original,before,fixed,invalid);

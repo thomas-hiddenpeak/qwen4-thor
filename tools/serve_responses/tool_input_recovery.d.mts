@@ -29,6 +29,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
    * search, code interpreter and settled client action pairs in order.
    * Neither selection is sent on the wire. Historical actions are never reissued. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
+  /** Independently retained proposals for live decisions in the parent turn only. */
+  parentMcpApprovalRequests?: NonNullable<ResponseReadOptions['mcpApprovalRequests']>;
   followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently saved originals for references and ID-bearing function results with
    * omitted or null call_id, and saved local shell results with an omitted call_id.

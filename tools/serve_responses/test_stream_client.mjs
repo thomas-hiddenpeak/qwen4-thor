@@ -9273,6 +9273,71 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered MCP requires current approval across history', () => {
+  const fixture = approvalFixture(), {proposal,call} = fixture;
+  const decision = {...fixture.decision,id:'decision',request_id:'a'};
+  const seal = {type:'compaction',id:'c',encrypted_content:'q4tc1:c:q4t1:opaque'};
+  const prompt = {id:'pmpt_project',version:'1'};
+  const request = {...fixture.request,input:'read',prompt,previous_response_id:'prev'};
+  const response = {...fixture.response,prompt,previous_response_id:'prev'};
+  for (const ref of [false,true]) for (const live of [false,true]) {
+    let input = live ? [proposal,seal,decision] : [proposal,decision,seal];
+    const options = {request};
+    if (ref) {
+      options.toolHistory = {referenced_items:input};
+      input = input.map(r => ({type:'item_reference',id:r.id}));
+    }
+    options.promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{input}}};
+    assert.throws(() => readResponseResource(response,options),ResponseStreamProtocolError);
+    if (!live) {
+      assert.deepEqual(readResponseResource({...response,output:[]},options).output,[]);
+      assert.throws(() => readResponseResource(response,{...options,mcpApprovalRequests:[proposal]}),
+        ResponseStreamProtocolError);
+      continue;
+    }
+    options.mcpApprovalRequests = [proposal];
+    assert.equal(readResponseResource(response,options),response);
+    for (const output of [[],[{...call,arguments:'{}'}]])
+      assert.throws(() => readResponseResource({...response,output},options),ResponseStreamProtocolError);
+  }
+});
+
+test('registered MCP binds cursor and call IDs before IO', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const proposal = {type:'mcp_approval_request',id:'ask',name:'read',server_label:'project',arguments:'{}'};
+  const call = {...proposal,type:'mcp_call',id:'op',status:'completed',output:'old title'};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[call]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'registered-mcp',key:Buffer.alloc(32,51)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('old title'));
+  let sent = 0;
+  const client = {responses:{retrieve:() => ++sent,cancel:() => ++sent}};
+  settings.input = [{...call,output:'new title'}];
+  const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+  await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion}),/changed/);
+  assert.equal(restored.checkpoint(auth),token);
+  const fn = {type:'function_call',arguments:'{}',name:'read',call_id:'op'};
+  const result = {type:'function_call_output',call_id:'op',output:'old'};
+  const decision = {type:'mcp_approval_response',approval_request_id:'ask',approve:true};
+  for (const input of [[call,fn,result],[fn,result,call],[proposal,decision],
+    [{...call,status:'incomplete'}],[{...call,arguments:'[]'}]]) {
+    settings.input = input;
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion}),
+      ResponseStreamProtocolError);
+  }
+  settings.input = [fn,result];
+  for (const old of [call,{...call,status:'failed',output:null,error:{type:'http_error',code:500,message:'error'}}]) {
+    const toolHistory = {inherited:{previous_response_id:'resp_old',items:[old]}};
+    await assert.rejects(cancelBackgroundResponse(client,{...request,previous_response_id:'resp_old'},
+      {toolHistory,responseId:reply.id,promptVersion}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered actions only publish current calls', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
