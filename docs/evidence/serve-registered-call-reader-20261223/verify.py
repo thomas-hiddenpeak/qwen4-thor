@@ -1,0 +1,69 @@
+"""Check the independent eight-file reader, including the registered tool cursor."""
+import io
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.ci import client_handoff as clients
+
+
+def verify():
+    proof = json.loads((HERE/'readback.json').read_bytes())
+    old = json.loads((HERE.parent/'serve-chat-page-snapshot-20261223'/'readback.json').read_bytes())
+    assert proof['previous_archive_sha256'] == old['final_archive_sha256']
+    assert proof['final_archive_sha256'] == '7d6a11605612eb3a5a86d73e700baa82dd7d9db49cfe638abc963afb23cd1988'
+    assert set(proof['files']) == set(old['files']) == set(clients.FILES)
+    changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
+    assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
+    print('eight files, three updated Responses reader files')
+    return proof
+
+
+def replay(path):
+    proof = verify()
+    data = path.read_bytes()
+    clients.verify_archive(io.BytesIO(data), proof['final_archive_sha256'], proof['files'])
+    with tempfile.TemporaryDirectory(dir=path.resolve().parent) as tmp:
+        root = Path(tmp)
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            for name, digest in proof['files'].items():
+                part = root/name
+                part.parent.mkdir(parents=True, exist_ok=True)
+                part.write_bytes(archive.extractfile(name).read())
+                assert sha256(part.read_bytes()).hexdigest() == digest
+        for name in ('tools/serve_responses/test_stream_client.py',
+                     'tools/serve_responses/test_stream_client.mjs',
+                     'docs/evidence/serve-prompts-business-20261110/background-replay.wire'):
+            (root/name).parent.mkdir(parents=True, exist_ok=True)
+            (root/name).write_bytes((ROOT/name).read_bytes())
+        module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
+        tests = ['registered_catalog_pins_new_calls_before_resume',
+                 'prompt_version_inherits_score_count_and_binds_tool_delivery',
+                 'prompt_probability_checkpoint_keeps_profile_private_and_bound']
+        subprocess.run([sys.executable, '-IB', '-c',
+                        'import sys,unittest;sys.path.insert(0,".");unittest.main(module=None)',
+                        *(module+case for case in tests)], cwd=root, timeout=60, check=True)
+        pattern = '^(changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
+        results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
+                                           'tools/serve_responses/test_stream_client.mjs'],
+                                          cwd=root, timeout=60, text=True)
+        assert '# pass 3' in results.splitlines()
+        print('three Python and three Node checks passed in the isolated reader')
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Enable assertions')
+    if len(sys.argv) == 1:
+        verify()
+    elif len(sys.argv) == 2:
+        replay(Path(sys.argv[1]))
+    else:
+        raise SystemExit('Optionally pass an archive under the project lease')

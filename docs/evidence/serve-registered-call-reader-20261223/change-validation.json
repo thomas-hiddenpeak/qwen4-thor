@@ -1,0 +1,31 @@
+{
+  "level": 1,
+  "scope": "Check retained tool declarations, empty definitions and checkpoint changes on an isolated eight-file Responses reader.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-chat-page-snapshot-20261223/readback.json": "780693c465adb4d5f7111910f7865d04b0173e9d3913ee34090dee377adf3c04",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "tools/ci/client_handoff.py": "f735c6dcd7c62dbd9ee9be5be82687c0914778e9a62987bf1de9785d0c31438c",
+    "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
+    "tools/ci/serve_handoff.py": "d46b256d55df277c0c731ae739b8261b920deef58510525ed1d0afd6aea89702",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "d09b847587c57739aca14aee1daf8f41132c0667924e93fec49104a2350ea0f8",
+    "tools/serve_responses/stream_client.mjs": "c51be5497205e8727e9583aede4876407eb4027d0f9dd1054312776f18a551bb",
+    "tools/serve_responses/stream_client.py": "deb9f6cf16c19151b94996af0bb1134e59978fbf02b5f0212e537ebd6b398033",
+    "tools/serve_responses/test_stream_client.mjs": "f654e511f222c7ee138688e3d721639d298c67d8811ceb01b5921a855e6d304f",
+    "tools/serve_responses/test_stream_client.py": "5ded98e130e1d7f283fb94611db0c3f1748f4fbe58fb993bc999ca4923e0a7d4",
+    "tools/serve_responses/test_tool_input_recovery.mjs": "2de01541ec1b991537750db5289fd5bbbcb3fc83b2e06fb768e51bdcd938fa8b",
+    "tools/serve_responses/test_tool_input_recovery.py": "056c2e53a71015397eb91abfae6f5d50b6dbe11652b333d8181e190e49935daf",
+    "tools/serve_responses/tool_input_recovery.mjs": "2593e23ebf7d4721fb77074cb392f7b63517b1e643387c0793c4b7bb76367d8c",
+    "tools/serve_responses/tool_input_recovery.py": "d1f591387c17a15b47d6fc033bea0fb84fd815ab1f0bcb605461a71f5b009d42"
+  },
+  "artifacts": {
+    "docs/evidence/serve-registered-call-reader-20261223/README.md": "0d4759aa54bca8d712b05d0a562626748799c1135362871377fb6de1cfb0a9d2",
+    "docs/evidence/serve-registered-call-reader-20261223/readback.json": "697f123506d2687137399a71e22f6d3693e639a36ef178d9bba01757cffeb7c1",
+    "docs/evidence/serve-registered-call-reader-20261223/verify.py": "579f244601542b429da648e0191c97558a177ab83726f25fb42568516f6498c1"
+  },
+  "verify": "docs/evidence/serve-registered-call-reader-20261223/verify.py"
+}

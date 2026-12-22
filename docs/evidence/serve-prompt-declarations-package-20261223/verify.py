@@ -19,18 +19,19 @@ from tools.ci import client_handoff as clients
 def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
-    assert current['final_archive_sha256'] == 'e6b912c27b3d9c5f2f3134af23d87d4994fa535774408fcf0a09b07c84a0108b'
-    assert current['source_commit'] == '8ff90082fa99723d65c2e76b1ff6f48ef976c187'
+    assert current['final_archive_sha256'] == '3133baef76da06490e41c41eb8124a737e7e3ca97b5b7237fae79460d417406a'
+    assert current['source_commit'] == '5c7f7006d2d77a5af6dd7e44e91f6c01860e320b'
     previous = read(HERE.parent / 'serve-followup-prompt-package-20261223')
-    chat = read(HERE.parent / 'serve-chat-page-snapshot-20261223')
+    chat = read(HERE.parent / 'serve-registered-call-reader-20261223')
     assert current['previous_archive_sha256'] == previous['final_archive_sha256']
     assert set(current['files']) == set(previous['files']) == set(clients.FOLLOWUP_FILES)
     changed = sorted(f for f, h in current['files'].items() if previous['files'][f] != h)
     assert changed == current['changed'] == sorted(
-        'tools/serve_responses/tool_input_recovery.' + ext for ext in ('py', 'mjs'))
+        ['tools/serve_responses/tool_input_recovery.' + ext for ext in ('py', 'mjs')] +
+        ['tools/serve_responses/stream_client.' + ext for ext in ('py', 'mjs', 'd.mts')])
     for name in set(current['files']) & set(chat['files']):
         assert current['files'][name] == chat['files'][name]
-    print('10 files, two updated modules, shared readers unchanged')
+    print('10 files, five updated files, shared readers match')
     return current
 
 
@@ -54,6 +55,8 @@ def replay(proof, archive, sdk, tsc):
                         '--module', 'NodeNext', '--target', 'ES2022', '--noEmit', check],
                        cwd=root, check=True, timeout=60)
         assert suite['collect'](root, json.loads(Path(sdk).read_bytes()), samples) == expected
+        cases, results = suite['dispatch_results']()
+        assert suite['collect_dispatch'](root, json.loads(Path(sdk).read_bytes()), cases) == results
     print('Isolated clients matched all operations and TypeScript checks')
 
 
