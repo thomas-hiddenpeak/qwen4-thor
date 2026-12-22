@@ -9215,6 +9215,13 @@ test('only paired completed template searches supply a client tool', () => {
   const definition = {variables:{},request:{input:[call,found]}};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition};
   assert.deepEqual(responseClientCalls(saved,{request,promptVersion}),reply.output);
+  const search = {type:'tool_search'};
+  for (const tools of [[search,search],[{...search,execution:null}],[{...search,headers:{}}],
+    [{...search,description:false}],[{...search,parameters:[]}]]) {
+    definition.request.tools = tools;
+    assert.throws(() => responseClientCalls({...saved,tools},{request,promptVersion}),ResponseStreamProtocolError);
+  }
+  delete definition.request.tools;
   for (const items of [[found],[call],[call,{...found,status:'incomplete'}],
     [call,{...found,status:'in_progress'},{...found,tools:[]}],
     [call,{...found,status:'incomplete'},found],[call,{...found,call_id:'other'}],

@@ -4947,6 +4947,24 @@ function promptCatalog(version, id) {
   if (version == null) return null;
   const settings = version.definition?.request;
   if (!object(settings)) throw new ResponseStreamProtocolError('Invalid registered prompt catalog', id);
+  // Check the registered definition itself. Even an identical echo cannot
+  // make a duplicate or malformed search configuration valid.
+  const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
+  if (!Array.isArray(tools) || tools.length > 128) {
+    throw new ResponseStreamProtocolError('Invalid registered tools', id);
+  }
+  let search = false;
+  for (const tool of tools) {
+    if (tool?.type !== 'tool_search') continue;
+    if (search || !storedToolJson(tool) ||
+        Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
+        (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
+        (tool.description != null && typeof tool.description !== 'string') ||
+        (tool.parameters != null && !object(tool.parameters))) {
+      throw new ResponseStreamProtocolError('Invalid registered search configuration', id);
+    }
+    search = true;
+  }
   const rows = typeof settings.input === 'string' ? [] : (settings.input ?? []);
   if (!Array.isArray(rows) || rows.length > 512) {
     throw new ResponseStreamProtocolError('Invalid registered prompt input', id);
@@ -4967,9 +4985,6 @@ function promptCatalog(version, id) {
   }
   checkPromptSearches(prefix,id);
   // Partial score-only records cannot prove the absence of tools.
-  if (Object.hasOwn(settings,'tools') && !Array.isArray(settings.tools)) {
-    throw new ResponseStreamProtocolError('Invalid registered tools', id);
-  }
   const fields = ['tools','tool_choice','parallel_tool_calls','max_tool_calls','prompt_cache_options'];
   const defaults = Object.fromEntries(fields.filter(k => Object.hasOwn(settings,k)).map(k => [k,settings[k]]));
   if (object(version.definition.variables)) defaults.tools ??= [];

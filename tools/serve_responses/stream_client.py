@@ -5901,6 +5901,22 @@ def _prompt_catalog(version, rid):
     settings = _field(_field(version, 'definition'), 'request')
     if not isinstance(settings, Mapping):
         raise ResponseStreamProtocolError('Invalid registered prompt catalog', rid)
+    # Registration checks the original configuration even if the request
+    # overrides it. A matching response echo cannot repair a damaged record.
+    tools = settings.get('tools', [])
+    if not isinstance(tools, list) or len(tools) > 128:
+        raise ResponseStreamProtocolError('Invalid registered tools', rid)
+    search = False
+    for tool in tools:
+        if _field(tool, 'type') != 'tool_search':
+            continue
+        if (search or not isinstance(tool, dict) or not _stored_tool_json(tool)
+                or tool.keys() - {'type', 'execution', 'description', 'parameters'}
+                or tool.get('execution', 'server') not in ('server', 'client')
+                or (tool.get('description') is not None and not isinstance(tool['description'], str))
+                or (tool.get('parameters') is not None and not isinstance(tool['parameters'], dict))):
+            raise ResponseStreamProtocolError('Invalid registered search configuration', rid)
+        search = True
     rows = settings.get('input')
     if rows is None or isinstance(rows, str):
         rows = []
@@ -5920,8 +5936,6 @@ def _prompt_catalog(version, rid):
     _check_prompt_searches(prefix, rid)
     # A complete q4t definition always contains the variable type table.
     # A historical probability-only record cannot prove an empty catalog.
-    if 'tools' in settings and not isinstance(settings['tools'], list):
-        raise ResponseStreamProtocolError('Invalid registered tools', rid)
     fields = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls', 'prompt_cache_options')
     defaults = {k: settings[k] for k in fields if k in settings}
     if isinstance(_field(version['definition'], 'variables'), Mapping):

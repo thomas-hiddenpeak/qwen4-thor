@@ -30,3 +30,10 @@
 用 `python3 -IB docs/evidence/serve-prompt-search-20261223/verify.py` 复核三批记录。
 在项目独占租约内追加前组使用的 SDK 路径表可复跑当前版本。旧对照取以上主线客户端，
 分别传给前组 `collect_dispatch` 本组校验器里的两份初始样本。
+
+## 单轮读取时的搜索配置
+
+[独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1375#pullrequestreview-6465719085)指出，本地登记和回显同时损坏会绕过单轮配置检查。
+在 `859dcdc4d795b122ac237fe904f1d80f1f7ef52e` 上给已有单轮正例加入五组错误配置。
+Python 误收重复搜索、显式空执行方式、多余字段、非文本描述和数组参数。Node 在首项重复搜索未拒绝即停。
+修复后两端在原始登记上核对这五组，全部按预期拒绝。保留十文件包检查及正常的默认执行方式。

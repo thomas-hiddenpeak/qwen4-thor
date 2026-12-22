@@ -2346,6 +2346,13 @@ class PromptBindingTests(unittest.TestCase):
         version = dict(saved['prompt'], object='prompt.version', definition=definition)
         self.assertEqual(response_client_calls(saved, request=request, prompt_version=version),
                          reply['output'])
+        search = dict(type='tool_search')
+        for tools in ([search, search], [dict(search, execution=None)], [dict(search, headers={})],
+                      [dict(search, description=False)], [dict(search, parameters=[])]):
+            with self.subTest(tools=tools), self.assertRaises(ResponseStreamProtocolError):
+                definition['request']['tools'] = tools
+                response_client_calls(dict(saved, tools=tools), request=request, prompt_version=version)
+        del definition['request']['tools']
         for items in ([found], [call], [call, dict(found, status='incomplete')],
                       [call, dict(found, status='in_progress'), dict(found, tools=[])],
                       [call, dict(found, status='incomplete'), found],
