@@ -5223,6 +5223,50 @@ def _program_dispatches(history, catalog, inputs, rid):
     return {k: v for k, v in bound.items() if k not in catalog.ended_programs}, seen
 
 
+class _SearchHistory:
+    """Match client IDs and consume server results in order. Never execute searches."""
+
+    def __init__(self, rid, closed):
+        self.rid, self.closed = rid, closed
+        self.clients, self.seen, self.returned = set(), set(), set()
+        self.servers = 0
+
+    def observe(self, item):
+        """Only a completed result adds its declarations to the active catalog."""
+        mode = _field(item, 'execution')
+        server = mode == 'server'
+        call = _field(item, 'call_id')
+        status = _field(item, 'status') or 'completed'
+        if (mode not in (None, 'client', 'server') or (server and call is not None)
+                or (not server and (not _short_text(call, 256) or call in self.returned))):
+            raise ResponseStreamProtocolError('Invalid search history identity', self.rid)
+        if _field(item, 'type') == 'tool_search_call':
+            if not server:
+                if call in self.seen:
+                    raise ResponseStreamProtocolError('Duplicate client search call', self.rid)
+                self.seen.add(call)
+            if status == 'completed':
+                if server:
+                    self.servers += 1
+                else:
+                    self.clients.add(call)
+            return False
+        if self.closed and ((server and not self.servers) or (not server and call not in self.clients)):
+            raise ResponseStreamProtocolError('Orphan search result', self.rid)
+        if status == 'in_progress':
+            return False
+        if server:
+            self.servers = max(0, self.servers - 1)
+        else:
+            self.clients.discard(call)
+            self.returned.add(call)
+        return status == 'completed'
+
+    def finish(self):
+        if self.closed and (self.clients or self.servers):
+            raise ResponseStreamProtocolError('Missing search history result', self.rid)
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
@@ -5640,10 +5684,9 @@ class _Catalog:
         self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
     def _history(self, items, rid, submitted):
-        clients, seen, returned = set(), set(), set()
+        searches = _SearchHistory(rid, self.closed)
         direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
         reserved = []
-        servers = 0
         for index, item in enumerate(items):
             kind = _field(item, 'type')
             self.approvals.observe(item, rid)
@@ -5700,36 +5743,8 @@ class _Catalog:
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):
                 continue
-            if kind != 'additional_tools':
-                mode = _field(item, 'execution')
-                server = mode == 'server'
-                call = _field(item, 'call_id')
-                status = _field(item, 'status') or 'completed'
-                if (mode not in (None, 'client', 'server') or (server and call is not None)
-                        or (not server and (not _short_text(call, 256) or call in returned))):
-                    raise ResponseStreamProtocolError('Invalid search history identity', rid)
-                if kind == 'tool_search_call':
-                    if not server:
-                        if call in seen:
-                            raise ResponseStreamProtocolError('Duplicate client search call', rid)
-                        seen.add(call)
-                    if status == 'completed':
-                        if server:
-                            servers += 1
-                        else:
-                            clients.add(call)
-                    continue
-                if self.closed and ((server and not servers) or (not server and call not in clients)):
-                    raise ResponseStreamProtocolError('Orphan search result', rid)
-                if status == 'in_progress':
-                    continue
-                if server:
-                    servers = max(0, servers - 1)
-                else:
-                    clients.discard(call)
-                    returned.add(call)
-                if status != 'completed':
-                    continue
+            if kind != 'additional_tools' and not searches.observe(item):
+                continue
             tools = _field(item, 'tools')
             schemas = {}
             self._activate(_tool_rows(tools, rid, schemas=schemas), schemas)
@@ -5741,8 +5756,7 @@ class _Catalog:
             prior = self.known_results.get(selector)
             if not (kind == 'local_shell_call' and prior and prior.get('legacy')):
                 self.known_results[selector] = None
-        if self.closed and (clients or servers):
-            raise ResponseStreamProtocolError('Missing search history result', rid)
+        searches.finish()
 
     def search(self, row, rid, *, allow_start=False, native=False):
         kind, _, execution, _, status, payload = row
@@ -5857,6 +5871,29 @@ class _Catalog:
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
+def _check_prompt_searches(prefix, rid):
+    """A reusable definition must pair its own searches before expansion."""
+    searches = _SearchHistory(rid, True)
+    for row in prefix:
+        kind = row['type']
+        if kind not in _SEARCH_TYPES:
+            continue
+        # Stored rows have generated IDs and defaults. Only status and the
+        # IDs are nullable on input. An omitted execution means client.
+        view = dict(row)
+        if view.get('id') is None:
+            view['id'] = 'shape_only'
+        if view.get('status') is None:
+            view['status'] = 'completed'
+        view.setdefault('execution', 'client')
+        view.setdefault('call_id', None)
+        if ('created_by' in view or not _application_id(view['id']) or not _stored_tool_json(row)
+                or not _write_projection(view, ()) or not _write_reference(view, ())):
+            raise ResponseStreamProtocolError('Invalid registered tool search history', rid)
+        searches.observe(view)
+    searches.finish()
+
+
 def _prompt_catalog(version, rid):
     """Only independently retained declarations. Never read response.tools."""
     if version is None:
@@ -5871,13 +5908,16 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _field(row, 'type') == 'additional_tools':
+        if _field(row, 'type') in _SEARCH_TYPES:
+            prefix.append(row)
+        elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
                 raise ResponseStreamProtocolError('Invalid registered declaration', rid)
             prefix.append(row)
         elif _field(row, 'type') != 'message' and not (_field(row, 'type') is None and _field(row, 'role')):
             # A reference or another opaque source can also change this catalog.
             return None
+    _check_prompt_searches(prefix, rid)
     # A complete q4t definition always contains the variable type table.
     # A historical probability-only record cannot prove an empty catalog.
     if 'tools' in settings and not isinstance(settings['tools'], list):

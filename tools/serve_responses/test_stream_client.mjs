@@ -9206,6 +9206,41 @@ test('native defaults reject first terminal before binding ID', async () => {
   assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal],[null,null,false]);
 });
 
+test('only paired completed template searches supply a client tool', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const saved = {...reply,tool_choice:'auto',tools:[]};
+  const call = {type:'tool_search_call',call_id:'query',arguments:{query:'project'}};
+  const found = {type:'tool_search_output',call_id:'query',tools:reply.tools};
+  const definition = {variables:{},request:{input:[call,found]}};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition};
+  assert.deepEqual(responseClientCalls(saved,{request,promptVersion}),reply.output);
+  for (const items of [[found],[call],[call,{...found,status:'incomplete'}],
+    [call,{...found,status:'in_progress'},{...found,tools:[]}],
+    [call,{...found,status:'incomplete'},found],[call,{...found,call_id:'other'}],
+    [call,{...found,execution:null}]]) {
+    definition.request.input = items;
+    assert.throws(() => responseClientCalls(saved,{request,promptVersion}),ResponseStreamProtocolError);
+  }
+});
+
+test('changed registered search query stops before resume', async () => {
+  const frames = promptFrames(), saved = frames.at(-1).response;
+  const request = {prompt:{id:saved.prompt.id},stream:true,background:true};
+  const query = {type:'tool_search_call',execution:'server',arguments:{paths:['project']}};
+  const found = {type:'tool_search_output',execution:'server',tools:[]};
+  const settings = {input:[query,found],tools:saved.tools};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}),/before a terminal/);
+  const changed = structuredClone(promptVersion);
+  changed.definition.request.input[0].arguments.paths[0] = 'different';
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+  await assert.rejects(resumeStoredResponse(client,request,{cursor,promptVersion:changed}),/changed/);
+  assert.equal(cursor.sequence_number,2);
+  assert.equal(await readResponseTerminal(frames.slice(3),{cursor,request,promptVersion}),saved);
+});
+
 test('changed registered declarations stop a saved read before transport', async () => {
   const frames = promptFrames(), saved = frames.at(-1).response;
   const request = {prompt:{id:saved.prompt.id},stream:true,background:true};

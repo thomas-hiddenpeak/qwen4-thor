@@ -92,11 +92,19 @@ def _reader(client):
     return scoped
 
 
-def _registered_tools(tools, invalid, *, nested=False):
+def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
     """Only independently retained client declarations, never a response echo."""
     if not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     for tool in tools:
+        if allow_search and isinstance(tool, dict) and tool.get('type') == 'tool_search':
+            if (tool.keys() - {'type', 'execution', 'description', 'parameters'}
+                    or tool.get('execution', 'server') not in ('server', 'client')
+                    or (tool.get('description') is not None and not isinstance(tool['description'], str))
+                    or (tool.get('parameters') is not None and not isinstance(tool['parameters'], dict))):
+                raise invalid
+            allow_search = False
+            continue
         if (not isinstance(tool, dict) or not responses._short_text(tool.get('name'), 256)
                 or any(key in tool for key in ('authorization', 'headers'))):
             raise invalid
@@ -196,6 +204,11 @@ def _prompt_prefix(request, version, invalid):
         raise invalid
     result = []
     for row in items:
+        if isinstance(row, dict) and row.get('type') in responses._SEARCH_TYPES:
+            if row['type'] == 'tool_search_output':
+                _registered_tools(row.get('tools'), invalid)
+            result.append(row)
+            continue
         if isinstance(row, dict) and row.get('type') == 'additional_tools':
             if (row.get('role') != 'developer' or row.keys() - {'type', 'id', 'role', 'tools'}):
                 raise invalid
@@ -264,7 +277,7 @@ class _Followup:
         self.prompt_version = deepcopy(followup_prompt_version)
         self.template, followup_defaults = _prompt_prefix(self.body, self.prompt_version, self.error)
         if 'tools' in followup_defaults and 'tools' not in self.body:
-            _registered_tools(followup_defaults['tools'], self.error)
+            _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
         self.count = len(before['items']) + len(self.template) + len(self.body['input'])
         if self.count > min(4096, limit * max_pages):
             raise self.error
@@ -303,7 +316,7 @@ class _Followup:
             # An explicit tools list replaces the entire default, even [].
             # Additional declarations are activated by the catalog in order.
             if 'tools' in defaults and 'tools' not in original:
-                _registered_tools(defaults['tools'], self.error)
+                _registered_tools(defaults['tools'], self.error, allow_search=True)
             # Only the private comparison pair has its prompt expanded. No
             # new tool permission may come from a response or a template.
             original = {**defaults, **original}
