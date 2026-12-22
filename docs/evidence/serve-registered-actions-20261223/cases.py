@@ -104,4 +104,73 @@ def cases(*, extended=True):
                 s['calls'] = 1+s['budget']
                 s['outcome'] = 'ok' if change in ('parent','follow','reference') else 'invalid'
                 scenarios[mode+'/'+family+'/'+change] = s
+    if extended:
+        scenarios.update(legacy_results(scenarios))
+    return scenarios
+
+
+def legacy_results(prior):
+    # A saved result ID can differ from both the original item and its call.
+    scenarios = {}
+    for mode in ('get','key','ok'):
+        for change in ('prior-original','saved-original','missing-original','wrong-target','altered-original',
+                       'altered-page','wrong-kind'):
+            if mode == 'ok' and change not in ('prior-original','saved-original','altered-page'):
+                continue
+            parent = change=='prior-original'
+            s = deepcopy(prior[mode+'/local/'+('parent' if parent else 'follow')])
+            target = s['pv' if parent else 'fv']['definition']['request']['input']
+            result = target[2 if parent else 1]
+            assert result['type']=='local_shell_call_output' and 'call_id' not in result
+            key = result['id']
+            result['id'] = 'item_local_original'
+            data = [t for page in s['pages'] for t in page['data']]
+            index = 2 if parent else len(s['before']['items'])+1
+            saved = data[index]
+            assert saved['id'] == saved['call_id'] == key
+            saved['id'] = result['id']
+            for page in s['pages']:
+                page.update(first_id=page['data'][0]['id'],last_id=page['data'][-1]['id'])
+            original = deepcopy(saved)
+            if parent:
+                s['before']['items'][index] = deepcopy(saved)
+                s['source']['history'] = s['source']['history'] or {}
+                s['source']['history'].setdefault('referenced_items',[]).append(original)
+            elif change != 'missing-original':
+                s['promptItems'] = [original]
+            if change=='wrong-target':
+                original['call_id'] = 'other'
+            elif change=='altered-original':
+                original['output'] = 'altered'
+            elif change=='wrong-kind':
+                original['type'] = 'function_call_output'
+                original['status'] = 'completed'
+            elif change=='altered-page':
+                saved['call_id'] = 'other'
+            if change not in ('prior-original','saved-original'):
+                s['outcome'] = 'invalid'
+            scenarios[mode+'/local/'+change] = s
+    for mode in ('get','key','ok'):
+        for change in ('skills','bad-skill','nested-author','skills-page'):
+            if mode == 'ok' and change not in ('skills','skills-page'):
+                continue
+            s = deepcopy(prior[mode+'/shell/follow'])
+            target = s['fv']['definition']['request']['input']
+            data = [t for page in s['pages'] for t in page['data']]
+            index = len(s['before']['items'])
+            if change == 'nested-author':
+                target[1]['output'][0]['created_by'] = 'input'
+                data[index+1]['output'][0]['created_by'] = 'input'
+            else:
+                skill = dict(description='read',name='r',path='/r')
+                target[0]['environment']['skills'] = [deepcopy(skill)]
+                data[index]['environment']['skills'] = [deepcopy(skill)]
+                if change == 'bad-skill':
+                    del target[0]['environment']['skills'][0]['name']
+                if change=='skills-page':
+                    data[index]['environment']['skills'][0]['path'] = '/different'
+                    s['failure_at'] = 2+index//s['limit']
+            if change!='skills':
+                s['outcome'] = 'invalid'
+            scenarios[mode+'/shell/'+change] = s
     return scenarios

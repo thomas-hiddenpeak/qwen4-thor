@@ -427,9 +427,14 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const references = new Map((toolHistory?.referenced_items ?? []).map(r => [r.id,r]));
   const inputs = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
   if (!Array.isArray(inputs)) invalid();
-  const current = inputs.map(row => reference(row) ||
-    (row?.type === 'function_call_output' && row.id != null && row.call_id == null)
-    ? references.get(row?.id) : row);
+  const current = inputs.map(row => {
+    if (reference(row)) return references.get(row?.id);
+    if (row?.type === 'function_call_output' && row.id != null && row.call_id == null)
+      return originalResult(row,references.get(row.id),known);
+    if (row?.type === 'local_shell_call_output' && !Object.hasOwn(row,'call_id') && references.has(row.id))
+      return originalResult(row,references.get(row.id),known);
+    return row;
+  });
   const parentRows = [...inherited,...(toolHistory?.sealed_prefix?.items ?? []),...current,...parent.output];
   if (parentRows.length + entries.length !== before.items.length ||
       !isDeepStrictEqual(before.items.slice(parentRows.length),entries)) invalid();

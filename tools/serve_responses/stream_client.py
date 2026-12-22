@@ -5084,12 +5084,22 @@ def _opaque_tools(item, index):
 
 
 def _projected_result(row):
-    return (_field(row, 'type') == 'function_call_output' and _field(row, 'id') is not None
-            and _field(row, 'call_id') is None)
+    if _field(row, 'id') is None:
+        return False
+    if _field(row, 'type') == 'local_shell_call_output':
+        return isinstance(row, dict) and 'call_id' not in row
+    return _field(row, 'type') == 'function_call_output' and _field(row, 'call_id') is None
 
 
 def _original_result(source, original, rid):
     """Only the saved item can restore the omitted target of a known result."""
+    if isinstance(source, dict) and source.get('type') == 'local_shell_call_output':
+        if (not isinstance(original, dict) or not _short_text(original.get('call_id'), 256)
+                or not _stored_tool_json(original, local=True)
+                or not _write_value_matches(original, dict(source, call_id=original['call_id']))
+                or not _response_reference(original)):
+            raise ResponseStreamProtocolError('Invalid original local shell result', rid)
+        return original
     invalid = ResponseStreamProtocolError('Invalid original function result', rid)
     if (not isinstance(source, dict) or not isinstance(original, dict)
             or original.get('type') != 'function_call_output' or 'created_by' in original
@@ -6234,6 +6244,8 @@ def _registered_action(row, rid, reference, pending, seen, aliases):
             or 'created_by' in row or row.get('caller') not in (None, {'type':'direct'})):
         raise invalid
     kind, key, item_id = row['type'], row.get('call_id'), row.get('id')
+    if not reference and not _conversation_shape(row, _ACTION_INPUT_SHAPES[kind]):
+        raise invalid
     if kind in ('computer_call', 'local_shell_call', 'local_shell_call_output') and not _application_id(item_id):
         raise invalid
     # Use the stored input shape for validation, retaining omissions in the
@@ -6326,7 +6338,9 @@ def _registered_rows(rows, request, history, rid, exact):
     if len(resolved) > len(rows):
         resolved = resolved[len(resolved) - len(rows):]
     for i, (source, item) in enumerate(zip(rows, resolved)):
-        if _projected_result(source) and _projected_result(item):
+        # Local shell also accepts a legacy result named for its call.
+        # Its alias is checked against the pending invocation below.
+        if _field(source, 'type') == 'function_call_output' and _projected_result(source) and _projected_result(item):
             raise invalid
         if not _item_reference(source):
             continue
@@ -10135,6 +10149,8 @@ _COMPACT_AGENT_SHAPES = {'multi_agent_call': 529, 'multi_agent_call_output': 536
 _APPEND_MESSAGE_SHAPE = 494
 _LEGACY_RECEIPT_MESSAGE = 508
 _FUNCTION_RESULT_SHAPE = 516
+_ACTION_INPUT_SHAPES = {'shell_call': 541, 'shell_call_output': 544, 'local_shell_call': 449, 'local_shell_call_output': 545, 'apply_patch_call': 546, 'apply_patch_call_output': 547, 'computer_call': 54, 'computer_call_output': 549}
+_STORED_SHELL_SHAPE = 550
 _CONVERSATION_NODES = (
   {'type': 'string'},  # 0
   {'type': 'array', 'items': 0},  # 1
@@ -10675,6 +10691,18 @@ _CONVERSATION_NODES = (
   {'allOf': [535, 528]},  # 536
   {'type': 'object', 'properties': {'agent': 525, 'content': 474, 'id': 0, 'phase': 402, 'role': 404, 'status': 52, 'type': 412}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 537
   {'allOf': [537, 528]},  # 538
+  {'type': 'object', 'properties': {'commands': 1, 'max_output_length': 332, 'timeout_ms': 332}, 'required': ['commands'], 'additionalProperties': False},  # 539
+  {'anyOf': [2, 234, 236]},  # 540
+  {'type': 'object', 'properties': {'action': 539, 'call_id': 0, 'caller': 97, 'environment': 540, 'id': 49, 'status': 450, 'type': 336}, 'required': ['action', 'call_id', 'type'], 'additionalProperties': False},  # 541
+  {'type': 'object', 'properties': {'outcome': 342, 'stderr': 0, 'stdout': 0}, 'required': ['outcome', 'stderr', 'stdout'], 'additionalProperties': False},  # 542
+  {'type': 'array', 'items': 542},  # 543
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'id': 49, 'max_output_length': 332, 'output': 543, 'status': 450, 'type': 345}, 'required': ['call_id', 'output', 'type'], 'additionalProperties': False},  # 544
+  {'type': 'object', 'properties': {'id': 0, 'output': 0, 'status': 450, 'type': 451, 'call_id': 452}, 'required': ['id', 'output', 'type'], 'additionalProperties': False},  # 545
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'id': 49, 'operation': 353, 'status': 354, 'type': 355}, 'required': ['call_id', 'operation', 'status', 'type'], 'additionalProperties': False},  # 546
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'id': 49, 'output': 49, 'status': 357, 'type': 358}, 'required': ['call_id', 'status', 'type'], 'additionalProperties': False},  # 547
+  {'anyOf': [2, 51]},  # 548
+  {'type': 'object', 'properties': {'acknowledged_safety_checks': 548, 'call_id': 0, 'id': 49, 'output': 126, 'status': 450, 'type': 128}, 'required': ['call_id', 'output', 'type'], 'additionalProperties': False},  # 549
+  {'type': 'object', 'properties': {'action': 333, 'call_id': 0, 'caller': 97, 'created_by': 0, 'environment': 540, 'id': 0, 'status': 52, 'type': 336}, 'required': ['action', 'call_id', 'environment', 'id', 'status', 'type'], 'additionalProperties': False},  # 550
 )
 # END generated conversation shapes
 
@@ -10892,6 +10920,8 @@ def _write_tool_pairs(rows, sources=None):
 
 
 def _response_reference(item):
+    if item['type'] == 'shell_call':
+        return _conversation_shape(item, _STORED_SHELL_SHAPE)
     if item['type'] != 'function_call_output':
         return _write_reference(item, ())
     # Keep the envelope checks, but use the Responses input union for parts.

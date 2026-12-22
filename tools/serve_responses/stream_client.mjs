@@ -4153,10 +4153,18 @@ const itemReference = item => item?.type === 'item_reference' || (item?.type == 
 // window. Only a seal without a supplied prefix can hide more declarations.
 const opaqueTools = (item, index) => itemReference(item) || (index === 0 && item?.type === 'compaction');
 
-const projectedResult = row => row?.type === 'function_call_output' && row.id != null && row.call_id == null;
+const projectedResult = row => row?.id != null && (
+  (row.type === 'function_call_output' && row.call_id == null) ||
+  (row.type === 'local_shell_call_output' && !Object.hasOwn(row,'call_id')));
 
 export function originalResult(source, original, id) {
   // Only the saved item can restore the omitted target of a known result.
+  if (source?.type === 'local_shell_call_output') {
+    if (!object(original) || !shortText(original.call_id,256) || !storedToolJson(original,true) ||
+        !isDeepStrictEqual(original,{...source,call_id:original.call_id}) || !responseReference(original))
+      throw new ResponseStreamProtocolError('Invalid original local shell result',id);
+    return original;
+  }
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid original function result', id); };
   if (!object(source) || !object(original) || original.type !== 'function_call_output' ||
       Object.hasOwn(original,'created_by') ||
@@ -5224,6 +5232,7 @@ function registeredAction(row, id, reference, pending, seen, aliases) {
   if (!object(row) || !storedToolJson(row,reference) || Object.hasOwn(row,'created_by') ||
       (row.caller != null && !isDeepStrictEqual(row.caller,{type:'direct'}))) invalid();
   const kind = row.type;
+  if (!reference && !conversationShape(row,actionInputShapes[kind])) invalid();
   if (['computer_call','local_shell_call','local_shell_call_output'].includes(kind) && !applicationId(row.id)) invalid();
   // Check the canonical stored shape without rewriting the submitted record.
   const view = {...row,id:row.id ?? 'shape_only'};
@@ -5301,7 +5310,8 @@ function registeredRows(rows, request, history, id, exact) {
   const resolved = complete.slice(complete.length - rows.length);
   const includes = new Set();
   for (const [i, source] of rows.entries()) {
-    if (projectedResult(source) && projectedResult(resolved[i])) invalid();
+    // Legacy local shell result IDs can also name an invocation directly.
+    if (source?.type === 'function_call_output' && projectedResult(source) && projectedResult(resolved[i])) invalid();
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
@@ -8789,6 +8799,8 @@ const compactAgentShapes = {'multi_agent_call': 529, 'multi_agent_call_output': 
 const appendMessageShape = 494;
 const legacyReceiptMessage = 508;
 const functionResultShape = 516;
+const actionInputShapes = {'shell_call': 541, 'shell_call_output': 544, 'local_shell_call': 449, 'local_shell_call_output': 545, 'apply_patch_call': 546, 'apply_patch_call_output': 547, 'computer_call': 54, 'computer_call_output': 549};
+const storedShellShape = 550;
 const conversationNodes = [
   {"type":"string"},  // 0
   {"type":"array","items":0},  // 1
@@ -9329,6 +9341,18 @@ const conversationNodes = [
   {"allOf":[535,528]},  // 536
   {"type":"object","properties":{"agent":525,"content":474,"id":0,"phase":402,"role":404,"status":52,"type":412},"required":["content","id","role","status","type"],"additionalProperties":false},  // 537
   {"allOf":[537,528]},  // 538
+  {"type":"object","properties":{"commands":1,"max_output_length":332,"timeout_ms":332},"required":["commands"],"additionalProperties":false},  // 539
+  {"anyOf":[2,234,236]},  // 540
+  {"type":"object","properties":{"action":539,"call_id":0,"caller":97,"environment":540,"id":49,"status":450,"type":336},"required":["action","call_id","type"],"additionalProperties":false},  // 541
+  {"type":"object","properties":{"outcome":342,"stderr":0,"stdout":0},"required":["outcome","stderr","stdout"],"additionalProperties":false},  // 542
+  {"type":"array","items":542},  // 543
+  {"type":"object","properties":{"call_id":0,"caller":97,"id":49,"max_output_length":332,"output":543,"status":450,"type":345},"required":["call_id","output","type"],"additionalProperties":false},  // 544
+  {"type":"object","properties":{"id":0,"output":0,"status":450,"type":451,"call_id":452},"required":["id","output","type"],"additionalProperties":false},  // 545
+  {"type":"object","properties":{"call_id":0,"caller":97,"id":49,"operation":353,"status":354,"type":355},"required":["call_id","operation","status","type"],"additionalProperties":false},  // 546
+  {"type":"object","properties":{"call_id":0,"caller":97,"id":49,"output":49,"status":357,"type":358},"required":["call_id","status","type"],"additionalProperties":false},  // 547
+  {"anyOf":[2,51]},  // 548
+  {"type":"object","properties":{"acknowledged_safety_checks":548,"call_id":0,"id":49,"output":126,"status":450,"type":128},"required":["call_id","output","type"],"additionalProperties":false},  // 549
+  {"type":"object","properties":{"action":333,"call_id":0,"caller":97,"created_by":0,"environment":540,"id":0,"status":52,"type":336},"required":["action","call_id","environment","id","status","type"],"additionalProperties":false},  // 550
 ];
 // END generated conversation shapes
 
@@ -9703,6 +9727,7 @@ function writeToolPairs(rows, sources) {
 }
 
 function responseReference(item) {
+  if (item.type === 'shell_call') return conversationShape(item,storedShellShape);
   if (item.type !== 'function_call_output') return writeReference(item,new Set());
   // Responses input parts and direct conversation appends have different
   // media rules. Keep the shared envelope checks on a private copy.

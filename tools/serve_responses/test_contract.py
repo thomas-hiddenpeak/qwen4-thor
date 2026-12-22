@@ -154,6 +154,23 @@ class ApplicationContract(unittest.TestCase):
         self.assertTrue(errors(dict(custom, status='completed'), 'conversation_item'))
         self.assertTrue(errors(dict(custom, output=[part]), 'conversation_item'))
 
+    def test_stored_local_skills_do_not_change_generated_or_appended_calls(self):
+        env = dict(type='local', skills=[dict(description='read', name='r', path='/r')])
+        item = dict(type='shell_call', id='s', call_id='c', status='completed', environment=env,
+                    action=dict(commands=['read_record'], timeout_ms=None, max_output_length=None))
+        self.assertFalse(errors(item, 'input_item'))
+        self.assertFalse(errors(item, 'conversation_item'))
+        self.assertTrue(errors(item, 'output_item'))
+        page = dict(object='list', first_id='s', last_id='s', has_more=False, data=[item])
+        self.assertTrue(errors(page, 'conversation_append'))
+        for name in ('conversation_items', 'input_items_list', 'agent_history_input_items_list'):
+            self.assertFalse(errors(page, name), name)
+            invalid = dict(item, environment=dict(type='local', skills=[dict(path='/r')]))
+            self.assertTrue(errors(dict(page, data=[invalid]), name), name)
+        result = dict(type='shell_call_output', call_id='c', output=[
+            dict(stdout='', stderr='', outcome=dict(type='exit', exit_code=0), created_by='x')])
+        self.assertTrue(errors(result, 'input_item'))
+
     def test_input_pages_keep_submitted_messages_separate_from_generated_text(self):
         part = dict(type='input_text', text='question')
         output = dict(type='output_text', text='ok', annotations=[], logprobs=[])

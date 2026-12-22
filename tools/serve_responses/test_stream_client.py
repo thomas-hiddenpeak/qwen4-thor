@@ -2470,6 +2470,38 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(reply,request=request,prompt_version=version)
 
+    def test_registered_actions_use_original_local_result_and_submitted_shell_shape(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        local = dict(type='local_shell_call', id='l', call_id='c', status='completed',
+                     action=dict(type='exec', command=['read_record'], env={}))
+        result = dict(type='local_shell_call_output', id='out', output='ok')
+        saved = dict(result, call_id='c')
+        shell = dict(type='shell_call', call_id='s', action=dict(commands=['read_record']),
+                     environment=dict(type='local', skills=[dict(description='read', name='r', path='/r')]))
+        output = dict(type='shell_call_output', call_id='s', output=[
+            dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
+        settings = self.replay_settings(tools=reply['tools'], input=[local, result, shell, output])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        original = deepcopy(version)
+
+        def read(*records):
+            return response_client_calls(reply, request=request, prompt_version=version,
+                                         tool_history=dict(referenced_items=list(records)))
+
+        self.assertEqual(read(saved), reply['output'])
+        self.assertEqual(version, original)
+        for records in ([], [saved, saved], [dict(saved, call_id='other')], [dict(saved, output='changed')]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(*records)
+        for changed in (dict(result, call_id=None), dict(result, id='l'), dict(result, call_id='other')):
+            settings['input'] = [local, changed]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(saved)
+        settings['input'] = [shell, dict(output, output=[dict(output['output'][0], created_by='x')])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read()
+
     def test_registered_actions_pin_changes_before_cancel_or_resume(self):
         from unittest.mock import Mock
         frames = self.frames()

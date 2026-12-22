@@ -9307,6 +9307,32 @@ test('registered actions only publish current calls', () => {
   }
 });
 
+test('registered actions use original local result and submitted shell shape', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const local = {type:'local_shell_call',id:'l',call_id:'c',status:'completed',
+    action:{type:'exec',command:['read_record'],env:{}}};
+  const result = {type:'local_shell_call_output',id:'out',output:'ok'};
+  const saved = {...result,call_id:'c'};
+  const shell = {type:'shell_call',call_id:'s',action:{commands:['read_record']},
+    environment:{type:'local',skills:[{description:'read',name:'r',path:'/r'}]}};
+  const output = {type:'shell_call_output',call_id:'s',output:[{stdout:'ok',stderr:'',outcome:{type:'exit',exit_code:0}}]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[local,result,shell,output]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const original = structuredClone(promptVersion);
+  const read = (...records) => responseClientCalls(reply,{request,promptVersion,toolHistory:{referenced_items:records}});
+  assert.deepEqual(read(saved),reply.output);
+  assert.deepEqual(promptVersion,original);
+  for (const rows of [[],[saved,saved],[{...saved,call_id:'other'}],[{...saved,output:'changed'}]])
+    assert.throws(() => read(...rows),ResponseStreamProtocolError);
+  for (const item of [{...result,call_id:null},{...result,id:'l'},{...result,call_id:'other'}]) {
+    settings.input = [local,item];
+    assert.throws(() => read(saved),ResponseStreamProtocolError);
+  }
+  settings.input = [shell,{...output,output:[{...output.output[0],created_by:'x'}]}];
+  assert.throws(() => read(),ResponseStreamProtocolError);
+});
+
 test('registered actions pin changes before cancel or resume', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

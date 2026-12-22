@@ -18,18 +18,24 @@ collect.__globals__['HERE'] = HERE
 
 
 def prediction(sample, rule, old):
-    if old or rule in ('orphan','mismatch','duplicate','wrong-id'):
+    if old == 'prior-review' and rule == 'nested-author':
+        return 'answer', True, sample['calls']
+    if old or rule in ('orphan','mismatch','duplicate','wrong-id','missing-original',
+                        'wrong-target','altered-original','wrong-kind','bad-skill','nested-author'):
         return 'invalid', False, 0
-    if rule in ('page','changed'):
+    if rule == 'skills-page':
+        assert sample['failure_at'] == 2 + len(sample['before']['items'])//sample['limit']
+        return 'invalid', False, sample['failure_at']
+    if rule in ('page','changed','altered-page'):
         assert sample['failure_at'] == 2 + (len(sample['before']['items'])+1)//sample['limit']
         return 'invalid', False, sample['failure_at']
-    assert rule in ('parent','follow','reference')
+    assert rule in ('parent','follow','reference','prior-original','saved-original','skills')
     return 'answer', True, sample['calls']
 
 
 def check(rows, name):
     recorded = json.loads(gzip.decompress((HERE/(name+'.json.gz')).read_bytes()))
-    previous = name.startswith('before')
+    previous = name if name != 'final' else None
     assert sha256(canonical(rows)).hexdigest() == recorded['samples']
     assert set(recorded['results']) == set(VERSIONS)
     counts = Counter()
@@ -74,7 +80,7 @@ def check(rows, name):
 def verify():
     rows = fixtures['cases']()
     baseline = fixtures['cases'](extended=False)
-    assert (len(baseline),len(rows)) == (24,92)
+    assert (len(baseline),len(rows)) == (24,119)
     assert all(rows[k]==item for k,item in baseline.items())
     assert {k.split('/')[1] for k in rows} == {'screen','shell','patch','local'}
     records = json.loads((HERE.parent/'serve-followup-structured-20261222'/'records.json').read_bytes())
@@ -85,8 +91,11 @@ def verify():
         assert s['expected'] == dict(title=current['source']['text'].splitlines()[0].removeprefix('1: # '),
                                      citation='[docs/MODEL.md:L1-L3]')
     assert check(baseline,'before')[0] == dict(invalid=960)
+    prior = {k:v for k,v in fixtures['legacy_results'](rows).items() if not k.startswith('ok/')}
+    assert len(prior) == 22 and all(rows[k] == v for k,v in prior.items())
+    assert check(prior,'prior-review')[0] == dict(answer=80,invalid=800,GET=520,POST=40)
     counts, data = check(rows,'final')
-    assert counts == dict(answer=1440,invalid=2240,GET=14080,POST=800)
+    assert counts == dict(answer=1800,invalid=2960,GET=17600,POST=1000)
     return [(rows,data)]
 
 

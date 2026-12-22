@@ -31,7 +31,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently saved originals for references and ID-bearing function results with
-   * omitted or null call_id in the follow-up template. Body originals go in submissionTargets. */
+   * omitted or null call_id, and saved local shell results with an omitted call_id.
+   * Applies to the follow-up template. Body originals go in submissionTargets. */
   followupPromptItems?: NonNullable<ResponseReadOptions['toolHistory']>['referenced_items'];
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;
