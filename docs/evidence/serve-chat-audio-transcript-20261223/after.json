@@ -1,0 +1,512 @@
+{
+  "edits": {
+    "python": {
+      "recorded/json": "ok",
+      "recorded/sse": "ok",
+      "recorded/request": "ok",
+      "recorded/schema": "ok",
+      "recorded/final": "ok",
+      "recorded/receipt": "ok",
+      "recorded/prepare": "ok",
+      "recorded/results": "ok",
+      "recorded/errors": "ok",
+      "recorded/callbacks": 1,
+      "limit/json": "ok",
+      "limit/sse": "ok",
+      "limit/request": "ok",
+      "limit/schema": "ok",
+      "limit/final": "ok",
+      "limit/receipt": "ok",
+      "limit/prepare": "ok",
+      "limit/results": "ok",
+      "limit/errors": "ok",
+      "limit/callbacks": 1,
+      "empty/json": "rejected",
+      "empty/sse": "rejected",
+      "empty/request": "rejected",
+      "empty/schema": "rejected",
+      "empty/final": "rejected",
+      "empty/receipt": "rejected",
+      "empty/prepare": "rejected",
+      "empty/results": "rejected",
+      "empty/errors": "rejected",
+      "empty/callbacks": 0,
+      "nul/json": "rejected",
+      "nul/sse": "rejected",
+      "nul/request": "rejected",
+      "nul/schema": "rejected",
+      "nul/final": "rejected",
+      "nul/receipt": "rejected",
+      "nul/prepare": "rejected",
+      "nul/results": "rejected",
+      "nul/errors": "rejected",
+      "nul/callbacks": 0,
+      "over/json": "rejected",
+      "over/sse": "rejected",
+      "over/request": "rejected",
+      "over/schema": "rejected",
+      "over/final": "rejected",
+      "over/receipt": "rejected",
+      "over/prepare": "rejected",
+      "over/results": "rejected",
+      "over/errors": "rejected",
+      "over/callbacks": 0
+    },
+    "node": {
+      "recorded/json": "ok",
+      "recorded/sse": "ok",
+      "recorded/request": "ok",
+      "recorded/schema": "ok",
+      "recorded/final": "ok",
+      "recorded/receipt": "ok",
+      "recorded/prepare": "ok",
+      "recorded/results": "ok",
+      "recorded/errors": "ok",
+      "recorded/callbacks": 1,
+      "limit/json": "ok",
+      "limit/sse": "ok",
+      "limit/request": "ok",
+      "limit/schema": "ok",
+      "limit/final": "ok",
+      "limit/receipt": "ok",
+      "limit/prepare": "ok",
+      "limit/results": "ok",
+      "limit/errors": "ok",
+      "limit/callbacks": 1,
+      "empty/json": "rejected",
+      "empty/sse": "rejected",
+      "empty/request": "rejected",
+      "empty/schema": "rejected",
+      "empty/final": "rejected",
+      "empty/receipt": "rejected",
+      "empty/prepare": "rejected",
+      "empty/results": "rejected",
+      "empty/errors": "rejected",
+      "empty/callbacks": 0,
+      "nul/json": "rejected",
+      "nul/sse": "rejected",
+      "nul/request": "rejected",
+      "nul/schema": "rejected",
+      "nul/final": "rejected",
+      "nul/receipt": "rejected",
+      "nul/prepare": "rejected",
+      "nul/results": "rejected",
+      "nul/errors": "rejected",
+      "nul/callbacks": 0,
+      "over/json": "rejected",
+      "over/sse": "rejected",
+      "over/request": "rejected",
+      "over/schema": "rejected",
+      "over/final": "rejected",
+      "over/receipt": "rejected",
+      "over/prepare": "rejected",
+      "over/results": "rejected",
+      "over/errors": "rejected",
+      "over/callbacks": 0
+    }
+  },
+  "runs": {
+    "python": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "invalid",
+        1
+      ],
+      "07/json_0_missing": [
+        "invalid",
+        1
+      ],
+      "07/json_0_empty": [
+        "invalid",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/python_changed": [
+        "invalid",
+        1
+      ],
+      "06/python_missing": [
+        "invalid",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema_shared_id": [
+        "invalid",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "invalid",
+        1
+      ],
+      "06/core_text_only": [
+        "invalid",
+        1
+      ]
+    },
+    "node-6.34.0": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "invalid",
+        1
+      ],
+      "07/json_0_missing": [
+        "invalid",
+        1
+      ],
+      "07/json_0_empty": [
+        "invalid",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/python_changed": [
+        "invalid",
+        1
+      ],
+      "06/python_missing": [
+        "invalid",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema_shared_id": [
+        "invalid",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "invalid",
+        1
+      ],
+      "06/core_text_only": [
+        "invalid",
+        1
+      ]
+    },
+    "node-7.47.0": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "invalid",
+        1
+      ],
+      "07/json_0_missing": [
+        "invalid",
+        1
+      ],
+      "07/json_0_empty": [
+        "invalid",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/python_changed": [
+        "invalid",
+        1
+      ],
+      "06/python_missing": [
+        "invalid",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema_shared_id": [
+        "invalid",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "invalid",
+        1
+      ],
+      "06/core_text_only": [
+        "invalid",
+        1
+      ]
+    }
+  }
+}

@@ -386,7 +386,13 @@
                             "contentEncoding": "base64"
                           },
                           "transcript": {
-                            "type": "string"
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1048576,
+                            "not": {
+                              "pattern": "\\u0000"
+                            },
+                            "x-q4t-max-utf8-bytes": 1048576
                           }
                         },
                         "additionalProperties": false,

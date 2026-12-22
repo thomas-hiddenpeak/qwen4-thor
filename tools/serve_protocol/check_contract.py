@@ -84,7 +84,14 @@ def integer(checker, value):
 
 
 def utf8_bytes(validator, limit, instance, schema):
-    if isinstance(instance, str) and len(instance.encode("utf-8")) > limit:
+    if not isinstance(instance, str):
+        return
+    try:
+        size = len(instance.encode("utf-8"))
+    except UnicodeEncodeError:
+        yield ValidationError("Invalid UTF-8 string")
+        return
+    if size > limit:
         yield ValidationError("UTF-8 byte limit exceeded")
 
 

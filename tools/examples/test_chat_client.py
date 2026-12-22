@@ -1229,6 +1229,24 @@ class ClientContracts(unittest.TestCase):
             with self.assertRaises(client.ProtocolError):
                 client.make_request(history, [])
 
+    def test_complete_transcript_checked_before_projection_and_tool_validation(self):
+        full = "界" * ((1 << 20) // 3) + "x"
+        audio = dict(id="audio_ok", expires_at=42, transcript=full, data="AQ==")
+        saved = [dict(role="assistant", content=None, audio=audio)]
+        self.assertEqual(client.make_request(saved, [])["messages"][0]["audio"],
+                         {"id": "audio_ok"})
+        turn = completion()
+        turn.message["audio"] = audio
+        checks = []
+        for text in ("", "a\0b", full + "x"):
+            audio["transcript"] = text
+            with self.assertRaisesRegex(client.ProtocolError, "transcript"):
+                client.make_request(saved, [])
+            with self.assertRaisesRegex(client.ProtocolError, "transcript"):
+                client.prepare_tool_calls(turn, {"lookup": checks.append})
+            self.assertEqual(turn.message["audio"]["transcript"], text)
+        self.assertEqual(checks, [])
+
     def test_saved_audio_cannot_hide_invalid_fields_behind_a_valid_id(self):
         audio = dict(id="audio_ok", expires_at=42, transcript="hi", data="AQ==")
         for invalid in ({}, False, dict(id="bad"), dict(id="audio_ok", data="AQ=="),

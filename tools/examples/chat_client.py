@@ -375,13 +375,20 @@ def _audio_identity(key, value):
                 "invalid audio expiry")
 
 
+def _audio_transcript(value):
+    # Match chat_audio_history.cpp ValidTranscript after joining all deltas.
+    text = _text(value, "invalid audio transcript", True)
+    require("\0" not in text and len(text.encode("utf-8")) <= 1 << 20,
+            "invalid audio transcript")
+
+
 def _audio_message(value):
     require(isinstance(value, dict) and
             set(value) == {"id", "expires_at", "transcript", "data"},
             "incomplete or unknown Chat audio fields")
     for key in ("id", "expires_at"):
         _audio_identity(key, value[key])
-    _text(value["transcript"], "invalid audio transcript")
+    _audio_transcript(value["transcript"])
     data = _text(value["data"], "missing audio data", True)
     try:
         decoded = base64.b64decode(data, validate=True)
@@ -1190,7 +1197,7 @@ def validate_audio_receipt(request, result):
         require(audio["id"] not in identities, "duplicate Chat audio id")
         identities.add(audio["id"])
         require("text" in modes or content is None, "unexpected Chat audio-only text")
-        require(audio["transcript"], "empty Chat audio transcript")
+        _audio_transcript(audio.get("transcript"))
         if "text" in modes or utterance:
             require(audio["transcript"] == utterance, "Chat audio transcript mismatch")
     counts = result.usage or {}

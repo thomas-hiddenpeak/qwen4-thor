@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`31189308e7bf`](evidence/serve-sdk-project-defaults-20261222/README.md) | 从[语音回答续聊](#使用已有语音回答续聊)或准备工具前检查完整转写，须为 1 至 1,048,576 字节的有效 UTF-8 且不含 NUL。 |
 | [`c772d3528d2d`](evidence/serve-chat-history-project-20261222/README.md) | Python 使用 [Responses 查回、取消、续读](#为一次写入或恢复保留原项目)时隔离项目、SDK 和 HTTP 客户端，不能在复制期间更改环境。完整源码也要保留匹配的读取器。 |
 | [`02a4152a79d1`](evidence/serve-chat-result-parts-20261222/README.md) | [查回 Chat](#从同一项目读取-chat-历史)时隔离各项目配置，整轮期间保持环境变量、地址、凭据和 HTTP 默认头不变。 |
 | [`4397d63ba34b`](evidence/serve-tool-key-inputs-20261222/README.md) | 新组装的 Chat 工具文本段须带 `type`，去掉[简写选项](#chat-工具结果的原生文本简写)。保留已发原件和对应读取器。 |
@@ -2712,6 +2713,8 @@ const stored = readResponseResource(await client.responses.retrieve(response.id)
 ## 使用已有语音回答续聊
 
 从成功结束的回答中选择一个候选。Python 可以把 `choice.message.model_dump()` 放进消息列表交给项目的 `make_request`，Node 可传 `choice.message` 给 `makeRequest`。使用 SSE 时先收齐增量和终态。两种构造器均保留助手文本、已有工具调用及对应结果，音频只发送 ID。用户的 `input_audio` 仍携带录音。
+
+[八文件包 `3f1b92ffda03`](evidence/serve-chat-audio-transcript-20261223/README.md)和同版源码会先检查完整的 `audio.transcript`。它须是有效 UTF-8，长度为 1 至 1,048,576 字节，且不含 NUL。流中单个空片段允许保留。遇到转写错误时保存原回包，停止工具分派或回填，勿将损坏记录简化为 ID。已有纯 ID 引用可照常发送。通用 JSON Schema 的 `maxLength` 按字符计算，使用外部校验器时还要按 `x-q4t-max-utf8-bytes` 核对字节数。
 
 直接使用官方 SDK 或 rev780 随包客户端时，引用以前的语音可写成 `{"role":"assistant","audio":{"id":"audio_example"}}`，将示例 ID 替换为同一客户实际取得且未过期的 ID。引用失效或无权访问会得到 404 `audio_not_found`。应用应保留本地原件，不能自动重放先前执行的工具。[JSON、SSE、工具、双候选和历史回包](evidence/serve-audio-history-client-20261214/README.md)
 

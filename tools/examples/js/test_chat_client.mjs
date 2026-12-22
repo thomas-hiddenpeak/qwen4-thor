@@ -643,6 +643,23 @@ test('saved assistant audio is projected on every followup path', () => {
   assert.deepEqual(saved, original);
 });
 
+test('complete transcript checked before projection and tool validation', () => {
+  const full = '界'.repeat(Math.floor((1 << 20) / 3)) + 'x';
+  const audio = { id: 'audio_ok', expires_at: 42, transcript: full, data: 'AQ==' };
+  const saved = [{ role: 'assistant', content: null, audio }];
+  assert.deepEqual(makeRequest(saved).messages[0].audio, { id: 'audio_ok' });
+  const turn = { message: { ...saved[0], tool_calls: [
+    { id: 'call-0', type: 'function', function: { name: 'lookup', arguments: '{}' } }] }, finish_reason: 'tool_calls' };
+  const checks = [];
+  for (const text of ['', 'a\0b', full + 'x']) {
+    audio.transcript = text;
+    assert.throws(() => makeRequest(saved), /transcript/);
+    assert.throws(() => prepareToolCalls(turn, { lookup(args) { checks.push(args); } }), /transcript/);
+    assert.equal(turn.message.audio.transcript, text);
+  }
+  assert.deepEqual(checks, []);
+});
+
 test('saved audio cannot hide invalid fields behind a valid id', () => {
   const good = { id: 'audio_ok', expires_at: 42, transcript: 'hi', data: 'AQ==' };
   for (const audio of [{}, false, { id: 'bad' }, { id: 'audio_ok', data: 'AQ==' }, { ...good, extra: null },
