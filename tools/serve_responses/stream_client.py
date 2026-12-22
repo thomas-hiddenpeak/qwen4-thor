@@ -806,6 +806,12 @@ def _operation_settings(request, rid, *, stored=False):
     return expected
 
 
+def _check_queue(phase, background, rid):
+    # A projected response.queued event can omit the status field.
+    if phase == 'queued' and background is False:
+        raise ResponseStreamProtocolError('Queued Response differs from original operation', rid)
+
+
 def _check_operation(resource, expected, rid, *, stored=False):
     # SDKs can retain store in model_extra without listing it in
     # model_fields_set. A wire key named "model_extra" has no such meaning.
@@ -813,8 +819,7 @@ def _check_operation(resource, expected, rid, *, stored=False):
     if not isinstance(extra, Mapping):
         extra = {}
     full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
-    if expected.get('background') is False and _field(resource, 'status') == 'queued':
-        raise ResponseStreamProtocolError('Queued Response differs from original operation', rid)
+    _check_queue(_field(resource, 'status'), expected.get('background'), rid)
     for key, value in expected.items():
         if key in extra:
             actual = extra[key]
@@ -832,7 +837,7 @@ def _check_operation(resource, expected, rid, *, stored=False):
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False):
     """Pin immutable identifiers before iterating or looking up the resource."""
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, stored)}
-    expected['operation'] = _operation_settings(request, response_id)
+    expected['operation'] = _operation_settings(request, response_id, stored=stored)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None
@@ -843,7 +848,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         expected['text'] = text
         # Keep the existing request and checkpoint signatures byte-for-byte.
         expected['tool_policy']['text_echo'] = _text_signature(request.get('text'), response_id, echo=True)
-    if 'prompt' in request or 'input' in request:
+    if stored or 'prompt' in request or 'input' in request:
         expected['prompt'] = _prompt_signature(request.get('prompt'), response_id, resolved=False)
     if pinned is not ...:
         _match_prompt(expected.get('prompt', ...), pinned, response_id)
@@ -853,7 +858,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         if not isinstance(model, str) or not model:
             raise ResponseStreamProtocolError('Invalid request model', response_id)
         expected['model'] = model
-    if any(key in request for key in ('input', 'previous_response_id', 'conversation')):
+    if stored or any(key in request for key in ('input', 'previous_response_id', 'conversation')):
         previous = request.get('previous_response_id')
         conversation = request.get('conversation')
         if conversation is not None and not isinstance(conversation, str):
@@ -7294,7 +7299,12 @@ class _Terminal:
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
         self.lookup = None
-        if can_retrieve and request.get('stream') is True and request.get('background') is True:
+        # Bind full creation bodies, including instructions-only requests
+        # and requests whose input comes from the stored history.
+        complete = can_retrieve and request.get('stream') is True and (
+            request.get('background') is True or any(request.get(k) is not None for k in
+                ('input', 'instructions', 'previous_response_id', 'conversation', 'prompt')))
+        if complete:
             # Snapshot only the binding fields before advancing a mutable SDK iterator.
             self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
             tags = request.get('metadata')
@@ -7308,6 +7318,7 @@ class _Terminal:
         # binding until the terminal and EOF have both been verified.
         self.identity = dict(cursor._progress_identity) if cursor is not None else {}
         self.progress = cursor._progress if cursor is not None else None
+        _check_queue(self.progress, self.context['operation'].get('background'), self.response_id)
         self.saw_output = cursor.saw_output if cursor is not None else False
         # A verified progress-only prefix skipped no output. A numeric-only
         # position has no event history and can start inside an output item.
@@ -7315,7 +7326,14 @@ class _Terminal:
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
+        # An instructions-only submission has no omitted tool history.
+        # Leave the original request and its checkpoint signature intact.
+        catalog = request
+        if (complete and 'input' not in request and request.get('instructions') is not None
+                and all(request.get(k) is None for k in
+                        ('prompt', 'previous_response_id', 'conversation', 'agent', 'session'))):
+            catalog = dict(request, input=[])
+        self.calls = _calls_for(catalog, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(request, retrieval_include, self.probabilities))
         # Even a prompt-only request with auto selection must prove every
         # dispatched item on a full GET. A terminal projection cannot do so.
@@ -7386,6 +7404,7 @@ class _Terminal:
             if kind not in _TERMINALS:
                 self.progress = _check_progress(kind, resource, identifier, self.progress,
                                                 self.saw_output, _field(event, 'sequence_number'))
+                _check_queue(self.progress, self.context['operation'].get('background'), identifier)
                 _check_context(resource, identifier, self.context, snapshot=True)
                 _check_usage(resource, identifier)
                 _bind_response_identity(self.identity, resource, identifier, partial=True)
@@ -7572,6 +7591,7 @@ def _recovery_event(event, original, response_id, records=None):
         if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
                 or terminal and _field(resource, 'object') != 'response'):
             raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
+        _check_queue(kind[9:], original.get('background') is True, response_id)
         _check_recovery_binding(resource, original, response_id)
     return event
 
@@ -9449,6 +9469,7 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals):
     if cursor.terminal or checks['request'].get('stream') is not True:
         raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
     # Check local bindings before GET, then recheck on stream entry.
+    _check_queue(cursor._progress, checks['request'].get('background') is True, rid)
     _request_context(checks['request'], rid, cursor, checks['tool_history'],
                      checks['mcp_approval_requests'])
     options['stream'] = True
@@ -9573,6 +9594,7 @@ def _replay_cursor(cursor, observed, request):
         raise ResponseStreamProtocolError('Expected a stored Response cursor', None)
     rid, at = cursor.response_id, cursor.sequence_number
     phase, output, terminal = cursor._progress, cursor.saw_output, cursor.terminal
+    _check_queue(phase, _field(request, 'background') is True, rid)
     signature = _replay_signature(observed, rid) if terminal or observed is not None else None
     identity = cursor._progress_identity.copy()
 

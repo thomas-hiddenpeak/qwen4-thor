@@ -583,9 +583,12 @@ A score must be finite and nonpositive. A nonzero score must survive
 conversion to a double. Each byte must be an integer from 0 to 255.
 A previously decoded object cannot recover rounded bytes or scores.
 
-For interrupted foreground requests, use the dedicated stored reader to
-check the original operation, including tool defaults. Keep the same request
-and selectors and compare the result with the verified prefix.
+For [foreground recovery](../../docs/evidence/serve-foreground-recovery-20261222/README.md)
+pass the original creation body and the same-ID lookup callback. With
+`stream: true` and an input, instructions, a previous response, a conversation, a registered prompt or `background: true`,
+the reader binds operation and tool defaults before the first event.
+Keep the same selectors throughout. For raw number checks use the dedicated
+Python lookup helper or return the original SDK request in Node.
 Pass an empty list for
 a GET without the selector. Omitting the option expects the original
 creation projection. Use the same projection on a partial stream and its
@@ -666,7 +669,11 @@ pass the entire original creation body. With no registered prompt, omitted
 `parallel_tool_calls` and `max_tool_calls` echo as true and null respectively.
 A registered prompt can supply omitted settings. Conflicting snapshots
 stop recovery before a polling ID, tool or answer is returned. Generic
-readers accept partial options and cannot infer omitted settings.
+readers with only a subset of options cannot infer omitted settings.
+With a recovery callback, supply the complete original stream request.
+For a foreground operation, omit `background` or pass false or null.
+A queue event or a saved queued cursor conflicts with that operation,
+even if a projected notification contains only an ID.
 The live cursor compares observed prompt settings across a cut. The
 [checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
 uses `q4t_rc2` without identity fields if it has seen the selector, parallelism, call limit
