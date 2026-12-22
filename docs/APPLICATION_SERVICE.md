@@ -61,6 +61,10 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 404 不代表成功删除。活动时间也不能证明搜索已执行。使用新版单次写入助手以避免 Node 分页入口重发。
 Responses 使用[核对原始 HTTP 响应的读取器](evidence/serve-response-wire-20261220/README.md)，以免把分段或冲突的结果当作完整回答。
 
+### 带引用的 Chat 历史
+
+[引用位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)按完整原文中的 Unicode 码点计算，包含交错的拒答片段。保存原始响应和消息页，使用同一版客户端恢复对话及查回元数据写入结果。
+
 ### 取消确认丢失后的任务查询
 
 Responses 后台任务[按创建键或 ID 查回](SDK_METHOD_COMPATIBILITY.md#按创建键或-id-查回)时，保留创建时的工具和审批记录。任务运行中即可核对已发布的程序子调用和 MCP 回执。JSON 检查失败后只沿用原先已确认的任务 ID。使用[流式断点](SDK_METHOD_COMPATIBILITY.md#流式断点的任务归属)时，前序响应和原始工具派发 ID 均不能用作当前任务。核对终态和断点所属的前序响应或会话后再沿用。

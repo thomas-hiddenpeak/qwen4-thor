@@ -7147,6 +7147,18 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(cost, key);
     count(cost, 'model_steps', 0, 2);
   }
+  // Chat metadata receipts contain the full reply. Check original digits
+  // before using the SDK projection, including on runtimes without source.
+  if (writeReceipt && response?.object === 'chat.completion' && Array.isArray(response.choices)) {
+    for (const choice of response.choices) {
+      const refs = choice?.message?.annotations;
+      if (!Array.isArray(refs)) continue;
+      for (const ref of refs) {
+        count(ref?.url_citation, 'start_index');
+        count(ref?.url_citation, 'end_index');
+      }
+    }
+  }
   field(response?.text?.format, 'schema');
   field(response, 'max_tool_calls');
   if (Array.isArray(response?.tools)) inspect(response.tools);

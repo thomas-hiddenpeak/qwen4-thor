@@ -550,6 +550,18 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
         if isinstance(resource, dict):
             if not write_receipt:
                 _check_wire_settings(resource, rid)
+            elif resource.get('object') == 'chat.completion' and isinstance(resource.get('choices'), list):
+                # Metadata recovery returns the full Chat reply. The SDK
+                # may round an invalid fractional offset before parsing it.
+                for choice in resource['choices']:
+                    refs = _field(_field(choice, 'message'), 'annotations')
+                    if not isinstance(refs, list):
+                        continue
+                    for ref in refs:
+                        citation = _field(ref, 'url_citation')
+                        if isinstance(citation, dict):
+                            _wire_position(citation, 'start_index', rid)
+                            _wire_position(citation, 'end_index', rid)
             declarations(resource.get('tools'))
             flags(resource, 'parallel_tool_calls')
             limit = resource.get('max_tool_calls')

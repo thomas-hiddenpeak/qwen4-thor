@@ -39,6 +39,8 @@ Python 可用 `make_request(messages, [], parse_response=False)`，Node 可用 `
 
 ## 从已存 Chat 恢复输入历史
 
+带引用的消息请先[核对原文和位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)。恢复时保留原有正文与拒答的交错顺序，提前移除拒答可能让同一位置指向另一段话。
+
 用 `stored_turn` 或 `storedTurn` 恢复整轮时，传入保留字段存在性的原请求。
 使用请求构造器时，保存构造后实际发送的 `messages`。独立包 [73d5328861a9](evidence/serve-chat-stored-turn-wire-20261221/README.md)
 和同版 Python SDK 助手先核对原件，再生成续答消息。保留 `tool_calls` 的缺省、null 和空数组差别，

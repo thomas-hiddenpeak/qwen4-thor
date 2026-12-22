@@ -1,0 +1,127 @@
+{
+  "integer": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "decimal": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "exponent": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "trailing": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "zero": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "empty": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "start": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "end": [
+    "accept",
+    "accept",
+    "accept"
+  ],
+  "fraction": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "fraction-end": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ],
+  "rounded": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "rounded-end": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ],
+  "underflow": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "negative-tiny": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "negative": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "reversed": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ],
+  "past": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "accept"
+  ],
+  "bool": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "bool-end": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ],
+  "null": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "null-end": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ],
+  "string": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index"
+  ],
+  "huge": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ],
+  "saved-end": [
+    "message.annotations[1].url_citation.start_index",
+    "message.annotations[1].url_citation.start_index",
+    "accept"
+  ],
+  "past-saved": [
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index",
+    "message.annotations[1].url_citation.end_index"
+  ]
+}

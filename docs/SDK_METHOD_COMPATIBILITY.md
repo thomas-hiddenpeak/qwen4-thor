@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`a7579b919d5d`](evidence/serve-stream-origin-20261222/README.md) | 应用自行核对 [Chat 引用位置](#核对-chat-引用位置)原始数字。Python 对小数和指数形式的整数可能误拒，Node 查回元数据时可能误收已舍入的位置。 |
 | [`1d2d281427a3`](evidence/serve-pending-ledger-20261222/README.md) | 使用[流式断点](#流式断点的任务归属)前，应用须从可信账本排除上一响应和原派发的 ID，尤其是按创建键首次查回后立即断流的情况。 |
 | [`cd718d21ebdf`](evidence/serve-cancel-preflight-20261222/README.md) | 在应用侧确认[轮询 ID](#按创建键或-id-查回)与本地工具记录，排除错误终态中的陌生 ID 和前序响应。 |
 | [`e19ce06aa2af`](evidence/serve-program-dispatch-20261222/README.md) | 可能先发出取消再报告本地历史、审批或格式冲突。发送前由应用[核实原记录](#发送取消前核对本地记录)。 |
@@ -1775,6 +1776,14 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 独立客户端 `e553aeb73ebf` 在交出工具或推进游标前[核对推理、截断、采样、输出上限及指令](evidence/serve-reasoning-receipt-20261217/README.md)。423 项定向测试通过。六版 SDK 离线回放保留 120 次有效读取，拒绝旧版误收的 408 次异常读取。设备 rev794 仍随包提供 `4a8a30dfd0f3`。恢复和只读查回时请传入可信的原始请求，沿用数字游标或已有检查点时同样需要。
 
 当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。
+
+### 核对 Chat 引用位置
+
+从[独立包 `2fc8e0e67468`](evidence/serve-chat-citation-offsets-20261222/README.md)起，Python 和 Node 的 Chat 历史、已存消息页、JSON、SSE 和元数据写入回执统一按原始整数值核对 `url_citation`。
+
+* 以 Unicode 码点计数。按原顺序拼接正文与拒答片段，允许 `0 ≤ start_index ≤ end_index ≤ 原文长度`。例如 `A北🌱` 中的“北”占区间 `[1, 2)`。
+* `1`、`1.0` 和 `10e-1` 均为整数。历史字节请用 Python `load_json(raw, exact_numbers=True)` 或 Node `parseJson(raw, { exactNumbers: true })` 读取。仅有经普通浮点解析的对象时无法判断 `1.00000000000000001` 是否曾被舍入。
+* 保留 SDK 的原始回执入口。自定义适配器若只交付解码对象，调用方须先核对原始数字。查回错误时保留原页和创建记录，避免重复写入。选择序号、时间和用量的差异另见 [#1302](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1302)。
 
 ### 恢复 Chat 视频消息
 

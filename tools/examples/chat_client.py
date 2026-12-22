@@ -325,6 +325,17 @@ def _citation_length(content):
     return length
 
 
+def _citation_offset(value, length):
+    # Bound the value before converting a Decimal with a large exponent.
+    error = "citation offsets outside original text"
+    require(type(value) in (int, float, Decimal) and
+            (not isinstance(value, Decimal) or value.is_finite()) and
+            0 <= value <= length, error)
+    index = int(value)
+    require(index == value, error)
+    return index
+
+
 def _annotations(value, content, *, limit=_MAX_GENERATED_CITATIONS):
     require(isinstance(value, list) and len(value) <= limit,
             "invalid annotation list")
@@ -342,9 +353,9 @@ def _annotations(value, content, *, limit=_MAX_GENERATED_CITATIONS):
                 re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", url) and
                 not re.search(r"[\x00-\x20\x7f]", url), "invalid citation URI")
         _text(citation["title"], "invalid citation title")
-        start, end = citation["start_index"], citation["end_index"]
-        require(type(start) is int and type(end) is int and
-                0 <= start <= end <= length, "citation offsets outside original text")
+        start = _citation_offset(citation["start_index"], length)
+        end = _citation_offset(citation["end_index"], length)
+        require(start <= end, "citation offsets outside original text")
 
 
 def _audio_identity(key, value):
@@ -1457,10 +1468,10 @@ def _wire_event(raw):
     if not isinstance(event, dict) or "error" in event:
         return event
     # JSON Schema integers may use decimal or exponent notation. Recheck
-    # the original digits only for projected counters, never tool arguments.
+    # the original digits for projected counters and citation offsets, never tool arguments.
     exact = None
 
-    def integers(values, keys, path):
+    def integers(values, keys, path, error="invalid usage field: "):
         nonlocal exact
         for key in keys:
             if type(values.get(key)) is not float:
@@ -1472,7 +1483,7 @@ def _wire_event(raw):
                 item = item[name]
             number = Decimal(str(item[key]))
             require(0 <= number < (1 << 53) and number == number.to_integral_value(),
-                    "invalid usage field: " + key)
+                    error + key)
             values[key] = int(number)
 
     usage = event.get("usage")
@@ -1482,6 +1493,22 @@ def _wire_event(raw):
                            ("completion_tokens_details", _OUTPUT_COUNTS + _PREDICTION_COUNTS)):
             if isinstance(usage.get(name), dict):
                 integers(usage[name], keys, ("usage", name))
+    # A decimal rounded to an integer must not enter assembled messages or
+    # an interrupted stream prefix. Text length is checked after assembly.
+    choices = event.get("choices")
+    if isinstance(choices, list):
+        field = "delta" if event.get("object") == "chat.completion.chunk" else "message"
+        for i, choice in enumerate(choices):
+            message = choice.get(field) if isinstance(choice, dict) else None
+            refs = message.get("annotations") if isinstance(message, dict) else None
+            if not isinstance(refs, list):
+                continue
+            for j, ref in enumerate(refs):
+                citation = ref.get("url_citation") if isinstance(ref, dict) else None
+                if isinstance(citation, dict):
+                    integers(citation, ("start_index", "end_index"),
+                             ("choices", i, field, "annotations", j, "url_citation"),
+                             "invalid citation offset: ")
     if type(event.get("created")) is float:
         # JSON integers can use fractional or exponent notation. Inspect their
         # exact decimal value before accepting a timestamp rounded by binary64.
