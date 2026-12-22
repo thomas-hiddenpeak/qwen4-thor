@@ -1,7 +1,7 @@
 # 从原始程序派发核对第二次工具调用
 
 [#1292](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1292) · A07、A08、A12、Q01 · L1。
-基线 `2abc2c927c63814cfb9e0f89a3932c01d9d0bb04`。[独立包](readback.json) `e1c9cd46fa40`，回退 [`589d1cbf91a5`](../serve-parent-history-20261222/README.md)。
+基线 `2abc2c927c63814cfb9e0f89a3932c01d9d0bb04`。[独立包](readback.json) `e19ce06aa2af`，回退 [`589d1cbf91a5`](../serve-parent-history-20261222/README.md)。
 [使用方法与边界](../../SDK_METHOD_COMPATIBILITY.md#原程序的第二次工具调用)
 
 ## 实际登记查询
@@ -46,7 +46,7 @@
 
 ## 单元回归与修正
 
-Python 485 项、Node 465 项。[声明用例](options.mts)以 TypeScript 5.9.3 严格检查，原始响应 ID 必填，拒绝递归派发。
+Python 487 项、Node 467 项。[声明用例](options.mts)以 TypeScript 5.9.3 严格检查，原始响应 ID 必填，拒绝递归派发。
 游标测试初次把工具首帧当成可保存位置。现从创建和进行中事件保存检查点，恢复后更换原件会被拒绝。
 两端初次均拦下混入凭据的提交，错误文案有 24 组差异，已在进入存储校验前统一。
 
@@ -60,6 +60,11 @@ Python 和 Node 都复现了同批派发的一个程序先完成时，另一个�
 同时拒绝初始声明中立即与延迟工具同槽重名。原先旧结果和新结果都写成整数时，原布尔类型会被覆盖。
 新增两端各两项回归，包含异步调用、已结束程序、旧参数或结果变更、跨类型重名与不同命名空间的对照。
 修订后重读新包、相邻记录和四对原始收发，观察值保持一致。
+
+[第二轮复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1295#pullrequestreview-6454229419)在 `43aa2bdea` 发现两种不同组合，分别在双端复现。
+原派发引用分页助手保存的精确数字时被误拒。当前只在其本地历史接受 Python 有限 Decimal 和 Node 分页数字，保留 HTTP 收发的普通 JSON 要求。
+同批程序当场结束时，原先漏核已结束程序的指纹及终态。当前按同一批次的发布顺序一起核对，拒绝缺失和改动。
+两端各新增两项回归，重采候选与相邻路径及 CSV 对照。
 
 ## 复核与回退
 

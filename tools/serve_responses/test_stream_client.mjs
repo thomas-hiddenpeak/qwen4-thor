@@ -5963,6 +5963,45 @@ test('one ended sibling in the same original does not revoke an open program', (
   assert.throws(() => readResponseResource({ ...reply, output:[] }, options), /original program dispatch/);
 });
 
+test('program originals keep exact local page numbers out of the wire', () => {
+  const { reply, options } = dispatchCase();
+  const [proof] = options.toolHistory.program_dispatches;
+  proof.request.previous_response_id = proof.response.previous_response_id = 'earlier';
+  const exact = JSON.rawJSON('0.70000000000000001');
+  const tool = { type:'file_search', vector_store_ids:['vs_a'], ranking_options:{score_threshold:exact} };
+  const items = [{ type:'additional_tools', id:'added', role:'developer', tools:[tool] }];
+  proof.tool_history = { inherited:{ previous_response_id:'earlier', items } };
+  const values = new Map([['n','true']]);
+  assert.equal(responseToolOutputs(reply, values, options)[0].output, 'true');
+  for (const record of [proof.request, proof.response]) {
+    record.local = exact;
+    assert.throws(() => responseToolOutputs(reply, values, options), /original program dispatch/);
+    delete record.local;
+  }
+  for (const bad of ['true','"0.7"','1e999']) {
+    tool.ranking_options.score_threshold = JSON.rawJSON(bad);
+    assert.throws(() => responseToolOutputs(reply, values, options), /original program dispatch/);
+  }
+});
+
+test('check programs that finished in the original dispatch against history', () => {
+  const { reply, options } = dispatchCase();
+  const { program, result } = programFixture();
+  const history = options.toolHistory, [proof] = history.program_dispatches;
+  for (const row of [proof.request, proof.response]) row.parallel_tool_calls = true;
+  const start = { ...program, id:'pa', call_id:'other', fingerprint:'second' };
+  const end = { ...result, id:'pb', call_id:'other' };
+  proof.response.output.unshift(start, end);
+  history.inherited.items = structuredClone(proof.response.output);
+  const values = new Map([['n','true']]);
+  assert.equal(responseToolOutputs(reply, values, options)[0].output, 'true');
+  for (const prefix of [[], [start], [{...start,fingerprint:'changed'}, end],
+    [start, {...end,result:'other'}], [start, {...end,status:'incomplete'}]]) {
+    history.inherited.items = prefix.concat(proof.response.output.slice(2));
+    assert.throws(() => responseToolOutputs(reply, values, options), /original program dispatch/);
+  }
+});
+
 test('distinct program slots travel together with direct and custom results', () => {
   const { reply, options } = dispatchCase();
   const history = options.toolHistory;

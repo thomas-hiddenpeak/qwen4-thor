@@ -4114,29 +4114,35 @@ function programDispatches(history, catalog, input, id) {
   const proofs = history.program_dispatches;
   require(catalog.programHistoryComplete && catalog.knownPrefix &&
     Array.isArray(proofs) && proofs.length && proofs.length <= 64);
-  try { require(storedToolJson(proofs)); } catch { require(false); }
-  const origins = new Map();
-  const publishedCall = item => {
-    const { identity, data } = callItem(item, id);
-    return [identity, data];
-  };
+  require(Object.keys(proofs).length === proofs.length);
   // Only a request without a server-side parent can carry all of its
   // history directly in the submitted input.
   const prior = history.inherited?.items ?? input;
-  for (const item of prior) {
-    if (item?.type === 'program') {
-      origins.set(item.call_id, [snapshotItem(item, id)]);
-    } else if (callTypes.includes(item?.type) && item.caller?.type === 'program') {
-      const parent = item.caller.caller_id;
-      require(origins.has(parent));
-      origins.get(parent).push(publishedCall(item));
+  function published(items, parents) {
+    const rows = [];
+    for (const item of items) {
+      if (programTypes.includes(item?.type) && parents.has(item.call_id)) {
+        rows.push(snapshotItem(item, id));
+      } else if (callTypes.includes(item?.type) && item.caller?.type === 'program' &&
+          parents.has(item.caller.caller_id)) {
+        const {identity, data} = callItem(item, id);
+        rows.push([identity, data]);
+      }
     }
+    return rows;
   }
   const bound = new Map(), seen = new Set();
-  for (const proof of proofs) {
+  for (let i = 0; i < proofs.length; i++) {
+    require(Object.hasOwn(proofs, i));
+    const proof = proofs[i];
     require(keys(proof, ['request','response_id','response']) ||
       keys(proof, ['request','response_id','response','tool_history']));
     const { request, response_id:original, response:reply, tool_history:source } = proof;
+    // Only local history may carry exact numeric tokens from a page.
+    try {
+      require(Object.getPrototypeOf(proof) === Object.prototype && storedToolJson(request) &&
+        storedToolJson(reply) && (!Object.hasOwn(proof, 'tool_history') || storedToolJson(source, true)));
+    } catch { require(false); }
     require(applicationId(original) && original !== id && !seen.has(original) &&
       object(request) && object(reply) && reply.object === 'response' && reply.id === original &&
       reply.status === 'completed' && Array.isArray(reply.tools) &&
@@ -4156,14 +4162,10 @@ function programDispatches(history, catalog, input, id) {
     // Keep completed siblings for the history checks, but each original
     // must still have at least one open program.
     require([...captured.keys()].some(parent => !catalog.endedPrograms.has(parent)));
-    for (const [parent, declarations] of captured) {
-      require(origins.has(parent) && !bound.has(parent));
-      const start = reply.output.find(t => t?.type === 'program' && t.call_id === parent);
-      const published = [snapshotItem(start, id), ...reply.output.filter(t =>
-        callTypes.includes(t?.type) && t.caller?.caller_id === parent).map(publishedCall)];
-      require(isDeepStrictEqual(origins.get(parent).slice(0, published.length), published));
-      bound.set(parent, declarations);
-    }
+    require([...captured.keys()].every(parent => !bound.has(parent)));
+    const initial = published(reply.output, captured);
+    require(isDeepStrictEqual(published(prior, captured).slice(0, initial.length), initial));
+    for (const [parent, declarations] of captured) bound.set(parent, declarations);
   }
 
   // Check later calls and submitted results against the sealed slot too.
@@ -5501,7 +5503,7 @@ class Calls {
     }
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
     if (this.capturePrograms) {
-      for (const key of declared) if (parents.has(key)) this.capturePrograms.set(key, programs.get(key));
+      for (const key of declared) this.capturePrograms.set(key, programs.get(key));
     }
     if (this.outputBindings) {
       for (const [key, { parent }] of this.outputBindings) {
@@ -8744,17 +8746,21 @@ function writeItemMatches(item, source, includes, sealed) {
   return writeProjection(expected, includes) && sameWriteItem(item, expected);
 }
 
-function storedToolJson(value) {
+function storedToolJson(value, local = false) {
   if (typeof value === 'string') return !/[\uD800-\uDFFF]/u.test(value);
   // Search arguments, schemas and environment maps can contain arbitrary keys.
+  if (local && JSON.isRawJSON?.(value)) {
+    const token = value.rawJSON;
+    return token.length <= 16384 && /^[-0-9]/.test(token) && Number.isFinite(Number(token));
+  }
   if (object(value)) return Object.getPrototypeOf(value) === Object.prototype &&
-    Object.entries(value).every(([k, v]) => storedToolJson(k) && storedToolJson(v));
+    Object.entries(value).every(([k, v]) => storedToolJson(k) && storedToolJson(v, local));
   if (typeof value === 'number') return Number.isFinite(value);
   if (Array.isArray(value)) {
     // JSON arrays have neither extra named fields nor gaps.
     if (Object.keys(value).length !== value.length) return false;
     for (let i = 0; i < value.length; i++) {
-      if (!Object.hasOwn(value, i) || !storedToolJson(value[i])) return false;
+      if (!Object.hasOwn(value, i) || !storedToolJson(value[i], local)) return false;
     }
   }
   return value === null || typeof value === 'boolean' || Array.isArray(value);

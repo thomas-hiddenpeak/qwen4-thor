@@ -6337,6 +6337,46 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
             read_response_resource(dict(reply, output=[]), **options)
 
+    def test_program_original_keeps_local_page_decimals_out_of_the_wire(self):
+        reply, options = self.dispatch_case()
+        proof = options['tool_history']['program_dispatches'][0]
+        proof['request']['previous_response_id'] = proof['response']['previous_response_id'] = 'earlier'
+        minimum = Decimal('0.25000000000000001')
+        fn = dict(proof['request']['tools'][1], output_schema=dict(type='number', minimum=minimum))
+        items = [dict(type='additional_tools', id='added', role='developer', tools=[fn])]
+        proof['tool_history'] = dict(inherited=dict(previous_response_id='earlier', items=items))
+        options['request']['input'][0]['output'] = str(minimum)
+        values = dict(n=str(minimum))
+        self.assertEqual(response_tool_outputs(reply, values, **options)[0]['output'], str(minimum))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool result differs'):
+            response_tool_outputs(reply, dict(n='0.25'), **options)
+        for record in (proof['request'], proof['response']):
+            record['local'] = minimum
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+                response_tool_outputs(reply, values, **options)
+            del record['local']
+        fn['output_schema']['minimum'] = Decimal('NaN')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+            response_tool_outputs(reply, values, **options)
+
+    def test_original_includes_programs_that_finished_in_the_dispatch(self):
+        reply, options = self.dispatch_case()
+        history = options['tool_history']
+        proof = history['program_dispatches'][0]
+        for row in (proof['request'], proof['response']):
+            row['parallel_tool_calls'] = True
+        start = dict(self.program, id='pa', call_id='other', fingerprint='second')
+        end = dict(self.result, id='pb', call_id='other')
+        proof['response']['output'][:0] = [start, end]
+        history['inherited']['items'] = deepcopy(proof['response']['output'])
+        values = dict(n='true')
+        self.assertEqual(response_tool_outputs(reply, values, **options)[0]['output'], 'true')
+        for prefix in ([], [start], [dict(start, fingerprint='changed'), end],
+                       [start, dict(end, result='other')], [start, dict(end, status='incomplete')]):
+            history['inherited']['items'] = prefix + proof['response']['output'][2:]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+                response_tool_outputs(reply, values, **options)
+
     def test_distinct_program_slots_travel_together_with_direct_and_custom_results(self):
         reply, options = self.dispatch_case()
         history = options['tool_history']

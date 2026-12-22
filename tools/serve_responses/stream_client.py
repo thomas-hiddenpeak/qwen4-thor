@@ -5028,22 +5028,20 @@ def _program_dispatches(history, catalog, inputs, rid):
     proofs = history['program_dispatches']
     require(catalog.program_history_complete and catalog.known_prefix
             and isinstance(proofs, list) and 1 <= len(proofs) <= 64)
-    try:
-        require(_stored_tool_json(proofs))
-    except RecursionError:
-        require(False)
     # With no server-side parent, the submitted input itself carries
     # the entire ordered history. Never mix these two sources of authority.
     prior = history['inherited']['items'] if 'inherited' in history else inputs
-    origins = {}
-    for item in prior:
-        kind = _field(item, 'type')
-        if kind == 'program':
-            origins[_field(item, 'call_id')] = [_snapshot_item(item, rid)]
-        elif kind in _CALL_TYPES and _field(_field(item, 'caller'), 'type') == 'program':
-            parent = _field(_field(item, 'caller'), 'caller_id')
-            require(parent in origins)
-            origins[parent].append(_call_item(item, rid)[:2])
+
+    def published(items, parents):
+        rows = []
+        for item in items:
+            kind, caller = _field(item, 'type'), _field(item, 'caller')
+            if kind in _PROGRAM_TYPES and _field(item, 'call_id') in parents:
+                rows.append(_snapshot_item(item, rid))
+            elif (kind in _CALL_TYPES and _field(caller, 'type') == 'program'
+                  and _field(caller, 'caller_id') in parents):
+                rows.append(_call_item(item, rid)[:2])
+        return rows
 
     bound, seen = {}, set()
     for proof in proofs:
@@ -5051,6 +5049,12 @@ def _program_dispatches(history, catalog, inputs, rid):
             {'request', 'response_id', 'response'}, {'request', 'response_id', 'response', 'tool_history'}))
         request, original, reply = proof['request'], proof['response_id'], proof['response']
         source = proof.get('tool_history')
+        # Only local history may carry exact numeric tokens from a page.
+        try:
+            require(_stored_tool_json(request) and _stored_tool_json(reply)
+                    and _stored_tool_json(source, local=True))
+        except RecursionError:
+            require(False)
         require(_application_id(original) and original != rid and original not in seen
                 and isinstance(request, dict) and isinstance(reply, dict)
                 and reply.get('object') == 'response' and reply.get('id') == original
@@ -5071,14 +5075,10 @@ def _program_dispatches(history, catalog, inputs, rid):
         # A single original may start several programs. Check them all,
         # including completed siblings, but require at least one still open.
         require(captured.keys() - catalog.ended_programs)
-        for parent, declarations in captured.items():
-            require(parent in origins and parent not in bound)
-            start = next(t for t in reply['output'] if t.get('type') == 'program' and t['call_id'] == parent)
-            published = [_snapshot_item(start, rid)] + [
-                _call_item(t, rid)[:2] for t in reply['output']
-                if t.get('type') in _CALL_TYPES and _field(t.get('caller'), 'caller_id') == parent]
-            require(origins[parent][:len(published)] == published)
-            bound[parent] = declarations
+        require(bound.keys().isdisjoint(captured))
+        initial = published(reply['output'], captured)
+        require(published(prior, captured)[:len(initial)] == initial)
+        bound.update(captured)
 
     # Check later calls and submitted results against the sealed slot too.
     results = {}
@@ -6435,7 +6435,7 @@ class _Calls:
             raise ResponseStreamProtocolError('MCP proposal already has a receipt', response_id)
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
         if self.capture_programs is not None:
-            self.capture_programs.update((key, programs[key]) for key in declared if key in parents)
+            self.capture_programs.update((key, programs[key]) for key in declared)
         if self.output_bindings is not None:
             for key, (identity, _) in list(self.output_bindings.items()):
                 if identity[7] is not None and identity[7] not in parents:
@@ -9770,15 +9770,17 @@ def _chat_reader():
     return import_module('.chat_client', name)
 
 
-def _stored_tool_json(value):
+def _stored_tool_json(value, *, local=False):
     # Search arguments, schemas and environment maps can contain arbitrary keys.
     if isinstance(value, str):
         return not re.search(r'[\ud800-\udfff]', value)
     if isinstance(value, dict):
-        return all(isinstance(k, str) and _stored_tool_json(k) and _stored_tool_json(v)
+        return all(isinstance(k, str) and _stored_tool_json(k) and _stored_tool_json(v, local=local)
                    for k, v in value.items())
-    if isinstance(value, list):
-        return all(_stored_tool_json(v) for v in value)
+    if isinstance(value, list) or local and isinstance(value, tuple):
+        return all(_stored_tool_json(v, local=local) for v in value)
+    if local and type(value) is Decimal:
+        return value.is_finite()
     return value is None or type(value) in (bool, int) or (type(value) is float and math.isfinite(value))
 
 
