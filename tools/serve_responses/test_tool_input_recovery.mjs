@@ -17,6 +17,58 @@ function setup() {
     body,{...options,...extra})};
 }
 
+test('expand the private parent prefix once and compare it to the earlier snapshot', async () => {
+  const {parent,body,options} = setup(), {followupId,...proof} = options;
+  const values = new Map([['one','794']]);
+  proof.request.prompt = {id:'p',variables:{word:'{{another}}'}};
+  parent.prompt = {...proof.request.prompt,version:'1'};
+  proof.parentPromptVersion = {id:'p',object:'prompt.version',version:'1',
+    definition:{variables:{word:'string'},request:{input:'{{ word }}'}}};
+  proof.before.items.unshift({id:'first',type:'message',role:'user',status:'completed',
+    content:[{type:'input_text',text:'{{another}}'}]});
+  const bindings = await toolFollowupBindings(parent,values,body,proof);
+  assert.ok(!Object.hasOwn(bindings,'promptVersion'));
+  assert.equal(proof.request.input,'go');
+  assert.equal(parent.prompt.version,'1');
+  proof.before.items[0].content[0].text = 'other';
+  await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+});
+
+test('keep local versions off the wire and reject unverified template input', async () => {
+  const {body,run} = setup();
+  const version = {id:'p',object:'prompt.version',version:'1',definition:{variables:{},request:{}}};
+  for (const field of ['parent_prompt_version','followupPromptVersion']) {
+    body[field] = version;
+    await assert.rejects(run(),ResponseStreamProtocolError);
+    delete body[field];
+  }
+  body.prompt = {id:'p'};
+  for (const request of [{conversation:'other'},{input:[{type:'function_call'}]},
+    {input:'{{missing}}'},{input:'{{no end'}]) {
+    version.definition.request = request;
+    await assert.rejects(run({followupPromptVersion:version}),ResponseStreamProtocolError);
+  }
+});
+
+test('charge template messages to the page budget and check cache boundaries', async () => {
+  const {parent,body,options} = setup(), {followupId,...proof} = options;
+  const values = new Map([['one','794']]);
+  const part = {type:'input_text',text:'{{x}}',prompt_cache_breakpoint:{mode:'explicit',ttl:'30m'}};
+  body.prompt = {id:'p',variables:{x:{type:'input_text',text:'ok'}}};
+  const request = {input:[{role:'developer',content:[part]}]};
+  proof.followupPromptVersion = {id:'p',object:'prompt.version',version:'2',
+    definition:{variables:{x:'input_text'},request}};
+  const bindings = await toolFollowupBindings(parent,values,body,proof);
+  assert.deepEqual(bindings.promptVersion,proof.followupPromptVersion);
+  bindings.promptVersion.definition.request.input.length = 0;
+  assert.equal(request.input.length,1);
+  request.input.push(request.input[0]);
+  await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+  request.input.pop();
+  body.prompt.variables.x.prompt_cache_breakpoint = {mode:'explicit',ttl:'12h'};
+  await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+});
+
 test('bind the original read and reject invalid positions before GET', async () => {
   const {client,parent,body,options} = setup();
   const values = new Map([['one','794']]);
