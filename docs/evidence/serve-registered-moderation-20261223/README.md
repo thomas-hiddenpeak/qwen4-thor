@@ -26,7 +26,10 @@
 按[审核](../../../src/server/moderation.cpp)与[缓存](../../../src/server/prompt_cache_policy.cpp)
 分别核对策略、执行状态、计量及公开设置。预热标志不随缓存设置回显。
 独立测试直接使用六份原请求与原回包，再把策略移至本地注册版本。另查修改断点绑定、取消途中变更、
-报告和计量只保留一个、预热输出非零等反例。Python 53 项、Node 51 项通过。
+报告和计量只保留一个、预热输出非零等反例。独立审查后补入[推理历史](../../../tests/server_responses_input_test.cpp)影响工具目录投影、完整注册版省略缓存设置、
+未完整结束的预热三类反例。首轮均能复现。修订后按生效缓存配置独立判定预热，保留空对象替换，
+并区分[旧快照](../serve-prompts-business-20261110/background-replay.wire)未携带两项公开设置及现代回包遗漏配置。
+Python 54 项、Node 52 项通过，六版 SDK 复跑逐项一致。
 
 ```sh
 python3 -IB docs/evidence/serve-registered-moderation-20261223/verify.py

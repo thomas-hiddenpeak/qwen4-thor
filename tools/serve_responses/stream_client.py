@@ -716,7 +716,9 @@ def _check_tool_settings(resource, rid, policy):
 
 def _check_tool_policy(resource, rid, policy):
     native = _check_tool_settings(resource, rid, policy)
-    if 'cache' in policy and (native or _progress_has(resource, 'prompt_cache_options')):
+    # Early Responses snapshots omitted both public cache fields.
+    if 'cache' in policy and (_progress_has(resource, 'prompt_cache_options')
+            or native and (policy['cache_explicit'] or _progress_has(resource, 'prompt_cache_retention'))):
         echo = _supplied_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
         if echo != policy['cache']:
             raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
@@ -1137,8 +1139,9 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     expected['tool_policy']['review'] = _review_policy(request, response_id, registered=registered)
     if registered:
         expected['tool_policy']['may_prewarm'] = False
-    if prompt_version is not None and 'prompt_cache_options' in request:
-        cache = _supplied_fields(request['prompt_cache_options'], response_id, 'prompt cache')
+    if registered or (prompt_version is not None and 'prompt_cache_options' in request):
+        expected['tool_policy']['cache_explicit'] = 'prompt_cache_options' in request
+        cache = _supplied_fields(request.get('prompt_cache_options', {}), response_id, 'prompt cache')
         public = dict(mode=cache.get('mode', 'implicit'), ttl=cache.get('ttl', '30m'))
         if cache.get('comparison_response_id') is not None:
             public['comparison_response_id'] = cache['comparison_response_id']
@@ -6372,7 +6375,10 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     request = _registered_request(request, response_id, tool_history, prompt_version, outputs)
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
-    prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
+    # A reasoning item can prevent catalog projection without affecting cache options.
+    settings = prompt_version['definition']['request'] if prompt_version is not None else {}
+    cache = request.get('prompt_cache_options', settings.get('prompt_cache_options'))
+    prewarm = _field(cache, 'prewarm') is True
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
     # Make the empty input local to the catalog. The original request and
     # its checkpoint signature must distinguish omission from an empty list.
@@ -6775,15 +6781,17 @@ class _Calls:
         state = _field(resource, 'status')
         interrupted = state != 'completed'
         running = state in ('queued', 'in_progress')
+        if (self.prewarm and state in ('completed', 'incomplete')
+                and (not _directory_only(output) or _wire_text(resource)
+                     or _field(resource, 'q4t_audio') is not None
+                     or _field(resource, 'usage') is not None and not _zero_usage(_field(resource, 'usage'), 'output_tokens'))):
+            raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         if interrupted:
             self._interrupted(output, response_id, state, stored=stored)
             if not isinstance(output, list):
                 return
         if not isinstance(output, list) or len(output) > 512:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
-        if (not interrupted and self.prewarm and (not _directory_only(output)
-                or _field(resource, 'usage') is not None and not _zero_usage(_field(resource, 'usage'), 'output_tokens'))):
-            raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
         parents = self.catalog.prior_programs - self.catalog.ended_programs

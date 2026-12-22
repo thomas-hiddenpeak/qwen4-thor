@@ -2435,6 +2435,29 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_moderation_prewarm_with_reasoning(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        for frame in frames:
+            if 'response' in frame:
+                frame['response']['prompt_cache_options'] = dict(mode='implicit', ttl='30m')
+                frame['response']['prompt_cache_retention'] = 'in_memory'
+        request = dict(prompt=dict(id=reply['prompt']['id']), tools=reply['tools'],
+                       background=True, stream=True, moderation=None)
+        history = [dict(role='user', content='query'),
+                   dict(type='reasoning', id='rs_a', summary=[],
+                        content=[dict(type='reasoning_text', text='read')]),
+                   dict(role='assistant', content='ok')]
+        settings = self.replay_settings(input=history, prompt_cache_options=dict(prewarm=True))
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        override = dict(request, prompt_cache_options={})
+        self.assertIs(read_response_resource(reply, request=override, prompt_version=version), reply)
+        read_response_terminal(frames, request=override, prompt_version=version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+            read_response_resource(reply, request=request, prompt_version=version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+            read_response_terminal(frames, request=request, prompt_version=version)
+
     def test_registered_moderation_retained_receipts(self):
         import json
         from pathlib import Path
@@ -2458,6 +2481,13 @@ class PromptBindingTests(unittest.TestCase):
                 del other[key]
                 with self.assertRaises(ResponseStreamProtocolError):
                     read_response_resource(other, request=body, prompt_version=version)
+            if name == 'score':
+                other = dict(result, prompt_cache_options=dict(mode='explicit', ttl='12h'))
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(other, request=body, prompt_version=version)
+                del other['prompt_cache_options']
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(other, request=body, prompt_version=version)
             if name == 'prewarm':
                 for cache in ({}, dict(mode='explicit', ttl='12h', prewarm=True)):
                     other = dict(result, prompt_cache_options=cache)
@@ -2469,6 +2499,10 @@ class PromptBindingTests(unittest.TestCase):
                 self.assertIs(read_response_resource(bare, request=disabled, prompt_version=version), bare)
                 usage = bare['usage']
                 bare['usage'] = dict(usage, output_tokens=1, total_tokens=usage['total_tokens']+1)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+                    read_response_resource(bare, request=disabled, prompt_version=version)
+                bare.update(status='incomplete', completed_at=None,
+                            incomplete_details=dict(reason='max_output_tokens'))
                 with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
                     read_response_resource(bare, request=disabled, prompt_version=version)
 

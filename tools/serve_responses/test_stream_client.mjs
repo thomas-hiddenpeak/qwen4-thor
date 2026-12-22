@@ -9273,6 +9273,25 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered moderation prewarm with reasoning', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  for (const frame of frames) if (frame.response) {
+    frame.response.prompt_cache_options = {mode:'implicit',ttl:'30m'};
+    frame.response.prompt_cache_retention = 'in_memory';
+  }
+  const request = {prompt:{id:reply.prompt.id},tools:reply.tools,background:true,stream:true,moderation:null};
+  const input = [{role:'user',content:'query'},
+    {type:'reasoning',id:'rs_a',summary:[],content:[{type:'reasoning_text',text:'read'}]},
+    {role:'assistant',content:'ok'}];
+  const settings = {...replayGeneration(),input,prompt_cache_options:{prewarm:true}};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const override = {...request,prompt_cache_options:{}};
+  assert.equal(readResponseResource(reply,{request:override,promptVersion}),reply);
+  await readResponseTerminal(frames,{request:override,promptVersion});
+  assert.throws(() => readResponseResource(reply,{request,promptVersion}),/prewarm/);
+  await assert.rejects(readResponseTerminal(frames,{request,promptVersion}),/prewarm/);
+});
+
 test('registered moderation retained receipts', () => {
   const folder = new URL('../../docs/evidence/serve-moderation-business-20261110/', import.meta.url);
   for (const name of ['tool','input_block','output_block','score','score-failure','prewarm']) {
@@ -9296,6 +9315,12 @@ test('registered moderation retained receipts', () => {
       delete other[k];
       assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
     }
+    if (name === 'score') {
+      const other = {...result,prompt_cache_options:{mode:'explicit',ttl:'12h'}};
+      assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
+      delete other.prompt_cache_options;
+      assert.throws(() => readResponseResource(other,{request:body,promptVersion}),ResponseStreamProtocolError);
+    }
     if (name === 'prewarm') {
       for (const cache of [{},{mode:'explicit',ttl:'12h',prewarm:true}]) {
         const other = {...result,prompt_cache_options:cache};
@@ -9307,6 +9332,8 @@ test('registered moderation retained receipts', () => {
       const request = {...body,moderation:null};
       assert.equal(readResponseResource(bare,{request,promptVersion}),bare);
       bare.usage = {...bare.usage,output_tokens:1,total_tokens:bare.usage.total_tokens+1};
+      assert.throws(() => readResponseResource(bare,{request,promptVersion}),/prewarm/);
+      Object.assign(bare,{status:'incomplete',completed_at:null,incomplete_details:{reason:'max_output_tokens'}});
       assert.throws(() => readResponseResource(bare,{request,promptVersion}),/prewarm/);
     }
   }

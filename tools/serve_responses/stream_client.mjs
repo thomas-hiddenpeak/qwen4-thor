@@ -307,7 +307,9 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
 
 function checkToolPolicy(resource, id, policy) {
   const native = checkToolSettings(resource, id, policy);
-  if (policy.cache && (native || Object.hasOwn(resource,'prompt_cache_options')) &&
+  // Early Responses snapshots omitted both public cache fields.
+  if (policy.cache && (Object.hasOwn(resource,'prompt_cache_options') ||
+      (native && (policy.cacheExplicit || Object.hasOwn(resource,'prompt_cache_retention')))) &&
       !isDeepStrictEqual(resource.prompt_cache_options, policy.cache)) {
     throw new ResponseStreamProtocolError('Response cache settings differ from prompt', id);
   }
@@ -670,8 +672,9 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const registered = promptVersion?.definition.variables !== undefined;
   expected.toolPolicy.review = reviewPolicy(request,id,registered);
   if (registered) expected.toolPolicy.mayPrewarm = false;
-  if (promptVersion != null && request.prompt_cache_options !== undefined) {
-    const {mode='implicit',ttl='30m',comparison_response_id} = request.prompt_cache_options;
+  if (registered || (promptVersion != null && request.prompt_cache_options !== undefined)) {
+    expected.toolPolicy.cacheExplicit = request.prompt_cache_options !== undefined;
+    const {mode='implicit',ttl='30m',comparison_response_id} = request.prompt_cache_options ?? {};
     expected.toolPolicy.cache = {mode,ttl};
     if (comparison_response_id != null) expected.toolPolicy.cache.comparison_response_id = comparison_response_id;
   }
@@ -5362,7 +5365,9 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   request = registeredRequest(request,id,toolHistory,promptVersion,outputs);
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
-  const prewarm = request?.prompt_cache_options?.prewarm === true;
+  // A reasoning item can prevent catalog projection without affecting cache options.
+  const cache = request?.prompt_cache_options ?? promptVersion?.definition.request.prompt_cache_options;
+  const prewarm = cache?.prewarm === true;
   // The local catalog needs an empty input. Never rewrite the original
   // submission or its checkpoint signature.
   const source = request?.input === undefined && freshInput(request) ? {...request, input:[]} : request;
@@ -5759,16 +5764,17 @@ class Calls {
     if (this.catalog.origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', id);
     const interrupted = resource.status !== 'completed';
     const running = ['queued', 'in_progress'].includes(resource.status);
+    if (this.prewarm && ['completed','incomplete'].includes(resource.status) &&
+        (!directoryOnly(resource.output) || resource.output_text || resource.q4t_audio != null ||
+         (resource.usage != null && resource.usage.output_tokens !== 0))) {
+      throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
+    }
     if (interrupted) {
       this.interrupted(resource.output, id, resource.status, stored);
       if (!Array.isArray(resource.output)) return;
     }
     if (!Array.isArray(resource.output) || resource.output.length > 512) {
       throw new ResponseStreamProtocolError('Invalid response output', id);
-    }
-    if (!interrupted && this.prewarm && (!directoryOnly(resource.output) ||
-        (resource.usage != null && resource.usage.output_tokens !== 0))) {
-      throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
     }
     const ids = new Set(), receipts = new Set(), parents = new Set(this.catalog.priorPrograms);
     const directories = new Map(this.catalog.priorDirectories);
