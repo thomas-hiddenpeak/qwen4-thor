@@ -362,11 +362,17 @@ function audioIdentity(key, value) {
   }
 }
 
+function audioTranscript(value) {
+  // Match chat_audio_history.cpp ValidTranscript after joining all deltas.
+  text(value, 'invalid audio transcript', true);
+  requireValue(!value.includes('\0') && Buffer.byteLength(value) <= (1 << 20), 'invalid audio transcript');
+}
+
 function audioMessage(value) {
   fields(value, ['id', 'expires_at', 'data', 'transcript']);
   audioIdentity('id', value.id);
   audioIdentity('expires_at', value.expires_at);
-  text(value.transcript, 'invalid audio transcript');
+  audioTranscript(value.transcript);
   const data = text(value.data, 'missing audio data', true);
   requireValue(Buffer.from(data, 'base64').toString('base64') === data, 'invalid audio base64');
 }
@@ -1030,7 +1036,7 @@ function validateAudioReceipt(request, result) {
     requireValue(!identities.has(audio.id), 'duplicate Chat audio id');
     identities.add(audio.id);
     requireValue(modes.includes('text') || content === null, 'unexpected Chat audio-only text');
-    requireValue(audio.transcript, 'empty Chat audio transcript');
+    audioTranscript(audio.transcript);
     if (modes.includes('text') || utterance)
       requireValue(audio.transcript === utterance, 'Chat audio transcript mismatch');
   }

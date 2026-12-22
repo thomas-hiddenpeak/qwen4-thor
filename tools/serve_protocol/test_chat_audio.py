@@ -158,6 +158,11 @@ class ChatAudio(unittest.TestCase):
         delta = check('chunk', 'delta')
         audio = dict(id='audio_result', data='YQ==', transcript='hello', expires_at=1700000000)
         complete.validate(audio)
+        full = '界' * ((1 << 20) // 3) + 'x'
+        complete.validate(dict(audio, transcript=full))
+        for invalid in ('', 'a\0b', full + 'x', '\ud800'):
+            self.assertFalse(complete.is_valid(dict(audio, transcript=invalid)))
+        delta.validate({'transcript': ''})
         for key in audio:
             delta.validate({key: audio[key]})
             self.assertFalse(complete.is_valid({k: v for k, v in audio.items() if k != key}))
