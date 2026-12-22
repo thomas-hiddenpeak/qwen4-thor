@@ -1,0 +1,46 @@
+{
+  "level": 2,
+  "scope": "Stop Responses release lookups on SDK identity changes at reply, stream and offline proof boundaries. Cross-language handoffs on Thor with real records and in-memory transport.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "36e23842c2366200abaf19e11e43a7efe2b630dfbd6cb650b506a230c23cfe6c",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "192addafd1d703974e74ec73c1007dadaeab79c21301062c3e9e551cdc574053",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "114bd80d731ef448603f1a7af3f289781c2900c49840f7f7c0b5f1c00eb76260",
+    "docs/STATUS.md": "5c2661aefec8d33dc3dd3510fef147c8bc5e6f0e626931a4b5e5def29781d3ce",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-project-async-20261220/observation.json.gz": "6b51e0dd394e227da0ca258063e160e7fd78311a6b726d03f1f62866e5850676",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-project-terminal-loss-20261221/matrix.py": "7b7e99cc800b934a77e6d8b7d4caa32e5d35897d7e7577c09246ef0c18110b6c",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/log/2026-12-22.md": "84be2f04944b61dbc2ae5033bbf10d30e245b91aabc45dc4509242774a1ec744",
+    "docs/serve-master-goals-v2.json": "e13809d90cfe5b8b41d3207a472ef06f50fbb8d7cc1f105986371b494e6ca709",
+    "tools/examples/chat_client.py": "4f6d7dd06d074a93d1f67150a62f0923fa8f2be3ac5f13fa823bb8f929581080",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/response_project_receipt.mjs": "582b98af94c6bcce3759b2184a9a1fbf7913eb57d1b88bc6fa78235454aa1696",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "b3527b78a2044f954ae53f42529ed0ee8696eff68d73fffdeb7fa6255b9efb15",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "fdf3567f50bbef764a75bcae236a7b595552b1fbfff2f63af552944f10f644c3",
+    "tools/examples/test_response_project_receipt.py": "f8193a745e50402ffd52141b809d971e5fd4bdf90161b6edf43207c59f63f1e6",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "e4260081de72244ce7a7ba09538a109b4fe616c8ae2ac206098716561e35d2d7",
+    "tools/serve_responses/stream_client.py": "6f901f34d14150fdc5b3ad35cc29b47fe28a0d5574f78e192dee6da1441be2cf"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-scope-20261222/README.md": "75a8096ee5332574e901abb7f30619b41c15b51b111eda33f54143373f3e4b23",
+    "docs/evidence/serve-project-scope-20261222/after.json.gz": "ed95a204457d65c9250be6980f8f06314ddfc69f94349eb8440239a65cd1b95e",
+    "docs/evidence/serve-project-scope-20261222/before.json.gz": "6bfa6e7beea977ec75696b2231256e0bd2e1f993115b29a7c8934854e8973187",
+    "docs/evidence/serve-project-scope-20261222/device.json": "ee5f563fe6609349d9bcad69bb13a0b7f88019ed376dd5da3c3ed527738b61e5",
+    "docs/evidence/serve-project-scope-20261222/matrix.py": "68a5c32f7b499a49b1e8836b72411f3a6429ff840d2aa9adccc360e076a8d51d",
+    "docs/evidence/serve-project-scope-20261222/notice.txt": "f296efbd7b1bf6027b029383e4f073851d7cab31ee41c5b4e716f64456567d78",
+    "docs/evidence/serve-project-scope-20261222/peer.mjs": "1600e06a16b9b2bb6d5001c22b475ee063c38f5de66f166bb0f2b508aab4b418",
+    "docs/evidence/serve-project-scope-20261222/verify.py": "2f536708eb19ea70018e64869d81c3ea3224b6272c383babeb3f7ff99bb1c34b"
+  },
+  "verify": "docs/evidence/serve-project-scope-20261222/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-project-scope-20261222/device.json"
+  }
+}

@@ -1054,6 +1054,11 @@ except ResponsePending as pending:
 组织、项目、服务地址、模型、入口、回答格式及固定资料完全一致。使用专用客户端，操作中不要更改配置。
 通过 SDK 参数指定身份。不要使用动态密钥、额外 HTTP 认证或在 SDK 和 HTTP 默认请求头中另设
 授权、组织、项目、Host、beta 及幂等键。即使只取本地成功凭据，示例也会先核对配置。
+若[接收期间切换了身份](evidence/serve-project-scope-20261222/README.md)，先等待本地调用结束，让程序释放任务锁。
+恢复原身份后用原目录和能力信息调用 `resume` 或 `resume_async`。首轮尚未认领时按原键查回，
+已保存工具结果时复用结果，回答已有 ID 时按 ID 查询。有完整凭据时只核对本地文件。
+检测到变化不能撤销已发请求或已开始的本地步骤。不要在多个租户间共用可变客户端。
+
 传入 `AsyncOpenAI` 时，改用 `await job.start_async(capabilities=capabilities)` 和
 `await job.resume_async(capabilities=capabilities)`。捕获 `ResponsePending` 的方式相同。
 
@@ -1072,7 +1077,8 @@ const proof = await job.resume({ capabilities, signal });
 ```
 
 新任务用 `job.start({ capabilities, signal })`。可省略 `signal`。遇到 `ResponsePending`，保留
-`response_id` 和 `status`。取消本地等待不会取消远端后台任务。等原调用退出、释放目录锁再接手。
+`response_id` 和 `status`。若在保存轮询 ID 后检测到身份变化，通知会停止交付。用原身份重开即可按已保存的 ID 查询。
+取消本地等待不会取消远端后台任务。等原调用退出、释放目录锁再接手。
 若认领已写入而资料结果缺失，或查不到原创建回执，先对账。不要重复读取或自动重发。
 Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时保留目录与配套读取器，用同步 Python 接手。
 

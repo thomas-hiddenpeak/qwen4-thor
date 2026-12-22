@@ -38877,6 +38877,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_scope": {
+          "level": 2,
+          "issue": 1356,
+          "source_base": "152ea97181c0e1d93e210e0e4388df29127f1aee",
+          "evidence": "evidence/serve-project-scope-20261222/README.md",
+          "receipt": "evidence/serve-project-scope-20261222/change-validation.json",
+          "channel": "Python and Node source examples",
+          "paired_cases": 100,
+          "prior_reads_after_change": 20,
+          "prior_deliveries_after_change": 60,
+          "stops_after_change": 80,
+          "cross_client_reopens": 100,
+          "project_reads": 100,
+          "pending_handoff_rechecks": 6,
+          "offline_followup": 1357,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_project_package": {
           "level": 1,
           "issue": 1354,

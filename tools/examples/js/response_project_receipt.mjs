@@ -90,12 +90,15 @@ function lookupClient(original, command) {
   return client;
 }
 
-function request(original, client, binding, beta, { id, options }, signal) {
-  const path = id ? '/responses/' + id : '/responses';
+function checkResponses(original, client, binding, path = '/responses') {
   if (JSON.stringify(identity(original, path)) !== JSON.stringify(binding) ||
       JSON.stringify(identity(client, path)) !== JSON.stringify(binding)) {
     throw new Error('SDK scope changed during release lookup');
   }
+}
+
+function request(original, client, binding, beta, { id, options }, signal) {
+  checkResponses(original, client, binding, id ? '/responses/' + id : '/responses');
   const named = beta && client.beta?.responses;
   const api = named || client.responses;
   const query = beta && !named ? { beta: 'true' } : undefined;
@@ -153,8 +156,9 @@ async function transfer(response, exchange, signal) {
 }
 
 async function drive(client, command, signal) {
-  function checkChat() {
-    if (command.chat && JSON.stringify(chatIdentity(client)) !== JSON.stringify(command.identity)) {
+  function checkScope() {
+    if (!command.chat) return checkResponses(client, sender, command.identity);
+    if (JSON.stringify(chatIdentity(client)) !== JSON.stringify(command.identity)) {
       throw new Error('SDK scope changed during Chat lookup');
     }
   }
@@ -172,7 +176,8 @@ async function drive(client, command, signal) {
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   async function exchange(packet) {
     signal?.throwIfAborted();
-    if (packet?.end) checkChat();
+    // A chunk can pin an ID. EOF can claim a tool read or publish a receipt.
+    if (!command.chat || packet?.end) checkScope();
     child.stdin.write(packet ? JSON.stringify(packet) + '\n' : first);
     const { value, done } = await lines.next();
     signal?.throwIfAborted();
@@ -182,12 +187,13 @@ async function drive(client, command, signal) {
     if (item.pending) throw new ResponsePending(item.pending.id, item.pending.status);
     return item;
   }
+  let proof, pending;
   try {
     let item = await exchange();
     while (item.request) {
       signal?.throwIfAborted();
       if (command.chat) {
-        checkChat();
+        checkScope();
         const { body, key, timeout } = item.request;
         const timer = AbortSignal.timeout(timeout * 1000);
         const stop = signal ? AbortSignal.any([signal, timer]) : timer;
@@ -202,11 +208,13 @@ async function drive(client, command, signal) {
         item = await transfer(response, exchange, signal);
       }
     }
-    checkChat();
     if (!Number.isSafeInteger(item.proof?.publication_revision)) {
       throw new Error('Expected an exact publication revision');
     }
-    return item.proof;
+    proof = item.proof;
+  } catch (error) {
+    if (!(error instanceof ResponsePending)) throw error;
+    pending = error;
   } finally {
     // EOF abandons a partial request without signalling clean HTTP end.
     // Wait until any in-flight local commit has released the writer lock.
@@ -214,6 +222,10 @@ async function drive(client, command, signal) {
     await closed;
     signal?.throwIfAborted();
   }
+  // Even a local reopen waits for the worker to release the writer lock.
+  checkScope();
+  if (pending) throw pending;
+  return proof;
 }
 
 export class ChatReleaseLookup {

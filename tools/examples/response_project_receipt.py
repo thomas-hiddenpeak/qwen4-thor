@@ -563,45 +563,76 @@ class ResponsesReleaseLookup:
         responses._response_api(self.api, None, self._beta, {}, writing=True)
         return self._steps(capabilities, start=start)
 
-    def _request(self, step, identity):
+    def _check_scope(self, identity):
         if identity != self._identity():
             raise ValueError("SDK scope changed during release lookup")
+
+    def _request(self, step, identity):
+        self._check_scope(identity)
         options = dict(step["options"])
         rid = step.get("id")
         api = responses._response_api(self.api, rid, self._beta, options, writing=not rid)
         return api.retrieve(rid, **options) if rid else api.create(**options)
 
+    def _accept(self, steps, identity, value):
+        # A single transition may claim a tool read or commit a final receipt.
+        # For async callers, check in the worker after any executor queueing.
+        self._check_scope(identity)
+        return steps.send(value)
+
+    async def _advance(self, steps, identity, value):
+        # Finish a running local transition before closing the writer lock.
+        work = asyncio.get_running_loop().run_in_executor(
+            None, self._accept, steps, identity, value)
+        return await _finish_local(work)
+
+    def _handoff(self, identity, step):
+        # Outside the handler, a scope failure cannot chain a notice
+        # containing the original ID. The writer lock is already released.
+        self._check_scope(identity)
+        if isinstance(step, responses.ResponsePending):
+            raise step
+        return step["proof"]
+
     def _drive(self, capabilities, *, start):
         identity = self._identity()
-        with closing(self._open(capabilities, start, asynchronous=False)) as steps:
-            step = next(steps)
-            while "proof" not in step:
-                reply = self._request(step, identity)
-                if not step["options"].get("stream"):
-                    step = steps.send(reply)
-                    continue
-                with reply as stream:
-                    _check_answer_stream(stream)
-                    for event in stream:
-                        steps.send(event)
-                step = steps.send(_END)
-            return step["proof"]
+        try:
+            with closing(self._open(capabilities, start, asynchronous=False)) as steps:
+                step = next(steps)
+                while "proof" not in step:
+                    reply = self._request(step, identity)
+                    if not step["options"].get("stream"):
+                        step = self._accept(steps, identity, reply)
+                        continue
+                    with reply as stream:
+                        self._check_scope(identity)
+                        _check_answer_stream(stream)
+                        for event in stream:
+                            self._accept(steps, identity, event)
+                    step = self._accept(steps, identity, _END)
+        except responses.ResponsePending as pending:
+            step = pending
+        return self._handoff(identity, step)
 
     async def _drive_async(self, capabilities, *, start):
         identity = self._identity()
-        with closing(self._open(capabilities, start, asynchronous=True)) as steps:
-            step = await _advance(steps, None)
-            while "proof" not in step:
-                reply = await self._request(step, identity)
-                if not step["options"].get("stream"):
-                    step = await _advance(steps, reply)
-                    continue
-                async with reply as stream:
-                    _check_answer_stream(stream)
-                    async for event in stream:
-                        await _advance(steps, event)
-                step = await _advance(steps, _END)
-            return step["proof"]
+        try:
+            with closing(self._open(capabilities, start, asynchronous=True)) as steps:
+                step = await self._advance(steps, identity, None)
+                while "proof" not in step:
+                    reply = await self._request(step, identity)
+                    if not step["options"].get("stream"):
+                        step = await self._advance(steps, identity, reply)
+                        continue
+                    async with reply as stream:
+                        self._check_scope(identity)
+                        _check_answer_stream(stream)
+                        async for event in stream:
+                            await self._advance(steps, identity, event)
+                    step = await self._advance(steps, identity, _END)
+        except responses.ResponsePending as pending:
+            step = pending
+        return self._handoff(identity, step)
 
     def _steps(self, capabilities, *, start):
         # Only the SDK transport varies. Keep one writer across both turns
@@ -792,13 +823,6 @@ def _retrieve(body, rid):
     options, checks = responses._retrieval(body, rid, False, (), None, None)
     reply = yield {"id": rid, "options": options}
     return responses._retrieved(reply, checks)
-
-
-async def _advance(steps, value):
-    # fsync and the project read must not block the event loop. Finish a
-    # running local transition before closing the generator and its lock.
-    work = asyncio.get_running_loop().run_in_executor(None, steps.send, value)
-    return await _finish_local(work)
 
 
 async def _finish_local(work):

@@ -1,0 +1,49 @@
+before-notice-235136 · Python sync + async, Node 6.34.0, Node 7.47.0
+test_pending_handoff_checks_identity_after_worker_finishes (tools.examples.test_response_project_receipt.AsyncResponsesTests.test_pending_handoff_checks_identity_after_worker_finishes) ... ERROR
+test_pending_handoff_checks_identity_after_saving_the_id (tools.examples.test_response_project_receipt.ResponsesRecoveryTests.test_pending_handoff_checks_identity_after_saving_the_id) ... ERROR
+tools.serve_responses.stream_client.ResponsePending: Stored response is queued
+tools.serve_responses.stream_client.ResponsePending: Stored response is queued
+Ran 2 tests in 0.022s
+FAILED (errors=2)
+not ok 1 - pending handoff checks identity after saving the ID, beta=false
+    'ResponsePending: Stored response is queued'
+not ok 2 - pending handoff checks identity after saving the ID, beta=true
+    'ResponsePending: Stored response is queued'
+# pass 0
+# fail 2
+not ok 1 - pending handoff checks identity after saving the ID, beta=false
+    'ResponsePending: Stored response is queued'
+not ok 2 - pending handoff checks identity after saving the ID, beta=true
+    'ResponsePending: Stored response is queued'
+# pass 0
+# fail 2
+
+after-notice-235153 · Python sync + async, Node 6.34.0, Node 7.47.0
+test_pending_handoff_checks_identity_after_worker_finishes (tools.examples.test_response_project_receipt.AsyncResponsesTests.test_pending_handoff_checks_identity_after_worker_finishes) ... FAIL
+test_pending_handoff_checks_identity_after_saving_the_id (tools.examples.test_response_project_receipt.ResponsesRecoveryTests.test_pending_handoff_checks_identity_after_saving_the_id) ... FAIL
+AssertionError: ResponsePending('Stored response is queued') is not None
+AssertionError: ResponsePending('Stored response is queued') is not None
+Ran 2 tests in 0.020s
+FAILED (failures=2)
+ok 1 - pending handoff checks identity after saving the ID, beta=false
+ok 2 - pending handoff checks identity after saving the ID, beta=true
+# pass 2
+# fail 0
+ok 1 - pending handoff checks identity after saving the ID, beta=false
+ok 2 - pending handoff checks identity after saving the ID, beta=true
+# pass 2
+# fail 0
+
+final-notice-235215 · Python sync + async, Node 6.34.0, Node 7.47.0
+test_pending_handoff_checks_identity_after_worker_finishes (tools.examples.test_response_project_receipt.AsyncResponsesTests.test_pending_handoff_checks_identity_after_worker_finishes) ... ok
+test_pending_handoff_checks_identity_after_saving_the_id (tools.examples.test_response_project_receipt.ResponsesRecoveryTests.test_pending_handoff_checks_identity_after_saving_the_id) ... ok
+Ran 2 tests in 0.055s
+OK
+ok 1 - pending handoff checks identity after saving the ID, beta=false
+ok 2 - pending handoff checks identity after saving the ID, beta=true
+# pass 2
+# fail 0
+ok 1 - pending handoff checks identity after saving the ID, beta=false
+ok 2 - pending handoff checks identity after saving the ID, beta=true
+# pass 2
+# fail 0
