@@ -2462,6 +2462,13 @@ class PromptBindingTests(unittest.TestCase):
                     self.assertIs(read_response_resource(result, request=body, prompt_version=version), result)
                     if frames:
                         read_response_terminal(frames, request=body, prompt_version=version)
+                    if name in ('explicit', 'hit'):
+                        fields = (('access_programs', 'q4t_access_program'),) if name == 'explicit' else (
+                            ('prompt_cache_key',), ('prompt_cache_retention',), ('prompt_cache_options',))
+                        for omitted in fields:
+                            other = {k: v for k, v in result.items() if k != 'created_at' and k not in omitted}
+                            with self.assertRaises(ResponseStreamProtocolError):
+                                read_response_resource(other, request=body, prompt_version=version)
                     if name == 'implicit':
                         settings['access_programs'] = dict(cyber='standard')
                         with self.assertRaisesRegex(ResponseStreamProtocolError, 'access selection'):
@@ -2476,6 +2483,29 @@ class PromptBindingTests(unittest.TestCase):
                         # No operator policy is required for an explicit standard selection.
                         del result['q4t_access_program']
                         self.assertIs(read_response_resource(result, request=body, prompt_version=version), result)
+
+    def test_registered_selection_partial_progress(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        settings = self.replay_settings(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        first = frames[0]
+        resource = first['response']
+        cursor = ResponseStreamCursor()
+        minimal = {k: resource[k] for k in ('id', 'status')}
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([dict(first, response=minimal)], request=request, cursor=cursor,
+                                   prompt_version=version)
+        self.assertEqual(cursor.response_id, reply['id'])
+        cursor = ResponseStreamCursor()
+        projected = dict(minimal, access_programs=dict(cyber='daybreak_blue'),
+                         q4t_access_program=dict(authority='q4t-local', treatment='operator_system_instructions',
+                                                 backend_model=reply['model'], policy_sha256='a'*64))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'access selection'):
+            read_response_terminal([dict(first, response=projected)], request=request, cursor=cursor,
+                                   prompt_version=version)
+        self.assertIsNone(cursor.response_id)
 
     def test_registered_selection_resume_and_cancel(self):
         from unittest.mock import Mock

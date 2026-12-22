@@ -24,7 +24,9 @@
 [访问选择](../serve-access-program-business-20261110/)、[缓存](../serve-prompt-cache-business-20261110/)和
 [自动压缩](../serve-compaction-business-20261109/)共七份原机记录。先直接读原件，再将设置移入注册定义。
 单元回归还核对更换断点字段、取消期间修改模板、原始 JSON 冒充 SDK 扩展属性、显式空对象覆盖。
-Python 53 项、Node 50 项通过，最后两组补充断言各重验两项。
+独立审查时复现了两处缺口。缺少创建时间仍有存储或计量字段的回包不能省去设置。
+进度只有 ID 和状态时仍可读，出现实际选择却缺少绑定它的工具选择时，先拒绝并保留原断点。
+Python 54 项、Node 51 项通过，修订后六版 SDK 读回与前轮逐项一致。
 
 [SDK 场景](cases.py)固定[已审批的文档查询](../serve-verified-project-title-20261223/README.md)，组合缓存与访问字段并核实标题及引文。
 [Python](client.py) 四版同步与异步、[Node](client.mjs) 两版分别切换 beta 与多代理头，

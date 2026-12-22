@@ -655,7 +655,7 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
 def _check_tool_settings(resource, rid, policy):
     choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
     native = _progress_has(resource, 'created_at')
-    selection = _check_selection(resource, rid, policy.get('selection'), native)
+    selection = _check_selection(resource, rid, policy, native)
     # The public catalog contains the original definitions. Later discovery
     # and additional_tools change the active catalog, not this snapshot.
     if policy['empty_catalog'] and (native or _progress_has(resource, 'tools')):
@@ -719,12 +719,6 @@ def _check_tool_settings(resource, rid, policy):
 
 def _check_tool_policy(resource, rid, policy):
     native = _check_tool_settings(resource, rid, policy)
-    # Early Responses snapshots omitted both public cache fields.
-    if 'cache' in policy and (_progress_has(resource, 'prompt_cache_options')
-            or native and (policy['cache_explicit'] or _progress_has(resource, 'prompt_cache_retention'))):
-        echo = _supplied_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
-        if echo != policy['cache']:
-            raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
     _check_client_tool_echo(resource, rid, policy['client_tools'], policy['searches'], native)
 
 
@@ -1021,19 +1015,28 @@ def _registered_selection(request, rid, *, complete=False):
     return result
 
 
-def _check_selection(resource, rid, settings, native):
-    if not settings:
+def _check_selection(resource, rid, policy, native):
+    settings = policy.get('selection')
+    if settings is None:
         return None
     # 2.x and 3.x expose different subsets of these fields in model_extra.
     # A raw JSON object never grants special meaning to a "model_extra" key.
     if not isinstance(resource, Mapping) and isinstance(getattr(resource, 'model_extra', None), Mapping):
         resource = _wire_fields(resource, rid, 'response')
+    # Missing timestamps cannot turn a stored response into an ID notification.
+    modern = _progress_has(resource, 'prompt_cache_options')
+    retained = _progress_has(resource, 'prompt_cache_retention')
+    native = native or modern or retained or any(
+        _progress_has(resource, key) for key in ('store', 'usage', 'completed_at'))
+    # Early Responses snapshots omitted both public cache fields.
+    if 'cache' in policy and (modern or native and (policy['cache_explicit'] or retained)):
+        echo = _wire_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
+        if echo != policy['cache']:
+            raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
     has_key = _progress_has(resource, 'prompt_cache_key')
     if 'key' in settings and (native or has_key) and _field(resource, 'prompt_cache_key') != settings['key']:
         raise ResponseStreamProtocolError('Response cache key differs from prompt', rid)
-    modern = _progress_has(resource, 'prompt_cache_options')
-    if 'retention' in settings and (_progress_has(resource, 'prompt_cache_retention')
-            or native and (modern or settings['explicit_retention'])):
+    if 'retention' in settings and (retained or native and (modern or settings['explicit_retention'])):
         value = _field(resource, 'prompt_cache_retention')
         if ('in_memory' if value == 'in-memory' else value) != settings['retention']:
             raise ResponseStreamProtocolError('Response cache retention differs from prompt', rid)
@@ -1042,7 +1045,8 @@ def _check_selection(resource, rid, settings, native):
     if 'access' not in settings or not (native or has_access or has_receipt):
         return None
     invalid = ResponseStreamProtocolError('Response access selection differs from prompt', rid)
-    if not has_access:
+    # The cursor records this selection with the public tool choice.
+    if not has_access or not _progress_has(resource, 'tool_choice'):
         raise invalid
     selection = _field(resource, 'access_programs')
     actual = None

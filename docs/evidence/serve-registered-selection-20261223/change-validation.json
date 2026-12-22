@@ -207,10 +207,10 @@
     "tools/serve_responses/moderation_acceptance.py": "c93a385c31f1e7182307cf53b5a6a751afc56e7cc60e0cec42e55e2e600933e9",
     "tools/serve_responses/prompt_acceptance.py": "6a937f2500a5d050682d91cf86cca18c9492b0035c7d9db0d27d89c64a27c012",
     "tools/serve_responses/stream_client.d.mts": "54804df081c70296c152283ccdee89dc8a2095b12d0508839b5bc13a4549257e",
-    "tools/serve_responses/stream_client.mjs": "8a9452ba1f5d428979a48f99fabbad26ef30085333e4c21831b6836d3f9a7f23",
-    "tools/serve_responses/stream_client.py": "a5e4b6a4234435bcc4e0465a7287fb5d7a1de3572377dd451d7cd68b06a678c2",
-    "tools/serve_responses/test_stream_client.mjs": "195419246ae3fc7c47b5de84caa2f0a876aa4be7ff475cd52bb0c22fce38de53",
-    "tools/serve_responses/test_stream_client.py": "3b4d95752a887fb5aac0dd030a554f04dccfb7cac194ea718a9cf80a31ca16f3",
+    "tools/serve_responses/stream_client.mjs": "e3c72ea9725e84581470dc79c2e4c778fb7dfd54fb314d2b946dfdd2bad5fb0e",
+    "tools/serve_responses/stream_client.py": "f4c76cba9da4e4cdbf98348d0e3d61488eb153441e617d7e674a2a3aebaeae4d",
+    "tools/serve_responses/test_stream_client.mjs": "48318694bc7b3f20de0bd6351bd6880fd99df6281a395cc86d744f5a24bcbd3f",
+    "tools/serve_responses/test_stream_client.py": "8143c0b3cdeeca0c2107565d0fc4e626c99cdd8e58cbae924cb4cbcfd161cfa5",
     "tools/serve_responses/tool_input_recovery.d.mts": "ed5f1b11e4d0ba978138b186c18f49f5008be35f765588723cb1981676ea098b",
     "tools/serve_responses/tool_input_recovery.mjs": "d4ed8349fb71786fea6666355418d4cb3d07073ce38fe8a690d4fcd2921dc1d7",
     "tools/serve_responses/tool_input_recovery.py": "a80edfc71c93ea0d2c569f3c4f57745014d7076824bdb1e0387d0cfb5aea2dff",
@@ -219,7 +219,7 @@
     "tools/serve_responses/write_client.py": "b55ecb11a62a522f4f23bde89578290a75bbe8290fa4f0eb1fecc54cb92f25b5"
   },
   "artifacts": {
-    "docs/evidence/serve-registered-selection-20261223/README.md": "0ea7b93feb06b71a405e804f23d6923f2e5ef326a2ab4ee73c44b7a39c04b776",
+    "docs/evidence/serve-registered-selection-20261223/README.md": "3aa761b2fc274d706a51f3301c35b1333cf37d5b6098a73b7904c29194ce9f76",
     "docs/evidence/serve-registered-selection-20261223/before.json.gz": "9a6024588559710da90fb8c5da1f7a299fe4f13489ee9cd32f77a453ac592f41",
     "docs/evidence/serve-registered-selection-20261223/cases.py": "fd88834385251d7e6853db591fa9d46bd6623e9c5b02fa670a0e9224c93f9f7f",
     "docs/evidence/serve-registered-selection-20261223/client.mjs": "3e3eef68d44be6b481350567d7dfd63e5e6cd15d8b533ad291c3e6632220d257",

@@ -231,10 +231,11 @@ function toolPolicy(original, id, cursor, history, proposals, stored, profile, c
   return { ...settings, pin, clientTools, searches };
 }
 
-function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
-                                          inheritText, projectedLimits = stored, localBudget = false, selection}) {
+function checkToolSettings(resource, id, policy) {
+  const {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
+    inheritText, projectedLimits = stored, localBudget = false} = policy;
   const native = Object.hasOwn(resource, 'created_at');
-  const resolved = checkSelection(resource, id, selection, native);
+  const resolved = checkSelection(resource, id, policy, native);
   // Discovery and additional_tools do not rewrite the initial definitions.
   if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
       (!Array.isArray(resource.tools) || resource.tools.length)) {
@@ -309,12 +310,6 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
 
 function checkToolPolicy(resource, id, policy) {
   const native = checkToolSettings(resource, id, policy);
-  // Early Responses snapshots omitted both public cache fields.
-  if (policy.cache && (Object.hasOwn(resource,'prompt_cache_options') ||
-      (native && (policy.cacheExplicit || Object.hasOwn(resource,'prompt_cache_retention')))) &&
-      !isDeepStrictEqual(resource.prompt_cache_options, policy.cache)) {
-    throw new ResponseStreamProtocolError('Response cache settings differ from prompt', id);
-  }
   const {clientTools, searches} = policy;
   // Check the original public declarations. Later discoveries and
   // replacements belong to the separate active catalog used for calls.
@@ -575,15 +570,23 @@ function registeredSelection(request, id, complete = false) {
   return result;
 }
 
-function checkSelection(resource, id, settings, native) {
+function checkSelection(resource, id, policy, native) {
+  const settings = policy.selection;
   if (!settings) return null;
+  // Missing timestamps cannot turn a stored response into an ID notification.
+  const modern = Object.hasOwn(resource,'prompt_cache_options');
+  const retained = Object.hasOwn(resource,'prompt_cache_retention');
+  native ||= modern || retained || ['store','usage','completed_at'].some(key => Object.hasOwn(resource,key));
+  // Early Responses snapshots omitted both public cache fields.
+  if (policy.cache && (modern || (native && (policy.cacheExplicit || retained))) &&
+      !isDeepStrictEqual(resource.prompt_cache_options, policy.cache)) {
+    throw new ResponseStreamProtocolError('Response cache settings differ from prompt', id);
+  }
   if (Object.hasOwn(settings,'key') && (native || Object.hasOwn(resource,'prompt_cache_key')) &&
       (resource.prompt_cache_key ?? null) !== settings.key) {
     throw new ResponseStreamProtocolError('Response cache key differs from prompt', id);
   }
-  const modern = Object.hasOwn(resource,'prompt_cache_options');
-  if (settings.retention && (Object.hasOwn(resource,'prompt_cache_retention') ||
-      (native && (modern || settings.explicitRetention)))) {
+  if (settings.retention && (retained || (native && (modern || settings.explicitRetention)))) {
     const value = resource.prompt_cache_retention;
     if ((value === 'in-memory' ? 'in_memory' : value) !== settings.retention) {
       throw new ResponseStreamProtocolError('Response cache retention differs from prompt', id);
@@ -593,7 +596,9 @@ function checkSelection(resource, id, settings, native) {
   if (!Object.hasOwn(settings,'access') || !(native || hasAccess || hasReceipt)) return null;
   const invalid = new ResponseStreamProtocolError('Response access selection differs from prompt', id);
   const selection = resource.access_programs;
-  if (!hasAccess || (selection !== null && !(keys(selection,['cyber']) &&
+  // The cursor records this selection with the public tool choice.
+  if (!hasAccess || !Object.hasOwn(resource,'tool_choice') || resource.tool_choice === undefined ||
+      (selection !== null && !(keys(selection,['cyber']) &&
       accessPrograms.includes(selection.cyber)))) throw invalid;
   const actual = selection?.cyber ?? null;
   // Default standard access is returned as null. Explicit standard is echoed.

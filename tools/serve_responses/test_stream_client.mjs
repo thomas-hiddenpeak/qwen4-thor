@@ -9299,6 +9299,16 @@ test('registered selection retained responses', async () => {
       }
       assert.equal(readResponseResource(result,{request,promptVersion}),result);
       if (frames.length) await readResponseTerminal(frames,{request,promptVersion});
+      if (['explicit','hit'].includes(name)) {
+        const fields = name === 'explicit' ? [['access_programs','q4t_access_program']] :
+          [['prompt_cache_key'],['prompt_cache_retention'],['prompt_cache_options']];
+        for (const omitted of fields) {
+          const other = {...result};
+          delete other.created_at;
+          for (const key of omitted) delete other[key];
+          assert.throws(() => readResponseResource(other,{request,promptVersion}),ResponseStreamProtocolError);
+        }
+      }
       if (name === 'implicit') {
         settings.access_programs = {cyber:'standard'};
         assert.throws(() => readResponseResource(result,{request,promptVersion}),/access selection/);
@@ -9315,6 +9325,24 @@ test('registered selection retained responses', async () => {
       }
     }
   }
+});
+
+test('registered selection partial progress', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response, first = frames[0];
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const {id,status} = first.response;
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{...first,response:{id,status}}],
+    {request,cursor,promptVersion}),/before a terminal/);
+  assert.equal(cursor.response_id,reply.id);
+  const projected = {id,status,access_programs:{cyber:'daybreak_blue'},q4t_access_program:{
+    authority:'q4t-local',treatment:'operator_system_instructions',backend_model:reply.model,policy_sha256:'a'.repeat(64)}};
+  const other = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{...first,response:projected}],
+    {request,cursor:other,promptVersion}),/access selection/);
+  assert.equal(other.response_id,null);
 });
 
 test('registered selection resume and cancel', async () => {
