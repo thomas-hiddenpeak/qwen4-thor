@@ -1368,7 +1368,9 @@ Never repeat the write or rerun a tool to recover a lost acknowledgement.
 For new results with explicit call IDs, keep direct callers as submitted
 (absent, null or a direct object). A program child requires its original
 program caller. Function outputs may retain matching name and namespace,
-null selectors, a null item ID and the submitted lifecycle status. Check
+null selectors, a null item ID and the submitted lifecycle status. A global
+function can use an empty namespace. To resume a program, its function result
+must have completed status or use the omitted or null default. Check
 that status against your own record. It cannot prove execution. Error text
 still has to match the original result schema. Keep the exact body for
 lookup, including spaces in result strings. Reconcile implicit targets and

@@ -6445,6 +6445,36 @@ test('program snapshots hold the cursor until a successful retry', async () => {
   assert.equal(cursor.sequence_number, 5);
 });
 
+test('program feedback keeps global namespace and completed status', () => {
+  const {program, child, result, request, response} = programFixture();
+  request.tools.push({type:'function',name:'read',allowed_callers:['programmatic']});
+  const parent = {...response,output:[program,child]};
+  const options = {request,responseId:'r'}, results = new Map([['c','42']]);
+  const toolHistory = {inherited:{previous_response_id:'r',items:parent.output}};
+  const after = {...response,id:'resp_after',previous_response_id:'r',output:[result]};
+  const item = {type:'function_call_output',call_id:'c',name:'read',namespace:'',caller:child.caller,output:'42'};
+  const check = value => {
+    const body = {input:[value],previous_response_id:'r'};
+    const saved = verifiedResponseToolSubmission(parent,results,body,options);
+    assert.deepEqual(saved,body);
+    return saved;
+  };
+  for (const value of [item,{...item,status:null},{...item,status:'completed'}]) {
+    assert.equal(readResponseResource(after,{request:check(value),toolHistory}),after);
+  }
+  for (const value of [{...item,namespace:'other'},{...item,status:'in_progress'},{...item,status:'incomplete'}]) {
+    assert.throws(() => check(value),ResponseStreamProtocolError);
+    const body = {input:[value],previous_response_id:'r'};
+    assert.throws(() => readResponseResource(after,{request:body,toolHistory}),ResponseStreamProtocolError);
+  }
+  request.conversation = parent.conversation = {id:'conv_x'};
+  for (const status of ['in_progress','incomplete']) {
+    const body = {items:[{...item,status}]};
+    assert.deepEqual(verifiedResponseToolSubmission(parent,results,body,{...options,conversationId:'conv_x',
+      toolHistory:{inherited:{conversation:'conv_x',items:[]}}}), body);
+  }
+});
+
 test('visible history allows only live program children', () => {
   const { program, result, child, response } = programFixture();
   const request = { input: [program], tools: [], tool_choice: 'none' };

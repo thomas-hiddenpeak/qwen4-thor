@@ -5064,7 +5064,8 @@ def _pending_program_children(items, rid, submitted):
         if call not in opened[parent] or owners[call][:2] != (kind, parent):
             raise ResponseStreamProtocolError('Unmatched program child result', rid)
         source = owners[call][2]
-        if any(_field(item, k) not in (None, _field(source, k)) for k in ('name', 'namespace')):
+        if (_field(item, 'name') not in (None, _field(source, 'name')) or
+                _field(item, 'namespace') not in (None, _result_namespace(kind, _field(source, 'namespace')))):
             raise ResponseStreamProtocolError('Program child result identity changed', rid)
         value = _field(item, 'output')
         if kind == 'shell_call_output':
@@ -5382,7 +5383,7 @@ class _Catalog:
                 if kind == 'apply_patch_call_output' and caller is None and owner != 'direct':
                     raise ResponseStreamProtocolError('Missing historical tool result caller', rid)
                 if (kind == family and _field(item, 'name') in (None, name)
-                        and _field(item, 'namespace') in (None, namespace)
+                        and _field(item, 'namespace') in (None, _result_namespace(kind, namespace))
                         and (caller is None or (_field(caller, 'type'), _field(caller, 'caller_id'))
                              == (owner, parent))):
                     continue
@@ -7593,7 +7594,12 @@ def _check_approval_targets(body, proposals, targets, rid):
                 raise invalid
 
 
-def _submitted_result_matches(row, expected, binding):
+def _result_namespace(kind, space):
+    # Native function selectors name the global namespace with an empty string.
+    return '' if kind == 'function_call_output' and space is None else space
+
+
+def _submitted_result_matches(row, expected, binding, *, append):
     # Match the submitted input, not the server's canonical stored item.
     # A concrete item ID would also need its own trusted original.
     identity, _ = binding
@@ -7603,12 +7609,14 @@ def _submitted_result_matches(row, expected, binding):
     if kind == 'function_call':
         if 'id' in row:
             expected['id'] = None
-        for field, value in (('name', name), ('namespace', namespace or '')):
+        for field, value in (('name', name), ('namespace', _result_namespace(expected['type'], namespace))):
             if field in row:
                 expected[field] = None if row[field] is None else value
         # Status describes the submitted item, not the execution outcome.
         if 'status' in row:
-            if row['status'] not in (None, 'completed', 'in_progress', 'incomplete'):
+            # A program may resume only after its child has completed.
+            if (row['status'] not in (None, 'completed') and
+                    (parent is not None and not append or row['status'] not in ('in_progress', 'incomplete'))):
                 return False
             expected['status'] = row['status']
     return _write_value_matches(row, expected)
@@ -7683,7 +7691,7 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
             continue
         key = _field(row, 'call_id')
         if (not isinstance(key, str) or key not in pending or
-                not _submitted_result_matches(row, pending.pop(key), bindings[key])):
+                not _submitted_result_matches(row, pending.pop(key), bindings[key], append='items' in body)):
             raise invalid
     if pending or approvals:
         raise invalid

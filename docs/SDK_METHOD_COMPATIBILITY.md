@@ -404,13 +404,16 @@ Python 2.x 可能保留 `cache_write_tokens: 0.0`，应用可按零理解。助�
 调换数组元素会改变原操作的身份。请在首次发送前，保存原客户端身份、普通或 beta 选择、路径、操作键、
 完整 JSON 请求体和已确认位置。保留第一轮调用及对应的本地执行记录，另行核对原文和授权。
 
-从[独立包 `f399a79c3017`](evidence/serve-original-tool-feedback-20261222/README.md)起，
+从[独立包 `af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md)起，
 核对助手接受带明确 `call_id` 的新结果及以下可选字段。按当时的原件提交和查回，不要补写服务端默认值。
 
 | 原始结果 | 如何核对 |
 |---|---|
 | 函数、自定义工具 | 直接调用允许省略 `caller`、写 `null` 或只写 `{"type":"direct"}`。程序调用保留准确的程序 ID 和调用方。 |
 | 仅函数 | `name`、`namespace` 若非空值须与原调用一致。允许 `id: null`。保留省略、`null` 或合法的 `status`，包括 `completed`、`in_progress` 和 `incomplete`。 |
+
+全局函数可显式写 `namespace: ""`。程序子函数的 Responses 续答只允许省略状态、写 `null` 或 `completed`。
+直接调用和单独追加会话可以保存其他合法状态。不能用未完成的条目恢复程序执行。
 
 回填应用拒绝或工具错误时，结果仍须符合原声明。示例中的 `{"error":"denied"}` 需要能表达此对象的
 `output_schema`。保留结果字符串的原始空白。助手核对结果及调用归属，状态字段须另与可信原件比对，

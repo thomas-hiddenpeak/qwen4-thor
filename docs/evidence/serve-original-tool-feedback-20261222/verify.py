@@ -95,7 +95,67 @@ def verify(records, samples):
     assert operations == dict(first=700, GET=60, POST=240)
 
 
+def program_fixture():
+    item = BASE["cases"]()["rows"]["release/get"]
+    body, resource = item["body"], item["source"]["resource"]
+    rid = resource["id"]
+    caller = dict(type="program", caller_id="parent")
+    program = dict(type="program", id="p1", call_id="parent", code="text(794)", fingerprint="seal")
+    call = dict(resource["output"][0], caller=caller)
+    parent = dict(object="response", id=rid, status="completed", output=[program, call])
+    result = dict(type="program_output", id="p2", call_id="parent", status="completed", result="794")
+    request = dict(input="go", tools=[dict(type="programmatic_tool_calling"),
+                                      dict(resource["tools"][0], allowed_callers=["programmatic"])])
+    body["input"][0].update(caller=caller, name=call["name"], namespace="")
+    cases = dict(global_name={}, completed=dict(status="completed"), null_status=dict(status=None),
+                 wrong=dict(namespace="another"), partial=dict(status="incomplete"),
+                 running=dict(status="in_progress"))
+    return dict(parent=parent, request=request, body=body, history=dict(inherited=dict(
+        previous_response_id=rid, items=parent["output"])), results=item["source"]["results"],
+        after=dict(item["reply"], output=[result] + item["reply"]["output"]), answer=item["answer"], cases=cases)
+
+
+def review():
+    from hashlib import sha256
+    fixture = program_fixture()
+    packs = {"first": "first.json", "new": "readback.json"}
+    data = HERE / "review.json.gz"
+    records = {} if len(sys.argv) == 3 else json.loads(gzip.decompress(data.read_bytes()))
+    for side, filename in packs.items():
+        pack = json.loads((HERE / filename).read_bytes())
+        if len(sys.argv) == 3:
+            root = Path(sys.argv[2]) / side
+            sdk = json.loads(Path(sys.argv[1]).read_bytes())
+            for path, digest in pack["files"].items():
+                assert sha256((root / path).read_bytes()).hexdigest() == digest
+            records[side] = {"archive": pack["final_archive_sha256"]}
+        assert records[side]["archive"] == pack["final_archive_sha256"]
+        for version in BASE["VERSIONS"]:
+            py = version.startswith("python-")
+            if len(sys.argv) == 3:
+                cmd = ([sdk[version], "-IB", HERE / "child.py", root] if py else
+                       ["node", HERE / "child.mjs", root, sdk[version]])
+                records[side][version] = json.loads(subprocess.check_output(
+                    cmd, input=json.dumps(fixture).encode(), timeout=30))
+            run = records[side][version]
+            assert run["version"] == version.split("-")[1]
+            for mode in (["sync", "async_"] if py else ["node"]):
+                for beta in (False, True):
+                    url = "/v1/responses/" + fixture["after"]["id"] + ("?beta=true" if beta else "")
+                    for case in fixture["cases"]:
+                        key = ("beta-" if beta else "") + case
+                        if case == "wrong" or (side == "new" and case in ("running", "partial")):
+                            expected = ["local", []]
+                        else:
+                            expected = ["answer" if side == "new" else "read", [url]]
+                        assert run[mode][key] == expected, (side, mode, key, run[mode][key])
+    if len(sys.argv) == 3:
+        (Path(sys.argv[2]) / data.name).write_bytes(gzip.compress(json.dumps(records).encode(), mtime=0))
+    print("120 program comparisons, 60 valid answers, 60 local rejections")
+
+
 def main():
+    review()
     prior, current = [json.loads((folder / "readback.json").read_bytes()) for folder in (PRIOR, HERE)]
     assert current["previous_archive_sha256"] == prior["final_archive_sha256"]
     changed = sorted(k for k, v in current["files"].items() if prior["files"][k] != v)
@@ -116,6 +176,9 @@ def main():
         records = json.loads(gzip.decompress(DATA.read_bytes()))
     assert records["packages"] == [prior["final_archive_sha256"], current["final_archive_sha256"]]
     verify(records, samples)
+    first = json.loads(gzip.decompress((HERE / "first.json.gz").read_bytes()))
+    assert first["packages"] == [records["packages"][0], json.loads((HERE / "first.json").read_bytes())["final_archive_sha256"]]
+    assert first["new"] == records["new"]
 
 
 if __name__ == "__main__":

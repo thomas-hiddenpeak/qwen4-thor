@@ -73,7 +73,7 @@
 
 ## 已核验的源码与独立客户端
 
-**工具拒绝和查回**　[Responses 独立包 `f399a79c3017`](evidence/serve-original-tool-feedback-20261222/README.md)支持明确调用 ID 的原始反馈核对。退回 `b4f04eb5d4a2` 要保留新版助手。[Chat 的拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)另用完整 Python 源码。
+**工具拒绝和查回**　[Responses 独立包 `af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md)支持明确调用 ID 的原始反馈核对。退回 `b4f04eb5d4a2` 要保留新版助手。[Chat 的拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)另用完整 Python 源码。
 
 **Chat 工具选择**　[独立包 `b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md)检查本轮声明、具名引用、允许列表和工具名称。查回前遇到不一致时保留原始记录。退回 `b64ef9ff578e` 时由应用[补做检查](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
 

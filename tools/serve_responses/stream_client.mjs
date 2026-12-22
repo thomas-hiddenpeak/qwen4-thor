@@ -4129,7 +4129,8 @@ function pendingProgramChildren(items, id) {
     if (!open.get(parent).has(call) || owner.type !== kind || owner.parent !== parent) {
       throw new ResponseStreamProtocolError('Unmatched program child result', id);
     }
-    if (['name','namespace'].some(k => item[k] != null && item[k] !== owner.item[k])) {
+    if ((item.name != null && item.name !== owner.item.name) ||
+        (item.namespace != null && item.namespace !== resultNamespace(kind, owner.item.namespace))) {
       throw new ResponseStreamProtocolError('Program child result identity changed', id);
     }
     if (kind === 'shell_call_output') {
@@ -4443,7 +4444,7 @@ class Catalog {
       if (!source || item.type !== source.family ||
           (item.type === 'apply_patch_call_output' && item.caller == null && source.owner !== 'direct') ||
           (item.name != null && item.name !== source.name) ||
-          (item.namespace != null && item.namespace !== source.namespace) ||
+          (item.namespace != null && item.namespace !== resultNamespace(item.type, source.namespace)) ||
           (item.caller != null && (item.caller.type !== source.owner ||
             (item.caller.caller_id ?? null) !== source.parent))) {
         throw new ResponseStreamProtocolError('Unrelated historical tool result', id);
@@ -6431,7 +6432,11 @@ function checkApprovalTargets(body, proposals, targets, id) {
   }
 }
 
-function submittedResultMatches(row, expected, {kind, name, namespace, parent}) {
+function resultNamespace(kind, space) {
+  return kind === 'function_call_output' && space == null ? '' : space;
+}
+
+function submittedResultMatches(row, expected, {kind, name, namespace, parent}, append) {
   // Compare the actual input without projecting it into a stored item.
   // Non-null item IDs require a separate trusted original.
   if (parent == null && Object.hasOwn(row, 'caller'))
@@ -6439,10 +6444,13 @@ function submittedResultMatches(row, expected, {kind, name, namespace, parent}) 
   if (kind === 'function_call') {
     if (Object.hasOwn(row, 'id')) expected.id = null;
     if (Object.hasOwn(row, 'name')) expected.name = row.name === null ? null : name;
-    if (Object.hasOwn(row, 'namespace')) expected.namespace = row.namespace === null ? null : (namespace ?? '');
+    if (Object.hasOwn(row, 'namespace'))
+      expected.namespace = row.namespace === null ? null : resultNamespace(expected.type, namespace);
     // Input status alone cannot confirm tool execution.
     if (Object.hasOwn(row, 'status')) {
-      if (![null, 'completed', 'in_progress', 'incomplete'].includes(row.status)) return false;
+      // Only completed function results can resume their program.
+      if (![null, 'completed'].includes(row.status) &&
+          ((parent != null && !append) || !['in_progress', 'incomplete'].includes(row.status))) return false;
       expected.status = row.status;
     }
   }
@@ -6503,7 +6511,7 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
       continue;
     }
     if (!pending.has(row?.call_id) ||
-        !submittedResultMatches(row, pending.get(row.call_id), bindings.get(row.call_id))) invalid();
+        !submittedResultMatches(row, pending.get(row.call_id), bindings.get(row.call_id), conversationId != null)) invalid();
     pending.delete(row.call_id);
   }
   if (pending.size || approvals.size) invalid();

@@ -2,7 +2,7 @@
 
 [#1321](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1321) · L1 客户端 · [操作与回退](../../SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)
 
-[独立包清单](readback.json) `f399a79c3017b42d41814d7f89694da6423ca6359461beeb28cb9de2ff23b3a1`。
+[独立包清单](readback.json) `af225d09d68e0a76ca7fd5967da0f76b20fc70bf5dd48001acb184f56ac8fb7e`。
 仅修改 Python 和 Node 的 Responses 读取器。先前的 [`b4f04eb5d4a2`](../serve-chat-tool-controls-20261222/README.md)
 能组装最简结果，但会拒绝带合法可选字段的提交。回退时为这些写入保留新助手、原件和原游标。
 单次写入助手仍取同版源码。设备 rev794 和已签发任务不变。
@@ -39,3 +39,15 @@ Responses 分普通与 beta，会话追加走原路径。
 在提交根目录执行 `python3 -IB docs/evidence/serve-original-tool-feedback-20261222/verify.py` 可离线复核。
 需要重建时，向该脚本另传 SDK 环境清单和私有工作目录，工作目录内 `old` 与 `new` 为经核验的两个解包目录。
 脚本用内存传输，输出到工作目录下的 `observed.json.gz`，选择空的输出位置。
+
+## 评审后的程序子函数对照
+
+[初版包身份](first.json)与[首轮 700 个场景](first.json.gz)保留。首轮只有程序子函数追加，没有覆盖程序续答。
+评审发现[原生程序](../../../src/server/responses_program.cpp)以空字符串匹配全局命名空间，
+续答时要求子函数结果已完成。初版提交助手允许空命名空间，读取端却拒绝，且未完成的程序结果直到查回才失败。
+现已统一核对。程序续答允许省略状态、写空值或已完成。直接工具和独立会话追加仍接受各自的合法状态。
+
+[Python](child.py) 和 [Node](child.mjs) 对两个包使用相同的项目查询回答，派生全局子调用及程序完成记录。
+[120 组普通和 beta 对照](review.json.gz)中，初版有 60 个有效回答在 GET 后被拒，40 个无效状态到 GET 后才被拒。
+新版 60 个有效回答均读回，其余 60 个在 GET 前停止，其中 20 个为非空错名。两版的 700 个原场景判定和请求一致。
+重建对照时，另将初版核验过的文件放在同一工作目录的 `first` 下，保留对照输出 `review.json.gz`。
