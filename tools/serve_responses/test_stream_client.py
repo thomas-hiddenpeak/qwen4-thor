@@ -2945,6 +2945,74 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(read_response_terminal(self.events[:1], request=partial,
                                              retrieve_stored=lambda _:projected), projected)
 
+    def test_foreground_stream_can_start_with_instructions_or_history(self):
+        saved = dict(self.response, background=False, store=True, metadata={}, tool_choice='auto',
+                     parallel_tool_calls=True, max_tool_calls=None, tools=[])
+        call = dict(type='function_call', id='fc_one', name='read', arguments='{}',
+                    call_id='call_one', status='completed')
+        for source in (dict(instructions='Q'), dict(previous_response_id='resp_prev'),
+                       dict(conversation=dict(id='conv_prev'))):
+            body = dict(stream=True, **source)
+            original = deepcopy(body)
+            base = dict(saved, **source)
+            patches = [dict(metadata={'actor':'other'}), dict(tool_choice='none'),
+                       dict(parallel_tool_calls=False), dict(max_tool_calls=1),
+                       dict(prompt=dict(id='pmpt_extra', version='1'))]
+            if 'instructions' in source:
+                patches.extend([dict(previous_response_id='resp_extra'), dict(conversation=dict(id='conv_extra')),
+                                dict(output=[call])])
+            def read(reply):
+                return read_response_terminal(self.events[:1], request=body, retrieve_stored=lambda _:reply)
+            self.assertIs(read(base), base)
+            for patch in patches:
+                with self.subTest(body=body, patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(base, **patch))
+            self.assertEqual(body, original)
+
+    def test_foreground_rejects_sparse_queue_and_prior_queued_cursor(self):
+        snapshots = [dict(type='response.'+status, response=dict(id='resp_a'), sequence_number=i)
+                     for i, status in enumerate(('created', 'queued'))]
+        body = dict(input='Q', stream=True)
+        def unexpected(*args):
+            self.fail('unexpected lookup')
+        for options in (body, dict(stream=True, background=False), dict(stream=True, background=None)):
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
+                read_response_terminal(snapshots, cursor=cursor, request=options, retrieve_stored=unexpected)
+            self.assertEqual(cursor.sequence_number, 0)
+        for options in (dict(stream=True), dict(body, background=True)):
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(snapshots, cursor=cursor, request=options)
+            self.assertEqual(cursor.sequence_number, 1)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(snapshots, cursor=cursor, request=body)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
+            read_response_terminal([], cursor=cursor, request=body, retrieve_stored=unexpected)
+        self.assertEqual(cursor.sequence_number, 1)
+
+        from unittest.mock import Mock
+        sdk = Mock()
+        for replay in (resume_stored_response, replay_stored_response):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
+                replay(sdk, body, cursor=cursor)
+        sdk.with_options.assert_not_called()
+
+    def test_stored_replay_rejects_queue_without_status(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        sdk = Mock()
+        saved = dict(id='resp_a', background=False, store=True, metadata={})
+        snapshots = [dict(type='response.'+status, response=saved, sequence_number=i)
+                     for i, status in enumerate(('created', 'queued'))]
+        for replay in (resume_stored_response, replay_stored_response):
+            cursor = ResponseStreamCursor('resp_a')
+            sdk.with_options.return_value.responses.retrieve.return_value = nullcontext(snapshots)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
+                replay(sdk, dict(stream=True, input='Q'), cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0 if replay is resume_stored_response else None)
+
     def test_foreground_prompt_rejects_queued_snapshot_before_lookup(self):
         first = PromptBindingTests.frames()[0]
         request = dict(prompt=dict(id=first['response']['prompt']['id']), stream=True)

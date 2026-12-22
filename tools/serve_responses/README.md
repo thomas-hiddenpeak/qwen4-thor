@@ -585,7 +585,7 @@ A previously decoded object cannot recover rounded bytes or scores.
 
 For [foreground recovery](../../docs/evidence/serve-foreground-recovery-20261222/README.md)
 pass the original creation body and the same-ID lookup callback. With
-`stream: true` and an input, a registered prompt or `background: true`,
+`stream: true` and an input, instructions, a previous response, a conversation, a registered prompt or `background: true`,
 the reader binds operation and tool defaults before the first event.
 Keep the same selectors throughout. For raw number checks use the dedicated
 Python lookup helper or return the original SDK request in Node.
@@ -672,7 +672,8 @@ stop recovery before a polling ID, tool or answer is returned. Generic
 readers with only a subset of options cannot infer omitted settings.
 With a recovery callback, supply the complete original stream request.
 For a foreground operation, omit `background` or pass false or null.
-A queued snapshot conflicts with that operation.
+A queue event or a saved queued cursor conflicts with that operation,
+even if a projected notification contains only an ID.
 The live cursor compares observed prompt settings across a cut. The
 [checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
 uses `q4t_rc2` without identity fields if it has seen the selector, parallelism, call limit

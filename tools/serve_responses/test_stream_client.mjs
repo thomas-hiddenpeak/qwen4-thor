@@ -2453,6 +2453,66 @@ test('foreground lookup binds original defaults without expanding partial option
     retrieveStored:async () => projected}), projected);
 });
 
+test('foreground stream can start with instructions or history', async () => {
+  const {response, events} = messageFixture();
+  const saved = {...response, background:false, store:true, metadata:{}, tool_choice:'auto',
+    parallel_tool_calls:true, max_tool_calls:null, tools:[]};
+  const call = {type:'function_call', id:'fc_one', name:'read', arguments:'{}',
+    call_id:'call_one', status:'completed'};
+  for (const source of [{instructions:'Q'}, {previous_response_id:'resp_prev'},
+    {conversation:{id:'conv_prev'}}]) {
+    const request = {stream:true,...source}, original = structuredClone(request);
+    const base = {...saved,...source};
+    const patches = [{metadata:{actor:'other'}}, {tool_choice:'none'}, {parallel_tool_calls:false},
+      {max_tool_calls:1}, {prompt:{id:'pmpt_extra',version:'1'}}];
+    if (source.instructions) patches.push({previous_response_id:'resp_extra'},
+      {conversation:{id:'conv_extra'}}, {output:[call]});
+    const read = reply => readResponseTerminal(events.slice(0,1), {request,retrieveStored:async () => reply});
+    assert.equal(await read(base),base);
+    for (const patch of patches) await assert.rejects(read({...base,...patch}), ResponseStreamProtocolError);
+    assert.deepEqual(request,original);
+  }
+});
+
+test('foreground rejects sparse queue and prior queued cursor', async () => {
+  const snapshots = ['created','queued'].map((phase,i) => ({
+    type:'response.' + phase, response:{id:'resp_a'}, sequence_number:i,
+  }));
+  const body = {input:'Q',stream:true};
+  const unexpected = () => assert.fail('unexpected lookup');
+  for (const request of [body,{stream:true,background:false},{stream:true,background:null}]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(snapshots, {cursor,request,retrieveStored:unexpected}), /Queued/);
+    assert.equal(cursor.sequence_number,0);
+  }
+  for (const request of [{stream:true,input:undefined},{...body,background:true}]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(snapshots, {cursor,request}), /before a terminal/);
+    assert.equal(cursor.sequence_number,1);
+  }
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(snapshots, {cursor,request:body}), /before a terminal/);
+  await assert.rejects(readResponseTerminal([], {cursor,request:body,retrieveStored:unexpected}), /Queued/);
+  assert.equal(cursor.sequence_number,1);
+  const sdk = {responses:{retrieve:unexpected}};
+  for (const replay of [resumeStoredResponse, replayStoredResponse]) {
+    await assert.rejects(replay(sdk, body, {cursor}), /Queued/);
+  }
+});
+
+test('stored replay rejects queue without status', async () => {
+  const response = {id:'resp_a',background:false, store:true, metadata:{}};
+  const snapshots = ['created','queued'].map((phase,i) => ({
+    type:'response.' + phase, response, sequence_number:i,
+  }));
+  for (const replay of [resumeStoredResponse, replayStoredResponse]) {
+    const cursor = new ResponseStreamCursor('resp_a');
+    const sdk = {responses:{retrieve:async () => snapshots}};
+    await assert.rejects(replay(sdk, {stream:true,input:'Q'}, {cursor}), /Queued/);
+    assert.equal(cursor.sequence_number, replay === resumeStoredResponse ? 0 : null);
+  }
+});
+
 test('foreground prompt rejects queued snapshot before lookup', async () => {
   const first = promptFrames()[0], cursor = new ResponseStreamCursor();
   const request = {stream:true,prompt:{id:first.response.prompt.id}};

@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [前台流查回](evidence/serve-foreground-recovery-20261222/README.md)用独立包 `a777b8900ab1` 和完整流式创建体。下一步接入 Python 官方 SDK 原始查回对象。
+* [前台流查回](evidence/serve-foreground-recovery-20261222/README.md)用独立包 `a77662e55cd2` 和完整流式创建体。下一步接入 Python 官方 SDK 原始查回对象。
 * [词元概率与原始字节](evidence/serve-raw-probabilities-20261222/README.md)用独立包 `a62a40f406e2` 的专用查回和续读助手。旧追加记录按键核对原件可查，跳过误拒旧引用的 `28d395280d1a`。
 * [引用与事件位置](evidence/serve-raw-positions-20261222/README.md)从独立包 `28d395280d1a` 开始按原始位置续读，兼容旧版 Python 的引用字典。
 * [同一次查回核对回答和命中](evidence/serve-search-raw-answer-20261222/README.md)用独立包 `b6a50ff6daa2`。Node 回调直接返回 SDK 请求。

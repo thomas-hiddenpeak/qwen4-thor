@@ -394,11 +394,16 @@ function operationSettings(request, id, stored = false) {
   return expected;
 }
 
-function checkOperation(resource, expected, id, stored = false) {
-  const full = stored || Object.hasOwn(resource, 'created_at');
-  if (expected.background === false && resource?.status === 'queued') {
+function checkQueue(phase, background, id) {
+  // A projected response.queued event can omit the status field.
+  if (phase === 'queued' && background === false) {
     throw new ResponseStreamProtocolError('Queued Response differs from original operation', id);
   }
+}
+
+function checkOperation(resource, expected, id, stored = false) {
+  const full = stored || Object.hasOwn(resource, 'created_at');
+  checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
     if (!full && !Object.hasOwn(resource, key)) continue;
     const actual = resource?.[key];
@@ -425,7 +430,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
     throw new ResponseStreamProtocolError('Request text settings changed on resume', id);
   }
   if (text) expected.text = text;
-  if (Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
+  if (stored || Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
     expected.prompt = promptSignature(request.prompt, id, false);
   }
   if (pinned !== undefined) {
@@ -436,7 +441,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
     if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
     expected.model = request.model;
   }
-  if (['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
+  if (stored || ['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
     const previous = request.previous_response_id ?? null;
     const ref = request.conversation;
     const conversation = ref == null || typeof ref === 'string' ? ref : ref.id;
@@ -6117,10 +6122,10 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
-  // With the original input or prompt, a callback also binds the default
-  // settings of a foreground operation. Preserve partial options otherwise.
+  // The original request may rely on instructions or stored history.
   const complete = retrieveStored != null && request?.stream === true &&
-    (request.background === true || Object.hasOwn(request, 'input') || request.prompt != null);
+    (request.background === true || ['input', 'instructions', 'previous_response_id', 'conversation', 'prompt']
+      .some(k => Object.hasOwn(request, k) && request[k] != null));
   const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete);
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
@@ -6128,6 +6133,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   let progress = cursor?._progress ?? null;
+  checkQueue(progress, context.operation.background, responseId);
   let sawOutput = cursor?.saw_output ?? false;
   // Only a cursor that skipped output or lacks prefix history can start mid-item.
   const suffix = sawOutput || progress === 'resumed';
@@ -6142,7 +6148,12 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  // The local catalog can close on an instructions-only submission.
+  // Preserve the original request for the checkpoint and its signature.
+  const catalog = complete && request.input === undefined && request.instructions != null &&
+    ['prompt', 'previous_response_id', 'conversation', 'agent', 'session'].every(k => request[k] == null)
+    ? {...request, input:[]} : request;
+  const calls = callsFor(catalog, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   // A prompt-only request may still dispatch tools. Full replay needs their
   // events even when ordinary readers allow a projected terminal.
   if (cursor?._replayCheck) calls.plain = false;
@@ -6204,6 +6215,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       }
       if (snapshots.has(kind)) {
         progress = checkProgress(kind, resource, responseId, progress, sawOutput, event.sequence_number);
+        checkQueue(progress, context.operation.background, responseId);
         checkContext(resource, responseId, context, true);
         checkUsage(resource, responseId);
         bindResponseIdentity(identity, resource, responseId, true);
@@ -6275,6 +6287,7 @@ async function* recoveryEvents(events, original, responseId) {
           (terminals.has(event.type) && event.response.object !== 'response')) {
         throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
       }
+      checkQueue(event.type.slice(9), original.background === true, responseId);
       checkRecoveryBinding(event.response, original, responseId);
     }
     yield event;
@@ -8441,6 +8454,7 @@ export async function resumeStoredResponse(client, request, params = {}) {
     throw new ResponseStreamProtocolError('Expected an unfinished streaming Response', responseId);
   }
   // Reject a changed request before GET as well as on stream entry.
+  checkQueue(cursor._progress, checks.request.background === true, responseId);
   requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests);
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
@@ -8534,6 +8548,7 @@ export async function replayStoredResponse(client, request, params = {}) {
   if (!(cursor instanceof ResponseStreamCursor)) {
     throw new ResponseStreamProtocolError('Expected a stored Response cursor');
   }
+  checkQueue(cursor._progress, request?.background === true, cursor.response_id);
   const fresh = cursor._forReplay(observed);
   // A terminal restored separately from the cursor must match the same
   // operation and defaults as the full GET, before starting that read.
