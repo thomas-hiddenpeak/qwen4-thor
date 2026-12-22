@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-chat-page-snapshot-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '7d6a11605612eb3a5a86d73e700baa82dd7d9db49cfe638abc963afb23cd1988'
+    assert proof['final_archive_sha256'] == 'a18ea7c067f129af01cbed6b0a9a027f6d50320db497ee901dec075ce3f055af'
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
@@ -45,17 +45,18 @@ def replay(path):
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
         tests = ['registered_catalog_pins_new_calls_before_resume',
+                 'prompt_echo_cannot_relax_local_tool_controls',
                  'prompt_version_inherits_score_count_and_binds_tool_delivery',
                  'prompt_probability_checkpoint_keeps_profile_private_and_bound']
         subprocess.run([sys.executable, '-IB', '-c',
                         'import sys,unittest;sys.path.insert(0,".");unittest.main(module=None)',
                         *(module+case for case in tests)], cwd=root, timeout=60, check=True)
-        pattern = '^(changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
+        pattern = '^(prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 3' in results.splitlines()
-        print('three Python and three Node checks passed in the isolated reader')
+        assert '# pass 4' in results.splitlines()
+        print('four Python and four Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

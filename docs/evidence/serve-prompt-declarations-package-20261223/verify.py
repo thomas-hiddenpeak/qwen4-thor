@@ -19,8 +19,8 @@ from tools.ci import client_handoff as clients
 def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
-    assert current['final_archive_sha256'] == '3133baef76da06490e41c41eb8124a737e7e3ca97b5b7237fae79460d417406a'
-    assert current['source_commit'] == '5c7f7006d2d77a5af6dd7e44e91f6c01860e320b'
+    assert current['final_archive_sha256'] == '602b8c89c7deea3824f784e0a3cb889e92c49eb5ef84f5864cb4bfb590f31097'
+    assert current['source_commit'] == '865c4b5e498a49c450521fb226e994addf62c638'
     previous = read(HERE.parent / 'serve-followup-prompt-package-20261223')
     chat = read(HERE.parent / 'serve-registered-call-reader-20261223')
     assert current['previous_archive_sha256'] == previous['final_archive_sha256']
@@ -55,6 +55,8 @@ def replay(proof, archive, sdk, tsc):
                         '--module', 'NodeNext', '--target', 'ES2022', '--noEmit', check],
                        cwd=root, check=True, timeout=60)
         assert suite['collect'](root, json.loads(Path(sdk).read_bytes()), samples) == expected
+        controls, policies = suite['policy_results']()
+        assert suite['collect_dispatch'](root, json.loads(Path(sdk).read_bytes()), controls) == policies
         cases, results = suite['dispatch_results']()
         assert suite['collect_dispatch'](root, json.loads(Path(sdk).read_bytes()), cases) == results
     print('Isolated clients matched all operations and TypeScript checks')

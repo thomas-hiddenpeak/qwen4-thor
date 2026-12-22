@@ -38881,7 +38881,7 @@
           "level": 1,
           "issue": 1370,
           "source_base": "0a087a83ba183027262b6bfce6fb568ef71d035b",
-          "source_commit": "5c7f7006d2d77a5af6dd7e44e91f6c01860e320b",
+          "source_commit": "865c4b5e498a49c450521fb226e994addf62c638",
           "evidence": "evidence/serve-prompt-declarations-20261223/README.md",
           "receipt": "evidence/serve-prompt-declarations-20261223/change-validation.json",
           "package_evidence": "evidence/serve-prompt-declarations-package-20261223/README.md",
@@ -38903,7 +38903,13 @@
           "dispatch_unexpected_before": 600,
           "dispatch_accepted": 360,
           "dispatch_rejected": 720,
-          "dispatch_mismatches_after": 0
+          "dispatch_mismatches_after": 0,
+          "control_scenarios": 25,
+          "control_operations": 1000,
+          "control_unexpected_before": 360,
+          "control_accepted": 480,
+          "control_rejected": 520,
+          "control_mismatches_after": 0
         },
         "tool_followup_prompt": {
           "level": 1,
@@ -44673,8 +44679,8 @@
       "level": 1,
       "reader_delivery": "evidence/serve-prompt-declarations-package-20261223/README.md",
       "package": "q4t-responses-tool-followup.tar.gz",
-      "sha256": "3133baef76da06490e41c41eb8124a737e7e3ca97b5b7237fae79460d417406a",
-      "source_commit": "5c7f7006d2d77a5af6dd7e44e91f6c01860e320b",
+      "sha256": "602b8c89c7deea3824f784e0a3cb889e92c49eb5ef84f5864cb4bfb590f31097",
+      "source_commit": "865c4b5e498a49c450521fb226e994addf62c638",
       "sdk_versions": 6,
       "model_starts": 0,
       "installed": false
@@ -44686,7 +44692,7 @@
       "prior_reader_delivery": "evidence/serve-chat-page-snapshot-20261223/README.md",
       "prior_sha256": "b4399e9c1b1198fc14d44b905d3779acd98b138eb97a61615faed516af223ed1",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "7d6a11605612eb3a5a86d73e700baa82dd7d9db49cfe638abc963afb23cd1988",
+      "sha256": "a18ea7c067f129af01cbed6b0a9a027f6d50320db497ee901dec075ce3f055af",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

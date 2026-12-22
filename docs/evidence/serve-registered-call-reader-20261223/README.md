@@ -9,14 +9,14 @@ Chat 三个实现与其余文件沿用[上一包](../serve-chat-page-snapshot-20
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/7d6a11605612eb3a5a86d73e700baa82dd7d9db49cfe638abc963afb23cd1988/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/a18ea7c067f129af01cbed6b0a9a027f6d50320db497ee901dec075ce3f055af/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-registered-call-reader-20261223/verify.py
 ```
 
-SHA-256 为 `7d6a11605612eb3a5a86d73e700baa82dd7d9db49cfe638abc963afb23cd1988`。在项目独占租约内给最后一条命令追加归档路径可复核独立目录。
+SHA-256 为 `a18ea7c067f129af01cbed6b0a9a027f6d50320db497ee901dec075ce3f055af`。在项目独占租约内给最后一条命令追加归档路径可复核独立目录。
 沿用[项目文档查询流](../serve-prompts-business-20261110/background-replay.wire)，原工具定义作为独立副本模拟注册版。
 原版本成功续读，切换声明的类型、位置或清空目录时在请求之前停止。旧概率设置及断点合同保留。
-Python 与 Node 各 3 项通过。未以工具回包作为业务执行许可。
+Python 与 Node 各 4 项通过。另核实回包不能放宽注册的选择、并行和调用上限。未以工具回包作为业务执行许可。
 
 回退校验用包含上一版登记的可信提交。
 

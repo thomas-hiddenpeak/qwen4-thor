@@ -647,13 +647,14 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
 也占分页预算。不能自行往 `submitted.input` 再加一份。模板变量只展开一次。
 助手核对[概率设置和版本](#查回生成结果的概率)及原输入页，不能据此授权执行工具。
 
-从十文件包 `3133baef76da` 起，还可[核对模板内的客户端工具声明](evidence/serve-prompt-declarations-20261223/README.md)。
+从十文件包 `602b8c89c7de` 起，还可[核对模板内的客户端工具声明](evidence/serve-prompt-declarations-20261223/README.md)。
 父轮省略 `tools` 时保留注册版的默认列表。请求显式给出的列表会整个替换默认值，`[]` 会清空默认列表。
 输入里的 `additional_tools` 按原位置追加或覆盖同名工具，角色须为 `developer`。父轮的追加声明也要保留在
 `before.items` 原位。续答模板里的声明由助手核对，不能事后换掉原调用的参数类型和结果格式。
 保留应用独立核实的版本、执行记录和批准决定。回包中的工具列表不能替代它们。
-续答如果再次调用工具，按更新后的声明核对新类型与参数。只读单轮时，
-[八文件包 `7d6a11605612`](evidence/serve-registered-call-reader-20261223/README.md)也支持传入
+续答如果再次调用工具，按更新后的声明核对新类型与参数。回包不能改写初始工具列表、
+工具选择、并行开关或次数上限。请求中显式给出的值仍优先。只读单轮时，
+[八文件包 `a18ea7c067f1`](evidence/serve-registered-call-reader-20261223/README.md)也支持传入
 `prompt_version` 或 `promptVersion`。请保留完整定义，包括空的变量类型表。旧的概率记录无法证明工具目录为空。
 断点同时绑定原版工具设置和追加声明。已有任务保留签发包。冲突时，在新版按已知 ID 与原件从头核实，勿重发工具。
 模板中还有工具发现结果、调用、结果或引用等条目时，保留原件并暂停自动交付。
