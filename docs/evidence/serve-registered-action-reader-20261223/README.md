@@ -6,13 +6,13 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/0beb58ab627fa440b0e39bc7346ba2530034ea94f2608704b792fadb2fbd28fa/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/502f743160efb8dc60c63dff19d32d40a1d70f0dc18c4cdf531af290889b34fb/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-registered-action-reader-20261223/verify.py
 ```
 
-SHA-256 为 `0beb58ab627fa440b0e39bc7346ba2530034ea94f2608704b792fadb2fbd28fa`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `502f743160efb8dc60c63dff19d32d40a1d70f0dc18c4cdf531af290889b34fb`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-history-reader-20261223/README.md)更新 Responses 读取器和类型说明。
-Python 34 项、Node 33 项覆盖原机记录、客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务程序和设备登记保持原样。
+Python 35 项、Node 34 项覆盖原机记录、客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务程序和设备登记保持原样。
 
 回退时从含旧登记的可信检出核对。前包不能完整核对客户端动作历史中的工具约束。
 此类任务保留当前包、原提交和原版本。旧断点保留签发包，不能跨版续读时用已知 ID 重新核对。

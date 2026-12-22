@@ -116614,6 +116614,44 @@
             ],
             "additionalProperties": false
           },
+          "stored_shell_call": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/586"
+              },
+              "call_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+              },
+              "caller": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/588"
+              },
+              "created_by": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/27"
+              },
+              "environment": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/480"
+              },
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+              },
+              "status": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/71"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/481"
+              }
+            },
+            "required": [
+              "action",
+              "call_id",
+              "environment",
+              "id",
+              "status",
+              "type"
+            ],
+            "additionalProperties": false
+          },
           "stored_conversation_item": {
             "anyOf": [
               {
@@ -116653,7 +116691,7 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/575"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/585"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/stored_shell_call"
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/594"
@@ -116741,7 +116779,7 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/575"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/585"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/stored_shell_call"
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/594"

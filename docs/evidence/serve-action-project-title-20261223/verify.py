@@ -17,10 +17,10 @@ SUITE = HERE.parent/'serve-registered-actions-20261223'
 def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     previous = json.loads((ORIGINAL/'readback.json').read_bytes())
-    assert proof['source_commit'] == '3f49546bb7965cbb4fe79350726913bbff4d2169'
+    assert proof['source_commit'] == 'd05b693154f6bc00697b9f0a4e54b1f73efabf12'
     assert proof['previous_archive_sha256'] == previous['final_archive_sha256']
     digest = proof['final_archive_sha256']
-    assert digest == '6523482aef2081ee53a45bdd3fa01423aedc800518e30cf0c1b2a63a71bcecc9'
+    assert digest == '19ec7f7f64eea8ee34282e41cd13e01f71e8164e100ef1d85f363f7292617675'
     assert f'build/clients/{digest}/{clients.PROJECT_TITLE_PACKAGE}' in (HERE/'README.md').read_text()
     files = proof['files']
     assert len(files) == 16 and set(files) == set(previous['files']) == set(clients.PROJECT_TITLE_FILES)
@@ -33,7 +33,7 @@ def verify():
         if key == 'followup':
             assert changes == proof['changed'] == other['changed']
             assert proof['source_commit'] == other['source_commit']
-    print('16 files, all shared files match, six Responses files updated')
+    print('16 files, all shared files match, eight Responses files updated')
     return proof
 
 
@@ -48,7 +48,7 @@ def replay(archive, sdk, proof):
             suite = runpy.run_path(str(SUITE/'verify.py'))
             for samples, expected in suite['verify']():
                 assert suite['collect'](root,json.loads(sdk.read_bytes()),samples) == expected
-            print('3680 historical action cases matched')
+            print('4760 historical action cases matched')
         assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()} == set(proof['files'])
         print('18 direct checks passed with only the 16 archive files present')
 

@@ -758,16 +758,19 @@ proof = {
 
 ### 读取注册提示中已结算的客户端动作
 
-[单轮包 `0beb58ab627f`](evidence/serve-registered-action-reader-20261223/README.md)、[续答包 `14811e9700a6`](evidence/serve-registered-action-package-20261223/README.md)与[项目标题包 `6523482aef20`](evidence/serve-action-project-title-20261223/README.md)共用同一版读取器。
+[单轮包 `502f743160ef`](evidence/serve-registered-action-reader-20261223/README.md)、[续答包 `7d7fa2a30598`](evidence/serve-registered-action-package-20261223/README.md)与[项目标题包 `19ec7f7f64ee`](evidence/serve-action-project-title-20261223/README.md)共用同一版读取器。
 保留每一轮注册版本中原有的调用、结果、条目引用和顺序。在同一段模板历史内配对调用和结果，
 避免把过去的结果交给本轮正等待的工具。核对历史时无需启动命令、应用补丁或操作桌面。
 
 | 已结算历史 | 应用需要保留的原件 |
 |---|---|
-| `shell_call` 和 `shell_call_output` | 按 `call_id` 配对，保留命令、环境、执行限制与输出。`incomplete` 仍按原状态核对 |
-| `local_shell_call` 和 `local_shell_call_output` | 保留条目 ID。缺少结果的 `call_id` 时用原调用的条目 ID 或调用 ID 核对，两个选择不能冲突 |
+| `shell_call` 和 `shell_call_output` | 按 `call_id` 配对，保留命令、本地环境的 `skills`、执行限制与输出。不要在直接提交的输出成员上添加 `created_by`。`incomplete` 仍按原状态核对 |
+| `local_shell_call` 和 `local_shell_call_output` | 调用与结果各有独立条目 ID。旧式结果省略 `call_id` 时，可用调用的 `call_id` 作结果 ID。已有结果使用其他 ID 时，另提供含目标的原件 |
 | `apply_patch_call` 和 `apply_patch_call_output` | 保留原操作和结果。`failed` 表示补丁操作失败，已有结果，不能自动重试 |
 | `computer_call` 和 `computer_call_output` | 保留原动作、截图来源和逐项确认。公开页可能隐藏部分内容，不能据此补写确认 |
+
+本地 Shell 原件在单轮或父轮放入 `tool_history.referenced_items` 或 `toolHistory.referenced_items`，续答模板用 `followup_prompt_items` 或 `followupPromptItems`。
+除已省略的目标外，结果 ID、输出及其他字段必须与独立原件一致。不可从当前核对的页面补原件。
 
 出现错配、重复、缺项或页面冲突时，保留断点并暂停交付。旧版无法读取这类历史，回退时保留可用的新包。
 [核对依据与模拟回放](evidence/serve-registered-actions-20261223/README.md)涵盖 SDK 客户端。文件有效性与执行权限仍由服务核实。
@@ -921,7 +924,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
 且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-action-project-title-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/3f49546bb7965cbb4fe79350726913bbff4d2169)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/d05b693154f6bc00697b9f0a4e54b1f73efabf12)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。

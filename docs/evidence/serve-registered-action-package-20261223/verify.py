@@ -19,11 +19,11 @@ from tools.ci import client_handoff as clients
 def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
-    assert current['final_archive_sha256'] == '14811e9700a616dbc0f093e1dfabebccfd687ca48ad48ee1c17e8e98f12892db'
+    assert current['final_archive_sha256'] == '7d7fa2a30598f463d9c3e9be49b059d8c05969ce5a6991714e2c114da6889807'
     digest = current['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.FOLLOWUP_PACKAGE}' in guide and f'`{digest}`' in guide
-    assert current['source_commit'] == '3f49546bb7965cbb4fe79350726913bbff4d2169'
+    assert current['source_commit'] == 'd05b693154f6bc00697b9f0a4e54b1f73efabf12'
     previous = read(HERE.parent / 'serve-history-package-20261223')
     chat = read(HERE.parent / 'serve-registered-action-reader-20261223')
     assert current['previous_archive_sha256'] == previous['final_archive_sha256']
@@ -31,10 +31,10 @@ def verify():
     changed = sorted(f for f, h in current['files'].items() if previous['files'][f] != h)
     assert changed == current['changed'] == sorted(
         ['tools/serve_responses/'+name+'.'+ext for name in ('stream_client','tool_input_recovery')
-         for ext in ('py', 'mjs', 'd.mts')])
+         for ext in ('py', 'mjs', 'd.mts')] + ['tools/serve_responses/write_client.'+ext for ext in ('py','mjs')])
     for name in set(current['files']) & set(chat['files']):
         assert current['files'][name] == chat['files'][name]
-    print('10 files, six updated files, shared readers match')
+    print('10 files, eight updated files, shared readers match')
     return current
 
 
