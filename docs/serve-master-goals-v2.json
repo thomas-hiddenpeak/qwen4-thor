@@ -44872,6 +44872,17 @@
       "evidence": "evidence/serve-history-attachments-20261220/change-validation.json",
       "installed": false
     },
+    "project_title_client_handoff": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
+      "reader_delivery": "evidence/serve-project-title-package-20261223/README.md",
+      "package": "q4t-responses-project-title.tar.gz",
+      "sha256": "e9eb610e6c9845cf5d194b4ebd566cb03ce8ac9a9baf6391e6561ceda8cd662c",
+      "source_commit": "288d342a7a68609080130b7cd495041b954dfd82",
+      "sdk_versions": 6,
+      "model_starts": 0,
+      "installed": false
+    },
     "tool_followup_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,

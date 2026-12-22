@@ -904,8 +904,19 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可以用[同版完整源码示例](evidence/serve-followup-structured-20261222/README.md)。
-使用同一检出的 `tools/examples` 和 `tools/serve_responses`。独立包与 rev794 随包客户端均未附带此示例。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-project-title-package-20261223/README.md)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/288d342a7a68609080130b7cd495041b954dfd82)。
+普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
+
+在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。
+
+```sh
+python3 -IB tools/ci/client_handoff.py --project-title --build
+python3 -IB tools/ci/client_handoff.py --project-title --check /path/to/q4t-responses-project-title.tar.gz
+```
+
+校验后解压到新的应用目录，保留 `tools` 下的相对路径。从解压目录运行以下示例。
+在线恢复时由应用提供 OpenAI SDK。单独核对已保存的 JSON 无需模型、源码仓库或 SDK。包内不含业务记录或凭据。
 
 1. 应用在原任务中独立保存审批原件 `review` 和可信的 `ProjectRecords.read` 结果 `record`，包括全文摘要。
    Python 接受映射形式的决定和 SDK 提案对象，按显式提供的字段核实。
@@ -2593,7 +2604,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-prompt-results-package-20261223/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-history-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

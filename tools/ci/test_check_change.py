@@ -52,11 +52,14 @@ class ImpactTests(unittest.TestCase):
         self.write(GOALS, json.dumps(dict(execution_queue=dict(
             chat_responses_client_handoff=dict(reader_delivery='evidence/current/README.md'),
             tool_followup_client_handoff=dict(reader_delivery='evidence/followup/README.md'),
+            project_title_client_handoff=dict(reader_delivery='evidence/title/README.md'),
             chat_responses_client_handoff_previous=dict(reader_delivery='evidence/previous/README.md')))))
-        for entry in ('current', 'previous', 'followup', 'current-old', 'unrelated'):
+        for source in ('tools/examples/response_project_title.py', 'tools/examples/js/response_project_title.mjs'):
+            self.assertTrue(gate.handoff_affected([source], self.root))
+        for entry in ('current', 'previous', 'followup', 'title', 'current-old', 'unrelated'):
             for filename in ('README.md', 'readback.json', 'change-validation.json'):
                 activated = gate.handoff_affected([f'docs/evidence/{entry}/{filename}'], self.root)
-                self.assertEqual(activated, entry in ('current', 'previous', 'followup'))
+                self.assertEqual(activated, entry in ('current', 'previous', 'followup', 'title'))
         self.assertNotIn(gate.HANDOFF_CHECK, gate.select(['docs/evidence/old/trace.json'])[0])
 
     def test_link_review_selects_candidate_and_keeps_original_failure(self):

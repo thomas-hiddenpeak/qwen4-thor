@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [项目标题续答](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)沿用原审批、版本和文档记录。[推理和压缩历史](SDK_METHOD_COMPATIBILITY.md#保留注册提示中的推理与压缩历史)可用十文件包 `0fa4d56f1792`、单轮八文件包 `220fb8f1688c` 核对。退回 `17aa71981337` 和 `0e3ad72b8f81` 时，混合历史任务保留新版。标题示例需同版源码，下一步补齐独立交付。
+* [项目标题与引用](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用[十六文件包 `e9eb610e6c98`](evidence/serve-project-title-package-20261223/README.md)，沿用原审批、版本和文档记录。普通续答包 `0fa4d56f1792`、单轮包 `220fb8f1688c` 与设备 rev794 保持原样。下一步[核对其他已结算工具的注册历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1397)。
 * [工具续答断流恢复](SDK_METHOD_COMPATIBILITY.md#从检查点续读工具续答)在流结束后核实全部输入。从十文件包 `9591ab110a2c` 起支持。回退 `6577fea7b4db` 时按已知 ID 从头核对，多代理任务保留新版。
 * [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。
 * [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。从八文件包 `3f1b92ffda03` 起可用，回退 `31189308e7bf` 时应用先核对原转写。
@@ -53,7 +53,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [容器可见性与 Files 分页](SDK_METHOD_COMPATIBILITY.md#跨页读取容器与文件列表)沿用原项目和入口。共享 HTTP 默认头变化时 Python 停止，Files 可从最后处理成功的游标续读。
 * [工具续答的项目核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)已覆盖 Python、Node 的普通和 beta 请求。按原键或已知 ID 查回以及后续各页使用原项目配置。共享传输默认头变更时 Python 停止读取。
 * [上传与 Batch 多步核对](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)的同版源码已核验。入口、项目和静态凭据在一次读取中固定，后设的环境默认值不会带入下载，Python 检出共享 HTTP 默认头变化时停止。rev794 仍无上传创建回执。
-* [项目标题续答](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用同版 Python 和 Node 源码示例复核批准读取的文档版本、标题与引用。[两版实录、SDK 提案与六版客户端对照](evidence/serve-followup-structured-20261222/README.md)已核对，独立包和登记不变。
+* [推理和压缩历史](SDK_METHOD_COMPATIBILITY.md#保留注册提示中的推理与压缩历史)在混有搜索与代码解释器历史时也会核对工具约束。退回 `17aa71981337` 或 `0e3ad72b8f81` 时，混合历史任务保留新版。
 * [Chat 工具文本段](SDK_METHOD_COMPATIBILITY.md#chat-工具结果的原生文本简写)从八文件包 `02a4152a79d1` 起可显式保留省略类型的写法。更早的 `4397d63ba34b` 上新建分段要写明类型。[六版 SDK 对照](evidence/serve-chat-result-parts-20261222/README.md)复用语音与拒答历史，Node 仅读取一次索引，输入合同已绑定，设备未变。
 * [工具续答独立包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)含 Python、Node 与类型声明，使用 `--tool-followup` 构建和校验。与默认八文件包分目录使用。浅克隆复建还需核对执行位。
 * [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。
