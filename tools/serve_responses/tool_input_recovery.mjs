@@ -2,7 +2,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  responseMcpDecisions,
+  registeredLiteral, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -164,13 +164,7 @@ function promptPrefix(request, version, invalid, history, id, materialize = fals
     // References are resolved after rendering. Stored text is literal.
     if (object(row) && reference(row)) return row;
     // Non-message items stay literal. The shared reader validates the original and its ID.
-    if (['function_call','function_call_output','custom_tool_call','custom_tool_call_output',
-      'reasoning','compaction','file_search_call','web_search_call','code_interpreter_call'].includes(row?.type)) {
-      return row;
-    }
-    if (object(row) && ['tool_search_call','tool_search_output'].includes(row.type)) {
-      return row;
-    }
+    if (object(row) && registeredLiteral(row.type)) return row;
     if (object(row) && row.type === 'additional_tools') {
       if (row.role !== 'developer' || Object.keys(row).some(k => !['type','id','role','tools'].includes(k))) invalid();
       return row;
@@ -433,9 +427,14 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const references = new Map((toolHistory?.referenced_items ?? []).map(r => [r.id,r]));
   const inputs = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
   if (!Array.isArray(inputs)) invalid();
-  const current = inputs.map(row => reference(row) ||
-    (row?.type === 'function_call_output' && row.id != null && row.call_id == null)
-    ? references.get(row?.id) : row);
+  const current = inputs.map(row => {
+    if (reference(row)) return references.get(row?.id);
+    if (row?.type === 'function_call_output' && row.id != null && row.call_id == null)
+      return originalResult(row,references.get(row.id),known);
+    if (row?.type === 'local_shell_call_output' && !Object.hasOwn(row,'call_id') && references.has(row.id))
+      return originalResult(row,references.get(row.id),known);
+    return row;
+  });
   const parentRows = [...inherited,...(toolHistory?.sealed_prefix?.items ?? []),...current,...parent.output];
   if (parentRows.length + entries.length !== before.items.length ||
       !isDeepStrictEqual(before.items.slice(parentRows.length),entries)) invalid();

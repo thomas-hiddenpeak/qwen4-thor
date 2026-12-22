@@ -2013,31 +2013,31 @@ async def read_response_input_page_async(client, response_id: str, **options) ->
 # BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
 _ITEM_FIELDS = {
     'additional_tools': [{'required': ['role', 'tools'], 'fields': {'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'tools': ['array']}, 'members': {'tools': 354}}],
-    'apply_patch_call': [{'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}, 'members': {'caller': 157, 'operation': 372}}],
+    'apply_patch_call': [{'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}, 'members': {'caller': 157, 'operation': 371}}],
     'apply_patch_call_output': [{'required': ['call_id', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['null', 'string'], 'status': ['=completed', '=failed']}, 'members': {'caller': 157}}],
     'code_interpreter_call': [{'required': ['code', 'container_id', 'outputs', 'status'], 'fields': {'code': ['null', 'string'], 'container_id': ['string'], 'outputs': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=interpreting']}, 'members': {'outputs': 119}}],
     'compaction': [{'required': ['encrypted_content'], 'fields': {'created_by': ['string'], 'encrypted_content': ['string']}}],
     'computer_call': [{'required': ['call_id', 'pending_safety_checks', 'status'], 'fields': {'action': ['object'], 'actions': ['array'], 'call_id': ['string'], 'pending_safety_checks': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 147, 'actions': 148, 'pending_safety_checks': 150}}],
     'computer_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'acknowledged_safety_checks': ['array'], 'call_id': ['string'], 'created_by': ['string'], 'output': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'acknowledged_safety_checks': 150, 'output': 158}}],
-    'configuration_update': [{'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}, 'members': {'reasoning': 382, 'text': 386}}],
+    'configuration_update': [{'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}, 'members': {'reasoning': 381, 'text': 385}}],
     'custom_tool_call': [{'required': ['call_id', 'input', 'name'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'input': ['string'], 'name': ['string'], 'namespace': ['string']}, 'members': {'caller': 157}}],
     'custom_tool_call_output': [{'required': ['call_id', 'output'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'output': ['array', 'string']}, 'members': {'caller': 157}}],
     'file_search_call': [{'required': ['queries', 'status'], 'fields': {'queries': ['array'], 'results': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching']}, 'members': {'queries': 87, 'results': 95}}],
     'function_call': [{'required': ['arguments', 'call_id', 'name', 'status'], 'fields': {'arguments': ['string'], 'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
     'function_call_output': [{'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
-    'image_generation_call': [{'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}, 'members': {'error': 378}}],
-    'local_shell_call': [{'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 388}}],
+    'image_generation_call': [{'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}, 'members': {'error': 377}}],
+    'local_shell_call': [{'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 387}}],
     'local_shell_call_output': [{'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['nonempty_string']}}],
     'mcp_approval_request': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'arguments': ['string'], 'name': ['string'], 'server_label': ['string']}}],
     'mcp_approval_response': [{'required': ['approval_request_id', 'approve', 'request_id'], 'fields': {'approval_request_id': ['string'], 'approve': ['boolean'], 'reason': ['null', 'string'], 'request_id': ['string']}}],
-    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'error': 397}}],
-    'mcp_list_tools': [{'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}, 'members': {'tools': 390}}],
+    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'error': 396}}],
+    'mcp_list_tools': [{'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}, 'members': {'tools': 389}}],
     'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
     'program': [{'required': ['call_id', 'code', 'fingerprint'], 'fields': {'call_id': ['string'], 'code': ['string'], 'fingerprint': ['string']}}],
     'program_output': [{'required': ['call_id', 'result', 'status'], 'fields': {'call_id': ['string'], 'result': ['string'], 'status': ['=completed', '=incomplete']}}],
     'reasoning': [{'required': ['summary'], 'fields': {'content': ['array'], 'encrypted_content': ['null', 'string'], 'status': ['=completed', '=in_progress', '=incomplete'], 'summary': ['array']}, 'members': {'content': 151, 'summary': 152}}],
-    'shell_call': [{'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 356, 'caller': 157, 'environment': 358}}],
-    'shell_call_output': [{'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157, 'output': 365}}],
+    'shell_call': [{'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'action': 356, 'caller': 157, 'environment': 357}}],
+    'shell_call_output': [{'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157, 'output': 364}}],
     'tool_search_call': [{'required': ['arguments', 'call_id', 'execution', 'status'], 'fields': {'arguments': ['any'], 'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete']}}],
     'tool_search_output': [{'required': ['call_id', 'execution', 'status', 'tools'], 'fields': {'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete'], 'tools': ['array']}, 'members': {'tools': 354}}],
     'web_search_call': [{'required': ['status'], 'fields': {'action': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching'], 'results': ['array', 'null']}, 'members': {'action': 105, 'results': 112}}],
@@ -2046,14 +2046,14 @@ _INPUT_FIELDS = {
     **_ITEM_FIELDS,
     'custom_tool_call': [{'required': ['call_id', 'input', 'name', 'status'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'input': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
     'custom_tool_call_output': [{'required': ['call_id', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'caller': 157}}],
-    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object', 'string'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'error': 398}}],
+    'mcp_call': [{'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object', 'string'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}, 'members': {'error': 397}}],
     'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}],
 }
 _AGENT_FIELDS = {
     **_INPUT_FIELDS,
-    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}, {'required': ['content', 'role', 'status'], 'fields': {'agent': ['null', 'object'], 'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'agent': 400}}],
-    'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}, 'members': {'agent': 400}}],
-    'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}, 'members': {'agent': 400}}],
+    'message': [{'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}}, {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'role': ['=developer', '=system', '=user'], 'status': ['=completed', '=in_progress', '=incomplete'], 'phase': ['null']}}, {'required': ['content', 'role', 'status'], 'fields': {'agent': ['null', 'object'], 'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant'], 'status': ['=completed', '=in_progress', '=incomplete']}, 'members': {'agent': 399}}],
+    'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}, 'members': {'agent': 399}}],
+    'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}, 'members': {'agent': 399}}],
 }
 _CONTENT_SHAPES = {'conversation': 66, 'generated': 68, 'submitted': 70, 'function_call_output': 78, 'custom_tool_call_output': 79, 'agent': 82, 'multi_agent_call_output': 86, 'file_search_call.queries': 87, 'file_search_call.results': 95, 'web_search_call.action': 105, 'web_search_call.results': 112, 'code_interpreter_call.outputs': 119}
 _CONTENT_NODES = (
@@ -2414,50 +2414,49 @@ _CONTENT_NODES = (
   {'type': 'array', 'items': 353},  # 354
   {'anyOf': [13, 22]},  # 355
   {'type': 'object', 'properties': {'commands': 87, 'max_output_length': 355, 'timeout_ms': 355}, 'required': ['commands', 'max_output_length', 'timeout_ms'], 'additionalProperties': False},  # 356
-  {'type': 'object', 'properties': {'type': 258}, 'required': ['type'], 'additionalProperties': False},  # 357
-  {'anyOf': [13, 357, 261]},  # 358
-  {'const': 'timeout'},  # 359
-  {'type': 'object', 'properties': {'type': 359}, 'required': ['type'], 'additionalProperties': False},  # 360
-  {'const': 'exit'},  # 361
-  {'type': 'object', 'properties': {'exit_code': 22, 'type': 361}, 'required': ['exit_code', 'type'], 'additionalProperties': False},  # 362
-  {'anyOf': [360, 362]},  # 363
-  {'type': 'object', 'properties': {'created_by': 5, 'outcome': 363, 'stderr': 5, 'stdout': 5}, 'required': ['outcome', 'stderr', 'stdout'], 'additionalProperties': False},  # 364
-  {'type': 'array', 'items': 364},  # 365
-  {'const': 'create_file'},  # 366
-  {'type': 'object', 'properties': {'diff': 5, 'path': 5, 'type': 366}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 367
-  {'const': 'delete_file'},  # 368
-  {'type': 'object', 'properties': {'path': 5, 'type': 368}, 'required': ['path', 'type'], 'additionalProperties': False},  # 369
-  {'const': 'update_file'},  # 370
-  {'type': 'object', 'properties': {'diff': 5, 'path': 5, 'type': 370}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 371
-  {'anyOf': [367, 369, 371]},  # 372
-  {'const': 'input'},  # 373
-  {'const': 'output'},  # 374
-  {'const': 'unknown'},  # 375
-  {'enum': ['input', 'output', 'unknown']},  # 376
-  {'type': 'object', 'properties': {'categories': 87, 'moderation_stage': 376}, 'required': ['categories', 'moderation_stage'], 'additionalProperties': False},  # 377
-  {'type': 'object', 'properties': {'code': 14, 'message': 5, 'moderation_details': 377, 'param': 14, 'type': 5}, 'required': ['code', 'message', 'param', 'type'], 'additionalProperties': False},  # 378
-  {'const': 'none'},  # 379
-  {'const': 'minimal'},  # 380
-  {'anyOf': [13, 8, 9, 211, 337, 338, 379, 380]},  # 381
-  {'type': 'object', 'properties': {'effort': 381}, 'required': [], 'additionalProperties': False},  # 382
-  {'const': 'json_schema'},  # 383
-  {'type': 'object', 'properties': {'description': 5, 'name': 5, 'schema': 165, 'strict': 167, 'type': 383}, 'required': ['name', 'schema', 'type'], 'additionalProperties': False},  # 384
-  {'anyOf': [265, 384]},  # 385
-  {'type': 'object', 'properties': {'format': 385}, 'required': ['format'], 'additionalProperties': False},  # 386
-  {'const': 'exec'},  # 387
-  {'type': 'object', 'properties': {'command': 87, 'env': 299, 'timeout_ms': 355, 'type': 387, 'user': 14, 'working_directory': 14}, 'required': ['command', 'env', 'type'], 'additionalProperties': False},  # 388
-  {'type': 'object', 'properties': {'annotations': 164, 'description': 14, 'input_schema': 164, 'name': 5}, 'required': ['input_schema', 'name'], 'additionalProperties': False},  # 389
-  {'type': 'array', 'items': 389},  # 390
-  {'const': 'mcp_protocol_error'},  # 391
-  {'type': 'object', 'properties': {'code': 22, 'message': 5, 'type': 391}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 392
-  {'const': 'mcp_tool_execution_error'},  # 393
-  {'type': 'object', 'properties': {'content': 164, 'type': 393}, 'required': ['content', 'type'], 'additionalProperties': False},  # 394
-  {'const': 'http_error'},  # 395
-  {'type': 'object', 'properties': {'code': 22, 'message': 5, 'type': 395}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 396
-  {'anyOf': [13, 392, 394, 396]},  # 397
-  {'anyOf': [397, 5]},  # 398
-  {'type': 'object', 'properties': {'agent_name': 5}, 'required': ['agent_name'], 'additionalProperties': False},  # 399
-  {'anyOf': [13, 399]},  # 400
+  {'anyOf': [13, 259, 261]},  # 357
+  {'const': 'timeout'},  # 358
+  {'type': 'object', 'properties': {'type': 358}, 'required': ['type'], 'additionalProperties': False},  # 359
+  {'const': 'exit'},  # 360
+  {'type': 'object', 'properties': {'exit_code': 22, 'type': 360}, 'required': ['exit_code', 'type'], 'additionalProperties': False},  # 361
+  {'anyOf': [359, 361]},  # 362
+  {'type': 'object', 'properties': {'created_by': 5, 'outcome': 362, 'stderr': 5, 'stdout': 5}, 'required': ['outcome', 'stderr', 'stdout'], 'additionalProperties': False},  # 363
+  {'type': 'array', 'items': 363},  # 364
+  {'const': 'create_file'},  # 365
+  {'type': 'object', 'properties': {'diff': 5, 'path': 5, 'type': 365}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 366
+  {'const': 'delete_file'},  # 367
+  {'type': 'object', 'properties': {'path': 5, 'type': 367}, 'required': ['path', 'type'], 'additionalProperties': False},  # 368
+  {'const': 'update_file'},  # 369
+  {'type': 'object', 'properties': {'diff': 5, 'path': 5, 'type': 369}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 370
+  {'anyOf': [366, 368, 370]},  # 371
+  {'const': 'input'},  # 372
+  {'const': 'output'},  # 373
+  {'const': 'unknown'},  # 374
+  {'enum': ['input', 'output', 'unknown']},  # 375
+  {'type': 'object', 'properties': {'categories': 87, 'moderation_stage': 375}, 'required': ['categories', 'moderation_stage'], 'additionalProperties': False},  # 376
+  {'type': 'object', 'properties': {'code': 14, 'message': 5, 'moderation_details': 376, 'param': 14, 'type': 5}, 'required': ['code', 'message', 'param', 'type'], 'additionalProperties': False},  # 377
+  {'const': 'none'},  # 378
+  {'const': 'minimal'},  # 379
+  {'anyOf': [13, 8, 9, 211, 337, 338, 378, 379]},  # 380
+  {'type': 'object', 'properties': {'effort': 380}, 'required': [], 'additionalProperties': False},  # 381
+  {'const': 'json_schema'},  # 382
+  {'type': 'object', 'properties': {'description': 5, 'name': 5, 'schema': 165, 'strict': 167, 'type': 382}, 'required': ['name', 'schema', 'type'], 'additionalProperties': False},  # 383
+  {'anyOf': [265, 383]},  # 384
+  {'type': 'object', 'properties': {'format': 384}, 'required': ['format'], 'additionalProperties': False},  # 385
+  {'const': 'exec'},  # 386
+  {'type': 'object', 'properties': {'command': 87, 'env': 299, 'timeout_ms': 355, 'type': 386, 'user': 14, 'working_directory': 14}, 'required': ['command', 'env', 'type'], 'additionalProperties': False},  # 387
+  {'type': 'object', 'properties': {'annotations': 164, 'description': 14, 'input_schema': 164, 'name': 5}, 'required': ['input_schema', 'name'], 'additionalProperties': False},  # 388
+  {'type': 'array', 'items': 388},  # 389
+  {'const': 'mcp_protocol_error'},  # 390
+  {'type': 'object', 'properties': {'code': 22, 'message': 5, 'type': 390}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 391
+  {'const': 'mcp_tool_execution_error'},  # 392
+  {'type': 'object', 'properties': {'content': 164, 'type': 392}, 'required': ['content', 'type'], 'additionalProperties': False},  # 393
+  {'const': 'http_error'},  # 394
+  {'type': 'object', 'properties': {'code': 22, 'message': 5, 'type': 394}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 395
+  {'anyOf': [13, 391, 393, 395]},  # 396
+  {'anyOf': [396, 5]},  # 397
+  {'type': 'object', 'properties': {'agent_name': 5}, 'required': ['agent_name'], 'additionalProperties': False},  # 398
+  {'anyOf': [13, 398]},  # 399
 )
 # END generated conversation shapes
 

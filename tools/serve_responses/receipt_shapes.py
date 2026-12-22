@@ -121,6 +121,9 @@ def graph(defs):
     strict, = (ref for ref in expected if
                resolve(resolve(ref)['properties']['type'])['const'] == 'function_call_output')
     expected[expected.index(strict)] = {'$ref': '#/$defs/stored_function_result'}
+    shell, = (ref for ref in expected if
+              resolve(resolve(ref)['properties']['type'])['const'] == 'shell_call')
+    expected[expected.index(shell)] = {'$ref': '#/$defs/stored_shell_call'}
     if resolve(union) != {'anyOf': expected}:
         raise ValueError('Review the public history variants')
     roots, outputs = variants(append), variants(defs['output_item'])
@@ -166,10 +169,25 @@ def graph(defs):
         agents[kind] = intern({'allOf': [ref, identity]})
     if set(agents) != {'message', 'multi_agent_call', 'multi_agent_call_output'}:
         raise ValueError('Review the selected compact item types')
-    return roots, outputs, message, legacy, function_result, agents, nodes
+    # Validate the submitted form before filling in defaults. A public
+    # receipt may include fields that the original client cannot provide.
+    actions = {}
+    for kind in ('shell_call', 'local_shell_call', 'apply_patch_call', 'computer_call'):
+        for name in (kind, kind + '_output'):
+            source, = (resolve(ref) for ref in resolve(defs['input_item'])['anyOf']
+                       if 'type' in resolve(ref).get('properties', {}) and
+                       resolve(resolve(ref)['properties']['type']).get('const') == name)
+            actions[name] = intern(source)
+            if name == 'shell_call':
+                record = resolve(shell)
+                properties = dict(record['properties'], environment=source['properties']['environment'])
+                if defs['stored_shell_call'] != dict(record, properties=properties):
+                    raise ValueError('Review the stored shell call envelope')
+    stored_shell = intern(defs['stored_shell_call'])
+    return roots, outputs, message, legacy, function_result, agents, actions, stored_shell, nodes
 
 
-def render(name, roots, output, message, legacy, function_result, agents, nodes):
+def render(name, roots, output, message, legacy, function_result, agents, actions, stored_shell, nodes):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
     table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
@@ -185,6 +203,8 @@ def render(name, roots, output, message, legacy, function_result, agents, nodes)
     lines.append(f'const legacyReceiptMessage = {legacy};' if js else f'_LEGACY_RECEIPT_MESSAGE = {legacy}')
     lines.append(f'const functionResultShape = {function_result};' if js
                  else f'_FUNCTION_RESULT_SHAPE = {function_result}')
+    lines.append(f'const actionInputShapes = {actions!r};' if js else f'_ACTION_INPUT_SHAPES = {actions!r}')
+    lines.append(f'const storedShellShape = {stored_shell};' if js else f'_STORED_SHELL_SHAPE = {stored_shell}')
     lines.append(table)
     for index, node in enumerate(nodes):
         body = json.dumps(node, separators=(',', ':')) if js else repr(node)

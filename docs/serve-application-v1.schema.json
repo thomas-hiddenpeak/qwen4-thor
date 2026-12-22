@@ -77197,6 +77197,44 @@
       ],
       "additionalProperties": false
     },
+    "stored_shell_call": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/586"
+        },
+        "call_id": {
+          "$ref": "#/$defs/3"
+        },
+        "caller": {
+          "$ref": "#/$defs/588"
+        },
+        "created_by": {
+          "$ref": "#/$defs/27"
+        },
+        "environment": {
+          "$ref": "#/$defs/480"
+        },
+        "id": {
+          "$ref": "#/$defs/3"
+        },
+        "status": {
+          "$ref": "#/$defs/71"
+        },
+        "type": {
+          "$ref": "#/$defs/481"
+        }
+      },
+      "required": [
+        "action",
+        "call_id",
+        "environment",
+        "id",
+        "status",
+        "type"
+      ],
+      "additionalProperties": false
+    },
     "stored_conversation_item": {
       "anyOf": [
         {
@@ -77236,7 +77274,7 @@
           "$ref": "#/$defs/575"
         },
         {
-          "$ref": "#/$defs/585"
+          "$ref": "#/$defs/stored_shell_call"
         },
         {
           "$ref": "#/$defs/594"
@@ -77324,7 +77362,7 @@
           "$ref": "#/$defs/575"
         },
         {
-          "$ref": "#/$defs/585"
+          "$ref": "#/$defs/stored_shell_call"
         },
         {
           "$ref": "#/$defs/594"

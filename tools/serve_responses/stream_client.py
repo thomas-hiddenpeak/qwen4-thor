@@ -5084,12 +5084,22 @@ def _opaque_tools(item, index):
 
 
 def _projected_result(row):
-    return (_field(row, 'type') == 'function_call_output' and _field(row, 'id') is not None
-            and _field(row, 'call_id') is None)
+    if _field(row, 'id') is None:
+        return False
+    if _field(row, 'type') == 'local_shell_call_output':
+        return isinstance(row, dict) and 'call_id' not in row
+    return _field(row, 'type') == 'function_call_output' and _field(row, 'call_id') is None
 
 
 def _original_result(source, original, rid):
     """Only the saved item can restore the omitted target of a known result."""
+    if isinstance(source, dict) and source.get('type') == 'local_shell_call_output':
+        if (not isinstance(original, dict) or not _short_text(original.get('call_id'), 256)
+                or not _stored_tool_json(original, local=True)
+                or not _write_value_matches(original, dict(source, call_id=original['call_id']))
+                or not _response_reference(original)):
+            raise ResponseStreamProtocolError('Invalid original local shell result', rid)
+        return original
     invalid = ResponseStreamProtocolError('Invalid original function result', rid)
     if (not isinstance(source, dict) or not isinstance(original, dict)
             or original.get('type') != 'function_call_output' or 'created_by' in original
@@ -6221,7 +6231,68 @@ def _check_prompt_searches(prefix, rid, sources=None):
 
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
 _REGISTERED_AUTOMATIC = (*_HOSTED_SEARCH, 'code_interpreter_call')
-_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC)
+_REGISTERED_ACTION_CALLS = (*_ACTION_TYPES, 'shell_call')
+_REGISTERED_ACTIONS = (*_REGISTERED_ACTION_CALLS, *(k + '_output' for k in _REGISTERED_ACTION_CALLS))
+_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC, *_REGISTERED_ACTIONS)
+_REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)
+
+
+def _registered_action(row, rid, reference, pending, seen, aliases):
+    """Check a historical pair. Do not grant the runner permission to repeat it."""
+    invalid = ResponseStreamProtocolError('Invalid registered client action history', rid)
+    if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference)
+            or 'created_by' in row or row.get('caller') not in (None, {'type':'direct'})):
+        raise invalid
+    kind, key, item_id = row['type'], row.get('call_id'), row.get('id')
+    if not reference and not _conversation_shape(row, _ACTION_INPUT_SHAPES[kind]):
+        raise invalid
+    if kind in ('computer_call', 'local_shell_call', 'local_shell_call_output') and not _application_id(item_id):
+        raise invalid
+    # Use the stored input shape for validation, retaining omissions in the
+    # original. The input page binds each service-assigned ID separately.
+    view = dict(row, id=item_id or 'shape_only')
+    if kind in ('computer_call_output', 'shell_call', 'shell_call_output') and row.get('status') is None:
+        view['status'] = 'completed'
+    if kind == 'shell_call':
+        if not isinstance(row.get('action'), dict):
+            raise invalid
+        view.setdefault('environment', None)
+        view['action'] = dict(row['action'])
+        view['action'].setdefault('timeout_ms', None)
+        view['action'].setdefault('max_output_length', None)
+    elif kind == 'shell_call_output':
+        view.setdefault('max_output_length', None)
+    elif kind == 'computer_call_output' and view.get('acknowledged_safety_checks') is None:
+        view.pop('acknowledged_safety_checks', None)
+    elif kind == 'local_shell_call_output' and 'call_id' not in row:
+        key = view['call_id'] = aliases.get(item_id)
+    allowed = {'shell_call': ('completed','incomplete'), 'shell_call_output': ('completed','incomplete'),
+               'apply_patch_call_output': ('completed','failed'), 'local_shell_call_output': (None,'completed')}
+    if (not _short_text(key, 256) or view.get('status') not in allowed.get(kind, ('completed',))
+            or not _response_reference(view)):
+        raise invalid
+    if kind in _REGISTERED_ACTION_CALLS:
+        if key in seen:
+            raise invalid
+        if kind == 'computer_call':
+            _computer_snapshot(view, rid, None)
+        if kind == 'local_shell_call':
+            if key in aliases or item_id in aliases:
+                raise invalid
+            aliases[item_id] = aliases[key] = key
+        seen.add(key)
+        pending[key] = row
+    else:
+        target = pending.pop(key, None)
+        if not target or target['type'] + '_output' != kind:
+            raise invalid
+        if kind == 'local_shell_call_output' and (aliases.get(key) != key or aliases.get(item_id, key) != key):
+            raise invalid
+        if kind == 'computer_call_output' and (
+                not _screenshot_source(view['output'], allow_hidden=reference)
+                or not _computer_confirmed(view, _computer_checks(target['pending_safety_checks']))):
+            raise invalid
+    return view
 
 
 def _registered_history(row, rid):
@@ -6267,13 +6338,15 @@ def _registered_rows(rows, request, history, rid, exact):
     if len(resolved) > len(rows):
         resolved = resolved[len(resolved) - len(rows):]
     for i, (source, item) in enumerate(zip(rows, resolved)):
-        if _projected_result(source) and _projected_result(item):
+        # Local shell also accepts a legacy result named for its call.
+        # Its alias is checked against the pending invocation below.
+        if _field(source, 'type') == 'function_call_output' and _projected_result(source) and _projected_result(item):
             raise invalid
         if not _item_reference(source):
             continue
         kind = _field(item, 'type')
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)):
+                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS)):
             raise invalid
         view = dict(item)
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
@@ -6317,8 +6390,10 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     def observe(row, *, inherited=False):
         nonlocal returning, steering, automatic, searches
         kind, key = _field(row, 'type'), _field(row, 'call_id')
+        if kind == 'local_shell_call_output' and key is None:
+            key = aliases.get(_field(row, 'id'))
         active = bool(waiting or searches)
-        call = kind in _CALL_TYPES
+        call = kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
         if active and not inherited:
             if kind in ('message', None):
                 parts = row.get('content')
@@ -6352,7 +6427,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             returning = bool(waiting or searches)
             if not returning:
                 automatic = steering = False
-        elif kind in _REGISTERED_CALLS and _field(_field(row, 'caller'), 'type') != 'program':
+        elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and _field(_field(row, 'caller'), 'type') != 'program':
             if not _short_text(key, 256):
                 raise invalid
             if call:
@@ -6366,14 +6441,19 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         elif inherited and kind == 'message' and _field(row, 'role') == 'user':
             steering = active
 
+    aliases = {}
     for item in prior:
+        if _field(item, 'type') == 'local_shell_call':
+            for alias in (_field(item, 'id'), _field(item, 'call_id')):
+                if isinstance(alias, str):
+                    aliases[alias] = _field(item, 'call_id')
         observe(item, inherited=True)
     pending, projected, calls, inferred = {}, [], [], set()
     stored_calls = set()
     for source, row in zip(sources, rows):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
-        if kind in _REGISTERED_HISTORY:
+        if kind in _REGISTERED_HISTORY and kind not in _REGISTERED_ACTIONS:
             row = _registered_history(row, rid)
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
@@ -6390,7 +6470,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                     raise invalid
                 seen.add(key)
         if kind not in _REGISTERED_CALLS:
-            observe(row)
+            observe(_registered_action(row, rid, reference, pending, seen, aliases)
+                    if kind in _REGISTERED_ACTIONS else row)
             projected.append(source if reference and not materialize else row)
             continue
         if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
@@ -6484,7 +6565,7 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY):
+        if _item_reference(row) or _field(row, 'type') in _REGISTERED_LITERALS:
             prefix.append(row)
         elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
@@ -10068,6 +10149,8 @@ _COMPACT_AGENT_SHAPES = {'multi_agent_call': 529, 'multi_agent_call_output': 536
 _APPEND_MESSAGE_SHAPE = 494
 _LEGACY_RECEIPT_MESSAGE = 508
 _FUNCTION_RESULT_SHAPE = 516
+_ACTION_INPUT_SHAPES = {'shell_call': 541, 'shell_call_output': 544, 'local_shell_call': 449, 'local_shell_call_output': 545, 'apply_patch_call': 546, 'apply_patch_call_output': 547, 'computer_call': 54, 'computer_call_output': 549}
+_STORED_SHELL_SHAPE = 550
 _CONVERSATION_NODES = (
   {'type': 'string'},  # 0
   {'type': 'array', 'items': 0},  # 1
@@ -10608,6 +10691,18 @@ _CONVERSATION_NODES = (
   {'allOf': [535, 528]},  # 536
   {'type': 'object', 'properties': {'agent': 525, 'content': 474, 'id': 0, 'phase': 402, 'role': 404, 'status': 52, 'type': 412}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 537
   {'allOf': [537, 528]},  # 538
+  {'type': 'object', 'properties': {'commands': 1, 'max_output_length': 332, 'timeout_ms': 332}, 'required': ['commands'], 'additionalProperties': False},  # 539
+  {'anyOf': [2, 234, 236]},  # 540
+  {'type': 'object', 'properties': {'action': 539, 'call_id': 0, 'caller': 97, 'environment': 540, 'id': 49, 'status': 450, 'type': 336}, 'required': ['action', 'call_id', 'type'], 'additionalProperties': False},  # 541
+  {'type': 'object', 'properties': {'outcome': 342, 'stderr': 0, 'stdout': 0}, 'required': ['outcome', 'stderr', 'stdout'], 'additionalProperties': False},  # 542
+  {'type': 'array', 'items': 542},  # 543
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'id': 49, 'max_output_length': 332, 'output': 543, 'status': 450, 'type': 345}, 'required': ['call_id', 'output', 'type'], 'additionalProperties': False},  # 544
+  {'type': 'object', 'properties': {'id': 0, 'output': 0, 'status': 450, 'type': 451, 'call_id': 452}, 'required': ['id', 'output', 'type'], 'additionalProperties': False},  # 545
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'id': 49, 'operation': 353, 'status': 354, 'type': 355}, 'required': ['call_id', 'operation', 'status', 'type'], 'additionalProperties': False},  # 546
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'id': 49, 'output': 49, 'status': 357, 'type': 358}, 'required': ['call_id', 'status', 'type'], 'additionalProperties': False},  # 547
+  {'anyOf': [2, 51]},  # 548
+  {'type': 'object', 'properties': {'acknowledged_safety_checks': 548, 'call_id': 0, 'id': 49, 'output': 126, 'status': 450, 'type': 128}, 'required': ['call_id', 'output', 'type'], 'additionalProperties': False},  # 549
+  {'type': 'object', 'properties': {'action': 333, 'call_id': 0, 'caller': 97, 'created_by': 0, 'environment': 540, 'id': 0, 'status': 52, 'type': 336}, 'required': ['action', 'call_id', 'environment', 'id', 'status', 'type'], 'additionalProperties': False},  # 550
 )
 # END generated conversation shapes
 
@@ -10825,6 +10920,8 @@ def _write_tool_pairs(rows, sources=None):
 
 
 def _response_reference(item):
+    if item['type'] == 'shell_call':
+        return _conversation_shape(item, _STORED_SHELL_SHAPE)
     if item['type'] != 'function_call_output':
         return _write_reference(item, ())
     # Keep the envelope checks, but use the Responses input union for parts.

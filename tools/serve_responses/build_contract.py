@@ -266,11 +266,22 @@ def history_inputs(definitions):
     stored_result['properties']['output'] = submitted['properties']['output']
     definitions['stored_function_result'] = stored_result
 
+    # Responses stores the submitted local environment, including skills.
+    # Generated shell calls and direct appends retain their narrower shape.
+    shell, = (item for item in resolve(conversation)['anyOf'] if tag(item) == 'shell_call')
+    submitted_shell, = (resolve(item) for item in original if tag(item) == 'shell_call')
+    stored_shell = copy.deepcopy(resolve(shell))
+    stored_shell['properties']['environment'] = submitted_shell['properties']['environment']
+    definitions['stored_shell_call'] = stored_shell
+
     def history_union(items):
         variants = list(resolve(items)['anyOf'])
         if variants.count(strict) != 1:
             raise ValueError('Review the stored function result in public history')
         variants[variants.index(strict)] = ref('stored_function_result')
+        if variants.count(shell) != 1:
+            raise ValueError('Review the stored shell environment in public history')
+        variants[variants.index(shell)] = ref('stored_shell_call')
         return dict(anyOf=variants)
 
     definitions['stored_conversation_item'] = history_union(conversation)

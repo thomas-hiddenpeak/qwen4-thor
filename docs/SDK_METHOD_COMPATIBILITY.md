@@ -756,9 +756,28 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 读取注册提示中已结算的客户端动作
+
+[单轮包 `502f743160ef`](evidence/serve-registered-action-reader-20261223/README.md)、[续答包 `7d7fa2a30598`](evidence/serve-registered-action-package-20261223/README.md)与[项目标题包 `19ec7f7f64ee`](evidence/serve-action-project-title-20261223/README.md)共用同一版读取器。
+保留每一轮注册版本中原有的调用、结果、条目引用和顺序。在同一段模板历史内配对调用和结果，
+避免把过去的结果交给本轮正等待的工具。核对历史时无需启动命令、应用补丁或操作桌面。
+
+| 已结算历史 | 应用需要保留的原件 |
+|---|---|
+| `shell_call` 和 `shell_call_output` | 按 `call_id` 配对，保留命令、本地环境的 `skills`、执行限制与输出。不要在直接提交的输出成员上添加 `created_by`。`incomplete` 仍按原状态核对 |
+| `local_shell_call` 和 `local_shell_call_output` | 调用与结果各有独立条目 ID。旧式结果省略 `call_id` 时，可用调用的 `call_id` 作结果 ID。已有结果使用其他 ID 时，另提供含目标的原件 |
+| `apply_patch_call` 和 `apply_patch_call_output` | 保留原操作和结果。`failed` 表示补丁操作失败，已有结果，不能自动重试 |
+| `computer_call` 和 `computer_call_output` | 保留原动作、截图来源和逐项确认。公开页可能隐藏部分内容，不能据此补写确认 |
+
+本地 Shell 原件在单轮或父轮放入 `tool_history.referenced_items` 或 `toolHistory.referenced_items`，续答模板用 `followup_prompt_items` 或 `followupPromptItems`。
+除已省略的目标外，结果 ID、输出及其他字段必须与独立原件一致。不可从当前核对的页面补原件。
+
+出现错配、重复、缺项或页面冲突时，保留断点并暂停交付。旧版无法读取这类历史，回退时保留可用的新包。
+[核对依据与模拟回放](evidence/serve-registered-actions-20261223/README.md)涵盖 SDK 客户端。文件有效性与执行权限仍由服务核实。
+
 ### 保留注册提示中的推理与压缩历史
 
-单轮用[八文件包 `220fb8f1688c`](evidence/serve-history-reader-20261223/README.md)，工具续答用[十文件包 `0fa4d56f1792`](evidence/serve-history-package-20261223/README.md)。
+以下行为从[八文件包 `220fb8f1688c`](evidence/serve-history-reader-20261223/README.md)和[十文件包 `0fa4d56f1792`](evidence/serve-history-package-20261223/README.md)起支持。当前版本见[客户端动作](#读取注册提示中已结算的客户端动作)。
 当注册版本的 `definition.request.input` 同时有消息、推理记录、压缩条目或已结算的工具时，按提交顺序保留全部原件。
 [两轮提示](#核实两轮注册提示)分别保存。拿到响应后再从公开字段拼装历史会丢掉原件和投影之间的区别。
 
@@ -904,8 +923,8 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-project-title-package-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/288d342a7a68609080130b7cd495041b954dfd82)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-action-project-title-20261223/README.md)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/d05b693154f6bc00697b9f0a4e54b1f73efabf12)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。
@@ -2604,7 +2623,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-history-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-registered-action-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

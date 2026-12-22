@@ -26,11 +26,13 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   responseId: string;
   submissionTargets: OriginalTargets;
   /** Retain both registry selections separately with literal reasoning, compaction,
-   * search and code interpreter history in order. Neither selection is sent on the wire. */
+   * search, code interpreter and settled client action pairs in order.
+   * Neither selection is sent on the wire. Historical actions are never reissued. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently saved originals for references and ID-bearing function results with
-   * omitted or null call_id in the follow-up template. Body originals go in submissionTargets. */
+   * omitted or null call_id, and saved local shell results with an omitted call_id.
+   * Applies to the follow-up template. Body originals go in submissionTargets. */
   followupPromptItems?: NonNullable<ResponseReadOptions['toolHistory']>['referenced_items'];
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;

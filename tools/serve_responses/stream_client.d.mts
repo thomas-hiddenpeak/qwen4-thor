@@ -174,7 +174,8 @@ export interface ResponseReadOptions {
    * Preserve moderation, cache key and retention, compaction, access selection, probabilities,
    * declarations and searches. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
-   * file and web search and code interpreter history. For a leading compaction
+   * file and web search, code interpreter and paired historical client actions
+   * (computer, patch, shell and local shell). For a leading compaction
    * use one prefix only (a nonempty inherited snapshot or the matching sealed_prefix).
    * Each explicit request option replaces the entire default for that field.
    * Keep the original arguments and results, including omitted targets. Never posted. */
@@ -209,7 +210,7 @@ export interface ResponseReadOptions {
      * These IDs do not establish permissions or verify program fingerprints. */
     inherited?: ({ conversation: string; previous_response_id?: never } |
       { previous_response_id: string; conversation?: never }) & { items: readonly object[] };
-    /** Pre-write originals for item references and saved function results with an ID but no
+    /** Pre-write originals for item references and saved function or local shell results with an ID but no
      * call_id. Include both the registered template and the submitted input. */
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
     sealed_prefix?: { encrypted_content: string; items: readonly object[] };
