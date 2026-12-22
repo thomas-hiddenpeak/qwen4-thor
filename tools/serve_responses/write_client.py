@@ -1988,15 +1988,26 @@ def _history_page(result, seen, limit, selected, profiles):
     return page
 
 
+class _InputPageError(ValueError):
+    """A returned response input page failed validation after transport."""
+
+
+def _input_page(result, *context):
+    try:
+        return _history_page(result, *context)
+    except ValueError as error:
+        raise _InputPageError(str(error)) from error
+
+
 def read_response_input_page(client, response_id: str, **options) -> dict:
     """Read once. Pass processed_ids in reading order to reject earlier items across pages."""
-    return _history_page(*_input_page_request(client, response_id, **options))
+    return _input_page(*_input_page_request(client, response_id, **options))
 
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
     """Async single page. Reuse the last committed processed_ids or after on explicit retry."""
     result, *context = _input_page_request(client, response_id, **options)
-    return _history_page(await result, *context)
+    return _input_page(await result, *context)
 
 
 # BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)

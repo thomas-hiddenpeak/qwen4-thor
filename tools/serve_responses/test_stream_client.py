@@ -2361,6 +2361,44 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, request=request, prompt_version=version)
 
+    def test_registered_results_reserve_both_identifiers(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='custom_tool_call', name='old', input='{{ literal }}', id='past', call_id='settled')
+        output = dict(type='custom_tool_call_output', call_id='settled', output='done')
+        settings = dict(input=[call, output], tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        self.assertEqual(response_client_calls(reply, request=request, prompt_version=version), reply['output'])
+        for key in ('id', 'call_id'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                changed = dict(reply['output'][0], **{key: call[key]})
+                response_client_calls(dict(reply, output=[changed]), request=request, prompt_version=version)
+        self.assertNotIn('status', output)
+
+    def test_registered_result_target_is_pinned_before_resume(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='function_call', name='old', call_id='stored', arguments='rejected text')
+        output = dict(type='function_call_output', name='old', output='rejected')
+        settings = dict(input=[call, output], tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], cursor=cursor, request=request, prompt_version=version)
+        for change in (dict(call_id='stored'), dict(output='other')):
+            client = Mock()
+            changed = deepcopy(version)
+            changed['definition']['request']['input'][1].update(change)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                resume_stored_response(client, request, cursor=cursor, prompt_version=changed)
+            client.with_options.assert_not_called()
+            self.assertEqual(cursor.sequence_number, 2)
+        self.assertNotIn('call_id', output)
+        self.assertEqual(read_response_terminal(frames[3:], cursor=cursor, request=request,
+                                                prompt_version=version), reply)
+
     def test_registered_search_query_is_pinned_before_resume(self):
         from unittest.mock import Mock
         frames = self.frames()

@@ -274,6 +274,19 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
                 await helper.recover_tool_followup_async(*self.args, **opts)
             get.assert_not_called()
 
+    async def test_keep_input_page_transport_failures_distinct(self):
+        for suffix in ('', '_async'):
+            with patch.object(helper.responses, 'retrieve_stored_response' + suffix, return_value=self.reply):
+                for error in (ValueError('transport'), ConnectionError('lost body')):
+                    with patch.object(helper.pages, 'read_response_input_page' + suffix, side_effect=error) as page:
+                        with self.assertRaises(type(error)) as raised:
+                            if suffix:
+                                await helper.read_tool_followup_async(*self.args, **self.opts)
+                            else:
+                                helper.read_tool_followup(*self.args, **self.opts)
+                        self.assertIs(raised.exception, error)
+                        page.assert_called_once()
+
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \
                 patch.object(helper.pages, 'read_response_input_page',

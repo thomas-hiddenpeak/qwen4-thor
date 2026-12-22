@@ -244,6 +244,24 @@ test('input counts reject lossy integers and require the exact response envelope
   assert.equal(await countResponseInputTokens(client, {}), Number.MAX_SAFE_INTEGER);
 });
 
+test('input page transport errors keep their identity after a failed fetch or body read', async () => {
+  for (const stage of ['fetch','body']) {
+    const error = new TypeError('disconnected');
+    let calls = 0;
+    const {client} = fixture({get() {
+      ++calls;
+      return {asResponse:async () => {
+        if (stage === 'fetch') throw error;
+        const wire = Response.json({});
+        wire.arrayBuffer = async () => { throw error; };
+        return wire;
+      }};
+    }});
+    await assert.rejects(readResponseInputPage(client,'resp_1'),actual => actual === error);
+    assert.equal(calls,1);
+  }
+});
+
 test('ChatKit read requires the original grant and an advertised status endpoint', async () => {
   const route = {method:'GET', path:'/v1/chatkit/sessions/{session_id}/status',
     retention_after_expiry_seconds:86400, client_secret:false};

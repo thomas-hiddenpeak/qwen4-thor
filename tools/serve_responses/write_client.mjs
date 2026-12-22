@@ -2221,6 +2221,10 @@ async function historyGet(client, path, query, include, signal, multiAgent, exac
   }];
 }
 
+// Internal discriminator for follow-up reads. A fetch or a failed body
+// read may also throw TypeError. Do not classify either as a bad page.
+export class InputPageError extends TypeError {}
+
 async function historyPage(client, path, processed,
                            {order, limit, include, beta, multiAgent, exactFileSearch, signal, expectedAfter = null}) {
   if (!['asc', 'desc'].includes(order) || !count(limit, 100) || !limit ||
@@ -2247,6 +2251,15 @@ async function historyPage(client, path, processed,
   if (after !== null) query.after = after;
   const [page, selected, rounded, finish] = await historyGet(client, path, query, include, signal,
     multiAgent, exactFileSearch);
+  try {
+    return checkedHistoryPage(page,selected,rounded,finish,path,multiAgent,limit,seen);
+  } catch (error) {
+    if (!path.startsWith('/responses/') || !(error instanceof TypeError)) throw error;
+    throw new InputPageError(error.message,{cause:error});
+  }
+}
+
+function checkedHistoryPage(page, selected, rounded, finish, path, multiAgent, limit, seen) {
   const {data:rows, has_more:more} = page;
   if (Object.keys(page).length !== 5 ||
       !['object','data','first_id','last_id','has_more'].every(k => Object.hasOwn(page,k)) ||

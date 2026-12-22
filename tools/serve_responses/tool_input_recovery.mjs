@@ -1,9 +1,9 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  readResponseResource, recoverStoredResponse, resumeStoredResponse, responseMcpDecisions,
+  readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
-import {pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
+import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
 const itemId = id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[^\w-]/.test(id);
 const owner = item => typeof item?.conversation === 'string' ? item.conversation : item?.conversation?.id;
@@ -91,7 +91,7 @@ function registeredTools(tools, invalid, nested=false, allowSearch=false) {
 
 // Match PromptRegistry::Expand's input prefix from the retained definition.
 // A template never supplies permission to execute a tool or approve a call.
-function promptPrefix(request, version, invalid) {
+function promptPrefix(request, version, invalid, history, id) {
   if (['prompt_version','promptVersion','parent_prompt_version','parentPromptVersion',
     'followup_prompt_version','followupPromptVersion'].some(key => Object.hasOwn(request,key))) invalid();
   const ref = request.prompt;
@@ -159,6 +159,9 @@ function promptPrefix(request, version, invalid) {
   const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
   if (!Array.isArray(items) || items.length > 512) invalid();
   const prefix = items.map(row => {
+    if (['function_call','function_call_output','custom_tool_call','custom_tool_call_output'].includes(row?.type)) {
+      return row;
+    }
     if (object(row) && ['tool_search_call','tool_search_output'].includes(row.type)) {
       if (row.type === 'tool_search_output') registeredTools(row.tools,invalid);
       return row;
@@ -191,7 +194,7 @@ function promptPrefix(request, version, invalid) {
     return {...row,content:parts};
   });
   if (used.size !== Object.keys(types).length) invalid();
-  return [prefix,settings];
+  return [resolveRegisteredCalls(prefix,request,history,id),settings];
 }
 
 function reader(client) {
@@ -367,7 +370,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
       (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
   const body = structuredClone(submitted);
-  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid);
+  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,{inherited:before},known);
   if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
     registeredTools(followupDefaults.tools,invalid,false,true);
   }
@@ -375,7 +378,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   if (count > Math.min(4096,limit*maxPages)) invalid();
   parent = structuredClone(parent);
   results = structuredClone(results);
-  const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid);
+  const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid,toolHistory,responseId);
   if (parentPromptVersion != null) {
     const supplied = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
     if (!Array.isArray(supplied)) invalid();
@@ -487,13 +490,23 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     }
     if (pending.size) invalid();
   }
+  // Generated template IDs are only available on the saved input pages.
+  const newCalls = new Set((reply.output ?? []).filter(item =>
+    ['function_call','custom_tool_call'].includes(item.type)).map(item => item.id));
   const ids=[], resolved=[];
   // Page through the entire immutable input. A latest conversation page
   // cannot identify the turn, even when its last result happens to match.
   while (ids.length < count) {
-    const page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta,multiAgent});
+    let page;
+    try {
+      page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta,multiAgent});
+    } catch (error) {
+      if (!(error instanceof InputPageError)) throw error;
+      throw new ResponseStreamProtocolError('Unverified response tool input',followupId);
+    }
     if (page.data.length !== Math.min(limit,count-ids.length)) invalid();
     for (const row of page.data) {
+      if (newCalls.has(row.id)) invalid();
       if (ids.length < before.items.length) {
         if (!isDeepStrictEqual(row,before.items[ids.length])) invalid();
       } else if (ids.length < before.items.length + template.length) {
