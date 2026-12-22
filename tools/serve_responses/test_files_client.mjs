@@ -15,12 +15,14 @@ test('no injected Files selectors or Fetch request overrides', async () => {
 
 test('Files page keeps its original filter when defaults change', async () => {
   const defaults = {};
+  const fields = {'x-scope':['first']};
   const fetchOptions = {};
-  const client = {fetchOptions,_options:{defaultQuery:defaults},withOptions() {
+  const client = {fetchOptions,_options:{defaultQuery:defaults,defaultHeaders:fields},withOptions() {
     const view = {...this};
     view.files = {list:query => ({asResponse:async () => {
       await Promise.resolve();
       assert.deepEqual(view.fetchOptions,{});
+      assert.deepEqual(view._options.defaultHeaders,{'x-scope':['first']});
       assert.deepEqual({...view._options.defaultQuery,...query},{limit:2,order:'desc'});
       throw new Error('lost');
     }})};
@@ -28,10 +30,17 @@ test('Files page keeps its original filter when defaults change', async () => {
   }};
   const pending = iterFilePages(client,{limit:2}).next();
   fetchOptions.method = 'HEAD';
+  fields['x-scope'][0] = 'other';
   defaults.purpose = 'evals';
   await assert.rejects(pending,/lost/);
   assert.deepEqual(client.fetchOptions,{method:'HEAD'});
   assert.deepEqual(client._options.defaultQuery,{purpose:'evals'});
+});
+
+test('do not install a Files reader on the caller itself', async () => {
+  const client = {withOptions() { return this; }};
+  await assert.rejects(iterFilePages(client).next(), /private SDK copy/);
+  assert.equal(Object.hasOwn(client,'fetchOptions'),false);
 });
 
 test('explicit filter and cursor use one GET without following redirects', async () => {

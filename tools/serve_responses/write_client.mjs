@@ -1328,12 +1328,13 @@ const nativeContainer = id => typeof id === 'string' && /^cntr_[0-9a-f]{32}$/.te
 export async function readContainerVisibility(client, containerId, {maxPages = 10, signal} = {}) {
   if (!nativeContainer(containerId)) throw new TypeError('Expected an original native container ID');
   if (!count(maxPages, 1000) || !maxPages) throw new TypeError('Expected a budget of 1 to 1000 pages');
+  const scoped = singleRequestClient(client, true);
   const seen = new Set();
   let previous;
   for (let i = 0; i < maxPages; ++i) {
     const query = {limit:100, order:'desc'};
     if (previous) query.after = previous.id;
-    const wire = await singleRequestClient(client).get('/containers', {
+    const wire = await scoped.get('/containers', {
       query, signal, maxRetries:0, fetchOptions:{redirect:'error'},
     }).asResponse();
     const page = await parseObject(wire);

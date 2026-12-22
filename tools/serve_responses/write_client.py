@@ -102,7 +102,7 @@ def _pin_operation_defaults(client, scoped):
     scoped._q4t_operation_headers = getattr(client, '_q4t_operation_headers', _transport_headers(scoped))
 
 
-def _single_request_client(client, *, file_operation=False):
+def _single_request_client(client, *, operation=None):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
     request = getattr(scoped, 'request', None)
@@ -111,13 +111,14 @@ def _single_request_client(client, *, file_operation=False):
     # with_options may share header mappings and always shares the HTTP
     # transport. Detach SDK defaults, and stop on changed transport defaults
     # before any later request, including after async key resolution.
-    if file_operation or hasattr(client, '_q4t_operation_headers'):
+    if operation is not None or hasattr(client, '_q4t_operation_headers'):
         _pin_operation_defaults(client, scoped)
     original_headers = getattr(scoped, '_q4t_operation_headers', None)
 
     def check_defaults():
         if original_headers is not None and _transport_headers(scoped) != original_headers:
-            raise ValueError('Shared HTTP headers changed during file verification')
+            context = operation or 'file verification'
+            raise ValueError(f'Shared HTTP headers changed during {context}')
         base = str(getattr(scoped, 'base_url', ''))
         if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
                 or getattr(getattr(scoped, '_client', None), 'params', None)):
@@ -437,7 +438,7 @@ def _batch_snapshot_plan(client, request, batch_id):
         raise ValueError('Expected original Batch ID')
     body = _batch_request(request)
     ttl = body.get('output_expires_after', {}).get('seconds', 2592000)
-    return _single_request_client(client, file_operation=True), body, ttl
+    return _single_request_client(client, operation='file verification'), body, ttl
 
 
 def _batch_snapshot_task(result, body, batch_id):
@@ -951,7 +952,7 @@ def _completion_plan(client, request, key, upload_id, file_id, sha256, capabilit
     _completion_inputs(upload_id, file_id, sha256)
     lookup = _upload_lookup(request, key, upload_id, capabilities)
     # All single-attempt views derive from the same private SDK settings.
-    return _single_request_client(client, file_operation=True), lookup
+    return _single_request_client(client, operation='file verification'), lookup
 
 
 def verify_completed_upload(client, request: dict, *, key: str, upload_id: str,
@@ -1653,7 +1654,7 @@ class _ContainerScan:
             params['after'] = self.previous[1]
         options = dict(headers={'X-Stainless-Raw-Response': 'true'}, params=params,
                        max_retries=0, follow_redirects=False)
-        return _single_request_client(client).get('/containers', cast_to=object, options=options)
+        return client.get('/containers', cast_to=object, options=options)
 
     def accept(self, result):
         page = _read_object(result)
@@ -1689,6 +1690,7 @@ class _ContainerScan:
 def read_container_visibility(client, container_id: str, *, max_pages: int = 10) -> dict:
     """Look for a known ID without touching it. Absence cannot confirm deletion."""
     scan = _ContainerScan(container_id, max_pages)
+    client = _single_request_client(client, operation='container lookup')
     for _ in range(max_pages):
         result = scan.accept(scan.request(client))
         if result is not None:
@@ -1699,6 +1701,7 @@ def read_container_visibility(client, container_id: str, *, max_pages: int = 10)
 async def read_container_visibility_async(client, container_id: str, *, max_pages: int = 10) -> dict:
     """Async list-only observation. No automatic retries or detail reads."""
     scan = _ContainerScan(container_id, max_pages)
+    client = _single_request_client(client, operation='container lookup')
     for _ in range(max_pages):
         result = scan.accept(await scan.request(client))
         if result is not None:

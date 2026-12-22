@@ -2280,9 +2280,9 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-followup-project-20261222/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-page-project-20261222/README.md)共 10 个文件。
 其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
-要合并 Batch 结果，仍须取完整源码。
+容器列表也可从本包读取。合并 Batch 结果和遍历 Files 仍须取完整源码。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。
 Python 在解包根目录导入 `tools.serve_responses.tool_input_recovery`，
 Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript 入口包含同名声明。
@@ -3297,11 +3297,22 @@ Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 P
 服务在准备文件和技能之前返回 400，参数为 `expires_after.minutes`。若正整数超过上限，消息给出当前可用的最大整分钟数。
 rev794 仍需调用方在提交前检查原始数字。
 
+### 跨页读取容器与文件列表
+
+[多页读取](evidence/serve-page-project-20261222/README.md)沿用开始遍历时的项目、组织、地址前缀、静态密钥和 SDK 默认头。
+动态凭据仍逐请求解析，调用方须维持同一租户和可信传输。Python 检出共享 HTTP 默认头变化时停止。
+如果回退到旧版本，请为整次遍历隔离客户端、环境和连接。
+列表在读取期间可能改变。固定入口不能保证列表内容是同一个时间点的快照。
+
+容器扫描未完成时，不可推断资源已删除。恢复原入口后按原 ID 重新读取集合。
+[Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)需要完整检出。中断后只从业务最后成功处理的游标续读，
+保持原项目、用途和排序。缩页重试仍用原游标和原项目。
+
 **检查容器是否仍在**　用 `containers.list` 分页并核对原 ID，同名容器可以有多个。
 对活跃容器调用 `containers.retrieve`、列出容器内文件或读取文件也会刷新活动时间。
 为让闲置工作区按时过期，避免用这些接口做周期探测。过期后仍能看到容器元数据，不能据此推断文件可用。
 
-已知原生容器 ID 时，可从完整源码使用[列表查询助手](evidence/serve-container-observation-20261220/README.md)。
+已知原生容器 ID 时，可从[十文件独立包](#工具续答独立包)或完整源码使用[列表查询助手](evidence/serve-container-observation-20261220/README.md)。
 传入原租户的 SDK 客户端。每页最多 100 条，默认查 10 页，可选 1 到 1000 页。助手逐页检查原始回包、顺序和游标，单次读取不重发或跳转。
 
 ```python

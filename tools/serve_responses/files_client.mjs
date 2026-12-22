@@ -1,6 +1,7 @@
 // Consume raw pages so the SDK cannot infer a continuation from the last row.
 import {setTimeout as sleep} from 'node:timers/promises';
 import {completeBodyLength} from '../examples/js/node_transport.mjs';
+import {pinOperationDefaults} from './write_client.mjs';
 
 const identity = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
@@ -75,6 +76,7 @@ function requestCopyOptions(client) {
 // callers still get the original typed error and headers on refusal.
 function fileReader(client) {
   const reader = client.withOptions(requestCopyOptions(client));
+  pinOperationDefaults(client, reader);
   // A default purpose or cursor can silently truncate a traversal. Fetch
   // options are applied after the SDK selects the method and headers.
   if (/[?#]/.test(reader.baseURL ?? '') ||

@@ -53,7 +53,7 @@ def response(value):
 class InferenceResults(unittest.IsolatedAsyncioTestCase):
     def test_file_copy_cannot_add_project_defaults_from_environment(self):
         base, _ = client(project=None, organization=None, _custom_headers={})
-        reader = _single_request_client(base, file_operation=True)
+        reader = _single_request_client(base, operation='file verification')
         injected = dict(project='new', organization='new', _custom_headers={'x-scope':'new'})
         reader.with_options = lambda **_: SimpleNamespace(request=Mock(), **injected)
         child = _single_request_client(reader)
@@ -66,14 +66,14 @@ class InferenceResults(unittest.IsolatedAsyncioTestCase):
         transport = SimpleNamespace(headers=SimpleNamespace(raw=[]))
         build = Mock()
         base, _ = client(_client=transport, _build_request=build)
-        reader = _single_request_client(base, file_operation=True)
+        reader = _single_request_client(base, operation='file verification')
         child = _single_request_client(reader)
         transport.headers.raw.append((b'x-project', b'new'))
         with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
             child._build_request(options())
         build.assert_not_called()
         with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
-            _single_request_client(reader, file_operation=True)
+            _single_request_client(reader, operation='file verification')
 
     def test_shapes_before_submission(self):
         post = Mock()
@@ -884,7 +884,9 @@ class ContainerVisibility(unittest.IsolatedAsyncioTestCase):
         last = self.page(self.older)
         last['data'][0]['status'] = 'expired'
         get = AsyncMock(side_effect=[response(first), response(last)])
-        result = await read_container_visibility_async(client(get=get)[0], self.older)
+        application = client(get=get)[0]
+        result = await read_container_visibility_async(application, self.older)
+        application.with_options.assert_called_once_with(max_retries=0)
         self.assertEqual(result, dict(id=self.older, state='expired', created_at=10, last_active_at=10))
         self.assertEqual(get.await_count, 2)
         for i, call in enumerate(get.await_args_list):

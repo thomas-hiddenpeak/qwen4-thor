@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from tools.serve_responses.files_client import _Pages, iter_file_pages, iter_file_pages_async
+from tools.serve_responses.files_client import _Pages, _file_reader, iter_file_pages, iter_file_pages_async
 
 
 class FileTargets(unittest.IsolatedAsyncioTestCase):
@@ -25,8 +25,9 @@ class FileTargets(unittest.IsolatedAsyncioTestCase):
                 reader.files.with_streaming_response.list.assert_not_called()
 
     def test_explicit_filter_and_cursor_with_redirects_disabled(self):
-        client = Mock(max_retries=2)
-        reader = client.with_options.return_value
+        reader = Mock()
+        client = SimpleNamespace(max_retries=2, _custom_headers={}, with_options=Mock(return_value=reader))
+        reader._client.headers = SimpleNamespace(raw=[])
         reader._client.follow_redirects = True
         transport = reader.request
         options = SimpleNamespace(follow_redirects=None)
@@ -45,6 +46,21 @@ class FileTargets(unittest.IsolatedAsyncioTestCase):
         self.assertIs(options.follow_redirects, False)
         self.assertIs(reader._client.follow_redirects, True)
         self.assertEqual(client.max_retries, 2)
+
+    def test_shared_headers_checked_before_a_later_page_is_built(self):
+        defaults = {'x-project': 'first'}
+        transport = SimpleNamespace(headers=SimpleNamespace(raw=[]))
+        request = Mock()
+        reader = SimpleNamespace(_client=transport, _build_request=request, request=Mock(),
+                                 files=SimpleNamespace(with_streaming_response='files'))
+        client = SimpleNamespace(_custom_headers=defaults, with_options=Mock(return_value=reader))
+        self.assertEqual(_file_reader(client), 'files')
+        defaults['x-project'] = 'other'
+        self.assertEqual(reader._custom_headers, {'x-project': 'first'})
+        transport.headers.raw.append((b'x-owner', b'other'))
+        with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
+            reader._build_request(None)
+        request.assert_not_called()
 
 
 class FileTimes(unittest.TestCase):
