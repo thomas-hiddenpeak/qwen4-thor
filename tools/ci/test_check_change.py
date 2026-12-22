@@ -191,6 +191,7 @@ class ImpactTests(unittest.TestCase):
 
     def test_conversation_shape_check_tracks_both_readers_and_their_inputs(self):
         paths = ['docs/serve-application-v1.schema.json', 'tools/serve_responses/receipt_shapes.py',
+                 'tools/serve_responses/web_contract.py',
                  'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
                  'tools/serve_responses/write_client.py', 'tools/serve_responses/write_client.mjs']
         command = ('python3', '-IB', paths[1], '--check')
@@ -210,7 +211,9 @@ class ImpactTests(unittest.TestCase):
         schema = 'docs/serve-application-v1.schema.json'
         readers = [f'tools/serve_responses/{client}_client.{suffix}'
                    for client in ('stream', 'write') for suffix in ('py', 'mjs')]
-        originals = {name: (gate.ROOT/name).read_text() for name in [script, schema, *readers]}
+        # The standalone readers embed the table, but its generator imports
+        # the shared domain pattern from web_contract.
+        originals = {name: (gate.ROOT/name).read_text() for name in gate.RECEIPT_INPUTS}
         for name, data in originals.items():
             self.write(name, data)
 
@@ -218,7 +221,8 @@ class ImpactTests(unittest.TestCase):
             return subprocess.run(gate.RECEIPT_SHAPE_CHECK, cwd=self.root, capture_output=True,
                                   text=True, timeout=15)
 
-        self.assertEqual(check().returncode, 0)
+        initial = check()
+        self.assertEqual(initial.returncode, 0, initial.stderr)
         for name in [schema, *readers]:
             with self.subTest(changed=name):
                 if name == schema:

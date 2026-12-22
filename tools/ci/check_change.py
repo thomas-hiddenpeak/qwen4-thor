@@ -115,6 +115,7 @@ RECEIPT_SHAPES = 'tools/serve_responses/receipt_shapes.py'
 RECEIPT_SHAPE_CHECK = ('python3', '-IB', RECEIPT_SHAPES, '--check')
 RECEIPT_INPUTS = {
     RECEIPT_SHAPES, 'docs/serve-application-v1.schema.json',
+    'tools/serve_responses/web_contract.py',
     'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
     'tools/serve_responses/write_client.py', 'tools/serve_responses/write_client.mjs',
 }
