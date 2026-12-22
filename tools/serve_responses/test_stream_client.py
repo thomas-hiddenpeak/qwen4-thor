@@ -9456,6 +9456,66 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
     final = {'type': 'response.completed', 'sequence_number': 2,
              'response': {'id': 'resp_a', 'status': 'completed'}}
 
+    async def test_predecessor_cannot_establish_a_cursor_even_without_an_echo(self):
+        earlier = 'resp_prior'
+        request = dict(input='check', previous_response_id=earlier, stream=True)
+        for kind in ('response.created', 'response.completed'):
+            for original, echo in ((request, {}), (request, dict(previous_response_id=earlier)),
+                                   (None, dict(previous_response_id=earlier))):
+                resource = dict(id=earlier, **echo)
+                if kind == 'response.completed':
+                    resource['status'] = 'completed'
+                event = dict(type=kind, sequence_number=0, response=resource)
+                async def source():
+                    yield event
+                    self.fail('the first contradiction should stop the reader')
+                for sync in (True, False):
+                    for known in (None, earlier):
+                        cursor = ResponseStreamCursor()
+                        opts = dict(cursor=cursor, request=original, response_id=known)
+                        with self.subTest(kind=kind, sync=sync, known=known, input=original, echo=echo):
+                            with self.assertRaisesRegex(ResponseStreamProtocolError, 'previous response ID') as err:
+                                if sync:
+                                    read_response_terminal([event], **opts)
+                                else:
+                                    await read_response_terminal_async(source(), **opts)
+                            self.assertEqual(err.exception.response_id, known)
+                            self.assertIsNone(cursor.response_id)
+                            self.assertIsNone(cursor.sequence_number)
+
+    def test_conflicting_snapshot_preserves_the_original_checkpoint(self):
+        request = dict(input='read', stream=True, previous_response_id='resp_parent')
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([self.created], request=request, cursor=cursor)
+        auth = dict(key=bytes(range(32)), scope='团队/a')
+        token = cursor.checkpoint(**auth)
+        saved = ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **auth)
+        for current in (cursor, saved):
+            event = dict(type='response.in_progress', sequence_number=1,
+                         response=dict(id='resp_a', previous_response_id='resp_a'))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'previous response ID') as err:
+                read_response_terminal([event], request=request, cursor=current)
+            self.assertEqual(err.exception.response_id, 'resp_a')
+            self.assertEqual(current.checkpoint(**auth), token)
+            self.assertFalse(current.terminal)
+        reply = dict(id='resp_a', object='response', previous_response_id='resp_a',
+                     status='cancelled', output=[])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'previous response ID'):
+            read_response_resource(reply)
+
+    def test_older_checkpoint_cannot_resume_an_id_that_was_its_own_parent(self):
+        # The previous reader issued this checkpoint from a single response.created
+        # with both id and previous_response_id set to resp_a and no request.
+        token = ('q4t_rc3.0.0.created.u.-.-.-.RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o.'
+                 '-.-.cR4HjAs71BiqrhKfct-c12yadqBYkHL_G2pwZBGeqv8.-.'
+                 'd744e7951c20e515f8a7f087d738eaaa3567f2c23a25b62715fc1b15a74ede02')
+        auth = dict(key=bytes(range(32)), scope='团队/a')
+        saved = ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **auth)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'previous response ID'):
+            read_response_terminal([], cursor=saved, retrieve_stored=lambda _: self.fail('unexpected GET'))
+        self.assertEqual(saved.checkpoint(**auth), token)
+
     def test_default_sequence_checks_apply_before_a_stored_lookup(self):
         def unexpected(_):
             self.fail('A rejected stream cannot fall back to GET')

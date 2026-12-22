@@ -287,7 +287,10 @@ Keep the exact argument string once MCP reaches `calling`. A tool search can
 still have empty arguments at startup. Visible call IDs must already be unique.
 Poll the ID in `ResponsePending` with the original tenant and selectors.
 A rejected keyed JSON reply cannot establish a new response ID.
-Check stream cursors separately for reuse of a previous or dispatch ID.
+For [stream recovery](../../docs/SDK_METHOD_COMPATIBILITY.md#流式断点的任务归属), keep the original
+request and dispatch records. A previous or dispatch ID cannot become the current ID.
+An explicit ID can guide a fallback read. An empty cursor records the ID only after
+a checked event. Keep the last verified position if a later event conflicts.
 
 To [cancel a known background ID once](../../docs/evidence/serve-cancel-recovery-matrix-20261217/README.md), use `cancel_background_response`, `cancel_background_response_async` or `cancelBackgroundResponse` with the original request. Confirm the tenant and target ID before calling. Pass the original local tool history and MCP approvals when available.
 [Local checks](../../docs/evidence/serve-cancel-preflight-20261222/README.md) run before sending, including the format root and moderation mode.
