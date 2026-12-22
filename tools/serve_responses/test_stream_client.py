@@ -6283,6 +6283,160 @@ class ToolOutputTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError):
                 check(one, dict(two, **change))
 
+    def test_implicit_targets_consume_the_pending_calls_in_order(self):
+        self.reply['output'] = [self.function, dict(self.function, call_id='two', id='g')]
+        values = dict(one='1', two='1')
+        one, two = self.build(values)
+        partial = dict(type='function_call_output', output='1')
+        targets = dict(call_ids=['one', 'two'])
+
+        def check(items, saved=targets):
+            return verified_response_tool_submission(self.reply, values,
+                dict(previous_response_id='r', input=items), request=self.request,
+                response_id='r', submission_targets=saved)
+
+        for last in (partial, dict(partial, call_id=None, namespace='', name='read')):
+            self.assertEqual(check([one, last])['input'], [one, last])
+            with self.assertRaises(ResponseStreamProtocolError):
+                check([partial, two])  # Two candidates at the first step.
+        for saved in (None, {}, dict(call_ids=['two', 'one']), dict(call_ids=['one', 'one']),
+                      dict(targets, extra=True), dict(targets, stored_items=[])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check([one, partial], saved)
+        for bad in (dict(partial, namespace='docs'), dict(partial, name='other'),
+                    dict(partial, caller=dict(type='program', caller_id='wrong')),
+                    dict(partial, output='2'), dict(partial, type='custom_tool_call_output')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check([one, bad])
+        self.request['previous_response_id'] = self.reply['previous_response_id'] = 'r0'
+        with self.assertRaises(ResponseStreamProtocolError):
+            check([one, partial])
+        del self.request['previous_response_id'], self.request['input']
+        for fields in ({}, dict(instructions=None), dict(input=None, instructions=None)):
+            with self.subTest(fields=fields), self.assertRaises(ResponseStreamProtocolError):
+                self.request.update(fields)
+                check([one, partial])
+
+    def test_implicit_targets_distinguish_history_from_returned_items(self):
+        self.request['conversation'] = self.reply['conversation'] = dict(id='conv')
+        old = dict(self.function, call_id='old', id='fc2', namespace='other')
+        prior = [old]
+        history = dict(inherited=dict(conversation='conv', items=prior))
+        partial = dict(type='function_call_output', output='1')
+        actual = dict(partial, call_id='one', status='completed', id='saved')
+        targets = dict(call_ids=['one'], resolved_items=[actual])
+
+        def check(row, saved=targets, append=True):
+            body = dict(items=[row]) if append else dict(input=[row], conversation='conv')
+            return verified_response_tool_submission(self.reply, dict(one='1'), body, request=self.request,
+                response_id='r', conversation_id='conv' if append else None, tool_history=history,
+                submission_targets=saved)
+
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(partial)  # A reply cannot disambiguate the original choice.
+        del self.request['input']
+        self.request['instructions'] = self.reply['instructions'] = 'go'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unproven pending'):
+            check(partial)
+        scoped = dict(partial, namespace='')
+        self.assertEqual(check(scoped, dict(targets, resolved_items=[dict(actual, namespace='')]))['items'], [scoped])
+        prior.append(dict(partial, call_id='old'))
+        self.assertEqual(check(partial)['items'], [partial])
+        self.assertEqual(check(partial, append=False)['input'], [partial])
+        for bad in (None, [], [dict(actual, call_id='old')], [dict(actual, output='2')],
+                    [dict(actual, id='f')], [dict(actual, id='fc2')],
+                    [dict(actual, id=None)], [dict(actual, extra=True)]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(partial, dict(targets, resolved_items=bad))
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(partial, dict(call_ids=['one']))
+        prior[1]['call_id'] = 'another'
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(partial)
+
+    def test_implicit_targets_restore_only_trusted_item_ids(self):
+        values = dict(one='1', two='text')
+        one, two = self.build(values)
+        saved = [dict(two, id='c2', status='completed'), dict(one, id='f2', status='completed')]
+        targets = dict(call_ids=['two', 'one'], stored_items=saved)
+        refs = [dict(id='c2', type='item_reference'), dict(id='f2')]
+
+        def check(rows, proof=targets):
+            return verified_response_tool_submission(self.reply, values,
+                dict(input=rows, previous_response_id='r'), request=self.request, response_id='r',
+                submission_targets=proof)
+
+        self.assertEqual(check(refs)['input'], refs)
+        inline = [refs[0], dict(one, id='f2', call_id=None)]
+        self.assertEqual(check(inline)['input'], inline)
+        self.assertEqual(saved[1]['call_id'], 'one')
+        with self.assertRaises(ResponseStreamProtocolError):
+            check([refs[0], dict(id='f')], dict(targets, stored_items=[saved[0], dict(saved[1], id='f')]))
+        # A result item ID is distinct from the call ID namespace.
+        same_name = [refs[0], dict(id='one')]
+        self.assertEqual(check(same_name, dict(targets, stored_items=[saved[0], dict(saved[1], id='one')]))['input'],
+                         same_name)
+        for rows, proof in ((refs, dict(call_ids=['two', 'one'])), (refs[::-1], targets),
+                            (refs, dict(targets, stored_items=[saved[0], dict(saved[1], output='2')])),
+                            (refs, dict(targets, resolved_items=[saved[0], dict(saved[1], status='incomplete')])),
+                            ([refs[0], dict(inline[1], output='2')], targets)):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(rows, proof)
+
+    def test_confirmed_async_results_change_only_a_mutable_conversation(self):
+        self.request['tools'] = [dict(type='function', name='read', **{'async': True})]
+        self.reply['output'] = [dict(self.function, id='i'+key, call_id=key, **{'async': True})
+                                for key in ('one', 'two')]
+        row = dict(type='function_call_output', output='2')
+        targets = dict(call_ids=['two'])
+        parent = dict(previous_response_id='r', input=[row])
+        args = self.reply, dict(two='2')
+        options = dict(request=self.request, response_id='r')
+        for confirmed in ([], ['one']):
+            with self.assertRaises(ResponseStreamProtocolError):
+                verified_response_tool_submission(*args, parent, **options,
+                    confirmed_call_ids=confirmed, submission_targets=targets)
+        self.request['conversation'] = self.reply['conversation'] = dict(id='conv')
+        targets['resolved_items'] = [dict(row, id='result', status='completed', call_id='two')]
+        options.update(tool_history=dict(inherited=dict(conversation='conv', items=[])),
+                       conversation_id='conv', submission_targets=targets)
+        append = dict(items=[row])
+        with self.assertRaises(ResponseStreamProtocolError):
+            verified_response_tool_submission(*args, append, **options)
+        self.assertEqual(verified_response_tool_submission(
+            *args, append, **options, confirmed_call_ids=['one']), append)
+
+    def test_implicit_targets_check_the_destination_page(self):
+        self.request['conversation'] = self.reply['conversation'] = dict(id='conv')
+        opts = dict(tool_history=dict(inherited=dict(conversation='conv', items=[])),
+                    request=self.request, response_id='r')
+        parts = [dict(type='input_image', image_url='https://example.org/one')]
+        values = dict(one=parts, two='page')
+        rows = [dict(type='function_call_output', output=parts),
+                dict(type='custom_tool_call_output', call_id='two', output='page')]
+        resolved = [dict(rows[0], id='a', call_id='one', status='completed'),
+                    dict(rows[1], id='b', status='completed')]
+        body = dict(input=rows, conversation='conv')
+
+        def check():
+            return verified_response_tool_submission(self.reply, values, body, **opts,
+                submission_targets=dict(call_ids=['one', 'two'], resolved_items=resolved))
+
+        self.assertEqual(check(), body)
+        del resolved[1]['status']
+        with self.assertRaises(ResponseStreamProtocolError):
+            check()
+        body.clear()
+        body.update(items=rows)
+        opts['conversation_id'] = 'conv'
+        with self.assertRaises(ResponseStreamProtocolError):
+            check()  # An append image needs detail.
+        parts[0]['detail'] = 'auto'
+        self.assertEqual(check(), body)
+        resolved[1]['status'] = 'completed'
+        with self.assertRaises(ResponseStreamProtocolError):
+            check()
+
     def test_receipt_identity_keeps_original_submission_order(self):
         results = dict(one=' 1 ', two='book')
         one, two = self.build(results)
@@ -6459,7 +6613,8 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
                     response_tool_outputs(reply, bad, **options)
             with self.assertRaises(ResponseStreamProtocolError):
                 response_tool_outputs(reply, results, confirmed_call_ids=['n'], **options)
-            for key in ('program_dispatches', 'programDispatches', 'tool_history', 'toolHistory'):
+            for key in ('program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'):
                 with self.assertRaises(ResponseStreamProtocolError):
                     verified_response_tool_submission(reply, results, dict(body, **{key:history}), **options)
             self.assertEqual((reply, options), before)
@@ -8180,6 +8335,13 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(verified, body)
         verified['input'][0]['approve'] = False
         self.assertIs(allow['approve'], True)
+        implicit = dict(body, input=[allow, dict(result, call_id=None), deny])
+        proof = dict(call_ids=['release'])
+        self.assertEqual(check(implicit, submission_targets=proof), implicit)
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(implicit, submission_targets=dict(call_ids=['b', 'release', 'a']))
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(dict(implicit, submission_targets=proof), submission_targets=proof)
         for patch in (dict(approve=1), dict(approve=False), dict(approval_request_id='a'), dict(request_id='a'),
                       dict(reason=''), dict(extra=True), dict(id='issued'), dict(approval_request_id=[])):
             with self.assertRaises(ResponseStreamProtocolError):

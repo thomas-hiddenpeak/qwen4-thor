@@ -309,7 +309,17 @@ export function responseToolOutputs(
   options: ResponseToolOutputOptions & { conversationId?: never },
 ): ResponseToolOutput[];
 
-/** Validate an original tool-only submission before receipt lookup.
+/** Caller-retained targets in submitted result order. Exclude MCP decisions.
+ * Preserve stored originals separately from verified returned items. */
+export type ResponseSubmissionTargets = {
+  call_ids: readonly string[];
+  stored_items?: readonly object[];
+  resolved_items?: readonly object[];
+};
+
+/** Validate an original tool-only submission before accepting a receipt.
+ * For implicit targets on a mutable conversation, first read the original
+ * receipt or response input pages and supply their verified result items.
  * Pass the destination conversation ID for an append. For a Responses
  * follow-up, supply the new mcpDecisions separately from the parent's
  * mcpApprovalRequests. Use an empty result map for decisions alone. No I/O. */
@@ -317,13 +327,15 @@ export function verifiedResponseToolSubmission<T extends { items: readonly unkno
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseAppendResultPart[]>,
   submitted: T,
-  options: ResponseToolOutputOptions & { conversationId: string; mcpDecisions?: never },
+  options: ResponseToolOutputOptions & { conversationId: string; mcpDecisions?: never;
+    submissionTargets?: ResponseSubmissionTargets },
 ): T;
 export function verifiedResponseToolSubmission<T extends { input: readonly unknown[] }>(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
   submitted: T,
-  options: ResponseToolOutputOptions & { conversationId?: never; mcpDecisions?: readonly ResponseMcpDecision[] },
+  options: ResponseToolOutputOptions & { conversationId?: never; mcpDecisions?: readonly ResponseMcpDecision[];
+    submissionTargets?: ResponseSubmissionTargets },
 ): T;
 
 /** With request.stream set to true, keep visible messages replayable until their received text is verified. */

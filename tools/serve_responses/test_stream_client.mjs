@@ -146,6 +146,145 @@ test('tool submissions bind optional fields without rewriting feedback', () => {
     assert.throws(() => check(one,{...two,...change}),ResponseStreamProtocolError);
 });
 
+test('implicit targets need exactly one candidate at that position', () => {
+  const request = { input:'go', tools:[{type:'function',name:'read'}] };
+  const call = key => ({type:'function_call',id:'i'+key,call_id:key,name:'read',arguments:'{}'});
+  const resource = { id:'r',object:'response',status:'completed',output:[call('one'),call('two')] };
+  const results = new Map([['one','1'],['two','1']]);
+  const targets = {call_ids:['one','two']};
+  const partial = {type:'function_call_output',output:'1'};
+  const [one,two] = responseToolOutputs(resource,results,{request,responseId:'r'});
+  const check = (input, submissionTargets=targets) => verifiedResponseToolSubmission(resource,results,
+    {input,previous_response_id:'r'}, {request,responseId:'r',submissionTargets});
+  for (const last of [partial,{...partial,call_id:null,name:'read',namespace:''}]) {
+    assert.deepEqual(check([one,last]).input,[one,last]);
+  }
+  assert.throws(() => check([partial,two]),ResponseStreamProtocolError);
+  for (const bad of [null,{}, {call_ids:['two','one']},{call_ids:['one','one']},
+    {...targets,extra:true},{...targets,stored_items:[]}]) {
+    assert.throws(() => check([one,partial],bad),ResponseStreamProtocolError);
+  }
+  for (const bad of [{namespace:'docs'},{name:'other'},{caller:{type:'program',caller_id:'wrong'}},
+    {output:'2'},{type:'custom_tool_call_output'}]) {
+    assert.throws(() => check([one,{...partial,...bad}]),ResponseStreamProtocolError);
+  }
+  request.previous_response_id = resource.previous_response_id = 'r0';
+  assert.throws(() => check([one,partial]),ResponseStreamProtocolError);
+  delete request.previous_response_id;
+  delete request.input;
+  for (const fields of [{},{instructions:null},{input:null,instructions:null}]) {
+    Object.assign(request,fields);
+    assert.throws(() => check([one,partial]),ResponseStreamProtocolError);
+  }
+});
+
+test('implicit targets distinguish previous history from returned items', () => {
+  const request = {input:'go',conversation:'conv',tools:[{type:'function',name:'read'}]};
+  const call = {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'};
+  const resource = {id:'r',object:'response',status:'completed',conversation:{id:'conv'},output:[call]};
+  const prior = [{...call,id:'fc2',call_id:'old',namespace:'other'}];
+  const toolHistory = {inherited:{conversation:'conv',items:prior}};
+  const partial = {type:'function_call_output',output:'1'};
+  const actual = {...partial,call_id:'one',status:'completed',id:'saved'};
+  const targets = {call_ids:['one'],resolved_items:[actual]};
+  const check = (row,submissionTargets=targets,append=true) => verifiedResponseToolSubmission(resource,
+    new Map([['one','1']]),append ? {items:[row]} : {conversation:'conv',input:[row]},
+    {request,responseId:'r',toolHistory,conversationId:append ? 'conv' : undefined,submissionTargets});
+  assert.throws(() => check(partial),ResponseStreamProtocolError);
+  delete request.input;
+  request.instructions = resource.instructions = 'go';
+  assert.throws(() => check(partial),/Unproven pending/);
+  const scoped = {...partial,namespace:''};
+  assert.deepEqual(check(scoped,{...targets,resolved_items:[{...actual,namespace:''}]}).items,[scoped]);
+  prior.push({...partial,call_id:'old'});
+  assert.deepEqual(check(partial).items,[partial]);
+  assert.deepEqual(check(partial,targets,false).input,[partial]);
+  for (const resolved_items of [null,[],[{...actual,call_id:'old'}],[{...actual,output:'2'}],
+    [{...actual,id:'f'}],[{...actual,id:'fc2'}],
+    [{...actual,id:null}],[{...actual,extra:true}]]) {
+    assert.throws(() => check(partial,{...targets,resolved_items}),ResponseStreamProtocolError);
+  }
+  assert.throws(() => check(partial,{call_ids:['one']}),ResponseStreamProtocolError);
+  prior[1].call_id = 'another';
+  assert.throws(() => check(partial),ResponseStreamProtocolError);
+});
+
+test('implicit targets only restore trusted item identities', () => {
+  const request = {input:'go',tools:[{type:'function',name:'read'},{type:'custom',name:'lookup'}]};
+  const resource = {id:'r',object:'response',status:'completed',output:[
+    {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'},
+    {type:'custom_tool_call',id:'c',call_id:'two',name:'lookup',input:'page'}]};
+  const results = new Map([['one','1'],['two','text']]);
+  const [one,two] = responseToolOutputs(resource,results,{request,responseId:'r'});
+  const saved = [{...two,id:'c2',status:'completed'},{...one,id:'f2',status:'completed'}];
+  const targets = {call_ids:['two','one'],stored_items:saved};
+  const refs = [{id:'c2',type:'item_reference'},{id:'f2'}];
+  const check = (input,submissionTargets=targets) => verifiedResponseToolSubmission(resource,
+    results,{input,previous_response_id:'r'},{request,responseId:'r',submissionTargets});
+  assert.deepEqual(check(refs).input,refs);
+  const inline = [refs[0],{...one,id:'f2',call_id:null}];
+  assert.deepEqual(check(inline).input,inline);
+  assert.equal(saved[1].call_id,'one');
+  assert.throws(() => check([refs[0],{id:'f'}],{...targets,stored_items:[saved[0],{...saved[1],id:'f'}]}),
+    ResponseStreamProtocolError);
+  const sameName = [refs[0],{id:'one'}];
+  assert.deepEqual(check(sameName,{...targets,stored_items:[saved[0],{...saved[1],id:'one'}]}).input,sameName);
+  for (const [input, proof] of [[refs,{call_ids:['two','one']}], [[...refs].reverse(),targets],
+    [refs,{...targets,stored_items:[saved[0],{...saved[1],output:'2'}]}],
+    [refs,{...targets,resolved_items:[saved[0],{...saved[1],status:'incomplete'}]}],
+    [[refs[0],{...inline[1],output:'2'}],targets]]) {
+    assert.throws(() => check(input,proof),ResponseStreamProtocolError);
+  }
+});
+
+test('confirmed async results change only a mutable conversation', () => {
+  const request = {input:'go',tools:[{type:'function',name:'read',async:true}]};
+  const output = ['one','two'].map(call_id => ({type:'function_call',id:'i'+call_id,
+    name:'read',call_id,arguments:'{}',async:true}));
+  const resource = {object:'response',id:'r',status:'completed',output};
+  const row = {type:'function_call_output',output:'2'};
+  const parent = {previous_response_id:'r',input:[row]};
+  const options = {request,responseId:'r',submissionTargets:{call_ids:['two']}};
+  const check = (body,confirmedCallIds) => verifiedResponseToolSubmission(resource,new Map([['two','2']]),
+    body,{...options,confirmedCallIds});
+  for (const confirmed of [[],['one']]) {
+    assert.throws(() => check(parent,confirmed),ResponseStreamProtocolError);
+  }
+  request.conversation = resource.conversation = {id:'conv'};
+  options.conversationId = 'conv';
+  options.toolHistory = {inherited:{conversation:'conv',items:[]}};
+  options.submissionTargets.resolved_items = [{...row,id:'result',status:'completed',call_id:'two'}];
+  const append = {items:[row]};
+  assert.throws(() => check(append,[]),ResponseStreamProtocolError);
+  assert.deepEqual(check(append,['one']),append);
+});
+
+test('implicit targets check the destination page', () => {
+  const request = {input:'go',conversation:'conv',tools:[{type:'function',name:'read'},{type:'custom',name:'lookup'}]};
+  const resource = {id:'r',object:'response',status:'completed',conversation:{id:'conv'},output:[
+    {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'},
+    {type:'custom_tool_call',id:'c',call_id:'two',name:'lookup',input:'page'}]};
+  const parts = [{type:'input_image',image_url:'https://example.org/one'}];
+  const results = new Map([['one',parts],['two','page']]);
+  const rows = [{type:'function_call_output',output:parts},
+    {type:'custom_tool_call_output',call_id:'two',output:'page'}];
+  const saved = [{...rows[0],id:'a',call_id:'one',status:'completed'},{...rows[1],id:'b',status:'completed'}];
+  const options = {request,responseId:'r',toolHistory:{inherited:{conversation:'conv',items:[]}},
+    submissionTargets:{call_ids:['one','two'],resolved_items:saved}};
+  let body = {input:rows,conversation:'conv'};
+  const check = () => verifiedResponseToolSubmission(resource,results,body,options);
+  assert.deepEqual(check(),body);
+  delete saved[1].status;
+  assert.throws(check,ResponseStreamProtocolError);
+  options.conversationId = 'conv';
+  body = {items:rows};
+  assert.throws(check,ResponseStreamProtocolError);
+  parts[0].detail = 'auto';
+  assert.deepEqual(check(),body);
+  saved[1].status = 'completed';
+  assert.throws(check,ResponseStreamProtocolError);
+});
+
 test('tool submissions match saved calls in the actual write order', () => {
   const request = { input:'go', tools:[{ type:'function', name:'read' }] };
   const call = id => ({ type:'function_call', id:'item_'+id, call_id:id, name:'read', arguments:'{}' });
@@ -6039,7 +6178,8 @@ test('original program bound across response and conversation writes', () => {
     }
     assert.throws(() => responseToolOutputs(reply, results, {...options, confirmedCallIds:['n']}),
       ResponseStreamProtocolError);
-    for (const key of ['program_dispatches', 'programDispatches', 'tool_history', 'toolHistory']) {
+    for (const key of ['program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                       'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items']) {
       assert.throws(() => verifiedResponseToolSubmission(reply, results, {...body, [key]:toolHistory}, options),
         ResponseStreamProtocolError);
     }
@@ -7627,6 +7767,11 @@ test('mixed results and MCP decisions preserve submitted order and exact choice'
   assert.deepEqual(verified,body);
   verified.input[0].approve = false;
   assert.equal(allow.approve,true);
+  const implicit = {...body,input:[allow,{...result,call_id:null},deny]};
+  const submissionTargets = {call_ids:['release']};
+  assert.deepEqual(check(implicit,{submissionTargets}),implicit);
+  assert.throws(() => check(implicit,{submissionTargets:{call_ids:['b','release','a']}}),ResponseStreamProtocolError);
+  assert.throws(() => check({...implicit,submissionTargets},{submissionTargets}),ResponseStreamProtocolError);
   for (const patch of [{approve:1}, {approve:false}, {approval_request_id:'a'}, {request_id:'a'},
     {reason:''}, {extra:true}, {id:'issued'}, {approval_request_id:[]}]) {
     assert.throws(() => check({...body,input:[{...allow,...patch},result,deny]}),ResponseStreamProtocolError);

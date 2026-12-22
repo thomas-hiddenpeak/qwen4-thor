@@ -1373,8 +1373,24 @@ function can use an empty namespace. To resume a program, its function result
 must have completed status or use the omitted or null default. Check
 that status against your own record. It cannot prove execution. Error text
 still has to match the original result schema. Keep the exact body for
-lookup, including spaces in result strings. Reconcile implicit targets and
-existing item identities separately against the full history and stored originals.
+lookup, including spaces in result strings.
+
+For omitted or null function IDs, pass local `submission_targets` in Python
+or `submissionTargets` in Node. Set `call_ids` to independently recorded IDs
+in submission order, skipping MCP approvals. Supply the complete pre-request
+history, including outstanding async calls. Existing IDs and references need
+trusted `stored_items` from the original owner in the destination's view.
+Never include these options in the wire body.
+
+For a fixed response parent, check the original before lookup. For an implicit
+result or reference in a mutable conversation, first verify the exact saved
+operation and read its receipt or response. Supply `resolved_items` from
+that append receipt or that response's verified input pages, in result order.
+Only the input pages retain custom result status. Check the original calls
+and returned targets before committing progress or using the answer.
+Keep the operation pending if the original history is incomplete, a match
+is ambiguous or the actual target differs. See the
+[Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回).
 
 ### Check a follow-up containing MCP decisions
 
