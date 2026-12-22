@@ -3,8 +3,8 @@
   "scope": "Test only. Distinguish registration and cleanup timeouts from a normal stop on real child groups without changing recovery behavior or inferring the original CI cause.",
   "inputs": {
     "docs/DELIVERY_QUEUE_2026-12-12.md": "2e5d7b91dcd94aa9f0e623d29115a11623b8a74cecd668016cc2e22c4f8527b7",
-    "docs/STATUS.md": "e38c33b30b74778df12e994634c159e316832a1e572ce67749d8c6e6919ae877",
-    "docs/log/2026-12-22.md": "dcf6f77752cf017fedef6b218a7a356274057085ee9c64ed1a1d733be3c98451",
+    "docs/STATUS.md": "8f5d0719af04bc3beee0d3be7b3cb2bf729b0aef021dd9033c8d55e076736b5d",
+    "docs/log/2026-12-22.md": "cea4cf706eeebe8536c5d7ffa9dec07b3471a7bf06fad93e4429da26e7d34c57",
     "tools/release/release.py": "0ec48519479f4ffc92346255309af0353d7e495cbc61d6915cddbc0ecf6d27ab",
     "tools/serve_service/memory.py": "ec6f2aed8ad622acd0d3ebf1937147bf4935eac32f2fc8491b0523788b4b2814",
     "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
@@ -12,10 +12,10 @@
     "tools/serve_service/test_service.py": "cdf2c2349504eeff0baf15ce4a4b00d7846c2d73ed31c904c01f22a0cf057654"
   },
   "artifacts": {
-    "docs/evidence/serve-orphan-boundaries-20261222/README.md": "5f7ccd52cfbbdcd8bebb4e11a0eb04b74ee979f5c7a49ca36f3971f4eca3f5b5",
-    "docs/evidence/serve-orphan-boundaries-20261222/probe.py": "88207cbd7c2dbc812ab4b6a1359a4ed6cbc9550673be13b4d0c526c0e25c6c2a",
-    "docs/evidence/serve-orphan-boundaries-20261222/timing.jsonl": "46cbd8adc8641429121d059480b7964a1d179bf0c3a53e024afe9e940e0241af",
-    "docs/evidence/serve-orphan-boundaries-20261222/verify.py": "c41df8474ce60cd757ba0fb1f8619ff6c040c8a280a1cd4260077faa4f2e0c5b"
+    "docs/evidence/serve-orphan-boundaries-20261222/README.md": "93957e6a8dcb5368daa8696de0fdb91f0bfe9cad0017f16f37cc7e35813f7ecd",
+    "docs/evidence/serve-orphan-boundaries-20261222/probe.py": "9cdbbc879eb0dde444fadd58ac5ee66b93d9842818c4020d00cfe0678e8aef6d",
+    "docs/evidence/serve-orphan-boundaries-20261222/timing.jsonl": "d06f55838d05ba35dbda09b6baba960e3b60686fdda12be23effd2b63b4a5309",
+    "docs/evidence/serve-orphan-boundaries-20261222/verify.py": "2e029ac440a9cced3878a9fc55b5f9368788255abddab6d62425cd8a015ea872"
   },
   "verify": "docs/evidence/serve-orphan-boundaries-20261222/verify.py"
 }

@@ -1,4 +1,4 @@
-"""Run one control and three bounded timing variants on the real CPU process groups."""
+"""Exercise bounded startup, stop, cleanup and identity failures on CPU groups."""
 from contextlib import ExitStack
 import json
 import os
@@ -47,12 +47,19 @@ def run(phase):
         return value
 
     def identity(pid):
+        if pid == os.getpid() or pid in leaders:
+            return identify(pid)
+        # Popen already returned. Remember the group even when identity
+        # lookup fails, so the probe can check its actual teardown.
+        leaders.append(pid)
+        label = 'identity-' + str(len(leaders))
+        if len(leaders) == 2:
+            assert first_orphan and not Path('/proc', str(first_orphan)).exists()
+        if phase == label:
+            mark(label + '-unavailable')
+            raise ProcessLookupError(label + ' unavailable')
         info = identify(pid)
-        if pid != os.getpid() and pid not in leaders:
-            leaders.append(pid)
-            mark('identity-' + str(len(leaders)))
-            if len(leaders) == 2:
-                assert first_orphan and not Path('/proc', str(first_orphan)).exists()
+        mark(label)
         return info
 
     def observe_group(pid):
@@ -70,6 +77,9 @@ def run(phase):
     def clean(children, *args, **kwargs):
         nonlocal first_orphan
         pid = children['backend'].pid
+        if pid not in leaders:
+            # Never make cleanup depend on the diagnostic bookkeeping.
+            return stop(children, *args, **kwargs)
         ordinal = str(leaders.index(pid) + 1)
         mark('begin-clean-' + ordinal)
         try:
@@ -79,8 +89,12 @@ def run(phase):
             raise
         mark('end-clean-' + ordinal)
         if pid == leaders[0]:
-            first_orphan = int((test.root/'grandchild.pid').read_text())
-            assert not Path('/proc', str(first_orphan)).exists()
+            # Early failures may precede the fork or PID write. Never
+            # replace the original exception with a diagnostic read error.
+            try:
+                first_orphan = int((test.root/'grandchild.pid').read_text())
+            except (OSError, ValueError):
+                first_orphan = None
         drained.append(pid)
 
     def record(actual, expected, msg=None):
@@ -97,17 +111,18 @@ def run(phase):
         result = test.run()
     mark('finished')
     assert not result.errors and not result.skipped and result.testsRun == 1, result.errors
-    assert len(leaders) == 2 and leaders == drained and not any(members(pid) for pid in leaders)
-    assert delayed == (phase != 'control')
+    assert len(leaders) == (1 if phase == 'identity-1' else 2)
+    assert leaders == drained and not any(members(pid) for pid in leaders)
+    assert delayed == (phase in ('registration', 'stop', 'cleanup'))
     if phase in ('control', 'stop'):
         assert result.wasSuccessful() and assertion is None, result.failures
     else:
         assert len(result.failures) == 1 and assertion, result.failures
         assert repr({k: v for k, v in assertion.items() if k != 'rc'}) in result.failures[0][1]
     return dict(events=marks, assertion=assertion, groups_drained=len(drained),
-                old_descendant_absent_at_second_identity=True)
+                old_descendant_absent_at_second_identity=True if len(leaders) == 2 else None)
 
 
 if __name__ == '__main__':
-    for phase in ('control', 'registration', 'stop', 'cleanup'):
+    for phase in ('control', 'registration', 'stop', 'cleanup', 'identity-1', 'identity-2'):
         print(json.dumps(dict(phase=phase, **run(phase))), flush=True)
