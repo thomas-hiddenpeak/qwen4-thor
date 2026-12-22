@@ -2089,6 +2089,13 @@ test('native tool text shorthand keeps omitted fields and validates every part',
     const once = {get text() { return ++reads === 1 ? 'version' : null; }};
     assert.deepEqual(append([],turn,{...values,b:[once]},options)[2].content,[{text:'version'}]);
     assert.equal(reads,1);
+    const indexed = [];
+    let indexReads = 0;
+    Object.defineProperty(indexed,0,{enumerable:true,get() {
+      return ++indexReads === 1 ? {text:'record'} : null;
+    }});
+    assert.deepEqual(append([],turn,{...values,b:indexed},options)[2].content,[{text:'record'}]);
+    assert.equal(indexReads,1);
     delete batch[1].content[1].prompt_cache_breakpoint.mode;
     assert.deepEqual(batch[2].content[1],parts[1]);
     for (const bad of [{type:null,text:'x'},{type:undefined,text:'x'},{text:1},{},{text:'',extra:true},

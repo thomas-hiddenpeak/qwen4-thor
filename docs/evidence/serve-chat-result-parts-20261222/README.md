@@ -6,7 +6,7 @@
 ## 交付和限制
 
 [八文件独立包](readback.json)的新摘要为
-`f8fb860008e04a6fa078b05d7433e4ebe35f469355398e1dced8ae5db50c4b1b`，
+`02a4152a79d16803ad2cc419b793d5cf1cf6982e89d960abce25d872066848e9`，
 [上一版](../serve-tool-key-inputs-20261222/README.md)为
 `4397d63ba34b2920f822791f9f5859ed1407e89ddd9dd349ae5086bff4bc439c`。
 按[生成和复核说明](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)单独取用。
@@ -33,6 +33,9 @@ Python 和 Node 原本可以从公开页还原省略 `type` 的工具文本，�
   同一调用在正常结果入口被拒绝。
 * [采集记录](observed.json.gz)只涉及本地传输和派生读回。未发起网络请求、写入服务、执行工具或加载模型。
   真实语音与原始业务证据保持原范围。未单独验证组合历史在已登记包上的新生成。
+
+[初审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1343#pullrequestreview-6461205077)后复现数组索引第二次读取变为空值的问题。
+新包对每个索引只读取一次，覆盖索引和分段属性变动。回执同时绑定 Chat 与视觉请求的两份 schema。
 
 ## 复核
 

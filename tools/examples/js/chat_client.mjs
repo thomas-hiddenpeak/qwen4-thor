@@ -1595,14 +1595,17 @@ function cacheBreakpoint(part) {
 function toolResultContent(value, legacy, nativeTextParts) {
   if (legacy && value === null) return null;
   if (legacy || typeof value === 'string') return text(value, 'expected a text tool result');
-  requireValue(Array.isArray(value) && value.length > 0, 'expected nonempty tool text parts');
-  // Validate the snapshot we return. A getter may change on a second read.
-  const parts = clone(value);
+  requireValue(Array.isArray(value) && value.length > 0 && value.length <= MAX_REQUEST_VALUES &&
+    Object.keys(value).length === value.length, 'expected nonempty tool text parts');
+  // Snapshot each index once. Retain its original object only to distinguish
+  // an omitted type from a non-enumerable one that JSON would drop.
+  const source = Array.from({length: value.length}, (_, index) => value[index]);
+  const parts = clone(source);
   for (const [index, part] of parts.entries()) {
     fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
     requireValue(Object.hasOwn(part, 'text') &&
       (Object.hasOwn(part, 'type') ? part.type === 'text' :
-        nativeTextParts && !Object.hasOwn(value[index], 'type')),
+        nativeTextParts && !Object.hasOwn(source[index], 'type')),
     'expected a text part in tool result');
     text(part.text, 'invalid tool result text');
     cacheBreakpoint(part);

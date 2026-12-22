@@ -2541,7 +2541,7 @@ rev794 随包客户端和 `18cf19d97828` 缺少这项完整流保护。依赖它
 ## Chat 工具结果的原生文本简写
 
 一般用字符串或显式的 `{"type":"text","text":"794"}`。如果应用要保留 q4t 原生请求里省略
-`type` 的文本段，可使用[独立包 `f8fb860008e0`](evidence/serve-chat-result-parts-20261222/README.md)
+`type` 的文本段，可使用[独立包 `02a4152a79d1`](evidence/serve-chat-result-parts-20261222/README.md)
 或同版源码。假设这一轮只有一个调用，`turn` 已通过校验，`history` 尚未追加这轮回答。
 
 ```python
