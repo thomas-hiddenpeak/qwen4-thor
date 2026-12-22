@@ -5274,12 +5274,13 @@ const registeredHistory = ['reasoning','compaction',...registeredAutomatic,...re
 // Internal to the reader and follow-up projection. These rows are never
 // rendered as message variables, even when their text contains braces.
 export function registeredLiteral(kind) {
-  return searchTypes.includes(kind) || registeredCalls.includes(kind) || registeredHistory.includes(kind);
+  return searchTypes.includes(kind) || registeredCalls.includes(kind) || registeredHistory.includes(kind) ||
+    registeredAgent.includes(kind);
 }
 
 const registeredAgent = ['multi_agent_call','multi_agent_call_output'];
 const agentHistoryRow = row => registeredAgent.includes(row?.type) ||
-  (row?.type === 'message' && row.agent != null);
+  (row?.type === 'message' && Object.hasOwn(row,'agent'));
 
 function registeredNested(rows, prior, sources, id, multiAgent) {
   // Bind only the public relationships. History never grants tools.
@@ -5294,9 +5295,10 @@ function registeredNested(rows, prior, sources, id, multiAgent) {
     const kind = row?.type, key = row?.call_id;
     const reference = itemReference(sources[index]) || projectedResult(sources[index]);
     if (agentHistoryRow(row)) {
-      // Registration validates the ordinary union. Only the named
-      // Responses view can resolve a saved agent reference.
-      if (!reference || multiAgent === false || !conversationShape(row,compactAgentShapes[kind])) invalid();
+      // Validate submitted calls without adding a future page ID to the cursor.
+      if (multiAgent === false || !storedToolJson(row,reference)) invalid();
+      const view = kind !== 'message' && !reference && row.id == null ? {...row,id:'shape_only'} : row;
+      if (!conversationShape(view,compactAgentShapes[kind])) invalid();
       if (kind === 'message') {
         if (!row.content.length) invalid();
         continue;
@@ -5469,7 +5471,7 @@ function registeredRows(rows, request, history, id, exact) {
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
-        (!['message','additional_tools',...registeredAgent].includes(kind) && !registeredLiteral(kind))) invalid();
+        (!['message','additional_tools'].includes(kind) && !registeredLiteral(kind))) invalid();
     if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
@@ -8711,10 +8713,12 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     }
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
-      if (!multiAgent && Array.isArray(toolHistory?.referenced_items) && toolHistory.referenced_items.some(agentHistoryRow))
+      const agents = catalog[1].some(agentHistoryRow);
+      if (!multiAgent && (agents || (Array.isArray(toolHistory?.referenced_items) &&
+          toolHistory.referenced_items.some(agentHistoryRow))))
         throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
       // A missing original must stop lookup and cancellation before SDK I/O.
-      if (catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
+      if (agents || catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         checkPromptSearches(catalog[1],responseId);

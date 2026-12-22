@@ -1,0 +1,14 @@
+ready 575675
+restore-1 200 None None None
+restore-2 200 None None None
+query-only 400 input[1].type None None
+v1-count 200 None 187 None
+v2-count 200 None 187 None
+duplicate 400 input[4].call_id None None
+pinned-after-restart 200 None None completed
+delete-template 200 None None None
+gone 404 None None None
+stored-after-delete 200 None None completed
+input-after-delete 200 None None None
+failed []
+clean PASS 11 36.06017578020692

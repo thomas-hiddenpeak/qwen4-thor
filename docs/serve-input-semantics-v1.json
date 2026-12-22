@@ -746,7 +746,7 @@
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
     "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
     "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
-    "src/server/chat_http.cpp": "3865f1851b9bae4dcf64f9d2b5bc70565d2dc799496b5112a75ca590d77eb5d1",
+    "src/server/chat_http.cpp": "eacc07c0d1b67493b773521b08ffde976fea4492999dafd26443d2093926ed0b",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
     "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
     "src/server/chat_memory.cpp": "e96bf490b378a6e405379d8cc4a4a5c899ce224a52782eb797237c3e64262801",

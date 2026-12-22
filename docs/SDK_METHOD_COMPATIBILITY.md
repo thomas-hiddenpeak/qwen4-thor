@@ -758,7 +758,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `1ebffc62a182`](evidence/serve-registered-program-reader-20261223/README.md)、[续答包 `83c4d4be9f01`](evidence/serve-registered-program-package-20261223/README.md)和[项目标题包 `2ec5e916ac96`](evidence/serve-program-project-title-20261223/README.md)都可读取含程序或多代理引用的注册版本。
+[单轮包 `562528f8dc48`](evidence/serve-prompt-agent-reader-20261223/README.md)、[续答包 `6a8cadfdd554`](evidence/serve-prompt-agent-package-20261223/README.md)和[项目标题包 `3c8c192085ba`](evidence/serve-prompt-agent-title-20261223/README.md)都可读取含程序、完整多代理历史对或原件引用的注册版本。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -766,8 +766,15 @@ proof = {
 |---|---|
 | `program` 与 `program_output` | 保留程序 ID、调用 ID、代码、指纹和实际结果及状态。指纹由服务认证。断点续读需要原版本，不能改写代码或指纹 |
 | 程序的函数、自定义工具、Shell 与补丁 | 用 `caller.caller_id` 指向父程序的 `call_id`，每个子调用的结果与其自身的 `call_id` 配对。省略函数结果目标时，必须能按原调用方、名称和命名空间唯一确定。同一程序有多个候选时保留原始材料并暂停 |
-| 多代理专有历史 | 目前登记模板用 `item_reference`。保留调用和结果各自的原件，用调用 ID 和动作配对，参与者按各自的记录核对，结果可以不带参与者。`wait_agent` 等待期间，最多保留一条来自对应下属的已结束或未完整消息，仍需对应调用结果。专有项[直接登记及展开](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1403)待交付 |
-| SDK 请求 | 多代理引用设 Python `multi_agent=True` 或 Node `multiAgent: true`，保留 `OpenAI-Beta: responses_multi_agent=v1`。仅设置 `beta` 不会选中这个视图。按键查回、续读和取消沿用同一选择 |
+| 多代理专有历史 | 候选服务可直接登记完整的调用与结果。rev794 仍用 `item_reference`。保留调用和结果各自的原件，用调用 ID 和动作配对，参与者按各自的记录核对，结果可以不带参与者。`wait_agent` 等待期间，最多保留一条来自对应下属的已结束或未完整消息，仍需对应调用结果。 |
+| SDK 请求 | 多代理条目和引用设 Python `multi_agent=True` 或 Node `multiAgent: true`，保留 `OpenAI-Beta: responses_multi_agent=v1`。仅设置 `beta` 不会选中这个视图。按键查回、续读和取消沿用同一选择 |
+
+在候选服务登记专有项时，创建模板、追加版本和调用 Responses 各自发送 `OpenAI-Beta: responses_multi_agent=v1`。
+同一租户可直接读取已登记版本。模板不能保存 `multi_agent` 执行开关，Realtime 仍用原消息类型。
+仅计数时按原版本展开 `input`，保留推理设置和选择头。`/v1/responses/input_tokens` 不接收 `prompt`。
+[实机记录](evidence/serve-prompt-agent-20261223/README.md)包括删除模板后的原响应和输入页。
+SDK 暂须在模板内保存完整的代理历史对，[跨模板和本次输入的配对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1405)仍待修复。
+已提交的请求保留原文、版本和响应 ID，避免重复创建。退回上版客户端时将这些任务留在新包上。
 
 单轮和父轮的原件放在 `tool_history.referenced_items` / `toolHistory.referenced_items`，续答模板的原件单独给
 `followup_prompt_items` / `followupPromptItems`。已保存的程序身份不能授权新调用，继续回填仍需保留原始派发材料。
@@ -958,7 +965,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-program-project-title-20261223/README.md)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-agent-title-20261223/README.md)。
 它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
@@ -2658,7 +2665,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-registered-program-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-prompt-agent-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

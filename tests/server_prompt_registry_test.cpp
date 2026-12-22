@@ -3382,6 +3382,114 @@ Q4T_TEST(prompt_realtime_actual_business_definitions_follow_native_wire_schema) 
   return true;
 }
 
+Q4T_TEST(prompt_agent_history_requires_selected_registration_and_use) {
+  Fixture f;
+  auto selected = Config();
+  selected.responses_multi_agent = true;
+  const auto definition = Parse(R"({
+    "request":{"input":[
+      {"type":"multi_agent_call","action":"wait_agent","call_id":"ac",
+       "id":null,"arguments":"{\"target\":\"root/reader\"}",
+       "agent":{"agent_name":"root"}},
+      {"type":"message","id":"child","status":"completed","role":"assistant",
+       "agent":{"agent_name":"root/reader"},"content":[
+       {"type":"output_text","text":"internal","annotations":[]}]},
+      {"type":"multi_agent_call_output","action":"wait_agent","call_id":"ac",
+       "output":[{"type":"output_text","text":"794","annotations":[]}]},
+      {"role":"user","content":"Answer {{question}}"}]},
+    "variables":{"question":"string"}})");
+  std::string id;
+  {
+    ObjectStore store(f.options);
+    PromptRegistry registry(store);
+    Q4T_CHECK(registry.Create(definition, Config(), Access()).http_status ==
+              400);
+    auto other = definition;
+    Set(&other, "api", Parse(R"("realtime")"));
+    Q4T_CHECK(registry.Create(other, selected, Access()).http_status == 400);
+    other = definition;
+    SetRequest(&other, "multi_agent", Parse(R"({"enabled":true})"));
+    Q4T_CHECK(registry.Create(other, selected, Access()).http_status == 400);
+    auto created = registry.Create(Parse(
+        R"({"request":{"input":"plain"},"variables":{}})"), Config(),
+        Access());
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    Q4T_CHECK(registry.Append(id, 1, definition, Config(), Access())
+                  .http_status == 400);
+    Q4T_CHECK(Ok(registry.Append(id, 1, definition, selected, Access())));
+  }
+  ObjectStore store(f.options);
+  PromptRegistry registry(store);
+  const auto version = registry.Retrieve(id, "2", Access());
+  Q4T_CHECK(Ok(version));
+  Q4T_CHECK(OutputJson(*version.value.Find("definition")) ==
+            OutputJson(definition));
+  Q4T_CHECK(!registry.Retrieve(id, "2", Access("client:other")).ok());
+  const auto request = Parse(
+      "{\"prompt\":{\"id\":\"" + id +
+      R"(","variables":{"question":"the revision"}},"store":false})");
+  Q4T_CHECK(registry.Expand(request, Config(), Access()).http_status == 400);
+  auto expanded = registry.Expand(request, selected, Access());
+  Q4T_CHECK(Ok(expanded));
+  Q4T_CHECK(expanded.value.Find("prompt")->GetString("version") == "2");
+  Q4T_CHECK(!expanded.value.Has("multi_agent"));
+  ResponsesExecution run(store);
+  Q4T_CHECK(Ok(run.Prepare(request, selected, Access(), 42)));
+  Q4T_CHECK(run.Envelope().multi_agent_beta);
+  Q4T_CHECK(!run.Envelope().options.Has("multi_agent"));
+  const auto& chat = run.Generation().generation_request;
+  std::string prompt, param, code;
+  std::vector<VisionItem> media;
+  Q4T_CHECK(PrepareChatPrompt(run.Generation().chat.Request(chat),
+                              run.Generation().chat.constraints, &prompt,
+                              &media, &param, &code));
+  Q4T_CHECK(prompt.contains("794") && !prompt.contains("internal") &&
+            prompt.contains("Answer the revision"));
+  Q4T_CHECK(Ok(registry.Select(id, 2, "1", Access())));
+  auto plain = Parse("{\"prompt\":{\"id\":\"" + id + "\"}}");
+  Q4T_CHECK(Ok(registry.Expand(plain, Config(), Access())));
+  auto pinned = request;
+  Set(&pinned, "prompt", *expanded.value.Find("prompt"));
+  Q4T_CHECK(!registry.Expand(pinned, Config(), Access()).ok());
+  Q4T_CHECK(Ok(registry.Expand(pinned, selected, Access())));
+  return true;
+}
+
+Q4T_TEST(prompt_agent_history_checks_the_combined_call_sequence) {
+  Fixture f;
+  ObjectStore store(f.options);
+  PromptRegistry registry(store);
+  auto selected = Config();
+  selected.responses_multi_agent = true;
+  const auto definition = Parse(R"({"variables":{},"request":{"input":[
+    {"type":"multi_agent_call","action":"list_agents","call_id":"a",
+     "arguments":"{}"}]}})");
+  const auto created = registry.Create(definition, selected, Access());
+  Q4T_CHECK(Ok(created));
+  const auto start = "{\"prompt\":{\"id\":\"" +
+                     created.value.GetString("id") + "\"},\"input\":[";
+  auto finish = Parse(R"({"type":"multi_agent_call_output",
+      "action":"list_agents","call_id":"a","output":[
+      {"type":"output_text","text":"reader"}]})");
+  const auto invoke = [&](const Json& result, std::string extra = "") {
+    const auto request = Parse(start + extra + OutputJson(result) + "]}");
+    ResponsesExecution execution(store);
+    return execution.Prepare(request, selected, Access(), 42);
+  };
+  Q4T_CHECK(Ok(invoke(finish)));
+  Q4T_CHECK(!invoke(finish, R"({"role":"developer","content":"split"},)")
+                 .ok());
+  Q4T_CHECK(!invoke(finish, R"({"type":"function_call","name":"read",
+            "call_id":"a","arguments":"{}"},)").ok());
+  Set(&finish, "action", Parse(R"("wait_agent")"));
+  Q4T_CHECK(!invoke(finish).ok());
+  Set(&finish, "action", Parse(R"("list_agents")"));
+  Set(&finish, "call_id", Parse(R"("b")"));
+  Q4T_CHECK(!invoke(finish).ok());
+  return true;
+}
+
 Q4T_TEST(prompt_versions_are_immutable_and_default_selection_is_cas) {
   Fixture f;
   ObjectStore store(f.options);

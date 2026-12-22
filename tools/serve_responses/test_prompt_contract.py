@@ -10,6 +10,35 @@ from tools.serve_responses.test_contract import ROOT, errors
 
 
 class PromptContract(unittest.TestCase):
+    def test_named_responses_history_on_registration_and_version_read(self):
+        rows = [dict(type='multi_agent_call', action='wait_agent', id=None,
+                     call_id='wait', arguments='{"target":"root/reader"}'),
+                dict(type='message', id='child', role='assistant', status='completed',
+                     agent=dict(agent_name='root/reader'),
+                     content=[dict(type='output_text', text='794', annotations=[])]),
+                dict(type='multi_agent_call_output', action='wait_agent', call_id='wait',
+                     output=[dict(type='output_text', text='794')])]
+        definition = dict(request=dict(input=rows), variables={})
+        for name, extra in (('prompt_create', {}), ('prompt_append', dict(expected_revision=1))):
+            body = dict(definition=definition, **extra)
+            self.assertTrue(errors(body, name))
+            self.assertFalse(errors(body, 'agent_history_' + name))
+            for changed in (dict(definition, api='realtime'),
+                            dict(definition, request=dict(input=rows, multi_agent=dict(enabled=True))),
+                            dict(definition, request=dict(input=[dict(rows[0], action='other')]))):
+                self.assertTrue(errors(dict(body, definition=changed), 'agent_history_' + name))
+        version = dict(id='p', object='prompt.version', version='1', created_at=1, definition=definition)
+        self.assertFalse(errors(version, 'prompt_version'))
+        for source in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((ROOT/'docs'/source).read_bytes())['paths']
+            for endpoint in ('/v1/prompts', '/v1/prompts/{prompt_id}/versions'):
+                post = paths[endpoint]['post']
+                headers = [p['name'] for p in post['parameters'] if p['in'] == 'header']
+                self.assertEqual(headers.count('OpenAI-Beta'), 1)
+                self.assertFalse(any(p['name'] == 'beta' for p in post['parameters']))
+                body = post['requestBody']['content']['application/json']
+                self.assertEqual(set(body['x-q4t-selector-schemas']), {'default', 'responses_multi_agent=v1'})
+
     def test_closed_mutations_and_revision_bounds(self):
         definition = dict(request=dict(instructions='Answer {{who}}',
             input=[dict(role='user', content='{{question}}')]),

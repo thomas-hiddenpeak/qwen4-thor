@@ -39,7 +39,7 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   followupPromptItems?: NonNullable<ResponseReadOptions['toolHistory']>['referenced_items'];
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;
-  /** Required for registered multi-agent references. Independent of beta. */
+  /** Required for registered multi-agent items and references. Independent of beta. */
   multiAgent?: boolean;
   limit?: number;
   maxPages?: number;

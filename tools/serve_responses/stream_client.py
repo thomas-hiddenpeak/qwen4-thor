@@ -6291,15 +6291,13 @@ _REGISTERED_ACTIONS = (*_REGISTERED_ACTION_CALLS, *(k + '_output' for k in _REGI
 _REGISTERED_MCP = (*_MCP_TYPES, 'mcp_approval_response')
 _REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC, *_REGISTERED_ACTIONS,
                        *_REGISTERED_MCP, *_PROGRAM_TYPES)
-_REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)
-
-
 _REGISTERED_AGENT = ('multi_agent_call', 'multi_agent_call_output')
+_REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY, *_REGISTERED_AGENT)
 
 
 def _agent_history_row(row):
     kind = _field(row, 'type')
-    return kind in _REGISTERED_AGENT or kind == 'message' and _field(row, 'agent') is not None
+    return kind in _REGISTERED_AGENT or kind == 'message' and isinstance(row, Mapping) and 'agent' in row
 
 
 def _registered_nested(rows, prior, sources, rid, multi_agent):
@@ -6320,10 +6318,14 @@ def _registered_nested(rows, prior, sources, rid, multi_agent):
         kind, key = _field(row, 'type'), _field(row, 'call_id')
         reference = _item_reference(source) or _projected_result(source)
         if _agent_history_row(row):
-            # Prompt registration validates the ordinary union. The named
-            # Responses view can resolve an independently saved reference.
-            if (not reference or multi_agent is False or
-                    not _conversation_shape(row, _COMPACT_AGENT_SHAPES[kind])):
+            # Submitted calls and results can omit the future page ID.
+            # Validate the same shape without adding this ID to the cursor.
+            if multi_agent is False or not isinstance(row, dict) or not _stored_tool_json(row, local=reference):
+                raise invalid
+            view = row
+            if kind != 'message' and not reference and row.get('id') is None:
+                view = dict(row, id='shape_only')
+            if not _conversation_shape(view, _COMPACT_AGENT_SHAPES[kind]):
                 raise invalid
             if kind == 'message':
                 if not row['content']:
@@ -6545,7 +6547,7 @@ def _registered_rows(rows, request, history, rid, exact):
             continue
         kind = _field(item, 'type')
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS, *_REGISTERED_AGENT)):
+                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS)):
             raise invalid
         view = dict(_mcp_page_item(item, rid))
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
@@ -10071,10 +10073,12 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         if catalog is not None:
             defaults, prefix = catalog
             originals = _field(tool_history, 'referenced_items')
-            if not multi_agent and isinstance(originals, (list, tuple)) and any(map(_agent_history_row, originals)):
+            agents = any(map(_agent_history_row, prefix))
+            if not multi_agent and (agents or isinstance(originals, (list, tuple)) and
+                                    any(map(_agent_history_row, originals))):
                 raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
-            if any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
-                   for t in prefix):
+            if agents or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
+                             for t in prefix):
                 # A missing original must also stop a lookup or cancellation
                 # before the SDK can send it, including an ID-less replay.
                 _calls_for(original, response_id=response_id, tool_history=tool_history,

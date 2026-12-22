@@ -1,0 +1,7 @@
+invalid_prompt Value is outside the item enum input[0].type
+  CHECK failed: Ok(registry.Append(id, 1, definition, selected, Access())) (line 3420)
+[FAIL] prompt_agent_history_requires_selected_registration_and_use
+invalid_prompt Value is outside the item enum input[0].type
+  CHECK failed: Ok(created) (line 3469)
+[FAIL] prompt_agent_history_checks_the_combined_call_sequence
+2 tests, 0 passed, 2 failed, 0 skipped
