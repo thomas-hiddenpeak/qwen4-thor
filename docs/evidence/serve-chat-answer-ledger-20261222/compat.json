@@ -1,0 +1,125 @@
+{
+  "previous_sha256": "47e6c6138261265a9a285a23a43798e8de023a94b1b77c45729da5ff3cbfc39a",
+  "rows": [
+    {
+      "writer": "chat-release-v4",
+      "reader": "chat-release-v5",
+      "case": "pending",
+      "typed": false,
+      "result": "resumed",
+      "reader_requests": 1,
+      "reads": 1,
+      "final": 792
+    },
+    {
+      "writer": "chat-release-v4",
+      "reader": "chat-release-v5",
+      "case": "pending",
+      "typed": true,
+      "result": "resumed",
+      "reader_requests": 1,
+      "reads": 1,
+      "final": 794
+    },
+    {
+      "writer": "chat-release-v4",
+      "reader": "chat-release-v5",
+      "case": "lost-proof",
+      "typed": false,
+      "result": "resumed",
+      "reader_requests": 1,
+      "reads": 1,
+      "final": 792
+    },
+    {
+      "writer": "chat-release-v4",
+      "reader": "chat-release-v5",
+      "case": "lost-proof",
+      "typed": true,
+      "result": "resumed",
+      "reader_requests": 1,
+      "reads": 1,
+      "final": 794
+    },
+    {
+      "writer": "chat-release-v4",
+      "reader": "chat-release-v5",
+      "case": "complete",
+      "typed": false,
+      "result": "resumed",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 792
+    },
+    {
+      "writer": "chat-release-v4",
+      "reader": "chat-release-v5",
+      "case": "complete",
+      "typed": true,
+      "result": "resumed",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 794
+    },
+    {
+      "writer": "chat-release-v5",
+      "reader": "chat-release-v4",
+      "case": "pending",
+      "typed": false,
+      "result": "version-rejected",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 792
+    },
+    {
+      "writer": "chat-release-v5",
+      "reader": "chat-release-v4",
+      "case": "pending",
+      "typed": true,
+      "result": "version-rejected",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 794
+    },
+    {
+      "writer": "chat-release-v5",
+      "reader": "chat-release-v4",
+      "case": "lost-proof",
+      "typed": false,
+      "result": "version-rejected",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 792
+    },
+    {
+      "writer": "chat-release-v5",
+      "reader": "chat-release-v4",
+      "case": "lost-proof",
+      "typed": true,
+      "result": "version-rejected",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 794
+    },
+    {
+      "writer": "chat-release-v5",
+      "reader": "chat-release-v4",
+      "case": "complete",
+      "typed": false,
+      "result": "version-rejected",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 792
+    },
+    {
+      "writer": "chat-release-v5",
+      "reader": "chat-release-v4",
+      "case": "complete",
+      "typed": true,
+      "result": "version-rejected",
+      "reader_requests": 0,
+      "reads": 1,
+      "final": 794
+    }
+  ]
+}

@@ -39277,6 +39277,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "chat_project_answer_ledger": {
+          "level": 2,
+          "issue": 1306,
+          "source_base": "e59a8f0fee5ae56f5424142f54a018f27a386a52",
+          "evidence": "evidence/serve-chat-answer-ledger-20261222/README.md",
+          "receipt": "evidence/serve-chat-answer-ledger-20261222/change-validation.json",
+          "format": "chat-release-v5",
+          "service_sdk_versions": 6,
+          "host_process_cuts_each_version": 16,
+          "changed_answers_rejected_before": 0,
+          "changed_answers_rejected_after": 10,
+          "recovered_after_conflict": 10,
+          "version_handoffs": 12,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_answer_settings": {
           "level": 2,
           "issue": 1259,

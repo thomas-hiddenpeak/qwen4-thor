@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [Chat 项目查询的末轮凭据](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1306) | A07、A08、A12、Q01。回答历史已落盘而末轮凭据缺失时，核对用量、审核、服务档位，保留可变标签。纯文本和类型化都要覆盖旧任务、冲突后恢复和独立重开，全程只执行一次工具。回退时按目录版本保留读取器 | L2，约 60 至 90 分钟。依赖 Thor 本地隔离操作目录及已有两轮查询记录，独立于设备发行 |
+| [核对实际交付渠道](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1308) | Q02、Q03、R08。按基线至候选的差异区分未分组的 L2 回执，检查合并规则、内存前提及交接测试的四条缺同级引用路径。记录复用依据、真实缺口及下一次发行条件。退回时保留原回执与 rev794 | L1，约 30 至 60 分钟。依赖 Git 提交及现有检查结果。与设备签封、长稳独立 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -204,7 +204,9 @@
 Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/README.md)按原目录重开。[终态后断开](evidence/serve-project-terminal-loss-20261221/README.md)仍保留已核对的回答约束。旧版在途操作先对照原始响应。
 退回 `5472bae3e` 时另行核对嵌套诊断，保留原键及已确认的回答 ID。
 可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。
-Chat 的 v4 目录和 Responses 的 v4 及更新目录均检查[事件文件是否被截短](evidence/serve-project-event-tail-20261220/README.md)。
+[Chat v5 目录](evidence/serve-chat-answer-ledger-20261222/README.md)在末轮回答落盘而最终凭据未落盘时，按原键查回并核对用量、服务档位和审核。可变标签允许更新。用完整源码恢复，回退到 `e59a8f0fe` 时新目录仍须保留新版。旧目录不补写当时未核对的字段。
+
+Chat 和 Responses 的 v4 及更新目录均检查[事件文件是否被截短](evidence/serve-project-event-tail-20261220/README.md)。
 [Responses v5](evidence/serve-project-restore-ledger-20261222/README.md)重开还核对完成时间、用量与诊断。
 [新建 v6 任务](evidence/serve-project-structured-20261222/README.md)另核对归属和推理设置。旧目录按原版本接续。
 回退到 `0b4e659c7` 时为 v6 任务和早期 Chat 回答历史保留新版完整源码。独立包不含操作目录实现。

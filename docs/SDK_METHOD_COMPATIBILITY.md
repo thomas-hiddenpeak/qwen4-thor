@@ -163,10 +163,15 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 八文件独立包不含查询示例、对账助手或本地资料。
 
 同步和异步 Python、Node 的项目查询沿用[事件末尾校验](evidence/serve-project-event-tail-20261220/README.md)。
-Chat 新建 v4 目录，能读取两代回答历史。Responses 自动查询新建 [v6 目录](evidence/serve-project-structured-20261222/README.md)。
+Chat 新建 [v5 目录](evidence/serve-chat-answer-ledger-20261222/README.md)，可继续读取 v4 的两种历史。
+在回答历史已落盘、最终凭据缺失时，用同一版完整源码、原身份和原键查回。v5 还核对用量、服务档位和审核。
+冲突时同步入口抛出 `UnresolvedRead`，跨进程交接报告 `lookup_unresolved`。保留原件核对，勿重新执行工具。
+只改 `metadata` 可以接续。已有最终凭据时只做本地复核。
+
+Responses 自动查询新建 [v6 目录](evidence/serve-project-structured-20261222/README.md)。
 普通与 beta 在终态后断线时，按原 ID 查回还要核对首份终态的用户标识、服务档位、采样、缓存、工具和格式。
 冲突返回 `lookup_invalid`，保留目录，核实后再恢复。旧记录仍按原版本核对，[v5](evidence/serve-project-restore-ledger-20261222/README.md)
-已检查账目和诊断。回退时保留能处理 v6 和早期 Chat 历史的完整源码。
+已检查账目和诊断。回退时保留能处理 Responses v6、Chat v5 和早期 Chat 历史的完整源码。
 普通与 beta 的[首轮轮询记录](evidence/serve-project-call-pin-20261222/README.md)在认领后仍约束恢复和离线答案。
 退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。独立客户端包不含这项示例。
 [回答查回](evidence/serve-project-answer-pin-20261222/README.md)也区分未写入的 ID 文件和文件内的显式 `null`。

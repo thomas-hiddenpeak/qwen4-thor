@@ -897,7 +897,9 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 [项目查询错误处理](#发行记录查询的错误处理)适用于以下 Chat 和 Responses 示例，包括 beta Responses。
 
-Chat 新任务使用 v4，Responses 新任务使用 [v5](evidence/serve-project-restore-ledger-20261222/README.md)。两者均核对[事件末尾](evidence/serve-project-event-tail-20261220/README.md)。
+Chat 和 Responses 从 v4 起均核对[事件末尾](evidence/serve-project-event-tail-20261220/README.md)。
+接手新任务时，完整源码须能读取 [Chat v5](evidence/serve-chat-answer-ledger-20261222/README.md)
+或 [Responses v6](evidence/serve-project-structured-20261222/README.md) 对应的目录。
 Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最后一个完整事件的摘要。
 恢复或离线核对时，即使恰好从完整事件间截短，也会报 `lookup_unresolved`。
 保留整个目录和原请求，核对原服务记录。不要删除文件、降级格式、换键或再读资料。
@@ -920,7 +922,11 @@ job = ChatReleaseLookup(
 proof = (job.resume if recovering else job.start)(capabilities=caps)
 ```
 
-新操作使用 `chat-release-v4`。工具轮为 SSE，回答轮为 JSON。默认回答正文是纯数字。
+新操作使用 [`chat-release-v5`](evidence/serve-chat-answer-ledger-20261222/README.md)。工具轮为 SSE，回答轮为 JSON。默认回答正文是纯数字。
+回答历史写入后、最终凭据写入前中断时，请按原键查回。v5 还核对服务档位、用量、审核结果和审核计数。
+即使文字相同，这些字段变动也会阻止签发。仅修改 `metadata` 或改写等值计数可以接续。
+保留原目录查清差异，原结果恢复后仍可继续。回退到 `e59a8f0fe` 时，v5 目录须保留新版完整源码。
+旧目录不补记当时没有核对的账目。
 要让正文符合[发行记录 Schema](evidence/serve-chat-release-schema-20261220/README.md)，
 在创建和每次恢复时都给 `ChatReleaseLookup` 传 `structured=True`。
 服务需声明 `structured_output.available` 和 `json_schema`。回答轮只接受含整数字段
@@ -929,7 +935,7 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 遇到地址或密钥变化时保留整个操作目录，按原身份核对。已收到并核验的完整回答不能用不同的查回结果替换。
 已有最终凭据可以离线核对，使用原身份和格式调用 `resume(capabilities=None)`。
 若升级后旧任务报 `unrelated stream event record`，保留原目录，用[能读取两种历史的完整源码](evidence/serve-project-structured-20261222/README.md)接续。
-两代 Chat 记录的目录版本相同，起始摘要不同。新版按原任务校验每一帧，保留原文件。
+旧版 Chat 曾在相同目录版本下使用两种不同的起始摘要。新版按原任务校验每一帧，保留原文件。
 仍有冲突时停下核对，不要删掉历史或重新执行工具。回退到 `0b4e659c7` 时，较早的 Chat 历史须保留新版读端。
 [发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
 若返回拒答字符串（含空串），同步示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
