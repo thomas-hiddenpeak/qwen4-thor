@@ -1168,6 +1168,61 @@ class ResponsesRecoveryTests(unittest.TestCase):
     def resume(self):
         return self.job().resume(capabilities=self.caps)
 
+    def test_rotated_call_reply_stops_before_claim_and_reopens_by_key(self):
+        old = self.api.api_key
+        create = self.api.create
+
+        def rotate(**kw):
+            reply = create(**kw)
+            self.api.api_key = "another"
+            return reply
+
+        with patch.object(self.api, "create", side_effect=rotate):
+            with self.assertRaisesRegex(ValueError, "scope changed"):
+                self.job().start(capabilities=self.caps)
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+        self.api.api_key = old
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "answer-create"])
+        self.read.assert_called_once()
+
+    def test_rotation_during_answer_stops_before_first_event(self):
+        original = self.api.events
+
+        def events():
+            self.api.project = "other"
+            return original()
+
+        with patch.object(self.api, "events", side_effect=events):
+            with self.assertRaisesRegex(ValueError, "scope changed"):
+                self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "answer-id").exists())
+        self.assertFalse((self.root / "final").exists())
+        self.api.project = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "answer-create", "answer-lookup"])
+        self.read.assert_called_once()
+
+    def test_cached_proof_rechecks_original_scope_after_loading(self):
+        job = self.job()
+        proof = job.start(capabilities=self.caps)
+        original = job._proof
+
+        def switch(*args):
+            self.api.organization = "other"
+            return original(*args)
+
+        with patch.object(job, "_proof", side_effect=switch):
+            with self.assertRaisesRegex(ValueError, "scope changed"):
+                job.resume(capabilities=None)
+        self.api.organization = None
+        self.assertEqual(self.resume(), proof)
+        self.assertEqual(len(self.api.requests), 2)
+        self.read.assert_called_once()
+
     def test_truncated_answer_prefix_stops_before_get_and_offline_proof(self):
         self.api.cut = 5
         with self.assertRaises(lookup.responses.ResponseStreamProtocolError):

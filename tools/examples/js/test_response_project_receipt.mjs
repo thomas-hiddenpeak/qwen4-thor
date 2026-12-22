@@ -118,6 +118,43 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('rotated call stops before claiming a read, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    const key = f.client.apiKey;
+    f.onCall = () => { f.client.apiKey = 'changed'; };
+    await assert.rejects(f.job().start(f), /scope changed/);
+    assert.ok(!existsSync(join(f.directory, 'claim')));
+    f.onCall = null;
+    f.client.apiKey = key;
+    assert.equal((await f.job().resume(f)).publication_revision, 792);
+    assert.deepEqual(f.requests, ['call-create', 'call-lookup', 'answer-create']);
+  });
+
+  test('rotated EOF cannot publish or hand off a proof, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    const original = f.client.project;
+    f.onAnswer = data => new ReadableStream({
+      pull(controller) {
+        if (data.length) controller.enqueue(Buffer.from(data.shift()));
+        else {
+          f.client.project = 'changed';
+          controller.close();
+        }
+      },
+    }, { highWaterMark: 0 });
+    await assert.rejects(f.job().start(f), /scope changed/);
+    assert.ok(existsSync(join(f.directory, 'answer-id')));
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    f.client.project = original;
+    const proof = await f.job().resume(f);
+    const cached = f.job().resume(f);
+    f.client.project = 'changed';
+    await assert.rejects(cached, /scope changed/);
+    f.client.project = original;
+    assert.deepEqual(await f.job().resume(f), proof);
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+  });
+
   test('structured answer with a late error requires a single GET, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onAnswer = data => data.join('') + 'data: [DONE]\n\n: ping\n\n' +
