@@ -360,7 +360,9 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 
 单轮与父请求支持[跨模板核对代理历史](evidence/serve-split-agent-20261223/README.md)。恢复时保留分段位置、选择头和每个引用的独立原件。工具专用续答正文仍只接受约定的回填。
 
-[十六文件包](evidence/serve-split-agent-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
+[搜索历史](SDK_METHOD_COMPATIBILITY.md#核对注册提示中的搜索历史)可在模板引用旧调用，本次输入提交结果。保留搜索原件，只有完成的结果从对应位置起启用工具。模板中直接写入的搜索对仍在登记时核对。
+
+[十六文件包](evidence/serve-split-search-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
 
 普通和 beta 的[工具续答核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)沿用原项目的默认请求头。
 遇到共享传输变更或断线，丢弃本次未核完的页，恢复原项目和传输配置后从头只读核对。
