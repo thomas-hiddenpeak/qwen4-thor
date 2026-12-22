@@ -3922,6 +3922,21 @@ const itemReference = item => item?.type === 'item_reference' || (item?.type == 
 // window. Only a seal without a supplied prefix can hide more declarations.
 const opaqueTools = (item, index) => itemReference(item) || (index === 0 && item?.type === 'compaction');
 
+const projectedResult = row => row?.type === 'function_call_output' && row.id != null && row.call_id == null;
+
+export function originalResult(source, original, id) {
+  // Only the saved item can restore the omitted target of a known result.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid original function result', id); };
+  if (!object(source) || !object(original) || original.type !== 'function_call_output' ||
+      Object.hasOwn(original,'created_by') ||
+      !shortText(original.call_id,256) || !['completed','incomplete','in_progress'].includes(original.status) ||
+      !storedToolJson(original) ||
+      !responseReference(original)) invalid();
+  const expected = resultPageItem({...source,call_id:original.call_id},source.id,false);
+  if (!isDeepStrictEqual(original,expected)) invalid();
+  return original;
+}
+
 function toolInputs(request, history, id) {
   let input = request.input;
   if (history == null) return input;
@@ -3956,12 +3971,14 @@ function toolInputs(request, history, id) {
   }
   let resolved = [];
   for (const item of input) {
-    if (!itemReference(item)) resolved.push(item);
-    else {
+    if (itemReference(item)) {
       require(byId.has(item?.id) && Object.keys(item).every(k => k === 'type' || k === 'id'));
       resolved.push(byId.get(item.id));
       byId.delete(item.id);
-    }
+    } else if (projectedResult(item) && byId.has(item.id)) {
+      resolved.push(originalResult(item,byId.get(item.id),id));
+      byId.delete(item.id);
+    } else resolved.push(item);
   }
   require(!byId.size);
   if (resolved[0]?.type === 'compaction') require(Object.hasOwn(history, 'sealed_prefix'));
@@ -4957,7 +4974,7 @@ const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_o
 
 function registeredRows(rows, history, id, exact) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered item reference', id); };
-  const refs = rows.filter(itemReference);
+  const refs = rows.filter(t => itemReference(t) || projectedResult(t));
   if (!refs.length && !exact) return rows;
   if (refs.some(t => !object(t) || !applicationId(t.id))) invalid();
   let originals = history?.referenced_items ?? [];
@@ -4971,6 +4988,7 @@ function registeredRows(rows, history, id, exact) {
   const resolved = toolInputs({input:rows},{referenced_items:originals},id);
   const includes = new Set();
   for (const [i, source] of rows.entries()) {
+    if (projectedResult(source) && projectedResult(resolved[i])) invalid();
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
@@ -4982,7 +5000,7 @@ function registeredRows(rows, history, id, exact) {
     // Input-list copies have status, the conversation shape does not.
     if (kind.startsWith('custom_')) delete view.status;
     const visible = {...view};
-    if (!writeReference(view,includes) || !writeProjection(visible,includes) ||
+    if (!responseReference(view) || !writeProjection(visible,includes) ||
         !isDeepStrictEqual(visible,view)) invalid();
     resolved[i] = view;
   }
@@ -5022,7 +5040,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   const storedCalls = new Set();
   for (const [i, source] of sources.entries()) {
     let row = rows[i];
-    const reference = itemReference(source);
+    const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
@@ -5080,7 +5098,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
         inferred.push(calls.length);
       }
     }
-    if (!shortText(key,256) || !writeReference(view,new Set())) invalid();
+    if (!shortText(key,256) || !responseReference(view)) invalid();
     if (call) {
       if (seen.has(key) || !toolName(row.name) ||
           (Object.hasOwn(row,'namespace') && !toolName(row.namespace))) invalid();
@@ -5155,7 +5173,9 @@ function promptCatalog(version, id) {
       prefix.push(row);
     } else {
       // Never silently discard a reference and the rest of its catalog.
-      if (rows.some(itemReference)) throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
+      if (rows.some(t => itemReference(t) || projectedResult(t))) {
+        throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
+      }
       return null;
     }
   }
@@ -5166,12 +5186,9 @@ function promptCatalog(version, id) {
   return prefix.length || Object.keys(defaults).length ? [defaults,prefix] : null;
 }
 
-function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude, promptVersion) {
-  // A GET can expose stored results that the original creation did not select.
-  const projection = request == null ? null :
-    new Set(retrievalInclude ?? request.include ?? []);
+function registeredRequest(request, id, toolHistory, promptVersion, outputs) {
+  // Use the same private prefix for parent validation and submitted targets.
   const registered = promptCatalog(promptVersion,id);
-  const outputs = new Map();
   if (registered) {
     const prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id,{outputs});
     request = withRegisteredDefaults(request, registered);
@@ -5182,6 +5199,15 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
     if (!Array.isArray(rows)) throw new ResponseStreamProtocolError('Invalid registered request input', id);
     request.input = [...prefix,...rows];
   }
+  return request;
+}
+
+function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude, promptVersion) {
+  // A GET can expose stored results that the original creation did not select.
+  const projection = request == null ? null :
+    new Set(retrievalInclude ?? request.include ?? []);
+  const outputs = new Map();
+  request = registeredRequest(request,id,toolHistory,promptVersion,outputs);
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
@@ -6815,7 +6841,8 @@ function resultPageItem(row, id, append) {
   return expected;
 }
 
-function submissionRows(rows, targets, resource, request, history, bindings, confirmed, mutable, append, id) {
+function submissionRows(rows, targets, resource, request, history, bindings, confirmed, mutable, append, id,
+                        promptVersion) {
   if (targets == null) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid saved tool submission targets', id); };
   if (!object(targets) || Object.keys(targets).some(k => !['call_ids','stored_items','resolved_items'].includes(k)) ||
@@ -6835,6 +6862,7 @@ function submissionRows(rows, targets, resource, request, history, bindings, con
   if (Object.hasOwn(targets,'resolved_items') && (!Array.isArray(observed) || observed.length !== keys.length)) invalid();
   if (mutable && !observed && submitted.some(row => row.call_id == null)) invalid();
   const checked = [], inferred = [], ids = new Set();
+  request = registeredRequest(request,id,history,promptVersion);
   let inputs = toolInputs(request,history,id);
   if (typeof inputs === 'string' || (inputs === undefined && freshInput(request))) inputs = [];
   if (!Array.isArray(inputs) || inputs.length + resource.output.length + rows.length > 4096) invalid();
@@ -6939,7 +6967,7 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
   }
   checkResultOwner(request, resource, conversation, id);
   rows = submissionRows(rows, options.submissionTargets, resource, request, options.toolHistory,
-    bindings, confirmedCallIds, conversation != null, Object.hasOwn(body,'items'), id);
+    bindings, confirmedCallIds, conversation != null, Object.hasOwn(body,'items'), id, options.promptVersion);
   const pending = new Map(outputs.map(row => [row.call_id, row]));
   for (const row of rows) {
     if (row?.type === 'mcp_approval_response') {
@@ -8133,7 +8161,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       // A missing original must stop lookup and cancellation before SDK I/O.
-      if (catalog[1].some(itemReference)) {
+      if (catalog[1].some(t => itemReference(t) || projectedResult(t))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         checkPromptSearches(catalog[1],responseId);
@@ -9332,6 +9360,15 @@ function writeToolPairs(rows, sources) {
     calls.set(row.call_id, null);  // Ambiguous and already answered IDs cannot bind.
   }
   return true;
+}
+
+function responseReference(item) {
+  if (item.type !== 'function_call_output') return writeReference(item,new Set());
+  // Responses input parts and direct conversation appends have different
+  // media rules. Keep the shared envelope checks on a private copy.
+  return writeReference({...item,output:''},new Set()) && conversationShape(item.output,functionResultShape) &&
+    (typeof item.output === 'string' || item.output.every(part =>
+      !['input_image','input_file'].includes(part.type) || referenceMedia(part,false,true)));
 }
 
 function writeReference(item, includes) {

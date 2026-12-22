@@ -2430,6 +2430,63 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_original_result_precedes_direct_submission(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='function_call', name='old', arguments='{}', call_id='prior')
+        parts = [dict(type='input_image', file_id='file_x')]
+        result = dict(type='function_call_output', id='past', output=parts, call_id=None)
+        settings = dict(input=[call, result], tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        item = dict(result, call_id='prior', status='completed')
+        key = reply['output'][0]['call_id']
+        proof = dict(call_ids=[key])
+        options = dict(request=request, response_id=reply['id'], prompt_version=version,
+                       tool_history=dict(referenced_items=[item]), submission_targets=proof)
+        answer = dict(type='function_call_output', output='answer')
+        body = dict(previous_response_id=reply['id'], input=[answer])
+        for payload in ('prior answer', parts):
+            result['output'] = item['output'] = payload
+            for row in (result, dict(id='past')):
+                settings['input'] = [call, row]
+                self.assertEqual(verified_response_tool_submission(reply, {key:'answer'}, body, **options), body)
+                proof['resolved_items'] = [dict(answer, id='past', call_id=key, status='completed')]
+                with self.assertRaises(ResponseStreamProtocolError):
+                    verified_response_tool_submission(reply, {key:'answer'}, body, **options)
+                del proof['resolved_items']
+        self.assertIsNone(result['call_id'])
+        self.assertNotIn('call_id', answer)
+
+    def test_registered_original_result_is_bound_before_io_and_resume(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='function_call', name='old', arguments='{}', call_id='prior')
+        result = dict(type='function_call_output', id='saved', output='done', status=None, name=None)
+        settings = dict(input=[call, result], tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        item = dict(type='function_call_output', id='saved', call_id='prior', output='done', status='completed')
+        for modified in ([], [dict(item, status='incomplete')], [dict(item, call_id='wrong')],
+                         [dict(item, output='other')], [dict(item, caller=dict(type='direct'))]):
+            for read in (retrieve_stored_response, cancel_background_response):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(None, request, response_id='resp_original', prompt_version=version,
+                         tool_history=dict(referenced_items=modified))
+        for source in (result, dict(result, call_id=None)):
+            settings['input'] = [call, source]
+            cursor = ResponseStreamCursor()
+            options = dict(request=request, cursor=cursor, prompt_version=version,
+                           tool_history=dict(referenced_items=[item]))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(frames[:3], **options)
+            self.assertIsNone(source.get('call_id'))
+            for modified in (dict(item, call_id='other'), dict(item, output='different')):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(frames[3:], **dict(options, tool_history=dict(referenced_items=[modified])))
+                self.assertEqual(cursor.sequence_number, 2)
+            self.assertIs(read_response_terminal(frames[3:], **options), reply)
+        self.assertNotIn('call_id', result)
+
     def test_registered_reference_cursor_pins_literal_and_identity(self):
         frames = self.frames()
         reply = frames[-1]['response']

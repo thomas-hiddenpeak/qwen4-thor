@@ -203,7 +203,8 @@ export interface ResponseReadOptions {
      * These IDs do not establish permissions or verify program fingerprints. */
     inherited?: ({ conversation: string; previous_response_id?: never } |
       { previous_response_id: string; conversation?: never }) & { items: readonly object[] };
-    /** Include trusted originals for both the registered template and the submitted input. */
+    /** Pre-write originals for item references and saved function results with an ID but no
+     * call_id. Include both the registered template and the submitted input. */
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
     sealed_prefix?: { encrypted_content: string; items: readonly object[] };
   };

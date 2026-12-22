@@ -392,7 +392,8 @@ class _Followup:
                     and row.get('type') == 'function_call_output' and row.get('call_id') is None]
         if not implicit:
             return
-        start = len(responses._tool_inputs(request, history, self.rid)) - len(rows)
+        resolved = responses._tool_inputs(request, history, self.rid)
+        start = len(resolved) - len(rows)
         if start < 0 or start + len(rows) > len(prefix):
             raise self.error
         for i in implicit:
@@ -403,9 +404,15 @@ class _Followup:
                     isinstance(caller, dict) and set(caller) == {'type', 'caller_id'}
                     and caller['type'] == 'program' and responses._short_text(caller['caller_id'], 256)):
                 raise self.error
-            if (rows[i].get('id') is not None or saved.get('type') != 'function_call_output'
+            if (saved.get('type') != 'function_call_output'
                     or not responses._short_text(saved.get('call_id'), 256)):
                 raise self.error
+            if rows[i].get('id') is not None:
+                # A previously saved target precedes pending-call inference.
+                # The raw request still consumes its original on each read.
+                if responses._field(resolved[index], 'call_id') != saved['call_id']:
+                    raise self.error
+                continue
             responses._check_pending_targets(prefix[:index], request, history, [saved], {0}, {}, self.rid)
             rows[i] = dict(rows[i], call_id=saved['call_id'])
 
@@ -496,6 +503,13 @@ class _Followup:
         # originals that are actually referenced. Keep the submission intact
         # for the independent inference and page checks in accept().
         self.lookup = deepcopy(self.body)
+        saved = self.proof.get('stored_items', [])
+        if not isinstance(saved, list) or len(saved) > len(keys) or not all(
+                isinstance(item, dict) and responses._application_id(item.get('id')) for item in saved):
+            raise self.error
+        by_id = {r['id']: r for r in saved}
+        if len(by_id) != len(saved):
+            raise self.error
         references = set()
         for pos, key in zip(positions, keys):
             item = self.lookup['input'][pos]
@@ -504,11 +518,18 @@ class _Followup:
                     raise self.error
                 references.add(item['id'])
             elif item.get('type') == 'function_call_output' and item.get('call_id') is None:
+                if item.get('id') is not None:
+                    if not responses._application_id(item['id']):
+                        raise self.error
+                    original = responses._original_result(item, by_id.get(item['id']), self.rid)
+                    if original['call_id'] != key:
+                        raise self.error
+                    # Program child ownership must also be visible to the
+                    # unmodified key replay and the first checkpoint reader.
+                    if responses._field(item.get('caller'), 'type') == 'program':
+                        references.add(item['id'])
+                        continue
                 item['call_id'] = key
-        saved = self.proof.get('stored_items', [])
-        if not isinstance(saved, list) or len(saved) > len(keys) or not all(
-                isinstance(item, dict) and responses._application_id(item.get('id')) for item in saved):
-            raise self.error
         if any(r['id'] in references for r in self.prompt_items):
             raise self.error
         submitted = [r for r in saved if r['id'] in references]
