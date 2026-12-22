@@ -629,11 +629,16 @@ def _tool_settings(request, rid, *, stored=False):
                 check_limit=defaults or 'max_tool_calls' in request)
 
 
-def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores):
+def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores, catalog):
+    original = request
+    if catalog is not None:
+        request = {**catalog[0], **request}
     settings = _tool_settings(request, rid, stored=stored)
     pin = None
     if cursor is not None:
-        pin = _tool_pin(request, rid, history, proposals, prompt_scores)
+        # Keep the submitted JSON distinct from the inherited settings.
+        profile = (*prompt_scores, catalog) if catalog is not None else prompt_scores
+        pin = _tool_pin(original, rid, history, proposals, profile)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
         if settings['prompt_tools'] is not None:
@@ -967,12 +972,9 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     profile = _prompt_scores(request, prompt_version, response_id)
     # Bind the local catalog separately from the original submitted JSON.
     # Keep the original signature for partial, score-only version records.
-    pin = profile
-    if profile is not None and cursor is not None:
-        catalog = _prompt_catalog(prompt_version, response_id)
-        if catalog is not None:
-            pin = (*profile, catalog)
-    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete, pin)}
+    catalog = _prompt_catalog(prompt_version, response_id)
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
+                                            complete, profile, catalog)}
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -5878,15 +5880,13 @@ def _prompt_catalog(version, rid):
             return None
     # A complete q4t definition always contains the variable type table.
     # A historical probability-only record cannot prove an empty catalog.
-    if (not prefix and 'tools' not in settings
-            and not isinstance(_field(version['definition'], 'variables'), Mapping)):
-        return None
     if 'tools' in settings and not isinstance(settings['tools'], list):
         raise ResponseStreamProtocolError('Invalid registered tools', rid)
     fields = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls', 'prompt_cache_options')
     defaults = {k: settings[k] for k in fields if k in settings}
-    defaults.setdefault('tools', [])
-    return defaults, prefix
+    if isinstance(_field(version['definition'], 'variables'), Mapping):
+        defaults.setdefault('tools', [])
+    return (defaults, prefix) if defaults or prefix else None
 
 
 def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
@@ -5896,7 +5896,9 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     if registered is not None:
         defaults, prefix = registered
         request = {**defaults, **request}
-        request.pop('prompt', None)
+        # Partial records can constrain choice without proving a full catalog.
+        if 'tools' in defaults:
+            request.pop('prompt', None)
         rows = request.get('input', [])
         if isinstance(rows, str):
             rows = [dict(role='user', content=rows)]

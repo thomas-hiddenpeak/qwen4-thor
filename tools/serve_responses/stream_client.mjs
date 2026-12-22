@@ -207,11 +207,19 @@ function toolSettings(request, id, stored = false) {
     stored, emptyCatalog, checkLimit: defaults || limit !== undefined};
 }
 
-function toolPolicy(request, id, cursor, history, proposals, stored, profile) {
+function withRegisteredDefaults(request, catalog) {
+  if (!catalog) return request;
+  const result = {...request};
+  for (const [key,value] of Object.entries(catalog[0])) if (result[key] === undefined) result[key] = value;
+  return result;
+}
+
+function toolPolicy(original, id, cursor, history, proposals, stored, profile, catalog) {
+  const request = withRegisteredDefaults(original, catalog);
   const settings = toolSettings(request, id, stored);
   let pin;
   if (cursor) {
-    pin = toolPin(request, id, history, proposals, profile);
+    pin = toolPin(original, id, history, proposals, catalog ? [...profile,catalog] : profile);
     if (cursor._toolPin != null && pin !== cursor._toolPin) {
       throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
@@ -521,9 +529,8 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     (request.model != null && creationSource(request));
   const profile = promptScores(request, promptVersion, id);
   // The local catalog belongs in the checkpoint, never in the submitted JSON.
-  const catalog = profile && cursor ? promptCatalog(promptVersion, id) : null;
-  const pin = catalog ? [...profile,catalog] : profile;
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pin),
+  const catalog = promptCatalog(promptVersion, id);
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, profile, catalog),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(request, id) };
   // Input-only item projections can carry unrelated server limits.
@@ -4925,13 +4932,13 @@ function promptCatalog(version, id) {
     }
   }
   // Partial score-only records cannot prove the absence of tools.
-  if (!prefix.length && !Object.hasOwn(settings,'tools') && !object(version.definition.variables)) return null;
   if (Object.hasOwn(settings,'tools') && !Array.isArray(settings.tools)) {
     throw new ResponseStreamProtocolError('Invalid registered tools', id);
   }
   const fields = ['tools','tool_choice','parallel_tool_calls','max_tool_calls','prompt_cache_options'];
   const defaults = Object.fromEntries(fields.filter(k => Object.hasOwn(settings,k)).map(k => [k,settings[k]]));
-  return [{tools:[], ...defaults},prefix];
+  if (object(version.definition.variables)) defaults.tools ??= [];
+  return prefix.length || Object.keys(defaults).length ? [defaults,prefix] : null;
 }
 
 function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude, promptVersion) {
@@ -4940,10 +4947,10 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
     new Set(retrievalInclude ?? request.include ?? []);
   const registered = promptCatalog(promptVersion,id);
   if (registered) {
-    const [defaults,prefix] = registered;
-    request = {...request};
-    for (const key of Object.keys(defaults)) if (request[key] === undefined) request[key] = defaults[key];
-    delete request.prompt;
+    const [,prefix] = registered;
+    request = withRegisteredDefaults(request, registered);
+    // Partial records can constrain choice without proving a full catalog.
+    if (Object.hasOwn(registered[0],'tools')) delete request.prompt;
     const rows = typeof request.input === 'string' ? [{role:'user',content:request.input}] :
       (request.input === undefined ? [] : request.input);
     if (!Array.isArray(rows)) throw new ResponseStreamProtocolError('Invalid registered request input', id);

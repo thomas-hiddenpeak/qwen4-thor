@@ -9230,6 +9230,21 @@ test('changed registered declarations stop a saved read before transport', async
   assert.equal(await readResponseTerminal(frames.slice(3),{cursor,request,promptVersion}),saved);
 });
 
+test('prompt echo cannot relax local tool controls', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const saved = {...reply,tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
+  const limits = {tool_choice:'none',parallel_tool_calls:false,max_tool_calls:1};
+  for (const [key,value] of Object.entries(limits)) {
+    for (const settings of [{[key]:value},{[key]:value,tools:reply.tools}]) {
+      const promptVersion = {...reply.prompt,object:'prompt.version',definition:{request:settings}};
+      assert.throws(() => responseClientCalls(saved,{request,promptVersion}),/differ/);
+      const posted = {...request,[key]:saved[key]};
+      assert.deepEqual(responseClientCalls(saved,{request:posted,promptVersion}),reply.output);
+    }
+  }
+});
+
 test('registered prompt scores bind both tool delivery and results', async () => {
   const frames = promptFrames();
   for (const event of frames) if (event.response) event.response.top_logprobs = 1;

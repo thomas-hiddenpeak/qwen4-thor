@@ -2365,6 +2365,20 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(read_response_terminal(frames[3:], cursor=cursor, request=request,
                                                 prompt_version=version), reply)
 
+    def test_prompt_echo_cannot_relax_local_tool_controls(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        saved = dict(reply, tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None)
+        limits = dict(tool_choice='none', parallel_tool_calls=False, max_tool_calls=1)
+        for key, value in limits.items():
+            for fields in ({key: value}, {key: value, 'tools': reply['tools']}):
+                version = dict(saved['prompt'], object='prompt.version', definition=dict(request=fields))
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'differs|differ'):
+                    response_client_calls(saved, request=request, prompt_version=version)
+                posted = dict(request, **{key: saved[key]})
+                self.assertEqual(response_client_calls(saved, request=posted, prompt_version=version),
+                                 reply['output'])
+
     def test_prompt_version_inherits_score_count_and_binds_tool_delivery(self):
         from unittest.mock import Mock
         frames = self.frames()

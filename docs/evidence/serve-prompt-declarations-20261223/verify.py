@@ -31,7 +31,7 @@ def collect_dispatch(root, sdk, cases):
     return dict(samples=sha256(payload).hexdigest(), results=results)
 
 
-def check(cases, recorded, *, previous, dispatch=False):
+def check(cases, recorded, *, previous, dispatch=False, policy=False):
     assert sha256(canonical(cases)).hexdigest() == recorded['samples']
     assert set(recorded['results']) == set(VERSIONS)
     counts = Counter()
@@ -48,7 +48,12 @@ def check(cases, recorded, *, previous, dispatch=False):
                 accepted = valid
                 lengths = row['calls']
                 expected = row['expected']
-                if dispatch:
+                if policy:
+                    expected = row['next']
+                    if previous:
+                        accepted = rule not in ('deny','posted-none')
+                    lengths = row['calls'] if accepted else 1
+                elif dispatch:
                     expected = row['next']
                     if previous:
                         accepted = rule not in ('custom','new-args','late-page')
@@ -98,6 +103,19 @@ def dispatch_results():
     return rows, new
 
 
+def policy_results():
+    rows = runpy.run_path(str(HERE/'policies.py'))['cases']()
+    assert len(rows) == 25
+    old = json.loads(gzip.decompress((HERE/'initial-policy.json.gz').read_bytes()))
+    new = json.loads(gzip.decompress((HERE/'final-policy.json.gz').read_bytes()))
+    before = check(rows,old,previous=True,policy=True)
+    after = check(rows,new,previous=False,policy=True)
+    print('registered controls: before',before,'after',after)
+    assert before == dict(ok=480, unexpected=360, invalid=160, GET=3960, POST=400)
+    assert after == dict(ok=480, invalid=520, GET=2520, POST=400)
+    return rows, new
+
+
 def verify():
     cases = fixtures['cases']()
     initial = {key:sample for key,sample in cases.items()
@@ -111,6 +129,7 @@ def verify():
     assert after == dict(ok=1560, invalid=1160, GET=8360, POST=640)
     print('six SDKs: before',before,'after',after)
     dispatch_results()
+    policy_results()
     return cases, new
 
 
@@ -122,6 +141,8 @@ if __name__ == '__main__':
         assert collect(ROOT,json.loads(Path(sys.argv[1]).read_bytes()),rows) == data
         scenarios, observed = dispatch_results()
         assert collect_dispatch(ROOT,json.loads(Path(sys.argv[1]).read_bytes()),scenarios) == observed
+        policies, observed = policy_results()
+        assert collect_dispatch(ROOT,json.loads(Path(sys.argv[1]).read_bytes()),policies) == observed
         print('checkout matched all observations')
     elif len(sys.argv) != 1:
         raise SystemExit('Optionally supply the SDK path table under the project lease')
