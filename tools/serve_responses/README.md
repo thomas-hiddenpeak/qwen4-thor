@@ -1403,6 +1403,12 @@ after checking all items. Keep progress unchanged on any error. Restart
 the read explicitly when appropriate. See the
 [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填).
 
+For a mutable conversation containing MCP decisions, also pass the
+independently reviewed records as `mcp_decisions` in Python or `mcpDecisions`
+in Node. Preserve the submitted order. Skip approval entries when listing
+`call_ids`. For approvals alone, use an empty results dictionary or Map
+and an empty `call_ids` array. Confirm the business result before recording progress.
+
 ### Check a follow-up containing MCP decisions
 
 Use the same verifier for a stored Responses create containing explicit MCP

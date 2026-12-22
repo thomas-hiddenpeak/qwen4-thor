@@ -79,7 +79,8 @@ class _Followup:
     """No partial progress escapes an interrupted read."""
 
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
-                 before, submission_targets, tool_history, beta=False, limit=100, max_pages=41):
+                 before, submission_targets, tool_history, mcp_decisions=None,
+                 beta=False, limit=100, max_pages=41):
         self.rid = followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified conversation tool input', self.rid)
         if (not isinstance(parent, dict) or not isinstance(request, dict) or not isinstance(submitted, dict)
@@ -108,9 +109,39 @@ class _Followup:
         self.proof = deepcopy(submission_targets)
         self.parent, self.results = deepcopy(parent), deepcopy(results)
         self.options = dict(request=deepcopy(request), response_id=response_id, tool_history=deepcopy(tool_history))
+        self.decisions = deepcopy(mcp_decisions)
+        self.proposals, self.approvals = None, {}
         self.beta, self.limit = beta, limit
         self.ids, self.outputs = [], []
         self._check_prefix()
+
+    def _result_positions(self):
+        # Approval IDs and function call IDs have separate namespaces. Bind
+        # each decision to its independently reviewed proposal and exact slot.
+        pending = {}
+        if self.decisions is not None:
+            reviewed = responses.response_mcp_decisions(self.parent, self.decisions, **self.options)
+            self.proposals = reviewed['mcp_approval_requests']
+            pending = {r['approval_request_id']: r for r in reviewed['input']}
+        positions = []
+        for index, row in enumerate(self.body['input']):
+            if not isinstance(row, dict):
+                raise self.error
+            if row.get('type') != 'mcp_approval_response':
+                positions.append(index)
+                continue
+            key = row.get('approval_request_id')
+            if not isinstance(key, str) or key not in pending or row.get('id') is not None:
+                raise self.error
+            expected = dict(pending.pop(key), request_id=key)
+            # The input list supplies both target names even when the write
+            # omitted request_id. Preserve absent, null and empty reasons.
+            if not _same(_input_row(row, {'id': None}), dict(expected, id=None)):
+                raise self.error
+            self.approvals[index] = expected
+        if pending:
+            raise self.error
+        return positions
 
     def _check_prefix(self):
         # Never identify a turn by a suffix of a newly read history. Bind its
@@ -120,9 +151,17 @@ class _Followup:
             raise self.error
         if len({r['id'] for r in prefix}) != len(prefix):
             raise self.error
-        rows = responses.response_tool_outputs(self.parent, self.results, **self.options)
+        positions = self._result_positions()
+        if positions:
+            rows = responses.response_tool_outputs(self.parent, self.results, **self.options)
+        else:
+            if 'stored_items' in self.proof:
+                raise self.error
+            responses.verified_response_tool_submission(
+                self.parent, self.results, self.body, **self.options, mcp_decisions=self.decisions)
+            rows = []
         keys = self.proof.get('call_ids')
-        if (not isinstance(keys, list) or len(keys) != len(rows) or len(keys) != len(self.body['input'])
+        if (not isinstance(keys, list) or len(keys) != len(rows) or len(keys) != len(positions)
                 or not all(isinstance(k, str) for k in keys) or set(keys) != {r['call_id'] for r in rows}):
             raise self.error
         # This composition handles the immediate next turn. Account for
@@ -149,9 +188,8 @@ class _Followup:
         # for the independent inference and page checks in accept().
         self.lookup = deepcopy(self.body)
         references = set()
-        for item, key in zip(self.lookup['input'], keys):
-            if not isinstance(item, dict):
-                raise self.error
+        for pos, key in zip(positions, keys):
+            item = self.lookup['input'][pos]
             if responses._item_reference(item):
                 if not responses._application_id(item.get('id')):
                     raise self.error
@@ -165,7 +203,8 @@ class _Followup:
         self.history = dict(inherited=self.before, referenced_items=[r for r in saved if r['id'] in references])
 
     def request(self):
-        return dict(response_id=self.rid, tool_history=deepcopy(self.history), beta=self.beta)
+        return dict(response_id=self.rid, tool_history=deepcopy(self.history),
+                    mcp_approval_requests=deepcopy(self.proposals), beta=self.beta)
 
     def page(self, reply):
         if (responses._field(reply, 'id') != self.rid or _owner(reply) != self.owner
@@ -182,6 +221,10 @@ class _Followup:
             if index < len(prefix):
                 if not _same(row, prefix[index]):
                     raise self.error
+            elif index - len(prefix) in self.approvals:
+                expected = self.approvals[index - len(prefix)]
+                if not _same(row, dict(expected, id=row['id'])):
+                    raise self.error
             else:
                 self.outputs.append(row)
             self.ids.append(row['id'])
@@ -191,7 +234,8 @@ class _Followup:
             return False
         responses.verified_response_tool_submission(
             self.parent, self.results, self.body, **self.options,
-            submission_targets=dict(self.proof, resolved_items=self.outputs))
+            mcp_decisions=self.decisions,
+            submission_targets=dict(self.proof, resolved_items=self.outputs) if self.outputs else None)
         return True
 
 

@@ -38877,6 +38877,27 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "confirmed_mcp_inputs": {
+          "level": 1,
+          "issue": 1329,
+          "source_base": "221b6afc42c1e769a168c3e67a642ead5bafd823",
+          "evidence": "evidence/serve-confirmed-mcp-inputs-20261222/README.md",
+          "receipt": "evidence/serve-confirmed-mcp-inputs-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "reader_modes": 10,
+          "sdk_cases": 1240,
+          "approved": 160,
+          "denied": 160,
+          "rejected": 880,
+          "disconnects": 40,
+          "gets": 1920,
+          "prior_cases_identical": 900,
+          "writes": 0,
+          "source_only": true,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "confirmed_tool_inputs": {
           "level": 1,
           "issue": 1326,

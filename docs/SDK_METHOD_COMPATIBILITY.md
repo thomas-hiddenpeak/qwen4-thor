@@ -509,7 +509,7 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 
 ### 从续答输入页确认实际回填
 
-适用于已知续答 ID、可变会话、紧接父响应的一批函数或自定义结果。
+适用于已知续答 ID、可变会话、紧接父响应的一批函数、自定义结果或 MCP 审批。
 从[同版源码](evidence/serve-confirmed-tool-inputs-20261222/README.md)取得
 `tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
 使用固定账号、原地址和可信传输。若只保存了原键，先按[原操作查回](#工具回填丢失回执)获取可信 ID。
@@ -524,6 +524,10 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
   已存 ID 的完整结果与纯引用都要另传 `stored_items`。助手只用本次纯引用对应的原件解析引用。
   不要传 `resolved_items`，助手会从该响应的实际输入中读取。
 * Python 的 `results` 是字典，Node 用 `Map`。传入第二次已提交的完整正文、原 beta 选择与原响应 ID。
+* 同轮含审批时，另传 Python 的 `mcp_decisions=reviewed` 或 Node 的 `mcpDecisions: reviewed`。
+  `reviewed` 来自[独立审阅记录](#审批与函数结果同轮回填)。保留批准或拒绝、提案原文和实际理由。
+  只把函数及自定义结果的调用 ID 按提交先后写入 `call_ids`，跳过决定。
+  只有审批时用空结果字典或空 Map，`call_ids` 为空数组，不提供 `stored_items`。
 
 ```python
 from tools.serve_responses.tool_input_recovery import read_tool_followup
@@ -549,7 +553,8 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 默认 `limit=100`，`max_pages` 或 `maxPages` 默认 41，总计最多 4,096 条。
 页数预算不足时不会发送。遗漏、重复、换绑、并发写入改变快照或第二页断线时均不交出回答。
 保留原始操作和上次确认的位置。显式重读会重新核对响应和全部输入页，不会续写或重新派发。
-应用确认业务值后再提交进度。混合 MCP 审批或异步补交等非直接续答仍按上节逐项核对。
+应用确认业务值后再提交进度。[混合结果与审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)
+需要包含原生混合输入修复的服务和同版完整客户端源码。异步补交仍按上节逐项核对。
 
 ### 核对附加的审批决定
 
