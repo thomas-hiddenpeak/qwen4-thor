@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [分次追加同步结果](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1335) | A07、A08、A12、Q01。会话可分次存储，组装器首批仍要求同步结果齐套。按每笔原件核对，续答前必须齐套。依赖真实调用和分批回执，失败保留旧入口与手工核对 | L1 约 45 至 90 分钟，涉及原生行为另列 L2 |
+| [工具续答尚无响应 ID](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1337) | A07、A08、A12、Q01。按原键、原正文和身份拿到响应 ID 后核对完整输入页，失联不重复派发。依赖同入口查回能力，回退分两步按原件核对 | L1 约 60 至 90 分钟，涉及原生状态另列 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -74,6 +74,8 @@
 ## 已核验的源码与独立客户端
 
 **会话续答与实际输入**　使用[同版完整源码](evidence/serve-confirmed-tool-inputs-20261222/README.md)按已知响应 ID 读取此前快照和本轮结果。可[按固定父 ID 核实本轮分支](evidence/serve-fixed-parent-inputs-20261222/README.md)。可变会话可凭整批回执[核对异步补交](evidence/serve-split-tool-inputs-20261222/README.md)，也可[同轮核对批准与拒绝](evidence/serve-confirmed-mcp-inputs-20261222/README.md)。退回原版须由应用逐页核对。独立包与设备版本未变。
+
+**同步工具分次写入**　[独立包 `2bba9d471dc3`](evidence/serve-partial-sync-inputs-20261222/README.md)给直接追加提供显式选项，完整续答仍须收齐同步结果。退回 `0d3163fc5e17` 要保留新版助手或逐批人工核对。按响应 ID 核实各批仍需同版完整源码。
 
 **隐式函数目标**　[独立包 `0d3163fc5e17`](evidence/serve-implicit-tool-targets-20261222/README.md)按提交顺序核对唯一目标与已有条目。会话须核对实际收录结果。退回 `af225d09d68e` 要保留[新版助手与原件](SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回)。
 

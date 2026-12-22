@@ -294,11 +294,11 @@ export type ResponseToolOutputOptions = ResponseReadOptions & {
   request: object; responseId: string; confirmedCallIds?: readonly string[];
 };
 
-/** Pass conversationId only when assembling a direct conversation append. */
+/** Only a direct append can store a subset of synchronous results with partialAppend. */
 export function responseToolOutputs(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseAppendResultPart[]>,
-  options: ResponseToolOutputOptions & { conversationId: string },
+  options: ResponseToolOutputOptions & { conversationId: string; partialAppend?: boolean },
 ): (ResponseToolOutput & { output: string | ResponseAppendResultPart[] })[];
 
 /** Assemble Responses input in call order. Confirm earlier items only
@@ -306,7 +306,7 @@ export function responseToolOutputs(
 export function responseToolOutputs(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
-  options: ResponseToolOutputOptions & { conversationId?: never },
+  options: ResponseToolOutputOptions & { conversationId?: never; partialAppend?: false },
 ): ResponseToolOutput[];
 
 /** Caller-retained targets in submitted result order. Exclude MCP decisions.
@@ -327,14 +327,14 @@ export function verifiedResponseToolSubmission<T extends { items: readonly unkno
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseAppendResultPart[]>,
   submitted: T,
-  options: ResponseToolOutputOptions & { conversationId: string; mcpDecisions?: never;
+  options: ResponseToolOutputOptions & { conversationId: string; partialAppend?: boolean; mcpDecisions?: never;
     submissionTargets?: ResponseSubmissionTargets },
 ): T;
 export function verifiedResponseToolSubmission<T extends { input: readonly unknown[] }>(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
   submitted: T,
-  options: ResponseToolOutputOptions & { conversationId?: never; mcpDecisions?: readonly ResponseMcpDecision[];
+  options: ResponseToolOutputOptions & { conversationId?: never; partialAppend?: false; mcpDecisions?: readonly ResponseMcpDecision[];
     submissionTargets?: ResponseSubmissionTargets },
 ): T;
 

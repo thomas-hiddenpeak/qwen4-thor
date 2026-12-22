@@ -507,6 +507,7 @@ function checkNativeDefaults(resource, defaults, id) {
 }
 
 const localHistoryKeys = ['program_dispatches','programDispatches','tool_history','toolHistory',
+  'partial_append','partialAppend','confirmed_appends','confirmedAppends','confirmed_call_ids','confirmedCallIds',
   'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
 function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
@@ -6325,7 +6326,8 @@ export function responseToolOutputs(resource, results, options) {
   const { responseId: id, request, confirmedCallIds = [], conversationId } = options ?? {};
   const bindings = resultBindings(resource, results, options);
   if (conversationId != null) checkResultOwner(request, resource, conversationId, id);
-  return boundResults(resource, results, confirmedCallIds, bindings, id, {append: conversationId != null});
+  return boundResults(resource, results, confirmedCallIds, bindings, id,
+    {append: conversationId != null, partialAppend: options.partialAppend});
 }
 
 function resultOwner(value, id) {
@@ -6359,8 +6361,10 @@ function checkFunctionResult(output, schema, id) {
   }
 }
 
-function boundResults(resource, results, confirmedCallIds, bindings, id, {immutableParent = false, append = false}) {
-  if (!(results instanceof Map) || !Array.isArray(confirmedCallIds)) {
+function boundResults(resource, results, confirmedCallIds, bindings, id,
+    {immutableParent = false, append = false, partialAppend = false}) {
+  if (typeof partialAppend !== 'boolean' || (partialAppend && !append) ||
+      !(results instanceof Map) || !Array.isArray(confirmedCallIds)) {
     throw new ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', id);
   }
   const confirmed = new Set(confirmedCallIds);
@@ -6375,7 +6379,9 @@ function boundResults(resource, results, confirmedCallIds, bindings, id, {immuta
     if (confirmed.has(key) && immutableParent && !asynchronous && parent == null) {
       throw new ResponseStreamProtocolError('Missing synchronous tool result for parent response', id);
     }
-    if (confirmed.has(key) || (asynchronous && !results.has(key))) continue;
+    // The caller may store a subset. Omitted calls remain pending for
+    // target inference until actually confirmed by a previous receipt.
+    if (confirmed.has(key) || ((asynchronous || partialAppend) && !results.has(key))) continue;
     if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
     const type = kind + '_output';
     const output = results.get(key);
@@ -6605,7 +6611,8 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     for (const item of batch.input) approvals.set(item.approval_request_id, item);
   }
   const outputs = boundResults(resource, results, confirmedCallIds, bindings, id,
-    {immutableParent:body.previous_response_id != null, append:conversationId != null});
+    {immutableParent:body.previous_response_id != null, append:conversationId != null,
+      partialAppend:options.partialAppend});
   let rows, conversation = conversationId;
   if (conversation != null) {
     rows = body.items;

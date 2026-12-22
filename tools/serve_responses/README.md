@@ -1348,6 +1348,13 @@ For sampling settings and timestamps it accepts shortest round-trip and
 native double representations. Keep the last confirmed cursor on error.
 See [wire checks](../../docs/SDK_METHOD_COMPATIBILITY.md#恢复时核对用量和设置).
 
+Use `partial_append=True` in Python or `partialAppend: true` in Node
+with the original conversation ID only for a direct items append.
+The builder and verifier accept a subset for that write. All unanswered
+calls remain candidates when inferring an omitted ID. The default still
+requires every synchronous result. Keep these options out of the wire body.
+See [the two clients](../../docs/SDK_METHOD_COMPATIBILITY.md#逐批保存同步工具结果).
+
 ### Reconcile a tool write
 
 Save the original path, selector, identity, key, body and local execution
@@ -1413,7 +1420,7 @@ For a late async result on the same conversation, pass the earlier writes as
 `confirmed_appends` in Python or `confirmedAppends` in Node. Save the exact
 `conversation`, `submitted` items body, independent `results` (dict or Map),
 `targets` with ordered `call_ids` and original `receipt` for each append.
-The first append must account for all synchronous results. Include the verified
+The final turn must account for all synchronous results. Include the verified
 batches in `before.items` using the input view. Keep only this last submission
 in the follow-up arguments. Never use a sibling write on a fixed branch.
 See the [batch fields](../../docs/SDK_METHOD_COMPATIBILITY.md#核对同一轮早先追加的工具结果).

@@ -6383,6 +6383,47 @@ class ToolOutputTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 check(rows, proof)
 
+    def test_partial_append_keeps_unsubmitted_synchronous_calls_pending(self):
+        self.request['conversation'] = self.reply['conversation'] = dict(id='conv')
+        self.reply['output'] = [self.function, dict(self.function, id='f2', call_id='two')]
+        history = dict(inherited=dict(conversation='conv', items=[]))
+        opts = dict(request=self.request, response_id='r', tool_history=history)
+        append = dict(opts, conversation_id='conv')
+        values = dict(one='1')
+        item = dict(type='function_call_output', call_id='one', output='1')
+        body = dict(items=[item])
+        args = self.reply, values
+        for flag in (False, None, 1, 'yes'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(*args, **append, partial_append=flag)
+            with self.assertRaises(ResponseStreamProtocolError):
+                verified_response_tool_submission(*args, body, **append, partial_append=flag)
+        partial = dict(append, partial_append=True)
+        self.assertEqual(response_tool_outputs(*args, **partial), [item])
+        self.assertEqual(verified_response_tool_submission(*args, body, **partial), body)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_tool_outputs(self.reply, dict(one='false'), **partial)
+        targets = dict(call_ids=['one'], resolved_items=[dict(item, id='saved', status='completed')])
+        implicit = dict(items=[dict(type=item['type'], output='1')])
+        with self.assertRaises(ResponseStreamProtocolError):
+            verified_response_tool_submission(*args, implicit, **partial, submission_targets=targets)
+        for extra in ({}, dict(partial_append=True)):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(*args, **opts, **extra)
+            for target in (dict(previous_response_id='r'), dict(conversation='conv')):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    verified_response_tool_submission(*args, dict(input=[item], **target), **opts, **extra)
+        # Even a complete turn must not use the append-only flag.
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_tool_outputs(self.reply, dict(one='1', two='2'), **opts, partial_append=True)
+        two = dict(item, call_id='two', output='2')
+        self.assertEqual(response_tool_outputs(self.reply, dict(two='2'), **opts, confirmed_call_ids=['one']), [two])
+        for local in ('partial_append', 'partialAppend', 'confirmed_appends', 'confirmedAppends',
+                      'confirmed_call_ids', 'confirmedCallIds'):
+            follow = dict(input=[item, two], conversation='conv', **{local: True})
+            with self.assertRaises(ResponseStreamProtocolError):
+                verified_response_tool_submission(self.reply, dict(one='1', two='2'), follow, **opts)
+
     def test_confirmed_async_results_change_only_a_mutable_conversation(self):
         self.request['tools'] = [dict(type='function', name='read', **{'async': True})]
         self.reply['output'] = [dict(self.function, id='i'+key, call_id=key, **{'async': True})

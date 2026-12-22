@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`0d3163fc5e17`](evidence/serve-implicit-tool-targets-20261222/README.md) | [分批追加同步结果](#逐批保存同步工具结果)须保留新版助手，或按每笔原件人工核实。 |
 | [`af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md) | 核对[隐式函数目标与已有条目](#省略调用-id-时如何查回)时保留新版读取器和原件。不能根据结果内容猜测目标。 |
 | [`b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md) | 核对带可选字段的[工具回填原件](#工具回填丢失回执)时沿用新版读取器。旧版可能拒绝有效字段，不要删掉字段重发。 |
 | [`b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md) | 提交、查回和执行前由应用[核对本轮工具声明与选择](#核对-chat-工具选择)。不要靠旧读取器接受回包来判断请求合法。 |
@@ -382,9 +383,41 @@ const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
 Python 可保留纯整数 `9007199254740993`，Node 无法无损读回该值。
 调用方已解码的对象、原请求构造时已丢失的精度和自定义传输未提供的原文仍须由应用核实。
 
-所有同步调用要有结果。补交异步结果时，仅将**同一响应中已核实写入**的调用 ID 列入
+准备完整续答时，所有同步调用要有结果。补交其他结果时，仅将**同一响应中已核实写入**的调用 ID 列入
 `confirmed_call_ids` 或 `confirmedCallIds`。回执丢失时先[查回原操作](#单次发送后如何核实结果)。
 无法确认原声明、程序归属或终态时停止组装，保留原记录。托管工具不应再执行。细节见[交接说明](../tools/serve_responses/README.md#build-tool-outputs)。
+
+### 逐批保存同步工具结果
+
+同一轮并行查询视频和版本，视频结果先到时，可用[独立包 `2bba9d471dc3`](evidence/serve-partial-sync-inputs-20261222/README.md)
+先准备一笔直接会话追加。下例只组装首笔条目，不发起写入。
+
+```python
+from tools.serve_responses.stream_client import response_tool_outputs
+
+items = response_tool_outputs(
+    parent, {video_call_id: video_result}, request=original_request,
+    response_id=parent_id, tool_history=history,
+    conversation_id=conversation_id, partial_append=True,
+)
+```
+
+```js
+import {responseToolOutputs} from './tools/serve_responses/stream_client.mjs';
+
+const items = responseToolOutputs(parent, new Map([[videoCallId, videoResult]]), {
+  request: originalRequest, responseId: parentId, toolHistory: history,
+  conversationId, partialAppend: true,
+});
+```
+
+核实该笔原提交时，`verified_response_tool_submission` 或 `verifiedResponseToolSubmission` 用同样的追加选项。
+每笔 1 至 20 条，保存实际顺序、结果和已核实回执。未提交的调用仍可能是隐式目标。
+同名调用尚有多个候选时，首笔须明确指定目标，不能提前把后续结果列入已确认清单。
+
+这些选项只适用于直接写入会话条目，不要放进请求体。默认模式仍要求同步结果齐全。
+最终 Responses 续答省略追加选项，将各批已核实调用 ID 传入 `confirmed_call_ids` 或 `confirmedCallIds`，
+补上所有剩余同步结果。收到续答 ID 后可用同版完整源码[逐批核对实际输入](#核对同一轮早先追加的工具结果)。
 
 ### 恢复时核对用量和设置
 
@@ -564,8 +597,8 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 
 ### 核对同一轮早先追加的工具结果
 
-同一会话中，若先通过 `/v1/conversations/{id}/items` 提交了全部同步结果，
-再把迟到的异步结果或审批决定放在续答中，用[同版源码](evidence/serve-split-tool-inputs-20261222/README.md)
+同一会话中，若先通过 `/v1/conversations/{id}/items` 提交一批或多批结果，
+再把剩余同步结果、迟到的异步结果或审批决定放在续答中，用[同版源码](evidence/serve-partial-sync-inputs-20261222/README.md)
 为上例传入 Python 的 `confirmed_appends=[batch]` 或 Node 的 `confirmedAppends: [batch]`。
 多笔按实际写入顺序排列。没有早先追加时省略。固定父分支不能使用此选项。
 
@@ -582,7 +615,7 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 续答的 `results`、提交正文和目标只记录这一次的结果，勿重复提交早先的调用。
 先[查回遗失的写入回执](#单次发送后如何核实结果)。助手不能凭调用 ID 或最新会话页推断已经送达。
 身份、原文或任何一页不一致时保留原件，按原入口逐项核对。
-多个同步调用分成几笔追加仍见[单独跟踪](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1335)。
+旧版[异步补交助手](evidence/serve-split-tool-inputs-20261222/README.md)要求首笔已含同轮所有同步结果。
 
 ### 核对附加的审批决定
 

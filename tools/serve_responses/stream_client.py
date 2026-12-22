@@ -949,6 +949,8 @@ def _check_native_defaults(resource, defaults, rid):
 
 
 _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                       'partial_append', 'partialAppend', 'confirmed_appends', 'confirmedAppends',
+                       'confirmed_call_ids', 'confirmedCallIds',
                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
 
 
@@ -7464,11 +7466,12 @@ def _reviewed_decisions(resource, decisions, request, rid, retrieval_include, mc
 
 def response_tool_outputs(resource, results, *, request, response_id, confirmed_call_ids=(),
                           retrieval_include=None, mcp_approval_requests=None, tool_history=None,
-                          conversation_id=None, legacy_queue=None, prompt_version=None):
+                          conversation_id=None, partial_append=False, legacy_queue=None, prompt_version=None):
     """Build new input items from original declarations and results keyed by call_id.
 
     Supply confirmed_call_ids only from a verified earlier write for this response.
     Pass conversation_id only for a direct append with the stricter item shape.
+    Use partial_append=True only to store a subset before a later complete turn.
     No lookup, execution or submission is performed.
     """
     bindings = _result_bindings(resource, results, request, response_id, retrieval_include,
@@ -7476,7 +7479,7 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     if conversation_id is not None:
         _check_result_owner(request, resource, conversation_id, response_id)
     return _bound_results(resource, results, confirmed_call_ids, bindings, response_id,
-                          append=conversation_id is not None)
+                          append=conversation_id is not None, partial_append=partial_append)
 
 
 def _result_owner(value, rid):
@@ -7512,8 +7515,10 @@ def _check_function_result(value, schema, rid):
         _check_schema_value(parsed, schema, rid, 'Tool result differs from declaration')
 
 
-def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False, append=False):
-    if (not isinstance(results, Mapping) or not isinstance(confirmed_call_ids, (list, tuple))
+def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False,
+                   append=False, partial_append=False):
+    if (type(partial_append) is not bool or partial_append and not append
+            or not isinstance(results, Mapping) or not isinstance(confirmed_call_ids, (list, tuple))
             or not all(isinstance(k, str) for k in confirmed_call_ids)):
         raise ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', rid)
     confirmed = set(confirmed_call_ids)
@@ -7526,7 +7531,9 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immu
         # A sibling write never adds results to the specified parent.
         if key in confirmed and immutable_parent and not asynchronous and parent is None:
             raise ResponseStreamProtocolError('Missing synchronous tool result for parent response', rid)
-        if key in confirmed or asynchronous and key not in results:
+        # A partial write does not change the pending set. Only IDs from
+        # verified earlier writes may remove rivals during target inference.
+        if key in confirmed or (asynchronous or partial_append) and key not in results:
             continue
         if key not in results:
             raise ResponseStreamProtocolError('Missing synchronous tool result', rid)
@@ -7782,7 +7789,7 @@ def _submission_rows(rows, targets, resource, request, history, bindings, confir
 
 
 def verified_response_tool_submission(resource, results, submitted, *, request, response_id,
-                                      conversation_id=None, confirmed_call_ids=(), retrieval_include=None,
+                                      conversation_id=None, partial_append=False, confirmed_call_ids=(), retrieval_include=None,
                                       mcp_approval_requests=None, tool_history=None, mcp_decisions=None,
                                       legacy_queue=None, prompt_version=None, submission_targets=None):
     """Check a saved tool-only write and return its original body for lookup.
@@ -7791,6 +7798,7 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
     For an items append pass the original target conversation ID. This does
     not confirm that the write succeeded, or perform any I/O. Supply this
     write's mcp_decisions separately from any approvals of the parent turn.
+    Only a direct items append can use partial_append=True.
     For implicit targets supply the original ordered call_ids independently of
     the body. A mutable conversation also requires verified resolved_items.
     Supply trusted stored_items separately for existing item identities.
@@ -7820,7 +7828,7 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         approvals = {item['approval_request_id']: item for item in batch['input']}
     outputs = _bound_results(resource, results, confirmed_call_ids, bindings, rid,
                              immutable_parent=body.get('previous_response_id') is not None,
-                             append=conversation_id is not None)
+                             append=conversation_id is not None, partial_append=partial_append)
     if conversation_id is not None:
         rows = body.get('items')
         if set(body) != {'items'} or not isinstance(rows, list) or len(rows) > 20:
