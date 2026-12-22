@@ -6254,6 +6254,35 @@ class ToolOutputTests(unittest.TestCase):
         self.assertEqual(verified_response_tool_submission(
             self.reply, dict(two='page'), append, conversation_id='c', **opts), append)
 
+    def test_submission_binds_optional_fields_without_rewriting_feedback(self):
+        results = dict(one=' 1 ', two='denied')
+        one, two = self.build(results)
+        options = dict(request=self.request, response_id='r')
+
+        def check(fn, custom):
+            body = dict(input=[custom, fn], previous_response_id='r')
+            copy = verified_response_tool_submission(self.reply, results, body, **options)
+            self.assertEqual(copy, body)
+            return copy
+
+        for status in (None, 'completed', 'in_progress', 'incomplete'):
+            direct = dict(one, caller=dict(type='direct'), namespace=None,
+                          name='read', id=None, status=status)
+            checked = check(direct, dict(two, caller=None))
+            checked['input'][1]['caller']['type'] = 'program'
+            self.assertEqual(direct['caller'], dict(type='direct'))
+        check(dict(one, caller=None, name=None), dict(two, caller=dict(type='direct')))
+        for change in (dict(name='other'), dict(namespace='docs'), dict(status='failed'),
+                       dict(status=False), dict(status=[]), dict(id='existing'), dict(extra=None),
+                       dict(caller=dict(type='direct', caller_id=None)), dict(call_id=None),
+                       dict(caller=dict(type='program', caller_id='p')), dict(output='1')):
+            with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError):
+                check(dict(one, **change), two)
+        for change in (dict(status=None), dict(name='read'), dict(namespace='docs'),
+                       dict(id=None), dict(caller={}), dict(output='granted')):
+            with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError):
+                check(one, dict(two, **change))
+
     def test_receipt_identity_keeps_original_submission_order(self):
         results = dict(one=' 1 ', two='book')
         one, two = self.build(results)
@@ -6847,6 +6876,38 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         events.append(dict(type='response.completed', sequence_number=5, response=self.response))
         self.assertIs(read_response_terminal(events, cursor=cursor, request=self.request), self.response)
         self.assertEqual(cursor.sequence_number, 5)
+
+    def test_program_feedback_keeps_global_namespace_and_completed_status(self):
+        self.request['tools'].append(dict(type='function', name='read', allowed_callers=['programmatic']))
+        parent = dict(self.response, output=[self.program, self.child])
+        options = dict(request=self.request, response_id='r')
+        history = dict(inherited=dict(previous_response_id='r', items=parent['output']))
+        after = dict(self.response, id='resp_after', previous_response_id='r', output=[self.result])
+        item = dict(type='function_call_output', call_id='c', name='read', namespace='',
+                    caller=self.child['caller'], output='42')
+
+        def check(value):
+            body = dict(input=[value], previous_response_id='r')
+            saved = verified_response_tool_submission(parent, dict(c='42'), body, **options)
+            self.assertEqual(saved, body)
+            return saved
+
+        for valid in (item, dict(item, status=None), dict(item, status='completed')):
+            body = check(valid)
+            self.assertIs(read_response_resource(after, request=body, tool_history=history), after)
+        for invalid in (dict(item, namespace='other'), dict(item, status='in_progress'),
+                        dict(item, status='incomplete')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(invalid)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(after, request=dict(input=[invalid], previous_response_id='r'),
+                                       tool_history=history)
+        self.request['conversation'] = parent['conversation'] = dict(id='conv_x')
+        for status in ('in_progress', 'incomplete'):
+            append = dict(items=[dict(item, status=status)])
+            self.assertEqual(verified_response_tool_submission(
+                parent, dict(c='42'), append, conversation_id='conv_x',
+                tool_history=dict(inherited=dict(conversation='conv_x', items=[])), **options), append)
 
     def test_visible_history_allows_only_live_program_children(self):
         request = dict(input=[self.program], tools=[], tool_choice='none')

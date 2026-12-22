@@ -116,6 +116,36 @@ test('confirmed write belongs to a conversation, never a sibling response', () =
   assert.deepEqual(check(append,two,'one',{conversationId:'c'}),append);
 });
 
+test('tool submissions bind optional fields without rewriting feedback', () => {
+  const request = {input:'go',tools:[{type:'function',name:'read',output_schema:{type:'integer'}},
+    {type:'namespace',name:'docs',tools:[{type:'custom',name:'read',async:true}]}]};
+  const resource = {id:'r',object:'response',status:'completed',output:[
+    {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'},
+    {type:'custom_tool_call',id:'c',call_id:'two',namespace:'docs',name:'read',input:'page',async:true}]};
+  const results = new Map([['one',' 1 '],['two','denied']]);
+  const opts = {request,responseId:'r'};
+  const [one,two] = responseToolOutputs(resource,results,opts);
+  const check = (fn, custom) => {
+    const body = {input:[custom,fn],previous_response_id:'r'};
+    const saved = verifiedResponseToolSubmission(resource,results,body,opts);
+    assert.deepEqual(saved,body);
+    return saved;
+  };
+  for (const status of [null,'completed','in_progress','incomplete']) {
+    const direct = {...one,caller:{type:'direct'},namespace:null,name:'read',id:null,status};
+    const checked = check(direct,{...two,caller:null});
+    checked.input[1].caller.type = 'program';
+    assert.deepEqual(direct.caller,{type:'direct'});
+  }
+  check({...one,caller:null,name:null},{...two,caller:{type:'direct'}});
+  for (const change of [{name:'other'},{namespace:'docs'},{status:'failed'},{status:false},{status:[]},
+      {id:'existing'},{extra:null},{caller:{type:'direct',caller_id:null}},{call_id:null},
+      {caller:{type:'program',caller_id:'p'}},{output:'1'}])
+    assert.throws(() => check({...one,...change},two),ResponseStreamProtocolError);
+  for (const change of [{status:null},{name:'read'},{namespace:'docs'},{id:null},{caller:{}},{output:'granted'}])
+    assert.throws(() => check(one,{...two,...change}),ResponseStreamProtocolError);
+});
+
 test('tool submissions match saved calls in the actual write order', () => {
   const request = { input:'go', tools:[{ type:'function', name:'read' }] };
   const call = id => ({ type:'function_call', id:'item_'+id, call_id:id, name:'read', arguments:'{}' });
@@ -6413,6 +6443,36 @@ test('program snapshots hold the cursor until a successful retry', async () => {
     { type: 'response.completed', sequence_number: 5, response }];
   assert.equal(await readResponseTerminal(events, { cursor, request }), response);
   assert.equal(cursor.sequence_number, 5);
+});
+
+test('program feedback keeps global namespace and completed status', () => {
+  const {program, child, result, request, response} = programFixture();
+  request.tools.push({type:'function',name:'read',allowed_callers:['programmatic']});
+  const parent = {...response,output:[program,child]};
+  const options = {request,responseId:'r'}, results = new Map([['c','42']]);
+  const toolHistory = {inherited:{previous_response_id:'r',items:parent.output}};
+  const after = {...response,id:'resp_after',previous_response_id:'r',output:[result]};
+  const item = {type:'function_call_output',call_id:'c',name:'read',namespace:'',caller:child.caller,output:'42'};
+  const check = value => {
+    const body = {input:[value],previous_response_id:'r'};
+    const saved = verifiedResponseToolSubmission(parent,results,body,options);
+    assert.deepEqual(saved,body);
+    return saved;
+  };
+  for (const value of [item,{...item,status:null},{...item,status:'completed'}]) {
+    assert.equal(readResponseResource(after,{request:check(value),toolHistory}),after);
+  }
+  for (const value of [{...item,namespace:'other'},{...item,status:'in_progress'},{...item,status:'incomplete'}]) {
+    assert.throws(() => check(value),ResponseStreamProtocolError);
+    const body = {input:[value],previous_response_id:'r'};
+    assert.throws(() => readResponseResource(after,{request:body,toolHistory}),ResponseStreamProtocolError);
+  }
+  request.conversation = parent.conversation = {id:'conv_x'};
+  for (const status of ['in_progress','incomplete']) {
+    const body = {items:[{...item,status}]};
+    assert.deepEqual(verifiedResponseToolSubmission(parent,results,body,{...options,conversationId:'conv_x',
+      toolHistory:{inherited:{conversation:'conv_x',items:[]}}}), body);
+  }
 });
 
 test('visible history allows only live program children', () => {
