@@ -223,7 +223,7 @@ function toolPolicy(request, id, cursor, history, proposals, stored) {
 }
 
 function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
-                                          inheritText}) {
+                                          inheritText, projectedLimits = stored}) {
   const native = Object.hasOwn(resource, 'created_at');
   // Discovery and additional_tools do not rewrite the initial definitions.
   if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
@@ -279,7 +279,7 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
   }
   // Item-only readers can apply a stricter local budget than the projection.
   // Stored readers instead have the complete original submission.
-  if (!native && !stored) return native;
+  if (!native && !projectedLimits) return native;
   if ((parallel != null && (native || Object.hasOwn(resource, 'parallel_tool_calls')) &&
           resource.parallel_tool_calls !== parallel) ||
       (checkLimit && (native || Object.hasOwn(resource, 'max_tool_calls')) &&
@@ -418,11 +418,26 @@ function checkOperation(resource, expected, id, stored = false) {
   }
 }
 
+function creationSource(request) {
+  return ['input', 'instructions', 'previous_response_id', 'conversation', 'prompt']
+    .some(k => Object.hasOwn(request, k) && request[k] != null);
+}
+
+function freshInput(request) {
+  return (request?.input != null || (request?.input === undefined && request?.instructions != null)) &&
+    ['prompt', 'previous_response_id', 'conversation', 'agent', 'session'].every(k => request[k] == null);
+}
+
 function requestContext(request, id, cursor, history, proposals, stored = false) {
   request ??= {};
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, stored),
-    operation: operationSettings(request, id, stored),
+  // With a reference, preserve partial options unless the SDK request also supplies its model.
+  const fresh = freshInput(request);
+  stored ||= fresh && request.input === undefined;
+  const complete = stored || fresh || (request.model != null && creationSource(request));
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete),
+    operation: operationSettings(request, id, complete),
     ...inferenceSettings(request, id) };
+  expected.toolPolicy.projectedLimits = stored;
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);
@@ -430,7 +445,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
     throw new ResponseStreamProtocolError('Request text settings changed on resume', id);
   }
   if (text) expected.text = text;
-  if (stored || Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
+  if (complete || Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
     expected.prompt = promptSignature(request.prompt, id, false);
   }
   if (pinned !== undefined) {
@@ -441,7 +456,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
     if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
     expected.model = request.model;
   }
-  if (stored || ['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
+  if (complete || ['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
     const previous = request.previous_response_id ?? null;
     const ref = request.conversation;
     const conversation = ref == null || typeof ref === 'string' ? ref : ref.id;
@@ -4396,7 +4411,10 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
-  const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests, toolHistory);
+  // The local catalog needs an empty input. Never rewrite the original
+  // submission or its checkpoint signature.
+  const source = request?.input === undefined && freshInput(request) ? {...request, input:[]} : request;
+  const catalog = new Catalog(source ?? {}, id, mcpApprovalRequests, toolHistory);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   const { permits, named, required } = callSelection(catalog, choice);
@@ -6124,8 +6142,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const policy = reviewPolicy(request, responseId);
   // The original request may rely on instructions or stored history.
   const complete = retrieveStored != null && request?.stream === true &&
-    (request.background === true || ['input', 'instructions', 'previous_response_id', 'conversation', 'prompt']
-      .some(k => Object.hasOwn(request, k) && request[k] != null));
+    (request.background === true || creationSource(request));
   const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete);
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
@@ -6148,12 +6165,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  // The local catalog can close on an instructions-only submission.
-  // Preserve the original request for the checkpoint and its signature.
-  const catalog = complete && request.input === undefined && request.instructions != null &&
-    ['prompt', 'previous_response_id', 'conversation', 'agent', 'session'].every(k => request[k] == null)
-    ? {...request, input:[]} : request;
-  const calls = callsFor(catalog, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   // A prompt-only request may still dispatch tools. Full replay needs their
   // events even when ordinary readers allow a projected terminal.
   if (cursor?._replayCheck) calls.plain = false;

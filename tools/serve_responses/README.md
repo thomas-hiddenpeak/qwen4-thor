@@ -695,6 +695,15 @@ Pass the known response ID as well when retrieving an existing resource.
 A mismatched terminal leaves the cursor before that terminal. Resume with
 the original request and the same response ID.
 
+For [tool delivery](../../docs/evidence/serve-instructions-tools-20261222/README.md), retain the original request.
+If only instructions provide input, leave `input` absent. With no prompt,
+previous response, conversation, agent or session, only the submitted
+catalog can authorize calls. A new input also binds the operation defaults
+and the native tool limits. With a reference, pass the model, the original
+source and the matching history. Partial options cannot verify every default.
+A local budget for an item-only projection can still be stricter.
+Preserve the last verified position and withhold dispatch on conflict.
+
 For [stored recovery](../../docs/evidence/serve-response-tool-defaults-20261221/README.md),
 pass the entire original creation body. With no registered prompt, omitted
 `tool_choice` means `auto`. Do not send a null choice. Omitted or null
