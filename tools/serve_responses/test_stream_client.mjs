@@ -9211,6 +9211,86 @@ function replayGeneration() {
   return {temperature:0,reasoning:{effort:'none'},max_output_tokens:192};
 }
 
+test('registered search split targets', async () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto',tools:[]};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'tool_search_call',id:'find',execution:'client',status:'completed',
+    call_id:'query',arguments:{query:'project'}};
+  const found = {type:'tool_search_output',call_id:'query',tools:reply.tools};
+  const result = {...found,id:'answer',execution:'client',status:'completed'};
+  const ref = {type:'item_reference',id:'find'}, outputRef = {id:'answer'};
+  const server = {...call,execution:'server',call_id:null};
+  const settings = {...replayGeneration(),tools:[]};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const another = {...call,id:'second',call_id:'other'};
+  for (const [prefix,tail,originals] of [
+    [[ref],[found],[call]], [[ref],[{...found,status:null}],[call]], [[ref],[outputRef],[call,result]],
+    [[ref],[{...found,execution:'server',call_id:null}],[server]],
+    [[ref],[{type:'tool_search_output',execution:'server',tools:reply.tools}],[server]],
+    [[ref,{id:'second'}],[{...found,call_id:'other',tools:[]},found],[call,another]],
+    [[ref],[{...found,status:'in_progress',tools:[]},found],[call]],
+  ]) {
+    settings.input = prefix;
+    request.input = tail;
+    const params = {request,promptVersion,toolHistory:{referenced_items:originals}};
+    const before = structuredClone(params);
+    assert.deepEqual(responseClientCalls(saved,params),reply.output);
+    assert.deepEqual(params,before);
+  }
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent,retrieve:() => ++sent}};
+  const collision = {type:'function_call',name:'old',call_id:'query',arguments:'{}'};
+  const partial = {...result};
+  delete partial.execution;
+  for (const [prefix,tail,originals] of [
+    [[call],[found],[]], [[ref,found],[],[call]], [[call],[outputRef],[result]],
+    [[ref],[],[call]], [[ref],[found],[]], [[ref],[found,found],[call]],
+    [[ref],[found],[{...call,status:'incomplete'}]],
+    [[ref],[found],[server]], [[ref],[{...found,execution:null}],[call]],
+    [[ref],[{...found,status:'in_progress'}],[call]], [[ref],[{...found,call_id:'other'}],[call]],
+    [[ref],[{...found,id:'find'}],[call]], [[ref],[found,collision],[call]],
+    [[ref],[{role:'developer',content:'more'},found],[call]], [[ref],[outputRef],[call,partial]],
+    [[],[call,{...found,status:'done'}],[]],
+  ]) {
+    settings.input = prefix;
+    request.input = tail;
+    for (const lookup of [retrieveStoredResponse,cancelBackgroundResponse])
+      await assert.rejects(lookup(client,request,{responseId:reply.id,promptVersion,
+        toolHistory:{referenced_items:originals},beta:true}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+  settings.input = [ref];
+  for (const input of [[{...found,status:'incomplete'}],[{...found,status:'in_progress'},{...found,tools:[]}]])
+    assert.throws(() => responseClientCalls(saved,{request:{...request,input},promptVersion,
+      toolHistory:{referenced_items:[call]}}),ResponseStreamProtocolError);
+});
+
+test('registered search inherited activation order', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto',tools:[],previous_response_id:'resp_old'};
+  const request = {prompt:{id:reply.prompt.id},previous_response_id:'resp_old',input:[],background:true,stream:true};
+  const call = {type:'tool_search_call',id:'find',execution:'client',status:'completed',
+    call_id:'query',arguments:{query:'project'}};
+  const found = {type:'tool_search_output',id:'result',execution:'client',status:'completed',
+    call_id:'query',tools:reply.tools};
+  const toolHistory = {inherited:{previous_response_id:'resp_old',items:[call]},referenced_items:[found]};
+  const settings = {...replayGeneration(),tools:[],input:[{id:'result'}]};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const params = {request,promptVersion,toolHistory};
+  assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  const replacement = {type:'additional_tools',role:'developer',tools:[{type:'custom',name:reply.tools[0].name}]};
+  request.input = [replacement];
+  assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+  request.input = [replacement,{...replacement,tools:reply.tools}];
+  assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  request.input = [];
+  for (const prior of [[],[{...call,call_id:'other'}],[{...call,execution:null}],[call,call]]) {
+    toolHistory.inherited.items = prior;
+    assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+  }
+});
+
 test('only paired completed template searches supply a client tool', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

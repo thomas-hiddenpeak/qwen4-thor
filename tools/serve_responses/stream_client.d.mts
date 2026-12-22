@@ -214,7 +214,9 @@ export interface ResponseReadOptions {
     inherited?: ({ conversation: string; previous_response_id?: never } |
       { previous_response_id: string; conversation?: never }) & { items: readonly object[] };
     /** Pre-write originals for item references and saved function or local shell results with an ID but no
-     * call_id. Include both the registered template and the submitted input. */
+     * call_id. Include both the registered template and the submitted input.
+     * Keep search originals with their full saved execution, status and IDs.
+     * Register literal pairs together. A referenced call can finish in input. */
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
     sealed_prefix?: { encrypted_content: string; items: readonly object[] };
   };

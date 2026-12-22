@@ -5247,21 +5247,36 @@ class Catalog {
   }
 }
 
-function checkPromptSearches(prefix, id) {
-  // Prompt registration resolves these pairs before the template is used.
+function checkPromptSearches(rows, id, posted) {
+  // Registration sees literals. Invocation sees the resolved timeline.
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool search history', id); };
-  const searches = new SearchHistory(id, true);
-  for (const row of prefix) {
-    if (!searchTypes.includes(row.type)) continue;
-    // Use the stored shape only after applying the original wire defaults.
-    // An omitted execution means client. An explicit null is invalid.
-    const view = {execution:'client',call_id:null,...row,id:row.id ?? 'shape_only',status:row.status ?? 'completed'};
+  const searches = new SearchHistory(id,true);
+  const offset = posted ? rows.length - posted.length : 0;
+  const owners = new Set(), others = new Set();
+  for (const [index,row] of rows.entries()) {
+    const key = mcpHasResult(row) ? row.id : row?.call_id;
+    if (!searchTypes.includes(row?.type)) {
+      if (typeof key === 'string') others.add(key);
+      continue;
+    }
+    // Only a literal input gets defaults. Stored originals are public rows.
+    const local = !!posted && (index < offset || itemReference(posted[index-offset]));
+    // Inherited client histories predate explicit execution. References
+    // still require the complete saved original.
+    const original = index < offset && !Object.hasOwn(row,'execution') && shortText(key,256) ?
+      {...row,execution:'client'} : row;
+    const view = local ? {...original} :
+      {execution:'client',call_id:null,...row,id:row.id ?? 'shape_only',status:row.status ?? 'completed'};
     const includes = new Set();
-    if (Object.hasOwn(view,'created_by') || !applicationId(view.id) || !storedToolJson(row) ||
-        !writeProjection(view,includes) || !writeReference(view,includes)) invalid();
+    if (Object.hasOwn(view,'created_by') || !applicationId(view.id) || !storedToolJson(row,local) ||
+        !writeProjection(view,includes) || !writeReference(view,includes) ||
+        (local && !isDeepStrictEqual(view,original))) invalid();
     searches.observe(view);
+    if (row.type === 'tool_search_call' && view.status === 'completed' && view.execution === 'client')
+      owners.add(key);
   }
   searches.finish();
+  for (const key of owners) if (others.has(key)) invalid();
 }
 
 const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
@@ -5282,21 +5297,28 @@ const registeredAgent = ['multi_agent_call','multi_agent_call_output'];
 const agentHistoryRow = row => registeredAgent.includes(row?.type) ||
   (row?.type === 'message' && Object.hasOwn(row,'agent'));
 
-function namedHistory(rows, request, history) {
+const searchHistoryRow = row => searchTypes.includes(row?.type);
+
+function historyHas(predicate, rows, request, history) {
   return [rows,request?.input,history?.referenced_items,history?.inherited?.items,history?.sealed_prefix?.items]
-    .some(group => Array.isArray(group) && group.some(agentHistoryRow));
+    .some(group => Array.isArray(group) && group.some(predicate));
 }
 
-function registeredAgentTail(sources, request, history, id, multiAgent, materialize) {
+function registeredTail(sources, request, history, id, multiAgent, materialize) {
   // Resolve the combined history privately. The tool-only follow-up must
   // settle its own template without borrowing submitted tool results.
-  if (!namedHistory(sources,request,history)) return [];
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered agent history',id); };
+  const named = historyHas(agentHistoryRow,sources,request,history);
+  const discovery = historyHas(searchHistoryRow,sources,request,history);
+  if (!named && !discovery) return [];
+  if (discovery) checkPromptSearches(sources,id);
+  const invalid = () => { throw new ResponseStreamProtocolError(
+    named ? 'Invalid registered agent history' : 'Invalid registered tool search history',id); };
   let suffix = materialize ? [] : (request.input ?? []);
   if (typeof suffix === 'string') suffix = [{role:'user',content:suffix}];
-  if (multiAgent === false || !Array.isArray(suffix) || sources.length + suffix.length > 4096) invalid();
+  if ((named && multiAgent === false) || !Array.isArray(suffix) || sources.length + suffix.length > 4096) invalid();
   const posted = [...sources,...suffix];
   const timeline = toolInputs({...request,input:posted},history,id);
+  if (discovery) checkPromptSearches(timeline,id,posted);
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
   for (const [index,row] of timeline.entries()) {
@@ -5540,8 +5562,7 @@ function registeredRows(rows, request, history, id, exact) {
 // reader. The pinned definition and the original write are never modified.
 export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools, multiAgent}={}) {
   let rows = registeredRows(sources,request,history,id,materialize);
-  checkPromptSearches(rows,id);
-  const tail = registeredAgentTail(sources,request,history,id,multiAgent,materialize);
+  const tail = registeredTail(sources,request,history,id,multiAgent,materialize);
   if (!rows.length && !tail.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const inherited = history?.inherited?.items ?? [], prefix = history?.sealed_prefix?.items ?? [];
@@ -8789,14 +8810,13 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     }
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
-      const agents = namedHistory(catalog[1],request,toolHistory);
+      const agents = historyHas(agentHistoryRow,catalog[1],request,toolHistory);
       if (!multiAgent && agents)
         throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
       // A missing original must stop lookup and cancellation before SDK I/O.
-      if (agents || catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
+      if (agents || historyHas(searchHistoryRow,catalog[1],request,toolHistory) ||
+          catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
-      } else {
-        checkPromptSearches(catalog[1],responseId);
       }
       Object.assign(saved,catalog[0],{input:catalog[1]});
     }
