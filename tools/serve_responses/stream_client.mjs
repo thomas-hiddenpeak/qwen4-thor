@@ -4212,7 +4212,10 @@ function toolInputs(request, history, id) {
     } else resolved.push(item);
   }
   require(!byId.size);
-  if (resolved[0]?.type === 'compaction') require(Object.hasOwn(history, 'sealed_prefix'));
+  // A bound earlier turn precedes this submission in the server's combined history.
+  if (resolved[0]?.type === 'compaction' && !(inherited.length && compactionId(resolved[0]))) {
+    require(Object.hasOwn(history, 'sealed_prefix'));
+  }
   if (Object.hasOwn(history, 'sealed_prefix')) {
     const saved = history.sealed_prefix;
     require(keys(saved, ['encrypted_content', 'items']) && bounded(saved.items) &&
@@ -5202,11 +5205,26 @@ function checkPromptSearches(prefix, id) {
 }
 
 const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
+const registeredHistory = ['reasoning','compaction'];
 
-function registeredRows(rows, history, id, exact) {
+function registeredHistoryItem(row, id) {
+  // Preserve literal input. Only the service can authenticate an opaque prefix.
+  const invalid = new ResponseStreamProtocolError('Invalid registered history item', id);
+  if (!object(row) || Object.hasOwn(row,'created_by') || !storedToolJson(row)) throw invalid;
+  if (row.type === 'compaction') {
+    const identity = compactionId(row);
+    if (identity === null) throw invalid;
+    // CanonicalItem takes an omitted ID from the compaction envelope.
+    row = {...row,id:identity};
+  }
+  if (!applicationId(row.id) || !responseReference(row)) throw invalid;
+  return row;
+}
+
+function registeredRows(rows, request, history, id, exact) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered item reference', id); };
   const refs = rows.filter(t => itemReference(t) || projectedResult(t));
-  if (!refs.length && !exact) return rows;
+  if (!refs.length && !exact && rows[0]?.type !== 'compaction') return rows;
   if (refs.some(t => !object(t) || !applicationId(t.id))) invalid();
   let originals = history?.referenced_items ?? [];
   if (!Array.isArray(originals) || originals.length > 4096) invalid();
@@ -5216,14 +5234,21 @@ function registeredRows(rows, history, id, exact) {
     originals = originals.filter(t => keys.has(t?.id));
   }
   // The complete input still consumes every original exactly once.
-  const resolved = toolInputs({input:rows},{referenced_items:originals},id);
+  const leading = rows.length && itemReference(rows[0]) ? originals.find(t => t?.id === rows[0].id) : rows[0];
+  const local = {referenced_items:originals};
+  if (leading?.type === 'compaction' && history) {
+    // Validate against the saved prefix without replaying it twice.
+    for (const key of ['inherited','sealed_prefix']) if (Object.hasOwn(history,key)) local[key] = history[key];
+  }
+  const complete = toolInputs({...request,input:rows},local,id);
+  const resolved = complete.slice(complete.length - rows.length);
   const includes = new Set();
   for (const [i, source] of rows.entries()) {
     if (projectedResult(source) && projectedResult(resolved[i])) invalid();
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
-        !['message','additional_tools',...searchTypes,...registeredCalls].includes(kind)) invalid();
+        !['message','additional_tools',...searchTypes,...registeredCalls,...registeredHistory].includes(kind)) invalid();
     if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
@@ -5241,7 +5266,7 @@ function registeredRows(rows, history, id, exact) {
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
 export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools}={}) {
-  const rows = registeredRows(sources,history,id,materialize);
+  const rows = registeredRows(sources,request,history,id,materialize);
   checkPromptSearches(rows,id);
   if (!rows.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
@@ -5273,6 +5298,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     let row = rows[i];
     const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
+    if (registeredHistory.includes(kind)) row = registeredHistoryItem(row,id);
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
@@ -5392,7 +5418,8 @@ function promptCatalog(version, id) {
   }
   const prefix = [];
   for (const row of rows) {
-    if (itemReference(row) || searchTypes.includes(row?.type) || registeredCalls.includes(row?.type)) {
+    if (itemReference(row) || searchTypes.includes(row?.type) || registeredCalls.includes(row?.type) ||
+        registeredHistory.includes(row?.type)) {
       prefix.push(row);
     } else if (row?.type === 'additional_tools') {
       if (row.role !== 'developer' || !Array.isArray(row.tools)) {
@@ -8402,7 +8429,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       // A missing original must stop lookup and cancellation before SDK I/O.
-      if (catalog[1].some(t => itemReference(t) || projectedResult(t))) {
+      if (catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         checkPromptSearches(catalog[1],responseId);

@@ -9273,6 +9273,76 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered history leading compaction needs original', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const seal = {type:'compaction',id:'cmp1',encrypted_content:'q4tc1:cmp1:q4t1:opaque'};
+  const source = {id:'m',type:'message',role:'user',status:'completed',content:[{type:'input_text',text:'query'}]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[seal]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const reference of [false,true]) {
+    settings.input = [reference ? {id:seal.id} : seal];
+    const toolHistory = reference ? {referenced_items:[seal]} : undefined;
+    assert.throws(() => readResponseResource(reply,{request,promptVersion,toolHistory}),ResponseStreamProtocolError);
+    const bound = {...toolHistory,sealed_prefix:{encrypted_content:seal.encrypted_content,items:[source]}};
+    assert.equal(readResponseResource(reply,{request,promptVersion,toolHistory:bound}),reply);
+    bound.sealed_prefix.encrypted_content = 'other';
+    assert.throws(() => readResponseResource(reply,{request,promptVersion,toolHistory:bound}),ResponseStreamProtocolError);
+  }
+});
+
+test('registered history keeps call constraints', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const literal = {type:'reasoning',id:'rs1',summary:[{type:'summary_text',text:'{{literal}}'}]};
+  const seal = {type:'compaction',encrypted_content:'q4tc1:cmp1:q4t1:opaque'};
+  for (const item of [literal,seal]) {
+    const settings = {...replayGeneration(),tools:structuredClone(reply.tools),tool_choice:'required',
+      input:[{role:'user',content:'earlier'},item]};
+    const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+    assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+    await readResponseTerminal(frames,{request,promptVersion});
+    assert.equal(settings.input[1],item);
+    settings.tool_choice = 'none';
+    assert.throws(() => readResponseResource(reply,{request,promptVersion}),ResponseStreamProtocolError);
+    settings.tool_choice = 'required';
+    settings.tools[0].name = 'other';
+    await assert.rejects(readResponseTerminal(frames,{request,promptVersion}),ResponseStreamProtocolError);
+    assert.equal(readResponseResource(reply,{request:{...request,tools:reply.tools},promptVersion}),reply);
+  }
+  assert.ok(!Object.hasOwn(seal,'id'));
+});
+
+test('registered history before lookup and cancel', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const reason = {type:'reasoning',id:'rs1',summary:[{type:'summary_text',text:'retained'}]};
+  const seal = {type:'compaction',encrypted_content:'q4tc1:cmp1:q4t1:opaque'};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[{role:'user',content:'query'},reason,seal]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'history',key:Buffer.alloc(32,50)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('retained'));
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup'),cancel:() => assert.fail('unexpected cancel')}};
+  for (const change of [[seal,reason],[{...reason,summary:[]},seal],
+    [reason,{...seal,encrypted_content:'q4tc1:cmp1:q4t1:other'}]]) {
+    const edited = structuredClone(promptVersion);
+    edited.definition.request.input.splice(1,2,...change);
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion:edited}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  for (const row of [{...reason,tools:[]},{...reason,id:'cmp1'},{...seal,id:'wrong'},
+    {...reason,summary:[{type:'input_text',text:'wrong'}]},{type:'item_reference',id:'unresolved'}]) {
+    const edited = structuredClone(promptVersion);
+    edited.definition.request.input[1] = row;
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion:edited}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('registered selection retained responses', async () => {
   const samples = {'access-program-business-20261110':['explicit','implicit','standard','fallback'],
     'prompt-cache-business-20261110':['hit','target'],'compaction-business-20261109':['automatic']};

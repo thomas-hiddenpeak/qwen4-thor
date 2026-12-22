@@ -5161,7 +5161,10 @@ def _tool_inputs(request, history, rid):
         resolved.append(item)
     require(not by_id)
 
-    if resolved and _field(resolved[0], 'type') == 'compaction':
+    # The server opens the combined history. A bound, nonempty earlier turn
+    # already precedes the first item of this submission.
+    if (resolved and _field(resolved[0], 'type') == 'compaction'
+            and not (inherited and _compaction_id(resolved[0]))):
         require('sealed_prefix' in history)
     if 'sealed_prefix' in history:
         saved = history['sealed_prefix']
@@ -6214,13 +6217,30 @@ def _check_prompt_searches(prefix, rid, sources=None):
 
 
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
+_REGISTERED_HISTORY = ('reasoning', 'compaction')
 
 
-def _registered_rows(rows, history, rid, exact):
+def _registered_history(row, rid):
+    """Preserve literal input. Only the service can authenticate an opaque prefix."""
+    invalid = ResponseStreamProtocolError('Invalid registered history item', rid)
+    if not isinstance(row, dict) or 'created_by' in row or not _stored_tool_json(row):
+        raise invalid
+    if row['type'] == 'compaction':
+        identity = _compaction_id(row)
+        if identity is None:
+            raise invalid
+        # CanonicalItem takes an omitted ID from the compaction envelope.
+        row = dict(row, id=identity)
+    if not _application_id(row.get('id')) or not _response_reference(row):
+        raise invalid
+    return row
+
+
+def _registered_rows(rows, request, history, rid, exact):
     """Resolve only the registered part. The full input consumes each original once."""
     invalid = ResponseStreamProtocolError('Invalid registered item reference', rid)
     refs = [t for t in rows if _item_reference(t) or _projected_result(t)]
-    if not refs and not exact:
+    if not refs and not exact and (not rows or _field(rows[0], 'type') != 'compaction'):
         return rows
     if not all(isinstance(t, dict) and _application_id(t.get('id')) for t in refs):
         raise invalid
@@ -6231,7 +6251,17 @@ def _registered_rows(rows, history, rid, exact):
         # Parent and single readers share the list with ordinary input.
         keys = {t['id'] for t in refs}
         originals = [t for t in originals if _application_id(_field(t, 'id')) and _field(t, 'id') in keys]
-    resolved = _tool_inputs(dict(input=rows), dict(referenced_items=originals), rid)
+    leading = rows[0] if rows else None
+    if leading is not None and _item_reference(leading):
+        leading = next((t for t in originals if _field(t, 'id') == leading['id']), None)
+    local = dict(referenced_items=originals)
+    if _field(leading, 'type') == 'compaction' and isinstance(history, Mapping):
+        # Keep both the original seal and its independent binding. Trim the
+        # verified prefix here because the full catalog consumes it later.
+        local.update({k: history[k] for k in ('inherited', 'sealed_prefix') if k in history})
+    resolved = _tool_inputs(dict(request, input=rows), local, rid)
+    if len(resolved) > len(rows):
+        resolved = resolved[len(resolved) - len(rows):]
     for i, (source, item) in enumerate(zip(rows, resolved)):
         if _projected_result(source) and _projected_result(item):
             raise invalid
@@ -6239,7 +6269,7 @@ def _registered_rows(rows, history, rid, exact):
             continue
         kind = _field(item, 'type')
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS)):
+                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)):
             raise invalid
         view = dict(item)
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
@@ -6262,7 +6292,7 @@ def _registered_rows(rows, history, rid, exact):
 def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
-    rows = _registered_rows(rows, history, rid, materialize)
+    rows = _registered_rows(rows, request, history, rid, materialize)
     _check_prompt_searches(rows, rid, sources)
     if not rows:
         return rows
@@ -6299,6 +6329,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     for source, row in zip(sources, rows):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
+        if kind in _REGISTERED_HISTORY:
+            row = _registered_history(row, rid)
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
         item_id = _field(row, 'id')
@@ -6427,7 +6459,7 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS):
+        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY):
             prefix.append(row)
         elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
@@ -9673,7 +9705,8 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
-            if any(_item_reference(t) or _projected_result(t) for t in prefix):
+            if any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
+                   for t in prefix):
                 # A missing original must also stop a lookup or cancellation
                 # before the SDK can send it, including an ID-less replay.
                 _calls_for(original, response_id=response_id, tool_history=tool_history,

@@ -211,7 +211,8 @@ def _prompt_prefix(request, version, invalid, history, *, materialize=False):
             # References are resolved after rendering. Stored text is literal.
             result.append(row)
             continue
-        if isinstance(row, dict) and row.get('type') in responses._REGISTERED_CALLS:
+        if isinstance(row, dict) and row.get('type') in (*responses._REGISTERED_CALLS, *responses._REGISTERED_HISTORY):
+            # Non-message items stay literal. The shared reader validates the original and its ID.
             result.append(row)
             continue
         if isinstance(row, dict) and row.get('type') in responses._SEARCH_TYPES:

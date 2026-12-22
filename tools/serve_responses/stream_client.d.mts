@@ -173,7 +173,8 @@ export interface ResponseReadOptions {
   /** Trusted registry version for generation settings, text, moderation, prewarm and tool history.
    * Preserve moderation, cache key and retention, compaction, access selection, probabilities,
    * declarations and searches. The local record cannot grant access.
-   * Keep the original variable types and request. Each explicit field replaces the whole option.
+   * Keep the original variable types, request and ordered reasoning and compaction history.
+   * Each explicit request option replaces the entire default for that field.
    * Keep the original arguments and results, including omitted targets. Never posted. */
   promptVersion?: {
     id: string; object: 'prompt.version'; version: string;
