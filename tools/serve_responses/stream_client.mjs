@@ -7194,11 +7194,14 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   return original.stream ? resource : readResponseResource(resource, checks);
 }
 
-const retrievalFields = new Set([
-  'file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources',
+// Cancel returns the stored snapshot. Web images are synthesized separately
+// for selected views. Scores and encrypted reasoning still require generation.
+export const cancellationInclude = Object.freeze([
+  'file_search_call.results', 'web_search_call.action.sources',
   'message.input_image.image_url', 'computer_call_output.output.image_url',
   'code_interpreter_call.outputs', 'reasoning.encrypted_content', 'message.output_text.logprobs',
 ]);
+const retrievalFields = new Set([...cancellationInclude, 'web_search_call.results']);
 
 const writeRoot = '/v1/conversations';
 const writeItem = writeRoot + '/{conversation_id}';
@@ -8756,13 +8759,12 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
+  // requestContext already checked the resolved options for a registered version.
+  if (checks.promptVersion == null) scoreOptions(original, responseId);
+  checks.retrievalInclude = cancellationInclude;
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.
-  // Cancellation returns the unprojected stored resource.
-  const profile = promptScores(original, checks.promptVersion, responseId);
-  const selectors = profile ? profile[2] : scoreOptions(original, responseId)[1];
-  checks.retrievalInclude = [...selectors, 'message.output_text.logprobs'];
   const pending = named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options);
   const reply = await checkedRecoveryReply(pending, responseId);
   return readResponseResource(recoveredResource(reply, checks), checks);

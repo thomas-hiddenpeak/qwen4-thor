@@ -625,8 +625,13 @@ not expose rows on either GET. A cancellation returns the stored resource
 directly. Dedicated helpers account for these differences. When passing a
 recovered resource to another reader, supply the actual selectors again
 as `retrieval_include` or `retrievalInclude`, including an empty list for
-a hidden GET. For an unprojected cancellation result, retain the effective
-selectors and include the probability selector if scores were generated.
+a hidden GET. To recheck the same cancellation reply locally, use Python
+`CANCELLATION_INCLUDE` or Node `cancellationInclude` from this module.
+Keep the original request and any local evidence. The cancellation helper
+sends no selectors. A cancellation can expose previously hidden search
+text, web sources or interpreter logs. Protect this data. Fetch web images
+separately with an explicit GET and check that GET's own selectors.
+See [cancellation results](../../docs/SDK_METHOD_COMPATIBILITY.md#核对取消返回的工具结果).
 See the [projection table](../../docs/SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率).
 
 Pass the original creation body to bind the requested top count and the

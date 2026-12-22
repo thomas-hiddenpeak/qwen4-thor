@@ -17,7 +17,7 @@ from tools.serve_responses.stream_client import (
     retrieve_stored_response, retrieve_stored_response_async,
     resume_stored_response, resume_stored_response_async,
     replay_stored_response, replay_stored_response_async,
-    cancel_background_response, cancel_background_response_async)
+    CANCELLATION_INCLUDE, cancel_background_response, cancel_background_response_async)
 
 
 class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
@@ -1396,6 +1396,8 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                 dict(multi_agent='true'), dict(request={}), dict(request={'background': 1}),
                 dict(request={'background': False}), dict(request={'background': True, 'store': False}),
                 dict(request={'background': True, 'extra_headers': {}}),
+                dict(request={'background': True, 'include': 'file_search_call.results'}),
+                dict(request={'background': True, 'top_logprobs': 21}),
                 dict(request={'background': True, 'model': ''}),
                 dict(request={'background': True, 'previous_response_id': 'resp_b', 'conversation': 'conv_a'})]:
             args = dict(request={'background': True}, response_id='resp_a')
@@ -4589,6 +4591,10 @@ class ClientActionTests(unittest.TestCase):
         hidden = dict(visible, output=dict(type='computer_screenshot'))
         request = dict(input=[call, receipt], include=[selector])
         restored = self.response(visible)
+        cancel = dict(request=dict(request, include=[]), retrieval_include=CANCELLATION_INCLUDE)
+        self.assertIs(read_response_resource(restored, **cancel), restored)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+            read_response_resource(self.response(hidden), **cancel)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
             read_response_resource(restored, request=dict(request, input=[call, hidden]))
         ref = dict(type='item_reference', id='o')
@@ -9103,6 +9109,26 @@ class FileSearchReceipts(unittest.TestCase):
 
     def end(self, **item):
         return dict(object='response', id='r', status='completed', output=[dict(self.item, **item)])
+
+    def test_cancel_reads_stored_search_even_for_a_redacted_subscription(self):
+        from unittest.mock import Mock
+        client = Mock()
+        cancel = client.with_options.return_value.responses.cancel
+        request = dict(self.request, include=[], background=True, stream=True)
+        for status in ('completed', 'cancelled'):
+            snapshot = dict(self.end(), id='resp_a', status=status, store=True, background=True, metadata={})
+            cancel.return_value = snapshot
+            self.assertIs(cancel_background_response(client, request, response_id='resp_a'), snapshot)
+            cancel.assert_called_with('resp_a')
+            checks = dict(request=request, response_id='resp_a', retrieval_include=CANCELLATION_INCLUDE)
+            self.assertEqual(response_client_calls(snapshot, **checks), [])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search receipt'):
+                read_response_resource(snapshot, **dict(checks, retrieval_include=[]))
+            snapshot['output'][0]['results'] = None
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search receipt'):
+                cancel_background_response(client, request, response_id='resp_a')
+            self.assertIs(read_response_resource(snapshot, **dict(checks, retrieval_include=[])), snapshot)
+        self.assertNotIn('web_search_call.results', CANCELLATION_INCLUDE)
 
     def test_search_echo_binds_initial_stores_and_slots(self):
         other = dict(self.tool, vector_store_ids=['vs_b'])

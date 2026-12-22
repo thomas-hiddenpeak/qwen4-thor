@@ -6,7 +6,7 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText,
   responseMcpDecisions, responseToolOutputs, verifiedResponseToolSubmission, ResponseStreamProtocolError,
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
-  cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
+  cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 test('function result parts follow the submission route and retain nulls', () => {
   const conversation = {id:'conv_x'};
@@ -1704,6 +1704,7 @@ test('cancellation validates the background request and ID before contacting the
       ResponseStreamProtocolError);
   }
   for (const request of [{}, {background: 1}, {background: false}, {background: true, store: false},
+    {background: true, include: 'file_search_call.results'}, {background: true, top_logprobs: 21},
     {background: true, model: ''}, {background: true, extra_headers: {}},
     {background: true, conversation: 'conv_a', previous_response_id: 'resp_b'}]) {
     await assert.rejects(cancelBackgroundResponse(client, request, {responseId: 'resp_a'}),
@@ -3267,6 +3268,9 @@ test('computer results follow the retrieval projection', () => {
   const hidden = {...visible,output:{type:'computer_screenshot'}};
   const request = {input:[call,receipt],include:[selector]};
   const restored = response(visible);
+  const cancel = {request:{...request,include:[]},retrievalInclude:cancellationInclude};
+  assert.equal(readResponseResource(restored,cancel),restored);
+  assert.throws(() => readResponseResource(response(hidden),cancel),/historical tool result/);
   assert.throws(() => readResponseResource(restored,{request:{...request,input:[call,hidden]}}),/historical tool result/);
   const ref = {type:'item_reference',id:'o'};
   assert.equal(readResponseResource(restored,{request:{...request,input:[call,ref]},
@@ -8575,6 +8579,29 @@ function fileSearchReceipt() {
     output: [{ ...item, ...overrides }] });
   return { tool, request, hit, item, end };
 }
+
+test('cancel reads stored search even for a redacted subscription', async () => {
+  const {request, end} = fileSearchReceipt();
+  Object.assign(request, {include: [], background: true, stream: true});
+  const responseId = 'resp_a';
+  assert.ok(Object.isFrozen(cancellationInclude));
+  assert.ok(!cancellationInclude.includes('web_search_call.results'));
+  for (const status of ['completed', 'cancelled']) {
+    const snapshot = {...end(), id: responseId, status, store: true, background: true, metadata: {}};
+    const client = {responses: {cancel: async (id, options) => {
+      assert.equal(id, responseId);
+      assert.equal(options.query, undefined);
+      return snapshot;
+    }}};
+    assert.equal(await cancelBackgroundResponse(client, request, {responseId}), snapshot);
+    const checks = {request, responseId, retrievalInclude: []};
+    assert.deepEqual(responseClientCalls(snapshot, {...checks, retrievalInclude: cancellationInclude}), []);
+    assert.throws(() => readResponseResource(snapshot, checks), /file search receipt/);
+    snapshot.output[0].results = null;
+    await assert.rejects(cancelBackgroundResponse(client, request, {responseId}), /file search receipt/);
+    assert.equal(readResponseResource(snapshot, checks), snapshot);
+  }
+});
 
 test('file search confirms the initial store settings and slot before handoff', () => {
   const { tool, request, end } = fileSearchReceipt();

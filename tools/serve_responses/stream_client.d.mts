@@ -194,7 +194,7 @@ export interface ResponseReadOptions {
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
     sealed_prefix?: { encrypted_content: string; items: readonly object[] };
   };
-  /** Effective GET selectors when reading a stored projection. Pass [] for a redacted lookup. */
+  /** GET selectors, [] for redacted reads, or cancellationInclude to recheck a cancellation locally. */
   retrievalInclude?: readonly string[];
   /** Local copies of the proposals for this turn's MCP approval decisions. Never posted. */
   mcpApprovalRequests?: readonly {
@@ -612,6 +612,9 @@ export function replayStoredResponse<R extends Resource = Resource>(
   request: object,
   options: Parameters<typeof resumeStoredResponse>[2] & { observed?: Resource },
 ): ReturnType<typeof resumeStoredResponse<R>>;
+
+/** Use as retrievalInclude when re-reading a cancellation reply locally. Never sent by cancel. */
+export const cancellationInclude: readonly string[];
 
 /** Cancel one known background ID. An HTTP error does not trigger another request. */
 export function cancelBackgroundResponse<R extends Resource = Resource,

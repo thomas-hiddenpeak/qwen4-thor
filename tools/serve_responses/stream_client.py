@@ -8324,10 +8324,13 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     return read_response_resource(_checked_recovery(reply, checks), **checks)
 
 
-_RETRIEVAL_FIELDS = frozenset((
-    'file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources',
+# Cancel returns the stored snapshot. Web images are synthesized separately
+# for selected views. Scores and encrypted reasoning still require generation.
+CANCELLATION_INCLUDE = (
+    'file_search_call.results', 'web_search_call.action.sources',
     'message.input_image.image_url', 'computer_call_output.output.image_url',
-    'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE))
+    'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE)
+_RETRIEVAL_FIELDS = frozenset((*CANCELLATION_INCLUDE, 'web_search_call.results'))
 
 
 _WRITE_ROOT = '/v1/conversations'
@@ -9897,11 +9900,11 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     original = checks['request']
     if original.get('background') is not True:
         raise ResponseStreamProtocolError('Expected a background request', response_id)
-    # Cancellation returns the stored resource directly, even if the
-    # original subscriber used a GET with a narrower projection.
-    profile = _prompt_scores(original, checks['prompt_version'], response_id)
-    selectors = profile[2] if profile is not None else _score_options(original, response_id)[1]
-    checks['retrieval_include'] = (*selectors, _SCORE_INCLUDE)
+    # Validate creation options before sending the cancellation. A registered
+    # version is checked with its defaults by _request_context below.
+    if checks['prompt_version'] is None:
+        _score_options(original, response_id)
+    checks['retrieval_include'] = CANCELLATION_INCLUDE
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])
