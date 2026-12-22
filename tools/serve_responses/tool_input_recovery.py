@@ -149,7 +149,7 @@ class _Followup:
                 raise self.error
             responses.verified_response_tool_submission(
                 self.parent, batch['results'], batch['submitted'], **self.options,
-                conversation_id=self.owner, confirmed_call_ids=confirmed,
+                conversation_id=self.owner, partial_append=True, confirmed_call_ids=confirmed,
                 submission_targets=dict(targets, resolved_items=rows))
             confirmed.extend(targets['call_ids'])
             # A custom result has status only in the Responses input view.

@@ -237,6 +237,46 @@ test('implicit targets only restore trusted item identities', () => {
   }
 });
 
+test('partial append leaves other synchronous calls pending and follow-ups strict', () => {
+  const request = {input:'go',conversation:'conv',tools:[{type:'function',name:'read',output_schema:{type:'integer'}}]};
+  const resource = {id:'r',object:'response',status:'completed',conversation:{id:'conv'},
+    output:['one','two'].map(call_id => ({type:'function_call',id:'f_'+call_id,call_id,name:'read',arguments:'{}'}))};
+  const opts = {request,responseId:'r',toolHistory:{inherited:{conversation:'conv',items:[]}}};
+  const values = new Map([['one','1']]);
+  const item = {type:'function_call_output',call_id:'one',output:'1'};
+  const body = {items:[item]};
+  for (const partialAppend of [false,null,1,'yes']) {
+    const append = {...opts,conversationId:'conv',partialAppend};
+    assert.throws(() => responseToolOutputs(resource,values,append),ResponseStreamProtocolError);
+    assert.throws(() => verifiedResponseToolSubmission(resource,values,body,append),ResponseStreamProtocolError);
+  }
+  const partial = {...opts,conversationId:'conv',partialAppend:true};
+  assert.deepEqual(responseToolOutputs(resource,values,partial),[item]);
+  assert.deepEqual(verifiedResponseToolSubmission(resource,values,body,partial),body);
+  assert.throws(() => responseToolOutputs(resource,new Map([['one','false']]),partial),ResponseStreamProtocolError);
+  const submissionTargets = {call_ids:['one'],resolved_items:[{...item,id:'saved',status:'completed'}]};
+  const implicit = {items:[{type:item.type,output:'1'}]};
+  assert.throws(() => verifiedResponseToolSubmission(resource,values,implicit,{...partial,submissionTargets}),
+    ResponseStreamProtocolError);
+  for (const options of [opts,{...opts,partialAppend:true}]) {
+    assert.throws(() => responseToolOutputs(resource,values,options),ResponseStreamProtocolError);
+    for (const target of [{previous_response_id:'r'},{conversation:'conv'}]) {
+      assert.throws(() => verifiedResponseToolSubmission(resource,values,{...target,input:[item]},options),
+        ResponseStreamProtocolError);
+    }
+  }
+  assert.throws(() => responseToolOutputs(resource,new Map([['one','1'],['two','2']]),
+    {...opts,partialAppend:true}),ResponseStreamProtocolError);
+  assert.deepEqual(responseToolOutputs(resource,new Map([['two','2']]),{...opts,confirmedCallIds:['one']}),
+    [{...item,call_id:'two',output:'2'}]);
+  for (const key of ['partial_append','partialAppend','confirmed_appends','confirmedAppends',
+    'confirmed_call_ids','confirmedCallIds']) {
+    const follow = {conversation:'conv',input:[item,{...item,call_id:'two',output:'2'}],[key]:true};
+    assert.throws(() => verifiedResponseToolSubmission(resource,new Map([['one','1'],['two','2']]),follow,opts),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('confirmed async results change only a mutable conversation', () => {
   const request = {input:'go',tools:[{type:'function',name:'read',async:true}]};
   const output = ['one','two'].map(call_id => ({type:'function_call',id:'i'+call_id,

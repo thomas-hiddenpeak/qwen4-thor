@@ -173,7 +173,7 @@ function confirmedInputs(batches, parent, original, before, fixed, invalid) {
     // Confirm this write against the original calls, independent results and
     // conversation receipt before using any of its IDs in the next write.
     verifiedResponseToolSubmission(parent,results,submitted,{
-      ...original,conversationId:before.conversation,confirmedCallIds,
+      ...original,conversationId:before.conversation,partialAppend:true,confirmedCallIds,
       submissionTargets:{...targets,resolved_items:rows}
     });
     confirmedCallIds.push(...targets.call_ids);
