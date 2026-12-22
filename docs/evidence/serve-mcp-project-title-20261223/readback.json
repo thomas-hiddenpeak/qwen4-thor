@@ -1,0 +1,35 @@
+{
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "4612041b71a9c5ffc98c1b359cafcd1c0cbabb24af114146c857930a75bc2c09",
+    "tools/serve_responses/stream_client.mjs": "8ff1485fb606bab2dac7a083138b6c83521a32da51c7ef5f5647cb8ff28d97f2",
+    "tools/serve_responses/stream_client.py": "205fff6f8814bb8ca5418f836c4c68a7b312322c75f6aaccfbe939b05fe73398",
+    "tools/serve_responses/tool_input_recovery.d.mts": "41ff3e88e33ca8d98b34036120e7d579f29e369b328a83dcb60dc07b966f3305",
+    "tools/serve_responses/tool_input_recovery.mjs": "bf42313c056682d1643527cc3d00676c753acbf1bde1a7f2c58e9eddaad505d0",
+    "tools/serve_responses/tool_input_recovery.py": "7f1acff31f57f47cac554e57de2a1532fe7e6ca12496e44f305eb50bb59db1e5",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9",
+    "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
+    "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6"
+  },
+  "final_archive_sha256": "0e4bbe289af58236e951bea0afdd2c68bbc1b99234c8b93fba787c08de5fcb95",
+  "compared_archives": {
+    "standalone": "fb3cb6b9601a565ead101b1f5af06604fe4da09bac0e0de3bdd66a19a167e8d3",
+    "followup": "43cede30edf272412bb43862beaf6ce08dc1cc8fa213990243daaf93816ddb9c"
+  },
+  "previous_archive_sha256": "19ec7f7f64eea8ee34282e41cd13e01f71e8164e100ef1d85f363f7292617675",
+  "changed": [
+    "tools/serve_responses/stream_client.d.mts",
+    "tools/serve_responses/stream_client.mjs",
+    "tools/serve_responses/stream_client.py",
+    "tools/serve_responses/tool_input_recovery.d.mts",
+    "tools/serve_responses/tool_input_recovery.mjs",
+    "tools/serve_responses/tool_input_recovery.py"
+  ],
+  "source_commit": "1232eb48de4ea7e9897844a3b7e3ad3bff63846f"
+}

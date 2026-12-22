@@ -1,7 +1,7 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
+  mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
   registeredLiteral, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
@@ -348,7 +348,8 @@ export async function recoverToolFollowup(client, parent, results, submitted, op
 
 async function followup(client, parent, results, submitted, options, {recovery,resume,bindingsOnly=false}={}) {
   const {request:posted,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
-    confirmedAppends,parentPromptVersion,followupPromptVersion,followupPromptItems,beta=false,multiAgent=false,
+    confirmedAppends,parentPromptVersion,parentMcpApprovalRequests,followupPromptVersion,followupPromptItems,
+    beta=false,multiAgent=false,
     limit=100,maxPages=41,...extra} = structuredClone(options);
   let request = posted;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
@@ -388,7 +389,8 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     if (!Array.isArray(supplied)) invalid();
     // The original reader resolves declarations from the version. Only
     // the later, unregistered comparison copy needs the explicit prefix.
-    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
+    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion,
+      mcpApprovalRequests:parentMcpApprovalRequests});
     if (parent.prompt?.version !== parentPromptVersion.version) invalid();
     // [] replaces all defaults. The catalog applies additions at their slots.
     if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,false,true);
@@ -397,7 +399,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     delete request.prompt;
     delete parent.prompt;
   }
-  const original = {request,responseId,toolHistory};
+  const original = {request,responseId,toolHistory,mcpApprovalRequests:parentMcpApprovalRequests};
   bindParentTargets(request,toolHistory,before.items,invalid);
   const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
   const {confirmedCallIds,entries} = confirmedInputs(confirmedAppends,parent,original,before,fixed,invalid);
@@ -441,7 +443,8 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   for (const [i,row] of parentRows.entries()) {
     const saved = before.items[i];
     if (!row || (row.id != null && row.id !== saved.id)) invalid();
-    if (!isDeepStrictEqual(saved,i < inherited.length ? row : inputRow(row,saved))) invalid();
+    const expected = i < inherited.length ? row : inputRow(row,saved);
+    if (!isDeepStrictEqual(mcpPageItem(saved,known),mcpPageItem(expected,known))) invalid();
   }
 
   // Resolve program children only on a GET comparison copy. Keep the
@@ -530,10 +533,11 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     for (const row of page.data) {
       if (newCalls.has(row.id)) invalid();
       if (ids.length < before.items.length) {
-        if (!isDeepStrictEqual(row,before.items[ids.length])) invalid();
+        if (!isDeepStrictEqual(mcpPageItem(row,followupId),mcpPageItem(before.items[ids.length],followupId))) invalid();
       } else if (ids.length < before.items.length + template.length) {
         const expected = template[ids.length-before.items.length];
-        if ((expected.id != null && expected.id !== row.id) || !isDeepStrictEqual(row,inputRow(expected,row))) invalid();
+        if ((expected.id != null && expected.id !== row.id) ||
+            !isDeepStrictEqual(mcpPageItem(row,followupId),inputRow(expected,row))) invalid();
       } else if (approvals.has(ids.length-before.items.length-template.length)) {
         const expected = approvals.get(ids.length-before.items.length-template.length);
         if (!isDeepStrictEqual(row,{...expected,id:row.id})) invalid();

@@ -2443,6 +2443,131 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_mcp_requires_current_approval_across_history(self):
+        prompt = dict(id='pmpt_project', version='1')
+        proposal = dict(type='mcp_approval_request', id='a', name='read', server_label='project', arguments='{"line":1}')
+        decision = dict(type='mcp_approval_response', id='decision', request_id='a', approval_request_id='a', approve=True)
+        call = dict(proposal, type='mcp_call', id='m', status='completed', approval_request_id='a', output='record')
+        seal = dict(type='compaction', id='c', encrypted_content='q4tc1:c:q4t1:opaque')
+        request = dict(input='read', prompt=prompt, previous_response_id='prev',
+                       tools=[dict(type='mcp', server_label='project')], tool_choice='none')
+        response = dict(object='response', id='r', status='completed', prompt=prompt,
+                        previous_response_id='prev', output=[call])
+        for ref in (False, True):
+            for live in (False, True):
+                rows = [proposal, seal, decision] if live else [proposal, decision, seal]
+                options = dict(request=request)
+                if ref:
+                    options['tool_history'] = dict(referenced_items=rows)
+                    rows = [dict(type='item_reference', id=r['id']) for r in rows]
+                definition = dict(variables={}, request=dict(input=rows))
+                options['prompt_version'] = dict(prompt, object='prompt.version', definition=definition)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(response, **options)
+                if not live:
+                    self.assertEqual(read_response_resource(dict(response, output=[]), **options)['output'], [])
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(response, **options, mcp_approval_requests=[proposal])
+                    continue
+                options['mcp_approval_requests'] = [proposal]
+                self.assertIs(read_response_resource(response, **options), response)
+                for change in (dict(output=[]), dict(output=[dict(call, arguments='{}')])):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(dict(response, **change), **options)
+
+    def test_registered_mcp_checks_fragments_and_partial_errors(self):
+        prompt = dict(id='pmpt_project', version='1')
+        proposal = dict(type='mcp_approval_request', id='a', name='read', server_label='project', arguments='{"line":1}')
+        deny = dict(type='mcp_approval_response', id='decision', request_id='a', approval_request_id='a', approve=False)
+        seal = dict(type='compaction', id='c', encrypted_content='q4tc1:c:q4t1:opaque')
+        request = dict(input='read', prompt=prompt, previous_response_id='prev',
+                       tools=[dict(type='mcp', server_label='project')], tool_choice='none')
+        response = dict(object='response', id='r', status='completed', prompt=prompt,
+                        previous_response_id='prev', output=[])
+        call = dict(proposal, type='mcp_call', id='m', status='calling', approval_request_id='a')
+
+        def read(settings, history=None, output=None):
+            version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=settings))
+            reply = dict(response, output=output or [])
+            return read_response_resource(reply, request=request, prompt_version=version, tool_history=history)
+
+        old = dict(inherited=dict(previous_response_id='prev', items=[proposal, dict(deny, approve=True)]))
+        for settings in ({}, dict(input=[]), dict(input='text'), dict(input=[dict(role='user', content='text')])):
+            with self.subTest(settings=settings), self.assertRaises(ResponseStreamProtocolError):
+                read(settings, old, [dict(call, status='completed', output='title')])
+        saved = dict(sealed_prefix=dict(items=[proposal], encrypted_content=seal['encrypted_content']))
+        read(dict(input=[seal, call]), saved)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(input=[seal, dict(call, name='other')]), saved)
+        partial = dict(call, status='incomplete', arguments='{"line"')
+        for item in (call, partial):
+            read(dict(input=[proposal, item]))
+            for changed in (dict(item, name='other'), dict(item, server_label='other'), dict(item, arguments='{}')):
+                rows = [proposal, changed]
+                with self.subTest(changed=changed), self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(input=rows))
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(input=[dict(type='item_reference', id=t['id']) for t in rows]), dict(referenced_items=rows))
+        no_status = dict(call, output='title')
+        del no_status['status']
+        for item in (call, no_status):
+            with self.subTest(item=item), self.assertRaises(ResponseStreamProtocolError):
+                read(dict(input=[proposal, deny, item, seal]))
+        error = dict(type='mcp_tool_execution_error', content=[dict(type='text', text='offline')])
+        failed = dict(call, status='failed', error=error,
+                      output='{"isError":true,"content":[{"type":"text","text":"offline"}]}')
+        for key in ('error', 'output'):
+            row = failed.copy()
+            del row[key]
+            with self.subTest(omitted=key):
+                read(dict(input=[proposal, row]))
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(input=[proposal, dict(row, **{key: None})]))
+        http = dict(call, status='failed', error='{"type":"http_error","code":503,"message":"offline"}')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(input=[proposal, http, seal]))
+        read(dict(input=[proposal, dict(type='item_reference', id='m')]), dict(referenced_items=[http]))
+
+    def test_registered_mcp_binds_cursor_and_call_ids_before_io(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        proposal = dict(type='mcp_approval_request', id='ask', name='read', server_label='project', arguments='{}')
+        call = dict(proposal, type='mcp_call', id='op', status='completed', output='old title')
+        settings = self.replay_settings(tools=reply['tools'], input=[call])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor, prompt_version=version)
+        auth = dict(scope='registered-mcp', key=b'3'*32)
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('old title', token)
+        client = Mock()
+        settings['input'] = [dict(call, output='new title')]
+        restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+            resume_stored_response(client, request, cursor=restored, prompt_version=version)
+        self.assertEqual(restored.checkpoint(**auth), token)
+        fn = dict(type='function_call', arguments='{}', name='read', call_id='op')
+        result = dict(type='function_call_output', call_id='op', output='old')
+        decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
+        success = {k: v for k, v in call.items() if k != 'status'}
+        failure = dict(success, output=None, error=dict(type='http_error', code=503, message='offline'))
+        for rows in ([call, fn, result], [fn, result, call], [proposal, decision],
+                     [success, fn, result], [fn, result, success], [failure, fn, result], [fn, result, failure],
+                     [dict(call, status='incomplete')], [dict(call, arguments='[]')]):
+            settings['input'] = rows
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=version)
+        settings['input'] = [fn, result]
+        for old in (call, success, failure, dict(failure, status='failed')):
+            prior = dict(inherited=dict(previous_response_id='resp_old', items=[old]))
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, dict(request, previous_response_id='resp_old'), tool_history=prior,
+                                           response_id=reply['id'], prompt_version=version)
+        client.with_options.assert_not_called()
+
     def test_registered_actions_only_publish_current_calls(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)

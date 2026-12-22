@@ -217,7 +217,8 @@ export interface ResponseReadOptions {
   };
   /** GET selectors, [] for redacted reads, or cancellationInclude to recheck a cancellation locally. */
   retrievalInclude?: readonly string[];
-  /** Local copies of the proposals for this turn's MCP approval decisions. Never posted. */
+  /** Local proposals for this turn's decisions. Required for live decisions in a registered
+   * template. Decisions before the final sealed compaction are historical. Never posted. */
   mcpApprovalRequests?: readonly {
     type: 'mcp_approval_request';
     id: string;

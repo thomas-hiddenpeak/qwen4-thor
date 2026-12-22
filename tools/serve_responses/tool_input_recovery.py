@@ -263,7 +263,7 @@ class _Followup:
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
                  before, submission_targets, tool_history=None, mcp_decisions=None,
                  confirmed_appends=None, parent_prompt_version=None, followup_prompt_version=None,
-                 followup_prompt_items=None,
+                 followup_prompt_items=None, parent_mcp_approval_requests=None,
                  beta=False, multi_agent=False, limit=100, max_pages=41):
         self.rid = None if followup_id is _LOOKUP else followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
@@ -315,6 +315,7 @@ class _Followup:
         self.parent, self.results = deepcopy(parent), deepcopy(results)
         original = deepcopy(request)
         version = deepcopy(parent_prompt_version)
+        parent_proposals = deepcopy(parent_mcp_approval_requests)
         prefix, defaults = _prompt_prefix(original, version, self.error, tool_history)
         if version is not None:
             rows = original.get('input')
@@ -325,7 +326,8 @@ class _Followup:
             # The original reader resolves declarations from the version.
             # Only the later, unregistered comparison copy needs the prefix.
             responses.read_response_resource(self.parent, request=original, response_id=response_id,
-                                             tool_history=tool_history, prompt_version=version)
+                                             tool_history=tool_history, prompt_version=version,
+                                             mcp_approval_requests=parent_proposals)
             if responses._field(self.parent.get('prompt'), 'version') != version['version']:
                 raise self.error
             # An explicit tools list replaces the entire default, even [].
@@ -337,7 +339,8 @@ class _Followup:
             original = {**defaults, **original}
             original['input'] = prefix + (rows or [])
             del original['prompt'], self.parent['prompt']
-        self.options = dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history))
+        self.options = dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
+                            mcp_approval_requests=parent_proposals)
         self.decisions = deepcopy(mcp_decisions)
         self.proposals, self.approvals = None, {}
         self.selectors = dict(beta=beta, multi_agent=multi_agent)
@@ -494,7 +497,7 @@ class _Followup:
             # An inherited page is already in the input-list view. Never fill
             # a missing ID or restore a dropped field from the later page.
             expected = original if inherited and index < len(inherited['items']) else _input_row(original, saved)
-            if not _same(saved, expected):
+            if not _same(responses._mcp_page_item(saved, self.rid), responses._mcp_page_item(expected, self.rid)):
                 raise self.error
 
         # GET validation needs concrete program children and only those
@@ -607,12 +610,12 @@ class _Followup:
                 raise self.error
             index = len(self.ids)
             if index < len(prefix):
-                if not _same(row, prefix[index]):
+                if not _same(responses._mcp_page_item(row, self.rid), responses._mcp_page_item(prefix[index], self.rid)):
                     raise self.error
             elif index < len(prefix) + len(self.template):
                 expected = self.template[index - len(prefix)]
                 if (expected.get('id') not in (None, row['id']) or
-                        not _same(row, _input_row(expected, row))):
+                        not _same(responses._mcp_page_item(row, self.rid), _input_row(expected, row))):
                     raise self.error
             elif index - len(prefix) - len(self.template) in self.approvals:
                 expected = self.approvals[index - len(prefix) - len(self.template)]
