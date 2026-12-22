@@ -31,6 +31,10 @@ for (const [name,row] of Object.entries(rows)) {
     const lookup = {key:'lookup-'+label,capabilities};
     let stage = append ? 'protocol' : 'local', value = null;
     try {
+      if (row.raw_lookup) {
+        await api.recoverStoredResponse(client,original,{...lookup,beta});
+        assert.fail('local controls accepted');
+      }
       if (append) {
         const path = '/v1/conversations/'+owner+'/items';
         const page = await api.recoverStoredWrite(client,path,original,{...lookup,storedToolItems:saved.stored_items});

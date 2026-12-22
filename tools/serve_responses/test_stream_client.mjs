@@ -185,12 +185,16 @@ test('implicit targets distinguish previous history from returned items', () => 
     new Map([['one','1']]),append ? {items:[row]} : {conversation:'conv',input:[row]},
     {request,responseId:'r',toolHistory,conversationId:append ? 'conv' : undefined,submissionTargets});
   assert.throws(() => check(partial),ResponseStreamProtocolError);
+  delete request.input;
+  request.instructions = resource.instructions = 'go';
+  assert.throws(() => check(partial),/Unproven pending/);
   const scoped = {...partial,namespace:''};
   assert.deepEqual(check(scoped,{...targets,resolved_items:[{...actual,namespace:''}]}).items,[scoped]);
   prior.push({...partial,call_id:'old'});
   assert.deepEqual(check(partial).items,[partial]);
   assert.deepEqual(check(partial,targets,false).input,[partial]);
   for (const resolved_items of [null,[],[{...actual,call_id:'old'}],[{...actual,output:'2'}],
+    [{...actual,id:'f'}],[{...actual,id:'fc2'}],
     [{...actual,id:null}],[{...actual,extra:true}]]) {
     assert.throws(() => check(partial,{...targets,resolved_items}),ResponseStreamProtocolError);
   }
@@ -215,6 +219,10 @@ test('implicit targets only restore trusted item identities', () => {
   const inline = [refs[0],{...one,id:'f2',call_id:null}];
   assert.deepEqual(check(inline).input,inline);
   assert.equal(saved[1].call_id,'one');
+  assert.throws(() => check([refs[0],{id:'f'}],{...targets,stored_items:[saved[0],{...saved[1],id:'f'}]}),
+    ResponseStreamProtocolError);
+  const sameName = [refs[0],{id:'one'}];
+  assert.deepEqual(check(sameName,{...targets,stored_items:[saved[0],{...saved[1],id:'one'}]}).input,sameName);
   for (const [input, proof] of [[refs,{call_ids:['two','one']}], [[...refs].reverse(),targets],
     [refs,{...targets,stored_items:[saved[0],{...saved[1],output:'2'}]}],
     [refs,{...targets,resolved_items:[saved[0],{...saved[1],status:'incomplete'}]}],
@@ -6164,7 +6172,8 @@ test('original program bound across response and conversation writes', () => {
     }
     assert.throws(() => responseToolOutputs(reply, results, {...options, confirmedCallIds:['n']}),
       ResponseStreamProtocolError);
-    for (const key of ['program_dispatches', 'programDispatches', 'tool_history', 'toolHistory']) {
+    for (const key of ['program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                       'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items']) {
       assert.throws(() => verifiedResponseToolSubmission(reply, results, {...body, [key]:toolHistory}, options),
         ResponseStreamProtocolError);
     }

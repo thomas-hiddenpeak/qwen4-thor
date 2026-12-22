@@ -317,7 +317,9 @@ export type ResponseSubmissionTargets = {
   resolved_items?: readonly object[];
 };
 
-/** Validate an original tool-only submission before receipt lookup.
+/** Validate an original tool-only submission before accepting a receipt.
+ * For implicit targets on a mutable conversation, first read the original
+ * receipt or response input pages and supply their verified result items.
  * Pass the destination conversation ID for an append. For a Responses
  * follow-up, supply the new mcpDecisions separately from the parent's
  * mcpApprovalRequests. Use an empty result map for decisions alone. No I/O. */

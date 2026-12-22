@@ -73,7 +73,7 @@
 
 ## 已核验的源码与独立客户端
 
-**隐式函数目标**　[独立包 `499915bf3d43`](evidence/serve-implicit-tool-targets-20261222/README.md)按提交顺序核对唯一目标与已有条目。会话须核对实际收录结果。退回 `af225d09d68e` 要保留[新版助手与原件](SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回)。
+**隐式函数目标**　[独立包 `7b6441bfe088`](evidence/serve-implicit-tool-targets-20261222/README.md)按提交顺序核对唯一目标与已有条目。会话须核对实际收录结果。退回 `af225d09d68e` 要保留[新版助手与原件](SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回)。
 
 **工具拒绝和查回**　[Responses 独立包 `af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md)支持明确调用 ID 的原始反馈核对。退回 `b4f04eb5d4a2` 要保留新版助手。[Chat 的拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)另用完整 Python 源码。
 

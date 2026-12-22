@@ -6329,12 +6329,17 @@ class ToolOutputTests(unittest.TestCase):
 
         with self.assertRaises(ResponseStreamProtocolError):
             check(partial)  # A reply cannot disambiguate the original choice.
+        del self.request['input']
+        self.request['instructions'] = self.reply['instructions'] = 'go'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unproven pending'):
+            check(partial)
         scoped = dict(partial, namespace='')
         self.assertEqual(check(scoped, dict(targets, resolved_items=[dict(actual, namespace='')]))['items'], [scoped])
         prior.append(dict(partial, call_id='old'))
         self.assertEqual(check(partial)['items'], [partial])
         self.assertEqual(check(partial, append=False)['input'], [partial])
         for bad in (None, [], [dict(actual, call_id='old')], [dict(actual, output='2')],
+                    [dict(actual, id='f')], [dict(actual, id='fc2')],
                     [dict(actual, id=None)], [dict(actual, extra=True)]):
             with self.assertRaises(ResponseStreamProtocolError):
                 check(partial, dict(targets, resolved_items=bad))
@@ -6360,6 +6365,12 @@ class ToolOutputTests(unittest.TestCase):
         inline = [refs[0], dict(one, id='f2', call_id=None)]
         self.assertEqual(check(inline)['input'], inline)
         self.assertEqual(saved[1]['call_id'], 'one')
+        with self.assertRaises(ResponseStreamProtocolError):
+            check([refs[0], dict(id='f')], dict(targets, stored_items=[saved[0], dict(saved[1], id='f')]))
+        # A result item ID is distinct from the call ID namespace.
+        same_name = [refs[0], dict(id='one')]
+        self.assertEqual(check(same_name, dict(targets, stored_items=[saved[0], dict(saved[1], id='one')]))['input'],
+                         same_name)
         for rows, proof in ((refs, dict(call_ids=['two', 'one'])), (refs[::-1], targets),
                             (refs, dict(targets, stored_items=[saved[0], dict(saved[1], output='2')])),
                             (refs, dict(targets, resolved_items=[saved[0], dict(saved[1], status='incomplete')])),
@@ -6597,7 +6608,8 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
                     response_tool_outputs(reply, bad, **options)
             with self.assertRaises(ResponseStreamProtocolError):
                 response_tool_outputs(reply, results, confirmed_call_ids=['n'], **options)
-            for key in ('program_dispatches', 'programDispatches', 'tool_history', 'toolHistory'):
+            for key in ('program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
+                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'):
                 with self.assertRaises(ResponseStreamProtocolError):
                     verified_response_tool_submission(reply, results, dict(body, **{key:history}), **options)
             self.assertEqual((reply, options), before)

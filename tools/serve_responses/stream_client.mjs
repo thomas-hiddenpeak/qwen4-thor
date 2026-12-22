@@ -507,7 +507,7 @@ function checkNativeDefaults(resource, defaults, id) {
 }
 
 const localHistoryKeys = ['program_dispatches','programDispatches','tool_history','toolHistory',
-  'submission_targets','submissionTargets'];
+  'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
 function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
   request ??= {};
@@ -6458,16 +6458,13 @@ function submittedResultMatches(row, expected, {kind, name, namespace, parent}, 
   return isDeepStrictEqual(row, expected);
 }
 
-function checkPendingTargets(resource, request, history, outputs, inferred, confirmed, id) {
+function checkPendingTargets(prefix, request, history, outputs, inferred, confirmed, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Unproven pending function target', id); };
-  let inputs = toolInputs(request, history, id);
   if (['prompt','session','agent'].some(k => request[k] != null) ||
       (['previous_response_id','conversation'].some(k => request[k] != null) && !history?.inherited)) invalid();
-  if (typeof inputs === 'string' || (inputs === undefined && Object.hasOwn(request,'instructions'))) inputs = [];
-  if (!Array.isArray(inputs) || inputs.length + outputs.length + resource.output.length > 4096) invalid();
   // Include outstanding asynchronous calls even when this write omits them.
   const prior = [];
-  for (const item of [...inputs, ...resource.output]) {
+  for (const item of prefix) {
     if (itemReference(item) || item.type === 'compaction' ||
         (item.type === 'reasoning' && item.encrypted_content != null)) invalid();
     if (!callTypes.includes(item.type) && item.type !== 'function_call_output') continue;
@@ -6523,6 +6520,16 @@ function submissionRows(rows, targets, resource, request, history, bindings, con
   if (Object.hasOwn(targets,'resolved_items') && (!Array.isArray(observed) || observed.length !== keys.length)) invalid();
   if (mutable && !observed && submitted.some(row => row.call_id == null)) invalid();
   const checked = [], inferred = [], ids = new Set();
+  let inputs = toolInputs(request,history,id);
+  if (typeof inputs === 'string' || (inputs === undefined && Object.hasOwn(request,'instructions'))) inputs = [];
+  if (!Array.isArray(inputs) || inputs.length + resource.output.length + rows.length > 4096) invalid();
+  const prefix = [...inputs,...resource.output];
+  // Item IDs must be unique across the entire known prefix, independently of call IDs.
+  for (const item of prefix) {
+    if (item?.id == null) continue;
+    if (!applicationId(item.id) || ids.has(item.id)) invalid();
+    ids.add(item.id);
+  }
   for (const [index,source] of submitted.entries()) {
     const key = keys[index];
     let saved, row = source;
@@ -6568,7 +6575,7 @@ function submissionRows(rows, targets, resource, request, history, bindings, con
         if (kind === 'function_call') previous.set(key,parent == null ? null : {type:'program',caller_id:parent});
       }
     }
-    checkPendingTargets(resource,request,history,checked,inferred,previous,id);
+    checkPendingTargets(prefix,request,history,checked,inferred,previous,id);
   }
   let index = 0;
   return rows.map(row => row.type === 'mcp_approval_response' ? row : checked[index++]);

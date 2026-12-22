@@ -46,6 +46,9 @@ async def run(sync):
                 lookup = dict(key="lookup-" + label, capabilities=samples["capabilities"])
                 stage, value = "protocol" if append else "local", None
                 try:
+                    if case.get("raw_lookup"):
+                        await read(client.recover_stored_response, original, beta=beta, **lookup)
+                        raise AssertionError("local controls accepted")
                     if append:
                         path = "/v1/conversations/" + case["owner"] + "/items"
                         page = await read(client.recover_stored_write, path, original, **lookup,

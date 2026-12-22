@@ -2,7 +2,7 @@
 
 [A07、A08、A12、Q01 · #1322](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1322)
 按 L1 核对独立客户端。使用方式见[省略调用 ID 时如何查回](../../SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回)。
-[八文件独立包](readback.json) `499915bf3d438c8c5107561efb1b24f8326de22515eba9b5a66bbf8da0d4e73c`，
+[八文件独立包](readback.json) `7b6441bfe08887ce9008d4489b629997f77f4d802d5c13768a197b95daba6e05`，
 回退 [#1321](../serve-original-tool-feedback-20261222/README.md)
 `af225d09d68e0a76ca7fd5967da0f76b20fc70bf5dd48001acb184f56ac8fb7e`。
 三处变化是 Python 和 Node 的 Responses 读取器及 TypeScript 声明。
@@ -26,22 +26,31 @@ rev794 主备未换包。模型启动 0 次。
 ## 结果
 
 [Python](client.py) 2.8.1、2.33.0、3.42.1、3.55.1 各用同步和异步模式，
-[Node](client.mjs) 6.34.0 和 7.47.0 各一种模式。旧包两端各拒绝 11 个合法样本。
-新包[记录](observed.json.gz)共 380 项，80 次 GET，180 次带原键和 `q4t_replay_only` 的 POST。
+[Node](client.mjs) 6.34.0 和 7.47.0 各一种模式。旧包两端各拒绝 12 个合法样本。
+新包[记录](observed.json.gz)共 470 项，80 次 GET，210 次带原键和 `q4t_replay_only` 的 POST。
 传输限内存，不代表新服务实机写入。
 
 | 结果 | 次数 | 核对内容 |
 |---|---:|---|
 | 结构化答案 | 120 | GET 或原键取回 `publication_revision=794` |
-| 追加回执 | 50 | 调用目标、原始结果和提交顺序 |
-| 本地中止 | 120 | 目标、执行值或继承历史不符，未发请求 |
-| 绑定冲突 | 40 | 已查回但目标不同，或在当时有多个候选 |
+| 追加回执 | 60 | 调用目标、原始结果和提交顺序 |
+| 本地中止 | 180 | 目标、执行值或继承历史不符，或误传本地字段，未发请求 |
+| 绑定冲突 | 60 | 目标不同、条目 ID 已占用或在当时有多个候选 |
 | 回包异常 | 50 | 父对象错误或已存条目被换绑 |
 
 首次对照停在旧文档样本缺少 `reasoning.context`。沿用[完整回显](../serve-original-tool-feedback-20261222/feedback.py)
 后核对。中途包 `0836952fc908` 在两端把续答页当会话页校验，
 误拒带媒体的函数结果与自定义结果。新增同一路径的反例后按目标分别核对，重验本组并保留旧包。
 两版 Node 均以 TypeScript 5.9.3 验证[返回类型及四个反例](types.mts)。
+
+## 独立评审修订
+
+[初审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1327#pullrequestreview-6458787596)
+的 `499915bf3d43` 未交付。原请求只有指令时，Python 曾误删继承输入，接受有歧义的结果。
+两端都可能复用历史条目 ID，或把展开到顶层的本地字段带入查回。单元复现后分别修订。
+保留首次 380 项，新增两种继承状态的 20 项、一组历史 ID 冲突的 10 项，以及
+绕开本地核对直接调用恢复入口的 60 项。后 60 项均在传输前停止。
+条目 ID 独立于调用 ID，合法同名用例保留。
 
 ## 复核
 

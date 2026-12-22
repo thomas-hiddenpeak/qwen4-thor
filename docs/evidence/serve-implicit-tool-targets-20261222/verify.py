@@ -64,6 +64,33 @@ def samples():
         wrong["expected"] = "binding"
         rows[name + "-resolved-elsewhere"] = wrong
 
+    # An instructions-only original still inherits outstanding candidates.
+    case, items = add("instructions", "append/parallel")
+    del items[-1]["call_id"]
+    source_call = case["source"]
+    del source_call["request"]["input"]
+    source_call["request"]["instructions"] = source_call["resource"]["instructions"] = "go"
+    old = dict(source_call["resource"]["output"][0], id="earlier", call_id="prior")
+    source_call["history"]["inherited"]["items"].append(old)
+    case["expected"] = "binding"
+    settled = deepcopy(case)
+    settled["source"]["history"]["inherited"]["items"].append(
+        dict(type="function_call_output", id="earlier_result", output="1", call_id="prior"))
+    rows["instructions-settled"] = dict(settled, expected="receipt")
+
+    # The resource call already owns this item ID. The page alone is well formed.
+    overlap = deepcopy(rows["docs"])
+    used = overlap["source"]["resource"]["output"][0]["id"]
+    overlap["reply"].update(first_id=used, last_id=used)
+    overlap["reply"]["data"][0]["id"] = used
+    rows["overlap"] = dict(overlap, expected="binding")
+
+    # Exercise the recovery entry point directly, independently of local verification.
+    for field in ("call_ids", "stored_items", "resolved_items"):
+        case, _ = add("local-" + field, "release/key")
+        case["body"][field] = ["private-fixture"]
+        case.update(raw_lookup=True, expected="local")
+
     case, items = add("selector", "append/video")
     for item, returned, fn in zip(items, case["reply"]["data"],
                                   reversed(case["source"]["resource"]["output"]), strict=True):
@@ -140,8 +167,8 @@ def main():
                             if stage == "receipt" else None)
                 assert json.dumps(value, sort_keys=True) == json.dumps(expected, sort_keys=True)
     print("Prior refused", len(valid), "per reader. New", sum(counts.values()), dict(counts), dict(reads))
-    assert counts == dict(answer=120, local=120, receipt=50, binding=40, protocol=50)
-    assert reads == dict(GET=80, POST=180)
+    assert counts == dict(answer=120, local=180, receipt=60, binding=60, protocol=50)
+    assert reads == dict(GET=80, POST=210)
     if collect_now:
         DATA.write_bytes(gzip.compress(json.dumps(records, sort_keys=True, separators=(",", ":")).encode(), mtime=0))
 

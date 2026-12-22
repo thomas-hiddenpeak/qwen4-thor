@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Responses 隐式函数目标](evidence/serve-implicit-tool-targets-20261222/README.md)用独立包 `499915bf3d43`，核对原调用、已有条目和实际绑定。回退 `af225d09d68e` 须保留新版助手。接续[核对实际输入页](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1326)。
+* [Responses 隐式函数目标](evidence/serve-implicit-tool-targets-20261222/README.md)用独立包 `7b6441bfe088`，保留指令请求的继承前序，核对已有条目和实际绑定。回退 `af225d09d68e` 须保留新版助手。接续[核对实际输入页](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1326)。
 * [Chat 工具拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)随 Python 源码提供。拒绝写稳后可重建整批反馈，已启动的调用仍须对账。
 * [Chat 工具选择](evidence/serve-chat-tool-controls-20261222/README.md)用独立包 `b4f04eb5d4a2`。查回前核对本轮声明与选择，回退 `b64ef9ff578e` 时[由应用复核](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
 * [监督器回收测试](evidence/serve-orphan-outcome-20261222/README.md)能区分四类失败。首次远端失败原因仍待复现，继续跟踪 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。

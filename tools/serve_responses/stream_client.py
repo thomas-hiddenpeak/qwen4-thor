@@ -949,7 +949,7 @@ def _check_native_defaults(resource, defaults, rid):
 
 
 _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory',
-                       'submission_targets', 'submissionTargets'}
+                       'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
 
 
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False,
@@ -7623,24 +7623,17 @@ def _submitted_result_matches(row, expected, binding, *, append):
     return _write_value_matches(row, expected)
 
 
-def _check_pending_targets(resource, request, history, outputs, inferred, confirmed, rid):
+def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed, rid):
     """Check the original selectors before accepting a locally recorded target."""
-    posted = _posted(request, rid)
-    inputs = _tool_inputs(posted, history, rid)
     invalid = ResponseStreamProtocolError('Unproven pending function target', rid)
     if (any(posted.get(k) is not None for k in ('prompt', 'session', 'agent')) or
             any(posted.get(k) is not None for k in ('conversation', 'previous_response_id'))
             and (not history or 'inherited' not in history)):
         raise invalid
-    if isinstance(inputs, str) or 'input' not in posted and 'instructions' in posted:
-        inputs = []
-    if (not isinstance(inputs, (list, tuple)) or
-            len(inputs) + len(outputs) + len(_field(resource, 'output')) > 4096):
-        raise invalid
     # Include all possible rivals. An unanswered async call is pending even
     # if this particular submission intentionally supplies no result for it.
     prior = []
-    for item in (*inputs, *_field(resource, 'output')):
+    for item in prefix:
         kind = _field(item, 'type')
         if (_item_reference(item) or kind == 'compaction' or
                 kind == 'reasoning' and _field(item, 'encrypted_content') is not None):
@@ -7722,6 +7715,23 @@ def _submission_rows(rows, targets, resource, request, history, bindings, confir
     if mutable and observed is None and any(row.get('call_id') is None for row in submitted):
         raise invalid
     checked, inferred, ids = [], set(), set()
+    posted = _posted(request, rid)
+    inputs = _tool_inputs(posted, history, rid)
+    # Instructions alone do not erase inherited items.
+    if isinstance(inputs, str) or (inputs is None and 'input' not in posted and 'instructions' in posted):
+        inputs = []
+    output = _field(resource, 'output')
+    if not isinstance(inputs, (list, tuple)) or len(inputs) + len(output) + len(rows) > 4096:
+        raise invalid
+    prefix = [*inputs, *output]
+    # Both input pages and conversation appends require distinct item IDs.
+    # These IDs occupy a separate namespace from the tool call IDs.
+    for item in prefix:
+        item_id = _field(item, 'id')
+        if item_id is not None:
+            if not _application_id(item_id) or item_id in ids:
+                raise invalid
+            ids.add(item_id)
     for index, (source, key) in enumerate(zip(submitted, keys)):
         # Only a trusted existing identity can bypass pending-call inference.
         saved, row = None, source
@@ -7766,7 +7776,7 @@ def _submission_rows(rows, targets, resource, request, history, bindings, confir
                 identity, _ = bindings[key]
                 if identity[0] == 'function_call':
                     previous[key] = dict(type='program', caller_id=identity[-1]) if identity[-1] else None
-        _check_pending_targets(resource, request, history, checked, inferred, previous, rid)
+        _check_pending_targets(prefix, posted, history, checked, inferred, previous, rid)
     replacements = iter(checked)
     return [row if row.get('type') == 'mcp_approval_response' else next(replacements) for row in rows]
 

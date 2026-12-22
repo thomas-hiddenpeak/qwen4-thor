@@ -466,7 +466,7 @@ const answer = await recoverStoredResponse(client, checked, {
 ### 省略调用 ID 时如何查回
 
 新请求建议明确写出 `call_id`。追回已发送的原件时，若函数结果省略它或写了 `null`，
-用[独立包 `499915bf3d43`](evidence/serve-implicit-tool-targets-20261222/README.md)和应用独立保存的记录。
+用[独立包 `7b6441bfe088`](evidence/serve-implicit-tool-targets-20261222/README.md)和应用独立保存的记录。
 为上面的核对助手传入 Python 的 `submission_targets` 或 Node 的 `submissionTargets`。
 下列字段两端同名，仅供本地核对，不能放进请求体。
 
@@ -502,7 +502,8 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 
 挂起集合包含尚未回填的异步调用。逐条按直接调用或所属程序、可选名称与命名空间筛选。
 只有当时恰好剩一个候选且与原记录一致才接受。多个同名候选不能靠结果值、后续条目或返回顺序消歧。
-第一轮有父对象时须提供对应的完整 `inherited`。遇到未解析的历史、密封内容或缺少可核对的目标时保留原件。
+第一轮有父对象时须提供对应的完整 `inherited`，即使该轮只写了指令。
+结果条目 ID 不能与前序或父输出重复。调用 ID 与条目 ID 分开核对。遇到未解析的历史、密封内容或缺少可核对的目标时保留原件。
 助手不验证历史来源、执行权限或业务成功，不重写正文或重新派发。
 
 ### 核对附加的审批决定
