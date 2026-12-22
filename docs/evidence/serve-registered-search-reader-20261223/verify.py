@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-call-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '93a82056ad3c21888946ad42c00022ef072de984a5e28a570b47d32c20d4c966'
+    assert proof['final_archive_sha256'] == '6fb2259dab750a720a88c0a5ae6fd59599d301c337c7694220a4b84e3f665a89'
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]

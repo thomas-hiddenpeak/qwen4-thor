@@ -662,8 +662,8 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
 
 ### 核对注册提示中的搜索历史
 
-[十文件包 `cd944ee4a5d9`](evidence/serve-prompt-search-package-20261223/README.md)核实两轮工具回填。
-单轮可用[八文件包 `93a82056ad3c`](evidence/serve-registered-search-reader-20261223/README.md)。
+[十文件包 `59d54384b840`](evidence/serve-prompt-search-package-20261223/README.md)核实两轮工具回填。
+单轮可用[八文件包 `6fb2259dab75`](evidence/serve-registered-search-reader-20261223/README.md)。
 沿用[两轮的版本原件](#核实两轮注册提示)，保留搜索参数、声明及父轮输入页中的条目顺序。
 模板顶层的 `tools` 可含一项 `tool_search`，注册版的 `input` 可含已配对的
 `tool_search_call` 和 `tool_search_output`。无需重新搜索。

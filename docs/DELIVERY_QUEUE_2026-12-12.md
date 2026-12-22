@@ -97,7 +97,7 @@
 
 **核实同一项目的输入**　[续答读取](evidence/serve-followup-project-20261222/README.md)的首个请求与后续各页保留原项目默认头。共享传输变化或断线时不交付，恢复后沿用原键或已知 ID 从头核对。
 
-**应用侧核对工具续答**　[十文件包 `cd944ee4a5d9`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对搜索历史](evidence/serve-prompt-search-20261223/README.md)、[原结果与新调用](evidence/serve-prompt-declarations-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `93a82056ad3c`](evidence/serve-registered-search-reader-20261223/README.md)可核对单轮。回退 `602b8c89c7de` 与 `a18ea7c067f1` 时，含模板搜索的任务保留新版。无仓库应用先在可信检出验包再取文件。
+**应用侧核对工具续答**　[十文件包 `59d54384b840`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对搜索历史](evidence/serve-prompt-search-20261223/README.md)、[原结果与新调用](evidence/serve-prompt-declarations-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `6fb2259dab75`](evidence/serve-registered-search-reader-20261223/README.md)可核对单轮。回退 `602b8c89c7de` 与 `a18ea7c067f1` 时，含模板搜索的任务保留新版。无仓库应用先在可信检出验包再取文件。
 
 **续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。八文件包 `4397d63ba34b` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
 
