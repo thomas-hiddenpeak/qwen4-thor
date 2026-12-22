@@ -416,7 +416,7 @@ function checkOperation(resource, expected, id, stored = false) {
 function requestContext(request, id, cursor, history, proposals, stored = false) {
   request ??= {};
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, stored),
-    operation: operationSettings(request, id),
+    operation: operationSettings(request, id, stored),
     ...inferenceSettings(request, id) };
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
@@ -6117,8 +6117,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
-  const backgroundLookup = retrieveStored != null && request?.stream === true && request.background === true;
-  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, backgroundLookup);
+  // With the original input or prompt, a callback also binds the default
+  // settings of a foreground operation. Preserve partial options otherwise.
+  const complete = retrieveStored != null && request?.stream === true &&
+    (request.background === true || Object.hasOwn(request, 'input') || request.prompt != null);
+  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, complete);
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
   const identity = cursor?._progressIdentity ?? {};
@@ -6130,7 +6133,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const suffix = sawOutput || progress === 'resumed';
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   let lookup;
-  if (backgroundLookup) {
+  if (complete) {
     // Snapshot only the binding fields before advancing a mutable SDK iterator.
     const { background, store, metadata } = request;
     lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };

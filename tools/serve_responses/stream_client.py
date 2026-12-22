@@ -832,7 +832,7 @@ def _check_operation(resource, expected, rid, *, stored=False):
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False):
     """Pin immutable identifiers before iterating or looking up the resource."""
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, stored)}
-    expected['operation'] = _operation_settings(request, response_id)
+    expected['operation'] = _operation_settings(request, response_id, stored=stored)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None
@@ -7294,7 +7294,11 @@ class _Terminal:
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
         self.lookup = None
-        if can_retrieve and request.get('stream') is True and request.get('background') is True:
+        # A caller supplying the original input or prompt with a recovery
+        # callback can also bind default settings on a foreground operation.
+        complete = can_retrieve and request.get('stream') is True and (
+            request.get('background') is True or 'input' in request or request.get('prompt') is not None)
+        if complete:
             # Snapshot only the binding fields before advancing a mutable SDK iterator.
             self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
             tags = request.get('metadata')

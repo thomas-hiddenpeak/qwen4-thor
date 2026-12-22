@@ -2275,7 +2275,7 @@ class PromptBindingTests(unittest.TestCase):
     def test_resume_and_lookup_preserve_the_default_version(self):
         frames = self.frames()
         final = frames[-1]['response']
-        request = dict(prompt=dict(id=final['prompt']['id']), stream=True)
+        request = dict(prompt=dict(id=final['prompt']['id']), stream=True, background=True)
         other = dict(final, prompt=dict(final['prompt'], version='2'))
         cursor = ResponseStreamCursor()
         self.assertIsNone(cursor.prompt_version)
@@ -2589,7 +2589,7 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_pending_call_keeps_prompt_and_closes_verified_terminal(self):
         frames = PromptBindingTests.frames()
         final = frames[-1]['response']
-        request = dict(prompt=dict(id=final['prompt']['id']), stream=True)
+        request = dict(prompt=dict(id=final['prompt']['id']), stream=True, background=True)
         cursor = ResponseStreamCursor()
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
             read_response_terminal(frames[:-1], cursor=cursor, request=request)
@@ -2908,6 +2908,51 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal([delta], cursor=cursor, request=self.request, retrieve_stored=lookup)
         self.assertEqual(cursor.sequence_number, 3)
+
+    def test_foreground_lookup_checks_defaults_without_expanding_partial_options(self):
+        saved = dict(self.response, background=False, store=True, metadata={}, tool_choice='auto',
+                     parallel_tool_calls=True, max_tool_calls=None, tools=[])
+        partial = dict(stream=True)
+        for prompt in (False, True):
+            selector = dict(prompt=dict(id='pmpt_a')) if prompt else dict(input='Q')
+            base = dict(saved, prompt=dict(id='pmpt_a', version='1'), tool_choice='none',
+                        parallel_tool_calls=False, max_tool_calls=2) if prompt else saved
+            for patch in ({}, dict(metadata={'actor':'other'}), dict(store=False), dict(background=True),
+                          *(() if prompt else (dict(tool_choice='none'), dict(parallel_tool_calls=False),
+                                                dict(max_tool_calls=1), dict(tools=[dict(type='function', name='f')])))):
+                body = dict(stream=True, **selector)
+                observed = []
+                def events():
+                    body.update(patch)
+                    yield self.events[0]
+                def lookup(rid):
+                    observed.append(rid)
+                    return dict(base, **patch)
+                with self.subTest(prompt=prompt, patch=patch):
+                    if patch:
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            read_response_terminal(events(), request=body, retrieve_stored=lookup)
+                    else:
+                        self.assertEqual(read_response_terminal(events(), request=body, retrieve_stored=lookup), base)
+                    self.assertEqual(observed, ['resp_a'])
+        nulls = dict(input='Q', stream=True, store=None, background=None, metadata=None,
+                     parallel_tool_calls=None, max_tool_calls=None)
+        self.assertIs(read_response_terminal(self.events[:1], request=nulls, retrieve_stored=lambda _:saved), saved)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:1], request=nulls,
+                                   retrieve_stored=lambda _:dict(saved, parallel_tool_calls=False))
+        projected = dict(saved, background=True, metadata={'actor':'a'}, tool_choice='none')
+        self.assertIs(read_response_terminal(self.events[:1], request=partial,
+                                             retrieve_stored=lambda _:projected), projected)
+
+    def test_foreground_prompt_rejects_queued_snapshot_before_lookup(self):
+        first = PromptBindingTests.frames()[0]
+        request = dict(prompt=dict(id=first['response']['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
+            read_response_terminal([first], cursor=cursor, request=request,
+                                   retrieve_stored=lambda _:self.fail('unexpected lookup'))
+        self.assertIsNone(cursor.sequence_number)
 
     async def test_background_lookup_freezes_settings_before_iterating(self):
         settings = dict(background=True, store=False, metadata={'client': 'a'}, temperature=0,

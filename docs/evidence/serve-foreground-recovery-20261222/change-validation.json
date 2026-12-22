@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Bind foreground lookup callbacks to the original operation, including applicable defaults, before iteration. In-process transports only, no device or storage change.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/APPLICATION_SERVICE.md": "d5a7b4165a7a49730c40a20f56fc1686b5f9e75066824f5bf33509f3db5505f8",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "47f006b06ed92e2ccb64200e12078ad99f1a3868fe1a696c027fc4ace17d2518",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "7ca35b5485caaab8ed6bc337fc1cc2228176427ab39736950ad66a950bbafb4d",
+    "docs/STATUS.md": "5a25a5ee533ee2d67ee0a85e3acdd68cc6a524219ddab636761f028ef3c1b091",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "docs/evidence/serve-raw-probabilities-20261222/cases.py": "dff702ca36c6e996733bef9665bf7892fc2dc8724c25e902053edd9dbb69c0bc",
+    "docs/evidence/serve-raw-probabilities-20261222/readback.json": "278405a05017e62d96133b1bf1bbe96dd2df75f8d01c366267d2de9ecf776027",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities-get.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities-replay.wire": "291846098ed92315f7643d6409ae2508deea47e2fa82934ea17e781019cd1598",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities.request.json": "17803c022233cb91f139e8c2919540f81080fd10106aafe3db3718ead60766e0",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
+    "docs/log/2026-12-22.md": "cf13fa44f5ce3e8b3f95b18baf9bea5f32a483d777d8d47dd6e7b46d8565dfdc",
+    "docs/serve-master-goals-v2.json": "ad1647081908212a00e0a065bcab8c3e6f2c6c06e8d34c78a0e8ba6c82445660",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "e4bcb755c87ddea613d7329fa79da4b9bf053dedb825f842b98d7648057d4968",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/README.md": "3c01822132480b91cd8725d88e175b6603c326935cf2956d84d796fdd4f2ab47",
+    "tools/serve_responses/stream_client.d.mts": "0c0f683461ee78bf06d5df971a6960929890ac8ae4db60d892683d43976e56ae",
+    "tools/serve_responses/stream_client.mjs": "76e85bad3807d69282e63249a4d562ce9dbfb93cb131d78e73506e23f3a3d75e",
+    "tools/serve_responses/stream_client.py": "e4b8a09a0b69c25806cf43bf94eaff17fb792598e3f278a06800cd67a26eca75",
+    "tools/serve_responses/test_stream_client.mjs": "14f3b4d83cffe353dc761fb804c8a826b5f81e0c55e83d20f9b546d69733489f",
+    "tools/serve_responses/test_stream_client.py": "83ce3f224c22242644abaf2adad1adeeddb25ea5bf5ec6d44b5f9c841779373c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-foreground-recovery-20261222/README.md": "ec292dcb713305a844d76de1e48ad2613134ec21388903483448de3f1bd0babe",
+    "docs/evidence/serve-foreground-recovery-20261222/cases.py": "44e7951b497ba4f1a7e59b771a08609b79900dfd4703caca889119d8c73046c8",
+    "docs/evidence/serve-foreground-recovery-20261222/collect.py": "12c5b6aed443bade0be8cc4ff266586c9e1c4dea26f06915178369d08c5a62f3",
+    "docs/evidence/serve-foreground-recovery-20261222/new.json.gz": "3f08df67eb40b8bdb23e62ad8ab5609652a1a31e06482f075bd82dea442fa041",
+    "docs/evidence/serve-foreground-recovery-20261222/old.json.gz": "999fc6a3501f31948b3697ee12540992cc96e090f5e3fd3ff2817494dce33946",
+    "docs/evidence/serve-foreground-recovery-20261222/read.mjs": "4aed613714a7f6e27173be32914571355561924a8ea266fa5c98c021c75edef0",
+    "docs/evidence/serve-foreground-recovery-20261222/read.py": "18572cc167fef8ec49c8deed1031ea20b103b3fb6e43d89a1271d69a11dc9f86",
+    "docs/evidence/serve-foreground-recovery-20261222/readback.json": "7ebace6ad42b81ad20ba1528616e1265520928a8e6588e56b50d1bc120ca1703",
+    "docs/evidence/serve-foreground-recovery-20261222/verify.py": "66b287d3b4d483028dfaaec10e2647b10b366934ccc22bb177dbbda0e2dbd7af"
+  },
+  "verify": "docs/evidence/serve-foreground-recovery-20261222/verify.py"
+}
