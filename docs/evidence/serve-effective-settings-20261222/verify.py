@@ -1,0 +1,79 @@
+"""Verify the staged eight-file archive and both sets of per-route SDK outcomes."""
+from collections import Counter
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import runpy
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PREV = HERE.parent/'serve-instructions-tools-20261222'
+
+def read(p):
+    return json.loads(gzip.decompress(p.read_bytes()) if p.suffix == '.gz' else p.read_bytes())
+
+
+def packages():
+    previous, current = [read(d/'readback.json') for d in (PREV,HERE)]
+    assert current['previous_archive_sha256'] == previous['final_archive_sha256'] != current['final_archive_sha256']
+    assert previous['files'].keys() == current['files'].keys() and len(current['files']) == 8
+    assert sorted(k for k,v in current['files'].items() if previous['files'][k] != v) == sorted(
+        current['changed']) == ['tools/serve_responses/stream_client.mjs','tools/serve_responses/stream_client.py']
+    for p,h in current['files'].items():
+        assert sha256((ROOT/p).read_bytes()).hexdigest() == h, p
+
+
+def expected(key, old):
+    source,rule,mode,route = key.split('/')
+    valid = old or rule in ('original','nullable','preference','override')
+    if valid:
+        message = 'returned'
+    elif rule.startswith('missing-'):
+        message = 'Missing native Response setting: ' + rule.removeprefix('missing-')
+    else:
+        message = 'Response differs from native default: ' + rule
+    calls = [] if route=='local' else ['POST' if mode.startswith('keyed') else 'GET']
+    terminal = valid and mode in ('live','suffix')
+    seq = None
+    if mode in ('live','suffix','lookup'):
+        seq = (17 if source=='answer' else 29) if terminal else 1
+    return [calls,message,terminal,seq]
+
+
+def compare():
+    plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
+    assert len(plan)==510 and sum(v['beta'] for v in plan.values())==204
+    assert sha256(json.dumps(plan).encode()).hexdigest()==(
+        'aeaa3ada426657c45c79fb98322a80dec3f5bc743e715ad018229a4b42e2fa4b')
+    versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
+    old,new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
+    assert old.keys()==new.keys()==set(versions)
+    totals,requests,positions = Counter(),Counter(),Counter()
+    for tag,result in new.items():
+        assert all(d[tag].pop('tag')==tag for d in (old,new))
+        access = {'node'} if tag.startswith('node-') else {'sync','asynchronous'}
+        assert result.keys()==old[tag].keys()==access
+        for name,rows in result.items():
+            earlier = old[tag][name]
+            assert rows.keys()==earlier.keys()==plan.keys()
+            for key,row in rows.items():
+                assert json.dumps(row)==json.dumps(expected(key,False)), (tag,key,row)
+                assert json.dumps(earlier[key])==json.dumps(expected(key,True)), (tag,key,earlier[key])
+                case = plan[key]
+                assert (row[1]=='returned')==case['valid']
+                totals[case['source'],case['valid']] += 1
+                requests.update(row[0])
+                if case['mode']=='suffix':
+                    positions[row[3]] += 1
+    assert totals=={('answer',True):600,('tool',True):600,('answer',False):1800,('tool',False):2100}
+    assert requests=={'GET':2720,'POST':1360}
+    assert positions=={1:520,17:80,29:80}
+    print('checked',sum(totals.values()),totals,requests,positions)
+
+
+if __name__=='__main__':
+    if not __debug__:
+        raise SystemExit('Enable Python assertions')
+    packages()
+    compare()

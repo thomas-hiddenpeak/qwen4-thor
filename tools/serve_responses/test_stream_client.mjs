@@ -7997,6 +7997,43 @@ test('check explicit generation settings on direct tools', () => {
   }
 });
 
+test('native prompt overrides and effective generation defaults', () => {
+  const saved = promptFrames().at(-1).response;
+  const body = {model:saved.model, prompt:saved.prompt, background:true};
+  const changed = {...saved, top_p:0.5, truncation:'auto', text:{format:{type:'text'},verbosity:'low'},
+    reasoning:{...saved.reasoning, mode:'pro', context:'current_turn'}};
+  for (const service_tier of [null,'auto','default','scale','fast','priority','ultrafast','flex']) {
+    assert.deepEqual(responseClientCalls(changed, {request:{...body,service_tier}}), changed.output);
+  }
+  for (const override of [{temperature:null}, {top_p:null}, {truncation:null}, {text:{}},
+      {text:{verbosity:null}}, {reasoning:null}, {reasoning:{effort:'none'}}]) {
+    assert.throws(() => responseClientCalls(changed, {request:{...body,...override}}), /native default/);
+  }
+  const request = {...body, top_p:.5, truncation:'auto',
+    reasoning:{effort:'none',mode:'pro',context:'current_turn'}, text:{verbosity:'low'}};
+  assert.deepEqual(responseClientCalls(changed,{request}), changed.output);
+  for (const key of ['service_tier','text','reasoning']) {
+    const partial = {...saved};
+    delete partial[key];
+    assert.throws(() => responseClientCalls(partial, {
+      request:{...body,text:{},reasoning:{effort:'none'}}}), ResponseStreamProtocolError);
+  }
+});
+
+test('generation default errors precede progress and lookup', async () => {
+  const frames = promptFrames(), first = frames[0].response;
+  const request = {model:first.model, prompt:first.prompt, background:true, stream:true, top_p:null};
+  frames[1].response.top_p = true;
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames,{cursor,request}), /top_p/);
+  assert.equal(cursor.sequence_number,0);
+  const sdk = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
+  for (const patch of [{service_tier:'other'},{text:null},{text:{format:null}},{reasoning:{mode:null}}]) {
+    await assert.rejects(retrieveStoredResponse(sdk,{...request,...patch},{responseId:first.id}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('check sampling before acknowledging a snapshot', async () => {
   const frames = promptFrames();
   const cursor = new ResponseStreamCursor();

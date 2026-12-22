@@ -2036,6 +2036,47 @@ class PromptBindingTests(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls({**resource, key: value}, request={**request, key: value})
 
+    def test_native_prompt_overrides_and_effective_generation_defaults(self):
+        saved = self.frames()[-1]['response']
+        body = dict(model=saved['model'], prompt=saved['prompt'], background=True)
+        changed = dict(saved, top_p=0.5, truncation='auto',
+                       text=dict(format=dict(type='text'), verbosity='low'),
+                       reasoning=dict(saved['reasoning'], mode='pro', context='current_turn'))
+        for tier in (None, 'auto', 'default', 'scale', 'fast', 'priority', 'ultrafast', 'flex'):
+            request = dict(body, service_tier=tier)
+            self.assertEqual(response_client_calls(changed, request=request), changed['output'])
+        for override in (dict(temperature=None), dict(top_p=None), dict(truncation=None),
+                         dict(text={}), dict(text=dict(verbosity=None)), dict(reasoning=None),
+                         dict(reasoning=dict(effort='none'))):
+            with self.subTest(override=override), self.assertRaisesRegex(ResponseStreamProtocolError, 'native default'):
+                response_client_calls(changed, request=dict(body, **override))
+        # A whole caller-supplied object replaces the prompt's nested options.
+        request = dict(body, top_p=.5, truncation='auto', reasoning=dict(effort='none', mode='pro',
+                       context='current_turn'), text=dict(verbosity='low'))
+        self.assertEqual(response_client_calls(changed, request=request), changed['output'])
+        for key in ('service_tier', 'text', 'reasoning'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls({k:v for k,v in saved.items() if k!=key},
+                                      request=dict(body, text={}, reasoning=dict(effort='none')))
+
+    def test_generation_default_errors_precede_progress_and_lookup(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        first = frames[0]['response']
+        body = dict(model=first['model'], prompt=first['prompt'], background=True,
+                    stream=True, top_p=None)
+        frames[1]['response']['top_p'] = True
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'top_p'):
+            read_response_terminal(frames, cursor=cursor, request=body)
+        self.assertEqual(cursor.sequence_number, 0)
+        sdk = Mock()
+        for patch in (dict(service_tier='other'), dict(text=None), dict(text=dict(format=None)),
+                      dict(reasoning=dict(mode=None))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(sdk, dict(body, **patch), response_id=first['id'])
+        sdk.with_options.assert_not_called()
+
     def test_check_sampling_before_acknowledging_snapshot(self):
         frames = self.frames()
         cursor = ResponseStreamCursor()

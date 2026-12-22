@@ -332,9 +332,15 @@ function checkGenerationSettings(resource, original, responseId, snapshot = fals
 }
 
 function inferenceSettings(request, id) {
-  // Compare the effective choices in ResponsesPlan, leaving omitted settings
-  // to the resolved prompt or deployment.
+  // These explicit choices also apply to partial projections.
   const expected = {};
+  if (request.service_tier != null &&
+      !['auto', 'default', 'flex', 'scale', 'priority', 'fast', 'ultrafast'].includes(request.service_tier)) {
+    throw new ResponseStreamProtocolError('Invalid service tier preference', id);
+  }
+  if (request.text === null || request.text?.format === null) {
+    throw new ResponseStreamProtocolError('Invalid null response text settings', id);
+  }
   for (const name of generationSettings) {
     const value = request[name];
     if (value == null) continue;
@@ -435,6 +441,48 @@ function freshInput(request) {
     ['prompt', 'previous_response_id', 'conversation', 'agent', 'session'].every(k => request[k] == null);
 }
 
+function nativeDefaults(request) {
+  if (!creationSource(request)) return {};
+  // ResponsesExecution reports the local scheduler's actual tier. The
+  // maximum output budget varies with the deployment and client quota.
+  const defaults = {service_tier:'default'};
+  if (request.agent != null || request.session != null) return defaults;
+  // PromptRegistry replaces whole fields, including explicit nulls.
+  const supplied = key => request.prompt == null || request[key] !== undefined;
+  for (const [key, value] of Object.entries({temperature:1, top_p:1, instructions:null, truncation:'disabled'})) {
+    if (supplied(key) && request[key] == null) defaults[key] = value;
+  }
+  if (supplied('reasoning')) {
+    const options = {effort:'medium', context:'all_turns', mode:'standard', summary:null};
+    for (const [key, value] of Object.entries(options)) {
+      if (key === 'summary' && request.reasoning?.generate_summary != null) continue;
+      if (request.reasoning?.[key] == null) defaults['reasoning.'+key] = value;
+    }
+  }
+  if (supplied('text')) {
+    if (request.text?.verbosity == null) defaults['text.verbosity'] = 'medium';
+    if (request.text?.format == null) defaults['text.format'] = {type:'text'};
+  }
+  return defaults;
+}
+
+function checkNativeDefaults(resource, defaults, id) {
+  // A projected tool receipt can have a timestamp without generation settings.
+  if (!Object.hasOwn(resource, 'created_at') ||
+      (!Object.hasOwn(resource, 'model') && !Object.hasOwn(resource, 'max_output_tokens'))) return;
+  for (const [path, expected] of Object.entries(defaults)) {
+    const [key, field] = path.split('.');
+    const target = field ? resource[key] : resource;
+    const name = field ?? key;
+    if (!object(target) || !Object.hasOwn(target, name)) {
+      throw new ResponseStreamProtocolError('Missing native Response setting: ' + path, id);
+    }
+    if (!isDeepStrictEqual(target[name], expected)) {
+      throw new ResponseStreamProtocolError('Response differs from native default: ' + path, id);
+    }
+  }
+}
+
 function requestContext(request, id, cursor, history, proposals, stored = false) {
   request ??= {};
   // With a reference, preserve partial options unless the SDK request also supplies its model.
@@ -446,6 +494,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
   // Input-only item projections can carry unrelated server limits.
   expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
   expected.toolPolicy.localBudget = !stored;
+  if (complete) expected.nativeDefaults = nativeDefaults(request);
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);
@@ -589,6 +638,10 @@ function checkContext(resource, id, context, snapshot = false, history) {
   }
   for (const [key, value] of Object.entries(context)) {
     if (key === 'prompt') continue;
+    if (key === 'nativeDefaults') {
+      checkNativeDefaults(resource, value, id);
+      continue;
+    }
     if (key === 'toolPolicy') {
       checkToolPolicy(resource, id, value);
       continue;
@@ -6295,6 +6348,7 @@ function checkRecoveryBinding(resource, original, responseId, tools) {
   // The application may have no ID until this lookup. Check even the snapshots
   // that yield a pending ID, without relying on object member order.
   checkOperation(resource, operationSettings(original, responseId, true), responseId, true);
+  if (!tools) checkNativeDefaults(resource, nativeDefaults(original), responseId);
   checkToolSettings(resource, responseId, tools ?? toolSettings(original, responseId, true));
   checkGenerationSettings(resource, original, responseId);
 }

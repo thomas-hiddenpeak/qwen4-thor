@@ -737,9 +737,15 @@ def _check_generation_settings(resource, original, response_id, *, snapshot=Fals
 
 
 def _inference_settings(request, rid):
-    # Match ResponsesPlan's effective options. Prompts and deployments can
-    # supply omitted settings, so only compare choices the caller specified.
+    # These explicit choices also apply to partial projections.
     expected = {}
+    tier = request.get('service_tier')
+    if tier is not None and tier not in ('auto', 'default', 'flex', 'scale', 'priority', 'fast', 'ultrafast'):
+        raise ResponseStreamProtocolError('Invalid service tier preference', rid)
+    text = request.get('text')
+    if (('text' in request and text is None) or
+            (_progress_has(text, 'format') and _field(text, 'format') is None)):
+        raise ResponseStreamProtocolError('Invalid null response text settings', rid)
     for name in _GENERATION_SETTINGS:
         value = request.get(name)
         if value is None:
@@ -848,6 +854,62 @@ def _fresh_input(request):
         request.get(k) is None for k in ('prompt', 'previous_response_id', 'conversation', 'agent', 'session'))
 
 
+def _native_defaults(request):
+    """Defaults from ResponsesPlan, only for whole create bodies."""
+    if not _creation_source(request):
+        return {}
+    # ResponsesExecution reports the actual tier. Output budgets vary
+    # with deployment settings and client quotas.
+    defaults = {'service_tier': 'default'}
+    if request.get('agent') is not None or request.get('session') is not None:
+        return defaults
+
+    # PromptRegistry replaces whole options, including explicit nulls.
+    def supplied(key):
+        return request.get('prompt') is None or key in request
+
+    for key, default in (('temperature', 1), ('top_p', 1), ('instructions', None),
+                         ('truncation', 'disabled')):
+        if supplied(key) and request.get(key) is None:
+            defaults[key] = default
+    if supplied('reasoning'):
+        reasoning = request.get('reasoning')
+        for key, default in (('effort', 'medium'), ('context', 'all_turns'),
+                             ('mode', 'standard'), ('summary', None)):
+            if key == 'summary' and _field(reasoning, 'generate_summary') is not None:
+                continue
+            if _field(reasoning, key) is None:
+                defaults['reasoning.' + key] = default
+    if supplied('text'):
+        text = request.get('text')
+        if _field(text, 'verbosity') is None:
+            defaults['text.verbosity'] = 'medium'
+        if _field(text, 'format') is None:
+            defaults['text.format'] = {'type': 'text'}
+    return defaults
+
+
+def _check_native_defaults(resource, defaults, rid):
+    # A projected tool receipt can have a timestamp without generation settings.
+    if not (_progress_has(resource, 'created_at') and
+            (_progress_has(resource, 'model') or _progress_has(resource, 'max_output_tokens'))):
+        return
+    for path, expected in defaults.items():
+        parent, _, name = path.rpartition('.')
+        obj = _field(resource, parent) if parent else resource
+        extra = None if isinstance(obj, Mapping) else getattr(obj, 'model_extra', None)
+        if isinstance(extra, Mapping) and name in extra:
+            actual = extra[name]
+        elif _progress_has(obj, name):
+            actual = _field(obj, name)
+        else:
+            raise ResponseStreamProtocolError('Missing native Response setting: ' + path, rid)
+        if path == 'text.format':
+            actual = _supplied_fields(actual, rid, 'response format')
+        if actual != expected or type(actual) is bool:
+            raise ResponseStreamProtocolError('Response differs from native default: ' + path, rid)
+
+
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False):
     """Pin immutable identifiers before iterating or looking up the resource."""
     # Fresh submissions have no implicit history. With a reference, preserve
@@ -860,6 +922,8 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
     expected['operation'] = _operation_settings(request, response_id, stored=complete)
     expected.update(_inference_settings(request, response_id))
+    if complete:
+        expected['native_defaults'] = _native_defaults(request)
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None
     text = _text_signature(request.get('text'), response_id)
@@ -1039,6 +1103,9 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         expected['prompt'] = actual
     for key, requested in expected.items():
         if key == 'prompt':
+            continue
+        if key == 'native_defaults':
+            _check_native_defaults(resource, requested, response_id)
             continue
         if key == 'tool_policy':
             _check_tool_policy(resource, response_id, requested)
@@ -7587,6 +7654,7 @@ def _check_recovery_binding(resource, original, response_id, tools=None):
     _check_operation(resource, settings, response_id, stored=True)
     if tools is None:
         tools = _tool_settings(original, response_id, stored=True)
+        _check_native_defaults(resource, _native_defaults(original), response_id)
     _check_tool_settings(resource, response_id, tools)
     _check_generation_settings(resource, original, response_id)
 
