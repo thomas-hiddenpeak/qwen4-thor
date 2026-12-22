@@ -6413,6 +6413,82 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         req['input'] = [self.program,command,receipt]
         self.assertIs(read_response_resource(reply,request=req),reply)
 
+    def test_local_shell_program_receipts_use_the_input_contract(self):
+        command = dict(type='shell_call', id='sh', call_id='local', status='completed',
+                       caller=self.child['caller'], action=dict(commands=['pwd']), environment=dict(type='local'))
+        result = dict(type='shell_call_output', call_id='local', caller=command['caller'])
+        reply = dict(self.response, output=[self.result])
+        row = dict(stdout='x' * 65537, stderr='', outcome=dict(type='exit', exit_code=-1))
+
+        def read(output, **fields):
+            request = dict(self.request, input=[self.program, command, dict(result, output=output, **fields)])
+            return read_response_resource(reply, request=request)
+
+        for fields in ({}, dict(status='completed'), dict(status='incomplete')):
+            for output in ([], [row], [dict(row, outcome=dict(type='exit', exit_code=512))],
+                           [dict(row, outcome=dict(type='exit', exit_code=1.25))]):
+                self.assertIs(read(output, **fields), reply)
+            for output in (None, [dict(row, more=True)], [dict(row, created_by='x')],
+                           [dict(row, outcome=dict(type='exit', exit_code='1'))]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(output, **fields)
+
+    def test_interrupted_program_ids_remain_reserved(self):
+        owner = dict(self.program, id='other', call_id='other')
+        caller = dict(type='program', caller_id='other')
+        moved = dict(self.child, id='moved', caller=caller)
+        patch = dict(type='apply_patch_call', id='patch', call_id='c', caller=caller, status='completed',
+                     operation=dict(type='delete_file', path='a'))
+        custom = dict(type='custom_tool_call', name='read', id='custom', call_id='c', input='a', caller=caller)
+        options = dict(request=dict(self.request, previous_response_id='prior'),
+                       tool_history=dict(inherited=dict(previous_response_id='prior', items=[self.program, self.child, owner])))
+        for status in ('failed', 'incomplete', 'cancelled'):
+            def reply(*items):
+                return dict(self.response, previous_response_id='prior', status=status, output=list(items))
+            fresh = dict(moved, call_id='new')
+            good = reply(fresh)
+            self.assertIs(read_response_resource(good, **options), good)
+            for item in (moved, patch, custom):
+                for output in ([item], [dict(item, call_id='other')], [fresh, dict(item, call_id='new', id='dup')]):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(reply(*output), **options)
+                cursor = ResponseStreamCursor('r', 0)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([], cursor=cursor, retrieve_stored=lambda _: reply(item), **options)
+                self.assertFalse(cursor.terminal)
+                self.assertEqual(cursor.sequence_number, 0)
+
+    def test_new_program_only_mcp_needs_a_possible_parent(self):
+        server = dict(type='mcp', server_label='docs', allowed_callers=['programmatic'], require_approval='never')
+        request = dict(input='go', previous_response_id='prior', max_tool_calls=2, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        call = dict(type='mcp_call', id='mcp_p_'+'a'*56, status='completed', server_label='docs',
+                    name='read', arguments='{}', output='record')
+        history = dict(inherited=dict(previous_response_id='prior', items=[self.program]))
+        for status in ('completed', 'failed', 'incomplete', 'cancelled'):
+            reply = dict(self.response, previous_response_id='prior', status=status, output=[listing, call])
+            self.assertIs(read_response_resource(reply, request=request), reply)
+            self.assertIs(read_response_resource(reply, request=request, tool_history=history), reply)
+            for items in ([], [self.program, self.result]):
+                stale = dict(inherited=dict(previous_response_id='prior', items=items))
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP selector'):
+                    read_response_resource(reply, request=request, tool_history=stale)
+
+    def test_ended_program_child_does_not_replace_a_structured_answer(self):
+        request = dict(self.request, input=[self.program], text=dict(format=dict(type='json_object')))
+        reply = dict(self.response, output=[self.child, dict(self.result, status='incomplete')])
+        answer = dict(type='message', id='msg', role='assistant', status='completed',
+                      content=[dict(type='output_text', text='{}', annotations=[])])
+        complete = dict(reply, output=reply['output'] + [answer])
+        self.assertEqual(response_structured_text(complete, request=request), '{}')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing or ambiguous structured'):
+            response_structured_text(reply, request=request)
+        live = dict(reply, output=[self.child])
+        self.assertIsNone(response_structured_text(live, request=request))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with client action'):
+            response_structured_text(dict(live, output=[self.child, answer]), request=request)
+
     def test_inherited_program_authority_and_patch_snapshots(self):
         history = dict(inherited=dict(previous_response_id='prior',items=[]))
         options = dict(request=dict(self.request,previous_response_id='prior'),tool_history=history)

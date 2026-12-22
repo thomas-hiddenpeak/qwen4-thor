@@ -38847,7 +38847,7 @@
           "protocol_errors": 1620,
           "newly_rejected_conflicts": 1500,
           "adjacent_cases": 1140,
-          "unit_tests": 921,
+          "unit_tests": 929,
           "model_starts": 0,
           "installed": false,
           "whole_task_complete": false
@@ -43955,7 +43955,7 @@
       "prior_reader_delivery": "evidence/serve-cancel-tools-20261222/README.md",
       "prior_sha256": "d9892c68e1e0bccdfd7bc0e7025f8913b25aa2aa31775495302dd7e2e32aaafd",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "20b8822ba2b96bda717020a1568d8095d7689f69718531357a0962920efe7671",
+      "sha256": "e16821e16d1384f857721f6de7c52c8df356e1654b5bd491049655f96e5c0ee7",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

@@ -1896,7 +1896,7 @@ class ProjectedAnnotations extends Messages {
     if (!['completed', 'incomplete'].includes(resource.status) && !this.rows.size) return;
     let matched = 0;
     if (Array.isArray(resource.output)) {
-      const handoff = resource.status === 'completed' && resource.output.some(awaitsClient);
+      const handoff = resource.status === 'completed' && resource.output.some(item => awaitsClient(item));
       if (handoff) {
         if (this.refusals.has(null)) throw new ResponseStreamProtocolError('Unbound projected refusal', id);
         for (const {index, position, owner, speaker} of this.refusals.values()) {
@@ -4055,7 +4055,16 @@ function pendingProgramChildren(items, id) {
       if (!['completed','incomplete'].includes(status)) {
         throw new ResponseStreamProtocolError('Invalid program shell child status', id);
       }
-      shellOutput(item, id);
+      // ShellHistory checks hosted rows against the frozen command.
+      // Only the input union applies to a client's local result.
+      if (owner.item.environment?.type === 'local') {
+        const props = conversationNodes[conversationShapes[kind]].properties;
+        if (!conversationShape(item.output, props.output) ||
+            !conversationShape(item.max_output_length ?? null, props.max_output_length) ||
+            item.output.some(row => Object.hasOwn(row, 'created_by'))) {
+          throw new ResponseStreamProtocolError('Invalid local program shell result', id);
+        }
+      }
     } else if (kind === 'apply_patch_call_output') {
       if (!['completed','failed'].includes(item.status) || (item.output != null && typeof item.output !== 'string')) {
         throw new ResponseStreamProtocolError('Invalid program patch child result', id);
@@ -4374,7 +4383,7 @@ class Catalog {
       // turn an explicitly direct-only target into a program child.
       const visible = this.loadedMcp.has(label) ? policy : null;
       if (!selected || (visible && !visible.direct)) {
-        if (visible && !visible.programmatic) {
+        if ((visible && !visible.programmatic) || (this.programHistoryComplete && !parents.size)) {
           throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
         }
         // Charge at least one program even when its start is hidden.
@@ -5074,6 +5083,13 @@ class Calls {
     const directories = new Map(this.catalog.priorDirectories);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
     const callIds = new Set([...parents, ...this.catalog.endedPrograms]);
+    // Partial direct diagnostics still reserve their visible IDs.
+    const interruptedIds = new Map();
+    if (interrupted) {
+      for (const key of visibleClientIds(resource.output)) {
+        interruptedIds.set(key, (interruptedIds.get(key) ?? 0) + 1);
+      }
+    }
     const programs = new Map();
     const declared = new Set(resource.output.filter(t => t?.type === 'program').map(t => t.call_id));
     const pendingPrograms = new Set(this.catalog.pendingPrograms);
@@ -5195,6 +5211,13 @@ class Calls {
         }
         if (interrupted && callTypes.includes(item.type) && !this.permits(callItem(item, id).identity, parents)) {
           throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
+        }
+        if (interrupted && (callTypes.includes(item.type) || item.type === 'apply_patch_call')) {
+          const key = item.call_id;
+          if (callIds.has(key) || this.catalog.priorOwners.owners.has(key) || interruptedIds.get(key) !== 1) {
+            throw new ResponseStreamProtocolError('Duplicate interrupted program child', id);
+          }
+          callIds.add(key);
         }
       }
       if (interrupted && !searchTypes.includes(item?.type)) {
@@ -5730,7 +5753,13 @@ function checkSchemaValue(data, root, id, reason) {
 }
 
 // Finished hosted work continues to an answer. Only client handoffs can wait.
-function awaitsClient(item) {
+function endedPrograms(output) {
+  return new Set(output.filter(t => t?.type === 'program_output' && typeof t.call_id === 'string')
+    .map(t => t.call_id));
+}
+
+function awaitsClient(item, ended) {
+  if (ended && item?.caller?.type === 'program' && ended.has(item.caller.caller_id)) return false;
   const kind = item?.type, status = item?.status;
   if (kind === 'mcp_approval_request') return status == null;
   if (callTypes.includes(kind)) return !managedPrefix(item) && (status == null || status === 'completed');
@@ -5785,14 +5814,15 @@ function verifyAnswer(resource, id, format, calls) {
     if (!structured) return;
     throw new ResponseStreamProtocolError('Missing structured response output', id);
   }
-  const pending = output.some(awaitsClient);
+  const ended = endedPrograms(output);
+  const pending = output.some(item => awaitsClient(item, ended));
   if (!format && !pending) return;
   // Only the parent answers the request. Never parse the SDK aggregate.
   const check = new Messages(false);
   let parent, parts, blocked = false, commentaryRefused = false;
   const label = structured ? 'structured' : 'final';
   for (const item of output) {
-    if (awaitsClient(item)) {
+    if (awaitsClient(item, ended)) {
       // ContinueAsyncTools permits a separate answer after an all-async
       // dispatch. An approval, client action or synchronous call must wait.
       if (parent || !callTypes.includes(item.type) || item.async !== true) blocked = true;
@@ -5946,9 +5976,8 @@ export function responseClientCalls(resource, options) {
   readResponseResource(resource, options);
   if (resource.status !== 'completed') return [];
   if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', resource.id);
-  const ended = new Set(resource.output.filter(t => t?.type === 'program_output').map(t => t.call_id));
-  return resource.output.filter(item => callTypes.includes(item?.type) && !managedPrefix(item) &&
-    !ended.has(item.caller?.caller_id));
+  const ended = endedPrograms(resource.output);
+  return resource.output.filter(item => callTypes.includes(item?.type) && awaitsClient(item, ended));
 }
 
 function checkMcpSource(request, id) {

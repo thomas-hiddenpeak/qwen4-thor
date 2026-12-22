@@ -11,7 +11,7 @@ import unicodedata
 from datetime import date, timedelta
 import sys
 import urllib.parse
-from collections import namedtuple
+from collections import Counter, namedtuple
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
@@ -4954,10 +4954,16 @@ def _pending_program_children(items, rid):
             raise ResponseStreamProtocolError('Program child result identity changed', rid)
         value = _field(item, 'output')
         if kind == 'shell_call_output':
-            # Hosted outcomes also have a frozen command and workspace contract.
+            # _ShellHistory checks hosted rows against the frozen command.
+            # Only the input union applies to a client's local result.
             if status not in (None, 'completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid program shell child status', rid)
-            _shell_output(item, rid)
+            if _field(_field(source, 'environment'), 'type') == 'local':
+                props = _CONVERSATION_NODES[_CONVERSATION_SHAPES[kind]]['properties']
+                view = _output_view(item, rid)
+                if (not all(_conversation_shape(view.get(k), props[k]) for k in ('output', 'max_output_length'))
+                        or any('created_by' in row for row in view['output'])):
+                    raise ResponseStreamProtocolError('Invalid local program shell result', rid)
         elif kind == 'apply_patch_call_output':
             if status not in ('completed', 'failed') or (value is not None and not isinstance(value, str)):
                 raise ResponseStreamProtocolError('Invalid program patch child result', rid)
@@ -5295,7 +5301,7 @@ class _Catalog:
             # into a program child. Prior approval results returned above.
             visible = policy if label in self.loaded_mcp else None
             if not selected or (visible and not visible.direct):
-                if visible and not visible.programmatic:
+                if (visible and not visible.programmatic) or (self.program_history_complete and not parents):
                     raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
                 # An indirect new MCP call requires at least one charged
                 # program even if the invocation is hidden in earlier history.
@@ -6006,6 +6012,9 @@ class _Calls:
         parents = self.catalog.prior_programs - self.catalog.ended_programs
         programs = {}
         call_ids = parents | self.catalog.ended_programs
+        # Direct diagnostics can be partial. Their visible IDs still
+        # cannot also belong to a fully published program child.
+        interrupted_ids = Counter(_visible_client_ids(output)) if interrupted else None
         declared = {_field(t, 'call_id') for t in output
                     if _field(t, 'type') == 'program' and isinstance(_field(t, 'call_id'), str)}
 
@@ -6129,6 +6138,11 @@ class _Calls:
                         identity, _, _ = _call_item(item, response_id)
                         if not self.permits(identity, parents):
                             raise ResponseStreamProtocolError('Tool call conflicts with the request', response_id)
+                    if interrupted and kind in (*_CALL_TYPES, 'apply_patch_call'):
+                        key = _field(item, 'call_id')
+                        if key in call_ids or key in self.catalog.prior_owners[0] or interrupted_ids[key] != 1:
+                            raise ResponseStreamProtocolError('Duplicate interrupted program child', response_id)
+                        call_ids.add(key)
             if interrupted and kind not in _SEARCH_TYPES:
                 if (state == 'incomplete' and kind in _CALL_TYPES
                         and _field(item, 'status') == 'in_progress'):
@@ -6807,8 +6821,16 @@ def _check_schema_value(data, root, rid, reason):
     raise ResponseStreamProtocolError(reason, rid)
 
 
-def _awaits_client(item):
+def _ended_programs(output):
+    return {_field(t, 'call_id') for t in output if _field(t, 'type') == 'program_output'
+            and isinstance(_field(t, 'call_id'), str)}
+
+
+def _awaits_client(item, ended=()):
     """Only an outstanding client action can replace a structured answer."""
+    caller = _field(item, 'caller')
+    if ended and _field(caller, 'type') == 'program' and _field(caller, 'caller_id') in ended:
+        return False
     kind = _field(item, 'type')
     status = _field(item, 'status')
     if kind == 'mcp_approval_request':
@@ -6888,7 +6910,8 @@ def _verify_answer(resource, rid, fmt, calls):
         if not structured:
             return
         raise ResponseStreamProtocolError('Missing structured response output', rid)
-    pending = any(_awaits_client(item) for item in output)
+    ended = _ended_programs(output)
+    pending = any(_awaits_client(item, ended) for item in output)
     if fmt is None and not pending:
         return
     # Only the parent answers the request. Never parse the SDK aggregate.
@@ -6898,7 +6921,7 @@ def _verify_answer(resource, rid, fmt, calls):
     commentary_refused = False
     label = 'structured' if structured else 'final'
     for item in output:
-        if _awaits_client(item):
+        if _awaits_client(item, ended):
             # Only an all-async dispatch can precede an independent answer.
             if (parent is not None or _field(item, 'type') not in _CALL_TYPES
                     or _call_async(item, rid) is not True):
@@ -7076,10 +7099,8 @@ def response_client_calls(resource, *, request=None, response_id=None, retrieval
     output = _field(resource, 'output')
     if not isinstance(output, list):
         raise ResponseStreamProtocolError('Missing response output', _field(resource, 'id'))
-    ended = {_field(t, 'call_id') for t in output if _field(t, 'type') == 'program_output'}
-    return [item for item in output
-            if _field(item, 'type') in _CALL_TYPES and not _managed_prefix(item)
-            and _field(_field(item, 'caller'), 'caller_id') not in ended]
+    ended = _ended_programs(output)
+    return [item for item in output if _field(item, 'type') in _CALL_TYPES and _awaits_client(item, ended)]
 
 
 def _check_mcp_source(request, rid):
