@@ -171,7 +171,8 @@ export class ResponseStreamCursor {
  * submitted format. The service validates the full schema. */
 export interface ResponseReadOptions {
   /** Trusted registry version for generation settings, text, moderation, prewarm and tool history.
-   * Preserve the original moderation policy, cache options, probabilities, declarations and searches.
+   * Preserve moderation, cache key and retention, compaction, access selection, probabilities,
+   * declarations and searches. The local record cannot grant access.
    * Keep the original variable types and request. Each explicit field replaces the whole option.
    * Keep the original arguments and results, including omitted targets. Never posted. */
   promptVersion?: {

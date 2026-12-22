@@ -2435,6 +2435,94 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_selection_retained_responses(self):
+        import json
+        from pathlib import Path
+        evidence = Path(__file__).resolve().parents[2]/'docs/evidence'
+        samples = {'access-program-business-20261110': ('explicit', 'implicit', 'standard', 'fallback'),
+                   'prompt-cache-business-20261110': ('hit', 'target'),
+                   'compaction-business-20261109': ('automatic',)}
+        for kind, names in samples.items():
+            folder = evidence/('serve-'+kind)
+            for name in names:
+                with self.subTest(name=name):
+                    body = json.loads((folder/(name+'.request.json')).read_bytes())['request']
+                    wire = (folder/(name+'.wire')).read_bytes()
+                    frames = [json.loads(r[5:]) for r in wire.splitlines() if r.startswith(b'data: {')]
+                    result = frames[-1]['response'] if frames else json.loads(wire)
+                    self.assertIs(read_response_resource(result, request=body), result)
+                    fields = ('prompt_cache_key', 'prompt_cache_retention', 'prompt_cache_options',
+                              'context_management', 'access_programs')
+                    settings = {k: body.pop(k) for k in fields if k in body}
+                    version = dict(id='pmpt_selection', object='prompt.version', version='1',
+                                   definition=dict(variables={}, request=settings))
+                    body['prompt'] = dict(id=version['id'])
+                    for snapshot in [e['response'] for e in frames if 'response' in e] or [result]:
+                        snapshot['prompt'] = dict(body['prompt'], version='1')
+                    self.assertIs(read_response_resource(result, request=body, prompt_version=version), result)
+                    if frames:
+                        read_response_terminal(frames, request=body, prompt_version=version)
+                    if name == 'implicit':
+                        settings['access_programs'] = dict(cyber='standard')
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'access selection'):
+                            read_response_resource(result, request=body, prompt_version=version)
+                        override = dict(body, access_programs={})
+                        self.assertIs(read_response_resource(result, request=override, prompt_version=version), result)
+                        missing = dict(result, model_extra=dict(q4t_access_program=result['q4t_access_program']))
+                        del missing['q4t_access_program']
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'access selection'):
+                            read_response_resource(missing, request=override, prompt_version=version)
+                    if name == 'standard':
+                        # No operator policy is required for an explicit standard selection.
+                        del result['q4t_access_program']
+                        self.assertIs(read_response_resource(result, request=body, prompt_version=version), result)
+
+    def test_registered_selection_resume_and_cancel(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        for frame in frames:
+            if 'response' in frame:
+                frame['response'].update(prompt_cache_key='my-key', prompt_cache_retention='in-memory',
+                                         prompt_cache_options=dict(mode='implicit', ttl='30m'),
+                                         access_programs=dict(cyber='standard'))
+        settings = self.replay_settings(tools=reply['tools'], prompt_cache_key='my-key',
+                                        prompt_cache_retention='in_memory', access_programs=dict(cyber='standard'),
+                                        context_management=[dict(type='compaction', compact_threshold=128)])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor, prompt_version=version)
+        auth = dict(scope='test', key=b'y'*32)
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('my-key', token)
+        client = Mock()
+        for change in (dict(prompt_cache_key='new'), dict(prompt_cache_retention='24h'),
+                       dict(access_programs={}), dict(context_management=[dict(type='compaction')])):
+            edited = deepcopy(version)
+            edited['definition']['request'].update(change)
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                resume_stored_response(client, request, cursor=restored, prompt_version=edited)
+            self.assertEqual(restored.checkpoint(**auth), token)
+        for invalid in (dict(prompt_cache_key=2), dict(prompt_cache_retention='30m'), dict(access_programs=None),
+                        dict(access_programs=dict(cyber=None)), dict(context_management={}),
+                        dict(context_management=[dict(type='compaction', compact_threshold=2147483648)])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, dict(request, **invalid), response_id=reply['id'], prompt_version=version)
+        client.with_options.assert_not_called()
+
+        def cancel(*args, **kwargs):
+            settings['prompt_cache_key'] = 'other'
+            return dict(reply, prompt_cache_key='other')
+
+        get = client.with_options.return_value.responses.cancel
+        get.side_effect = cancel
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache key'):
+            cancel_background_response(client, request, response_id=reply['id'], prompt_version=version)
+        get.assert_called_once_with(reply['id'])
+
     def test_registered_moderation_prewarm_with_reasoning(self):
         frames = self.frames()
         reply = frames[-1]['response']

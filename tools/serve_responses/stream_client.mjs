@@ -232,8 +232,9 @@ function toolPolicy(original, id, cursor, history, proposals, stored, profile, c
 }
 
 function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
-                                          inheritText, projectedLimits = stored, localBudget = false}) {
+                                          inheritText, projectedLimits = stored, localBudget = false, selection}) {
   const native = Object.hasOwn(resource, 'created_at');
+  const resolved = checkSelection(resource, id, selection, native);
   // Discovery and additional_tools do not rewrite the initial definitions.
   if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
       (!Array.isArray(resource.tools) || resource.tools.length)) {
@@ -270,7 +271,8 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
         if (!['none', 'auto', 'required'].includes(value) && typeof value?.type !== 'string') {
           throw new ResponseStreamProtocolError('Invalid prompt tool choice', id);
         }
-        value = toolDigest(value, id);
+        // Bind resolved access along with tool choice without storing either in the cursor.
+        value = toolDigest(resolved ? [value,resolved] : value, id);
       } else if (key === 'parallel_tool_calls') {
         if (typeof value !== 'boolean') throw new ResponseStreamProtocolError('Invalid prompt tool parallelism', id);
       } else {
@@ -540,7 +542,75 @@ const localHistoryKeys = ['program_dispatches','programDispatches','tool_history
   'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
 const registeredKeys = [...generationSettings, 'model', 'truncation', 'reasoning',
-  'moderation', 'prompt_cache_options'];
+  'moderation', 'prompt_cache_options', 'prompt_cache_key', 'prompt_cache_retention',
+  'context_management', 'access_programs'];
+
+const accessPrograms = ['standard','daybreak_blue','daybreak_red'];
+
+function registeredSelection(request, id, complete = false) {
+  // Local constraints only. The server determines the actual access policy.
+  const invalid = new ResponseStreamProtocolError('Invalid registered cache, access or context settings', id);
+  const {prompt_cache_key:key,prompt_cache_retention:retention,access_programs:access={},
+    context_management:context} = request;
+  if ((key != null && key !== '' && (!shortText(key,2048) || [...key].length > 512)) ||
+      (retention != null && !['in-memory','in_memory','24h'].includes(retention)) ||
+      (!keys(access,[]) && !(keys(access,['cyber']) && accessPrograms.includes(access.cyber)))) throw invalid;
+  // Compaction is pinned in the cursor and has no public response field.
+  if (context != null) {
+    if (!Array.isArray(context) || context.length > 1) throw invalid;
+    for (const row of context) {
+      if (!object(row) || row.type !== 'compaction' ||
+          Object.keys(row).some(k => !['type','compact_threshold'].includes(k))) throw invalid;
+      const n = row.compact_threshold;
+      if (n != null && (!Number.isInteger(n) || n < 1 || n > 2147483647)) throw invalid;
+    }
+  }
+  const result = {};
+  if (complete || key !== undefined) result.key = key ?? null;
+  if (complete || retention !== undefined) {
+    result.retention = retention === '24h' ? '24h' : 'in_memory';
+    result.explicitRetention = retention !== undefined;
+  }
+  if (complete || request.access_programs !== undefined) result.access = access.cyber ?? null;
+  return result;
+}
+
+function checkSelection(resource, id, settings, native) {
+  if (!settings) return null;
+  if (Object.hasOwn(settings,'key') && (native || Object.hasOwn(resource,'prompt_cache_key')) &&
+      (resource.prompt_cache_key ?? null) !== settings.key) {
+    throw new ResponseStreamProtocolError('Response cache key differs from prompt', id);
+  }
+  const modern = Object.hasOwn(resource,'prompt_cache_options');
+  if (settings.retention && (Object.hasOwn(resource,'prompt_cache_retention') ||
+      (native && (modern || settings.explicitRetention)))) {
+    const value = resource.prompt_cache_retention;
+    if ((value === 'in-memory' ? 'in_memory' : value) !== settings.retention) {
+      throw new ResponseStreamProtocolError('Response cache retention differs from prompt', id);
+    }
+  }
+  const hasAccess = Object.hasOwn(resource,'access_programs'), hasReceipt = Object.hasOwn(resource,'q4t_access_program');
+  if (!Object.hasOwn(settings,'access') || !(native || hasAccess || hasReceipt)) return null;
+  const invalid = new ResponseStreamProtocolError('Response access selection differs from prompt', id);
+  const selection = resource.access_programs;
+  if (!hasAccess || (selection !== null && !(keys(selection,['cyber']) &&
+      accessPrograms.includes(selection.cyber)))) throw invalid;
+  const actual = selection?.cyber ?? null;
+  // Default standard access is returned as null. Explicit standard is echoed.
+  if (settings.access === null ? actual === 'standard' : settings.access !== actual) throw invalid;
+  const specialized = actual !== null && actual !== 'standard';
+  const receipt = resource.q4t_access_program;
+  if (hasReceipt) {
+    const treatment = specialized ? 'operator_system_instructions' : 'standard';
+    // The public request model can be an alias of the configured backend.
+    if (!keys(receipt,['authority','policy_sha256','backend_model','treatment']) ||
+        receipt.authority !== 'q4t-local' || receipt.treatment !== treatment ||
+        !shortText(receipt.backend_model,256) || /[\x00-\x20\x7f]/u.test(receipt.backend_model) ||
+        typeof receipt.policy_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(receipt.policy_sha256)) throw invalid;
+  } else if (specialized) throw invalid;
+  return actual !== null || hasReceipt ? [actual,receipt ?? null] : null;
+}
+
 
 function registeredOptions(request, version, id) {
   if (version == null) return {};
@@ -551,6 +621,7 @@ function registeredOptions(request, version, id) {
   // Registration validates the template before any explicit replacement.
   inferenceSettings(settings, id);
   reviewPolicy(settings, id);
+  registeredSelection(settings, id);
   const variables = request.prompt.variables ?? {};
   if (types !== undefined) {
     if (!object(types) || Object.keys(types).length !== Object.keys(variables).length) throw invalid;
@@ -671,6 +742,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   request = effective;
   const registered = promptVersion?.definition.variables !== undefined;
   expected.toolPolicy.review = reviewPolicy(request,id,registered);
+  if (promptVersion != null) expected.toolPolicy.selection = registeredSelection(request,id,registered);
   if (registered) expected.toolPolicy.mayPrewarm = false;
   if (registered || (promptVersion != null && request.prompt_cache_options !== undefined)) {
     expected.toolPolicy.cacheExplicit = request.prompt_cache_options !== undefined;
