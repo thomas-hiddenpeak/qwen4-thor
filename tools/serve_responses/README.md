@@ -1313,8 +1313,9 @@ The reader checks JSON values with the same rules as structured responses.
 General regex checks remain on the server. Untyped and custom results can
 use plain strings. Content arrays follow the text, image and file rules.
 The server resolves ownership and media. The helper preserves the caller
-of a still open program declared in this response. It cannot infer sealed
-declarations of an earlier program from today's tools. Without a trusted
+of a still open program. For an earlier program, supply its
+[original dispatch](../../docs/SDK_METHOD_COMPATIBILITY.md#原程序的第二次工具调用).
+The current tools cannot establish an earlier program's result type. Without a trusted
 inherited prefix, an eager declaration alone cannot establish the result
 type. A later visible activation can establish that slot. Parallel discovery
 can publish a replacement before a program from the same batch starts with
@@ -1458,7 +1459,15 @@ See the [two-turn checks](../../docs/evidence/serve-parent-history-20261222/READ
 
 Keep the original dispatch and tool ledger. A matching program ID cannot
 prove sealed permissions or authorize a result using today's declaration.
-Resolve the original contract before acting on a resumed child.
+For a resumed function or custom child, pass `program_dispatches` inside
+`tool_history` (Python) or `toolHistory` (Node). Use 1 to 64 trusted JSON
+records with `request`, `response_id` and `response` from the original
+dispatch. Each may include its own `tool_history` without nested dispatches.
+Keep these records local and identical across reads, retries and assembly.
+Use `inherited` for stored parents and conversations. With a complete
+explicit input and no server-side history, omit `inherited`. A known
+unstored parent cannot support an HTTP receipt lookup by previous ID.
+See the [recorded CSV query](../../docs/evidence/serve-program-dispatch-20261222/README.md).
 
 ## Assistants Run streams
 

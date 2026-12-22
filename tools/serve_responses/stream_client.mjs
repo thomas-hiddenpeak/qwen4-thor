@@ -506,8 +506,13 @@ function checkNativeDefaults(resource, defaults, id) {
   }
 }
 
+const localHistoryKeys = ['program_dispatches','programDispatches','tool_history','toolHistory'];
+
 function requestContext(request, id, cursor, history, proposals, stored = false, legacyQueue, promptVersion) {
   request ??= {};
+  if (localHistoryKeys.some(k => Object.hasOwn(request, k))) {
+    throw new ResponseStreamProtocolError('Local history in posted request', id);
+  }
   // With a reference, preserve partial options unless the SDK request also supplies its model.
   const fresh = freshInput(request);
   const complete = stored || fresh || legacyQueue != null || promptVersion != null ||
@@ -3835,7 +3840,7 @@ function toolInputs(request, history, id) {
   const bounded = items => Array.isArray(items) && items.length <= 4096;
   const valid = key => typeof key === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(key);
   require(object(history) && Object.keys(history).length &&
-    Object.keys(history).every(k => ['referenced_items', 'sealed_prefix', 'inherited'].includes(k)));
+    Object.keys(history).every(k => ['referenced_items', 'sealed_prefix', 'inherited', 'program_dispatches'].includes(k)));
   let inherited = [];
   if (Object.hasOwn(history, 'inherited')) {
     // A complete pre-request snapshot, even when empty, names its owner.
@@ -4090,6 +4095,94 @@ function pendingProgramChildren(items, id) {
 }
 
 // Follow the native eager, additional_tools and completed search order.
+function programDeclaration(programs, identity, id) {
+  const [kind, , , name, namespace, asynchronous, , parent] = identity;
+  const saved = programs.get(parent)?.get(slot({ name, namespace }));
+  if (!saved || saved.row.type !== (kind === 'function_call' ? 'function' : 'custom') ||
+      saved.row.async !== asynchronous) {
+    throw new ResponseStreamProtocolError('Missing original program declaration', id);
+  }
+  return saved.binding;
+}
+
+// Bind trusted local originals to the pre-request history. Only the
+// service can authenticate the sealed program.
+function programDispatches(history, catalog, input, id) {
+  const require = ok => {
+    if (!ok) throw new ResponseStreamProtocolError('Invalid or mismatched original program dispatch', id);
+  };
+  const proofs = history.program_dispatches;
+  require(catalog.programHistoryComplete && catalog.knownPrefix &&
+    Array.isArray(proofs) && proofs.length && proofs.length <= 64);
+  try { require(storedToolJson(proofs)); } catch { require(false); }
+  const origins = new Map();
+  const publishedCall = item => {
+    const { identity, data } = callItem(item, id);
+    return [identity, data];
+  };
+  // Only a request without a server-side parent can carry all of its
+  // history directly in the submitted input.
+  const prior = history.inherited?.items ?? input;
+  for (const item of prior) {
+    if (item?.type === 'program') {
+      origins.set(item.call_id, [snapshotItem(item, id)]);
+    } else if (callTypes.includes(item?.type) && item.caller?.type === 'program') {
+      const parent = item.caller.caller_id;
+      require(origins.has(parent));
+      origins.get(parent).push(publishedCall(item));
+    }
+  }
+  const bound = new Map(), seen = new Set();
+  for (const proof of proofs) {
+    require(keys(proof, ['request','response_id','response']) ||
+      keys(proof, ['request','response_id','response','tool_history']));
+    const { request, response_id:original, response:reply, tool_history:source } = proof;
+    require(applicationId(original) && original !== id && !seen.has(original) &&
+      object(request) && object(reply) && reply.object === 'response' && reply.id === original &&
+      reply.status === 'completed' && Array.isArray(reply.tools) &&
+      (!Object.hasOwn(proof, 'tool_history') || (object(source) && !Object.hasOwn(source, 'program_dispatches'))));
+    seen.add(original);
+    require(creationSource(request) && Array.isArray(request.tools));
+    // Reuse the terminal contract and its ordered discovery checks. Do
+    // not assemble old results or take a declaration from the echo.
+    const captured = new Map();
+    try {
+      readResource(reply, { request, responseId:original, toolHistory:source }, false, null, null, captured);
+    } catch (error) {
+      if (!(error instanceof ResponseStreamProtocolError)) throw error;
+      // A bad local original must never redirect recovery to that ID.
+      throw new ResponseStreamProtocolError('Invalid original program response', id);
+    }
+    require(captured.size);
+    for (const [parent, declarations] of captured) {
+      require(origins.has(parent) && !bound.has(parent) && !catalog.endedPrograms.has(parent));
+      const start = reply.output.find(t => t?.type === 'program' && t.call_id === parent);
+      const published = [snapshotItem(start, id), ...reply.output.filter(t =>
+        callTypes.includes(t?.type) && t.caller?.caller_id === parent).map(publishedCall)];
+      require(isDeepStrictEqual(origins.get(parent).slice(0, published.length), published));
+      bound.set(parent, declarations);
+    }
+  }
+
+  // Check later calls and submitted results against the sealed slot too.
+  const results = new Map();
+  for (const item of input) {
+    if (item?.caller?.type !== 'program' || !bound.has(item.caller.caller_id)) continue;
+    if (callTypes.includes(item.type)) {
+      const { identity, data } = callItem(item, id);
+      const binding = programDeclaration(bound, identity, id);
+      if (binding) {
+        const value = jsonObject(data, id, 'function arguments');
+        checkSchemaValue(value, binding.schema, id, 'Function arguments differ from declaration');
+        results.set(item.call_id, binding.output);
+      }
+    } else if (item.type === 'function_call_output') {
+      checkFunctionResult(item.output, results.get(item.call_id), id);
+    }
+  }
+  return { dispatches:bound, origins:seen };
+}
+
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
     const input = toolInputs(request, toolHistory, id);
@@ -4174,6 +4267,11 @@ class Catalog {
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
     this.clientCatalogComplete = this.closed || (visibleTools && inherited);
+    if (toolHistory && Object.hasOwn(toolHistory, 'program_dispatches')) {
+      const { dispatches, origins } = programDispatches(toolHistory, this, input, id);
+      this.dispatches = dispatches;
+      this.origins = origins;
+    }
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
@@ -4615,7 +4713,8 @@ class Catalog {
           if (!this.resultSlots.has(key)) {
             if (!this.knownPrefix) this.ambiguousOutputs.add(key);
           } else if (this.active.some(r => r.type === t.type && r.child && r.async === t.async && slot(r) === key) &&
-              !sameDeclaration(this.schemas.get(key).output ?? null, schemas.get(key).output ?? null)) {
+              (!sameDeclaration(this.schemas.get(key).output ?? null, schemas.get(key).output ?? null) ||
+               !sameDeclaration(this.schemas.get(key).schema ?? null, schemas.get(key).schema ?? null))) {
             this.ambiguousOutputs.add(key);
           }
         }
@@ -4633,11 +4732,15 @@ class Catalog {
   programOutputs() {
     // Bind program children to the declarations visible when the program began.
     const entries = new Map();
+    const counts = new Map();
+    for (const row of this.active) {
+      if (['function','custom'].includes(row.type)) counts.set(slot(row), (counts.get(slot(row)) ?? 0) + 1);
+    }
     for (const row of this.active) {
       const key = slot(row);
       if (['function','custom'].includes(row.type) && row.child && this.resultSlots.has(key) &&
-          !this.ambiguousOutputs.has(key)) {
-        entries.set(key, { row, schema: row.type === 'function' ? this.schemas.get(key).output : null });
+          counts.get(key) === 1 && !this.ambiguousOutputs.has(key)) {
+        entries.set(key, { row, binding: row.type === 'function' ? this.schemas.get(key) : null });
       }
     }
     return entries;
@@ -4647,7 +4750,16 @@ class Catalog {
     return this.active.some(row => row.direct && this.resultSlots.has(slot(row)) &&
       (row.type === 'custom' || (row.type === 'function' && this.schemas.get(slot(row)).strict)));
   }
-  arguments([kind, , , name, namespace, , owner, parent], data, id) {
+  arguments(identity, data, id) {
+    const [kind, , , name, namespace, , owner, parent] = identity;
+    if (owner === 'program' && this.priorPrograms.has(parent) && this.dispatches) {
+      const binding = programDeclaration(this.dispatches, identity, id);
+      if (binding) {
+        const value = jsonObject(data, id, 'function arguments');
+        checkSchemaValue(value, binding.schema, id, 'Function arguments differ from declaration');
+      }
+      return;
+    }
     if (kind !== 'function_call') return;
     const value = jsonObject(data, id, 'function arguments');
     // A prior program retains its own sealed declarations.
@@ -5068,6 +5180,7 @@ class Calls {
     }
   }
   verify(resource, id, stored) {
+    if (this.catalog.origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', id);
     const interrupted = resource.status !== 'completed';
     if (interrupted) {
       this.interrupted(resource.output, id, resource.status, stored);
@@ -5090,7 +5203,7 @@ class Calls {
         interruptedIds.set(key, (interruptedIds.get(key) ?? 0) + 1);
       }
     }
-    const programs = new Map();
+    const programs = new Map(this.catalog.dispatches);
     const declared = new Set(resource.output.filter(t => t?.type === 'program').map(t => t.call_id));
     const pendingPrograms = new Set(this.catalog.pendingPrograms);
     const programEvents = new Map();
@@ -5122,7 +5235,7 @@ class Calls {
           throw new ResponseStreamProtocolError('Duplicate program call', id);
         }
         parents.add(snapshot.call);
-        if (this.outputBindings) programs.set(snapshot.call, this.catalog.programOutputs());
+        if (this.outputBindings || this.capturePrograms) programs.set(snapshot.call, this.catalog.programOutputs());
       } else {
         requireParent(snapshot.call);
         if (pendingPrograms.has(snapshot.call) && snapshot.status === 'completed') {
@@ -5209,8 +5322,14 @@ class Calls {
             throw new ResponseStreamProtocolError('Client action conflicts with request', id);
           }
         }
-        if (interrupted && callTypes.includes(item.type) && !this.permits(callItem(item, id).identity, parents)) {
-          throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
+        if (interrupted && callTypes.includes(item.type)) {
+          const { identity, data } = callItem(item, id);
+          if (!this.permits(identity, parents)) {
+            throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
+          }
+          if (this.catalog.dispatches && this.catalog.priorPrograms.has(parent)) {
+            this.catalog.arguments(identity, data, id);
+          }
         }
         if (interrupted && (callTypes.includes(item.type) || item.type === 'apply_patch_call')) {
           const key = item.call_id;
@@ -5352,12 +5471,7 @@ class Calls {
         const key = slot({ name, namespace });
         let schema;
         if (parent != null) {
-          const saved = programs.get(parent)?.get(key);
-          if (!saved || saved.row.type !== (kind === 'function_call' ? 'function' : 'custom') ||
-              saved.row.async !== asynchronous) {
-            throw new ResponseStreamProtocolError('Missing original program declaration', id);
-          }
-          schema = saved.schema;
+          schema = programDeclaration(programs, identity, id)?.output;
         } else {
           if (!this.catalog.resultSlots.has(key)) throw new ResponseStreamProtocolError('Missing original tool declaration', id);
           if (kind === 'function_call') schema = this.catalog.schemas.get(key).output;
@@ -5377,6 +5491,9 @@ class Calls {
       throw new ResponseStreamProtocolError('MCP proposal already has a receipt', id);
     }
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
+    if (this.capturePrograms) {
+      for (const key of declared) if (parents.has(key)) this.capturePrograms.set(key, programs.get(key));
+    }
     if (this.outputBindings) {
       for (const [key, { parent }] of this.outputBindings) {
         if (parent != null && !parents.has(parent)) this.outputBindings.delete(key);
@@ -5943,7 +6060,8 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}, structuredText, outputBindings, approvalTargets) {
+  mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}, structuredText, outputBindings, approvalTargets,
+  capturePrograms) {
   const context = requestContext(request, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId, context.promptScores);
   const format = answerFormat(request, responseId);
@@ -5955,7 +6073,13 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude ?? probabilities?.include);
   calls.outputBindings = outputBindings;
   calls.catalog.approvalTargets = approvalTargets;
-  if (outputBindings) calls.catalog.ambiguousOutputs = new Set();
+  if (capturePrograms) {
+    if (!calls.catalog.program || !calls.catalog.clientCatalogComplete || !calls.catalog.knownPrefix) {
+      throw new ResponseStreamProtocolError('Incomplete original program catalog', responseId);
+    }
+    calls.capturePrograms = capturePrograms;
+  }
+  if (outputBindings || capturePrograms) calls.catalog.ambiguousOutputs = new Set();
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context, format, structuredText, calls, stored: true,
     speech: request?.q4t_audio == null ? null : new Speech() });
@@ -6092,6 +6216,13 @@ function resultBindings(resource, results, options) {
   return bindings;
 }
 
+function checkFunctionResult(output, schema, id) {
+  if (schema != null && typeof output === 'string') {
+    const parsed = receiptJson(output, id, 'tool result', () => true);
+    checkSchemaValue(parsed, schema, id, 'Tool result differs from declaration');
+  }
+}
+
 function boundResults(resource, results, confirmedCallIds, bindings, id, {immutableParent = false, append = false}) {
   if (!(results instanceof Map) || !Array.isArray(confirmedCallIds)) {
     throw new ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', id);
@@ -6120,10 +6251,7 @@ function boundResults(resource, results, confirmedCallIds, bindings, id, {immuta
           ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false, functionInput)))) {
       throw new ResponseStreamProtocolError('Invalid tool result content', id);
     }
-    if (schema != null && typeof output === 'string') {
-      const parsed = receiptJson(output, id, 'tool result', () => true);
-      checkSchemaValue(parsed, schema, id, 'Tool result differs from declaration');
-    }
+    checkFunctionResult(output, schema, id);
     const item = { type, call_id: key, output: structuredClone(output) };
     if (parent != null) item.caller = { type: 'program', caller_id: parent };
     items.push(item);
@@ -6202,7 +6330,9 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     rows = body.input;
     if (!Array.isArray(rows) || Object.hasOwn(body, 'items')) invalid();
     if (body.previous_response_id != null) {
-      if (body.previous_response_id !== id || body.conversation != null) invalid();
+      // HTTP receipt lookup cannot use a connection-local WebSocket parent.
+      if (body.previous_response_id !== id || body.conversation != null ||
+          request.store === false || resource.store === false) invalid();
     } else {
       conversation = resultOwner(body.conversation, id);
     }
@@ -6644,7 +6774,8 @@ function storedRequest(request, responseId) {
   if (!request || typeof request !== 'object' || Array.isArray(request) ||
       (request.store != null && request.store !== true) ||
       (request.stream != null && typeof request.stream !== 'boolean') ||
-      ['beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
+      [...localHistoryKeys, 'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query']
+        .some(k => Object.hasOwn(request, k))) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
   inferenceSettings(request, responseId);

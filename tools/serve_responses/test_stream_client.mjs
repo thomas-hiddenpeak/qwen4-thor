@@ -5789,6 +5789,214 @@ function programFixture() {
   return { program, result, child, request, response };
 }
 
+function dispatchCase() {
+  const { program, child, request, response } = programFixture();
+  const tool = { type:'function', name:'read', allowed_callers:['programmatic'], output_schema:{type:'boolean'},
+    parameters:{ type:'object', properties:{}, required:[], additionalProperties:false } };
+  const source = { ...request, tools:[...request.tools, tool], parallel_tool_calls:false };
+  const original = { ...response, id:'first', tools:structuredClone(source.tools), output:structuredClone([program, child]) };
+  const dispatch = { request:source, response_id:'first', response:original };
+  const receipt = { type:'function_call_output', call_id:'c', output:'true', caller:child.caller };
+  const override = { ...tool, parameters:{type:'object'}, strict:false, output_schema:{type:'integer'} };
+  const follow = { input:[receipt], previous_response_id:'first', tools:[override] };
+  const toolHistory = { inherited:{previous_response_id:'first', items:structuredClone(original.output)},
+    program_dispatches:[dispatch] };
+  const reply = { ...response, previous_response_id:'first', output:[{...child, id:'next', call_id:'n'}] };
+  return { reply, options:{request:follow, responseId:'r', toolHistory} };
+}
+
+test('original program bound across response and conversation writes', () => {
+  for (const target of ['previous_response_id','conversation']) {
+    const { reply, options } = dispatchCase();
+    const { toolHistory, request } = options;
+    if (target === 'conversation') {
+      for (const row of [reply, toolHistory.inherited, request]) {
+        delete row.previous_response_id;
+        row.conversation = 'conv_1';
+      }
+      reply.conversation = {id:'conv_1'};
+    }
+    const before = structuredClone({reply, options});
+    assert.deepEqual(responseClientCalls(reply, options), reply.output);
+    const results = new Map([['n','false']]);
+    const output = responseToolOutputs(reply, results, options);
+    assert.deepEqual(output, [{type:'function_call_output', call_id:'n', caller:reply.output[0].caller, output:'false'}]);
+    const body = { input:output, [target]:target === 'previous_response_id' ? 'r' : 'conv_1' };
+    assert.deepEqual(verifiedResponseToolSubmission(reply, results, body, options), body);
+    if (target === 'conversation') {
+      const batch = {items:output};
+      assert.deepEqual(verifiedResponseToolSubmission(reply, results, batch,
+        {...options, conversationId:'conv_1'}), batch);
+    }
+    for (const bad of [[['n','1']], [['c','false']], [['n','true'],['c','false']]]) {
+      assert.throws(() => responseToolOutputs(reply, new Map(bad), options), ResponseStreamProtocolError);
+    }
+    assert.throws(() => responseToolOutputs(reply, results, {...options, confirmedCallIds:['n']}),
+      ResponseStreamProtocolError);
+    for (const key of ['program_dispatches', 'programDispatches', 'tool_history', 'toolHistory']) {
+      assert.throws(() => verifiedResponseToolSubmission(reply, results, {...body, [key]:toolHistory}, options),
+        ResponseStreamProtocolError);
+    }
+    assert.deepEqual({reply, options}, before);
+    delete toolHistory.program_dispatches;
+    assert.deepEqual(responseClientCalls(reply, options), reply.output);
+    assert.throws(() => responseToolOutputs(reply, results, options), /original program/);
+  }
+});
+
+test('reject mismatched program original and altered history', () => {
+  for (const change of ['empty','duplicate','nested','echo','request','source-id','response-id','status',
+    'snapshot','code','old-id','old-arg','old-result','unknown','ended','same-id','opaque','absent',
+    'not-inherited','untrusted','oversized','stale','no-child-grant']) {
+    const { reply, options } = dispatchCase();
+    const history = options.toolHistory;
+    const proofs = history.program_dispatches;
+    const [proof] = proofs;
+    const origin = proof.response;
+    const [program, child] = history.inherited.items;
+    if (change === 'empty') proofs.length = 0;
+    if (change === 'duplicate') proofs.push(structuredClone(proof));
+    if (change === 'nested') proof.tool_history = {program_dispatches:[]};
+    if (change === 'echo') origin.tools[1].output_schema = {type:'integer'};
+    if (change === 'request') delete proof.request.tools[1].output_schema;
+    if (change === 'source-id') proof.response_id = 'wrong';
+    if (change === 'response-id') origin.id = 'wrong';
+    if (change === 'status') origin.status = 'failed';
+    if (change === 'snapshot') program.fingerprint = 'other';
+    if (change === 'code') program.code = 'other';
+    if (change === 'old-id') child.id = 'changed';
+    if (change === 'old-arg') child.arguments = '{ }';
+    if (change === 'old-result') options.request.input[0].output = '1';
+    if (change === 'unknown') {
+      history.inherited.items.push({...program, id:'q', call_id:'q'});
+      reply.output[0].caller = {type:'program',caller_id:'q'};
+    }
+    if (change === 'ended') {
+      options.request.input.push(programFixture().result);
+      reply.output = [];
+    }
+    if (change === 'same-id') origin.id = proof.response_id = 'r';
+    if (change === 'opaque') proof.request.previous_response_id = 'hidden';
+    if (change === 'absent') delete history.inherited;
+    if (change === 'not-inherited') {
+      options.request.input = [...history.inherited.items, ...options.request.input];
+      history.inherited.items = [];
+    }
+    if (change === 'untrusted') delete proof.request;
+    if (change === 'oversized') proofs.push(...Array(64).fill(proof));
+    if (change === 'stale') delete origin.tools;
+    if (change === 'no-child-grant') {
+      for (const row of [origin, proof.request]) row.tools[1].allowed_callers = ['direct'];
+    }
+    assert.throws(() => readResponseResource(reply, options),
+      error => error instanceof ResponseStreamProtocolError && error.response_id === 'r', change);
+  }
+});
+
+test('followup requires original kind caller and arguments even on recovery', async () => {
+  const { reply, options } = dispatchCase();
+  const [child] = reply.output;
+  const custom = { ...child, type:'custom_tool_call', input:'{}' };
+  delete custom.arguments;
+  for (const status of ['completed','incomplete','failed','cancelled']) {
+    for (const changed of [{...child, arguments:'{"extra":1}'}, {...child, name:'other'},
+      {...child, namespace:'other'}, {...child, async:true}, custom]) {
+      const bad = { ...reply, output:[changed], status };
+      assert.throws(() => readResponseResource(bad, options), ResponseStreamProtocolError);
+      const cursor = new ResponseStreamCursor('r', 0);
+      await assert.rejects(readResponseTerminal([], {...options, cursor, retrieveStored:() => bad}),
+        ResponseStreamProtocolError);
+      assert.equal(cursor.terminal, false);
+      assert.equal(cursor.sequence_number, 0);
+    }
+  }
+});
+
+test('cursor pins original dispatch without storing local records', async () => {
+  const { reply, options } = dispatchCase();
+  const live = new ResponseStreamCursor('r');
+  const frames = ['created','in_progress'].map((name, sequence_number) => ({
+    type:'response.'+name, sequence_number, response:{...reply, status:'in_progress', output:[]} }));
+  await assert.rejects(readResponseTerminal(frames, {...options, cursor:live}), /before a terminal/);
+  assert.equal(live.sequence_number, 1);
+  const token = live.checkpoint(auth);
+  assert.equal(token.includes('seal'), false);
+  const cursor = ResponseStreamCursor.fromCheckpoint(token, {...auth, responseId:'r'});
+  const [proof] = options.toolHistory.program_dispatches;
+  proof.request.input = 'different';
+  await assert.rejects(readResponseTerminal([], {...options, cursor, retrieveStored:() => reply}), /changed on resume/);
+  assert.equal(cursor.sequence_number, 1);
+  proof.request.input = 'go';
+  assert.equal(await readResponseTerminal([], {...options, cursor, retrieveStored:() => reply}), reply);
+});
+
+test('distinct program slots travel together with direct and custom results', () => {
+  const { reply, options } = dispatchCase();
+  const history = options.toolHistory;
+  const { request, program, response, child } = programFixture();
+  const tool = {type:'custom', name:'read', allowed_callers:['programmatic']};
+  const another = {...program, id:'p3', call_id:'second', fingerprint:'other'};
+  const call = {type:'custom_tool_call', id:'custom', call_id:'custom', name:'read', input:'path',
+    caller:{type:'program', caller_id:'second'}};
+  const tools = [request.tools[0], tool];
+  const other = {request:{input:'go', tools, previous_response_id:'older'},
+    response:{...response, id:'more', previous_response_id:'older', tools, output:[another, call]},
+    response_id:'more', tool_history:{inherited:{previous_response_id:'older', items:[]}}};
+  history.program_dispatches.push(other);
+  history.inherited.items.push(another, call);
+  options.request.input.push({type:'custom_tool_call_output', call_id:'custom', caller:call.caller, output:'ok'});
+  options.request.tools[0].allowed_callers = ['direct'];
+  const direct = {...child, id:'direct', call_id:'direct', caller:null};
+  reply.output.push({...call, id:'again', call_id:'again'}, direct);
+  const values = new Map([['n','false'],['again','ok'],['direct','5']]);
+  const rows = responseToolOutputs(reply, values, options);
+  assert.deepEqual(rows.map(t => t.call_id), ['n','again','direct']);
+  assert.equal(rows[1].type, 'custom_tool_call_output');
+  assert.equal(Object.hasOwn(rows[2], 'caller'), false);
+  assert.throws(() => responseToolOutputs(reply, new Map(values).set('direct','true'), options),
+    ResponseStreamProtocolError);
+  history.program_dispatches.pop();
+  assert.throws(() => responseClientCalls(reply, options), ResponseStreamProtocolError);
+});
+
+test('duplicate slots do not authorize a program continuation', () => {
+  const { reply, options } = dispatchCase();
+  const [proof] = options.toolHistory.program_dispatches;
+  for (const row of [proof.request, proof.response]) row.tools.push(structuredClone(row.tools.at(-1)));
+  assert.throws(() => responseClientCalls(reply, options), ResponseStreamProtocolError);
+});
+
+test('HTTP previous ID requires a stored tool parent', () => {
+  const { reply, options } = dispatchCase();
+  const values = new Map([['n','true']]);
+  const input = responseToolOutputs(reply, values, options);
+  const body = {previous_response_id:reply.id, input};
+  for (const row of [reply, options.request]) {
+    row.store = false;
+    assert.throws(() => verifiedResponseToolSubmission(reply, values, body, options), ResponseStreamProtocolError);
+    delete row.store;
+  }
+  assert.deepEqual(verifiedResponseToolSubmission(reply, values, body, options), body);
+});
+
+test('explicit program history without a stored parent', () => {
+  const { reply, options } = dispatchCase();
+  const { request, toolHistory } = options;
+  for (const row of [request, reply]) {
+    delete row.previous_response_id;
+    row.store = false;
+  }
+  const [proof] = toolHistory.program_dispatches;
+  proof.request.store = proof.response.store = false;
+  request.input = [...toolHistory.inherited.items, ...request.input];
+  delete toolHistory.inherited;
+  assert.deepEqual(responseClientCalls(reply, options), reply.output);
+  assert.deepEqual(responseToolOutputs(reply, new Map([['n','false']]), options)[0].caller, reply.output[0].caller);
+  assert.throws(() => responseToolOutputs(reply, new Map([['n','1']]), options), ResponseStreamProtocolError);
+  request.input[0].code = 'different';
+  assert.throws(() => responseClientCalls(reply, options), ResponseStreamProtocolError);
+});
+
 test('program output checks prepared frames while keeping literal text intact', () => {
   const { request, response, result } = programFixture();
   const prefix = 'q4t_program_content_v1\n';
