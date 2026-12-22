@@ -21,6 +21,19 @@ class EvalClientTest(unittest.TestCase):
         cls.runs = records['runs']
         cls.items = records['output_items']
 
+    def test_receipt_keeps_project_and_rejects_changed_http_headers(self):
+        import openai
+        from tools.serve_responses.eval_client import _receipt_client
+
+        with openai.OpenAI(base_url='https://fixture.invalid/v1', api_key='test',
+                           default_headers={'X-Scope':'initial'}) as client:
+            reader = _receipt_client(client)
+            client._custom_headers['X-Scope'] = 'later'
+            self.assertEqual(reader._custom_headers['X-Scope'], 'initial')
+            client._client.headers['X-Other'] = 'later'
+            with self.assertRaisesRegex(ValueError, 'Shared HTTP headers'):
+                reader._build_request(None)
+
     def test_strict_retrieve_and_list_keep_the_entire_resource(self):
         import openai
         from openai.pagination import SyncCursorPage

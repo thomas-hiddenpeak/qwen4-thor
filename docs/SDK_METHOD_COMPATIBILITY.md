@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`c772d3528d2d`](evidence/serve-chat-history-project-20261222/README.md) | Python 使用 [Responses 查回、取消、续读](#为一次写入或恢复保留原项目)时隔离项目、SDK 和 HTTP 客户端，不能在复制期间更改环境。完整源码也要保留匹配的读取器。 |
 | [`02a4152a79d1`](evidence/serve-chat-result-parts-20261222/README.md) | [查回 Chat](#从同一项目读取-chat-历史)时隔离各项目配置，整轮期间保持环境变量、地址、凭据和 HTTP 默认头不变。 |
 | [`4397d63ba34b`](evidence/serve-tool-key-inputs-20261222/README.md) | 新组装的 Chat 工具文本段须带 `type`，去掉[简写选项](#chat-工具结果的原生文本简写)。保留已发原件和对应读取器。 |
 | [`2bba9d471dc3`](evidence/serve-partial-sync-inputs-20261222/README.md) | 按原键读取省略调用 ID 的程序子结果时保留[新版读取器](#从原操作键核对续答输入)。不要改写原请求。 |
@@ -733,6 +734,19 @@ Python 异步入口为 `recover_tool_followup_async`。同轮有审批或[早先
 只有送入模型的消息把工具结果放在调用旁，保留提案的助手角色、决定的用户角色以及各自原文。
 已登记 rev794 和旧服务请将同步客户端工具与需审批的 MCP 分轮请求。
 若已提交，保留原件按键或按 ID 核实，不要拆开重发。六版 SDK 的普通和 beta 回放另覆盖改写决定、跨任务游标和流中缺帧。
+
+### 为一次写入或恢复保留原项目
+
+Python 先用原客户端配置好入口、组织、项目、默认请求头和凭据，再调用助手。
+[同版助手](evidence/serve-sdk-project-defaults-20261222/README.md)保留未设置的组织或项目，
+不会把随后修改的进程默认值当作原配置。复制时新增的幂等键、重试计数、`OpenAI-Beta`
+会在发送前触发错误。SDK 支持的动态密钥仍在每次需要时解析，须属于原租户。
+底层 HTTP 默认头在构造请求前后发生变化时停止。自定义传输和钩子须自行保持原路由和身份。
+
+* 按 ID 或原键读 Responses、恢复流、取消后台请求和核实已存写入，取八文件包 `31189308e7bf` 或同版源码。
+* 单次写入和按原目标删除 Responses 需要 `write_client`，可取[十文件工具续答包](#工具续答独立包)。Evals、Chat 历史、Files 等源码助手请取配套版本。
+* 断线后按原项目和原键[核实操作](#单次写入)。未确认的恢复不能推进游标、改用另一套默认值或补发创建。
+  当前 rev794 的写入回执和条件读取限制保持不变。
 
 ### 单次写入
 
@@ -1479,6 +1493,8 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 [`i
 代理、会话与部署决定的未指定值须依据实际配置。只有时间戳的局部条目不能证明完整生成设置。
 
 ### Responses 的 beta 恢复与断点续读
+
+先[固定原项目配置](#为一次写入或恢复保留原项目)，保留原操作的普通或 beta 入口。
 
 **先检查客户端默认头。** 为 Responses 使用未预设 `OpenAI-Beta` 的客户端。
 Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次性迭代器配置默认头。
@@ -2281,7 +2297,9 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-page-project-20261222/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-sdk-project-package-20261222/README.md)共 10 个文件。
+Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
+退回 `0fc211b6dd52` 时仍须按项目隔离客户端与环境。
 其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
 容器列表也可从本包读取。合并 Batch 结果和遍历 Files 仍须取完整源码。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。

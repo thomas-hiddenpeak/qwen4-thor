@@ -1271,6 +1271,28 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
 
+    def test_recovery_copy_retains_project_and_checks_shared_headers_after_auth(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from tools.serve_responses.stream_client import _recovery_client
+
+        shared = SimpleNamespace(raw=[])
+        copy = SimpleNamespace(request=Mock(), _client=SimpleNamespace(headers=shared),
+                               _build_request=Mock(), organization='new', project='new',
+                               _custom_headers={'X-Extra': 'later'})
+        client = SimpleNamespace(with_options=Mock(return_value=copy), organization=None,
+                                 project=None, _custom_headers={'X-Scope': 'first'})
+        reader = _recovery_client(client, 'resp_a')
+        client._custom_headers['X-Scope'] = 'changed'
+        self.assertIsNone(reader.organization)
+        self.assertIsNone(reader.project)
+        self.assertEqual(reader._custom_headers, {'X-Scope': 'first'})
+        shared.raw.append((b'x-extra', b'other'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Shared HTTP headers') as caught:
+            reader._build_request(None)
+        self.assertEqual(caught.exception.response_id, 'resp_a')
+        client.with_options.assert_called_once_with(max_retries=0)
+
     async def test_lookup_diagnostics_only_retain_verified_positions(self):
         from contextlib import nullcontext
         from unittest.mock import Mock, AsyncMock

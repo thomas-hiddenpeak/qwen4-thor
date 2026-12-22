@@ -6,7 +6,6 @@ import time
 from tools.examples.chat_client import ProtocolError, load_json
 from tools.examples.deadline_http import complete_body_length
 from tools.serve_responses.stream_client import _recovery_client
-from tools.serve_responses.write_client import _pin_operation_defaults, _transport_headers
 
 
 def _identity(value):
@@ -131,26 +130,7 @@ class _Pages:
 
 
 def _file_reader(client):
-    # Keep the recovery client's redirect, query and workload retry guards.
-    # A page can be built after a yield, retry delay or async key lookup.
-    scoped = _recovery_client(client)
-    _pin_operation_defaults(client, scoped)
-    headers = scoped._q4t_operation_headers
-    if headers is not None:
-        build = scoped._build_request
-
-        def check():
-            if _transport_headers(scoped) != headers:
-                raise ValueError('Shared HTTP headers changed during Files traversal')
-
-        def checked(*args, **kwargs):
-            check()
-            request = build(*args, **kwargs)
-            check()
-            return request
-
-        scoped._build_request = checked
-    return scoped.files.with_streaming_response
+    return _recovery_client(client).files.with_streaming_response
 
 
 def iter_file_pages(client, *, limit=10000, order='desc', purpose=None, after=None):

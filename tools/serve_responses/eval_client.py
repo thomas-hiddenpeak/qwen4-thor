@@ -257,23 +257,60 @@ def _operation_query(client, options):
     return expected
 
 
+def _transport_headers(client):
+    headers = getattr(getattr(client, '_client', None), 'headers', None)
+    raw = getattr(headers, 'raw', None)
+    return tuple(raw) if isinstance(raw, (list, tuple)) else None
+
+
+def _pin_operation_defaults(client, scoped):
+    # Independently packaged readers cannot import the write helper. Preserve
+    # absent defaults too: SDK constructors can read the environment again.
+    for name in ('project', 'organization'):
+        if hasattr(client, name):
+            setattr(scoped, name, getattr(client, name))
+    headers = getattr(client, '_custom_headers', None)
+    if hasattr(type(headers), 'keys'):
+        # Reject selectors introduced while copying before restoring the
+        # original headers. Existing defaults still use the operation guards.
+        copied = getattr(scoped, '_custom_headers', None)
+        if hasattr(type(copied), 'keys'):
+            for key in copied.keys():
+                if key in headers:
+                    continue
+                if key.lower() in ('idempotency-key', 'x-stainless-retry-count',
+                                    b'idempotency-key', b'x-stainless-retry-count'):
+                    raise ValueError('Remove default operation headers before writing')
+                if key.lower() in ('openai-beta', b'openai-beta'):
+                    raise ValueError('Unexpected OpenAI-Beta on SDK copy')
+        scoped._custom_headers = dict(headers)
+    prior = getattr(client, '_q4t_operation_headers', None)
+    scoped._q4t_operation_headers = prior if isinstance(prior, tuple) else _transport_headers(scoped)
+
+
 def _receipt_client(client):
     lookup = client.with_options(max_retries=0)
-    def check_query():
-        if (lookup is client or "?" in str(lookup.base_url) or "#" in str(lookup.base_url)
+    if lookup is client:
+        raise ValueError('Expected a private Evals request client')
+    _pin_operation_defaults(client, lookup)
+
+    def check_defaults():
+        if _transport_headers(lookup) != lookup._q4t_operation_headers:
+            raise ValueError('Shared HTTP headers changed during Evals lookup')
+        if ("?" in str(lookup.base_url) or "#" in str(lookup.base_url)
                 or lookup.default_query or getattr(lookup._client, "params", None)):
             raise ValueError("Unexpected SDK query on Evals lookup")
 
-    check_query()
+    check_defaults()
     # Keep explicit page selectors, but reject shared defaults added
     # while credentials were being resolved on the private SDK copy.
     build = getattr(lookup, "_build_request", None)
     if callable(build):
         def checked(*args, **kwargs):
-            check_query()
+            check_defaults()
             expected = _operation_query(lookup, args[0] if args else kwargs.get('options'))
             request = build(*args, **kwargs)
-            check_query()
+            check_defaults()
             query = urlsplit(str(request.url)).query
             actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
             if actual != expected:
