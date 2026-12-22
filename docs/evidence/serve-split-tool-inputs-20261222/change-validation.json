@@ -6,7 +6,7 @@
     "docs/APPLICATION_SERVICE.md": "ff2b18711a3154b68a9eebca9119e2fb7c494383f8c66d2039c901baa5ed8827",
     "docs/DELIVERY_QUEUE_2026-12-12.md": "fd04a7b57b32a97085f036d65b976c5b129408c781f8d5581e5ba3028fd68ca1",
     "docs/SDK_METHOD_COMPATIBILITY.md": "f7983855c29ca81cdfe6f6ea82eecd2cdb26d47ee316bb52c84652859e70c57c",
-    "docs/STATUS.md": "c5f59a9e9abdb736f4f85b53092f1f67754a40cbdf84280dfcb9a836d7989a69",
+    "docs/STATUS.md": "3f834913230c7a2058acfa5d865c9054eb42198f86d43a490fb6c72c3642a7ce",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-native.json.gz": "53512b06fe85a2dbbbc726722d4aedf8cab17811dfa0bb8884fa233af9366ac2",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-sources.json.gz": "e7365bdaf109ba315cfe042a764924a68656161a56b38ef4b2fbf13fa02127ec",
     "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
@@ -57,7 +57,7 @@
     "docs/evidence/serve-tool-video-20261220/device.json.gz": "16d06d611d037f47f0475db68d613c8dbbb1b99f5a5ce83bf407cfd8a1de23f9",
     "docs/evidence/serve-tool-wire-decimal-20261221/cases.py": "d441aa2f045c9b9ab934ffd882cc988fcca28208940d6d073831d0b0a2784457",
     "docs/evidence/serve-tool-wire-decimal-20261221/readback.json": "a3882b3f7ccb3d3b4144f43fdceb995df3196d4d96d97144b6959ce7d42606f8",
-    "docs/log/2026-12-22.md": "2a6ed0321b5f90dedbbc9d877236af21759fa4ffd41c26027fc7c9f00faac7f1",
+    "docs/log/2026-12-22.md": "53cefb3b1ca26cb58ffe7b89b6c355cdd6000919b8ef9c6e41a0003dcb4f9a9a",
     "docs/serve-master-goals-v2.json": "061d971054c5d3fd73dfa65637ea5e09dbf8f264aca491d2bc4e6aac980e5e0d",
     "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
     "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
@@ -96,12 +96,12 @@
     "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d"
   },
   "artifacts": {
-    "docs/evidence/serve-split-tool-inputs-20261222/README.md": "2dda308832bc8272339fe9cee3dc24fbdb022d2d3e531e262a682a7efa63f409",
-    "docs/evidence/serve-split-tool-inputs-20261222/cases.py": "0fc2012b27716ce93b5c1764a105fe119cde6c062676d7af58e622282556313c",
-    "docs/evidence/serve-split-tool-inputs-20261222/client.mjs": "faf3ff485d240f9e63376a1289aca37b25fafef19d547a26eac4122726f62677",
-    "docs/evidence/serve-split-tool-inputs-20261222/client.py": "7494f08fd179823dbd5a64c3ad367a005413f5f1a95194d73a94848f48b75940",
+    "docs/evidence/serve-split-tool-inputs-20261222/README.md": "592e01d2c88be605bbc7c79521f1907ef3b35ad50e97f63d780f49b3a076dbf7",
+    "docs/evidence/serve-split-tool-inputs-20261222/cases.py": "b9c73f0434e56cbfa249233ab5634ac9644175593671ee3dc56b8f7e01f6d220",
+    "docs/evidence/serve-split-tool-inputs-20261222/client.mjs": "d09473a77491abad0cc93662510b062df737ec16c97a03997b649efa16bc821c",
+    "docs/evidence/serve-split-tool-inputs-20261222/client.py": "4aafe2150b1a4b84ff5bb9d408cca683965123dbdecf5f3a9719e4354963af1b",
     "docs/evidence/serve-split-tool-inputs-20261222/observed.json.gz": "ca4c8b4d312c32d3335872b899fbcb9238c1d35050b3dd9c449de930ec761b89",
-    "docs/evidence/serve-split-tool-inputs-20261222/verify.py": "864e73c960986fccd9f804bea825b35ed74edfb238774d95f3c9f448730ba547"
+    "docs/evidence/serve-split-tool-inputs-20261222/verify.py": "d9310ee21135ee370fba901667c91fc0b04414493a8d46b4c7749d89f93af8bb"
   },
   "verify": "docs/evidence/serve-split-tool-inputs-20261222/verify.py"
 }

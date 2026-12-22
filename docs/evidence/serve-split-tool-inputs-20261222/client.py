@@ -65,7 +65,12 @@ async def run(sync):
                     value = json.loads(response_structured_text(reply, request=sample["body"]))
             except openai.APIConnectionError:
                 value = "disconnect"
-            except (ResponseStreamProtocolError, ValueError):
+            except ResponseStreamProtocolError:
+                value = "rejected"
+            except ValueError as error:
+                if (label != "video/custom-no-status" or type(error) is not ValueError
+                        or str(error) != "Unexpected history item"):
+                    raise
                 value = "rejected"
             finally:
                 if sync:

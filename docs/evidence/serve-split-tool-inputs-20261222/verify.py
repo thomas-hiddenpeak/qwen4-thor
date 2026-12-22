@@ -5,7 +5,6 @@ import gzip
 import json
 from pathlib import Path
 import runpy
-import runpy
 import subprocess
 import sys
 from urllib.parse import parse_qsl, urlsplit

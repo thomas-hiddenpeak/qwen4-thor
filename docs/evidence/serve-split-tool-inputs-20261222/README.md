@@ -29,6 +29,8 @@
 核对实际路径、游标、停读位置、结构化 794 和视频首红末蓝，或审批目标、状态与原回答。
 六版 SDK 十种方式共 1,060 项，含 280 个有效回答、680 个拒绝和 100 个断线，合计 1,880 次内存 GET。
 [逐项记录](observed.json.gz)覆盖回执缺失、异主、重复、改值、隐式歧义、夹入消息、跨分支和掉页等情况。
+[初审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1336#pullrequestreview-6460057480)后收紧两端的拒绝判定。
+仅缺失自定义结果状态的反例允许历史读取器明确的 `Unexpected history item`。变更条目 ID 时同时保持游标有效。
 另重采[固定父](../serve-fixed-parent-inputs-20261222/README.md)及两批会话共 3,500 项，结果和读取路径与原档一致。
 
 仓库根目录运行 `python3 -IB docs/evidence/serve-split-tool-inputs-20261222/verify.py` 复核。

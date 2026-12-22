@@ -167,7 +167,8 @@ def cases():
     bad = add('video/custom-view', custom, 'rejected', 0)
     bad['appends'][0]['receipt']['data'][0]['status'] = 'completed'
     add('video/custom-no-status', custom, 'rejected', 4)['pages'][-1]['data'][0].pop('status')
-    add('video/other-id', outcome='rejected')['pages'][-1]['data'][0]['id'] = 'changed'
+    changed = add('video/other-id', outcome='rejected')['pages'][-1]
+    changed['first_id'] = changed['data'][0]['id'] = 'changed'
     add('video/change-after', outcome='rejected')['pages'][-1]['data'][0]['output'] = 'other'
     add('video/late-wrong', outcome='rejected')['pages'][-1]['data'][1]['output'] = '{"rev":795}'
     for i in range(3):

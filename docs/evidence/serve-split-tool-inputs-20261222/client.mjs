@@ -59,7 +59,9 @@ for (const [label,sample] of Object.entries(JSON.parse(readFileSync(0,'utf8'))))
       }
     } catch(e) {
       if (e instanceof OpenAI.APIConnectionError) value = 'disconnect';
-      else if (e instanceof ResponseStreamProtocolError || e instanceof TypeError) value = 'rejected';
+      else if (e instanceof ResponseStreamProtocolError) value = 'rejected';
+      else if (label === 'video/custom-no-status' && e.constructor === TypeError &&
+          e.message === 'Unexpected history item') value = 'rejected';
       else throw e;
     }
     node[(beta?'beta-':'')+label] = [value,sent];
