@@ -46,7 +46,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [会话续答输入页](evidence/serve-confirmed-tool-inputs-20261222/README.md)由完整源码按响应 ID、父轮公开内容和提交前快照只读核对，支持已有结果引用和程序子调用。[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)用独立包 `0d3163fc5e17`，回退 `af225d09d68e` 仍需保留新版助手。
 * [Chat 工具拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)随 Python 源码提供。拒绝写稳后可重建整批反馈，已启动的调用仍须对账。
 * [Chat 工具选择](evidence/serve-chat-tool-controls-20261222/README.md)用独立包 `b4f04eb5d4a2`。查回前核对本轮声明与选择，回退 `b64ef9ff578e` 时[由应用复核](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
-* [监督器回收测试](evidence/serve-orphan-outcome-20261222/README.md)能区分四类失败。首次远端失败原因仍待复现，继续跟踪 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。
+* [监督器回收测试](evidence/serve-orphan-outcome-20261222/README.md)已增加[停止与回收时间线](evidence/serve-orphan-boundaries-20261222/README.md)。启动和清理超时都能产生原返回码，身份读取失败时的清理也已核对，首次远端原因仍未确认，继续跟踪 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。
 * [仅流式包的写入助手](evidence/serve-stream-write-package-20261222/README.md)已在主机隔离包核验，纳入[双包恢复条件](evidence/serve-deployment-impact-20261222/README.md)。分发时[只取已核验的文件](SERVE_ACCESS.md#核对随包的-responses-客户端)。rev794 继续使用匹配的独立读取器与同源助手。
 * [Chat 项目查询 v5](evidence/serve-chat-answer-ledger-20261222/README.md)查回末轮回答时核对账目、审核与服务档位。回退时为 Chat v5 和 Responses v6 保留[能读取原目录的完整源码](APPLICATION_SERVICE.md#客户端与恢复边界)。[对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)沿用独立包 `b64ef9ff578e`。
 * [SDK 结构化项目查询](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)用独立包 `d9892c68e1e0`，按最终正文与原程序回执核账，拒绝额外回执。
