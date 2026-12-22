@@ -1,5 +1,6 @@
 """Read a known conversation follow-up and verify its recorded tool input before delivery."""
 from copy import deepcopy
+from decimal import Decimal
 
 from . import stream_client as responses
 from . import write_client as pages
@@ -8,6 +9,57 @@ from . import write_client as pages
 def _owner(item):
     value = responses._field(item, 'conversation')
     return value if isinstance(value, str) else responses._field(value, 'id')
+
+
+def _numbers(value):
+    # Input pages preserve Decimal. Compare the JSON spelling of ordinary
+    # floats, without rounding a page value to a binary float or equating bool and int.
+    if isinstance(value, dict):
+        return {k: _numbers(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_numbers(v) for v in value]
+    if type(value) in (int, float):
+        return Decimal(str(value))
+    return value
+
+
+def _same(actual, expected):
+    return responses._write_value_matches(_numbers(actual), _numbers(expected))
+
+
+def _input_row(source, saved):
+    # CanonicalItem then ProjectStoredItem(kInputList). The conversation
+    # projection is shared except for custom calls and their results.
+    kind = source.get('type', 'message')
+    row = dict(source, type=kind, id=saved['id'])
+    if kind in ('message', 'function_call', 'function_call_output', 'custom_tool_call',
+                'custom_tool_call_output', 'computer_call_output', 'tool_search_call',
+                'tool_search_output', 'shell_call', 'shell_call_output') and row.get('status') is None:
+        row['status'] = 'completed'
+    if kind == 'function_call_output':
+        for selector in ('name', 'namespace'):
+            if row.get(selector) is None:
+                row.pop(selector, None)
+    elif kind in ('tool_search_call', 'tool_search_output'):
+        if row.get('execution') is None:
+            row['execution'] = 'client'
+        row.setdefault('call_id', None)
+    elif kind == 'shell_call' and isinstance(row.get('action'), dict):
+        row.setdefault('environment', None)
+        row['action'] = dict(row['action'])
+        row['action'].setdefault('max_output_length', None)
+        row['action'].setdefault('timeout_ms', None)
+    elif kind == 'shell_call_output':
+        row.setdefault('max_output_length', None)
+    elif kind == 'computer_call_output' and row.get('acknowledged_safety_checks') is None:
+        row.pop('acknowledged_safety_checks', None)
+    elif kind == 'mcp_approval_response':
+        row.setdefault('request_id', row.get('approval_request_id'))
+    elif kind == 'local_shell_call_output':
+        row.setdefault('call_id', row['id'])
+    if kind not in ('custom_tool_call', 'custom_tool_call_output') and not responses._write_projection(row, ()):
+        return None
+    return row
 
 
 def _reader(client):
@@ -83,20 +135,37 @@ class _Followup:
         parent_rows = [*inputs, *self.parent['output']]
         if len(parent_rows) != len(prefix):
             raise self.error
-        for original, saved in zip(parent_rows, prefix):
+        for index, (original, saved) in enumerate(zip(parent_rows, prefix)):
             if not isinstance(original, dict) or original.get('id') not in (None, saved['id']):
                 raise self.error
-            kind = original.get('type', 'message')
-            if kind != saved.get('type'):
+            # An inherited page is already in the input-list view. Never fill
+            # a missing ID or restore a dropped field from the later page.
+            expected = original if index < len(inherited['items']) else _input_row(original, saved)
+            if not _same(saved, expected):
                 raise self.error
-            if kind in ('function_call', 'custom_tool_call', 'function_call_output', 'custom_tool_call_output'):
-                current = dict(original, id=saved['id'])
-                current.setdefault('status', 'completed')
-                if not responses._write_value_matches(saved, current):
+
+        # GET validation needs concrete program children and only those
+        # originals that are actually referenced. Keep the submission intact
+        # for the independent inference and page checks in accept().
+        self.lookup = deepcopy(self.body)
+        references = set()
+        for item, key in zip(self.lookup['input'], keys):
+            if not isinstance(item, dict):
+                raise self.error
+            if responses._item_reference(item):
+                if not responses._application_id(item.get('id')):
                     raise self.error
+                references.add(item['id'])
+            elif item.get('type') == 'function_call_output' and item.get('call_id') is None:
+                item['call_id'] = key
+        saved = self.proof.get('stored_items', [])
+        if not isinstance(saved, list) or len(saved) > len(keys) or not all(
+                isinstance(item, dict) and responses._application_id(item.get('id')) for item in saved):
+            raise self.error
+        self.history = dict(inherited=self.before, referenced_items=[r for r in saved if r['id'] in references])
 
     def request(self):
-        return dict(response_id=self.rid, tool_history=deepcopy(dict(inherited=self.before)), beta=self.beta)
+        return dict(response_id=self.rid, tool_history=deepcopy(self.history), beta=self.beta)
 
     def page(self, reply):
         if (responses._field(reply, 'id') != self.rid or _owner(reply) != self.owner
@@ -111,7 +180,7 @@ class _Followup:
         for row in page['data']:
             index = len(self.ids)
             if index < len(prefix):
-                if not responses._write_value_matches(row, prefix[index]):
+                if not _same(row, prefix[index]):
                     raise self.error
             else:
                 self.outputs.append(row)
@@ -130,7 +199,7 @@ def read_tool_followup(client, parent, results, submitted, **options):
     """GET only. Use the same static owner and saved endpoint for every read."""
     check = _Followup(parent, results, submitted, **options)
     scoped = _reader(client)
-    reply = responses.retrieve_stored_response(scoped, check.body, **check.request())
+    reply = responses.retrieve_stored_response(scoped, check.lookup, **check.request())
     for _ in range(check.pages):
         page = pages.read_response_input_page(scoped, check.rid, **check.page(reply))
         if check.accept(page):
@@ -142,7 +211,7 @@ async def read_tool_followup_async(client, parent, results, submitted, **options
     """No polling, implicit retry, generation, execution or cursor publication."""
     check = _Followup(parent, results, submitted, **options)
     scoped = _reader(client)
-    reply = await responses.retrieve_stored_response_async(scoped, check.body, **check.request())
+    reply = await responses.retrieve_stored_response_async(scoped, check.lookup, **check.request())
     for _ in range(check.pages):
         page = await pages.read_response_input_page_async(scoped, check.rid, **check.page(reply))
         if check.accept(page):

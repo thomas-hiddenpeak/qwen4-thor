@@ -46,6 +46,91 @@ def cases():
     add("snapshot")
     add("single-page", calls=2, limit=100)
     add("across-results", calls=3, limit=5)
+    for name in ("references", "mixed-id", "wrong-original"):
+        c = add(name, "rejected" if name == "wrong-original" else "answer")
+        items = c["body"]["input"]
+        originals = deepcopy(c["pages"][-1]["data"])
+        c["proof"]["stored_items"] = originals
+        items[0] = dict(type="item_reference", id=originals[0]["id"])
+        if name == "mixed-id":
+            items[1]["id"] = originals[1]["id"]
+        else:
+            items[1] = dict(id=originals[1]["id"])
+        if name == "wrong-original":
+            originals[1]["output"] += " "
+
+    for name in ("string", "wrong-string", "custom", "custom-reference", "missing-status"):
+        failed = name in ("wrong-string", "missing-status")
+        c = add(name, "rejected" if failed else "answer", 0 if name == "wrong-string" else 2, limit=100)
+        source, page = c["source"], c["pages"][0]["data"]
+        current = source["request"]["input"]
+        prefix = c["before"]["items"]
+        if name in ("string", "wrong-string"):
+            source["history"]["inherited"]["items"] = [current[0]]
+            source["request"]["input"] = current[1]["content"][0]["text"]
+            if failed:
+                prefix[1]["content"][0]["text"] = "stop"
+        else:
+            for group in (current, prefix):
+                group[0]["tools"][0] = dict(type="custom", name="version")
+            for call in (source["resource"]["output"][0], prefix[2]):
+                call["type"] = "custom_tool_call"
+                call["input"] = call.pop("arguments")
+            page[-1]["type"] = c["body"]["input"][-1]["type"] = "custom_tool_call_output"
+            if name == "custom-reference":
+                c["proof"]["stored_items"] = [deepcopy(page[-1])]
+                c["body"]["input"][-1] = dict(id=page[-1]["id"])
+            if failed:
+                del page[-1]["status"]
+        page[:-2] = deepcopy(prefix)
+
+    # A page can agree with a snapshot while both contradict the original.
+    for name in ("text", "role", "catalog", "inherited", "reorder", "decimal", "different-decimal",
+                 "prior-null", "program", "wrong-program"):
+        positive = name in ("decimal", "prior-null", "program")
+        c = add(name, "answer" if positive else "rejected",
+                2 if positive or name == "wrong-program" else 0, limit=100)
+        source = c["source"]
+        current = source["request"]["input"]
+        prefix = c["before"]["items"]
+        if name in ("text", "role"):
+            current[1] = dict(role="user", content=current[1]["content"][0]["text"])
+            if name == "text":
+                prefix[1]["content"][0]["text"] = "different"
+            else:
+                prefix[1]["role"] = "developer"
+        if name == "catalog":
+            prefix[0]["tools"][0]["output_schema"]["properties"]["rev"]["type"] = "string"
+        if name == "inherited":
+            source["history"]["inherited"]["items"] = [current.pop(0)]
+            prefix[0]["tools"][0]["parameters"]["maxProperties"] = 1
+        if name == "reorder":
+            current[1:] = [dict(role="user", content=text) for text in ("a", "b")]
+            prefix[1:2] = [dict(type="message", id=text, status="completed", role="user",
+                                content=[dict(type="input_text", text=text)]) for text in ("b", "a")]
+        if name in ("decimal", "different-decimal"):
+            current[0]["tools"][0]["parameters"]["x-number"] = 0.5
+            prefix[0]["tools"][0]["parameters"]["x-number"] = 0.5 if positive else 0.5000000000000001
+        if name == "prior-null":
+            prior = [dict(prefix[2], id="old", call_id="old"),
+                     dict(type="function_call_output", id="old_result", call_id="old",
+                          output='{"rev": 794}', status="completed")]
+            prefix[2:2] = prior
+            current.extend([deepcopy(prior[0]), dict(prior[1], status=None, name=None, namespace=None)])
+        if name in ("program", "wrong-program"):
+            caller = dict(type="program", caller_id="run")
+            source["request"]["tools"] = [dict(type="programmatic_tool_calling")]
+            for group in (current, prefix):
+                group[0]["tools"][0]["allowed_callers"] = ["programmatic"]
+            program = dict(type="program", id="p", call_id="run", code="text(42)", fingerprint="sealed")
+            for group in (source["resource"]["output"], prefix):
+                group[-2]["caller"] = caller
+                group.insert(len(group)-2, deepcopy(program))
+            result = c["body"]["input"][1]
+            result["caller"] = caller
+            del result["call_id"]
+            c["pages"][0]["data"][-1]["caller"] = caller if positive else dict(caller, caller_id="other")
+        c["pages"][0]["data"][:-2] = deepcopy(prefix)
     for name in ("omitted", "null", "target-moved", "submission-order", "wrong-value"):
         c = add(name, "answer" if name in ("omitted", "null") else "rejected")
         submitted = c["body"]["input"]

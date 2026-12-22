@@ -518,8 +518,11 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
   条目按从旧到新的顺序，含第一轮输入与工具调用，采用 Responses 输入列表默认公开视图。
   会话页可能少了自定义结果的状态。不得补猜，缺少原件时暂停。
 * `tool_history` 或 `toolHistory` 属于第一轮调用前的历史。两次快照指向同一会话。
-  传入普通 JSON 对象，保留工具参数与结果原文。按实际提交顺序保存 `call_ids`。
-  引用已有结果时另传 `stored_items`。不要传 `resolved_items`，助手会从该响应的实际输入中读取。
+  继承条目也用已确认的输入列表默认视图，保留其 ID、可见消息、工具声明、参数与结果原文。
+  按实际提交顺序保存 `call_ids`。程序子调用省略调用 ID 时，查回校验副本按这份记录对照，
+  交付前仍用原提交核对唯一候选和实际回填。
+  已存 ID 的完整结果与纯引用都要另传 `stored_items`。助手只用本次纯引用对应的原件解析引用。
+  不要传 `resolved_items`，助手会从该响应的实际输入中读取。
 * Python 的 `results` 是字典，Node 用 `Map`。传入第二次已提交的完整正文、原 beta 选择与原响应 ID。
 
 ```python

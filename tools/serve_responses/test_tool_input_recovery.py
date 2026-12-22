@@ -1,5 +1,6 @@
 """Read-only composition tests. No SDK imports or network needed."""
 from types import SimpleNamespace
+from decimal import Decimal
 import unittest
 from unittest.mock import patch
 
@@ -9,7 +10,7 @@ from tools.serve_responses.stream_client import ResponseStreamProtocolError
 
 class FollowupTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        first = dict(id='user', type='message', role='user', content=[dict(type='input_text', text='go')])
+        first = dict(id='user', type='message', role='user', status='completed', content=[dict(type='input_text', text='go')])
         call = dict(type='function_call', id='f', call_id='one', name='lookup', arguments='{}', status='completed')
         self.parent = dict(id='resp_a', object='response', status='completed', output=[call], conversation=dict(id='c'))
         self.out = dict(type='function_call_output', output='794')
@@ -38,6 +39,16 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
             opts = dict(self.opts, before=dict(conversation='c', items=items))
             with self.assertRaises(ResponseStreamProtocolError):
                 helper.read_tool_followup(*self.args, **opts)
+
+    def test_public_history_preserves_text_and_exact_schema_numbers(self):
+        with patch.object(helper.responses, 'retrieve_stored_response') as read:
+            self.before[0]['content'][0]['text'] = 'stop'
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            read.assert_not_called()
+        self.assertTrue(helper._same([Decimal('0.50'), 1], [0.5, 1.0]))
+        self.assertFalse(helper._same([Decimal('0.50000000000000001')], [0.5]))
+        self.assertFalse(helper._same([True], [1]))
 
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \

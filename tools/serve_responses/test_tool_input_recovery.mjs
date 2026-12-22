@@ -4,7 +4,7 @@ import {readToolFollowup} from './tool_input_recovery.mjs';
 import {ResponseStreamProtocolError} from './stream_client.mjs';
 
 function setup() {
-  const user = {id:'user',type:'message',role:'user',content:[{type:'input_text',text:'go'}]};
+  const user = {id:'user',type:'message',role:'user',status:'completed',content:[{type:'input_text',text:'go'}]};
   const call = {id:'f',type:'function_call',call_id:'one',name:'lookup',arguments:'{}',status:'completed'};
   const parent = {id:'resp_a',object:'response',status:'completed',output:[call],conversation:{id:'c'}};
   const request = {input:'go',conversation:'c',tools:[{type:'function',name:'lookup'}]};
@@ -29,6 +29,16 @@ test('require an adequate page budget, the same conversation and the original ca
     const items = [before.items[0],{...before.items[1],...edit}];
     await assert.rejects(run({before:{...before,items}}),ResponseStreamProtocolError);
   }
+});
+
+test('reject a conflicting text or role before starting an SDK read', async () => {
+  const {options,run} = setup();
+  const [user] = options.before.items;
+  user.content[0].text = 'stop';
+  await assert.rejects(run(),ResponseStreamProtocolError);
+  user.content[0].text = 'go';
+  user.role = 'developer';
+  await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
 test('refuse a copied SDK that changes the operation owner', async () => {
