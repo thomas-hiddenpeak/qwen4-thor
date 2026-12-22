@@ -10,6 +10,7 @@ import time
 
 from tools.examples import chat_client as chat
 from tools.serve_responses.stream_client import _recovery_client
+from tools.serve_responses.write_client import _pin_operation_defaults, _transport_headers
 from tools.examples.deadline_http import complete_body_length, remaining as time_left
 
 
@@ -153,10 +154,32 @@ def _bind_page(headers, history, query):
                 raise ValueError('stored Chat history changed')
 
 
+def _history_client(client):
+    # A private SDK copy can still share the header dictionary and HTTP
+    # transport. Keep the original project (including absent defaults).
+    reader = _recovery_client(client)
+    _pin_operation_defaults(client, reader)
+    build = reader._build_request
+
+    def check_headers():
+        if _transport_headers(reader) != reader._q4t_operation_headers:
+            raise ValueError('Shared HTTP headers changed during stored Chat read')
+
+    def checked(*args, **kwargs):
+        # SDK retries and asynchronous key resolution also pass this point.
+        check_headers()
+        request = build(*args, **kwargs)
+        check_headers()
+        return request
+
+    reader._build_request = checked
+    return reader
+
+
 def _page_client(client):
     # Keep ordinary GET retries for standalone reads. A full turn and
     # pressure-aware traversal already manage their own request budget.
-    reader = _recovery_client(client)
+    reader = _history_client(client)
     reader.max_retries = client.max_retries
     return reader
 
@@ -240,7 +263,7 @@ class _HistoryReader:
         self.wire_left = self.encoded_left = MAX_RESPONSE_BYTES
         self.client = client
         if not from_turn:
-            self.client = _recovery_client(client) if shrink_on_pressure else _page_client(client)
+            self.client = _history_client(client) if shrink_on_pressure else _page_client(client)
         self.status_errors = ()
         if shrink_on_pressure:
             from openai import APIStatusError
@@ -365,7 +388,7 @@ class _StoredTurn:
         self.id = completion_id
         self.page_size = page_size
         self.shrink = shrink_on_pressure
-        self.client = _recovery_client(client)
+        self.client = _history_client(client)
 
     def retrieve(self):
         options = {'timeout': _request_timeout(self.client, self.deadline)}

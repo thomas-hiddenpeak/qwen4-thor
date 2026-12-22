@@ -43,11 +43,12 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
+* [Chat 整轮和消息页](SDK_METHOD_COMPATIBILITY.md#从同一项目读取-chat-历史)沿用原项目配置。八文件包 `c772d3528d2d`，回退 `02a4152a79d1` 时须自行隔离项目。Python SDK 同步与异步助手另取同版源码。rev794 仍须使用唯一完成 ID。
 * [容器可见性与 Files 分页](SDK_METHOD_COMPATIBILITY.md#跨页读取容器与文件列表)沿用原项目和入口。共享 HTTP 默认头变化时 Python 停止，Files 可从最后处理成功的游标续读。
 * [工具续答的项目核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)已覆盖 Python、Node 的普通和 beta 请求。按原键或已知 ID 查回以及后续各页使用原项目配置。共享传输默认头变更时 Python 停止读取。
 * [上传与 Batch 多步核对](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)的同版源码已核验。入口、项目和静态凭据在一次读取中固定，后设的环境默认值不会带入下载，Python 检出共享 HTTP 默认头变化时停止。rev794 仍无上传创建回执。
 * [项目标题续答](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用同版 Python 和 Node 源码示例复核批准读取的文档版本、标题与引用。[两版实录、SDK 提案与六版客户端对照](evidence/serve-followup-structured-20261222/README.md)已核对，独立包和登记不变。
-* [Chat 工具文本段](SDK_METHOD_COMPATIBILITY.md#chat-工具结果的原生文本简写)用八文件包 `02a4152a79d1` 显式保留省略类型的写法。回退 `4397d63ba34b` 后新建分段要写明类型。[六版 SDK 对照](evidence/serve-chat-result-parts-20261222/README.md)复用语音与拒答历史，Node 仅读取一次索引，输入合同已绑定，设备未变。
+* [Chat 工具文本段](SDK_METHOD_COMPATIBILITY.md#chat-工具结果的原生文本简写)从八文件包 `02a4152a79d1` 起可显式保留省略类型的写法。更早的 `4397d63ba34b` 上新建分段要写明类型。[六版 SDK 对照](evidence/serve-chat-result-parts-20261222/README.md)复用语音与拒答历史，Node 仅读取一次索引，输入合同已绑定，设备未变。
 * [工具续答独立包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包) `0fc211b6dd52` 含 Python、Node 与类型声明，使用 `--tool-followup` 构建和校验。与默认八文件包分目录使用。浅克隆复建还需核对执行位。
 * [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。
 * [逐批保存同步结果](evidence/serve-partial-sync-inputs-20261222/README.md)只在直接追加时显式开启，续答前须收齐同步结果。

@@ -47,6 +47,9 @@ Python 可用 `make_request(messages, [], parse_response=False)`，Node 可用 `
 
 带引用的消息请先[核对原文和位置](SDK_METHOD_COMPATIBILITY.md#核对-chat-引用位置)。恢复时保留原有正文与拒答的交错顺序，提前移除拒答可能让同一位置指向另一段话。
 
+一次读取期间请[保持同一项目与传输配置](SDK_METHOD_COMPATIBILITY.md#从同一项目读取-chat-历史)。
+默认头改变导致中断时，先恢复原项目环境，再按原记录核对。不要拼接两次调用的未核实页。
+
 用 `stored_turn` 或 `storedTurn` 恢复整轮时，传入保留字段存在性的原请求。
 使用请求构造器时，保存构造后实际发送的 `messages`。独立包 [73d5328861a9](evidence/serve-chat-stored-turn-wire-20261221/README.md)
 和同版 Python SDK 助手先核对原件，再生成续答消息。保留 `tool_calls` 的缺省、null 和空数组差别，

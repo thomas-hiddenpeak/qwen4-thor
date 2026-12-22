@@ -21,9 +21,16 @@ class PageHeaders(dict):
         return self.get(name, [])
 
 
-def page_client():
-    client = Mock(max_retries=2)
+def sdk_client():
+    client = Mock(max_retries=2, _custom_headers={}, organization=None, project=None)
+    del client._q4t_operation_headers
     client.with_options.return_value.chat = client.chat
+    client.with_options.return_value._client.headers.raw = []
+    return client
+
+
+def page_client():
+    client = sdk_client()
     call = client.chat.completions.messages.with_streaming_response.list
     call.return_value = MagicMock()
     stream = call.return_value.__enter__.return_value
@@ -101,6 +108,22 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
                     self.turn()
         detail.assert_not_called()
         self.call.assert_not_called()
+
+    def test_history_reader_keeps_original_project_and_checks_transport_on_build(self):
+        from tools.serve_chat_storage.python_client import _page_client
+
+        clone = self.client.with_options.return_value
+        clone.organization = clone.project = 'later'
+        self.client._custom_headers['x-scope'] = 'first'
+        reader = _page_client(self.client)
+        self.client._custom_headers['x-scope'] = 'later'
+        self.assertEqual(reader._custom_headers, {'x-scope': 'first'})
+        self.assertIsNone(reader.project)
+        self.assertIsNone(reader.organization)
+        self.assertEqual(reader.max_retries, 2)
+        reader._client.headers.raw.append((b'x-scope', b'later'))
+        with self.assertRaisesRegex(ValueError, 'Shared HTTP headers changed'):
+            reader._build_request(Mock())
 
     def test_turn_checks_and_pins_detail_then_input_under_one_budget(self):
         detail, stream = self.setup_detail()
@@ -356,8 +379,7 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         from tools.serve_chat_storage.python_client import stored_messages_validator
 
         self.validator = stored_messages_validator()
-        self.client = Mock(max_retries=2)
-        self.client.with_options.return_value.chat = self.client.chat
+        self.client = sdk_client()
         self.calls, self.closed, self.reads = [], [], []
         self.status = 200
         self.histories = []

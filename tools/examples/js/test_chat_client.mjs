@@ -71,6 +71,42 @@ test('stored Chat recovers exact input, including interleaved refusal and comple
   assert.equal(urls.length, 2);
 });
 
+test('keep the original transport and path prefix for this turn only', async () => {
+  const {id, pages, source} = storedTrace();
+  const seen = [], tag = 'a'.repeat(32);
+  const api = new ChatClient(OpenAI, {baseURL:'https://q4t.invalid/one/v1', apiKey:'fixture',
+    fetchImpl:async url => {
+      const i = seen.length;
+      seen.push(new URL(url).pathname);
+      api.baseURL = 'https://q4t.invalid/two/v1';
+      api.fetchImpl = async () => { throw new Error('other transport'); };
+      return Response.json(i ? pages[i-1] : {...jsonResponse(),id}, {headers:{'X-Q4T-Chat-History':tag}});
+    }});
+  const turn = await api.storedTurn(id,{...request(true),request_id:id,store:true,messages:source});
+  assert.deepEqual(turn.messages,source);
+  assert.equal(seen.length,3);
+  assert.ok(seen.every(p=>p.startsWith('/one/v1/')));
+  assert.equal(api.baseURL,'https://q4t.invalid/two/v1');
+});
+
+test('stop before Fetch if SDK headers change between message pages', async () => {
+  const {id,pages} = storedTrace();
+  const prior = process.env.OPENAI_ORG_ID;
+  let sent = 0;
+  try {
+    process.env.OPENAI_ORG_ID = 'first';
+    const api = new ChatClient(OpenAI,{apiKey:'fixture',fetchImpl:async () => {
+      process.env.OPENAI_ORG_ID = 'second';
+      return Response.json(pages[sent++]);
+    }});
+    await assert.rejects(api.storedMessages(id),/stored Chat request headers changed/);
+    assert.equal(sent,1);
+  } finally {
+    if (prior === undefined) delete process.env.OPENAI_ORG_ID;
+    else process.env.OPENAI_ORG_ID = prior;
+  }
+});
+
 test('storedTurn checks the detail identity before delivering any messages', async () => {
   const { id, pages, source } = storedTrace(), a = '0'.repeat(32), b = 'b'.repeat(32);
   const input = { ...request(true), request_id: id, store: true, messages: source };

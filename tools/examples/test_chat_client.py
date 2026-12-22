@@ -103,6 +103,45 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_read_keeps_the_original_endpoint_key_and_opener_across_a_turn(self):
+        cid, pages, original = self.capture()
+        api = client.ChatClient("https://q4t.invalid/one/v1", api_key="first")
+        replies = iter([whole(identifier=cid), *pages])
+        sent = []
+
+        def get(request, timeout):
+            sent.append((request.full_url, request.get_header("Authorization")))
+            api.api_key = "second"
+            api.base = "https://q4t.invalid/two/v1"
+            api.opener = None
+            response = Response(json.dumps(next(replies)).encode(), "application/json")
+            response.headers["X-Q4T-Chat-History"] = "a" * 32
+            return response
+
+        body = dict(model="qwen3.8-flash-next", store=True, request_id=cid,
+                    messages=original, tools=deepcopy(LOOKUP_TOOLS))
+        with patch.object(api.opener, "open", side_effect=get):
+            self.assertEqual(api.stored_turn(cid, body)["messages"], original)
+        self.assertEqual(len(sent), 3)
+        for url, key in sent:
+            self.assertTrue(url.startswith("https://q4t.invalid/one/v1/"))
+            self.assertEqual(key, "Bearer first")
+        self.assertEqual(api.api_key, "second")
+        self.assertIsNone(api.opener)
+
+    def test_changed_opener_headers_stop_before_the_second_message_page(self):
+        cid, pages, _ = self.capture()
+        api = client.ChatClient("https://q4t.invalid/v1")
+
+        def get(request, timeout):
+            api.opener.addheaders.append(("X-Scope", "second"))
+            return Response(json.dumps(pages[0]).encode(), "application/json")
+
+        with patch.object(api.opener, "open", side_effect=get) as send:
+            with self.assertRaisesRegex(client.ProtocolError, "opener headers changed"):
+                api.stored_messages(cid)
+        send.assert_called_once()
+
     def test_citation_history_and_generated_output_have_separate_budgets(self):
         cid, pages, source = self.capture()
         ref = dict(type="url_citation", url_citation=dict(
