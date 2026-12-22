@@ -1365,6 +1365,15 @@ against trusted records. Use [one lookup](../../docs/SDK_METHOD_COMPATIBILITY.md
 or read the known response ID. Reconcile other message types separately.
 Never repeat the write or rerun a tool to recover a lost acknowledgement.
 
+For new results with explicit call IDs, keep direct callers as submitted
+(absent, null or a direct object). A program child requires its original
+program caller. Function outputs may retain matching name and namespace,
+null selectors, a null item ID and the submitted lifecycle status. Check
+that status against your own record. It cannot prove execution. Error text
+still has to match the original result schema. Keep the exact body for
+lookup, including spaces in result strings. Reconcile implicit targets and
+existing item identities separately against the full history and stored originals.
+
 ### Check a follow-up containing MCP decisions
 
 Use the same verifier for a stored Responses create containing explicit MCP

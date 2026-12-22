@@ -342,6 +342,7 @@ Python 同步和异步回调都可返回[官方原始查回对象](evidence/serv
 
 Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)。
 若[回填后丢失回执](SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)，保留实际提交的数组顺序，按原操作查回。不要再次执行工具。
+应用拒绝也要按原输出约束反馈。核对带明确调用 ID 的新结果时，保留直接调用方、函数选择字段和原始状态。
 用调用的 `call_id` 作键。值为工具字符串原文，或 `input_text`、`input_image`、`input_file` 组成的数组。
 独立客户端检查可见声明与内容来源，实际文件的可用性、权限和媒体解析由服务核实。
 将函数结果送给绑定会话的 Responses 时，图片可以省略 `detail`。自定义工具结果或直接追加到会话时请指定细节等级。

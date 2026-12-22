@@ -5567,7 +5567,7 @@ class Calls {
           if (!this.catalog.resultSlots.has(key)) throw new ResponseStreamProtocolError('Missing original tool declaration', id);
           if (kind === 'function_call') schema = this.catalog.schemas.get(key).output;
         }
-        this.outputBindings.set(call, { kind, asynchronous, parent, schema });
+        this.outputBindings.set(call, { kind, name, namespace, asynchronous, parent, schema });
       }
       callIds.add(item.call_id);
       if (!row && (stored || this.suffix || (this.plain && !this.catalog.closed))) continue;
@@ -6431,6 +6431,24 @@ function checkApprovalTargets(body, proposals, targets, id) {
   }
 }
 
+function submittedResultMatches(row, expected, {kind, name, namespace, parent}) {
+  // Compare the actual input without projecting it into a stored item.
+  // Non-null item IDs require a separate trusted original.
+  if (parent == null && Object.hasOwn(row, 'caller'))
+    expected.caller = row.caller === null ? null : {type:'direct'};
+  if (kind === 'function_call') {
+    if (Object.hasOwn(row, 'id')) expected.id = null;
+    if (Object.hasOwn(row, 'name')) expected.name = row.name === null ? null : name;
+    if (Object.hasOwn(row, 'namespace')) expected.namespace = row.namespace === null ? null : (namespace ?? '');
+    // Input status alone cannot confirm tool execution.
+    if (Object.hasOwn(row, 'status')) {
+      if (![null, 'completed', 'in_progress', 'incomplete'].includes(row.status)) return false;
+      expected.status = row.status;
+    }
+  }
+  return isDeepStrictEqual(row, expected);
+}
+
 /** Verify a saved tool-only write locally. Return a private copy in the
  * original submission order, which is part of the server's receipt key. */
 export function verifiedResponseToolSubmission(resource, results, submitted, options) {
@@ -6484,7 +6502,8 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
       approvals.delete(key);
       continue;
     }
-    if (!pending.has(row?.call_id) || !isDeepStrictEqual(row, pending.get(row.call_id))) invalid();
+    if (!pending.has(row?.call_id) ||
+        !submittedResultMatches(row, pending.get(row.call_id), bindings.get(row.call_id))) invalid();
     pending.delete(row.call_id);
   }
   if (pending.size || approvals.size) invalid();

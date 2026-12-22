@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`b4f04eb5d4a2`](evidence/serve-chat-tool-controls-20261222/README.md) | 核对带可选字段的[工具回填原件](#工具回填丢失回执)时沿用新版读取器。旧版可能拒绝有效字段，不要删掉字段重发。 |
 | [`b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md) | 提交、查回和执行前由应用[核对本轮工具声明与选择](#核对-chat-工具选择)。不要靠旧读取器接受回包来判断请求合法。 |
 | [`bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md) | 应用须核对[对数概率](#核对-chat-对数概率)原始数字。Python 和 Node 部分入口把极小值读成零，Node 直接读取可能拒绝舍入为整数的正常负数。 |
 | [`ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md) | 应用自行核对 [Chat 生成字段](#核对-chat-生成字段)。Python 可能误拒以小数或指数书写的整数，Node 查回元数据时可能误收被舍入的数值。 |
@@ -403,6 +404,19 @@ Python 2.x 可能保留 `cache_write_tokens: 0.0`，应用可按零理解。助�
 调换数组元素会改变原操作的身份。请在首次发送前，保存原客户端身份、普通或 beta 选择、路径、操作键、
 完整 JSON 请求体和已确认位置。保留第一轮调用及对应的本地执行记录，另行核对原文和授权。
 
+从[独立包 `f399a79c3017`](evidence/serve-original-tool-feedback-20261222/README.md)起，
+核对助手接受带明确 `call_id` 的新结果及以下可选字段。按当时的原件提交和查回，不要补写服务端默认值。
+
+| 原始结果 | 如何核对 |
+|---|---|
+| 函数、自定义工具 | 直接调用允许省略 `caller`、写 `null` 或只写 `{"type":"direct"}`。程序调用保留准确的程序 ID 和调用方。 |
+| 仅函数 | `name`、`namespace` 若非空值须与原调用一致。允许 `id: null`。保留省略、`null` 或合法的 `status`，包括 `completed`、`in_progress` 和 `incomplete`。 |
+
+回填应用拒绝或工具错误时，结果仍须符合原声明。示例中的 `{"error":"denied"}` 需要能表达此对象的
+`output_schema`。保留结果字符串的原始空白。助手核对结果及调用归属，状态字段须另与可信原件比对，
+不能据此推断执行或业务成功。没有明确调用 ID 或已有条目 ID 时保留原操作，
+按[前序目标和存储原件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1322)另行对账。
+
 下例适用于只有工具结果的续答，首次请求无继承历史，第二次写入带 `previous_response_id`，
 尚未收到第二个响应 ID。传入第二次实际发送的正文 `submitted`，使用第二次的键与原选择器。
 `capabilities` 来自同一入口的 `GET /v1/capabilities`。
@@ -443,7 +457,7 @@ const answer = await recoverStoredResponse(client, checked, {
 第一轮请求和响应须属于该会话。请求中的 `conversation` 只能是字符串或只含 `id` 的对象。
 沿用上节的可信历史、异步确认集合和读取选项。
 将副本交给原路径的 `recover_stored_write` 或 `recoverStoredWrite`。确认追加只说明这些条目已收录。
-混合消息、额外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
+混合消息、表外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
 
 ### 核对附加的审批决定
 

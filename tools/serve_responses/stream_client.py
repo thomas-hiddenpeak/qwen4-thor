@@ -7593,6 +7593,27 @@ def _check_approval_targets(body, proposals, targets, rid):
                 raise invalid
 
 
+def _submitted_result_matches(row, expected, binding):
+    # Match the submitted input, not the server's canonical stored item.
+    # A concrete item ID would also need its own trusted original.
+    identity, _ = binding
+    kind, _, _, name, namespace, _, _, parent = identity
+    if parent is None and 'caller' in row:
+        expected['caller'] = None if row['caller'] is None else {'type': 'direct'}
+    if kind == 'function_call':
+        if 'id' in row:
+            expected['id'] = None
+        for field, value in (('name', name), ('namespace', namespace or '')):
+            if field in row:
+                expected[field] = None if row[field] is None else value
+        # Status describes the submitted item, not the execution outcome.
+        if 'status' in row:
+            if row['status'] not in (None, 'completed', 'in_progress', 'incomplete'):
+                return False
+            expected['status'] = row['status']
+    return _write_value_matches(row, expected)
+
+
 def verified_response_tool_submission(resource, results, submitted, *, request, response_id,
                                       conversation_id=None, confirmed_call_ids=(), retrieval_include=None,
                                       mcp_approval_requests=None, tool_history=None, mcp_decisions=None,
@@ -7661,7 +7682,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
                 raise invalid
             continue
         key = _field(row, 'call_id')
-        if not isinstance(key, str) or key not in pending or not _write_value_matches(row, pending.pop(key)):
+        if (not isinstance(key, str) or key not in pending or
+                not _submitted_result_matches(row, pending.pop(key), bindings[key])):
             raise invalid
     if pending or approvals:
         raise invalid
