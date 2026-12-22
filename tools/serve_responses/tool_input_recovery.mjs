@@ -165,7 +165,7 @@ function promptPrefix(request, version, invalid, history, id, materialize = fals
     if (object(row) && reference(row)) return row;
     // Non-message items stay literal. The shared reader validates the original and its ID.
     if (['function_call','function_call_output','custom_tool_call','custom_tool_call_output',
-      'reasoning','compaction'].includes(row?.type)) {
+      'reasoning','compaction','file_search_call','web_search_call','code_interpreter_call'].includes(row?.type)) {
       return row;
     }
     if (object(row) && ['tool_search_call','tool_search_output'].includes(row.type)) {

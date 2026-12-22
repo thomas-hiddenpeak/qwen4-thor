@@ -173,7 +173,9 @@ export interface ResponseReadOptions {
   /** Trusted registry version for generation settings, text, moderation, prewarm and tool history.
    * Preserve moderation, cache key and retention, compaction, access selection, probabilities,
    * declarations and searches. The local record cannot grant access.
-   * Keep the original variable types, request and ordered reasoning and compaction history.
+   * Keep original variable types and request order, including reasoning, compaction,
+   * file and web search and code interpreter history. For a leading compaction
+   * use one prefix only (a nonempty inherited snapshot or the matching sealed_prefix).
    * Each explicit request option replaces the entire default for that field.
    * Keep the original arguments and results, including omitted targets. Never posted. */
   promptVersion?: {

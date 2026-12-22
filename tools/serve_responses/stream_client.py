@@ -5176,10 +5176,13 @@ def _tool_inputs(request, history, rid):
         # compaction with public items already authenticates the entire prefix.
         seal = next((t for t in resolved if _field(t, 'type') == 'compaction' or
                      (_field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content'))), None)
-        require(seal is not None and (_field(seal, 'type') == 'reasoning' or seal is resolved[0])
+        require(seal is not None and (_field(seal, 'type') == 'reasoning' or
+                                     (not inherited and seal is resolved[0]))
                 and isinstance(saved['encrypted_content'], str) and saved['encrypted_content']
                 and saved['encrypted_content'] == _field(seal, 'encrypted_content'))
-        resolved = [*prefix, *resolved]
+        # Reasoning restores a missing prefix of the whole history. A leading
+        # compaction can restore it only when no previous turn is present.
+        inherited = [*prefix, *inherited]
 
     require(len(inherited) + len(resolved) <= 4096)
     resolved = [*inherited, *resolved]
@@ -6217,7 +6220,8 @@ def _check_prompt_searches(prefix, rid, sources=None):
 
 
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
-_REGISTERED_HISTORY = ('reasoning', 'compaction')
+_REGISTERED_AUTOMATIC = (*_HOSTED_SEARCH, 'code_interpreter_call')
+_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC)
 
 
 def _registered_history(row, rid):
@@ -6307,9 +6311,13 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     # ResponsesInput keeps synchronous calls pending across the history
     # boundary. Only output rows in the original history may settle them.
     waiting = set()
-    returning = steering = False
+    returning = steering = automatic = False
     for item in prior:
         kind, key = _field(item, 'type'), _field(item, 'call_id')
+        if kind in _REGISTERED_AUTOMATIC:
+            automatic = True
+        elif not waiting and kind in ('message', 'additional_tools', 'reasoning'):
+            automatic = False
         if kind in _REGISTERED_CALLS and _field(_field(item, 'caller'), 'type') != 'program':
             if not _short_text(key, 256):
                 raise invalid
@@ -6331,6 +6339,15 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         kind = _field(row, 'type')
         if kind in _REGISTERED_HISTORY:
             row = _registered_history(row, rid)
+            # ResponsesInput flushes on reasoning after any result, including
+            # hosted work. A user interruption also closes the batch to calls.
+            if (waiting or searches) and kind != 'compaction' and (
+                    steering or kind == 'reasoning' and (returning or automatic)):
+                raise invalid
+        if kind in _REGISTERED_AUTOMATIC:
+            automatic = True
+        elif not (waiting or searches) and kind in (None, 'message', 'additional_tools', 'reasoning'):
+            automatic = False
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
         item_id = _field(row, 'id')
@@ -6349,8 +6366,11 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                       and all(_field(p, 'type') == 'output_text' for p in parts)):
                 raise invalid
         if kind == 'additional_tools' or call or kind == 'tool_search_call':
-            if (waiting or searches) and (kind == 'additional_tools' or returning or steering):
+            if (waiting or searches) and (kind == 'additional_tools' or returning or steering
+                                          or kind == 'tool_search_call' and automatic):
                 raise invalid
+            if returning or kind == 'tool_search_call':
+                automatic = False
             returning = steering = False
         if kind == 'tool_search_call' and (row.get('status') or 'completed') == 'completed':
             searches += 1
@@ -6469,10 +6489,8 @@ def _prompt_catalog(version, rid):
             # Keep message order in the cursor and in the pending-call check.
             prefix.append(row)
         else:
-            # Never silently discard a reference and the rest of its catalog.
-            if any(_item_reference(t) or _projected_result(t) for t in rows):
-                raise ResponseStreamProtocolError('Unverified registered prompt context', rid)
-            return None
+            # An unverified row cannot erase the catalog or the cursor binding.
+            raise ResponseStreamProtocolError('Unverified registered prompt context', rid)
     # A complete q4t definition always contains the variable type table.
     # A historical probability-only record cannot prove an empty catalog.
     fields = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls', 'prompt_cache_options')

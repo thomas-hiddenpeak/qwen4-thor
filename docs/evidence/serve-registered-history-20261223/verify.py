@@ -19,14 +19,17 @@ collect.__globals__['HERE'] = HERE
 
 def prediction(sample, rule, old):
     if old or rule in ('duplicate','missing-summary','wrong-part','missing-ref','foreign-ref',
-                       'bad-id','bad-compact','changed-parent','extra-tool'):
+                       'bad-id','bad-compact','changed-parent','extra-tool','unknown',
+                       'steered','steered-ref','steered-record'):
         return 'invalid', False, 0
-    if rule in ('altered','altered-compact','altered-ref','altered-parent'):
-        offset = 1 if rule=='altered-parent' else len(sample['before']['items'])+1
+    if rule in ('altered','altered-compact','altered-ref','altered-parent','altered-mixed'):
+        offset = 1 if rule=='altered-parent' else len(sample['before']['items'])
+        if rule in ('altered-compact','altered-mixed'):
+            offset += 1
         assert sample['failure_at'] == 2 + offset//sample['limit']
         return 'invalid', False, sample['failure_at']
     assert rule in ('parent','later','parent-call','parent-ref','later-ref','compact','compact-id',
-                    'reasoning-record','leading','leading-ref','compact-ref')
+                    'reasoning-record','leading','leading-ref','compact-ref','mixed')
     return 'answer', True, sample['calls']
 
 
@@ -77,8 +80,16 @@ def check(rows, name):
 def verify():
     rows = fixtures['cases']()
     baseline = fixtures['cases'](extended=False)
-    assert (len(baseline),len(rows)) == (16,63)
-    assert all(rows[k]==sample for k,sample in baseline.items())
+    assert (len(baseline),len(rows)) == (16,77)
+    # A steering user message while a synchronous call is pending closes
+    # that batch to more reasoning. Preserve those exact inputs as negatives.
+    after_user = {'later':'steered','later-ref':'steered-ref','reasoning-record':'steered-record'}
+    for k, sample in baseline.items():
+        prefix, rule = k.rsplit('/',1)
+        if rule in after_user:
+            assert rows[prefix+'/'+after_user[rule]] == dict(sample,outcome='invalid')
+        else:
+            assert rows[k] == sample
     records = json.loads((HERE.parent/'serve-followup-structured-20261222'/'records.json').read_bytes())
     current = records['current']['record']
     assert records['older']['record']['source']['sha256'] != current['source']['sha256']
@@ -88,7 +99,7 @@ def verify():
                                      citation='[docs/MODEL.md:L1-L3]')
     assert check(baseline,'before')[0] == dict(invalid=640)
     counts, data = check(rows,'final')
-    assert counts == dict(answer=1320,invalid=1200,GET=9480,POST=600)
+    assert counts == dict(answer=1440,invalid=1640,GET=10960,POST=680)
     return [(rows,data)]
 
 

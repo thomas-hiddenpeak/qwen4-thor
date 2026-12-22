@@ -4225,10 +4225,12 @@ function toolInputs(request, history, id) {
     // with public items already authenticates its entire prefix.
     const seal = resolved.find(t => t?.type === 'compaction' ||
       (t?.type === 'reasoning' && t.encrypted_content));
-    require(seal && (seal.type === 'reasoning' || seal === resolved[0]) &&
+    require(seal && (seal.type === 'reasoning' || (!inherited.length && seal === resolved[0])) &&
       typeof saved.encrypted_content === 'string' && saved.encrypted_content &&
       saved.encrypted_content === seal.encrypted_content);
-    resolved = [...saved.items, ...resolved];
+    // Reasoning restores a missing prefix of the whole history. Compaction
+    // can restore it only in the absence of a previous turn.
+    inherited = [...saved.items, ...inherited];
   }
   require(inherited.length + resolved.length <= 4096);
   resolved = [...inherited, ...resolved];
@@ -5205,7 +5207,8 @@ function checkPromptSearches(prefix, id) {
 }
 
 const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
-const registeredHistory = ['reasoning','compaction'];
+const registeredAutomatic = [...hostedSearch,'code_interpreter_call'];
+const registeredHistory = ['reasoning','compaction',...registeredAutomatic];
 
 function registeredHistoryItem(row, id) {
   // Preserve literal input. Only the service can authenticate an opaque prefix.
@@ -5277,8 +5280,10 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   // A developer declaration or message flushes a synchronous batch,
   // including calls that were pending when the parent turn ended.
   const waiting = new Set();
-  let returning = false, steering = false, searches = 0;
+  let returning = false, steering = false, searches = 0, automatic = false;
   for (const item of prior) {
+    if (registeredAutomatic.includes(item?.type)) automatic = true;
+    else if (!waiting.size && ['message','additional_tools','reasoning'].includes(item?.type)) automatic = false;
     if (registeredCalls.includes(item?.type) && item.caller?.type !== 'program') {
       if (!shortText(item.call_id,256)) invalid();
       if (callTypes.includes(item.type)) {
@@ -5298,7 +5303,16 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     let row = rows[i];
     const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
-    if (registeredHistory.includes(kind)) row = registeredHistoryItem(row,id);
+    if (registeredHistory.includes(kind)) {
+      row = registeredHistoryItem(row,id);
+      // Reasoning flushes any results, even automatic ones. A user
+      // interruption also closes a pending batch to additional calls.
+      if ((waiting.size || searches) && kind !== 'compaction' &&
+          (steering || (kind === 'reasoning' && (returning || automatic)))) invalid();
+    }
+    if (registeredAutomatic.includes(kind)) automatic = true;
+    else if (!(waiting.size || searches) && (kind == null ||
+        ['message','additional_tools','reasoning'].includes(kind))) automatic = false;
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
@@ -5312,7 +5326,9 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
           row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
     }
     if (kind === 'additional_tools' || call || kind === 'tool_search_call') {
-      if ((waiting.size || searches) && (kind === 'additional_tools' || returning || steering)) invalid();
+      if ((waiting.size || searches) && (kind === 'additional_tools' || returning || steering ||
+          (kind === 'tool_search_call' && automatic))) invalid();
+      if (returning || kind === 'tool_search_call') automatic = false;
       returning = steering = false;
     }
     if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
@@ -5430,11 +5446,8 @@ function promptCatalog(version, id) {
       // Message order affects both the pending batch and cursor identity.
       prefix.push(row);
     } else {
-      // Never silently discard a reference and the rest of its catalog.
-      if (rows.some(t => itemReference(t) || projectedResult(t))) {
-        throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
-      }
-      return null;
+      // An unverified row cannot erase the catalog or the cursor binding.
+      throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
     }
   }
   // Partial score-only records cannot prove the absence of tools.
