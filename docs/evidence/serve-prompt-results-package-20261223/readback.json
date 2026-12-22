@@ -1,16 +1,16 @@
 {
   "previous_archive_sha256": "59d54384b840eda4549aa8935cfeb20eebf1b4513368782fe4bd74b02b283211",
-  "final_archive_sha256": "67ce4542ae9f58dfe84cfb92c269d2c51c41ce6172655e3740ac3d05145860b9",
+  "final_archive_sha256": "17d67b7f78f97d881e09c4cdd20025beb7c98a615ff9f6fe6c9c390b366743b8",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/serve_responses/stream_client.d.mts": "6c2cfc38fb07c3ae8ba62d1e6fb265498798f371ac4316752c2b265019630294",
-    "tools/serve_responses/stream_client.mjs": "3428d56627b7ed54eddf04517d5988cb8b1b98a87d46c1e511e770ef8ac1ab1c",
-    "tools/serve_responses/stream_client.py": "63f47bef0e598f18645bfad9fcd5c7ad23d638b85c189a61ae82daa221ba82e5",
+    "tools/serve_responses/stream_client.mjs": "c2c0467c843f83459ec2cc2b09a241fcb6858cf0225e4ec0b711e365df63328b",
+    "tools/serve_responses/stream_client.py": "88a25899d6801ef0e2e588265f4bc94130cbdd43166f44daa2e9b21d3d50533e",
     "tools/serve_responses/tool_input_recovery.d.mts": "9b73ed2a3587724d2b100f5e1452dc407dd58d8367d31a2baaad186d0b62f3d1",
     "tools/serve_responses/tool_input_recovery.mjs": "f53dd00f5fced125938ea41903e60d2c795348b12c1d0d6e4c1fbfa0523b87f5",
     "tools/serve_responses/tool_input_recovery.py": "15109426ff365e56f7a98362b89dbef6c56a45a56cdf8494ac5ef74b02511da9",
     "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
-    "tools/serve_responses/write_client.mjs": "825f9b1440a0c8c66f92082e7c37646d0b2b60a832629eef68a1f8cc7d94b270",
+    "tools/serve_responses/write_client.mjs": "8bd93709ae8a6af8214c9200de781b63c80618ad7a5504160f1afe1496e6cda7",
     "tools/serve_responses/write_client.py": "b55ecb11a62a522f4f23bde89578290a75bbe8290fa4f0eb1fecc54cb92f25b5"
   },
   "changed": [
@@ -22,5 +22,5 @@
     "tools/serve_responses/write_client.mjs",
     "tools/serve_responses/write_client.py"
   ],
-  "source_commit": "a2a465e2bbca66be555843b05e4da978ab1086dc"
+  "source_commit": "fc2527d72198cf5f4225b6a1c8234a70e3349499"
 }

@@ -19,8 +19,8 @@ from tools.ci import client_handoff as clients
 def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
-    assert current['final_archive_sha256'] == '67ce4542ae9f58dfe84cfb92c269d2c51c41ce6172655e3740ac3d05145860b9'
-    assert current['source_commit'] == 'a2a465e2bbca66be555843b05e4da978ab1086dc'
+    assert current['final_archive_sha256'] == '17d67b7f78f97d881e09c4cdd20025beb7c98a615ff9f6fe6c9c390b366743b8'
+    assert current['source_commit'] == 'fc2527d72198cf5f4225b6a1c8234a70e3349499'
     previous = read(HERE.parent / 'serve-prompt-search-package-20261223')
     chat = read(HERE.parent / 'serve-registered-result-reader-20261223')
     assert current['previous_archive_sha256'] == previous['final_archive_sha256']
@@ -40,7 +40,7 @@ def replay(proof, archive, sdk, tsc):
     raw = Path(archive).read_bytes()
     clients.verify_archive(io.BytesIO(raw), proof['final_archive_sha256'], proof['files'])
     suite = runpy.run_path(str(SUITE / 'verify.py'))
-    samples, expected = suite['verify']()
+    groups = suite['verify']()
     with tempfile.TemporaryDirectory(dir=Path(archive).resolve().parent) as tmp:
         root = Path(tmp)
         with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
@@ -55,7 +55,8 @@ def replay(proof, archive, sdk, tsc):
         subprocess.run(['node', str(Path(tsc).resolve()), '--strict', '--exactOptionalPropertyTypes',
                         '--module', 'NodeNext', '--target', 'ES2022', '--noEmit', check],
                        cwd=root, check=True, timeout=60)
-        assert suite['collect'](root, json.loads(Path(sdk).read_bytes()), samples) == expected
+        for samples, expected in groups:
+            assert suite['collect'](root, json.loads(Path(sdk).read_bytes()), samples) == expected
     print('Isolated clients matched all operations and TypeScript checks')
 
 

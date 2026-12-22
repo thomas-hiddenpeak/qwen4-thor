@@ -681,18 +681,20 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
 ### 核对注册提示中已完成的调用
 
 两轮分别保留[注册版原件](#核实两轮注册提示)和提交前的完整历史。
-用[十文件包 `67ce4542ae9f`](evidence/serve-prompt-results-package-20261223/README.md)核对续答，
-单轮用[八文件包 `8f059d6b9b41`](evidence/serve-registered-result-reader-20261223/README.md)。
+用[十文件包 `17d67b7f78f9`](evidence/serve-prompt-results-package-20261223/README.md)核对续答，
+单轮用[八文件包 `2db4170d4e49`](evidence/serve-registered-result-reader-20261223/README.md)。
 保留模板中的 `function_call`、`custom_tool_call` 与对应的 `*_output`，
 其中已结算的直接调用不再交给业务执行。
 
 * 参数和自定义输入按原文保留，包括当时被拒绝的文本。字符串结果按调用发生时已知的输出合同核实。
-  后续同名声明不改变旧合同。同步调用先收齐结果，再追加新声明。
+  后续同名声明不改变旧合同。同步调用先收齐结果，再追加开发者消息或新声明。
+  需要跨过这些条目时，核对原声明、响应、前序和存储页均已标明异步。不要事后改写标记。
+  已完成的客户端搜索与普通调用不得复用调用号，服务端搜索仍按顺序配对。
 * 显式目标逐个配对。函数结果省略或传空 `call_id` 时，按原位置、名称、命名空间和调用方核对，
   包括继承的未决函数。无法唯一确定或需要靠另一份模板补齐的任务先暂停。
   不把补出的 ID 写回请求。检查点区分省略、空值与显式目标。
 * 自定义调用及结果的原输入不带 `status`，已完成的输入页有 `status: "completed"`。
-  恢复时逐页核实，拒绝新调用复用原调用号或条目 ID。分页条目格式错误在续答入口报告
+  恢复时逐页核实，拒绝新调用复用原调用号或条目 ID。分页正文解码或条目格式错误在续答入口报告
   `ResponseStreamProtocolError`，断网保留原传输错误。保留原检查点，禁止自动重做调用。
 * 回退 `59d54384b840` 或 `6fb2259dab75` 时，依赖已结算调用的任务保留新版。
   引用原件、未完成历史、跨来源或程序调用需要额外核实。[证据与范围](evidence/serve-prompt-results-20261223/README.md)

@@ -9,14 +9,14 @@ Chat 三个实现与其余文件沿用[上一包](../serve-registered-search-rea
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/8f059d6b9b4173452e9a1e9ac9044808add45ffb327c6b0a9fef4eb8924d726d/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/2db4170d4e495f42f77b35fb204b1f1502b54cf5c8d701fc4c82cc4ba279ddf6/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-registered-result-reader-20261223/verify.py
 ```
 
-SHA-256 为 `8f059d6b9b4173452e9a1e9ac9044808add45ffb327c6b0a9fef4eb8924d726d`。在项目独占租约内给最后一条命令追加归档路径可复核独立目录。
+SHA-256 为 `2db4170d4e495f42f77b35fb204b1f1502b54cf5c8d701fc4c82cc4ba279ddf6`。在项目独占租约内给最后一条命令追加归档路径可复核独立目录。
 沿用[项目文档查询流](../serve-prompts-business-20261110/background-replay.wire)，原工具定义作为独立副本模拟注册版。
 原版本成功续读，切换声明的类型、位置或清空目录时在请求之前停止。旧概率设置及断点合同保留。
-Python 与 Node 各 8 项通过。另核实不完整搜索不能启用工具、历史目标或结果改变时不能续读。未以工具回包作为业务执行许可。
+Python 与 Node 各 9 项通过。另核实同步调用与消息顺序、搜索与普通调用的 ID 冲突，以及断点中的历史目标或结果被改写时停止续读。未以工具回包作为业务执行许可。
 
 回退校验用包含上一版登记的可信提交。
 

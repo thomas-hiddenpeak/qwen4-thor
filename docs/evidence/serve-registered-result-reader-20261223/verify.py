@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-search-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '8f059d6b9b4173452e9a1e9ac9044808add45ffb327c6b0a9fef4eb8924d726d'
+    assert proof['final_archive_sha256'] == '2db4170d4e495f42f77b35fb204b1f1502b54cf5c8d701fc4c82cc4ba279ddf6'
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
@@ -44,7 +44,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_results_reserve_both_identifiers',
+        tests = ['registered_search_and_client_calls_share_identifiers',
+                 'registered_results_reserve_both_identifiers',
                  'registered_result_target_is_pinned_before_resume',
                  'only_paired_completed_template_searches_supply_a_client_tool',
                  'registered_search_query_is_pinned_before_resume',
@@ -55,12 +56,12 @@ def replay(path):
         subprocess.run([sys.executable, '-IB', '-c',
                         'import sys,unittest;sys.path.insert(0,".");unittest.main(module=None)',
                         *(module+case for case in tests)], cwd=root, timeout=60, check=True)
-        pattern = '^(registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
+        pattern = '^(registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 8' in results.splitlines()
-        print('eight Python and eight Node checks passed in the isolated reader')
+        assert '# pass 9' in results.splitlines()
+        print('nine Python and nine Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
