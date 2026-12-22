@@ -6,7 +6,7 @@
     "docs/APPLICATION_SERVICE.md": "92c2dc1d5e2d259ae56a69b8b134907cfbf86397290bffbf306fb819f7cbad11",
     "docs/DELIVERY_QUEUE_2026-12-12.md": "1447bc9cd523d6a9b670dc41c87bcee1bb9adcf9f195cfbc882e542b7fba7dbc",
     "docs/SDK_METHOD_COMPATIBILITY.md": "610add119ed41dfc5303b363a1e03a18fe2a0b7947ac618a6a18ce9fdc950c09",
-    "docs/STATUS.md": "43d504c0c7bafb2d4915b4a4a545a34736f840acccec2b65e79372b223c69a77",
+    "docs/STATUS.md": "61a6c7c5890c8dc65cb344427fefd383c883e570a99b457a4bceec85c65859dc",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-native.json.gz": "53512b06fe85a2dbbbc726722d4aedf8cab17811dfa0bb8884fa233af9366ac2",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-sources.json.gz": "e7365bdaf109ba315cfe042a764924a68656161a56b38ef4b2fbf13fa02127ec",
     "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
@@ -63,7 +63,7 @@
     "docs/evidence/serve-tool-video-20261220/device.json.gz": "16d06d611d037f47f0475db68d613c8dbbb1b99f5a5ce83bf407cfd8a1de23f9",
     "docs/evidence/serve-tool-wire-decimal-20261221/cases.py": "d441aa2f045c9b9ab934ffd882cc988fcca28208940d6d073831d0b0a2784457",
     "docs/evidence/serve-tool-wire-decimal-20261221/readback.json": "a3882b3f7ccb3d3b4144f43fdceb995df3196d4d96d97144b6959ce7d42606f8",
-    "docs/log/2026-12-22.md": "855c880832be327a38b81e08948dcc430f1bf58470bd31caa2a954bda771d1fc",
+    "docs/log/2026-12-22.md": "248cf70c7ef6f49495241d72ebf9538a32317773526193e43df9a774ab1caba9",
     "docs/serve-master-goals-v2.json": "5bb6a6eaa2dcbbc33cfb405a1f27971d063e25b63446c622ba94e2ab9bdf3d90",
     "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
     "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
@@ -100,8 +100,8 @@
     "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d"
   },
   "artifacts": {
-    "docs/evidence/serve-partial-sync-inputs-20261222/README.md": "1324732c89e38b71f3c5d54a4a77bd57c3ec2ccb2fbe7496e29b9d0949bcd004",
-    "docs/evidence/serve-partial-sync-inputs-20261222/cases.py": "496f1eb484617d223f1436ab3da3c42898f31bed3eadec5e803554a76d3d2ef0",
+    "docs/evidence/serve-partial-sync-inputs-20261222/README.md": "93b5e5a0111313d572f1855ed620b4c432084d7b7026b601beb861cefab5e1c7",
+    "docs/evidence/serve-partial-sync-inputs-20261222/cases.py": "0eeaf1fadfe544b45a6513f404443335933e8448ceef5dc1a4cb9b0339132a17",
     "docs/evidence/serve-partial-sync-inputs-20261222/observed.json.gz": "9219df7dbff34aa570b33dcedc82940f17d8085bb614de39938435e70ad0014a",
     "docs/evidence/serve-partial-sync-inputs-20261222/probe.mjs": "ea1f942fe54ed677b1bace6fa09323b1d1f1bff64b0454ec6ecf613711ae4cfc",
     "docs/evidence/serve-partial-sync-inputs-20261222/probe.py": "df360248c36dd7554dde5f2dfe737c94e7258e71bbe7ec0ea94f46060c4542d4",

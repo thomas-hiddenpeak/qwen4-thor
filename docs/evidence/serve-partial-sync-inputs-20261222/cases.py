@@ -24,11 +24,16 @@ def cases():
         for group in (request + source['resource']['output'], prefix, received):
             for item in group:
                 if item['type'] == 'additional_tools':
-                    for tool in item['tools']:
-                        if tool['name'] not in late:
-                            tool.pop('async', None)
-                elif item['type'] in ('function_call', 'custom_tool_call') and item['name'] not in late:
-                    item.pop('async', None)
+                    tools = item['tools']
+                elif item['type'] in ('function_call', 'custom_tool_call'):
+                    tools = [item]
+                else:
+                    continue
+                for tool in tools:
+                    if tool['name'] in late:
+                        tool['async'] = True
+                    else:
+                        tool.pop('async', None)
         outcomes[name] = row
         return row
 
@@ -41,8 +46,16 @@ def cases():
                  'duplicate-id', 'ambiguous', 'wrong-submission', 'wrong-receipt', 'wrong-order',
                  'same-twice', 'wrong-row-order', 'custom-view', 'other-id', 'late-wrong', 'fixed'):
         add('sync/' + name, name)
-    add('mixed/async-first', late=('video',))
-    add('mixed/sync-across-batches', 'two-appends', late=('version',))
+    first = add('mixed/async-first', late=('video',))
+    across = add('mixed/sync-across-batches', 'two-appends', late=('version',))
+    for case, allowed in ((first, {'cvideo'}), (across, {'cversion'})):
+        calls = case['source']['resource']['output']
+        declarations = case['source']['request']['input'][0]['tools']
+        assert {c['call_id'] for c in calls if c.get('async')} == allowed
+        assert {d['name'] for d in declarations if d.get('async')} == {
+            c['name'] for c in calls if c['call_id'] in allowed}
+        assert case['appends'][0]['targets']['call_ids'] == ['cvideo']
+        assert case['proof']['call_ids'] == ['cversion']
     wrong = add('sync/no-last-proof', 'two-appends')
     del wrong['appends'][1]
     wrong.update(outcome='rejected', calls=0)
