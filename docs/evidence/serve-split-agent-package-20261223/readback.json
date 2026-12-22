@@ -1,11 +1,11 @@
 {
   "previous_archive_sha256": "6a8cadfdd554affb8b8be54ddb279424bc869c906cbd2d89c96864a0139da39b",
-  "final_archive_sha256": "91187ca84383a7145a04a9781376de5eaf33050047ca57d039d07faf5b0f4e38",
+  "final_archive_sha256": "4b84ecbe73dd8ce94ae4d407d67ed407270dfdb4100365cc67a27cd6c47e4f59",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/serve_responses/stream_client.d.mts": "6d55b788657cd43f3c62343c35fe589a68a4ca1e8cd60d69b0ae26cf9fa2557a",
-    "tools/serve_responses/stream_client.mjs": "5746a423f2d0d6e813e68ce2d8023a761d059d793a62bba209b7654082a70e92",
-    "tools/serve_responses/stream_client.py": "71df7a1b9c199a71753f0ef772ac6853986f7c7f280e69c4c8f42047b0b650a5",
+    "tools/serve_responses/stream_client.mjs": "ec54cc6c03dacb44eb3b285e7208b5badc9cf9e8a58469a03076c278ba12cdf0",
+    "tools/serve_responses/stream_client.py": "7f32afe56358d7f8dcab2d2ba177cbfa7613e49e486e45790d046aa241f1542c",
     "tools/serve_responses/tool_input_recovery.d.mts": "742111bf5f912ba6b64647caa3ee64453469a0adbac3bfba77602551908f0c82",
     "tools/serve_responses/tool_input_recovery.mjs": "399f2f305b8c9bd3928b529968ec7507512b8fff9fb49838e9c891343622bdb8",
     "tools/serve_responses/tool_input_recovery.py": "747b869beb1c456b24a0aee049c3c3873cd53434dc80acd0498286cf8ca9f4f8",
@@ -18,5 +18,5 @@
     "tools/serve_responses/stream_client.mjs",
     "tools/serve_responses/stream_client.py"
   ],
-  "source_commit": "75cdba9d39aa3f70c47c57f035627c0430263125"
+  "source_commit": "d57d5e49603bea331f4b78c00e3d15f30d3c2b38"
 }

@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-prompt-agent-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '10c10f9fd7b215865f5261cf6b63f528a8edd9421729dfdcd74e82a35bdf5a98'
+    assert proof['final_archive_sha256'] == '1932c61e5efe6da2d7cad467a20f55258c51d349b43fb2cc0913bd624e755311'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -59,6 +59,7 @@ def replay(path):
                  'registered_agent_and_program_batch_order',
                  'registered_program_projected_child_result',
                  'registered_agent_shared_ids_and_inherited_waits',
+                 'registered_agent_local_shell_result_alias',
                  'registered_agent_split_targets',
                  'split_agent_history_pins_the_original_boundary',
                  'registered_agent_literal_requires_named_view_before_io',
@@ -108,8 +109,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 45' in results.splitlines()
-        print('46 Python and 45 Node checks passed in the isolated reader')
+        assert '# pass 46' in results.splitlines()
+        print('47 Python and 46 Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

@@ -758,7 +758,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `10c10f9fd7b2`](evidence/serve-split-agent-reader-20261223/README.md)、[续答包 `91187ca84383`](evidence/serve-split-agent-package-20261223/README.md)和[项目标题包 `ed2fc7ff79c6`](evidence/serve-split-agent-title-20261223/README.md)都可核对程序、分段的多代理历史和原件引用。
+[单轮包 `1932c61e5efe`](evidence/serve-split-agent-reader-20261223/README.md)、[续答包 `4b84ecbe73dd`](evidence/serve-split-agent-package-20261223/README.md)和[项目标题包 `4037992bde35`](evidence/serve-split-agent-title-20261223/README.md)都可核对程序、分段的多代理历史和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 

@@ -39,17 +39,17 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "6d55b788657cd43f3c62343c35fe589a68a4ca1e8cd60d69b0ae26cf9fa2557a",
-    "tools/serve_responses/stream_client.mjs": "5746a423f2d0d6e813e68ce2d8023a761d059d793a62bba209b7654082a70e92",
-    "tools/serve_responses/stream_client.py": "71df7a1b9c199a71753f0ef772ac6853986f7c7f280e69c4c8f42047b0b650a5",
-    "tools/serve_responses/test_stream_client.mjs": "baf078d6cf41f6def53e9a23f8afed0410ac25fecf3cf3913acd48c8dc51e9df",
-    "tools/serve_responses/test_stream_client.py": "8290a40500efd43a94fedebf9058c325ee93ad55f31f9aeda08cd746584fea29",
+    "tools/serve_responses/stream_client.mjs": "ec54cc6c03dacb44eb3b285e7208b5badc9cf9e8a58469a03076c278ba12cdf0",
+    "tools/serve_responses/stream_client.py": "7f32afe56358d7f8dcab2d2ba177cbfa7613e49e486e45790d046aa241f1542c",
+    "tools/serve_responses/test_stream_client.mjs": "5854c72d26b41517a81b82312429e6fe49bf2257193bdd36469d6ad978153ad4",
+    "tools/serve_responses/test_stream_client.py": "d517262cc8be85de353b5cc2c81f0e0e28e53f24b9d7cdd6fb2ef98c941ab0b5",
     "tools/serve_responses/test_tool_input_recovery.mjs": "c08580649ba9e168c3b9a8893c1cb132174db6e92bb0fdefa7b448fcc9f3cf3a",
     "tools/serve_responses/test_tool_input_recovery.py": "467b12c30a29cfe851f0d4c09f0a8cd07c04f72e658befde7663e15f88ba9728"
   },
   "artifacts": {
-    "docs/evidence/serve-split-agent-reader-20261223/README.md": "f3641bd8cf6fe4b031f38a655cd63ce986d8362fe84d0e15fbce3266fe7e6794",
-    "docs/evidence/serve-split-agent-reader-20261223/readback.json": "0a1698e5971a204a33b6502250edb8992df14e7d44d0c188e3102664456eab95",
-    "docs/evidence/serve-split-agent-reader-20261223/verify.py": "37912e23bcb60f9b729a90dd73c39826cfe7fe1d120f00e004e5f7cf52502db9"
+    "docs/evidence/serve-split-agent-reader-20261223/README.md": "4b338f6acf38ba92b3cf8de771b8ac9c5f488fbff7fd068e17362fb51b6b69e3",
+    "docs/evidence/serve-split-agent-reader-20261223/readback.json": "fc4e77dbdb453466805ecce68d095bd39a847dc209ca34a2b9f6d95365e92ad5",
+    "docs/evidence/serve-split-agent-reader-20261223/verify.py": "7c2f83c3dcfa8475b745eac8e002ab4ecf7ed0951a615a6bb1c55aea092838bf"
   },
   "verify": "docs/evidence/serve-split-agent-reader-20261223/verify.py"
 }
