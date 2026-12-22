@@ -1,0 +1,62 @@
+{
+  "92db0d1386ff8565aa48441471013620a18abb22": [
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    },
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    },
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    },
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    }
+  ],
+  "2986c47960a566123eafa58e22d86f4fff97d457": [
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    },
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    },
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    },
+    {
+      "state": "STOPPED",
+      "error": null,
+      "attempts": 2,
+      "restarts": 1,
+      "cleanup_confirmed": true
+    }
+  ]
+}
