@@ -842,6 +842,21 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     metadata=metadata, usage=dict(prompt_tokens=2, completion_tokens=1, total_tokens=3),
                     choices=[dict(index=0, message=dict(role='assistant', content='OK'), finish_reason='stop')])
 
+    def test_chat_receipt_scores_are_checked_before_sdk_coercion(self):
+        from unittest.mock import Mock
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        reply = self.chat_reply(None)
+        alt = dict(token="A", bytes=[65], logprob="#score")
+        reply["choices"][0]["logprobs"] = dict(refusal=None, content=[
+            dict(alt, logprob=-0.25, top_logprobs=[alt])])
+        for score in ("-1e-400", "1e-400", "true", "null", '"-1"', "-1e309"):
+            raw = json.dumps(reply).replace('"#score"', score)
+            wire = SimpleNamespace(status_code=200, content=raw.encode(), headers={'content-type':'application/json'})
+            projected = SimpleNamespace(http_response=wire, parse=Mock())
+            with self.assertRaisesRegex(ResponseStreamProtocolError, "token probability"):
+                _checked_recovery_json(projected, None, write_receipt=True)
+            projected.parse.assert_not_called()
+
     def test_chat_receipt_wire_limits_before_decimal_projection(self):
         from unittest.mock import Mock
         from tools.serve_responses.stream_client import _checked_recovery_json

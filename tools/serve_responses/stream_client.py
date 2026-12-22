@@ -551,11 +551,12 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False, r
             if not write_receipt:
                 _check_wire_settings(resource, rid)
             elif resource.get('object') == 'chat.completion':
-                # Inspect the exact Decimal view before the SDK converts
-                # near-integers, including bytes, counts and timestamps.
+                # Check counters and token scores before SDK conversion.
                 reader = _chat_reader()
                 try:
-                    reader._chat_integers(resource, raw, receipt=True)
+                    reader._chat_numbers(resource, raw, receipt=True)
+                except reader._TokenScoreError as error:
+                    raise ResponseStreamProtocolError('Invalid recovery token probability', rid) from error
                 except reader.ProtocolError as error:
                     raise ResponseStreamProtocolError('Invalid recovery position', rid) from error
             declarations(resource.get('tools'))
@@ -10101,7 +10102,7 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
             try:
                 # Validate a projection. The caller gets its original receipt,
                 # including argument text, choice order and SDK number types.
-                view = reader._chat_integers(reply)
+                view = reader._chat_numbers(reply)
                 reader._parsed_completion(view, preserve_tool_arguments=True)
             except (reader.ProtocolError, reader.RemoteError) as error:
                 raise invalid from error

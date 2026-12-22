@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md) | 应用须核对[对数概率](#核对-chat-对数概率)原始数字。Python 和 Node 部分入口把极小值读成零，Node 直接读取可能拒绝舍入为整数的正常负数。 |
 | [`ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md) | 应用自行核对 [Chat 生成字段](#核对-chat-生成字段)。Python 可能误拒以小数或指数书写的整数，Node 查回元数据时可能误收被舍入的数值。 |
 | [`a7579b919d5d`](evidence/serve-stream-origin-20261222/README.md) | 应用自行核对 [Chat 引用位置](#核对-chat-引用位置)原始数字。Python 对小数和指数形式的整数可能误拒，Node 查回元数据时可能误收已舍入的位置。 |
 | [`1d2d281427a3`](evidence/serve-pending-ledger-20261222/README.md) | 使用[流式断点](#流式断点的任务归属)前，应用须从可信账本排除上一响应和原派发的 ID，尤其是按创建键首次查回后立即断流的情况。 |
@@ -1778,13 +1779,19 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 
 当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。
 
+### 核对 Chat 对数概率
+
+从[独立包 `1059f10249f1`](evidence/serve-chat-token-probabilities-20261222/README.md)起，Python 和 Node 在正文、拒答及 `top_logprobs` 的每个 token 上检查 `logprob`。它必须是有限且不大于零的数字。允许正常双精度舍入，如 `-0.99999999999999999` 可读成 `-1`。保留可表示的极小负数。非零值下溢为零时拒绝，正负零本身均可接受。
+
+请保存原始 JSON、SSE 字节和原请求。已接收的完整事件无效时，先核对事件原件。按 ID 查询或按原键重放都无法修复已损坏的本地前缀。查回 Chat 元数据写入结果时保留 SDK 的原始响应入口。只有已舍入的对象无法区分零与下溢。字节、计数、工具参数和元数据仍按原有规则核对。
+
 ### 核对 Chat 生成字段
 
 从[独立包 `bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md)起，Python 和 Node 在 JSON、分段 SSE 和按键查回 Chat 元数据写入回执时，按字段检查原始数字。覆盖选择和流式工具序号、创建时间、音频到期时间、用量明细、审核计数及正文和拒答的 token 字节。
 
 * 对非负整数字段，`1.0`、`10e-1` 和 `1` 等值，正负零等值。`1e-400` 和 `1.00000000000000001` 不得舍入为整数。数字最多 16,384 字节，显式指数须在有符号 32 位范围内。仍须满足字节范围、序号顺序及用量关系。
 * 保留原始字节、调用 ID 和工具参数字符串。断流恢复应按同一请求核对已收片段。续聊时先检查音频到期字段，再按音频 ID 引用。仅有普通浮点对象时无法补回丢失的数字。
-* 对数概率可以是小数。对极小值的保护进度见 [#1304](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1304)。
+* [对数概率](#核对-chat-对数概率)按浮点规则读取。
 
 ### 核对 Chat 引用位置
 
