@@ -430,7 +430,7 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 
 ### 按需还原旧实验
 
-在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下七处归档，
+在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下八处归档，
 每段方括号内是恢复脚本所在目录，随后是该组的原始文件绝对路径。清单仅留本机。
 保留各处原父目录、归档及开发工作区的路径。核对报错时停止操作，保留现场。
 
@@ -438,11 +438,11 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 (
   set -eu
   root=.q4t-work/disk-cleanup-20261221-closed-test-executables
-  index="$root/restore-roots-20261223-06.txt"
-  checks="$root/restore-checks-20261223-06.sha256"
-  printf '%s  %s\n' 54e338d572bfda9ccb7e5a263dff8f59c5d2730e78b914009f1fbebd255307b8 "$checks" | sha256sum --check --status -
+  index="$root/restore-roots-20261223-07.txt"
+  checks="$root/restore-checks-20261223-07.sha256"
+  printf '%s  %s\n' 014eb03171f7f44549bdcc9721ecfa8804656a19b2b279832ffe9a2662fbdad6 "$checks" | sha256sum --check --status -
   sha256sum --check --strict --status "$checks"
-  test "$(wc -l < "$index")" -eq 7
+  test "$(wc -l < "$index")" -eq 8
   python3 -IB - "$index" "$checks" <<'PY'
 from pathlib import Path
 import sys
@@ -450,7 +450,7 @@ import sys
 roots, checks = (Path(arg).read_text().splitlines() for arg in sys.argv[1:])
 known = {Path(row[66:]) for row in checks if row.endswith("/manifest.json")}
 found = {p for root in roots for p in Path(root).glob("volume-*/manifest.json")}
-if len(known) != 27 or found != known:
+if len(known) != 28 or found != known:
     raise SystemExit("归档卷已变化，请核对最新交接清单")
 PY
   while IFS= read -r arc; do
@@ -461,11 +461,11 @@ PY
 ```
 
 截至 12 月 23 日逐件试还原的范围如下。各处的 `RESTORE.txt` 保留独立操作入口。
-七处共 27 卷、716 件，含 415 个测试程序、287 个目标文件与 14 个静态库。
-`restore-volumes-20261223-06.json` 记录各卷。12 月 22 日的原版、`-02`、`-03`、`-04` 和 `-05` 分别保留前 20、21、24、25 和 26 卷。
-上面的命令先核对两个索引、七个恢复脚本、27 份归档及对应清单、十份来源与还原记录，共 73 项。
-新增的三份记录是 19 个程序的来源清单、12 个已结束任务的状态与整卷还原结果。
-七处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
+八处共 28 卷、720 件，含 415 个测试程序、287 个目标文件与 18 个静态库。
+`restore-volumes-20261223-07.json` 记录各卷，`-06` 保留前 27 卷。12 月 22 日的原版、`-02`、`-03`、`-04` 和 `-05` 分别保留前 20、21、24、25 和 26 卷。
+上面的命令先核对两个索引、八个恢复脚本、28 份归档及对应清单、十三份来源与还原记录，共 79 项。
+新增的三份记录是 4 个静态库的来源清单、3 个已结束任务的状态与整卷还原结果。
+八处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
 列举和还原期间保持归档不变，还原前对目标卷执行下文的 `check`。
 
 | 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
@@ -477,6 +477,7 @@ PY
 | 开发 | `serve-closed-test-libs-20261222` | 1 | 0 | 0 | 4 |
 | 开发 | `serve-closed-host-links-20261222` | 1 | 0 | 0 | 4 |
 | 开发 | `serve-closed-host-programs-20261223` | 1 | 19 | 0 | 0 |
+| 开发 | `serve-closed-link-libraries-20261223` | 1 | 0 | 0 | 4 |
 
 仅在需要重跑某个实验时操作。把以下两个占位值改成上面同一组的脚本目录和文件绝对路径，
 沿用原账号、Python 3.12 与系统 zstd。`check` 会逐件临时还原目标所在的整卷，
