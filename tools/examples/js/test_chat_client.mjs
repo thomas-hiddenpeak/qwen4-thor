@@ -403,6 +403,20 @@ test('stored argument limits keep identified errors only', () => {
     assert.throws(() => restore(call), ProtocolError);
 });
 
+test('offline history restores the measured page', () => {
+  const { id, pages, source } = storedTrace();
+  const rows = pages[1].data, refresh = structuredClone(rows);
+  refresh[2].content = 'later';
+  let reads = 0;
+  pages[1] = { ...pages[1], get data() { return ++reads === 1 ? rows : refresh; } };
+  assert.deepEqual(restoreStoredMessages(id, pages), source);
+  assert.equal(reads, 1);
+  reads = 0;
+  rows[2].tool_call_id = 'wrong';
+  assert.throws(() => restoreStoredMessages(id, pages), ProtocolError);
+  assert.equal(reads, 1);
+});
+
 test('audio limit spans stored pages', () => {
   const { id, pages } = storedTrace();
   const audio = { type: 'input_audio', input_audio: { data: MP3_HEADER, format: 'mp3' } };

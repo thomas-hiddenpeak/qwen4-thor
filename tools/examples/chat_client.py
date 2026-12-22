@@ -2938,14 +2938,46 @@ class _StoredMessages:
         return _project_assistants(self.messages)
 
 
+def _snapshot_stored_page(page):
+    # Materialize lazy collections once, before measuring and restoring the
+    # same page. A JSON round trip could change Decimal frame timestamps.
+    nodes = 0
+
+    def freeze(value, depth):
+        nonlocal nodes
+        nodes += 1
+        require(depth <= 64 and nodes <= _MAX_REQUEST_VALUES, "JSON complexity limit")
+        if isinstance(value, list):
+            return [freeze(item, depth + 1) for item in value]
+        if isinstance(value, dict):
+            result = {}
+            for key, child in value.items():
+                require(isinstance(key, str) and key not in result,
+                        "expected unique JSON text keys")
+                # As in dump_json, both the key and its value count.
+                name = freeze(key, depth + 1)
+                result[name] = freeze(child, depth + 1)
+            return result
+        return value
+
+    try:
+        return freeze(page, 0)
+    except ProtocolError:
+        raise
+    except (ValueError, RecursionError, OverflowError) as error:
+        # Lazy page reads used to run inside dump_json.
+        raise ProtocolError("invalid JSON: " + str(error)) from error
+
+
 def restore_stored_messages(completion_id, pages, *, expected_count=None):
     """Restore complete ascending q4t input pages. Never append or execute the generated reply."""
     history = _StoredMessages(completion_id, expected_count)
     remaining = MAX_RESPONSE_BYTES
     for page in pages:
         require(remaining > 0, "stored Chat history exceeds byte limit")
-        remaining -= len(dump_json(page, max_bytes=remaining).encode())
-        history.add(page)
+        snapshot = _snapshot_stored_page(page)
+        remaining -= len(dump_json(snapshot, max_bytes=remaining).encode())
+        history.add(snapshot)
     return history.finish()
 
 

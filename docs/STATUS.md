@@ -43,7 +43,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。八文件包 `3f1b92ffda03`，回退 `31189308e7bf` 时应用先核对原转写。下一步核对用户录音跨页还原。
+* [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。下一步核对 Responses 回填后断流和类型化结果。
+* [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。从八文件包 `3f1b92ffda03` 起可用，回退 `31189308e7bf` 时应用先核对原转写。
 * [Chat 和 Responses 项目查询](APPLICATION_SERVICE.md#只核对项目查询凭据)恢复时省略能力信息或传空值可只查本地凭据。正常接续请传原能力信息。使用同版完整源码。[Responses](evidence/serve-project-scope-20261222/README.md)在接收回包、交付凭据和挂起通知时复核身份。
 * [Python SDK 写入与恢复](SDK_METHOD_COMPATIBILITY.md#为一次写入或恢复保留原项目)保留原项目，覆盖 Responses 普通和 beta。从八文件包 `31189308e7bf` 起可用，回退 `c772d3528d2d` 时自行隔离配置。Evals 和完整示例另取同版源码。
 * [Chat 整轮和消息页](SDK_METHOD_COMPATIBILITY.md#从同一项目读取-chat-历史)沿用原项目配置。从八文件包 `c772d3528d2d` 起可用，更早版本须自行隔离项目。Python SDK 同步与异步助手另取同版源码。rev794 仍须使用唯一完成 ID。
