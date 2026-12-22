@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`0c51d2889ef9`](evidence/serve-registered-reference-reader-20261223/README.md) | [已有结果带 ID 但未给调用号](#按条目-id-核对已有的函数结果)时保留新版及独立原件。 |
 | [`2db4170d4e49`](evidence/serve-registered-result-reader-20261223/README.md) | [模板含条目引用](#核对注册提示中的条目引用)时保留新版，旧包可能漏查目录。 |
 | [`6fb2259dab75`](evidence/serve-registered-search-reader-20261223/README.md) | [注册版含已结算调用](#核对注册提示中已完成的调用)时保留新版，分别核对条目 ID 和调用 ID。 |
 | [`a18ea7c067f1`](evidence/serve-registered-call-reader-20261223/README.md) | [注册版含搜索历史](#核对注册提示中的搜索历史)时保留新版，原始搜索和工具声明须独立核对。 |
@@ -735,6 +736,22 @@ proof = {
 * 缺少原件、页内容不符或授权未核实时，先停止自动交付。回退 `17d67b7f78f9`、`2db4170d4e49` 时，
   含模板引用的任务保留新版。旧版单轮可能漏查工具目录。已有检查点冲突时用新版按已知 ID 从头核对。
   [回放与验收边界](evidence/serve-prompt-references-20261223/README.md)
+
+### 按条目 ID 核对已有的函数结果
+
+已存的 `function_call_output` 含 `id`，但原请求省略了 `call_id` 或传了 `null` 时，
+用[十文件包 `079195b26f73`](evidence/serve-result-originals-package-20261223/README.md)核对两轮。
+只核对注册模板时可用[八文件包 `c686268c30e3`](evidence/serve-registered-target-reader-20261223/README.md)。
+
+1. 提交前按同一租户保存已核实的完整原件。例如，原提交为
+   `{"type":"function_call_output","id":"res1","output":"794"}`，原件还应包含真实的
+   `call_id` 和 `status`。不要把调用号写回原提交。按[上表](#核对注册提示中的条目引用)分别传入，
+   本次回填的原件仍放在 `stored_items` 并与按位置保留的 `call_ids` 对照。
+2. 本地先检查条目 ID、目标、原输出、状态、调用方、名称和命名空间，再核对实际输入页。
+   已经绑定的结果先消耗相应调用，其他无 ID 结果仍按当时的待回答集合匹配。
+   只信任独立原件。后续页、模型回显和同名候选均不能补证。客户端也无法证明自选 ID 从未使用。
+3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
+   时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
 ### 从检查点续读工具续答
 

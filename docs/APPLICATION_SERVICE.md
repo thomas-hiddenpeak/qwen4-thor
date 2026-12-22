@@ -369,6 +369,7 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 只有完成的结果可以启用后续的客户端工具。
 模板中的[已结算直接调用](SDK_METHOD_COMPATIBILITY.md#核对注册提示中已完成的调用)按历史原件核实，
 不应再次执行。[模板内的条目引用](SDK_METHOD_COMPATIBILITY.md#核对注册提示中的条目引用)按同租户保存的独立原件核实。
+已有函数结果省略调用号时也要[按条目 ID 核对原件](SDK_METHOD_COMPATIBILITY.md#按条目-id-核对已有的函数结果)。
 续答模板原件和本次回填结果分开保留。未完成、程序或跨来源的调用仍需另行核实。
 
 未收到续答 ID 时，保留原键和全部前序，使用[工具续答包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)或同版源码[查回并核实实际输入](SDK_METHOD_COMPATIBILITY.md#从原操作键核对续答输入)。
