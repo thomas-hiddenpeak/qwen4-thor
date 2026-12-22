@@ -103,4 +103,48 @@ def cases():
         changed['source']['history']['inherited'][kind] = 'other'
         changed.update(outcome='rejected', calls=0)
         results[kind + '-rebound'] = changed
+    # The parent itself can consume a result by unique pending call.
+    # Keep the submitted source and the server's resolved history separate.
+    for tag in ('omitted', 'null', 'explicit', 'ordered', 'selected', 'wrong-id',
+                'ambiguous', 'too-late', 'missing-id', 'wrong-caller'):
+        case = deepcopy(results['previous_response_id'])
+        src = case['source']
+        catalog, user, first, second = case['before']['items']
+        prior = [catalog, user, dict(first, id='p1', call_id='old')]
+        saved = dict(type='function_call_output', status='completed', id='pout', call_id='old',
+                     output='{"rev":794}')
+        raw = dict(type=saved['type'], output=saved['output'])
+        sent = [raw]
+        stored = [saved]
+        if tag in ('null', 'explicit'):
+            raw['call_id'] = None if tag == 'null' else saved['call_id']
+        if tag in ('ordered', 'ambiguous', 'too-late', 'selected'):
+            other = second if tag == 'selected' else first
+            prior.append(dict(other, id='p2', call_id='other'))
+            if tag == 'selected':
+                raw['name'] = saved['name'] = first['name']
+            index = 0 if tag == 'ordered' else 1
+            sent.insert(index, dict(type=saved['type'], call_id='other', output=saved['output']))
+            stored.insert(index, dict(saved, id='out2', call_id='other', **({'name': second['name']} if tag == 'selected' else {})))
+            if tag == 'selected':
+                sent[index]['name'] = second['name']
+            if tag == 'ambiguous':
+                stored.pop()
+                sent.pop()
+        if tag == 'wrong-id':
+            saved['call_id'] = 'other'
+        if tag == 'missing-id':
+            del saved['call_id']
+        if tag == 'wrong-caller':
+            raw['caller'] = saved['caller'] = dict(type='program', caller_id='another')
+        src['history']['inherited']['items'] = prior
+        src['request']['input'] = sent
+        before = prior + stored + [first, second]
+        case['before']['items'] = deepcopy(before)
+        rows = before + case['pages'][-1]['data']
+        case.update(limit=100, budget=1, calls=2, pages=[
+            dict(object='list', first_id=rows[0]['id'], last_id=rows[-1]['id'], has_more=False, data=rows)])
+        if tag in ('wrong-id', 'ambiguous', 'too-late', 'missing-id', 'wrong-caller'):
+            case.update(outcome='rejected', calls=0)
+        results['parent-' + tag] = case
     return dict(project=decisions, media=results)

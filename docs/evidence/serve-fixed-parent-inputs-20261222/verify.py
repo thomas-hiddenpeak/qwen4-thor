@@ -58,7 +58,7 @@ def check(group, rows, records, versions):
                             wanted['after'] = row['pages'][offset-2]['last_id']
                         assert sorted(parse_qsl(parsed.query, keep_blank_values=True)) == sorted(wanted.items())
     assert not errors, (group, len(errors), errors[:8])
-    expected = {'project': (200, 560, 40, 1240), 'media': (160, 140, 20, 840)}
+    expected = {'project': (200, 560, 40, 1240), 'media': (260, 240, 20, 1040)}
     assert (counts['answer'], counts['rejected'], counts['disconnect'], gets) == expected[group]
     print(group, dict(counts), gets, 'GETs')
 

@@ -84,6 +84,57 @@ function reader(client) {
   return scoped;
 }
 
+// Resolve implicit results in the private parent request before validating
+// its new calls. No later call, result or GET can disambiguate an earlier one.
+function bindParentTargets(request, history, prefix, invalid) {
+  const rows = request.input;
+  const inferred = row => row?.type === 'function_call_output' && row.call_id == null;
+  if (!Array.isArray(rows) || !rows.some(inferred)) return;
+  const start = (history?.inherited?.items?.length ?? 0) + (history?.sealed_prefix?.items?.length ?? 0);
+  if (!Number.isInteger(start) || start < 0 || start + rows.length > prefix.length ||
+      request.prompt != null || request.session != null || request.agent != null) invalid();
+  const pending = new Map(), seen = new Set();
+  const short = value => typeof value === 'string' && value.length > 0 &&
+    !/[\uD800-\uDFFF]/u.test(value) && Buffer.byteLength(value) <= 256;
+  const name = value => short(value) && !/[\x00-\x1f\x7f<>]/u.test(value);
+  const caller = row => {
+    if (row.caller == null || isDeepStrictEqual(row.caller,{type:'direct'})) return null;
+    if (row.caller.type !== 'program' || Object.keys(row.caller).length !== 2 ||
+        !short(row.caller.caller_id)) invalid();
+    return row.caller.caller_id;
+  };
+  const last = start + rows.findLastIndex(inferred);
+  for (let i=0; i<=last; ++i) {
+    const row = prefix[i], key = row?.call_id;
+    if (!row || reference(row) || row.type === 'compaction' ||
+        (row.type === 'reasoning' && row.encrypted_content != null)) invalid();
+    if (i >= start && inferred(rows[i-start])) {
+      const source = rows[i-start];
+      if (source.id != null || row.type !== 'function_call_output') invalid();
+      const matches = [...pending.values()].filter(call => caller(call) === caller(source) &&
+        (source.name == null || source.name === call.name) &&
+        (source.namespace == null || source.namespace === (call.namespace ?? '')));
+      if (matches.length !== 1 || matches[0].call_id !== key) invalid();
+      rows[i-start] = {...source,call_id:key};
+    }
+    if (!['function_call','custom_tool_call','function_call_output'].includes(row.type)) continue;
+    if (!short(key)) invalid();
+    const owner = caller(row);
+    if (row.type === 'function_call_output') {
+      if (pending.has(key) && caller(pending.get(key)) !== owner) invalid();
+      pending.delete(key);
+    } else {
+      if (seen.has(key)) invalid();
+      seen.add(key);
+      if (row.type === 'function_call') {
+        if (!name(row.name) || (row.namespace != null && !name(row.namespace)) ||
+            !['completed','in_progress','incomplete'].includes(row.status ?? 'completed')) invalid();
+        if ((row.status ?? 'completed') === 'completed') pending.set(key,row);
+      }
+    }
+  }
+}
+
 function resultPositions(parent, body, original, decisions, invalid) {
   // Decisions occupy real input slots, but do not consume tool call IDs.
   const reviewed = decisions == null ? null : responseMcpDecisions(parent,decisions,original);
@@ -136,6 +187,7 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   parent = structuredClone(parent);
   results = structuredClone(results);
   const original = {request,responseId,toolHistory};
+  bindParentTargets(request,toolHistory,before.items,invalid);
   const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
   let rows = [];
   if (positions.length) {

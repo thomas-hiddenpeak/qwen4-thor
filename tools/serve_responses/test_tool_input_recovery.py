@@ -81,6 +81,23 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(get.call_args.kwargs['tool_history']['inherited'], self.opts['before'])
             self.assertNotIn('call_id', self.out)
 
+    def test_parent_targets_preserve_null_and_require_the_stored_id(self):
+        earlier = dict(self.before[1], id='prev', call_id='old')
+        raw = dict(type='function_call_output', output='ok', call_id=None)
+        saved = dict(raw, id='saved', status='completed', call_id='old')
+        self.opts['request']['input'] = [raw]
+        self.opts['tool_history']['inherited']['items'] = [self.before[0], earlier]
+        self.before[1:1] = [earlier, saved]
+        self.opts['limit'] = 5
+        with patch.object(helper.responses, 'retrieve_stored_response', side_effect=ConnectionError) as get:
+            with self.assertRaises(ConnectionError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            self.assertIsNone(self.opts['request']['input'][0]['call_id'])
+            del saved['call_id']
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            get.assert_called_once()
+
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \
                 patch.object(helper.pages, 'read_response_input_page',

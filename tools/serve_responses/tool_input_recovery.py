@@ -123,6 +123,35 @@ class _Followup:
         self.ids, self.outputs = [], []
         self._check_prefix()
 
+    def _parent_targets(self, prefix):
+        # ResolveFunctionOutputIds ran on the parent's own input too.
+        # Check the saved target against the calls pending *at that slot*.
+        # Only the private request copy used for validation may change.
+        request, history = self.options['request'], self.options['tool_history']
+        rows = request.get('input')
+        if not isinstance(rows, list):
+            return
+        implicit = [i for i, row in enumerate(rows) if isinstance(row, dict)
+                    and row.get('type') == 'function_call_output' and row.get('call_id') is None]
+        if not implicit:
+            return
+        start = len(responses._tool_inputs(request, history, self.rid)) - len(rows)
+        if start < 0 or start + len(rows) > len(prefix):
+            raise self.error
+        for i in implicit:
+            index = start + i
+            saved = prefix[index]
+            caller = saved.get('caller')
+            if caller is not None and caller != {'type': 'direct'} and not (
+                    isinstance(caller, dict) and set(caller) == {'type', 'caller_id'}
+                    and caller['type'] == 'program' and responses._short_text(caller['caller_id'], 256)):
+                raise self.error
+            if (rows[i].get('id') is not None or saved.get('type') != 'function_call_output'
+                    or not responses._short_text(saved.get('call_id'), 256)):
+                raise self.error
+            responses._check_pending_targets(prefix[:index], request, history, [saved], {0}, {}, self.rid)
+            rows[i] = dict(rows[i], call_id=saved['call_id'])
+
     def _result_positions(self):
         # Approval IDs and function call IDs have separate namespaces. Bind
         # each decision to its independently reviewed proposal and exact slot.
@@ -159,6 +188,7 @@ class _Followup:
             raise self.error
         if len({r['id'] for r in prefix}) != len(prefix):
             raise self.error
+        self._parent_targets(prefix)
         positions = self._result_positions()
         if positions:
             rows = responses.response_tool_outputs(self.parent, self.results, **self.options)

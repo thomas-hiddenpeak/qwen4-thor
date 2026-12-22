@@ -67,6 +67,22 @@ test('a fixed parent requires one matching selector and a complete incoming hist
   await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
+test('check implicit parent targets without rewriting a null selector', async () => {
+  const {options,run} = setup();
+  const [user,call] = options.before.items;
+  const earlier = {...call,id:'prev',call_id:'old'};
+  const raw = {type:'function_call_output',output:'ok',call_id:null};
+  const saved = {...raw,id:'saved',status:'completed',call_id:'old'};
+  options.request.input = [raw];
+  options.toolHistory.inherited.items = [user,earlier];
+  options.before.items = [user,earlier,saved,call];
+  options.limit = 5;
+  await assert.rejects(run(),/Unexpected read/);
+  assert.equal(options.request.input[0].call_id,null);
+  delete saved.call_id;
+  await assert.rejects(run(),ResponseStreamProtocolError);
+});
+
 test('refuse a copied SDK that changes the operation owner', async () => {
   const {client,run} = setup();
   client.withOptions = () => ({apiKey:'changed'});
