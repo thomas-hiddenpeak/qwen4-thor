@@ -2272,7 +2272,9 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[首版清单](evidence/serve-followup-client-20261222/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-upload-client-snapshot-20261222/README.md)共 10 个文件。
+其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
+要合并 Batch 结果，仍须取完整源码。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。
 Python 在解包根目录导入 `tools.serve_responses.tool_input_recovery`，
 Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript 入口包含同名声明。

@@ -38877,6 +38877,27 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "upload_client_snapshot": {
+          "level": 1,
+          "issue": 1345,
+          "source_base": "ff17d5207cb5eb47dadc1fdb8709bc9c506aedd8",
+          "evidence": "evidence/serve-upload-client-snapshot-20261222/README.md",
+          "receipt": "evidence/serve-upload-client-snapshot-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "reader_modes": 10,
+          "paired_cases": 176,
+          "changed_before": 156,
+          "original_settings": 160,
+          "stopped_before_second_request": 16,
+          "upload_regression": 160,
+          "batch_regression": 140,
+          "followup_archive_regression": 1760,
+          "batch_full_checkout": true,
+          "writes": 0,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "followup_structured": {
           "level": 1,
           "issue": 1344,
@@ -44390,10 +44411,10 @@
     "tool_followup_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
-      "reader_delivery": "evidence/serve-followup-client-20261222/README.md",
+      "reader_delivery": "evidence/serve-upload-client-snapshot-20261222/README.md",
       "package": "q4t-responses-tool-followup.tar.gz",
-      "sha256": "eaf76a533654b584c941166b131a3736752a2ceedab496a433e2bf8e48e40179",
-      "source_commit": "9326168f92dcf14888fcc186abec61df68521ee5",
+      "sha256": "8adbd032be00546c5343bd2e35554d73066de8f2a736b03e2b42f62d66353781",
+      "source_commit": "a5ba857d847f400874835821491ced08e27294d2",
       "sdk_versions": 6,
       "model_starts": 0,
       "installed": false
