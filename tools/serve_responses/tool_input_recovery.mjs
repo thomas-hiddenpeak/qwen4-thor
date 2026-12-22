@@ -2,7 +2,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  responseMcpDecisions,
+  registeredLiteral, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -164,13 +164,7 @@ function promptPrefix(request, version, invalid, history, id, materialize = fals
     // References are resolved after rendering. Stored text is literal.
     if (object(row) && reference(row)) return row;
     // Non-message items stay literal. The shared reader validates the original and its ID.
-    if (['function_call','function_call_output','custom_tool_call','custom_tool_call_output',
-      'reasoning','compaction','file_search_call','web_search_call','code_interpreter_call'].includes(row?.type)) {
-      return row;
-    }
-    if (object(row) && ['tool_search_call','tool_search_output'].includes(row.type)) {
-      return row;
-    }
+    if (object(row) && registeredLiteral(row.type)) return row;
     if (object(row) && row.type === 'additional_tools') {
       if (row.role !== 'developer' || Object.keys(row).some(k => !['type','id','role','tools'].includes(k))) invalid();
       return row;

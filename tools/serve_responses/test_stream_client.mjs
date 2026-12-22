@@ -9273,6 +9273,66 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered actions only publish current calls', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const check = {id:'safe',code:'entry',message:'confirm'};
+  const computer = {type:'computer_call',call_id:'click',id:'cu',status:'completed',
+    actions:[{type:'screenshot'}],pending_safety_checks:[check]};
+  const screen = {type:'computer_call_output',call_id:'click',acknowledged_safety_checks:[{id:'safe'}],
+    output:{type:'computer_screenshot',file_id:'file_image'}};
+  const patch = {type:'apply_patch_call',call_id:'patch',id:null,status:'completed',
+    operation:{type:'delete_file',path:'{{literal}}'}};
+  const failed = {type:'apply_patch_call_output',call_id:'patch',status:'failed',output:null};
+  const local = {type:'local_shell_call',call_id:'local',id:'l',status:'completed',
+    action:{type:'exec',command:['read_record'],env:{}}};
+  const legacy = {type:'local_shell_call_output',id:'local',output:'history only'};
+  const shell = {type:'shell_call',call_id:'s',action:{commands:['read_record']}};
+  const output = {type:'shell_call_output',call_id:'s',output:[{stdout:'old',stderr:'',outcome:{type:'exit',exit_code:0}}]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[computer,patch,screen,failed,local,legacy,shell,output]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const original = structuredClone(promptVersion);
+  assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  assert.deepEqual(promptVersion,original);
+  for (const rows of [[computer,{...screen,acknowledged_safety_checks:[]}],
+    [computer,{...screen,acknowledged_safety_checks:[{...check,code:'other'}]}],
+    [computer,{...screen,output:{type:'computer_screenshot'}}],
+    [computer,{...screen,status:'incomplete'}],[{...computer,actions:[]},screen],
+    [patch,{...output,call_id:'patch'}],[{...patch,status:'in_progress'},failed],
+    [shell,{...output,caller:{type:'program',caller_id:'p'}}],
+    [patch,failed,{...shell,call_id:'patch'},{...output,call_id:'patch'}],
+    [local,{...legacy,id:'other'}],[local,legacy,{...local,id:'local2',call_id:'l'},{...legacy,id:'other',call_id:'l'}]]) {
+    settings.input = rows;
+    assert.throws(() => responseClientCalls(reply,{request,promptVersion}),ResponseStreamProtocolError);
+  }
+});
+
+test('registered actions pin changes before cancel or resume', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'shell_call',call_id:'s',action:{commands:['read_record']}};
+  const out = {type:'shell_call_output',call_id:'s',output:[{stdout:'saved record',stderr:'',outcome:{type:'exit',exit_code:0}}]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[call,out]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'actions',key:Buffer.alloc(32,50)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('saved record'));
+  let sent = 0;
+  const client = {responses:{retrieve:() => ++sent,cancel:() => ++sent}};
+  out.output[0].stdout = 'changed';
+  const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+  await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion}),/changed/);
+  assert.equal(restored.checkpoint(auth),token);
+  for (const rows of [[out,call],[call],[call,out,out],[call,{...out,call_id:'other'}]]) {
+    settings.input = rows;
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered history leading compaction needs original', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},background:true,stream:true};

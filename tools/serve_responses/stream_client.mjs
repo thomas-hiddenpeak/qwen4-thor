@@ -5208,7 +5208,61 @@ function checkPromptSearches(prefix, id) {
 
 const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
 const registeredAutomatic = [...hostedSearch,'code_interpreter_call'];
-const registeredHistory = ['reasoning','compaction',...registeredAutomatic];
+const registeredActionCalls = [...actionTypes,'shell_call'];
+const registeredActions = [...registeredActionCalls,...registeredActionCalls.map(k => k+'_output')];
+const registeredHistory = ['reasoning','compaction',...registeredAutomatic,...registeredActions];
+
+// Internal to the reader and follow-up projection. These rows are never
+// rendered as message variables, even when their text contains braces.
+export function registeredLiteral(kind) {
+  return searchTypes.includes(kind) || registeredCalls.includes(kind) || registeredHistory.includes(kind);
+}
+
+function registeredAction(row, id, reference, pending, seen, aliases) {
+  // A historical pair is evidence only. It cannot authorize a new action.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client action history',id); };
+  if (!object(row) || !storedToolJson(row,reference) || Object.hasOwn(row,'created_by') ||
+      (row.caller != null && !isDeepStrictEqual(row.caller,{type:'direct'}))) invalid();
+  const kind = row.type;
+  if (['computer_call','local_shell_call','local_shell_call_output'].includes(kind) && !applicationId(row.id)) invalid();
+  // Check the canonical stored shape without rewriting the submitted record.
+  const view = {...row,id:row.id ?? 'shape_only'};
+  if (['computer_call_output','shell_call','shell_call_output'].includes(kind)) view.status ??= 'completed';
+  if (kind === 'shell_call') {
+    if (!object(row.action)) invalid();
+    view.environment ??= null;
+    view.action = {timeout_ms:null,max_output_length:null,...row.action};
+  } else if (kind === 'shell_call_output') {
+    view.max_output_length ??= null;
+  } else if (kind === 'computer_call_output' && view.acknowledged_safety_checks == null) {
+    delete view.acknowledged_safety_checks;
+  } else if (kind === 'local_shell_call_output' && !Object.hasOwn(row,'call_id')) {
+    view.call_id = aliases.get(row.id);
+  }
+  const allowed = {shell_call:['completed','incomplete'],shell_call_output:['completed','incomplete'],
+    apply_patch_call_output:['completed','failed'],local_shell_call_output:[undefined,null,'completed']};
+  const key = view.call_id;
+  if (!shortText(key,256) || !(allowed[kind] ?? ['completed']).includes(view.status) || !responseReference(view)) invalid();
+  if (registeredActionCalls.includes(kind)) {
+    if (seen.has(key)) invalid();
+    if (kind === 'computer_call') computerSnapshot(view,id,null);
+    if (kind === 'local_shell_call') {
+      if (aliases.has(key) || aliases.has(row.id)) invalid();
+      aliases.set(row.id,key).set(key,key);
+    }
+    seen.add(key);
+    pending.set(key,row);
+  } else {
+    const target = pending.get(key);
+    if (!target || target.type+'_output' !== kind) invalid();
+    if (kind === 'local_shell_call_output' && (aliases.get(key) !== key ||
+        (aliases.has(row.id) && aliases.get(row.id) !== key))) invalid();
+    if (kind === 'computer_call_output' && (!screenshotSource(view.output,reference) ||
+        !computerConfirmed(view,computerChecks(target.pending_safety_checks)))) invalid();
+    pending.delete(key);
+  }
+  return view;
+}
 
 function registeredHistoryItem(row, id) {
   // Preserve literal input. Only the service can authenticate an opaque prefix.
@@ -5251,7 +5305,7 @@ function registeredRows(rows, request, history, id, exact) {
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
-        !['message','additional_tools',...searchTypes,...registeredCalls,...registeredHistory].includes(kind)) invalid();
+        (!['message','additional_tools'].includes(kind) && !registeredLiteral(kind))) invalid();
     if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
@@ -5282,8 +5336,9 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   const waiting = new Set();
   let returning = false, steering = false, searches = 0, automatic = false;
   function observe(row, inherited = false) {
-    const kind = row?.type, key = row?.call_id;
-    const active = !!(waiting.size || searches), call = callTypes.includes(kind);
+    const kind = row?.type;
+    const key = row?.call_id ?? (kind === 'local_shell_call_output' ? aliases.get(row.id) : undefined);
+    const active = !!(waiting.size || searches), call = callTypes.includes(kind) || registeredActionCalls.includes(kind);
     if (active && !inherited) {
       if (kind === 'message' || kind == null) {
         if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
@@ -5307,7 +5362,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       // Discovery only flushes after the last synchronous sibling result.
       returning = !!(waiting.size || searches);
       if (!returning) automatic = steering = false;
-    } else if (registeredCalls.includes(kind) && row.caller?.type !== 'program') {
+    } else if ((registeredCalls.includes(kind) || registeredActions.includes(kind)) && row.caller?.type !== 'program') {
       if (!shortText(key,256)) invalid();
       if (call) {
         if (row.async !== true) waiting.add(key);
@@ -5318,14 +5373,20 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       }
     } else if (inherited && kind === 'message' && row.role === 'user') steering = active;
   }
-  for (const item of prior) observe(item,true);
+  const aliases = new Map();
+  for (const item of prior) {
+    if (item?.type === 'local_shell_call') {
+      for (const alias of [item.id,item.call_id]) if (typeof alias === 'string') aliases.set(alias,item.call_id);
+    }
+    observe(item,true);
+  }
   const pending = new Map(), projected = [], calls = [], inferred = [];
   const storedCalls = new Set();
   for (const [i, source] of sources.entries()) {
     let row = rows[i];
     const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
-    if (registeredHistory.includes(kind)) row = registeredHistoryItem(row,id);
+    if (registeredHistory.includes(kind) && !registeredActions.includes(kind)) row = registeredHistoryItem(row,id);
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
@@ -5339,7 +5400,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       }
     }
     if (!registeredCalls.includes(kind)) {
-      observe(row);
+      observe(registeredActions.includes(kind) ? registeredAction(row,id,reference,pending,seen,aliases) : row);
       projected.push(reference && !materialize ? source : row);
       continue;
     }
@@ -5429,8 +5490,7 @@ function promptCatalog(version, id) {
   }
   const prefix = [];
   for (const row of rows) {
-    if (itemReference(row) || searchTypes.includes(row?.type) || registeredCalls.includes(row?.type) ||
-        registeredHistory.includes(row?.type)) {
+    if (itemReference(row) || registeredLiteral(row?.type)) {
       prefix.push(row);
     } else if (row?.type === 'additional_tools') {
       if (row.role !== 'developer' || !Array.isArray(row.tools)) {

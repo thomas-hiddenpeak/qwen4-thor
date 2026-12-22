@@ -2435,6 +2435,69 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_actions_only_publish_current_calls(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        check = dict(id='safe', code='entry', message='confirm')
+        computer = dict(type='computer_call', call_id='click', id='cu', status='completed',
+                        actions=[dict(type='screenshot')], pending_safety_checks=[check])
+        screen = dict(type='computer_call_output', call_id='click', acknowledged_safety_checks=[dict(id='safe')],
+                      output=dict(type='computer_screenshot', file_id='file_image'))
+        patch = dict(type='apply_patch_call', call_id='patch', id=None, status='completed',
+                     operation=dict(type='delete_file', path='{{literal}}'))
+        failed = dict(type='apply_patch_call_output', call_id='patch', status='failed', output=None)
+        local = dict(type='local_shell_call', call_id='local', id='l', status='completed',
+                     action=dict(type='exec', command=['read_record'], env={}))
+        legacy = dict(type='local_shell_call_output', id='local', output='history only')
+        shell = dict(type='shell_call', call_id='s', action=dict(commands=['read_record']))
+        output = dict(type='shell_call_output', call_id='s', output=[
+            dict(stdout='old', stderr='', outcome=dict(type='exit',exit_code=0))])
+        settings = self.replay_settings(tools=reply['tools'], input=[computer,patch,screen,failed,local,legacy,shell,output])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={},request=settings))
+        original = deepcopy(version)
+        self.assertEqual(response_client_calls(reply,request=request,prompt_version=version),reply['output'])
+        self.assertEqual(version,original)
+        for rows in ([computer,dict(screen,acknowledged_safety_checks=[])],
+                     [computer,dict(screen,acknowledged_safety_checks=[dict(check,code='other')])],
+                     [computer,dict(screen,output=dict(type='computer_screenshot'))],
+                     [computer,dict(screen,status='incomplete')], [dict(computer,actions=[]),screen],
+                     [patch,dict(output,call_id='patch')], [dict(patch,status='in_progress'),failed],
+                     [shell,dict(output,caller=dict(type='program',caller_id='p'))],
+                     [patch,failed,dict(shell,call_id='patch'),dict(output,call_id='patch')],
+                     [local,dict(legacy,id='other')], [local,legacy,dict(local,id='local2',call_id='l'),
+                                                      dict(legacy,id='other',call_id='l')]):
+            settings['input'] = rows
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(reply,request=request,prompt_version=version)
+
+    def test_registered_actions_pin_changes_before_cancel_or_resume(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='shell_call', call_id='s', action=dict(commands=['read_record']))
+        out = dict(type='shell_call_output', call_id='s', output=[
+            dict(stdout='saved record', stderr='', outcome=dict(type='exit',exit_code=0))])
+        settings = self.replay_settings(tools=reply['tools'], input=[call,out])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={},request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError,'before a terminal'):
+            read_response_terminal(frames[:3],request=request,cursor=cursor,prompt_version=version)
+        auth = dict(scope='actions',key=b'2'*32)
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('saved record',token)
+        client = Mock()
+        out['output'][0]['stdout'] = 'changed'
+        restored = ResponseStreamCursor.from_checkpoint(token,response_id=reply['id'],**auth)
+        with self.assertRaisesRegex(ResponseStreamProtocolError,'changed on resume'):
+            resume_stored_response(client,request,cursor=restored,prompt_version=version)
+        self.assertEqual(restored.checkpoint(**auth),token)
+        for rows in ([out,call],[call],[call,out,out],[call,dict(out,call_id='other')]):
+            settings['input'] = rows
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client,request,response_id=reply['id'],prompt_version=version)
+        client.with_options.assert_not_called()
+
     def test_registered_history_leading_compaction_needs_original(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)

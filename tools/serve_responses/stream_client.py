@@ -6221,7 +6221,66 @@ def _check_prompt_searches(prefix, rid, sources=None):
 
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
 _REGISTERED_AUTOMATIC = (*_HOSTED_SEARCH, 'code_interpreter_call')
-_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC)
+_REGISTERED_ACTION_CALLS = (*_ACTION_TYPES, 'shell_call')
+_REGISTERED_ACTIONS = (*_REGISTERED_ACTION_CALLS, *(k + '_output' for k in _REGISTERED_ACTION_CALLS))
+_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC, *_REGISTERED_ACTIONS)
+_REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)
+
+
+def _registered_action(row, rid, reference, pending, seen, aliases):
+    """Check a historical pair. Do not grant the runner permission to repeat it."""
+    invalid = ResponseStreamProtocolError('Invalid registered client action history', rid)
+    if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference)
+            or 'created_by' in row or row.get('caller') not in (None, {'type':'direct'})):
+        raise invalid
+    kind, key, item_id = row['type'], row.get('call_id'), row.get('id')
+    if kind in ('computer_call', 'local_shell_call', 'local_shell_call_output') and not _application_id(item_id):
+        raise invalid
+    # Use the stored input shape for validation, retaining omissions in the
+    # original. The input page binds each service-assigned ID separately.
+    view = dict(row, id=item_id or 'shape_only')
+    if kind in ('computer_call_output', 'shell_call', 'shell_call_output') and row.get('status') is None:
+        view['status'] = 'completed'
+    if kind == 'shell_call':
+        if not isinstance(row.get('action'), dict):
+            raise invalid
+        view.setdefault('environment', None)
+        view['action'] = dict(row['action'])
+        view['action'].setdefault('timeout_ms', None)
+        view['action'].setdefault('max_output_length', None)
+    elif kind == 'shell_call_output':
+        view.setdefault('max_output_length', None)
+    elif kind == 'computer_call_output' and view.get('acknowledged_safety_checks') is None:
+        view.pop('acknowledged_safety_checks', None)
+    elif kind == 'local_shell_call_output' and 'call_id' not in row:
+        key = view['call_id'] = aliases.get(item_id)
+    allowed = {'shell_call': ('completed','incomplete'), 'shell_call_output': ('completed','incomplete'),
+               'apply_patch_call_output': ('completed','failed'), 'local_shell_call_output': (None,'completed')}
+    if (not _short_text(key, 256) or view.get('status') not in allowed.get(kind, ('completed',))
+            or not _response_reference(view)):
+        raise invalid
+    if kind in _REGISTERED_ACTION_CALLS:
+        if key in seen:
+            raise invalid
+        if kind == 'computer_call':
+            _computer_snapshot(view, rid, None)
+        if kind == 'local_shell_call':
+            if key in aliases or item_id in aliases:
+                raise invalid
+            aliases[item_id] = aliases[key] = key
+        seen.add(key)
+        pending[key] = row
+    else:
+        target = pending.pop(key, None)
+        if not target or target['type'] + '_output' != kind:
+            raise invalid
+        if kind == 'local_shell_call_output' and (aliases.get(key) != key or aliases.get(item_id, key) != key):
+            raise invalid
+        if kind == 'computer_call_output' and (
+                not _screenshot_source(view['output'], allow_hidden=reference)
+                or not _computer_confirmed(view, _computer_checks(target['pending_safety_checks']))):
+            raise invalid
+    return view
 
 
 def _registered_history(row, rid):
@@ -6273,7 +6332,7 @@ def _registered_rows(rows, request, history, rid, exact):
             continue
         kind = _field(item, 'type')
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)):
+                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS)):
             raise invalid
         view = dict(item)
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
@@ -6317,8 +6376,10 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     def observe(row, *, inherited=False):
         nonlocal returning, steering, automatic, searches
         kind, key = _field(row, 'type'), _field(row, 'call_id')
+        if kind == 'local_shell_call_output' and key is None:
+            key = aliases.get(_field(row, 'id'))
         active = bool(waiting or searches)
-        call = kind in _CALL_TYPES
+        call = kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
         if active and not inherited:
             if kind in ('message', None):
                 parts = row.get('content')
@@ -6352,7 +6413,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             returning = bool(waiting or searches)
             if not returning:
                 automatic = steering = False
-        elif kind in _REGISTERED_CALLS and _field(_field(row, 'caller'), 'type') != 'program':
+        elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and _field(_field(row, 'caller'), 'type') != 'program':
             if not _short_text(key, 256):
                 raise invalid
             if call:
@@ -6366,14 +6427,19 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         elif inherited and kind == 'message' and _field(row, 'role') == 'user':
             steering = active
 
+    aliases = {}
     for item in prior:
+        if _field(item, 'type') == 'local_shell_call':
+            for alias in (_field(item, 'id'), _field(item, 'call_id')):
+                if isinstance(alias, str):
+                    aliases[alias] = _field(item, 'call_id')
         observe(item, inherited=True)
     pending, projected, calls, inferred = {}, [], [], set()
     stored_calls = set()
     for source, row in zip(sources, rows):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
-        if kind in _REGISTERED_HISTORY:
+        if kind in _REGISTERED_HISTORY and kind not in _REGISTERED_ACTIONS:
             row = _registered_history(row, rid)
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
@@ -6390,7 +6456,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                     raise invalid
                 seen.add(key)
         if kind not in _REGISTERED_CALLS:
-            observe(row)
+            observe(_registered_action(row, rid, reference, pending, seen, aliases)
+                    if kind in _REGISTERED_ACTIONS else row)
             projected.append(source if reference and not materialize else row)
             continue
         if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
@@ -6484,7 +6551,7 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY):
+        if _item_reference(row) or _field(row, 'type') in _REGISTERED_LITERALS:
             prefix.append(row)
         elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
