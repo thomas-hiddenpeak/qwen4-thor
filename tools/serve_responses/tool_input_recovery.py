@@ -92,8 +92,22 @@ def _reader(client):
     return scoped
 
 
-def _prompt_messages(request, version, invalid):
-    """Project the independently saved template message prefix, never grant tools."""
+def _registered_tools(tools, invalid, *, nested=False):
+    """Only independently retained client declarations, never a response echo."""
+    if not isinstance(tools, list) or len(tools) > 128:
+        raise invalid
+    for tool in tools:
+        if (not isinstance(tool, dict) or not responses._short_text(tool.get('name'), 256)
+                or any(key in tool for key in ('authorization', 'headers'))):
+            raise invalid
+        if not nested and tool.get('type') == 'namespace':
+            _registered_tools(tool.get('tools'), invalid, nested=True)
+        elif tool.get('type') not in ('function', 'custom'):
+            raise invalid
+
+
+def _prompt_prefix(request, version, invalid):
+    """Project a retained template in input order, without dispatching tools."""
     ref = request.get('prompt')
     if _PROMPT_RECORDS & request.keys():
         raise invalid
@@ -182,6 +196,12 @@ def _prompt_messages(request, version, invalid):
         raise invalid
     result = []
     for row in items:
+        if isinstance(row, dict) and row.get('type') == 'additional_tools':
+            if (row.get('role') != 'developer' or row.keys() - {'type', 'id', 'role', 'tools'}):
+                raise invalid
+            _registered_tools(row.get('tools'), invalid)
+            result.append(row)
+            continue
         if (not isinstance(row, dict) or row.get('type', 'message') != 'message'
                 or row.get('role') not in ('system', 'developer', 'user', 'assistant')):
             raise invalid
@@ -242,8 +262,8 @@ class _Followup:
         # caller's mutable request after a transport callback or await.
         self.body = responses._stored_request(submitted, self.rid)
         self.prompt_version = deepcopy(followup_prompt_version)
-        self.messages, _ = _prompt_messages(self.body, self.prompt_version, self.error)
-        self.count = len(before['items']) + len(self.messages) + len(self.body['input'])
+        self.template, _ = _prompt_prefix(self.body, self.prompt_version, self.error)
+        self.count = len(before['items']) + len(self.template) + len(self.body['input'])
         if self.count > min(4096, limit * max_pages):
             raise self.error
         self.pages = (self.count + limit - 1) // limit
@@ -265,24 +285,27 @@ class _Followup:
         self.parent, self.results = deepcopy(parent), deepcopy(results)
         original = deepcopy(request)
         version = deepcopy(parent_prompt_version)
-        messages, defaults = _prompt_messages(original, version, self.error)
+        prefix, defaults = _prompt_prefix(original, version, self.error)
         if version is not None:
-            # First authenticate the original reference, version and effective
-            # probabilities. Then check the fully known catalog separately.
-            responses.read_response_resource(self.parent, request=original, response_id=response_id,
-                                             tool_history=tool_history, prompt_version=version)
-            if (responses._field(self.parent.get('prompt'), 'version') != version['version']
-                    or defaults.get('tools') and 'tools' not in original):
-                raise self.error
             rows = original.get('input')
             if isinstance(rows, str):
                 rows = [dict(role='user', content=rows)]
             if rows is not None and not isinstance(rows, list):
                 raise self.error
+            original['input'] = prefix + (rows or [])
+            # Both checks need the same ordered declarations. The reference
+            # check still sees the posted prompt and unmodified selectors.
+            responses.read_response_resource(self.parent, request=original, response_id=response_id,
+                                             tool_history=tool_history, prompt_version=version)
+            if responses._field(self.parent.get('prompt'), 'version') != version['version']:
+                raise self.error
+            # An explicit tools list replaces the entire default, even [].
+            # Additional declarations are activated by the catalog in order.
+            if 'tools' in defaults and 'tools' not in original:
+                _registered_tools(defaults['tools'], self.error)
             # Only the private comparison pair has its prompt expanded. No
             # new tool permission may come from a response or a template.
             original = {**defaults, **original}
-            original['input'] = messages + (rows or [])
             del original['prompt'], self.parent['prompt']
         self.options = dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history))
         self.decisions = deepcopy(mcp_decisions)
@@ -525,13 +548,13 @@ class _Followup:
             if index < len(prefix):
                 if not _same(row, prefix[index]):
                     raise self.error
-            elif index < len(prefix) + len(self.messages):
-                message = self.messages[index - len(prefix)]
-                if (message.get('id') not in (None, row['id']) or
-                        not _same(row, _input_row(message, row))):
+            elif index < len(prefix) + len(self.template):
+                expected = self.template[index - len(prefix)]
+                if (expected.get('id') not in (None, row['id']) or
+                        not _same(row, _input_row(expected, row))):
                     raise self.error
-            elif index - len(prefix) - len(self.messages) in self.approvals:
-                expected = self.approvals[index - len(prefix) - len(self.messages)]
+            elif index - len(prefix) - len(self.template) in self.approvals:
+                expected = self.approvals[index - len(prefix) - len(self.template)]
                 if not _same(row, dict(expected, id=row['id'])):
                     raise self.error
             else:

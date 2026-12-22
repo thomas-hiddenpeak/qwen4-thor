@@ -71,9 +71,19 @@ function inputRow(source, saved) {
   return row;
 }
 
-// Match PromptRegistry::Expand's message prefix from the retained definition.
+function registeredTools(tools, invalid, nested=false) {
+  if (!Array.isArray(tools) || tools.length > 128) invalid();
+  for (const tool of tools) {
+    if (typeof tool?.name !== 'string' || tool.name.length === 0 || Buffer.byteLength(tool.name) > 256 ||
+        /[\uD800-\uDFFF]/u.test(tool.name) || Object.hasOwn(tool,'authorization') || Object.hasOwn(tool,'headers')) invalid();
+    if (!nested && tool.type === 'namespace') registeredTools(tool.tools,invalid,true);
+    else if (!['function','custom'].includes(tool.type)) invalid();
+  }
+}
+
+// Match PromptRegistry::Expand's input prefix from the retained definition.
 // A template never supplies permission to execute a tool or approve a call.
-function promptMessages(request, version, invalid) {
+function promptPrefix(request, version, invalid) {
   if (['prompt_version','promptVersion','parent_prompt_version','parentPromptVersion',
     'followup_prompt_version','followupPromptVersion'].some(key => Object.hasOwn(request,key))) invalid();
   const ref = request.prompt;
@@ -140,7 +150,12 @@ function promptMessages(request, version, invalid) {
   }
   const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
   if (!Array.isArray(items) || items.length > 512) invalid();
-  const messages = items.map(row => {
+  const prefix = items.map(row => {
+    if (object(row) && row.type === 'additional_tools') {
+      if (row.role !== 'developer' || Object.keys(row).some(k => !['type','id','role','tools'].includes(k))) invalid();
+      registeredTools(row.tools,invalid);
+      return row;
+    }
     if (!object(row) || (row.type !== undefined && row.type !== 'message') ||
         !['system','developer','user','assistant'].includes(row.role)) invalid();
     const content = typeof row.content === 'string' ? [{type:'input_text',text:row.content}] : row.content;
@@ -164,7 +179,7 @@ function promptMessages(request, version, invalid) {
     return {...row,content:parts};
   });
   if (used.size !== Object.keys(types).length) invalid();
-  return [messages,settings];
+  return [prefix,settings];
 }
 
 function reader(client) {
@@ -340,21 +355,23 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
       (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
   const body = structuredClone(submitted);
-  const [messages] = promptMessages(body,followupPromptVersion,invalid);
-  const count = before.items.length + messages.length + body.input.length;
+  const [template] = promptPrefix(body,followupPromptVersion,invalid);
+  const count = before.items.length + template.length + body.input.length;
   if (count > Math.min(4096,limit*maxPages)) invalid();
   parent = structuredClone(parent);
   results = structuredClone(results);
-  const [prefix,defaults] = promptMessages(request,parentPromptVersion,invalid);
+  const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid);
   if (parentPromptVersion != null) {
-    // Verify the original registry selection before checking the separately
-    // expanded, private comparison pair. Require independent tool declarations.
-    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
-    if (parent.prompt?.version !== parentPromptVersion.version ||
-        (defaults.tools?.length && !Object.hasOwn(request,'tools'))) invalid();
     const supplied = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
     if (!Array.isArray(supplied)) invalid();
-    request = {...defaults,...request,input:[...prefix,...supplied]};
+    // A template addition can override an explicit schema even during the
+    // first check. Keep the original prompt and all selectors for that check.
+    request.input = [...prefix,...supplied];
+    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
+    if (parent.prompt?.version !== parentPromptVersion.version) invalid();
+    // [] replaces all defaults. The catalog applies additions at their slots.
+    if (Object.hasOwn(defaults,'tools') && !Object.hasOwn(request,'tools')) registeredTools(defaults.tools,invalid);
+    request = {...defaults,...request};
     delete request.prompt;
     delete parent.prompt;
   }
@@ -464,11 +481,11 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     for (const row of page.data) {
       if (ids.length < before.items.length) {
         if (!isDeepStrictEqual(row,before.items[ids.length])) invalid();
-      } else if (ids.length < before.items.length + messages.length) {
-        const message = messages[ids.length-before.items.length];
-        if ((message.id != null && message.id !== row.id) || !isDeepStrictEqual(row,inputRow(message,row))) invalid();
-      } else if (approvals.has(ids.length-before.items.length-messages.length)) {
-        const expected = approvals.get(ids.length-before.items.length-messages.length);
+      } else if (ids.length < before.items.length + template.length) {
+        const expected = template[ids.length-before.items.length];
+        if ((expected.id != null && expected.id !== row.id) || !isDeepStrictEqual(row,inputRow(expected,row))) invalid();
+      } else if (approvals.has(ids.length-before.items.length-template.length)) {
+        const expected = approvals.get(ids.length-before.items.length-template.length);
         if (!isDeepStrictEqual(row,{...expected,id:row.id})) invalid();
       } else {
         resolved.push(row);

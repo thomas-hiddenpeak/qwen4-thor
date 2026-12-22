@@ -34,6 +34,40 @@ test('expand the private parent prefix once and compare it to the earlier snapsh
   await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
 });
 
+test('an empty posted catalog replaces the template even with a matching echo', async () => {
+  const {parent,body,options} = setup(), {followupId,...proof} = options;
+  const values = new Map([['one','794']]);
+  proof.request.prompt = {id:'p'};
+  parent.prompt = {id:'p',version:'1'};
+  const defaults = {tools:proof.request.tools};
+  delete proof.request.tools;
+  proof.parentPromptVersion = {id:'p',object:'prompt.version',version:'1',
+    definition:{variables:{},request:defaults}};
+  await toolFollowupBindings(parent,values,body,proof);
+  assert.ok(!Object.hasOwn(proof.request,'tools'));
+  proof.request.tools = [];
+  parent.tools = defaults.tools;
+  await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+});
+
+test('a registered namespace may contain only client declarations', async () => {
+  const {parent,body,options} = setup(), {followupId,...proof} = options;
+  const values = new Map([['one','794']]), [child] = proof.request.tools;
+  const group = {type:'namespace',name:'books',tools:[child]};
+  proof.request.prompt = {id:'p'};
+  parent.prompt = {id:'p',version:'1'};
+  const defaults = {tools:[child,group]};
+  delete proof.request.tools;
+  proof.parentPromptVersion = {id:'p',object:'prompt.version',version:'1',
+    definition:{variables:{},request:defaults}};
+  await toolFollowupBindings(parent,values,body,proof);
+  for (const other of [group,{...child,type:'mcp'},{...child,headers:{}},
+    {...child,authorization:'private'},{...child,name:''}]) {
+    defaults.tools[1] = {...group,tools:[other]};
+    await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+  }
+});
+
 test('keep local versions off the wire and reject unverified template input', async () => {
   const {body,run} = setup();
   const version = {id:'p',object:'prompt.version',version:'1',definition:{variables:{},request:{}}};
