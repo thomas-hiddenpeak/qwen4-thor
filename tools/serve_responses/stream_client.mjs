@@ -714,15 +714,19 @@ function checkContext(resource, id, context, snapshot = false, history) {
       }
       continue;
     }
-    // Progress notifications can be projections containing only the ID.
-    if (snapshot && !Object.hasOwn(resource, key)) continue;
-    let observed = resource[key] ?? null;
-    if (key === 'conversation' && observed !== null) {
-      observed = observed.id;
-      if (observed == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
-    }
-    if (observed !== value) throw new ResponseStreamProtocolError('Response context differs from request', id);
+    checkContextField(resource, id, key, value, snapshot);
   }
+}
+
+function checkContextField(resource, id, key, value, snapshot) {
+  // Progress notifications can be projections containing only the ID.
+  if (snapshot && !Object.hasOwn(resource, key)) return;
+  let observed = resource[key] ?? null;
+  if (key === 'conversation' && observed !== null) {
+    observed = observed.id;
+    if (observed == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
+  }
+  if (observed !== value) throw new ResponseStreamProtocolError('Response context differs from request', id);
 }
 
 function checkUsage(resource, id) {
@@ -6111,13 +6115,22 @@ function checkTerminalDetails(resource, id) {
   }
 }
 
-function checkResponseOrigin(id, context, known, {resource, origins, identity} = {}) {
+function checkResponseOrigin(id, context, known, {resource, origins, identity, snapshot} = {}) {
   if (!nonempty(id)) return; // The caller checks malformed and missing IDs.
   if (id === context.previous_response_id || id === resource?.previous_response_id ||
       (identity?.previous_response_id != null && identity.previous_response_id === toolDigest(id, known))) {
     throw new ResponseStreamProtocolError('Response reuses its previous response ID', known);
   }
   if (origins?.has(id)) throw new ResponseStreamProtocolError('Reused original program response ID', known);
+  // A distinct ID may still belong to a different parent. Compare saved
+  // digests and incoming frames to the normalized request.
+  for (const key of ['previous_response_id', 'conversation']) {
+    if (!Object.hasOwn(context, key)) continue;
+    if (identity?.[key] != null && identity[key] !== toolDigest(context[key], known)) {
+      throw new ResponseStreamProtocolError('Response context differs from request', known);
+    }
+    if (snapshot != null) checkContextField(resource, known, key, context[key], snapshot);
+  }
 }
 
 function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
@@ -6764,7 +6777,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       if (responseId != null && resource.id !== responseId) {
         throw new ResponseStreamProtocolError('Response ID changed in stream', responseId);
       }
-      checkResponseOrigin(resource.id, context, responseId, {resource, origins:calls.catalog.origins});
+      checkResponseOrigin(resource.id, context, responseId,
+        {resource, origins:calls.catalog.origins, snapshot:snapshots.has(kind)});
     }
     let pending = false;
     // Retain explicit phases even in projected streams without a request.
@@ -7595,10 +7609,10 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
 }
 
-function checkStreamTarget(checks, cursor) {
+function checkStreamTarget(checks, cursor, context = checks.request) {
   const {responseId, request, toolHistory, mcpApprovalRequests} = checks;
   if (responseId == null || !request.stream) return;
-  checkResponseOrigin(responseId, request, responseId, {identity:cursor?._progressIdentity});
+  checkResponseOrigin(responseId, context, responseId, {identity:cursor?._progressIdentity});
   // A known ID must also differ from every retained dispatch.
   if (toolHistory != null || mcpApprovalRequests != null) localResponseCalls(checks);
 }
@@ -9107,9 +9121,9 @@ export async function resumeStoredResponse(client, request, params = {}) {
   }
   // Reject a changed request before GET as well as on stream entry.
   checkQueue(cursor._progress, checks.request.background === true, responseId);
-  requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests,
+  const context = requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
-  checkStreamTarget(checks, cursor);
+  checkStreamTarget(checks, cursor, context);
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,

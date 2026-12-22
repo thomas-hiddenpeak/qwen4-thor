@@ -9190,6 +9190,33 @@ test('a predecessor cannot establish a cursor even without an echo', async () =>
   }
 });
 
+test('the first stream event cannot redirect to a different parent', async () => {
+  for (const [key, correct, other] of [['previous_response_id', 'resp_A', 'resp_C'],
+    ['conversation', {id:'conv_A'}, {id:'conv_C'}]]) {
+    const request = {input:'check', stream:true, [key]:correct};
+    for (const type of ['response.created', 'response.completed']) {
+      for (const echo of [other, null, undefined]) {
+        if (echo === undefined && type === 'response.created') continue; // Partial progress.
+        const response = {id:'resp_B'};
+        if (type === 'response.completed') response.status = 'completed';
+        if (echo !== undefined) response[key] = echo;
+        async function* interrupted() {
+          yield {type, sequence_number:0, response};
+          assert.fail('cannot wait for EOF to check the parent');
+        }
+        for (const responseId of [null, 'resp_B']) {
+          const cursor = new ResponseStreamCursor();
+          await assert.rejects(readResponseTerminal(interrupted(), {cursor, request, responseId}),
+            e => e instanceof ResponseStreamProtocolError && /context differs/.test(e.message) &&
+              e.response_id === responseId);
+          assert.equal(cursor.response_id, null);
+          assert.equal(cursor.sequence_number, null);
+        }
+      }
+    }
+  }
+});
+
 test('a conflicting snapshot preserves the original checkpoint', async () => {
   const request = {input:'read', stream:true, previous_response_id:'resp_parent'};
   const cursor = await checkpointPrefix([], request);

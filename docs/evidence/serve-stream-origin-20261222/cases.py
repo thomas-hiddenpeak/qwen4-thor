@@ -12,7 +12,7 @@ def cases():
         parent,state,variant = name.split('/')
         if (state,variant)!=('original','resolved'):
             continue
-        for rule in ('clean','cut','change','alias','alias-cut','bad-observed','observed'):
+        for rule in ('clean','cut','change','alias','alias-cut','bad-observed','other-observed','observed'):
             for method in ('replay',) if rule.endswith('observed') else ('lookup','known','resume','replay'):
                 for route in ('ordinary','beta'):
                     row = deepcopy(entry)
@@ -33,6 +33,8 @@ def cases():
                     observed = deepcopy(events[-1]['response']) if rule.endswith('observed') else None
                     if observed and rule=='bad-observed':
                         observed['previous_response_id'] = rid
+                    if observed and rule=='other-observed':
+                        observed[parent] = 'resp_other' if parent=='previous_response_id' else dict(id='conv_other')
                     if method=='resume':
                         events = events[1:]
                     if rule.endswith('cut'):

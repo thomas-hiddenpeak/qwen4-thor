@@ -50,6 +50,12 @@ def expected(name, row, old, mode):
         outcome = 'Response ID changed in stream'
     elif rule=='cut':
         outcome = EOF
+    elif rule=='other-observed':
+        assert row['observed'][parent]==('resp_other' if prior else dict(id='conv_other'))
+        assert rid!='resp_other' and request[parent] not in ('resp_other','conv_other')
+        outcome = 'Replay changed response identity' if old else 'Response context differs from request'
+        if not old:
+            methods = []
     elif rule=='bad-observed':
         assert row['observed']['previous_response_id']==rid
         outcome = 'Replay changed response identity' if old else PREVIOUS
@@ -92,8 +98,8 @@ def check(side):
     data = read(HERE/(side+'.json.gz'))
     assert set(data)==set(TAGS)
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==88
-    assert sha256(json.dumps(plan).encode()).hexdigest()=='e73fbf6df2f3a10edac7ca5cfd5adac128b0cc266eb64eb88f691026660a3efb'
+    assert len(plan)==92
+    assert sha256(json.dumps(plan).encode()).hexdigest()=='b233ab093382b05670061b6a568ad44904162b90d097d3f2ad13381882913a39'
     totals = Counter(local=0)
     old = side=='old'
     for tag in TAGS:
@@ -110,8 +116,8 @@ def check(side):
                 totals['completed'] += int(result[0]=='completed')
                 totals['withheld'] += int(result[1] is None)
                 totals['advanced'] += int(bool(saved and saved[1]))
-    wanted = (dict(POST=400,GET=480,local=0,completed=240,withheld=4,advanced=120) if old else
-              dict(POST=320,GET=280,local=280,completed=200,withheld=80,advanced=80))
+    wanted = (dict(POST=400,GET=520,local=0,completed=240,withheld=4,advanced=120) if old else
+              dict(POST=320,GET=280,local=320,completed=200,withheld=80,advanced=80))
     assert totals==wanted,totals
     print(side,totals)
 

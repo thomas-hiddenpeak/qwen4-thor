@@ -9483,6 +9483,36 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
                             self.assertIsNone(cursor.response_id)
                             self.assertIsNone(cursor.sequence_number)
 
+    async def test_first_event_cannot_redirect_to_a_different_parent(self):
+        for key, correct, other in [('previous_response_id', 'resp_A', 'resp_C'),
+                                    ('conversation', {'id': 'conv_A'}, {'id': 'conv_C'})]:
+            request = {'input': 'check', 'stream': True, key: correct}
+            for kind in ('response.created', 'response.completed'):
+                for echo in (other, None, ...):
+                    if echo is ... and kind == 'response.created':
+                        continue  # Projected progress may omit the binding.
+                    resource = dict(id='resp_B')
+                    if kind == 'response.completed':
+                        resource['status'] = 'completed'
+                    if echo is not ...:
+                        resource[key] = echo
+                    event = dict(type=kind, sequence_number=0, response=resource)
+                    async def interrupted():
+                        yield event
+                        self.fail('cannot wait for EOF to check the parent')
+                    for known in (None, 'resp_B'):
+                        for sync in (True, False):
+                            cursor = ResponseStreamCursor()
+                            opts = dict(cursor=cursor, request=request, response_id=known)
+                            with self.assertRaisesRegex(ResponseStreamProtocolError, 'context differs') as err:
+                                if sync:
+                                    read_response_terminal([event], **opts)
+                                else:
+                                    await read_response_terminal_async(interrupted(), **opts)
+                            self.assertEqual(err.exception.response_id, known)
+                            self.assertIsNone(cursor.response_id)
+                            self.assertIsNone(cursor.sequence_number)
+
     def test_conflicting_snapshot_preserves_the_original_checkpoint(self):
         request = dict(input='read', stream=True, previous_response_id='resp_parent')
         cursor = ResponseStreamCursor()
