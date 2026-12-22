@@ -92,7 +92,7 @@ function registeredTools(tools, invalid, nested=false, allowSearch=false) {
 
 // Match PromptRegistry::Expand's input prefix from the retained definition.
 // A template never supplies permission to execute a tool or approve a call.
-function promptPrefix(request, version, invalid, history, id, materialize = false) {
+function promptPrefix(request, version, invalid, history, id, multiAgent, materialize = false) {
   if (['prompt_version','promptVersion','parent_prompt_version','parentPromptVersion',
     'followup_prompt_items','followupPromptItems',
     'followup_prompt_version','followupPromptVersion'].some(key => Object.hasOwn(request,key))) invalid();
@@ -194,7 +194,7 @@ function promptPrefix(request, version, invalid, history, id, materialize = fals
   if (used.size !== Object.keys(types).length) invalid();
   // Apply identical follow-up restrictions after resolving references.
   const checkTools = tools => registeredTools(tools,invalid);
-  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools}),settings];
+  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent}),settings];
 }
 
 function reader(client) {
@@ -375,7 +375,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const originals = followupPromptItems ?? [];
   if (!Array.isArray(originals) || originals.length > 512 || (originals.length && !followupPromptVersion)) invalid();
   const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,
-    {inherited:before,referenced_items:originals},known,true);
+    {inherited:before,referenced_items:originals},known,multiAgent,true);
   if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
     registeredTools(followupDefaults.tools,invalid,false,true);
   }
@@ -383,7 +383,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   if (count > Math.min(4096,limit*maxPages)) invalid();
   parent = structuredClone(parent);
   results = structuredClone(results);
-  const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid,toolHistory,responseId);
+  const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid,toolHistory,responseId,multiAgent);
   if (parentPromptVersion != null) {
     const supplied = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
     if (!Array.isArray(supplied)) invalid();

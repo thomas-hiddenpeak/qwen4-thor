@@ -5269,7 +5269,7 @@ const registeredAutomatic = [...hostedSearch,'code_interpreter_call'];
 const registeredActionCalls = [...actionTypes,'shell_call'];
 const registeredActions = [...registeredActionCalls,...registeredActionCalls.map(k => k+'_output')];
 const registeredMcpTypes = [...mcpTypes,'mcp_approval_response'];
-const registeredHistory = ['reasoning','compaction',...registeredAutomatic,...registeredActions,...registeredMcpTypes];
+const registeredHistory = ['reasoning','compaction',...registeredAutomatic,...registeredActions,...registeredMcpTypes,...programTypes];
 
 // Internal to the reader and follow-up projection. These rows are never
 // rendered as message variables, even when their text contains braces.
@@ -5277,11 +5277,70 @@ export function registeredLiteral(kind) {
   return searchTypes.includes(kind) || registeredCalls.includes(kind) || registeredHistory.includes(kind);
 }
 
+const registeredAgent = ['multi_agent_call','multi_agent_call_output'];
+const agentHistoryRow = row => registeredAgent.includes(row?.type) ||
+  (row?.type === 'message' && row.agent != null);
+
+function registeredNested(rows, prior, sources, id, multiAgent) {
+  // Bind only the public relationships. History never grants tools.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered program or agent history',id); };
+  const programs = new Set(), agents = new Map(), references = new Set();
+  let children = false;
+  for (const item of prior) {
+    if (item?.type === 'program') programs.add(item.call_id);
+    else if (item?.type === 'program_output') programs.delete(item.call_id);
+  }
+  for (const [index,row] of rows.entries()) {
+    const kind = row?.type, key = row?.call_id, reference = itemReference(sources[index]);
+    if (agentHistoryRow(row)) {
+      // Registration validates the ordinary union. Only the named
+      // Responses view can resolve a saved agent reference.
+      if (!reference || multiAgent === false || !conversationShape(row,compactAgentShapes[kind])) invalid();
+      if (kind === 'message') {
+        if (!row.content.length) invalid();
+        continue;
+      }
+      if (!shortText(key,256)) invalid();
+      // The native input projection keeps call_agent and agent separately.
+      agentOwner(row,id);
+      if (kind === 'multi_agent_call') {
+        jsonObject(row.arguments,id,'agent arguments');
+        if (agents.has(key)) invalid();
+        agents.set(key,row.action);
+      } else {
+        const target = agents.get(key);
+        if (!target || row.action !== target) invalid();
+        agents.delete(key);
+      }
+    } else if (programTypes.includes(kind)) {
+      snapshotItem(row,id);
+      if (kind === 'program') {
+        if (programs.has(key)) invalid();
+        programs.add(key);
+      } else if (!programs.delete(key)) invalid();
+      children = true;
+    } else if (row?.caller?.type === 'program') {
+      const caller = row.caller;
+      if (!object(caller) || Object.keys(caller).length !== 2 || !shortText(caller.caller_id,256) ||
+          !programs.has(caller.caller_id) || (!shortText(key,256) && !(key == null && kind === 'function_call_output')) ||
+          ![...registeredCalls,'shell_call','shell_call_output','apply_patch_call','apply_patch_call_output'].includes(kind))
+        invalid();
+      if (kind === 'function_call') jsonObject(row.arguments,id,'program child arguments');
+      if ([...callTypes,'shell_call','apply_patch_call'].includes(kind)) {
+        if (reference) references.add(key);
+      } else if (references.has(key) && !reference) invalid();
+      children = true;
+    }
+  }
+  if (agents.size) invalid();
+  return children;
+}
+
 function registeredAction(row, id, reference, pending, seen, aliases) {
   // A historical pair is evidence only. It cannot authorize a new action.
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client action history',id); };
   if (!object(row) || !storedToolJson(row,reference) || Object.hasOwn(row,'created_by') ||
-      (row.caller != null && !isDeepStrictEqual(row.caller,{type:'direct'}))) invalid();
+      (row.caller != null && row.caller.type !== 'program' && !isDeepStrictEqual(row.caller,{type:'direct'}))) invalid();
   const kind = row.type;
   if (!reference && !conversationShape(row,actionInputShapes[kind])) invalid();
   if (['computer_call','local_shell_call','local_shell_call_output'].includes(kind) && !applicationId(row.id)) invalid();
@@ -5409,7 +5468,7 @@ function registeredRows(rows, request, history, id, exact) {
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
-        (!['message','additional_tools'].includes(kind) && !registeredLiteral(kind))) invalid();
+        (!['message','additional_tools',...registeredAgent].includes(kind) && !registeredLiteral(kind))) invalid();
     if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
@@ -5417,7 +5476,7 @@ function registeredRows(rows, request, history, id, exact) {
     // Input-list copies have status, the conversation shape does not.
     if (kind.startsWith('custom_')) delete view.status;
     const visible = {...view};
-    if (!responseReference(view) || !writeProjection(visible,includes) ||
+    if ((!agentHistoryRow(view) && !responseReference(view)) || !writeProjection(visible,includes) ||
         !isDeepStrictEqual(visible,view)) invalid();
     resolved[i] = view;
   }
@@ -5426,7 +5485,7 @@ function registeredRows(rows, request, history, id, exact) {
 
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
-export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools}={}) {
+export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools, multiAgent}={}) {
   let rows = registeredRows(sources,request,history,id,materialize);
   checkPromptSearches(rows,id);
   if (!rows.length) return rows;
@@ -5436,6 +5495,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     invalid();
   const prior = [...prefix,...inherited];
   rows = registeredMcp(rows,prior,request,id,materialize);
+  const programRows = registeredNested(rows,prior,sources,id,multiAgent) ? rows.slice() : null;
   const seen = new Set(prior.map(row => row?.call_id));
   const ids = new Set(prior.map(row => row?.id));
   // One pending batch spans inherited and registered input. The template
@@ -5510,6 +5570,10 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       ids.add(row.id);
     }
     const call = callTypes.includes(kind);
+    if (kind === 'program' || kind === 'multi_agent_call') {
+      if (seen.has(row.call_id)) invalid();
+      seen.add(row.call_id);
+    }
     if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
       if ((row.execution ?? 'client') === 'client') {
         if (!shortText(row.call_id,256) || seen.has(row.call_id)) invalid();
@@ -5522,7 +5586,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       continue;
     }
     if (!object(row) || !storedToolJson(row) || Object.hasOwn(row,'created_by') ||
-        (row.caller != null && !isDeepStrictEqual(row.caller,{type:'direct'})) ||
+        (row.caller != null && row.caller.type !== 'program' && !isDeepStrictEqual(row.caller,{type:'direct'})) ||
         (kind !== 'function_call_output' && Object.hasOwn(row,'id') && row.id == null)) invalid();
     const view = {...row,id:row.id ?? 'shape_only'};
     if (kind.startsWith('custom_')) {
@@ -5539,10 +5603,11 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       if (key == null) {
         // Match locally, then include inherited rivals at the original slot.
         const matches = [...pending.values()].filter(t => t.type === 'function_call' &&
-          ['name','namespace'].every(f => view[f] == null || view[f] === (t[f] ?? '')));
+          t.caller?.caller_id === row.caller?.caller_id && ['name','namespace'].every(f => view[f] == null || view[f] === (t[f] ?? '')));
         if (row.id != null || matches.length !== 1) invalid();
         key = view.call_id = matches[0].call_id;
         row = {...row,call_id:key};
+        if (programRows) programRows[i] = row;
         inferred.push(calls.length);
       }
     }
@@ -5560,7 +5625,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       if (storedCalls.has(key)) {
         // A referenced invocation has a private contract. It needs a saved pair.
         if (!reference) invalid();
-      } else if (kind === 'function_call_output') {
+      } else if (kind === 'function_call_output' && row.caller?.type !== 'program') {
         outputs?.set(key,row.output);
       }
       pending.delete(key);
@@ -5575,6 +5640,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     delete posted.prompt;
     checkPendingTargets(prior,posted,history,calls,inferred,new Map(),id);
   }
+  if (programRows) pendingProgramChildren([...prior,...programRows],id,undefined,new Map());
   return projected;
 }
 
@@ -8602,7 +8668,7 @@ function snapshotToolHistory(history, responseId) {
   }
 }
 
-function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion) {
+function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent) {
   if (legacyQueue != null || promptVersion != null) {
     requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue, promptVersion);
   }
@@ -8617,6 +8683,8 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     }
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
+      if (!multiAgent && Array.isArray(toolHistory?.referenced_items) && toolHistory.referenced_items.some(agentHistoryRow))
+        throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
       // A missing original must stop lookup and cancellation before SDK I/O.
       if (catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
@@ -8662,7 +8730,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   // A null request header clears a default added during async assembly.
   const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
-  const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion);
+  const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent);
   // PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
   checks.retrievalInclude = original.include ?? [];
   checkStreamTarget(checks);
@@ -10132,7 +10200,7 @@ function knownResponse(client, request, { responseId, multiAgent = false,
   if (typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }
-  const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion);
+  const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent);
   const options = recoveryOptions(client, signal, responseId);
   options.headers = { 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   return { checks, options };

@@ -9273,6 +9273,73 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered program projects children only as history', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const program = {type:'program',id:'p',code:'text(42)',call_id:'run',fingerprint:'opaque_fingerprint'};
+  const caller = {type:'program',caller_id:'run'};
+  const end = {type:'program_output',id:'po',call_id:'run',status:'completed',result:'42'};
+  const patch = {type:'apply_patch_call',id:'pa',call_id:'patch',caller,status:'completed',
+    operation:{type:'delete_file',path:'example'}};
+  const failed = {type:'apply_patch_call_output',call_id:'patch',status:'failed',caller};
+  const shell = {type:'shell_call',id:'s',call_id:'shell',caller,status:'completed',
+    environment:{type:'local'},action:{commands:['read_record']}};
+  const output = {type:'shell_call_output',call_id:'shell',caller,output:[
+    {stdout:'old',stderr:'',outcome:{type:'exit',exit_code:0}}]};
+  const rows = [program,patch,failed,shell,output,end];
+  const settings = {...replayGeneration(),tools:reply.tools,input:rows};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const original = structuredClone(promptVersion);
+  assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  assert.deepEqual(promptVersion,original);
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'program-history',key:Buffer.alloc(32,55)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('opaque_fingerprint'));
+  let sent = 0;
+  const client = {responses:{retrieve:() => ++sent,cancel:() => ++sent}};
+  for (const change of [{fingerprint:'other'},{code:'text(43)'}]) {
+    settings.input = [{...program,...change},...rows.slice(1)];
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  for (const input of [[program,patch,end],[program,patch,{...failed,caller:null},end],
+    [program,shell,{...output,caller:{type:'program',caller_id:'other'}},end],
+    [program,{...patch,call_id:'run'},{...failed,call_id:'run'},end],
+    [program,end,shell,output],[program,{...end,status:'failed'}]]) {
+    settings.input = input;
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
+test('registered agent reference requires selector before IO', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const ident = {call_id:'agent',agent:{agent_name:'root'},action:'wait_agent'};
+  const call = {...ident,type:'multi_agent_call',id:'a',arguments:'{"target":"root/reader"}'};
+  const result = {...ident,type:'multi_agent_call_output',id:'b',output:[{type:'output_text',text:'ok'}]};
+  const toolHistory = {referenced_items:[call,result]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:['a','b'].map(id => ({type:'item_reference',id}))};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  assert.deepEqual(responseClientCalls(reply,{request,promptVersion,toolHistory}),reply.output);
+  toolHistory.referenced_items[1] = {...result};
+  delete toolHistory.referenced_items[1].agent;
+  assert.deepEqual(responseClientCalls(reply,{request,promptVersion,toolHistory}),reply.output);
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const [multiAgent,changes] of [[false,{}],[true,{action:'send_message'}],[true,{call_id:'other'}],
+    [true,{agent:{agent_name:''}}]]) {
+    toolHistory.referenced_items[1] = {...result,...changes};
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion,toolHistory,multiAgent}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered MCP requires current approval across history', () => {
   const fixture = approvalFixture(), {proposal,call} = fixture;
   const decision = {...fixture.decision,id:'decision',request_id:'a'};
