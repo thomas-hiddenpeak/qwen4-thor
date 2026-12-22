@@ -2,15 +2,15 @@
 
 [使用步骤](../../SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题) · [文件清单](readback.json) · [交付记录](change-validation.json)
 
-[固定来源](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/97f9534fce1a6a2dfd01b5ce3e539868540fcafe)保留[上一包](../serve-action-project-title-20261223/README.md)的十六个文件。
+[固定来源](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/1232eb48de4ea7e9897844a3b7e3ad3bff63846f)保留[上一包](../serve-action-project-title-20261223/README.md)的十六个文件。
 本次更新的六个文件与[十文件包](../serve-registered-mcp-package-20261223/README.md)一致。
 应用保留原审批和文档记录，核对历史时不执行动作。
 
-从含本登记的可信检出构建与检查。SHA-256 是 `5486393ab13eb641a352fa2c0627b90917f9048728434fa207d7e22568b0df3c`。
+从含本登记的可信检出构建与检查。SHA-256 是 `0e4bbe289af58236e951bea0afdd2c68bbc1b99234c8b93fba787c08de5fcb95`。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/5486393ab13eb641a352fa2c0627b90917f9048728434fa207d7e22568b0df3c/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/0e4bbe289af58236e951bea0afdd2c68bbc1b99234c8b93fba787c08de5fcb95/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-mcp-project-title-20261223/verify.py
 ```
 

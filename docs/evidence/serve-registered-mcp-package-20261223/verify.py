@@ -19,11 +19,11 @@ from tools.ci import client_handoff as clients
 def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
-    assert current['final_archive_sha256'] == 'f7c63477d25a1eff709d8d9e8c077c76b7460516cc59e3616059f93c4b43f922'
+    assert current['final_archive_sha256'] == '43cede30edf272412bb43862beaf6ce08dc1cc8fa213990243daaf93816ddb9c'
     digest = current['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.FOLLOWUP_PACKAGE}' in guide and f'`{digest}`' in guide
-    assert current['source_commit'] == '97f9534fce1a6a2dfd01b5ce3e539868540fcafe'
+    assert current['source_commit'] == '1232eb48de4ea7e9897844a3b7e3ad3bff63846f'
     previous = read(HERE.parent / 'serve-registered-action-package-20261223')
     chat = read(HERE.parent / 'serve-registered-mcp-reader-20261223')
     assert current['previous_archive_sha256'] == previous['final_archive_sha256']

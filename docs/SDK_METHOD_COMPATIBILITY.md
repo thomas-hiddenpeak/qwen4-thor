@@ -758,7 +758,7 @@ proof = {
 
 ### 区分注册提示中的历史与本轮审批
 
-[单轮包 `1ac860c34963`](evidence/serve-registered-mcp-reader-20261223/README.md)、[续答包 `f7c63477d25a`](evidence/serve-registered-mcp-package-20261223/README.md)与[项目标题包 `5486393ab13e`](evidence/serve-mcp-project-title-20261223/README.md)共用同一版读取器。
+[单轮包 `fb3cb6b9601a`](evidence/serve-registered-mcp-reader-20261223/README.md)、[续答包 `43cede30edf2`](evidence/serve-registered-mcp-package-20261223/README.md)与[项目标题包 `0e4bbe289af5`](evidence/serve-mcp-project-title-20261223/README.md)共用同一版读取器。
 例如，昨天批准的文档查询出现在模板历史中，今天要查另一份文档时，应用仍需核对今天的提案并单独决定。
 保留每轮实际选中的模板版本，按原顺序核对工具目录、提案、决定、调用及失败信息。
 对条目引用，另存原件到 `tool_history.referenced_items` 或 `toolHistory.referenced_items`。不可用待核对的输入页补写原件。
@@ -942,7 +942,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
 且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-mcp-project-title-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/97f9534fce1a6a2dfd01b5ce3e539868540fcafe)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/1232eb48de4ea7e9897844a3b7e3ad3bff63846f)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。
