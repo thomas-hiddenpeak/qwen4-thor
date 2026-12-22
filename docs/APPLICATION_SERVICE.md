@@ -356,7 +356,7 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 会话可被其他写入改变，须核对本次实际收录的条目。引用已有结果还要保存早先的原件。
 查项目标题时，[按任务当时的文档版本核验](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)。
 同名标题可能来自不同版本。核实实际输入后，用独立保存的原记录核对读取回执、正文与引用，再交付答案。
-[十六文件包](evidence/serve-mcp-project-title-20261223/README.md)可在应用端完成检查。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
+[十六文件包](evidence/serve-program-project-title-20261223/README.md)可在应用端完成检查。核对[注册程序与多代理引用](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
 
 普通和 beta 的[工具续答核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)沿用原项目的默认请求头。
 遇到共享传输变更或断线，丢弃本次未核完的页，恢复原项目和传输配置后从头只读核对。
