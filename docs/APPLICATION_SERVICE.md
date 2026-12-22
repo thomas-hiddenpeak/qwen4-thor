@@ -1008,8 +1008,7 @@ Node 新建用 `job.start({ capabilities, signal })`，可省略 `signal`。两�
 和响应字节交给同版短时 Python 进程。异步 Python 使用当前解释器，Node 从可信 PATH 运行 `python3`。
 目录只保留身份摘要。每次响应最多 1 MiB。取消本地等待后，等原调用退出并释放锁再接手。
 若原工具读取已认领而没有结果、查不回原响应或原件不符，保留现场并对账。禁止另起相同业务。
-已有最终凭据时异步 Python 用 `resume_async(capabilities=None)`，Node 用 `resume({})`，
-两者只核对本地记录。需要回退时，同版同步 Python 仍可处理原目录。
+已有最终凭据时可[只核对本地记录](#只核对项目查询凭据)。需要回退时，同版同步 Python 仍可处理原目录。
 
 使用 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
 `start` 和 `resume` 各请求均关闭 SDK 重试和自动跳转。遇到 307 或 308，保留目录，核对入口与原业务，
@@ -1082,7 +1081,9 @@ const proof = await job.resume({ capabilities, signal });
 若认领已写入而资料结果缺失，或查不到原创建回执，先对账。不要重复读取或自动重发。
 Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时保留目录与配套读取器，用同步 Python 接手。
 
-**仅核对已保存的 Responses 凭据。** 用同版完整源码和原身份，省略 `capabilities` 或传入
+### 只核对项目查询凭据
+
+Chat 和 Responses 各在自己的原目录调用。用同版完整源码和原身份，省略 `capabilities` 或传入
 Python 的 `None`、Node 的 `null`。在当前版本上，两者都只查本地。示例仍需原客户端和可信执行环境。
 
 | 入口 | 只核对本地 | 正常接续，可能访问服务或补写进度 |
@@ -1093,8 +1094,14 @@ Python 的 `None`、Node 的 `null`。在当前版本上，两者都只查本地
 
 仅核对时不发请求、不重新读取项目资料、不补写进度。缺少最终凭据时保留目录。
 有待提交的历史记录时先核对原件，再决定是否允许正常接续。传空对象作为 `capabilities` 并不表示离线。
-新建任务仍须传有效的服务能力信息。旧版即使传空值也可能按 ID 查询或修复本地记录，
-详见[两种模式的对照](evidence/serve-project-offline-20261222/README.md)。
+新建任务仍须传有效的服务能力信息。回退旧版后，空值调用仍可能有副作用。
+
+| 复核对象 | 无最终凭据或历史未完成时 | 旧版风险 |
+|---|---|---|
+| [Chat](evidence/serve-chat-offline-20261223/README.md) | 无凭据时保留旧目录。有凭据但历史待提交时要求对账 | 可能补写历史文件或提交待确认的历史 |
+| [Responses](evidence/serve-project-offline-20261222/README.md) | 无凭据时保留事件和 ID。有凭据但历史待提交时要求对账 | 可能按 ID 查询、补写 ID 或提交待确认的历史 |
+
+### Responses 首轮查询和轮询记录
 
 [Responses 首轮查询](evidence/serve-project-first-turn-results-20261221/README.md)只允许主助手调一次 `read_release_record`，可以有普通引导消息和推理。
 若回包夹带其他工具的结果或代理消息，即使唯一的待办看起来正确，也会返回 `lookup_invalid`。
@@ -1138,7 +1145,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 | 分类 | 调用方如何处理 |
 |---|---|
 | `lookup_busy` | 确认原调用已退出并释放锁，再从原目录接手 |
-| `lookup_no_proof` | Responses 仅查本地时没有最终凭据。远端结果仍未知。需要继续时核实原任务并传原能力信息 |
+| `lookup_no_proof` | Chat 或 Responses 仅查本地时没有最终凭据。远端结果仍未知。需要继续时核实原任务并传原能力信息 |
 | `lookup_unresolved` | 读取已认领但结果缺失，或历史无法核实。保留目录和原始回执，人工对账 |
 | `lookup_refused` | 首轮已确认拒答，或回答中出现拒答。保留原结论，即使随后出现调用或正确数字也不能交付 |
 | `lookup_no_call` | Chat 首轮因长度或过滤结束，或 Responses 首轮结束且没有可执行调用。核对原终止原因，禁止重发、轮询或回填 |

@@ -206,6 +206,10 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 六版 SDK 另用内存传输检查冲突、中断、身份和离线复核。服务端先完成工具流，客户端只收到首帧。
 未确认远端已保存时，仍按原键查回，无法查回需对账。Chat 和 Responses 各用独立任务目录。
 
+Chat 也可以[只核对本地凭据](APPLICATION_SERVICE.md#只核对项目查询凭据)，不补写旧任务历史。
+已核对同步 ChatClient、四版异步 Python 和两版 Node 的[210 组对照](evidence/serve-chat-offline-20261223/README.md)。
+仍需更新完整源码。回退旧版时，空值调用可能改写历史，保留原目录和配套读取器。
+
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
 现版示例配合[同一提交的独立包](#生成与复核独立包)中的读取器。

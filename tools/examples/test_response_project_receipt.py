@@ -160,6 +160,45 @@ class ChatReleaseTests(unittest.TestCase):
     def job(self, **changes):
         return lookup.ChatReleaseLookup(self.root, self.client.api, **dict(self.client.options, **changes))
 
+    def test_chat_proof_only_does_not_commit_an_interrupted_history(self):
+        job = self.job()
+        proof = job.start(capabilities=self.caps)
+        tip, pending = self.root / "answer-tip", self.root / "answer-tip.next"
+        tip.rename(pending)
+        original = pending.read_bytes()
+        with self.assertRaises(lookup.UnresolvedRead):
+            job.resume()
+        self.assertFalse(tip.exists())
+        self.assertEqual(pending.read_bytes(), original)
+        self.assertEqual(job.resume(capabilities=self.caps), proof)
+        self.assertEqual(tip.read_bytes(), original)
+        self.assertFalse(pending.exists())
+        self.assertEqual(job.resume(), proof)
+        self.assertEqual(len(self.client.calls), 2)
+        self.read.assert_called_once()
+
+    def test_chat_proof_only_never_initializes_legacy_history(self):
+        job = self.job()
+        self.root.mkdir(mode=0o700)
+        version = "chat-release-v1"
+        lookup._save(self.root / "intent", dict(
+            version=version, scope=job._scope(version=version), **job.source,
+            call=dict(body=job._first(), key="a"*32+"-call"), answer_key="a"*32+"-answer"))
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            job.resume(capabilities=self.caps)
+        history = self.root / "answer-history"
+        history.unlink()
+        with self.assertRaises(lookup.ReleaseLookupError) as error:
+            job.resume(capabilities=None)
+        self.assertEqual(error.exception.code, "lookup_no_proof")
+        self.assertFalse(history.exists())
+        proof = job.resume(capabilities=self.caps)
+        self.assertEqual(job.resume(), proof)
+        self.assertEqual([name for name, _ in self.client.calls],
+                         ["tool-lookup", "answer-first", "answer-lookup"])
+        self.read.assert_called_once()
+
     def test_structured_chat_preserves_format_across_lost_replies_and_local_reopen(self):
         self.client.structured()
         self.client.interrupt = "tool-first"
@@ -3320,6 +3359,22 @@ class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
     def job(self, *, sync=False, **options):
         return lookup.ChatReleaseLookup(self.root, self.data.api if sync else self.api,
                                         **dict(self.data.options, **options))
+
+    async def test_chat_proof_only_resumes_without_publishing_pending_files(self):
+        self.data.structured()
+        sync = self.job(sync=True, structured=True)
+        proof = sync.start(capabilities=self.caps)
+        job = self.job(structured=True)
+        self.assertEqual(await job.resume_async(), proof)
+        (self.root / "answer-tip").rename(self.root / "answer-tip.next")
+        (self.root / "final").unlink()
+        with self.assertRaises(lookup.ReleaseLookupError) as error:
+            await job.resume_async()
+        self.assertEqual(error.exception.code, "lookup_no_proof")
+        self.assertTrue((self.root / "answer-tip.next").is_file())
+        self.assertFalse((self.root / "answer-tip").exists())
+        self.assertEqual(sync.resume(capabilities=self.caps), proof)
+        self.assertEqual(await job.resume_async(), proof)
 
     async def test_cancel_conflicting_replay_lost_answer_and_offline_proof(self):
         self.data.structured()

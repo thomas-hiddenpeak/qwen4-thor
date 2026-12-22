@@ -511,6 +511,22 @@ function chatSetup(t) {
   return f;
 }
 
+test('Chat proof only preserves a pending history until explicit recovery', async t => {
+  const f = chatSetup(t);
+  const proof = await f.job().start(f.settings);
+  const tip = join(f.directory, 'answer-tip');
+  const pending = tip + '.next';
+  renameSync(tip, pending);
+  await assert.rejects(f.job().resume({}), hasCode('lookup_unresolved'));
+  assert.ok(!existsSync(tip) && existsSync(pending));
+  renameSync(join(f.directory, 'final'), join(f.directory, 'prior'));
+  await assert.rejects(f.job().resume({ capabilities: null }), hasCode('lookup_no_proof'));
+  assert.ok(!existsSync(tip) && existsSync(pending));
+  assert.deepEqual(await f.job().resume(f.settings), proof);
+  assert.deepEqual(await f.job().resume({}), proof);
+  assert.deepEqual(f.log.map(([name]) => name), ['tool-first', 'answer-first', 'answer-lookup']);
+});
+
 test('Chat claimed tool stream must match before lookup and local reopening', async t => {
   const f = chatSetup(t);
   f.fault = 'lost';

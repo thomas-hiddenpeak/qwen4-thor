@@ -38877,6 +38877,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "chat_local_proof": {
+          "level": 2,
+          "issue": 1360,
+          "source_base": "35f2662f7ed12061d9092eaca1c6e9e3f22796dd",
+          "evidence": "evidence/serve-chat-offline-20261223/README.md",
+          "receipt": "evidence/serve-chat-offline-20261223/change-validation.json",
+          "channel": "Python and Node source examples",
+          "paired_cases": 210,
+          "prior_transport_attempts": 0,
+          "prior_changes": 45,
+          "offline_sends": 0,
+          "offline_changes": 0,
+          "successful_proofs": 28,
+          "explicit_recoveries": 21,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_local_proof": {
           "level": 2,
           "issue": 1357,
