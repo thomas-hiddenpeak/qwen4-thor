@@ -170,6 +170,12 @@ test('implicit targets need exactly one candidate at that position', () => {
   }
   request.previous_response_id = resource.previous_response_id = 'r0';
   assert.throws(() => check([one,partial]),ResponseStreamProtocolError);
+  delete request.previous_response_id;
+  delete request.input;
+  for (const fields of [{},{instructions:null},{input:null,instructions:null}]) {
+    Object.assign(request,fields);
+    assert.throws(() => check([one,partial]),ResponseStreamProtocolError);
+  }
 });
 
 test('implicit targets distinguish previous history from returned items', () => {

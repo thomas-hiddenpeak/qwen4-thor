@@ -44214,7 +44214,7 @@
       "prior_reader_delivery": "evidence/serve-original-tool-feedback-20261222/README.md",
       "prior_sha256": "af225d09d68e0a76ca7fd5967da0f76b20fc70bf5dd48001acb184f56ac8fb7e",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "7b6441bfe08887ce9008d4489b629997f77f4d802d5c13768a197b95daba6e05",
+      "sha256": "0d3163fc5e1709e80749037aacbfa8ae03e9bc2eb6a153b0294b1fc9ef039061",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

@@ -6311,6 +6311,11 @@ class ToolOutputTests(unittest.TestCase):
         self.request['previous_response_id'] = self.reply['previous_response_id'] = 'r0'
         with self.assertRaises(ResponseStreamProtocolError):
             check([one, partial])
+        del self.request['previous_response_id'], self.request['input']
+        for fields in ({}, dict(instructions=None), dict(input=None, instructions=None)):
+            with self.subTest(fields=fields), self.assertRaises(ResponseStreamProtocolError):
+                self.request.update(fields)
+                check([one, partial])
 
     def test_implicit_targets_distinguish_history_from_returned_items(self):
         self.request['conversation'] = self.reply['conversation'] = dict(id='conv')

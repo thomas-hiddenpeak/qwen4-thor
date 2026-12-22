@@ -2,7 +2,7 @@
 
 [A07、A08、A12、Q01 · #1322](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1322)
 按 L1 核对独立客户端。使用方式见[省略调用 ID 时如何查回](../../SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回)。
-[八文件独立包](readback.json) `7b6441bfe08887ce9008d4489b629997f77f4d802d5c13768a197b95daba6e05`，
+[八文件独立包](readback.json) `0d3163fc5e1709e80749037aacbfa8ae03e9bc2eb6a153b0294b1fc9ef039061`，
 回退 [#1321](../serve-original-tool-feedback-20261222/README.md)
 `af225d09d68e0a76ca7fd5967da0f76b20fc70bf5dd48001acb184f56ac8fb7e`。
 三处变化是 Python 和 Node 的 Responses 读取器及 TypeScript 声明。
@@ -51,6 +51,11 @@ rev794 主备未换包。模型启动 0 次。
 保留首次 380 项，新增两种继承状态的 20 项、一组历史 ID 冲突的 10 项，以及
 绕开本地核对直接调用恢复入口的 60 项。后 60 项均在传输前停止。
 条目 ID 独立于调用 ID，合法同名用例保留。
+
+本地复审还发现 `7b6441bfe088` 在两端把 `instructions: null` 和省略 `input`
+当作新请求。原响应有上一轮而本地没有父对象时可能漏判。两端均已复现。改用原有新请求判定，
+缺失字段、显式空值和带真实继承的纯指令请求均有针对性回归。重采 470 项，与上次的操作和结果一致。
+声明和类型用例未变，沿用上次两版 Node 的验证。
 
 ## 复核
 

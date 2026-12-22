@@ -7718,7 +7718,7 @@ def _submission_rows(rows, targets, resource, request, history, bindings, confir
     posted = _posted(request, rid)
     inputs = _tool_inputs(posted, history, rid)
     # Instructions alone do not erase inherited items.
-    if isinstance(inputs, str) or (inputs is None and 'input' not in posted and 'instructions' in posted):
+    if isinstance(inputs, str) or (inputs is None and _fresh_input(posted)):
         inputs = []
     output = _field(resource, 'output')
     if not isinstance(inputs, (list, tuple)) or len(inputs) + len(output) + len(rows) > 4096:

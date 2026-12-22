@@ -6521,7 +6521,7 @@ function submissionRows(rows, targets, resource, request, history, bindings, con
   if (mutable && !observed && submitted.some(row => row.call_id == null)) invalid();
   const checked = [], inferred = [], ids = new Set();
   let inputs = toolInputs(request,history,id);
-  if (typeof inputs === 'string' || (inputs === undefined && Object.hasOwn(request,'instructions'))) inputs = [];
+  if (typeof inputs === 'string' || (inputs === undefined && freshInput(request))) inputs = [];
   if (!Array.isArray(inputs) || inputs.length + resource.output.length + rows.length > 4096) invalid();
   const prefix = [...inputs,...resource.output];
   // Item IDs must be unique across the entire known prefix, independently of call IDs.
