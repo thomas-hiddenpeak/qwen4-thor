@@ -2,10 +2,10 @@
   "level": 2,
   "scope": "Bind original Chat answer accounting to v5 project lookups. Real Thor host files, process exits, SDK transports with recorded replies, receipt recovery and v4 rollback. No model or device service changes.",
   "inputs": {
-    "docs/APPLICATION_SERVICE.md": "625d7c5e247aac65da389764120ccf69e41236c238a09e62009f32c8fe7cb0e2",
+    "docs/APPLICATION_SERVICE.md": "fbf3383b708086508e2303f6a5aea6860f03eb2ebedfd4dc62b02f7eb8809851",
     "docs/DELIVERY_QUEUE_2026-12-12.md": "be167df79e2815d775189812057a721ea65572f0fab24e8a013e32f58a67891b",
     "docs/SDK_METHOD_COMPATIBILITY.md": "bd9c9fe312e500b1e49914a0f2faeb33a8450474113832693b9aa46b2a4789cb",
-    "docs/STATUS.md": "d6c99d21f53cbaaa305d21d5eb87fabda92e947192784a47167eddfe05d17b27",
+    "docs/STATUS.md": "e65e91843e2f90e5d3c24e63e0444c72cb57911c0e863d41ccc5162d5d5e8361",
     "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
     "docs/evidence/serve-chat-lookup-errors-20261221/matrix.py": "d52f2aa3885dc093af59b5ecc19fd7628d31d03fb051b212ede67434390e4a20",
     "docs/evidence/serve-chat-lookup-errors-20261221/peer.mjs": "e33b933e24ad9feaea3cec802836d525141c1488f6ce0816f9b09cb5222bd67b",
@@ -13,7 +13,7 @@
     "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
     "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
     "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
-    "docs/log/2026-12-22.md": "fbfbd3c9643d8424e4108efdc0ae50867a29091ff738d9711b8e7cd0e6e82595",
+    "docs/log/2026-12-22.md": "30fda69ef1de71d141d6a603f27a8c87568839c6af57bc825c917fa7202a7db7",
     "docs/serve-master-goals-v2.json": "d98c43e8d79e93993614aaf2c39179c5381207e0cbe67f9f15bdc0ecad586d16",
     "tools/examples/chat_client.py": "1f5ba2a5fe06ed14302f33d1b90c4edb20b2d878f3597e448082a60e9c7cbd5c",
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
@@ -33,7 +33,7 @@
     "tools/serve_responses/stream_client.py": "1e776642a9e40e93f9740b15b5554c13216e3fead61ea25053aefe5bf8e554a7"
   },
   "artifacts": {
-    "docs/evidence/serve-chat-answer-ledger-20261222/README.md": "63f5b1dd32774fb2a911c874a6f55ca9f17f313041caac3bdf05e854474b5770",
+    "docs/evidence/serve-chat-answer-ledger-20261222/README.md": "5b4ab28b210a6cc35164875229080be3312d8b7b939bcf95fb7e910fe2dbab10",
     "docs/evidence/serve-chat-answer-ledger-20261222/compat.json": "5874fc46fca19ce1026de3063c86f4462206edc4e9c06298ec73c268b517e054",
     "docs/evidence/serve-chat-answer-ledger-20261222/compat.py": "5c6a61bbb2b960fef3dedb55b562c661ffc6f1378c1b2824c5eb7711755b2cd5",
     "docs/evidence/serve-chat-answer-ledger-20261222/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",

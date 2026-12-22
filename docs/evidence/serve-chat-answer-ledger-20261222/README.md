@@ -1,7 +1,7 @@
 # Chat 项目查询在回答落盘后中断
 
 [#1306](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1306) · A07、A08、A12、Q01 · L2
-基线 `e59a8f0fee5ae56f5424142f54a018f27a386a52`。[接续说明](../../APPLICATION_SERVICE.md#responses-任务记录与手动接续) · [客户端交接](../../SDK_METHOD_COMPATIBILITY.md)
+基线 `e59a8f0fee5ae56f5424142f54a018f27a386a52`。[接续说明](../../APPLICATION_SERVICE.md#客户端与恢复边界) · [客户端交接](../../SDK_METHOD_COMPATIBILITY.md)
 
 ## 何时要保留完整源码
 

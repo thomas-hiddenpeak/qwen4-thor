@@ -897,7 +897,9 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 [项目查询错误处理](#发行记录查询的错误处理)适用于以下 Chat 和 Responses 示例，包括 beta Responses。
 
-Chat 新任务使用 v4，Responses 新任务使用 [v5](evidence/serve-project-restore-ledger-20261222/README.md)。两者均核对[事件末尾](evidence/serve-project-event-tail-20261220/README.md)。
+Chat 和 Responses 从 v4 起均核对[事件末尾](evidence/serve-project-event-tail-20261220/README.md)。
+接手新任务时，完整源码须能读取 [Chat v5](evidence/serve-chat-answer-ledger-20261222/README.md)
+或 [Responses v6](evidence/serve-project-structured-20261222/README.md) 对应的目录。
 Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最后一个完整事件的摘要。
 恢复或离线核对时，即使恰好从完整事件间截短，也会报 `lookup_unresolved`。
 保留整个目录和原请求，核对原服务记录。不要删除文件、降级格式、换键或再读资料。
