@@ -1,12 +1,15 @@
 """Read a Responses follow-up by ID, saved stream position or original key."""
 from copy import deepcopy
 from decimal import Decimal
+import json
 
 from . import stream_client as responses
 from . import write_client as pages
 
 
 _LOOKUP = object()
+_PROMPT_RECORDS = {'prompt_version', 'promptVersion', 'parent_prompt_version', 'parentPromptVersion',
+                   'followup_prompt_version', 'followupPromptVersion'}
 
 
 def _owner(item):
@@ -89,12 +92,137 @@ def _reader(client):
     return scoped
 
 
+def _prompt_messages(request, version, invalid):
+    """Project the independently saved template message prefix, never grant tools."""
+    ref = request.get('prompt')
+    if _PROMPT_RECORDS & request.keys():
+        raise invalid
+    if ref is None and version is None:
+        return [], {}
+    if (not isinstance(ref, dict) or not isinstance(version, dict) or
+            version.get('object') != 'prompt.version' or ref.get('id') != version.get('id')
+            or ref.get('version') not in (None, version.get('version'))):
+        raise invalid
+    definition = version.get('definition')
+    if (not isinstance(definition, dict) or definition.get('api', 'responses') != 'responses'
+            or not isinstance(definition.get('request'), dict)):
+        raise invalid
+    responses._prompt_scores(request, version, invalid.response_id)
+    settings = definition['request'].copy()
+    # Only fields allowed in a Responses template can become parent defaults.
+    if settings.keys() - {'model', 'instructions', 'input', 'reasoning', 'text', 'tools',
+                          'tool_choice', 'parallel_tool_calls', 'temperature', 'top_p', 'top_logprobs',
+                          'max_output_tokens', 'max_tool_calls', 'truncation', 'include',
+                          'context_management', 'prompt_cache_key', 'prompt_cache_retention',
+                          'prompt_cache_options', 'moderation', 'access_programs'}:
+        raise invalid
+    variables = ref.get('variables')
+    variables = {} if variables is None else variables
+    types = definition.get('variables')
+    if (not isinstance(types, dict) or not isinstance(variables, dict) or
+            len(types) > 64 or types.keys() != variables.keys()):
+        raise invalid
+    used = set()
+    remaining = 192 << 20
+
+    def expand(text):
+        if not isinstance(text, str):
+            raise invalid
+        parts = []
+
+        def append(value):
+            nonlocal remaining
+            item = dict(type='input_text', text=value) if isinstance(value, str) else value
+            try:
+                remaining -= len(json.dumps(item, ensure_ascii=False, separators=(',', ':')).encode())
+            except (TypeError, ValueError, RecursionError, OverflowError):
+                raise invalid from None
+            if remaining < 0 or len(parts) >= 1024:
+                raise invalid
+            parts.append(item)
+
+        start = 0
+        while start < len(text):
+            opening = text.find('{{', start)
+            if opening < 0:
+                append(text[start:])
+                break
+            if opening > start:
+                append(text[start:opening])
+            closing = text.find('}}', opening + 2)
+            name = text[opening+2:closing].strip(' ')
+            if closing < 0 or name not in types:
+                raise invalid
+            used.add(name)
+            value, kind = variables[name], types[name]
+            if not (kind == 'string' and isinstance(value, str) or
+                    kind in ('input_text', 'input_image', 'input_file')
+                    and isinstance(value, dict) and value.get('type') == kind):
+                raise invalid
+            append(value)
+            start = closing + 2
+        if not parts:
+            append('')
+        return parts
+
+    instructions = settings.get('instructions')
+    if instructions is not None:
+        rendered = expand(instructions)
+        for part in rendered:
+            if (part['type'] != 'input_text' or 'prompt_cache_breakpoint' in part
+                    or not isinstance(part.get('text'), str)):
+                raise invalid
+        settings['instructions'] = ''.join(part['text'] for part in rendered)
+    items = settings.get('input')
+    if items is None:
+        items = []
+    if isinstance(items, str):
+        items = [dict(role='user', content=items)]
+    if not isinstance(items, list) or len(items) > 512:
+        raise invalid
+    result = []
+    for row in items:
+        if (not isinstance(row, dict) or row.get('type', 'message') != 'message'
+                or row.get('role') not in ('system', 'developer', 'user', 'assistant')):
+            raise invalid
+        content = row.get('content')
+        if isinstance(content, str):
+            content = [dict(type='input_text', text=content)]
+        if not isinstance(content, list):
+            raise invalid
+        parts = []
+        for part in content:
+            if not isinstance(part, dict):
+                raise invalid
+            if part.get('type') == 'input_text':
+                if part.keys() - {'type', 'text', 'prompt_cache_breakpoint'}:
+                    raise invalid
+                expanded = expand(part.get('text'))
+                if 'prompt_cache_breakpoint' in part:
+                    boundary = part['prompt_cache_breakpoint']
+                    last = expanded[-1]
+                    if ('prompt_cache_breakpoint' in last and
+                            not _same(last['prompt_cache_breakpoint'], boundary)):
+                        raise invalid
+                    expanded[-1] = dict(last, prompt_cache_breakpoint=boundary)
+                parts.extend(expanded)
+            else:
+                parts.append(part)
+            if len(parts) > 1024:
+                raise invalid
+        result.append(dict(row, content=parts))
+    if used != types.keys():
+        raise invalid
+    return result, settings
+
+
 class _Followup:
     """No partial progress escapes an interrupted read."""
 
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
                  before, submission_targets, tool_history=None, mcp_decisions=None,
-                 confirmed_appends=None, beta=False, multi_agent=False, limit=100, max_pages=41):
+                 confirmed_appends=None, parent_prompt_version=None, followup_prompt_version=None,
+                 beta=False, multi_agent=False, limit=100, max_pages=41):
         self.rid = None if followup_id is _LOOKUP else followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
         self.fixed = isinstance(before, dict) and 'previous_response_id' in before
@@ -110,7 +238,12 @@ class _Followup:
                 or type(limit) is not int or not 1 <= limit <= 100
                 or type(max_pages) is not int or not 1 <= max_pages <= 4096):
             raise self.error
-        self.count = len(before['items']) + len(submitted['input'])
+        # Typed variables in expanded messages must never refer back to the
+        # caller's mutable request after a transport callback or await.
+        self.body = responses._stored_request(submitted, self.rid)
+        self.prompt_version = deepcopy(followup_prompt_version)
+        self.messages, _ = _prompt_messages(self.body, self.prompt_version, self.error)
+        self.count = len(before['items']) + len(self.messages) + len(self.body['input'])
         if self.count > min(4096, limit * max_pages):
             raise self.error
         self.pages = (self.count + limit - 1) // limit
@@ -119,19 +252,39 @@ class _Followup:
                 request.get('previous_response_id') == followup_id):
             raise self.error
         if self.fixed:
-            if (self.owner != response_id or submitted.get(selector) != response_id
-                    or submitted.get('conversation') is not None
+            if (self.owner != response_id or self.body.get(selector) != response_id
+                    or self.body.get('conversation') is not None
                     or request.get('store') is False or parent.get('store') is False):
                 raise self.error
-        elif (any(_owner(source) != self.owner for source in (parent, request, submitted))
-              or submitted.get('previous_response_id') is not None
-              or responses._result_owner(submitted.get('conversation'), self.rid) != self.owner):
+        elif (any(_owner(source) != self.owner for source in (parent, request, self.body))
+              or self.body.get('previous_response_id') is not None
+              or responses._result_owner(self.body.get('conversation'), self.rid) != self.owner):
             raise self.error
-        self.body = responses._stored_request(submitted, self.rid)
         self.before = deepcopy(before)
         self.proof = deepcopy(submission_targets)
         self.parent, self.results = deepcopy(parent), deepcopy(results)
-        self.options = dict(request=deepcopy(request), response_id=response_id, tool_history=deepcopy(tool_history))
+        original = deepcopy(request)
+        version = deepcopy(parent_prompt_version)
+        messages, defaults = _prompt_messages(original, version, self.error)
+        if version is not None:
+            # First authenticate the original reference, version and effective
+            # probabilities. Then check the fully known catalog separately.
+            responses.read_response_resource(self.parent, request=original, response_id=response_id,
+                                             tool_history=tool_history, prompt_version=version)
+            if (responses._field(self.parent.get('prompt'), 'version') != version['version']
+                    or defaults.get('tools') and 'tools' not in original):
+                raise self.error
+            rows = original.get('input')
+            if isinstance(rows, str):
+                rows = [dict(role='user', content=rows)]
+            if rows is not None and not isinstance(rows, list):
+                raise self.error
+            # Only the private comparison pair has its prompt expanded. No
+            # new tool permission may come from a response or a template.
+            original = {**defaults, **original}
+            original['input'] = messages + (rows or [])
+            del original['prompt'], self.parent['prompt']
+        self.options = dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history))
         self.decisions = deepcopy(mcp_decisions)
         self.proposals, self.approvals = None, {}
         self.selectors = dict(beta=beta, multi_agent=multi_agent)
@@ -325,8 +478,11 @@ class _Followup:
             error.response_id = None
 
     def bindings(self):
-        return dict(tool_history=deepcopy(self.history),
-                    mcp_approval_requests=deepcopy(self.proposals))
+        local = dict(tool_history=deepcopy(self.history),
+                     mcp_approval_requests=deepcopy(self.proposals))
+        if self.prompt_version is not None:
+            local['prompt_version'] = deepcopy(self.prompt_version)
+        return local
 
     def request(self):
         return dict(response_id=self.rid, **self.bindings(), **self.selectors)
@@ -369,8 +525,13 @@ class _Followup:
             if index < len(prefix):
                 if not _same(row, prefix[index]):
                     raise self.error
-            elif index - len(prefix) in self.approvals:
-                expected = self.approvals[index - len(prefix)]
+            elif index < len(prefix) + len(self.messages):
+                message = self.messages[index - len(prefix)]
+                if (message.get('id') not in (None, row['id']) or
+                        not _same(row, _input_row(message, row))):
+                    raise self.error
+            elif index - len(prefix) - len(self.messages) in self.approvals:
+                expected = self.approvals[index - len(prefix) - len(self.messages)]
                 if not _same(row, dict(expected, id=row['id'])):
                     raise self.error
             else:

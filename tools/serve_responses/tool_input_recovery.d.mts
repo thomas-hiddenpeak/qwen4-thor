@@ -25,6 +25,9 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   request: object;
   responseId: string;
   submissionTargets: OriginalTargets;
+  /** Retain the two registry selections separately. Neither is sent on the wire. */
+  parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
+  followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;
   multiAgent?: boolean;
@@ -42,7 +45,7 @@ type Answer = Parent & {status: 'completed'};
 export function toolFollowupBindings<T extends Submitted>(
   parent: Parent, results: Results<ResponseToolResultPart>, submitted: T,
   options: ToolFollowupProof & {followupId?: never},
-): Promise<Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests'>>;
+): Promise<Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests' | 'promptVersion'>>;
 
 /** GET the known response and its input pages. Keep progress unchanged on errors. */
 export function readToolFollowup<T extends Submitted>(

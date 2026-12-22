@@ -26,6 +26,87 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         self.client = SimpleNamespace(api_key='fixture', with_options=lambda **_: SimpleNamespace(api_key='fixture'))
         self.args = self.client, self.parent, dict(one='794'), self.body
 
+    def test_parent_template_prefix_is_local_and_single_pass(self):
+        opts = {k: v for k, v in self.opts.items() if k != 'followup_id'}
+        opts['request']['prompt'] = dict(id='p', variables=dict(word='{{another}}'))
+        self.parent['prompt'] = dict(opts['request']['prompt'], version='1')
+        version = dict(id='p', object='prompt.version', version='1',
+                       definition=dict(variables=dict(word='string'), request=dict(input='{{ word }}')))
+        opts['parent_prompt_version'] = version
+        self.before.insert(0, dict(id='first', type='message', role='user', status='completed',
+                                   content=[dict(type='input_text', text='{{another}}')]))
+        bindings = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertNotIn('prompt_version', bindings)
+        self.assertEqual(opts['request']['input'], 'go')
+        self.assertEqual(self.parent['prompt']['version'], '1')
+        self.before[0]['content'][0]['text'] = 'other'
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+
+    def test_never_post_version_or_inherit_a_tool_from_message_proof(self):
+        opts = dict(self.opts)
+        version = dict(id='p', object='prompt.version', version='1', definition=dict(variables={}, request={}))
+        for name in ('parentPromptVersion', 'followup_prompt_version'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args[:3], dict(self.body, **{name:version}), **opts)
+        self.body['prompt'] = dict(id='p')
+        opts['followup_prompt_version'] = version
+        for field in (dict(conversation='other'), dict(input=[self.before[1]]),
+                      dict(input='{{missing}}'), dict(input='{{no end')):
+            version['definition']['request'] = field
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **opts)
+
+    def test_prompt_messages_count_towards_the_page_budget(self):
+        opts = {k: v for k, v in self.opts.items() if k != 'followup_id'}
+        part = dict(type='input_text', text='{{x}}', prompt_cache_breakpoint=dict(mode='explicit', ttl='30m'))
+        self.body['prompt'] = dict(id='p', variables=dict(x=dict(type='input_text', text='ok')))
+        defaults = dict(input=[dict(role='developer', content=[part])])
+        opts['followup_prompt_version'] = dict(id='p', object='prompt.version', version='2',
+                definition=dict(variables=dict(x='input_text'), request=defaults))
+        bindings = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertEqual(bindings['prompt_version'], opts['followup_prompt_version'])
+        bindings['prompt_version']['definition']['request'].clear()
+        self.assertIn('input', defaults)
+        defaults['input'] *= 2
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+        defaults['input'].pop()
+        self.body['prompt']['variables']['x']['prompt_cache_breakpoint'] = dict(mode='explicit', ttl='12h')
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+
+    async def test_prompt_pages_use_the_submission_snapshot_across_callbacks(self):
+        version = dict(id='p', object='prompt.version', version='1',
+                       definition=dict(variables=dict(word='input_text'), request=dict(input='{{word}}')))
+        opts = dict(self.opts, followup_prompt_version=version)
+        for asynchronous in (False, True):
+            for text in ('original', 'later'):
+                with self.subTest(asynchronous=asynchronous, text=text):
+                    variable = dict(type='input_text', text='original')
+                    self.body['prompt'] = dict(id='p', variables=dict(word=variable))
+                    item = dict(type='message', role='user', status='completed', id='template',
+                                content=[dict(type='input_text', text=text)])
+                    rows = [dict(data=self.before, has_more=True), dict(data=[item, self.result], has_more=False)]
+
+                    def receive(client, posted, **options):
+                        variable['text'] = 'later'
+                        self.assertEqual(posted['prompt']['variables']['word']['text'], 'original')
+                        return self.reply
+
+                    suffix = '_async' if asynchronous else ''
+                    with patch.object(helper.responses, 'retrieve_stored_response' + suffix, side_effect=receive), \
+                            patch.object(helper.pages, 'read_response_input_page' + suffix, side_effect=rows):
+                        try:
+                            result = getattr(helper, 'read_tool_followup' + suffix)(*self.args, **opts)
+                            reply = await result if asynchronous else result
+                        except ResponseStreamProtocolError:
+                            self.assertEqual(text, 'later')
+                        else:
+                            self.assertEqual(text, 'original')
+                            self.assertIs(reply, self.reply)
+                        self.assertEqual(variable['text'], 'later')
+
     def test_resume_checks_saved_position_before_reading(self):
         self.body['stream'] = True
         proof = {k: v for k, v in self.opts.items() if k != 'followup_id'}

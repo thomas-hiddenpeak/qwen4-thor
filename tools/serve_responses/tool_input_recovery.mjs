@@ -1,7 +1,7 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  recoverStoredResponse, resumeStoredResponse, responseMcpDecisions,
+  readResponseResource, recoverStoredResponse, resumeStoredResponse, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -69,6 +69,102 @@ function inputRow(source, saved) {
   if (Object.hasOwn(mask,kind) && Object.hasOwn(row,mask[kind])) row[mask[kind]] = null;
   if (kind === 'web_search_call' && row.action) delete row.action.sources;
   return row;
+}
+
+// Match PromptRegistry::Expand's message prefix from the retained definition.
+// A template never supplies permission to execute a tool or approve a call.
+function promptMessages(request, version, invalid) {
+  if (['prompt_version','promptVersion','parent_prompt_version','parentPromptVersion',
+    'followup_prompt_version','followupPromptVersion'].some(key => Object.hasOwn(request,key))) invalid();
+  const ref = request.prompt;
+  if (ref == null && version == null) return [[],{}];
+  const object = value => value != null && typeof value === 'object' && !Array.isArray(value);
+  if (!object(ref) || !object(version) || version.object !== 'prompt.version' ||
+      !itemId(ref.id) || version.id !== ref.id || typeof version.version !== 'string' ||
+      !/^[1-9][0-9]{0,8}$/.test(version.version) ||
+      (ref.version != null && ref.version !== version.version)) invalid();
+  const {definition} = version;
+  if (!object(definition) || (definition.api !== undefined && definition.api !== 'responses') ||
+      !object(definition.request)) invalid();
+  const {variables:types} = definition, variables = ref.variables ?? {}, settings = {...definition.request};
+  const fields = new Set(['model','instructions','input','reasoning','text','tools','tool_choice',
+    'parallel_tool_calls','temperature','top_p','top_logprobs','max_output_tokens','max_tool_calls',
+    'truncation','include','context_management','prompt_cache_key','prompt_cache_retention',
+    'prompt_cache_options','moderation','access_programs']);
+  if (Object.keys(settings).some(key => !fields.has(key))) invalid();
+  if (!object(types) || !object(variables) || Object.keys(types).length > 64 ||
+      Object.keys(types).length !== Object.keys(variables).length) invalid();
+  const used = new Set();
+  let remaining = 192 << 20;
+  function expand(text) {
+    if (typeof text !== 'string') invalid();
+    const parts = [];
+    function append(value) {
+      const part = typeof value === 'string' ? {type:'input_text',text:value} : value;
+      remaining -= Buffer.byteLength(JSON.stringify(part));
+      if (remaining < 0 || parts.length >= 1024) invalid();
+      parts.push(part);
+    }
+    let start = 0;
+    while (start < text.length) {
+      const opening = text.indexOf('{{',start);
+      if (opening < 0) {
+        append(text.slice(start));
+        break;
+      }
+      if (opening > start) append(text.slice(start,opening));
+      const closing = text.indexOf('}}',opening+2);
+      if (closing < 0) invalid();
+      let left = opening+2, right = closing;
+      while (left < right && text[left] === ' ') ++left;
+      while (right > left && text[right-1] === ' ') --right;
+      const name = text.slice(left,right);
+      if (!Object.hasOwn(types,name) || !Object.hasOwn(variables,name)) invalid();
+      used.add(name);
+      const value = variables[name], kind = types[name];
+      if (!(kind === 'string' && typeof value === 'string' ||
+            ['input_text','input_image','input_file'].includes(kind) && object(value) && value.type === kind)) invalid();
+      append(value);
+      start = closing+2;
+    }
+    if (!parts.length) append('');
+    return parts;
+  }
+  if (settings.instructions != null) {
+    const rendered = expand(settings.instructions);
+    for (const part of rendered) {
+      if (part.type !== 'input_text' || Object.hasOwn(part,'prompt_cache_breakpoint') ||
+          typeof part.text !== 'string') invalid();
+    }
+    settings.instructions = rendered.map(p => p.text).join('');
+  }
+  const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
+  if (!Array.isArray(items) || items.length > 512) invalid();
+  const messages = items.map(row => {
+    if (!object(row) || (row.type !== undefined && row.type !== 'message') ||
+        !['system','developer','user','assistant'].includes(row.role)) invalid();
+    const content = typeof row.content === 'string' ? [{type:'input_text',text:row.content}] : row.content;
+    if (!Array.isArray(content)) invalid();
+    const parts = [];
+    for (const part of content) {
+      if (!object(part)) invalid();
+      if (part.type === 'input_text') {
+        if (Object.keys(part).some(k => !['type','text','prompt_cache_breakpoint'].includes(k))) invalid();
+        const expanded = expand(part.text);
+        if (Object.hasOwn(part,'prompt_cache_breakpoint')) {
+          const last = expanded.at(-1), boundary = part.prompt_cache_breakpoint;
+          if (Object.hasOwn(last,'prompt_cache_breakpoint') &&
+              !isDeepStrictEqual(last.prompt_cache_breakpoint,boundary)) invalid();
+          expanded[expanded.length-1] = {...last,prompt_cache_breakpoint:boundary};
+        }
+        parts.push(...expanded);
+      } else parts.push(part);
+      if (parts.length > 1024) invalid();
+    }
+    return {...row,content:parts};
+  });
+  if (used.size !== Object.keys(types).length) invalid();
+  return [messages,settings];
 }
 
 function reader(client) {
@@ -220,8 +316,10 @@ export async function recoverToolFollowup(client, parent, results, submitted, op
 }
 
 async function followup(client, parent, results, submitted, options, {recovery,resume,bindingsOnly=false}={}) {
-  const {request,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
-    confirmedAppends,beta=false,multiAgent=false,limit=100,maxPages=41,...extra} = structuredClone(options);
+  const {request:posted,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
+    confirmedAppends,parentPromptVersion,followupPromptVersion,beta=false,multiAgent=false,
+    limit=100,maxPages=41,...extra} = structuredClone(options);
+  let request = posted;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
   const validId = id => itemId(id) && id.startsWith('resp_') && id.length > 5 &&
     id !== responseId && id !== request?.previous_response_id;
@@ -241,11 +339,25 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   } else if (submitted.previous_response_id != null ||
       [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
       (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
-  const count = before.items.length + submitted.input.length;
-  if (count > Math.min(4096,limit*maxPages)) invalid();
   const body = structuredClone(submitted);
+  const [messages] = promptMessages(body,followupPromptVersion,invalid);
+  const count = before.items.length + messages.length + body.input.length;
+  if (count > Math.min(4096,limit*maxPages)) invalid();
   parent = structuredClone(parent);
   results = structuredClone(results);
+  const [prefix,defaults] = promptMessages(request,parentPromptVersion,invalid);
+  if (parentPromptVersion != null) {
+    // Verify the original registry selection before checking the separately
+    // expanded, private comparison pair. Require independent tool declarations.
+    readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
+    if (parent.prompt?.version !== parentPromptVersion.version ||
+        (defaults.tools?.length && !Object.hasOwn(request,'tools'))) invalid();
+    const supplied = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
+    if (!Array.isArray(supplied)) invalid();
+    request = {...defaults,...request,input:[...prefix,...supplied]};
+    delete request.prompt;
+    delete parent.prompt;
+  }
   const original = {request,responseId,toolHistory};
   bindParentTargets(request,toolHistory,before.items,invalid);
   const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
@@ -301,11 +413,13 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const stored = Object.hasOwn(proof,'stored_items') ? proof.stored_items : [];
   if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
   const history = {inherited:before,referenced_items:stored.filter(row => idsNeeded.has(row.id))};
-  if (bindingsOnly) return {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {})};
+  const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),
+    ...(followupPromptVersion != null ? {promptVersion:followupPromptVersion} : {})};
+  if (bindingsOnly) return bindings;
   const cursor = resume && ResponseStreamCursor.fromCheckpoint(resume.checkpoint,
     {key:resume.key,scope:resume.scope,responseId:known});
   const scoped = reader(client);
-  const checks = {beta,multiAgent,toolHistory:structuredClone(history),mcpApprovalRequests};
+  const checks = {beta,multiAgent,...structuredClone(bindings)};
   // The replay marker must accompany the exact original operation. The
   // resolved comparison copy is only for a GET with a previously known ID.
   let reply;
@@ -350,8 +464,11 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     for (const row of page.data) {
       if (ids.length < before.items.length) {
         if (!isDeepStrictEqual(row,before.items[ids.length])) invalid();
-      } else if (approvals.has(ids.length-before.items.length)) {
-        const expected = approvals.get(ids.length-before.items.length);
+      } else if (ids.length < before.items.length + messages.length) {
+        const message = messages[ids.length-before.items.length];
+        if ((message.id != null && message.id !== row.id) || !isDeepStrictEqual(row,inputRow(message,row))) invalid();
+      } else if (approvals.has(ids.length-before.items.length-messages.length)) {
+        const expected = approvals.get(ids.length-before.items.length-messages.length);
         if (!isDeepStrictEqual(row,{...expected,id:row.id})) invalid();
       } else {
         resolved.push(row);
