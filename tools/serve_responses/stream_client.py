@@ -7804,9 +7804,13 @@ def _recovery_event(event, original, response_id, records=None, legacy_queue=Non
     return event
 
 
-def _recovered(resource, checks):
-    original, response_id = checks['request'], checks['response_id']
-    legacy_queue, version = checks['legacy_queue'], checks['prompt_version']
+def _checked_recovery(resource, checks):
+    return _recovered(resource, checks['request'], checks['response_id'], checks['legacy_queue'],
+                      prompt_version=checks['prompt_version'])
+
+
+def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_version=None):
+    """Shared by the SDK helpers and the project receipt bridge."""
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
             or response_id is not None and rid != response_id
@@ -7814,10 +7818,11 @@ def _recovered(resource, checks):
         raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
     _check_recovery_binding(resource, original, response_id, legacy_queue=legacy_queue)
     pending = _field(resource, 'status') in ('queued', 'in_progress')
-    if pending or version is not None:
+    if pending or prompt_version is not None:
         # A lookup without a known ID must not expose the returned ID until
         # the prompt, its effective budget and the original operation match.
-        context = _request_context(original, response_id, legacy_queue=legacy_queue, prompt_version=version)
+        context = _request_context(original, response_id, legacy_queue=legacy_queue,
+                                   prompt_version=prompt_version)
         if pending:
             _check_context(resource, response_id, context)
         else:
@@ -8297,8 +8302,8 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
         with reply as events, _lookup_progress(checks):
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) for event in events)
-            return _recovered(read_response_terminal(checked, **checks), checks)
-    return read_response_resource(_recovered(reply, checks), **checks)
+            return _checked_recovery(read_response_terminal(checked, **checks), checks)
+    return read_response_resource(_checked_recovery(reply, checks), **checks)
 
 
 async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False, beta=False,
@@ -8315,8 +8320,8 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) async for event in events)
             with _lookup_progress(checks):
-                return _recovered(await read_response_terminal_async(checked, **checks), checks)
-    return read_response_resource(_recovered(reply, checks), **checks)
+                return _checked_recovery(await read_response_terminal_async(checked, **checks), checks)
+    return read_response_resource(_checked_recovery(reply, checks), **checks)
 
 
 _RETRIEVAL_FIELDS = frozenset((
@@ -9673,7 +9678,7 @@ def _retrieval(request, response_id, multi_agent, include, tool_history, approva
 
 
 def _retrieved(reply, checks):
-    resource = _recovered(reply, checks)
+    resource = _checked_recovery(reply, checks)
     return read_response_resource(resource, **checks)
 
 

@@ -1,7 +1,7 @@
 # 按注册提示版本读取回答概率及工具调用
 
 [#1285](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1285) · A01、A07、A12、Q01 · L1。
-基线 `42394343551ab007e8d7d4509532a0da82c3ddd7`，本次[八文件客户端](readback.json) `945b76014584`，回退[原包](../serve-effective-settings-20261222/README.md) `eff6b356b6c1`。
+基线 `42394343551ab007e8d7d4509532a0da82c3ddd7`，本次[八文件客户端](readback.json) `6ff85750d140`，回退[原包](../serve-effective-settings-20261222/README.md) `eff6b356b6c1`。
 
 ## 适用范围
 
@@ -49,6 +49,10 @@
 [后台首流](../../../src/server/responses_api.cpp)按展开后的选择项订阅，[取消](../../../src/server/responses_jobs.cpp)返回完整资源。
 混合选择项须同时检查[加密推理与概率投影](../../../src/server/conversation_state.cpp)。非成功终态允许省略诊断行，已有行仍检查候选数。
 修订预期后新增 550 组，结果以上表为准。Python 459 项、Node 440 项及 TypeScript 严格声明检查通过。
+
+复审候选 `4239a4655` 改动恢复函数的参数，Node 项目回执经 Python 调用时 24 项失败。
+恢复[项目查询调用](../../../tools/examples/response_project_receipt.py)使用的参数，专用助手另用包装传入本地证据。
+重新打包后六版 SDK 的 3,110 项记录与上轮逐字节一致。取消交付中已完成文件搜索结果的投影另见 [#1287](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1287)。
 
 ## 复核
 

@@ -43901,7 +43901,7 @@
       "prior_reader_delivery": "evidence/serve-effective-settings-20261222/README.md",
       "prior_sha256": "eff6b356b6c1e3d604936c04484c84a444e011c72b73ab5344abf73946839ccc",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "945b7601458402973e6e2a64da8671e7a975ba204e3ac43d0324b53696d76938",
+      "sha256": "6ff85750d140b23ac3545a260e9079fc2c89c1c305d2caaf0eb8901375005efc",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,
