@@ -2435,6 +2435,81 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_moderation_retained_receipts(self):
+        import json
+        from pathlib import Path
+        folder = Path(__file__).resolve().parents[2]/'docs/evidence/serve-moderation-business-20261110'
+        for name in ('tool', 'input_block', 'output_block', 'score', 'score-failure', 'prewarm'):
+            body = json.loads((folder/(name+'.request.json')).read_bytes())['request']
+            wire = (folder/(name+'.wire')).read_bytes()
+            result = (json.loads(wire) if wire.startswith(b'{') else
+                      [event['response'] for r in wire.splitlines()
+                       if r.startswith(b'data: {') and 'response' in (event := json.loads(r[5:]))][-1])
+            self.assertIs(read_response_resource(result, request=body), result)
+            # Keep the recorded reports and cost. Move only the request policy.
+            settings = {k: body.pop(k) for k in ('moderation', 'prompt_cache_options') if k in body}
+            version = dict(id='pmpt_review', object='prompt.version', version='1',
+                           definition=dict(variables={}, request=settings))
+            body['prompt'] = dict(id=version['id'])
+            result['prompt'] = dict(body['prompt'], version=version['version'])
+            self.assertIs(read_response_resource(result, request=body, prompt_version=version), result)
+            for key in ('moderation', 'q4t_moderation_usage'):
+                other = result.copy()
+                del other[key]
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(other, request=body, prompt_version=version)
+            if name == 'prewarm':
+                for cache in ({}, dict(mode='explicit', ttl='12h', prewarm=True)):
+                    other = dict(result, prompt_cache_options=cache)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(other, request=body, prompt_version=version)
+                bare = dict(result)
+                del bare['moderation'], bare['q4t_moderation_usage']
+                disabled = dict(body, moderation=None)
+                self.assertIs(read_response_resource(bare, request=disabled, prompt_version=version), bare)
+                usage = bare['usage']
+                bare['usage'] = dict(usage, output_tokens=1, total_tokens=usage['total_tokens']+1)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+                    read_response_resource(bare, request=disabled, prompt_version=version)
+
+    def test_registered_moderation_binds_before_resume_and_cancel(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        settings = self.replay_settings(tools=reply['tools'], moderation=dict(model='local'))
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor, prompt_version=version)
+        auth = dict(scope='fixture', key=bytes(32))
+        token = cursor.checkpoint(**auth)
+        client = Mock()
+        for change in (dict(moderation=None), dict(moderation=dict(model='other')),
+                       dict(moderation=dict(model='local', policy=dict(output=dict(mode='block')))),
+                       dict(prompt_cache_options=dict(prewarm=True))):
+            edited = deepcopy(version)
+            edited['definition']['request'].update(change)
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                resume_stored_response(client, request, cursor=restored, prompt_version=edited)
+            self.assertEqual(restored.checkpoint(**auth), token)
+        for change in (dict(moderation={}), dict(moderation=dict(model='local', policy=dict(input={}))),
+                       dict(prompt_cache_options=dict(prewarm=None))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, dict(request, **change), response_id=reply['id'], prompt_version=version)
+        client.with_options.assert_not_called()
+
+        def cancel(*args, **kwargs):
+            settings['moderation'] = None
+            return reply
+
+        send = client.with_options.return_value.responses.cancel
+        send.side_effect = cancel
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing requested moderation'):
+            cancel_background_response(client, request, response_id=reply['id'], prompt_version=version)
+        send.assert_called_once_with(reply['id'])
+
     def test_registered_generation_binds_cursor_before_lookup(self):
         from unittest.mock import Mock
         frames = self.frames()
