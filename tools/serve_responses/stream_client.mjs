@@ -4212,7 +4212,10 @@ function toolInputs(request, history, id) {
     } else resolved.push(item);
   }
   require(!byId.size);
-  if (resolved[0]?.type === 'compaction') require(Object.hasOwn(history, 'sealed_prefix'));
+  // A bound earlier turn precedes this submission in the server's combined history.
+  if (resolved[0]?.type === 'compaction' && !(inherited.length && compactionId(resolved[0]))) {
+    require(Object.hasOwn(history, 'sealed_prefix'));
+  }
   if (Object.hasOwn(history, 'sealed_prefix')) {
     const saved = history.sealed_prefix;
     require(keys(saved, ['encrypted_content', 'items']) && bounded(saved.items) &&
@@ -4222,10 +4225,12 @@ function toolInputs(request, history, id) {
     // with public items already authenticates its entire prefix.
     const seal = resolved.find(t => t?.type === 'compaction' ||
       (t?.type === 'reasoning' && t.encrypted_content));
-    require(seal && (seal.type === 'reasoning' || seal === resolved[0]) &&
+    require(seal && (seal.type === 'reasoning' || (!inherited.length && seal === resolved[0])) &&
       typeof saved.encrypted_content === 'string' && saved.encrypted_content &&
       saved.encrypted_content === seal.encrypted_content);
-    resolved = [...saved.items, ...resolved];
+    // Reasoning restores a missing prefix of the whole history. Compaction
+    // can restore it only in the absence of a previous turn.
+    inherited = [...saved.items, ...inherited];
   }
   require(inherited.length + resolved.length <= 4096);
   resolved = [...inherited, ...resolved];
@@ -5202,11 +5207,27 @@ function checkPromptSearches(prefix, id) {
 }
 
 const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
+const registeredAutomatic = [...hostedSearch,'code_interpreter_call'];
+const registeredHistory = ['reasoning','compaction',...registeredAutomatic];
 
-function registeredRows(rows, history, id, exact) {
+function registeredHistoryItem(row, id) {
+  // Preserve literal input. Only the service can authenticate an opaque prefix.
+  const invalid = new ResponseStreamProtocolError('Invalid registered history item', id);
+  if (!object(row) || Object.hasOwn(row,'created_by') || !storedToolJson(row)) throw invalid;
+  if (row.type === 'compaction') {
+    const identity = compactionId(row);
+    if (identity === null) throw invalid;
+    // CanonicalItem takes an omitted ID from the compaction envelope.
+    row = {...row,id:identity};
+  }
+  if (!applicationId(row.id) || !responseReference(row)) throw invalid;
+  return row;
+}
+
+function registeredRows(rows, request, history, id, exact) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered item reference', id); };
   const refs = rows.filter(t => itemReference(t) || projectedResult(t));
-  if (!refs.length && !exact) return rows;
+  if (!refs.length && !exact && rows[0]?.type !== 'compaction') return rows;
   if (refs.some(t => !object(t) || !applicationId(t.id))) invalid();
   let originals = history?.referenced_items ?? [];
   if (!Array.isArray(originals) || originals.length > 4096) invalid();
@@ -5216,14 +5237,21 @@ function registeredRows(rows, history, id, exact) {
     originals = originals.filter(t => keys.has(t?.id));
   }
   // The complete input still consumes every original exactly once.
-  const resolved = toolInputs({input:rows},{referenced_items:originals},id);
+  const leading = rows.length && itemReference(rows[0]) ? originals.find(t => t?.id === rows[0].id) : rows[0];
+  const local = {referenced_items:originals};
+  if (leading?.type === 'compaction' && history) {
+    // Validate against the saved prefix without replaying it twice.
+    for (const key of ['inherited','sealed_prefix']) if (Object.hasOwn(history,key)) local[key] = history[key];
+  }
+  const complete = toolInputs({...request,input:rows},local,id);
+  const resolved = complete.slice(complete.length - rows.length);
   const includes = new Set();
   for (const [i, source] of rows.entries()) {
     if (projectedResult(source) && projectedResult(resolved[i])) invalid();
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
     if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
-        !['message','additional_tools',...searchTypes,...registeredCalls].includes(kind)) invalid();
+        !['message','additional_tools',...searchTypes,...registeredCalls,...registeredHistory].includes(kind)) invalid();
     if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
@@ -5241,7 +5269,7 @@ function registeredRows(rows, history, id, exact) {
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
 export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools}={}) {
-  const rows = registeredRows(sources,history,id,materialize);
+  const rows = registeredRows(sources,request,history,id,materialize);
   checkPromptSearches(rows,id);
   if (!rows.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
@@ -5249,58 +5277,69 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   if (!Array.isArray(prior)) invalid();
   const seen = new Set(prior.map(row => row?.call_id));
   const ids = new Set(prior.map(row => row?.id));
-  // A developer declaration or message flushes a synchronous batch,
-  // including calls that were pending when the parent turn ended.
+  // One pending batch spans inherited and registered input. The template
+  // must still pair its own calls and results, checked separately below.
   const waiting = new Set();
-  let returning = false, steering = false, searches = 0;
-  for (const item of prior) {
-    if (registeredCalls.includes(item?.type) && item.caller?.type !== 'program') {
-      if (!shortText(item.call_id,256)) invalid();
-      if (callTypes.includes(item.type)) {
-        if (item.async !== true) waiting.add(item.call_id);
-      } else {
-        waiting.delete(item.call_id);
-        returning = waiting.size > 0;
-      }
-    } else if (item?.type === 'message' && item.role === 'user') {
-      steering = waiting.size > 0;
+  let returning = false, steering = false, searches = 0, automatic = false;
+  function observe(row, inherited = false) {
+    const kind = row?.type, key = row?.call_id;
+    const active = !!(waiting.size || searches), call = callTypes.includes(kind);
+    if (active && !inherited) {
+      if (kind === 'message' || kind == null) {
+        if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
+        else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
+            (row.status ?? 'completed') === 'completed' && Array.isArray(row.content) &&
+            row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
+      } else if (registeredAutomatic.includes(kind)) {
+        if (steering) invalid();
+      } else if (kind === 'reasoning' || kind === 'tool_search_call') {
+        if (returning || automatic || steering) invalid();
+      } else if (kind === 'additional_tools' || (call && (returning || steering))) invalid();
     }
-    if (!waiting.size) steering = false;
+    if (!active && (kind == null || ['message','additional_tools','reasoning','tool_search_call'].includes(kind) ||
+        (call && returning))) returning = automatic = steering = false;
+    if (registeredAutomatic.includes(kind)) {
+      automatic = true;
+    } else if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
+      ++searches;
+    } else if (kind === 'tool_search_output' && row.status !== 'in_progress') {
+      if (searches) --searches;
+      // Discovery only flushes after the last synchronous sibling result.
+      returning = !!(waiting.size || searches);
+      if (!returning) automatic = steering = false;
+    } else if (registeredCalls.includes(kind) && row.caller?.type !== 'program') {
+      if (!shortText(key,256)) invalid();
+      if (call) {
+        if (row.async !== true) waiting.add(key);
+      } else {
+        waiting.delete(key);
+        returning = true;
+        if (!waiting.size && !searches) steering = false;
+      }
+    } else if (inherited && kind === 'message' && row.role === 'user') steering = active;
   }
+  for (const item of prior) observe(item,true);
   const pending = new Map(), projected = [], calls = [], inferred = [];
   const storedCalls = new Set();
   for (const [i, source] of sources.entries()) {
     let row = rows[i];
     const reference = itemReference(source) || projectedResult(source);
     const kind = row?.type;
+    if (registeredHistory.includes(kind)) row = registeredHistoryItem(row,id);
     if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
       ids.add(row.id);
     }
     const call = callTypes.includes(kind);
-    if ((waiting.size || searches) && (kind === 'message' || kind == null)) {
-      if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
-      else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
-          (row.status ?? 'completed') === 'completed' && Array.isArray(row.content) &&
-          row.content.length && row.content.every(p => p?.type === 'output_text'))) invalid();
-    }
-    if (kind === 'additional_tools' || call || kind === 'tool_search_call') {
-      if ((waiting.size || searches) && (kind === 'additional_tools' || returning || steering)) invalid();
-      returning = steering = false;
-    }
     if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
-      ++searches;
       if ((row.execution ?? 'client') === 'client') {
         if (!shortText(row.call_id,256) || seen.has(row.call_id)) invalid();
         seen.add(row.call_id);
       }
     }
-    if (kind === 'tool_search_output' && row.status !== 'in_progress') {
-      --searches;
-      returning = !!(waiting.size || searches);
-    }
     if (!registeredCalls.includes(kind)) {
+      observe(row);
       projected.push(reference && !materialize ? source : row);
       continue;
     }
@@ -5336,7 +5375,6 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       seen.add(key);
       pending.set(key,row);
       if (reference) storedCalls.add(key);
-      if (!row.async) waiting.add(key);
     } else {
       const target = pending.get(key);
       if (!target || target.type + '_output' !== kind ||
@@ -5348,9 +5386,8 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
         outputs?.set(key,row.output);
       }
       pending.delete(key);
-      waiting.delete(key);
-      returning = true;
     }
+    observe(row);
     projected.push(reference && !materialize ? source : row);
     calls.push(view);
   }
@@ -5392,7 +5429,8 @@ function promptCatalog(version, id) {
   }
   const prefix = [];
   for (const row of rows) {
-    if (itemReference(row) || searchTypes.includes(row?.type) || registeredCalls.includes(row?.type)) {
+    if (itemReference(row) || searchTypes.includes(row?.type) || registeredCalls.includes(row?.type) ||
+        registeredHistory.includes(row?.type)) {
       prefix.push(row);
     } else if (row?.type === 'additional_tools') {
       if (row.role !== 'developer' || !Array.isArray(row.tools)) {
@@ -5403,11 +5441,8 @@ function promptCatalog(version, id) {
       // Message order affects both the pending batch and cursor identity.
       prefix.push(row);
     } else {
-      // Never silently discard a reference and the rest of its catalog.
-      if (rows.some(t => itemReference(t) || projectedResult(t))) {
-        throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
-      }
-      return null;
+      // An unverified row cannot erase the catalog or the cursor binding.
+      throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
     }
   }
   // Partial score-only records cannot prove the absence of tools.
@@ -8402,7 +8437,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       // A missing original must stop lookup and cancellation before SDK I/O.
-      if (catalog[1].some(t => itemReference(t) || projectedResult(t))) {
+      if (catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         checkPromptSearches(catalog[1],responseId);

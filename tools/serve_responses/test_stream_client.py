@@ -2435,6 +2435,150 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_history_leading_compaction_needs_original(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        seal = dict(type='compaction', id='cmp1', encrypted_content='q4tc1:cmp1:q4t1:opaque')
+        source = dict(id='m', type='message', role='user', status='completed',
+                      content=[dict(type='input_text', text='query')])
+        settings = self.replay_settings(tools=reply['tools'], input=[seal])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        for reference in (False, True):
+            settings['input'] = [dict(id=seal['id']) if reference else seal]
+            history = dict(referenced_items=[seal]) if reference else None
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=request, prompt_version=version, tool_history=history)
+            bound = dict(history or {}, sealed_prefix=dict(encrypted_content=seal['encrypted_content'], items=[source]))
+            self.assertIs(read_response_resource(reply, request=request, prompt_version=version, tool_history=bound), reply)
+            previous = dict(previous_response_id='resp_old')
+            prior = dict(inherited=dict(previous, items=[]))
+            def check(local):
+                return read_response_resource(dict(reply, **previous), request=dict(request, **previous),
+                                              prompt_version=version, tool_history=dict(history or {}, **local))
+            self.assertTrue(check(dict(bound, **prior)))
+            prior['inherited']['items'] = [dict(source, id='earlier')]
+            self.assertTrue(check(prior))
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(dict(bound, **prior))
+            bound['sealed_prefix']['encrypted_content'] = 'other'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=request, prompt_version=version, tool_history=bound)
+
+    def test_registered_history_keeps_call_constraints(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        literal = dict(type='reasoning', id='rs1', summary=[dict(type='summary_text', text='{{literal}}')])
+        seal = dict(type='compaction', encrypted_content='q4tc1:cmp1:q4t1:opaque')
+        hosted = [dict(type='file_search_call', id='fs_old', status='completed', queries=['q']),
+                  dict(type='web_search_call', id='ws_old', status='failed'),
+                  dict(type='code_interpreter_call', id='ci_old', status='completed', container_id='c',
+                       code='{{literal}}', outputs=[])]
+        for item, extra in ((literal, []), (seal, []), (literal, hosted), (seal, hosted)):
+            settings = self.replay_settings(tools=deepcopy(reply['tools']), tool_choice='required',
+                                            input=[dict(role='user', content='earlier'), item, *extra])
+            version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+            self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+            read_response_terminal(frames, request=request, prompt_version=version)
+            self.assertIs(settings['input'][1], item)
+            settings['tool_choice'] = 'none'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=request, prompt_version=version)
+            settings['tool_choice'] = 'required'
+            settings['tools'][0]['name'] = 'other'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(frames, request=request, prompt_version=version)
+            override = dict(request, tools=reply['tools'])
+            self.assertIs(read_response_resource(reply, request=override, prompt_version=version), reply)
+        self.assertNotIn('id', seal)
+
+    def test_registered_history_reasoning_cannot_split_parallel_results(self):
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        reason = dict(type='reasoning', id='rs1', summary=[])
+        calls = [dict(type='function_call', name='old', call_id=k, arguments='{}') for k in 'ab']
+        results = [dict(type='function_call_output', call_id=k, output='done') for k in 'ab']
+        settings = self.replay_settings(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        for reference in (False, True):
+            opts = dict(request=request, prompt_version=version)
+            if reference:
+                opts['tool_history'] = dict(referenced_items=[reason])
+            for index in (2, 4, 3):
+                settings['input'] = calls + results
+                settings['input'].insert(index, dict(id=reason['id']) if reference else reason)
+                if index == 3:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(reply, **opts)
+                else:
+                    self.assertIs(read_response_resource(reply, **opts), reply)
+
+        hosted = dict(type='file_search_call', id='fs_old', status='completed', queries=['q'])
+        for separate in (hosted, dict(role='user', content='steering')):
+            settings['input'] = [*calls, separate, reason, *results]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=request, prompt_version=version)
+        settings['input'] = [*calls, hosted, *results, reason]
+        self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+        discovery = [dict(type='tool_search_call', call_id='s', arguments={}), hosted,
+                     dict(type='tool_search_output', call_id='s', tools=[])]
+        fresh = [calls[1], reason, results[1]]
+        previous = dict(previous_response_id='resp_old')
+        for batch in (discovery, [hosted, calls[0], results[0]]):
+            with self.subTest(batch=batch[0]['type'], source='template'):
+                settings['input'] = batch + fresh
+                self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+            with self.subTest(batch=batch[0]['type'], source='previous'):
+                settings['input'] = fresh
+                saved = [dict(row, id=f'item_{i}', status='completed') for i, row in enumerate(batch)]
+                history = dict(inherited=dict(previous, items=saved))
+                resource = dict(reply, **previous)
+                self.assertIs(read_response_resource(resource, request=dict(request, **previous),
+                                                     prompt_version=version, tool_history=history), resource)
+        # A discovery result only flushes if every synchronous sibling is settled.
+        saved = [dict(row, id=f'item_{i}', status='completed') for i, row in
+                 enumerate([discovery[0], calls[0], discovery[2]])]
+        settings['input'] = [reason]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=dict(request, **previous, input=[results[0]]),
+                                   prompt_version=version, tool_history=dict(inherited=dict(previous, items=saved)))
+
+    def test_registered_history_before_lookup_and_cancel(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        reason = dict(type='reasoning', id='rs1', summary=[dict(type='summary_text', text='retained')])
+        seal = dict(type='compaction', encrypted_content='q4tc1:cmp1:q4t1:opaque')
+        search = dict(type='file_search_call', id='fs1', status='completed', queries=['q'])
+        settings = self.replay_settings(tools=reply['tools'], input=[dict(role='user', content='query'), reason, seal, search])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, cursor=cursor, prompt_version=version)
+        auth = dict(scope='history', key=b'2'*32)
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('retained', token)
+        client = Mock()
+        for change in ([seal, reason, search], [dict(reason, summary=[]), seal, search],
+                       [reason, seal, dict(search, queries=['other'])],
+                       [reason, dict(seal, encrypted_content='q4tc1:cmp1:q4t1:other'), search]):
+            edited = deepcopy(version)
+            edited['definition']['request']['input'][1:] = change
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **auth)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                resume_stored_response(client, request, cursor=restored, prompt_version=edited)
+            self.assertEqual(restored.checkpoint(**auth), token)
+        for malformed in (dict(type='unknown'), dict(search, id='extra', queries=0),
+                          dict(reason, tools=[]), dict(reason, id='cmp1'), dict(seal, id='wrong'),
+                          dict(reason, summary=[dict(type='input_text', text='wrong')]),
+                          dict(type='item_reference', id='unresolved')):
+            edited = deepcopy(version)
+            edited['definition']['request']['input'][1] = malformed
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=edited)
+        client.with_options.assert_not_called()
+
     def test_registered_selection_retained_responses(self):
         import json
         from pathlib import Path

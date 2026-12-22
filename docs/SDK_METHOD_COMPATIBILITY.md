@@ -756,9 +756,28 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 保留注册提示中的推理与压缩历史
+
+单轮用[八文件包 `220fb8f1688c`](evidence/serve-history-reader-20261223/README.md)，工具续答用[十文件包 `0fa4d56f1792`](evidence/serve-history-package-20261223/README.md)。
+当注册版本的 `definition.request.input` 同时有消息、推理记录、压缩条目或已结算的工具时，按提交顺序保留全部原件。
+[两轮提示](#核实两轮注册提示)分别保存。拿到响应后再从公开字段拼装历史会丢掉原件和投影之间的区别。
+
+| 情况 | 应用应保留什么 |
+|---|---|
+| `reasoning` | 保留 ID、摘要数组及原有字段。摘要和推理文本里的花括号保持字面值。输入页可能隐藏 `encrypted_content` |
+| `compaction` | 原封保留压缩条目。未提供 ID 时，按公开封装中的标识核对。内容认证由服务端执行 |
+| 第一项就是压缩条目 | 用绑定到原会话或上一响应的非空前文快照。如果没有这段历史，单轮读回时用 `tool_history.sealed_prefix` 或 `toolHistory.sealed_prefix` 提供同一压缩内容及其原条目。两份非空前文不能拼接 |
+| 文件搜索、网页搜索、代码解释器 | 保留原 ID、状态、查询或代码及原有字段。只核对历史，避免重新执行。输入页会隐藏部分结果 |
+| 并行工具调用 | 同步工具尚未全部返回时，收到首个结果或用户插话后，不要再插入推理条目。未知类型会在查询和取消前报错，保留原版本供核查 |
+| `item_reference` | 按 ID 保留对应的原始条目。续答模板与请求正文引用分开保存。不能从待验证的页面反推原件 |
+
+出现目标、声明、条目次序、引用或分页内容冲突时，保留原请求和断点，暂停工具执行和结果交付。
+[组合验证](evidence/serve-registered-history-20261223/README.md)覆盖按原键只查、按 ID 查询、续流和取消前核对。
+回退到 `17aa71981337` 和 `0e3ad72b8f81` 时，混合历史任务保留新版。旧断点保留签发包，若不能接续，凭已知 ID 和原件重新核对。
+
 ### 核对注册提示的缓存、压缩与访问设置
 
-单轮用[八文件包 `0e3ad72b8f81`](evidence/serve-selection-reader-20261223/README.md)，工具续答用[十文件包 `17aa71981337`](evidence/serve-selection-package-20261223/README.md)。
+从单轮[八文件包 `0e3ad72b8f81`](evidence/serve-selection-reader-20261223/README.md)和工具续答[十文件包 `17aa71981337`](evidence/serve-selection-package-20261223/README.md)起支持此项。当前包见[推理与压缩历史](#保留注册提示中的推理与压缩历史)。
 按每一轮当时选中的注册版本[保留原件](#核实两轮注册提示)，连同原始请求交给读取器。
 请求中显式给出的字段会整体替换同名模板字段。保留省略、空值和空对象的区别。
 
@@ -777,7 +796,7 @@ proof = {
 
 ### 核对注册提示的审核与预热
 
-从单轮[八文件包 `89a99d0368cd`](evidence/serve-policy-reader-20261223/README.md)和工具续答[十文件包 `533495eee7e9`](evidence/serve-policy-package-20261223/README.md)起支持此项。当前包见[缓存、压缩与访问设置](#核对注册提示的缓存压缩与访问设置)。
+从单轮[八文件包 `89a99d0368cd`](evidence/serve-policy-reader-20261223/README.md)和工具续答[十文件包 `533495eee7e9`](evidence/serve-policy-package-20261223/README.md)起支持此项。当前包见[推理与压缩历史](#保留注册提示中的推理与压缩历史)。
 保留每一轮的请求和当时选中的完整注册版本。首读、按 ID 或原键查回、续读和取消时沿用
 [原件](#核实两轮注册提示)。只提供模板 ID 无法核实具体的审核策略。
 
@@ -797,7 +816,7 @@ proof = {
 
 ### 核对注册提示的生成设置
 
-从单轮[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)和工具续答[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)起支持此项。当前包见[缓存、压缩与访问设置](#核对注册提示的缓存压缩与访问设置)。
+从单轮[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)和工具续答[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)起支持此项。当前包见[推理与压缩历史](#保留注册提示中的推理与压缩历史)。
 保留原始请求和当时实际选中的 `prompt.version`，包括 `definition.variables` 与 `definition.request`。
 按 ID、原键、流式续读及取消时用同一份 `prompt_version` 或 `promptVersion`。续答[逐轮保留原件](#核实两轮注册提示)。
 不要把展开值写回原请求。模板选择的模型和部署别名是否可用仍由服务端决定。
@@ -817,7 +836,7 @@ proof = {
 ### 核对继承的输出格式
 
 从[八文件读取器 `552b9b9ff606`](evidence/serve-registered-text-reader-20261223/README.md)，
-及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[缓存、压缩与访问设置](#核对注册提示的缓存压缩与访问设置)。
+及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[推理与压缩历史](#保留注册提示中的推理与压缩历史)。
 保留本次实际选中的 `prompt.version` 原件。单轮用 `prompt_version` 或 `promptVersion`，
 续答随[两轮证明](#核实两轮注册提示)提供。没有完整版本时不能从回显推断输出约束。
 

@@ -25,7 +25,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   request: object;
   responseId: string;
   submissionTargets: OriginalTargets;
-  /** Retain the two registry selections separately. Neither is sent on the wire. */
+  /** Retain both registry selections separately with literal reasoning, compaction,
+   * search and code interpreter history in order. Neither selection is sent on the wire. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   followupPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently saved originals for references and ID-bearing function results with

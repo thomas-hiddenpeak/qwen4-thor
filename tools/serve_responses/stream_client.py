@@ -5161,7 +5161,10 @@ def _tool_inputs(request, history, rid):
         resolved.append(item)
     require(not by_id)
 
-    if resolved and _field(resolved[0], 'type') == 'compaction':
+    # The server opens the combined history. A bound, nonempty earlier turn
+    # already precedes the first item of this submission.
+    if (resolved and _field(resolved[0], 'type') == 'compaction'
+            and not (inherited and _compaction_id(resolved[0]))):
         require('sealed_prefix' in history)
     if 'sealed_prefix' in history:
         saved = history['sealed_prefix']
@@ -5173,10 +5176,13 @@ def _tool_inputs(request, history, rid):
         # compaction with public items already authenticates the entire prefix.
         seal = next((t for t in resolved if _field(t, 'type') == 'compaction' or
                      (_field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content'))), None)
-        require(seal is not None and (_field(seal, 'type') == 'reasoning' or seal is resolved[0])
+        require(seal is not None and (_field(seal, 'type') == 'reasoning' or
+                                     (not inherited and seal is resolved[0]))
                 and isinstance(saved['encrypted_content'], str) and saved['encrypted_content']
                 and saved['encrypted_content'] == _field(seal, 'encrypted_content'))
-        resolved = [*prefix, *resolved]
+        # Reasoning restores a missing prefix of the whole history. A leading
+        # compaction can restore it only when no previous turn is present.
+        inherited = [*prefix, *inherited]
 
     require(len(inherited) + len(resolved) <= 4096)
     resolved = [*inherited, *resolved]
@@ -6214,13 +6220,31 @@ def _check_prompt_searches(prefix, rid, sources=None):
 
 
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
+_REGISTERED_AUTOMATIC = (*_HOSTED_SEARCH, 'code_interpreter_call')
+_REGISTERED_HISTORY = ('reasoning', 'compaction', *_REGISTERED_AUTOMATIC)
 
 
-def _registered_rows(rows, history, rid, exact):
+def _registered_history(row, rid):
+    """Preserve literal input. Only the service can authenticate an opaque prefix."""
+    invalid = ResponseStreamProtocolError('Invalid registered history item', rid)
+    if not isinstance(row, dict) or 'created_by' in row or not _stored_tool_json(row):
+        raise invalid
+    if row['type'] == 'compaction':
+        identity = _compaction_id(row)
+        if identity is None:
+            raise invalid
+        # CanonicalItem takes an omitted ID from the compaction envelope.
+        row = dict(row, id=identity)
+    if not _application_id(row.get('id')) or not _response_reference(row):
+        raise invalid
+    return row
+
+
+def _registered_rows(rows, request, history, rid, exact):
     """Resolve only the registered part. The full input consumes each original once."""
     invalid = ResponseStreamProtocolError('Invalid registered item reference', rid)
     refs = [t for t in rows if _item_reference(t) or _projected_result(t)]
-    if not refs and not exact:
+    if not refs and not exact and (not rows or _field(rows[0], 'type') != 'compaction'):
         return rows
     if not all(isinstance(t, dict) and _application_id(t.get('id')) for t in refs):
         raise invalid
@@ -6231,7 +6255,17 @@ def _registered_rows(rows, history, rid, exact):
         # Parent and single readers share the list with ordinary input.
         keys = {t['id'] for t in refs}
         originals = [t for t in originals if _application_id(_field(t, 'id')) and _field(t, 'id') in keys]
-    resolved = _tool_inputs(dict(input=rows), dict(referenced_items=originals), rid)
+    leading = rows[0] if rows else None
+    if leading is not None and _item_reference(leading):
+        leading = next((t for t in originals if _field(t, 'id') == leading['id']), None)
+    local = dict(referenced_items=originals)
+    if _field(leading, 'type') == 'compaction' and isinstance(history, Mapping):
+        # Keep both the original seal and its independent binding. Trim the
+        # verified prefix here because the full catalog consumes it later.
+        local.update({k: history[k] for k in ('inherited', 'sealed_prefix') if k in history})
+    resolved = _tool_inputs(dict(request, input=rows), local, rid)
+    if len(resolved) > len(rows):
+        resolved = resolved[len(resolved) - len(rows):]
     for i, (source, item) in enumerate(zip(rows, resolved)):
         if _projected_result(source) and _projected_result(item):
             raise invalid
@@ -6239,7 +6273,7 @@ def _registered_rows(rows, history, rid, exact):
             continue
         kind = _field(item, 'type')
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS)):
+                or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY)):
             raise invalid
         view = dict(item)
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
@@ -6262,7 +6296,7 @@ def _registered_rows(rows, history, rid, exact):
 def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
-    rows = _registered_rows(rows, history, rid, materialize)
+    rows = _registered_rows(rows, request, history, rid, materialize)
     _check_prompt_searches(rows, rid, sources)
     if not rows:
         return rows
@@ -6274,31 +6308,73 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         raise invalid
     seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
     ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
-    # ResponsesInput keeps synchronous calls pending across the history
-    # boundary. Only output rows in the original history may settle them.
+    # ResponsesInput keeps one batch across the history boundary. Template
+    # call/result ownership is still validated separately, below.
     waiting = set()
-    returning = steering = False
-    for item in prior:
-        kind, key = _field(item, 'type'), _field(item, 'call_id')
-        if kind in _REGISTERED_CALLS and _field(_field(item, 'caller'), 'type') != 'program':
+    searches = 0
+    returning = steering = automatic = False
+
+    def observe(row, *, inherited=False):
+        nonlocal returning, steering, automatic, searches
+        kind, key = _field(row, 'type'), _field(row, 'call_id')
+        active = bool(waiting or searches)
+        call = kind in _CALL_TYPES
+        if active and not inherited:
+            if kind in ('message', None):
+                parts = row.get('content')
+                if row.get('role') == 'user' and 'agent' not in row:
+                    steering = True
+                elif not (row.get('role') == 'assistant' and not steering and not returning
+                          and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
+                          and isinstance(parts, list) and parts
+                          and all(_field(p, 'type') == 'output_text' for p in parts)):
+                    raise invalid
+            elif kind in _REGISTERED_AUTOMATIC:
+                if steering:
+                    raise invalid
+            elif kind in ('reasoning', 'tool_search_call'):
+                if returning or automatic or steering:
+                    raise invalid
+            elif kind == 'additional_tools' or call and (returning or steering):
+                raise invalid
+        if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call')
+                           or call and returning):
+            returning = automatic = steering = False
+        if kind in _REGISTERED_AUTOMATIC:
+            automatic = True
+        elif kind == 'tool_search_call' and (_field(row, 'status') or 'completed') == 'completed':
+            searches += 1
+        elif kind == 'tool_search_output' and _field(row, 'status') != 'in_progress':
+            if searches:
+                searches -= 1
+            # A discovery result closes the batch only after all synchronous
+            # calls (including calls in the previous response) have settled.
+            returning = bool(waiting or searches)
+            if not returning:
+                automatic = steering = False
+        elif kind in _REGISTERED_CALLS and _field(_field(row, 'caller'), 'type') != 'program':
             if not _short_text(key, 256):
                 raise invalid
-            if kind in _CALL_TYPES:
-                if _call_async(item, rid) is not True:
+            if call:
+                if _call_async(row, rid) is not True:
                     waiting.add(key)
             else:
                 waiting.discard(key)
-                returning = bool(waiting)
-        elif kind == 'message' and _field(item, 'role') == 'user':
-            steering = bool(waiting)
-        if not waiting:
-            steering = False
+                returning = True
+                if not waiting and not searches:
+                    steering = False
+        elif inherited and kind == 'message' and _field(row, 'role') == 'user':
+            steering = active
+
+    for item in prior:
+        observe(item, inherited=True)
     pending, projected, calls, inferred = {}, [], [], set()
-    searches = 0
     stored_calls = set()
     for source, row in zip(sources, rows):
         reference = _item_reference(source) or _projected_result(source)
         kind = _field(row, 'type')
+        if kind in _REGISTERED_HISTORY:
+            row = _registered_history(row, rid)
         if check_tools and kind in ('additional_tools', 'tool_search_output'):
             check_tools(row.get('tools'))
         item_id = _field(row, 'id')
@@ -6307,30 +6383,14 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                 raise invalid
             ids.add(item_id)
         call = kind in _CALL_TYPES
-        if (waiting or searches) and kind in ('message', None):
-            parts = row.get('content')
-            if row.get('role') == 'user' and 'agent' not in row:
-                steering = True
-            elif not (row.get('role') == 'assistant' and not steering and not returning
-                      and (row.get('status') or 'completed') == 'completed' and 'agent' not in row
-                      and isinstance(parts, list) and parts
-                      and all(_field(p, 'type') == 'output_text' for p in parts)):
-                raise invalid
-        if kind == 'additional_tools' or call or kind == 'tool_search_call':
-            if (waiting or searches) and (kind == 'additional_tools' or returning or steering):
-                raise invalid
-            returning = steering = False
         if kind == 'tool_search_call' and (row.get('status') or 'completed') == 'completed':
-            searches += 1
             if row.get('execution', 'client') == 'client':
                 key = row.get('call_id')
                 if not _short_text(key, 256) or key in seen:
                     raise invalid
                 seen.add(key)
-        if kind == 'tool_search_output' and row.get('status') != 'in_progress':
-            searches -= 1
-            returning = bool(waiting or searches)
         if kind not in _REGISTERED_CALLS:
+            observe(row)
             projected.append(source if reference and not materialize else row)
             continue
         if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
@@ -6370,8 +6430,6 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             pending[key] = row
             if reference:
                 stored_calls.add(key)
-            if not row.get('async'):
-                waiting.add(key)
         else:
             target = pending.pop(key, None)
             if (not target or target['type'] + '_output' != kind or
@@ -6384,8 +6442,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                     raise invalid
             elif kind == 'function_call_output' and outputs is not None:
                 outputs[key] = row['output']
-            waiting.discard(key)
-            returning = True
+        observe(row)
         projected.append(source if reference and not materialize else row)
         calls.append(view)
     if pending:
@@ -6427,7 +6484,7 @@ def _prompt_catalog(version, rid):
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)
     prefix = []
     for row in rows:
-        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS):
+        if _item_reference(row) or _field(row, 'type') in (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY):
             prefix.append(row)
         elif _field(row, 'type') == 'additional_tools':
             if _field(row, 'role') != 'developer' or not isinstance(_field(row, 'tools'), list):
@@ -6437,10 +6494,8 @@ def _prompt_catalog(version, rid):
             # Keep message order in the cursor and in the pending-call check.
             prefix.append(row)
         else:
-            # Never silently discard a reference and the rest of its catalog.
-            if any(_item_reference(t) or _projected_result(t) for t in rows):
-                raise ResponseStreamProtocolError('Unverified registered prompt context', rid)
-            return None
+            # An unverified row cannot erase the catalog or the cursor binding.
+            raise ResponseStreamProtocolError('Unverified registered prompt context', rid)
     # A complete q4t definition always contains the variable type table.
     # A historical probability-only record cannot prove an empty catalog.
     fields = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls', 'prompt_cache_options')
@@ -9673,7 +9728,8 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
-            if any(_item_reference(t) or _projected_result(t) for t in prefix):
+            if any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
+                   for t in prefix):
                 # A missing original must also stop a lookup or cancellation
                 # before the SDK can send it, including an ID-less replay.
                 _calls_for(original, response_id=response_id, tool_history=tool_history,

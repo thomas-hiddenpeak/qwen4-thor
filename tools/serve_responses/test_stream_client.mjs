@@ -9273,6 +9273,133 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered history leading compaction needs original', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const seal = {type:'compaction',id:'cmp1',encrypted_content:'q4tc1:cmp1:q4t1:opaque'};
+  const source = {id:'m',type:'message',role:'user',status:'completed',content:[{type:'input_text',text:'query'}]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[seal]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const reference of [false,true]) {
+    settings.input = [reference ? {id:seal.id} : seal];
+    const toolHistory = reference ? {referenced_items:[seal]} : undefined;
+    assert.throws(() => readResponseResource(reply,{request,promptVersion,toolHistory}),ResponseStreamProtocolError);
+    const bound = {...toolHistory,sealed_prefix:{encrypted_content:seal.encrypted_content,items:[source]}};
+    assert.equal(readResponseResource(reply,{request,promptVersion,toolHistory:bound}),reply);
+    const previous = {previous_response_id:'resp_old'};
+    const prior = {inherited:{...previous,items:[]}};
+    const check = local => readResponseResource({...reply,...previous},
+      {request:{...request,...previous},promptVersion,toolHistory:{...toolHistory,...local}});
+    assert.ok(check({...bound,...prior}));
+    prior.inherited.items = [{...source,id:'earlier'}];
+    assert.ok(check(prior));
+    assert.throws(() => check({...bound,...prior}),ResponseStreamProtocolError);
+    bound.sealed_prefix.encrypted_content = 'other';
+    assert.throws(() => readResponseResource(reply,{request,promptVersion,toolHistory:bound}),ResponseStreamProtocolError);
+  }
+});
+
+test('registered history keeps call constraints', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const literal = {type:'reasoning',id:'rs1',summary:[{type:'summary_text',text:'{{literal}}'}]};
+  const seal = {type:'compaction',encrypted_content:'q4tc1:cmp1:q4t1:opaque'};
+  const hosted = [{type:'file_search_call',id:'fs_old',status:'completed',queries:['q']},
+    {type:'web_search_call',id:'ws_old',status:'failed'},
+    {type:'code_interpreter_call',id:'ci_old',status:'completed',container_id:'c',code:'{{literal}}',outputs:[]}];
+  for (const [item,extra] of [[literal,[]],[seal,[]],[literal,hosted],[seal,hosted]]) {
+    const settings = {...replayGeneration(),tools:structuredClone(reply.tools),tool_choice:'required',
+      input:[{role:'user',content:'earlier'},item,...extra]};
+    const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+    assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+    await readResponseTerminal(frames,{request,promptVersion});
+    assert.equal(settings.input[1],item);
+    settings.tool_choice = 'none';
+    assert.throws(() => readResponseResource(reply,{request,promptVersion}),ResponseStreamProtocolError);
+    settings.tool_choice = 'required';
+    settings.tools[0].name = 'other';
+    await assert.rejects(readResponseTerminal(frames,{request,promptVersion}),ResponseStreamProtocolError);
+    assert.equal(readResponseResource(reply,{request:{...request,tools:reply.tools},promptVersion}),reply);
+  }
+  assert.ok(!Object.hasOwn(seal,'id'));
+});
+
+test('registered history reasoning cannot split parallel results', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const reason = {type:'reasoning',id:'rs1',summary:[]};
+  const calls = ['a','b'].map(call_id => ({type:'function_call',name:'old',call_id,arguments:'{}'}));
+  const results = ['a','b'].map(call_id => ({type:'function_call_output',call_id,output:'done'}));
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const reference of [false,true]) {
+    const toolHistory = reference ? {referenced_items:[reason]} : undefined;
+    for (const index of [2,4,3]) {
+      settings.input = [...calls,...results];
+      settings.input.splice(index,0,reference ? {id:reason.id} : reason);
+      const read = () => readResponseResource(reply,{request,promptVersion,toolHistory});
+      if (index === 3) assert.throws(read,ResponseStreamProtocolError);
+      else assert.equal(read(),reply);
+    }
+  }
+  const hosted = {type:'file_search_call',id:'fs_old',status:'completed',queries:['q']};
+  for (const separate of [hosted,{role:'user',content:'steering'}]) {
+    settings.input = [...calls,separate,reason,...results];
+    assert.throws(() => readResponseResource(reply,{request,promptVersion}),ResponseStreamProtocolError);
+  }
+  settings.input = [...calls,hosted,...results,reason];
+  assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+  const discovery = [{type:'tool_search_call',call_id:'s',arguments:{}},hosted,
+    {type:'tool_search_output',call_id:'s',tools:[]}];
+  const fresh = [calls[1],reason,results[1]];
+  const previous = {previous_response_id:'resp_old'};
+  for (const batch of [discovery,[hosted,calls[0],results[0]]]) {
+    settings.input = [...batch,...fresh];
+    assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+    settings.input = fresh;
+    const items = batch.map((row,i) => ({...row,id:'item_'+i,status:'completed'}));
+    const toolHistory = {inherited:{...previous,items}};
+    const resource = {...reply,...previous};
+    assert.equal(readResponseResource(resource,{request:{...request,...previous},promptVersion,toolHistory}),resource);
+  }
+  const items = [discovery[0],calls[0],discovery[2]].map((row,i) => ({...row,id:'item_'+i,status:'completed'}));
+  settings.input = [reason];
+  assert.throws(() => readResponseResource({...reply,...previous},{request:{...request,...previous,input:[results[0]]},
+    promptVersion,toolHistory:{inherited:{...previous,items}}}),ResponseStreamProtocolError);
+});
+
+test('registered history before lookup and cancel', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const reason = {type:'reasoning',id:'rs1',summary:[{type:'summary_text',text:'retained'}]};
+  const seal = {type:'compaction',encrypted_content:'q4tc1:cmp1:q4t1:opaque'};
+  const search = {type:'file_search_call',id:'fs1',status:'completed',queries:['q']};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[{role:'user',content:'query'},reason,seal,search]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'history',key:Buffer.alloc(32,50)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('retained'));
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup'),cancel:() => assert.fail('unexpected cancel')}};
+  for (const change of [[seal,reason,search],[{...reason,summary:[]},seal,search],
+    [reason,seal,{...search,queries:['other']}],[reason,{...seal,encrypted_content:'q4tc1:cmp1:q4t1:other'},search]]) {
+    const edited = structuredClone(promptVersion);
+    edited.definition.request.input.splice(1,3,...change);
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion:edited}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  for (const row of [{type:'unknown'},{...search,id:'extra',queries:0},
+    {...reason,tools:[]},{...reason,id:'cmp1'},{...seal,id:'wrong'},
+    {...reason,summary:[{type:'input_text',text:'wrong'}]},{type:'item_reference',id:'unresolved'}]) {
+    const edited = structuredClone(promptVersion);
+    edited.definition.request.input[1] = row;
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion:edited}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('registered selection retained responses', async () => {
   const samples = {'access-program-business-20261110':['explicit','implicit','standard','fallback'],
     'prompt-cache-business-20261110':['hit','target'],'compaction-business-20261109':['automatic']};
