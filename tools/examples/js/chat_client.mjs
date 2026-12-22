@@ -2213,9 +2213,10 @@ export function restoreStoredMessages(completionId, pages, { expectedCount } = {
   const history = new StoredMessages(completionId, expectedCount);
   let remaining = 32 * 1024 * 1024;
   for (const page of pages) {
-    remaining -= Buffer.byteLength(JSON.stringify(clone(page)));
+    const snapshot = clone(page);
+    remaining -= Buffer.byteLength(JSON.stringify(snapshot));
     requireValue(remaining >= 0, 'stored Chat history exceeds byte limit');
-    history.add(page);
+    history.add(snapshot);
   }
   return history.finish();
 }

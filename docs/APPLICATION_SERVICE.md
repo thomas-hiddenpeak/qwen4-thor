@@ -646,6 +646,8 @@ history = await restore_stored_history_async(client, completion_id, validator=va
 
 [同步和异步恢复](evidence/serve-sync-stored-budget-20261217/README.md)每次只读取一页。解码后的响应正文（包括空白）和重编码 JSON 分别累计最多 32 MiB。单页读取同样限制响应正文。遇到部分响应、超额或跨页工具结果错配时，助手关闭该页并抛出错误，不返回残缺历史。
 
+手头已有完整消息页时，可[离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)。独立客户端按每页取出的同一份数据累计重编码字节、核对媒体和工具结果。使用设备随包版时先把整页保存为普通 JSON 数据，避免取值期间刷新。
+
 单页的[游标检查](evidence/serve-stored-page-cursors-20261217/README.md)适用于完成列表和消息列表。空页必须没有后续页且两个游标都为 null。非空页的首尾 ID 必须与实际顺序一致，页内不允许重复 ID。通用 JSON Schema 库会忽略 `x-q4t-stored-page`。
 
 使用同一提交的[校验器和分页助手](evidence/serve-stored-tool-fields-20261217/README.md)。单行校验能发现角色和工具字段错配或同批调用 ID 重复。完整工具回合仍需用 `restore_stored_history` 核对。
