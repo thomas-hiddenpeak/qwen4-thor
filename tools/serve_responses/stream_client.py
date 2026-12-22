@@ -231,7 +231,7 @@ def _pin_json(values, encoder):
     yield '}'
 
 
-def _tool_pin(request, rid, history, proposals):
+def _tool_pin(request, rid, history, proposals, prompt_scores):
     # Bind the submitted JSON, including nulls and options absent from the
     # response (e.g. seed). _posted already merged the Python SDK wrapper.
     # Keep local evidence separate from the body. Only the digest survives.
@@ -247,6 +247,8 @@ def _tool_pin(request, rid, history, proposals):
         values['history'] = history
     if proposals is not None:
         values['proposals'] = proposals
+    if prompt_scores is not None:
+        values['prompt_scores'] = prompt_scores
     return _tool_digest(values, rid, chunks=_pin_json if history is not None else None)
 
 
@@ -618,11 +620,11 @@ def _tool_settings(request, rid, *, stored=False):
                 check_limit=defaults or 'max_tool_calls' in request)
 
 
-def _tool_policy(request, rid, cursor, history, proposals, stored):
+def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores):
     settings = _tool_settings(request, rid, stored=stored)
     pin = None
     if cursor is not None:
-        pin = _tool_pin(request, rid, history, proposals)
+        pin = _tool_pin(request, rid, history, proposals, prompt_scores)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
         if settings['prompt_tools'] is not None:
@@ -938,14 +940,17 @@ def _check_native_defaults(resource, defaults, rid):
 
 
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False,
-                     legacy_queue=None):
+                     legacy_queue=None, prompt_version=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
     # Fresh submissions have no implicit history. With a reference, preserve
     # partial options unless the SDK request also supplies its model.
     fresh = _fresh_input(request)
-    complete = (stored or fresh or legacy_queue is not None
+    complete = (stored or fresh or legacy_queue is not None or prompt_version is not None
                 or (request.get('model') is not None and _creation_source(request)))
-    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete)}
+    profile = _prompt_scores(request, prompt_version, response_id)
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete, profile)}
+    if profile is not None:
+        expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
     projected = stored or (fresh and ('input' not in request or 'model' in request))
     expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
@@ -964,6 +969,8 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         expected['tool_policy']['text_echo'] = _text_signature(request.get('text'), response_id, echo=True)
     if complete or 'prompt' in request or 'input' in request:
         expected['prompt'] = _prompt_signature(request.get('prompt'), response_id, resolved=False)
+        if profile is not None:
+            expected['prompt'] = (expected['prompt'][0], profile[0])
     if pinned is not ...:
         _match_prompt(expected.get('prompt', ...), pinned, response_id)
         expected['prompt'] = pinned
@@ -1135,6 +1142,9 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         expected['prompt'] = actual
     for key, requested in expected.items():
         if key == 'prompt':
+            continue
+        if key == 'prompt_scores':
+            _check_prompt_top(resource, requested, response_id)
             continue
         if key == 'native_defaults':
             _check_native_defaults(resource, requested, response_id)
@@ -1468,33 +1478,74 @@ _TEXT_EVENTS = {'response.' + tag + '.' + action: (action, family)
 _SCORE_INCLUDE = 'message.output_text.logprobs'
 
 
+def _score_selectors(options, rid):
+    if options is None:
+        return ()
+    if not isinstance(options, (list, tuple)) or not all(isinstance(k, str) for k in options):
+        raise ResponseStreamProtocolError('Invalid include selectors', rid)
+    return tuple(sorted(set(options)))
+
+
+def _score_options(request, rid, defaults=None):
+    # PromptRegistry replaces the whole field, including an explicit null.
+    defaults = defaults or {}
+    top = request.get('top_logprobs', defaults.get('top_logprobs'))
+    if top is None:
+        top = 0
+    if type(top) not in (int, float) or not 0 <= top <= 20 or int(top) != top:
+        raise ResponseStreamProtocolError('Invalid top_logprobs', rid)
+    return int(top), _score_selectors(request.get('include', defaults.get('include')), rid)
+
+
+def _prompt_scores(request, source, rid):
+    """Derive score settings only from an independently retained registry version."""
+    if source is None:
+        return None
+    ref = request.get('prompt')
+    selected = _prompt_signature(ref, rid, resolved=False)
+    definition = _field(source, 'definition')
+    defaults = _field(definition, 'request')
+    version = _field(source, 'version')
+    if (not selected or not isinstance(source, Mapping) or source.get('object') != 'prompt.version'
+            or source.get('id') != _field(ref, 'id') or not isinstance(version, str)
+            or not re.fullmatch(r'[1-9][0-9]{0,8}', version) or selected[1] not in (None, version)
+            or not isinstance(definition, Mapping) or definition.get('api', 'responses') != 'responses'
+            or not isinstance(defaults, Mapping)):
+        raise ResponseStreamProtocolError('Invalid registered prompt version', rid)
+    top, selectors = _score_options(request, rid, defaults)
+    if not _RETRIEVAL_FIELDS.issuperset(selectors):
+        raise ResponseStreamProtocolError('Invalid registered prompt selectors', rid)
+    return version, top, selectors
+
+
+def _check_prompt_top(resource, profile, rid):
+    if profile is None or not (_progress_has(resource, 'created_at') or _progress_has(resource, 'top_logprobs')):
+        return
+    top = _field(resource, 'top_logprobs')
+    if type(top) not in (int, float) or top != profile[1]:
+        raise ResponseStreamProtocolError('Response top_logprobs differs from prompt', rid)
+
+
 class _Probabilities:
     """Compare visible score rows without deriving token bytes from displayed text."""
 
     @classmethod
-    def for_request(cls, request, retrieval_include, rid):
+    def for_request(cls, request, retrieval_include, rid, profile):
         if request is None and retrieval_include is not None:
             raise ResponseStreamProtocolError('GET projection requires the original request', rid)
-        body = _posted(request, rid)
-        return body, cls(body, retrieval_include, rid) if request is not None else None
+        return cls(request, retrieval_include, rid, profile) if request is not None else None
 
-    def __init__(self, request, retrieval_include, rid):
-        top = request.get('top_logprobs')
-        if top is None:
-            top = 0
-        if type(top) not in (int, float) or not 0 <= top <= 20 or int(top) != top:
-            raise ResponseStreamProtocolError('Invalid top_logprobs', rid)
-
-        def selected(options):
-            if options is None:
-                return False
-            if not isinstance(options, (list, tuple)) or not all(isinstance(k, str) for k in options):
-                raise ResponseStreamProtocolError('Invalid include selectors', rid)
-            return _SCORE_INCLUDE in options
-
-        self.top = int(top)
-        scored = selected(request.get('include')) or self.top > 0
-        self.visible = scored if retrieval_include is None else selected(retrieval_include) and scored
+    def __init__(self, request, retrieval_include, rid, profile):
+        self.top, self.include = profile[1:] if profile is not None else _score_options(request, rid)
+        selected = _SCORE_INCLUDE in self.include
+        scored = selected or self.top > 0
+        # An initial background stream subscribes via GET after prompt expansion.
+        if retrieval_include is not None:
+            self.visible = _SCORE_INCLUDE in _score_selectors(retrieval_include, rid) and scored
+        elif request.get('background') is True and request.get('stream') is True:
+            self.visible = selected
+        else:
+            self.visible = scored
         self.rows = {}
         self.remaining = 32 * 1024 * 1024
 
@@ -1571,6 +1622,20 @@ class _Probabilities:
     def verify(self, resource, rid):
         status = _field(resource, 'status')
         if status != 'completed' and not self.rows:
+            # A diagnostic may omit scores. Validate any actual rows even
+            # when no message events were received before the interruption.
+            output = _field(resource, 'output')
+            for item in output if isinstance(output, list) else ():
+                content = _field(item, 'content')
+                if _field(item, 'type') != 'message' or not isinstance(content, list):
+                    continue
+                for part in content:
+                    if _field(part, 'logprobs') in (None, []):
+                        continue
+                    if _field(part, 'type') != 'output_text':
+                        raise ResponseStreamProtocolError('Unexpected non-text logprobs', rid)
+                    self.check_top(resource, rid)
+                    self._snapshot(part, rid, full=True)
             return
         self.check_top(resource, rid)
         output = _field(resource, 'output')
@@ -4020,11 +4085,11 @@ def _check_file_citations(resource, rid):
                 last = end
 
 
-def _tool_projection(request, retrieval_include, probabilities):
+def _tool_projection(retrieval_include, probabilities):
     if probabilities is None:  # No original request. Still check shape and event identity.
         return None
     # The server retains search evidence even when the create projection hides it.
-    selectors = request.get('include') if retrieval_include is None else retrieval_include
+    selectors = probabilities.include if retrieval_include is None else retrieval_include
     return frozenset(selectors or ())
 
 
@@ -6834,20 +6899,23 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
 
 
 def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, tool_history,
-                   *, structured_text, output_bindings=None, approval_targets=None, legacy_queue=None):
+                   *, structured_text, output_bindings=None, approval_targets=None, legacy_queue=None, prompt_version=None):
     if response_id is None:
         response_id = _field(resource, 'id')
-    request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
-    context = _request_context(request, response_id, legacy_queue=legacy_queue)
+    original = request
+    request = _posted(request, response_id)
+    context = _request_context(request, response_id, legacy_queue=legacy_queue, prompt_version=prompt_version)
+    scores = _Probabilities.for_request(request if original is not None else None, retrieval_include,
+                                        response_id, context.get('prompt_scores'))
     fmt = _answer_format(request, response_id)
     if structured_text and fmt is None:
         raise ResponseStreamProtocolError('Original structured text format required', response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
     messages = _ProjectedAnnotations(False)
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
-        messages = _Messages(False, scores, request.get('include'), retrieval_include)
+        messages = _Messages(False, scores, scores.include, retrieval_include)
     calls = _calls_for(request, response_id=response_id, mcp_approval_requests=mcp_approval_requests,
-                       tool_history=tool_history, projection=_tool_projection(request, retrieval_include, scores))
+                       tool_history=tool_history, projection=_tool_projection(retrieval_include, scores))
     calls.output_bindings = output_bindings
     calls.catalog.approval_targets = approval_targets
     if output_bindings is not None:
@@ -6859,24 +6927,24 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
 
 
 def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None,
-                           mcp_approval_requests=None, tool_history=None, legacy_queue=None):
+                           mcp_approval_requests=None, tool_history=None, legacy_queue=None, prompt_version=None):
     """Check a resource. Pass the GET selectors as retrieval_include for a stored projection."""
     return _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests,
-                          tool_history, legacy_queue=legacy_queue, structured_text=False)
+                          tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version, structured_text=False)
 
 
 def response_structured_text(resource, *, request, response_id=None, retrieval_include=None,
-                             mcp_approval_requests=None, tool_history=None, legacy_queue=None):
+                             mcp_approval_requests=None, tool_history=None, legacy_queue=None, prompt_version=None):
     """Check a structured response and return the parent's original JSON or None for a non-answer."""
     return _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests,
-                          tool_history, legacy_queue=legacy_queue, structured_text=True)
+                          tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version, structured_text=True)
 
 
 def response_client_calls(resource, *, request=None, response_id=None, retrieval_include=None,
-                          mcp_approval_requests=None, tool_history=None, legacy_queue=None):
+                          mcp_approval_requests=None, tool_history=None, legacy_queue=None, prompt_version=None):
     """Select client function/custom calls. Check the business ledger before executing a replay."""
     read_response_resource(resource, request=request, response_id=response_id, retrieval_include=retrieval_include,
-                           mcp_approval_requests=mcp_approval_requests, tool_history=tool_history, legacy_queue=legacy_queue)
+                           mcp_approval_requests=mcp_approval_requests, tool_history=tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version)
     if _field(resource, 'status') != 'completed':
         return []
     output = _field(resource, 'output')
@@ -6924,18 +6992,18 @@ def _check_mcp_source(request, rid):
 
 
 def response_mcp_decisions(resource, decisions, *, request, response_id, retrieval_include=None,
-                           mcp_approval_requests=None, tool_history=None, legacy_queue=None):
+                           mcp_approval_requests=None, tool_history=None, legacy_queue=None, prompt_version=None):
     """Pair explicit decisions with the proposals actually reviewed, without I/O.
 
     Only input belongs in the next request. Retain mcp_approval_requests locally
     for receipt validation. The application owns authorization and its ledger.
     """
     return _reviewed_decisions(resource, decisions, request, response_id, retrieval_include,
-                               mcp_approval_requests, tool_history, legacy_queue=legacy_queue)
+                               mcp_approval_requests, tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version)
 
 
 def _reviewed_decisions(resource, decisions, request, rid, retrieval_include, mcp_approval_requests,
-                        tool_history, *, output_bindings=None, approval_targets=None, legacy_queue=None):
+                        tool_history, *, output_bindings=None, approval_targets=None, legacy_queue=None, prompt_version=None):
     if not _application_id(rid) or not isinstance(decisions, (list, tuple)) or not 1 <= len(decisions) <= 64:
         raise ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', rid)
     _check_mcp_source(request, rid)
@@ -6944,7 +7012,7 @@ def _reviewed_decisions(resource, decisions, request, rid, retrieval_include, mc
     if 'input' not in _posted(request, rid):
         request = dict(request, input=[])
     _read_resource(resource, request, rid, retrieval_include, mcp_approval_requests, tool_history,
-                   legacy_queue=legacy_queue, structured_text=False, output_bindings=output_bindings, approval_targets=approval_targets)
+                   legacy_queue=legacy_queue, prompt_version=prompt_version, structured_text=False, output_bindings=output_bindings, approval_targets=approval_targets)
     output = _field(resource, 'output')
     if _field(resource, 'status') != 'completed' or not isinstance(output, list):
         raise ResponseStreamProtocolError('Expected completed MCP proposals', rid)
@@ -6987,7 +7055,7 @@ def _reviewed_decisions(resource, decisions, request, rid, retrieval_include, mc
 
 def response_tool_outputs(resource, results, *, request, response_id, confirmed_call_ids=(),
                           retrieval_include=None, mcp_approval_requests=None, tool_history=None,
-                          conversation_id=None, legacy_queue=None):
+                          conversation_id=None, legacy_queue=None, prompt_version=None):
     """Build new input items from original declarations and results keyed by call_id.
 
     Supply confirmed_call_ids only from a verified earlier write for this response.
@@ -6995,7 +7063,7 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     No lookup, execution or submission is performed.
     """
     bindings = _result_bindings(resource, results, request, response_id, retrieval_include,
-                                mcp_approval_requests, tool_history, legacy_queue=legacy_queue)
+                                mcp_approval_requests, tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version)
     if conversation_id is not None:
         _check_result_owner(request, resource, conversation_id, response_id)
     return _bound_results(resource, results, confirmed_call_ids, bindings, response_id,
@@ -7020,12 +7088,12 @@ def _check_result_owner(request, resource, conversation_id, rid):
 
 
 def _result_bindings(resource, results, request, rid, retrieval_include, mcp_approval_requests, tool_history,
-                     legacy_queue=None):
+                     legacy_queue=None, prompt_version=None):
     if not isinstance(request, Mapping) or not isinstance(rid, str) or not rid or not results:
         raise ResponseStreamProtocolError('Expected original request, response ID and tool results', rid)
     bindings = {}
     _read_resource(resource, request, rid, retrieval_include, mcp_approval_requests, tool_history,
-                   legacy_queue=legacy_queue, structured_text=False, output_bindings=bindings)
+                   legacy_queue=legacy_queue, prompt_version=prompt_version, structured_text=False, output_bindings=bindings)
     return bindings
 
 
@@ -7117,7 +7185,7 @@ def _check_approval_targets(body, proposals, targets, rid):
 def verified_response_tool_submission(resource, results, submitted, *, request, response_id,
                                       conversation_id=None, confirmed_call_ids=(), retrieval_include=None,
                                       mcp_approval_requests=None, tool_history=None, mcp_decisions=None,
-                                      legacy_queue=None):
+                                      legacy_queue=None, prompt_version=None):
     """Check a saved tool-only write and return its original body for lookup.
 
     The tool builder emits call order, but the receipt binds submitted order.
@@ -7136,14 +7204,14 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
     approvals = {}
     if mcp_decisions is None:
         bindings = _result_bindings(resource, results, request, rid, retrieval_include,
-                                    mcp_approval_requests, tool_history, legacy_queue=legacy_queue)
+                                    mcp_approval_requests, tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version)
     else:
         if conversation_id is not None or {'mcp_decisions', 'mcpDecisions', 'mcp_approval_requests',
                                            'mcpApprovalRequests'} & body.keys():
             raise invalid
         bindings, targets = {}, {}
         batch = _reviewed_decisions(resource, mcp_decisions, request, rid, retrieval_include,
-                                    mcp_approval_requests, tool_history, legacy_queue=legacy_queue,
+                                    mcp_approval_requests, tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version,
                                     output_bindings=bindings,
                                     approval_targets=targets)
         _check_approval_targets(body, batch['mcp_approval_requests'], targets, rid)
@@ -7414,7 +7482,7 @@ def _check_progress(kind, resource, rid, previous, saw_output, sequence):
 
 class _Terminal:
     def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include, mcp_approval_requests,
-                 tool_history, legacy_queue=None):
+                 tool_history, legacy_queue=None, prompt_version=None):
         self.cursor = cursor
         self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
@@ -7422,8 +7490,8 @@ class _Terminal:
         self.response_id = cursor.response_id if cursor is not None else response_id
         if cursor is not None and cursor.terminal:
             raise ResponseStreamProtocolError('Event after terminal response', self.response_id)
-        request, self.probabilities = _Probabilities.for_request(
-            request, retrieval_include, self.response_id)
+        original = request
+        request = _posted(request, self.response_id)
         self.lookup = None
         # Bind full creation bodies, including instructions-only requests
         # and requests whose input comes from the stored history.
@@ -7436,7 +7504,10 @@ class _Terminal:
             self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
         self.context = _request_context(request, self.response_id, cursor, tool_history,
                                         mcp_approval_requests, stored=self.lookup is not None,
-                                        legacy_queue=legacy_queue)
+                                        legacy_queue=legacy_queue, prompt_version=prompt_version)
+        self.probabilities = _Probabilities.for_request(
+            request if original is not None else None, retrieval_include, self.response_id,
+            self.context.get('prompt_scores'))
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
@@ -7449,11 +7520,11 @@ class _Terminal:
         # A verified progress-only prefix skipped no output. A numeric-only
         # position has no event history and can start inside an output item.
         suffix = self.saw_output or self.progress == 'resumed'
-        self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
+        self.messages = (_Messages(suffix, self.probabilities, self.probabilities.include, retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
-                                _tool_projection(request, retrieval_include, self.probabilities))
+                                _tool_projection(retrieval_include, self.probabilities))
         # Even a prompt-only request with auto selection must prove every
         # dispatched item on a full GET. A terminal projection cannot do so.
         if cursor is not None and cursor._replay_check is not None:
@@ -7538,6 +7609,10 @@ class _Terminal:
                 _check_operation(resource, self.context['operation'], identifier)
                 _check_tool_policy(resource, identifier, self.context['tool_policy'])
                 _check_native_defaults(resource, self.context.get('native_defaults', {}), identifier)
+                if 'prompt_scores' in self.context:
+                    _match_prompt(self.context['prompt'], _prompt_signature(
+                        _field(resource, 'prompt'), identifier, resolved=True), identifier)
+                    _check_prompt_top(resource, self.context['prompt_scores'], identifier)
                 self.response = resource
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
                   or _wire_text(resource)):
@@ -7616,10 +7691,10 @@ class _Terminal:
 
 def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None,
                            request=None, retrieval_include=None, mcp_approval_requests=None, tool_history=None,
-                           legacy_queue=None):
+                           legacy_queue=None, prompt_version=None):
     """Pass the original request with stream=True to check message and reasoning events."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
-                         mcp_approval_requests, tool_history, legacy_queue=legacy_queue)
+                         mcp_approval_requests, tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version)
     for event in events:
         terminal.accept(event)
     resource = terminal.finish()
@@ -7630,10 +7705,10 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
 
 async def read_response_terminal_async(events, *, response_id=None, cursor=None, retrieve_stored=None,
                                        request=None, retrieval_include=None, mcp_approval_requests=None, tool_history=None,
-                                       legacy_queue=None):
+                                       legacy_queue=None, prompt_version=None):
     """As read_response_terminal, awaiting the optional lookup once on clean exhaustion."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
-                         mcp_approval_requests, tool_history, legacy_queue=legacy_queue)
+                         mcp_approval_requests, tool_history, legacy_queue=legacy_queue, prompt_version=prompt_version)
     async for event in events:
         terminal.accept(event)
     resource = terminal.finish()
@@ -7729,16 +7804,33 @@ def _recovery_event(event, original, response_id, records=None, legacy_queue=Non
     return event
 
 
-def _recovered(resource, original, response_id, legacy_queue=None):
+def _checked_recovery(resource, checks):
+    return _recovered(resource, checks['request'], checks['response_id'], checks['legacy_queue'],
+                      prompt_version=checks['prompt_version'])
+
+
+def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_version=None):
+    """Shared by the SDK helpers and the project receipt bridge."""
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
             or response_id is not None and rid != response_id
             or _field(resource, 'object') != 'response'):
         raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
     _check_recovery_binding(resource, original, response_id, legacy_queue=legacy_queue)
-    if _field(resource, 'status') in ('queued', 'in_progress'):
-        _check_context(resource, rid, _request_context(original, rid, legacy_queue=legacy_queue))
-        _check_progress('response.created', resource, rid, None, False, None)
+    pending = _field(resource, 'status') in ('queued', 'in_progress')
+    if pending or prompt_version is not None:
+        # A lookup without a known ID must not expose the returned ID until
+        # the prompt, its effective budget and the original operation match.
+        context = _request_context(original, response_id, legacy_queue=legacy_queue,
+                                   prompt_version=prompt_version)
+        if pending:
+            _check_context(resource, response_id, context)
+        else:
+            _match_prompt(context['prompt'], _prompt_signature(_field(resource, 'prompt'), response_id,
+                                                               resolved=True), response_id)
+            _check_prompt_top(resource, context['prompt_scores'], response_id)
+    if pending:
+        _check_progress('response.created', resource, response_id, None, False, None)
         raise ResponsePending(rid, _field(resource, 'status'))
     return resource
 
@@ -8168,12 +8260,18 @@ def _response_api(client, response_id, beta, options, original=None, *, writing=
     return lookup.responses
 
 
-def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=None):
+def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=None, prompt_version=None):
     """Freeze local evidence before either an SDK request or event iteration."""
-    if legacy_queue is not None:
-        _request_context(original, response_id, stored=True, legacy_queue=legacy_queue)
+    if legacy_queue is not None or prompt_version is not None:
+        _request_context(original, response_id, stored=True, legacy_queue=legacy_queue, prompt_version=prompt_version)
+    if prompt_version is not None:
+        # Do not retain template inputs, documents or tool declarations during I/O.
+        fields = prompt_version['definition']['request']
+        prompt_version = dict(id=prompt_version['id'], version=prompt_version['version'],
+                              object='prompt.version', definition=dict(request={
+                                  k: deepcopy(fields[k]) for k in ('top_logprobs', 'include') if k in fields}))
     return dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
-                legacy_queue=deepcopy(legacy_queue),
+                legacy_queue=deepcopy(legacy_queue), prompt_version=prompt_version,
                 mcp_approval_requests=deepcopy(approvals))
 
 
@@ -8193,33 +8291,37 @@ def _lookup_progress(checks):
 
 
 def recover_stored_response(client, request, *, key, capabilities, multi_agent=False, beta=False,
-                            response_id=None, tool_history=None, mcp_approval_requests=None, legacy_queue=None):
+                            response_id=None, tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
-    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue)
+    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
+    checks['retrieval_include'] = original.get('include') or ()
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         with reply as events, _lookup_progress(checks):
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) for event in events)
-            return _recovered(read_response_terminal(checked, **checks), original, response_id, checks['legacy_queue'])
-    return read_response_resource(_recovered(reply, original, response_id, checks['legacy_queue']), **checks)
+            return _checked_recovery(read_response_terminal(checked, **checks), checks)
+    return read_response_resource(_checked_recovery(reply, checks), **checks)
 
 
 async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False, beta=False,
                                         response_id=None, tool_history=None, mcp_approval_requests=None,
-                                        legacy_queue=None):
+                                        legacy_queue=None, prompt_version=None):
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
-    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue)
+    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
+    checks['retrieval_include'] = original.get('include') or ()
     reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) async for event in events)
             with _lookup_progress(checks):
-                return _recovered(await read_response_terminal_async(checked, **checks), original, response_id, checks['legacy_queue'])
-    return read_response_resource(_recovered(reply, original, response_id, checks['legacy_queue']), **checks)
+                return _checked_recovery(await read_response_terminal_async(checked, **checks), checks)
+    return read_response_resource(_checked_recovery(reply, checks), **checks)
 
 
 _RETRIEVAL_FIELDS = frozenset((
@@ -9549,7 +9651,7 @@ async def recover_stored_write_async(client, target, request, *, key, capabiliti
     return _write_receipt(reply, *checks)
 
 
-def _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None):
+def _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None, prompt_version=None):
     if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
         raise ResponseStreamProtocolError('Expected a stored response ID', None)
     if type(multi_agent) is not bool:
@@ -9558,12 +9660,12 @@ def _known_response(request, response_id, multi_agent, tool_history, approvals, 
     options = {}
     if multi_agent:
         options['extra_headers'] = {'OpenAI-Beta': 'responses_multi_agent=v1'}
-    checks = _stored_checks(original, response_id, tool_history, approvals, legacy_queue)
+    checks = _stored_checks(original, response_id, tool_history, approvals, legacy_queue, prompt_version)
     return options, checks
 
 
-def _retrieval(request, response_id, multi_agent, include, tool_history, approvals, legacy_queue=None):
-    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue)
+def _retrieval(request, response_id, multi_agent, include, tool_history, approvals, legacy_queue=None, prompt_version=None):
+    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue, prompt_version)
     if (not isinstance(include, (list, tuple))
             or any(not isinstance(k, str) or k not in _RETRIEVAL_FIELDS for k in include)):
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
@@ -9576,40 +9678,41 @@ def _retrieval(request, response_id, multi_agent, include, tool_history, approva
 
 
 def _retrieved(reply, checks):
-    resource = _recovered(reply, checks['request'], checks['response_id'], checks['legacy_queue'])
+    resource = _checked_recovery(reply, checks)
     return read_response_resource(resource, **checks)
 
 
 def retrieve_stored_response(client, request, *, response_id, multi_agent=False, beta=False,
-                             retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None):
+                             retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Issue one JSON GET for a known ID. ResponsePending leaves polling to the caller."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
-                                 tool_history, mcp_approval_requests, legacy_queue)
+                                 tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     reply = _response_api(client, response_id, beta, options, checks['request']).retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
 async def retrieve_stored_response_async(client, request, *, response_id, multi_agent=False, beta=False,
                                          retrieval_include=(), tool_history=None, mcp_approval_requests=None,
-                                         legacy_queue=None):
+                                         legacy_queue=None, prompt_version=None):
     """Async variant of retrieve_stored_response. No implicit polling or tool execution."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
-                                 tool_history, mcp_approval_requests, legacy_queue)
+                                 tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     reply = await _response_api(client, response_id, beta, options, checks['request']).retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
-def _resume(request, cursor, multi_agent, include, tool_history, approvals, legacy_queue=None):
+def _resume(request, cursor, multi_agent, include, tool_history, approvals, legacy_queue=None, prompt_version=None):
     if not isinstance(cursor, ResponseStreamCursor):
         raise ResponseStreamProtocolError('Expected a stored Response cursor', None)
     rid = cursor.response_id
-    options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals, legacy_queue)
+    options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals, legacy_queue, prompt_version)
     if cursor.terminal or checks['request'].get('stream') is not True:
         raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
     # Check local bindings before GET, then recheck on stream entry.
     _check_queue(cursor._progress, checks['request'].get('background') is True, rid)
     _request_context(checks['request'], rid, cursor, checks['tool_history'],
-                     checks['mcp_approval_requests'])
+                     checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
+                     prompt_version=checks['prompt_version'])
     options['stream'] = True
     if cursor.sequence_number is not None:
         options['starting_after'] = cursor.sequence_number
@@ -9618,10 +9721,10 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
 
 
 def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=False,
-                           retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None):
+                           retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Read one GET stream from the last verified cursor. Never reissue the POST."""
     rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
-                                   tool_history, mcp_approval_requests, legacy_queue)
+                                   tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     reply = _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     with reply as events:
         records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
@@ -9631,10 +9734,10 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
 
 async def resume_stored_response_async(client, request, *, cursor, multi_agent=False, beta=False,
                                        retrieval_include=(), tool_history=None, mcp_approval_requests=None,
-                                       legacy_queue=None):
+                                       legacy_queue=None, prompt_version=None):
     """Async variant of resume_stored_response. No implicit polling or tool execution."""
     rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
-                                   tool_history, mcp_approval_requests, legacy_queue)
+                                   tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     reply = await _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     async with reply as events:
         records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
@@ -9773,45 +9876,51 @@ def _replay_cursor(cursor, observed, request):
 
 
 def replay_stored_response(client, request, *, cursor, observed=None, multi_agent=False, beta=False,
-                           retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None):
+                           retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Read one full GET without advancing cursor. Pass the prior terminal if already read."""
     return resume_stored_response(client, request, cursor=_replay_cursor(cursor, observed, request),
                                   multi_agent=multi_agent, beta=beta, retrieval_include=retrieval_include,
-                                  tool_history=tool_history, mcp_approval_requests=mcp_approval_requests, legacy_queue=legacy_queue)
+                                  tool_history=tool_history, mcp_approval_requests=mcp_approval_requests, legacy_queue=legacy_queue, prompt_version=prompt_version)
 
 
 async def replay_stored_response_async(client, request, *, cursor, observed=None, multi_agent=False, beta=False,
                                        retrieval_include=(), tool_history=None, mcp_approval_requests=None,
-                                       legacy_queue=None):
+                                       legacy_queue=None, prompt_version=None):
     """Async full replay. No suffix fallback, polling, tool dispatch or POST."""
     return await resume_stored_response_async(client, request, cursor=_replay_cursor(cursor, observed, request),
                                               multi_agent=multi_agent, beta=beta, retrieval_include=retrieval_include,
-                                              tool_history=tool_history, mcp_approval_requests=mcp_approval_requests, legacy_queue=legacy_queue)
+                                              tool_history=tool_history, mcp_approval_requests=mcp_approval_requests, legacy_queue=legacy_queue, prompt_version=prompt_version)
 
 
-def _cancellation(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None):
-    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue)
+def _cancellation(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None, prompt_version=None):
+    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue, prompt_version)
     original = checks['request']
     if original.get('background') is not True:
         raise ResponseStreamProtocolError('Expected a background request', response_id)
+    # Cancellation returns the stored resource directly, even if the
+    # original subscriber used a GET with a narrower projection.
+    profile = _prompt_scores(original, checks['prompt_version'], response_id)
+    selectors = profile[2] if profile is not None else _score_options(original, response_id)[1]
+    checks['retrieval_include'] = (*selectors, _SCORE_INCLUDE)
     _request_context(original, response_id, history=checks['tool_history'],
-                     proposals=checks['mcp_approval_requests'])
+                     proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
+                     prompt_version=checks['prompt_version'])
     return options, checks
 
 
 def cancel_background_response(client, request, *, response_id, multi_agent=False, beta=False,
-                               tool_history=None, mcp_approval_requests=None, legacy_queue=None):
+                               tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
-    options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests, legacy_queue)
+    options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     api = _response_api(client, response_id, beta, options, checks['request'], writing=True)
     reply = api.cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
 async def cancel_background_response_async(client, request, *, response_id, multi_agent=False, beta=False,
-                                           tool_history=None, mcp_approval_requests=None, legacy_queue=None):
+                                           tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
     """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
-    options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests, legacy_queue)
+    options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
     api = _response_api(client, response_id, beta, options, checks['request'], writing=True)
     reply = await api.cancel(response_id, **options)
     return _retrieved(reply, checks)

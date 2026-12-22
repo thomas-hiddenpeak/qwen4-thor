@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`eff6b356b6c1`](evidence/serve-effective-settings-20261222/README.md) | 另查[提示版本和概率设置](#查回生成结果的概率)。回退包不接受本地版本参数，可能拒绝合法继承或漏报概率缺失。 |
 | [`9603a2217f10`](evidence/serve-instructions-tools-20261222/README.md) | 交付工具及结构化结果前，按[原生生成设置](#核对生成设置)复核省略字段、显式空值与本机实际服务档位。 |
 | [`7f52e9106229`](evidence/serve-python-raw-lookup-20261222/README.md) | 仅以指令创建且无历史时，按原工具目录逐个核对调用。直接读回前复核上下文、后台、存储、元数据和工具限制。不得依据返回的目录新增权限。 |
 | [`3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md) | Python 原始查回对象不能直接进入回调。用专用查回助手核对原始 GET。 |
@@ -944,6 +945,41 @@ Node 遇到无法准确读出的 MCP 目录或结构化错误会拒绝该页。�
 工具完成事件的序号可能领先于已确认位置，不要手动推进游标或重新提交。
 
 ### 查回生成结果的概率
+
+创建请求引用注册提示且需要核对继承的概率时，请保留当时选中的 `prompt.version` 原件。
+[独立读取器](evidence/serve-prompt-scores-20261222/README.md)在 Python 用 `prompt_version`，Node 用 `promptVersion`。
+将版本对象与原创建体分别传给读取、结果交付、查回和续读助手。即使请求未指定版本，原件也必须有具体版本号。
+例如普通或 beta 的 JSON 查回可用以下写法。示例假定应用已保管 `version`、`body` 和响应 ID。
+
+```python
+reply = retrieve_stored_response(
+    client, body, response_id=rid, beta=True, prompt_version=version,
+    retrieval_include=["message.output_text.logprobs"])
+```
+
+```js
+const reply = await retrieveStoredResponse(client, body, {
+  responseId: rid, beta: true, promptVersion: version,
+  retrievalInclude: ["message.output_text.logprobs"],
+});
+```
+
+调用方省略 `top_logprobs` 或 `include` 时分别继承，显式空值清除相应模板值。正的候选数也启用生成概率。
+生成概率和展示概率分别判断。请按实际来源设置读取选项。
+
+| 本次结果从哪里取得 | 可见概率行的条件 |
+|---|---|
+| 前台直接生成、取消返回的完整资源 | 当时已生成概率。取消助手会检查完整资源 |
+| 后台首次订阅 | 展开提示和覆盖选项后的 `include` 选中概率 |
+| 按原键恢复，JSON 或 SSE | 原创建体自身的 `include` 选中概率。仅由模板选择时，查回投影仍为空 |
+| 显式 GET 或后缀续读 | 当时生成过概率，且 GET 的 `include` 选中概率 |
+
+专用助手自动选择上述投影。再次把结果交给通用助手时，按 GET 或原键恢复实际使用的选择项传
+`retrieval_include` 或 `retrievalInclude`，未选时传空列表。取消返回完整资源时传入当时的有效选择项，若生成过概率还需包含概率选项。
+排队或进行中也先核对提示版本和候选数。冲突时，不使用未确认的轮询 ID。
+
+本地版本参数不会写入请求或授予工具权限。没有版本原件时沿用原有的显式选项检查，不能据此确认模板的实际要求。
+签发检查点时绑定所选版本和有效概率设置。已有任务沿用原签发包和参数，不能从本次查回值重建版本证据。
 
 带 `message.output_text.logprobs` 查回已存回答时，使用专用 JSON 或 SSE 助手核对
 [原始分数与字节](evidence/serve-raw-probabilities-20261222/README.md)。

@@ -2093,6 +2093,78 @@ class PromptBindingTests(unittest.TestCase):
             read_response_terminal(cut(), request=body, cursor=cursor)
         self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
 
+    def test_prompt_version_inherits_score_count_and_binds_tool_delivery(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        for event in frames:
+            if 'response' in event:
+                event['response']['top_logprobs'] = 1
+        first, saved = frames[0]['response'], frames[-1]['response']
+        ref = saved['prompt']
+        version = dict(ref, object='prompt.version', definition=dict(request=dict(top_logprobs=1)))
+        request = dict(prompt=dict(id=ref['id']), stream=True, background=True)
+        options = dict(request=request, response_id=first['id'], prompt_version=version)
+        self.assertEqual(response_client_calls(saved, **options), saved['output'])
+        call, = saved['output']
+        results = {call['call_id']:'ok'}
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing original tool declaration'):
+            response_tool_outputs(saved, results, **options)
+        added = dict(type='additional_tools', role='developer', tools=deepcopy(first['tools']))
+        declared = dict(options, request=dict(request, input=[added]))
+        self.assertEqual(response_tool_outputs(saved, results, **declared)[0]['output'], 'ok')
+        for value in (None, 0):
+            explicit = dict(request, top_logprobs=value)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'top_logprobs'):
+                response_client_calls(saved, request=explicit, prompt_version=version)
+            response_client_calls(dict(saved, top_logprobs=0), request=explicit, prompt_version=version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'top_logprobs'):
+            response_client_calls(saved, request=request)
+        for change in (dict(prompt=dict(ref, version='2')), dict(prompt=None),
+                       dict(top_logprobs=True), dict(top_logprobs=2)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt|top_logprobs'):
+                response_client_calls(dict(saved, **change), **options)
+        client = Mock()
+        for change in (dict(version='2'), dict(id='prompt_other'), dict(object='prompt'),
+                       dict(definition=dict(api='realtime', request={})), dict(version=1),
+                       dict(definition=dict(request=dict(top_logprobs=21)))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt|top_logprobs'):
+                retrieve_stored_response(client, dict(request, prompt=ref), response_id=first['id'],
+                                         prompt_version=dict(version, **change))
+        client.with_options.assert_not_called()
+
+    def test_prompt_probability_checkpoint_keeps_profile_private_and_bound(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        for event in frames:
+            if 'response' in event:
+                event['response']['top_logprobs'] = 1
+        saved = frames[-1]['response']
+        request = dict(prompt=dict(id=saved['prompt']['id']), stream=True, background=True)
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(
+            request=dict(top_logprobs=1, input='private-template')))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], cursor=cursor, request=request, prompt_version=version)
+        auth = dict(scope='fixture', key=bytes(32))
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('private-template', token)
+        client = Mock()
+        cursor = ResponseStreamCursor.from_checkpoint(token, response_id=saved['id'], **auth)
+        for changed in (None, dict(version, version='2'), dict(version, definition=dict(request={})),
+                        dict(version, definition=dict(request=dict(top_logprobs=1,
+                            include=['message.output_text.logprobs'])))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed|prompt'):
+                resume_stored_response(client, request, cursor=cursor, prompt_version=changed)
+            self.assertEqual(cursor.sequence_number, 2)
+        client.with_options.assert_not_called()
+        self.assertIs(read_response_terminal(frames[3:], cursor=cursor, request=request,
+                                             prompt_version=version), saved)
+        terminal = dict(frames[-1], sequence_number=0, response=dict(saved, top_logprobs=0))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'top_logprobs'):
+            read_response_terminal([terminal], cursor=cursor, request=request, prompt_version=version)
+        self.assertIsNone(cursor.response_id)
+
     def test_legacy_queue_pins_old_effort_only_for_the_original_response(self):
         from unittest.mock import Mock
         frames = self.frames()
@@ -3684,6 +3756,28 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.response['output'][1]['content'][0]['logprobs'] = full
         self.events[10]['item'] = deepcopy(self.response['output'][1])
         return full
+
+    def test_prompt_inherits_only_omitted_probability_selectors(self):
+        rows = self.scores()
+        include = self.request['extra_body'].pop('include')
+        self.response.update(prompt=dict(id='prompt_score', version='1'), top_logprobs=0)
+        self.request.update(prompt=dict(id='prompt_score'))
+        version = dict(self.response['prompt'], object='prompt.version', definition=dict(
+            request=dict(include=include)))
+        opts = dict(request=self.request, prompt_version=version)
+        read_response_resource(self.response, **opts)
+        read_response_resource(self.response, retrieval_include=include, **opts)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'logprobs'):
+            read_response_resource(self.response, retrieval_include=[], **opts)
+        for value in ([], None):
+            self.request['extra_body']['include'] = value
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'logprobs'):
+                read_response_resource(self.response, **opts)
+        del self.request['extra_body']['include']
+        rows.clear()
+        read_response_resource(self.response, retrieval_include=[], **opts)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Logprobs do not match visible content'):
+            read_response_resource(self.response, **opts)
 
     def test_output_probability_drift_cannot_advance_cursor(self):
         self.scores()

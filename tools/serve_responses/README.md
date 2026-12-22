@@ -610,6 +610,25 @@ stored replay helpers. See the [SDK checks](../../docs/evidence/serve-python-raw
 
 ### Token probabilities
 
+For [registered prompts](../../docs/SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率), pass the retained
+`prompt.version` JSON separately as Python `prompt_version` or Node `promptVersion`
+to each reader and result helper. Use the version selected when the job
+started. The original request overrides each supplied field, including nulls.
+Keep this version with the original request and signing reader across a
+restart. The cursor binds the selected version and effective score settings.
+These local options never grant tool permissions or enter a recovery POST.
+Without the retained version, the reader only knows the request's own options.
+
+The first background stream uses the expanded selectors. Same-key recovery
+uses the original body's explicit selectors. A positive count alone does
+not expose rows on either GET. A cancellation returns the stored resource
+directly. Dedicated helpers account for these differences. When passing a
+recovered resource to another reader, supply the actual selectors again
+as `retrieval_include` or `retrievalInclude`, including an empty list for
+a hidden GET. For an unprojected cancellation result, retain the effective
+selectors and include the probability selector if scores were generated.
+See the [projection table](../../docs/SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率).
+
 Pass the original creation body to bind the requested top count and the
 `message.output_text.logprobs` selector. A positive `top_logprobs` also
 enables scores on creation. The server hides the scores on a stored GET
