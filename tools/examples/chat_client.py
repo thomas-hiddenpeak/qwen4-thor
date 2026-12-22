@@ -471,6 +471,25 @@ def _message(value, *, check_arguments=_arguments):
     return deepcopy(value)
 
 
+class _TokenScoreError(ProtocolError):
+    pass
+
+
+def _token_score(value):
+    # Scores use finite doubles. Preserve their sign and zero/nonzero
+    # distinction, including when a Decimal rounds to a whole number.
+    error = "invalid token probability"
+    if type(value) not in (int, float, Decimal):
+        raise _TokenScoreError(error)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise _TokenScoreError(error) from exc
+    if not math.isfinite(number) or number > 0 or (number == 0 and value != 0):
+        raise _TokenScoreError(error)
+    return number
+
+
 def _logprobs(value):
     if value is None:
         return None
@@ -482,9 +501,7 @@ def _logprobs(value):
         require(isinstance(item, dict) and set(item) == required,
                 "invalid token logprobs")
         _text(item["token"], "invalid token string")
-        probability = item["logprob"]
-        require(type(probability) in (int, float) and math.isfinite(probability)
-                and probability <= 0, "invalid token probability")
+        _token_score(item["logprob"])
         require(item["bytes"] is None or (isinstance(item["bytes"], list) and
             all(type(byte) is int and 0 <= byte <= 255 for byte in item["bytes"])),
             "invalid token bytes")
@@ -1470,9 +1487,10 @@ def _chat_metadata(value):
     return dict(value)
 
 
-# Only projected Chat integer fields are normalized. Preserve arbitrary
-# scores, metadata and tool argument strings. A tuple is an array schema.
-_TOKEN_FIELDS = {"bytes": ("token byte",)}
+# Project only known Chat fields. Keep metadata and tool argument strings
+# intact. A tuple is an array schema.
+_LOGPROB = "token probability"
+_TOKEN_FIELDS = {"bytes": ("token byte",), "logprob": _LOGPROB}
 _LOGPROB_FIELDS = ({**_TOKEN_FIELDS, "top_logprobs": (_TOKEN_FIELDS,)},)
 _MESSAGE_FIELDS = {
     "audio": {"expires_at": "audio expiry"},
@@ -1506,7 +1524,7 @@ _CHUNK_FIELDS = {
 }
 
 
-def _chat_integers(event, raw=None, *, receipt=False):
+def _chat_numbers(event, raw=None, *, receipt=False):
     """Return a normalized view. Copy only paths that actually change."""
     if not isinstance(event, dict) or "error" in event:
         return event
@@ -1516,6 +1534,8 @@ def _chat_integers(event, raw=None, *, receipt=False):
         nonlocal exact
         if isinstance(spec, str):
             lower = -(2**53 - 1) if not receipt and path == ("created",) else 0
+            if spec == _LOGPROB and type(value) not in (float, Decimal):
+                return _token_score(value)
             if type(value) is int:
                 require(abs(value) < (1 << 53) and (not receipt or value >= 0), "invalid " + spec)
                 return value
@@ -1535,10 +1555,21 @@ def _chat_integers(event, raw=None, *, receipt=False):
                 for key in path:
                     number = number[key]
                 require(isinstance(number, str) and len(number) <= 16384, "invalid " + spec)
-                exponent = float(number.lower().partition("e")[2] or 0)
-                require(-(1 << 31) <= exponent < (1 << 31), "invalid " + spec)
-                number = Decimal(number)
-            elif isinstance(number, Decimal) and number.is_zero():
+                if spec == _LOGPROB:
+                    # A genuine zero may carry an exponent outside Decimal's
+                    # range. The lexer has already validated this token.
+                    if re.fullmatch(r"-?0(?:\.0+)?[eE][+-]?\d+", number):
+                        return float(number)
+                else:
+                    exponent = float(number.lower().partition("e")[2] or 0)
+                    require(-(1 << 31) <= exponent < (1 << 31), "invalid " + spec)
+                try:
+                    number = Decimal(number)
+                except InvalidOperation as exc:
+                    raise ProtocolError("invalid " + spec) from exc
+            if spec == _LOGPROB:
+                return _token_score(number)
+            if raw is None and isinstance(number, Decimal) and number.is_zero():
                 require(-(1 << 31) <= number.as_tuple().exponent < (1 << 31), "invalid " + spec)
             require((not isinstance(number, Decimal) or number.is_finite()) and
                     lower <= number < (1 << 53) and int(number) == number, "invalid " + spec)
@@ -1563,7 +1594,7 @@ def _chat_integers(event, raw=None, *, receipt=False):
 
 
 def _wire_event(raw):
-    return _chat_integers(load_json(raw), raw)
+    return _chat_numbers(load_json(raw), raw)
 
 
 def _envelope(value, kind):
@@ -2124,7 +2155,7 @@ def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES, preserve_too
 
 def parse_completion(event, *, preserve_tool_arguments=False):
     """Validate one decoded Chat completion without a JSON round trip."""
-    return _parsed_completion(_chat_integers(event), preserve_tool_arguments=preserve_tool_arguments)
+    return _parsed_completion(_chat_numbers(event), preserve_tool_arguments=preserve_tool_arguments)
 
 
 def _parsed_completion(event, *, preserve_tool_arguments):

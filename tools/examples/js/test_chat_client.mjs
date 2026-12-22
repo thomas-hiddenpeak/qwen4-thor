@@ -11,7 +11,7 @@ import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
 import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, RemoteError, parseJson, parseJsonWire, parseSseWire,
   validateToolSelection, prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
-  ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
+  ExactJsonNumber, parseCompletion, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
 const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR, process.env.Q4T_NODE_SDK_VERSION);
 const MODEL = 'qwen3.8-flash-next', ID = 'js-unit', HEX = 'a'.repeat(64);
@@ -930,6 +930,45 @@ test('creation history requires one header and a complete answer before use', as
     await assert.rejects(api.createStoredCompletion(input, options), ProtocolError);
     await assert.rejects(api.recoverStoredCompletion(input, { ...options, expectedHistoryId: 'bad' }), ProtocolError);
     assert.equal(requests.length, 0);
+  }
+});
+
+test('Chat score recovery rejects underflow before GET or replay', async () => {
+  const input = {...request(true),store:true,logprobs:true,top_logprobs:1};
+  const parts = streamEvents(), saved = jsonResponse();
+  const alt = {token:'A',bytes:[65],logprob:-1};
+  const scores = {content:[{...alt,logprob:0,top_logprobs:[alt]}],refusal:null};
+  saved.choices[0].logprobs = scores;
+  parts[1].choices[0].logprobs = scores;
+  const prefix = encode(parts.slice(0,2),false).toString();
+  for (const lookup of [false,true]) {
+    const {api,requests} = client(lookup ? encode(parts) : Buffer.from(JSON.stringify(saved)),{stream:lookup});
+    const recover = receivedSse => lookup ?
+      api.recoverStoredCompletion(input,{...creationOptions(),receivedSse}) :
+      api.storedCompletion(ID,input,{receivedSse});
+    for (const raw of ['1e-400','-1e-400','true','1e-30','-1e309']) {
+      for (const original of ['0','-1']) {
+        const seen = Buffer.from(prefix.replace('"logprob":'+original,'"logprob":'+raw));
+        await assert.rejects(recover(seen),ProtocolError);
+      }
+    }
+    assert.equal(requests.length,0);
+    const near = Buffer.from(prefix.replace('"logprob":-1','"logprob":-0.99999999999999999'));
+    assert.deepEqual((await recover(near)).logprobs,scores);
+    const changed = Buffer.from(prefix.replace('"logprob":-1','"logprob":-0.75'));
+    await assert.rejects(recover(changed),/conflicts/);
+    assert.equal(requests.length,2);
+  }
+  for (const key of ['index','bytes','logprob']) {
+    assert.throws(() => parseJson('{"'+key+'":-0.99999999999999999}'),ProtocolError);
+    assert.throws(() => stringifyJson({[key]:-1.5e20}),ProtocolError);
+  }
+  for (const literal of ['-0.99999999999999999','-9007199254740993','-1e-400']) {
+    const exact = new ExactJsonNumber(literal);
+    alt.logprob = exact;
+    if (literal === '-1e-400') assert.throws(() => parseCompletion(saved),ProtocolError);
+    else assert.equal(parseCompletion(saved).logprobs.content[0].top_logprobs[0].logprob,Number(literal));
+    assert.equal(alt.logprob,exact);
   }
 });
 

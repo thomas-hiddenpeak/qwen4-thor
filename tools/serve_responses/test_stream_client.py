@@ -842,6 +842,44 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     metadata=metadata, usage=dict(prompt_tokens=2, completion_tokens=1, total_tokens=3),
                     choices=[dict(index=0, message=dict(role='assistant', content='OK'), finish_reason='stop')])
 
+    def test_chat_receipt_scores_are_checked_before_sdk_coercion(self):
+        from unittest.mock import Mock
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        reply = self.chat_reply(None)
+        alt = dict(token="A", bytes=[65], logprob="#score")
+        reply["choices"][0]["logprobs"] = dict(refusal=None, content=[
+            dict(alt, logprob=-0.25, top_logprobs=[alt])])
+        for score in ("-1e-400", "1e-400", "true", "null", '"-1"', "-1e309"):
+            raw = json.dumps(reply).replace('"#score"', score)
+            wire = SimpleNamespace(status_code=200, content=raw.encode(), headers={'content-type':'application/json'})
+            projected = SimpleNamespace(http_response=wire, parse=Mock())
+            with self.assertRaisesRegex(ResponseStreamProtocolError, "token probability"):
+                _checked_recovery_json(projected, None, write_receipt=True)
+            projected.parse.assert_not_called()
+
+    def test_chat_extreme_zero_scores_never_relax_receipt_declarations(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        reply = self.chat_reply(None)
+        alt = dict(token='A', bytes=[65], logprob='#zero')
+        reply['choices'][0]['logprobs'] = dict(content=[dict(alt,top_logprobs=[alt])], refusal=None)
+        for prefix in ('0e+', '-0.0e-'):
+            literal = prefix+'9'*24
+            data = json.dumps(reply).replace('"#zero"', literal)
+
+            def check(raw):
+                wire = SimpleNamespace(status_code=200, content=raw.encode(),
+                                       headers={'content-type':'application/json'})
+                response = SimpleNamespace(http_response=wire, parse=lambda: json.loads(raw))
+                return _checked_recovery_json(response, None, write_receipt=True)
+
+            self.assertEqual(check(data), json.loads(data))
+            for bad in (data.replace('"index": 0', '"index": '+literal),
+                        data[:-1]+',"tools":[{"minimum":'+literal+'}]}',
+                        data.replace(literal, '1e-'+'9'*24, 1),
+                        data.replace(literal, '-1e+'+'9'*24, 1)):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    check(bad)
+
     def test_chat_receipt_wire_limits_before_decimal_projection(self):
         from unittest.mock import Mock
         from tools.serve_responses.stream_client import _checked_recovery_json

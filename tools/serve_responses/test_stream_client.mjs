@@ -1215,6 +1215,28 @@ function chatReply(metadata) {
     choices: [{ index: 0, message: { role: 'assistant', content: 'OK' }, finish_reason: 'stop' }] };
 }
 
+test('Chat metadata token scores preserve nonzero values without source context', async t => {
+  const reply = chatReply(null), alt = {token:'A',bytes:[65],logprob:'#score'};
+  reply.choices[0].logprobs = {content:[{...alt,logprob:-0.25,top_logprobs:[alt]}],refusal:null};
+  const parse = JSON.parse;
+  t.mock.method(JSON,'parse',(text,fn) => parse(text,fn && function(key,value) {
+    return fn.call(this,key,value);
+  }));
+  function lookup(score) {
+    const raw = JSON.stringify(reply).replace('"#score"',score);
+    return recoverStoredWrite({post:() => compactRequest(JSON.parse(raw),raw)},'/v1/chat/completions/user_id',
+      {metadata:null},writeOptions());
+  }
+  for (const score of ['0e1000001','0e'+'9'.repeat(24),'-0.0e-'+'9'.repeat(24),
+    '-5e-324','-0.99999999999999999','-1.5e20']) {
+    const data = await lookup(score);
+    assert.equal(data.choices[0].logprobs.content[0].top_logprobs[0].logprob,Number(score));
+  }
+  for (const score of ['1e-400','-1e-400','true','"-1"','1e-30','-1e309',
+    '1e-'+'9'.repeat(24),'-1e+'+'9'.repeat(24)])
+    await assert.rejects(lookup(score),ResponseStreamProtocolError);
+});
+
 test('Chat metadata receipts reject rounded counts and nested token bytes', async t => {
   const path = '/v1/chat/completions/user_id', reply = chatReply(null);
   const alt = {token:'A',bytes:[0],logprob:-0.1234567890123456};

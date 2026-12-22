@@ -63,6 +63,8 @@ Responses 使用[核对原始 HTTP 响应的读取器](evidence/serve-response-w
 
 ### 从 Chat 回复继续请求
 
+启用 `logprobs` 时，两端读取器在发起断线恢复请求前先核对已收完整事件的[对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)，拒绝非零下溢并保留正常的负数舍入。
+
 JSON、SSE 和按键查回的元数据写入回执应使用同一套[生成字段检查](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)。保留完整回执，避免先转成普通浮点数而丢失序号或用量的原始精度。
 
 ### 带引用的 Chat 历史

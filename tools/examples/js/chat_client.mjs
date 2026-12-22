@@ -58,22 +58,37 @@ function decimalIdentity(token) {
     (BigInt(exponent) - BigInt(fraction) + BigInt(zeros));
 }
 
-function clone(value, nodeLimit = MAX_REQUEST_VALUES, countKeys = false) {
+const tokenScore = Symbol('Chat token probability');
+function childFields(fields, key) {
+  return fields && Object.hasOwn(fields, key) ? fields[key] : null;
+}
+
+function scoreValue(token) {
+  // A nonzero score may round to a whole number, but never to zero.
+  const value = Number(token);
+  requireValue(Number.isFinite(value) && value <= 0 && (value !== 0 || exactInteger(token)),
+    'invalid token logprob');
+  return value;
+}
+
+function clone(value, nodeLimit = MAX_REQUEST_VALUES, countKeys = false, shape = null) {
   let nodes = 0;
-  function copy(item, depth) {
+  function copy(item, depth, fields) {
     requireValue(depth <= 64 && ++nodes <= nodeLimit, 'JSON complexity limit');
-    if (item instanceof ExactJsonNumber) return new ExactJsonNumber(item.lexeme);
-    if (typeof item === 'bigint') return new ExactJsonNumber(item.toString());
+    if (item instanceof ExactJsonNumber || typeof item === 'bigint') {
+      const exact = new ExactJsonNumber(item instanceof ExactJsonNumber ? item.lexeme : item.toString());
+      return fields === tokenScore ? scoreValue(exact.lexeme) : exact;
+    }
     if (item === null || typeof item === 'boolean') return item;
     if (typeof item === 'string') return text(item, 'invalid JSON string');
     if (typeof item === 'number') {
-      requireValue(Number.isFinite(item) && (!Number.isInteger(item) || Number.isSafeInteger(item)),
+      requireValue(Number.isFinite(item) && (fields === tokenScore || !Number.isInteger(item) || Number.isSafeInteger(item)),
         'use BigInt or ExactJsonNumber for integers beyond the safe range');
       return item;
     }
     if (Array.isArray(item)) {
       requireValue(Object.keys(item).length === item.length, 'invalid JSON array');
-      return Array.from(item, v => copy(v, depth + 1));
+      return Array.from(item, v => copy(v, depth + 1, childFields(fields, 0)));
     }
     requireValue(object(item) && [Object.prototype, null].includes(Object.getPrototypeOf(item)) &&
       Object.getOwnPropertySymbols(item).length === 0, 'value must be JSON');
@@ -81,12 +96,12 @@ function clone(value, nodeLimit = MAX_REQUEST_VALUES, countKeys = false) {
     for (const [key, child] of Object.entries(item)) {
       if (countKeys) requireValue(++nodes <= nodeLimit, 'JSON complexity limit');
       text(key, 'invalid JSON key');
-      Object.defineProperty(result, key, { value: copy(child, depth + 1),
+      Object.defineProperty(result, key, { value: copy(child, depth + 1, childFields(fields, key)),
         enumerable: true, writable: true, configurable: true });
     }
     return result;
   }
-  return copy(value, 0);
+  return copy(value, 0, shape);
 }
 
 // Native request parsing charges both object keys and values. Keep this
@@ -173,8 +188,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, budget = null, shape = n
           requireValue(!seen.has(key) && source[offset++] === ':', 'duplicate key or missing colon');
           seen.add(key);
         }
-        const member = mapping ? key : 0;
-        const item = value(depth + 1, fields && Object.hasOwn(fields, member) ? fields[member] : null);
+        const item = value(depth + 1, childFields(fields, mapping ? key : 0));
         if (mapping) result[key] = item; else result.push(item);
         whitespace();
         if (source[offset] === end) { offset++; return result; }
@@ -188,6 +202,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, budget = null, shape = n
     const token = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(source.slice(offset))?.[0];
     requireValue(token && token.length <= 16384, 'invalid or over-budget JSON number');
     offset += token.length;
+    if (fields === tokenScore) return scoreValue(token);
     const result = Number(token);
     if (exactNumbers && (!Number.isFinite(result) ||
         (Number.isInteger(result) && !Number.isSafeInteger(result)) ||
@@ -204,7 +219,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, budget = null, shape = n
   const result = value(0, shape); whitespace();
   requireValue(offset === source.length, 'trailing JSON data');
   // Return ordinary dictionaries without interpreting __proto__ as setters.
-  return clone(result, nodeLimit);
+  return clone(result, nodeLimit, false, shape);
 }
 
 function usage(value, choiceCount = 1) {
@@ -427,7 +442,7 @@ function logprobs(value) {
     requireValue(value[key] === null || Array.isArray(value[key]), 'invalid logprobs list');
     for (const item of value[key] ?? []) token(item, false);
   }
-  return clone(value);
+  return clone(value, MAX_REQUEST_VALUES, false, chatScores);
 }
 
 const textCategories = new Set(['harassment', 'harassment/threatening', 'hate', 'hate/threatening',
@@ -1120,7 +1135,9 @@ function envelope(value, kind) {
 // Only Chat integer positions have a signed 32-bit exponent on the wire.
 // Check before Number discards the original exponent of a zero coefficient.
 const counts = (...keys) => Object.fromEntries(keys.map(key => [key, true]));
-const scoredTokens = [{ bytes: [true], top_logprobs: [{ bytes: [true] }] }];
+const alternativeScore = { bytes: [true], logprob: tokenScore };
+const scoredTokens = [{ ...alternativeScore, top_logprobs: [alternativeScore] }];
+const chatScores = { content: scoredTokens, refusal: scoredTokens };
 const messageNumbers = { audio: { expires_at: true },
   annotations: [{ url_citation: counts('start_index', 'end_index') }] };
 const chatNumbers = {
@@ -1136,7 +1153,7 @@ const chatNumbers = {
     q4t_audio_synthesis: counts('input_tokens', 'output_tokens'),
   },
   choices: [{ index: true, message: messageNumbers, delta: { ...messageNumbers, tool_calls: [{ index: true }] },
-    logprobs: { content: scoredTokens, refusal: scoredTokens } }],
+    logprobs: chatScores }],
 };
 
 export function parseJsonWire(raw, { preserveToolArguments = false } = {}) {
@@ -1148,7 +1165,8 @@ export function parseJsonWire(raw, { preserveToolArguments = false } = {}) {
 /** Validate a decoded Chat completion. Sorting must never change the caller's choices. */
 export function parseCompletion(event, { preserveToolArguments = false } = {}) {
   envelope(event, 'chat.completion');
-  return choiceResults(event.id, event.model, clone(event.choices), event.usage, event, { preserveToolArguments });
+  const choices = clone(event.choices, MAX_REQUEST_VALUES, false, chatNumbers.choices);
+  return choiceResults(event.id, event.model, choices, event.usage, event, { preserveToolArguments });
 }
 
 export function parseSseWire(raw, { requireUsage = true, preserveToolArguments = false } = {}) {

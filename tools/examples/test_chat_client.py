@@ -673,6 +673,45 @@ class ClientContracts(unittest.TestCase):
                 api.recover_stored_completion(body, **self.creation_options(), expected_history_id="bad")
             api.opener.open.assert_not_called()
 
+    def test_chat_score_recovery_rejects_underflow_before_get_or_replay(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        body = dict(model="qwen3.8-flash-next", store=True, stream=True,
+                    messages=[dict(role="user", content="q")], logprobs=True, top_logprobs=1,
+                    request_id="request-1", cancel_token="a"*64)
+        alt = dict(token="A", bytes=[65], logprob=-1)
+        token = dict(alt, logprob=0, top_logprobs=[alt])
+        scores = dict(content=[token], refusal=None)
+        saved = whole(dict(role="assistant", content="A"), "stop")
+        saved["choices"][0]["logprobs"] = scores
+        part = chunk(dict(content="A"))
+        part["choices"][0]["logprobs"] = scores
+        prefix = frame(chunk(dict(role="assistant", content=""))) + frame(part)
+        replay = prefix + frame(chunk({}, "stop")) + frame(dict(
+            id=saved["id"], model=saved["model"], object="chat.completion.chunk",
+            choices=[], usage=saved["usage"])) + b"data: [DONE]\r\n\r\n"
+        for get in (True, False):
+            def recover(seen):
+                api.opener.reset_mock()
+                if get:
+                    api.opener.open.return_value = Response(json.dumps(saved).encode(), "application/json")
+                    return api.stored_completion(saved["id"], body, received_sse=seen)
+                api.opener.open.return_value = Response(replay)
+                return api.recover_stored_completion(body, received_sse=seen, **self.creation_options())
+
+            for literal in (b"1e-400", b"-1e-400", b"true", b"1e-30", b"-1e309"):
+                for value in (b"0", b"-1"):
+                    seen = prefix.replace(b'"logprob": '+value, b'"logprob": '+literal)
+                    with self.assertRaises(client.ProtocolError):
+                        recover(seen)
+                    api.opener.open.assert_not_called()
+            rounded = prefix.replace(b'"logprob": -1', b'"logprob": -0.99999999999999999')
+            self.assertEqual(recover(rounded).logprobs, scores)
+            api.opener.open.assert_called_once()
+            with self.assertRaisesRegex(client.ProtocolError, "conflicts"):
+                recover(prefix.replace(b'"logprob": -1', b'"logprob": -0.75'))
+            api.opener.open.assert_called_once()
+
     def test_chat_recovery_matches_received_arguments_across_different_splits(self):
         api = client.ChatClient("https://q4t.invalid/v1")
         api.opener = MagicMock()
@@ -1287,7 +1326,7 @@ class ClientContracts(unittest.TestCase):
         event["usage"]["q4t_thinking_budget"] = dict(limit=1.0, consumed=1.0, forced_closure_tokens=0.0)
         event["usage"]["unrelated"] = dict(index=0.5)
         before = client.dump_json(event)
-        view = client._chat_integers(event)
+        view = client._chat_numbers(event)
         self.assertEqual(client.parse_completion(event), client.parse_completion(view))
         self.assertEqual([c["index"] for c in client.parse_completion(view).choices], [0, 1])
         self.assertEqual(client.dump_json(event), before)
@@ -1436,6 +1475,47 @@ class ClientContracts(unittest.TestCase):
             completion(dict(MESSAGE, refusal='no'), 'tool_calls')
         with self.assertRaises(client.ProtocolError):
             completion(dict(message, refusal=False), 'stop')
+
+    def test_unbounded_zero_exponent_is_local_to_scores(self):
+        token = dict(token="A", bytes=[65], logprob="#score", top_logprobs=[])
+        scores = dict(content=None, refusal=[token])
+        saved = whole(dict(role="assistant", content=None, refusal="A"), "stop")
+        saved["choices"][0]["logprobs"] = scores
+        part = chunk(dict(refusal="A"))
+        part["choices"][0]["logprobs"] = scores
+        prefix = frame(chunk(dict(role="assistant", content=""))) + frame(part)
+        request = dict(model=saved["model"], stream=True, logprobs=True)
+        for coef in ("0", "-0.0", "1", "-1"):
+            for sign in ("+", "-"):
+                literal = (coef + "e" + sign + "9"*24).encode()
+                data = json.dumps(saved).encode().replace(b'"#score"', literal)
+                seen = prefix.replace(b'"#score"', literal)
+                if "1" in coef:
+                    with self.assertRaises(client.ProtocolError):
+                        client.read_json(io.BytesIO(data))
+                    with self.assertRaises(client.ProtocolError):
+                        client._received_stream(seen, request, saved["id"])
+                else:
+                    result = client.read_json(io.BytesIO(data))
+                    self.assertEqual(result.logprobs["refusal"][0]["logprob"], 0)
+                    client._check_received_stream(client._received_stream(seen, request, saved["id"]), result)
+                    with self.assertRaises(client.ProtocolError):
+                        client.read_json(io.BytesIO(data.replace(b'"index": 0', b'"index": '+literal)))
+
+    def test_score_projection_keeps_raw_decimal_and_rejects_overflow(self):
+        event = whole(dict(role="assistant", content="A"), "stop")
+        token = dict(token="A", bytes=[65], logprob=Decimal("-0.99999999999999999"), top_logprobs=[])
+        event["choices"][0]["logprobs"] = dict(content=[token], refusal=None)
+        before = deepcopy(event)
+        self.assertEqual(client.parse_completion(event).logprobs["content"][0]["logprob"], -1)
+        self.assertEqual(event, before)
+        token["logprob"] = -(2**53 + 1)
+        self.assertEqual(client.parse_completion(event).logprobs["content"][0]["logprob"], -float(2**53))
+        self.assertEqual(token["logprob"], -(2**53 + 1))
+        for score in (Decimal("-1e-400"), -(10**500), Decimal("NaN"), Decimal("-Infinity")):
+            token["logprob"] = score
+            with self.assertRaises(client.ProtocolError):
+                client.parse_completion(event)
 
     def test_refusal_probabilities_reassemble_without_content_alias(self):
         row = dict(token='no', logprob=-0.5, bytes=[110, 111], top_logprobs=[])

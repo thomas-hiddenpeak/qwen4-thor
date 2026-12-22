@@ -5705,8 +5705,9 @@ function jsonObject(text, id, label = 'structured response', exact = true) {
 // Chat integer fields use IsExactJsonInteger's signed 32-bit exponent.
 // A zero coefficient never requires expansion. Keep declaration limits for
 // other tokens and never infer a zero coefficient from a rounded Number.
+const zeroExponent = /^-?0(?:\.0+)?[eE]([+-]?\d+)$/;
 function chatNumberToken(token) {
-  const zero = /^-?0(?:\.0+)?[eE]([+-]?\d+)$/.exec(token);
+  const zero = zeroExponent.exec(token);
   return zero && Number(zero[1]) >= -2147483648 && Number(zero[1]) <= 2147483647 ? '0' : token;
 }
 
@@ -5765,7 +5766,7 @@ function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 <
         // deferred decision as the native reviver for large zero exponents.
         const number = exact ? new DecimalToken(token, !chatLossy ? invalid : () => {
           const parent = stack.at(-1);
-          if (!parent || chatNumberToken(token) !== '0') invalid();
+          if (!parent || !zeroExponent.test(token)) invalid();
           markWireNumber(chatLossy, parent, Array.isArray(parent) ? String(parent.length) : key, token);
         }) : null;
         widths?.set(number, pos - start);
@@ -7052,8 +7053,11 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     const n = token instanceof DecimalToken ? decimalValue(token) : token;
     // A finite, nonzero double may be rounded. A nonzero token must
     // never collapse to zero, including when its original sign was positive.
-    if (!Number.isFinite(n) || n > 0 || (n === 0 && (token instanceof DecimalToken ?
-      token.sign !== 0 : lossy?.get(row)?.has('logprob')))) invalid();
+    const raw = lossy?.get(row)?.get('logprob');
+    const chat = writeReceipt && response?.object === 'chat.completion';
+    if (!Number.isFinite(n) || n > 0 || (chat && raw?.length > 16384)) invalid();
+    if (n === 0 && (token instanceof DecimalToken ? token.sign !== 0 :
+      raw && !(chat && zeroExponent.test(raw)))) invalid();
     numbers = true;
     if (row.bytes == null) return;
     if (!Array.isArray(row.bytes)) invalid();
@@ -7178,10 +7182,6 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     const counts = (row, keys) => {
       for (const key of keys) count(row, key);
     };
-    const bytes = entry => {
-      if (!Array.isArray(entry?.bytes)) return;
-      for (let i = 0; i < entry.bytes.length; i++) count(entry.bytes, String(i), 0, 255);
-    };
     count(response, 'created');
     counts(response.q4t_moderation_usage, ['input_tokens','output_tokens','model_steps']);
     const usage = response.usage;
@@ -7196,11 +7196,7 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
       count(choice, 'index');
       count(choice?.message?.audio, 'expires_at');
       for (const entries of [choice?.logprobs?.content, choice?.logprobs?.refusal]) {
-        if (!Array.isArray(entries)) continue;
-        for (const entry of entries) {
-          bytes(entry);
-          if (Array.isArray(entry?.top_logprobs)) entry.top_logprobs.forEach(bytes);
-        }
+        probabilities({ logprobs: entries });
       }
       const refs = choice?.message?.annotations;
       if (!Array.isArray(refs)) continue;
