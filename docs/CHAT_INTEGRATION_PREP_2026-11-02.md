@@ -170,6 +170,10 @@ demo增加version=1持久日志和整轮文件锁。JSON记录写临时文件并
 | FINAL_RESPONSE_SAVED / COMPLETED | 不重放；协议完成与业务答案成功分开判断 |
 | RECORDS_INVALID / ACTIVE_RUN | 保留现场，人工核对或等待writer结束 |
 
+应用在派发前[明确拒绝整批工具](AGENT_TOOL_CLIENT_2026-11-02.md#python-在派发前拒绝整批工具)时，
+恢复报告单列 `rejected_tool_calls`。拒绝已写稳但历史缺失时可重建反馈。
+已经启动的调用仍须凭执行记录对账。
+
 全部工具result已保存而history尚未落盘时，可从记录重建下一轮完整
 history；仅生成恢复计划，不自动续跑。取消202不等于GPU已释放，
 404也不能证明请求从未执行。外部工具要自行提供幂等键/对账能力，

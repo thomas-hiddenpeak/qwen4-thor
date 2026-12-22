@@ -1,0 +1,35 @@
+{
+  "level": 2,
+  "scope": "Thor source-only Python Chat tool journals. Interrupt 38 locked test writers, check pre-dispatch rejection, old readers, unresolved starts and typed project answers from recorded data. No network, engine or dispatch.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-tool-rejected-batch-20261222/device.json"
+  },
+  "inputs": {
+    "docs/AGENT_TOOL_CLIENT_2026-11-02.md": "1aa8580573d2df3dc524a51b195d746863156a6a4cf59627c5e55e49ea568313",
+    "docs/CHAT_INTEGRATION_PREP_2026-11-02.md": "bfb94a9ba925ea4c080d2450cb09cf3948790b80d1fc2db638db96a4a2107ac0",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "41c4e0356b25744239117d31656ea4a8cb701d0e056cd9c1b795f7e13f0692c4",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "f3203a8a17fdb2fe7ea2ba70682a5fd0b3e6a23eea39805c363c6c9d22ac805e",
+    "docs/STATUS.md": "ee2d45a37ad6e3203216ced8c1449e6e946c8b8be56239f0efbe6db534b0c458",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/log/2026-12-22.md": "fb81aeb6954f307e078fd56f17e846d0d65690ca0696e00c1fa580251fea90bf",
+    "docs/serve-master-goals-v2.json": "cb198b676e6ce09a99b5de153f7b3a9a123b467b52a59beb3cc508de0cf072c6",
+    "tools/examples/agent_tools_demo.py": "f7f9d42f03367151b2495be973fcbd21136defe456dd6a5e303732fb397d7bfd",
+    "tools/examples/chat_client.py": "107bd3afd833ca49795b751b54b5b2d205d2a05cd38cf5c72828b4677e8ca651",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/test_chat_client.py": "56d0aeb59430f62d9445ac062732ab0e2babde67a7e19f64c24cfe8804a10ea4",
+    "tools/examples/test_deadline_http.py": "c5957b4dfebf1a0c7999746255619a4a6e93af9aa379baf76c8bef2aa9036584",
+    "tools/examples/test_tool_recovery.py": "1cae2a763e29ee1ea0dbc5b356ed5badc01149f7dc604c9511893e5117183cb8",
+    "tools/examples/tool_recovery.py": "801a0f931219dd715b444b3ed651e16f2f76a584d2a30369ca4bfba6057b6448"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tool-rejected-batch-20261222/README.md": "c1f9840b74c6361949d1a9eff679816bb4a436fe5d800d4afee19ab413cf69fb",
+    "docs/evidence/serve-tool-rejected-batch-20261222/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-tool-rejected-batch-20261222/driver.py": "fe21a0ddeaa21140a67dd3956c169c8ca9c2516e5a1659a995a764ac3edda03d",
+    "docs/evidence/serve-tool-rejected-batch-20261222/outcomes.json": "2de74b52d4ef26d3a8b730470ba415a3c7dc013cf5ba6546a44899a39e6c5228",
+    "docs/evidence/serve-tool-rejected-batch-20261222/verify.py": "f4a05b3037b98a48d9f0286df7015f21d83199a0f2af6d422dd5c92a94f5bfd5"
+  },
+  "verify": "docs/evidence/serve-tool-rejected-batch-20261222/verify.py"
+}

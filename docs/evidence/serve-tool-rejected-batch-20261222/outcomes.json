@@ -1,0 +1,273 @@
+{
+  "device": {
+    "arch": "aarch64",
+    "model": "NVIDIA Jetson AGX Thor Developer Kit"
+  },
+  "old_reader": "e0b7f547d8f7c7e666c0aeae2178108921d7398824ddf5c45779cddc3cac0da7",
+  "cases": {
+    "json-valid-before": {
+      "active": "ACTIVE_RUN",
+      "old": "TOOLS_PENDING",
+      "state": "TOOLS_PENDING",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0
+    },
+    "json-valid-link-before": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-valid-link-after": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-valid-published": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "json-valid-history": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "json-valid-unmarked": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-valid-unknown": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "TOOL_OUTCOME_UNKNOWN",
+      "requests": 2,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "json-valid-wrong-type": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-valid-complete": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "COMPLETED",
+      "requests": 3,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 1,
+      "rejected_tool_calls": 1,
+      "revision": 762
+    },
+    "json-bad-before": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-bad-link-before": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-bad-link-after": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-bad-published": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "json-bad-history": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "json-bad-unmarked": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-bad-unknown": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "TOOL_OUTCOME_UNKNOWN",
+      "requests": 2,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "json-bad-wrong-type": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "json-bad-complete": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "COMPLETED",
+      "requests": 3,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 1,
+      "rejected_tool_calls": 1,
+      "revision": 762
+    },
+    "sse-valid-before": {
+      "active": "ACTIVE_RUN",
+      "old": "TOOLS_PENDING",
+      "state": "TOOLS_PENDING",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0
+    },
+    "sse-valid-link-before": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-valid-link-after": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-valid-published": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "sse-valid-history": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "sse-valid-unmarked": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-valid-unknown": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "TOOL_OUTCOME_UNKNOWN",
+      "requests": 2,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "sse-valid-wrong-type": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-valid-complete": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "COMPLETED",
+      "requests": 3,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 1,
+      "rejected_tool_calls": 1,
+      "revision": 762
+    },
+    "sse-valid-truncated": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-bad-before": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-bad-link-before": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-bad-link-after": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-bad-published": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "sse-bad-history": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "READY_TO_REQUEST",
+      "requests": 1,
+      "attempted_tool_calls": 0,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "sse-bad-unmarked": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-bad-unknown": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "TOOL_OUTCOME_UNKNOWN",
+      "requests": 2,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 0,
+      "rejected_tool_calls": 1
+    },
+    "sse-bad-wrong-type": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    },
+    "sse-bad-complete": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "COMPLETED",
+      "requests": 3,
+      "attempted_tool_calls": 1,
+      "completed_tool_calls": 1,
+      "rejected_tool_calls": 1,
+      "revision": 762
+    },
+    "sse-bad-truncated": {
+      "active": "ACTIVE_RUN",
+      "old": "RECORDS_INVALID",
+      "state": "RECORDS_INVALID"
+    }
+  }
+}

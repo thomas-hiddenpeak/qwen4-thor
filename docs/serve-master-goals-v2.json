@@ -38862,6 +38862,21 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "chat_rejected_tool_plan": {
+          "level": 2,
+          "issue": 1319,
+          "source_base": "9667d6c268690b32f12bad85c419ccb31f3d42de",
+          "evidence": "evidence/serve-tool-rejected-batch-20261222/README.md",
+          "receipt": "evidence/serve-tool-rejected-batch-20261222/change-validation.json",
+          "channel": "Python source journal helper",
+          "interrupted_writers": 38,
+          "resumable_feedback": 8,
+          "unknown_outcomes_preserved": 4,
+          "typed_answers_from_capture": 4,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "chat_tool_controls": {
           "level": 1,
           "issue": 1317,
