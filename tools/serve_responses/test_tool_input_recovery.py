@@ -26,8 +26,22 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         self.client = SimpleNamespace(api_key='fixture', with_options=lambda **_: SimpleNamespace(api_key='fixture'))
         self.args = self.client, self.parent, dict(one='794'), self.body
 
+    def test_resume_checks_saved_position_before_reading(self):
+        self.body['stream'] = True
+        proof = {k: v for k, v in self.opts.items() if k != 'followup_id'}
+        bindings = helper.tool_followup_bindings(*self.args[1:], **proof)
+        self.assertEqual(bindings['tool_history']['inherited'], self.opts['before'])
+        bindings['tool_history']['inherited']['items'].clear()
+        self.assertEqual(len(self.before), 2)
+        opts = dict(self.opts, checkpoint='invalid', checkpoint_key=b'x' * 32,
+                    checkpoint_scope='task')
+        with patch.object(helper, '_reader') as read, self.assertRaisesRegex(
+                ResponseStreamProtocolError, 'checkpoint'):
+            helper.resume_tool_followup(*self.args, **opts)
+        read.assert_not_called()
+
     def test_preflight_requires_budget_owner_parent_and_trusted_snapshot(self):
-        for extra in (dict(limit=0), dict(max_pages=1), dict(limit=True), dict(followup_id='resp_'),
+        for extra in (dict(limit=0), dict(max_pages=1), dict(limit=True), dict(multi_agent=1), dict(followup_id='resp_'),
                       dict(followup_id='resp_a'), dict(followup_id='resp_b?beta=true'),
                       dict(before=dict(conversation='other', items=self.before)),
                       dict(before=dict(conversation='c', items=self.before[1:])), dict(tool_history=None),
@@ -201,6 +215,7 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
             result = await helper.read_tool_followup_async(*self.args, **self.opts)
             self.assertIs(result, self.reply)
             self.assertEqual([c.kwargs for c in page.await_args_list], [
-                dict(processed_ids=ids, limit=2, order='asc', beta=True) for ids in ([], ['user', 'f'])])
+                dict(processed_ids=ids, limit=2, order='asc', beta=True, multi_agent=False)
+                for ids in ([], ['user', 'f'])])
             self.assertNotIn('call_id', self.out)
             self.assertNotIn('resolved_items', self.opts['submission_targets'])
