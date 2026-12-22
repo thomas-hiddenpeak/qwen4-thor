@@ -303,6 +303,12 @@ function citationOffset(value) {
   // Compare the value without changing the lexeme sent by the application.
   const exact = value instanceof ExactJsonNumber;
   const index = exact ? Number(value.lexeme) : value;
+  if (exact && index === 0) {
+    // The raw token is sent unchanged, including its signed exponent.
+    const exponent = Number(value.lexeme.split(/[eE]/)[1] ?? 0);
+    requireValue(exponent >= -2147483648 && exponent <= 2147483647,
+      'citation offsets outside original text');
+  }
   requireValue(integer(index) && (!exact || decimalIdentity(value.lexeme) === decimalIdentity(String(index))),
     'citation offsets outside original text');
   return index;

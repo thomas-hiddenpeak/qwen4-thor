@@ -331,6 +331,11 @@ def _citation_offset(value, length):
     require(type(value) in (int, float, Decimal) and
             (not isinstance(value, Decimal) or value.is_finite()) and
             0 <= value <= length, error)
+    # An explicitly supplied Decimal zero can retain a large exponent in
+    # dump_json. The native integer reader parses it as a signed int32.
+    if isinstance(value, Decimal) and value.is_zero():
+        require(-(1 << 31) <= value.as_tuple().exponent < (1 << 31), error)
+        return 0
     index = int(value)
     require(index == value, error)
     return index

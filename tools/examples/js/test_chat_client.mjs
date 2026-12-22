@@ -423,7 +423,12 @@ test('exact integer citation tokens retain their spelling in saved input', () =>
   assert.equal(stringifyJson(makeRequest(messages).messages), original);
   assert.equal(citation.start_index, 1n);
   assert.equal(citation.end_index.lexeme, '20e-1');
-  for (const token of ['1.00000000000000001','1e-400','-1e-400','3.0','9007199254740993']) {
+  for (const token of ['0e2147483647','-0e-2147483648']) {
+    citation.start_index = new ExactJsonNumber(token);
+    assert.equal(stringifyJson(makeRequest(messages).messages), stringifyJson(messages));
+  }
+  for (const token of ['1.00000000000000001','1e-400','-1e-400','3.0','9007199254740993',
+    '0e2147483648','-0e-2147483649']) {
     citation.start_index = new ExactJsonNumber(token);
     assert.throws(() => makeRequest(messages), /citation offsets/);
   }

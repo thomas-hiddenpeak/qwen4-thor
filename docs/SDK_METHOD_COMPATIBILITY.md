@@ -1779,10 +1779,10 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 
 ### 核对 Chat 引用位置
 
-从[独立包 `930bba47f758`](evidence/serve-chat-citation-offsets-20261222/README.md)起，Python 和 Node 的 Chat 历史、已存消息页、JSON、SSE 和元数据写入回执统一按原始整数值核对 `url_citation`。
+从[独立包 `ffd026653b63`](evidence/serve-chat-citation-offsets-20261222/README.md)起，Python 和 Node 的 Chat 历史、已存消息页、JSON、SSE 和元数据写入回执统一按原始整数值核对 `url_citation`。
 
 * 以 Unicode 码点计数。按原顺序拼接正文与拒答片段，允许 `0 ≤ start_index ≤ end_index ≤ 原文长度`。例如 `A北🌱` 中的“北”占区间 `[1, 2)`。
-* `1`、`1.0` 和 `10e-1` 均为整数。断流记录中的 `-0` 和查回的 `0` 是同一位置。Node 手工历史还可保留 `BigInt` 和 `ExactJsonNumber` 整数。历史字节请用 Python `load_json(raw, exact_numbers=True)` 或 Node `parseJson(raw, { exactNumbers: true })` 读取。仅有经普通浮点解析的对象时无法判断 `1.00000000000000001` 是否曾被舍入。
+* `1`、`1.0` 和 `10e-1` 均为整数。断流记录中的 `-0` 和查回的 `0` 是同一位置。Node 手工历史还可保留 `BigInt` 和 `ExactJsonNumber` 整数。手工保留的零值若以指数形式发送，指数须在有符号 32 位范围内。历史字节请用 Python `load_json(raw, exact_numbers=True)` 或 Node `parseJson(raw, { exactNumbers: true })` 读取。仅有经普通浮点解析的对象时无法判断 `1.00000000000000001` 是否曾被舍入。
 * 保留 SDK 的原始回执入口。自定义适配器若只交付解码对象，调用方须先核对原始数字。查回错误时保留原页和创建记录，避免重复写入。选择序号、时间和用量的差异另见 [#1302](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1302)。
 
 ### 恢复 Chat 视频消息

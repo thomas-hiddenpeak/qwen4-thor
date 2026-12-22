@@ -864,7 +864,12 @@ class ClientContracts(unittest.TestCase):
         sent = client.make_request([message], [])["messages"][0]
         self.assertEqual(client.dump_json(message), saved)
         self.assertEqual(client.dump_json(sent), saved)
+        for token in ("0e2147483647", "-0e-2147483648"):
+            cite["start_index"] = Decimal(token)
+            sent = client.make_request([message], [])["messages"][0]
+            self.assertEqual(client.dump_json(sent), client.dump_json(message))
         for value in (False, None, 1.5, Decimal("1.00000000000000001"), -1.0, 4.0,
+                      Decimal("0e2147483648"), Decimal("-0e-2147483649"),
                       Decimal("NaN"), Decimal("1e1000000"), float("inf")):
             with self.subTest(value=value), self.assertRaises(client.ProtocolError):
                 cite["start_index"] = value

@@ -44052,7 +44052,7 @@
       "prior_reader_delivery": "evidence/serve-stream-origin-20261222/README.md",
       "prior_sha256": "a7579b919d5d85b01403e98cb29d890deb83e3c43af3518458eb116b3af6c71f",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "930bba47f758e5dc0a7a562669972e58b5b1f8e470a912e19e7163b48a2902b1",
+      "sha256": "ffd026653b63040d4ab6c99ce4700914fc2f5a68a3f391b18e1b53363edf6be2",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,
