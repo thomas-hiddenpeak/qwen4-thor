@@ -561,6 +561,37 @@ handoff needs matching JSON digests. If numeric formatting or key ordering
 differs, verify with the original client. See the
 [cross-process tests](../../docs/evidence/serve-response-checkpoint-20261216/README.md).
 
+### Buffered Python lookup
+
+For a stored response, pass the original stream request to the reader.
+After a clean EOF without a terminal, it can check the JSON bytes of the
+same-ID GET before parsing the resource. Use the buffered SDK method and
+let the reader call `parse()`. Keep the original tenant, route and selectors.
+
+```python
+selectors = ["message.output_text.logprobs"]
+query = {"include": selectors}
+if beta:
+    query["extra_query"] = {"beta": "true"}
+
+def lookup(response_id):
+    return client.responses.with_raw_response.retrieve(response_id, **query)
+
+result = read_response_terminal(
+    events, request=body, cursor=cursor, retrieval_include=selectors,
+    retrieve_stored=lookup,
+)
+```
+
+Use the same callback with an async client and
+`await read_response_terminal_async(...)`. It returns an awaitable.
+Set `max_retries=0` on the SDK client and disable HTTP redirects for this
+read. Use a static credential at the final endpoint and check any independent
+retry logic. A callback invocation can otherwise cause multiple HTTP requests.
+This checks only the buffered GET. A decoded object cannot reveal duplicate
+keys or numbers lost during conversion. For full stream validation use the
+stored replay helpers. See the [SDK checks](../../docs/evidence/serve-python-raw-lookup-20261222/README.md).
+
 ### Token probabilities
 
 Pass the original creation body to bind the requested top count and the
@@ -588,7 +619,8 @@ pass the original creation body and the same-ID lookup callback. With
 `stream: true` and an input, instructions, a previous response, a conversation, a registered prompt or `background: true`,
 the reader binds operation and tool defaults before the first event.
 Keep the same selectors throughout. For raw number checks use the dedicated
-Python lookup helper or return the original SDK request in Node.
+Python lookup helper or a [buffered Python lookup](#buffered-python-lookup).
+In Node return the original SDK request.
 Pass an empty list for
 a GET without the selector. Omitting the option expects the original
 creation projection. Use the same projection on a partial stream and its

@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from copy import copy, deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
-from inspect import isawaitable
+from inspect import isawaitable, iscoroutinefunction
 from urllib.parse import parse_qs, urlsplit
 
 
@@ -7445,6 +7445,16 @@ class _Terminal:
                 self.cursor._progress_identity = dict(self.identity)
 
     def verify(self, resource, *, stored):
+        # Both Python SDK styles return a synchronous parse() on their
+        # with_raw_response wrapper. Inspect that same GET before parsing.
+        # Never treat extra JSON fields on a typed resource as methods.
+        if (stored and not isinstance(resource, Mapping)
+                and callable(getattr(type(resource), 'parse', None)) and hasattr(resource, 'http_response')):
+            if iscoroutinefunction(resource.parse):
+                raise ResponseStreamProtocolError('Expected a buffered SDK lookup', self.response_id)
+            policy = self.context['tool_policy']
+            searches = policy['searches'] if policy['client_tools'] is not None else None
+            resource = _checked_recovery_json(resource, self.response_id, searches)
         # Untagged notifications may omit fields but must not contradict
         # prior observations, even if the stream has no numeric cursor.
         partial = not stored and not _has_field(resource, 'object')

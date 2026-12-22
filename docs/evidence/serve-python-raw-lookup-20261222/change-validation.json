@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Validate an official Python SDK buffered JSON callback before parsing the very same lookup. In-process transports only, no device or storage change.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/APPLICATION_SERVICE.md": "8c667372f8a551a2c1791c356adcd2ee9f5b43819fc6e5034dc8036ef0ef74f9",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "39e5017b1a7c9450d964cee968f496a2a9258016203a88c0d843ca2929d4c873",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "157d4df70062940c9950cede099a47b11c9b53c39dc609740fea0dfeef972951",
+    "docs/STATUS.md": "e9e1a06e1bf38974dd714010837614e0c8a8a1e966b0bc037ac2fdc421f59315",
+    "docs/evidence/serve-foreground-recovery-20261222/readback.json": "a412d23c9f76c85217be8361a691a79bf5758199ec3f2ad7317b7a6a140e3ab3",
+    "docs/evidence/serve-raw-probabilities-20261222/cases.py": "dff702ca36c6e996733bef9665bf7892fc2dc8724c25e902053edd9dbb69c0bc",
+    "docs/evidence/serve-raw-probabilities-20261222/readback.json": "278405a05017e62d96133b1bf1bbe96dd2df75f8d01c366267d2de9ecf776027",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities-get.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities-replay.wire": "291846098ed92315f7643d6409ae2508deea47e2fa82934ea17e781019cd1598",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities.request.json": "17803c022233cb91f139e8c2919540f81080fd10106aafe3db3718ead60766e0",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
+    "docs/evidence/serve-responses-business-20261109/business-01/tool.request.json": "4be8c72a835ea0032240f12f8107a8666e15839922a7e2a8366014af769496fa",
+    "docs/evidence/serve-responses-business-20261109/business-01/tool.wire": "f2426b5cd1c4360d7b8003af8f339b4f6ac1bb9923e2a8f6fe6f1c78f2c25848",
+    "docs/log/2026-12-22.md": "399cb1ec3e160a6546423b0fc6672c43ccc33caa5ba11f4c8586a52f58a59092",
+    "docs/serve-master-goals-v2.json": "057b685d25d28a8cb7f43e40f3027b7626c85fb931a2481b100411af055033b6",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "e4bcb755c87ddea613d7329fa79da4b9bf053dedb825f842b98d7648057d4968",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/README.md": "7a2267868fd44eb55d5f4365eae46dccefb4ecfa5235b24c27450ea89bda2d7d",
+    "tools/serve_responses/stream_client.d.mts": "0c0f683461ee78bf06d5df971a6960929890ac8ae4db60d892683d43976e56ae",
+    "tools/serve_responses/stream_client.mjs": "3c98429af90a22c15972cf8600f228886b08e05ce9ab34739d2314477bf46444",
+    "tools/serve_responses/stream_client.py": "a4ede8e126a6acf72d163e09043205899cecc03fcfd6beb187befb2eca7c1f09",
+    "tools/serve_responses/test_stream_client.py": "0cfdb9aabc96bc9ed2fb23a9d7f752eeb410ecc9302064521b3451905ce49790"
+  },
+  "artifacts": {
+    "docs/evidence/serve-python-raw-lookup-20261222/README.md": "384b4beb2f01d82414499d5d3f9950bd2cf01f04e933a3ad6b772f9e6a753efc",
+    "docs/evidence/serve-python-raw-lookup-20261222/cases.py": "53e7285e54185ab7eb5e311d35de58fc07c5f22253c1105147c9580f9c78004a",
+    "docs/evidence/serve-python-raw-lookup-20261222/collect.py": "4891f725acb28c23c61afecc2b06157786d1c51ea80b1ebf3ffdbcf25a0f77cf",
+    "docs/evidence/serve-python-raw-lookup-20261222/new.json.gz": "4e04e9240f7f7bd3a826b5dfce51a7bd3190158da958cce417543248ba0fd82d",
+    "docs/evidence/serve-python-raw-lookup-20261222/old.json.gz": "c2e22187c6da1c32f0c8a1a021f17f96025d500fe38f64163fa6058a3a0e619e",
+    "docs/evidence/serve-python-raw-lookup-20261222/read.py": "4c4f71fcb65aa7c8cae98f66b3a78f83afc54f45b4f07a5f6ea9f7bd6f93612f",
+    "docs/evidence/serve-python-raw-lookup-20261222/readback.json": "2c858874c8a2f2b4c69ca674261f1ef2dced85e15b52f795f603a04c0661132f",
+    "docs/evidence/serve-python-raw-lookup-20261222/verify.py": "4f46e4676ceb742be16fec13f93dd54895c29f802be24eb1dc6aa3731dd6a03e"
+  },
+  "verify": "docs/evidence/serve-python-raw-lookup-20261222/verify.py"
+}

@@ -2945,6 +2945,69 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(read_response_terminal(self.events[:1], request=partial,
                                              retrieve_stored=lambda _:projected), projected)
 
+    async def test_buffered_lookup_checks_the_same_response_before_parsing(self):
+        saved = dict(self.response, background=False, store=True, metadata={})
+        request = dict(stream=True, input='Q')
+        calls = []
+
+        class Buffered:
+            def __init__(self, data):
+                self.http_response = SimpleNamespace(status_code=200, content=data,
+                    headers={'content-type':'Application/JSON; charset=utf-8'})
+
+            def parse(self):
+                calls.append('parse')
+                return saved
+
+        source = json.dumps(saved).encode()
+        for sync in (True, False):
+            for data in (source, b'{"id":"resp_other",' + source[1:], b'{}{}', b'{"metadata":NaN}'):
+                calls.clear()
+                reply = Buffered(data)
+                def lookup(rid):
+                    calls.append(rid)
+                    return reply
+                async def get(rid):
+                    return lookup(rid)
+                async def events():
+                    yield self.events[0]
+                async def read():
+                    if sync:
+                        return read_response_terminal(self.events[:1], request=request, retrieve_stored=lookup)
+                    return await read_response_terminal_async(events(), request=request, retrieve_stored=get)
+                if data == source:
+                    self.assertIs(await read(), saved)
+                    self.assertEqual(calls, ['resp_a', 'parse'])
+                else:
+                    with self.assertRaises(ResponseStreamProtocolError) as caught:
+                        await read()
+                    self.assertEqual(caught.exception.response_id, 'resp_a')
+                    self.assertEqual(calls, ['resp_a'])
+                self.assertEqual(reply.http_response.headers['content-type'], 'Application/JSON; charset=utf-8')
+
+    def test_buffered_lookup_keeps_decoded_resources_and_parser_exceptions(self):
+        saved = dict(self.response, background=False, store=True, metadata={})
+        def read(reply):
+            return read_response_terminal(self.events[:1], request=dict(stream=True, input='Q'),
+                                          retrieve_stored=lambda _: reply)
+        for reply in (dict(saved, parse='value', http_response={}),
+                      SimpleNamespace(**saved, parse=lambda:self.fail('parsed twice'), http_response={})):
+            self.assertIs(read(reply), reply)
+        failure = ValueError('SDK parse failed')
+        class Buffered:
+            http_response = SimpleNamespace(status_code=200, content=json.dumps(saved).encode(),
+                                             headers={'content-type':'application/json'})
+            def parse(self):
+                raise failure
+        with self.assertRaises(ValueError) as caught:
+            read(Buffered())
+        self.assertIs(caught.exception, failure)
+        class Unbuffered(Buffered):
+            async def parse(self):
+                raise AssertionError('wrong API')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'buffered'):
+            read(Unbuffered())
+
     def test_foreground_stream_can_start_with_instructions_or_history(self):
         saved = dict(self.response, background=False, store=True, metadata={}, tool_choice='auto',
                      parallel_tool_calls=True, max_tool_calls=None, tools=[])

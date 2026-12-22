@@ -295,6 +295,7 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 恢复回答时，[用一次查回核对原回答和检索分数](evidence/serve-search-raw-answer-20261222/README.md)。Node 回调保留 SDK 请求对象，避免提前解析。
 使用[原始流的恢复助手](evidence/serve-raw-positions-20261222/README.md)核对已存回答的引用位置。引用按各文本段的 Unicode 码点定位。
 使用[流式查回回调](evidence/serve-foreground-recovery-20261222/README.md)时同时传入完整原请求。前台流收到排队状态或工具限制有变化时保留最后确认位置，暂停工具移交。
+Python 同步和异步回调都可返回[官方原始查回对象](evidence/serve-python-raw-lookup-20261222/README.md)，读取器在 SDK 解析前核对同一次 GET 的原始数字，返回带请求 ID 的 SDK 资源。
 需要词元级依据时，请在查回时选择[输出文本的概率](SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率)，保留原始字节。
 若 SDK 已舍入数字，回到原始页和原响应核对。缺少原始证据时保留游标，暂停交付该结果。
 
