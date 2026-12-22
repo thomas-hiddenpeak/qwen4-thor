@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-result-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'fa69073366a6392c34c73aa61d7af559a3a38f6cc5deaad0cfe72069fefea023'
+    assert proof['final_archive_sha256'] == '0c51d2889ef90293a2823b637a683834067ce4d8ffabb78f048f652e7a55c9a1'
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
@@ -44,7 +44,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_references_require_independent_originals',
+        tests = ['registered_reference_pins_lossless_page_numbers',
+                 'registered_references_require_independent_originals',
                  'registered_reference_cursor_pins_literal_and_identity',
                  'registered_reference_preflight_precedes_lookup_and_cancel',
                  'registered_search_and_client_calls_share_identifiers',
@@ -64,7 +65,7 @@ def replay(path):
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
         assert '# pass 12' in results.splitlines()
-        print('twelve Python and twelve Node checks passed in the isolated reader')
+        print('thirteen Python and twelve Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

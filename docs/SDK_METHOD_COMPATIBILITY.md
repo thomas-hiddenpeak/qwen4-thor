@@ -702,8 +702,8 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
 
 ### 核对注册提示中的条目引用
 
-使用[十文件包 `8ae8d6bb5cdf`](evidence/serve-prompt-references-package-20261223/README.md)核对两轮，
-单轮可用[八文件包 `fa69073366a6`](evidence/serve-registered-reference-reader-20261223/README.md)。
+使用[十文件包 `4d54cf9f3d9f`](evidence/serve-prompt-references-package-20261223/README.md)核对两轮，
+单轮可用[八文件包 `0c51d2889ef9`](evidence/serve-registered-reference-reader-20261223/README.md)。
 保留[两轮版本](#核实两轮注册提示)和**提交前在同一租户核实的原件**。只提供本轮实际引用的条目，
 使用原输入列表中的完整 JSON 投影，每个 ID 一次。引用可以显式写 `type: "item_reference"`，也可以省略类型或传空类型。
 
@@ -727,6 +727,8 @@ proof = {
 * 只给本地读取器传这些参数。不要把原件补进创建或原键查回的请求体。第一次读取和[续读](#从检查点续读工具续答)用同一份证明。
   校验期间内存中会保留模板有序条目和原件，妥善保护它们。检查点绑定原件，不能从检查点还原原文。
 * 按模板位置核对消息、开发者声明、配对搜索、已结算直接调用和结果。已存消息中的 `{{}}` 保持原文。
+  Python 直接保留输入页的精确小数。不要转为浮点数再核对或签发游标。
+  续答模板中的追加工具声明和搜索结果只按客户端工具目录核实，托管目录需另行核实。
   引用自定义调用及结果需保留输入页中的 `status: "completed"`，与直接提交的原输入分开。
 * 引用调用时须保留当时已经核实的调用和结果原件。读取器不靠新目录还原旧的私有合同。
   模板直接写出调用、仅引用结果时，仍按调用位置的可见合同检查结果。未完成、程序或跨来源调用另行核实。
