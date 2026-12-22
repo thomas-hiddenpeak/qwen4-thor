@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: structured answer with a late error requires a single GET, beta=false
+ok 1 - structured answer with a late error requires a single GET, beta=false
+  ---
+  duration_ms: 775.37756
+  type: 'test'
+  ...
+# Subtest: late error cannot turn a failed terminal into a successful GET, beta=false
+ok 2 - late error cannot turn a failed terminal into a successful GET, beta=false
+  ---
+  duration_ms: 510.23651
+  type: 'test'
+  ...
+# Subtest: missing first terminal output preserves the original lookup key, beta=false
+ok 3 - missing first terminal output preserves the original lookup key, beta=false
+  ---
+  duration_ms: 510.399289
+  type: 'test'
+  ...
+# Subtest: first terminal without a call stays final, beta=false
+ok 4 - first terminal without a call stays final, beta=false
+  ---
+  duration_ms: 989.360747
+  type: 'test'
+  ...
+# Subtest: cut at an answer event boundary stops before GET, beta=false
+ok 5 - cut at an answer event boundary stops before GET, beta=false
+  ---
+  duration_ms: 1000.370321
+  type: 'test'
+  ...
+# Subtest: answer polling distinguishes an absent file from a null ID, beta=false
+ok 6 - answer polling distinguishes an absent file from a null ID, beta=false
+  ---
+  duration_ms: 1243.827098
+  type: 'test'
+  ...
+# Subtest: offline release proof preserves the integer revision, beta=false
+ok 7 - offline release proof preserves the integer revision, beta=false
+  ---
+  duration_ms: 993.399175
+  type: 'test'
+  ...
+# Subtest: pending ID, typed answer, offline reopen, beta=false
+ok 8 - pending ID, typed answer, offline reopen, beta=false
+  ---
+  duration_ms: 2220.850068
+  type: 'test'
+  ...
+# Subtest: lost response, marked lookup, abort after first frame, beta=false
+ok 9 - lost response, marked lookup, abort after first frame, beta=false
+  ---
+  duration_ms: 1015.426827
+  type: 'test'
+  ...
+# Subtest: structured answer with a late error requires a single GET, beta=true
+ok 10 - structured answer with a late error requires a single GET, beta=true
+  ---
+  duration_ms: 758.908767
+  type: 'test'
+  ...
+# Subtest: late error cannot turn a failed terminal into a successful GET, beta=true
+ok 11 - late error cannot turn a failed terminal into a successful GET, beta=true
+  ---
+  duration_ms: 513.451919
+  type: 'test'
+  ...
+# Subtest: missing first terminal output preserves the original lookup key, beta=true
+ok 12 - missing first terminal output preserves the original lookup key, beta=true
+  ---
+  duration_ms: 544.712929
+  type: 'test'
+  ...
+# Subtest: first terminal without a call stays final, beta=true
+ok 13 - first terminal without a call stays final, beta=true
+  ---
+  duration_ms: 1003.192319
+  type: 'test'
+  ...
+# Subtest: cut at an answer event boundary stops before GET, beta=true
+ok 14 - cut at an answer event boundary stops before GET, beta=true
+  ---
+  duration_ms: 997.915414
+  type: 'test'
+  ...
+# Subtest: answer polling distinguishes an absent file from a null ID, beta=true
+ok 15 - answer polling distinguishes an absent file from a null ID, beta=true
+  ---
+  duration_ms: 1250.68521
+  type: 'test'
+  ...
+# Subtest: offline release proof preserves the integer revision, beta=true
+ok 16 - offline release proof preserves the integer revision, beta=true
+  ---
+  duration_ms: 1001.077392
+  type: 'test'
+  ...
+# Subtest: pending ID, typed answer, offline reopen, beta=true
+ok 17 - pending ID, typed answer, offline reopen, beta=true
+  ---
+  duration_ms: 2213.76889
+  type: 'test'
+  ...
+# Subtest: lost response, marked lookup, abort after first frame, beta=true
+ok 18 - lost response, marked lookup, abort after first frame, beta=true
+  ---
+  duration_ms: 1003.65632
+  type: 'test'
+  ...
+# Subtest: overrides cannot start, resume or obtain an offline proof
+ok 19 - overrides cannot start, resume or obtain an offline proof
+  ---
+  duration_ms: 515.570206
+  type: 'test'
+  ...
+# Subtest: shared query changes during project lookup keep the original target, beta=false
+ok 20 - shared query changes during project lookup keep the original target, beta=false
+  ---
+  duration_ms: 508.722269
+  type: 'test'
+  ...
+# Subtest: shared query changes during project lookup keep the original target, beta=true
+ok 21 - shared query changes during project lookup keep the original target, beta=true
+  ---
+  duration_ms: 507.79794
+  type: 'test'
+  ...
+# Subtest: recheck defaults added by the SDK copy before recording any intent
+ok 22 - recheck defaults added by the SDK copy before recording any intent
+  ---
+  duration_ms: 1.794956
+  type: 'test'
+  ...
+# Subtest: default query or fetch override refused before new intent
+ok 23 - default query or fetch override refused before new intent
+  ---
+  duration_ms: 1.855594
+  type: 'test'
+  ...
+# Subtest: redirect, duplicate JSON key or wrong type never authorizes a read
+ok 24 - redirect, duplicate JSON key or wrong type never authorizes a read
+  ---
+  duration_ms: 748.030823
+  type: 'test'
+  ...
+# Subtest: duplicate key, changed ID, trailing event or incomplete SSE leaves no proof
+ok 25 - duplicate key, changed ID, trailing event or incomplete SSE leaves no proof
+  ---
+  duration_ms: 1036.058545
+  type: 'test'
+  ...
+# Subtest: Chat claimed tool stream must match before lookup and local reopening
+ok 26 - Chat claimed tool stream must match before lookup and local reopening
+  ---
+  duration_ms: 1841.077347
+  type: 'test'
+  ...
+# Subtest: Chat first refusal and interrupted call remain local across restarts
+ok 27 - Chat first refusal and interrupted call remain local across restarts
+  ---
+  duration_ms: 1608.488693
+  type: 'test'
+  ...
+# Subtest: Chat detects a missing tool event before sending or reading
+ok 28 - Chat detects a missing tool event before sending or reading
+  ---
+  duration_ms: 1079.4492
+  type: 'test'
+  ...
+# Subtest: Chat keeps one key per turn across lookup and local proof
+ok 29 - Chat keeps one key per turn across lookup and local proof
+  ---
+  duration_ms: 1889.435705
+  type: 'test'
+  ...
+# Subtest: Chat cancellation, bad length, conflict or key change cannot commit a tool
+ok 30 - Chat cancellation, bad length, conflict or key change cannot commit a tool
+  ---
+  duration_ms: 2757.685197
+  type: 'test'
+  ...
+# Subtest: Chat rejects implicit SDK routing before writing an intent
+ok 31 - Chat rejects implicit SDK routing before writing an intent
+  ---
+  duration_ms: 2.03699
+  type: 'test'
+  ...
+# Subtest: Chat unresolved local read does not send an answer or repeat the tool
+ok 32 - Chat unresolved local read does not send an answer or repeat the tool
+  ---
+  duration_ms: 544.459625
+  type: 'test'
+  ...
+# Subtest: Chat lookup errors retain decisions and never expose private text
+ok 33 - Chat lookup errors retain decisions and never expose private text
+  ---
+  duration_ms: 1369.38413
+  type: 'test'
+  ...
+# Subtest: SDK status errors retain their original code on Chat and Responses
+ok 34 - SDK status errors retain their original code on Chat and Responses
+  ---
+  duration_ms: 771.993514
+  type: 'test'
+  ...
+# Subtest: In-band errors cannot supply a local lookup code or error text
+ok 35 - In-band errors cannot supply a local lookup code or error text
+  ---
+  duration_ms: 1056.899659
+  type: 'test'
+  ...
+# Subtest: Legacy errors use the checked prefix or the original answer key on reopen
+ok 36 - Legacy errors use the checked prefix or the original answer key on reopen
+  ---
+  duration_ms: 2540.056055
+  type: 'test'
+  ...
+# Subtest: Damaged intent and empty 200 or 204 are invalid without a second send
+ok 37 - Damaged intent and empty 200 or 204 are invalid without a second send
+  ---
+  duration_ms: 3068.759837
+  type: 'test'
+  ...
+# Subtest: Responses lookup errors after an interrupted answer, beta=false
+ok 38 - Responses lookup errors after an interrupted answer, beta=false
+  ---
+  duration_ms: 1538.649536
+  type: 'test'
+  ...
+# Subtest: Responses lookup errors after an interrupted answer, beta=true
+ok 39 - Responses lookup errors after an interrupted answer, beta=true
+  ---
+  duration_ms: 1520.857747
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43772.615894

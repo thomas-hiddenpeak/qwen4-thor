@@ -1,0 +1,14 @@
+test_unassigned_l2_is_limited_to_changed_receipts_and_keeps_supplements (tools.ci.test_release_evidence.EvidenceTests.test_unassigned_l2_is_limited_to_changed_receipts_and_keeps_supplements) ... ok
+test_discovery_keeps_intact_receipts_separate_from_file_references (tools.ci.test_release_evidence.EvidenceTests.test_discovery_keeps_intact_receipts_separate_from_file_references) ... ok
+test_level_one_pointer_cannot_cover_a_critical_input (tools.ci.test_release_evidence.EvidenceTests.test_level_one_pointer_cannot_cover_a_critical_input) ... ok
+test_order_labels_and_shared_evidence (tools.ci.test_release_conditions.ConditionTests.test_order_labels_and_shared_evidence) ... ok
+test_grouped_cases_must_agree_before_matching_both_package_proofs (tools.ci.test_release_conditions.ConditionTests.test_grouped_cases_must_agree_before_matching_both_package_proofs) ... ok
+test_uncovered_item (tools.ci.test_release_conditions.ConditionTests.test_uncovered_item) ... ok
+test_same_proof_assigned_twice (tools.ci.test_release_conditions.ConditionTests.test_same_proof_assigned_twice) ... ok
+test_package_states_do_not_imply_source_or_delivery_counts (tools.ci.test_serve_handoff.ServeHandoffTest.test_package_states_do_not_imply_source_or_delivery_counts) ... ok
+test_source_cases_remain_separate_from_installed_observations (tools.ci.test_serve_handoff.ServeHandoffTest.test_source_cases_remain_separate_from_installed_observations) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.507s
+
+OK
