@@ -756,9 +756,28 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 核对注册提示的缓存、压缩与访问设置
+
+单轮用[八文件包 `0e3ad72b8f81`](evidence/serve-selection-reader-20261223/README.md)，工具续答用[十文件包 `17aa71981337`](evidence/serve-selection-package-20261223/README.md)。
+按每一轮当时选中的注册版本[保留原件](#核实两轮注册提示)，连同原始请求交给读取器。
+请求中显式给出的字段会整体替换同名模板字段。保留省略、空值和空对象的区别。
+
+| 字段 | 读取和恢复时如何处理 |
+|---|---|
+| `prompt_cache_key` | 最多 512 个字符，空字符串和未提供键有区别。请求给 `null` 可清除继承的键 |
+| `prompt_cache_retention` | `in-memory` 和 `in_memory` 等价，`24h` 单独核对。不要把它和 `prompt_cache_options.ttl` 混用 |
+| `context_management` | 至多一条 `compaction` 规则。阈值可省略、为 `null` 或 1 至 2147483647 的整数。读取器核对原件和断点，服务不回显阈值。是否发生压缩要查实际输出 |
+| `access_programs` | 空对象使用服务的默认选择，显式选择需要与回包一致。普通默认值可回显为 `null`。本地读取器核对实际选择与适用的策略记录，不授予权限 |
+
+仅含 ID 和状态的进度通知仍可续读。进度已给出访问选择时，还须保留同一快照的 `tool_choice`，以便将两者一起绑定到断点。
+缺少创建时间的回包只要仍含存储或计量字段，也要核对上述设置。
+断点恢复遇到设置变化，保留现场并用原始请求、所选版本和原响应 ID 核对。旧断点保留签发包。
+若已发出取消，先查终态，不重复提交。回退到 `533495eee7e9` 和 `89a99d0368cd` 时，这些任务保留新版。
+[21 个可注册字段的核对入口及验证结果](evidence/serve-registered-selection-20261223/README.md)同时列出混合输入历史的待核实范围。
+
 ### 核对注册提示的审核与预热
 
-单轮用[八文件包 `89a99d0368cd`](evidence/serve-policy-reader-20261223/README.md)，工具续答用[十文件包 `533495eee7e9`](evidence/serve-policy-package-20261223/README.md)。
+从单轮[八文件包 `89a99d0368cd`](evidence/serve-policy-reader-20261223/README.md)和工具续答[十文件包 `533495eee7e9`](evidence/serve-policy-package-20261223/README.md)起支持此项。当前包见[缓存、压缩与访问设置](#核对注册提示的缓存压缩与访问设置)。
 保留每一轮的请求和当时选中的完整注册版本。首读、按 ID 或原键查回、续读和取消时沿用
 [原件](#核实两轮注册提示)。只提供模板 ID 无法核实具体的审核策略。
 
@@ -778,7 +797,7 @@ proof = {
 
 ### 核对注册提示的生成设置
 
-从单轮[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)和工具续答[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)起支持此项。当前包见[审核与预热](#核对注册提示的审核与预热)。
+从单轮[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)和工具续答[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)起支持此项。当前包见[缓存、压缩与访问设置](#核对注册提示的缓存压缩与访问设置)。
 保留原始请求和当时实际选中的 `prompt.version`，包括 `definition.variables` 与 `definition.request`。
 按 ID、原键、流式续读及取消时用同一份 `prompt_version` 或 `promptVersion`。续答[逐轮保留原件](#核实两轮注册提示)。
 不要把展开值写回原请求。模板选择的模型和部署别名是否可用仍由服务端决定。
@@ -798,7 +817,7 @@ proof = {
 ### 核对继承的输出格式
 
 从[八文件读取器 `552b9b9ff606`](evidence/serve-registered-text-reader-20261223/README.md)，
-及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[审核与预热](#核对注册提示的审核与预热)。
+及[十文件续答包 `45ceaf76d80a`](evidence/serve-registered-text-package-20261223/README.md)起支持此项。当前包见[缓存、压缩与访问设置](#核对注册提示的缓存压缩与访问设置)。
 保留本次实际选中的 `prompt.version` 原件。单轮用 `prompt_version` 或 `promptVersion`，
 续答随[两轮证明](#核实两轮注册提示)提供。没有完整版本时不能从回显推断输出约束。
 

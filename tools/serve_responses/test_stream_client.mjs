@@ -9273,6 +9273,119 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered selection retained responses', async () => {
+  const samples = {'access-program-business-20261110':['explicit','implicit','standard','fallback'],
+    'prompt-cache-business-20261110':['hit','target'],'compaction-business-20261109':['automatic']};
+  for (const [kind,names] of Object.entries(samples)) {
+    const folder = new URL('../../docs/evidence/serve-'+kind+'/', import.meta.url);
+    for (const name of names) {
+      const request = JSON.parse(readFileSync(new URL(name+'.request.json',folder),'utf8')).request;
+      const wire = readFileSync(new URL(name+'.wire',folder),'utf8');
+      const frames = wire.split(/\r?\n/).filter(l => l.startsWith('data: {')).map(l => JSON.parse(l.slice(5)));
+      const result = frames.length ? frames.at(-1).response : JSON.parse(wire);
+      assert.equal(readResponseResource(result,{request}),result);
+      const fields = ['prompt_cache_key','prompt_cache_retention','prompt_cache_options',
+        'context_management','access_programs'];
+      const settings = {};
+      for (const k of fields) if (Object.hasOwn(request,k)) {
+        settings[k] = request[k];
+        delete request[k];
+      }
+      const promptVersion = {id:'pmpt_selection',object:'prompt.version',version:'1',
+        definition:{variables:{},request:settings}};
+      request.prompt = {id:promptVersion.id};
+      for (const snapshot of frames.length ? frames.map(e => e.response).filter(Boolean) : [result]) {
+        snapshot.prompt = {...request.prompt,version:'1'};
+      }
+      assert.equal(readResponseResource(result,{request,promptVersion}),result);
+      if (frames.length) await readResponseTerminal(frames,{request,promptVersion});
+      if (['explicit','hit'].includes(name)) {
+        const fields = name === 'explicit' ? [['access_programs','q4t_access_program']] :
+          [['prompt_cache_key'],['prompt_cache_retention'],['prompt_cache_options']];
+        for (const omitted of fields) {
+          const other = {...result};
+          delete other.created_at;
+          for (const key of omitted) delete other[key];
+          assert.throws(() => readResponseResource(other,{request,promptVersion}),ResponseStreamProtocolError);
+        }
+      }
+      if (name === 'implicit') {
+        settings.access_programs = {cyber:'standard'};
+        assert.throws(() => readResponseResource(result,{request,promptVersion}),/access selection/);
+        const override = {...request,access_programs:{}};
+        assert.equal(readResponseResource(result,{request:override,promptVersion}),result);
+        const missing = {...result,model_extra:{q4t_access_program:result.q4t_access_program}};
+        delete missing.q4t_access_program;
+        assert.throws(() => readResponseResource(missing,{request:override,promptVersion}),/access selection/);
+      }
+      if (name === 'standard') {
+        // No operator policy is required for an explicit standard selection.
+        delete result.q4t_access_program;
+        assert.equal(readResponseResource(result,{request,promptVersion}),result);
+      }
+    }
+  }
+});
+
+test('registered selection partial progress', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response, first = frames[0];
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const {id,status} = first.response;
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{...first,response:{id,status}}],
+    {request,cursor,promptVersion}),/before a terminal/);
+  assert.equal(cursor.response_id,reply.id);
+  const projected = {id,status,access_programs:{cyber:'daybreak_blue'},q4t_access_program:{
+    authority:'q4t-local',treatment:'operator_system_instructions',backend_model:reply.model,policy_sha256:'a'.repeat(64)}};
+  const other = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{...first,response:projected}],
+    {request,cursor:other,promptVersion}),/access selection/);
+  assert.equal(other.response_id,null);
+});
+
+test('registered selection resume and cancel', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},background:true,stream:true};
+  for (const frame of frames) if (frame.response) {
+    Object.assign(frame.response,{prompt_cache_key:'my-key',prompt_cache_retention:'in-memory',
+      prompt_cache_options:{mode:'implicit',ttl:'30m'},access_programs:{cyber:'standard'}});
+  }
+  const settings = {...replayGeneration(),tools:reply.tools,prompt_cache_key:'my-key',
+    prompt_cache_retention:'in_memory',access_programs:{cyber:'standard'},
+    context_management:[{type:'compaction',compact_threshold:128}]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'test',key:Buffer.alloc(32,121)};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('my-key'));
+  let sent = 0;
+  const client = {responses:{retrieve:() => assert.fail('unexpected lookup'),cancel:() => {
+    sent++;
+    settings.prompt_cache_key = 'other';
+    return {...reply,prompt_cache_key:'other'};
+  }}};
+  for (const change of [{prompt_cache_key:'new'},{prompt_cache_retention:'24h'},
+    {access_programs:{}},{context_management:[{type:'compaction'}]}]) {
+    const edited = structuredClone(promptVersion);
+    Object.assign(edited.definition.request,change);
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion:edited}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  const options = {responseId:reply.id,promptVersion};
+  for (const change of [{prompt_cache_key:2},{prompt_cache_retention:'30m'},{access_programs:null},
+    {access_programs:{cyber:null}},{context_management:{}},
+    {context_management:[{type:'compaction',compact_threshold:2147483648}]}]) {
+    await assert.rejects(cancelBackgroundResponse(client,{...request,...change},options),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+  await assert.rejects(cancelBackgroundResponse(client,request,options),/cache key/);
+  assert.equal(sent,1);
+});
+
 test('registered moderation prewarm with reasoning', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   for (const frame of frames) if (frame.response) {

@@ -655,6 +655,7 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
 def _check_tool_settings(resource, rid, policy):
     choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
     native = _progress_has(resource, 'created_at')
+    selection = _check_selection(resource, rid, policy, native)
     # The public catalog contains the original definitions. Later discovery
     # and additional_tools change the active catalog, not this snapshot.
     if policy['empty_catalog'] and (native or _progress_has(resource, 'tools')):
@@ -684,7 +685,9 @@ def _check_tool_settings(resource, rid, policy):
             if key == 'tool_choice':
                 if value not in ('none', 'auto', 'required') and not isinstance(_field(value, 'type'), str):
                     raise ResponseStreamProtocolError('Invalid prompt tool choice', rid)
-                value = _tool_digest(value, rid)
+                # Bind resolved access along with the resolved tool choice.
+                # Only the digest is retained, including across a restart.
+                value = _tool_digest([value, selection] if selection else value, rid)
             elif key == 'parallel_tool_calls':
                 if type(value) is not bool:
                     raise ResponseStreamProtocolError('Invalid prompt tool parallelism', rid)
@@ -716,12 +719,6 @@ def _check_tool_settings(resource, rid, policy):
 
 def _check_tool_policy(resource, rid, policy):
     native = _check_tool_settings(resource, rid, policy)
-    # Early Responses snapshots omitted both public cache fields.
-    if 'cache' in policy and (_progress_has(resource, 'prompt_cache_options')
-            or native and (policy['cache_explicit'] or _progress_has(resource, 'prompt_cache_retention'))):
-        echo = _supplied_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
-        if echo != policy['cache']:
-            raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
     _check_client_tool_echo(resource, rid, policy['client_tools'], policy['searches'], native)
 
 
@@ -976,7 +973,109 @@ _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history'
 
 
 _REGISTERED_OPTIONS = (*_GENERATION_SETTINGS, 'model', 'truncation', 'reasoning',
-                       'moderation', 'prompt_cache_options')
+                       'moderation', 'prompt_cache_options', 'prompt_cache_key',
+                       'prompt_cache_retention', 'context_management', 'access_programs')
+
+
+_ACCESS_PROGRAMS = ('standard', 'daybreak_blue', 'daybreak_red')
+
+
+def _registered_selection(request, rid, *, complete=False):
+    """Local constraints only. The server determines the actual access policy."""
+    invalid = ResponseStreamProtocolError('Invalid registered cache, access or context settings', rid)
+    key = request.get('prompt_cache_key')
+    retention = request.get('prompt_cache_retention')
+    if (key is not None and (not isinstance(key, str) or len(key) > 512 or key and not _short_text(key, 2048))
+            or retention not in (None, 'in-memory', 'in_memory', '24h')):
+        raise invalid
+    access = _supplied_fields(request.get('access_programs', {}), rid, 'access programs')
+    if access and (set(access) != {'cyber'} or access['cyber'] not in _ACCESS_PROGRAMS):
+        raise invalid
+    # The compaction policy is bound by the original request and inherited
+    # settings in the cursor. It has no corresponding public response field.
+    context = request.get('context_management')
+    if context is not None:
+        if not isinstance(context, (list, tuple)) or len(context) > 1:
+            raise invalid
+        for item in context:
+            row = _supplied_fields(item, rid, 'context policy')
+            threshold = row.get('compact_threshold')
+            if (row.keys() - {'type', 'compact_threshold'} or row.get('type') != 'compaction'
+                    or threshold is not None and (type(threshold) not in (int, float)
+                        or not 1 <= threshold <= 2**31 - 1 or int(threshold) != threshold)):
+                raise invalid
+    result = {}
+    if complete or 'prompt_cache_key' in request:
+        result['key'] = key
+    if complete or 'prompt_cache_retention' in request:
+        result['retention'] = '24h' if retention == '24h' else 'in_memory'
+        result['explicit_retention'] = 'prompt_cache_retention' in request
+    if complete or 'access_programs' in request:
+        result['access'] = access.get('cyber')
+    return result
+
+
+def _check_selection(resource, rid, policy, native):
+    settings = policy.get('selection')
+    if settings is None:
+        return None
+    # 2.x and 3.x expose different subsets of these fields in model_extra.
+    # A raw JSON object never grants special meaning to a "model_extra" key.
+    if not isinstance(resource, Mapping) and isinstance(getattr(resource, 'model_extra', None), Mapping):
+        resource = _wire_fields(resource, rid, 'response')
+    # Missing timestamps cannot turn a stored response into an ID notification.
+    modern = _progress_has(resource, 'prompt_cache_options')
+    retained = _progress_has(resource, 'prompt_cache_retention')
+    native = native or modern or retained or any(
+        _progress_has(resource, key) for key in ('store', 'usage', 'completed_at'))
+    # Early Responses snapshots omitted both public cache fields.
+    if 'cache' in policy and (modern or native and (policy['cache_explicit'] or retained)):
+        echo = _wire_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
+        if echo != policy['cache']:
+            raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
+    has_key = _progress_has(resource, 'prompt_cache_key')
+    if 'key' in settings and (native or has_key) and _field(resource, 'prompt_cache_key') != settings['key']:
+        raise ResponseStreamProtocolError('Response cache key differs from prompt', rid)
+    if 'retention' in settings and (retained or native and (modern or settings['explicit_retention'])):
+        value = _field(resource, 'prompt_cache_retention')
+        if ('in_memory' if value == 'in-memory' else value) != settings['retention']:
+            raise ResponseStreamProtocolError('Response cache retention differs from prompt', rid)
+    has_access = _progress_has(resource, 'access_programs')
+    has_receipt = _progress_has(resource, 'q4t_access_program')
+    if 'access' not in settings or not (native or has_access or has_receipt):
+        return None
+    invalid = ResponseStreamProtocolError('Response access selection differs from prompt', rid)
+    # The cursor records this selection with the public tool choice.
+    if not has_access or not _progress_has(resource, 'tool_choice'):
+        raise invalid
+    selection = _field(resource, 'access_programs')
+    actual = None
+    if selection is not None:
+        row = _wire_fields(selection, rid, 'access selection')
+        if set(row) != {'cyber'} or row['cyber'] not in _ACCESS_PROGRAMS:
+            raise invalid
+        actual = row['cyber']
+    requested = settings['access']
+    # Default standard access is returned as null. Explicit standard is echoed.
+    if (requested is not None and actual != requested) or (requested is None and actual == 'standard'):
+        raise invalid
+    specialized = actual not in (None, 'standard')
+    receipt = None
+    if has_receipt:
+        receipt = _wire_fields(_field(resource, 'q4t_access_program'), rid, 'access receipt')
+        model = receipt.get('backend_model')
+        digest = receipt.get('policy_sha256')
+        treatment = 'operator_system_instructions' if specialized else 'standard'
+        # The public request model can be an alias of the configured backend.
+        if (set(receipt) != {'authority', 'policy_sha256', 'backend_model', 'treatment'}
+                or receipt['authority'] != 'q4t-local' or receipt['treatment'] != treatment
+                or not _short_text(model, 256) or re.search(r'[\x00-\x20\x7f]', model)
+                or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
+            raise invalid
+    elif specialized:
+        raise invalid
+    return [actual, receipt] if actual is not None or receipt is not None else None
+
 
 
 def _registered_options(request, version, rid):
@@ -990,6 +1089,7 @@ def _registered_options(request, version, rid):
     # Registration validates the template before any explicit replacement.
     _inference_settings(settings, rid)
     _review_policy(settings, rid)
+    _registered_selection(settings, rid)
     types = definition.get('variables')
     variables = _field(request['prompt'], 'variables') or {}
     if 'variables' in definition:
@@ -1137,6 +1237,8 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     request = {**effective, **inherited} if inherited else effective
     registered = prompt_version is not None and 'variables' in prompt_version['definition']
     expected['tool_policy']['review'] = _review_policy(request, response_id, registered=registered)
+    if prompt_version is not None:
+        expected['tool_policy']['selection'] = _registered_selection(request, response_id, complete=registered)
     if registered:
         expected['tool_policy']['may_prewarm'] = False
     if registered or (prompt_version is not None and 'prompt_cache_options' in request):
