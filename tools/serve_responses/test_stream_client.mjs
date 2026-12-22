@@ -9231,6 +9231,60 @@ test('only paired completed template searches supply a client tool', () => {
   }
 });
 
+test('registered references require independent originals', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const declaration = {type:'additional_tools',role:'developer',tools:reply.tools,id:'tools'};
+  const settings = {tools:[]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const saved = {...reply,tool_choice:'auto',tools:[]};
+  for (const ref of [{id:'tools'},{type:null,id:'tools'},{type:'item_reference',id:'tools'}]) {
+    settings.input = [ref];
+    assert.throws(() => responseClientCalls(reply,{request,promptVersion}),ResponseStreamProtocolError);
+    const toolHistory = {referenced_items:[declaration]};
+    assert.deepEqual(responseClientCalls(saved,{request,promptVersion,toolHistory}),saved.output);
+    for (const referenced_items of [[],[declaration,declaration],[{...declaration,tools:[]}],
+      [{...declaration,id:'other'}],[{...declaration,role:'user'}]]) {
+      assert.throws(() => responseClientCalls(saved,{request,promptVersion,toolHistory:{referenced_items}}),
+        ResponseStreamProtocolError);
+    }
+    settings.input = [ref,{type:'reasoning'}];
+    assert.throws(() => responseClientCalls(reply,{request,promptVersion}),ResponseStreamProtocolError);
+  }
+});
+
+test('registered reference preflight precedes lookup and cancel', async () => {
+  const reply = promptFrames().at(-1).response, request = {prompt:{id:reply.prompt.id},background:true};
+  const settings = {input:[{id:'missing'}],tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const responseId = 'resp_original';
+  const client = {withOptions:() => assert.fail('no transport')};
+  for (const read of [retrieveStoredResponse,cancelBackgroundResponse]) {
+    await assert.rejects(read(client,request,{responseId,promptVersion}),/local tool history/);
+  }
+  for (const key of ['followup_prompt_items','followupPromptItems','referenced_items','referencedItems',
+    'parent_prompt_version','parentPromptVersion','prompt_version','promptVersion']) {
+    await assert.rejects(retrieveStoredResponse(client,{...request,[key]:[]},{responseId}),ResponseStreamProtocolError);
+  }
+});
+
+test('registered reference cursor pins literal and identity', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {input:[{id:'m'}],tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const item = {id:'m',type:'message',status:'completed',role:'user',content:[{type:'input_text',text:'{{ literal }}'}]};
+  const cursor = new ResponseStreamCursor();
+  const options = {request,cursor,promptVersion,toolHistory:{referenced_items:[item]}};
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),options),/before a terminal/);
+  for (const modified of [{...item,id:'x'},{...item,content:[{type:'input_text',text:'other'}]}]) {
+    await assert.rejects(readResponseTerminal(frames.slice(3),
+      {...options,toolHistory:{referenced_items:[modified]}}),/changed/);
+    assert.equal(cursor.sequence_number,2);
+  }
+  assert.equal(await readResponseTerminal(frames.slice(3),options),reply);
+});
+
 test('registered results reserve both identifiers', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

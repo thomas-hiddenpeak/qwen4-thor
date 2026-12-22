@@ -515,6 +515,9 @@ function checkNativeDefaults(resource, defaults, id) {
 }
 
 const localHistoryKeys = ['program_dispatches','programDispatches','tool_history','toolHistory',
+  'referenced_items','referencedItems','followup_prompt_items','followupPromptItems',
+  'prompt_version','promptVersion','parent_prompt_version','parentPromptVersion',
+  'followup_prompt_version','followupPromptVersion',
   'partial_append','partialAppend','confirmed_appends','confirmedAppends','confirmed_call_ids','confirmedCallIds',
   'submission_targets','submissionTargets','call_ids','stored_items','resolved_items'];
 
@@ -4356,7 +4359,7 @@ class SearchHistory {
 }
 
 class Catalog {
-  constructor(request, id, mcpApprovalRequests, toolHistory, registered = []) {
+  constructor(request, id, mcpApprovalRequests, toolHistory, registeredOutputs) {
     const input = toolInputs(request, toolHistory, id);
     this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
@@ -4435,7 +4438,7 @@ class Catalog {
     this.programHistoryComplete = this.closed || inherited;
     this.pendingPrograms = new Set();
     if (Array.isArray(input)) {
-      this.history(input, id, request.input, registered);
+      this.history(input, id, request.input, registeredOutputs);
       // Input-only projections may carry isolated result IDs for collision checks.
       const complete = this.closed && (this.priorPrograms.size || request.model != null);
       if (this.knownPrefix && (inherited || complete)) {
@@ -4739,9 +4742,8 @@ class Catalog {
       if (schemas.has(key)) this.schemas.set(key, schemas.get(key));
     }
   }
-  history(input, id, submitted, registered) {
+  history(input, id, submitted, outputs) {
     const searches = new SearchHistory(id, this.closed);
-    const outputs = new Map(registered.filter(t => t.type === 'function_call_output').map(t => [t.call_id,t.output]));
     const direct = new Set(Array.isArray(submitted) ? submitted : []), reserved = [];
     for (const [index, item] of input.entries()) {
       this.approvals.observe(item, id);
@@ -4953,9 +4955,45 @@ function checkPromptSearches(prefix, id) {
 
 const registeredCalls = [...callTypes,'function_call_output','custom_tool_call_output'];
 
+function registeredRows(rows, history, id, exact) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered item reference', id); };
+  const refs = rows.filter(itemReference);
+  if (!refs.length && !exact) return rows;
+  if (refs.some(t => !object(t) || !applicationId(t.id))) invalid();
+  let originals = history?.referenced_items ?? [];
+  if (!Array.isArray(originals) || originals.length > 4096) invalid();
+  if (!exact) {
+    // Parent and single readers share the list with ordinary input.
+    const keys = new Set(refs.map(t => t.id));
+    originals = originals.filter(t => keys.has(t?.id));
+  }
+  // The complete input still consumes every original exactly once.
+  const resolved = toolInputs({input:rows},{referenced_items:originals},id);
+  const includes = new Set();
+  for (const [i, source] of rows.entries()) {
+    if (!itemReference(source)) continue;
+    const item = resolved[i], kind = item?.type;
+    if (!object(item) || !storedToolJson(item) || Object.hasOwn(item,'created_by') ||
+        !['message','additional_tools',...searchTypes,...registeredCalls].includes(kind)) invalid();
+    if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
+    if (kind === 'additional_tools' && item.role !== 'developer') invalid();
+    if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
+    const view = {...item};
+    // Input-list copies have status, the conversation shape does not.
+    if (kind.startsWith('custom_')) delete view.status;
+    const visible = {...view};
+    if (!writeReference(view,includes) || !writeProjection(visible,includes) ||
+        !isDeepStrictEqual(visible,view)) invalid();
+    resolved[i] = view;
+  }
+  return resolved;
+}
+
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
-export function resolveRegisteredCalls(rows, request, history, id) {
+export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs}={}) {
+  const rows = registeredRows(sources,history,id,materialize);
+  checkPromptSearches(rows,id);
   if (!rows.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const prior = history?.inherited?.items ?? [];
@@ -4981,7 +5019,10 @@ export function resolveRegisteredCalls(rows, request, history, id) {
     if (!waiting.size) steering = false;
   }
   const pending = new Map(), projected = [], calls = [], inferred = [];
-  for (let row of rows) {
+  const storedCalls = new Set();
+  for (const [i, source] of sources.entries()) {
+    let row = rows[i];
+    const reference = itemReference(source);
     const kind = row?.type;
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
@@ -5010,7 +5051,7 @@ export function resolveRegisteredCalls(rows, request, history, id) {
       returning = !!(waiting.size || searches);
     }
     if (!registeredCalls.includes(kind)) {
-      projected.push(row);
+      projected.push(reference && !materialize ? source : row);
       continue;
     }
     if (!object(row) || !storedToolJson(row) || Object.hasOwn(row,'created_by') ||
@@ -5044,16 +5085,23 @@ export function resolveRegisteredCalls(rows, request, history, id) {
           (Object.hasOwn(row,'namespace') && !toolName(row.namespace))) invalid();
       seen.add(key);
       pending.set(key,row);
+      if (reference) storedCalls.add(key);
       if (!row.async) waiting.add(key);
     } else {
       const target = pending.get(key);
       if (!target || target.type + '_output' !== kind ||
           ['name','namespace'].some(f => Object.hasOwn(view,f) && view[f] !== (target[f] ?? ''))) invalid();
+      if (storedCalls.has(key)) {
+        // A referenced invocation has a private contract. It needs a saved pair.
+        if (!reference) invalid();
+      } else if (kind === 'function_call_output') {
+        outputs?.set(key,row.output);
+      }
       pending.delete(key);
       waiting.delete(key);
       returning = true;
     }
-    projected.push(row);
+    projected.push(reference && !materialize ? source : row);
     calls.push(view);
   }
   if (pending.size) invalid();
@@ -5094,7 +5142,7 @@ function promptCatalog(version, id) {
   }
   const prefix = [];
   for (const row of rows) {
-    if (searchTypes.includes(row?.type) || registeredCalls.includes(row?.type)) {
+    if (itemReference(row) || searchTypes.includes(row?.type) || registeredCalls.includes(row?.type)) {
       prefix.push(row);
     } else if (row?.type === 'additional_tools') {
       if (row.role !== 'developer' || !Array.isArray(row.tools)) {
@@ -5105,11 +5153,11 @@ function promptCatalog(version, id) {
       // Message order affects both the pending batch and cursor identity.
       prefix.push(row);
     } else {
-      // A reference or another opaque source can also change this catalog.
+      // Never silently discard a reference and the rest of its catalog.
+      if (rows.some(itemReference)) throw new ResponseStreamProtocolError('Unverified registered prompt context', id);
       return null;
     }
   }
-  checkPromptSearches(prefix,id);
   // Partial score-only records cannot prove the absence of tools.
   const fields = ['tools','tool_choice','parallel_tool_calls','max_tool_calls','prompt_cache_options'];
   const defaults = Object.fromEntries(fields.filter(k => Object.hasOwn(settings,k)).map(k => [k,settings[k]]));
@@ -5122,9 +5170,9 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   const projection = request == null ? null :
     new Set(retrievalInclude ?? request.include ?? []);
   const registered = promptCatalog(promptVersion,id);
-  let prefix = [];
+  const outputs = new Map();
   if (registered) {
-    prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id);
+    const prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id,{outputs});
     request = withRegisteredDefaults(request, registered);
     // Partial records can constrain choice without proving a full catalog.
     if (Object.hasOwn(registered[0],'tools')) delete request.prompt;
@@ -5139,7 +5187,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   // The local catalog needs an empty input. Never rewrite the original
   // submission or its checkpoint signature.
   const source = request?.input === undefined && freshInput(request) ? {...request, input:[]} : request;
-  const catalog = new Catalog(source ?? {}, id, mcpApprovalRequests, toolHistory, prefix);
+  const catalog = new Catalog(source ?? {}, id, mcpApprovalRequests, toolHistory, outputs);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   const { permits, named, required } = callSelection(catalog, choice);
@@ -8077,11 +8125,20 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue, promptVersion);
   }
   if (promptVersion != null) {
-    // Snapshot the catalog without retaining prompt messages or documents.
+    // Freeze ordered template rows (including messages) for the cursor
+    // and pending-call checks. Never copy them into the posted request.
     const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
     const saved = {include,top_logprobs};
     const catalog = promptCatalog(promptVersion,responseId);
-    if (catalog) Object.assign(saved,catalog[0],{input:catalog[1]});
+    if (catalog) {
+      // A missing original must stop lookup and cancellation before SDK I/O.
+      if (catalog[1].some(itemReference)) {
+        callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
+      } else {
+        checkPromptSearches(catalog[1],responseId);
+      }
+      Object.assign(saved,catalog[0],{input:catalog[1]});
+    }
     promptVersion = {id,version,object:'prompt.version',definition:{request:structuredClone(saved)}};
   }
   // The caller's local evidence must survive both transport and iteration.

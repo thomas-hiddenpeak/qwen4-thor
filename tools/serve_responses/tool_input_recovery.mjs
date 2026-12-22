@@ -91,8 +91,9 @@ function registeredTools(tools, invalid, nested=false, allowSearch=false) {
 
 // Match PromptRegistry::Expand's input prefix from the retained definition.
 // A template never supplies permission to execute a tool or approve a call.
-function promptPrefix(request, version, invalid, history, id) {
+function promptPrefix(request, version, invalid, history, id, materialize = false) {
   if (['prompt_version','promptVersion','parent_prompt_version','parentPromptVersion',
+    'followup_prompt_items','followupPromptItems',
     'followup_prompt_version','followupPromptVersion'].some(key => Object.hasOwn(request,key))) invalid();
   const ref = request.prompt;
   if (ref == null && version == null) return [[],{}];
@@ -159,6 +160,8 @@ function promptPrefix(request, version, invalid, history, id) {
   const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
   if (!Array.isArray(items) || items.length > 512) invalid();
   const prefix = items.map(row => {
+    // References are resolved after rendering. Stored text is literal.
+    if (object(row) && reference(row)) return row;
     if (['function_call','function_call_output','custom_tool_call','custom_tool_call_output'].includes(row?.type)) {
       return row;
     }
@@ -194,7 +197,7 @@ function promptPrefix(request, version, invalid, history, id) {
     return {...row,content:parts};
   });
   if (used.size !== Object.keys(types).length) invalid();
-  return [resolveRegisteredCalls(prefix,request,history,id),settings];
+  return [resolveRegisteredCalls(prefix,request,history,id,{materialize}),settings];
 }
 
 function reader(client) {
@@ -347,7 +350,7 @@ export async function recoverToolFollowup(client, parent, results, submitted, op
 
 async function followup(client, parent, results, submitted, options, {recovery,resume,bindingsOnly=false}={}) {
   const {request:posted,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
-    confirmedAppends,parentPromptVersion,followupPromptVersion,beta=false,multiAgent=false,
+    confirmedAppends,parentPromptVersion,followupPromptVersion,followupPromptItems,beta=false,multiAgent=false,
     limit=100,maxPages=41,...extra} = structuredClone(options);
   let request = posted;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
@@ -370,7 +373,10 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
       (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
   const body = structuredClone(submitted);
-  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,{inherited:before},known);
+  const originals = followupPromptItems ?? [];
+  if (!Array.isArray(originals) || originals.length > 512 || (originals.length && !followupPromptVersion)) invalid();
+  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,
+    {inherited:before,referenced_items:originals},known,true);
   if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
     registeredTools(followupDefaults.tools,invalid,false,true);
   }
@@ -447,7 +453,8 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   }
   const stored = Object.hasOwn(proof,'stored_items') ? proof.stored_items : [];
   if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
-  const history = {inherited:before,referenced_items:stored.filter(row => idsNeeded.has(row.id))};
+  if (originals.some(row => idsNeeded.has(row.id))) invalid();
+  const history = {inherited:before,referenced_items:[...originals,...stored.filter(row => idsNeeded.has(row.id))]};
   const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),
     ...(followupPromptVersion != null ? {promptVersion:followupPromptVersion} : {})};
   if (bindingsOnly) return bindings;
