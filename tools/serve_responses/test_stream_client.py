@@ -6377,6 +6377,70 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
                 response_tool_outputs(reply, values, **options)
 
+    async def test_cancel_resolves_supplied_history_before_any_sdk_access(self):
+        from unittest.mock import Mock
+        for beta in (False, True):
+            for edit in ('parent', 'result', 'proof', 'reference', 'approval', 'schema', 'mode'):
+                _, options = self.dispatch_case()
+                options.update(response_id='resp_current', beta=beta)
+                request, history = options['request'], options['tool_history']
+                request.update(background=True, store=True)
+                if edit == 'parent':
+                    history['inherited']['previous_response_id'] = 'other'
+                if edit == 'result':
+                    request['input'][0]['output'] = '1'
+                if edit == 'proof':
+                    history['program_dispatches'][0]['response_id'] = 'wrong'
+                if edit == 'reference':
+                    request['input'] = [dict(type='item_reference', id='missing')]
+                if edit == 'schema':
+                    request['text'] = dict(format=dict(type='json_schema', name='example',
+                                                       schema={'$ref': '#/$defs/missing'}))
+                if edit == 'mode':
+                    request['moderation'] = dict(policy=dict(output=dict(mode='wrong')))
+                if edit == 'approval':
+                    del options['tool_history']
+                    options['mcp_approval_requests'] = [dict(type='mcp_approval_request', id='a',
+                        server_label='docs', name='read', arguments='{}')]
+                frozen, client = deepcopy(options), Mock()
+                with self.subTest(beta=beta, edit=edit):
+                    with self.assertRaises(ResponseStreamProtocolError) as caught:
+                        cancel_background_response(client, **options)
+                    self.assertEqual(caught.exception.response_id, 'resp_current')
+                    with self.assertRaises(ResponseStreamProtocolError) as caught:
+                        await cancel_background_response_async(client, **options)
+                    self.assertEqual(caught.exception.response_id, 'resp_current')
+                    self.assertFalse(client.mock_calls)
+                    self.assertEqual(options, frozen)
+
+    async def test_cancel_uses_one_frozen_copy_and_still_checks_the_reply(self):
+        from unittest.mock import AsyncMock, Mock
+        for async_call in (False, True):
+            for bad in (False, True):
+                reply, options = self.dispatch_case()
+                options.update(response_id='resp_current')
+                options['request'].update(background=True, store=True)
+                reply.update(id='resp_current', background=True, store=True, metadata={})
+                if bad:
+                    reply['output'][0]['arguments'] = '{"extra":true}'
+                def send(response_id):
+                    options['tool_history']['program_dispatches'].clear()
+                    return reply
+                client = Mock()
+                api = client.with_options.return_value.responses
+                api.cancel = (AsyncMock if async_call else Mock)(side_effect=send)
+                async def run():
+                    if async_call:
+                        return await cancel_background_response_async(client, **options)
+                    return cancel_background_response(client, **options)
+                if bad:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Function arguments'):
+                        await run()
+                else:
+                    self.assertIs(await run(), reply)
+                api.cancel.assert_called_once_with('resp_current')
+                api.retrieve.assert_not_called()
+
     def test_distinct_program_slots_travel_together_with_direct_and_custom_results(self):
         reply, options = self.dispatch_case()
         history = options['tool_history']
@@ -7389,6 +7453,33 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         reply = dict(self.response, output=[listing, self.proposal, second])
         opts = dict(response_id='r', request=dict(input='read', tools=self.request['tools']))
         return reply, opts, dict(proposal=self.proposal.copy(), approve=False)
+
+    async def test_cancel_checks_active_mcp_decisions_and_parent_before_post(self):
+        from unittest.mock import Mock
+        denied = dict(self.call, status='failed', output=None, error=json.dumps(
+            dict(type='mcp_tool_execution_error', content=dict(code='denied'))))
+        cut = dict(self.call, status='incomplete', output=None, arguments='{')
+        failed = dict(denied, error=json.dumps(dict(type='mcp_tool_execution_error',
+                                                    content=dict(code='mcp_result_invalid'))))
+        for history, proposals in (
+                ([self.proposal], [dict(self.proposal, name='other')]),
+                ([dict(self.decision, approve=False)], None),
+                ([self.proposal, dict(self.call, server_label='other')], None),
+                ([dict(self.call, arguments='{}')], [self.proposal]),
+                ([dict(cut, name='other')], [self.proposal]),
+                ([dict(cut, arguments='[')], [self.proposal]),
+                ([denied], None), ([failed], None)):
+            decision = dict(self.decision, approve=history[0] is not failed)
+            request = dict(background=True, previous_response_id='resp_prior', input=[decision])
+            local = dict(inherited=dict(previous_response_id='resp_prior', items=history))
+            options = dict(tool_history=local, mcp_approval_requests=proposals)
+            for response_id, error in [('resp_prior', 'previous response'), ('resp_current', 'local MCP')]:
+                client = Mock()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, error):
+                    cancel_background_response(client, request, response_id=response_id, **options)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, error):
+                    await cancel_background_response_async(client, request, response_id=response_id, **options)
+                self.assertFalse(client.mock_calls)
 
     def test_prompt_does_not_permit_new_mcp_approval_when_tools_are_disabled(self):
         reply, opts, review = self.proposals()

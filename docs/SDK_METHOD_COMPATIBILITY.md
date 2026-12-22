@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`e19ce06aa2af`](evidence/serve-program-dispatch-20261222/README.md) | 可能先发出取消再报告本地历史、审批或格式冲突。发送前由应用[核实原记录](#发送取消前核对本地记录)。 |
 | [`589d1cbf91a5`](evidence/serve-parent-history-20261222/README.md) | 能列出续接的子调用，无法按首次派发组装再次调用的结果。另验[原始声明及 HTTP 回填目标](#原程序的第二次工具调用)。保留原业务账本。 |
 | [`d9892c68e1e0`](evidence/serve-cancel-tools-20261222/README.md) | 可能放过陌生或已结束的程序、错序调用和错误回填。按[前序快照](#续答时核对程序归属)另行核对，失败和截断也要检查。 |
 | [`6ff85750d140`](evidence/serve-prompt-scores-20261222/README.md) | 取消可能误判文件结果、解释器日志和网页来源。保留原件，按原 ID 显式 GET 并选择[需复核的字段](#核对取消返回的工具结果)。旧包没有取消回包专用的本地常量，GET 后仍需人工核对中断授权、容器、终态和整轮调用上限。 |
@@ -1254,6 +1255,20 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 | 已知 ID，原请求为流式，需要一次 SSE 续读 | `resume_stored_response` | `resumeStoredResponse` |
 | 断点前的工具先后不明，需要独立复核 | `replay_stored_response` | `replayStoredResponse` |
 | 已确认后台 ID，需要尝试一次取消 | `cancel_background_response` | `cancelBackgroundResponse` |
+
+#### 发送取消前核对本地记录
+
+使用[独立包 `cd718d21ebdf`](evidence/serve-cancel-preflight-20261222/README.md)时，先从本租户账本确认后台任务 ID、取消意图和原始请求。
+向上表的取消助手传入当时留存的 `tool_history` 和 `mcp_approval_requests`，Node 对应 `toolHistory` 和 `mcpApprovalRequests`。
+若原始派发、已知历史、输入项引用、MCP 审批或原请求的格式根引用和审核模式冲突，助手会在发送前报错。
+取消目标不能是原请求的 `previous_response_id`。有本轮审批决定时，按同一审批 ID 核实已知的目标、参数、历史决定和既有执行回执。工具返回结果后才发生的错误说明已经执行。中断项只比对已知目标和参数前缀，不能把中断或未说明原因的失败当作拒绝。
+未提供历史时仍可取消。助手无法替应用证明隐藏记录或实际任务归属。
+
+调用期间不修改业务账本。取消可能赶不上正常完成，按回执的实际状态处理。
+若可能已经发送且没有可信回执，用同租户、原选择器和原响应 ID 显式查询一次，避免重发。
+已有挂起记录时，请在应用侧先核对本地历史和 ID，再继续轮询。见 [#1296](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1296)。
+
+#### 按创建键或 ID 查回
 
 五个 Python 入口均提供同名加 `_async` 的异步函数。以下示例分别演示不同中断点，假定已有客户端及原始请求 `body`。从实际服务读取 `capabilities`，使用原来的 `key`。查回失败或 409 结果未知时不重建任务。已知 ID 时请直接读取。
 

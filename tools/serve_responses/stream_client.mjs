@@ -2138,8 +2138,19 @@ function mcpReceipt(item, id, decision, history = false) {
   if ((history || status === 'failed') && typeof error === 'string') error = parsed(error);
   if (history) {
     // Bind each projected field independently. Only absence is unknown.
-    return [Object.hasOwn(item, 'output') ? digest(output) : null,
+    const known = [Object.hasOwn(item, 'output') ? digest(output) : null,
       Object.hasOwn(item, 'error') ? digest(error) : null];
+    // A failed status alone does not distinguish denial from execution.
+    let approved = status === 'completed' || output != null ? true : null;
+    if (['http_error','mcp_protocol_error'].includes(error?.type)) approved = true;
+    if (error?.type === 'mcp_tool_execution_error') {
+      const code = error.content?.code;
+      if (['mcp_approval_denied','denied'].includes(code)) {
+        if (approved) invalid();
+        approved = false;
+      } else if (Array.isArray(error.content) || nonempty(code)) approved = true;
+    }
+    return {digest:known, approved};
   }
   if (['in_progress', 'incomplete', 'calling'].includes(status)) {
     if (error != null || output != null || (status === 'calling' && decision === false)) invalid();
@@ -3650,6 +3661,7 @@ class McpApprovals {
     this.echoes = new Map();
     this.proposals = new Map();
     this.receiptTargets = new Set();
+    this.fragments = new Map();
     this.settled = new Map();
     this.owners = new Map();
     const items = Array.isArray(input) ? input : [];
@@ -3695,6 +3707,11 @@ class McpApprovals {
     if (item?.type === 'mcp_call' && typeof item.approval_request_id === 'string') {
       this.receiptTargets.add(item.approval_request_id);
       if (['completed', 'failed'].includes(item.status)) this.rememberReceipt(item, id);
+      else if (this.decisions.has(item.approval_request_id)) {
+        const parts = this.fragments.get(item.approval_request_id) ?? [];
+        parts.push([item.server_label, item.name, item.arguments, item.status]);
+        this.fragments.set(item.approval_request_id, parts);
+      }
     }
     if (typeof item?.id === 'string' && !itemReference(item)) {
       const record = decision ? [key,item.reason] : null;
@@ -3762,13 +3779,53 @@ class McpApprovals {
     }
     let record = null;
     try {
-      const digest = mcpReceipt(item, id, undefined, true);
-      record = { identifier, label: item.server_label, name: item.name, args: item.arguments, status, digest };
+      const {digest, approved} = mcpReceipt(item, id, undefined, true);
+      record = { identifier, label: item.server_label, name: item.name, args: item.arguments, status, digest, approved };
     } catch (error) {
       if (!(error instanceof ResponseStreamProtocolError)) throw error;
     }
     if (this.settled.has(key) && !isDeepStrictEqual(this.settled.get(key), record)) record = null;
     this.settled.set(key, record);
+  }
+  checkLocal(id) {
+    // A cancelled response may have no execution to pass to match().
+    // Compare only fields known for decisions in this submission.
+    const require = ok => {
+      if (!ok) throw new ResponseStreamProtocolError('Conflicting local MCP approval records', id);
+    };
+    for (const [key, decision] of this.decisions) {
+      require(!this.history.has(key) || this.history.get(key) === decision);
+      const targets = [];
+      if (this.expected.has(key)) {
+        const [target, text] = this.expected.get(key);
+        targets.push([...target, text]);
+      }
+      if (this.proposals.has(key)) {
+        require(this.proposals.get(key) != null);
+        targets.push(this.proposals.get(key));
+      }
+      if (this.settled.has(key)) {
+        const prior = this.settled.get(key);
+        require(prior && (prior.approved == null || prior.approved === decision));
+        targets.push([prior.label, prior.name, prior.args]);
+      }
+      // Cut calls attest only an argument prefix. Keep the longest one
+      // and require it to agree with every shorter one.
+      let prefix = '';
+      for (const [label, name, part, status] of this.fragments.get(key) ?? []) {
+        require(status !== 'calling' || decision);
+        targets.push([label, name, null]);
+        if (part != null) {
+          require(typeof part === 'string' && (part.startsWith(prefix) || prefix.startsWith(part)));
+          if (part.length > prefix.length) prefix = part;
+        }
+      }
+      for (let i = 0; i < 3; ++i) {
+        const values = targets.map(t => t[i]).filter(v => v != null);
+        require(values.every(v => typeof v === 'string' && v === values[0]));
+      }
+      require(targets.every(([,,text]) => text == null || text.startsWith(prefix)));
+    }
   }
   checkReceipt({ id: identifier, status, payload: [identity] }, digest, id) {
     const key = identity[2];
@@ -9082,11 +9139,20 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   if (original.background !== true) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);
   }
+  if (original.previous_response_id === responseId) {
+    throw new ResponseStreamProtocolError('Cancellation targets the previous response', responseId);
+  }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests,
     false, checks.legacyQueue, checks.promptVersion);
   // requestContext already checked the resolved options for a registered version.
   if (checks.promptVersion == null) scoreOptions(original, responseId);
   checks.retrievalInclude = cancellationInclude;
+  // Validate the terminal reader's local inputs before the cancellation
+  // write. The actual receipt still needs its own independent checks.
+  answerFormat(original, responseId);
+  reviewPolicy(original, responseId);
+  const calls = callsFor(original, false, responseId, mcpApprovalRequests, toolHistory, cancellationInclude);
+  calls.catalog.approvals.checkLocal(responseId);
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.

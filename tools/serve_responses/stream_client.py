@@ -2708,8 +2708,22 @@ def _mcp_receipt(item, rid, decision=None, *, history=False):
     if history:
         # A projection of a native failure may retain only one field.
         # Only absence is unknown. An explicit null remains evidence.
-        return tuple(None if _receipt_field(item, key) is ... else digest(value)
-                     for key, value in (('output', output), ('error', error)))
+        known = tuple(None if _receipt_field(item, key) is ... else digest(value)
+                      for key, value in (('output', output), ('error', error)))
+        # A failed status alone does not distinguish denial from execution.
+        approved = True if status == 'completed' or output is not None else None
+        if _field(error, 'type') in ('http_error', 'mcp_protocol_error'):
+            approved = True
+        if _field(error, 'type') == 'mcp_tool_execution_error':
+            content = _field(error, 'content')
+            code = _field(content, 'code')
+            if code in ('mcp_approval_denied', 'denied'):
+                if approved:
+                    invalid()
+                approved = False
+            elif isinstance(content, list) or isinstance(code, str) and code:
+                approved = True
+        return known, approved
     if status in ('in_progress', 'incomplete', 'calling'):
         if error is not None or output is not None or (status == 'calling' and decision is False):
             invalid()
@@ -4533,6 +4547,7 @@ class _McpApprovals:
         self.echoes = {}
         self.proposals = {}
         self.receipt_targets = set()
+        self.fragments = {}
         self.settled = {}
         self.owners = {}
         items = inputs if isinstance(inputs, (list, tuple)) else ()
@@ -4580,6 +4595,9 @@ class _McpApprovals:
             self.receipt_targets.add(target)
             if _field(item, 'status') in ('completed', 'failed'):
                 self._settled(item, target, identifier, rid)
+            elif target in self.decisions:
+                self.fragments.setdefault(target, []).append(tuple(
+                    _field(item, k) for k in ('server_label', 'name', 'arguments', 'status')))
         if isinstance(identifier, str) and not _item_reference(item):
             target = (key, reason) if decision else None
             self.item_targets[identifier] = None if identifier in self.item_targets else target
@@ -4605,13 +4623,48 @@ class _McpApprovals:
             self.owners[identifier] = None
         status = _field(item, 'status')
         try:
-            digest = _mcp_receipt(item, rid, history=True)
+            digest, approved = _mcp_receipt(item, rid, history=True)
             prior = (identifier, _field(item, 'server_label'), _field(item, 'name'),
-                     _field(item, 'arguments'), status, digest)
+                     _field(item, 'arguments'), status, digest, approved)
         except ResponseStreamProtocolError:
             prior = None  # Only a replay of this approval is ambiguous.
         if self.settled.setdefault(key, prior) != prior:
             self.settled[key] = None
+
+    def check_local(self, rid):
+        # A cancelled response may have no execution to pass to match().
+        # Compare only fields known for decisions in this submission.
+        def require(ok):
+            if not ok:
+                raise ResponseStreamProtocolError('Conflicting local MCP approval records', rid)
+
+        for key, decision in self.decisions.items():
+            require(self.history.get(key, decision) is decision)
+            targets = []
+            if key in self.expected:
+                target, text = self.expected[key]
+                targets.append((*target, text))
+            if key in self.proposals:
+                require(self.proposals[key] is not None)
+                targets.append(self.proposals[key])
+            if key in self.settled:
+                prior = self.settled[key]
+                require(prior is not None and (prior[6] is None or prior[6] is decision))
+                targets.append(prior[1:4])
+            # A cut call can only attest an argument prefix. The longest
+            # visible prefix must agree with every shorter one.
+            prefix = ''
+            for label, name, part, status in self.fragments.get(key, ()):
+                require(status != 'calling' or decision)
+                targets.append((label, name, None))
+                if part is not None:
+                    require(isinstance(part, str) and (part.startswith(prefix) or prefix.startswith(part)))
+                    if len(part) > len(prefix):
+                        prefix = part
+            for column in zip(*targets):
+                values = [v for v in column if v is not None]
+                require(all(isinstance(v, str) and v == values[0] for v in values))
+            require(all(text is None or text.startswith(prefix) for _, _, text in targets))
 
     def check_receipt(self, snapshot, digest, rid):
         _, identifier, _, _, status, (identity, _) = snapshot
@@ -10204,6 +10257,8 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     original = checks['request']
     if original.get('background') is not True:
         raise ResponseStreamProtocolError('Expected a background request', response_id)
+    if original.get('previous_response_id') == response_id:
+        raise ResponseStreamProtocolError('Cancellation targets the previous response', response_id)
     # Validate creation options before sending the cancellation. A registered
     # version is checked with its defaults by _request_context below.
     if checks['prompt_version'] is None:
@@ -10212,6 +10267,13 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])
+    # Validate the local inputs used by the terminal reader before sending
+    # a cancellation. The receipt still needs its own independent checks.
+    _answer_format(original, response_id)
+    _review_policy(original, response_id)
+    calls = _calls_for(original, response_id=response_id, tool_history=checks['tool_history'],
+                       mcp_approval_requests=checks['mcp_approval_requests'])
+    calls.catalog.approvals.check_local(response_id)
     return options, checks
 
 
