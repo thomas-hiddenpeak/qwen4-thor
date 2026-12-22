@@ -682,15 +682,18 @@ def _check_tool_settings(resource, rid, policy):
             raise ResponseStreamProtocolError('Response tool choice differs from request', rid)
     # Item-only readers can apply a local budget stricter than the projection.
     # Stored readers instead have the complete original submission.
-    if not native and not policy['stored']:
+    local = not native and policy.get('local_budget', False)
+    if not native and not policy.get('projected_limits', policy['stored']):
         return native
     if parallel is not None and (native or _progress_has(resource, 'parallel_tool_calls')):
-        if _field(resource, 'parallel_tool_calls') is not parallel:
+        actual = _field(resource, 'parallel_tool_calls')
+        if actual is not parallel and not (local and parallel is False and actual is True):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
     if policy['check_limit'] and (native or _progress_has(resource, 'max_tool_calls')):
         actual = _field(resource, 'max_tool_calls')
-        if (not _progress_has(resource, 'max_tool_calls') or actual != limit
-                or (limit is not None and type(actual) not in (int, float))):
+        tighter = local and limit is not None and (actual is None or limit < _tool_call_limit(resource, rid))
+        if (not _progress_has(resource, 'max_tool_calls') or (actual != limit and not tighter)
+                or (limit is not None and actual is not None and type(actual) not in (int, float))):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
     return native
 
@@ -834,10 +837,28 @@ def _check_operation(resource, expected, rid, *, stored=False):
             raise ResponseStreamProtocolError('Response flag differs from original operation', rid)
 
 
+def _creation_source(request):
+    return any(request.get(k) is not None for k in
+               ('input', 'instructions', 'previous_response_id', 'conversation', 'prompt'))
+
+
+def _fresh_input(request):
+    return (request.get('input') is not None or (
+        'input' not in request and request.get('instructions') is not None)) and all(
+        request.get(k) is None for k in ('prompt', 'previous_response_id', 'conversation', 'agent', 'session'))
+
+
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False):
     """Pin immutable identifiers before iterating or looking up the resource."""
-    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, stored)}
-    expected['operation'] = _operation_settings(request, response_id, stored=stored)
+    # Fresh submissions have no implicit history. With a reference, preserve
+    # partial options unless the SDK request also supplies its model.
+    fresh = _fresh_input(request)
+    complete = stored or fresh or (request.get('model') is not None and _creation_source(request))
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete)}
+    # Input-only item projections can carry unrelated server limits.
+    projected = stored or (fresh and ('input' not in request or 'model' in request))
+    expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
+    expected['operation'] = _operation_settings(request, response_id, stored=complete)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None
@@ -848,7 +869,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         expected['text'] = text
         # Keep the existing request and checkpoint signatures byte-for-byte.
         expected['tool_policy']['text_echo'] = _text_signature(request.get('text'), response_id, echo=True)
-    if stored or 'prompt' in request or 'input' in request:
+    if complete or 'prompt' in request or 'input' in request:
         expected['prompt'] = _prompt_signature(request.get('prompt'), response_id, resolved=False)
     if pinned is not ...:
         _match_prompt(expected.get('prompt', ...), pinned, response_id)
@@ -858,7 +879,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         if not isinstance(model, str) or not model:
             raise ResponseStreamProtocolError('Invalid request model', response_id)
         expected['model'] = model
-    if stored or any(key in request for key in ('input', 'previous_response_id', 'conversation')):
+    if complete or any(key in request for key in ('input', 'previous_response_id', 'conversation')):
         previous = request.get('previous_response_id')
         conversation = request.get('conversation')
         if conversation is not None and not isinstance(conversation, str):
@@ -5324,7 +5345,10 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
-    catalog = _Catalog(request, response_id, mcp_approval_requests, tool_history)
+    # Make the empty input local to the catalog. The original request and
+    # its checkpoint signature must distinguish omission from an empty list.
+    source = dict(request, input=[]) if 'input' not in request and _fresh_input(request) else request
+    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history)
     plain = plain and not catalog.approvals.decisions
     permits, named, required = _call_selection(catalog, choice)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,
@@ -7302,8 +7326,7 @@ class _Terminal:
         # Bind full creation bodies, including instructions-only requests
         # and requests whose input comes from the stored history.
         complete = can_retrieve and request.get('stream') is True and (
-            request.get('background') is True or any(request.get(k) is not None for k in
-                ('input', 'instructions', 'previous_response_id', 'conversation', 'prompt')))
+            request.get('background') is True or _creation_source(request))
         if complete:
             # Snapshot only the binding fields before advancing a mutable SDK iterator.
             self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
@@ -7326,14 +7349,7 @@ class _Terminal:
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        # An instructions-only submission has no omitted tool history.
-        # Leave the original request and its checkpoint signature intact.
-        catalog = request
-        if (complete and 'input' not in request and request.get('instructions') is not None
-                and all(request.get(k) is None for k in
-                        ('prompt', 'previous_response_id', 'conversation', 'agent', 'session'))):
-            catalog = dict(request, input=[])
-        self.calls = _calls_for(catalog, suffix, self.response_id, mcp_approval_requests, tool_history,
+        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(request, retrieval_include, self.probabilities))
         # Even a prompt-only request with auto selection must prove every
         # dispatched item on a full GET. A terminal projection cannot do so.

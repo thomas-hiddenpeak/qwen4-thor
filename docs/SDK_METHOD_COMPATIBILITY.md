@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`7f52e9106229`](evidence/serve-python-raw-lookup-20261222/README.md) | 仅以指令创建且无历史时，按原工具目录逐个核对调用。直接读回前复核上下文、后台、存储、元数据和工具限制。不得依据返回的目录新增权限。 |
 | [`3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md) | Python 原始查回对象不能直接进入回调。用专用查回助手核对原始 GET。 |
 | [`a62a40f406e2`](evidence/serve-raw-probabilities-20261222/README.md) | 通用前台流回调可能漏查原操作和工具默认值。用原请求及同一投影调用专用查回或续读助手。 |
 | [`28d395280d1a`](evidence/serve-raw-positions-20261222/README.md) | 按原始 JSON 或 SSE 核对可见词元和候选的分数、字节。数值发生下溢或 SDK 已经转换类型时保留原件，暂停交付。此版误拒带旧引用位置的追加记录，按键核账用本次修订包或下行旧包。 |
@@ -1126,6 +1127,11 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 [独立包 `61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md)在查回、读取、续流和后台取消前拒绝默认选择。
 使用[配套的写入助手](evidence/serve-response-selector-headers-20261221/helpers.json)保护创建、输入分页、删除、压缩和输入计数。
 代理和自定义传输也须原样保留选择。已经发出的写入若选择不明，先查本地记录，不要直接重发。
+
+从[独立包 `9603a2217f10`](evidence/serve-instructions-tools-20261222/README.md)起，JSON、SSE 和工具移交共用原请求中的调用范围。
+只有 `instructions` 且无历史来源时，保留省略的 `input`。没有声明的调用不能交付。
+普通新输入也会核对前台、存储、元数据和工具默认值。引用已存上下文时传入完整请求和相应的工具历史。
+局部投影不能证明整份请求相符。若回包有冲突，保留原请求、签发包及最后确认的位置，暂停调用和回填。
 
 从[独立包 `3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md)起，向 Python、Node 通用流读取器传入查回回调及完整的流式创建体。
 有 `stream: true`，且 `input`、`instructions`、`previous_response_id`、`conversation`、`prompt` 任一非 null，或指定 `background: true` 时，首帧前绑定操作和工具约束。

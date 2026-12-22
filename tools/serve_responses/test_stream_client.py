@@ -3008,6 +3008,47 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'buffered'):
             read(Unbuffered())
 
+    def test_instructions_alone_bind_direct_calls_and_result_handoff(self):
+        for family, fields in [('function', dict(arguments='{}')), ('custom', dict(input='Q'))]:
+            tag = 'function_call' if family == 'function' else 'custom_tool_call'
+            call = dict(type=tag, call_id='call_a', name='read', id='item_a',
+                        status='completed', **fields)
+            saved = dict(self.response, instructions='Q', metadata={}, store=True, background=False,
+                         output=[call], tools=[], tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None)
+            for source in (dict(instructions='Q'), dict(extra_body=dict(instructions='Q'))):
+                original = deepcopy(source)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(saved, request=source)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_tool_outputs(saved, dict(call_a='ok'), request=source, response_id='resp_a')
+                self.assertEqual(source, original)
+            tools = [dict(type=family,name='read')]
+            echoed = dict(saved, tools=tools)
+            request = dict(instructions='Q', tools=tools)
+            self.assertEqual(response_client_calls(echoed, request=request), [call])
+            outputs = response_tool_outputs(echoed, dict(call_a='ok'), request=request, response_id='resp_a')
+            self.assertEqual(outputs, [dict(type=tag+'_output', call_id='call_a', output='ok')])
+            self.assertNotIn('input', request)
+            for request in ({}, dict(instructions=None), dict(temperature=None)):
+                self.assertEqual(response_client_calls(saved, request=request), [call])
+
+    def test_instructions_only_uses_empty_local_catalog_without_changing_cursor(self):
+        body = dict(instructions='Q', stream=True)
+        original = deepcopy(body)
+        resource = dict(self.response, instructions='Q')
+        self.assertIs(read_response_resource(resource, request=body), resource)
+        for patch in (dict(metadata={'actor':'x'}), dict(background=True), dict(store=False),
+                      dict(tool_choice='none'), dict(parallel_tool_calls=False), dict(max_tool_calls=1)):
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(resource, **patch), request=body)
+        first = dict(self.events[0], sequence_number=0)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([first], cursor=cursor, request=body)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+            read_response_terminal([], cursor=cursor, request=dict(body, input=[]))
+        self.assertEqual((cursor.sequence_number, body), (0, original))
+
     def test_foreground_stream_can_start_with_instructions_or_history(self):
         saved = dict(self.response, background=False, store=True, metadata={}, tool_choice='auto',
                      parallel_tool_calls=True, max_tool_calls=None, tools=[])
@@ -3032,6 +3073,36 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                     read(dict(base, **patch))
             self.assertEqual(body, original)
 
+    def test_fresh_input_binds_operation_defaults_before_delivery(self):
+        for body in (dict(input='Q'), dict(model='q', input=[]),
+                     dict(model='q', previous_response_id='resp_prior')):
+            saved = dict(self.response, model='q', metadata={}, store=True, background=False,
+                         previous_response_id=body.get('previous_response_id'), tool_choice='auto', tools=[])
+            self.assertIs(read_response_resource(saved, request=body), saved)
+            for patch in (dict(metadata={'actor':'x'}), dict(background=True), dict(store=False),
+                          dict(tool_choice='none'), dict(tools=[dict(type='function', name='read')])):
+                with self.subTest(body=body, patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(dict(saved, **patch), request=body)
+            self.assertIs(read_response_resource(saved, request=dict(body, background=None,
+                                                                      metadata=None, store=None)), saved)
+
+    def test_fresh_projection_keeps_stricter_local_tool_limits(self):
+        for source in (dict(model='q', input='Q'), dict(instructions='Q')):
+            partial = dict(self.response, model='q', instructions=source.get('instructions'),
+                           parallel_tool_calls=True, max_tool_calls=64)
+            body = dict(source, parallel_tool_calls=False, max_tool_calls=1)
+            self.assertIs(read_response_resource(partial, request=body), partial)
+            self.assertIs(read_response_resource(dict(partial, max_tool_calls=None), request=body)['output'],
+                          partial['output'])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_resource(dict(partial, max_tool_calls=1), request=dict(source, max_tool_calls=2))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_resource(partial, request=source)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_terminal([dict(type='response.created', response=dict(id='resp_a',
+                    max_tool_calls=64), sequence_number=0)], request=dict(body, stream=True),
+                    retrieve_stored=lambda _: self.fail('unexpected lookup'))
+
     def test_foreground_rejects_sparse_queue_and_prior_queued_cursor(self):
         snapshots = [dict(type='response.'+status, response=dict(id='resp_a'), sequence_number=i)
                      for i, status in enumerate(('created', 'queued'))]
@@ -3049,8 +3120,14 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                 read_response_terminal(snapshots, cursor=cursor, request=options)
             self.assertEqual(cursor.sequence_number, 1)
         cursor = ResponseStreamCursor()
-        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
             read_response_terminal(snapshots, cursor=cursor, request=body)
+        self.assertEqual(cursor.sequence_number, 0)
+        # Standalone 7f52e9106229 saved the same prefix at position 1.
+        token = ('q4t_rc1.1.0.queued.-.-.-.-.'
+                 'd3ce5f3d785cfe081773f4914fbdb4e539ebe2c51c2d8b0207ee58bed5abb08c.'
+                 '4ae5513bd18672717a726ddca6ad99ffeab4af1145b6689da6908dba4f14f492')
+        cursor = ResponseStreamCursor.from_checkpoint(token, key=bytes(32), scope='test', response_id='resp_a')
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
             read_response_terminal([], cursor=cursor, request=body, retrieve_stored=unexpected)
         self.assertEqual(cursor.sequence_number, 1)

@@ -2453,6 +2453,50 @@ test('foreground lookup binds original defaults without expanding partial option
     retrieveStored:async () => projected}), projected);
 });
 
+test('instructions alone bind direct calls and result handoff', () => {
+  const {response} = messageFixture();
+  for (const family of ['function','custom']) {
+    const type = family === 'function' ? 'function_call' : 'custom_tool_call';
+    const results = new Map([['call_a','ok']]);
+    const call = {type,call_id:'call_a',name:'read',id:'item_a',status:'completed',
+      ...(family === 'function' ? {arguments:'{}'} : {input:'Q'})};
+    const saved = {...response,instructions:'Q',metadata:{},store:true,background:false,output:[call],
+      tools:[],tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
+    for (const request of [{instructions:'Q'}, {instructions:'Q',input:undefined}]) {
+      const original = structuredClone(request);
+      assert.throws(() => responseClientCalls(saved,{request}), ResponseStreamProtocolError);
+      assert.throws(() => responseToolOutputs(saved,results,{request,responseId:'resp_a'}),
+        ResponseStreamProtocolError);
+      assert.deepEqual(request,original);
+    }
+    const tools = [{type:family,name:'read'}], echoed = {...saved,tools};
+    const request = {instructions:'Q',tools};
+    assert.deepEqual(responseClientCalls(echoed,{request}),[call]);
+    assert.deepEqual(responseToolOutputs(echoed,results,{request,responseId:'resp_a'}),
+      [{type:type+'_output',call_id:'call_a',output:'ok'}]);
+    assert.ok(!Object.hasOwn(request,'input'));
+    for (const partial of [{},{instructions:null},{temperature:null}]) {
+      assert.deepEqual(responseClientCalls(saved,{request:partial}),[call]);
+    }
+  }
+});
+
+test('instructions only use an empty local catalog without changing the cursor', async () => {
+  const {response,events} = messageFixture();
+  const request = {instructions:'Q',stream:true}, original = structuredClone(request);
+  const resource = {...response,instructions:'Q'};
+  assert.equal(readResponseResource(resource,{request}),resource);
+  for (const patch of [{metadata:{actor:'x'}},{background:true},{store:false},{tool_choice:'none'},
+    {parallel_tool_calls:false},{max_tool_calls:1}]) {
+    assert.throws(() => readResponseResource({...resource,...patch},{request}), ResponseStreamProtocolError);
+  }
+  const cursor = new ResponseStreamCursor(), first = {...events[0],sequence_number:0};
+  await assert.rejects(readResponseTerminal([first],{cursor,request}), /before a terminal/);
+  await assert.rejects(readResponseTerminal([],{cursor,request:{...request,input:[]}}), /changed on resume/);
+  assert.equal(cursor.sequence_number,0);
+  assert.deepEqual(request,original);
+});
+
 test('foreground stream can start with instructions or history', async () => {
   const {response, events} = messageFixture();
   const saved = {...response, background:false, store:true, metadata:{}, tool_choice:'auto',
@@ -2474,6 +2518,37 @@ test('foreground stream can start with instructions or history', async () => {
   }
 });
 
+test('fresh input binds operation defaults before delivery', () => {
+  const {response} = messageFixture();
+  for (const request of [{input:'Q'}, {model:'q',input:[]}, {model:'q',previous_response_id:'resp_prior'}]) {
+    const saved = {...response, model:'q', metadata:{}, store:true, background:false,
+      previous_response_id:request.previous_response_id ?? null, tool_choice:'auto', tools:[]};
+    assert.equal(readResponseResource(saved, {request}), saved);
+    for (const patch of [{metadata:{actor:'x'}}, {background:true}, {store:false},
+                        {tool_choice:'none'}, {tools:[{type:'function',name:'read'}]}]) {
+      assert.throws(() => readResponseResource({...saved, ...patch}, {request}), ResponseStreamProtocolError);
+    }
+    assert.equal(readResponseResource(saved, {request:{...request, background:null, metadata:null, store:null}}), saved);
+  }
+});
+
+test('fresh projection keeps stricter local tool limits', async () => {
+  const {response} = messageFixture();
+  for (const source of [{model:'q',input:'Q'}, {instructions:'Q'}]) {
+    const partial = {...response, model:'q', instructions:source.instructions, parallel_tool_calls:true, max_tool_calls:64};
+    const request = {...source, parallel_tool_calls:false, max_tool_calls:1};
+    assert.equal(readResponseResource(partial,{request}), partial);
+    assert.equal(readResponseResource({...partial,max_tool_calls:null},{request}).output, partial.output);
+    assert.throws(() => readResponseResource({...partial,max_tool_calls:1},
+      {request:{...source,max_tool_calls:2}}), /tool limits/);
+    assert.throws(() => readResponseResource(partial,{request:source}), /tool limits/);
+    await assert.rejects(readResponseTerminal([{type:'response.created',
+      response:{id:'resp_a',max_tool_calls:64},sequence_number:0}], {
+      request:{...request,stream:true}, retrieveStored:() => assert.fail('unexpected lookup'),
+    }), /tool limits/);
+  }
+});
+
 test('foreground rejects sparse queue and prior queued cursor', async () => {
   const snapshots = ['created','queued'].map((phase,i) => ({
     type:'response.' + phase, response:{id:'resp_a'}, sequence_number:i,
@@ -2490,8 +2565,14 @@ test('foreground rejects sparse queue and prior queued cursor', async () => {
     await assert.rejects(readResponseTerminal(snapshots, {cursor,request}), /before a terminal/);
     assert.equal(cursor.sequence_number,1);
   }
-  const cursor = new ResponseStreamCursor();
-  await assert.rejects(readResponseTerminal(snapshots, {cursor,request:body}), /before a terminal/);
+  const local = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(snapshots, {cursor:local,request:body}), /Queued/);
+  assert.equal(local.sequence_number,0);
+  // Standalone 7f52e9106229 saved the same prefix at position 1.
+  const token = 'q4t_rc1.1.0.queued.-.-.-.-.' +
+    'd3ce5f3d785cfe081773f4914fbdb4e539ebe2c51c2d8b0207ee58bed5abb08c.' +
+    '4ae5513bd18672717a726ddca6ad99ffeab4af1145b6689da6908dba4f14f492';
+  const cursor = ResponseStreamCursor.fromCheckpoint(token, {key:Buffer.alloc(32), scope:'test', responseId:'resp_a'});
   await assert.rejects(readResponseTerminal([], {cursor,request:body,retrieveStored:unexpected}), /Queued/);
   assert.equal(cursor.sequence_number,1);
   const sdk = {responses:{retrieve:unexpected}};
@@ -4166,6 +4247,12 @@ test('trusted prefix limits calls before claim or stream commit', async () => {
       tools: [request.tools[0], { type: 'custom', name: 'raw' }] });
     assert.deepEqual(responseClientCalls(response, options), [call]);
     assert.deepEqual(responseClientCalls(custom, options), [raw]);
+    delete body.input;
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    body.input = undefined;
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    body.input = null;
+    assert.throws(() => responseClientCalls(response, options), /local tool history/);
   }
 });
 

@@ -43,7 +43,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Python 原始查回对象](evidence/serve-python-raw-lookup-20261222/README.md)用独立包 `7f52e9106229` 在解析前核对原件。下一步补齐纯指令请求在专用查回和工具交付时的目录核对。
+* [工具交付与原请求](evidence/serve-instructions-tools-20261222/README.md)用独立包 `9603a2217f10`。下一步核对项目资料查询的结构化回答、工具回执与断点恢复。
+* [Python 原始查回对象](evidence/serve-python-raw-lookup-20261222/README.md)从独立包 `7f52e9106229` 起支持在解析前核对原件。
 * [前台流查回](evidence/serve-foreground-recovery-20261222/README.md)用独立包 `3132ed5e1a18` 和完整流式创建体。
 * [词元概率与原始字节](evidence/serve-raw-probabilities-20261222/README.md)用独立包 `a62a40f406e2` 的专用查回和续读助手。旧追加记录按键核对原件可查，跳过误拒旧引用的 `28d395280d1a`。
 * [引用与事件位置](evidence/serve-raw-positions-20261222/README.md)从独立包 `28d395280d1a` 开始按原始位置续读，兼容旧版 Python 的引用字典。
