@@ -58,10 +58,13 @@ def cases(*, extended=True):
             if family=='sealed':
                 rules.extend(['live-parent','live-reference','missing-review','changed-review','changed-call'])
             if family=='denied':
-                rules.extend(['legacy','legacy-unsealed','legacy-duplicate'])
+                rules.extend(['legacy','legacy-unsealed','legacy-duplicate','legacy-definition','denied-calling'])
+            if family=='sealed':
+                rules.extend(['calling','prefix','changed-name','changed-fragment','one-error','one-output',
+                              'http-old','http-original','http-page','legacy-page-duplicate'])
             for rule in rules:
                 if (not extended and (mode=='ok' or rule not in ('parent','follow','reference'))
-                        or mode=='ok' and rule not in ('parent','follow','reference','page','live-parent','live-reference','legacy')):
+                        or mode=='ok' and rule not in ('parent','follow','reference','page','live-parent','live-reference','legacy','one-error','one-output','http-old','http-original','calling','prefix')):
                     continue
                 s = deepcopy(prior[mode+'/title/inherit'])
                 items = deepcopy(record)
@@ -104,14 +107,49 @@ def cases(*, extended=True):
                         template['input'] = [dict(role='user',content=template['input'])]
                     start = index = 1
                     s['before']['items'][index:index] = deepcopy(saved)
-                if rule.startswith('legacy'):
+                if rule in ('calling','prefix','changed-name','changed-fragment','denied-calling'):
+                    fragment = dict(items[2],status='calling')
+                    fragment.pop('output',None)
+                    fragment.pop('error',None)
+                    if rule in ('prefix','changed-fragment'):
+                        fragment.update(status='incomplete',arguments=fragment['arguments'][:3])
+                    if rule=='changed-fragment':
+                        fragment['arguments']='[]'
+                    if rule=='changed-name':
+                        fragment['name']='other'
+                    items[2]=fragment
+                    saved=public(items)
+                if rule in ('one-error','one-output'):
+                    content=[dict(type='text',text='source unavailable')]
+                    error=dict(type='mcp_tool_execution_error',content=content)
+                    item=dict(items[2],status='failed',error=error,
+                              output=json.dumps(dict(isError=True,content=content),separators=(',',':')))
+                    del item['error' if rule=='one-output' else 'output']
+                    items[2]=item
+                    saved=public(items)
+                if rule in ('legacy-unsealed','legacy-definition','legacy-duplicate'):
+                    # Serialized error strings do not pass new template registration.
                     items[2]['error']=json.dumps(items[2]['error'],separators=(',',':'))
                     if rule=='legacy-duplicate':
                         items[2]['error']='{"type":"http_error",'+items[2]['error'][1:]
+                if rule=='legacy':
+                    saved[2]['error']=json.dumps(items[2]['error'],separators=(',',':'))
+                if rule in ('http-old','http-original','http-page','legacy-page-duplicate'):
+                    error=dict(type='http_error',code=503,message='offline')
+                    items[2]=dict(items[2],status='failed',error=error,output=None)
+                    saved=public(items)
+                    encoded=json.dumps(error,separators=(',',':'))
+                    if rule=='http-original':
+                        s['promptItems']=[dict(saved[2],error=encoded)]
+                        items[2]=dict(type='item_reference',id=saved[2]['id'])
+                    else:
+                        saved[2]['error']=encoded.replace('503','502') if rule=='http-page' else encoded
+                        if rule=='legacy-page-duplicate':
+                            saved[2]['error']='{"code":503,'+encoded[1:]
                 if rule in ('active','hidden-active','legacy-unsealed'):
                     items.pop()
                     saved.pop()
-                if rule in ('reference','hidden-active'):
+                if rule in ('reference','hidden-active','changed-fragment'):
                     s['promptItems'] = deepcopy(saved)
                     items = [dict(type='item_reference',id=t['id']) for t in saved]
                 if rule=='bad-id':
@@ -138,7 +176,7 @@ def cases(*, extended=True):
                 template['input'][start:start] = items
                 data[index:index] = saved
                 step = s['limit']
-                s['failure_at'] = 2+(index+int(family in ('sealed','denied')))//step
+                s['failure_at'] = 2+(index+(2 if rule in ('http-page','legacy-page-duplicate') else int(family in ('sealed','denied'))))//step
                 s['pages'] = []
                 for i in range(0,len(data),step):
                     block = data[i:i+step]
@@ -146,6 +184,6 @@ def cases(*, extended=True):
                                            last_id=block[-1]['id'],has_more=i+step<len(data)))
                 s['budget'] = len(s['pages'])
                 s['calls'] = 1+s['budget']
-                s['outcome'] = 'ok' if rule in ('parent','follow','reference','legacy','live-parent','live-reference') else 'invalid'
+                s['outcome'] = 'ok' if rule in ('parent','follow','reference','legacy','live-parent','live-reference','one-error','one-output','http-old','http-original','calling','prefix') else 'invalid'
                 scenarios[mode+'/'+family+'/'+rule] = s
     return scenarios

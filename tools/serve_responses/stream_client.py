@@ -3002,7 +3002,16 @@ def _mcp_directory(item, rid):
     return error, tuple((name, *entry) for name, entry in entries.items())
 
 
-def _mcp_receipt(item, rid, decision=None, *, history=False):
+def _mcp_page_item(item, rid):
+    """Older SDK views serialize an MCP error. Never write it into a new template."""
+    if isinstance(item, dict) and item.get('type') == 'mcp_call' and isinstance(item.get('error'), str):
+        if item.get('status') not in ('failed', None) or not _short_text(item['error'], 4 << 20):
+            raise ResponseStreamProtocolError('Invalid MCP receipt', rid)
+        return dict(item, error=_receipt_json(item['error'], rid, 'MCP receipt', dict, wire=True))
+    return item
+
+
+def _mcp_receipt(item, rid, decision=None, *, history=False, projected=False):
     """Bind output and error to the call without retaining a second copy of the result."""
     status, output, error = (_field(item, key) for key in ('status', 'output', 'error'))
 
@@ -3045,6 +3054,29 @@ def _mcp_receipt(item, rid, decision=None, *, history=False):
         if error is not None or output is not None or (status == 'calling' and decision is False):
             invalid()
         return None
+    if projected:
+        # Check visible fields only. Never synthesize the omitted field in
+        # the record retained by _settled or in the application request.
+        if status is None:
+            if error is None:
+                return
+            status = 'failed'
+        if status == 'completed' and 'output' not in item and error is None:
+            return
+        if status == 'failed' and 'error' not in item:
+            if output is None:
+                return
+            native = parsed(output)
+            if (native.get('isError') is not True or not isinstance(native.get('content'), list)
+                    or len(native['content']) > 256 or any(k in native and not isinstance(native[k], dict)
+                                                        for k in ('structuredContent', '_meta'))):
+                invalid()
+            return
+        if (status == 'failed' and 'output' not in item and _field(error, 'type') == 'mcp_tool_execution_error'
+                and isinstance(_field(error, 'content'), list)):
+            if len(error['content']) > 256:
+                invalid()
+            return
     denied = False
     if status == 'completed':
         # The public result may be plain text.
@@ -4855,9 +4887,9 @@ def _receipt_field(item, key, default=...):
 class _McpApprovals:
     """Freeze current decisions and any locally available proposals before iteration."""
 
-    def __init__(self, inputs, proposals, rid, registered=0):
+    def __init__(self, inputs, proposals, rid, registered=None):
         self.decisions = {}
-        self.bound = bool(registered)
+        self.bound = registered is not None
         self.expected = {}
         self.history = {}
         self.item_targets = {}
@@ -4879,7 +4911,7 @@ class _McpApprovals:
                 break
             if kind != 'mcp_approval_response':
                 continue
-            if index < registered and proposals is None:
+            if registered is not None and index < registered and proposals is None:
                 raise ResponseStreamProtocolError('Missing independent MCP approval request', rid)
             key = _field(item, 'approval_request_id')
             decision = _field(item, 'approve')
@@ -4915,9 +4947,10 @@ class _McpApprovals:
         reason = _receipt_field(item, 'reason') if decision else ...
         if _field(item, 'type') == 'mcp_call' and isinstance(target := _field(item, 'approval_request_id'), str):
             self.receipt_targets.add(target)
-            if _field(item, 'status') in ('completed', 'failed'):
+            if (_field(item, 'status') in ('completed', 'failed') or
+                    _field(item, 'status') is None and any(_field(item, k) is not None for k in ('output', 'error'))):
                 self._settled(item, target, identifier, rid)
-            elif target in self.decisions:
+            else:
                 self.fragments.setdefault(target, []).append(tuple(
                     _field(item, k) for k in ('server_label', 'name', 'arguments', 'status')))
         if isinstance(identifier, str) and not _item_reference(item):
@@ -4979,10 +5012,11 @@ class _McpApprovals:
             # visible prefix must agree with every shorter one.
             prefix = ''
             for label, name, part, status in self.fragments.get(key, ()):
-                require(status != 'calling' or decision)
+                require(status != 'calling' or (decision is not False and
+                                                 (key not in self.settled or self.settled[key][6] is not False)))
                 # CallingMcp runs only after the last argument byte.
-                targets.append((label, name, part if status == 'calling' else None))
-                if part is not None and status != 'calling':
+                targets.append((label, name, part if status in ('calling', None) else None))
+                if part is not None and status not in ('calling', None):
                     require(isinstance(part, str) and (part.startswith(prefix) or prefix.startswith(part)))
                     if len(part) > len(prefix):
                         prefix = part
@@ -4999,7 +5033,7 @@ class _McpApprovals:
         if key in self.settled:
             prior = self.settled[key]
             if (prior is None or prior[0] not in (None, identifier)
-                    or (digest is not None and (prior[4] != status or any(
+                    or (digest is not None and (prior[4] not in (None, status) or any(
                         known is not None and known != actual for known, actual in zip(prior[5], digest))))):
                 raise ResponseStreamProtocolError('MCP execution differs from prior receipt', rid)
 
@@ -5606,7 +5640,7 @@ class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
     def __init__(self, request, response_id, mcp_approval_requests, tool_history, registered_outputs,
-                 registered=0):
+                 registered=None):
         inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners, self.result_sources, self.local_targets = _historical_owners(inputs)
         tools = request.get('tools')
@@ -5668,7 +5702,7 @@ class _Catalog:
         self.prior_directories = {}
         self.mcp_requires_program = False
         own = request.get('input')
-        if (registered or mcp_approval_requests is not None) and isinstance(own, (list, tuple)):
+        if (registered is not None or mcp_approval_requests is not None) and isinstance(own, (list, tuple)):
             # Use the exact suffix for this request. References must retain
             # their slots, and no inherited decision can become current.
             start = len(inputs) - len(own)
@@ -6327,9 +6361,7 @@ def _registered_mcp(rows, prior, request, rid, *, followup):
     body = request.get('input')
     sealed = isinstance(body, (list, tuple)) and any(
         _field(t, 'type') == 'compaction' and _compaction_id(t) for t in body)
-    result = list(rows)
-    for i in reversed(range(len(rows))):
-        row = rows[i]
+    for row in reversed(rows):
         kind = _field(row, 'type')
         if kind == 'compaction':
             sealed = True
@@ -6363,21 +6395,15 @@ def _registered_mcp(rows, prior, request, rid, *, followup):
                     if key is not None and not _short_text(key, 1024):
                         raise invalid
                     if isinstance(row.get('error'), str):
-                        if not sealed or status != 'failed':
-                            raise invalid
-                        error = _receipt_json(row['error'], rid, 'MCP receipt', dict, wire=True)
-                        result[i] = view = dict(row, error=error)
-                    if status in ('in_progress', 'incomplete', 'calling') or (
-                            status in ('completed', 'failed') and
-                            (view.get('output') is not None or view.get('error') is not None)):
-                        _mcp_receipt(view, rid)
+                        raise invalid  # New definitions must contain an object.
+                    _mcp_receipt(view, rid, projected=True)
         if not _application_id(view.get('id')) or not _response_reference(view):
             raise invalid
         if key is not None:
             targets.add(key)
         records.observe(view, rid)
     records.check_local(rid, targets)
-    return result
+    return rows
 
 
 def _registered_history(row, rid):
@@ -6433,7 +6459,7 @@ def _registered_rows(rows, request, history, rid, exact):
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
                 or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS)):
             raise invalid
-        view = dict(item)
+        view = dict(_mcp_page_item(item, rid))
         if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
             raise invalid
         if kind == 'additional_tools' and item.get('role') != 'developer':
@@ -6464,6 +6490,11 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         prior = []
     if not isinstance(prior, (tuple, list)):
         raise invalid
+    prefix = _field(_field(history, 'sealed_prefix'), 'items')
+    if prefix is not None:
+        if not isinstance(prefix, (list, tuple)) or len(prefix) + len(prior) + len(rows) > 4096:
+            raise invalid
+        prior = [*prefix, *prior]
     rows = _registered_mcp(rows, prior, request, rid, followup=materialize)
     seen = {_field(t, 'call_id') for t in prior if isinstance(_field(t, 'call_id'), str)}
     ids = {_field(t, 'id') for t in prior if isinstance(_field(t, 'id'), str)}
@@ -6719,8 +6750,12 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     # its checkpoint signature must distinguish omission from an empty list.
     source = dict(request, input=[]) if 'input' not in request and _fresh_input(request) else request
     registered = settings.get('input')
-    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, outputs,
-                       len(registered) if isinstance(registered, list) else 0)
+    # A verified empty template still binds this turn. A partial legacy
+    # scoring record alone cannot establish the absence of decisions.
+    count = len(registered) if isinstance(registered, list) and registered else None
+    if count is None and isinstance(_field(_field(prompt_version, 'definition'), 'variables'), Mapping):
+        count = 0
+    catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, outputs, count)
     plain = plain and not catalog.approvals.decisions
     permits, named, required = _call_selection(catalog, choice)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,

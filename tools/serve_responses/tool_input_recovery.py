@@ -497,7 +497,7 @@ class _Followup:
             # An inherited page is already in the input-list view. Never fill
             # a missing ID or restore a dropped field from the later page.
             expected = original if inherited and index < len(inherited['items']) else _input_row(original, saved)
-            if not _same(saved, expected):
+            if not _same(responses._mcp_page_item(saved, self.rid), responses._mcp_page_item(expected, self.rid)):
                 raise self.error
 
         # GET validation needs concrete program children and only those
@@ -610,12 +610,12 @@ class _Followup:
                 raise self.error
             index = len(self.ids)
             if index < len(prefix):
-                if not _same(row, prefix[index]):
+                if not _same(responses._mcp_page_item(row, self.rid), responses._mcp_page_item(prefix[index], self.rid)):
                     raise self.error
             elif index < len(prefix) + len(self.template):
                 expected = self.template[index - len(prefix)]
                 if (expected.get('id') not in (None, row['id']) or
-                        not _same(row, _input_row(expected, row))):
+                        not _same(responses._mcp_page_item(row, self.rid), _input_row(expected, row))):
                     raise self.error
             elif index - len(prefix) - len(self.template) in self.approvals:
                 expected = self.approvals[index - len(prefix) - len(self.template)]

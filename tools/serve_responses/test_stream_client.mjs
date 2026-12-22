@@ -9302,6 +9302,51 @@ test('registered MCP requires current approval across history', () => {
   }
 });
 
+test('registered MCP checks fragments and partial errors', () => {
+  const {proposal, decision, request, response} = approvalFixture();
+  const prompt = {id:'pmpt_project',version:'1'};
+  const deny = {...decision,id:'decision',request_id:'a',approve:false};
+  const seal = {type:'compaction',id:'c',encrypted_content:'q4tc1:c:q4t1:opaque'};
+  const call = {...proposal,type:'mcp_call',id:'m',status:'calling',approval_request_id:'a'};
+  const read = (settings,toolHistory,output=[]) => readResponseResource(
+    {...response,output,prompt,previous_response_id:'prev'},
+    {request:{...request,prompt,input:'read',previous_response_id:'prev'},toolHistory,
+     promptVersion:{...prompt,object:'prompt.version',definition:{variables:{},request:settings}}});
+  const old = {inherited:{previous_response_id:'prev',items:[proposal,{...deny,approve:true}]}};
+  for (const settings of [{},{input:[]},{input:'text'},{input:[{role:'user',content:'text'}]}])
+    assert.throws(() => read(settings,old,[{...call,status:'completed',output:'title'}]),ResponseStreamProtocolError);
+  const saved = {sealed_prefix:{items:[proposal], encrypted_content:seal.encrypted_content}};
+  read({input:[seal,call]},saved);
+  assert.throws(() => read({input:[seal,{...call,name:'other'}]},saved),ResponseStreamProtocolError);
+  for (const item of [call,{...call,status:'incomplete',arguments:'{"line"'}]) {
+    read({input:[proposal,item]});
+    for (const changed of [{...item,name:'other'},{...item,server_label:'other'},{...item,arguments:'{}'}]) {
+      const rows = [proposal,changed];
+      assert.throws(() => read({input:rows}),ResponseStreamProtocolError);
+      assert.throws(() => read({input:rows.map(t => ({type:'item_reference',id:t.id}))},
+        {referenced_items:rows}),ResponseStreamProtocolError);
+    }
+  }
+  const noStatus = {...call,output:'title'};
+  delete noStatus.status;
+  for (const item of [call,noStatus])
+    assert.throws(() => read({input:[proposal,deny,item,seal]}),ResponseStreamProtocolError);
+  const error = {type:'mcp_tool_execution_error',content:[{type:'text',text:'offline'}]};
+  const failed = {...call,status:'failed',error,output:JSON.stringify({isError:true,content:error.content})};
+  for (const key of ['error','output']) {
+    const row = {...failed};
+    delete row[key];
+    read({input:[proposal,row]});
+    assert.throws(() => read({input:[proposal,{...row,[key]:null}]}),ResponseStreamProtocolError);
+  }
+  const http = {...call,status:'failed',error:'{"type":"http_error","code":503,"message":"offline"}'};
+  assert.throws(() => read({input:[proposal,http,seal]}),ResponseStreamProtocolError);
+  read({input:[proposal,{type:'item_reference',id:'m'}]},{referenced_items:[http]});
+  const lossy = {...http,error:'{"type":"mcp_tool_execution_error","content":{"code":"offline","n":9007199254740993}}'};
+  assert.throws(() => read({input:[proposal,{type:'item_reference',id:'m'}]},
+    {referenced_items:[lossy]}),ResponseStreamProtocolError);
+});
+
 test('registered MCP binds cursor and call IDs before IO', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

@@ -2475,6 +2475,59 @@ class PromptBindingTests(unittest.TestCase):
                     with self.assertRaises(ResponseStreamProtocolError):
                         read_response_resource(dict(response, **change), **options)
 
+    def test_registered_mcp_checks_fragments_and_partial_errors(self):
+        prompt = dict(id='pmpt_project', version='1')
+        proposal = dict(type='mcp_approval_request', id='a', name='read', server_label='project', arguments='{"line":1}')
+        deny = dict(type='mcp_approval_response', id='decision', request_id='a', approval_request_id='a', approve=False)
+        seal = dict(type='compaction', id='c', encrypted_content='q4tc1:c:q4t1:opaque')
+        request = dict(input='read', prompt=prompt, previous_response_id='prev',
+                       tools=[dict(type='mcp', server_label='project')], tool_choice='none')
+        response = dict(object='response', id='r', status='completed', prompt=prompt,
+                        previous_response_id='prev', output=[])
+        call = dict(proposal, type='mcp_call', id='m', status='calling', approval_request_id='a')
+
+        def read(settings, history=None, output=None):
+            version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=settings))
+            reply = dict(response, output=output or [])
+            return read_response_resource(reply, request=request, prompt_version=version, tool_history=history)
+
+        old = dict(inherited=dict(previous_response_id='prev', items=[proposal, dict(deny, approve=True)]))
+        for settings in ({}, dict(input=[]), dict(input='text'), dict(input=[dict(role='user', content='text')])):
+            with self.subTest(settings=settings), self.assertRaises(ResponseStreamProtocolError):
+                read(settings, old, [dict(call, status='completed', output='title')])
+        saved = dict(sealed_prefix=dict(items=[proposal], encrypted_content=seal['encrypted_content']))
+        read(dict(input=[seal, call]), saved)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(input=[seal, dict(call, name='other')]), saved)
+        partial = dict(call, status='incomplete', arguments='{"line"')
+        for item in (call, partial):
+            read(dict(input=[proposal, item]))
+            for changed in (dict(item, name='other'), dict(item, server_label='other'), dict(item, arguments='{}')):
+                rows = [proposal, changed]
+                with self.subTest(changed=changed), self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(input=rows))
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(input=[dict(type='item_reference', id=t['id']) for t in rows]), dict(referenced_items=rows))
+        no_status = dict(call, output='title')
+        del no_status['status']
+        for item in (call, no_status):
+            with self.subTest(item=item), self.assertRaises(ResponseStreamProtocolError):
+                read(dict(input=[proposal, deny, item, seal]))
+        error = dict(type='mcp_tool_execution_error', content=[dict(type='text', text='offline')])
+        failed = dict(call, status='failed', error=error,
+                      output='{"isError":true,"content":[{"type":"text","text":"offline"}]}')
+        for key in ('error', 'output'):
+            row = failed.copy()
+            del row[key]
+            with self.subTest(omitted=key):
+                read(dict(input=[proposal, row]))
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(dict(input=[proposal, dict(row, **{key: None})]))
+        http = dict(call, status='failed', error='{"type":"http_error","code":503,"message":"offline"}')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(input=[proposal, http, seal]))
+        read(dict(input=[proposal, dict(type='item_reference', id='m')]), dict(referenced_items=[http]))
+
     def test_registered_mcp_binds_cursor_and_call_ids_before_io(self):
         from unittest.mock import Mock
         frames = self.frames()

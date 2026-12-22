@@ -2371,8 +2371,18 @@ function mcpDirectory(item, id) {
   return [error, entries];
 }
 
-function mcpReceipt(item, id, decision, history = false) {
-  const { status, output = null } = item;
+// Internal SDK view conversion shared with the follow-up input-list reader.
+// A serialized error is readback data, never a new template declaration.
+export function mcpPageItem(item, id) {
+  if (item?.type !== 'mcp_call' || typeof item.error !== 'string') return item;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid MCP receipt', id); };
+  if ((item.status != null && item.status !== 'failed') || !shortText(item.error, 4 << 20)) invalid();
+  inspectWireNumbers(jsonObject(item.error, id, 'MCP receipt'), invalid);
+  return {...item, error:JSON.parse(item.error)};
+}
+
+function mcpReceipt(item, id, decision, history = false, projected = false) {
+  let { status, output = null } = item;
   let error = item.error ?? null;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid MCP receipt', id); };
   function parsed(text, result = false) {
@@ -2412,6 +2422,26 @@ function mcpReceipt(item, id, decision, history = false) {
   if (['in_progress', 'incomplete', 'calling'].includes(status)) {
     if (error != null || output != null || (status === 'calling' && decision === false)) invalid();
     return null;
+  }
+  if (projected) {
+    // Omission leaves one field unknown. Explicit null remains a constraint.
+    if (status == null) {
+      if (error == null) return;
+      status = 'failed';
+    }
+    if (status === 'completed' && !Object.hasOwn(item,'output') && error == null) return;
+    if (status === 'failed' && !Object.hasOwn(item,'error')) {
+      if (output == null) return;
+      const native = parsed(output,true);
+      if (native.isError !== true || !Array.isArray(native.content) || native.content.length > 256 ||
+          ['structuredContent','_meta'].some(k => Object.hasOwn(native,k) && !object(native[k]))) invalid();
+      return;
+    }
+    if (status === 'failed' && !Object.hasOwn(item,'output') &&
+        error?.type === 'mcp_tool_execution_error' && Array.isArray(error.content)) {
+      if (error.content.length > 256) invalid();
+      return;
+    }
   }
   let denied = false;
   if (status === 'completed') {
@@ -3909,9 +3939,9 @@ class McpPolicy {
 
 // Freeze current decisions and any locally available proposals before iteration.
 class McpApprovals {
-  constructor(input, proposals, id, registered = 0) {
+  constructor(input, proposals, id, registered = null) {
     this.decisions = new Map();
-    this.bound = !!registered;
+    this.bound = registered != null;
     this.expected = new Map();
     this.history = new Map();
     this.itemTargets = new Map();
@@ -3969,8 +3999,9 @@ class McpApprovals {
     const key = decision ? item.approval_request_id : null;
     if (item?.type === 'mcp_call' && typeof item.approval_request_id === 'string') {
       this.receiptTargets.add(item.approval_request_id);
-      if (['completed', 'failed'].includes(item.status)) this.rememberReceipt(item, id);
-      else if (this.decisions.has(item.approval_request_id)) {
+      if (['completed', 'failed'].includes(item.status) ||
+          (item.status == null && (item.output != null || item.error != null))) this.rememberReceipt(item, id);
+      else {
         const parts = this.fragments.get(item.approval_request_id) ?? [];
         parts.push([item.server_label, item.name, item.arguments, item.status]);
         this.fragments.set(item.approval_request_id, parts);
@@ -4077,10 +4108,10 @@ class McpApprovals {
       // and require it to agree with every shorter one.
       let prefix = '';
       for (const [label, name, part, status] of this.fragments.get(key) ?? []) {
-        require(status !== 'calling' || decision);
+        require(status !== 'calling' || (decision !== false && this.settled.get(key)?.approved !== false));
         // CallingMcp runs only after the last argument byte.
-        targets.push([label, name, status === 'calling' ? part : null]);
-        if (part != null && status !== 'calling') {
+        targets.push([label, name, status == null || status === 'calling' ? part : null]);
+        if (part != null && status != null && status !== 'calling') {
           require(typeof part === 'string' && (part.startsWith(prefix) || prefix.startsWith(part)));
           if (part.length > prefix.length) prefix = part;
         }
@@ -4100,7 +4131,7 @@ class McpApprovals {
     if (this.settled.has(key)) {
       const prior = this.settled.get(key);
       if (!prior || (prior.identifier != null && prior.identifier !== identifier) ||
-          (digest != null && (prior.status !== status ||
+          (digest != null && ((prior.status != null && prior.status !== status) ||
             prior.digest.some((known, i) => known !== null && known !== digest[i])))) {
         throw new ResponseStreamProtocolError('MCP execution differs from prior receipt', id);
       }
@@ -4628,7 +4659,7 @@ class SearchHistory {
 }
 
 class Catalog {
-  constructor(request, id, mcpApprovalRequests, toolHistory, registeredOutputs, registered = 0) {
+  constructor(request, id, mcpApprovalRequests, toolHistory, registeredOutputs, registered = null) {
     const input = toolInputs(request, toolHistory, id);
     this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
@@ -4681,7 +4712,7 @@ class Catalog {
     this.priorDirectories = new Map();
     this.mcpRequiresProgram = false;
     let own = request.input;
-    if ((registered || mcpApprovalRequests != null) && Array.isArray(own)) {
+    if ((registered != null || mcpApprovalRequests != null) && Array.isArray(own)) {
       // Resolve only the current submission, excluding inherited decisions.
       const start = input.length - own.length;
       own = input.slice(start);
@@ -5296,7 +5327,6 @@ function registeredMcp(rows, prior, request, id, followup) {
   for (const item of prior) if (registeredMcpTypes.includes(item?.type)) records.observe(item,id);
   // The service authenticates the seal. Check its public identity here.
   let sealed = Array.isArray(request.input) && request.input.some(t => t?.type === 'compaction' && compactionId(t));
-  const result = rows.slice();
   for (let i = rows.length - 1; i >= 0; --i) {
     const row = rows[i], kind = row?.type;
     if (kind === 'compaction') sealed = true;
@@ -5319,13 +5349,8 @@ function registeredMcp(rows, prior, request, id, followup) {
           key = row.id;
         } else {
           if (key != null && !shortText(key,1024)) invalid();
-          if (typeof row.error === 'string') {
-            if (!sealed || status !== 'failed') invalid();
-            result[i] = view = {...row,error:receiptJson(row.error,id,'MCP receipt',object,false)};
-          }
-          if (['in_progress','incomplete','calling'].includes(status) ||
-              (['completed','failed'].includes(status) && (view.output != null || view.error != null)))
-            mcpReceipt(view,id);
+          if (typeof row.error === 'string') invalid();
+          mcpReceipt(view,id,undefined,false,true);
         }
       }
     }
@@ -5334,7 +5359,7 @@ function registeredMcp(rows, prior, request, id, followup) {
     records.observe(view,id);
   }
   records.checkLocal(id,targets);
-  return result;
+  return rows;
 }
 
 function registeredHistoryItem(row, id) {
@@ -5383,7 +5408,7 @@ function registeredRows(rows, request, history, id, exact) {
     if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
-    const view = {...item};
+    const view = {...mcpPageItem(item,id)};
     // Input-list copies have status, the conversation shape does not.
     if (kind.startsWith('custom_')) delete view.status;
     const visible = {...view};
@@ -5401,8 +5426,10 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   checkPromptSearches(rows,id);
   if (!rows.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
-  const prior = history?.inherited?.items ?? [];
-  if (!Array.isArray(prior)) invalid();
+  const inherited = history?.inherited?.items ?? [], prefix = history?.sealed_prefix?.items ?? [];
+  if (!Array.isArray(inherited) || !Array.isArray(prefix) || prefix.length + inherited.length + rows.length > 4096)
+    invalid();
+  const prior = [...prefix,...inherited];
   rows = registeredMcp(rows,prior,request,id,materialize);
   const seen = new Set(prior.map(row => row?.call_id));
   const ids = new Set(prior.map(row => row?.id));
@@ -5629,8 +5656,10 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   // submission or its checkpoint signature.
   const source = request?.input === undefined && freshInput(request) ? {...request, input:[]} : request;
   const registered = promptVersion?.definition.request.input;
-  const catalog = new Catalog(source ?? {},id,mcpApprovalRequests,toolHistory,outputs,
-    Array.isArray(registered) ? registered.length : 0);
+  // Empty registered versions also bind this turn. Score-only records do not.
+  const count = Array.isArray(registered) && registered.length ? registered.length :
+    object(promptVersion?.definition.variables) ? 0 : null;
+  const catalog = new Catalog(source ?? {},id,mcpApprovalRequests,toolHistory,outputs,count);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   const { permits, named, required } = callSelection(catalog, choice);

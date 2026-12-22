@@ -20,12 +20,13 @@ collect.__globals__['HERE'] = HERE
 def prediction(sample, rule, old):
     if old:
         return 'invalid', False, 0
-    if rule=='page':
+    if rule in ('page','http-page','legacy-page-duplicate'):
         return 'invalid', False, sample['failure_at']
-    if rule in ('parent','follow','reference','legacy','live-parent','live-reference'):
+    if rule in ('parent','follow','reference','legacy','live-parent','live-reference','one-error','one-output','http-old','http-original','calling','prefix'):
         return 'answer', True, sample['calls']
     assert rule in ('bad-id','decision','alias','target','active','hidden-active','pending','directory',
-                    'arguments','missing-review','changed-review','changed-call','legacy-unsealed','legacy-duplicate')
+                    'arguments','missing-review','changed-review','changed-call','legacy-unsealed','legacy-duplicate',
+                    'legacy-definition','denied-calling','changed-name','changed-fragment')
     return 'invalid', False, 0
 
 
@@ -76,7 +77,7 @@ def check(rows, name):
 def verify():
     rows = fixtures['cases']()
     baseline = fixtures['cases'](extended=False)
-    assert (len(baseline),len(rows)) == (30,117)
+    assert (len(baseline),len(rows)) == (30,147)
     assert all(rows[k]==item for k,item in baseline.items())
     assert {k.split('/')[1] for k in rows} == {'catalog','proposal','receipt','sealed','denied'}
     records = json.loads((HERE.parent/'serve-followup-structured-20261222'/'records.json').read_bytes())
@@ -84,15 +85,15 @@ def verify():
     assert records['older']['record']['source']['sha256'] != current['source']['sha256']
     for key, s in rows.items():
         mode, family, change = key.split('/')
-        if change=='page':
-            index = len(s['before']['items'])+int(family in ('sealed','denied'))
+        if change in ('page','http-page','legacy-page-duplicate'):
+            index = len(s['before']['items'])+(2 if change!='page' else int(family in ('sealed','denied')))
             assert s['failure_at']==2+index//s['limit']
         assert s['record'] == current
         assert s['expected'] == dict(title=current['source']['text'].splitlines()[0].removeprefix('1: # '),
                                      citation='[docs/MODEL.md:L1-L3]')
     assert check(baseline,'before')[0] == dict(invalid=1200)
     counts, data = check(rows,'final')
-    assert counts == dict(answer=2160,invalid=2520,GET=16360,POST=920)
+    assert counts == dict(answer=2880,invalid=3000,GET=21880,POST=1240)
     for name,prior in [('before','completed'),('after','invalid')]:
         assert (HERE/(name+'-guard.txt')).read_text().splitlines()==[
             f'{kind} earlier {prior}' if early else f'{kind} current completed'
