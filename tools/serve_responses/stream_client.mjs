@@ -4991,7 +4991,7 @@ function registeredRows(rows, history, id, exact) {
 
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
-export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs}={}) {
+export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools}={}) {
   const rows = registeredRows(sources,history,id,materialize);
   checkPromptSearches(rows,id);
   if (!rows.length) return rows;
@@ -5024,6 +5024,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     let row = rows[i];
     const reference = itemReference(source);
     const kind = row?.type;
+    if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
       ids.add(row.id);

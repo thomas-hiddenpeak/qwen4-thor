@@ -215,14 +215,11 @@ def _prompt_prefix(request, version, invalid, history, *, materialize=False):
             result.append(row)
             continue
         if isinstance(row, dict) and row.get('type') in responses._SEARCH_TYPES:
-            if row['type'] == 'tool_search_output':
-                _registered_tools(row.get('tools'), invalid)
             result.append(row)
             continue
         if isinstance(row, dict) and row.get('type') == 'additional_tools':
             if (row.get('role') != 'developer' or row.keys() - {'type', 'id', 'role', 'tools'}):
                 raise invalid
-            _registered_tools(row.get('tools'), invalid)
             result.append(row)
             continue
         if (not isinstance(row, dict) or row.get('type', 'message') != 'message'
@@ -256,7 +253,9 @@ def _prompt_prefix(request, version, invalid, history, *, materialize=False):
         result.append(dict(row, content=parts))
     if used != types.keys():
         raise invalid
-    prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize)
+    # Apply identical follow-up restrictions after resolving references.
+    prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
+                                         check_tools=lambda tools: _registered_tools(tools, invalid))
     return prefix, settings
 
 

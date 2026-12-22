@@ -40,6 +40,9 @@ def check(rows, name):
                     if rule == 'stored-contract':
                         valid = False  # the new call no longer has its custom tool
                 accepted = valid and not previous
+                missed = name == 'edges-old' and rule.endswith('-decimal') and sdk.startswith('python-')
+                unexpected = name == 'edges-old' and rule.endswith(('-mcp','-file'))
+                accepted = accepted and not missed or unexpected
                 lengths = 0
                 if accepted:
                     lengths = sample['calls']
@@ -59,7 +62,7 @@ def check(rows, name):
                     value, given, requests = logs[mode][flags+'/'+key]
                     assert given is accepted and len(requests) == (0 if previous else lengths), (sdk,mode,key)
                     assert canonical(value) == canonical(expected if given else 'invalid')
-                    counts['ok' if given else 'missed' if valid else 'invalid'] += 1
+                    counts['unexpected' if unexpected else 'ok' if given else 'missed' if valid else 'invalid'] += 1
                     for i,(method,url,header) in enumerate(requests):
                         counts[method] += 1
                         uri = urlsplit(url)
@@ -116,7 +119,12 @@ def verify():
     assert check(rows,'combined')[0] == dict(ok=3480,invalid=6920,GET=28720,POST=1880)
     counts, data = check(rows,'final')
     assert counts == dict(ok=3480,invalid=6920,GET=28680,POST=1840)
-    return [(rows,data)]
+    edges = runpy.run_path(str(HERE/'edges.py'))['cases']()
+    assert len(edges)==16
+    assert check(edges,'edges-old')[0] == dict(ok=32,missed=128,unexpected=320,invalid=160,GET=2464)
+    counts, results = check(edges,'edges-new')
+    assert counts == dict(ok=160,invalid=480,GET=1120)
+    return [(rows,data),(edges,results)]
 
 
 if __name__ == '__main__':

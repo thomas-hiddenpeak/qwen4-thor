@@ -5881,10 +5881,10 @@ class _Catalog:
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
-def _check_prompt_searches(prefix, rid):
+def _check_prompt_searches(prefix, rid, sources=None):
     """A reusable definition must pair its own searches before expansion."""
     searches = _SearchHistory(rid, True)
-    for row in prefix:
+    for index, row in enumerate(prefix):
         kind = row.get('type')
         if kind not in _SEARCH_TYPES:
             continue
@@ -5897,7 +5897,8 @@ def _check_prompt_searches(prefix, rid):
             view['status'] = 'completed'
         view.setdefault('execution', 'client')
         view.setdefault('call_id', None)
-        if ('created_by' in view or not _application_id(view['id']) or not _stored_tool_json(row)
+        local = sources is not None and _item_reference(sources[index])
+        if ('created_by' in view or not _application_id(view['id']) or not _stored_tool_json(row, local=local)
                 or not _write_projection(view, ()) or not _write_reference(view, ())):
             raise ResponseStreamProtocolError('Invalid registered tool search history', rid)
         searches.observe(view)
@@ -5927,7 +5928,7 @@ def _registered_rows(rows, history, rid, exact):
         if not _item_reference(source):
             continue
         kind = _field(item, 'type')
-        if (not isinstance(item, dict) or not _stored_tool_json(item) or 'created_by' in item
+        if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
                 or kind not in ('message', 'additional_tools', *_SEARCH_TYPES, *_REGISTERED_CALLS)):
             raise invalid
         view = dict(item)
@@ -5948,11 +5949,11 @@ def _registered_rows(rows, history, rid, exact):
     return resolved
 
 
-def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None):
+def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
     rows = _registered_rows(rows, history, rid, materialize)
-    _check_prompt_searches(rows, rid)
+    _check_prompt_searches(rows, rid, sources)
     if not rows:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
@@ -5988,6 +5989,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     for source, row in zip(sources, rows):
         reference = _item_reference(source)
         kind = _field(row, 'type')
+        if check_tools and kind in ('additional_tools', 'tool_search_output'):
+            check_tools(row.get('tools'))
         item_id = _field(row, 'id')
         if item_id is not None:
             if not _application_id(item_id) or item_id in ids:
@@ -6020,7 +6023,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         if kind not in _REGISTERED_CALLS:
             projected.append(source if reference and not materialize else row)
             continue
-        if (not isinstance(row, dict) or not _stored_tool_json(row) or 'created_by' in row
+        if (not isinstance(row, dict) or not _stored_tool_json(row, local=reference) or 'created_by' in row
                 or row.get('caller') not in (None, {'type': 'direct'})
                 or (kind != 'function_call_output' and 'id' in row and item_id is None)):
             raise invalid

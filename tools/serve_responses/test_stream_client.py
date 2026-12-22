@@ -2384,6 +2384,39 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(reply, request=request, prompt_version=version)
 
+    def test_registered_reference_pins_lossless_page_numbers(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        tool = dict(reply['tools'][0], output_schema=dict(type='number', minimum=Decimal('0.25')))
+        for event in frames:
+            if 'response' in event:
+                event['response'].update(tool_choice='auto', tools=[])
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        declaration = dict(type='additional_tools', role='developer', id='d', tools=[tool])
+        query = dict(type='tool_search_call', id='q', call_id='found', status='completed',
+                     execution='client', arguments=dict(minimum=Decimal('0.25')))
+        result = dict(type='tool_search_output', id='r', call_id='found', status='completed',
+                      execution='client', tools=[tool])
+        for rows in ([declaration], [query, result]):
+            settings = dict(input=[dict(id=t['id']) for t in rows], tools=[])
+            version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+            cursor = ResponseStreamCursor()
+            options = dict(request=request, cursor=cursor, prompt_version=version)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(frames[:3], tool_history=dict(referenced_items=rows), **options)
+            for number in ('0.25000000000000001', 'Infinity', 'NaN'):
+                changed = deepcopy(rows)
+                bound = changed[0]['arguments'] if len(rows) == 2 else changed[0]['tools'][0]['output_schema']
+                bound['minimum'] = Decimal(number)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(frames[3:], tool_history=dict(referenced_items=changed), **options)
+                self.assertEqual(cursor.sequence_number, 2)
+            self.assertIs(read_response_terminal(frames[3:], tool_history=dict(referenced_items=rows), **options), reply)
+        # The exception is local to stored pages, never literal template input.
+        settings['input'] = [query, result]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, request=request, prompt_version=version)
+
     def test_registered_reference_preflight_precedes_lookup_and_cancel(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), background=True)

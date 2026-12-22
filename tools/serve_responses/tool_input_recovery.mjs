@@ -166,12 +166,10 @@ function promptPrefix(request, version, invalid, history, id, materialize = fals
       return row;
     }
     if (object(row) && ['tool_search_call','tool_search_output'].includes(row.type)) {
-      if (row.type === 'tool_search_output') registeredTools(row.tools,invalid);
       return row;
     }
     if (object(row) && row.type === 'additional_tools') {
       if (row.role !== 'developer' || Object.keys(row).some(k => !['type','id','role','tools'].includes(k))) invalid();
-      registeredTools(row.tools,invalid);
       return row;
     }
     if (!object(row) || (row.type !== undefined && row.type !== 'message') ||
@@ -197,7 +195,9 @@ function promptPrefix(request, version, invalid, history, id, materialize = fals
     return {...row,content:parts};
   });
   if (used.size !== Object.keys(types).length) invalid();
-  return [resolveRegisteredCalls(prefix,request,history,id,{materialize}),settings];
+  // Apply identical follow-up restrictions after resolving references.
+  const checkTools = tools => registeredTools(tools,invalid);
+  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools}),settings];
 }
 
 function reader(client) {

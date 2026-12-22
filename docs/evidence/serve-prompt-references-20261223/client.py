@@ -14,6 +14,15 @@ sys.path.insert(0, sys.argv[1])
 from tools.serve_responses import stream_client as api, tool_input_recovery as helper
 
 fixtures = json.load(sys.stdin)
+# Use the actual lossless input-page reader for locally retained originals.
+from tools.serve_responses import write_client as pages
+for fixture in fixtures.values():
+    if 'fromPage' in fixture:
+        rows = (fixture['promptItems'] if fixture['fromPage']=='later'
+                else fixture['source']['history']['referenced_items'])
+        for i,item in enumerate(rows):
+            rows[i] = pages._parse_object(json.dumps(item))
+            pages._check_history_item(rows[i], (), pages._INPUT_FIELDS)
 
 
 def save(row, key, scope):
