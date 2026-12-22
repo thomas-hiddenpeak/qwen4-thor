@@ -176,7 +176,8 @@ export interface ResponseReadOptions {
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions
    * (computer, patch, shell and local shell). Keep program fingerprints, child callers and results.
-   * Agent history requires the named SDK view. References also require their independent originals.
+   * Agent history requires the named SDK view. Keep calls, child messages and results on their
+   * original sides of the template boundary. References require their independent originals.
    * For a leading compaction
    * use one prefix only (a nonempty inherited snapshot or the matching sealed_prefix).
    * Each explicit request option replaces the entire default for that field.

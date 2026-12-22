@@ -5282,10 +5282,69 @@ const registeredAgent = ['multi_agent_call','multi_agent_call_output'];
 const agentHistoryRow = row => registeredAgent.includes(row?.type) ||
   (row?.type === 'message' && Object.hasOwn(row,'agent'));
 
-function registeredNested(rows, prior, sources, id, multiAgent) {
-  // Bind only the public relationships. History never grants tools.
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered program or agent history',id); };
-  const programs = new Set(), agents = new Map(), references = new Set();
+function namedHistory(rows, request, history) {
+  return [rows,request?.input,history?.referenced_items,history?.inherited?.items,history?.sealed_prefix?.items]
+    .some(group => Array.isArray(group) && group.some(agentHistoryRow));
+}
+
+function registeredAgentTail(sources, request, history, id, multiAgent, materialize) {
+  // Resolve the combined history privately. The tool-only follow-up must
+  // settle its own template without borrowing submitted tool results.
+  if (!namedHistory(sources,request,history)) return [];
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered agent history',id); };
+  let suffix = materialize ? [] : (request.input ?? []);
+  if (typeof suffix === 'string') suffix = [{role:'user',content:suffix}];
+  if (multiAgent === false || !Array.isArray(suffix) || sources.length + suffix.length > 4096) invalid();
+  const posted = [...sources,...suffix];
+  const timeline = toolInputs({...request,input:posted},history,id);
+  const offset = timeline.length - posted.length;
+  const agents = new Map(), other = new Set(), ids = new Set();
+  for (const [index,row] of timeline.entries()) {
+    const kind = row?.type, key = row?.call_id;
+    if (!object(row) || itemReference(row)) invalid();
+    if (row.id != null) {
+      if (!applicationId(row.id) || ids.has(row.id)) invalid();
+      ids.add(row.id);
+    }
+    if (!agentHistoryRow(row)) {
+      if (typeof key === 'string') {
+        if (agents.has(key)) invalid();
+        other.add(key);
+      }
+      continue;
+    }
+    const reference = index >= offset && itemReference(posted[index - offset]);
+    if (!storedToolJson(row,reference || index < offset)) invalid();
+    const view = kind !== 'message' && row.id == null && !reference && index >= offset ?
+      {...row,id:'shape_only'} : row;
+    if (!conversationShape(view,compactAgentShapes[kind])) invalid();
+    if (reference) {
+      // Saved output identities and their public projections remain strict.
+      agentOwner(row,id);
+      const visible = {...row};
+      if (!writeProjection(visible,new Set()) || !isDeepStrictEqual(visible,row)) invalid();
+    }
+    if (kind === 'message') {
+      if (!row.content.length) invalid();
+      continue;
+    }
+    if (!shortText(key,256) || other.has(key)) invalid();
+    if (kind === 'multi_agent_call') {
+      jsonObject(row.arguments,id,'agent arguments');
+      if (agents.has(key)) invalid();
+      agents.set(key,row.action);
+    } else {
+      if (agents.get(key) !== row.action) invalid();
+      agents.set(key,null); // Keep spent IDs reserved.
+    }
+  }
+  for (const action of agents.values()) if (action !== null) invalid();
+  return timeline.slice(offset + sources.length);
+}
+
+function registeredPrograms(rows, prior, sources, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered program history',id); };
+  const programs = new Set(), references = new Set();
   let children = false;
   for (const item of prior) {
     if (item?.type === 'program') programs.add(item.call_id);
@@ -5294,28 +5353,7 @@ function registeredNested(rows, prior, sources, id, multiAgent) {
   for (const [index,row] of rows.entries()) {
     const kind = row?.type, key = row?.call_id;
     const reference = itemReference(sources[index]) || projectedResult(sources[index]);
-    if (agentHistoryRow(row)) {
-      // Validate submitted calls without adding a future page ID to the cursor.
-      if (multiAgent === false || !storedToolJson(row,reference)) invalid();
-      const view = kind !== 'message' && !reference && row.id == null ? {...row,id:'shape_only'} : row;
-      if (!conversationShape(view,compactAgentShapes[kind])) invalid();
-      if (kind === 'message') {
-        if (!row.content.length) invalid();
-        continue;
-      }
-      if (!shortText(key,256)) invalid();
-      // The native input projection keeps call_agent and agent separately.
-      agentOwner(row,id);
-      if (kind === 'multi_agent_call') {
-        jsonObject(row.arguments,id,'agent arguments');
-        if (agents.has(key)) invalid();
-        agents.set(key,row.action);
-      } else {
-        const target = agents.get(key);
-        if (!target || row.action !== target) invalid();
-        agents.delete(key);
-      }
-    } else if (programTypes.includes(kind)) {
+    if (programTypes.includes(kind)) {
       snapshotItem(row,id);
       if (kind === 'program') {
         if (programs.has(key)) invalid();
@@ -5335,7 +5373,6 @@ function registeredNested(rows, prior, sources, id, multiAgent) {
       children = true;
     }
   }
-  if (agents.size) invalid();
   return children;
 }
 
@@ -5491,18 +5528,19 @@ function registeredRows(rows, request, history, id, exact) {
 export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools, multiAgent}={}) {
   let rows = registeredRows(sources,request,history,id,materialize);
   checkPromptSearches(rows,id);
-  if (!rows.length) return rows;
+  const tail = registeredAgentTail(sources,request,history,id,multiAgent,materialize);
+  if (!rows.length && !tail.length) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const inherited = history?.inherited?.items ?? [], prefix = history?.sealed_prefix?.items ?? [];
   if (!Array.isArray(inherited) || !Array.isArray(prefix) || prefix.length + inherited.length + rows.length > 4096)
     invalid();
   const prior = [...prefix,...inherited];
   rows = registeredMcp(rows,prior,request,id,materialize);
-  const programRows = registeredNested(rows,prior,sources,id,multiAgent) ? rows.slice() : null;
+  const programRows = registeredPrograms(rows,prior,sources,id) ? rows.slice() : null;
   const seen = new Set(prior.map(row => row?.call_id));
   const ids = new Set(prior.map(row => row?.id));
-  // One pending batch spans inherited and registered input. The template
-  // must still pair its own calls and results, checked separately below.
+  // One pending batch spans all three segments. Only the registered rows
+  // are projected, so submitted inputs stay in their own slots.
   const waiting = new Set(), agentWaits = new Map();
   let returning = false, steering = false, searches = 0, automatic = false;
   function observe(row, inherited = false) {
@@ -5513,7 +5551,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     // One child message per open wait, in call order, without settling the call.
     if (kind === 'message' && row.role === 'assistant' && ['completed','incomplete'].includes(row.status) &&
         row.agent != null) {
-      const queue = agentWaits.get(agentOwner(row,id));
+      const queue = agentWaits.get(row.agent.agent_name);
       if (queue) for (const pending of queue) {
         queue.delete(pending);
         if (waiting.has(pending)) return;
@@ -5546,9 +5584,9 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     if (kind === 'multi_agent_call') {
       waiting.add(key);
       if (row.action === 'wait_agent') {
-        const parent = agentOwner(row,id) ?? 'root';
+        const parent = row.agent?.agent_name ?? 'root';
         const {target} = jsonObject(row.arguments,id,'agent arguments');
-        if (typeof target === 'string' && target.startsWith(parent + '/') && target.length > parent.length + 1) {
+        if (parent && typeof target === 'string' && target.startsWith(parent + '/') && target.length > parent.length + 1) {
           if (!agentWaits.has(target)) agentWaits.set(target,new Set());
           agentWaits.get(target).add(key);
         }
@@ -5671,6 +5709,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     checkPendingTargets(prior,posted,history,calls,inferred,new Map(),id);
   }
   if (programRows) pendingProgramChildren([...prior,...programRows],id,undefined,new Map());
+  for (const row of tail) observe(row);
   return projected;
 }
 
@@ -5735,7 +5774,7 @@ function registeredRequest(request, id, toolHistory, promptVersion, outputs) {
     // Partial records can constrain choice without proving a full catalog.
     if (Object.hasOwn(registered[0],'tools')) delete request.prompt;
     const rows = typeof request.input === 'string' ? [{role:'user',content:request.input}] :
-      (request.input === undefined ? [] : request.input);
+      (request.input ?? []);
     if (!Array.isArray(rows)) throw new ResponseStreamProtocolError('Invalid registered request input', id);
     request.input = [...prefix,...rows];
   }
@@ -8713,9 +8752,8 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     }
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
-      const agents = catalog[1].some(agentHistoryRow);
-      if (!multiAgent && (agents || (Array.isArray(toolHistory?.referenced_items) &&
-          toolHistory.referenced_items.some(agentHistoryRow))))
+      const agents = namedHistory(catalog[1],request,toolHistory);
+      if (!multiAgent && agents)
         throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
       // A missing original must stop lookup and cancellation before SDK I/O.
       if (agents || catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
