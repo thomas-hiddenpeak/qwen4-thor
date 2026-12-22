@@ -1409,6 +1409,15 @@ for a mutable conversation. Save the entire parent input and output in the
 default input-list view before submitting a result. The parent's own incoming
 history retains its original selector, even if the follow-up uses another one.
 
+For a late async result on the same conversation, pass the earlier writes as
+`confirmed_appends` in Python or `confirmedAppends` in Node. Save the exact
+`conversation`, `submitted` items body, independent `results` (dict or Map),
+`targets` with ordered `call_ids` and original `receipt` for each append.
+The first append must account for all synchronous results. Include the verified
+batches in `before.items` using the input view. Keep only this last submission
+in the follow-up arguments. Never use a sibling write on a fixed branch.
+See the [batch fields](../../docs/SDK_METHOD_COMPATIBILITY.md#核对同一轮早先追加的工具结果).
+
 For an operation containing MCP decisions, also pass the
 independently reviewed records as `mcp_decisions` in Python or `mcpDecisions`
 in Node. Preserve the submitted order. Skip approval entries when listing

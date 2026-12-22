@@ -38877,6 +38877,27 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "split_tool_inputs": {
+          "level": 1,
+          "issue": 1333,
+          "source_base": "0feab22a1109640c4a35429eaf5e3e29d5b07f11",
+          "evidence": "evidence/serve-split-tool-inputs-20261222/README.md",
+          "receipt": "evidence/serve-split-tool-inputs-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "reader_modes": 10,
+          "sdk_cases": 1060,
+          "verified_answers": 280,
+          "rejected": 680,
+          "disconnects": 100,
+          "gets": 1880,
+          "prior_cases_identical": 3500,
+          "partial_sync_append_issue": 1335,
+          "writes": 0,
+          "source_only": true,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "fixed_parent_inputs": {
           "level": 1,
           "issue": 1331,

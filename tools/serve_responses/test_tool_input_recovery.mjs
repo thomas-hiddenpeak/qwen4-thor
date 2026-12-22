@@ -83,6 +83,28 @@ test('check implicit parent targets without rewriting a null selector', async ()
   await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
+test('a late tool needs the complete independently confirmed earlier write', async () => {
+  const {options,parent,body,run} = setup();
+  options.limit = 3;
+  const call = {type:'function_call',name:'earlier',id:'f0',call_id:'old',status:'completed',arguments:'{}'};
+  options.request.tools[0].async = parent.output[0].async = options.before.items[1].async = true;
+  options.request.tools.push({type:'function',name:'earlier'});
+  parent.output.push(call);
+  const out = {type:'function_call_output',output:'first',call_id:'old'};
+  const entry = {...out,id:'early',status:'completed'};
+  options.before.items.push({...call},{...entry});
+  const receipt = {object:'list',data:[entry],first_id:'early',last_id:'early',has_more:false};
+  const batch = {conversation:'c',results:new Map([['old','first']]),targets:{call_ids:['old']},
+    submitted:{items:[out]},receipt};
+  await assert.rejects(run({confirmedAppends:[batch]}),/Unexpected read/);
+  assert.equal(Object.hasOwn(body.input[0],'call_id'),false);
+  assert.deepEqual(batch.targets,{call_ids:['old']});
+  receipt.has_more = true;
+  for (const confirmedAppends of [null,[],['old'],[batch]]) {
+    await assert.rejects(run({confirmedAppends}),ResponseStreamProtocolError);
+  }
+});
+
 test('refuse a copied SDK that changes the operation owner', async () => {
   const {client,run} = setup();
   client.withOptions = () => ({apiKey:'changed'});
