@@ -7,7 +7,7 @@
 
 ## 交付和回退
 
-[八文件包](readback.json) `bf9aefc954fd1eb60f14e5b6cc3046163fb637ba2dcbb8a87bbe5b3e192ea5c7` 只更新 Python 和 Node 的 Chat 读取器。
+[八文件包](readback.json) `b4399e9c1b1198fc14d44b905d3779acd98b138eb97a61615faed516af223ed1` 只更新 Python 和 Node 的 Chat 读取器。
 按[生成与复核](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)取用。
 回退使用提交 `022256a8cdc1632d63496abbcea2f25cfd531323` 及
 [上一包](../serve-chat-audio-transcript-20261223/README.md) `3f1b92ffda0380f9de8c9038c98b79aeac8dfcab1533841e30fa9c38d2610482`。
@@ -22,7 +22,9 @@
 * 两端各 15 项。[旧版](before.json) 中 12 项动态页在首次计量后发生变化。
   4 项替换结果或音频，2 项拒绝了正确页，6 项接受最初无效的页。
   [新版](after.json) 各只取一次，12 项均与初次取值一致。另 18 项包含实录、静态变体和整轮 32 MiB、再多 1 字节的边界，结果保持不变。
-  两版分别核过源码与隔离解包。Python 和 Node 各 162 项客户端测试通过。
+  两版分别核过源码与隔离解包。初验 Python 和 Node 各 162 项通过。
+* [独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1365#pullrequestreview-6464159984)发现 Python 首次迭代的异常转换遗漏。
+  延迟页抛出 JSON 解码、溢出或递归异常时，初版会直接向上传递。修复后一次读取即返回 `ProtocolError` 并保留原始原因，已有协议异常保持原对象。新增单测和相邻两项通过，重新核对 30 项回放和隔离包，记录与修复前相同。
 * 复用[原生检查记录](../serve-chat-audio-contract-20261217/README.md)的 8 与 9 段、25 MiB 和多一字节判定。
   每 4 字节标准 Base64 最多还原 3 字节。32 MiB 的完整 JSON 即使全用来存录音也最多覆盖 24 MiB 源数据，实际还要计入字段和投影。因此保持现有两项限额。未请求服务、启动模型或执行语音识别。
 * 在同一提交根目录运行 `python3 -IB docs/evidence/serve-chat-page-snapshot-20261223/verify.py` 复核回执。

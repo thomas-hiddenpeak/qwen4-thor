@@ -44617,7 +44617,7 @@
       "prior_reader_delivery": "evidence/serve-chat-audio-transcript-20261223/README.md",
       "prior_sha256": "3f1b92ffda0380f9de8c9038c98b79aeac8dfcab1533841e30fa9c38d2610482",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "bf9aefc954fd1eb60f14e5b6cc3046163fb637ba2dcbb8a87bbe5b3e192ea5c7",
+      "sha256": "b4399e9c1b1198fc14d44b905d3779acd98b138eb97a61615faed516af223ed1",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

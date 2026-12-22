@@ -549,6 +549,30 @@ class StoredChatRecovery(unittest.TestCase):
         with self.assertRaisesRegex(client.ProtocolError, "complexity"):
             client.restore_stored_messages(cid, pages)
 
+    def test_offline_page_read_errors_remain_protocol_errors(self):
+        cid, pages, _ = self.capture()
+
+        class BrokenRows(list):
+            reads = 0
+
+            def __iter__(self):
+                self.reads += 1
+                raise problem
+
+        for problem in (json.JSONDecodeError("incomplete", "[", 1),
+                        OverflowError("range"), RecursionError("depth"),
+                        client.ProtocolError("invalid page")):
+            with self.subTest(error=type(problem).__name__):
+                rows = BrokenRows()
+                pages[1]["data"] = rows
+                with self.assertRaises(client.ProtocolError) as failure:
+                    client.restore_stored_messages(cid, pages)
+                self.assertEqual(rows.reads, 1)
+                if isinstance(problem, client.ProtocolError):
+                    self.assertIs(failure.exception, problem)
+                else:
+                    self.assertIs(failure.exception.__cause__, problem)
+
     def test_audio_limit_spans_stored_pages(self):
         cid, pages, _ = self.capture()
         audio = dict(type="input_audio", input_audio=dict(data=MP3_HEADER, format="mp3"))

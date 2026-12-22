@@ -73,7 +73,7 @@
 
 ## 已核验的源码与独立客户端
 
-**离线还原 Chat 消息页**　[八文件包 `bf9aefc954fd`](evidence/serve-chat-page-snapshot-20261223/README.md)和同版源码使用同一份页内容计量和还原，覆盖跨页录音、拒答和工具结果。回退 `3f1b92ffda03` 前先把每页保存成稳定的普通数据。
+**离线还原 Chat 消息页**　[八文件包 `b4399e9c1b11`](evidence/serve-chat-page-snapshot-20261223/README.md)和同版源码使用同一份页内容计量和还原，覆盖跨页录音、拒答和工具结果。回退 `3f1b92ffda03` 前先把每页保存成稳定的普通数据。
 
 **语音历史与工具**　[八文件包 `3f1b92ffda03`](evidence/serve-chat-audio-transcript-20261223/README.md)和同版源码先验证完整转写，再转成 ID 或准备工具。回退 `31189308e7bf` 时按[续聊说明](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)检查原回包。
 

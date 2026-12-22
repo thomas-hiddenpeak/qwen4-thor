@@ -2960,7 +2960,13 @@ def _snapshot_stored_page(page):
             return result
         return value
 
-    return freeze(page, 0)
+    try:
+        return freeze(page, 0)
+    except ProtocolError:
+        raise
+    except (ValueError, RecursionError, OverflowError) as error:
+        # Lazy page reads used to run inside dump_json.
+        raise ProtocolError("invalid JSON: " + str(error)) from error
 
 
 def restore_stored_messages(completion_id, pages, *, expected_count=None):

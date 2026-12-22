@@ -1,9 +1,9 @@
 {
   "previous_archive_sha256": "3f1b92ffda0380f9de8c9038c98b79aeac8dfcab1533841e30fa9c38d2610482",
-  "final_archive_sha256": "bf9aefc954fd1eb60f14e5b6cc3046163fb637ba2dcbb8a87bbe5b3e192ea5c7",
+  "final_archive_sha256": "b4399e9c1b1198fc14d44b905d3779acd98b138eb97a61615faed516af223ed1",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "tools/examples/chat_client.py": "ac6c7b16b24bab859d2d1779347b0ff2c80bd4b5ea1d9ffeb330b18eb158fe51",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
