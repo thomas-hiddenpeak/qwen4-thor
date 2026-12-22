@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Deliver the verified ten-file Python and Node tool recovery package, with typed checkpoint support and the previous client retained.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/APPLICATION_SERVICE.md": "d035b3812af513df4f7c8a6d7e3babdfaf0a94c20bbe475c499812fa8f76fefa",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "5cb49b62c7f4b949f860e7be1d3b08695791cf32bd77d1fb8d8b2dde7d8a026d",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "78bdceb5a68e8763b8d059d377f4689879ad87623983917bb624875f9e2f8c07",
+    "docs/STATUS.md": "4667c2e771c4cf73e62565f3f2257bc42b11aad8684017539a6635de9b683cbe",
+    "docs/evidence/serve-chat-page-snapshot-20261223/readback.json": "780693c465adb4d5f7111910f7865d04b0173e9d3913ee34090dee377adf3c04",
+    "docs/evidence/serve-followup-resume-20261223/README.md": "6c6412b49ee1837a110c41fc4445b6e97f572a9cd21bb31af2609462ba36bd9c",
+    "docs/evidence/serve-followup-resume-20261223/cases.py": "a764838c04062a9015df3fe9d00e8e0a1c8af7a4f6302b06def5c865bb1568aa",
+    "docs/evidence/serve-followup-resume-20261223/change-validation.json": "c7c329acd6834b66f8ac83873ff266a4f3c51f2c5ccf61d46cd1ebbbc51fc6f8",
+    "docs/evidence/serve-followup-resume-20261223/client.mjs": "62f64136def53c39a24cde484fac49192bf1c7d9a09629a5152b40d9465f7fa6",
+    "docs/evidence/serve-followup-resume-20261223/client.py": "5d1ef5fc331373ac86abe4ad1681adb2c735bfb178912f5a3a227cbd319bd371",
+    "docs/evidence/serve-followup-resume-20261223/contract.mts": "a916ee37f52b54441d7929335db2ca358a48318c0ac6b17512992008f9df7c51",
+    "docs/evidence/serve-followup-resume-20261223/observed.json.gz": "bcef369c53ccbafa601f99f07b8ff3318da08383cdcce96878403729a996fccc",
+    "docs/evidence/serve-followup-resume-20261223/verify.py": "11f84306adfde12c2873cd30bec9a95f8b8739d5117b0e4fee40d4350a534f66",
+    "docs/evidence/serve-sdk-project-package-20261222/readback.json": "856826e3f0ee4f261dc25355d4599377bd313d06b0966ebe91bf62b1b0b4131e",
+    "docs/log/2026-12-23.md": "81e0fb42fef61455c1d9f4a1c873f7ac7257b4eb0d46ed03bffc5eb50fba6521",
+    "docs/serve-master-goals-v2.json": "557f6c1ca4e58645ed5388fa15c23a66e810e2051d23d557c9173d6767ec3743",
+    "tools/ci/client_handoff.py": "f735c6dcd7c62dbd9ee9be5be82687c0914778e9a62987bf1de9785d0c31438c",
+    "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
+    "tools/ci/serve_handoff.py": "d46b256d55df277c0c731ae739b8261b920deef58510525ed1d0afd6aea89702",
+    "tools/serve_responses/stream_client.d.mts": "9aa132330f44e3a1c7887ae51fdc122490a1624d9743cbaad9f3b8761723f0cd",
+    "tools/serve_responses/stream_client.mjs": "e4260081de72244ce7a7ba09538a109b4fe616c8ae2ac206098716561e35d2d7",
+    "tools/serve_responses/stream_client.py": "6f901f34d14150fdc5b3ad35cc29b47fe28a0d5574f78e192dee6da1441be2cf",
+    "tools/serve_responses/test_tool_input_recovery.mjs": "b2ca6555b747493e551fa3c312c2542788113c3a1f58f0718747f39e394f5612",
+    "tools/serve_responses/test_tool_input_recovery.py": "eef286d1f68ccc131bb9c9e805aca605cc65dbaffdffad3571a812abdf997450",
+    "tools/serve_responses/tool_input_recovery.d.mts": "2796ffea01cacacd958e357ce497a573f59af6e43a42203c2262e8e50102bb61",
+    "tools/serve_responses/tool_input_recovery.mjs": "05331ff33a1a1f3a0470f0c29b1d04cfb7502290f572290a12b7875a41505fc2",
+    "tools/serve_responses/tool_input_recovery.py": "a1bfde169126412a58e0c82a2722fdfb53dd84a1c080d9235cd83429f2ebc090",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "c5cc430d8f00c16d0b2dcaca30678e61d304546218637e8e44e700e7b2d8e263",
+    "tools/serve_responses/write_client.py": "0a207d0998ec776281bb2d86ee715bcfbcea379d13f3d758e68f647b0609ca57"
+  },
+  "artifacts": {
+    "docs/evidence/serve-followup-resume-package-20261223/README.md": "f0d08640512f3f27b9e28b882742caff3e805c2a5387e687cf4cf993aec0ac38",
+    "docs/evidence/serve-followup-resume-package-20261223/readback.json": "bad87524e9321498d4d6b7576d787199f81983e8c17d8530bd532bc07fb2c9c2",
+    "docs/evidence/serve-followup-resume-package-20261223/verify.py": "aaacd7d47796e74ca4e5568106d8e1cc6bbcd5887c53957df6c7c7b7c78e3eca"
+  },
+  "verify": "docs/evidence/serve-followup-resume-package-20261223/verify.py"
+}

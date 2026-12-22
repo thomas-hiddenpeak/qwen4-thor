@@ -620,6 +620,51 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 应用确认业务值后再提交进度。[混合结果与审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)
 依赖包含原生混合输入修复的服务。客户端可用工具续答包或同版源码。
 
+### 从检查点续读工具续答
+
+适用于已存储的流式续答。用[十文件包](#工具续答独立包)或同版源码。
+保留[父轮和原提交证明](#从续答输入页确认实际回填)。下文的 `proof` 包含父轮的
+`request`、`response_id`、`before`、`submission_targets` 和适用的历史、审批、追加回执。
+Node 使用对应的驼峰名称。另存原选择器。普通和 beta、是否带多代理头分别通过
+`beta` 和 `multi_agent`（Node 用 `multiAgent`）传入，默认均关闭。按 ID、按原键、续读和各页均沿用这些选择。
+
+首读前用 `tool_input_recovery` 的 `tool_followup_bindings(parent, results, submitted, **proof)`
+或 `await toolFollowupBindings(parent, results, submitted, proof)` 取得 `bindings`。
+这里不传续答 ID 和写入键。把原提交、空的 `ResponseStreamCursor` 和这份本地记录交给 `stream_client`。
+Python 使用 `read_response_terminal(events, request=submitted, cursor=cursor, **bindings)`，
+Node 使用 `await readResponseTerminal(events, {request: submitted, cursor, ...bindings})`。
+即使首读正常完成，仍需按 ID 核对实际输入才能确认回填。
+
+断线后只保存已核实响应 ID 和连续事件的未完成游标。Python 调用
+`cursor.checkpoint(key=checkpoint_key, scope=checkpoint_scope)`，Node 调用
+`cursor.checkpoint({key: checkpointKey, scope: checkpointScope})`。使用应用独立保管的至少 32 字节随机密钥，
+将作用域绑定到原租户、工作流与选择器。密钥留在本地。保存返回的 `checkpoint`、原件和原配置。
+
+```python
+from tools.serve_responses.tool_input_recovery import resume_tool_followup
+
+reply = resume_tool_followup(
+    client, parent, results, submitted, **proof, followup_id=followup_id,
+    checkpoint=checkpoint, checkpoint_key=checkpoint_key, checkpoint_scope=checkpoint_scope,
+)
+```
+
+```js
+import {resumeToolFollowup} from './tools/serve_responses/tool_input_recovery.mjs';
+
+const reply = await resumeToolFollowup(client, parent, results, submitted, {
+  ...proof, followupId, checkpoint, checkpointKey, checkpointScope,
+});
+```
+
+Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_async`。
+[恢复助手](evidence/serve-followup-resume-20261223/README.md)只读一次剩余事件，等流正常结束后核实全部输入页。
+断线或冲突时不提交应用进度。排除原因后可用原检查点显式重读。缺少匹配的检查点时，
+用原 ID 从头核对。不要改造旧检查点、重新创建或重复执行工具。
+结构化文字用 `response_structured_text(reply, request=submitted, response_id=followup_id, retrieval_include=[])`
+或 `responseStructuredText(reply, {request: submitted, responseId: followupId, retrievalInclude: []})` 提取。
+核对拒答、预期类型和[业务原件](#核对工具续答里的项目标题)后再交付。
+
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
@@ -2303,7 +2348,7 @@ python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-hando
 
 ### 工具续答独立包
 
-需要[核实已知 ID 的实际输入](#从续答输入页确认实际回填)或[按原键恢复](#从原操作键核对续答输入)时，
+需要[核实已知 ID 的实际输入](#从续答输入页确认实际回填)、[续读断流](#从检查点续读工具续答)或[按原键恢复](#从原操作键核对续答输入)时，
 从可信的项目检出单独生成工具续答包。下列两条命令也可以分开执行。
 
 ```sh
@@ -2311,7 +2356,8 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-sdk-project-package-20261222/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-followup-resume-package-20261223/README.md)共 10 个文件。
+退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
 退回 `0fc211b6dd52` 时仍须按项目隔离客户端与环境。
 其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。

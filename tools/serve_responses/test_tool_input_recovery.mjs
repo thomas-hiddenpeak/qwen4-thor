@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readToolFollowup,recoverToolFollowup} from './tool_input_recovery.mjs';
+import {readToolFollowup,recoverToolFollowup,resumeToolFollowup,toolFollowupBindings} from './tool_input_recovery.mjs';
 import {ResponseStreamProtocolError} from './stream_client.mjs';
 
 function setup() {
@@ -17,9 +17,23 @@ function setup() {
     body,{...options,...extra})};
 }
 
+test('bind the original read and reject invalid positions before GET', async () => {
+  const {client,parent,body,options} = setup();
+  const values = new Map([['one','794']]);
+  const {followupId,...proof} = options;
+  body.stream = true;
+  const bindings = await toolFollowupBindings(parent,values,body,proof);
+  assert.deepEqual(bindings.toolHistory.inherited,options.before);
+  bindings.toolHistory.inherited.items.length = 0;
+  assert.equal(options.before.items.length,2);
+  await assert.rejects(resumeToolFollowup(client,parent,values,body,{
+    ...proof,followupId,checkpoint:'invalid',checkpointKey:new Uint8Array(32),checkpointScope:'task'
+  }),/checkpoint/);
+});
+
 test('require an adequate page budget, the same conversation and the original call', async () => {
   const {options,run} = setup(), {before} = options;
-  for (const extra of [{limit:0},{maxPages:1},{limit:true},{followupId:'resp_'},{followupId:'resp_a'},
+  for (const extra of [{limit:0},{maxPages:1},{limit:true},{multiAgent:1},{followupId:'resp_'},{followupId:'resp_a'},
     {followupId:'resp_b?beta=true'},{before:{...before,conversation:'other'}},
     {before:{...before,items:before.items.slice(1)}},{toolHistory:null},
     {submissionTargets:{call_ids:['one'],resolved_items:[]}}]) {

@@ -43,7 +43,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。下一步核对 Responses 回填后断流和类型化结果。
+* [工具续答断流恢复](SDK_METHOD_COMPATIBILITY.md#从检查点续读工具续答)在流结束后核实全部输入。十文件包 `9591ab110a2c`，回退 `6577fea7b4db` 时按已知 ID 从头核对，多代理任务保留新版。下一步核对注册提示版本与工具续答的组合。
+* [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。
 * [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。从八文件包 `3f1b92ffda03` 起可用，回退 `31189308e7bf` 时应用先核对原转写。
 * [Chat 和 Responses 项目查询](APPLICATION_SERVICE.md#只核对项目查询凭据)恢复时省略能力信息或传空值可只查本地凭据。正常接续请传原能力信息。使用同版完整源码。[Responses](evidence/serve-project-scope-20261222/README.md)在接收回包、交付凭据和挂起通知时复核身份。
 * [Python SDK 写入与恢复](SDK_METHOD_COMPATIBILITY.md#为一次写入或恢复保留原项目)保留原项目，覆盖 Responses 普通和 beta。从八文件包 `31189308e7bf` 起可用，回退 `c772d3528d2d` 时自行隔离配置。Evals 和完整示例另取同版源码。
@@ -53,7 +54,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [上传与 Batch 多步核对](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)的同版源码已核验。入口、项目和静态凭据在一次读取中固定，后设的环境默认值不会带入下载，Python 检出共享 HTTP 默认头变化时停止。rev794 仍无上传创建回执。
 * [项目标题续答](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用同版 Python 和 Node 源码示例复核批准读取的文档版本、标题与引用。[两版实录、SDK 提案与六版客户端对照](evidence/serve-followup-structured-20261222/README.md)已核对，独立包和登记不变。
 * [Chat 工具文本段](SDK_METHOD_COMPATIBILITY.md#chat-工具结果的原生文本简写)从八文件包 `02a4152a79d1` 起可显式保留省略类型的写法。更早的 `4397d63ba34b` 上新建分段要写明类型。[六版 SDK 对照](evidence/serve-chat-result-parts-20261222/README.md)复用语音与拒答历史，Node 仅读取一次索引，输入合同已绑定，设备未变。
-* [工具续答独立包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包) `6577fea7b4db` 含 Python、Node 与类型声明，使用 `--tool-followup` 构建和校验。与默认八文件包分目录使用。浅克隆复建还需核对执行位。
+* [工具续答独立包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)含 Python、Node 与类型声明，使用 `--tool-followup` 构建和校验。与默认八文件包分目录使用。浅克隆复建还需核对执行位。
 * [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。
 * [逐批保存同步结果](evidence/serve-partial-sync-inputs-20261222/README.md)只在直接追加时显式开启，续答前须收齐同步结果。
 * 工具续答包或同版源码按 ID 核对[会话各批回执](evidence/serve-split-tool-inputs-20261222/README.md)或[固定父分支](evidence/serve-fixed-parent-inputs-20261222/README.md)和实际输入页。支持[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)与[同轮 MCP 审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)，预热完成不能证明审批已执行。

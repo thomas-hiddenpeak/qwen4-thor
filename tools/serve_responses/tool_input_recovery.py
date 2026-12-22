@@ -1,4 +1,4 @@
-"""Read a Responses follow-up by ID or original key and verify its stored input."""
+"""Read a Responses follow-up by ID, saved stream position or original key."""
 from copy import deepcopy
 from decimal import Decimal
 
@@ -94,7 +94,7 @@ class _Followup:
 
     def __init__(self, parent, results, submitted, *, request, response_id, followup_id,
                  before, submission_targets, tool_history=None, mcp_decisions=None,
-                 confirmed_appends=None, beta=False, limit=100, max_pages=41):
+                 confirmed_appends=None, beta=False, multi_agent=False, limit=100, max_pages=41):
         self.rid = None if followup_id is _LOOKUP else followup_id
         self.error = responses.ResponseStreamProtocolError('Unverified response tool input', self.rid)
         self.fixed = isinstance(before, dict) and 'previous_response_id' in before
@@ -106,7 +106,8 @@ class _Followup:
                 or not isinstance(submitted.get('input'), list) or not submitted['input']
                 or followup_id is not _LOOKUP and not self._valid_id(followup_id)
                 or response_id == followup_id or parent.get('id') != response_id
-                or type(beta) is not bool or type(limit) is not int or not 1 <= limit <= 100
+                or type(beta) is not bool or type(multi_agent) is not bool
+                or type(limit) is not int or not 1 <= limit <= 100
                 or type(max_pages) is not int or not 1 <= max_pages <= 4096):
             raise self.error
         self.count = len(before['items']) + len(submitted['input'])
@@ -133,7 +134,8 @@ class _Followup:
         self.options = dict(request=deepcopy(request), response_id=response_id, tool_history=deepcopy(tool_history))
         self.decisions = deepcopy(mcp_decisions)
         self.proposals, self.approvals = None, {}
-        self.beta, self.limit = beta, limit
+        self.selectors = dict(beta=beta, multi_agent=multi_agent)
+        self.limit = limit
         self.ids, self.outputs = [], []
         self._check_prefix(confirmed_appends)
 
@@ -322,9 +324,18 @@ class _Followup:
         elif error.response_id is not None and not self._new_id(error.response_id):
             error.response_id = None
 
+    def bindings(self):
+        return dict(tool_history=deepcopy(self.history),
+                    mcp_approval_requests=deepcopy(self.proposals))
+
     def request(self):
-        return dict(response_id=self.rid, tool_history=deepcopy(self.history),
-                    mcp_approval_requests=deepcopy(self.proposals), beta=self.beta)
+        return dict(response_id=self.rid, **self.bindings(), **self.selectors)
+
+    def resume(self, checkpoint, key, scope):
+        # Only the private cursor may advance before the final input page.
+        cursor = responses.ResponseStreamCursor.from_checkpoint(
+            checkpoint, key=key, scope=scope, response_id=self.rid)
+        return dict(cursor=cursor, **self.bindings(), **self.selectors)
 
     def page(self, reply):
         previous = responses._field(reply, 'previous_response_id')
@@ -347,7 +358,7 @@ class _Followup:
                     pending.remove(key)
             if pending:
                 raise self.error
-        return dict(processed_ids=list(self.ids), order='asc', limit=self.limit, beta=self.beta)
+        return dict(processed_ids=list(self.ids), order='asc', limit=self.limit, **self.selectors)
 
     def accept(self, page):
         prefix = self.before['items']
@@ -376,11 +387,27 @@ class _Followup:
         return True
 
 
+def tool_followup_bindings(parent, results, submitted, **options):
+    """Local history and approvals for the original terminal reader. No I/O."""
+    return _Followup(parent, results, submitted, followup_id=_LOOKUP, **options).bindings()
+
+
 def read_tool_followup(client, parent, results, submitted, **options):
     """GET only. Use the same static owner and saved endpoint for every read."""
     check = _Followup(parent, results, submitted, **options)
     scoped = _reader(client)
     reply = responses.retrieve_stored_response(scoped, check.lookup, **check.request())
+    return _read_pages(scoped, check, reply)
+
+
+def resume_tool_followup(client, parent, results, submitted, *, checkpoint,
+                         checkpoint_key, checkpoint_scope, **options):
+    """Resume one SSE GET privately, then verify every input page before returning."""
+    check = _Followup(parent, results, submitted, **options)
+    resume = check.resume(checkpoint, checkpoint_key, checkpoint_scope)
+    scoped = _reader(client)
+    # The checkpoint binds the submitted input, including omitted call IDs.
+    reply = responses.resume_stored_response(scoped, check.body, **resume)
     return _read_pages(scoped, check, reply)
 
 
@@ -411,6 +438,16 @@ async def read_tool_followup_async(client, parent, results, submitted, **options
     check = _Followup(parent, results, submitted, **options)
     scoped = _reader(client)
     reply = await responses.retrieve_stored_response_async(scoped, check.lookup, **check.request())
+    return await _read_pages_async(scoped, check, reply)
+
+
+async def resume_tool_followup_async(client, parent, results, submitted, *, checkpoint,
+                                     checkpoint_key, checkpoint_scope, **options):
+    """Async variant of resume_tool_followup. No writes or implicit retries."""
+    check = _Followup(parent, results, submitted, **options)
+    resume = check.resume(checkpoint, checkpoint_key, checkpoint_scope)
+    scoped = _reader(client)
+    reply = await responses.resume_stored_response_async(scoped, check.body, **resume)
     return await _read_pages_async(scoped, check, reply)
 
 

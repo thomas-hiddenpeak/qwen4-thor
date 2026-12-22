@@ -1,5 +1,5 @@
 /** Read a completed tool follow-up and its immutable input, without dispatching tools. */
-import type { ResponseAppendResultPart, ResponseMcpDecision, ResponseReadOptions,
+import type { ResponseAppendResultPart, ResponseCheckpointOptions, ResponseMcpDecision, ResponseReadOptions,
   ResponseSubmissionTargets, ResponseToolResultPart } from './stream_client.mjs';
 
 type Client = {withOptions(...args: never[]): unknown};
@@ -27,6 +27,7 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   submissionTargets: OriginalTargets;
   mcpDecisions?: readonly ResponseMcpDecision[];
   beta?: boolean;
+  multiAgent?: boolean;
   limit?: number;
   maxPages?: number;
 } & (
@@ -37,10 +38,27 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
 type Submitted = {input: readonly object[]};
 type Answer = Parent & {status: 'completed'};
 
+/** Local inputs to readResponseTerminal for the first stream. No network access. */
+export function toolFollowupBindings<T extends Submitted>(
+  parent: Parent, results: Results<ResponseToolResultPart>, submitted: T,
+  options: ToolFollowupProof & {followupId?: never},
+): Promise<Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests'>>;
+
 /** GET the known response and its input pages. Keep progress unchanged on errors. */
 export function readToolFollowup<T extends Submitted>(
   client: Client, parent: Parent, results: Results<ResponseToolResultPart>, submitted: T,
   options: ToolFollowupProof & {followupId: string; key?: never; capabilities?: never},
+): Promise<Answer>;
+
+/** Resume one SSE GET from a saved checkpoint, then verify every input page. */
+export function resumeToolFollowup<T extends Submitted>(
+  client: Client, parent: Parent, results: Results<ResponseToolResultPart>, submitted: T,
+  options: ToolFollowupProof & {
+    followupId: string; checkpoint: string;
+    checkpointKey: ResponseCheckpointOptions['key'];
+    checkpointScope: ResponseCheckpointOptions['scope'];
+    key?: never; capabilities?: never; cursor?: never;
+  },
 ): Promise<Answer>;
 
 /** Issue only a marked lookup with the original key, then GET the input pages.

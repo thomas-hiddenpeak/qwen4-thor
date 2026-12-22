@@ -1,6 +1,7 @@
-/** Reconcile a Responses follow-up by ID or replay-only key before delivering an answer. */
+/** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
-import {ResponsePending, ResponseStreamError, ResponseStreamProtocolError, recoverStoredResponse, responseMcpDecisions,
+import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
+  recoverStoredResponse, resumeStoredResponse, responseMcpDecisions,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -191,6 +192,12 @@ function confirmedInputs(batches, parent, original, before, fixed, invalid) {
   return {confirmedCallIds,entries};
 }
 
+/** Local history and approvals for the original terminal reader. No I/O. */
+export async function toolFollowupBindings(parent, results, submitted, options) {
+  if (Object.hasOwn(options,'followupId')) throw new TypeError('Unexpected follow-up ID for initial read');
+  return followup(null,parent,results,submitted,options,{bindingsOnly:true});
+}
+
 /** Read the response and its complete stored history in ascending order.
  * before is an independently saved pre-write input projection, in the same tenant.
  */
@@ -198,16 +205,23 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   return followup(client,parent,results,submitted,options);
 }
 
+/** Resume one SSE GET privately. Never advance application state on a partial read. */
+export async function resumeToolFollowup(client, parent, results, submitted, options) {
+  const {checkpoint,checkpointKey,checkpointScope,...rest} = options;
+  return followup(client,parent,results,submitted,rest,
+    {resume:{checkpoint,key:checkpointKey,scope:checkpointScope}});
+}
+
 /** Look up an unknown ID once by its original operation key. Never create. */
 export async function recoverToolFollowup(client, parent, results, submitted, options) {
   const {key,capabilities,...rest} = options;
   if (Object.hasOwn(rest,'followupId')) throw new TypeError('Unexpected follow-up ID for key lookup');
-  return followup(client,parent,results,submitted,rest,{key,capabilities});
+  return followup(client,parent,results,submitted,rest,{recovery:{key,capabilities}});
 }
 
-async function followup(client, parent, results, submitted, options, recovery) {
+async function followup(client, parent, results, submitted, options, {recovery,resume,bindingsOnly=false}={}) {
   const {request,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
-    confirmedAppends,beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
+    confirmedAppends,beta=false,multiAgent=false,limit=100,maxPages=41,...extra} = structuredClone(options);
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
   const validId = id => itemId(id) && id.startsWith('resp_') && id.length > 5 &&
     id !== responseId && id !== request?.previous_response_id;
@@ -216,8 +230,8 @@ async function followup(client, parent, results, submitted, options, recovery) {
   if (Object.keys(extra).length || !before || Object.keys(before).length !== 2 ||
       !Array.isArray(before.items) || !before.items.length || !itemId(before[selector]) ||
       !proof || Object.hasOwn(proof,'resolved_items') || !Array.isArray(submitted?.input) ||
-      !submitted.input.length || (!recovery && !validId(known)) ||
-      parent?.id !== responseId || typeof beta !== 'boolean' ||
+      !submitted.input.length || (!recovery && !bindingsOnly && !validId(known)) ||
+      parent?.id !== responseId || typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
       !Number.isInteger(limit) || limit < 1 || limit > 100 ||
       !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 4096 ||
       !request || Object.hasOwn(request,'extra_body')) invalid();
@@ -287,8 +301,11 @@ async function followup(client, parent, results, submitted, options, recovery) {
   const stored = Object.hasOwn(proof,'stored_items') ? proof.stored_items : [];
   if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
   const history = {inherited:before,referenced_items:stored.filter(row => idsNeeded.has(row.id))};
+  if (bindingsOnly) return {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {})};
+  const cursor = resume && ResponseStreamCursor.fromCheckpoint(resume.checkpoint,
+    {key:resume.key,scope:resume.scope,responseId:known});
   const scoped = reader(client);
-  const checks = {beta,toolHistory:structuredClone(history),mcpApprovalRequests};
+  const checks = {beta,multiAgent,toolHistory:structuredClone(history),mcpApprovalRequests};
   // The replay marker must accompany the exact original operation. The
   // resolved comparison copy is only for a GET with a previously known ID.
   let reply;
@@ -302,6 +319,9 @@ async function followup(client, parent, results, submitted, options, recovery) {
           error.response_id != null && !validId(error.response_id)) error.response_id = undefined;
       throw error;
     }
+  } else if (cursor) {
+    // The checkpoint pins the original submission, not the GET comparison copy.
+    reply = await resumeStoredResponse(scoped,body,{...checks,cursor});
   } else {
     reply = await retrieveStoredResponse(scoped,lookup,{...checks,responseId:known});
   }
@@ -325,7 +345,7 @@ async function followup(client, parent, results, submitted, options, recovery) {
   // Page through the entire immutable input. A latest conversation page
   // cannot identify the turn, even when its last result happens to match.
   while (ids.length < count) {
-    const page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta});
+    const page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta,multiAgent});
     if (page.data.length !== Math.min(limit,count-ids.length)) invalid();
     for (const row of page.data) {
       if (ids.length < before.items.length) {
