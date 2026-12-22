@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [会话续答输入页](evidence/serve-confirmed-tool-inputs-20261222/README.md)由完整源码按响应 ID、父轮公开内容和提交前快照只读核对，支持已有结果引用和程序子调用。[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)用独立包 `0d3163fc5e17`，回退 `af225d09d68e` 仍需保留新版助手。
+* [会话续答输入页](evidence/serve-confirmed-tool-inputs-20261222/README.md)由完整源码按响应 ID、父轮公开内容和提交前快照只读核对，支持已有结果引用、程序子调用和[同轮 MCP 审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)，预热完成不能确认审批。[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)用独立包 `0d3163fc5e17`，回退 `af225d09d68e` 仍需保留新版助手。
 * [Chat 工具拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)随 Python 源码提供。拒绝写稳后可重建整批反馈，已启动的调用仍须对账。
 * [Chat 工具选择](evidence/serve-chat-tool-controls-20261222/README.md)用独立包 `b4f04eb5d4a2`。查回前核对本轮声明与选择，回退 `b64ef9ff578e` 时[由应用复核](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
 * [监督器回收测试](evidence/serve-orphan-outcome-20261222/README.md)已增加[停止与回收时间线](evidence/serve-orphan-boundaries-20261222/README.md)。启动和清理超时都能产生原返回码，身份读取失败时的清理也已核对，首次远端原因仍未确认，继续跟踪 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。

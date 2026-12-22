@@ -1,6 +1,6 @@
 /** Reconcile a known conversation follow-up without writing or publishing partial progress. */
 import {isDeepStrictEqual} from 'node:util';
-import {ResponseStreamProtocolError, responseToolOutputs, retrieveStoredResponse,
+import {ResponseStreamProtocolError, responseMcpDecisions, responseToolOutputs, retrieveStoredResponse,
   verifiedResponseToolSubmission} from './stream_client.mjs';
 import {readResponseInputPage} from './write_client.mjs';
 
@@ -84,11 +84,34 @@ function reader(client) {
   return scoped;
 }
 
+function resultPositions(parent, body, original, decisions, invalid) {
+  // Decisions occupy real input slots, but do not consume tool call IDs.
+  const reviewed = decisions == null ? null : responseMcpDecisions(parent,decisions,original);
+  const pending = new Map((reviewed?.input ?? []).map(row => [row.approval_request_id,row]));
+  const positions = [], approvals = new Map();
+  for (const [i,item] of body.input.entries()) {
+    if (item?.type !== 'mcp_approval_response') {
+      positions.push(i);
+      continue;
+    }
+    const key = item.approval_request_id;
+    if (item.id != null || !pending.has(key)) invalid();
+    const expected = {...pending.get(key),request_id:key};
+    // The public input page adds the alias. Optional reasons must still
+    // distinguish absence from an empty string and from explicit null.
+    if (!isDeepStrictEqual(inputRow(item,{id:null}),{...expected,id:null})) invalid();
+    approvals.set(i,expected);
+    pending.delete(key);
+  }
+  if (pending.size) invalid();
+  return {positions,approvals,mcpApprovalRequests:reviewed?.mcpApprovalRequests};
+}
+
 /** Read the response and its complete stored history in ascending order.
  * before is an independently saved pre-write input projection, in the same tenant.
  */
 export async function readToolFollowup(client, parent, results, submitted, options) {
-  const {request,responseId,followupId,before,submissionTargets:proof,toolHistory,
+  const {request,responseId,followupId,before,submissionTargets:proof,toolHistory,mcpDecisions,
     beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified conversation tool input',followupId); };
   if (Object.keys(extra).length || !before || Object.keys(before).length !== 2 ||
@@ -106,11 +129,18 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   parent = structuredClone(parent);
   results = structuredClone(results);
   const original = {request,responseId,toolHistory};
-  const rows = responseToolOutputs(parent,results,original);
+  const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
+  let rows = [];
+  if (positions.length) {
+    rows = responseToolOutputs(parent,results,original);
+  } else {
+    if (Object.hasOwn(proof,'stored_items')) invalid();
+    verifiedResponseToolSubmission(parent,results,body,{...original,mcpDecisions});
+  }
   if (!Array.isArray(proof.call_ids) || Object.keys(proof).some(k => !['call_ids','stored_items'].includes(k))) invalid();
   const targets = new Set(proof.call_ids);
   if (proof.call_ids.length !== rows.length ||
-      rows.length !== body.input.length || rows.some(row => !targets.has(row.call_id))) invalid();
+      rows.length !== positions.length || rows.some(row => !targets.has(row.call_id))) invalid();
   const known = new Set();
   for (const row of before.items) {
     if (!itemId(row?.id) || known.has(row.id)) invalid();
@@ -134,7 +164,8 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   // Resolve program children only on a GET comparison copy. Keep the
   // original operation and all saved IDs for the final page verification.
   const lookup = structuredClone(body), idsNeeded = new Set();
-  for (const [i,item] of lookup.input.entries()) {
+  for (const [i,pos] of positions.entries()) {
+    const item = lookup.input[pos];
     if (reference(item)) {
       if (!itemId(item?.id)) invalid();
       idsNeeded.add(item.id);
@@ -147,9 +178,20 @@ export async function readToolFollowup(client, parent, results, submitted, optio
   const history = {inherited:before,referenced_items:stored.filter(row => idsNeeded.has(row.id))};
   const scoped = reader(client);
   const reply = await retrieveStoredResponse(scoped,lookup,{
-    responseId:followupId,beta,toolHistory:structuredClone(history)
+    responseId:followupId,beta,toolHistory:structuredClone(history),mcpApprovalRequests
   });
   if (reply.id !== followupId || owner(reply) !== before.conversation || reply.status !== 'completed') invalid();
+  // A valid prewarm response can omit execution. Input pages alone do
+  // not confirm whether the service actually processed each decision.
+  if (mcpApprovalRequests?.length) {
+    const pending = new Set(mcpApprovalRequests.map(row => row.id));
+    for (const row of reply.output ?? []) {
+      if (row.type === 'mcp_call' && ['completed','failed'].includes(row.status)) {
+        pending.delete(row.approval_request_id);
+      }
+    }
+    if (pending.size) invalid();
+  }
   const ids=[], resolved=[];
   // Page through the entire immutable input. A latest conversation page
   // cannot identify the turn, even when its last result happens to match.
@@ -159,6 +201,9 @@ export async function readToolFollowup(client, parent, results, submitted, optio
     for (const row of page.data) {
       if (ids.length < before.items.length) {
         if (!isDeepStrictEqual(row,before.items[ids.length])) invalid();
+      } else if (approvals.has(ids.length-before.items.length)) {
+        const expected = approvals.get(ids.length-before.items.length);
+        if (!isDeepStrictEqual(row,{...expected,id:row.id})) invalid();
       } else {
         resolved.push(row);
       }
@@ -167,7 +212,7 @@ export async function readToolFollowup(client, parent, results, submitted, optio
     if (page.has_more !== (ids.length < count)) invalid();
   }
   verifiedResponseToolSubmission(parent,results,body,{
-    ...original,submissionTargets:{...proof,resolved_items:resolved}
+    ...original,mcpDecisions,submissionTargets:resolved.length ? {...proof,resolved_items:resolved} : undefined
   });
   return reply;
 }

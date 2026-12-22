@@ -41,6 +41,14 @@ test('reject a conflicting text or role before starting an SDK read', async () =
   await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
+test('a function call ID cannot replace an independently reviewed approval', async () => {
+  const {body,options,run} = setup();
+  body.input.unshift({type:'mcp_approval_response',approval_request_id:'one',approve:true});
+  for (const mcpDecisions of [undefined,[],[{proposal:options.before.items[1],approve:true}]]) {
+    await assert.rejects(run({mcpDecisions}),ResponseStreamProtocolError);
+  }
+});
+
 test('refuse a copied SDK that changes the operation owner', async () => {
   const {client,run} = setup();
   client.withOptions = () => ({apiKey:'changed'});

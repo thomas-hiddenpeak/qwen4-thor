@@ -50,6 +50,14 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(helper._same([Decimal('0.50000000000000001')], [0.5]))
         self.assertFalse(helper._same([True], [1]))
 
+    def test_approval_without_independent_review_never_reaches_get(self):
+        self.body['input'].insert(0, dict(type='mcp_approval_response', approval_request_id='one', approve=True))
+        with patch.object(helper.responses, 'retrieve_stored_response') as read:
+            for decisions in (None, [], [dict(proposal=self.before[1], approve=True)]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    helper.read_tool_followup(*self.args, **self.opts, mcp_decisions=decisions)
+            read.assert_not_called()
+
     def test_stops_after_one_incomplete_page(self):
         with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \
                 patch.object(helper.pages, 'read_response_input_page',
