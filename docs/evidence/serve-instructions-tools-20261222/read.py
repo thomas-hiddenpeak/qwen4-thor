@@ -25,11 +25,13 @@ async def run(sync):
             assert json.loads(req.content)==dict(original,q4t_replay_only=True)
         else:
             assert req.method=='GET' and req.url.path=='/v1/responses/'+rid
-            if mode in ('replay','resume'):
+            if mode in ('replay','resume','suffix'):
                 query.append(('stream','true'))
+            if mode=='suffix':
+                query.append(('starting_after',str(row['after'])))
         assert sorted(req.url.params.multi_items()) == sorted(query)
         calls.append(req.method)
-        stream = mode in ('keyed','resume','replay')
+        stream = mode in ('keyed','resume','replay','suffix')
         return httpx.Response(200, content=row['wire' if stream else 'saved'].encode(),
             headers={'content-type':'text/event-stream' if stream else 'application/json'})
 
@@ -66,9 +68,20 @@ async def run(sync):
                     result = (reader.read_response_terminal(events,**options) if sync else
                               await reader.read_response_terminal_async(stream(),**options))
                 else:
-                    method = {'get':'retrieve','resume':'resume','replay':'replay'}.get(mode,'recover')
+                    if mode=='suffix':
+                        prefix = [json.loads(x[6:]) for x in row['prefix'].splitlines() if x.startswith('data: ')]
+                        try:
+                            reader.read_response_terminal(prefix,cursor=cursor,**local)
+                            raise AssertionError('accepted prefix')
+                        except reader.ResponseStreamProtocolError as exc:
+                            assert 'before a terminal' in str(exc) and exc.response_id==rid
+                        assert cursor.sequence_number==row['after'] and not cursor.terminal
+                        auth = dict(key=bytes(32),scope='test')
+                        cursor = reader.ResponseStreamCursor.from_checkpoint(
+                            cursor.checkpoint(**auth),response_id=rid,**auth)
+                    method = {'suffix':'resume','get':'retrieve','resume':'resume','replay':'replay'}.get(mode,'recover')
                     call = getattr(reader,method+'_stored_response'+('' if sync else '_async'))
-                    if mode in ('resume','replay'):
+                    if mode in ('resume','replay','suffix'):
                         params.update(cursor=cursor)
                     else:
                         params.update(response_id=rid)

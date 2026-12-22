@@ -2530,9 +2530,23 @@ test('fresh input binds operation defaults before delivery', () => {
     }
     assert.equal(readResponseResource(saved, {request:{...request, background:null, metadata:null, store:null}}), saved);
   }
-  // A local item-only budget need not equal the remote limit.
-  const partial = {...response, max_tool_calls:64};
-  assert.equal(readResponseResource(partial, {request:{input:'Q',max_tool_calls:1}}), partial);
+});
+
+test('fresh projection keeps stricter local tool limits', async () => {
+  const {response} = messageFixture();
+  for (const source of [{model:'q',input:'Q'}, {instructions:'Q'}]) {
+    const partial = {...response, model:'q', instructions:source.instructions, parallel_tool_calls:true, max_tool_calls:64};
+    const request = {...source, parallel_tool_calls:false, max_tool_calls:1};
+    assert.equal(readResponseResource(partial,{request}), partial);
+    assert.equal(readResponseResource({...partial,max_tool_calls:null},{request}).output, partial.output);
+    assert.throws(() => readResponseResource({...partial,max_tool_calls:1},
+      {request:{...source,max_tool_calls:2}}), /tool limits/);
+    assert.throws(() => readResponseResource(partial,{request:source}), /tool limits/);
+    await assert.rejects(readResponseTerminal([{type:'response.created',
+      response:{id:'resp_a',max_tool_calls:64},sequence_number:0}], {
+      request:{...request,stream:true}, retrieveStored:() => assert.fail('unexpected lookup'),
+    }), /tool limits/);
+  }
 });
 
 test('foreground rejects sparse queue and prior queued cursor', async () => {
@@ -4233,6 +4247,12 @@ test('trusted prefix limits calls before claim or stream commit', async () => {
       tools: [request.tools[0], { type: 'custom', name: 'raw' }] });
     assert.deepEqual(responseClientCalls(response, options), [call]);
     assert.deepEqual(responseClientCalls(custom, options), [raw]);
+    delete body.input;
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    body.input = undefined;
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    body.input = null;
+    assert.throws(() => responseClientCalls(response, options), /local tool history/);
   }
 });
 

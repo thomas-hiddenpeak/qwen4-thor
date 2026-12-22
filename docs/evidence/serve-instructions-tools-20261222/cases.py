@@ -63,6 +63,16 @@ def cases():
                 source = deepcopy(body)
                 if mode=='keyed-json':
                     del source['stream_options'], source['stream']
-                yield '/'.join((rule,mode,route)), dict(body=source,id=saved['id'],mode=mode,wire=wire,
+                row = dict(body=source,id=saved['id'],mode=mode,wire=wire,
                     beta=route=='beta',valid=check in ('declared','inherited','nullable'),history=history,
                     saved=json.dumps(saved),capabilities=caps)
+                yield '/'.join((rule,mode,route)),row
+                if mode=='resume' and rule not in ('absent','catalog'):
+                    cut, offset = 5, 1  # Tool fragments remain uncommitted.
+                    parts = wire.split('\r\n\r\n')
+                    assert len(parts)==31 and saved['status']=='completed'
+                    prefix = '\r\n\r\n'.join(parts[:cut+1])+'\r\n\r\n'
+                    suffix = '\r\n\r\n'.join(parts[offset+1:])
+                    assert wire.endswith(suffix) and json.loads(suffix.splitlines()[1][6:])['sequence_number']==offset+1
+                    yield '/'.join((rule,'suffix',route)),dict(row,mode='suffix',
+                        wire=suffix,after=offset,prefix=prefix)

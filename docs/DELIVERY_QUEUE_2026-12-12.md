@@ -72,7 +72,7 @@
 
 ## 已核验的源码与独立客户端
 
-**工具交付与原请求**　从[独立包 `fcd09023328a`](evidence/serve-instructions-tools-20261222/README.md)起，仅以指令创建且没有历史的请求只能交付已声明的调用。读取普通输入的原生回包时也核对操作默认值。请传入完整请求，保留省略字段。引用历史时另保留对应的工具记录。
+**工具交付与原请求**　从[独立包 `9603a2217f10`](evidence/serve-instructions-tools-20261222/README.md)起，仅以指令创建且没有历史的请求只能交付已声明的调用。读取普通输入的原生回包时也核对操作默认值。请传入完整请求，保留省略字段。引用历史时另保留对应的工具记录。
 
 **Python 原始回包**　从[独立包 `7f52e9106229`](evidence/serve-python-raw-lookup-20261222/README.md)起，同 ID 回调可直接返回 `responses.with_raw_response.retrieve` 的结果。传输和鉴权的重试由回调控制。
 

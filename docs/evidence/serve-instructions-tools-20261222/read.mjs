@@ -26,16 +26,17 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
       } else {
         assert.equal(init.method,'GET');
         assert.equal(u.pathname,'/v1/responses/'+id);
-        if (['replay','resume'].includes(mode)) query.stream = 'true';
+        if (['replay','resume','suffix'].includes(mode)) query.stream = 'true';
+        if (mode === 'suffix') query.starting_after = String(row.after);
       }
       assert.deepEqual([...u.searchParams].sort(),Object.entries(query).sort());
       calls.push(init.method);
-      const stream = ['resume','replay','keyed'].includes(mode);
+      const stream = ['resume','replay','keyed','suffix'].includes(mode);
       return new Response(stream ? row.wire : row.saved, {
         headers:{'content-type':stream ? 'text/event-stream' : 'application/json'},
       });
     }});
-  const cursor = new reader.ResponseStreamCursor(id);
+  let cursor = new reader.ResponseStreamCursor(id);
   const params = {beta, toolHistory:history ?? undefined};
   const local = {request:body, responseId:id, toolHistory:params.toolHistory};
   let result, outcome;
@@ -54,7 +55,15 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
       result = await reader.recoverStoredResponse(sdk,body,{...params,responseId:id,
         key:'k-instructions',capabilities:row.capabilities});
     } else {
-      const call = mode==='resume' ? reader.resumeStoredResponse : reader.replayStoredResponse;
+      if (mode === 'suffix') {
+        const prefix = row.prefix.split('\r\n').filter(s=>s.startsWith('data: ')).map(s=>JSON.parse(s.slice(6)));
+        await assert.rejects(reader.readResponseTerminal(prefix, {...local,cursor}), e =>
+          e instanceof reader.ResponseStreamProtocolError && e.response_id === id && /before a terminal/.test(e.message));
+        assert.deepEqual([cursor.sequence_number,cursor.terminal],[row.after,false]);
+        const auth = {scope:'test',key:Buffer.alloc(32)};
+        cursor = reader.ResponseStreamCursor.fromCheckpoint(cursor.checkpoint(auth),{...auth,responseId:id});
+      }
+      const call = mode!=='replay' ? reader.resumeStoredResponse : reader.replayStoredResponse;
       result = await call(sdk,body,{...params,cursor});
     }
     assert.equal(result.output.length,1);

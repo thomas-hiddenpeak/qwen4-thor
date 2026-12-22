@@ -3085,9 +3085,23 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                     read_response_resource(dict(saved, **patch), request=body)
             self.assertIs(read_response_resource(saved, request=dict(body, background=None,
                                                                       metadata=None, store=None)), saved)
-        # A local item-only budget need not equal the remote limit.
-        partial = dict(self.response, max_tool_calls=64)
-        self.assertIs(read_response_resource(partial, request=dict(input='Q', max_tool_calls=1)), partial)
+
+    def test_fresh_projection_keeps_stricter_local_tool_limits(self):
+        for source in (dict(model='q', input='Q'), dict(instructions='Q')):
+            partial = dict(self.response, model='q', instructions=source.get('instructions'),
+                           parallel_tool_calls=True, max_tool_calls=64)
+            body = dict(source, parallel_tool_calls=False, max_tool_calls=1)
+            self.assertIs(read_response_resource(partial, request=body), partial)
+            self.assertIs(read_response_resource(dict(partial, max_tool_calls=None), request=body)['output'],
+                          partial['output'])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_resource(dict(partial, max_tool_calls=1), request=dict(source, max_tool_calls=2))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_resource(partial, request=source)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_terminal([dict(type='response.created', response=dict(id='resp_a',
+                    max_tool_calls=64), sequence_number=0)], request=dict(body, stream=True),
+                    retrieve_stored=lambda _: self.fail('unexpected lookup'))
 
     def test_foreground_rejects_sparse_queue_and_prior_queued_cursor(self):
         snapshots = [dict(type='response.'+status, response=dict(id='resp_a'), sequence_number=i)

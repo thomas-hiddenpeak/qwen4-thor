@@ -682,15 +682,18 @@ def _check_tool_settings(resource, rid, policy):
             raise ResponseStreamProtocolError('Response tool choice differs from request', rid)
     # Item-only readers can apply a local budget stricter than the projection.
     # Stored readers instead have the complete original submission.
+    local = not native and policy.get('local_budget', False)
     if not native and not policy.get('projected_limits', policy['stored']):
         return native
     if parallel is not None and (native or _progress_has(resource, 'parallel_tool_calls')):
-        if _field(resource, 'parallel_tool_calls') is not parallel:
+        actual = _field(resource, 'parallel_tool_calls')
+        if actual is not parallel and not (local and parallel is False and actual is True):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
     if policy['check_limit'] and (native or _progress_has(resource, 'max_tool_calls')):
         actual = _field(resource, 'max_tool_calls')
-        if (not _progress_has(resource, 'max_tool_calls') or actual != limit
-                or (limit is not None and type(actual) not in (int, float))):
+        tighter = local and limit is not None and (actual is None or limit < _tool_call_limit(resource, rid))
+        if (not _progress_has(resource, 'max_tool_calls') or (actual != limit and not tighter)
+                or (limit is not None and actual is not None and type(actual) not in (int, float))):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
     return native
 
@@ -850,10 +853,11 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     # Fresh submissions have no implicit history. With a reference, preserve
     # partial options unless the SDK request also supplies its model.
     fresh = _fresh_input(request)
-    stored = stored or (fresh and 'input' not in request)
     complete = stored or fresh or (request.get('model') is not None and _creation_source(request))
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete)}
-    expected['tool_policy']['projected_limits'] = stored
+    # Input-only item projections can carry unrelated server limits.
+    projected = stored or (fresh and ('input' not in request or 'model' in request))
+    expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
     expected['operation'] = _operation_settings(request, response_id, stored=complete)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...

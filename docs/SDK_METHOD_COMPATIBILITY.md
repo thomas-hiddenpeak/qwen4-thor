@@ -1128,7 +1128,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 使用[配套的写入助手](evidence/serve-response-selector-headers-20261221/helpers.json)保护创建、输入分页、删除、压缩和输入计数。
 代理和自定义传输也须原样保留选择。已经发出的写入若选择不明，先查本地记录，不要直接重发。
 
-从[独立包 `fcd09023328a`](evidence/serve-instructions-tools-20261222/README.md)起，JSON、SSE 和工具移交共用原请求中的调用范围。
+从[独立包 `9603a2217f10`](evidence/serve-instructions-tools-20261222/README.md)起，JSON、SSE 和工具移交共用原请求中的调用范围。
 只有 `instructions` 且无历史来源时，保留省略的 `input`。没有声明的调用不能交付。
 普通新输入也会核对前台、存储、元数据和工具默认值。引用已存上下文时传入完整请求和相应的工具历史。
 局部投影不能证明整份请求相符。若回包有冲突，保留原请求、签发包及最后确认的位置，暂停调用和回填。

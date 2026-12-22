@@ -48,23 +48,31 @@ def expected(key, old):
         valid |= rule in ('previous','prompt') and mode in ('calls','direct','get','keyed-json')
         valid |= rule in ('limit','catalog','background','store','metadata') and mode in ('calls','direct','live')
     message = OK if valid else ERRORS[rule]
-    if rule == 'previous' and mode in ('resume','replay','lookup','keyed','live'):
+    if rule == 'previous' and mode in ('resume','replay','lookup','keyed','live','suffix'):
         message = 'Replay changed response identity'
     blocked = rule=='catalog' and not valid
     calls = [] if route=='local' or (mode=='lookup' and blocked) else [
         'POST' if mode.startswith('keyed') else 'GET']
-    terminal = valid and mode in ('live','resume')
+    terminal = valid and mode in ('live','resume','suffix')
     seq = None
-    if not blocked and mode in ('live','resume','lookup'):
+    if not blocked and mode in ('live','resume','lookup','suffix'):
         seq = 29 if terminal else 1
     return [calls,message,terminal,seq]
 
 
 def compare():
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan) == 300 and sum(v['beta'] for v in plan.values()) == 120
+    assert len(plan) == 336 and sum(v['beta'] for v in plan.values()) == 138
     assert sha256(json.dumps(plan).encode()).hexdigest() == (
-        'cfc79ff1d6e57b7615c08c0c3c646475fc97b5776f08efbfa8b62f17676491ed')
+        '8bb50d1cd47a3ee6875528a68318b9118428a7a7ae895737608c73e66de8d45d')
+    for name, row in plan.items():
+        if row['mode'] != 'suffix':
+            continue
+        full = plan[name.replace('/suffix/','/resume/')]['wire']
+        assert full.startswith(row['prefix']) and full.endswith(row['wire']) and row['after']==1
+        for field, events in [('prefix',range(6)),('wire',range(2,30))]:
+            assert [json.loads(s[6:])['sequence_number'] for s in row[field].splitlines()
+                    if s.startswith('data: ')]==list(events)
     versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
     old, new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
     assert old.keys() == new.keys() == set(versions)
@@ -84,9 +92,9 @@ def compare():
                 requests.update(row[0])
                 if earlier[key][1] == OK and row[1] != OK:
                     changes[key.split('/')[0]] += 1
-    assert totals == {True:750,False:2250}
-    assert requests == {'GET':1580,'POST':800}
-    assert changes == dict(absent=130,catalog=30,prompt=60,previous=60,conversation=130,
+    assert totals == {True:850,False:2510}
+    assert requests == {'GET':1940,'POST':800}
+    assert changes == dict(absent=130,catalog=30,prompt=60,previous=60,conversation=150,
                            **{prefix+k:30 for prefix in ('','input-')
                               for k in ('limit','store','background','metadata')})
     print('checked',sum(totals.values()),'valid',totals[True],'corrected',sum(changes.values()),requests)

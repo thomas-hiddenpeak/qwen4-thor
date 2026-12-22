@@ -223,7 +223,7 @@ function toolPolicy(request, id, cursor, history, proposals, stored) {
 }
 
 function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
-                                          inheritText, projectedLimits = stored}) {
+                                          inheritText, projectedLimits = stored, localBudget = false}) {
   const native = Object.hasOwn(resource, 'created_at');
   // Discovery and additional_tools do not rewrite the initial definitions.
   if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
@@ -279,12 +279,19 @@ function checkToolSettings(resource, id, {choice, parallel, limit, stored, check
   }
   // Item-only readers can apply a stricter local budget than the projection.
   // Stored readers instead have the complete original submission.
+  const local = !native && localBudget;
   if (!native && !projectedLimits) return native;
-  if ((parallel != null && (native || Object.hasOwn(resource, 'parallel_tool_calls')) &&
-          resource.parallel_tool_calls !== parallel) ||
-      (checkLimit && (native || Object.hasOwn(resource, 'max_tool_calls')) &&
-          resource.max_tool_calls !== limit)) {
+  if (parallel != null && (native || Object.hasOwn(resource, 'parallel_tool_calls')) &&
+      resource.parallel_tool_calls !== parallel &&
+      !(local && parallel === false && resource.parallel_tool_calls === true)) {
     throw new ResponseStreamProtocolError('Response tool limits differ from request', id);
+  }
+  if (checkLimit && (native || Object.hasOwn(resource, 'max_tool_calls'))) {
+    const actual = resource.max_tool_calls;
+    const tighter = local && limit != null && (actual === null || limit < toolCallLimit(resource, id));
+    if (actual !== limit && !tighter) {
+      throw new ResponseStreamProtocolError('Response tool limits differ from request', id);
+    }
   }
   return native;
 }
@@ -432,12 +439,13 @@ function requestContext(request, id, cursor, history, proposals, stored = false)
   request ??= {};
   // With a reference, preserve partial options unless the SDK request also supplies its model.
   const fresh = freshInput(request);
-  stored ||= fresh && request.input === undefined;
   const complete = stored || fresh || (request.model != null && creationSource(request));
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(request, id) };
-  expected.toolPolicy.projectedLimits = stored;
+  // Input-only item projections can carry unrelated server limits.
+  expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
+  expected.toolPolicy.localBudget = !stored;
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);
@@ -3683,7 +3691,7 @@ function toolInputs(request, history, id) {
     require(valid(target) && prior[key] === target && bounded(prior.items));
     inherited = prior.items;
     for (const [i, item] of inherited.entries()) require(!opaqueTools(item, i));
-    if (!Object.hasOwn(request, 'input')) input = [];
+    if (input === undefined) input = [];
     else if (typeof input === 'string') input = [{type:'message',role:'user',content:input}];
   }
   require(bounded(input));
