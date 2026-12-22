@@ -43,9 +43,10 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)需同版完整源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。
+* [工具续答独立包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包) `eaf76a533654` 含 Python、Node 与类型声明，使用 `--tool-followup` 构建和校验。与默认八文件包分目录使用。浅克隆复建还需核对执行位。
+* [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。
 * [逐批保存同步结果](evidence/serve-partial-sync-inputs-20261222/README.md)只在直接追加时显式开启，续答前须收齐同步结果。
-* 同版完整源码按 ID 核对[会话各批回执](evidence/serve-split-tool-inputs-20261222/README.md)或[固定父分支](evidence/serve-fixed-parent-inputs-20261222/README.md)和实际输入页。支持[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)与[同轮 MCP 审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)，预热完成不能证明审批已执行。
+* 工具续答包或同版源码按 ID 核对[会话各批回执](evidence/serve-split-tool-inputs-20261222/README.md)或[固定父分支](evidence/serve-fixed-parent-inputs-20261222/README.md)和实际输入页。支持[隐式目标](evidence/serve-implicit-tool-targets-20261222/README.md)与[同轮 MCP 审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)，预热完成不能证明审批已执行。
 * [Chat 工具拒绝记录](evidence/serve-tool-rejected-batch-20261222/README.md)随 Python 源码提供。拒绝写稳后可重建整批反馈，已启动的调用仍须对账。
 * [Chat 工具选择](evidence/serve-chat-tool-controls-20261222/README.md)用独立包 `b4f04eb5d4a2`。查回前核对本轮声明与选择，回退 `b64ef9ff578e` 时[由应用复核](SDK_METHOD_COMPATIBILITY.md#核对-chat-工具选择)。
 * [监督器回收测试](evidence/serve-orphan-outcome-20261222/README.md)已增加[停止与回收时间线](evidence/serve-orphan-boundaries-20261222/README.md)。启动和清理超时都能产生原返回码，身份读取失败时的清理也已核对，首次远端原因仍未确认，继续跟踪 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。

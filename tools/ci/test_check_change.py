@@ -44,18 +44,19 @@ class ImpactTests(unittest.TestCase):
                     self.assertEqual(env['Q4T_NODE_SDK_DIR'], str(self.root))
 
     def test_handoff_check_follows_release_inputs(self):
-        from tools.ci.client_handoff import FILES, GOALS
+        from tools.ci.client_handoff import FILES, FOLLOWUP_FILES, GOALS
         for name in gate.HANDOFF_INPUTS | {'docs/evidence/some-release/issued.json'}:
             self.assertIn(gate.HANDOFF_CHECK, gate.select([name], self.root)[0])
-        for name in FILES:
+        for name in FILES + FOLLOWUP_FILES:
             self.assertIn(gate.HANDOFF_CHECK, gate.select([name], self.root)[0])
         self.write(GOALS, json.dumps(dict(execution_queue=dict(
             chat_responses_client_handoff=dict(reader_delivery='evidence/current/README.md'),
+            tool_followup_client_handoff=dict(reader_delivery='evidence/followup/README.md'),
             chat_responses_client_handoff_previous=dict(reader_delivery='evidence/previous/README.md')))))
-        for entry in ('current', 'previous', 'current-old', 'unrelated'):
+        for entry in ('current', 'previous', 'followup', 'current-old', 'unrelated'):
             for filename in ('README.md', 'readback.json', 'change-validation.json'):
                 activated = gate.handoff_affected([f'docs/evidence/{entry}/{filename}'], self.root)
-                self.assertEqual(activated, entry in ('current', 'previous'))
+                self.assertEqual(activated, entry in ('current', 'previous', 'followup'))
         self.assertNotIn(gate.HANDOFF_CHECK, gate.select(['docs/evidence/old/trace.json'])[0])
 
     def test_link_review_selects_candidate_and_keeps_original_failure(self):
@@ -191,6 +192,7 @@ class ImpactTests(unittest.TestCase):
 
     def test_conversation_shape_check_tracks_both_readers_and_their_inputs(self):
         paths = ['docs/serve-application-v1.schema.json', 'tools/serve_responses/receipt_shapes.py',
+                 'tools/serve_responses/web_contract.py',
                  'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
                  'tools/serve_responses/write_client.py', 'tools/serve_responses/write_client.mjs']
         command = ('python3', '-IB', paths[1], '--check')
@@ -210,7 +212,9 @@ class ImpactTests(unittest.TestCase):
         schema = 'docs/serve-application-v1.schema.json'
         readers = [f'tools/serve_responses/{client}_client.{suffix}'
                    for client in ('stream', 'write') for suffix in ('py', 'mjs')]
-        originals = {name: (gate.ROOT/name).read_text() for name in [script, schema, *readers]}
+        # The standalone readers embed the table, but its generator imports
+        # the shared domain pattern from web_contract.
+        originals = {name: (gate.ROOT/name).read_text() for name in gate.RECEIPT_INPUTS}
         for name, data in originals.items():
             self.write(name, data)
 
@@ -218,7 +222,8 @@ class ImpactTests(unittest.TestCase):
             return subprocess.run(gate.RECEIPT_SHAPE_CHECK, cwd=self.root, capture_output=True,
                                   text=True, timeout=15)
 
-        self.assertEqual(check().returncode, 0)
+        initial = check()
+        self.assertEqual(initial.returncode, 0, initial.stderr)
         for name in [schema, *readers]:
             with self.subTest(changed=name):
                 if name == schema:

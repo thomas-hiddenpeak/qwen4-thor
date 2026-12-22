@@ -81,6 +81,101 @@ class ClientHandoffTests(unittest.TestCase):
             handoff.run(self.root, self.source[:8])
         self.assertEqual(handoff.run(self.root, self.source)['commit'], self.source)
 
+    def qualify_followup(self):
+        # Include the declaration and both runtimes from one source snapshot.
+        files = {name: self.write(name, name) for name in handoff.FOLLOWUP_FILES}
+        self.git('add', *handoff.FOLLOWUP_FILES)
+        pinned = self.commit()
+        data = handoff.archive(handoff.Snapshot(self.root), pinned, handoff.FOLLOWUP_FILES)
+        stage = 'docs/evidence/test-followup/'
+        guide, readback = stage + 'README.md', stage + 'readback.json'
+        digest = sha256(data).hexdigest()
+        self.followup = dict(self.row, source_commit=pinned, sha256=digest, package=handoff.FOLLOWUP_PACKAGE,
+                             reader_delivery=guide.removeprefix('docs/'))
+        self.proof = dict(source_commit=pinned, files=files, final_archive_sha256=digest)
+        self.write(stage + 'change-validation.json', dict(inputs=files, artifacts={
+            guide: self.write(guide, 'follow-up'), readback: self.write(readback, self.proof)}))
+        self.queue = dict(chat_responses_client_handoff=self.row, tool_followup_client_handoff=self.followup)
+        self.write(handoff.GOALS, dict(execution_queue=self.queue))
+        self.commit()
+        return data
+
+    def test_followup_package_is_separate_and_reproducible_after_source_changes(self):
+        with self.assertRaisesRegex(ValueError, 'No standalone'):
+            handoff.run(self.root, tool_followup=True)
+        data = self.qualify_followup()
+        result = handoff.run(self.root, tool_followup=True)
+        self.assertEqual(result['source_commit'], self.proof['source_commit'])
+        self.assertEqual(result['files'], 10)
+        self.assertEqual(handoff.run(self.root)['sha256'], self.digest)
+        target = Path(result['archive'])
+        self.assertEqual(target.name, handoff.FOLLOWUP_PACKAGE)
+        self.assertEqual(target.read_bytes(), data)
+        changed = 'tools/serve_responses/write_client.py'
+        self.write(changed, 'new writer')
+        self.git('add', changed)
+        later = self.commit()
+        target.unlink()
+        result = handoff.run(self.root, tool_followup=True)
+        self.assertEqual(result['commit'], later)
+        self.assertEqual(target.read_bytes(), data)
+        self.assertFalse(handoff.followup_delivery(
+            handoff.Snapshot(self.root), later, self.queue)['matches_tree'])
+
+    def test_followup_rebuild_uses_pinned_modes_even_when_file_bytes_match(self):
+        data = self.qualify_followup()
+        changed = 'tools/serve_responses/write_client.py'
+        self.git('update-index', '--chmod=+x', changed)
+        later = self.commit()
+        repo = handoff.Snapshot(self.root)
+        self.assertEqual(repo.hashes(later, handoff.FOLLOWUP_FILES), self.proof['files'])
+        self.assertNotEqual(handoff.archive(repo, later, handoff.FOLLOWUP_FILES), data)
+        self.assertFalse(handoff.followup_delivery(repo, later, self.queue)['matches_tree'])
+        self.assertEqual(Path(handoff.run(self.root, tool_followup=True)['archive']).read_bytes(), data)
+
+    def test_shallow_checkout_can_reproduce_an_unchanged_followup_tree(self):
+        data = self.qualify_followup()
+        shallow = self.root / 'shallow'
+        self.git('clone', '--quiet', '--no-local', '--depth=1', str(self.root), str(shallow))
+        repo = handoff.Snapshot(shallow)
+        self.assertEqual(repo.git('rev-list', '--count', 'HEAD').strip(), b'1')
+        result = handoff.run(shallow, tool_followup=True)
+        self.assertEqual(Path(result['archive']).read_bytes(), data)
+        self.assertEqual(result, handoff.run(shallow, check=Path(result['archive']), tool_followup=True))
+
+    def test_followup_read_only_check_rejects_mixing_and_damage(self):
+        data = self.qualify_followup()
+        candidate = self.root / 'received'
+        with patch.object(handoff, 'archive', side_effect=AssertionError):
+            candidate.write_bytes(data)
+            value = handoff.run(self.root, check=candidate, tool_followup=True)
+            self.assertEqual(value['sha256'], self.followup['sha256'])
+            with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                handoff.run(self.root, check=candidate)
+            for bad in (self.data, data[:-1], data + b'x'):
+                candidate.write_bytes(bad)
+                with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                    handoff.run(self.root, check=candidate, tool_followup=True)
+        self.assertFalse(self.target.parent.parent.exists())
+
+    def test_followup_refuses_changed_pin_or_missing_member(self):
+        self.qualify_followup()
+        self.followup['source_commit'] = self.source
+        self.write(handoff.GOALS, dict(execution_queue=self.queue))
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'source commit'):
+            handoff.run(self.root, tool_followup=True)
+        self.proof['source_commit'] = self.source
+        stage = 'docs/evidence/test-followup/'
+        readback = stage + 'readback.json'
+        receipt = json.loads((self.root / (stage + 'change-validation.json')).read_bytes())
+        del self.proof['files']['tools/serve_responses/tool_input_recovery.mjs']
+        receipt['artifacts'][readback] = self.write(readback, self.proof)
+        self.write(stage + 'change-validation.json', receipt)
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'sources'):
+            handoff.run(self.root, tool_followup=True)
+
     def test_wrong_handoff_identity(self):
         self.row['sha256'] = '0' * 64
         self.write(handoff.GOALS, dict(execution_queue=dict(chat_responses_client_handoff=self.row)))

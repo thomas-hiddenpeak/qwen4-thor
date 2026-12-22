@@ -115,6 +115,7 @@ RECEIPT_SHAPES = 'tools/serve_responses/receipt_shapes.py'
 RECEIPT_SHAPE_CHECK = ('python3', '-IB', RECEIPT_SHAPES, '--check')
 RECEIPT_INPUTS = {
     RECEIPT_SHAPES, 'docs/serve-application-v1.schema.json',
+    'tools/serve_responses/web_contract.py',
     'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
     'tools/serve_responses/write_client.py', 'tools/serve_responses/write_client.mjs',
 }
@@ -219,18 +220,19 @@ DOC_EXAMPLES = DOC_GUIDES | {'src/server/server_options.cpp', 'src/server/chat_c
 
 def handoff_affected(paths, root):
     # release_evidence imports level_for and safe_path from this module.
-    from tools.ci.client_handoff import FILES, GOALS
+    from tools.ci.client_handoff import FILES, FOLLOWUP_FILES, GOALS
 
-    if HANDOFF_INPUTS.intersection(paths) or set(FILES).intersection(paths) or any(
+    if HANDOFF_INPUTS.intersection(paths) or set(FILES + FOLLOWUP_FILES).intersection(paths) or any(
             p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
         return True
-    # Scope evidence-only edits to the two registered deliveries.
+    # Scope evidence-only edits to registered deliveries.
     candidates = {p for p in paths if p.startswith('docs/evidence/') and
                   p.endswith(('/README.md', '/readback.json', '/change-validation.json'))}
     if not candidates or not (root / GOALS).is_file():
         return False
     queue = json.loads((root / GOALS).read_bytes())['execution_queue']
-    for key in ('chat_responses_client_handoff', 'chat_responses_client_handoff_previous'):
+    for key in ('chat_responses_client_handoff', 'chat_responses_client_handoff_previous',
+                'tool_followup_client_handoff'):
         guide = queue.get(key, {}).get('reader_delivery')
         if guide:
             directory = 'docs/' + guide.removesuffix('README.md')
