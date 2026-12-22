@@ -2667,6 +2667,30 @@ class PromptBindingTests(unittest.TestCase):
                                            prompt_version=version, tool_history=prior)
         client.with_options.assert_not_called()
 
+    def test_registered_agent_local_shell_result_alias(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        call = dict(type='multi_agent_call', call_id='list', action='list_agents', arguments='{}')
+        result = dict(type='multi_agent_call_output', call_id='list', action='list_agents', output=[])
+        local = dict(type='local_shell_call', call_id='local', id='l', status='completed',
+                     action=dict(type='exec', command=['read_record'], env={}))
+        legacy = dict(type='local_shell_call_output', id='local', output='history only')
+        body = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        settings = self.replay_settings(tools=reply['tools'], input=[call])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        for entry in (legacy, dict(legacy, id='item', call_id='local')):
+            request = dict(body, input=[result, local, entry])
+            self.assertEqual(response_client_calls(reply, request=request, prompt_version=version), reply['output'])
+        self.assertNotIn('call_id', legacy)
+        client = Mock()
+        for rows in ([legacy, local], [local, dict(legacy, call_id=None)],
+                     [local, dict(local, id='other', call_id='l'), legacy],
+                     [local, dict(legacy, call_id='l')], [local, legacy, dict(legacy, id='again', call_id='local')]):
+            with self.subTest(rows=rows), self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, dict(body, input=[result, *rows]), response_id=reply['id'],
+                                           multi_agent=True, prompt_version=version)
+        client.with_options.assert_not_called()
+
     def test_registered_agent_literal_requires_named_view_before_io(self):
         from unittest.mock import Mock
         reply = self.frames()[-1]['response']

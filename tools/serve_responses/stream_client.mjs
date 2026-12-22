@@ -5634,7 +5634,9 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   const aliases = new Map();
   for (const item of prior) {
     if (item?.type === 'local_shell_call') {
-      for (const alias of [item.id,item.call_id]) if (typeof alias === 'string') aliases.set(alias,item.call_id);
+      const pair = [item.id,item.call_id];
+      if (tail.length && pair.some(alias => !shortText(alias,256) || aliases.has(alias))) invalid();
+      for (const alias of pair) if (typeof alias === 'string') aliases.set(alias,item.call_id);
     }
     observe(item,true);
   }
@@ -5723,7 +5725,19 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     checkPendingTargets(prior,posted,history,calls,inferred,new Map(),id);
   }
   if (programRows) pendingProgramChildren([...prior,...programRows],id,undefined,new Map());
-  for (const row of tail) observe(row);
+  // Legacy local results bind to aliases registered before their position.
+  // Resolve on the private batch only.
+  const local = new Map();
+  if (tail.length) for (const row of prior) {
+    if (row?.type === 'local_shell_call' && waiting.has(row.call_id)) local.set(row.call_id,row);
+  }
+  for (const [index,row] of tail.entries()) {
+    if (['local_shell_call','local_shell_call_output'].includes(row.type)) {
+      const source = request.input[index];
+      const reference = itemReference(source) || (projectedResult(source) && row !== source);
+      observe(registeredAction(row,id,reference,local,seen,aliases));
+    } else observe(row);
+  }
   return projected;
 }
 

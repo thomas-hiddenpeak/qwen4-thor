@@ -9482,6 +9482,31 @@ test('registered agent shared IDs and inherited waits', async () => {
   assert.equal(sent,0);
 });
 
+test('registered agent local shell result alias', async () => {
+  const reply = promptFrames().at(-1).response;
+  const call = {type:'multi_agent_call',call_id:'list',action:'list_agents',arguments:'{}'};
+  const result = {type:'multi_agent_call_output',call_id:'list',action:'list_agents',output:[]};
+  const local = {type:'local_shell_call',call_id:'local',id:'l',status:'completed',
+    action:{type:'exec',command:['read_record'],env:{}}};
+  const legacy = {type:'local_shell_call_output',id:'local',output:'history only'};
+  const body = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[call]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const output of [legacy,{...legacy,id:'item',call_id:'local'}]) {
+    const request = {...body,input:[result,local,output]};
+    assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  }
+  assert.equal(Object.hasOwn(legacy,'call_id'),false);
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const rows of [[legacy,local],[local,{...legacy,call_id:null}],[local,{...local,id:'other',call_id:'l'},legacy],
+    [local,{...legacy,call_id:'l'}],[local,legacy,{...legacy,id:'again',call_id:'local'}]]) {
+    await assert.rejects(cancelBackgroundResponse(client,{...body,input:[result,...rows]},
+      {responseId:reply.id,multiAgent:true,promptVersion}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered agent literal requires named view before IO', async () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

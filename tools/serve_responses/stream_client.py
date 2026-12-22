@@ -6751,9 +6751,12 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     aliases = {}
     for item in prior:
         if _field(item, 'type') == 'local_shell_call':
-            for alias in (_field(item, 'id'), _field(item, 'call_id')):
+            pair = (_field(item, 'id'), _field(item, 'call_id'))
+            if tail and any(not _short_text(alias, 256) or alias in aliases for alias in pair):
+                raise invalid
+            for alias in pair:
                 if isinstance(alias, str):
-                    aliases[alias] = _field(item, 'call_id')
+                    aliases[alias] = pair[1]
         observe(item, inherited=True)
     pending, projected, calls, inferred = {}, [], [], set()
     stored_calls = set()
@@ -6850,7 +6853,15 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         _check_pending_targets(prior, posted, history, calls, inferred, {}, rid)
     if program_rows is not None:
         _pending_program_children([*prior, *program_rows], rid, None, {})
-    for row in tail:
+    # A legacy local result names a preceding call by its item ID or its
+    # call ID. Only the private batch receives the resolved target.
+    local = {row['call_id']: row for row in prior if _field(row, 'type') == 'local_shell_call'
+             and _field(row, 'call_id') in waiting} if tail else {}
+    for index, row in enumerate(tail):
+        if row.get('type') in ('local_shell_call', 'local_shell_call_output'):
+            source = request['input'][index]
+            reference = _item_reference(source) or _projected_result(source) and row is not source
+            row = _registered_action(row, rid, reference, local, seen, aliases)
         observe(row)
     return projected
 
