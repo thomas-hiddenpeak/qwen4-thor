@@ -1,7 +1,7 @@
 # 从原始程序派发核对第二次工具调用
 
 [#1292](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1292) · A07、A08、A12、Q01 · L1。
-基线 `2abc2c927c63814cfb9e0f89a3932c01d9d0bb04`。[独立包](readback.json) `a32e711b0792`，回退 [`589d1cbf91a5`](../serve-parent-history-20261222/README.md)。
+基线 `2abc2c927c63814cfb9e0f89a3932c01d9d0bb04`。[独立包](readback.json) `e1c9cd46fa40`，回退 [`589d1cbf91a5`](../serve-parent-history-20261222/README.md)。
 [使用方法与边界](../../SDK_METHOD_COMPATIBILITY.md#原程序的第二次工具调用)
 
 ## 实际登记查询
@@ -46,13 +46,20 @@
 
 ## 单元回归与修正
 
-Python 483 项、Node 463 项。[声明用例](options.mts)以 TypeScript 5.9.3 严格检查，原始响应 ID 必填，拒绝递归派发。
+Python 485 项、Node 465 项。[声明用例](options.mts)以 TypeScript 5.9.3 严格检查，原始响应 ID 必填，拒绝递归派发。
 游标测试初次把工具首帧当成可保存位置。现从创建和进行中事件保存检查点，恢复后更换原件会被拒绝。
 两端初次均拦下混入凭据的提交，错误文案有 24 组差异，已在进入存储校验前统一。
 
 [无存储补充](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1292#issuecomment-7939139845)在首轮原型中各两项失败。
 完整显式输入可以核对原件。已知未存储的父响应不能用来证明 HTTP 查回目标。
 原生[同连接 WebSocket 的缓存](../../../src/server/responses_state.cpp)另按原合同处理。
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1295#pullrequestreview-6454158950)在 `89026758c` 提出两项问题。
+Python 和 Node 都复现了同批派发的一个程序先完成时，另一个程序无法继续的问题。
+现在核对原件内全部程序、调用和历史回填，只给仍开放的程序绑定声明。
+同时拒绝初始声明中立即与延迟工具同槽重名。原先旧结果和新结果都写成整数时，原布尔类型会被覆盖。
+新增两端各两项回归，包含异步调用、已结束程序、旧参数或结果变更、跨类型重名与不同命名空间的对照。
+修订后重读新包、相邻记录和四对原始收发，观察值保持一致。
 
 ## 复核与回退
 

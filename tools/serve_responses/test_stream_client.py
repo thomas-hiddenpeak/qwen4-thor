@@ -6303,6 +6303,40 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         proof['request']['input'] = 'go'
         self.assertIs(read_response_terminal([], cursor=cursor, retrieve_stored=lambda _: reply, **options), reply)
 
+    def test_ended_sibling_in_one_original_does_not_revoke_open_program(self):
+        reply, options = self.dispatch_case()
+        history = options['tool_history']
+        proof = history['program_dispatches'][0]
+        for row in (proof['request'], proof['response']):
+            row['parallel_tool_calls'] = True
+            row['tools'][1]['async'] = True
+        reply['output'][0]['async'] = True
+        other = dict(self.program, id='p3', call_id='other', fingerprint='second')
+        caller = dict(type='program', caller_id='other')
+        child = dict(self.child, id='first-child', call_id='other-read', caller=caller)
+        proof['response']['output'][:0] = [other, child]
+        for row in proof['response']['output']:
+            if row['type'] == 'function_call':
+                row['async'] = True
+        result = dict(type='function_call_output', call_id='other-read', output='true', caller=caller)
+        end = dict(self.result, id='p4', call_id='other')
+        items = history['inherited']['items'] = deepcopy(proof['response']['output']) + [result, end]
+        values = dict(n='true')
+        self.assertEqual(response_tool_outputs(reply, values, **options)[0]['caller'], self.child['caller'])
+        for patch in (dict(caller=caller), dict(arguments='{"changed":true}')):
+            bad = dict(reply, output=[dict(reply['output'][0], **patch)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(bad, values, **options)
+        for row, key, wrong in ((items[0], 'fingerprint', 'wrong'), (items[1], 'arguments', '{ }'),
+                                (result, 'output', '5')):
+            old, row[key] = row[key], wrong
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(reply, values, **options)
+            row[key] = old
+        items.extend([options['request']['input'].pop(), self.result])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+            read_response_resource(dict(reply, output=[]), **options)
+
     def test_distinct_program_slots_travel_together_with_direct_and_custom_results(self):
         reply, options = self.dispatch_case()
         history = options['tool_history']
@@ -6340,6 +6374,23 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             row['tools'].append(deepcopy(row['tools'][-1]))
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(reply, **options)
+
+    def test_deferred_slot_cannot_replace_an_initial_program_schema(self):
+        for family in ('function', 'custom'):
+            reply, options = self.dispatch_case()
+            proof = options['tool_history']['program_dispatches'][0]
+            for row in (proof['request'], proof['response']):
+                extra = dict(type=family, name='read', defer_loading=True, allowed_callers=['programmatic'])
+                if family == 'function':
+                    extra.update(parameters=dict(type='object'), output_schema=dict(type='integer'))
+                row['tools'].append(extra)
+            options['request']['input'][0]['output'] = '1' if family == 'function' else 'true'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program response'):
+                response_tool_outputs(reply, dict(n='1' if family == 'function' else 'true'), **options)
+            for row in (proof['request'], proof['response']):
+                row['tools'][-1] = dict(type='namespace', name='other', tools=[row['tools'][-1]])
+            options['request']['input'][0]['output'] = 'true'
+            self.assertEqual(response_tool_outputs(reply, dict(n='false'), **options)[0]['output'], 'false')
 
     def test_http_previous_id_requires_a_stored_tool_parent(self):
         reply, options = self.dispatch_case()

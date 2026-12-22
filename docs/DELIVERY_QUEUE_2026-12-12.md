@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [后台取消前核对本地历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1294) | A07、A12、Q01。显式传错历史或派发时不发请求。覆盖普通、beta、单次取消与丢回执查回。回退 `a32e711b0792` 时先在业务侧核对授权和历史 | L1，约 45 至 90 分钟。无需改动服务 |
+| [后台取消前核对本地历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1294) | A07、A12、Q01。显式传错历史或派发时不发请求。覆盖普通、beta、单次取消与丢回执查回。回退 `e1c9cd46fa40` 时先在业务侧核对授权和历史 | L1，约 45 至 90 分钟。无需改动服务 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -72,7 +72,7 @@
 
 ## 已核验的源码与独立客户端
 
-**续答程序归属与回填**　[独立包 `a32e711b0792`](evidence/serve-program-dispatch-20261222/README.md)核对原始派发、完整历史和第二次工具结果。复用 [CSV 真实查询](evidence/serve-program-sheets-20261220/README.md)。保留[前一版的父 ID 检查](evidence/serve-parent-history-20261222/README.md)及原始回执。[操作方法](SDK_METHOD_COMPATIBILITY.md#原程序的第二次工具调用)
+**续答程序归属与回填**　[独立包 `e1c9cd46fa40`](evidence/serve-program-dispatch-20261222/README.md)核对原始派发、完整历史和第二次工具结果。复用 [CSV 真实查询](evidence/serve-program-sheets-20261220/README.md)。保留[前一版的父 ID 检查](evidence/serve-parent-history-20261222/README.md)及原始回执。[操作方法](SDK_METHOD_COMPATIBILITY.md#原程序的第二次工具调用)
 
 **项目登记查询**　用[显式格式与事件读取](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)，核对原程序回执和登记值。旧 SDK 可能把过程消息当成答案。[六版回放](evidence/serve-sdk-parsed-20261222/README.md)沿用独立包 `d9892c68e1e0`。
 

@@ -5930,6 +5930,39 @@ test('cursor pins original dispatch without storing local records', async () => 
   assert.equal(await readResponseTerminal([], {...options, cursor, retrieveStored:() => reply}), reply);
 });
 
+test('one ended sibling in the same original does not revoke an open program', () => {
+  const { reply, options } = dispatchCase();
+  const { child, program, result } = programFixture();
+  const history = options.toolHistory, [proof] = history.program_dispatches;
+  for (const row of [proof.request, proof.response]) {
+    row.parallel_tool_calls = true;
+    row.tools[1].async = true;
+  }
+  reply.output[0].async = true;
+  const other = { ...program, id:'p3', call_id:'other', fingerprint:'second' };
+  const caller = { type:'program', caller_id:'other' };
+  proof.response.output.unshift(other, { ...child, id:'first-child', call_id:'other-read', caller });
+  for (const row of proof.response.output) if (row.type==='function_call') row.async = true;
+  const receipt = { type:'function_call_output', call_id:'other-read', output:'true', caller };
+  const items = history.inherited.items = structuredClone(proof.response.output);
+  items.push(receipt, { ...result, id:'p4', call_id:'other' });
+  const values = new Map([['n','true']]);
+  assert.deepEqual(responseToolOutputs(reply, values, options)[0].caller, child.caller);
+  for (const patch of [{ caller }, { arguments:'{"changed":true}' }]) {
+    const bad = { ...reply, output:[{ ...reply.output[0], ...patch }] };
+    assert.throws(() => responseToolOutputs(bad, values, options), ResponseStreamProtocolError);
+  }
+  for (const [row, key, wrong] of [[items[0],'fingerprint','wrong'], [items[1],'arguments','{ }'],
+    [receipt,'output','5']]) {
+    const old = row[key];
+    row[key] = wrong;
+    assert.throws(() => responseToolOutputs(reply, values, options), ResponseStreamProtocolError);
+    row[key] = old;
+  }
+  items.push(options.request.input.pop(), result);
+  assert.throws(() => readResponseResource({ ...reply, output:[] }, options), /original program dispatch/);
+});
+
 test('distinct program slots travel together with direct and custom results', () => {
   const { reply, options } = dispatchCase();
   const history = options.toolHistory;
@@ -5964,6 +5997,26 @@ test('duplicate slots do not authorize a program continuation', () => {
   const [proof] = options.toolHistory.program_dispatches;
   for (const row of [proof.request, proof.response]) row.tools.push(structuredClone(row.tools.at(-1)));
   assert.throws(() => responseClientCalls(reply, options), ResponseStreamProtocolError);
+});
+
+test('a deferred slot cannot replace an initial program schema', () => {
+  for (const type of ['function','custom']) {
+    const { reply, options } = dispatchCase();
+    const [proof] = options.toolHistory.program_dispatches;
+    for (const row of [proof.request, proof.response]) {
+      const extra = { type, name:'read', defer_loading:true, allowed_callers:['programmatic'] };
+      if (type === 'function') Object.assign(extra, { parameters:{type:'object'}, output_schema:{type:'integer'} });
+      row.tools.push(extra);
+    }
+    const value = type === 'function' ? '1' : 'true';
+    options.request.input[0].output = value;
+    assert.throws(() => responseToolOutputs(reply, new Map([['n',value]]), options), /original program response/);
+    for (const row of [proof.request, proof.response]) {
+      row.tools.push({type:'namespace', name:'other', tools:[row.tools.pop()]});
+    }
+    options.request.input[0].output = 'true';
+    assert.equal(responseToolOutputs(reply, new Map([['n','false']]), options)[0].output, 'false');
+  }
 });
 
 test('HTTP previous ID requires a stored tool parent', () => {

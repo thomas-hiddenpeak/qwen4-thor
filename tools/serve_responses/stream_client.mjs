@@ -4153,9 +4153,11 @@ function programDispatches(history, catalog, input, id) {
       // A bad local original must never redirect recovery to that ID.
       throw new ResponseStreamProtocolError('Invalid original program response', id);
     }
-    require(captured.size);
+    // Keep completed siblings for the history checks, but each original
+    // must still have at least one open program.
+    require([...captured.keys()].some(parent => !catalog.endedPrograms.has(parent)));
     for (const [parent, declarations] of captured) {
-      require(origins.has(parent) && !bound.has(parent) && !catalog.endedPrograms.has(parent));
+      require(origins.has(parent) && !bound.has(parent));
       const start = reply.output.find(t => t?.type === 'program' && t.call_id === parent);
       const published = [snapshotItem(start, id), ...reply.output.filter(t =>
         callTypes.includes(t?.type) && t.caller?.caller_id === parent).map(publishedCall)];
@@ -4180,6 +4182,7 @@ function programDispatches(history, catalog, input, id) {
       checkFunctionResult(item.output, results.get(item.call_id), id);
     }
   }
+  for (const parent of catalog.endedPrograms) bound.delete(parent);
   return { dispatches:bound, origins:seen };
 }
 
@@ -4199,6 +4202,12 @@ class Catalog {
     this.originalSchemas = new Map();
     this.deferred = [];
     const rows = toolRows(tools, id, { schemas: this.originalSchemas, deferredRows: this.deferred });
+    // Check the initial namespace including deferred tools. Subsequent
+    // discovery and additional_tools can still replace earlier slots.
+    const slots = rows.filter(r => r.type !== 'mcp').map(slot);
+    if (new Set(slots).size !== slots.length) {
+      throw new ResponseStreamProtocolError('Duplicate initial tool declaration', id);
+    }
     this.schemas = new Map(this.originalSchemas);
     this.active = rows.filter(r => !r.deferred);
     // A prompt or a prior turn may add other tools. It cannot waive a visible

@@ -38849,7 +38849,7 @@
           "stored_csv_capture_pairs": 4,
           "successful_second_assemblies_on_capture": 10,
           "adjacent_cases": 2880,
-          "unit_tests": 946,
+          "unit_tests": 950,
           "model_starts": 0,
           "installed": false,
           "whole_task_complete": false
@@ -43974,7 +43974,7 @@
       "prior_reader_delivery": "evidence/serve-parent-history-20261222/README.md",
       "prior_sha256": "589d1cbf91a5e3daa9e4586bd1902e4dc093cb3fb9f3cc5760f9c12f2b393995",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "a32e711b0792344fe9408a92a954aa0ea4c1b7cdb249ab4e217fad5adb8963e2",
+      "sha256": "e1c9cd46fa40548c67cfbb91255c46c6052058abe5f06ab61f6d68ab65678f93",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

@@ -5068,9 +5068,11 @@ def _program_dispatches(history, catalog, inputs, rid):
         except ResponseStreamProtocolError:
             # A bad local original must never redirect recovery to that ID.
             raise ResponseStreamProtocolError('Invalid original program response', rid) from None
-        require(captured)
+        # A single original may start several programs. Check them all,
+        # including completed siblings, but require at least one still open.
+        require(captured.keys() - catalog.ended_programs)
         for parent, declarations in captured.items():
-            require(parent in origins and parent not in bound and parent not in catalog.ended_programs)
+            require(parent in origins and parent not in bound)
             start = next(t for t in reply['output'] if t.get('type') == 'program' and t['call_id'] == parent)
             published = [_snapshot_item(start, rid)] + [
                 _call_item(t, rid)[:2] for t in reply['output']
@@ -5093,7 +5095,7 @@ def _program_dispatches(history, catalog, inputs, rid):
                 results[call] = binding.output
         elif kind == 'function_call_output' and results.get(call) is not None:
             _check_function_result(_field(item, 'output'), results[call], rid)
-    return bound, seen
+    return {k: v for k, v in bound.items() if k not in catalog.ended_programs}, seen
 
 
 class _Catalog:
@@ -5118,6 +5120,11 @@ class _Catalog:
         self.original_schemas = {}
         self.deferred = []
         rows = _tool_rows(tools, response_id, schemas=self.original_schemas, deferred_rows=self.deferred)
+        # Deferred tools share the initial namespace. Check before selecting
+        # eager schemas. Later discovery and additional_tools have their own order.
+        slots = [(name, space) for family, name, space, *_ in rows if family != 'mcp']
+        if len(set(slots)) != len(slots):
+            raise ResponseStreamProtocolError('Duplicate initial tool declaration', response_id)
         self.schemas = self.original_schemas.copy()
         self.active = [row for row in rows if not row[-1]]
         # A prompt or a prior turn may add other tools. It cannot waive a
