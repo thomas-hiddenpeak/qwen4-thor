@@ -294,6 +294,7 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 需要区分非常接近的属性值时，Python 保留小数，Node 在读取历史页时选择[精确模式](evidence/serve-search-history-exact-20261222/README.md)。
 恢复回答时，[用一次查回核对原回答和检索分数](evidence/serve-search-raw-answer-20261222/README.md)。Node 回调保留 SDK 请求对象，避免提前解析。
 使用[原始流的恢复助手](evidence/serve-raw-positions-20261222/README.md)核对已存回答的引用位置。引用按各文本段的 Unicode 码点定位。
+需要词元级依据时，请在查回时选择[输出文本的概率](SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率)，保留原始字节。
 若 SDK 已舍入数字，回到原始页和原响应核对。缺少原始证据时保留游标，暂停交付该结果。
 
 ### Responses 的 MCP 审批

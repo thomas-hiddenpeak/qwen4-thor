@@ -293,8 +293,9 @@ def _indexed_declarations(tools, rid):
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
 
-def _wire_double(value, upper, invalid):
-    if type(value) not in (int, Decimal) or value < 0 or (upper is not None and value > upper):
+def _wire_double(value, upper, invalid, *, signed=False):
+    if (type(value) not in (int, Decimal) or (not signed and value < 0)
+            or (upper is not None and value > upper)):
         raise invalid
     number = float(value)
     # OutputJson preserves the original token or renders a double using
@@ -389,9 +390,44 @@ def _wire_annotation(ref, rid):
     return keys
 
 
+def _wire_probabilities(source, rid):
+    # The SDK can coerce strings and booleans, or reduce a nonzero
+    # probability to zero. Ordinary nonzero double rounding is expected.
+    rows = source.get('logprobs')
+    if not isinstance(rows, list) or not rows:
+        return
+    invalid = ResponseStreamProtocolError('Invalid recovery token probability', rid)
+
+    def token(row):
+        if not isinstance(row, dict):
+            raise invalid
+        score = row.get('logprob')
+        if type(score) not in (int, Decimal) or score > 0:
+            raise invalid
+        number = float(score)
+        if not math.isfinite(number) or (score != 0 and number == 0):
+            raise invalid
+        raw = row.get('bytes')
+        if raw is not None and (not isinstance(raw, list) or any(
+                type(n) not in (int, Decimal) or not 0 <= n <= 255 or int(n) != n for n in raw)):
+            raise invalid
+
+    try:
+        for row in rows:
+            token(row)
+            top = row.get('top_logprobs')
+            if isinstance(top, list):
+                for candidate in top:
+                    token(candidate)
+    except (OverflowError, InvalidOperation):
+        raise invalid from None
+
+
 def _wire_part(part, rid):
-    if (isinstance(part, dict) and part.get('type') == 'output_text'
-            and isinstance(part.get('annotations'), list)):
+    if not isinstance(part, dict) or part.get('type') != 'output_text':
+        return
+    _wire_probabilities(part, rid)
+    if isinstance(part.get('annotations'), list):
         for ref in part['annotations']:
             _wire_annotation(ref, rid)
 
@@ -411,6 +447,8 @@ def _wire_event_positions(event, rid):
     elif kind in ('response.reasoning_summary_part.added', 'response.reasoning_summary_part.done'):
         _wire_position(event, 'summary_index', rid)
     elif kind in _TEXT_EVENTS:
+        if _TEXT_EVENTS[kind][1] == 'output_text':
+            _wire_probabilities(event, rid)
         _wire_position(event, 'summary_index' if _TEXT_EVENTS[kind][1] == 'summary_text' else 'content_index', rid)
     elif kind in _HOSTED_EVENTS and _HOSTED_EVENTS[kind][0] in ('shell_call', 'shell_call_output'):
         _wire_position(event, 'command_index', rid)
@@ -461,11 +499,38 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
         inspect(tools)
         declaration_flags(tools)
 
-    def entry(row):
+    def audit_part(part):
+        # Match the original without letting conversion hide a rewrite.
+        # Historical positions and bytes need only be lossless here.
+        if not isinstance(part, dict) or part.get('type') != 'output_text':
+            return
+        inspect(part.get('annotations'))
+
+        def token(row):
+            if not isinstance(row, dict):
+                raise invalid
+            inspect(row.get('bytes'))
+            _wire_double(row.get('logprob'), None, invalid, signed=True)
+
+        rows = part.get('logprobs')
+        if isinstance(rows, list):
+            for row in rows:
+                token(row)
+                top = row.get('top_logprobs')
+                if isinstance(top, list):
+                    for candidate in top:
+                        token(candidate)
+
+    def entry(row, *, audit=False):
         if isinstance(row, dict):
+            # A keyed append receipt may reproduce legacy scores and
+            # positions. _write_receipt must still match the original.
             if row.get('type') == 'message' and isinstance(row.get('content'), list):
                 for part in row['content']:
-                    _wire_part(part, rid)
+                    if audit:
+                        audit_part(part)
+                    else:
+                        _wire_part(part, rid)
             elif row.get('type') in ('additional_tools', 'tool_search_output'):
                 declarations(row.get('tools'))
             elif row.get('type') == 'mcp_list_tools':
@@ -496,7 +561,7 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
                 rows = resource.get(name)
                 if isinstance(rows, list):
                     for row in rows:
-                        entry(row)
+                        entry(row, audit=write_receipt and name == 'data' and resource.get('object') == 'list')
         entry(item)
     except (RecursionError, OverflowError, InvalidOperation):
         raise invalid from None

@@ -520,6 +520,60 @@ test('screenshot append binds the saved action and original source', async () =>
   assert.ok(shot.image_url);
 });
 
+test('keyed append retains old annotations and scores only for matching receipts', async () => {
+  const part = {type:'output_text', text:'x', annotations:[{type:'file_path',file_id:'f',index:0.5}],
+    logprobs:[{token:'x',bytes:[256],logprob:0.01,top_logprobs:[]}]};
+  const row = {id:'msg_a',type:'message',role:'assistant',status:'completed',content:[part]};
+  const page = {object:'list',data:[row],first_id:'msg_a',last_id:'msg_a',has_more:false};
+  const body = {items:[structuredClone(row)]};
+  const target = writePath + '?include=message.output_text.logprobs';
+  const read = () => recoverStoredWrite({
+    buildURL:route => '/v1' + route,
+    withOptions() { return {...this}; },
+    post(route, options) {
+      assert.equal(this.buildURL(route), target);
+      assert.equal(options.body.q4t_replay_only, true);
+      return compactRequest(page);
+    },
+  }, target, body, writeOptions());
+  assert.deepEqual(await read(), page);
+  for (const field of ['logprob','bytes']) {
+    const old = part.logprobs[0][field];
+    part.logprobs[0][field] = field === 'logprob' ? 0.02 : [120];
+    await assert.rejects(read(), ResponseStreamProtocolError);
+    part.logprobs[0][field] = old;
+  }
+  part.annotations[0].index = 0;
+  await assert.rejects(read(), ResponseStreamProtocolError);
+});
+
+test('keyed append rejects rounded rewrites, including top probabilities', async () => {
+  const part = {type:'output_text', text:'x', annotations:[{type:'file_path',file_id:'f',index:1}],
+    logprobs:[{token:'x',bytes:[120],logprob:0,top_logprobs:[{token:'y',bytes:[121],logprob:-0.3}]}]};
+  const row = {id:'msg_a',type:'message',role:'assistant',status:'completed',content:[part]};
+  const page = {object:'list',data:[row],first_id:'msg_a',last_id:'msg_a',has_more:false};
+  const body = {items:[structuredClone(row)]};
+  const target = writePath + '?include=message.output_text.logprobs';
+  function read(key, token) {
+    const raw = JSON.stringify(page).replace(key, token);
+    assert.notEqual(raw, JSON.stringify(page));
+    assert.equal(JSON.stringify(JSON.parse(raw)), JSON.stringify(page));
+    return recoverStoredWrite({
+      buildURL:route => '/v1' + route,
+      withOptions() { return {...this}; },
+      post:() => compactRequest(JSON.parse(raw), raw),
+    }, target, body, writeOptions());
+  }
+  assert.deepEqual(await read('"index":1', '"index":1e0'), page);
+  assert.deepEqual(await read('-0.3', '-0.29999999999999999'), page);
+  for (const [key, token] of [['"index":1','"index":1.00000000000000001'],
+    ['"logprob":0','"logprob":1e-400'],['"logprob":0','"logprob":-1e-400'],
+    ['[120]','[120.000000000000001]'],['[121]','[121.000000000000001]'],
+    ['-0.3','-0.30000000000000001']]) {
+    await assert.rejects(read(key, token), ResponseStreamProtocolError, token);
+  }
+});
+
 test('append coordinates compare numeric zero but reject lost precision', async () => {
   const original = {id:'origin', type:'computer_call', status:'completed', call_id:'c',
     pending_safety_checks:[], actions:[{type:'drag', path:[{x:1, y:-0}]}]};
@@ -2790,6 +2844,32 @@ test('truncation does not waive comparison of received scores', async () => {
     const cursor = new ResponseStreamCursor();
     await assert.rejects(readResponseTerminal(frames, { cursor, request }), /logprobs/);
     assert.equal(cursor.sequence_number, 0);
+  }
+});
+
+test('stored probabilities are checked before the SDK can expose a tool', async () => {
+  const tools = [{type:'function', name:'read'}];
+  const include = ['message.output_text.logprobs'];
+  const request = {input:'Q', tools, include};
+  const call = {type:'function_call', id:'f', name:'read', arguments:'{}', call_id:'cid'};
+  const token = {token:'x', logprob:'score', bytes:['byte'], top_logprobs:[]};
+  const part = {type:'output_text', text:'x', logprobs:[token], annotations:[]};
+  const item = {type:'message', role:'assistant', id:'m', status:'completed', content:[part]};
+  const reply = {id:'resp_a', object:'response', status:'completed', store:true, background:false,
+    metadata:{}, tools, tool_choice:'auto', parallel_tool_calls:true, max_tool_calls:null, output:[item,call]};
+  for (const [score,byte,valid] of [
+    ['-0.0','120.0',true], ['-5e-324','120',true], ['-0.34567890123456789','120',true],
+    ['1e-400','120',false], ['-1e-400','120',false], ['-1e400','120',false],
+    ['-1','120.00000000000000001',false], ['-1','"120"',false], ['false','120',false],
+  ]) {
+    const raw = JSON.stringify(reply).replace('"score"',score).replace('"byte"',byte);
+    const client = {responses:{retrieve:() => compactRequest(JSON.parse(raw),raw)}};
+    const result = retrieveStoredResponse(client,request,{responseId:reply.id,retrievalInclude:include});
+    if (valid) {
+      assert.deepEqual(responseClientCalls(await result, {request, retrievalInclude:include}),[call]);
+    } else {
+      await assert.rejects(result,/Invalid recovery HTTP response/);
+    }
   }
 });
 
