@@ -6169,6 +6169,298 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program'):
             build('true')
 
+    def dispatch_case(self):
+        tool = dict(type='function', name='read', allowed_callers=['programmatic'],
+                    output_schema=dict(type='boolean'), parameters=dict(
+                        type='object', properties={}, required=[], additionalProperties=False))
+        source = dict(self.request, tools=self.request['tools'] + [tool], parallel_tool_calls=False)
+        original = dict(self.response, id='first', tools=deepcopy(source['tools']),
+                        output=deepcopy([self.program, self.child]))
+        dispatch = dict(request=source, response_id='first', response=original)
+        receipt = dict(type='function_call_output', call_id='c', output='true', caller=self.child['caller'])
+        override = dict(tool, parameters=dict(type='object'), strict=False, output_schema=dict(type='integer'))
+        request = dict(input=[receipt], previous_response_id='first', tools=[override])
+        history = dict(inherited=dict(previous_response_id='first', items=deepcopy(original['output'])),
+                       program_dispatches=[dispatch])
+        reply = dict(self.response, previous_response_id='first', output=[dict(self.child, id='next', call_id='n')])
+        return reply, dict(request=request, response_id='r', tool_history=history)
+
+    def test_original_program_bound_across_response_and_conversation_writes(self):
+        for target in ('previous_response_id', 'conversation'):
+            reply, options = self.dispatch_case()
+            history, request = options['tool_history'], options['request']
+            if target == 'conversation':
+                for row in (reply, history['inherited'], request):
+                    row.pop('previous_response_id')
+                    row['conversation'] = 'conv_1'
+                reply['conversation'] = dict(id='conv_1')
+            before = deepcopy((reply, options))
+            self.assertEqual(response_client_calls(reply, **options), reply['output'])
+            results = dict(n='false')
+            output = response_tool_outputs(reply, results, **options)
+            self.assertEqual(output, [dict(type='function_call_output', call_id='n',
+                                           caller=self.child['caller'], output='false')])
+            body = dict(input=output, **{target:'r' if target == 'previous_response_id' else 'conv_1'})
+            self.assertEqual(verified_response_tool_submission(reply, results, body, **options), body)
+            if target == 'conversation':
+                batch = dict(items=output)
+                self.assertEqual(verified_response_tool_submission(
+                    reply, results, batch, conversation_id='conv_1', **options), batch)
+            for bad in (dict(n='1'), dict(c='false'), dict(n='true', c='false')):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_tool_outputs(reply, bad, **options)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(reply, results, confirmed_call_ids=['n'], **options)
+            for key in ('program_dispatches', 'programDispatches', 'tool_history', 'toolHistory'):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    verified_response_tool_submission(reply, results, dict(body, **{key:history}), **options)
+            self.assertEqual((reply, options), before)
+            del history['program_dispatches']
+            self.assertEqual(response_client_calls(reply, **options), reply['output'])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program'):
+                response_tool_outputs(reply, results, **options)
+
+    def test_reject_mismatched_program_original_and_altered_history(self):
+        for change in ('empty', 'duplicate', 'nested', 'echo', 'request', 'source-id', 'response-id', 'status',
+                       'snapshot', 'code', 'old-id', 'old-arg', 'old-result', 'unknown', 'ended', 'same-id',
+                       'opaque', 'absent', 'not-inherited', 'untrusted', 'oversized', 'stale', 'no-child-grant'):
+            with self.subTest(change=change):
+                reply, options = self.dispatch_case()
+                history = options['tool_history']
+                proofs = history['program_dispatches']
+                proof = proofs[0]
+                origin = proof['response']
+                program, child = history['inherited']['items']
+                if change == 'empty': proofs.clear()
+                if change == 'duplicate': proofs.append(deepcopy(proof))
+                if change == 'nested': proof['tool_history'] = dict(program_dispatches=[])
+                if change == 'echo': origin['tools'][1]['output_schema'] = dict(type='integer')
+                if change == 'request': proof['request']['tools'][1].pop('output_schema')
+                if change == 'source-id': proof['response_id'] = 'wrong'
+                if change == 'response-id': origin['id'] = 'wrong'
+                if change == 'status': origin['status'] = 'failed'
+                if change == 'snapshot': program['fingerprint'] = 'other'
+                if change == 'code': program['code'] = 'other'
+                if change == 'old-id': child['id'] = 'changed'
+                if change == 'old-arg': child['arguments'] = '{ }'
+                if change == 'old-result': options['request']['input'][0]['output'] = '1'
+                if change == 'unknown':
+                    history['inherited']['items'].append(dict(program, id='q', call_id='q'))
+                    reply['output'][0]['caller'] = dict(type='program', caller_id='q')
+                if change == 'ended':
+                    options['request']['input'].append(self.result)
+                    reply['output'] = []
+                if change == 'same-id': origin['id'] = proof['response_id'] = 'r'
+                if change == 'opaque': proof['request']['previous_response_id'] = 'hidden'
+                if change == 'absent': del history['inherited']
+                if change == 'not-inherited':
+                    options['request']['input'] = history['inherited']['items'] + options['request']['input']
+                    history['inherited']['items'] = []
+                if change == 'untrusted': del proof['request']
+                if change == 'oversized': proofs.extend([proof]*64)
+                if change == 'stale': origin.pop('tools')
+                if change == 'no-child-grant':
+                    for row in (origin, proof['request']):
+                        row['tools'][1]['allowed_callers'] = ['direct']
+                with self.assertRaises(ResponseStreamProtocolError) as caught:
+                    read_response_resource(reply, **options)
+                self.assertEqual(caught.exception.response_id, 'r')
+
+    def test_followup_requires_original_kind_caller_and_arguments_even_on_recovery(self):
+        reply, options = self.dispatch_case()
+        child = reply['output'][0]
+        custom = dict(child, type='custom_tool_call', input='{}')
+        del custom['arguments']
+        for status in ('completed', 'incomplete', 'failed', 'cancelled'):
+            for changed in (dict(child, arguments='{"extra":1}'), dict(child, name='other'),
+                            dict(child, namespace='other'), dict(child, **{'async':True}), custom):
+                bad = dict(reply, output=[changed], status=status)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(bad, **options)
+                cursor = ResponseStreamCursor('r', 0)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([], cursor=cursor, retrieve_stored=lambda _: bad, **options)
+                self.assertFalse(cursor.terminal)
+                self.assertEqual(cursor.sequence_number, 0)
+
+    def test_cursor_pins_original_dispatch_without_storing_local_records(self):
+        reply, options = self.dispatch_case()
+        cursor = ResponseStreamCursor('r')
+        frames = [dict(type='response.'+name, sequence_number=i, response=dict(reply, status='in_progress', output=[]))
+                  for i, name in enumerate(('created', 'in_progress'))]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames, cursor=cursor, **options)
+        self.assertEqual(cursor.sequence_number, 1)
+        auth = dict(key=b'k'*32, scope='app')
+        token = cursor.checkpoint(**auth)
+        self.assertNotIn('seal', token)
+        cursor = ResponseStreamCursor.from_checkpoint(token, response_id='r', **auth)
+        proof = options['tool_history']['program_dispatches'][0]
+        proof['request']['input'] = 'different'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+            read_response_terminal([], cursor=cursor, retrieve_stored=lambda _: reply, **options)
+        self.assertEqual(cursor.sequence_number, 1)
+        proof['request']['input'] = 'go'
+        self.assertIs(read_response_terminal([], cursor=cursor, retrieve_stored=lambda _: reply, **options), reply)
+
+    def test_ended_sibling_in_one_original_does_not_revoke_open_program(self):
+        reply, options = self.dispatch_case()
+        history = options['tool_history']
+        proof = history['program_dispatches'][0]
+        for row in (proof['request'], proof['response']):
+            row['parallel_tool_calls'] = True
+            row['tools'][1]['async'] = True
+        reply['output'][0]['async'] = True
+        other = dict(self.program, id='p3', call_id='other', fingerprint='second')
+        caller = dict(type='program', caller_id='other')
+        child = dict(self.child, id='first-child', call_id='other-read', caller=caller)
+        proof['response']['output'][:0] = [other, child]
+        for row in proof['response']['output']:
+            if row['type'] == 'function_call':
+                row['async'] = True
+        result = dict(type='function_call_output', call_id='other-read', output='true', caller=caller)
+        end = dict(self.result, id='p4', call_id='other')
+        items = history['inherited']['items'] = deepcopy(proof['response']['output']) + [result, end]
+        values = dict(n='true')
+        self.assertEqual(response_tool_outputs(reply, values, **options)[0]['caller'], self.child['caller'])
+        for patch in (dict(caller=caller), dict(arguments='{"changed":true}')):
+            bad = dict(reply, output=[dict(reply['output'][0], **patch)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(bad, values, **options)
+        for row, key, wrong in ((items[0], 'fingerprint', 'wrong'), (items[1], 'arguments', '{ }'),
+                                (result, 'output', '5')):
+            old, row[key] = row[key], wrong
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(reply, values, **options)
+            row[key] = old
+        items.extend([options['request']['input'].pop(), self.result])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+            read_response_resource(dict(reply, output=[]), **options)
+
+    def test_program_original_keeps_local_page_decimals_out_of_the_wire(self):
+        reply, options = self.dispatch_case()
+        proof = options['tool_history']['program_dispatches'][0]
+        proof['request']['previous_response_id'] = proof['response']['previous_response_id'] = 'earlier'
+        minimum = Decimal('0.25000000000000001')
+        fn = dict(proof['request']['tools'][1], output_schema=dict(type='number', minimum=minimum))
+        items = [dict(type='additional_tools', id='added', role='developer', tools=[fn])]
+        proof['tool_history'] = dict(inherited=dict(previous_response_id='earlier', items=items))
+        options['request']['input'][0]['output'] = str(minimum)
+        values = dict(n=str(minimum))
+        self.assertEqual(response_tool_outputs(reply, values, **options)[0]['output'], str(minimum))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool result differs'):
+            response_tool_outputs(reply, dict(n='0.25'), **options)
+        for record in (proof['request'], proof['response']):
+            record['local'] = minimum
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+                response_tool_outputs(reply, values, **options)
+            del record['local']
+        fn['output_schema']['minimum'] = Decimal('NaN')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+            response_tool_outputs(reply, values, **options)
+
+    def test_original_includes_programs_that_finished_in_the_dispatch(self):
+        reply, options = self.dispatch_case()
+        history = options['tool_history']
+        proof = history['program_dispatches'][0]
+        for row in (proof['request'], proof['response']):
+            row['parallel_tool_calls'] = True
+        start = dict(self.program, id='pa', call_id='other', fingerprint='second')
+        end = dict(self.result, id='pb', call_id='other')
+        proof['response']['output'][:0] = [start, end]
+        history['inherited']['items'] = deepcopy(proof['response']['output'])
+        values = dict(n='true')
+        self.assertEqual(response_tool_outputs(reply, values, **options)[0]['output'], 'true')
+        for prefix in ([], [start], [dict(start, fingerprint='changed'), end],
+                       [start, dict(end, result='other')], [start, dict(end, status='incomplete')]):
+            history['inherited']['items'] = prefix + proof['response']['output'][2:]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
+                response_tool_outputs(reply, values, **options)
+
+    def test_distinct_program_slots_travel_together_with_direct_and_custom_results(self):
+        reply, options = self.dispatch_case()
+        history = options['tool_history']
+        proof = history['program_dispatches'][0]
+        tool = dict(type='custom', name='read', allowed_callers=['programmatic'])
+        another = dict(self.program, id='p3', call_id='second', fingerprint='other')
+        child = dict(type='custom_tool_call', id='custom', call_id='custom', name='read', input='path',
+                     caller=dict(type='program', caller_id='second'))
+        other = dict(request=dict(input='go', tools=[self.request['tools'][0], tool], previous_response_id='older'),
+                     response=dict(self.response, id='more', previous_response_id='older',
+                                   tools=[self.request['tools'][0], tool], output=[another, child]),
+                     response_id='more', tool_history=dict(inherited=dict(previous_response_id='older', items=[])))
+        history['program_dispatches'].append(other)
+        history['inherited']['items'].extend([another, child])
+        options['request']['input'].append(dict(type='custom_tool_call_output', call_id='custom',
+                                                caller=child['caller'], output='ok'))
+        options['request']['tools'][0]['allowed_callers'] = ['direct']
+        direct = dict(self.child, id='direct', call_id='direct', caller=None)
+        reply['output'].extend([dict(child, id='again', call_id='again'), direct])
+        values = dict(n='false', again='ok', direct='5')
+        rows = response_tool_outputs(reply, values, **options)
+        self.assertEqual([r['call_id'] for r in rows], ['n', 'again', 'direct'])
+        self.assertEqual(rows[1]['type'], 'custom_tool_call_output')
+        self.assertNotIn('caller', rows[2])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_tool_outputs(reply, dict(values, direct='true'), **options)
+        history['program_dispatches'] = [proof]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, **options)
+
+    def test_duplicate_slots_do_not_authorize_a_program_continuation(self):
+        reply, options = self.dispatch_case()
+        proof = options['tool_history']['program_dispatches'][0]
+        for row in (proof['request'], proof['response']):
+            row['tools'].append(deepcopy(row['tools'][-1]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, **options)
+
+    def test_deferred_slot_cannot_replace_an_initial_program_schema(self):
+        for family in ('function', 'custom'):
+            reply, options = self.dispatch_case()
+            proof = options['tool_history']['program_dispatches'][0]
+            for row in (proof['request'], proof['response']):
+                extra = dict(type=family, name='read', defer_loading=True, allowed_callers=['programmatic'])
+                if family == 'function':
+                    extra.update(parameters=dict(type='object'), output_schema=dict(type='integer'))
+                row['tools'].append(extra)
+            options['request']['input'][0]['output'] = '1' if family == 'function' else 'true'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program response'):
+                response_tool_outputs(reply, dict(n='1' if family == 'function' else 'true'), **options)
+            for row in (proof['request'], proof['response']):
+                row['tools'][-1] = dict(type='namespace', name='other', tools=[row['tools'][-1]])
+            options['request']['input'][0]['output'] = 'true'
+            self.assertEqual(response_tool_outputs(reply, dict(n='false'), **options)[0]['output'], 'false')
+
+    def test_http_previous_id_requires_a_stored_tool_parent(self):
+        reply, options = self.dispatch_case()
+        values = dict(n='true')
+        items = response_tool_outputs(reply, values, **options)
+        body = dict(previous_response_id=reply['id'], input=items)
+        for row in (reply, options['request']):
+            row['store'] = False
+            with self.assertRaises(ResponseStreamProtocolError):
+                verified_response_tool_submission(reply, values, body, **options)
+            row.pop('store')
+        self.assertEqual(verified_response_tool_submission(reply, values, body, **options), body)
+
+    def test_explicit_program_history_without_a_stored_parent(self):
+        reply, options = self.dispatch_case()
+        request, history = options['request'], options['tool_history']
+        for row in (request, reply):
+            del row['previous_response_id']
+            row['store'] = False
+        proof = history['program_dispatches'][0]
+        proof['request']['store'] = proof['response']['store'] = False
+        request['input'] = history.pop('inherited')['items'] + request['input']
+        self.assertEqual(response_client_calls(reply, **options), reply['output'])
+        self.assertEqual(response_tool_outputs(reply, dict(n='false'), **options)[0]['caller'], self.child['caller'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_tool_outputs(reply, dict(n='1'), **options)
+        request['input'][0]['code'] = 'different'
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, **options)
+
     def test_program_file_frames_and_escaped_text(self):
         import json
         prefix = 'q4t_program_content_v1\n'

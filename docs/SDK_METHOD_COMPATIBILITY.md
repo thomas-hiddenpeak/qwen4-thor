@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`589d1cbf91a5`](evidence/serve-parent-history-20261222/README.md) | 能列出续接的子调用，无法按首次派发组装再次调用的结果。另验[原始声明及 HTTP 回填目标](#原程序的第二次工具调用)。保留原业务账本。 |
 | [`d9892c68e1e0`](evidence/serve-cancel-tools-20261222/README.md) | 可能放过陌生或已结束的程序、错序调用和错误回填。按[前序快照](#续答时核对程序归属)另行核对，失败和截断也要检查。 |
 | [`6ff85750d140`](evidence/serve-prompt-scores-20261222/README.md) | 取消可能误判文件结果、解释器日志和网页来源。保留原件，按原 ID 显式 GET 并选择[需复核的字段](#核对取消返回的工具结果)。旧包没有取消回包专用的本地常量，GET 后仍需人工核对中断授权、容器、终态和整轮调用上限。 |
 | [`eff6b356b6c1`](evidence/serve-effective-settings-20261222/README.md) | 另查[提示版本和概率设置](#查回生成结果的概率)。回退包不接受本地版本参数，可能拒绝合法继承或漏报概率缺失。 |
@@ -2293,7 +2294,7 @@ Python 与 Node 读取器恢复片段后省略重复字段，保留不同的独�
 
 ## 续答时核对程序归属
 
-使用[八文件独立包 `589d1cbf91a5`](evidence/serve-parent-history-20261222/README.md)。发出续答请求前，按原租户留存完整、有序、已解析的输入和输出。
+使用[八文件独立包 `e19ce06aa2af`](evidence/serve-program-dispatch-20261222/README.md)。发出续答请求前，按原租户留存完整、有序、已解析的输入和输出。
 传入本轮请求时，把本轮输入之前的记录作为本地证据。不要重复放入本轮回填。
 
 | 已核对的前序 | Python 的 `tool_history` 或 Node 的 `toolHistory` 中的 `inherited` |
@@ -2311,8 +2312,38 @@ Python 与 Node 读取器恢复片段后省略重复字段，保留不同的独�
 冲突时保留原游标，不执行工具。隐含提示、托管会话或未解析的加密前缀仍可能隐藏状态。
 
 [项目登记示例](#读取结构化项目查询)由主助手给出最终答案和拒答，子助手消息单独处理。
-程序 ID 匹配不授予执行权。服务端负责验证指纹和权限。接续程序再次派发时，保留首次请求、响应和声明，
-等待[原程序声明核对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1292)或按原记录独立检查，不能借用当前同名工具的结果类型。
+程序 ID 匹配不授予执行权。服务端负责验证指纹和权限。
+
+### 原程序的第二次工具调用
+
+首次派发时从同一租户的可信账本留存实际发送的 JSON 请求、原始完成响应和单独记录的响应 ID。
+后续同一程序再次发出函数或自定义调用时，把这些原件放在本地历史的 `program_dispatches`。
+原件要有初始工具列表、程序和已发布的子调用。仅有工具回显、脱敏指纹或本轮同名工具时，不能据此回填。
+
+```python
+from tools.serve_responses.stream_client import response_client_calls, response_tool_outputs
+
+origin = {"request": first_request, "response_id": first_id, "response": first_reply}
+history = {"inherited": {"previous_response_id": previous_id, "items": verified_items},
+           "program_dispatches": [origin]}
+options = dict(request=second_request, response_id=second_id, tool_history=history)
+calls = response_client_calls(second_reply, **options)
+# 先核实授权和实际执行账本。results 只包含此次核实的新结果。
+items = response_tool_outputs(second_reply, results, **options)
+```
+
+Node 使用 `responseClientCalls`、`responseToolOutputs`，选项为 `request`、`responseId`、`toolHistory`。
+内层字段和上例相同，结果用按调用 ID 索引的 `Map`。读取、断点续读和核对[原始提交](#单次发送后如何核实结果)须用相同原件。
+
+- 一次可提供 1 至 64 个不同的原始派发。原请求也有继承或引用时，在该原件的 `tool_history` 内提供它当时的记录，禁止递归放入派发列表。
+- 原派发的本地历史保留分页助手读到的精确数字。收发正文仍须为原始 JSON。
+- 同一回复并行启动多个程序时保留完整原件和各自的发布顺序，包括当场结束的程序与终态。只给仍开放的程序续答，全部结束后不再附该原件。
+- 初始工具列表的同一命名空间中，函数与自定义工具不能重名，包括延迟加载的工具。
+- 使用会话时把 `inherited` 内的 `previous_response_id` 换成 `conversation` 和实际会话 ID。有服务端前序时，不得拿本轮新增输入冒充已派发历史。
+- 完整重交且没有服务端前序时，全部历史已经在请求的 `input` 中，省略 `inherited`。已知未存储的父响应不能通过 HTTP 的 `previous_response_id` 查回。同一 WebSocket 连接的缓存另按连接规则处理。
+- 原始工具声明不明确、程序已结束或结果已确认时，保留原件核账。不要把本地历史放进请求正文，不要重发工具。文件和媒体的实际内容、封存权限及执行副作用仍由应用与服务核实。
+
+[六版 SDK 的两次调用和真实 CSV 查询回放](evidence/serve-program-dispatch-20261222/README.md)
 
 ## 程序化工具的命名空间与调用方
 

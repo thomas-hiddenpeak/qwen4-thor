@@ -939,9 +939,14 @@ def _check_native_defaults(resource, defaults, rid):
             raise ResponseStreamProtocolError('Response differs from native default: ' + path, rid)
 
 
+_LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history', 'toolHistory'}
+
+
 def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False,
                      legacy_queue=None, prompt_version=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
+    if _LOCAL_HISTORY_KEYS & request.keys():
+        raise ResponseStreamProtocolError('Local history in posted request', response_id)
     # Fresh submissions have no implicit history. With a reference, preserve
     # partial options unless the SDK request also supplies its model.
     fresh = _fresh_input(request)
@@ -4714,7 +4719,7 @@ def _tool_inputs(request, history, rid):
         return isinstance(items, (list, tuple)) and len(items) <= 4096
 
     require(isinstance(history, Mapping) and history and
-            not history.keys() - {'referenced_items', 'sealed_prefix', 'inherited'})
+            not history.keys() - {'referenced_items', 'sealed_prefix', 'inherited', 'program_dispatches'})
     inherited = ()
     if 'inherited' in history:
         # Use a snapshot from *before* this request. An empty prefix is an
@@ -5005,6 +5010,94 @@ def _pending_program_children(items, rid, submitted):
         owners[k][0] != 'shell_call_output' or _shell_source(owners[k][2])[1] is None for k in calls)}
 
 
+def _program_declaration(programs, identity, rid):
+    kind, _, _, name, space, asynchronous, _, parent = identity
+    family = 'function' if kind == 'function_call' else 'custom'
+    key = (family, name, space, asynchronous)
+    if key not in programs.get(parent, {}):
+        raise ResponseStreamProtocolError('Missing original program declaration', rid)
+    return programs[parent][key]
+
+
+def _program_dispatches(history, catalog, inputs, rid):
+    """Bind local originals to the pre-request history. Only the service can authenticate seals."""
+    def require(ok):
+        if not ok:
+            raise ResponseStreamProtocolError('Invalid or mismatched original program dispatch', rid)
+
+    proofs = history['program_dispatches']
+    require(catalog.program_history_complete and catalog.known_prefix
+            and isinstance(proofs, list) and 1 <= len(proofs) <= 64)
+    # With no server-side parent, the submitted input itself carries
+    # the entire ordered history. Never mix these two sources of authority.
+    prior = history['inherited']['items'] if 'inherited' in history else inputs
+
+    def published(items, parents):
+        rows = []
+        for item in items:
+            kind, caller = _field(item, 'type'), _field(item, 'caller')
+            if kind in _PROGRAM_TYPES and _field(item, 'call_id') in parents:
+                rows.append(_snapshot_item(item, rid))
+            elif (kind in _CALL_TYPES and _field(caller, 'type') == 'program'
+                  and _field(caller, 'caller_id') in parents):
+                rows.append(_call_item(item, rid)[:2])
+        return rows
+
+    bound, seen = {}, set()
+    for proof in proofs:
+        require(isinstance(proof, dict) and set(proof) in (
+            {'request', 'response_id', 'response'}, {'request', 'response_id', 'response', 'tool_history'}))
+        request, original, reply = proof['request'], proof['response_id'], proof['response']
+        source = proof.get('tool_history')
+        # Only local history may carry exact numeric tokens from a page.
+        try:
+            require(_stored_tool_json(request) and _stored_tool_json(reply)
+                    and _stored_tool_json(source, local=True))
+        except RecursionError:
+            require(False)
+        require(_application_id(original) and original != rid and original not in seen
+                and isinstance(request, dict) and isinstance(reply, dict)
+                and reply.get('object') == 'response' and reply.get('id') == original
+                and reply.get('status') == 'completed' and isinstance(reply.get('tools'), list)
+                and ('tool_history' not in proof or isinstance(source, dict) and 'program_dispatches' not in source))
+        seen.add(original)
+        posted = _posted(request, rid)
+        require(_creation_source(posted) and isinstance(posted.get('tools'), list))
+        # Reuse the terminal contract and its ordered discovery checks. Do
+        # not assemble old results or take a declaration from the echo.
+        captured = {}
+        try:
+            _read_resource(reply, request, original, None, None, source, structured_text=False,
+                           capture_programs=captured)
+        except ResponseStreamProtocolError:
+            # A bad local original must never redirect recovery to that ID.
+            raise ResponseStreamProtocolError('Invalid original program response', rid) from None
+        # A single original may start several programs. Check them all,
+        # including completed siblings, but require at least one still open.
+        require(captured.keys() - catalog.ended_programs)
+        require(bound.keys().isdisjoint(captured))
+        initial = published(reply['output'], captured)
+        require(published(prior, captured)[:len(initial)] == initial)
+        bound.update(captured)
+
+    # Check later calls and submitted results against the sealed slot too.
+    results = {}
+    for item in inputs:
+        caller, kind, call = _field(item, 'caller'), _field(item, 'type'), _field(item, 'call_id')
+        if _field(caller, 'type') != 'program' or _field(caller, 'caller_id') not in bound:
+            continue
+        if kind in _CALL_TYPES:
+            identity, data, _ = _call_item(item, rid)
+            binding = _program_declaration(bound, identity, rid)
+            if binding is not None:
+                value = _json_object(data, rid, 'function arguments')
+                _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
+                results[call] = binding.output
+        elif kind == 'function_call_output' and results.get(call) is not None:
+            _check_function_result(_field(item, 'output'), results[call], rid)
+    return {k: v for k, v in bound.items() if k not in catalog.ended_programs}, seen
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
@@ -5027,6 +5120,11 @@ class _Catalog:
         self.original_schemas = {}
         self.deferred = []
         rows = _tool_rows(tools, response_id, schemas=self.original_schemas, deferred_rows=self.deferred)
+        # Deferred tools share the initial namespace. Check before selecting
+        # eager schemas. Later discovery and additional_tools have their own order.
+        slots = [(name, space) for family, name, space, *_ in rows if family != 'mcp']
+        if len(set(slots)) != len(slots):
+            raise ResponseStreamProtocolError('Duplicate initial tool declaration', response_id)
         self.schemas = self.original_schemas.copy()
         self.active = [row for row in rows if not row[-1]]
         # A prompt or a prior turn may add other tools. It cannot waive a
@@ -5106,6 +5204,10 @@ class _Catalog:
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
         self.client_catalog_complete = self.closed or (visible_tools and inherited)
+        self.dispatches = None
+        self.origins = set()
+        if tool_history is not None and 'program_dispatches' in tool_history:
+            self.dispatches, self.origins = _program_dispatches(tool_history, self, inputs, response_id)
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
@@ -5568,7 +5670,8 @@ class _Catalog:
                         if not self.known_prefix:
                             self.ambiguous_outputs.add(key)
                     elif (any(r[:3] == wanted[:3] and r[4] and r[5] == wanted[5] for r in self.active)
-                          and not _write_value_matches(self.schemas[key].output, schemas[key].output)):
+                          and (not _write_value_matches(self.schemas[key].output, schemas[key].output)
+                               or not _write_value_matches(self.schemas[key].schema, schemas[key].schema))):
                         self.ambiguous_outputs.add(key)
                 if wanted[0] == 'mcp':
                     label = wanted[1]
@@ -5581,11 +5684,13 @@ class _Catalog:
 
     def program_outputs(self):
         # A program seals the declarations available at its own start.
+        slots = Counter((name, space) for family, name, space, *_ in self.active
+                        if family in ('function', 'custom'))
         return {(family, name, space, asynchronous):
-                self.schemas[name, space].output if family == 'function' else None
+                self.schemas[name, space] if family == 'function' else None
                 for family, name, space, _, child, asynchronous, _ in self.active
                 if family in ('function', 'custom') and child and (name, space) in self.result_slots
-                and (name, space) not in self.ambiguous_outputs}
+                and slots[name, space] == 1 and (name, space) not in self.ambiguous_outputs}
 
     def _strict_peer(self):
         # Use only locally bound, currently active direct tools. A search
@@ -5599,6 +5704,12 @@ class _Catalog:
 
     def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity
+        if owner == 'program' and parent in self.prior_programs and self.dispatches is not None:
+            binding = _program_declaration(self.dispatches, identity, rid)
+            if binding is not None:
+                value = _json_object(data, rid, 'function arguments')
+                _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
+            return
         if kind != 'function_call':
             return
         value = _json_object(data, rid, 'function arguments')
@@ -5726,6 +5837,7 @@ class _Calls:
 
     def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain, projection):
         self.output_bindings = None
+        self.capture_programs = None
         self.projection = projection
         self.catalog = catalog
         self.plain = plain
@@ -6022,6 +6134,8 @@ class _Calls:
                                allow_open=stored or state != 'incomplete', truncated=truncated)
 
     def verify(self, resource, response_id, *, stored):
+        if response_id in self.catalog.origins:
+            raise ResponseStreamProtocolError('Reused original program response ID', response_id)
         output = _field(resource, 'output')
         state = _field(resource, 'status')
         interrupted = state != 'completed'
@@ -6036,7 +6150,7 @@ class _Calls:
         ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
         parents = self.catalog.prior_programs - self.catalog.ended_programs
-        programs = {}
+        programs = dict(self.catalog.dispatches or {})
         call_ids = parents | self.catalog.ended_programs
         # Direct diagnostics can be partial. Their visible IDs still
         # cannot also belong to a fully published program child.
@@ -6074,7 +6188,7 @@ class _Calls:
                 if call in call_ids or call in self.catalog.prior_owners[0]:
                     raise ResponseStreamProtocolError('Duplicate program call', response_id)
                 parents.add(call)
-                if self.output_bindings is not None:
+                if self.output_bindings is not None or self.capture_programs is not None:
                     programs[call] = self.catalog.program_outputs()
             else:
                 require_parent(call)
@@ -6161,9 +6275,11 @@ class _Calls:
                         if snapshot[4] != 'completed' or not self.catalog.permits_action(kind, parent):
                             raise ResponseStreamProtocolError('Client action conflicts with request', response_id)
                     if interrupted and kind in _CALL_TYPES:
-                        identity, _, _ = _call_item(item, response_id)
+                        identity, data, _ = _call_item(item, response_id)
                         if not self.permits(identity, parents):
                             raise ResponseStreamProtocolError('Tool call conflicts with the request', response_id)
+                        if self.catalog.dispatches is not None and parent in self.catalog.prior_programs:
+                            self.catalog.arguments(identity, data, response_id)
                     if interrupted and kind in (*_CALL_TYPES, 'apply_patch_call'):
                         key = _field(item, 'call_id')
                         if key in call_ids or key in self.catalog.prior_owners[0] or interrupted_ids[key] != 1:
@@ -6298,11 +6414,8 @@ class _Calls:
                 # Capture in item order. Later search results may replace this slot.
                 kind, _, _, name, space, asynchronous, _, _ = identity
                 if parent is not None:
-                    family = 'function' if kind == 'function_call' else 'custom'
-                    key = (family, name, space, asynchronous)
-                    if key not in programs.get(parent, {}):
-                        raise ResponseStreamProtocolError('Missing original program declaration', response_id)
-                    schema = programs[parent][key]
+                    binding = _program_declaration(programs, identity, response_id)
+                    schema = binding.output if binding is not None else None
                 elif (name, space) not in self.catalog.result_slots:
                     raise ResponseStreamProtocolError('Missing original tool declaration', response_id)
                 else:
@@ -6321,6 +6434,8 @@ class _Calls:
                             for t in output):
             raise ResponseStreamProtocolError('MCP proposal already has a receipt', response_id)
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
+        if self.capture_programs is not None:
+            self.capture_programs.update((key, programs[key]) for key in declared)
         if self.output_bindings is not None:
             for key, (identity, _) in list(self.output_bindings.items()):
                 if identity[7] is not None and identity[7] not in parents:
@@ -7074,7 +7189,8 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
 
 
 def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, tool_history,
-                   *, structured_text, output_bindings=None, approval_targets=None, legacy_queue=None, prompt_version=None):
+                   *, structured_text, output_bindings=None, approval_targets=None, legacy_queue=None,
+                   prompt_version=None, capture_programs=None):
     if response_id is None:
         response_id = _field(resource, 'id')
     original = request
@@ -7093,7 +7209,11 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
                        tool_history=tool_history, projection=_tool_projection(retrieval_include, scores))
     calls.output_bindings = output_bindings
     calls.catalog.approval_targets = approval_targets
-    if output_bindings is not None:
+    if capture_programs is not None:
+        if not (calls.catalog.program and calls.catalog.client_catalog_complete and calls.catalog.known_prefix):
+            raise ResponseStreamProtocolError('Incomplete original program catalog', response_id)
+        calls.capture_programs = capture_programs
+    if output_bindings is not None or capture_programs is not None:
         calls.catalog.ambiguous_outputs = set()
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=context,
@@ -7272,6 +7392,12 @@ def _result_bindings(resource, results, request, rid, retrieval_include, mcp_app
     return bindings
 
 
+def _check_function_result(value, schema, rid):
+    if schema is not None and isinstance(value, str):
+        parsed = _receipt_json(value, rid, 'tool result', object)
+        _check_schema_value(parsed, schema, rid, 'Tool result differs from declaration')
+
+
 def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False, append=False):
     if (not isinstance(results, Mapping) or not isinstance(confirmed_call_ids, (list, tuple))
             or not all(isinstance(k, str) for k in confirmed_call_ids)):
@@ -7301,9 +7427,7 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immu
                 or isinstance(value, list) and any(not _reference_media(part, False, function_input)
                     for part in value if part['type'] in ('input_image', 'input_file'))):
             raise ResponseStreamProtocolError('Invalid tool result content', rid)
-        if schema is not None and isinstance(value, str):
-            parsed = _receipt_json(value, rid, 'tool result', object)
-            _check_schema_value(parsed, schema, rid, 'Tool result differs from declaration')
+        _check_function_result(value, schema, rid)
         item = dict(type=tag, call_id=key, output=deepcopy(value))
         if parent is not None:
             item['caller'] = dict(type='program', caller_id=parent)
@@ -7371,7 +7495,7 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
     rid = response_id
     invalid = ResponseStreamProtocolError('Tool submission differs from the original calls', rid)
     try:
-        if not isinstance(submitted, dict) or not _stored_tool_json(submitted):
+        if not isinstance(submitted, dict) or _LOCAL_HISTORY_KEYS & submitted.keys() or not _stored_tool_json(submitted):
             raise invalid
         body = deepcopy(submitted) if conversation_id is not None else _stored_request(submitted, rid)
     except RecursionError:
@@ -7403,7 +7527,9 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         if not isinstance(rows, list) or 'items' in body:
             raise invalid
         if body.get('previous_response_id') is not None:
-            if body['previous_response_id'] != rid or body.get('conversation') is not None:
+            # HTTP receipt lookup cannot use a connection-local WebSocket parent.
+            if (body['previous_response_id'] != rid or body.get('conversation') is not None
+                    or _posted(request, rid).get('store') is False or _field(resource, 'store') is False):
                 raise invalid
         else:
             conversation_id = _result_owner(body.get('conversation'), rid)
@@ -7905,6 +8031,7 @@ def _stored_request(request, response_id):
     if (not isinstance(request, Mapping) or request.get('store') is not None
             and request['store'] is not True
             or request.get('stream') is not None and type(request['stream']) is not bool
+            or _LOCAL_HISTORY_KEYS & request.keys()
             or {'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
     _inference_settings(request, response_id)
@@ -9643,15 +9770,17 @@ def _chat_reader():
     return import_module('.chat_client', name)
 
 
-def _stored_tool_json(value):
+def _stored_tool_json(value, *, local=False):
     # Search arguments, schemas and environment maps can contain arbitrary keys.
     if isinstance(value, str):
         return not re.search(r'[\ud800-\udfff]', value)
     if isinstance(value, dict):
-        return all(isinstance(k, str) and _stored_tool_json(k) and _stored_tool_json(v)
+        return all(isinstance(k, str) and _stored_tool_json(k) and _stored_tool_json(v, local=local)
                    for k, v in value.items())
-    if isinstance(value, list):
-        return all(_stored_tool_json(v) for v in value)
+    if isinstance(value, list) or local and isinstance(value, tuple):
+        return all(_stored_tool_json(v, local=local) for v in value)
+    if local and type(value) is Decimal:
+        return value.is_finite()
     return value is None or type(value) in (bool, int) or (type(value) is float and math.isfinite(value))
 
 

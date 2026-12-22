@@ -188,6 +188,15 @@ export interface ResponseReadOptions {
   /** Trusted local snapshots for tool declarations and program identities. Never posted, never
    * treated as current MCP approval decisions. Supply each reference once. */
   toolHistory?: {
+    /** Trusted JSON retained at the original dispatch. Supply inherited for
+     * a stored parent or conversation, or submit complete explicit input.
+     * Never submit this option to the API. The service verifies sealed grants. */
+    program_dispatches?: readonly {
+      request: object;
+      response_id: string;
+      response: object;
+      tool_history?: Omit<NonNullable<ResponseReadOptions['toolHistory']>, 'program_dispatches'>;
+    }[];
     /** Complete resolved items before this request, including program dispatches,
      * children and receipts in order. Use [] only for a verified empty history.
      * These IDs do not establish permissions or verify program fingerprints. */

@@ -868,6 +868,7 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 [模板](../src/server/chat_template.cpp)、[能力声明](../src/server/chat_capabilities.cpp)、
 [HTTP接入](../src/server/chat_http.cpp)、[输出](../src/server/http_response.cpp)。
 通过前一次响应或会话续接程序时，保留[完整的前序记录](SDK_METHOD_COMPATIBILITY.md#续答时核对程序归属)。逐项绑定父程序、子调用和结果。中断记录也要核对，避免把已经结束的程序当成待执行操作。
+同一程序再次取数时，按[首次派发的工具声明](SDK_METHOD_COMPATIBILITY.md#原程序的第二次工具调用)核实新参数和结果。完整重交时保留每次调用及回填，未存储的 HTTP 响应不能用作已存父 ID。
 
 读取程序调用后的结构化回答时，先按[客户端版本和最终消息](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)取得原文，
 再按原授权核对程序 ID、每项工具回填和业务答案。进度消息、提前结束的回答和 SDK 已解析字段不能单独触发交付。
