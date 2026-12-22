@@ -38,19 +38,19 @@
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
-    "tools/serve_responses/stream_client.d.mts": "dcb2027731fe2e459e5dd7bddf3abf111dcf8be1f5e659d444aed812286e0299",
-    "tools/serve_responses/stream_client.mjs": "ad90ca92bc5ae26954e8e5579a18f2908e7243ab59482910fc3b004fb2e5d6f5",
-    "tools/serve_responses/stream_client.py": "58af0c86dc725c9ccf6cc48609c7edea93c50ea94918bf4944dffd2a5bee0a66",
-    "tools/serve_responses/test_stream_client.mjs": "640a2c53c0ab17c7151de1e4fb0ec7fbb448c7c546a3300adf7a4fdd15d7d1f4",
-    "tools/serve_responses/test_stream_client.py": "c601831eb791dcaf14deabf6bf64ae6ccfab518de1eae1e13d06f640301ad5c2",
-    "tools/serve_responses/tool_input_recovery.d.mts": "fb887a2324ea7756527f433478d7a1abd4664530d6f50c3a9c932b8cc292ce67",
-    "tools/serve_responses/tool_input_recovery.mjs": "87790281b0e986b03c81539f5a45ba21bdf690f64c97dda7e09c7f5ccdfa5fcb",
+    "tools/serve_responses/stream_client.d.mts": "f4a9a7bff0b56836ca621274d861e6f1df27da183293a37238b0f46042473926",
+    "tools/serve_responses/stream_client.mjs": "020a8a3c6cf72e6ee3ced7f641428e12d0660c8bba1dbaaf74e9661a57d1d30a",
+    "tools/serve_responses/stream_client.py": "76c5b7df8f9f11e8badaac89865f9937ef7d40a7483135047148d23cdbb3f75f",
+    "tools/serve_responses/test_stream_client.mjs": "049bf0f6a981c9bb6d6a12c06b4dae5436f525d53e96c4c90fcc4f09cb76c458",
+    "tools/serve_responses/test_stream_client.py": "a621bb3e78917f75d9a13245ca24207b73bd2b47162e76d630844cb5a116fe0c",
+    "tools/serve_responses/tool_input_recovery.d.mts": "ed1d1a79f830257a98fcd6f28a765e749424e30c78b13717b95ede9e9964900e",
+    "tools/serve_responses/tool_input_recovery.mjs": "2d5ae0a3f5b8f5230f01225f8fb29e901a6680f866abd16d6c11fcdffe49c1eb",
     "tools/serve_responses/tool_input_recovery.py": "2d5fadc638f869c9a519310a08d5e21208b3647c5c861bbb6d0d8c2d19bed142"
   },
   "artifacts": {
-    "docs/evidence/serve-history-reader-20261223/README.md": "19165d4df471e42dce84ada30d71626de1ece4b74a891ceb5867cde68620ab32",
-    "docs/evidence/serve-history-reader-20261223/readback.json": "bc9e424afbf0fa80e1f008553e778f274cecf44fb08d08c1957efb0ed55a588b",
-    "docs/evidence/serve-history-reader-20261223/verify.py": "7a5c9422219672d3ff9d8dccda6c23c60124bd6ddeaa7d19515779f870b35089"
+    "docs/evidence/serve-history-reader-20261223/README.md": "52109d9823b8ff43d7368156dc7dba2284f5d76301364c83e128e50967477f94",
+    "docs/evidence/serve-history-reader-20261223/readback.json": "d877bdc816693eaf883335d653331f4169f9ebf234b2e9ddc1a109b657fb4202",
+    "docs/evidence/serve-history-reader-20261223/verify.py": "c2d229f10088c330d4dad622c06c3af195eccbf35196f6a0f192bb5f54028994"
   },
   "verify": "docs/evidence/serve-history-reader-20261223/verify.py"
 }

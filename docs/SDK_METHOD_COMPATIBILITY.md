@@ -758,7 +758,7 @@ proof = {
 
 ### 保留注册提示中的推理与压缩历史
 
-单轮用[八文件包 `1a3477b0ee17`](evidence/serve-history-reader-20261223/README.md)，工具续答用[十文件包 `c176b6235d85`](evidence/serve-history-package-20261223/README.md)。
+单轮用[八文件包 `13ff35fef4cc`](evidence/serve-history-reader-20261223/README.md)，工具续答用[十文件包 `cbcf4292f6b4`](evidence/serve-history-package-20261223/README.md)。
 当注册版本的 `definition.request.input` 同时有消息、推理记录、压缩条目或已结算的工具时，按提交顺序保留全部原件。
 [两轮提示](#核实两轮注册提示)分别保存。拿到响应后再从公开字段拼装历史会丢掉原件和投影之间的区别。
 
@@ -766,7 +766,9 @@ proof = {
 |---|---|
 | `reasoning` | 保留 ID、摘要数组及原有字段。摘要和推理文本里的花括号保持字面值。输入页可能隐藏 `encrypted_content` |
 | `compaction` | 原封保留压缩条目。未提供 ID 时，按公开封装中的标识核对。内容认证由服务端执行 |
-| 第一项就是压缩条目 | 需要绑定到原会话或上一响应的非空前文快照。如果没有这段历史，单轮读回时用 `tool_history.sealed_prefix` 或 `toolHistory.sealed_prefix` 提供同一压缩内容及其原条目 |
+| 第一项就是压缩条目 | 用绑定到原会话或上一响应的非空前文快照。如果没有这段历史，单轮读回时用 `tool_history.sealed_prefix` 或 `toolHistory.sealed_prefix` 提供同一压缩内容及其原条目。两份非空前文不能拼接 |
+| 文件搜索、网页搜索、代码解释器 | 保留原 ID、状态、查询或代码及原有字段。只核对历史，避免重新执行。输入页会隐藏部分结果 |
+| 并行工具调用 | 同步工具尚未全部返回时，收到首个结果或用户插话后，不要再插入推理条目。未知类型会在查询和取消前报错，保留原版本供核查 |
 | `item_reference` | 按 ID 保留对应的原始条目。续答模板与请求正文引用分开保存。不能从待验证的页面反推原件 |
 
 出现目标、声明、条目次序、引用或分页内容冲突时，保留原请求和断点，暂停工具执行和结果交付。

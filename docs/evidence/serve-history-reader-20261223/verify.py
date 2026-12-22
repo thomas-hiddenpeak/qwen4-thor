@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-selection-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '1a3477b0ee17832acc25cdeaf605cdbb9ae13521383e315ed0262e8da9ec4d05'
+    assert proof['final_archive_sha256'] == '13ff35fef4cc6b4a2bd518109b1d286bb506bdd98afd95ab9bd77d6c9803c909'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -55,7 +55,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_history_leading_compaction_needs_original',
+        tests = ['registered_history_reasoning_cannot_split_parallel_results',
+                 'registered_history_leading_compaction_needs_original',
                  'registered_history_keeps_call_constraints',
                  'registered_history_before_lookup_and_cancel',
                  'registered_selection_partial_progress',
@@ -93,8 +94,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 30' in results.splitlines()
-        print('thirty-one Python and thirty Node checks passed in the isolated reader')
+        assert '# pass 31' in results.splitlines()
+        print('thirty-two Python and thirty-one Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

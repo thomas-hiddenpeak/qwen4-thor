@@ -1,15 +1,15 @@
 {
   "previous_archive_sha256": "0e3ad72b8f81495a919759d46389c65b8afc446b6a57996d78b92d54cbbb02e4",
-  "final_archive_sha256": "1a3477b0ee17832acc25cdeaf605cdbb9ae13521383e315ed0262e8da9ec4d05",
+  "final_archive_sha256": "13ff35fef4cc6b4a2bd518109b1d286bb506bdd98afd95ab9bd77d6c9803c909",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
-    "tools/serve_responses/stream_client.d.mts": "dcb2027731fe2e459e5dd7bddf3abf111dcf8be1f5e659d444aed812286e0299",
-    "tools/serve_responses/stream_client.mjs": "ad90ca92bc5ae26954e8e5579a18f2908e7243ab59482910fc3b004fb2e5d6f5",
-    "tools/serve_responses/stream_client.py": "58af0c86dc725c9ccf6cc48609c7edea93c50ea94918bf4944dffd2a5bee0a66"
+    "tools/serve_responses/stream_client.d.mts": "f4a9a7bff0b56836ca621274d861e6f1df27da183293a37238b0f46042473926",
+    "tools/serve_responses/stream_client.mjs": "020a8a3c6cf72e6ee3ced7f641428e12d0660c8bba1dbaaf74e9661a57d1d30a",
+    "tools/serve_responses/stream_client.py": "76c5b7df8f9f11e8badaac89865f9937ef7d40a7483135047148d23cdbb3f75f"
   },
   "changed": [
     "tools/serve_responses/stream_client.d.mts",
