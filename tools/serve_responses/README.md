@@ -984,7 +984,10 @@ A terminal response must close its shell and interpreter items. A historical
 hosted result that omits its limit inherits the original call's limit.
 It cannot settle the same dispatch twice. Keep partial results for diagnosis only.
 
-The source readers check the visible work in a completed turn against the
+A cancellation, failure or truncation still requires authorization for
+hosted search and interpreter calls. Their items must have a terminal
+status. A failed search consumes a slot. A skipped search does not.
+The readers check known charges across the visible turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
 MCP approvals and calls, interpreter runs, hosted shell executions, programs
 and agent actions share that limit. A program and its result use one slot

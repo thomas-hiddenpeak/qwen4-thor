@@ -3192,7 +3192,8 @@ def _check_agent_receipts(output, rid, managed, interrupted):
         _json_object(_field(pending[1], 'arguments'), rid, 'agent arguments', exact=False)
 
 
-def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals):
+def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals,
+                         *, interrupted):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = spent = searches = 0
     waiting = False
@@ -3232,6 +3233,8 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
         if kind in _PROGRAM_TYPES:
             # One VM invocation can emit many children and a final result.
             # A resumed invocation may have no new program item.
+            if not _short_text(call, 256):
+                raise ResponseStreamProtocolError('Invalid program identity', rid)
             programs.add(call)
             if kind == 'program':
                 running.add(call)
@@ -3241,6 +3244,11 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
                     and _field(item, 'result') == '{"error":"program_call_budget_exhausted"}'):
                 exhausted.add(call)
         elif kind in (*_HOSTED_SEARCH, 'tool_search_call'):
+            if interrupted and kind == 'tool_search_call' and status == 'in_progress':
+                continue  # Only an unopened cancelled search survives catalog.search.
+            if interrupted and kind in _HOSTED_SEARCH and status == 'failed':
+                used += 1  # Execution started before the failure was recorded.
+                continue
             if status not in ('completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid search terminal', rid)
             used += status == 'completed'  # Surplus proposals are skipped.
@@ -3249,8 +3257,14 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
         elif kind == 'tool_search_output':
             searches -= 1
         elif kind in ('code_interpreter_call', 'mcp_call'):
+            # An interrupted proposal can precede the execution charge.
+            if interrupted and (status == 'incomplete' or (
+                    kind == 'mcp_call' and status in ('in_progress', 'calling'))):
+                continue
             if status not in ('completed', 'failed'):
                 raise ResponseStreamProtocolError('Unfinished hosted tool', rid)
+            if kind == 'code_interpreter_call' and re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
+                requires_program = True  # A resumed child still consumes a VM invocation.
             used += 1  # The native counter advances before execution.
         elif kind == 'mcp_approval_request':
             used += 1
@@ -5948,8 +5962,8 @@ class _Calls:
             if not self.catalog.permits_action('shell_call', parent):
                 raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
 
-        check_program = interrupted and any(_field(t, 'type') in (*_MCP_TYPES, 'shell_call', 'shell_call_output')
-                                            for t in output)
+        check_program = interrupted and any(_field(t, 'type') in (
+            *_MCP_TYPES, 'shell_call', 'shell_call_output', 'code_interpreter_call') for t in output)
         direct = 0
         managed, conditional = {}, {}
         pending = None
@@ -6025,6 +6039,9 @@ class _Calls:
                 if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output',
                                              'multi_agent_call', 'multi_agent_call_output'):
                     receipt = _snapshot_item(item, response_id, self.catalog, self.projection)
+                    if kind in (*_HOSTED_SEARCH, 'code_interpreter_call') and not self.catalog.permits_hosted(
+                            kind, identifier, parents):
+                        raise ResponseStreamProtocolError('Hosted call conflicts with request', response_id)
                     row = self.rows.get(index, {})
                     if (row.get('done', receipt) != receipt or (
                             receipt[0] in ('multi_agent_call', 'multi_agent_call_output')
@@ -6169,12 +6186,13 @@ class _Calls:
         self._managed_interval(managed, response_id, stored)
         if self.catalog.agent_enabled:
             _check_agent_receipts(output, response_id, managed, interrupted)
-        if interrupted:
-            return
-        if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
+        if not interrupted and not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         _check_native_budget(output, self.catalog.max_calls, response_id, managed,
-                             self.catalog.mcp_requires_program, conditional, self.intervals)
+                             self.catalog.mcp_requires_program, conditional, self.intervals,
+                             interrupted=interrupted)
+        if interrupted:
+            return
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):

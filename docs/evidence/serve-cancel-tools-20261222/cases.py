@@ -100,6 +100,38 @@ def cases():
         add('interrupted',watching,dict(stopped,output=[unfinished]))
         add('premature',watching,dict(stopped,output=[dict(item,status='incomplete')]),False)
         add('unfinished-time',watching,dict(stopped,completed_at=raw['completed_at']),False)
+        add('denied',dict(watching,tool_choice='none'),dict(stopped,tool_choice='none'),False)
+        if source=='python':
+            assert 'max_tool_calls' not in watching and stopped['max_tool_calls'] is None
+        else:
+            assert watching['max_tool_calls']==stopped['max_tool_calls']==1
+        if source!='python':
+            add('skipped',watching,dict(stopped,output=[item,dict(unfinished,id='second')]))
+        add('running',watching,dict(stopped,output=[dict(unfinished,status='in_progress',**(
+            dict(queries=[]) if source=='file' else {}))]),False)
+        if source!='python':
+            add('searching',watching,dict(stopped,output=[dict(unfinished,status='searching')]),False)
+            missing = deepcopy(unfinished)
+            del missing['status']
+            add('no-status',watching,dict(stopped,output=[missing]),False)
+            failed = dict(unfinished,status='failed')
+        else:
+            add('undeclared',dict(watching,tools=[],tool_choice='auto'),
+                dict(stopped,tools=[],tool_choice='auto'),False)
+            failed = dict(item,status='failed')
+        for label,second in (('over-limit',item),('failed-after-limit',failed)):
+            pair = dict(stopped,output=[item,dict(second,id='second')])
+            if source=='python':
+                add('unbounded-'+label,watching,pair)
+            add(label,dict(watching,max_tool_calls=1),dict(pair,max_tool_calls=1),False)
+        # A failed action carries its native outcome even when the enclosing call fails.
+        failed_response = dict(stopped,status='failed',error=dict(code='server_error',message='failure'),
+                               output=[failed])
+        add('failed',watching,failed_response)
+        add('denied-failure',dict(watching,tool_choice='none'),dict(failed_response,tool_choice='none'),False)
+        limited = dict(stopped,usage=raw['usage'],status='incomplete',incomplete_details=dict(reason='max_output_tokens'))
+        add('truncated',watching,limited)
+        add('denied-truncation',dict(watching,tool_choice='none'),dict(limited,tool_choice='none'),False)
         if source=='file':
             changed = deepcopy(raw)
             changed['output'][1]['content'][0]['annotations'][0]['filename'] = 'unrelated.md'

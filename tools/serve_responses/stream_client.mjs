@@ -2570,7 +2570,7 @@ function checkAgentReceipts(output, id, managed, interrupted) {
 }
 
 // Count visible work charged by ResponsesExecution, across the whole turn.
-function checkNativeBudget(output, limit, id, managed, requiresProgram, conditional, intervals) {
+function checkNativeBudget(output, limit, id, managed, requiresProgram, conditional, intervals, interrupted) {
   let used = 0, spent = 0, searches = 0, waiting = false;
   const running = new Set();
   const programs = new Set(), exhausted = new Set(), children = new Set();
@@ -2609,19 +2609,32 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram, conditio
     if (programTypes.includes(type)) {
       // One VM invocation can emit many children and a final result.
       // A resumed invocation may have no new program item.
+      if (!shortText(call, 256)) throw new ResponseStreamProtocolError('Invalid program identity', id);
       programs.add(call);
       if (type === 'program') running.add(call);
       else running.delete(call);
       if (type === 'program_output' && status === 'incomplete' &&
           item.result === '{"error":"program_call_budget_exhausted"}') exhausted.add(call);
     } else if ([...hostedSearch, 'tool_search_call'].includes(type)) {
+      // Only an unopened cancelled search survives catalog.search.
+      if (interrupted && type === 'tool_search_call' && status === 'in_progress') continue;
+      if (interrupted && hostedSearch.includes(type) && status === 'failed') {
+        used++; // Execution started before the failure was recorded.
+        continue;
+      }
       if (status === 'completed') used++;
       else if (status !== 'incomplete') throw new ResponseStreamProtocolError('Invalid search terminal', id);
       if (type === 'tool_search_call' && status === 'completed' && item.execution === 'server') searches++;
     } else if (type === 'tool_search_output') {
       searches--;
     } else if (type === 'code_interpreter_call' || type === 'mcp_call') {
+      // An interrupted proposal can precede the execution charge.
+      if (interrupted && (status === 'incomplete' ||
+          (type === 'mcp_call' && ['in_progress', 'calling'].includes(status)))) continue;
       if (!['completed', 'failed'].includes(status)) throw new ResponseStreamProtocolError('Unfinished hosted tool', id);
+      if (type === 'code_interpreter_call' && /^ci_p_[0-9a-f]{56}$/.test(item.id)) {
+        requiresProgram = true; // A resumed child still consumes a VM invocation.
+      }
       used++; // The native counter advances before execution.
     } else if (type === 'mcp_approval_request') {
       used++;
@@ -4996,7 +5009,7 @@ class Calls {
       }
     };
     const checkProgram = interrupted && resource.output.some(t =>
-      [...mcpTypes, 'shell_call', 'shell_call_output'].includes(t?.type));
+      [...mcpTypes, 'shell_call', 'shell_call_output', 'code_interpreter_call'].includes(t?.type));
     let direct = 0, matched = 0, pending = null, otherCalls;
     const managed = new Map(), conditional = new Map();
     for (const [index, item] of resource.output.entries()) {
@@ -5078,6 +5091,10 @@ class Calls {
         if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output',
           'multi_agent_call', 'multi_agent_call_output'].includes(item?.type)) continue;
         const receipt = snapshotItem(item, id, this.catalog, this.projection);
+        if ([...hostedSearch, 'code_interpreter_call'].includes(item.type) &&
+            !this.catalog.permitsHosted(item.type, item.id, parents)) {
+          throw new ResponseStreamProtocolError('Hosted call conflicts with request', id);
+        }
         const { start, done } = this.rows.get(index) ?? {};
         if ((done && !isDeepStrictEqual(done, receipt)) || (start &&
             ['multi_agent_call', 'multi_agent_call_output'].includes(item.type) && !isDeepStrictEqual(start, receipt))) {
@@ -5216,14 +5233,14 @@ class Calls {
     if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
     this.managedInterval(managed, id, stored);
     if (this.catalog.agentEnabled) checkAgentReceipts(resource.output, id, managed, interrupted);
-    if (interrupted) return;
-    if (!this.prewarm) {
+    if (!interrupted && !this.prewarm) {
       for (const key of this.catalog.approvals.decisions.keys()) {
         if (!receipts.has(key)) throw new ResponseStreamProtocolError('Missing MCP approval receipt', id);
       }
     }
     checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram,
-      conditional, this.intervals);
+      conditional, this.intervals, interrupted);
+    if (interrupted) return;
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);

@@ -7075,6 +7075,41 @@ function hostedFixture() {
   return { file, web, request, response, read };
 }
 
+test('interruption preserves search selection, status and charged work', () => {
+  const {file, web, request, response, read} = hostedFixture();
+  for (const status of ['cancelled', 'failed', 'incomplete']) {
+    response.status = status;
+    request.tool_choice = 'auto';
+    for (const search of [file, web]) {
+      const second = {...search, id: 'next'};
+      assert.equal(read(search, {...second, status: 'incomplete'}), response);
+      for (const other of ['completed', 'failed', null, 'in_progress', 'searching']) {
+        assert.throws(() => read(search, {...second, status: other}), ResponseStreamProtocolError);
+      }
+    }
+    request.tool_choice = 'none';
+    assert.throws(() => read(file), /Hosted call/);
+  }
+});
+
+test('interrupted interpreter respects the open program and budget', () => {
+  const {request, response, read} = hostedFixture();
+  const run = {type:'program', id:'p', call_id:'run', code:'run()', fingerprint:'seal'};
+  const child = {type:'code_interpreter_call', id:'ci_p_'+'a'.repeat(56), status:'completed',
+    container_id:'box', code:'pass', outputs:null};
+  const program = {type:'programmatic_tool_calling'};
+  const tools = [program, {type:'code_interpreter', allowed_callers:['programmatic']}];
+  response.status = 'cancelled';
+  Object.assign(request, {input:'go', tools, tool_choice:program, max_tool_calls:2});
+  assert.equal(read(run, child), response);
+  assert.throws(() => read(child), /Hosted call/);
+  assert.throws(() => read(run, {...child, id:'ci_direct'}), /Hosted call/);
+  request.input = [run];
+  assert.equal(read(child), response);
+  request.max_tool_calls = 1;
+  assert.throws(() => read(child), /budget/);
+});
+
 test('forced program does not open direct dispatch after resume', () => {
   const { request, response, read } = hostedFixture();
   const choice = { type: 'programmatic_tool_calling' };
@@ -7595,9 +7630,11 @@ test('managed agent paths and visible owners remain bound on interruption', () =
   const pair = delegatedFixture().pair('list_agents', {}, { agents: [] });
   for (const output of [[...pair, ...response.output], [...response.output, ...pair]]) {
     const value = { ...response, status: 'failed', output };
-    assert.deepEqual(responseClientCalls(value, { request }), []);
+    assert.throws(() => responseClientCalls(value, {request}), /budget/);
+    const two = {...request, max_tool_calls: 2};
+    assert.deepEqual(responseClientCalls(value, {request: two}), []);
     value.output = output.map(x => ({ ...x, call_id: 'c' }));
-    assert.throws(() => readResponseResource(value, { request }), ResponseStreamProtocolError);
+    assert.throws(() => readResponseResource(value, {request: two}), ResponseStreamProtocolError);
   }
 });
 
@@ -7625,8 +7662,12 @@ test('a cut between whole managed checkpoints can include unrelated events', asy
   const events = frames.map((x, i) => ({ ...x, sequence_number: i + 2 }));
   for (const [after, part] of [[1, events.slice(0, 5)], [5, events.slice(4)]]) {
     const cursor = new ResponseStreamCursor('r', after);
-    assert.equal(await readResponseTerminal(part, { cursor, request, retrieveStored: () => saved }), saved);
-    assert.equal(cursor.terminal, after === 5);
+    await assert.rejects(readResponseTerminal(part, {cursor, request, retrieveStored: () => saved}), /budget/);
+    assert.equal(cursor.terminal, false);
+    const fresh = new ResponseStreamCursor('r', after);
+    assert.equal(await readResponseTerminal(part, {cursor: fresh, request: {...request, max_tool_calls: 2},
+      retrieveStored: () => saved}), saved);
+    assert.equal(fresh.terminal, after === 5);
   }
 });
 

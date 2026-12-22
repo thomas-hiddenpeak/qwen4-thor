@@ -7598,6 +7598,38 @@ class HostedCallTests(unittest.TestCase):
         self.response['output'] = list(items)
         return read_response_resource(self.response, request=self.request)
 
+    def test_interruption_preserves_search_selection_status_and_charged_work(self):
+        for status in ('cancelled', 'failed', 'incomplete'):
+            self.response.update(status=status)
+            self.request.update(tool_choice='auto')
+            for search in (self.file, self.web):
+                second = dict(search, id='next')
+                self.assertIs(self.read(search, dict(second, status='incomplete')), self.response)
+                for other in ('completed', 'failed', None, 'in_progress', 'searching'):
+                    with self.subTest(status=status, other=other), self.assertRaises(ResponseStreamProtocolError):
+                        self.read(search, dict(second, status=other))
+            self.request.update(tool_choice='none')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                self.read(self.file)
+
+    def test_interrupted_interpreter_respects_the_open_program_and_budget(self):
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        child = dict(type='code_interpreter_call', id='ci_p_'+'a'*56, status='completed',
+                     container_id='box', code='pass', outputs=None)
+        program = dict(type='programmatic_tool_calling')
+        tools = [program, dict(type='code_interpreter', allowed_callers=['programmatic'])]
+        self.response.update(status='cancelled')
+        self.request.update(input='go', tools=tools, tool_choice=program, max_tool_calls=2)
+        self.assertIs(self.read(run, child), self.response)
+        for items in ([child], [run, dict(child, id='ci_direct')]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                self.read(*items)
+        self.request.update(input=[run])
+        self.assertIs(self.read(child), self.response)
+        self.request.update(max_tool_calls=1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            self.read(child)
+
     def test_forced_program_does_not_open_direct_dispatch_after_resume(self):
         choice = dict(type='programmatic_tool_calling')
         tool = dict(type='function', name='read', allowed_callers=['direct', 'programmatic'])
@@ -9043,10 +9075,13 @@ class ManagedPairTests(unittest.TestCase):
         for order in (False, True):
             original = list(pair) + self.response['output'] if order else self.response['output'] + list(pair)
             value = dict(self.response, status='failed', output=original)
-            self.assertEqual(response_client_calls(value, request=request), [])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                response_client_calls(value, request=request)
+            two = dict(request, max_tool_calls=2)
+            self.assertEqual(response_client_calls(value, request=two), [])
             changed = [dict(x, call_id='c') for x in original]
             with self.assertRaises(ResponseStreamProtocolError):
-                read_response_resource(dict(value, output=changed), request=request)
+                read_response_resource(dict(value, output=changed), request=two)
 
     def test_other_events_cannot_split_one_managed_checkpoint(self):
         item = dict(type='response.output_item.added', sequence_number=2, output_index=0, item=self.call)
@@ -9069,7 +9104,11 @@ class ManagedPairTests(unittest.TestCase):
         events = [dict(item, sequence_number=seq) for seq, item in enumerate(frames, start=2)]
         for after, part in [(1, events[:5]), (5, events[4:])]:
             cursor = ResponseStreamCursor('r', after)
-            self.assertIs(read_response_terminal(part, cursor=cursor, request=self.request,
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                read_response_terminal(part, cursor=cursor, request=self.request, retrieve_stored=lambda _: saved)
+            self.assertFalse(cursor.terminal)
+            cursor = ResponseStreamCursor('r', after)
+            self.assertIs(read_response_terminal(part, cursor=cursor, request=dict(self.request, max_tool_calls=2),
                                                  retrieve_stored=lambda _: saved), saved)
             self.assertEqual(cursor.terminal, after == 5)
 

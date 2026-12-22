@@ -44,7 +44,32 @@ def expected(key, old):
     }.get(rule,outcome)
     if rule=='premature' and source=='python':
         outcome = 'Premature interpreter output'
+    if rule in ('running','searching','no-status'):
+        outcome = 'Invalid search terminal'
+        if source=='web' and rule=='no-status':
+            outcome = invalid
+        if source=='python':
+            outcome = 'Unfinished interpreter in terminal'
+    if rule=='skipped' or rule.startswith('unbounded-'):
+        outcome = 'cancelled'
+    if rule in ('over-limit','failed-after-limit'):
+        outcome = 'Native tool call budget exceeded'
+    if rule.startswith('denied') or (rule=='undeclared' and source=='python'):
+        outcome = 'Hosted call conflicts with request'
+        if source=='web' and rule!='denied-failure':
+            outcome = invalid
+    if rule=='failed':
+        outcome = 'failed'
+    if rule=='truncated':
+        outcome = 'incomplete'
     if old and mode=='cancel':
+        if rule in ('over-limit','failed-after-limit','skipped','truncated','denied','denied-truncation') or (
+                source=='python' and (rule=='undeclared' or rule.startswith('unbounded-'))):
+            outcome = invalid
+        if rule in ('failed','denied-failure'):
+            outcome = 'failed' if source=='file' else invalid
+        if rule in ('no-status','searching','running') and source!='python':
+            outcome = 'cancelled' if source=='file' else invalid
         if rule in ('finished','closed','citation','bad-log','failure','images-requested','mixed-request') or (
                 source=='web' and rule=='interrupted'):
             outcome = invalid
@@ -59,9 +84,9 @@ def expected(key, old):
 
 def compare():
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==124 and sum(v['beta'] for v in plan.values())==62
+    assert len(plan)==190 and sum(v['beta'] for v in plan.values())==95
     assert sha256(json.dumps(plan).encode()).hexdigest()==(
-        '64f06093f5b379cbca4700882534c62390c2b8e1b4d895170729bd0480dc7fa5')
+        '157e34a3802cdef06580237c3eb05d95b3fe46d74a5ce112bcddb5acae4471e1')
     versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
     old,new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
     assert old.keys()==new.keys()==set(versions)
@@ -77,16 +102,40 @@ def compare():
                 assert json.dumps(row)==json.dumps(expected(key,False)), (tag,key,row)
                 assert json.dumps(earlier[key])==json.dumps(expected(key,True)), (tag,key,earlier[key])
                 case = plan[key]
-                assert (row[1] in ('completed','cancelled'))==case['valid']
-                totals[earlier[key][1] in ('completed','cancelled'),case['valid']] += 1
+                assert (row[1] in ('completed','cancelled','failed','incomplete'))==case['valid']
+                totals[earlier[key][1] in ('completed','cancelled','failed','incomplete'),case['valid']] += 1
                 methods.update(row[0])
                 if case['mode']!='cancel':
                     assert row==earlier[key]
                 if row[2]:
                     assert row[3]==case['last']
                     positions[row[3]] += 1
-    assert totals=={(True,True):380,(False,True):200,(True,False):160,(False,False):500}
-    assert methods=={'GET':400,'POST':780} and positions=={81:20,18:40,16:40}
+    assert totals=={(True,True):400,(False,True):380,(True,False):240,(False,False):880}
+    assert methods=={'GET':400,'POST':1440} and positions=={81:20,18:40,16:40}
+    # The first candidate ran before an explicit interpreter limit was
+    # supplied. Its original Python pairs are legal controls, not overages.
+    baseline = read(HERE/'first-head.json.gz')
+    bad_usage = read(HERE/'invalid-usage.json.gz')
+    misses = changed = observed = 0
+    for tag,result in baseline.items():
+        for name,rows in result.items():
+            if name=='tag':
+                continue
+            initial = bad_usage[tag][name]
+            assert len(rows)==186 and len(initial)==188
+            for key,row in rows.items():
+                source,rule,mode,route = key.split('/')
+                mapped = key
+                if source=='python' and rule in ('over-limit','failed-after-limit'):
+                    mapped = key.replace('/'+rule+'/', '/unbounded-'+rule+'/')
+                if row!=new[tag][name][mapped]:
+                    assert row[1] in ('failed','incomplete','cancelled') and not plan[mapped]['valid']
+                    misses += 1
+                if row!=initial[key]:
+                    assert rule in ('denied-truncation','truncated') and initial[key][1]=='Missing response usage'
+                    changed += 1
+                observed += 1
+    assert (observed,misses,changed)==(1860,340,120)
     print('checked',sum(totals.values()),totals,methods,positions)
 
 

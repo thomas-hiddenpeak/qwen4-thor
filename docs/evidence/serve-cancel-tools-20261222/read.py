@@ -23,7 +23,7 @@ async def run(sync):
         query = [('beta','true')] if row['beta'] else []
         if mode=='cancel':
             assert req.method=='POST' and req.url.path=='/v1/responses/'+rid+'/cancel'
-            assert req.content in (b'',b'{}')
+            assert not req.content
         else:
             assert req.method=='GET' and req.url.path=='/v1/responses/'+rid
             query.extend(('include[]',k) for k in row['include'])

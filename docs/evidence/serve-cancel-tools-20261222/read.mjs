@@ -20,7 +20,7 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
       if (mode==='cancel') {
         assert.equal(init.method,'POST');
         assert.equal(u.pathname,'/v1/responses/'+id+'/cancel');
-        assert.ok(!init.body || init.body==='{}');
+        assert.ok(!init.body);
       } else {
         assert.equal(init.method,'GET');
         assert.equal(u.pathname,'/v1/responses/'+id);
