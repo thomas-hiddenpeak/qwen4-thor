@@ -314,7 +314,7 @@ Python 3.11或更新版本。面向本项目的单choice、greedy、解析messag
 | `ChatClient(base_url).complete(body)` | 一次HTTP POST，支持origin或`/v1`地址；返回统一Completion；不自动重试或跟随重定向 |
 | `read_sse` / `read_json` | 可独立消费响应；保留content、reasoning_content、JSON字符串arguments及usage |
 | `prepare_tool_calls(completion, validators)` | 按名称白名单解码和校验整个调用批次；返回执行计划，不执行工具 |
-| `append_tool_results(history, completion, results)` | 按调用 ID 回填字符串或一组有序的 `type=text` 段。旧式函数按名称回填字符串或显式 `None`。每个调用恰好一个结果 |
+| `append_tool_results(history, completion, results)` | 按调用 ID 回填字符串或一组有序的 `type=text` 段。按需开启[原生简写](SDK_METHOD_COMPATIBILITY.md#chat-工具结果的原生文本简写)。旧式函数按名称回填字符串或显式 `None`。每个调用恰好一个结果 |
 | `append_tool_errors(history, completion, errors)` | 把应用提供的逐调用反馈写入历史，保留助手原始参数字符串与关联 ID |
 | `append_final(history, completion)` | 仅stop且没有工具调用时追加最终回答；length保留在响应里但不自动提交 |
 | `ChatClient.cancel(body)` | 显式使用原请求凭据发送取消；202仅表示接受取消请求 |

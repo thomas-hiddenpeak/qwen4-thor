@@ -3595,15 +3595,17 @@ def _tool_turn_message(completion, check_arguments):
     return message
 
 
-def tool_result_content(value, *, legacy=False):
-    """Validate and copy a completed Chat tool result in its request dialect."""
+def tool_result_content(value, *, legacy=False, native_text_parts=False):
+    """Copy a Chat result. Only the native dialect can infer a missing text tag."""
+    require(type(native_text_parts) is bool, "expected a boolean native_text_parts")
     if legacy and value is None:
         return None
     if legacy or isinstance(value, str):
         return _text(value, "expected a text tool result")
     require(isinstance(value, list) and value, "expected nonempty tool text parts")
     for part in value:
-        require(isinstance(part, dict) and part.get("type") == "text" and
+        require(isinstance(part, dict) and
+                (part.get("type") == "text" or native_text_parts and "type" not in part) and
                 part.keys() <= {"type", "text", "prompt_cache_breakpoint"},
                 "expected a text part in tool result")
         _text(part.get("text"), "invalid tool result text")
@@ -3611,16 +3613,16 @@ def tool_result_content(value, *, legacy=False):
     return deepcopy(value)
 
 
-def append_tool_results(history, completion, results):
-    return _append_tool_messages(history, completion, results, _arguments)
+def append_tool_results(history, completion, results, *, native_text_parts=False):
+    return _append_tool_messages(history, completion, results, _arguments, native_text_parts)
 
 
-def append_tool_errors(history, completion, errors):
+def append_tool_errors(history, completion, errors, *, native_text_parts=False):
     """Return caller-supplied feedback for every call without decoding or dispatching it."""
-    return _append_tool_messages(history, completion, errors, _argument_text)
+    return _append_tool_messages(history, completion, errors, _argument_text, native_text_parts)
 
 
-def _append_tool_messages(history, completion, results, check_arguments):
+def _append_tool_messages(history, completion, results, check_arguments, native_text_parts):
     message = _tool_turn_message(completion, check_arguments)
     calls = _invocation_calls(message)
     require(isinstance(results, dict) and
@@ -3629,7 +3631,8 @@ def _append_tool_messages(history, completion, results, check_arguments):
     following = [message]
     legacy = message.get("function_call") is not None
     for call in calls:
-        content = tool_result_content(results[call["id"]], legacy=legacy)
+        content = tool_result_content(results[call["id"]], legacy=legacy,
+                                      native_text_parts=native_text_parts)
         following.append(dict(role="function", name=call["id"], content=content) if legacy else
                          dict(role="tool", tool_call_id=call["id"], content=content))
     return _project_saved_history(deepcopy(history)) + following

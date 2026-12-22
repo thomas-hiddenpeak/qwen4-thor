@@ -2074,6 +2074,42 @@ test('tool result text parts and legacy null use the original call association',
     assert.throws(() => appendToolResults([], legacy, values), ProtocolError);
 });
 
+test('native tool text shorthand keeps omitted fields and validates every part', () => {
+  const msg = toolMessage();
+  msg.tool_calls[1] = {type:'custom', id:'b', custom:{name:'read',input:'raw'}};
+  const turn = parseCompletion(jsonResponse(msg,'tool_calls'));
+  const parts = [{text:''}, {text:'资料😀',prompt_cache_breakpoint:{mode:'explicit'}}, {type:'text',text:'tail'}];
+  const values = {b:parts,a:parts}, options = {nativeTextParts:true};
+  for (const append of [appendToolResults,appendToolErrors]) {
+    assert.throws(() => append([],turn,values),ProtocolError);
+    const batch = append([],turn,values,options);
+    assert.deepEqual(batch.slice(1).map(row => row.tool_call_id),['a','b']);
+    assert.deepEqual(batch.slice(1).map(row => row.content),[parts,parts]);
+    let reads = 0;
+    const once = {get text() { return ++reads === 1 ? 'version' : null; }};
+    assert.deepEqual(append([],turn,{...values,b:[once]},options)[2].content,[{text:'version'}]);
+    assert.equal(reads,1);
+    const indexed = [];
+    let indexReads = 0;
+    Object.defineProperty(indexed,0,{enumerable:true,get() {
+      return ++indexReads === 1 ? {text:'record'} : null;
+    }});
+    assert.deepEqual(append([],turn,{...values,b:indexed},options)[2].content,[{text:'record'}]);
+    assert.equal(indexReads,1);
+    delete batch[1].content[1].prompt_cache_breakpoint.mode;
+    assert.deepEqual(batch[2].content[1],parts[1]);
+    for (const bad of [{type:null,text:'x'},{type:undefined,text:'x'},{text:1},{},{text:'',extra:true},
+      Object.defineProperty({text:'x'},'type',{value:null}),Object.defineProperty({},'text',{value:'x'}),
+      {text:'x',type:''},{text:'x',prompt_cache_breakpoint:null}])
+      assert.throws(() => append([],turn,{...values,b:[...parts,bad]},options),ProtocolError);
+    for (const bad of [null, {nativeTextParts:1},{nativeTextParts:'true'},{nativeTextParts:null},{extra:true}])
+      assert.throws(() => append([],turn,values,bad),ProtocolError);
+    const legacy = parseCompletion(jsonResponse({role:'assistant',content:null,
+      function_call:msg.tool_calls[0].function}, 'function_call'));
+    assert.throws(() => append([],legacy,{read:parts},options),ProtocolError);
+  }
+});
+
 test('Chat tool identity matches history for all three dialects', () => {
   const edge = '界'.repeat(85) + 'A';
   for (const [kind, name] of [['function', edge], ['custom', 'c'.repeat(64)], ['legacy', 'l-'.repeat(32)]]) {
