@@ -758,7 +758,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `8330b824d2cd`](evidence/serve-registered-program-reader-20261223/README.md)、[续答包 `508ee128b82c`](evidence/serve-registered-program-package-20261223/README.md)和[项目标题包 `bfa190f7dcdf`](evidence/serve-program-project-title-20261223/README.md)都可读取含程序或多代理引用的注册版本。
+[单轮包 `1ebffc62a182`](evidence/serve-registered-program-reader-20261223/README.md)、[续答包 `83c4d4be9f01`](evidence/serve-registered-program-package-20261223/README.md)和[项目标题包 `2ec5e916ac96`](evidence/serve-program-project-title-20261223/README.md)都可读取含程序或多代理引用的注册版本。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -766,7 +766,7 @@ proof = {
 |---|---|
 | `program` 与 `program_output` | 保留程序 ID、调用 ID、代码、指纹和实际结果及状态。指纹由服务认证。断点续读需要原版本，不能改写代码或指纹 |
 | 程序的函数、自定义工具、Shell 与补丁 | 用 `caller.caller_id` 指向父程序的 `call_id`，每个子调用的结果与其自身的 `call_id` 配对。省略函数结果目标时，必须能按原调用方、名称和命名空间唯一确定。同一程序有多个候选时保留原始材料并暂停 |
-| 多代理专有历史 | 目前登记模板用 `item_reference`。保留调用和结果各自的原件，用调用 ID 和动作配对，参与者按各自的记录核对，结果可以不带参与者。专有项[直接登记及展开](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1403)待交付 |
+| 多代理专有历史 | 目前登记模板用 `item_reference`。保留调用和结果各自的原件，用调用 ID 和动作配对，参与者按各自的记录核对，结果可以不带参与者。`wait_agent` 等待期间，最多保留一条来自对应下属的已结束或未完整消息，仍需对应调用结果。专有项[直接登记及展开](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1403)待交付 |
 | SDK 请求 | 多代理引用设 Python `multi_agent=True` 或 Node `multiAgent: true`，保留 `OpenAI-Beta: responses_multi_agent=v1`。仅设置 `beta` 不会选中这个视图。按键查回、续读和取消沿用同一选择 |
 
 单轮和父轮的原件放在 `tool_history.referenced_items` / `toolHistory.referenced_items`，续答模板的原件单独给
@@ -959,7 +959,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
 且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-program-project-title-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/e5f9c55924e29772d63ced31c4572c8924f384c2)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。

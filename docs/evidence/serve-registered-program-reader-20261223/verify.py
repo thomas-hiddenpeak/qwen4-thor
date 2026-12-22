@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-mcp-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '8330b824d2cd4d1965e4816c1bfaa84f360eecddba626be18b4c5850e5b0a217'
+    assert proof['final_archive_sha256'] == '1ebffc62a182a1cb6d338c0006ffd801ddbd9a7a9731e28fe78a8d97f00436a8'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -56,6 +56,8 @@ def replay(path):
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
         tests = ['registered_program_projects_children_only_as_history',
+                 'registered_agent_and_program_batch_order',
+                 'registered_program_projected_child_result',
                  'registered_agent_reference_requires_selector_before_io',
                  'registered_mcp_checks_fragments_and_partial_errors',
                  'registered_mcp_requires_current_approval_across_history',
@@ -98,12 +100,12 @@ def replay(path):
         subprocess.run([sys.executable, '-IB', '-c',
                         'import sys,unittest;sys.path.insert(0,".");unittest.main(module=None)',
                         *(module+case for case in tests)], cwd=root, timeout=60, check=True)
-        pattern = '^(registered program |registered agent reference |registered MCP |registered actions |registered history |registered selection |registered moderation |registered generation |registered text |registered original result|registered reference|registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
+        pattern = '^(registered program |registered agent |registered MCP |registered actions |registered history |registered selection |registered moderation |registered generation |registered text |registered original result|registered reference|registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 39' in results.splitlines()
-        print('forty Python and thirty-nine Node checks passed in the isolated reader')
+        assert '# pass 41' in results.splitlines()
+        print('forty-two Python and forty-one Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

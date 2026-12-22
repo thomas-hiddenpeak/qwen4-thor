@@ -6,13 +6,13 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/8330b824d2cd4d1965e4816c1bfaa84f360eecddba626be18b4c5850e5b0a217/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/1ebffc62a182a1cb6d338c0006ffd801ddbd9a7a9731e28fe78a8d97f00436a8/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-registered-program-reader-20261223/verify.py
 ```
 
-SHA-256 为 `8330b824d2cd4d1965e4816c1bfaa84f360eecddba626be18b4c5850e5b0a217`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `1ebffc62a182a1cb6d338c0006ffd801ddbd9a7a9731e28fe78a8d97f00436a8`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-registered-mcp-reader-20261223/README.md)更新 Responses 读取器和类型说明。
-Python 40 项、Node 39 项覆盖原机记录、程序与多代理引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务程序和设备登记保持原样。
+Python 42 项、Node 41 项覆盖原机记录、程序与多代理引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务程序和设备登记保持原样。
 
 回退时从含旧登记的可信检出核对。前包无法核对注册程序或多代理引用。
 此类任务保留当前包、原提交和原版本。旧断点保留签发包，不能跨版续读时用已知 ID 重新核对。
