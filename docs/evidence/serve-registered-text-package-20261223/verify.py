@@ -20,6 +20,9 @@ def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
     assert current['final_archive_sha256'] == '45ceaf76d80ac6537dd8971051368dc95334c6692201558d9cc74618a7e37aa4'
+    digest = current['final_archive_sha256']
+    guide = (HERE / 'README.md').read_text()
+    assert f'build/clients/{digest}/{clients.FOLLOWUP_PACKAGE}' in guide and f'`{digest}`' in guide
     assert current['source_commit'] == '4e217c9734c9e91ec7578ced037fc8e9eba1755d'
     previous = read(HERE.parent / 'serve-result-originals-package-20261223')
     chat = read(HERE.parent / 'serve-registered-text-reader-20261223')

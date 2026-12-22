@@ -19,6 +19,9 @@ def verify():
     old = json.loads((HERE.parent/'serve-registered-target-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
     assert proof['final_archive_sha256'] == '552b9b9ff6065693960f242c5cd24bbb9876f92c12345effc957240a64dd40d5'
+    digest = proof['final_archive_sha256']
+    guide = (HERE / 'README.md').read_text()
+    assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
     assert set(proof['files']) == set(old['files']) == set(clients.FILES)
     changes = [k for k in clients.FILES if proof['files'][k] != old['files'][k]]
     assert changes == proof['changed'] == [p for p in clients.FILES if '/stream_client.' in p]
