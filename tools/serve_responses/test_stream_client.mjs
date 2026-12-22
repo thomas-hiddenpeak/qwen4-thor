@@ -9316,6 +9316,63 @@ test('registered program projects children only as history', async () => {
   assert.equal(sent,0);
 });
 
+test('registered agent and program batch order', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const direct = {type:'function_call',call_id:'lookup',name:'read',arguments:'{}'};
+  const output = {type:'function_call_output',call_id:'lookup',output:'794'};
+  const call = {type:'multi_agent_call',id:'a',call_id:'wait',action:'wait_agent',arguments:'{"target":"root/reader"}'};
+  const parts = [{type:'output_text',text:'794',annotations:[]}];
+  const child = {type:'message',id:'child',role:'assistant',status:'completed',
+    content:[{...parts[0],logprobs:[]}],agent:{agent_name:'root/reader'}};
+  const result = {type:'multi_agent_call_output',id:'b',call_id:'wait',action:'wait_agent',output:parts};
+  const program = {type:'program',id:'p',code:'text(42)',call_id:'run',fingerprint:'opaque_fingerprint'};
+  const end = {type:'program_output',id:'po',call_id:'run',status:'completed',result:'42'};
+  const reasoning = {type:'reasoning',id:'why',summary:[]};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  function options(rows) {
+    const saved = rows.filter(r => r.agent || r.type?.startsWith('multi_agent_'));
+    settings.input = rows.map(r => saved.includes(r) ? {type:'item_reference',id:r.id} : r);
+    return saved.length ? {promptVersion,toolHistory:{referenced_items:saved}} : {promptVersion};
+  }
+  for (const rows of [[direct,call,child,result,output],
+    [direct,call,{role:'user',content:'go'},{...child,status:'incomplete'},result,output],
+    [direct,program,end,output]])
+    assert.deepEqual(responseClientCalls(reply,{request,...options(rows)}),reply.output);
+  for (const rows of [[call,{role:'developer',content:'interrupt'},result],
+    [direct,call,{...child,agent:{agent_name:'root/other'}},result,output],
+    [call,child,{...child,id:'extra'},result],[direct,call,result,child,output],
+    [direct,program,end,reasoning,output],[direct,call,result,program,end,output]])
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,multiAgent:true,...options(rows)}),
+      ResponseStreamProtocolError);
+  assert.equal(sent,0);
+});
+
+test('registered program projected child result', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const parent = {type:'program',id:'p',code:'text(42)',call_id:'run',fingerprint:'opaque_fingerprint'};
+  const caller = {type:'program',caller_id:'run'};
+  const end = {type:'program_output',id:'po',call_id:'run',status:'completed',result:'42'};
+  const call = {type:'function_call',id:'f',call_id:'lookup',caller,name:'read',arguments:'{}',status:'completed'};
+  const submitted = {type:'function_call_output',id:'r',caller,output:'794'};
+  const saved = {...submitted,status:'completed',call_id:'lookup'};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[parent,{type:'item_reference',id:'f'},submitted,end]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const opts = {request,promptVersion,toolHistory:{referenced_items:[call,saved]}};
+  for (const value of [submitted,{...submitted,call_id:null}]) {
+    settings.input[2] = value;
+    assert.deepEqual(responseClientCalls(reply,opts),reply.output);
+  }
+  for (const originals of [[call],[call,{...saved,caller:{...caller,caller_id:'other'}}]]) {
+    opts.toolHistory.referenced_items = originals;
+    assert.throws(() => responseClientCalls(reply,opts),ResponseStreamProtocolError);
+  }
+});
+
 test('registered agent reference requires selector before IO', async () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

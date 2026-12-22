@@ -11,7 +11,7 @@ import unicodedata
 from datetime import date, timedelta
 import sys
 import urllib.parse
-from collections import Counter, namedtuple
+from collections import Counter, deque, namedtuple
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
@@ -6318,7 +6318,7 @@ def _registered_nested(rows, prior, sources, rid, multi_agent):
     references = set()
     for source, row in zip(sources, rows):
         kind, key = _field(row, 'type'), _field(row, 'call_id')
-        reference = _item_reference(source)
+        reference = _item_reference(source) or _projected_result(source)
         if _agent_history_row(row):
             # Prompt registration validates the ordinary union. The named
             # Responses view can resolve an independently saved reference.
@@ -6591,6 +6591,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     # ResponsesInput keeps one batch across the history boundary. Template
     # call/result ownership is still validated separately, below.
     waiting = set()
+    agent_waits = {}
     searches = 0
     returning = steering = automatic = False
 
@@ -6600,7 +6601,16 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         if kind == 'local_shell_call_output' and key is None:
             key = aliases.get(_field(row, 'id'))
         active = bool(waiting or searches)
-        call = kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
+        child = _field(_field(row, 'caller'), 'type') == 'program'
+        call = not child and kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
+        # The native projection consumes at most one child message per open
+        # wait. Never treat an arbitrary agent message as a tool result.
+        if (kind == 'message' and _field(row, 'role') == 'assistant'
+                and _field(row, 'status') in ('completed', 'incomplete') and _field(row, 'agent') is not None):
+            queue = agent_waits.get(_agent_owner(row, rid))
+            while queue:
+                if queue.popleft() in waiting:
+                    return
         terminal = _mcp_has_result(row)
         if terminal:
             identity = _field(row, 'id')
@@ -6623,17 +6633,32 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             elif kind in _REGISTERED_AUTOMATIC:
                 if steering:
                     raise invalid
-            elif kind in ('reasoning', 'tool_search_call'):
+            elif kind == 'multi_agent_call' or kind == 'program_output' or child and kind.endswith('_call'):
+                if steering:
+                    raise invalid
+            elif kind in ('reasoning', 'tool_search_call', 'program'):
                 if returning or automatic or steering:
                     raise invalid
             elif kind == 'additional_tools' or call and (returning or steering):
                 raise invalid
-        if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call')
-                           or call and returning):
+        if not active and (kind in (None, 'message', 'additional_tools', 'reasoning', 'tool_search_call',
+                                    'program', 'multi_agent_call') or call and returning):
             returning = automatic = steering = False
-        if kind == 'mcp_approval_response' and active:
+        if kind == 'multi_agent_call':
+            waiting.add(key)
+            if _field(row, 'action') == 'wait_agent':
+                parent = _agent_owner(row, rid) or 'root'
+                target = _json_object(_field(row, 'arguments'), rid, 'agent arguments').get('target')
+                if isinstance(target, str) and target.startswith(parent + '/') and len(target) > len(parent) + 1:
+                    agent_waits.setdefault(target, deque()).append(key)
+        elif kind == 'multi_agent_call_output':
+            waiting.discard(key)
+            automatic = True
+            if not waiting and not searches:
+                steering = False
+        elif kind == 'mcp_approval_response' and active:
             steering = True
-        elif kind in _REGISTERED_AUTOMATIC or terminal:
+        elif kind in _REGISTERED_AUTOMATIC or terminal or kind == 'program_output':
             automatic = True
         elif kind == 'tool_search_call' and (_field(row, 'status') or 'completed') == 'completed':
             searches += 1
@@ -6645,7 +6670,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             returning = bool(waiting or searches)
             if not returning:
                 automatic = steering = False
-        elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and _field(_field(row, 'caller'), 'type') != 'program':
+        elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and not child:
             if not _short_text(key, 256):
                 raise invalid
             if call:

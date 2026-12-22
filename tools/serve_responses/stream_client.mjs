@@ -5291,7 +5291,8 @@ function registeredNested(rows, prior, sources, id, multiAgent) {
     else if (item?.type === 'program_output') programs.delete(item.call_id);
   }
   for (const [index,row] of rows.entries()) {
-    const kind = row?.type, key = row?.call_id, reference = itemReference(sources[index]);
+    const kind = row?.type, key = row?.call_id;
+    const reference = itemReference(sources[index]) || projectedResult(sources[index]);
     if (agentHistoryRow(row)) {
       // Registration validates the ordinary union. Only the named
       // Responses view can resolve a saved agent reference.
@@ -5500,12 +5501,22 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   const ids = new Set(prior.map(row => row?.id));
   // One pending batch spans inherited and registered input. The template
   // must still pair its own calls and results, checked separately below.
-  const waiting = new Set();
+  const waiting = new Set(), agentWaits = new Map();
   let returning = false, steering = false, searches = 0, automatic = false;
   function observe(row, inherited = false) {
     const kind = row?.type;
     const key = row?.call_id ?? (kind === 'local_shell_call_output' ? aliases.get(row.id) : undefined);
-    const active = !!(waiting.size || searches), call = callTypes.includes(kind) || registeredActionCalls.includes(kind);
+    const active = !!(waiting.size || searches), child = row?.caller?.type === 'program';
+    const call = !child && (callTypes.includes(kind) || registeredActionCalls.includes(kind));
+    // One child message per open wait, in call order, without settling the call.
+    if (kind === 'message' && row.role === 'assistant' && ['completed','incomplete'].includes(row.status) &&
+        row.agent != null) {
+      const queue = agentWaits.get(agentOwner(row,id));
+      if (queue) for (const pending of queue) {
+        queue.delete(pending);
+        if (waiting.has(pending)) return;
+      }
+    }
     const terminal = mcpHasResult(row);
     if (terminal) {
       if (!applicationId(row.id) || seen.has(row.id)) invalid();
@@ -5521,15 +5532,32 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
         if ((steering && kind !== 'mcp_approval_response') || (terminal && returning)) invalid();
       } else if (registeredAutomatic.includes(kind)) {
         if (steering) invalid();
-      } else if (kind === 'reasoning' || kind === 'tool_search_call') {
+      } else if (kind === 'multi_agent_call' || kind === 'program_output' || (child && kind.endsWith('_call'))) {
+        if (steering) invalid();
+      } else if (kind === 'reasoning' || kind === 'tool_search_call' || kind === 'program') {
         if (returning || automatic || steering) invalid();
       } else if (kind === 'additional_tools' || (call && (returning || steering))) invalid();
     }
-    if (!active && (kind == null || ['message','additional_tools','reasoning','tool_search_call'].includes(kind) ||
-        (call && returning))) returning = automatic = steering = false;
-    if (kind === 'mcp_approval_response' && active) {
+    if (!active && (kind == null || (call && returning) ||
+        ['message','additional_tools','reasoning','tool_search_call','program','multi_agent_call'].includes(kind)))
+      returning = automatic = steering = false;
+    if (kind === 'multi_agent_call') {
+      waiting.add(key);
+      if (row.action === 'wait_agent') {
+        const parent = agentOwner(row,id) ?? 'root';
+        const {target} = jsonObject(row.arguments,id,'agent arguments');
+        if (typeof target === 'string' && target.startsWith(parent + '/') && target.length > parent.length + 1) {
+          if (!agentWaits.has(target)) agentWaits.set(target,new Set());
+          agentWaits.get(target).add(key);
+        }
+      }
+    } else if (kind === 'multi_agent_call_output') {
+      waiting.delete(key);
+      automatic = true;
+      if (!waiting.size && !searches) steering = false;
+    } else if (kind === 'mcp_approval_response' && active) {
       steering = true;
-    } else if (registeredAutomatic.includes(kind) || terminal) {
+    } else if (registeredAutomatic.includes(kind) || terminal || kind === 'program_output') {
       automatic = true;
     } else if (kind === 'tool_search_call' && (row.status ?? 'completed') === 'completed') {
       ++searches;
@@ -5538,7 +5566,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       // Discovery only flushes after the last synchronous sibling result.
       returning = !!(waiting.size || searches);
       if (!returning) automatic = steering = false;
-    } else if ((registeredCalls.includes(kind) || registeredActions.includes(kind)) && row.caller?.type !== 'program') {
+    } else if ((registeredCalls.includes(kind) || registeredActions.includes(kind)) && !child) {
       if (!shortText(key,256)) invalid();
       if (call) {
         if (row.async !== true) waiting.add(key);
