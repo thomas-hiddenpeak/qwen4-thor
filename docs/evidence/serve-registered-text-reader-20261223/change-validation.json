@@ -1,0 +1,27 @@
+{
+  "level": 1,
+  "scope": "Verify registered response text constraints in the isolated eight-file reader.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "docs/evidence/serve-registered-target-reader-20261223/readback.json": "a0fccb96bf184bb3bbda605264a497937f4df8ef0a9e4430f370cb970f384bab",
+    "tools/ci/client_handoff.py": "f735c6dcd7c62dbd9ee9be5be82687c0914778e9a62987bf1de9785d0c31438c",
+    "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
+    "tools/ci/serve_handoff.py": "d46b256d55df277c0c731ae739b8261b920deef58510525ed1d0afd6aea89702",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "9ab7d7f206c177e7472ce4b849cb01166a109e278351d7af98fe43cf8ac9cad4",
+    "tools/serve_responses/stream_client.mjs": "58f383229b2c926a58bcb12b48ba5237ec6a04f89900a2de1535850d719cacc3",
+    "tools/serve_responses/stream_client.py": "2714a897a9df0130d6433b014a1de0c3549ced9d8695b80d722a12017e6deed1",
+    "tools/serve_responses/test_stream_client.mjs": "4fa84b575b1e91ad2137f22f8e87ec2aaae03d524e643b18853f9dadad48b388",
+    "tools/serve_responses/test_stream_client.py": "60e3e67b04777464aad1ab914d6bf9ccad8ece37cf8835f952be5c9ee63ad155"
+  },
+  "artifacts": {
+    "docs/evidence/serve-registered-text-reader-20261223/README.md": "f0576fed190a759335243f3b7750b1f3e04376c849f0ed92b50627adcc350b87",
+    "docs/evidence/serve-registered-text-reader-20261223/readback.json": "defd024b2607fda110b5c0e6d62a7a257ea5e7080c70e500832ef274124239e1",
+    "docs/evidence/serve-registered-text-reader-20261223/verify.py": "81c39904187a89eabcc65335157e20b68759972fd28fc1b1aec778819d82898b"
+  },
+  "verify": "docs/evidence/serve-registered-text-reader-20261223/verify.py"
+}

@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`abdf52c7f792`](evidence/serve-registered-target-reader-20261223/README.md) | [继承注册版输出约束](#核对继承的输出格式)时保留新版和当时的版本原件。 |
 | [`0c51d2889ef9`](evidence/serve-registered-reference-reader-20261223/README.md) | [已有结果带 ID 但未给调用号](#按条目-id-核对已有的函数结果)时保留新版及独立原件。 |
 | [`2db4170d4e49`](evidence/serve-registered-result-reader-20261223/README.md) | [模板含条目引用](#核对注册提示中的条目引用)时保留新版，旧包可能漏查目录。 |
 | [`6fb2259dab75`](evidence/serve-registered-search-reader-20261223/README.md) | [注册版含已结算调用](#核对注册提示中已完成的调用)时保留新版，分别核对条目 ID 和调用 ID。 |
@@ -755,6 +756,25 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 核对继承的输出格式
+
+单轮使用[八文件读取器 `0ba165997936`](evidence/serve-registered-text-reader-20261223/README.md)，
+两轮用[十文件续答包 `68b2759ecff6`](evidence/serve-registered-text-package-20261223/README.md)。
+保留本次实际选中的 `prompt.version` 原件。单轮用 `prompt_version` 或 `promptVersion`，
+续答随[两轮证明](#核实两轮注册提示)提供。没有完整版本时不能从回显推断输出约束。
+
+| 请求里的 `text` | 核对依据 |
+|---|---|
+| 省略 | 继承注册版的格式与详细程度。完整定义也未设置时，原生默认为普通文本、`medium` |
+| 提供对象 | 整体覆盖。例如只写 `verbosity` 时，模板的 JSON Schema 不再生效 |
+| 显式 `null` 或 `format` 为 `null` | 请求无效，不启动读取 |
+
+生成、按原键查回、GET 和续读使用同一份原提交。不要把模板值补写进请求。
+核实声明、返回格式和最终答案，拒答不得转成空对象。断点只保留约束摘要。
+回退到 `abdf52c7f792` 与 `8fea4b740a84` 时，依赖模板格式的任务保留新版。
+已有检查点保留签发包，升级后发生冲突时用原响应 ID 和当时的输入重新核对，避免重复调用工具。
+[实测范围](evidence/serve-verified-project-title-20261223/README.md)
+
 ### 从检查点续读工具续答
 
 适用于已存储的流式续答。用[十文件包](#工具续答独立包)或同版源码。
@@ -799,7 +819,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 用原 ID 从头核对。不要改造旧检查点、重新创建或重复执行工具。
 结构化文字用 `response_structured_text(reply, request=submitted, response_id=followup_id, retrieval_include=[])`
 或 `responseStructuredText(reply, {request: submitted, responseId: followupId, retrievalInclude: []})` 提取。
-续答使用注册提示时，提取文字还需传 `prompt_version=followup_version` 或 `promptVersion: followupVersion`。
+续答使用注册提示或包含引用时，提取文字还需传原 `**bindings` 或 `...bindings`，保留版本、审批和历史。
 核对拒答、预期类型和[业务原件](#核对工具续答里的项目标题)后再交付。
 
 ### 核对工具续答里的项目标题
@@ -812,19 +832,20 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
    Python 接受映射形式的决定和 SDK 提案对象，按显式提供的字段核实。
    勿从本次回答提取预期值，勿拿更新后的工作树代替当时的版本。
 2. 先由上面的输入页助手或下方的按键助手核实整笔续答，传入同一份审批和全部函数结果。只有成功返回的资源才能作为 `reply`。
-3. 使用续答的原提交 `submitted`。以下按键查回示例也适用于异步读取后的同步核对。
+3. 使用续答的原提交 `submitted`。有注册提示时，传入[首读前取得的证明](#从检查点续读工具续答) `bindings`，包含当时的版本、工具历史与同一项审批。没有注册提示的原有用法仍可省略。
+   以下按键查回示例也适用于异步读取后的同步核对。
    若按已知 ID 读取，Python 再传 `retrieval_include=[]`，Node 再传 `retrievalInclude: []`。
 
 ```python
 from tools.examples.response_project_title import verified_project_title
 
-answer = verified_project_title(reply, submitted=submitted, review=review, record=record)
+answer = verified_project_title(reply, submitted=submitted, review=review, record=record, bindings=bindings)
 ```
 
 ```js
 import {verifiedProjectTitle} from './tools/examples/js/response_project_title.mjs';
 
-const answer = verifiedProjectTitle(reply, {submitted, review, record});
+const answer = verifiedProjectTitle(reply, {submitted, review, record, bindings});
 ```
 
 核对成功时得到标题与引用。主助手拒答时结果为空，保留拒答。遇到 `ProjectTitleMismatch`、
