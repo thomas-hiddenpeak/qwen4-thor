@@ -133,6 +133,39 @@ class ServeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'proof|sources'):
             handoff.snapshot(self.root, self.commit(), check=True)
 
+    def test_followup_identity_and_snapshot_drift_are_visible(self):
+        pinned = self.clients()
+        self.assertIsNone(handoff.snapshot(self.root, pinned, check=True)['tool_followup_client'])
+        sources = {}
+        for name in client_handoff.FOLLOWUP_FILES:
+            if name not in client_handoff.FILES:
+                self.write(name, name)
+            sources[name] = hashlib.sha256((self.root / name).read_bytes()).hexdigest()
+        pinned = self.commit()
+        folder = 'docs/evidence/standalone-followup/'
+        digest = '1' * 64
+        self.queue['tool_followup_client_handoff'] = dict(
+            reader_delivery=folder[5:] + 'README.md', sha256=digest, source_commit=pinned,
+            package=client_handoff.FOLLOWUP_PACKAGE, state='source_and_standalone_verified')
+        self.write(folder + 'README.md', 'read me')
+        self.write(folder + 'readback.json', json.dumps(dict(files=sources, source_commit=pinned,
+                                                            final_archive_sha256=digest)))
+        hashes = {folder + k: hashlib.sha256((self.root / folder / k).read_bytes()).hexdigest()
+                  for k in ('README.md', 'readback.json')}
+        self.write(folder + 'change-validation.json', json.dumps(dict(inputs=sources, artifacts=hashes)))
+        view = handoff.snapshot(self.root, self.commit(), check=True)
+        self.assertTrue(view['tool_followup_client']['matches_tree'])
+        self.assertFalse(view['tool_followup_client']['archives_checked'])
+        self.assertIn(digest[:12], handoff.job_summary(view))
+        self.assertNotIn(folder, handoff.job_summary(view))
+        self.write('tools/serve_responses/write_client.py', 'updated')
+        view = handoff.snapshot(self.root, self.commit(), check=True)
+        self.assertFalse(view['tool_followup_client']['matches_tree'])
+        self.assertIn('构建需原提交', handoff.job_summary(view))
+        self.write(folder + 'readback.json', '{}')
+        with self.assertRaisesRegex(ValueError, 'proof'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+
     def test_client_handoff_rejects_previous_pointer_and_receipt_drift(self):
         self.clients()
         current = self.queue['chat_responses_client_handoff']

@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from tools.ci.client_handoff import delivery_pair
+from tools.ci.client_handoff import delivery_pair, followup_delivery
 from tools.ci.release_evidence import GOALS, Snapshot, deployment_conditions, digest, publication, receipts
 from tools.serve_audit.refresh_release_handoff import checked_plan, day_readiness, verify_registration
 from tools.serve_service.package import decode_metadata
@@ -220,6 +220,7 @@ def snapshot(root, ref, *, check=False, installed=None, soak_space=False):
     view = dict(commit=commit, goal=ledger['goal_state'], receipt='docs/' + receipt,
                 publication=pub, installed_checked=installed is not None, summary_warning=warning,
                 standalone_client=delivery_pair(repo, commit, queue),
+                tool_followup_client=followup_delivery(repo, commit, queue),
                 remaining={r['id']: r['remaining_required'] for r in ledger['tasks']
                            if r.get('remaining_required')},
                 deferred=scope.get('deferred_by_user', []), tracks=tracks,
@@ -244,9 +245,13 @@ def client_summary(view):
     pair = view['standalone_client']
     if pair is None:
         return '独立客户端 · 旧快照未核对双版本记录'
+    extra = ''
+    if row := view.get('tool_followup_client'):
+        state = '与当前文件一致' if row['matches_tree'] else '构建需原提交'
+        extra = f" · 工具续答 {row['sha256'][:12]}（{row['files']} 个文件，{state}）"
     return (f"独立客户端 · 当前 {pair['current']['sha256'][:12]} · "
             f"回退 {pair['previous']['sha256'][:12]} · {pair['files']} 个文件 · "
-            "已核对 Git 记录，未读取独立包实物")
+            "已核对 Git 记录，未读取独立包实物" + extra)
 
 
 def job_summary(view):
@@ -292,6 +297,8 @@ def describe(view):
     if pair := view['standalone_client']:
         print('  当前说明 ·', pair['current']['guide'])
         print('  回退说明 ·', pair['previous']['guide'])
+    if row := view.get('tool_followup_client'):
+        print('  工具续答 ·', row['guide'], '· 源码', row['source_commit'])
     if view['summary_warning']:
         print('警告 ·', view['summary_warning'])
     print('列有剩余工作的任务 ·', ' '.join(view['remaining']))

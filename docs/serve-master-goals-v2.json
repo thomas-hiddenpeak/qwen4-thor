@@ -38877,6 +38877,22 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "standalone_tool_followup": {
+          "level": 1,
+          "issue": 1340,
+          "evidence": "evidence/serve-followup-client-20261222/README.md",
+          "receipt": "evidence/serve-followup-client-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "reader_modes": 10,
+          "key_cases": 1140,
+          "known_id_cases": 620,
+          "replay_only_posts": 920,
+          "gets": 2880,
+          "writes": 0,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "tool_key_inputs": {
           "level": 1,
           "issue": 1337,
@@ -44328,6 +44344,17 @@
       "issue": 905,
       "scope": "Four Responses roles with inline PNGs, visible and redacted conversation pages, references, owner checks, phase and guidance error locations, token counts and post-rejection continuation.",
       "evidence": "evidence/serve-history-attachments-20261220/change-validation.json",
+      "installed": false
+    },
+    "tool_followup_client_handoff": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
+      "reader_delivery": "evidence/serve-followup-client-20261222/README.md",
+      "package": "q4t-responses-tool-followup.tar.gz",
+      "sha256": "eaf76a533654b584c941166b131a3736752a2ceedab496a433e2bf8e48e40179",
+      "source_commit": "9326168f92dcf14888fcc186abec61df68521ee5",
+      "sdk_versions": 6,
+      "model_starts": 0,
       "installed": false
     },
     "chat_responses_client_handoff": {

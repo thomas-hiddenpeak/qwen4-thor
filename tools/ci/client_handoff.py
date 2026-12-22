@@ -33,11 +33,21 @@ FILES = (
 )
 
 
-def _delivery(repo, commit, handoff):
+# The opt-in package is versioned separately. Never mix today's stream
+# reader with a previously qualified write or follow-up helper.
+FOLLOWUP_PACKAGE = 'q4t-responses-tool-followup.tar.gz'
+FOLLOWUP_FILES = ('LICENSE',) + tuple(
+    f'tools/serve_responses/{module}.{suffix}'
+    for module in ('stream_client', 'tool_input_recovery', 'write_client')
+    for suffix in ('d.mts', 'mjs', 'py')
+)
+
+
+def _delivery(repo, commit, handoff, *, files=FILES, package=PACKAGE):
     """Verify the archived file list against its own receipt, even for a prior version."""
     guide = handoff['reader_delivery']
     digest = handoff['sha256']
-    if (handoff['state'] != 'source_and_standalone_verified' or handoff['package'] != PACKAGE
+    if (handoff['state'] != 'source_and_standalone_verified' or handoff['package'] != package
             or not re.fullmatch(r'evidence/[a-z0-9-]+/README\.md', guide)
             or not re.fullmatch('[a-f0-9]{64}', digest)):
         raise ValueError('Expected a verified standalone Chat and Responses delivery')
@@ -49,9 +59,9 @@ def _delivery(repo, commit, handoff):
         raise ValueError('Client proof or guide differs from the recorded evidence')
     proof = repo.read(commit, readback)
     sources = proof['files']
-    if (not isinstance(sources, dict) or set(sources) != set(FILES)
+    if (not isinstance(sources, dict) or set(sources) != set(files)
             or any(not re.fullmatch('[a-f0-9]{64}', v) for v in sources.values())
-            or sources != {p: receipt['inputs'][p] for p in FILES}
+            or sources != {p: receipt['inputs'][p] for p in files}
             or digest != proof['final_archive_sha256']):
         raise ValueError('Client sources or archive identity differ from the verified delivery')
     return proof, receipt
@@ -94,10 +104,30 @@ def delivery_pair(repo, commit, queue):
                 package=PACKAGE, archives_checked=False)
 
 
-def archive(repo, commit):
+def _followup(repo, commit, row):
+    proof, _ = _delivery(repo, commit, row, files=FOLLOWUP_FILES, package=FOLLOWUP_PACKAGE)
+    pinned = row['source_commit']
+    if not re.fullmatch('[a-f0-9]{40}', pinned) or pinned != proof['source_commit']:
+        raise ValueError('Tool follow-up source commit differs from its receipt')
+    # A shallow checkout can verify a received archive from the release
+    # records even when the original source commit is outside its history.
+    return proof['files']
+
+
+def followup_delivery(repo, commit, queue):
+    if 'tool_followup_client_handoff' not in queue:
+        return None
+    row = queue['tool_followup_client_handoff']
+    sources = _followup(repo, commit, row)
+    return dict(package=FOLLOWUP_PACKAGE, sha256=row['sha256'], files=len(sources),
+                guide='docs/' + row['reader_delivery'], source_commit=row['source_commit'],
+                matches_tree=repo.hashes(commit, sources) == sources, archives_checked=False)
+
+
+def archive(repo, commit, files=FILES):
     # The tree form excludes commit metadata. Fix timestamp, modes and gzip header.
     data = repo.git('-c', 'tar.umask=0002', 'archive', '--format=tar',
-                    '--mtime=2000-01-01T00:00:00Z', commit + '^{tree}', '--', *FILES)
+                    '--mtime=2000-01-01T00:00:00Z', commit + '^{tree}', '--', *files)
     return subprocess.check_output(['gzip', '-n', '-6'], input=data,
                                    env={k: v for k, v in os.environ.items() if k != 'GZIP'})
 
@@ -122,12 +152,12 @@ def verify_archive(stream, digest, sources):
         raise ValueError('Incomplete standalone client archive')
 
 
-def publish(root, data, digest):
+def publish(root, data, digest, package=PACKAGE):
     directory = root / 'build' / 'clients' / digest
     if directory.resolve() != directory:
         raise ValueError('Refusing a redirected client output directory')
     directory.mkdir(parents=True, exist_ok=True)
-    target = directory / PACKAGE
+    target = directory / package
     # A concurrent or interrupted invocation must not overwrite an existing copy.
     with tempfile.NamedTemporaryFile(dir=directory) as tmp:
         tmp.write(data)
@@ -140,33 +170,53 @@ def publish(root, data, digest):
     return target
 
 
-def run(root, source_commit=None, check=None):
+def run(root, source_commit=None, check=None, *, tool_followup=False):
     repo = Snapshot(root)
     commit = (repo.git('rev-parse', '--verify', 'HEAD').decode().strip()
               if source_commit is None else source_commit)
-    digest, sources = identities(repo, commit)
+    source = commit
+    if tool_followup:
+        require_commit(repo, commit)
+        row = repo.read(commit, GOALS)['execution_queue'].get('tool_followup_client_handoff')
+        if row is None:
+            raise ValueError('No standalone tool follow-up package at this commit')
+        sources = _followup(repo, commit, row)
+        digest, package = row['sha256'], FOLLOWUP_PACKAGE
+        if check is None and repo.hashes(commit, sources) != sources:
+            source = row['source_commit']
+            require_commit(repo, source)
+            if repo.hashes(source, sources) != sources:
+                raise ValueError('Pinned tool follow-up sources differ from the receipt')
+    else:
+        digest, sources = identities(repo, commit)
+        package = PACKAGE
     if check is None:
-        data = archive(repo, commit)
+        data = archive(repo, source, tuple(sources))
         verify_archive(io.BytesIO(data), digest, sources)
-        path = publish(root, data, digest)
+        path = publish(root, data, digest, package)
     else:
         if not check.is_file() or check.is_symlink():
             raise ValueError('Expected a regular archive file')
         with check.open('rb') as stream:
             verify_archive(stream, digest, sources)
         path = check
-    return dict(commit=commit, archive=str(path), sha256=digest, files=len(sources))
+    result = dict(commit=commit, archive=str(path), sha256=digest, files=len(sources))
+    if tool_followup:
+        result['source_commit'] = row['source_commit']
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-commit', help='Exact Git commit ID (default: HEAD)')
+    parser.add_argument('--tool-followup', action='store_true',
+                        help='Use the separately qualified Responses tool follow-up client')
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--build', action='store_true', help='Write under build/clients/<sha256>/')
     action.add_argument('--check', type=Path, metavar='ARCHIVE', help='Read only')
     args = parser.parse_args()
     try:
-        result = run(ROOT, args.source_commit, args.check)
+        result = run(ROOT, args.source_commit, args.check, tool_followup=args.tool_followup)
     except (KeyError, ValueError, TypeError, OSError, tarfile.TarError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

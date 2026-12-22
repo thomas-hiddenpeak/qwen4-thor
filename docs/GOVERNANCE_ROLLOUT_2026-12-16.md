@@ -72,6 +72,9 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
   两版分别检查清单、说明和回执，当前版本还比对该提交的八份源码和指向前版的记录。
   早于独立验包工具的提交返回 `standalone_client: null`。
   即使加 `--installed`，`archives_checked` 也为 `false`。收到文件还需按[同版提交验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。
+* [工具续答包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)另列 `tool_followup_client`。旧提交无记录时为 null。
+  `matches_tree` 比对所选提交的十个文件。`source_commit` 指向固定的源码版本，构建时按需使用。
+  `archives_checked` 仍为 false，核实收到的归档须显式使用 `--tool-followup --check`。
 * 终端与 GitHub 检查摘要分别列出部署条件的包状态和来源映射。JSON 的 `deployment_counts.by_status`
   按包状态计数，`other` 汇总旧版未知状态。已在登记双包观察到的行为可能是限制。
   `deployment_counts.source_mapping` 中的 `conditions` 和 `other_conditions` 加起来等于
@@ -98,7 +101,7 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
   浅历史显示未知。回执更新时间不代表用户首次需要、整组就绪或首次可用的时间。
   查看最早的记录，核实有没有用户被阻塞，再决定是否合批。按需运行，普通 CI 不遍历历史。
 * [变更选择器](../tools/ci/check_change.py)在状态页、总表、发行回执、摘要生成器、核对工具及其 CI 入口变化时运行这项 L1 检查。
-  八份客户端源码及两版的说明、`readback.json` 或 `change-validation.json` 单独变化时也会执行。
+  两种包的源码及登记版本的说明、`readback.json` 或 `change-validation.json` 单独变化时也会执行。
   保留当前登记、任务概览和历史记录的次序。发生冲突先对照确切版本、主备身份和来源，
   禁止只改历史文字来通过。若读取协议升级，先用旧反例验证新入口再撤销旧匹配检查。
 

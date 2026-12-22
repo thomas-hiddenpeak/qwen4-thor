@@ -1401,7 +1401,12 @@ is ambiguous or the actual target differs. See the
 
 ### Read a conversation follow-up with its input pages
 
-Use `tool_input_recovery.py` or `tool_input_recovery.mjs` from the same source
+The [standalone follow-up package](../../docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包)
+contains both readers, the follow-up helpers, their Node declarations and the license.
+Select `--tool-followup` for both build and verification. Unpack it into its own directory.
+The application supplies the SDK. Keep the default Chat package separate.
+
+For a source checkout, use `tool_input_recovery.py` or `tool_input_recovery.mjs` from the same source
 commit as both readers. For a direct follow-up with a known ID, pass the
 trusted complete pre-write snapshot and original call targets. Keep the
 same authenticated endpoint and static SDK identity. The helper reads the

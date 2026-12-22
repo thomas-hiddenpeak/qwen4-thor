@@ -5,11 +5,11 @@
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
 从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check`，查看当前和回退版本的摘要前缀与说明路径。
-追加 `--json` 可读 `standalone_client` 中的完整摘要。交接命令只核对提交记录，收到的文件还需[验包](#生成与复核独立包)。
+追加 `--json` 可读 `standalone_client` 和 `tool_followup_client` 中的完整摘要。交接命令只核对提交记录，收到的文件还需[验包](#生成与复核独立包)。
 
 | 场景 | 操作 |
 |---|---|
-| 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
+| 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。核实工具续答可单独取[工具续答包](#工具续答独立包)。两轮查询示例另取对应源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
 | 回退 | 用所选提交验包，按下表逐项补做检查。在途任务保留原签发包。 |
 
@@ -418,7 +418,7 @@ const items = responseToolOutputs(parent, new Map([[videoCallId, videoResult]]),
 
 这些选项只适用于直接写入会话条目，不要放进请求体。默认模式仍要求同步结果齐全。
 最终 Responses 续答省略追加选项，将各批已核实调用 ID 传入 `confirmed_call_ids` 或 `confirmedCallIds`，
-补上所有剩余同步结果。收到续答 ID 后可用同版完整源码[逐批核对实际输入](#核对同一轮早先追加的工具结果)。
+补上所有剩余同步结果。收到续答 ID 后可用工具续答包或同版源码[逐批核对实际输入](#核对同一轮早先追加的工具结果)。
 
 ### 恢复时核对用量和设置
 
@@ -544,7 +544,7 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 ### 从续答输入页确认实际回填
 
 适用于已知续答 ID、已完成父响应后的函数、自定义结果或 MCP 审批。
-从[同版源码](evidence/serve-fixed-parent-inputs-20261222/README.md)取得
+从[工具续答独立包](#工具续答独立包)或[同版源码](evidence/serve-fixed-parent-inputs-20261222/README.md)取得
 `tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
 使用固定账号、原地址和可信传输。若还没有续答 ID，改用[从原操作键核对续答输入](#从原操作键核对续答输入)。
 
@@ -594,11 +594,11 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 页数预算不足时不会发送。遗漏、重复、换绑、并发写入改变快照或第二页断线时均不交出回答。
 保留原始操作和上次确认的位置。显式重读会重新核对响应和全部输入页，不会续写或重新派发。
 应用确认业务值后再提交进度。[混合结果与审批](evidence/serve-confirmed-mcp-inputs-20261222/README.md)
-需要包含原生混合输入修复的服务和同版完整客户端源码。
+依赖包含原生混合输入修复的服务。客户端可用工具续答包或同版源码。
 
 ### 从原操作键核对续答输入
 
-已发起可存储的工具续答，但完整响应或流的首帧丢失时，从[同一提交](evidence/serve-tool-key-inputs-20261222/README.md)
+已发起可存储的工具续答，但完整响应或流的首帧丢失时，使用[工具续答独立包](#工具续答独立包)，或从[同一提交](evidence/serve-tool-key-inputs-20261222/README.md)
 取完整的 `tools/serve_responses` 源码。按[已知 ID 示例](#从续答输入页确认实际回填)保存相同的独立记录。
 传入该次续答的原键和同一入口 `GET /v1/capabilities` 的结果，省略续答 ID。
 保持原账号、原入口和原 beta 选择。本例为普通函数结果。
@@ -637,7 +637,7 @@ Python 异步入口为 `recover_tool_followup_async`。同轮有审批或[早先
 ### 核对同一轮早先追加的工具结果
 
 同一会话中，若先通过 `/v1/conversations/{id}/items` 提交一批或多批结果，
-再把剩余同步结果、迟到的异步结果或审批决定放在续答中，用[同版源码](evidence/serve-partial-sync-inputs-20261222/README.md)
+再把剩余同步结果、迟到的异步结果或审批决定放在续答中，用工具续答包或[同版源码](evidence/serve-partial-sync-inputs-20261222/README.md)
 为上例传入 Python 的 `confirmed_appends=[batch]` 或 Node 的 `confirmedAppends: [batch]`。
 多笔按实际写入顺序排列。没有早先追加时省略。固定父分支不能使用此选项。
 
@@ -2219,6 +2219,29 @@ python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-hando
 [核验工具](../tools/ci/client_handoff.py)默认读取运行时的 HEAD 提交，忽略工作区未提交的修改。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。使用当时将该包登记为当前包的提交，不能把归档摘要当成提交号。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
 
 生成沿用 Git 归档和 gzip，写入 `build/clients/<sha256>/`，不会覆盖冲突文件。只读校验不解包到磁盘。验证通过后，将包解压到新的应用目录并保留相对路径。Python 和 Node 的 Chat 入口在 `tools/examples/chat_client.py` 和 `tools/examples/js/chat_client.mjs`。Responses 入口在 `tools/serve_responses/stream_client.py` 和 `stream_client.mjs`，附 TypeScript 声明。包中还包括许可证和两个传输模块。官方 SDK 由应用提供，Python 的 `tool_recovery.py` 随项目源码维护。核验无需模型、设备登记或网络服务。
+
+### 工具续答独立包
+
+需要[核实已知 ID 的实际输入](#从续答输入页确认实际回填)或[按原键恢复](#从原操作键核对续答输入)时，
+从可信的项目检出单独生成工具续答包。下列两条命令也可以分开执行。
+
+```sh
+python3 -IB tools/ci/client_handoff.py --tool-followup --build
+python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
+```
+
+[首版清单](evidence/serve-followup-client-20261222/README.md)共 10 个文件。
+用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。
+Python 在解包根目录导入 `tools.serve_responses.tool_input_recovery`，
+Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript 入口包含同名声明。
+该目录内的 `write_client`、`stream_client` 和 `tool_input_recovery` 必须配套。不要覆盖已有八文件包的目录，
+也不要让两套同名模块同时出现在导入路径中。工具续答包不含 Chat 示例或推理服务。
+
+命令输出中的 `commit` 是登记这套交付的提交，`source_commit` 是打包使用的源码版本。
+`--source-commit` 选择含有交付记录的提交，默认 HEAD。查看交接 JSON 的 `tool_followup_client.matches_tree`。
+若为 false，构建须能读取登记的源码提交，浅克隆可改用完整历史的检出。
+只读验包只需交付记录所在的提交和待验归档。无法验包时暂停使用收到的文件。
+回退可从已核验的 `source_commit` 取三个模块的整套源码，保留相同原件、调用键和已确认的位置。
 
 ## rev788 的随包基线
 

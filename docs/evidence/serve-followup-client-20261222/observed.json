@@ -1,0 +1,13 @@
+{
+  "archive": "eaf76a533654b584c941166b131a3736752a2ceedab496a433e2bf8e48e40179",
+  "routes": {
+    "key": {
+      "cases": 1140,
+      "records_sha256": "7b4cc0d9115db39d2b2fce71afd74ae978c1ae463bc0fbfe9147cfa5d5c7a713"
+    },
+    "known": {
+      "cases": 620,
+      "records_sha256": "6d4506b68b0faec2416187256829d162a6f0a766030f426cda6f347e80fcd139"
+    }
+  }
+}
