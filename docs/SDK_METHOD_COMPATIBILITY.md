@@ -758,7 +758,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `8b5bc8f298e9`](evidence/serve-split-agent-reader-20261223/README.md)、[续答包 `cfaf42937aa0`](evidence/serve-split-agent-package-20261223/README.md)和[项目标题包 `58ff25e1c83e`](evidence/serve-split-agent-title-20261223/README.md)都可核对程序、分段的多代理历史和原件引用。
+[单轮包 `10c10f9fd7b2`](evidence/serve-split-agent-reader-20261223/README.md)、[续答包 `91187ca84383`](evidence/serve-split-agent-package-20261223/README.md)和[项目标题包 `ed2fc7ff79c6`](evidence/serve-split-agent-title-20261223/README.md)都可核对程序、分段的多代理历史和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -778,6 +778,7 @@ proof = {
 给定等待最多接收一条匹配的子消息。调用、消息和结果保留各自原先的位置。即使展开顺序相同，移动条目后也不能沿用旧断点。
 显式 `input: null` 和省略输入都不追加条目，恢复时保留原来的写法。空参与者名不能代替根代理。
 仅回填工具结果的续答仍需在模板内结清代理调用。
+混合批次中，终态 MCP 的条目 ID 与代理调用 ID 不能重名。省略函数结果的目标时须能在该位置唯一确定调用，并与父轮留存的原页相符。
 已提交的请求保留原文、版本和响应 ID，避免重复创建。退回上版客户端时将这些任务留在新包上。
 
 单轮和父轮的原件放在 `tool_history.referenced_items` / `toolHistory.referenced_items`，续答模板的原件单独给

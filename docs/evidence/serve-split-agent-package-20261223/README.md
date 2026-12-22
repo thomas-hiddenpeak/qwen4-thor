@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史) · [项目标题验证](../serve-split-agent-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/e175518d968fbcdede7083af415f9608496f933c)为 `e175518d968fbcdede7083af415f9608496f933c`。
-SHA-256 为 `cfaf42937aa0251562f8cfc983d44fe16ca1c1fbeff97f841e75229c50f2fa21`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/75cdba9d39aa3f70c47c57f035627c0430263125)为 `75cdba9d39aa3f70c47c57f035627c0430263125`。
+SHA-256 为 `91187ca84383a7145a04a9781376de5eaf33050047ca57d039d07faf5b0f4e38`。
 与[前包](../serve-prompt-agent-package-20261223/README.md)相比，变更了 Responses 单轮读取器与其类型声明。
 共享文件与[八文件包](../serve-split-agent-reader-20261223/README.md)一致。两包分别解压，保留原目录和声明文件。
 
@@ -11,7 +11,7 @@ SHA-256 为 `cfaf42937aa0251562f8cfc983d44fe16ca1c1fbeff97f841e75229c50f2fa21`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/cfaf42937aa0251562f8cfc983d44fe16ca1c1fbeff97f841e75229c50f2fa21/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/91187ca84383a7145a04a9781376de5eaf33050047ca57d039d07faf5b0f4e38/q4t-responses-tool-followup.tar.gz
 ```
 
 [验证程序](verify.py)核对交付身份。需要在项目独占租约内复跑时，依次追加归档路径、SDK 路径表和 TypeScript 的 `bin/tsc`。
