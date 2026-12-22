@@ -1082,6 +1082,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         results, outstanding = set(), set()
         owners, aliases, prior_ids = history if history is not None else ((), (), ())
         local_aliases = set(aliases)
+        running = history is not None and _field(resource, 'status') in ('queued', 'in_progress')
         compacted = False
         for item in output:
             kind = _field(item, 'type')
@@ -1106,8 +1107,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                     if key in results:
                         raise ResponseStreamProtocolError('Duplicate client result', response_id)
                     results.add(key)
-            visible = history is not None and _field(resource, 'status') in ('queued', 'in_progress')
-            if (check_items or visible) and _awaits_client(item):
+            if (check_items and _awaits_client(item)) or (running and _visible_client_id(item)):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
                 if kind == 'computer_call' and (not _client_key(kind, call) or not _application_id(_field(item, 'id'))):
                     raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
@@ -2600,20 +2600,24 @@ def _returned_client_result(item):
             or _field(item, 'status') in ('completed', 'failed'))
 
 
-def _visible_client_ids(output):
+def _visible_client_id(item):
     # A partial call reserves its visible ID even before its arguments
     # are complete. An absent ID in a diagnostic proves no collision.
+    kind = _field(item, 'type')
+    if kind == 'mcp_approval_request':
+        key = _field(item, 'id')
+    elif ((kind in _HISTORY_CALLS and not _managed_prefix(item))
+          or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
+          or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local')):
+        key = _field(item, 'call_id')
+    else:
+        return None
+    return key if isinstance(key, str) and key else None
+
+
+def _visible_client_ids(output):
     for item in output:
-        kind = _field(item, 'type')
-        if kind == 'mcp_approval_request':
-            key = _field(item, 'id')
-        elif ((kind in _HISTORY_CALLS and not _managed_prefix(item))
-              or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
-              or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local')):
-            key = _field(item, 'call_id')
-        else:
-            continue
-        if isinstance(key, str) and key:
+        if (key := _visible_client_id(item)) is not None:
             yield key
 
 
@@ -4657,8 +4661,9 @@ class _McpApprovals:
             prefix = ''
             for label, name, part, status in self.fragments.get(key, ()):
                 require(status != 'calling' or decision)
-                targets.append((label, name, None))
-                if part is not None:
+                # CallingMcp runs only after the last argument byte.
+                targets.append((label, name, part if status == 'calling' else None))
+                if part is not None and status != 'calling':
                     require(isinstance(part, str) and (part.startswith(prefix) or prefix.startswith(part)))
                     if len(part) > len(prefix):
                         prefix = part
@@ -4741,10 +4746,11 @@ class _McpApprovals:
                 raise ResponseStreamProtocolError('MCP approval conflicts with prior proposal', rid)
         # A local checkpoint may be the only surviving evidence of a
         # target. Two incomplete argument strings must share a prefix.
-        for label, name, part, _ in self.fragments.get(key, ()):
+        for label, name, part, status in self.fragments.get(key, ()):
             if (label not in (None, identity[0]) or name not in (None, identity[1])
                     or part is not None and not (isinstance(part, str) and
-                        (text.startswith(part) or partial and part.startswith(text)))):
+                        (text == part or partial and part.startswith(text)
+                         or status != 'calling' and text.startswith(part)))):
                 raise ResponseStreamProtocolError('MCP call differs from earlier fragment', rid)
         if key in self.history:
             choice = self.history[key]
@@ -5679,14 +5685,13 @@ class _Catalog:
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
 
-    def search(self, row, rid, *, open_cancel=False, native=False):
+    def search(self, row, rid, *, allow_start=False, native=False):
         kind, _, execution, _, status, payload = row
         if self.blocked or ((self.client_catalog_complete or self.execution) and self.execution != execution):
             raise ResponseStreamProtocolError('Unexpected tool search execution', rid)
         if kind == 'tool_search_call':
-            # Cancel can preserve the unopened argument object. A closed
-            # or executed call cannot use this state.
-            if open_cancel and status == 'in_progress' and payload == '{}':
+            # The writer publishes this marker before collecting arguments.
+            if allow_start and status == 'in_progress' and payload == '{}':
                 return
             if status == 'incomplete' and payload == '{}':
                 return
@@ -6454,7 +6459,8 @@ class _Calls:
                     program(snapshot)
                 elif kind in _SEARCH_TYPES:
                     self.catalog.search(snapshot, response_id, native=_progress_has(resource, 'created_at'),
-                                        open_cancel=state == 'cancelled' and not (row and 'done' in row))
+                                        allow_start=state in ('in_progress', 'cancelled')
+                                        and not (row and 'done' in row))
                 if call_id is not None:
                     call_ids.add(call_id)
                 continue

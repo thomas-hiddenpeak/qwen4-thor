@@ -1556,6 +1556,24 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(error.exception.response_id, 'resp_found' if valid else None)
                 send.assert_called_once()
 
+    def test_open_search_checks_execution_and_reserves_a_visible_client_id(self):
+        from unittest.mock import Mock
+        prior = dict(type='function_call_output', id='out', call_id='prior', output='answer')
+        for execution in ('server', 'client'):
+            tool = dict(type='tool_search', execution=execution)
+            request = dict(input=[prior], tools=[tool], background=True)
+            start = dict(type='tool_search_call', id='ts', execution=execution, status='in_progress',
+                         call_id='fresh' if execution == 'client' else None, arguments={})
+            for change in ({}, {'call_id': 'prior'}, {'arguments': {'paths': ['x']}}):
+                client = Mock()
+                stub = client.with_options.return_value.responses.retrieve
+                stub.return_value = dict(id='resp_live', object='response', status='in_progress', metadata={},
+                                         tools=[tool], background=True, store=True, output=[dict(start, **change)])
+                with self.assertRaises(ResponseStreamProtocolError if change else ResponsePending) as err:
+                    retrieve_stored_response(client, request, response_id='resp_live')
+                self.assertEqual(err.exception.response_id, 'resp_live')
+                stub.assert_called_once()
+
     async def test_invalid_json_lookup_cannot_supply_a_new_id(self):
         from unittest.mock import Mock, AsyncMock
         body = dict(input='Q', previous_response_id='resp_prior')

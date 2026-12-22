@@ -1834,6 +1834,27 @@ test('pending work binds published approvals without closing open items', async 
   }
 });
 
+test('open searches check execution and reserve visible client IDs', async () => {
+  const prior = {type:'function_call_output', id:'out', call_id:'prior', output:'answer'};
+  for (const execution of ['server', 'client']) {
+    const tools = [{type:'tool_search', execution}];
+    const request = {input:[prior], tools, background:true};
+    const start = {type:'tool_search_call', id:'ts', execution, status:'in_progress',
+      call_id:execution === 'client' ? 'fresh' : null, arguments:{}};
+    for (const change of [null, {call_id:'prior'}, {arguments:{paths:['x']}}]) {
+      let sent = 0;
+      const client = {responses:{retrieve:async () => {
+        sent++;
+        return {id:'resp_live', object:'response', status:'in_progress', metadata:{},
+          tools, background:true, store:true, output:[{...start, ...change}]};
+      }}};
+      await assert.rejects(retrieveStoredResponse(client, request, {responseId:'resp_live'}),
+        e => e instanceof (change ? ResponseStreamProtocolError : ResponsePending) && e.response_id === 'resp_live');
+      assert.equal(sent, 1);
+    }
+  }
+});
+
 test('invalid JSON lookups cannot supply a new ID', async () => {
   const body = {input:'Q', previous_response_id:'resp_prior'};
   const reply = {object:'response', id:'resp_found', previous_response_id:'wrong', status:'completed',

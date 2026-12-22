@@ -607,6 +607,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
     const results = new Set();
     const outstanding = new Set();
     const localAliases = new Set(history?.localAliases);
+    const running = history && ['queued', 'in_progress'].includes(resource.status);
     let compacted = false;
     for (const item of resource.output) {
       if ((checkItems && otherOutput(item, id) && resource.status === 'completed') ||
@@ -629,8 +630,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
           results.add(key);
         }
       }
-      const visible = history && ['queued', 'in_progress'].includes(resource.status);
-      if ((checkItems || visible) && awaitsClient(item)) {
+      if ((checkItems && awaitsClient(item)) || (running && visibleClientId(item))) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
         if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
@@ -2045,15 +2045,20 @@ function returnedClientResult(item) {
 
 // An unfinished call already owns its visible ID. It need not be
 // dispatchable and an absent ID does not prove a collision.
+function visibleClientId(item) {
+  const kind = item?.type;
+  let key;
+  if (kind === 'mcp_approval_request') key = item.id;
+  else if ((historyCalls.includes(kind) && !managedPrefix(item)) ||
+           (kind === 'tool_search_call' && item.execution === 'client') ||
+           (kind === 'shell_call' && item.environment?.type === 'local')) key = item.call_id;
+  return nonempty(key) ? key : null;
+}
+
 function* visibleClientIds(output) {
   for (const item of output) {
-    const kind = item?.type;
-    let key;
-    if (kind === 'mcp_approval_request') key = item.id;
-    else if ((historyCalls.includes(kind) && !managedPrefix(item)) ||
-             (kind === 'tool_search_call' && item.execution === 'client') ||
-             (kind === 'shell_call' && item.environment?.type === 'local')) key = item.call_id;
-    if (nonempty(key)) yield key;
+    const key = visibleClientId(item);
+    if (key !== null) yield key;
   }
 }
 
@@ -3815,8 +3820,9 @@ class McpApprovals {
       let prefix = '';
       for (const [label, name, part, status] of this.fragments.get(key) ?? []) {
         require(status !== 'calling' || decision);
-        targets.push([label, name, null]);
-        if (part != null) {
+        // CallingMcp runs only after the last argument byte.
+        targets.push([label, name, status === 'calling' ? part : null]);
+        if (part != null && status !== 'calling') {
           require(typeof part === 'string' && (part.startsWith(prefix) || prefix.startsWith(part)));
           if (part.length > prefix.length) prefix = part;
         }
@@ -3874,10 +3880,10 @@ class McpApprovals {
       }
     }
     // A prior fragment may be the only surviving record of this approval.
-    for (const [label, name, part] of this.fragments.get(key) ?? []) {
+    for (const [label, name, part, status] of this.fragments.get(key) ?? []) {
       if ((label != null && label !== identity[0]) || (name != null && name !== identity[1]) ||
-          (part != null && !(typeof part === 'string' && (text.startsWith(part) ||
-              (partial && part.startsWith(text)))))) {
+          (part != null && !(typeof part === 'string' && (text === part ||
+              (partial && part.startsWith(text)) || (status !== 'calling' && text.startsWith(part)))))) {
         throw new ResponseStreamProtocolError('MCP call differs from earlier fragment', id);
       }
     }
@@ -4735,14 +4741,14 @@ class Catalog {
       throw new ResponseStreamProtocolError('Missing search history result', id);
     }
   }
-  search(row, id, openCancel = false, native = false) {
+  search(row, id, allowStart = false, native = false) {
     const { type, execution, status, payload } = row;
     if (this.blocked || ((this.clientCatalogComplete || this.execution) && this.execution !== execution)) {
       throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
     }
     if (type === 'tool_search_call') {
-      // Cancel can preserve the unopened argument object.
-      if (openCancel && status === 'in_progress' && keys(payload, [])) return;
+      // The writer publishes this marker before collecting arguments.
+      if (allowStart && status === 'in_progress' && keys(payload, [])) return;
       if (status === 'incomplete' && keys(payload, [])) return;
       if (status !== 'completed' && status !== 'incomplete') {
         throw new ResponseStreamProtocolError('Invalid completed search call', id);
@@ -5525,8 +5531,8 @@ class Calls {
         } else if (programTypes.includes(item.type)) {
           program(snapshot);
         } else if (searchTypes.includes(item.type)) {
-          this.catalog.search(snapshot, id, resource.status === 'cancelled' && !row?.done,
-            Object.hasOwn(resource, 'created_at'));
+          const allowStart = ['in_progress', 'cancelled'].includes(resource.status) && !row?.done;
+          this.catalog.search(snapshot, id, allowStart, Object.hasOwn(resource, 'created_at'));
         }
         if (snapshot.call != null) callIds.add(snapshot.call);
         continue;

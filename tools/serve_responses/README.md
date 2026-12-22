@@ -283,6 +283,8 @@ For [JSON recovery](../../docs/SDK_METHOD_COMPATIBILITY.md#按创建键或-id-�
 pass the original tool history, dispatch records and MCP approvals when available.
 A running snapshot can already contain a published program child or MCP call.
 The reader checks them against local records and accepts matching partial arguments.
+Keep the exact argument string once MCP reaches `calling`. A tool search can
+still have empty arguments at startup. Visible call IDs must already be unique.
 Poll the ID in `ResponsePending` with the original tenant and selectors.
 A rejected keyed JSON reply cannot establish a new response ID.
 Check stream cursors separately for reuse of a previous or dispatch ID.

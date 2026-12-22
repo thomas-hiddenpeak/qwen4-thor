@@ -26,7 +26,9 @@ def packages():
 
 
 TAGS = ('python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0')
-VISIBLE = ('live-program','live-result','live-mcp','live-part','live-denied','live-echo',
+OPEN = ('server','client','function_call','custom_tool_call','computer_call','local_shell_call','tool_search_call')
+VISIBLE = (*(k+'-open' for k in OPEN),'live-calling-same','live-calling-short',
+           'live-program','live-result','live-mcp','live-part','live-denied','live-echo',
            'live-history','live-history-cut','cancel-agree')
 MCP = 'MCP approval target or arguments changed'
 FRAGMENT = 'MCP call differs from earlier fragment'
@@ -34,6 +36,11 @@ PENDING = (*VISIBLE,'complete','opaque','no-history','reference','mcp-same','mcp
 DISPATCH = 'Invalid or mismatched original program dispatch'
 PARENT = 'Stored response reuses its previous response ID'
 CONFLICT = {
+    'live-calling-space':FRAGMENT, 'live-calling-local':'Conflicting local MCP approval records',
+    **{k+'-repeat':'Client call ID already in history' for k in OPEN[2:]},
+    **{k+'-payload':'Invalid completed search call' for k in OPEN[:2]},
+    **{k+'-id':'Invalid tool search identity' for k in OPEN[:2]},
+    **{k+'-mode':'Unexpected tool search execution' for k in OPEN[:2]},
     'live-parent':'Unexpected or ended program',
     'live-schema':'Function arguments differ from declaration',
     'live-altered':'Changed historical tool result',
@@ -57,8 +64,8 @@ def check(side):
     data = read(HERE/(side+'.json.gz'))
     assert set(data)==set(TAGS)
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==264
-    assert sha256(json.dumps(plan).encode()).hexdigest()=='9d2857ef9a13c3dcef08cecc57f2ca46f3a9560e94ba6e337cde4c6b5ae19bb5'
+    assert len(plan)==360
+    assert sha256(json.dumps(plan).encode()).hexdigest()=='b8eaefce7137acf53b84145eb4d587b17fd3ef2c8e3e944c6386d13e33d1b25d'
     totals = Counter()
     old = side=='old'
     for tag in TAGS:
@@ -88,22 +95,25 @@ def check(side):
                     result = state if old else PARENT
                 elif rule in ('receipt-id','wrong-response'):
                     result = receipt
+                elif rule in ('server-closed','client-closed'):
+                    result = 'Invalid completed search call'
                 elif rule == 'original-terminal':
                     result = DISPATCH
                 assert result
-                trusted = (result==state or not lookup or (old and rule in ('wrong-response','original-terminal')))
+                trusted = (result==state or not lookup or (old and rule in (
+                    'wrong-response','original-terminal','server-closed','client-closed')))
                 want = [['POST' if lookup else 'GET'],[result,row['id'] if trusted else None]]
                 assert rows[key]==want,(tag,mode,key,rows[key],want)
                 totals['POST' if lookup else 'GET'] += 1
                 totals['error' if result!=state else state] += 1
                 totals['withheld'] += int(not trusted)
-    assert totals['POST']==totals['GET']==1320
+    assert totals['POST']==totals['GET']==1800
     assert totals['queued']==(720 if old else 240)
-    assert totals['in_progress']==(1600 if old else 560)
+    assert totals['in_progress']==(2480 if old else 920)
     assert totals['cancelled']==(80 if old else 40)
     assert totals['completed']==(80 if old else 40)
-    assert totals['error']==(160 if old else 1760)
-    assert totals['withheld']==(40 if old else 880)
+    assert totals['error']==(240 if old else 2360)
+    assert totals['withheld']==(40 if old else 1180)
     print(side,totals)
 
 
