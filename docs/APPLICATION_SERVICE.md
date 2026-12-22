@@ -867,6 +867,9 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 实现入口：[请求合同](../src/server/chat_contract.cpp)、
 [模板](../src/server/chat_template.cpp)、[能力声明](../src/server/chat_capabilities.cpp)、
 [HTTP接入](../src/server/chat_http.cpp)、[输出](../src/server/http_response.cpp)。
+读取程序调用后的结构化回答时，先按[客户端版本和最终消息](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)取得原文，
+再按原授权核对程序 ID、每项工具回填和业务答案。进度消息、提前结束的回答和 SDK 已解析字段不能单独触发交付。
+
 客户端声明的函数由应用校验并执行。Responses 的托管工具由服务按配置执行，历史回传仅用于提供上下文。 [托管工具回放回执](evidence/serve-hosted-tool-history-20261203/business.json)
 
 ## 客户端与恢复边界

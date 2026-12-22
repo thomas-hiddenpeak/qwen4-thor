@@ -421,6 +421,15 @@ It accepts `final_answer`, a missing phase or a null phase. Updates cannot
 replace a final answer or excuse a required tool. Multiple parent answers
 and parent updates after an answer fail the structured check.
 
+For a [structured project query](../../docs/evidence/serve-sdk-parsed-20261222/README.md),
+use an explicit strict format with `responses.create`. Some SDK versions
+select an earlier progress message for `output_parsed` or fail to parse
+plain progress text. Keep the original JSON and check its final value
+against the trusted record. Verify the completed program result and its
+call ID against the original dispatch. Even a valid terminal cursor can
+point to a failed response. On a read error keep the cursor and response
+ID for recovery. Avoid issuing a second create request.
+
 Check the terminal response before dispatching even a plain-text tool.
 The readers reject a parent refusal or explicit `final_answer` alongside
 a synchronous action. Unphased plain text may introduce a tool. A parent

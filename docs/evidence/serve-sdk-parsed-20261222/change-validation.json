@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "Check structured answers and tool receipts via six SDKs in process, including original-ID lookup and disconnects. Same signed-off client files, no server or device change.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/APPLICATION_SERVICE.md": "f3ca504325cc33c76ffcd92e958463f1a47b1b2a48aa62f54ff5841419012e3f",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "d20ce1bd7ee6a384cd4eccba08c3e87ed763b6ec4b7144ebb423469f4a1e8488",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "c0008f3ff9e272484fa89e135a2597311fda958720552d65fe2cb6e0629bd830",
+    "docs/STATUS.md": "28ca50e1b1b43017687c098fe7dae24f879e3bb5ea242c77ace825a5c9dd9fca",
+    "docs/evidence/serve-cancel-tools-20261222/readback.json": "890b3fca70ba46068d95d3c387d206d24b0ffb95346fe56fc025155da09ca9de",
+    "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/log/2026-12-22.md": "38ae83f6fe4fa0a2dc7940dab6708ed17c62e03122aa3641b9170a6fd0c60007",
+    "docs/serve-master-goals-v2.json": "e1fe2e01ca891be344ba559ea871fb550e15f592cb2ac2a85a46427b6ddd43b8",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "e4bcb755c87ddea613d7329fa79da4b9bf053dedb825f842b98d7648057d4968",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/README.md": "6ef7a3e853289e28037caee26f7e823b3dbec786134556a1f68a4b0951e33072",
+    "tools/serve_responses/stream_client.d.mts": "e99e228eae525ee831e18e278915e63c98840ddb56fa19bbeb68d6791cd5fcd2",
+    "tools/serve_responses/stream_client.mjs": "50d942f6d8281111c46fd61819250567c1454843254ee9bc551ce1c18a533854",
+    "tools/serve_responses/stream_client.py": "43c7ddf5736db4c8362d81ff4941753b84e7dae1f5c78a3c4271d0d5fd35113e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-sdk-parsed-20261222/README.md": "d713e6cc8f5f05fe48fb8d8ff21e54208d1348578b280d1101137d713a341bdb",
+    "docs/evidence/serve-sdk-parsed-20261222/cases.py": "76f7c55d945a2f8ad76641d3a97026f13ba7d477f2e5786c24859660590d60bc",
+    "docs/evidence/serve-sdk-parsed-20261222/collect.py": "73d1c3d06abbe6bcbb348dffade3c66c7ea0b1b6ac6b32741ba4f6515c85ec77",
+    "docs/evidence/serve-sdk-parsed-20261222/observations.json.gz": "152041e90d811b2c4724dd9af967c5804757e4eb8c4a9ca472f5e619d96c4916",
+    "docs/evidence/serve-sdk-parsed-20261222/read.mjs": "74b3c27e7c0063fb5c96c08dfa13107f01196fd744b91478fef9945309296bec",
+    "docs/evidence/serve-sdk-parsed-20261222/read.py": "a4d9a01cf609187b392bcb68fa4526cafe040be79d070952d80e3b31fe371b0a",
+    "docs/evidence/serve-sdk-parsed-20261222/verify.py": "d7753eaeba3c6cb4a4379278ebd6e852a710623cc327212017dca761fd7d45a0"
+  },
+  "verify": "docs/evidence/serve-sdk-parsed-20261222/verify.py"
+}

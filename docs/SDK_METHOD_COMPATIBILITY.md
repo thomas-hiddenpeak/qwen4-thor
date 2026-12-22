@@ -2675,6 +2675,29 @@ Thor 上已从两个 SDK 版本验证这个行为。6.34.0 使用主程序，7.4
 
 直接调用 Node 的 `responses.stream().finalResponse()` 时，原版 6.34 与 6.44 能读到消息及 URL 引用，`output_text` 却为 undefined。6.45 已在 SDK 内完成聚合。候选从请求头识别相应旧版 Node，为终态流事件拼接所有消息的 `output_text` 片段；工具输出和拒答文字不参与拼接。六个登记 SDK 加上 6.44、6.45 的边界验证均通过 Thor 流的本机 TLS 回放。候选的实机请求与可回退发行继续验收。 [流式助手回执](evidence/serve-responses-search-stream-sdk-20261128/cpu.json)
 
+## 读取结构化项目查询
+
+[项目登记查询](evidence/serve-sdk-parsed-20261222/README.md)先收到过程消息里的 700，最终答案是 792。
+这是在真实历史查询上添加过程消息的对照。表中数值指助手的 `output_parsed.revision`，流式调用已读到末尾。
+
+| SDK | `responses.parse` | 流式最终对象 | 过程消息改为普通文本 | 失败或截断的 JSON 响应 |
+|---|---|---|---|---|
+| Python 2.8.1、2.33.0 | 700 | 700 | 两个高层入口均抛出 `ValidationError` | 仍可读到 792 |
+| Python 3.42.1、3.55.1 | 792 | 792 | 两个入口均取得最终版本 | 仍可读到 792 |
+| Node 6.34.0 | 700 | 无解析值 | JSON 解析抛出 `SyntaxError`，流仍能读出事件 | 仍可读到 792 |
+| Node 7.47.0 | 792 | 792 | 两个入口均取得最终版本 | 无解析值 |
+
+使用 [Python 同步和异步](evidence/serve-sdk-parsed-20261222/read.py) 或 [Node](evidence/serve-sdk-parsed-20261222/read.mjs) 示例中的 `json` 和 `events` 路径。
+两者均以 `responses.create` 显式传入严格整数格式。选择一个入口发起一次请求。
+流式请求将事件交给 `read_response_terminal`、`read_response_terminal_async` 或 `readResponseTerminal`，保留完整创建体和游标。
+
+1. 按原响应 ID 和实际请求，用 `response_structured_text` 或 `responseStructuredText` 读取最终原文。拒答、失败、截断或协议冲突均停止交付。
+   Python 会把字符串版本号转为整数，浮点解析可能丢失小数尾数，重复键也可能被覆盖。先验原文，再解析业务值。
+2. 本例只允许一项已完成的程序结果。按首次派发的程序 ID、工具调用与回填原文、登记值逐项核对。结果缺失、未完成或值不同均不交付。
+   游标可以已经到达终态，应用仍须单独验收。即使前面有拒答，六版 JSON 助手也可能返回后面消息的版本号。
+3. 已存流正常结束却缺少终态时，可显式提供同 ID 查回回调。Python 使用原始响应入口，Node 直接返回 SDK 请求。
+   查回禁止改写已收正文或工具结果，也不补造终态事件。读取抛错时保留已确认位置，按[已有请求恢复](#responses-的失败与截断终态)，避免重发创建或重复执行工具。
+
 ## Responses 的失败与截断终态
 
 应用需要区分成功、失败和输出预算耗尽时，直接读取终态事件的 `response`。六个登记版本均能从这里取得 `status`、`error` 和 `incomplete_details`。在真实历史事件的 TLS 回放中，四个 Python 版本的 `get_final_response()` 对失败和截断都抛出缺少 `response.completed` 的异常。Node 6.34 的 `finalResponse()` 在这两种情况下返回 `in_progress`，Node 7.47 返回正确终态。[六版客户端回放](evidence/serve-responses-search-stream-sdk-20261128/terminal-clients.json)
