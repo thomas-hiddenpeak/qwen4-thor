@@ -44093,7 +44093,7 @@
       "prior_reader_delivery": "evidence/serve-chat-generation-fields-20261222/README.md",
       "prior_sha256": "bd5e79c644ed892cfd51bbb92475e87c71587d7acd13daa52f4fae67000c3a43",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "1059f10249f1dbe06609643801b7ef4a60e8bdf5b0ba9741fcd2899db1602dde",
+      "sha256": "b64ef9ff578eabf9bb3e161835a22d5ea7ec74c1439e0a8e29f13445588cd701",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

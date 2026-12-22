@@ -72,7 +72,7 @@
 
 ## 已核验的源码与独立客户端
 
-**Chat 对数概率**　[独立包 `1059f10249f1`](evidence/serve-chat-token-probabilities-20261222/README.md)核对正文、拒答及候选项。已收片段中的正数或非零下溢会在恢复请求前被拒绝。[按原始记录核对](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)
+**Chat 对数概率**　[独立包 `b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md)核对正文、拒答及候选项。已收片段中的正数或非零下溢会在恢复请求前被拒绝。[按原始记录核对](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)
 
 **Chat 生成字段**　[独立包 `bd5e79c644ed`](evidence/serve-chat-generation-fields-20261222/README.md)对齐 JSON、SSE 与写入查回，按原始整数核对序号、时间、用量和 token 字节。[工具回填和音频续聊](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)
 

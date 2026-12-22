@@ -1227,11 +1227,13 @@ test('Chat metadata token scores preserve nonzero values without source context'
     return recoverStoredWrite({post:() => compactRequest(JSON.parse(raw),raw)},'/v1/chat/completions/user_id',
       {metadata:null},writeOptions());
   }
-  for (const score of ['0e1000001','-5e-324','-0.99999999999999999','-1.5e20']) {
+  for (const score of ['0e1000001','0e'+'9'.repeat(24),'-0.0e-'+'9'.repeat(24),
+    '-5e-324','-0.99999999999999999','-1.5e20']) {
     const data = await lookup(score);
     assert.equal(data.choices[0].logprobs.content[0].top_logprobs[0].logprob,Number(score));
   }
-  for (const score of ['1e-400','-1e-400','true','"-1"','1e-30','-1e309'])
+  for (const score of ['1e-400','-1e-400','true','"-1"','1e-30','-1e309',
+    '1e-'+'9'.repeat(24),'-1e+'+'9'.repeat(24)])
     await assert.rejects(lookup(score),ResponseStreamProtocolError);
 });
 

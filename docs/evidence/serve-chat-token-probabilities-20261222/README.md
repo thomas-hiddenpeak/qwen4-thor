@@ -1,7 +1,7 @@
 # Chat 对数概率与断线恢复
 
 [#1304](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1304) · A01、A07、A12、Q01 · L1
-基线 `663406f09e100e053a46dc2177d6cc6694301f0d`。[当前独立包](readback.json) `1059f10249f1`，回退 [`bd5e79c644ed`](../serve-chat-generation-fields-20261222/README.md)。[应用核对方法](../../SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)
+基线 `663406f09e100e053a46dc2177d6cc6694301f0d`。[当前独立包](readback.json) `b64ef9ff578e`，回退 [`bd5e79c644ed`](../serve-chat-generation-fields-20261222/README.md)。[应用核对方法](../../SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)
 
 ## 从同一回复读取候选项
 
@@ -15,6 +15,8 @@
 [Python](read.py) 2.8.1、2.33.0、3.42.1、3.55.1 同步与异步和 [Node](read.mjs) 6.34.0、7.47.0 官方 SDK 经进程内传输查回。核验原路径、原键、只查回标记、单次 POST 和返回原件。普通 JSON 和 SSE 是两端直接读取，在上述六套环境各运行一次。另对照[上包生成字段](../serve-chat-generation-fields-20261222/new.json.gz)和[新包结果](adjacent.json.gz)，4,410 项一致，覆盖原工具调用及回填、用量和 token 字节。
 
 两端各用 20 组损坏前缀测试本地拦截。在 token 及候选中分别放入正负下溢、正数、溢出或布尔值，按 ID 查回和按键重放均未发出请求。两个合法舍入前缀可恢复，另两个不同分数在单次查回后报告冲突。还检查手工高精度值、原件保留和 Node 缺少 `context.source` 的回退路径。未运行真实网络写入、模型或工具。
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1307#pullrequestreview-6456345743)发现 Python Decimal 对极端指数的限制。原候选在 `0e1000000000000000000` 上误拒。新包只在声明的 token 概率位置识别真实零，避免同样的写法放宽整数字段与工具声明。12 项定向检查包含正负零、正负非零下溢、溢出和额外声明。Python 3.55.1 和 Node 7.47.0 另用原包和新包核对极端指数的 JSON、SSE 与元数据回执。
 
 ## 复核
 

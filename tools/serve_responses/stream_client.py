@@ -8502,6 +8502,44 @@ def _check_web_dimensions(page, invalid):
                         raise invalid
 
 
+def _chat_zero_scores(source, unique, reject):
+    """Retry a Decimal range error only for literal zeros in Chat scores."""
+    marker = object()
+    pending = 0
+
+    def decimal(token):
+        nonlocal pending
+        try:
+            return Decimal(token)
+        except InvalidOperation:
+            if len(token) > 16384 or not re.fullmatch(r'-?0(?:\.0+)?[eE][+-]?\d+', token):
+                raise
+            pending += 1
+            return marker
+
+    def rows(value):
+        return value if isinstance(value, list) else ()
+
+    def resolve(row):
+        nonlocal pending
+        if isinstance(row, dict) and row.get('logprob') is marker:
+            row['logprob'] = Decimal(0)
+            pending -= 1
+
+    checked = json.loads(source, object_pairs_hook=unique, parse_constant=reject, parse_float=decimal)
+    if not isinstance(checked, dict) or checked.get('object') != 'chat.completion':
+        raise InvalidOperation
+    for choice in rows(checked.get('choices')):
+        for key in ('content', 'refusal'):
+            for row in rows(_field(_field(choice, 'logprobs'), key)):
+                resolve(row)
+                for alt in rows(_field(row, 'top_logprobs')):
+                    resolve(alt)
+    if pending:
+        raise InvalidOperation
+    return checked
+
+
 def _checked_recovery_json(response, rid, searches=None, *, write_receipt=False):
     # Inspect the bytes before the SDK collapses repeated members. Parse
     # through the SDK afterwards to retain resource types and request IDs.
@@ -8520,8 +8558,13 @@ def _checked_recovery_json(response, rid, searches=None, *, write_receipt=False)
         raise invalid
 
     try:
-        checked = json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject,
-                             parse_float=Decimal)
+        source = data.decode('utf-8')
+        try:
+            checked = json.loads(source, object_pairs_hook=unique, parse_constant=reject, parse_float=Decimal)
+        except InvalidOperation:
+            if not write_receipt:
+                raise
+            checked = _chat_zero_scores(source, unique, reject)
         if not isinstance(checked, dict):
             raise invalid
         if rid is None:

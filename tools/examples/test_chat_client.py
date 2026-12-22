@@ -1476,6 +1476,32 @@ class ClientContracts(unittest.TestCase):
         with self.assertRaises(client.ProtocolError):
             completion(dict(message, refusal=False), 'stop')
 
+    def test_unbounded_zero_exponent_is_local_to_scores(self):
+        token = dict(token="A", bytes=[65], logprob="#score", top_logprobs=[])
+        scores = dict(content=None, refusal=[token])
+        saved = whole(dict(role="assistant", content=None, refusal="A"), "stop")
+        saved["choices"][0]["logprobs"] = scores
+        part = chunk(dict(refusal="A"))
+        part["choices"][0]["logprobs"] = scores
+        prefix = frame(chunk(dict(role="assistant", content=""))) + frame(part)
+        request = dict(model=saved["model"], stream=True, logprobs=True)
+        for coef in ("0", "-0.0", "1", "-1"):
+            for sign in ("+", "-"):
+                literal = (coef + "e" + sign + "9"*24).encode()
+                data = json.dumps(saved).encode().replace(b'"#score"', literal)
+                seen = prefix.replace(b'"#score"', literal)
+                if "1" in coef:
+                    with self.assertRaises(client.ProtocolError):
+                        client.read_json(io.BytesIO(data))
+                    with self.assertRaises(client.ProtocolError):
+                        client._received_stream(seen, request, saved["id"])
+                else:
+                    result = client.read_json(io.BytesIO(data))
+                    self.assertEqual(result.logprobs["refusal"][0]["logprob"], 0)
+                    client._check_received_stream(client._received_stream(seen, request, saved["id"]), result)
+                    with self.assertRaises(client.ProtocolError):
+                        client.read_json(io.BytesIO(data.replace(b'"index": 0', b'"index": '+literal)))
+
     def test_score_projection_keeps_raw_decimal_and_rejects_overflow(self):
         event = whole(dict(role="assistant", content="A"), "stop")
         token = dict(token="A", bytes=[65], logprob=Decimal("-0.99999999999999999"), top_logprobs=[])

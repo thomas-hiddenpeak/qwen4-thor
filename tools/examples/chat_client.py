@@ -1555,7 +1555,12 @@ def _chat_numbers(event, raw=None, *, receipt=False):
                 for key in path:
                     number = number[key]
                 require(isinstance(number, str) and len(number) <= 16384, "invalid " + spec)
-                if spec != _LOGPROB:
+                if spec == _LOGPROB:
+                    # A genuine zero may carry an exponent outside Decimal's
+                    # range. The lexer has already validated this token.
+                    if re.fullmatch(r"-?0(?:\.0+)?[eE][+-]?\d+", number):
+                        return float(number)
+                else:
                     exponent = float(number.lower().partition("e")[2] or 0)
                     require(-(1 << 31) <= exponent < (1 << 31), "invalid " + spec)
                 try:
