@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`4397d63ba34b`](evidence/serve-tool-key-inputs-20261222/README.md) | 新组装的 Chat 工具文本段须带 `type`，去掉[简写选项](#chat-工具结果的原生文本简写)。保留已发原件和对应读取器。 |
 | [`2bba9d471dc3`](evidence/serve-partial-sync-inputs-20261222/README.md) | 按原键读取省略调用 ID 的程序子结果时保留[新版读取器](#从原操作键核对续答输入)。不要改写原请求。 |
 | [`0d3163fc5e17`](evidence/serve-implicit-tool-targets-20261222/README.md) | [分批追加同步结果](#逐批保存同步工具结果)须保留新版助手，或按每笔原件人工核实。 |
 | [`af225d09d68e`](evidence/serve-original-tool-feedback-20261222/README.md) | 核对[隐式函数目标与已有条目](#省略调用-id-时如何查回)时保留新版读取器和原件。不能根据结果内容猜测目标。 |
@@ -2536,6 +2537,32 @@ rev794 随包客户端和 `18cf19d97828` 缺少这项完整流保护。依赖它
 * 现代工具最多 128 项，旧式函数声明为 1 至 128 项。需要编译工具约束时，全部声明的名称都须由 1 至 64 个英文字母、数字、下划线或短横线组成，包含未被选中的工具。无约束的自动选择、禁用调用或空的自动允许列表仍可使用普通函数名称。
 
 新建前遇到本地错误先修正请求。恢复已有任务时保留原始请求和回包，核对客户端版本与原有选择，不得为通过检查改写原请求或重发创建。参数模式、语法可编译性和服务配置仍需由服务端检查。
+
+## Chat 工具结果的原生文本简写
+
+一般用字符串或显式的 `{"type":"text","text":"794"}`。如果应用要保留 q4t 原生请求里省略
+`type` 的文本段，可使用[独立包 `f8fb860008e0`](evidence/serve-chat-result-parts-20261222/README.md)
+或同版源码。假设这一轮只有一个调用，`turn` 已通过校验，`history` 尚未追加这轮回答。
+
+```python
+messages = append_tool_results(
+    history, turn, {call_id: [{"text": "版本 "}, {"type": "text", "text": "794"}]},
+    native_text_parts=True,
+)
+```
+
+```js
+const messages = appendToolResults(
+  history, turn, {[callId]: [{text: '版本 '}, {type: 'text', text: '794'}]},
+  {nativeTextParts: true},
+);
+```
+
+`append_tool_errors` 和 `appendToolErrors` 接受同一选项，反馈由应用提供。
+只允许现代工具和自定义工具省略文本类型。至少一个分段，每段的 `text` 必须是字符串。
+可保留合法的 `prompt_cache_breakpoint`。显式 `type: null`、图片、未知字段和旧式函数数组仍会失败。
+通用 SDK 类型声明、默认模式及 Python 持久执行记录仍用显式类型。
+回退后按完整格式新建结果，已提交的请求按原件查回，勿改写后重发。
 
 ## Chat 多轮历史的空值与工具结果
 

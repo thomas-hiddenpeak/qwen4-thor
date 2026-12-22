@@ -1592,35 +1592,43 @@ function cacheBreakpoint(part) {
   'invalid cache breakpoint');
 }
 
-function toolResultContent(value, legacy) {
+function toolResultContent(value, legacy, nativeTextParts) {
   if (legacy && value === null) return null;
   if (legacy || typeof value === 'string') return text(value, 'expected a text tool result');
   requireValue(Array.isArray(value) && value.length > 0, 'expected nonempty tool text parts');
-  for (const part of value) {
+  // Validate the snapshot we return. A getter may change on a second read.
+  const parts = clone(value);
+  for (const [index, part] of parts.entries()) {
     fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
-    requireValue(part.type === 'text', 'expected a text part in tool result');
+    requireValue(Object.hasOwn(part, 'text') &&
+      (Object.hasOwn(part, 'type') ? part.type === 'text' :
+        nativeTextParts && !Object.hasOwn(value[index], 'type')),
+    'expected a text part in tool result');
     text(part.text, 'invalid tool result text');
     cacheBreakpoint(part);
   }
-  return clone(value);
+  return parts;
 }
 
-export function appendToolResults(history, result, results) {
-  return appendToolMessages(history, result, results, argumentsObject);
+export function appendToolResults(history, result, results, options = {}) {
+  return appendToolMessages(history, result, results, argumentsObject, options);
 }
 
-export function appendToolErrors(history, result, errors) {
-  return appendToolMessages(history, result, errors, argumentText);
+export function appendToolErrors(history, result, errors, options = {}) {
+  return appendToolMessages(history, result, errors, argumentText, options);
 }
 
-function appendToolMessages(history, result, results, checkArguments) {
+function appendToolMessages(history, result, results, checkArguments, options) {
+  fields(options, ['nativeTextParts']);
+  const nativeTextParts = Object.hasOwn(options, 'nativeTextParts') ? options.nativeTextParts : false;
+  requireValue(typeof nativeTextParts === 'boolean', 'expected a boolean nativeTextParts');
   const msg = toolTurnMessage(result, checkArguments), calls = invocationCalls(msg);
   requireValue(object(results) && calls.length === Object.keys(results).length &&
     calls.every(c => Object.hasOwn(results, c.id)), 'provide exactly one result per tool ID');
   return [...projectSavedHistory(clone(history)), msg, ...calls.map(c => ({
     ...(msg.function_call != null ? { role: 'function', name: c.id } :
       { role: 'tool', tool_call_id: c.id }),
-    content: toolResultContent(results[c.id], msg.function_call != null) }))];
+    content: toolResultContent(results[c.id], msg.function_call != null, nativeTextParts) }))];
 }
 
 export function appendFinal(history, result) {

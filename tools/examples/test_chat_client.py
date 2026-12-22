@@ -2280,6 +2280,32 @@ class ClientContracts(unittest.TestCase):
             with self.assertRaises(client.ProtocolError):
                 client.append_tool_results([], legacy, results)
 
+    def test_native_tool_text_shorthand_keeps_omissions_and_validates_every_part(self):
+        other = dict(type="custom", id="custom", custom=dict(name="read", input="raw"))
+        turn = completion(dict(MESSAGE, tool_calls=[CALL, other]))
+        parts = [dict(text=""), dict(text="资料😀", prompt_cache_breakpoint=dict(mode="explicit")),
+                 dict(type="text", text="tail")]
+        results = {"custom": parts, "call-0": parts}
+        for append in (client.append_tool_results, client.append_tool_errors):
+            with self.assertRaises(client.ProtocolError):
+                append([], turn, results)
+            batch = append([], turn, results, native_text_parts=True)
+            self.assertEqual([row["tool_call_id"] for row in batch[1:]], ["call-0", "custom"])
+            self.assertEqual([row["content"] for row in batch[1:]], [parts, parts])
+            batch[1]["content"][1]["prompt_cache_breakpoint"].clear()
+            self.assertEqual(batch[2]["content"][1], parts[1])
+            for bad in (dict(text="x", type=None), dict(text=42), {}, dict(text="", foo=None),
+                        dict(text="x", type=""), dict(text="x", prompt_cache_breakpoint=None)):
+                with self.subTest(bad=bad), self.assertRaises(client.ProtocolError):
+                    append([], turn, dict(results, custom=[*parts, bad]), native_text_parts=True)
+            for bad_flag in (None, 1, "true"):
+                with self.assertRaises(client.ProtocolError):
+                    append([], turn, results, native_text_parts=bad_flag)
+            legacy = completion(dict(role="assistant", content=None, function_call=CALL["function"]),
+                                "function_call")
+            with self.assertRaises(client.ProtocolError):
+                append([], legacy, {"lookup": parts}, native_text_parts=True)
+
     def test_only_audio_expiry_can_omit_stream_finish_reason(self):
         expiry = chunk({"audio": {"expires_at": 42}})
         del expiry["choices"][0]["finish_reason"]
