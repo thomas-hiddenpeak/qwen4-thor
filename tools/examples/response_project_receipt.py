@@ -360,13 +360,14 @@ def answer_request(directory, *, scope, resource):
 
 
 _RESPONSES_FORMAT = "responses-release-v6"
-_CHAT_FORMAT = "chat-release-v4"
+_CHAT_FORMAT = "chat-release-v5"
 # Both stored creations in this example request server-generated IDs.
 _CHAT_GENERATED_ID = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
 _RESPONSES_LEDGER = ("responses-release-v5", _RESPONSES_FORMAT)
 _RESPONSES_PINNED_TAIL = ("responses-release-v4", *_RESPONSES_LEDGER)
 _RESPONSES_HISTORY = ("responses-release-v3", *_RESPONSES_PINNED_TAIL)
-_CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
+_CHAT_PINNED_TAIL = ("chat-release-v4", _CHAT_FORMAT)
+_CHAT_HISTORY = ("chat-release-v3", *_CHAT_PINNED_TAIL)
 
 
 def _checked_source(saved, intent):
@@ -1063,7 +1064,7 @@ class _ChatEvents(_EventLog):
     """Keep the strongest verified prefix, including across interrupted replays."""
 
     def __init__(self, root, intent):
-        super().__init__(root / "received", intent, pin_tail=intent.get("version") == _CHAT_FORMAT)
+        super().__init__(root / "received", intent, pin_tail=intent.get("version") in _CHAT_PINNED_TAIL)
         self.pending = bytearray()
         self.previous = None
         self.replacement = None
@@ -1234,12 +1235,13 @@ class _ChatAnswerHistory(_AnswerJournal):
 
     identifier = _CHAT_GENERATED_ID
 
-    def __init__(self, root, saved):
-        # Chat inherited two different seeds without changing its version.
-        # Keep writing the last one for rollback, independently of Responses.
+    def __init__(self, root, saved, version):
+        # Earlier Chat histories inherited two seeds without a version
+        # change. Retain both only for those operations, including v4.
+        self.bind_ledger = version == "chat-release-v5"
         seed = ["answer-history", ["chat", saved]]
-        self.earlier_head = bytes.fromhex(store.digest(seed))
-        super().__init__(root, [*seed, "responses-release-v5"])
+        self.earlier_head = None if self.bind_ledger else bytes.fromhex(store.digest(seed))
+        super().__init__(root, [*seed, version if self.bind_ledger else "responses-release-v5"])
         self.accepted = False
 
     def _chain_start(self, header):
@@ -1261,8 +1263,14 @@ class _ChatAnswerHistory(_AnswerJournal):
         if not self.identifier.fullmatch(answer.id):
             raise _invalid("invalid Chat answer ID")
         # Stored metadata can change. Bind the original generation itself.
-        digest = store.digest([answer.id, answer.model, answer.created,
-                               answer.finish_reason, answer.message])
+        generation = [answer.id, answer.model, answer.created,
+                      answer.finish_reason, answer.message]
+        if self.bind_ledger:
+            # The server may relabel stored metadata. Accounting and the
+            # original service tier still belong to the same generation.
+            generation.append(_answer_ledger(vars(answer), (
+                "service_tier", "usage", "moderation", "q4t_moderation_usage", "logprobs")))
+        digest = store.digest(generation)
         if self.rid is not None:
             if (self.rid, self.prefix, self.accepted) != (answer.id, digest, accepted):
                 raise UnresolvedRead("stored Chat answer changed")
@@ -1381,7 +1389,7 @@ class ChatReleaseLookup:
         if api is None:
             api = self.api
         binding = [str(self.root), api.base, self.tenant, api.api_key, self.model, self.source]
-        if version == _CHAT_FORMAT:
+        if version in _CHAT_PINNED_TAIL:
             binding.append(version)
         if self._structured:
             binding.append("answer=json_schema")
@@ -1482,7 +1490,7 @@ class ChatReleaseLookup:
                     raise UnresolvedRead("interrupted read requires reconciliation")
                 saved = _load(result)
                 self._check_tool_history(root, intent, binding, saved)
-                history = _ChatAnswerHistory(root, saved)
+                history = _ChatAnswerHistory(root, saved, version)
                 if os.path.lexists(final):
                     receipt = _load(final)
                     proof = receipt.get("answer")
@@ -1525,7 +1533,7 @@ class ChatReleaseLookup:
                 source = _read_revision(intent)
                 follow = self._followup(intent["call"]["body"], turn, binding["call_id"], source)
                 saved = dict(claim=store.digest(binding), source=source, body=follow)
-                history = _ChatAnswerHistory(root, saved)
+                history = _ChatAnswerHistory(root, saved, version)
                 history.create()
                 _save(result, saved)
                 create_answer = True
@@ -1593,8 +1601,8 @@ class ChatReleaseLookup:
         # stream files for completed claims. Check them whenever available.
         state = None
         events = _ChatEvents(root, intent)
-        if intent["version"] == _CHAT_FORMAT or os.path.lexists(events.path):
-            if not events.prepare(first, start=False) and intent["version"] == _CHAT_FORMAT:
+        if intent["version"] in _CHAT_PINNED_TAIL or os.path.lexists(events.path):
+            if not events.prepare(first, start=False) and intent["version"] in _CHAT_PINNED_TAIL:
                 raise UnresolvedRead("missing claimed Chat tool stream")
             state = events.previous
 

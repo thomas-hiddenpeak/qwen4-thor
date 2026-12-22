@@ -1,0 +1,402 @@
+[
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "same",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "decimal",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "metadata",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "usage",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "details",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "tier",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "report",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "plain",
+    "change": "charges",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "same",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "decimal",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "metadata",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "usage",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "details",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "tier",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "report",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v4",
+    "kind": "typed",
+    "change": "charges",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "old",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  }
+]

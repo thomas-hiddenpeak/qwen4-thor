@@ -1,0 +1,462 @@
+[
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "same",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-2.8.1",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "decimal",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-2.33.0",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "metadata",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-3.42.1",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "usage",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-3.55.1",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-2.8.1",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "details",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "node-6.34.0",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-2.33.0",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "tier",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "node-7.47.0",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-3.42.1",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "report",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-2.8.1",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-3.55.1",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "plain",
+    "change": "charges",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-2.33.0",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "node-6.34.0",
+        "result": 792,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 792,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "same",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-3.42.1",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "decimal",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-3.55.1",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "metadata",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "node-6.34.0",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "usage",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "node-7.47.0",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-3.42.1",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "details",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-2.8.1",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-3.55.1",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "tier",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-2.33.0",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "node-6.34.0",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "report",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-3.42.1",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "node-7.47.0",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  },
+  {
+    "writer": "chat-release-v5",
+    "kind": "typed",
+    "change": "charges",
+    "reads": 1,
+    "sent": [
+      "tool-first",
+      "answer-first"
+    ],
+    "exit": 73,
+    "steps": [
+      {
+        "client": "python-3.55.1",
+        "result": "lookup_unresolved",
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "python-2.8.1",
+        "result": 794,
+        "requests": 1,
+        "reads": 0
+      },
+      {
+        "client": "current",
+        "result": 794,
+        "requests": 0,
+        "reads": 0
+      }
+    ]
+  }
+]

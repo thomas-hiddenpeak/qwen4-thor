@@ -63,7 +63,7 @@ def check_version_binding(case, resume, calls):
     data = path.read_bytes()
     count = len(calls)
     intent = lookup._load(path)
-    earlier = {"chat-release-v4": ("chat-release-v3",),
+    earlier = {"chat-release-v5": ("chat-release-v4", "chat-release-v3"),
                "responses-release-v6": ("responses-release-v5", "responses-release-v4",
                                         "responses-release-v3")}
     case.assertIn(intent["version"], earlier)
@@ -363,12 +363,74 @@ class ChatReleaseTests(unittest.TestCase):
                     self.assertFalse((self.root / "final").exists())
                     self.assertNotIn(b"other", (self.root / "intent").read_bytes())
 
-    def test_chat_history_accepts_only_the_two_seeds_for_this_operation(self):
+    def test_chat_answer_ledger_survives_interruption_without_repeating_the_read(self):
+        self.client.structured()
+        save = lookup._save
+
+        def stop_before_final(path, value):
+            if path.name == "final":
+                raise OSError("publication interrupted")
+            save(path, value)
+
+        with patch.object(lookup, "_save", stop_before_final), self.assertRaises(OSError):
+            self.job(structured=True).start(capabilities=self.caps)
+        files = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        self.assertNotIn("final", files)
+        self.assertIn("answer-tip", files)
+        wire = json.loads(self.client.wire["answer-lookup"])
+        counts = wire["usage"]
+        changed = dict(counts, completion_tokens=counts["completion_tokens"]+1,
+                       total_tokens=counts["total_tokens"]+1)
+        report = dict(type="error", code="unavailable", message="test detail")
+        for patch_fields in (dict(usage=changed), dict(service_tier="flex"),
+                             dict(moderation=dict(input=report, output=report),
+                                  q4t_moderation_usage=dict(input_tokens=1, output_tokens=2, model_steps=1))):
+            self.client.wire["answer-lookup"] = json.dumps(dict(wire, **patch_fields))
+            with self.assertRaisesRegex(lookup.UnresolvedRead, "stored Chat answer changed"):
+                self.job(structured=True).resume(capabilities=self.caps)
+            self.assertEqual(files, {p.name: p.read_bytes() for p in self.root.iterdir()})
+        self.client.wire["answer-lookup"] = json.dumps(dict(
+            wire, usage={k: float(v) for k, v in counts.items()}, metadata={"label": "changed"}))
+        proof = self.job(structured=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.job(structured=True).resume(capabilities=None), proof)
+        self.assertEqual([k for k, _ in self.client.calls],
+                         ["tool-first", "answer-first"] + ["answer-lookup"]*4)
+        self.assertEqual(len({key for _, key in self.client.calls[1:]}), 1)
+        self.read.assert_called_once()
+
+    def test_chat_ledger_never_accepts_an_earlier_chain_start(self):
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        intent = lookup._load(self.root / "intent")
+        self.assertEqual(intent["version"], "chat-release-v5")
+        path = self.root / "answer-history"
+        seed = ["answer-history", ["chat", lookup._load(self.root / "result")]]
+        current = path.read_bytes()
+        self.assertEqual(current, bytes.fromhex(store.digest([*seed, "chat-release-v5"])))
+        for legacy in (seed, [*seed, "responses-release-v5"], [*seed, "chat-release-v4"]):
+            path.write_bytes(bytes.fromhex(store.digest(legacy)))
+            with self.assertRaises(lookup.UnresolvedRead):
+                self.job().resume(capabilities=self.caps)
+        path.write_bytes(current)
+        self.assertEqual(len(self.client.calls), 2)
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_v4_chat_history_accepts_only_the_two_seeds_for_this_operation(self):
         self.client.structured()
         self.client.interrupt = "answer-first"
         job = self.job(structured=True)
+        version = "chat-release-v4"
+        self.root.mkdir(mode=0o700)
+        intent = dict(version=version, scope=job._scope(version=version), **job.source,
+                      answer_format="json_schema", call=dict(body=job._first(), key="a"*32+"-call"),
+                      answer_key="a"*32+"-answer")
+        lookup._save(self.root / "intent", intent)
+        lookup._ChatEvents(self.root, intent).create()
         with self.assertRaises(ConnectionResetError):
-            job.start(capabilities=self.caps)
+            job.resume(capabilities=self.caps)
         path = self.root / "answer-history"
         saved = lookup._load(self.root / "result")
         seed = ["answer-history", ["chat", saved]]
@@ -390,7 +452,7 @@ class ChatReleaseTests(unittest.TestCase):
         path.write_bytes(history)
         self.assertEqual(job.resume(capabilities=None), proof)
         self.assertEqual([name for name, _ in self.client.calls],
-                         ["tool-first", "answer-first", "answer-lookup"])
+                         ["tool-lookup", "answer-first", "answer-lookup"])
         self.read.assert_called_once()
 
     def test_wrong_complete_answer_cannot_be_replaced_by_a_correct_lookup(self):

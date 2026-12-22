@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Chat 对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)在独立包 `b64ef9ff578e` 可以按浮点读取，非零值下溢时拒绝。[生成字段](SDK_METHOD_COMPATIBILITY.md#核对-chat-生成字段)仍按整数核对。下一步补齐[项目查询末轮凭据](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1306)的账目与服务档位检查。
+* [Chat 项目查询 v5](evidence/serve-chat-answer-ledger-20261222/README.md)查回末轮回答时核对账目、审核与服务档位，需完整源码。[对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)沿用独立包 `b64ef9ff578e`。下一步[核对部署条件和回执归属](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1308)。
 * [SDK 结构化项目查询](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)用独立包 `d9892c68e1e0`，按最终正文与原程序回执核账，拒绝额外回执。
 * [后台取消与工具结果](evidence/serve-cancel-tools-20261222/README.md)用独立包 `d9892c68e1e0`。取消时核对已保存的来源和日志，查回时按 GET 选择项核对。
 * [注册提示与概率](evidence/serve-prompt-scores-20261222/README.md)用独立包 `6ff85750d140`。留存原提示版本与检查点。
@@ -94,7 +94,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
 * [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)与[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)均可用同版源码和有序已处理 ID 拦截跨页重复。输入页若同时给出游标，助手在发送前核对末项。仅传 `after` 仍只核对最后一个游标。应用在整页成功后保存进度，断线时用原条件显式重取。
 * [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)可由同步、异步 Python 和 Node 接手。[Chat 首轮流错误](evidence/serve-chat-lookup-errors-20261221/README.md)后可按原键只查。已认领时，查回答案和离线重开均核对[工具流与回填](evidence/serve-chat-claim-20261222/README.md)。[Responses 终态后断线](evidence/serve-project-terminal-loss-20261221/README.md)保留已核对的状态和输出。缺失输出或条目损坏时不写入历史。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处置，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
-* Chat v4 与 Responses v5 均检查[事件末帧](evidence/serve-project-event-tail-20261220/README.md)。[新建 Responses 发行号查询](evidence/serve-project-restore-ledger-20261222/README.md)重开时还核对首份终态的完成时间、用量和诊断。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
+* Chat 和 Responses 从 v4 起均检查[事件末帧](evidence/serve-project-event-tail-20261220/README.md)。[新建 Responses 发行号查询](evidence/serve-project-restore-ledger-20261222/README.md)重开时还核对首份终态的完成时间、用量和诊断。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [Chat 原样文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)可用独立客户端创建和查回。正文标签不可执行。旧版仅用已解析的消息请求新建任务。
 * [已存 Chat 流内错误](evidence/serve-chat-diagnostic-prefix-20261221/README.md)后，完整源码、[独立包 `97ffd04adf30`](evidence/serve-batch-generation-20261221/README.md)和回退包 `49b10851fe16` 可携带原始字节按原键或 ID 核对已有选择和用量。设备包仍用原解析规则。
