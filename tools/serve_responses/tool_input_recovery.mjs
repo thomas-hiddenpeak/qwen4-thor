@@ -181,6 +181,17 @@ export async function readToolFollowup(client, parent, results, submitted, optio
     responseId:followupId,beta,toolHistory:structuredClone(history),mcpApprovalRequests
   });
   if (reply.id !== followupId || owner(reply) !== before.conversation || reply.status !== 'completed') invalid();
+  // A valid prewarm response can omit execution. Input pages alone do
+  // not confirm whether the service actually processed each decision.
+  if (mcpApprovalRequests?.length) {
+    const pending = new Set(mcpApprovalRequests.map(row => row.id));
+    for (const row of reply.output ?? []) {
+      if (row.type === 'mcp_call' && ['completed','failed'].includes(row.status)) {
+        pending.delete(row.approval_request_id);
+      }
+    }
+    if (pending.size) invalid();
+  }
   const ids=[], resolved=[];
   // Page through the entire immutable input. A latest conversation page
   // cannot identify the turn, even when its last result happens to match.

@@ -527,6 +527,7 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 * 同轮含审批时，另传 Python 的 `mcp_decisions=reviewed` 或 Node 的 `mcpDecisions: reviewed`。
   `reviewed` 来自[独立审阅记录](#审批与函数结果同轮回填)。保留批准或拒绝、提案原文和实际理由。
   只把函数及自定义结果的调用 ID 按提交先后写入 `call_ids`，跳过决定。
+  缓存预热可以正常完成而不执行审批。每个本轮决定都必须有对应的终态回执才能交付。
   只有审批时用空结果字典或空 Map，`call_ids` 为空数组，不提供 `stored_items`。
 
 ```python

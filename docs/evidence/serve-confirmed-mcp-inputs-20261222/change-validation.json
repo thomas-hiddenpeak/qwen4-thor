@@ -1,12 +1,12 @@
 {
   "level": 1,
-  "scope": "Read a known Responses conversation follow-up with its complete input snapshot using matching source clients. Verify 1240 MCP cases and replay the previous 900 unchanged SDK cases with in-memory GETs only. No package changes.",
+  "scope": "Read a known Responses conversation follow-up with its complete input snapshot using matching source clients. Verify 1280 MCP cases and replay the previous 900 unchanged SDK cases with in-memory GETs only. No package changes.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "docs/APPLICATION_SERVICE.md": "b95ecb8c064524aa70fae956227a4ef175576ebee5c0573f9148b79c80a748bd",
     "docs/DELIVERY_QUEUE_2026-12-12.md": "d77535892fda3ae2895fdba07b1dcd9ee96ee9fa4799c4930c2dde961f29cc01",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "7edc06575d7185ec3b308b6b03fe9d20f7acded5a78c5b5e68f587ed6e797312",
-    "docs/STATUS.md": "622ef1b512a6fa1a4a6561703dfeeb204131a6f34f747446ccbac54d994ff793",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "92b48365fb9184b0b8ef1c17d1228e5d616dd073c181cf771f1db16e42473cf7",
+    "docs/STATUS.md": "63f7b43fa02c47ba18306eb9e64e73a473995ad484dfa3193a522af4c6266de0",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-native.json.gz": "53512b06fe85a2dbbbc726722d4aedf8cab17811dfa0bb8884fa233af9366ac2",
     "docs/evidence/serve-chatkit-session-cache-20261220/fixed-sources.json.gz": "e7365bdaf109ba315cfe042a764924a68656161a56b38ef4b2fbf13fa02127ec",
     "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
@@ -46,8 +46,9 @@
     "docs/evidence/serve-tool-video-20261220/device.json.gz": "16d06d611d037f47f0475db68d613c8dbbb1b99f5a5ce83bf407cfd8a1de23f9",
     "docs/evidence/serve-tool-wire-decimal-20261221/cases.py": "d441aa2f045c9b9ab934ffd882cc988fcca28208940d6d073831d0b0a2784457",
     "docs/evidence/serve-tool-wire-decimal-20261221/readback.json": "a3882b3f7ccb3d3b4144f43fdceb995df3196d4d96d97144b6959ce7d42606f8",
-    "docs/log/2026-12-22.md": "e8c4595553944c2e09862f4cb595daefe593fa5c11708aed9ace2ba10ecf096b",
-    "docs/serve-master-goals-v2.json": "4868fc6b36728d9c6122106689310c505318c949f3b0b75071d9f9b3b91c9fe9",
+    "docs/log/2026-12-22.md": "405f920b3a455fcd101129a28a3ccab06078deb3b1c9f980f71f09f0b894be72",
+    "docs/serve-master-goals-v2.json": "639f55afb1339964701e35e5b87a6a1bfdcda3d24e029be5c22d27e8893ed891",
+    "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
     "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
     "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
     "src/server/responses_api.cpp": "96974efb09ffb97425b9d9bad270caae69c8e31c6f8db1bb653a860962951636",
@@ -75,20 +76,20 @@
     "tools/serve_responses/test_stream_client.py": "0f604457154bb09bac8f1345c47774047c569b9de7ce7f3394c625554561b246",
     "tools/serve_responses/test_tool_input_recovery.mjs": "79b6eb2b7fc27f57f851e69d435589642c224533fe12f66c60371a19d8f7aeab",
     "tools/serve_responses/test_tool_input_recovery.py": "6c69b611cef995b3794e20bb3c74b583f48680ac6a91224705a22b6512c9f43b",
-    "tools/serve_responses/tool_input_recovery.mjs": "a17c59f92dd5870398301ed6b4c27605534f037ea70b7867d5b11078714923fa",
-    "tools/serve_responses/tool_input_recovery.py": "b1e2739ef1c98ca9b72e3970d78098614180e955319a2707111bbf5beab41340",
+    "tools/serve_responses/tool_input_recovery.mjs": "149a9a8a9c2a6a12d3cb0136cd04a076d1c6df15fff68a336b783874c548e39e",
+    "tools/serve_responses/tool_input_recovery.py": "f4dac85d33a19c862e925bdaceca6cd4b0527ef495eefda2c55421dc54c14af6",
     "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
     "tools/serve_responses/write_client.mjs": "23278ad13cfed5acedaee217a3041d2d20a784569b9935c36ec1a4c3c90f0786",
     "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d"
   },
   "artifacts": {
-    "docs/evidence/serve-confirmed-mcp-inputs-20261222/README.md": "4366bfab0670b6803b7012fdbcee522447fd50b75ce39922720819c2e5a26cd3",
-    "docs/evidence/serve-confirmed-mcp-inputs-20261222/cases.py": "16c97e33c4252141ed859afbee1ade953d5faad1c55d1fd8a06ba9699d029a17",
-    "docs/evidence/serve-confirmed-mcp-inputs-20261222/client.mjs": "c8103d6ceaca3ea219a2be38f17d04aaf257464fe84b484b215a4dccaeaaacab",
-    "docs/evidence/serve-confirmed-mcp-inputs-20261222/client.py": "3d6e85362eb888f49a10d829e6112e61f72f3da7542d807f61e9f3392e28d7ca",
-    "docs/evidence/serve-confirmed-mcp-inputs-20261222/observed.json.gz": "08e9fd9b1f27dc2092d42716208ca89ee1df1272d2dc003642ed57158220ead5",
+    "docs/evidence/serve-confirmed-mcp-inputs-20261222/README.md": "ebf3cd0fa6826deaa63d265afb3b65adb913197b4ed6c8458f0184becf0e1cd6",
+    "docs/evidence/serve-confirmed-mcp-inputs-20261222/cases.py": "ca5df48b00ee39f4b2ae8920108377950fafaf8473fa7244204889b32c902d1a",
+    "docs/evidence/serve-confirmed-mcp-inputs-20261222/client.mjs": "7d136f9c1ddb73f252e5fa301bd5f717d3c70a6ccb4640dda8e960df289020fb",
+    "docs/evidence/serve-confirmed-mcp-inputs-20261222/client.py": "6970314593a5c28df8c0bf860d12a27329870d8e991eb70aaedb3d47e3637b31",
+    "docs/evidence/serve-confirmed-mcp-inputs-20261222/observed.json.gz": "71e2b421978411edd50a3a4fde9bf2fb50aff133a1701e89145a80025733f76d",
     "docs/evidence/serve-confirmed-mcp-inputs-20261222/previous.json": "c2bb072efd20766896841792af9fb1ad2bccf08141a089465db9d8b2d6801023",
-    "docs/evidence/serve-confirmed-mcp-inputs-20261222/verify.py": "2f173a4688f09090c5ede1b950e4fd8adfb436f995c681bc563089e55f1f09db"
+    "docs/evidence/serve-confirmed-mcp-inputs-20261222/verify.py": "645618c26898367d8f7352901981b1a88033615d21c4a2acb661d235ea08d047"
   },
   "verify": "docs/evidence/serve-confirmed-mcp-inputs-20261222/verify.py"
 }

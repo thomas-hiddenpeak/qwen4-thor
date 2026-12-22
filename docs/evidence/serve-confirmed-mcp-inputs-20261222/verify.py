@@ -62,7 +62,7 @@ def verify(records, samples):
                         assert sorted(parse_qsl(url.query, keep_blank_values=True)) == sorted(wanted.items()), raw
     assert not mismatches, (len(mismatches), mismatches[:10])
     print(sum(counts.values()), dict(counts), gets, "GETs")
-    assert counts == dict(answer=320, rejected=880, disconnect=40) and gets == 1920
+    assert counts == dict(answer=320, rejected=920, disconnect=40) and gets == 1960
 
 
 def previous(sdk=None):

@@ -46,6 +46,10 @@ for (const [label,sample] of Object.entries(JSON.parse(readFileSync(0,'utf8'))))
         request:source.request,responseId:source.resource.id,followupId:row.rid,before:row.before,
         submissionTargets:row.proof,toolHistory:source.history,mcpDecisions:source.review,beta,limit:row.limit,maxPages:row.budget
       });
+      if (!reply.output.length) {
+        node[(beta?'beta-':'')+label] = ['empty-delivered',sent];
+        continue;
+      }
       assert.equal(reply.output.length,2);
       const [call,message] = reply.output, part = message.content[0];
       value = [call.approval_request_id,call.status,part.type,part.type === 'refusal' ? part.refusal : part.text];

@@ -102,6 +102,12 @@ def cases():
         c['proof']['stored_items'] = [deepcopy(first)]
         c['body']['input'][0] = dict(id=first['id'])
         del c['body']['input'][2]['call_id']
+        c = add('prewarm', only, outcome='rejected', calls=1)
+        c['body']['prompt_cache_options'] = dict(prewarm=True)
+        c['reply']['output'] = []
+        usage = c['reply']['usage']
+        usage.update(output_tokens=0, total_tokens=usage['input_tokens'])
+        usage['output_tokens_details'] = dict(reasoning_tokens=0)
         c = add('null-id', only)
         c['body']['input'][0]['id'] = None
         # Changing just the request disagrees with the receipt. Changing

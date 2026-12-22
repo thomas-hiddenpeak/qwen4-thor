@@ -54,6 +54,9 @@ async def run(sync):
             try:
                 reply = (verify.read_tool_followup(*args, **opts) if sync else
                          await verify.read_tool_followup_async(*args, **opts))
+                if not _field(reply, "output"):
+                    logs[("beta-" if beta else "") + label] = ["empty-delivered", sent]
+                    continue
                 assert len(_field(reply, "output")) == 2
                 call, message = _field(reply, "output")
                 part = _field(message, "content")[0]

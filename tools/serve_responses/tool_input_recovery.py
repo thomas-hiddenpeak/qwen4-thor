@@ -210,6 +210,17 @@ class _Followup:
         if (responses._field(reply, 'id') != self.rid or _owner(reply) != self.owner
                 or responses._field(reply, 'status') != 'completed'):
             raise self.error
+        # A prewarm may complete without running approvals. Even a valid
+        # input page cannot establish that the decision was processed.
+        if self.proposals and not self.ids:
+            pending = {row['id'] for row in self.proposals}
+            for row in responses._field(reply, 'output') or ():
+                key = responses._field(row, 'approval_request_id')
+                if (responses._field(row, 'type') == 'mcp_call' and key in pending
+                        and responses._field(row, 'status') in ('completed', 'failed')):
+                    pending.remove(key)
+            if pending:
+                raise self.error
         return dict(processed_ids=list(self.ids), order='asc', limit=self.limit, beta=self.beta)
 
     def accept(self, page):
