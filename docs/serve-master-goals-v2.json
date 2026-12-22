@@ -43830,7 +43830,7 @@
       "prior_reader_delivery": "evidence/serve-raw-probabilities-20261222/README.md",
       "prior_sha256": "a62a40f406e2a60288834c6cfd001ad6d089380def87cfbff48c22894eb04543",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "a77662e55cd2818dff6837e120c49cf5844cc8bb6b79fa088843a7e915264aa0",
+      "sha256": "3132ed5e1a185b62a9ac364bb60890b3904d7330932cfa841724a2d50d79949d",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

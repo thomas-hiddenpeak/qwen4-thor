@@ -2505,11 +2505,16 @@ test('stored replay rejects queue without status', async () => {
   const snapshots = ['created','queued'].map((phase,i) => ({
     type:'response.' + phase, response, sequence_number:i,
   }));
-  for (const replay of [resumeStoredResponse, replayStoredResponse]) {
-    const cursor = new ResponseStreamCursor('resp_a');
-    const sdk = {responses:{retrieve:async () => snapshots}};
-    await assert.rejects(replay(sdk, {stream:true,input:'Q'}, {cursor}), /Queued/);
-    assert.equal(cursor.sequence_number, replay === resumeStoredResponse ? 0 : null);
+  for (const id of ['resp_a', 'resp_other']) {
+    snapshots[1].response = {...response,id};
+    for (const replay of [resumeStoredResponse, replayStoredResponse]) {
+      const cursor = new ResponseStreamCursor('resp_a');
+      const sdk = {responses:{retrieve:async () => snapshots}};
+      await assert.rejects(replay(sdk, {stream:true,input:'Q'}, {cursor}),
+        {name:'ResponseStreamProtocolError', message:/Queued/, response_id:'resp_a'});
+      assert.equal(cursor.response_id,'resp_a');
+      assert.equal(cursor.sequence_number, replay === resumeStoredResponse ? 0 : null);
+    }
   }
 });
 

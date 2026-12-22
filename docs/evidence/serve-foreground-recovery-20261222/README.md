@@ -5,7 +5,7 @@
 
 ## 适用入口
 
-从[独立包](readback.json) `a77662e55cd2` 起，给 `read_response_terminal`、异步版本或 `readResponseTerminal`
+从[独立包](readback.json) `3132ed5e1a18` 起，给 `read_response_terminal`、异步版本或 `readResponseTerminal`
 传原始流式创建体和同 ID 查回回调。原请求有 `stream: true`，且 `input`、`instructions`、`previous_response_id`、`conversation`、`prompt` 任一非 null，或指定 `background: true` 时，
 读取器在迭代前记录原操作和适用的默认值。前台请求不能收到排队中的响应。
 工具选择和并行约束允许来自注册提示，回显不能自行授权调用。精简通知可省略字段，已出现的字段仍须一致。
@@ -49,6 +49,12 @@
 
 已知前台时，精简的 `response.queued` 与带排队状态的完整快照都在记录前拒绝。已有排队游标在回调、专用续读和完整重放发出 GET 前拒绝。
 只有流开关的部分选项和合法后台操作仍可读精简排队通知。修订包的六版对照与首次候选逐字节一致，新增反例单独计入定向检查。
+
+### 排队错误的归属
+
+[第二版](readback-second.json) `a77662e55cd2` 拒绝其他响应的排队通知时，Python 的异常携带了尚未确认的 ID。
+复现后改为沿用发出请求的响应 ID。Node 对照保持不变。两端针对专用续流和完整重放均断言异常、游标和最后确认位置。
+最终包重新回放 3,000 组，结果与前两版相同。两版中间包仅供复现。
 
 ## 复核
 

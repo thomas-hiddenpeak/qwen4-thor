@@ -4,9 +4,9 @@
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "docs/APPLICATION_SERVICE.md": "d5a7b4165a7a49730c40a20f56fc1686b5f9e75066824f5bf33509f3db5505f8",
-    "docs/DELIVERY_QUEUE_2026-12-12.md": "b157eed0b6436381fa2d3696b5a55cddd9a6d8d89e4eabb4b24f094469450df3",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "8c18f48dde0cf6c3252a0c306c7bc47f21c46b9b16f22681234d6f3c6baff07e",
-    "docs/STATUS.md": "a3af00edbeadff9781786691ce9577392628c575080cb5450d06c052aa686ac2",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "f33a9cdcec205aee5aa3a623b96ebc45e3f06b661a39f31c3a4583d17c51ca84",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "5856dc9a07adbad459cb7e5d27a1daa9728e7ef0d63b5eb5c14efb3b5f859273",
+    "docs/STATUS.md": "2817cf13bc3f304e09f893ebbf0286c0ca3ad47618704fd887b1dec3cc964bfe",
     "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
     "docs/evidence/serve-raw-probabilities-20261222/cases.py": "dff702ca36c6e996733bef9665bf7892fc2dc8724c25e902053edd9dbb69c0bc",
     "docs/evidence/serve-raw-probabilities-20261222/readback.json": "278405a05017e62d96133b1bf1bbe96dd2df75f8d01c366267d2de9ecf776027",
@@ -14,8 +14,8 @@
     "docs/evidence/serve-responses-business-20261109/business-01/probabilities-replay.wire": "291846098ed92315f7643d6409ae2508deea47e2fa82934ea17e781019cd1598",
     "docs/evidence/serve-responses-business-20261109/business-01/probabilities.request.json": "17803c022233cb91f139e8c2919540f81080fd10106aafe3db3718ead60766e0",
     "docs/evidence/serve-responses-business-20261109/business-01/probabilities.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
-    "docs/log/2026-12-22.md": "f596d1970ae1500494a127ce08ad8d447dc87b8967d58a5fded2770bda83d155",
-    "docs/serve-master-goals-v2.json": "095dfa539f3cd915a0939407cb165585dd19a4f0352ad1a2ad9032c9fcbe53ce",
+    "docs/log/2026-12-22.md": "e25758ecac06fb77725e0eeaf1b78ac730d283f2d26aa59cfc3d634e204db906",
+    "docs/serve-master-goals-v2.json": "6dcdae42da6fd80c145faa6d246a37a944f5a710a1c04a9474d28247f21278ab",
     "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
     "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
@@ -24,12 +24,12 @@
     "tools/serve_responses/README.md": "bb40f050f835d0ee72bca6f7feaecacf10caa46a992203bfd2ffb6d7ac677411",
     "tools/serve_responses/stream_client.d.mts": "0c0f683461ee78bf06d5df971a6960929890ac8ae4db60d892683d43976e56ae",
     "tools/serve_responses/stream_client.mjs": "3c98429af90a22c15972cf8600f228886b08e05ce9ab34739d2314477bf46444",
-    "tools/serve_responses/stream_client.py": "9e77c8ce020d0bb49fb50a480d07bdbb67bc84f01c7b638affc824fb8d988d1b",
-    "tools/serve_responses/test_stream_client.mjs": "b032a3c5e5b417be1371404beffe944234597f85c0404147a81624b823afae5e",
-    "tools/serve_responses/test_stream_client.py": "e8aeacc3e7cd512aa728cbda4a16c164e4663bd96d383d60e45872e698ac0270"
+    "tools/serve_responses/stream_client.py": "78c5ba15501cafd2a87d61e8bd3f428d81e11eb912ed30b2928fab7d3739ca9c",
+    "tools/serve_responses/test_stream_client.mjs": "c0423bd0886b83d2558c49f4df95c115fdfece584b32829bde1612ef89fc64fe",
+    "tools/serve_responses/test_stream_client.py": "3fe6e0cea10c588f0af6039de4fcbc18c5c688008b2109016d30ab9901cc3a50"
   },
   "artifacts": {
-    "docs/evidence/serve-foreground-recovery-20261222/README.md": "d90edc9a5e3452a43c6c4a96f65e98f59acda2e26963d82af6c052bc8abb0c4b",
+    "docs/evidence/serve-foreground-recovery-20261222/README.md": "0a869080fb4e3b0daf4df780dbfa6d2389ed781fc83249b5859ed5da41eaa0de",
     "docs/evidence/serve-foreground-recovery-20261222/cases.py": "44e7951b497ba4f1a7e59b771a08609b79900dfd4703caca889119d8c73046c8",
     "docs/evidence/serve-foreground-recovery-20261222/collect.py": "12c5b6aed443bade0be8cc4ff266586c9e1c4dea26f06915178369d08c5a62f3",
     "docs/evidence/serve-foreground-recovery-20261222/new.json.gz": "3f08df67eb40b8bdb23e62ad8ab5609652a1a31e06482f075bd82dea442fa041",
@@ -37,7 +37,8 @@
     "docs/evidence/serve-foreground-recovery-20261222/read.mjs": "4aed613714a7f6e27173be32914571355561924a8ea266fa5c98c021c75edef0",
     "docs/evidence/serve-foreground-recovery-20261222/read.py": "18572cc167fef8ec49c8deed1031ea20b103b3fb6e43d89a1271d69a11dc9f86",
     "docs/evidence/serve-foreground-recovery-20261222/readback-first.json": "7ebace6ad42b81ad20ba1528616e1265520928a8e6588e56b50d1bc120ca1703",
-    "docs/evidence/serve-foreground-recovery-20261222/readback.json": "3f19128303b441e10cd0033bd6d184a81656589d74c1555ee5e7738f1dbc2b10",
+    "docs/evidence/serve-foreground-recovery-20261222/readback-second.json": "3f19128303b441e10cd0033bd6d184a81656589d74c1555ee5e7738f1dbc2b10",
+    "docs/evidence/serve-foreground-recovery-20261222/readback.json": "a412d23c9f76c85217be8361a691a79bf5758199ec3f2ad7317b7a6a140e3ab3",
     "docs/evidence/serve-foreground-recovery-20261222/verify.py": "66b287d3b4d483028dfaaec10e2647b10b366934ccc22bb177dbbda0e2dbd7af"
   },
   "verify": "docs/evidence/serve-foreground-recovery-20261222/verify.py"

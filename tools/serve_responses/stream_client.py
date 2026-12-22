@@ -7591,7 +7591,7 @@ def _recovery_event(event, original, response_id, records=None):
         if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
                 or terminal and _field(resource, 'object') != 'response'):
             raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
-        _check_queue(kind[9:], original.get('background') is True, rid)
+        _check_queue(kind[9:], original.get('background') is True, response_id)
         _check_recovery_binding(resource, original, response_id)
     return event
 

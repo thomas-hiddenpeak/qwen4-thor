@@ -1126,7 +1126,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 使用[配套的写入助手](evidence/serve-response-selector-headers-20261221/helpers.json)保护创建、输入分页、删除、压缩和输入计数。
 代理和自定义传输也须原样保留选择。已经发出的写入若选择不明，先查本地记录，不要直接重发。
 
-从[独立包 `a77662e55cd2`](evidence/serve-foreground-recovery-20261222/README.md)起，向 Python、Node 通用流读取器传入查回回调及完整的流式创建体。
+从[独立包 `3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md)起，向 Python、Node 通用流读取器传入查回回调及完整的流式创建体。
 有 `stream: true`，且 `input`、`instructions`、`previous_response_id`、`conversation`、`prompt` 任一非 null，或指定 `background: true` 时，首帧前绑定操作和工具约束。
 前台默认 `background: false`、`store: true`、`metadata: {}`，只有 ID 的排队事件和冲突快照在推进游标前拒绝。已知排队的前台游标不能用于查回。
 只给零散选项无法证明完整请求一致。Python 已解析回调无法核对转换前的数字，需使用专用查回助手。

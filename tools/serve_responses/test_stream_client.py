@@ -3006,12 +3006,16 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         saved = dict(id='resp_a', background=False, store=True, metadata={})
         snapshots = [dict(type='response.'+status, response=saved, sequence_number=i)
                      for i, status in enumerate(('created', 'queued'))]
-        for replay in (resume_stored_response, replay_stored_response):
-            cursor = ResponseStreamCursor('resp_a')
-            sdk.with_options.return_value.responses.retrieve.return_value = nullcontext(snapshots)
-            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued'):
-                replay(sdk, dict(stream=True, input='Q'), cursor=cursor)
-            self.assertEqual(cursor.sequence_number, 0 if replay is resume_stored_response else None)
+        for queued_id in ('resp_a', 'resp_other'):
+            snapshots[1]['response'] = dict(saved, id=queued_id)
+            for replay in (resume_stored_response, replay_stored_response):
+                cursor = ResponseStreamCursor('resp_a')
+                sdk.with_options.return_value.responses.retrieve.return_value = nullcontext(snapshots)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Queued') as caught:
+                    replay(sdk, dict(stream=True, input='Q'), cursor=cursor)
+                self.assertEqual(caught.exception.response_id, 'resp_a')
+                self.assertEqual(cursor.response_id, 'resp_a')
+                self.assertEqual(cursor.sequence_number, 0 if replay is resume_stored_response else None)
 
     def test_foreground_prompt_rejects_queued_snapshot_before_lookup(self):
         first = PromptBindingTests.frames()[0]
