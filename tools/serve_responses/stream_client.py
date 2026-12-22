@@ -964,6 +964,81 @@ _LOCAL_HISTORY_KEYS = {'program_dispatches', 'programDispatches', 'tool_history'
                        'submission_targets', 'submissionTargets', 'call_ids', 'stored_items', 'resolved_items'}
 
 
+_REGISTERED_GENERATION = (*_GENERATION_SETTINGS, 'model', 'truncation', 'reasoning')
+
+
+def _registered_generation(request, version, rid):
+    """Render only generation fields. Never change the request or inherit transport options."""
+    if version is None:
+        return {}
+    definition = version['definition']
+    source = definition['request']
+    invalid = ResponseStreamProtocolError('Invalid registered generation settings', rid)
+    settings = {key: source[key] for key in _REGISTERED_GENERATION if key in source}
+    # Registration validates the template before any explicit replacement.
+    _inference_settings(settings, rid)
+    if 'model' in settings and (not _short_text(settings['model'], 256)
+                               or re.search(r'[\x00-\x20\x7f]', settings['model'])):
+        raise invalid
+    if settings.get('reasoning') is not None:
+        options = _supplied_fields(settings['reasoning'], rid, 'reasoning')
+        if options.keys() - {'effort', 'mode', 'context', 'summary', 'generate_summary'}:
+            raise invalid
+    types = definition.get('variables')
+    if 'variables' in definition:
+        if not isinstance(types, Mapping):
+            raise invalid
+        # Only a complete definition proves omission. The selected deployment
+        # still determines its own model and client-specific output budget.
+        for name in ('instructions', 'top_p', 'temperature', 'reasoning', 'truncation'):
+            settings.setdefault(name, None)
+    value = settings.get('instructions')
+    if value is not None:
+        variables = _field(request['prompt'], 'variables') or {}
+        settings['instructions'] = _render_instructions(value, types, variables, invalid)
+    return {key: value for key, value in settings.items() if key not in request}
+
+
+def _render_instructions(text, types, variables, invalid):
+    # PromptRegistry renders once. Braces introduced by a variable are literal.
+    parts = []
+    remaining = 16 << 20
+
+    def append(value):
+        nonlocal remaining
+        if not isinstance(value, str) or len(value) > remaining or len(parts) >= 1024:
+            raise invalid
+        remaining -= len(value)
+        parts.append(value)
+
+    start = 0
+    while start < len(text):
+        opening = text.find('{{', start)
+        if opening < 0:
+            append(text[start:])
+            break
+        if opening > start:
+            append(text[start:opening])
+        closing = text.find('}}', opening + 2)
+        if closing < 0 or types is None:
+            raise invalid
+        name = text[opening + 2:closing].strip(' ')
+        if name not in variables:
+            raise invalid
+        value = variables[name]
+        kind = types.get(name)
+        if kind == 'input_text':
+            item = _supplied_fields(value, invalid.response_id, 'prompt input_text')
+            if item.get('type') != kind or item.keys() - {'type', 'text'}:
+                raise invalid
+            value = item.get('text')
+        elif kind != 'string':
+            raise invalid
+        append(value)
+        start = closing + 2
+    return ''.join(parts)
+
+
 def _with_prompt_text(request, version):
     """Expand one whole option on a private view, never on the submitted body."""
     if version is None or 'text' in request:
@@ -1020,15 +1095,16 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
                            active=effective is not request)
     # Keep explicit and inherited options distinct on resumption. Bind the
     # inherited format even before an event echoes any text settings.
-    pin_profile = profile
+    inherited = _registered_generation(request, prompt_version, response_id)
     if effective is not request and effective['text']:
-        pin_profile = (*profile, {'text': effective['text']})
+        inherited['text'] = effective['text']
+    pin_profile = (*profile, inherited) if inherited else profile
     # Bind the local catalog separately from the original submitted JSON.
     # Keep the original signature for partial, score-only version records.
     catalog = _prompt_catalog(prompt_version, response_id)
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
-    request = effective
+    request = {**effective, **inherited} if inherited else effective
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -9430,7 +9506,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         # Freeze ordered template rows (including messages) for the cursor
         # and pending-call checks. Never copy them into the posted request.
         fields = prompt_version['definition']['request']
-        saved = {k: fields[k] for k in ('top_logprobs', 'include') if k in fields}
+        saved = {k: fields[k] for k in ('top_logprobs', 'include', *_REGISTERED_GENERATION) if k in fields}
         saved = _with_prompt_text(saved, prompt_version)
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
@@ -9443,8 +9519,11 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             else:
                 _check_prompt_searches(prefix, response_id)
             saved.update(defaults, input=prefix)
+        definition = dict(request=deepcopy(saved))
+        if 'variables' in prompt_version['definition']:
+            definition['variables'] = deepcopy(prompt_version['definition']['variables'])
         prompt_version = dict(id=prompt_version['id'], version=prompt_version['version'],
-                              object='prompt.version', definition=dict(request=deepcopy(saved)))
+                              object='prompt.version', definition=definition)
     return dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
                 legacy_queue=deepcopy(legacy_queue), prompt_version=prompt_version,
                 mcp_approval_requests=deepcopy(approvals))

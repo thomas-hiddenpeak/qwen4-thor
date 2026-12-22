@@ -9206,13 +9206,18 @@ test('native defaults reject first terminal before binding ID', async () => {
   assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal],[null,null,false]);
 });
 
+function replayGeneration() {
+  // Preserve the generation options of prompt_acceptance.definitions()['tool'].
+  return {temperature:0,reasoning:{effort:'none'},max_output_tokens:192};
+}
+
 test('only paired completed template searches supply a client tool', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
   const saved = {...reply,tool_choice:'auto',tools:[]};
   const call = {type:'tool_search_call',call_id:'query',arguments:{query:'project'}};
   const found = {type:'tool_search_output',call_id:'query',tools:reply.tools};
-  const definition = {variables:{},request:{input:[call,found]}};
+  const definition = {variables:{},request:{...replayGeneration(),input:[call,found]}};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition};
   assert.deepEqual(responseClientCalls(saved,{request,promptVersion}),reply.output);
   const search = {type:'tool_search'};
@@ -9235,7 +9240,7 @@ test('registered references require independent originals', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
   const declaration = {type:'additional_tools',role:'developer',tools:reply.tools,id:'tools'};
-  const settings = {tools:[]};
+  const settings = {...replayGeneration(),tools:[]};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const saved = {...reply,tool_choice:'auto',tools:[]};
   for (const ref of [{id:'tools'},{type:null,id:'tools'},{type:'item_reference',id:'tools'}]) {
@@ -9255,7 +9260,7 @@ test('registered references require independent originals', () => {
 
 test('registered reference preflight precedes lookup and cancel', async () => {
   const reply = promptFrames().at(-1).response, request = {prompt:{id:reply.prompt.id},background:true};
-  const settings = {input:[{id:'missing'}],tools:reply.tools};
+  const settings = {...replayGeneration(),input:[{id:'missing'}],tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const responseId = 'resp_original';
   const client = {withOptions:() => assert.fail('no transport')};
@@ -9268,6 +9273,59 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered generation binds cursor before lookup', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {...replayGeneration(),model:reply.model,tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {key:Buffer.alloc(32,1),scope:'test'};
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes(reply.model));
+  const original = structuredClone(promptVersion);
+  const client = {responses:{retrieve:() => assert.fail('unexpected transport')}};
+  for (const change of [{max_output_tokens:193},{temperature:1},{model:'other'},
+    {instructions:'other'},{top_p:.5},{reasoning:{effort:'max'}},{truncation:'auto'}]) {
+    const edited = structuredClone(promptVersion);
+    Object.assign(edited.definition.request,change);
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,request,{cursor:restored,promptVersion:edited}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  assert.equal(await readResponseTerminal(frames.slice(3),{request,cursor,promptVersion}),reply);
+  assert.deepEqual(promptVersion,original);
+  assert.equal(Object.hasOwn(request,'model'),false);
+});
+
+test('registered generation cancel freezes template', async () => {
+  // The job may finish before cancellation arrives.
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  let sent = 0;
+  const client = {responses:{cancel:async id => {
+    assert.equal(id,reply.id);
+    sent++;
+    settings.reasoning.effort = 'high';
+    return reply;
+  }}};
+  for (const invalid of [{temperature:true},{model:'bad model'},{max_output_tokens:0},
+    {reasoning:{mode:null}},{reasoning:{other:true}},{instructions:'{{missing}}'},{instructions:'{{unknown'}]) {
+    const damaged = structuredClone(promptVersion);
+    Object.assign(damaged.definition.request,invalid);
+    await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion:damaged}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+  assert.equal(await cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion}),reply);
+  assert.equal(sent,1);
+  await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,promptVersion}),
+    ResponseStreamProtocolError);
+  assert.equal(sent,2);
+});
+
 test('registered text format binds before the first echo', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
@@ -9275,7 +9333,7 @@ test('registered text format binds before the first echo', async () => {
   for (const event of frames) if (event.response) {
     event.response.text = {format:structuredClone(format),verbosity:'medium'};
   }
-  const settings = {text:{format},tools:reply.tools};
+  const settings = {...replayGeneration(),text:{format},tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
@@ -9301,7 +9359,7 @@ test('registered text replaces inactive schema', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
   const format = {type:'json_schema',name:'unused',schema:{$ref:'#/missing'}};
-  const settings = {text:{format},tools:reply.tools};
+  const settings = {...replayGeneration(),text:{format},tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   for (const [text,type] of [[{format:{type:'json_object'}},'json_object'],[{verbosity:'high'},'text']]) {
     for (const event of frames) if (event.response) {
@@ -9329,7 +9387,7 @@ test('registered text invalid before I/O', async () => {
     {format:{type:'json_schema',name:'n',schema:{},description:null}},
     {format:{type:'json_schema',name:'n',schema:{$ref:'#/missing'}}}]) {
     const promptVersion = {id:'pmpt_test',object:'prompt.version',version:'1',
-      definition:{variables:{},request:{text}}};
+      definition:{variables:{},request:{...replayGeneration(),text}}};
     for (const read of [retrieveStoredResponse,cancelBackgroundResponse]) {
       await assert.rejects(read(client,request,{responseId:'resp_original',promptVersion}),ResponseStreamProtocolError);
     }
@@ -9342,7 +9400,7 @@ test('registered original result precedes direct submission', () => {
   const call = {type:'function_call',name:'old',arguments:'{}',call_id:'prior'};
   const parts = [{type:'input_image',file_id:'file_x'}];
   const result = {type:'function_call_output',id:'past',output:parts,call_id:null};
-  const settings = {input:[call,result],tools:reply.tools};
+  const settings = {...replayGeneration(),input:[call,result],tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const item = {...result,call_id:'prior',status:'completed'};
   const key = reply.output[0].call_id, results = new Map([[key,'answer']]);
@@ -9369,7 +9427,7 @@ test('registered original result is bound before I/O and resume', async () => {
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
   const call = {type:'function_call',name:'old',arguments:'{}',call_id:'prior'};
   const result = {type:'function_call_output',id:'saved',output:'done',status:null,name:null};
-  const settings = {input:[call,result],tools:reply.tools};
+  const settings = {...replayGeneration(),input:[call,result],tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const item = {type:'function_call_output',id:'saved',call_id:'prior',output:'done',status:'completed'};
   const client = {withOptions:() => assert.fail('no transport')};
@@ -9399,7 +9457,7 @@ test('registered original result is bound before I/O and resume', async () => {
 test('registered reference cursor pins literal and identity', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
-  const settings = {input:[{id:'m'}],tools:reply.tools};
+  const settings = {...replayGeneration(),input:[{id:'m'}],tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const item = {id:'m',type:'message',status:'completed',role:'user',content:[{type:'input_text',text:'{{ literal }}'}]};
   const cursor = new ResponseStreamCursor();
@@ -9418,7 +9476,7 @@ test('registered results reserve both identifiers', () => {
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
   const call = {type:'custom_tool_call',name:'old',input:'{{ literal }}',id:'past',call_id:'settled'};
   const result = {type:'custom_tool_call_output',call_id:'settled',output:'done'};
-  const settings = {input:[call,result],tools:reply.tools};
+  const settings = {...replayGeneration(),input:[call,result],tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
   for (const key of ['id','call_id']) {
@@ -9431,7 +9489,7 @@ test('registered results reserve both identifiers', () => {
 test('registered search and client calls share identifiers', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
-  const settings = {tools:reply.tools};
+  const settings = {...replayGeneration(),tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const search = [{type:'tool_search_call',call_id:'settled',arguments:{}},
     {type:'tool_search_output',call_id:'settled',tools:[]}];
@@ -9454,7 +9512,7 @@ test('changed registered result target stops before resume', async () => {
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
   const call = {type:'function_call',name:'old',call_id:'stored',arguments:'rejected text'};
   const result = {type:'function_call_output',name:'old',output:'rejected'};
-  const settings = {input:[call,result],tools:reply.tools};
+  const settings = {...replayGeneration(),input:[call,result],tools:reply.tools};
   const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}),/before a terminal/);
@@ -9474,7 +9532,7 @@ test('changed registered search query stops before resume', async () => {
   const request = {prompt:{id:saved.prompt.id},stream:true,background:true};
   const query = {type:'tool_search_call',execution:'server',arguments:{paths:['project']}};
   const found = {type:'tool_search_output',execution:'server',tools:[]};
-  const settings = {input:[query,found],tools:saved.tools};
+  const settings = {...replayGeneration(),input:[query,found],tools:saved.tools};
   const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}),/before a terminal/);
@@ -9490,7 +9548,7 @@ test('changed registered declarations stop a saved read before transport', async
   const frames = promptFrames(), saved = frames.at(-1).response;
   const request = {prompt:{id:saved.prompt.id},stream:true,background:true};
   const tools = structuredClone(saved.tools);
-  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:{tools}}};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:{...replayGeneration(),tools}}};
   assert.deepEqual(responseClientCalls(saved,{request:{...request,tools:undefined},promptVersion}),saved.output);
   let cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0,3),{cursor,request,promptVersion}),/before a terminal/);
@@ -9501,12 +9559,12 @@ test('changed registered declarations stop a saved read before transport', async
   const client = {responses:{retrieve:() => assert.fail('unexpected lookup')}};
   for (const settings of [{},{tools:[]},{tools:[{type:'custom',name:tools[0].name}]},
     {input:[{type:'additional_tools',role:'developer',tools}]}]) {
-    const changed = {...promptVersion,definition:{variables:{},request:settings}};
+    const changed = {...promptVersion,definition:{variables:{},request:{...replayGeneration(),...settings}}};
     await assert.rejects(resumeStoredResponse(client,request,{cursor,promptVersion:changed}),/changed/);
     assert.equal(cursor.checkpoint(auth),token);
   }
   assert.throws(() => responseClientCalls(saved,{request,
-    promptVersion:{...promptVersion,definition:{variables:{},request:{}}}}),ResponseStreamProtocolError);
+    promptVersion:{...promptVersion,definition:{variables:{},request:replayGeneration()}}}),ResponseStreamProtocolError);
   assert.equal(await readResponseTerminal(frames.slice(3),{cursor,request,promptVersion}),saved);
 });
 

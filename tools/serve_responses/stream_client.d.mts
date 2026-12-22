@@ -170,8 +170,8 @@ export class ResponseStreamCursor {
  * For structured final text, check the JSON object and root keys against the
  * submitted format. The service validates the full schema. */
 export interface ResponseReadOptions {
-  /** Trusted registry version for text format, probabilities, client tools, searches and completed calls.
-   * Omitting text inherits the registered option. Explicit text replaces the entire option.
+  /** Trusted registry version for generation settings, text, probabilities, tools, searches and calls.
+   * Keep the original variable types and request. Each explicit field replaces the whole option.
    * Keep the original arguments and results, including omitted targets. Never posted. */
   promptVersion?: {
     id: string; object: 'prompt.version'; version: string;

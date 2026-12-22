@@ -2336,13 +2336,18 @@ class PromptBindingTests(unittest.TestCase):
             read_response_terminal(cut(), request=body, cursor=cursor)
         self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
 
+    @staticmethod
+    def replay_settings(**options):
+        # Preserve the generation options of prompt_acceptance.definitions()['tool'].
+        return dict(temperature=0, reasoning=dict(effort='none'), max_output_tokens=192, **options)
+
     def test_only_paired_completed_template_searches_supply_a_client_tool(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         saved = dict(reply, tool_choice='auto', tools=[])
         call = dict(type='tool_search_call', call_id='query', arguments={'query': 'project'})
         found = dict(type='tool_search_output', call_id='query', tools=reply['tools'])
-        definition = dict(variables={}, request=dict(input=[call, found]))
+        definition = dict(variables={}, request=self.replay_settings(input=[call, found]))
         version = dict(saved['prompt'], object='prompt.version', definition=definition)
         self.assertEqual(response_client_calls(saved, request=request, prompt_version=version),
                          reply['output'])
@@ -2365,7 +2370,7 @@ class PromptBindingTests(unittest.TestCase):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         declaration = dict(type='additional_tools', role='developer', tools=reply['tools'], id='tools')
-        settings = dict(tools=[])
+        settings = self.replay_settings(tools=[])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         saved = dict(reply, tool_choice='auto', tools=[])
         for ref in (dict(id='tools'), dict(type=None, id='tools'), dict(type='item_reference', id='tools')):
@@ -2398,7 +2403,7 @@ class PromptBindingTests(unittest.TestCase):
         result = dict(type='tool_search_output', id='r', call_id='found', status='completed',
                       execution='client', tools=[tool])
         for rows in ([declaration], [query, result]):
-            settings = dict(input=[dict(id=t['id']) for t in rows], tools=[])
+            settings = self.replay_settings(input=[dict(id=t['id']) for t in rows], tools=[])
             version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
             cursor = ResponseStreamCursor()
             options = dict(request=request, cursor=cursor, prompt_version=version)
@@ -2420,7 +2425,7 @@ class PromptBindingTests(unittest.TestCase):
     def test_registered_reference_preflight_precedes_lookup_and_cancel(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), background=True)
-        settings = dict(input=[dict(id='missing')], tools=reply['tools'])
+        settings = self.replay_settings(input=[dict(id='missing')], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         for read in (retrieve_stored_response, cancel_background_response):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'local tool history'):
@@ -2430,6 +2435,64 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 retrieve_stored_response(None, dict(request, **{key: []}), response_id='resp_original')
 
+    def test_registered_generation_binds_cursor_before_lookup(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        settings = self.replay_settings(model=reply['model'], tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, prompt_version=version, cursor=cursor)
+        secret = dict(scope='test', key=b'x'*32)
+        token = cursor.checkpoint(**secret)
+        self.assertNotIn(reply['model'], token)
+        original = deepcopy(version)
+        client = Mock()
+        for change in (dict(max_output_tokens=193), dict(temperature=1), dict(model='other'),
+                       dict(instructions='other'), dict(top_p=.5), dict(reasoning=dict(effort='max')),
+                       dict(truncation='auto')):
+            edited = deepcopy(version)
+            edited['definition']['request'].update(change)
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **secret)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                resume_stored_response(client, request, cursor=restored, prompt_version=edited)
+            self.assertEqual(restored.checkpoint(**secret), token)
+        client.with_options.assert_not_called()
+        self.assertIs(read_response_terminal(frames[3:], request=request, cursor=cursor, prompt_version=version), reply)
+        self.assertEqual(version, original)
+        self.assertNotIn('model', request)
+
+    def test_registered_generation_cancel_freezes_template(self):
+        from unittest.mock import Mock
+        # The job may finish before cancellation arrives.
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), background=True, stream=True)
+        settings = self.replay_settings(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        client = Mock()
+        send = client.with_options.return_value.responses.cancel
+        for invalid in (dict(temperature=True), dict(model='bad model'), dict(max_output_tokens=0),
+                        dict(reasoning=dict(mode=None)), dict(reasoning=dict(other=True)),
+                        dict(instructions='{{missing}}'), dict(instructions='{{unknown')):
+            damaged = deepcopy(version)
+            damaged['definition']['request'].update(invalid)
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=damaged)
+        client.with_options.assert_not_called()
+
+        def cancel(*args, **kwargs):
+            settings['reasoning']['effort'] = 'high'
+            return reply
+
+        send.side_effect = cancel
+        self.assertIs(cancel_background_response(client, request, response_id=reply['id'], prompt_version=version), reply)
+        send.assert_called_once_with(reply['id'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            cancel_background_response(client, request, response_id=reply['id'], prompt_version=version)
+        self.assertEqual(send.call_count, 2)
+
     def test_registered_text_format_binds_before_the_first_echo(self):
         frames = self.frames()
         reply = frames[-1]['response']
@@ -2438,7 +2501,7 @@ class PromptBindingTests(unittest.TestCase):
         for event in frames:
             if 'response' in event:
                 event['response']['text'] = dict(format=deepcopy(fmt), verbosity='medium')
-        settings = dict(text=dict(format=fmt), tools=reply['tools'])
+        settings = self.replay_settings(text=dict(format=fmt), tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         cursor = ResponseStreamCursor()
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
@@ -2466,7 +2529,7 @@ class PromptBindingTests(unittest.TestCase):
         reply = frames[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         fmt = dict(type='json_schema', name='unused', schema={'$ref': '#/missing'})
-        settings = dict(text=dict(format=fmt), tools=reply['tools'])
+        settings = self.replay_settings(text=dict(format=fmt), tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         for text, kind in ((dict(format=dict(type='json_object')), 'json_object'), (dict(verbosity='high'), 'text')):
             for event in frames:
@@ -2489,7 +2552,7 @@ class PromptBindingTests(unittest.TestCase):
                      dict(format=dict(type='json_schema', name='n', schema={}, description=None)),
                      dict(format=dict(type='json_schema', name='n', schema={'$ref':'#/missing'}))):
             version = dict(id='pmpt_test', object='prompt.version', version='1',
-                           definition=dict(variables={}, request=dict(text=text)))
+                           definition=dict(variables={}, request=self.replay_settings(text=text)))
             for read in (retrieve_stored_response, cancel_background_response):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read(None, request, response_id='resp_original', prompt_version=version)
@@ -2500,7 +2563,7 @@ class PromptBindingTests(unittest.TestCase):
         call = dict(type='function_call', name='old', arguments='{}', call_id='prior')
         parts = [dict(type='input_image', file_id='file_x')]
         result = dict(type='function_call_output', id='past', output=parts, call_id=None)
-        settings = dict(input=[call, result], tools=reply['tools'])
+        settings = self.replay_settings(input=[call, result], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         item = dict(result, call_id='prior', status='completed')
         key = reply['output'][0]['call_id']
@@ -2527,7 +2590,7 @@ class PromptBindingTests(unittest.TestCase):
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         call = dict(type='function_call', name='old', arguments='{}', call_id='prior')
         result = dict(type='function_call_output', id='saved', output='done', status=None, name=None)
-        settings = dict(input=[call, result], tools=reply['tools'])
+        settings = self.replay_settings(input=[call, result], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         item = dict(type='function_call_output', id='saved', call_id='prior', output='done', status='completed')
         for modified in ([], [dict(item, status='incomplete')], [dict(item, call_id='wrong')],
@@ -2555,7 +2618,7 @@ class PromptBindingTests(unittest.TestCase):
         frames = self.frames()
         reply = frames[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
-        settings = dict(input=[dict(id='m')], tools=reply['tools'])
+        settings = self.replay_settings(input=[dict(id='m')], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         item = dict(type='message', status='completed', role='user', id='m',
                     content=[dict(type='input_text', text='{{ literal }}')])
@@ -2575,7 +2638,7 @@ class PromptBindingTests(unittest.TestCase):
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         call = dict(type='custom_tool_call', name='old', input='{{ literal }}', id='past', call_id='settled')
         output = dict(type='custom_tool_call_output', call_id='settled', output='done')
-        settings = dict(input=[call, output], tools=reply['tools'])
+        settings = self.replay_settings(input=[call, output], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         self.assertEqual(response_client_calls(reply, request=request, prompt_version=version), reply['output'])
         for key in ('id', 'call_id'):
@@ -2587,7 +2650,7 @@ class PromptBindingTests(unittest.TestCase):
     def test_registered_search_and_client_calls_share_identifiers(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
-        settings = dict(tools=reply['tools'])
+        settings = self.replay_settings(tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         search = [dict(type='tool_search_call', call_id='settled', arguments={}),
                   dict(type='tool_search_output', call_id='settled', tools=[])]
@@ -2610,7 +2673,7 @@ class PromptBindingTests(unittest.TestCase):
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         call = dict(type='function_call', name='old', call_id='stored', arguments='rejected text')
         output = dict(type='function_call_output', name='old', output='rejected')
-        settings = dict(input=[call, output], tools=reply['tools'])
+        settings = self.replay_settings(input=[call, output], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         cursor = ResponseStreamCursor()
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
@@ -2634,7 +2697,7 @@ class PromptBindingTests(unittest.TestCase):
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         query = dict(type='tool_search_call', execution='server', arguments={'paths': ['project']})
         found = dict(type='tool_search_output', execution='server', tools=[])
-        settings = dict(input=[query, found], tools=reply['tools'])
+        settings = self.replay_settings(input=[query, found], tools=reply['tools'])
         version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
         cursor = ResponseStreamCursor()
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
@@ -2655,7 +2718,7 @@ class PromptBindingTests(unittest.TestCase):
         reply = frames[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
         tools = deepcopy(reply['tools'])
-        definition = dict(variables={}, request=dict(tools=tools))
+        definition = dict(variables={}, request=self.replay_settings(tools=tools))
         version = dict(reply['prompt'], object='prompt.version', definition=definition)
         cursor = ResponseStreamCursor()
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
@@ -2667,14 +2730,14 @@ class PromptBindingTests(unittest.TestCase):
         client = Mock()
         for settings in ({}, dict(tools=[]), dict(tools=[dict(type='custom', name=tools[0]['name'])]),
                          dict(input=[dict(type='additional_tools', role='developer', tools=tools)])):
-            changed = dict(version, definition=dict(variables={}, request=settings))
+            changed = dict(version, definition=dict(variables={}, request=self.replay_settings(**settings)))
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
                 resume_stored_response(client, request, cursor=cursor, prompt_version=changed)
             self.assertEqual(cursor.checkpoint(**auth), token)
         client.with_options.assert_not_called()
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(reply, request=request,
-                                  prompt_version=dict(version, definition=dict(variables={}, request={})))
+                                  prompt_version=dict(version, definition=dict(variables={}, request=self.replay_settings())))
         self.assertEqual(read_response_terminal(frames[3:], cursor=cursor, request=request,
                                                 prompt_version=version), reply)
 
