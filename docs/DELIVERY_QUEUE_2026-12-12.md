@@ -388,7 +388,7 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 
 ### 按需还原旧实验
 
-在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下五处归档，
+在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下六处归档，
 每段方括号内是恢复脚本所在目录，随后是该组的原始文件绝对路径。清单仅留本机。
 保留各处原父目录、归档及开发工作区的路径。核对报错时停止操作，保留现场。
 
@@ -396,11 +396,11 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 (
   set -eu
   root=.q4t-work/disk-cleanup-20261221-closed-test-executables
-  index="$root/restore-roots-20261222-04.txt"
-  checks="$root/restore-checks-20261222-04.sha256"
-  printf '%s  %s\n' 71df84066300345e793d00d1f91cbf46994c04f5b31efb41c26e0d7eb2486996 "$checks" | sha256sum --check --status -
+  index="$root/restore-roots-20261222-05.txt"
+  checks="$root/restore-checks-20261222-05.sha256"
+  printf '%s  %s\n' 67d17fe9848bfdc37abe2f38273c3944aa837eee309a2e3bcc485f95d57c1c10 "$checks" | sha256sum --check --status -
   sha256sum --check --strict --status "$checks"
-  test "$(wc -l < "$index")" -eq 5
+  test "$(wc -l < "$index")" -eq 6
   python3 -IB - "$index" "$checks" <<'PY'
 from pathlib import Path
 import sys
@@ -408,7 +408,7 @@ import sys
 roots, checks = (Path(arg).read_text().splitlines() for arg in sys.argv[1:])
 known = {Path(row[66:]) for row in checks if row.endswith("/manifest.json")}
 found = {p for root in roots for p in Path(root).glob("volume-*/manifest.json")}
-if len(known) != 25 or found != known:
+if len(known) != 26 or found != known:
     raise SystemExit("归档卷已变化，请核对最新交接清单")
 PY
   while IFS= read -r arc; do
@@ -419,10 +419,10 @@ PY
 ```
 
 12 月 22 日逐件试还原的范围如下。各处的 `RESTORE.txt` 保留独立操作入口。
-五处共 25 卷、693 件，含 396 个测试程序、287 个目标文件与 10 个静态库。
-`restore-volumes-20261222-04.json` 记录各卷，原版、`-02` 和 `-03` 分别保留前 20、21 和 24 卷。
-上面的命令先核对两个索引、五个恢复脚本、25 份归档及对应清单、五份来源与还原记录，共 62 项。
-五处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
+六处共 26 卷、697 件，含 396 个测试程序、287 个目标文件与 14 个静态库。
+`restore-volumes-20261222-05.json` 记录各卷，原版、`-02`、`-03` 和 `-04` 分别保留前 20、21、24 和 25 卷。
+上面的命令先核对两个索引、六个恢复脚本、26 份归档及对应清单、六份来源与还原记录，共 67 项。
+六处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
 列举和还原期间保持归档不变，还原前对目标卷执行下文的 `check`。
 
 | 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
@@ -432,6 +432,7 @@ PY
 | 开发 | `closed-build-1211` | 1 | 9 | 147 | 3 |
 | 开发 | `finished-serve-test-programs-20261222` | 5 | 55 | 0 | 0 |
 | 开发 | `serve-closed-test-libs-20261222` | 1 | 0 | 0 | 4 |
+| 开发 | `serve-closed-host-links-20261222` | 1 | 0 | 0 | 4 |
 
 仅在需要重跑某个实验时操作。把以下两个占位值改成上面同一组的脚本目录和文件绝对路径，
 沿用原账号、Python 3.12 与系统 zstd。`check` 会逐件临时还原目标所在的整卷，
