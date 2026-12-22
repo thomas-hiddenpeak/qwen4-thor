@@ -43,7 +43,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [Chat 整轮和消息页](SDK_METHOD_COMPATIBILITY.md#从同一项目读取-chat-历史)沿用原项目配置。八文件包 `c772d3528d2d`，回退 `02a4152a79d1` 时须自行隔离项目。Python SDK 同步与异步助手另取同版源码。rev794 仍须使用唯一完成 ID。
+* [Python SDK 写入与恢复](SDK_METHOD_COMPATIBILITY.md#为一次写入或恢复保留原项目)保留原项目，覆盖 Responses 普通和 beta。八文件包 `31189308e7bf`，回退 `c772d3528d2d` 时自行隔离配置。Evals 和完整示例另取同版源码。
+* [Chat 整轮和消息页](SDK_METHOD_COMPATIBILITY.md#从同一项目读取-chat-历史)沿用原项目配置。从八文件包 `c772d3528d2d` 起可用，更早版本须自行隔离项目。Python SDK 同步与异步助手另取同版源码。rev794 仍须使用唯一完成 ID。
 * [容器可见性与 Files 分页](SDK_METHOD_COMPATIBILITY.md#跨页读取容器与文件列表)沿用原项目和入口。共享 HTTP 默认头变化时 Python 停止，Files 可从最后处理成功的游标续读。
 * [工具续答的项目核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)已覆盖 Python、Node 的普通和 beta 请求。按原键或已知 ID 查回以及后续各页使用原项目配置。共享传输默认头变更时 Python 停止读取。
 * [上传与 Batch 多步核对](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)的同版源码已核验。入口、项目和静态凭据在一次读取中固定，后设的环境默认值不会带入下载，Python 检出共享 HTTP 默认头变化时停止。rev794 仍无上传创建回执。

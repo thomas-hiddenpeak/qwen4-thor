@@ -51,6 +51,23 @@ def response(value):
 
 
 class InferenceResults(unittest.IsolatedAsyncioTestCase):
+    def test_single_write_keeps_defaults_and_rejects_extra_controls_on_copy(self):
+        base, send = client(project='other', organization='other', _custom_headers={'X-Extra':'other'})
+        base.project = base.organization = None
+        base._custom_headers = {'X-Scope':'initial'}
+        view = single_write_client(base)
+        base._custom_headers.clear()
+        self.assertEqual(view._custom_headers, {'X-Scope':'initial'})
+        self.assertIsNone(view.project)
+        self.assertIsNone(view.organization)
+        send.assert_not_called()
+        for name in ('Idempotency-Key', 'X-Stainless-Retry-Count', 'OpenAI-Beta'):
+            base, send = client(_custom_headers={name:'later'})
+            base._custom_headers = {}
+            with self.assertRaisesRegex(ValueError, 'operation headers|OpenAI-Beta'):
+                single_write_client(base)
+            send.assert_not_called()
+
     def test_file_copy_cannot_add_project_defaults_from_environment(self):
         base, _ = client(project=None, organization=None, _custom_headers={})
         reader = _single_request_client(base, operation='file verification')

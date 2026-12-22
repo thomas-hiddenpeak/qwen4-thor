@@ -87,19 +87,33 @@ def _operation_query(client, options):
 
 def _transport_headers(client):
     headers = getattr(getattr(client, '_client', None), 'headers', None)
-    return tuple(headers.raw) if headers is not None and hasattr(headers, 'raw') else None
+    raw = getattr(headers, 'raw', None)
+    return tuple(raw) if isinstance(raw, (list, tuple)) else None
 
 
 def _pin_operation_defaults(client, scoped):
-    # Constructors may consult the environment again, even when copying
-    # a client with no explicit project or default headers. Preserve absence.
+    # Independently packaged readers cannot import the write helper. Preserve
+    # absent defaults too: SDK constructors can read the environment again.
     for name in ('project', 'organization'):
         if hasattr(client, name):
             setattr(scoped, name, getattr(client, name))
-    headers = getattr(client, '_custom_headers', getattr(scoped, '_custom_headers', None))
-    if headers is not None:
+    headers = getattr(client, '_custom_headers', None)
+    if hasattr(type(headers), 'keys'):
+        # Reject selectors introduced while copying before restoring the
+        # original headers. Existing defaults still use the operation guards.
+        copied = getattr(scoped, '_custom_headers', None)
+        if hasattr(type(copied), 'keys'):
+            for key in copied.keys():
+                if key in headers:
+                    continue
+                if key.lower() in ('idempotency-key', 'x-stainless-retry-count',
+                                    b'idempotency-key', b'x-stainless-retry-count'):
+                    raise ValueError('Remove default operation headers before writing')
+                if key.lower() in ('openai-beta', b'openai-beta'):
+                    raise ValueError('Unexpected OpenAI-Beta on SDK copy')
         scoped._custom_headers = dict(headers)
-    scoped._q4t_operation_headers = getattr(client, '_q4t_operation_headers', _transport_headers(scoped))
+    prior = getattr(client, '_q4t_operation_headers', None)
+    scoped._q4t_operation_headers = prior if isinstance(prior, tuple) else _transport_headers(scoped)
 
 
 def _single_request_client(client, *, operation=None):
@@ -111,13 +125,12 @@ def _single_request_client(client, *, operation=None):
     # with_options may share header mappings and always shares the HTTP
     # transport. Detach SDK defaults, and stop on changed transport defaults
     # before any later request, including after async key resolution.
-    if operation is not None or hasattr(client, '_q4t_operation_headers'):
-        _pin_operation_defaults(client, scoped)
-    original_headers = getattr(scoped, '_q4t_operation_headers', None)
+    _pin_operation_defaults(client, scoped)
+    original_headers = scoped._q4t_operation_headers
 
     def check_defaults():
         if original_headers is not None and _transport_headers(scoped) != original_headers:
-            context = operation or 'file verification'
+            context = operation or 'SDK request'
             raise ValueError(f'Shared HTTP headers changed during {context}')
         base = str(getattr(scoped, 'base_url', ''))
         if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)

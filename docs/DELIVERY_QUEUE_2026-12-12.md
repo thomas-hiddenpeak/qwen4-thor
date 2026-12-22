@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对近期变更影响的交付渠道 | Q02、Q03。从[上次部署核对](evidence/serve-deployment-impact-20261222/README.md)对照主线，区分独立客户端、完整源码和待换包项，逐件确认新增依赖。保留 rev794 及已签发客户端 | L1 只读，约 20 至 40 分钟。发现实际不一致后按受影响场景修复 |
+| Python SDK 应用查询与按键恢复 | A07、A12、Q01。核对上层项目资料查询在写入前及中断后是否持续使用原项目配置，含普通和 beta。依赖同版源码和原回执。回退时保留原任务目录和读取器 | L1 先只读盘点，约 30 至 60 分钟。涉及持久状态的变化单列 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -72,6 +72,8 @@
   [单段拒答和语音引用](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)须避免把引用位置套到另一段转写。
 
 ## 已核验的源码与独立客户端
+
+**固定 Python 客户端项目**　[八文件包 `31189308e7bf`](evidence/serve-sdk-project-defaults-20261222/README.md)用于 Responses 查回、取消与续读，写入助手和 Evals 另取对应源码。回退 `c772d3528d2d` 时隔离原项目的 SDK、HTTP 客户端与进程环境。
 
 **从同一项目核对 Chat**　[八文件包 `c772d3528d2d`](evidence/serve-chat-history-project-20261222/README.md)固定一次读取的入口和传输。Python SDK 助手另取完整源码。退回 `02a4152a79d1` 时，应用须自行固定项目和环境。
 
@@ -354,6 +356,14 @@ python3 -IB tools/ci/release_capacity.py \
 [本次结果](evidence/serve-capacity-reuse-20261215/compared.json)匹配四份容量记录，未启动模型。以后替换路径和两份独立摘要。
 
 ### 随包差异的核对
+
+从[上次盘点](evidence/serve-deployment-impact-20261222/README.md)的 `503c05170` 到 #1353 的 `8c503a6fb`，
+新增 19 份 L1 和 2 份 L2 回执。L2 中[流式包的写入助手](evidence/serve-stream-write-package-20261222/README.md)
+已列为随包条件，[拒绝整批工具](evidence/serve-tool-rejected-batch-20261222/README.md)只随完整源码交付。
+46 条输入路径中 14 条有同级且整份未变的回执，31 条仅有文件引用。
+另有 `tools/serve_service/test_service.py` 的[监督器诊断断言](evidence/serve-orphan-boundaries-20261222/README.md)
+只有 L1。保留该文件在发行工具中的 L2 标记，发行时核对其对应的运行时证据和 #1314 现场。
+冻结候选变更后须重新比较，不能用这次统计代替双包资格。
 
 新制只开流式、未开压缩的服务包可按[终态清单 v2](SERVE_ACCESS.md#核对随包的-responses-客户端)取得同版写入助手。
 [首次和重封对照](evidence/serve-stream-write-package-20261222/README.md)已核对普通及 beta 恢复。旧包按原清单重封。

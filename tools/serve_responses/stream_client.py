@@ -8869,11 +8869,51 @@ def _operation_query(client, options):
     return expected
 
 
+def _transport_headers(client):
+    headers = getattr(getattr(client, '_client', None), 'headers', None)
+    raw = getattr(headers, 'raw', None)
+    return tuple(raw) if isinstance(raw, (list, tuple)) else None
+
+
+def _pin_operation_defaults(client, scoped, response_id):
+    # Independently packaged readers cannot import the write helper. Preserve
+    # absent defaults too: SDK constructors can read the environment again.
+    for name in ('project', 'organization'):
+        if hasattr(client, name):
+            setattr(scoped, name, getattr(client, name))
+    headers = getattr(client, '_custom_headers', None)
+    if hasattr(type(headers), 'keys'):
+        # Reject selectors introduced while copying before restoring the
+        # original headers. Existing defaults still use the operation guards.
+        copied = getattr(scoped, '_custom_headers', None)
+        if hasattr(type(copied), 'keys'):
+            for key in copied.keys():
+                if key in headers:
+                    continue
+                if key.lower() in ('idempotency-key', 'x-stainless-retry-count',
+                                    b'idempotency-key', b'x-stainless-retry-count'):
+                    raise ResponseStreamProtocolError(
+                        'Remove default operation headers before writing', response_id)
+                if key.lower() in ('openai-beta', b'openai-beta'):
+                    raise ResponseStreamProtocolError(
+                        'Unexpected OpenAI-Beta on SDK copy', response_id)
+        scoped._custom_headers = dict(headers)
+    prior = getattr(client, '_q4t_operation_headers', None)
+    scoped._q4t_operation_headers = prior if isinstance(prior, tuple) else _transport_headers(scoped)
+
+
 def _recovery_client(client, response_id=None, *, check_json=False, searches=None, write_receipt=False):
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
     lookup = client.with_options(max_retries=0)
-    def check_query():
+    request = getattr(lookup, 'request', None)
+    if lookup is client or not callable(request):
+        raise ResponseStreamProtocolError('Expected a private SDK request client', response_id)
+    _pin_operation_defaults(client, lookup, response_id)
+
+    def check_defaults():
+        if _transport_headers(lookup) != lookup._q4t_operation_headers:
+            raise ResponseStreamProtocolError('Shared HTTP headers changed during recovery', response_id)
         base = str(getattr(lookup, 'base_url', ''))
         sdk = getattr(lookup, 'default_query', None)
         transport = getattr(getattr(lookup, '_client', None), 'params', None)
@@ -8881,23 +8921,20 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
                 any(isinstance(params, Mapping) and params for params in (sdk, transport))):
             raise ResponseStreamProtocolError('Unexpected SDK query on recovery request', response_id)
 
-    check_query()
+    check_defaults()
     # SDK retries and HTTP redirects are independent. The generated
     # Responses methods do not expose follow_redirects. Set it at the
     # common request boundary on the disposable SDK copy, never on the
     # shared HTTP client. Both sync and async clients use these options.
-    request = getattr(lookup, 'request', None)
-    if lookup is client or not callable(request):
-        raise ResponseStreamProtocolError('Expected a private SDK request client', response_id)
     # The SDK copy still shares the HTTP transport. A key provider can
     # change its defaults between preflight and URL construction.
     build = getattr(lookup, '_build_request', None)
     if callable(build):
         def checked(*args, **kwargs):
-            check_query()
+            check_defaults()
             expected = _operation_query(lookup, args[0] if args else kwargs.get('options'))
             result = build(*args, **kwargs)
-            check_query()
+            check_defaults()
             query = urlsplit(str(result.url)).query
             actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
             if actual != expected:
