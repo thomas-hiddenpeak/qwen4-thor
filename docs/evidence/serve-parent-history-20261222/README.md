@@ -1,7 +1,7 @@
 # 续答时核对父程序和子调用
 
 [#1290](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1290) · A07、A08、A12、Q01 · L1。
-基线 `9179665e40475e4aa3e4ebe4b0206e64ac93bc50`。[八文件独立包](readback.json) `a78f6313de37`，回退 [`d9892c68e1e0`](../serve-cancel-tools-20261222/README.md)。
+基线 `9179665e40475e4aa3e4ebe4b0206e64ac93bc50`。[八文件独立包](readback.json) `20b8822ba2b9`，回退 [`d9892c68e1e0`](../serve-cancel-tools-20261222/README.md)。
 只改 Python 和 Node 的 Responses 读取器、声明及测试。服务器、设备与存储不变。
 
 ## 为什么要保留原派发
@@ -33,7 +33,18 @@
 首轮把仅附结果 ID 的局部输入当成完整历史，两端各两项旧检查先报父程序缺失，掩盖原来的身份冲突。
 已区分局部输入、含完整声明的请求和用户提供的完整历史，未改旧断言。
 新增的重复结束反例起初复用了条目 ID，改用另一个条目 ID 后单独验证同一程序不能再次结束。
-流式子调用先导补回原生的参数结束事件，排除缺帧导致的提前拒绝。最终 Python 465 项、Node 446 项通过。
+流式子调用先导补回原生的参数结束事件，排除缺帧导致的提前拒绝。首轮 Python 465 项、Node 446 项通过。
+
+## 首审的补充反例
+
+[独立首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1293#pullrequestreview-6453601095)发现已结束程序的子项仍可能进入待执行清单。补充 [Python](../../../tools/serve_responses/test_stream_client.py) 和 [Node](../../../tools/serve_responses/test_stream_client.mjs) 各 5 个单元测试。
+在首版 `48fa61f21` 的读取器上各 5 项失败。最终 Python 470 项、Node 451 项通过，候选包重复核对上表及相邻路径，旧包未变。
+
+- 先排除已经结束的程序子项，再返回关联的待办。单独保留其他程序、直接调用及诊断原件。
+- 补齐本地 Shell、名称、命名空间、状态、输出、精简回执与[共享调用 ID](../../../src/server/responses_input.cpp)的核对。
+- 已知没有活跃父时拒绝程序解释器。新程序受当前可见工具限制。旧程序的权限仍由封存声明决定。
+- 同一程序已观察到的事件不能逆序。中断时补丁的首帧、完成帧和查回不能换父或改动作，允许合法续读省略前缀。
+- 精简回显的首轮夹具遗漏响应所需的完成状态，补上状态才验证能按条目 ID 映射回原始回执。
 
 ## 复核
 

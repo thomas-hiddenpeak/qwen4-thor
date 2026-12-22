@@ -6360,6 +6360,109 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(read_response_terminal([terminal],request=req,cursor=cursor,tool_history=history), reply)
             self.assertTrue(cursor.terminal)
 
+    def test_ended_program_is_not_a_dispatch_source(self):
+        owner = dict(self.program, id='other', call_id='other')
+        live = dict(self.child, id='live', call_id='live', caller=dict(type='program', caller_id='other'))
+        direct = dict(self.child, id='direct', call_id='direct', caller=None)
+        request = dict(previous_response_id='prior', input='go', tools=[
+            dict(type='function', name='read', allowed_callers=['direct','programmatic'])])
+        history = dict(inherited=dict(previous_response_id='prior', items=[self.program,owner]))
+        reply = dict(self.response, previous_response_id='prior',
+                     output=[self.child,live,dict(self.result,status='incomplete'),direct])
+        self.assertEqual(response_client_calls(reply,request=request,tool_history=history), [live,direct])
+        self.assertEqual(len(reply['output']), 4)
+
+    def test_program_settlement_requires_original_identity_status_and_output(self):
+        call = self.child
+        caller = call['caller']
+        result = dict(type='function_call_output', id='paid', call_id='c', caller=caller, output='42', status='completed')
+        prior = dict(previous_response_id='prior',items=[self.program,call])
+        def read(output, inputs):
+            reply = dict(self.response,previous_response_id='prior',output=output)
+            opts = dict(request=dict(self.request,previous_response_id='prior',input=inputs),
+                        tool_history=dict(inherited=prior))
+            self.assertIs(read_response_resource(reply,**opts),reply)
+        for change in (dict(status='incomplete'),dict(name='other'),dict(namespace='other'),dict(output=None)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError,'child result'):
+                read([self.result],[dict(result,**change)])
+        with self.assertRaisesRegex(ResponseStreamProtocolError,'child result'):
+            read([self.result],[{k:v for k,v in result.items() if k!='output'}])
+        with self.assertRaisesRegex(ResponseStreamProtocolError,'Duplicate program'):
+            read([dict(self.program,id='new',call_id='c')],[result])
+        projected = {k:v for k,v in result.items() if k!='call_id'}
+        read([projected,self.result],[result])
+        prior['items'] = []
+        with self.assertRaisesRegex(ResponseStreamProtocolError,'historical tool result'):
+            read([projected],'go')
+        prior['items'] = [self.program,dict(call,call_id='parent')]
+        with self.assertRaisesRegex(ResponseStreamProtocolError,'reuses program ID'):
+            read([self.result],'go')
+
+    def test_local_shell_is_a_program_child_until_its_client_result(self):
+        command = dict(type='shell_call', id='sh', call_id='local', status='completed',
+                       caller=self.child['caller'], action=dict(commands=['pwd']), environment=dict(type='local'))
+        receipt = dict(type='shell_call_output',call_id='local',caller=command['caller'],status='completed',
+                       output=[dict(stdout='/',stderr='',outcome=dict(type='exit',exit_code=0))])
+        req = dict(self.request,tools=self.request['tools']+[
+            dict(type='shell',environment=dict(type='local'),allowed_callers=['programmatic'])])
+        for history,items in (([],[self.program,command,self.result]),([self.program,command],[self.result]),
+                              ([self.program,command,self.result],[])):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before child'):
+                read_response_resource(dict(self.response,output=items),request=dict(req,input=history))
+        reply = dict(self.response,output=[self.result])
+        req['input'] = [self.program,command,receipt]
+        self.assertIs(read_response_resource(reply,request=req),reply)
+
+    def test_inherited_program_authority_and_patch_snapshots(self):
+        history = dict(inherited=dict(previous_response_id='prior',items=[]))
+        options = dict(request=dict(self.request,previous_response_id='prior'),tool_history=history)
+        patch = dict(type='apply_patch_call', id='patch', call_id='patch', caller=self.child['caller'],
+                     operation=dict(type='delete_file',path='a'),status='completed')
+        code = dict(type='code_interpreter_call', id='ci_p_'+'a'*56, code='pass',
+                    status='completed',container_id='box',outputs=None)
+        for status in ('completed','failed','incomplete','cancelled'):
+            def reply(items):
+                return dict(self.response,previous_response_id='prior',status=status,output=items)
+            history['inherited']['items'] = []
+            with self.assertRaisesRegex(ResponseStreamProtocolError,'action conflicts'):
+                read_response_resource(reply([self.program,patch]),**options)
+            for items in ([],[self.program,self.result]):
+                history['inherited']['items'] = items
+                with self.assertRaisesRegex(ResponseStreamProtocolError,'Hosted call'):
+                    read_response_resource(reply([code]),**options)
+            history['inherited']['items'] = [self.program]
+            for changed in (dict(patch,caller=dict(type='program',caller_id='unknown')),
+                            dict(patch,operation=dict(type='delete_file',path='other'))):
+                frames = [dict(type='response.output_item.added',sequence_number=1,output_index=0,item=changed),
+                          dict(type='response.output_item.done',sequence_number=2,output_index=0,item=patch)]
+                cursor = ResponseStreamCursor('r',0)
+                for count in (1,2):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(frames[:count],cursor=cursor,retrieve_stored=lambda _: reply([patch]),
+                                               **options)
+                    self.assertEqual(cursor.sequence_number,0)
+                if status!='cancelled':
+                    frames.append(dict(type='response.'+status,sequence_number=3,response=reply([patch])))
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(frames,cursor=cursor,**options)
+                    self.assertFalse(cursor.terminal)
+
+    def test_program_stream_order_survives_recovery(self):
+        parent, end = [[dict(type='response.output_item.'+phase,output_index=i,item=item)
+                        for phase in ('added','done')] for i,item in enumerate(self.response['output'])]
+        for status in ('completed','incomplete','failed'):
+            resource = dict(self.response,status=status)
+            terminal = dict(type='response.'+status,response=resource)
+            cursor = ResponseStreamCursor('r',0)
+            for events in (end+parent, end+parent+[terminal]):
+                rows = [dict(e,sequence_number=n) for n,e in enumerate(events,1)]
+                with self.assertRaisesRegex(ResponseStreamProtocolError,'out of order'):
+                    read_response_terminal(rows,request=self.request,cursor=cursor,retrieve_stored=lambda _:resource)
+                self.assertEqual(cursor.sequence_number,0)
+            suffix = [dict(e,sequence_number=n) for n,e in enumerate(end+[terminal],1)]
+            self.assertIs(read_response_terminal(suffix,request=self.request,cursor=cursor),resource)
+            self.assertTrue(cursor.terminal)
+
     async def test_invalid_history_is_rejected_before_lookup(self):
         cursor = ResponseStreamCursor('r', 1)
         async def fail_stream():

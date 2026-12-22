@@ -1450,6 +1450,10 @@ empty history rules out prior programs. Missing pages and hidden prefixes
 do not prove that a program is absent. With a resolved history the readers
 reject unmatched or repeated client results, premature completion and
 children of unknown or ended programs, including in interrupted turns.
+The call selectors exclude children whose program has already ended.
+Keep the full diagnostic record. A local shell child needs its client
+result before the program can report completion. A patch cannot change
+its program owner or operation between events or on recovery.
 See the [two-turn checks](../../docs/evidence/serve-parent-history-20261222/README.md).
 
 Keep the original dispatch and tool ledger. A matching program ID cannot
