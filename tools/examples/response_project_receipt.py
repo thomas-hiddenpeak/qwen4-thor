@@ -1479,16 +1479,16 @@ class ChatReleaseLookup:
         _save(self.root / "intent", intent)
         return self._run(capabilities, start=True)
 
-    def resume(self, *, capabilities):
-        """Reconcile existing turns. Never recreate an unconfirmed request."""
+    def resume(self, *, capabilities=None):
+        """Check a local proof only, or pass capabilities to resume the turns."""
         return self._run(capabilities, start=False)
 
     async def start_async(self, *, capabilities):
         """Use an AsyncOpenAI client to start a new Chat operation once."""
         return await self._drive_async(capabilities, start=True)
 
-    async def resume_async(self, *, capabilities):
-        """Recover a synchronous, asynchronous or Node operation in place."""
+    async def resume_async(self, *, capabilities=None):
+        """Check a local proof only, or pass capabilities to recover in place."""
         return await self._drive_async(capabilities, start=False)
 
     async def _drive_async(self, capabilities, *, start):
@@ -1536,12 +1536,16 @@ class ChatReleaseLookup:
                             or store.digest(proof) != store.digest(expected)):
                         raise _invalid("unrelated Chat answer")
                     if version in _CHAT_HISTORY or "history" in receipt or history.exists():
-                        history.restore()
+                        history.restore(repair=capabilities is not None)
                         if (not history.accepted or history.rid != rid
                                 or history.digest.hex() != receipt.get("history")):
                             raise UnresolvedRead("unrelated final Chat answer history")
                     self._check_identity(intent)
                     return expected
+                # Even preparing an answer lookup can publish a reserved tip
+                # or initialize the journal of a legacy operation.
+                if capabilities is None:
+                    raise ReleaseLookupError("lookup_no_proof")
                 if version not in _CHAT_HISTORY and not history.exists():
                     # No complete answer was recorded by the legacy reader.
                     history.create()
@@ -1550,6 +1554,8 @@ class ChatReleaseLookup:
                 if any(os.path.lexists(p) for p in (result, final, root / "answer-history",
                                                    root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Chat receipt missing its claim")
+                if capabilities is None:
+                    raise ReleaseLookupError("lookup_no_proof")
                 # A fresh answer may still need to be created. Existing
                 # results and local proofs require no new generation.
                 self._check_format(capabilities)

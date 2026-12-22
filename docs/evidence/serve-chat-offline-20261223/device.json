@@ -1,0 +1,27 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "runs": {
+    "before-000311": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "finished": "2026-12-22T16:04:01.963676+00:00"
+    },
+    "after-000416": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "finished": "2026-12-22T16:05:23.213026+00:00"
+    },
+    "node-000529": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "finished": "2026-12-22T16:05:35.883269+00:00"
+    }
+  }
+}

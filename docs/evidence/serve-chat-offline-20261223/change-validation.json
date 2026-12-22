@@ -1,0 +1,46 @@
+{
+  "level": 2,
+  "scope": "Keep offline Chat project proof checks read-only, including unpublished history and legacy tasks. Preserve explicit recovery across Python and Node.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "4b97fedb4a2376f4886e053a13bf198cde268a0fb8f51093e469b1e845064d7f",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "66ae38b5d4306187c938718b9e2bd474e4ac82f4828eaac99061947aef17fe48",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "9cd08479ed9a3213c263f1faa456252e2da82dc37c03a953b6f4a5cff9bf186a",
+    "docs/STATUS.md": "e169d9ef956637833cfbd1616f16a3e65327d24ba47ceae9a71f117e9eb91a93",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-project-offline-20261222/matrix.py": "866d9396a62b2ff7f455128e1b837d381c01d7b713c25bd7cb6209094837ba3a",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-project-scope-20261222/matrix.py": "68a5c32f7b499a49b1e8836b72411f3a6429ff840d2aa9adccc360e076a8d51d",
+    "docs/evidence/serve-project-terminal-loss-20261221/matrix.py": "7b7e99cc800b934a77e6d8b7d4caa32e5d35897d7e7577c09246ef0c18110b6c",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/log/2026-12-23.md": "7e768477afcd104df2faf2a32c0f51afae2e147853df0a0eaff0fd2a75fa8bed",
+    "docs/log/README.md": "baa091c8f466b08c53af6999b4bb8218d60d78e81e1610d58bbce5b527464f09",
+    "docs/serve-master-goals-v2.json": "9ced3ff40b1d9e2a41f1cba5c8249cd368ab1b81cbea40b9fe3c709d76f060b0",
+    "tools/examples/chat_client.py": "4f6d7dd06d074a93d1f67150a62f0923fa8f2be3ac5f13fa823bb8f929581080",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/response_project_receipt.mjs": "737327869fced1ca31cb9ca1dcfc550f09f18fed1e474036e26a2a263d6a5d39",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "afdfe1ee0b60ca31d35302cfaa7f797e3da89b9de639c61fb606c0c69711013b",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "4a0b1569792a03d745f5e78fded99964fc42efca1e055e90eacc842c52266c4c",
+    "tools/examples/test_response_project_receipt.py": "3c22d1bda3d4ee7b717d04c0d6208f5f47dbfd9dbdb288208049c6363ab5d3cf",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "e4260081de72244ce7a7ba09538a109b4fe616c8ae2ac206098716561e35d2d7",
+    "tools/serve_responses/stream_client.py": "6f901f34d14150fdc5b3ad35cc29b47fe28a0d5574f78e192dee6da1441be2cf"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-offline-20261223/README.md": "69a4e6b4577057f37e8a52f4fdfea190fabc6a79e8d7cccc542478b8659add31",
+    "docs/evidence/serve-chat-offline-20261223/after.json.gz": "4f9ad3ec8a8fbff9519a67f11be8050f495b10370287cf0bfae82e3b1fa44daa",
+    "docs/evidence/serve-chat-offline-20261223/before.json.gz": "1cda30fe2255f75d2f5aba5832830e2c8ae895ab9595f814843bbdac6cfcb819",
+    "docs/evidence/serve-chat-offline-20261223/device.json": "feb1cfc5904d9014f3b3fd66b02f3731f5d6e14a641588fc4c251db5709553d5",
+    "docs/evidence/serve-chat-offline-20261223/matrix.py": "d71dbe2a9862fa86c60510395f38b9b7b75d32ff8e309a18dbe848ab474ae248",
+    "docs/evidence/serve-chat-offline-20261223/peer.mjs": "6952c747266fe2649dd9991a6e6cee65089e35e011bd220f83d96df32274da76",
+    "docs/evidence/serve-chat-offline-20261223/verify.py": "62e61effb88dda8869c789ce66544cc63c8569475f859d2652a26cba8023909e"
+  },
+  "verify": "docs/evidence/serve-chat-offline-20261223/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-chat-offline-20261223/device.json"
+  }
+}
