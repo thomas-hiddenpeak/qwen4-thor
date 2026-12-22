@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readToolFollowup} from './tool_input_recovery.mjs';
+import {ResponseStreamProtocolError} from './stream_client.mjs';
+
+function setup() {
+  const user = {id:'user',type:'message',role:'user',status:'completed',content:[{type:'input_text',text:'go'}]};
+  const call = {id:'f',type:'function_call',call_id:'one',name:'lookup',arguments:'{}',status:'completed'};
+  const parent = {id:'resp_a',object:'response',status:'completed',output:[call],conversation:{id:'c'}};
+  const request = {input:'go',conversation:'c',tools:[{type:'function',name:'lookup'}]};
+  const body = {conversation:'c',input:[{type:'function_call_output',output:'794'}]};
+  const options = {request,responseId:'resp_a',followupId:'resp_b',limit:2,maxPages:2,beta:true,
+    toolHistory:{inherited:{conversation:'c',items:[]}},
+    before:{conversation:'c',items:[user,{...call}]},submissionTargets:{call_ids:['one']}};
+  const client = {apiKey:'fixture',withOptions() { throw Error('Unexpected read'); }};
+  return {client,body,options,run:(extra={}) => readToolFollowup(client,parent,new Map([['one','794']]),
+    body,{...options,...extra})};
+}
+
+test('require an adequate page budget, the same conversation and the original call', async () => {
+  const {options,run} = setup(), {before} = options;
+  for (const extra of [{limit:0},{maxPages:1},{limit:true},{followupId:'resp_'},{followupId:'resp_a'},
+    {followupId:'resp_b?beta=true'},{before:{...before,conversation:'other'}},
+    {before:{...before,items:before.items.slice(1)}},{toolHistory:null},
+    {submissionTargets:{call_ids:['one'],resolved_items:[]}}]) {
+    await assert.rejects(run(extra),ResponseStreamProtocolError);
+  }
+  for (const edit of [{id:'user'},{name:'other'},{call_id:'other'},{arguments:'{"x":0}'}]) {
+    const items = [before.items[0],{...before.items[1],...edit}];
+    await assert.rejects(run({before:{...before,items}}),ResponseStreamProtocolError);
+  }
+});
+
+test('reject a conflicting text or role before starting an SDK read', async () => {
+  const {options,run} = setup();
+  const [user] = options.before.items;
+  user.content[0].text = 'stop';
+  await assert.rejects(run(),ResponseStreamProtocolError);
+  user.content[0].text = 'go';
+  user.role = 'developer';
+  await assert.rejects(run(),ResponseStreamProtocolError);
+});
+
+test('refuse a copied SDK that changes the operation owner', async () => {
+  const {client,run} = setup();
+  client.withOptions = () => ({apiKey:'changed'});
+  await assert.rejects(run(),/private SDK copy/);
+});
+
+test('no retry or page read if the response GET disconnects', async () => {
+  const {client,body,options,run} = setup();
+  const calls = [];
+  client.withOptions = config => {
+    assert.deepEqual(config,{apiKey:'fixture',maxRetries:0});
+    return {apiKey:'fixture',responses:{retrieve(id,query) {
+      calls.push([id,query]);
+      throw Error('lost response');
+    }}};
+  };
+  await assert.rejects(run(),/lost response/);
+  assert.deepEqual(calls,[['resp_b',{beta:'true'}]]);
+  assert.equal(Object.hasOwn(body.input[0],'call_id'),false);
+  assert.equal(Object.hasOwn(options.submissionTargets,'resolved_items'),false);
+});

@@ -1,0 +1,173 @@
+/** Reconcile a known conversation follow-up without writing or publishing partial progress. */
+import {isDeepStrictEqual} from 'node:util';
+import {ResponseStreamProtocolError, responseToolOutputs, retrieveStoredResponse,
+  verifiedResponseToolSubmission} from './stream_client.mjs';
+import {readResponseInputPage} from './write_client.mjs';
+
+const itemId = id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[^\w-]/.test(id);
+const owner = item => typeof item?.conversation === 'string' ? item.conversation : item?.conversation?.id;
+const reference = row => row?.type === 'item_reference' || (row?.type == null && !row?.role);
+
+function publicTools(tools, top = true) {
+  // Project declarations only. Property names inside schemas are public.
+  for (const tool of tools) {
+    if (top && tool.type === 'function') {
+      tool.parameters ??= null;
+      tool.strict ??= null;
+    } else if (tool.type === 'namespace' && Array.isArray(tool.tools)) {
+      publicTools(tool.tools, false);
+    } else if (tool.type === 'mcp') {
+      delete tool.authorization;
+      delete tool.headers;
+    } else if (tool.type === 'shell' || tool.type === 'code_interpreter') {
+      const box = tool.type === 'shell' ? tool.environment : tool.container;
+      const policy = box?.network_policy, secrets = policy?.domain_secrets;
+      if (secrets != null && !(Array.isArray(secrets) && !secrets.length)) delete policy.domain_secrets;
+    }
+  }
+}
+
+function inputRow(source, saved) {
+  // CanonicalItem followed by ProjectStoredItem(kInputList), including
+  // custom status fields which a conversation item page can omit.
+  const row = structuredClone(source);
+  const kind = row.type ??= 'message';
+  row.id = saved.id;
+  if (['message','function_call','function_call_output','custom_tool_call','custom_tool_call_output',
+    'computer_call_output','tool_search_call','tool_search_output','shell_call','shell_call_output'].includes(kind)) {
+    row.status ??= 'completed';
+  }
+  if (kind === 'function_call_output') {
+    for (const k of ['name','namespace']) if (row[k] == null) delete row[k];
+  } else if (kind === 'message') {
+    if (typeof row.content === 'string') row.content = [{type:'input_text',text:row.content}];
+    for (const part of row.content) {
+      if (part.type === 'input_image' && Object.hasOwn(part,'image_url')) part.image_url = null;
+      if (part.type === 'output_text') part.logprobs = [];
+    }
+  } else if (kind === 'tool_search_call' || kind === 'tool_search_output') {
+    row.execution ??= 'client';
+    row.call_id ??= null;
+  } else if (kind === 'shell_call') {
+    row.environment ??= null;
+    row.action.max_output_length ??= null;
+    row.action.timeout_ms ??= null;
+  } else if (kind === 'shell_call_output') {
+    row.max_output_length ??= null;
+  } else if (kind === 'computer_call_output') {
+    if (row.acknowledged_safety_checks == null) delete row.acknowledged_safety_checks;
+    delete row.output.image_url;
+  } else if (kind === 'mcp_approval_response' && !Object.hasOwn(row,'request_id')) {
+    row.request_id = row.approval_request_id;
+  } else if (kind === 'local_shell_call_output' && !Object.hasOwn(row,'call_id')) {
+    row.call_id = row.id;
+  }
+  if (['additional_tools','tool_search_output'].includes(kind) && Array.isArray(row.tools)) publicTools(row.tools);
+  const mask = {file_search_call:'results', web_search_call:'results',
+    code_interpreter_call:'outputs', reasoning:'encrypted_content'};
+  if (Object.hasOwn(mask,kind) && Object.hasOwn(row,mask[kind])) row[mask[kind]] = null;
+  if (kind === 'web_search_call' && row.action) delete row.action.sources;
+  return row;
+}
+
+function reader(client) {
+  // Pin the current static key explicitly. SDK copies can otherwise restore
+  // an earlier setting when the application has rotated its credentials.
+  if (typeof client.apiKey !== 'string' || !client.apiKey || typeof client._options?.apiKey === 'function' ||
+      client._workloadIdentityAuth != null || client._provider != null) {
+    throw new TypeError('Expected a static SDK client for this operation');
+  }
+  const scoped = client.withOptions({maxRetries:0,apiKey:client.apiKey});
+  if (scoped === client || ['apiKey','baseURL','project','organization'].some(k => scoped[k] !== client[k])) {
+    throw new TypeError('Expected a private SDK copy for the same operation');
+  }
+  return scoped;
+}
+
+/** Read the response and its complete stored history in ascending order.
+ * before is an independently saved pre-write input projection, in the same tenant.
+ */
+export async function readToolFollowup(client, parent, results, submitted, options) {
+  const {request,responseId,followupId,before,submissionTargets:proof,toolHistory,
+    beta=false,limit=100,maxPages=41,...extra} = structuredClone(options);
+  const invalid = () => { throw new ResponseStreamProtocolError('Unverified conversation tool input',followupId); };
+  if (Object.keys(extra).length || !before || Object.keys(before).length !== 2 ||
+      !Array.isArray(before.items) || !before.items.length || !itemId(before.conversation) ||
+      !proof || Object.hasOwn(proof,'resolved_items') || !Array.isArray(submitted?.input) ||
+      !submitted.input.length || !itemId(followupId) || !followupId.startsWith('resp_') || followupId.length <= 5 ||
+      responseId === followupId || parent?.id !== responseId || typeof beta !== 'boolean' ||
+      !Number.isInteger(limit) || limit < 1 || limit > 100 ||
+      !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 4096 ||
+      submitted.previous_response_id != null || !request || Object.hasOwn(request,'extra_body') ||
+      [parent,request,submitted].some(source => owner(source) !== before.conversation)) invalid();
+  const count = before.items.length + submitted.input.length;
+  if (count > Math.min(4096,limit*maxPages)) invalid();
+  const body = structuredClone(submitted);
+  parent = structuredClone(parent);
+  results = structuredClone(results);
+  const original = {request,responseId,toolHistory};
+  const rows = responseToolOutputs(parent,results,original);
+  if (!Array.isArray(proof.call_ids) || Object.keys(proof).some(k => !['call_ids','stored_items'].includes(k))) invalid();
+  const targets = new Set(proof.call_ids);
+  if (proof.call_ids.length !== rows.length ||
+      rows.length !== body.input.length || rows.some(row => !targets.has(row.call_id))) invalid();
+  const known = new Set();
+  for (const row of before.items) {
+    if (!itemId(row?.id) || known.has(row.id)) invalid();
+    known.add(row.id);
+  }
+  // Bind the entire turn. A concurrent append cannot silently become part of the prefix.
+  const inherited = toolHistory?.inherited;
+  if (!Array.isArray(inherited?.items) || inherited.conversation !== before.conversation ||
+      (typeof body.conversation === 'object' && Object.keys(body.conversation).length !== 1)) invalid();
+  const references = new Map((toolHistory.referenced_items ?? []).map(r => [r.id,r]));
+  const inputs = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
+  const current = inputs.map(row => reference(row) ? references.get(row?.id) : row);
+  const parentRows = [...inherited.items,...(toolHistory.sealed_prefix?.items ?? []),...current,...parent.output];
+  if (parentRows.length !== before.items.length) invalid();
+  for (const [i,row] of parentRows.entries()) {
+    const saved = before.items[i];
+    if (!row || (row.id != null && row.id !== saved.id)) invalid();
+    if (!isDeepStrictEqual(saved,i < inherited.items.length ? row : inputRow(row,saved))) invalid();
+  }
+
+  // Resolve program children only on a GET comparison copy. Keep the
+  // original operation and all saved IDs for the final page verification.
+  const lookup = structuredClone(body), idsNeeded = new Set();
+  for (const [i,item] of lookup.input.entries()) {
+    if (reference(item)) {
+      if (!itemId(item?.id)) invalid();
+      idsNeeded.add(item.id);
+    } else if (item.type === 'function_call_output') {
+      item.call_id ??= proof.call_ids[i];
+    }
+  }
+  const stored = Object.hasOwn(proof,'stored_items') ? proof.stored_items : [];
+  if (!Array.isArray(stored) || stored.length > rows.length || stored.some(row => !itemId(row?.id))) invalid();
+  const history = {inherited:before,referenced_items:stored.filter(row => idsNeeded.has(row.id))};
+  const scoped = reader(client);
+  const reply = await retrieveStoredResponse(scoped,lookup,{
+    responseId:followupId,beta,toolHistory:structuredClone(history)
+  });
+  if (reply.id !== followupId || owner(reply) !== before.conversation || reply.status !== 'completed') invalid();
+  const ids=[], resolved=[];
+  // Page through the entire immutable input. A latest conversation page
+  // cannot identify the turn, even when its last result happens to match.
+  while (ids.length < count) {
+    const page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta});
+    if (page.data.length !== Math.min(limit,count-ids.length)) invalid();
+    for (const row of page.data) {
+      if (ids.length < before.items.length) {
+        if (!isDeepStrictEqual(row,before.items[ids.length])) invalid();
+      } else {
+        resolved.push(row);
+      }
+      ids.push(row.id);
+    }
+    if (page.has_more !== (ids.length < count)) invalid();
+  }
+  verifiedResponseToolSubmission(parent,results,body,{
+    ...original,submissionTargets:{...proof,resolved_items:resolved}
+  });
+  return reply;
+}

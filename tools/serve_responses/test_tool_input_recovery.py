@@ -1,0 +1,75 @@
+"""Read-only composition tests. No SDK imports or network needed."""
+from types import SimpleNamespace
+from decimal import Decimal
+import unittest
+from unittest.mock import patch
+
+from tools.serve_responses import tool_input_recovery as helper
+from tools.serve_responses.stream_client import ResponseStreamProtocolError
+
+
+class FollowupTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        first = dict(id='user', type='message', role='user', status='completed', content=[dict(type='input_text', text='go')])
+        call = dict(type='function_call', id='f', call_id='one', name='lookup', arguments='{}', status='completed')
+        self.parent = dict(id='resp_a', object='response', status='completed', output=[call], conversation=dict(id='c'))
+        self.out = dict(type='function_call_output', output='794')
+        self.body = dict(conversation='c', input=[self.out])
+        self.before = [first, call.copy()]
+        self.opts = dict(request=dict(input='go', conversation='c', tools=[dict(type='function', name='lookup')]),
+                         response_id='resp_a', followup_id='resp_b', beta=True, limit=2, max_pages=2,
+                         tool_history=dict(inherited=dict(conversation='c', items=[])),
+                         before=dict(conversation='c', items=self.before),
+                         submission_targets=dict(call_ids=['one']))
+        self.reply = dict(id='resp_b', conversation=dict(id='c'), status='completed')
+        self.result = dict(self.out, id='out', call_id='one', status='completed')
+        self.client = SimpleNamespace(api_key='fixture', with_options=lambda **_: SimpleNamespace(api_key='fixture'))
+        self.args = self.client, self.parent, dict(one='794'), self.body
+
+    def test_preflight_requires_budget_owner_parent_and_trusted_snapshot(self):
+        for extra in (dict(limit=0), dict(max_pages=1), dict(limit=True), dict(followup_id='resp_'),
+                      dict(followup_id='resp_a'), dict(followup_id='resp_b?beta=true'),
+                      dict(before=dict(conversation='other', items=self.before)),
+                      dict(before=dict(conversation='c', items=self.before[1:])), dict(tool_history=None),
+                      dict(submission_targets=dict(call_ids=['one'], resolved_items=[self.result]))):
+            with self.subTest(extra=extra), self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **{**self.opts, **extra})
+        for change in (dict(id='user'), dict(name='other'), dict(call_id='other'), dict(arguments='{"x":0}')):
+            items = [self.before[0], dict(self.before[1], **change)]
+            opts = dict(self.opts, before=dict(conversation='c', items=items))
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **opts)
+
+    def test_public_history_preserves_text_and_exact_schema_numbers(self):
+        with patch.object(helper.responses, 'retrieve_stored_response') as read:
+            self.before[0]['content'][0]['text'] = 'stop'
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            read.assert_not_called()
+        self.assertTrue(helper._same([Decimal('0.50'), 1], [0.5, 1.0]))
+        self.assertFalse(helper._same([Decimal('0.50000000000000001')], [0.5]))
+        self.assertFalse(helper._same([True], [1]))
+
+    def test_stops_after_one_incomplete_page(self):
+        with patch.object(helper.responses, 'retrieve_stored_response', return_value=self.reply), \
+                patch.object(helper.pages, 'read_response_input_page',
+                             return_value=dict(data=self.before, has_more=False)) as page:
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            page.assert_called_once()
+
+    def test_never_switch_to_a_different_sdk_owner(self):
+        self.client.with_options = lambda **_: SimpleNamespace(api_key='other')
+        with self.assertRaises(ValueError):
+            helper.read_tool_followup(*self.args, **self.opts)
+
+    async def test_async_commit_only_after_the_whole_page_sequence(self):
+        pages = [dict(data=self.before, has_more=True), dict(data=[self.result], has_more=False)]
+        with patch.object(helper.responses, 'retrieve_stored_response_async', return_value=self.reply), \
+                patch.object(helper.pages, 'read_response_input_page_async', side_effect=pages) as page:
+            result = await helper.read_tool_followup_async(*self.args, **self.opts)
+            self.assertIs(result, self.reply)
+            self.assertEqual([c.kwargs for c in page.await_args_list], [
+                dict(processed_ids=ids, limit=2, order='asc', beta=True) for ids in ([], ['user', 'f'])])
+            self.assertNotIn('call_id', self.out)
+            self.assertNotIn('resolved_items', self.opts['submission_targets'])
