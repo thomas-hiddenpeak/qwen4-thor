@@ -1392,6 +1392,17 @@ Keep the operation pending if the original history is incomplete, a match
 is ambiguous or the actual target differs. See the
 [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#省略调用-id-时如何查回).
 
+### Read a conversation follow-up with its input pages
+
+Use `tool_input_recovery.py` or `tool_input_recovery.mjs` from the same source
+commit as both readers. For a direct follow-up with a known ID, pass the
+trusted complete pre-write snapshot and original call targets. Keep the
+same authenticated endpoint and static SDK identity. The helper reads the
+response and its stored input pages in ascending order and only returns
+after checking all items. Keep progress unchanged on any error. Restart
+the read explicitly when appropriate. See the
+[Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填).
+
 ### Check a follow-up containing MCP decisions
 
 Use the same verifier for a stored Responses create containing explicit MCP

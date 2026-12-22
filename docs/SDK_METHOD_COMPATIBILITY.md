@@ -507,6 +507,47 @@ const checked = verifiedResponseToolSubmission(reply, results, submitted, {
 结果条目 ID 不能与前序或父输出重复。调用 ID 与条目 ID 分开核对。遇到未解析的历史、密封内容或缺少可核对的目标时保留原件。
 助手不验证历史来源、执行权限或业务成功，不重写正文或重新派发。
 
+### 从续答输入页确认实际回填
+
+适用于已知续答 ID、可变会话、紧接父响应的一批函数或自定义结果。
+从[同版源码](evidence/serve-confirmed-tool-inputs-20261222/README.md)取得
+`tools/serve_responses` 下的 `tool_input_recovery`、`stream_client` 和 `write_client`。
+使用固定账号、原地址和可信传输。若只保存了原键，先按[原操作查回](#工具回填丢失回执)获取可信 ID。
+
+* `before` 为第二次写入前独立保存的完整快照，含 `conversation` 字符串 ID 和 `items` 数组。
+  条目按从旧到新的顺序，含第一轮输入与工具调用，采用 Responses 输入列表默认公开视图。
+  会话页可能少了自定义结果的状态。不得补猜，缺少原件时暂停。
+* `tool_history` 或 `toolHistory` 属于第一轮调用前的历史。两次快照指向同一会话。
+  传入普通 JSON 对象，保留工具参数与结果原文。按实际提交顺序保存 `call_ids`。
+  引用已有结果时另传 `stored_items`。不要传 `resolved_items`，助手会从该响应的实际输入中读取。
+* Python 的 `results` 是字典，Node 用 `Map`。传入第二次已提交的完整正文、原 beta 选择与原响应 ID。
+
+```python
+from tools.serve_responses.tool_input_recovery import read_tool_followup
+
+answer = read_tool_followup(
+    client, parent, results, submitted, request=original_request,
+    response_id=parent_id, followup_id=followup_id, before=before,
+    tool_history=history, submission_targets={"call_ids": ordered_ids},
+    beta=was_beta,
+)
+```
+
+```js
+import {readToolFollowup} from './tools/serve_responses/tool_input_recovery.mjs';
+
+const answer = await readToolFollowup(client, parent, results, submitted, {
+  request: originalRequest, responseId: parentId, followupId, before,
+  toolHistory: history, submissionTargets: {call_ids: orderedIds}, beta: wasBeta,
+});
+```
+
+Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完成后按升序读输入页。
+默认 `limit=100`，`max_pages` 或 `maxPages` 默认 41，总计最多 4,096 条。
+页数预算不足时不会发送。遗漏、重复、换绑、并发写入改变快照或第二页断线时均不交出回答。
+保留原始操作和上次确认的位置。显式重读会重新核对响应和全部输入页，不会续写或重新派发。
+应用确认业务值后再提交进度。混合 MCP 审批或异步补交等非直接续答仍按上节逐项核对。
+
 ### 核对附加的审批决定
 
 [独立包 `09f0272acc19`](evidence/serve-interrupted-receipts-20261222/README.md)和同版源码在失败、未完成和取消时也核对附加决定。

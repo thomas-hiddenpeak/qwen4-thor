@@ -38877,6 +38877,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "confirmed_tool_inputs": {
+          "level": 1,
+          "issue": 1326,
+          "source_base": "68c726b331cd040cff312f8056118fb84b53e708",
+          "evidence": "evidence/serve-confirmed-tool-inputs-20261222/README.md",
+          "receipt": "evidence/serve-confirmed-tool-inputs-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "reader_modes": 10,
+          "sdk_cases": 540,
+          "verified_answers": 140,
+          "rejected": 380,
+          "disconnects": 20,
+          "gets": 1440,
+          "writes": 0,
+          "source_only": true,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "implicit_tool_targets": {
           "level": 1,
           "issue": 1322,
