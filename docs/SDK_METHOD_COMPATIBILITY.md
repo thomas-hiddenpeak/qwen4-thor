@@ -953,6 +953,18 @@ if (current.status !== "cancelled") throw new Error("Upload cancellation unconfi
 遇到 `pending`、`expired`、错误或与预期不符的终态，保留原记录，避免重发。没有为 `complete` 或 `cancel` 增加回执。
 源码助手和离线查询均不在独立 Chat 与 Responses 包内。可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。回退至 `e7c30c481` 后手工核对原始状态和文件。
 
+### 多步核对文件时固定客户端配置
+
+用同版源码的上传核验或 [Batch 结果读取](SERVE_ACCESS.md#一次取回-batch-文件和行索引)。
+一次调用沿用开始时的服务地址与前缀、项目、组织、静态密钥和 SDK 默认请求头。
+复制客户端时保留原先未设置的项目、组织和请求头，防止环境变化影响下载。
+操作期间更换应用客户端的这些配置只影响新调用。使用动态凭据时仍逐请求调用原提供方，
+调用方须保证身份属于同一租户。请使用专用连接，保持底层传输、代理、凭据来源和事件钩子稳定。
+Python 检出共享 HTTP 客户端的默认头发生变化时会中止。不要将已收到的前半段交付给业务。
+
+恢复时先核对原入口、原租户和原件，从头执行同一只读核对。
+回退到旧客户端时，在核对结束之前隔离客户端及其默认配置，不要与轮换配置的任务共用。
+
 ### 核验丢失完成响应的上传文件
 
 要交给后续业务的是已确认的文件身份时，使用[完整源码助手](evidence/serve-upload-completion-20261221/README.md)。
@@ -2261,7 +2273,9 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[首版清单](evidence/serve-followup-client-20261222/README.md)共 10 个文件。
+[当前清单与回退](evidence/serve-upload-client-snapshot-20261222/README.md)共 10 个文件。
+其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
+要合并 Batch 结果，仍须取完整源码。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。
 Python 在解包根目录导入 `tools.serve_responses.tool_input_recovery`，
 Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript 入口包含同名声明。

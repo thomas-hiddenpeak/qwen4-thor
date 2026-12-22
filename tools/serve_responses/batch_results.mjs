@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { parseCompletion, parseJson, validateOutputReceipts, validateToolSelection } from '../examples/js/chat_client.mjs';
 import { readResponseResource } from './stream_client.mjs';
 import {
-  batchFileBytes, parseResponseObject, readBatchSnapshot,
+  batchFileBytes, fileOperationClient, parseResponseObject, readBatchSnapshot,
   readVerifiedFile, receiveBatchOutput, validateBatchReceipt,
 } from './write_client.mjs';
 
@@ -241,6 +241,7 @@ export async function readBatchResults(client, request, {
   }
   // Both the request and digest table must be independent of caller mutations during the GETs.
   const body = structuredClone(request);
+  client = fileOperationClient(client);
   const {batch, files:metadata} = await readBatchSnapshot(client, body, {batchId, signal});
   const {endpoint, status, model, request_counts:counts} = batch;
   check(metadata.length && counts.total > 0, 'expected a finalized batch with rows and files');

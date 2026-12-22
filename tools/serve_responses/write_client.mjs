@@ -76,18 +76,25 @@ function checkResponseHeaders(client) {
   if (!explicitHeaders(client, ['openai-beta'])) {
     throw new TypeError('Remove the default OpenAI-Beta header before using Responses');
   }
+  copyDefaultHeaders(client);
+}
+
+function copyDefaultHeaders(client) {
   // Only touch the disposable client. The caller can update shared defaults
   // while the SDK awaits credentials. Keep SDK-specific header representations.
   const defaults = client._options?.defaultHeaders;
   if (!defaults) return;
+  // HeadersLike also permits an array of values for one field.
+  const value = v => Array.isArray(v) ? [...v] : v;
   let copy;
   if (defaults instanceof Headers) copy = new Headers(defaults);
-  else if (defaults instanceof Map) copy = Object.assign(new Map(defaults), defaults);
-  else if (Array.isArray(defaults)) copy = defaults.map(([k,v]) => [k,v]);
+  else if (defaults instanceof Map) copy = Object.assign(new Map([...defaults].map(([k,v]) => [k,value(v)])), defaults);
+  else if (Array.isArray(defaults)) copy = defaults.map(([k,v]) => [k,value(v)]);
   else {
     copy = {...defaults};
-    if (defaults.values instanceof Headers) copy.values = new Headers(defaults.values);
-    if (defaults.nulls instanceof Set) copy.nulls = new Set(defaults.nulls);
+    for (const k of Object.keys(copy)) copy[k] = value(copy[k]);
+    if (copy.values instanceof Headers) copy.values = new Headers(copy.values);
+    if (copy.nulls instanceof Set) copy.nulls = new Set(copy.nulls);
   }
   client._options = {...client._options, defaultHeaders:copy};
 }
@@ -106,12 +113,29 @@ function requestCopyOptions(client) {
   return options;
 }
 
-function singleRequestClient(client) {
+const pinnedDefaults = Symbol('pinned operation defaults');
+
+function pinOperationDefaults(client, scoped) {
+  // withOptions may merge fresh environment headers into each SDK copy.
+  // Even an absent header or project is part of the operation's settings.
+  if (client._options) {
+    scoped._options = {...scoped._options, defaultHeaders:client._options.defaultHeaders};
+  }
+  for (const name of ['project','organization']) {
+    if (name in client) scoped[name] = client[name];
+  }
+  if (!explicitHeaders(scoped, [])) throw new TypeError('Expected reusable SDK headers');
+  copyDefaultHeaders(scoped);
+  scoped[pinnedDefaults] = true;
+}
+
+function singleRequestClient(client, pin = false) {
   const scoped = client.withOptions(requestCopyOptions(client));
   if (scoped === client || typeof scoped.request !== 'function' ||
       typeof scoped.buildURL !== 'function') {
     throw new TypeError('Expected a private SDK request client');
   }
+  if (pin || client[pinnedDefaults]) pinOperationDefaults(client, scoped);
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
     throw new TypeError('Unexpected SDK query');
   }
@@ -129,6 +153,12 @@ function singleRequestClient(client) {
     scoped.request = input => request(Promise.resolve(input).then(opts => noAuthReplay(scoped, opts)), 0);
   }
   return scoped;
+}
+
+// Hold the SDK settings used for the first request across every metadata and
+// content read. Keep the original provider for per-request authentication.
+export function fileOperationClient(client) {
+  return singleRequestClient(client, true);
 }
 
 /** Use one generated SDK write with retries and redirect following disabled.
@@ -355,7 +385,7 @@ export async function readBatchSnapshot(client, request, {batchId, signal}) {
   }
   const body = batchRequest(request);
   const ttl = body.output_expires_after?.seconds ?? 2592000;
-  const scoped = singleRequestClient(client);
+  const scoped = fileOperationClient(client);
   const raw = await getObject(scoped, '/batches/' + batchId, {}, signal);
   const batch = batchReceipt(raw, body);
   if (batch.id !== batchId) throw new TypeError('Unexpected Batch ID');
@@ -698,6 +728,10 @@ export async function cancelUploadOnce(client, request, {uploadId, signal} = {})
 /** Pass null only when the original create reply and upload ID were lost. */
 export async function recoverUploadWrite(client, request, {key, uploadId, capabilities, signal} = {}) {
   const body = uploadLookup(request, key, uploadId, capabilities);
+  return lookupUpload(client, body, key, uploadId, signal);
+}
+
+async function lookupUpload(client, body, key, uploadId, signal) {
   const wire = await singleWriteClient(client).post('/uploads', {
     headers: {'Idempotency-Key': key}, body, signal,
   }).asResponse();
@@ -713,7 +747,9 @@ export async function verifyCompletedUpload(client, request, {
     throw new TypeError('Expected Upload ID, known File ID or null, and original SHA-256');
   }
   signal?.throwIfAborted();
-  const upload = await recoverUploadWrite(client, request, {key, uploadId, capabilities, signal});
+  const body = uploadLookup(request, key, uploadId, capabilities);
+  client = fileOperationClient(client);
+  const upload = await lookupUpload(client, body, key, uploadId, signal);
   if (upload.status !== 'completed' || (fileId !== null && fileId !== upload.file.id)) {
     throw new TypeError('Upload completion or File identity unconfirmed');
   }

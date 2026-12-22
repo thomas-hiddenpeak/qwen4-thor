@@ -11,6 +11,11 @@
 
 [会话删除重试保护](evidence/serve-conversation-delete-retry-20261218/README.md)通过源码 L2。两次迟到的 DELETE 均收到 409，重新加入的工具结果和更新后的会话仍可读取。模型据此回答了实际发行号 794。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。启用前检查 `conversations.delete_retry`。外部入口应透传请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。缺失或零计数视为新的删除请求。
 
+### 核对上传和批次文件
+
+Python 和 Node 可以[在一次操作中固定 SDK 配置](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)。
+请给动态凭据提供方绑定原租户。核对失败时保留原记录，恢复同一入口后重新读取。
+
 ### 上传完成响应丢失
 
 rev794 使用原操作记录对账，保留未决状态。支持创建回执的新版入口可用[上传文件核验](SDK_METHOD_COMPATIBILITY.md#核验丢失完成响应的上传文件)确认原会话、已知文件身份及实际内容。仅凭已完成状态不能证明文件仍可读。不要据此重交分片或执行下游操作。

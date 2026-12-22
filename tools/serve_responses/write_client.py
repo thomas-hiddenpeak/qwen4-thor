@@ -85,19 +85,45 @@ def _operation_query(client, options):
     return expected
 
 
-def _single_request_client(client):
+def _transport_headers(client):
+    headers = getattr(getattr(client, '_client', None), 'headers', None)
+    return tuple(headers.raw) if headers is not None and hasattr(headers, 'raw') else None
+
+
+def _pin_operation_defaults(client, scoped):
+    # Constructors may consult the environment again, even when copying
+    # a client with no explicit project or default headers. Preserve absence.
+    for name in ('project', 'organization'):
+        if hasattr(client, name):
+            setattr(scoped, name, getattr(client, name))
+    headers = getattr(client, '_custom_headers', getattr(scoped, '_custom_headers', None))
+    if headers is not None:
+        scoped._custom_headers = dict(headers)
+    scoped._q4t_operation_headers = getattr(client, '_q4t_operation_headers', _transport_headers(scoped))
+
+
+def _single_request_client(client, *, file_operation=False):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
     request = getattr(scoped, 'request', None)
     if scoped is client or not callable(request):
         raise ValueError('Expected a private SDK request client')
-    def check_query():
+    # with_options may share header mappings and always shares the HTTP
+    # transport. Detach SDK defaults, and stop on changed transport defaults
+    # before any later request, including after async key resolution.
+    if file_operation or hasattr(client, '_q4t_operation_headers'):
+        _pin_operation_defaults(client, scoped)
+    original_headers = getattr(scoped, '_q4t_operation_headers', None)
+
+    def check_defaults():
+        if original_headers is not None and _transport_headers(scoped) != original_headers:
+            raise ValueError('Shared HTTP headers changed during file verification')
         base = str(getattr(scoped, 'base_url', ''))
         if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
                 or getattr(getattr(scoped, '_client', None), 'params', None)):
             raise ValueError('Unexpected SDK query')
 
-    check_query()
+    check_defaults()
     # The supported SDKs budget a workload-identity 401 replay separately
     # from max_retries. Exhaust only that replay on this disposable copy.
     if getattr(scoped, '_workload_identity_auth', None) is not None:
@@ -110,10 +136,10 @@ def _single_request_client(client):
     build = getattr(scoped, '_build_request', None)
     if callable(build):
         def checked(*args, **kwargs):
-            check_query()
+            check_defaults()
             expected = _operation_query(scoped, args[0] if args else kwargs.get('options'))
             request = build(*args, **kwargs)
-            check_query()
+            check_defaults()
             query = urlsplit(str(request.url)).query
             actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
             if actual != expected:
@@ -411,7 +437,7 @@ def _batch_snapshot_plan(client, request, batch_id):
         raise ValueError('Expected original Batch ID')
     body = _batch_request(request)
     ttl = body.get('output_expires_after', {}).get('seconds', 2592000)
-    return _single_request_client(client), body, ttl
+    return _single_request_client(client, file_operation=True), body, ttl
 
 
 def _batch_snapshot_task(result, body, batch_id):
@@ -921,6 +947,13 @@ def _completed_file_id(upload, file_id):
     return upload['file']['id']
 
 
+def _completion_plan(client, request, key, upload_id, file_id, sha256, capabilities):
+    _completion_inputs(upload_id, file_id, sha256)
+    lookup = _upload_lookup(request, key, upload_id, capabilities)
+    # All single-attempt views derive from the same private SDK settings.
+    return _single_request_client(client, file_operation=True), lookup
+
+
 def verify_completed_upload(client, request: dict, *, key: str, upload_id: str,
                             file_id: Optional[str], sha256: str, capabilities: dict) -> dict:
     """Check the current completed upload and stream its file against the original digest.
@@ -928,8 +961,9 @@ def verify_completed_upload(client, request: dict, *, key: str, upload_id: str,
     Use None only if the File ID was never received. This does not identify
     which completion attempt produced the file.
     """
-    _completion_inputs(upload_id, file_id, sha256)
-    upload = recover_upload_write(client, request, key=key, upload_id=upload_id, capabilities=capabilities)
+    client, lookup = _completion_plan(client, request, key, upload_id, file_id, sha256, capabilities)
+    result = single_write_client(client).post('/uploads', **lookup)
+    upload = _upload_receipt(_read_object(result), lookup['body'], upload_id)
     ident = _completed_file_id(upload, file_id)
     content = verify_file_content(client, ident, expected_bytes=upload['bytes'], sha256=sha256)
     return dict(upload=upload, content=content)
@@ -938,9 +972,9 @@ def verify_completed_upload(client, request: dict, *, key: str, upload_id: str,
 async def verify_completed_upload_async(client, request: dict, *, key: str, upload_id: str,
                                        file_id: Optional[str], sha256: str, capabilities: dict) -> dict:
     """Async verify_completed_upload. Neither step resubmits the completion."""
-    _completion_inputs(upload_id, file_id, sha256)
-    upload = await recover_upload_write_async(client, request, key=key, upload_id=upload_id,
-                                              capabilities=capabilities)
+    client, lookup = _completion_plan(client, request, key, upload_id, file_id, sha256, capabilities)
+    result = await single_write_client(client).post('/uploads', **lookup)
+    upload = _upload_receipt(_read_object(result), lookup['body'], upload_id)
     ident = _completed_file_id(upload, file_id)
     content = await verify_file_content_async(client, ident, expected_bytes=upload['bytes'], sha256=sha256)
     return dict(upload=upload, content=content)
