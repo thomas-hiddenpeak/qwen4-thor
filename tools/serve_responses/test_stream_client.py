@@ -2464,6 +2464,46 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(version, original)
         self.assertNotIn('model', request)
 
+    def test_registered_generation_overridden_instruction_budget(self):
+        reply = self.frames()[-1]['response']
+        variables = dict(x='a' * 32769)
+        reply['prompt']['variables'] = variables
+        request = dict(prompt=dict(id=reply['prompt']['id'], variables=variables), input='keep', background=True)
+        settings = self.replay_settings(tools=reply['tools'], instructions='{{x}}' * 512)
+        version = dict(id=reply['prompt']['id'], version=reply['prompt']['version'], object='prompt.version',
+                       definition=dict(variables=dict(x='string'), request=settings))
+        for override in ('short', None):
+            reply['instructions'] = override
+            self.assertIs(read_response_resource(reply, request=dict(request, instructions=override),
+                                                 prompt_version=version), reply)
+        with self.assertRaises(ResponseStreamProtocolError):
+            cancel_background_response(None, request, response_id=reply['id'], prompt_version=version)
+        for count, value in ((1025, ''), (1024, 'b' * (192 << 10))):
+            settings['instructions'] = '{{x}}' * count
+            variables['x'] = value
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(None, dict(request, instructions=None),
+                                           response_id=reply['id'], prompt_version=version)
+
+    def test_registered_generation_explicit_invalid_before_cancel(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id'], variables=dict(x='ok')), background=True)
+        settings = self.replay_settings(tools=reply['tools'], instructions='{{x}}')
+        version = dict(reply['prompt'], object='prompt.version',
+                       definition=dict(variables=dict(x='string'), request=settings))
+        for change in (dict(model='bad model'), dict(reasoning=dict(other=True)),
+                       dict(instructions='a' * ((16 << 20) + 1)),
+                       dict(prompt=dict(request['prompt'], variables=dict(x='ok', extra='v'))),
+                       dict(prompt=dict(request['prompt'], variables={}), instructions='short')):
+            with self.subTest(field=next(iter(change))):
+                client = Mock()
+                client.with_options.return_value.responses.cancel.return_value = reply
+                with self.assertRaises(ResponseStreamProtocolError):
+                    cancel_background_response(client, dict(request, **change),
+                                               response_id=reply['id'], prompt_version=version)
+                client.with_options.assert_not_called()
+
     def test_registered_generation_cancel_freezes_template(self):
         from unittest.mock import Mock
         # The job may finish before cancellation arrives.

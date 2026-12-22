@@ -9298,6 +9298,45 @@ test('registered generation binds cursor before lookup', async () => {
   assert.equal(Object.hasOwn(request,'model'),false);
 });
 
+test('registered generation overridden instruction budget', async () => {
+  const reply = promptFrames().at(-1).response;
+  const variables = {x:'a'.repeat(32769)};
+  reply.prompt.variables = variables;
+  const request = {prompt:{id:reply.prompt.id,variables},input:'keep',background:true};
+  const settings = {...replayGeneration(),tools:reply.tools,instructions:'{{x}}'.repeat(512)};
+  const promptVersion = {id:reply.prompt.id,version:reply.prompt.version,object:'prompt.version',
+    definition:{variables:{x:'string'},request:settings}};
+  for (const instructions of ['short',null]) {
+    reply.instructions = instructions;
+    assert.equal(readResponseResource(reply,{request:{...request,instructions},promptVersion}),reply);
+  }
+  const client = {responses:{cancel:() => assert.fail('no transport')}};
+  const options = {responseId:reply.id,promptVersion};
+  await assert.rejects(cancelBackgroundResponse(client,request,options),ResponseStreamProtocolError);
+  for (const [count,value] of [[1025,''],[1024,'b'.repeat(192 << 10)]]) {
+    settings.instructions = '{{x}}'.repeat(count);
+    variables.x = value;
+    await assert.rejects(cancelBackgroundResponse(client,{...request,instructions:null},options),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('registered generation explicit invalid before cancel', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id,variables:{x:'ok'}},background:true};
+  const settings = {...replayGeneration(),tools:reply.tools,instructions:'{{x}}'};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{x:'string'},request:settings}};
+  let sent = 0;
+  const client = {responses:{cancel:() => {sent++; return reply;}}};
+  for (const change of [{model:'bad model'},{reasoning:{other:true}},{instructions:'a'.repeat((16 << 20)+1)},
+    {prompt:{...request.prompt,variables:{x:'ok',extra:'v'}}},
+    {prompt:{...request.prompt,variables:{}},instructions:'short'}]) {
+    await assert.rejects(cancelBackgroundResponse(client,{...request,...change},{responseId:reply.id,promptVersion}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered generation cancel freezes template', async () => {
   // The job may finish before cancellation arrives.
   const reply = promptFrames().at(-1).response;

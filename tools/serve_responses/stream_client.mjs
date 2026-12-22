@@ -341,6 +341,10 @@ function checkGenerationSettings(resource, original, responseId, snapshot = fals
 }
 
 function inferenceSettings(request, id) {
+  if (Object.hasOwn(request,'model') &&
+      (!shortText(request.model,256) || /[\x00-\x20\x7f]/.test(request.model))) {
+    throw new ResponseStreamProtocolError('Invalid request model', id);
+  }
   // These explicit choices also apply to partial projections.
   const expected = {};
   if (request.service_tier != null &&
@@ -357,7 +361,8 @@ function inferenceSettings(request, id) {
     const value = request[name];
     if (value == null) continue;
     let valid;
-    if (name === 'instructions') valid = typeof value === 'string';
+    if (name === 'instructions') valid = typeof value === 'string' &&
+      (value.length <= (16 << 20) || codePoints(value) <= (16 << 20));
     else if (name === 'max_output_tokens') valid = Number.isInteger(value) && value >= 1 && value <= 2147483647;
     else valid = Number.isFinite(value) && value >= 0 && value <= (name === 'temperature' ? 2 : 1);
     if (!valid) throw new ResponseStreamProtocolError('Invalid generation option', id);
@@ -372,6 +377,10 @@ function inferenceSettings(request, id) {
   const fields = request.reasoning;
   if (fields == null) return expected;
   if (!object(fields)) throw new ResponseStreamProtocolError('Invalid reasoning object', id);
+  if (Object.keys(fields).some(k => fields[k] !== undefined &&
+      !['effort','mode','context','summary','generate_summary'].includes(k))) {
+    throw new ResponseStreamProtocolError('Invalid reasoning option', id);
+  }
   const reasoning = {};
   for (const [name, choices] of [
     ['effort', ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']],
@@ -534,32 +543,46 @@ function registeredGeneration(request, version, id) {
   for (const key of registeredKeys) if (source[key] !== undefined) settings[key] = source[key];
   // Registration validates the template before any explicit replacement.
   inferenceSettings(settings, id);
-  if (settings.model !== undefined &&
-      (!shortText(settings.model, 256) || /[\x00-\x20\x7f]/.test(settings.model))) throw invalid;
-  if (settings.reasoning != null && Object.keys(settings.reasoning).some(
-    key => !['effort','mode','context','summary','generate_summary'].includes(key))) throw invalid;
+  const variables = request.prompt.variables ?? {};
   if (types !== undefined) {
-    if (!object(types)) throw invalid;
+    if (!object(types) || Object.keys(types).length !== Object.keys(variables).length) throw invalid;
+    for (const [name,kind] of Object.entries(types)) {
+      if (!Object.hasOwn(variables,name)) throw invalid;
+      const value = variables[name];
+      if (kind === 'string' ? typeof value !== 'string' :
+          !['input_text','input_file','input_image'].includes(kind) || value?.type !== kind) throw invalid;
+    }
     // A partial record cannot prove omission. Never guess the deployed model or quota.
     for (const key of ['instructions','top_p','temperature','reasoning','truncation']) {
       if (settings[key] === undefined) settings[key] = null;
     }
   }
   if (settings.instructions != null) {
-    settings.instructions = renderInstructions(settings.instructions, types, request.prompt.variables ?? {}, invalid);
+    settings.instructions = renderInstructions(settings.instructions, types, variables, invalid,
+      request.instructions === undefined);
   }
   for (const key of registeredKeys) if (request[key] !== undefined) delete settings[key];
   return settings;
 }
 
-function renderInstructions(text, types, variables, invalid) {
+function renderInstructions(text, types, variables, invalid, active) {
   // PromptRegistry renders once. Braces introduced by a variable are literal.
   const parts = [];
-  let remaining = 16 << 20;
-  function append(value) {
-    if (typeof value !== 'string' || parts.length >= 1024 || value.length > remaining * 2) throw invalid;
-    remaining -= codePoints(value);
-    if (remaining < 0) throw invalid;
+  // Expansion counts serialized parts. Only the final instruction has a character limit.
+  const sizes = new Map();
+  let remainingBytes = 192 << 20, remainingChars = 16 << 20;
+  function append(value, name) {
+    if (typeof value !== 'string' || parts.length >= 1024) throw invalid;
+    let size = sizes.get(name);
+    if (!size) {
+      if (/[\uD800-\uDFFF]/u.test(value)) throw invalid;
+      const bytes = Buffer.byteLength(JSON.stringify({type:'input_text',text:value}));
+      size = {bytes,chars:active ? codePoints(value) : 0};
+      if (name !== undefined) sizes.set(name,size);
+    }
+    remainingBytes -= size.bytes;
+    remainingChars -= size.chars;
+    if (remainingBytes < 0 || remainingChars < 0) throw invalid;
     parts.push(value);
   }
   let start = 0;
@@ -579,10 +602,10 @@ function renderInstructions(text, types, variables, invalid) {
       if (value?.type !== 'input_text' || Object.keys(value).some(k => !['type','text'].includes(k))) throw invalid;
       value = value.text;
     } else if (types[name] !== 'string') throw invalid;
-    append(value);
+    append(value,name);
     start = closing + 2;
   }
-  return parts.join('');
+  return active ? parts.join('') : null;
 }
 
 function withPromptText(request, version) {
@@ -661,7 +684,6 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     expected.prompt = pinned;
   }
   if (Object.hasOwn(request, 'model')) {
-    if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
     expected.model = request.model;
   }
   if (complete || ['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
