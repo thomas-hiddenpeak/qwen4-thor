@@ -25,15 +25,15 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "3e99025bd18c7c129d4ae32c59cfbb6b03771f87af92ea6cacf77025a7feb09a",
-    "tools/serve_responses/stream_client.mjs": "f6561b4ca353bc19d39e4a1d3020d2815f1b44fa332508697a0a78626e9de856",
-    "tools/serve_responses/stream_client.py": "7b54c331325b4cd934f0e17658419bd7b225184a44cf4f7004f63bc001dca5d6",
-    "tools/serve_responses/test_stream_client.mjs": "bdca31b39c1179d16232175b702c68c163f55280a4efcd82fdfbd86525f8cae0",
-    "tools/serve_responses/test_stream_client.py": "8dc0a524f2e811ae6ddf8053a61fcba0429b732aa6573ccfd11b8bea385c7b0c"
+    "tools/serve_responses/stream_client.mjs": "1996afcd75392ad25df43a52cfa391f250f6517c8ad1ad463891555e781c4a69",
+    "tools/serve_responses/stream_client.py": "5e91979def112e9baf722521d213cd9f0888636628903d41ee4238be5e051827",
+    "tools/serve_responses/test_stream_client.mjs": "8726af4db3a3f9d2451777c5dee9271d7faec221b1fc0171d15eba7a1bcb3b3a",
+    "tools/serve_responses/test_stream_client.py": "77c64cc303a47e6db4edadb5ee8b000a80db45612e0bef877297104c45ca704c"
   },
   "artifacts": {
-    "docs/evidence/serve-policy-reader-20261223/README.md": "70280ea79b23a15c1e687827c9643a8cc9e77f9a52207a736dc43f980d222861",
-    "docs/evidence/serve-policy-reader-20261223/readback.json": "07154fa5103a2a9a2b9b70de2ab51132038e52925774b6f82d76c0d49b3bd986",
-    "docs/evidence/serve-policy-reader-20261223/verify.py": "f84775598800c014235131ec94d3a2724e996782e0fe498bfa0f1d70fe99f598"
+    "docs/evidence/serve-policy-reader-20261223/README.md": "0ef7d69b94adb851173c64c44748241b2a4ce7f404457f9b2aacc716dfac70e1",
+    "docs/evidence/serve-policy-reader-20261223/readback.json": "1f5c67997c5eb58c894074224ca4b384b27922170b362f1f52ed4b08295aa395",
+    "docs/evidence/serve-policy-reader-20261223/verify.py": "cf4c6eda7c91c09bfef4103b31e901018f55ef5fa1c1a31aef09a5f68d556a53"
   },
   "verify": "docs/evidence/serve-policy-reader-20261223/verify.py"
 }

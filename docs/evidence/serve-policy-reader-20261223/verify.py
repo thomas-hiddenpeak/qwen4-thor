@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-generation-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'aec856b028cbe2d223e0139bffe323037df12e0255fd181eb3d7a4127ab54f0f'
+    assert proof['final_archive_sha256'] == '89a99d0368cdf471ad9a5194627d676c6bf72fd6b904e598d68bff2adce88117'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -50,7 +50,8 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_moderation_retained_receipts',
+        tests = ['registered_moderation_prewarm_with_reasoning',
+                 'registered_moderation_retained_receipts',
                  'registered_moderation_binds_before_resume_and_cancel',
                  'registered_generation_overridden_instruction_budget',
                  'registered_generation_explicit_invalid_before_cancel',
@@ -81,8 +82,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 23' in results.splitlines()
-        print('twenty-four Python and twenty-three Node checks passed in the isolated reader')
+        assert '# pass 24' in results.splitlines()
+        print('twenty-five Python and twenty-four Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

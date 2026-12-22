@@ -97,7 +97,7 @@
 
 **核实同一项目的输入**　[续答读取](evidence/serve-followup-project-20261222/README.md)的首个请求与后续各页保留原项目默认头。共享传输变化或断线时不交付，恢复后沿用原键或已知 ID 从头核对。
 
-**应用侧核对工具续答**　[十文件包 `4f612c628f7b`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)、[生成设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)、[继承格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)、[已有结果的目标](evidence/serve-result-originals-20261223/README.md)、[模板条目引用](evidence/serve-prompt-references-20261223/README.md)、[已结算调用](evidence/serve-prompt-results-20261223/README.md)、[搜索历史](evidence/serve-prompt-search-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `aec856b028cb`](evidence/serve-policy-reader-20261223/README.md)可核对单轮。回退 `8c17cba27ca9` 与 `7f980d9102b4` 时，涉及审核与预热的任务保留新版。无仓库应用先在可信检出验包再取文件。
+**应用侧核对工具续答**　[十文件包 `533495eee7e9`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)、[生成设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)、[继承格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)、[已有结果的目标](evidence/serve-result-originals-20261223/README.md)、[模板条目引用](evidence/serve-prompt-references-20261223/README.md)、[已结算调用](evidence/serve-prompt-results-20261223/README.md)、[搜索历史](evidence/serve-prompt-search-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `89a99d0368cd`](evidence/serve-policy-reader-20261223/README.md)可核对单轮。回退 `8c17cba27ca9` 与 `7f980d9102b4` 时，涉及审核与预热的任务保留新版。无仓库应用先在可信检出验包再取文件。
 
 **续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。八文件包 `4397d63ba34b` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
 
