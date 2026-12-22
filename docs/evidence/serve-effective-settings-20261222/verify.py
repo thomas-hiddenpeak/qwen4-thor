@@ -26,9 +26,13 @@ def packages():
 
 def expected(key, old):
     source,rule,mode,route = key.split('/')
-    valid = old or rule in ('original','nullable','preference','override','legacy_null','legacy_empty','legacy_omitted')
+    valid = old or rule in ('original','nullable','preference','override','legacy_null','legacy_empty','legacy_omitted','legacy_ref')
     if valid:
         message = 'returned'
+    elif rule in ('legacy_owner','legacy_store','legacy_version'):
+        message = dict(legacy_owner='Response metadata differs from original operation',
+                       legacy_store='Response flag differs from original operation',
+                       legacy_version='Response prompt differs from request or stream')[rule]
     elif rule.startswith('missing-'):
         message = 'Missing native Response setting: ' + rule.removeprefix('missing-')
     else:
@@ -45,9 +49,9 @@ def expected(key, old):
 
 def compare():
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==660 and sum(v['beta'] for v in plan.values())==264
+    assert len(plan)==700 and sum(v['beta'] for v in plan.values())==276
     assert sha256(json.dumps(plan).encode()).hexdigest()==(
-        'd092160a6d1f388f0579fc5e6dd1cdb72ea75ed64efec8f9cf02e407dbfbd763')
+        '3bdc1187884fc8149ebf89c5a08671cfe11eda7ac30ab657eae8730d2370d2bf')
     versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
     old,new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
     assert old.keys()==new.keys()==set(versions)
@@ -68,9 +72,9 @@ def compare():
                 requests.update(row[0])
                 if case['mode']=='suffix':
                     positions[row[3]] += 1
-    assert totals=={('answer',True):1050,('tool',True):1050,('answer',False):2100,('tool',False):2400}
-    assert requests=={'GET':3520,'POST':1760}
-    assert positions=={1:520,2:80,17:80,29:80,18:60,30:60}
+    assert totals=={('answer',True):1200,('tool',True):1200,('answer',False):2140,('tool',False):2460}
+    assert requests=={'GET':3680,'POST':1840}
+    assert positions=={1:520,2:80,17:80,29:80,18:80,30:80}
     print('checked',sum(totals.values()),totals,requests,positions)
 
 

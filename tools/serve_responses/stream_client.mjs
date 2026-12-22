@@ -448,7 +448,8 @@ function queuedSettings(request, snapshot, id) {
       !Array.isArray(snapshot.output) || snapshot.output.length || snapshot.background !== true ||
       snapshot.store !== true || snapshot.reasoning?.effort !== 'xhigh' ||
       request.background !== true || request.store === false || !creationSource(request) ||
-      request.agent != null || request.session != null || request.prompt != null ||
+      request.agent != null || request.session != null ||
+      snapshot.completed_at != null || snapshot.error != null || snapshot.incomplete_details != null ||
       request.reasoning?.effort != null || !nonempty(snapshot.model) ||
       (request.model !== undefined && request.model !== snapshot.model) ||
       !validSequence(snapshot.created_at) || !Number.isInteger(snapshot.max_output_tokens) ||
@@ -508,14 +509,14 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   request ??= {};
   // With a reference, preserve partial options unless the SDK request also supplies its model.
   const fresh = freshInput(request);
-  const complete = stored || fresh || (request.model != null && creationSource(request));
+  const complete = stored || fresh || legacyQueue != null || (request.model != null && creationSource(request));
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(request, id) };
   // Input-only item projections can carry unrelated server limits.
   expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
   expected.toolPolicy.localBudget = !stored;
-  if (complete || legacyQueue != null) expected.nativeDefaults = nativeDefaults(request, id, legacyQueue);
+  if (complete) expected.nativeDefaults = nativeDefaults(request, id, legacyQueue);
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);

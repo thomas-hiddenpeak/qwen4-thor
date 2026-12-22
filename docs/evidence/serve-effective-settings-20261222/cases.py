@@ -102,24 +102,60 @@ def legacy_sample(source,rule):
     return body,rows
 
 
+REFERENCED = ('legacy_ref','legacy_owner','legacy_store','legacy_version')
+
+
+def reference_sample(source,rule):
+    if source=='answer':
+        body,rows = legacy_sample(source,'legacy_null')
+        del body['model'],body['store']
+        assert body['previous_response_id']
+    else:
+        path = HERE.parent/'serve-prompts-business-20261110/background-replay.wire'
+        rows = [json.loads(s[6:]) for s in path.read_text().splitlines() if s.startswith('data: {')]
+        assert [e['sequence_number'] for e in rows]==list(range(31))
+        prompt = rows[0]['response']['prompt']
+        assert prompt['version']=='1' and rows[-1]['response']['output'][0]['name']=='read_project_record'
+        body = dict(prompt=dict(id=prompt['id']),background=True,reasoning=None,
+                    stream=True,stream_options=dict(include_obfuscation=False))
+        for event in rows:
+            if 'response' in event:
+                event['response']['reasoning']['effort']='xhigh'
+    saved = rows[-1]['response']
+    if rule=='legacy_owner':
+        saved['metadata']={'wrong':'owner'}
+    if rule=='legacy_store':
+        saved['store']=False
+    if rule=='legacy_version':
+        saved['prompt']['version']='2'
+    return body,rows
+
+
 def cases():
     caps = {'responses':{'creation_receipt':dict(header='Idempotency-Key',requires_store=True,
         lookup_field='q4t_replay_only',lookup_value=True,recovery='retrieve_original_resource_or_stream',
         missing_receipt='stored_write_outcome_unknown')}}
     for source in SOURCES:
         extra = ('instructions','text.format') if source=='tool' else ()
-        for rule in (*GOOD,*DIFFERENT,'missing-reasoning.summary','missing-service_tier','missing-top_p',*extra,*LEGACY):
-            original,rows = legacy_sample(source,rule) if rule in LEGACY else sample(source,rule)
+        for rule in (*GOOD,*DIFFERENT,'missing-reasoning.summary','missing-service_tier','missing-top_p',*extra,*LEGACY,*REFERENCED):
+            if rule in REFERENCED:
+                if rule=='legacy_version' and source!='tool':
+                    continue
+                original,rows = reference_sample(source,rule)
+            else:
+                original,rows = legacy_sample(source,rule) if rule in LEGACY else sample(source,rule)
             saved = rows[-1]['response']
             for mode in ('direct','deliver','live','get','lookup','replay','suffix','keyed','keyed-json'):
+                if rule in REFERENCED[1:] and mode not in ('direct','deliver'):
+                    continue  # Dedicated GETs already bind these fields.
                 body = deepcopy(original)
                 if mode=='keyed-json':
                     del body['stream'],body['stream_options']
                 prefix = wire(rows[:2])
-                data = dict(body=body,id=saved['id'],source=source,mode=mode,valid=rule in (*GOOD,*LEGACY[:3]),
+                data = dict(body=body,id=saved['id'],source=source,mode=mode,valid=rule in (*GOOD,*LEGACY[:3],'legacy_ref'),
                     wire=prefix if mode=='lookup' else wire(rows[2:] if mode=='suffix' else rows),
                     saved=json.dumps(saved),capabilities=caps)
-                if rule in LEGACY:
+                if rule in (*LEGACY,*REFERENCED):
                     data.update(legacy=deepcopy(rows[0]['response']))
                 if mode=='suffix':
                     data.update(prefix=prefix,after=1)

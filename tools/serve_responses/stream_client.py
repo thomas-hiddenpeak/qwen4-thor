@@ -865,7 +865,8 @@ def _queued_settings(request, snapshot, rid):
             or _field(snapshot.get('reasoning'), 'effort') != 'xhigh'
             or request.get('background') is not True or request.get('store') is False
             or not _creation_source(request)
-            or any(request.get(k) is not None for k in ('agent', 'session', 'prompt'))
+            or any(request.get(k) is not None for k in ('agent', 'session'))
+            or any(snapshot.get(k) is not None for k in ('completed_at', 'error', 'incomplete_details'))
             or _field(request.get('reasoning'), 'effort') is not None):
         raise invalid
     model, created, limit = (snapshot.get(k) for k in ('model', 'created_at', 'max_output_tokens'))
@@ -942,14 +943,15 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     # Fresh submissions have no implicit history. With a reference, preserve
     # partial options unless the SDK request also supplies its model.
     fresh = _fresh_input(request)
-    complete = stored or fresh or (request.get('model') is not None and _creation_source(request))
+    complete = (stored or fresh or legacy_queue is not None
+                or (request.get('model') is not None and _creation_source(request)))
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, complete)}
     # Input-only item projections can carry unrelated server limits.
     projected = stored or (fresh and ('input' not in request or 'model' in request))
     expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
     expected['operation'] = _operation_settings(request, response_id, stored=complete)
     expected.update(_inference_settings(request, response_id))
-    if complete or legacy_queue is not None:
+    if complete:
         expected['native_defaults'] = _native_defaults(request, response_id, legacy_queue)
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None

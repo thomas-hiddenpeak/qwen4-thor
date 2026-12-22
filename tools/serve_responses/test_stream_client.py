@@ -2128,6 +2128,29 @@ class PromptBindingTests(unittest.TestCase):
                 retrieve_stored_response(client, dict(body, **change), **opts)
         client.with_options.assert_not_called()
 
+    def test_legacy_queue_pins_prompt_version_and_operation_without_model(self):
+        frames = self.frames()
+        for event in frames:
+            if 'response' in event:
+                event['response']['reasoning']['effort'] = 'xhigh'
+        first, saved = frames[0]['response'], frames[-1]['response']
+        prompt = first['prompt']
+        opts = dict(response_id=first['id'], legacy_queue=deepcopy(first))
+        for value in (None, {}, dict(effort=None)):
+            body = dict(prompt=dict(id=prompt['id']), stream=True, background=True, reasoning=value)
+            self.assertEqual(response_client_calls(saved, request=body, **opts), saved['output'])
+            self.assertIs(read_response_terminal(frames, request=body, **opts), saved)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'reasoning.effort'):
+                response_client_calls(saved, request=dict(body, model=saved['model']))
+        for change in (dict(prompt=dict(prompt, version='2')), dict(prompt=None),
+                       dict(store=False), dict(metadata={'wrong':'owner'})):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt|metadata|flag'):
+                response_client_calls(dict(saved, **change), request=body, **opts)
+        for change in (dict(prompt=dict(prompt, version='2')), dict(prompt=None, input='Q'),
+                       dict(prompt=dict(id='prompt_other'))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+                response_client_calls(saved, request=dict(body, **change), **opts)
+
     def test_check_sampling_before_acknowledging_snapshot(self):
         frames = self.frames()
         cursor = ResponseStreamCursor()

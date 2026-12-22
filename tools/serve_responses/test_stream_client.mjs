@@ -8081,6 +8081,27 @@ test('legacy queue pins old effort only for the original response', async () => 
   }
 });
 
+test('legacy queue pins prompt version and operation without a model', async () => {
+  const frames = promptFrames();
+  for (const event of frames) if (event.response) event.response.reasoning.effort = 'xhigh';
+  const first = frames[0].response, saved = frames.at(-1).response, prompt = first.prompt;
+  const opts = {responseId:first.id, legacyQueue:structuredClone(first)};
+  const request = {prompt:{id:prompt.id}, stream:true, background:true, reasoning:null};
+  for (const reasoning of [null, {}, {effort:null}]) {
+    const body = {...request, reasoning};
+    assert.deepEqual(responseClientCalls(saved, {request:body,...opts}),saved.output);
+    assert.equal(await readResponseTerminal(frames,{request:body,...opts}),saved);
+    assert.throws(() => responseClientCalls(saved,{request:{...body, model:saved.model}}), /reasoning.effort/);
+  }
+  for (const change of [{prompt:{...prompt,version:'2'}},{prompt:null},{store:false},{metadata:{wrong:'owner'}}]) {
+    assert.throws(() => responseClientCalls({...saved,...change}, {request,...opts}), /prompt|metadata|flag/);
+  }
+  for (const ref of [{...prompt,version:'2'},{id:'prompt_other'}]) {
+    assert.throws(() => responseClientCalls(saved,{request:{...request,prompt:ref},...opts}), /prompt/);
+  }
+  assert.throws(() => responseClientCalls(saved,{request:{...request,prompt:null},...opts}), /legacy queued/);
+});
+
 test('check sampling before acknowledging a snapshot', async () => {
   const frames = promptFrames();
   const cursor = new ResponseStreamCursor();
