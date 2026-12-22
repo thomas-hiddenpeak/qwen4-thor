@@ -71,9 +71,17 @@ function inputRow(source, saved) {
   return row;
 }
 
-function registeredTools(tools, invalid, nested=false) {
+function registeredTools(tools, invalid, nested=false, allowSearch=false) {
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   for (const tool of tools) {
+    if (allowSearch && tool?.type === 'tool_search') {
+      if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
+          (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
+          (tool.description != null && typeof tool.description !== 'string') ||
+          (tool.parameters != null && (typeof tool.parameters !== 'object' || Array.isArray(tool.parameters)))) invalid();
+      allowSearch = false;
+      continue;
+    }
     if (typeof tool?.name !== 'string' || tool.name.length === 0 || Buffer.byteLength(tool.name) > 256 ||
         /[\uD800-\uDFFF]/u.test(tool.name) || Object.hasOwn(tool,'authorization') || Object.hasOwn(tool,'headers')) invalid();
     if (!nested && tool.type === 'namespace') registeredTools(tool.tools,invalid,true);
@@ -151,6 +159,10 @@ function promptPrefix(request, version, invalid) {
   const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
   if (!Array.isArray(items) || items.length > 512) invalid();
   const prefix = items.map(row => {
+    if (object(row) && ['tool_search_call','tool_search_output'].includes(row.type)) {
+      if (row.type === 'tool_search_output') registeredTools(row.tools,invalid);
+      return row;
+    }
     if (object(row) && row.type === 'additional_tools') {
       if (row.role !== 'developer' || Object.keys(row).some(k => !['type','id','role','tools'].includes(k))) invalid();
       registeredTools(row.tools,invalid);
@@ -357,7 +369,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const body = structuredClone(submitted);
   const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid);
   if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
-    registeredTools(followupDefaults.tools,invalid);
+    registeredTools(followupDefaults.tools,invalid,false,true);
   }
   const count = before.items.length + template.length + body.input.length;
   if (count > Math.min(4096,limit*maxPages)) invalid();
@@ -372,7 +384,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     readResponseResource(parent,{request,responseId,toolHistory,promptVersion:parentPromptVersion});
     if (parent.prompt?.version !== parentPromptVersion.version) invalid();
     // [] replaces all defaults. The catalog applies additions at their slots.
-    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid);
+    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,false,true);
     for (const key of Object.keys(defaults)) if (request[key] === undefined) request[key] = defaults[key];
     request.input = [...prefix,...supplied];
     delete request.prompt;

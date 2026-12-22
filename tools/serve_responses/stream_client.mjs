@@ -4308,6 +4308,53 @@ function programDispatches(history, catalog, input, id) {
   return { dispatches:bound, origins:seen };
 }
 
+// A reusable definition must supply its own complete search history.
+class SearchHistory {
+  constructor(id, closed) {
+    this.id = id;
+    this.closed = closed;
+    this.clients = new Set();
+    this.seen = new Set();
+    this.returned = new Set();
+    this.servers = 0;
+  }
+  observe(item) {
+    const server = item.execution === 'server';
+    const call = item.call_id;
+    const status = item.status ?? 'completed';
+    if ((item.execution != null && !['server','client'].includes(item.execution)) ||
+        (server ? call != null : !shortText(call,256) || this.returned.has(call))) {
+      throw new ResponseStreamProtocolError('Invalid search history identity', this.id);
+    }
+    if (item.type === 'tool_search_call') {
+      if (!server) {
+        if (this.seen.has(call)) throw new ResponseStreamProtocolError('Duplicate client search call', this.id);
+        this.seen.add(call);
+      }
+      if (status === 'completed') {
+        if (server) ++this.servers;
+        else this.clients.add(call);
+      }
+      return false;
+    }
+    if (this.closed && (server ? !this.servers : !this.clients.has(call))) {
+      throw new ResponseStreamProtocolError('Orphan search result', this.id);
+    }
+    if (status === 'in_progress') return false;
+    if (server) this.servers = Math.max(0,this.servers-1);
+    else {
+      this.clients.delete(call);
+      this.returned.add(call);
+    }
+    return status === 'completed';
+  }
+  finish() {
+    if (this.closed && (this.clients.size || this.servers)) {
+      throw new ResponseStreamProtocolError('Missing search history result', this.id);
+    }
+  }
+}
+
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
     const input = toolInputs(request, toolHistory, id);
@@ -4693,9 +4740,8 @@ class Catalog {
     }
   }
   history(input, id, submitted) {
-    const clients = new Set(), seen = new Set(), returned = new Set();
+    const searches = new SearchHistory(id, this.closed);
     const direct = new Set(Array.isArray(submitted) ? submitted : []), reserved = [];
-    let servers = 0;
     for (const [index, item] of input.entries()) {
       this.approvals.observe(item, id);
       if (historyResults.includes(item?.type) && !managedPrefix(item)) {
@@ -4745,36 +4791,7 @@ class Catalog {
         this.execution = null;
       }
       if (!searchTypes.includes(item?.type) && item?.type !== 'additional_tools') continue;
-      if (item.type !== 'additional_tools') {
-        const server = item.execution === 'server';
-        const call = item.call_id;
-        const status = item.status ?? 'completed';
-        if ((item.execution != null && !['server', 'client'].includes(item.execution)) ||
-            (server ? call != null : !shortText(call, 256) || returned.has(call))) {
-          throw new ResponseStreamProtocolError('Invalid search history identity', id);
-        }
-        if (item.type === 'tool_search_call') {
-          if (!server) {
-            if (seen.has(call)) throw new ResponseStreamProtocolError('Duplicate client search call', id);
-            seen.add(call);
-          }
-          if (status === 'completed') {
-            if (server) servers++;
-            else clients.add(call);
-          }
-          continue;
-        }
-        if (this.closed && (server ? !servers : !clients.has(call))) {
-          throw new ResponseStreamProtocolError('Orphan search result', id);
-        }
-        if (status === 'in_progress') continue;
-        if (server) servers = Math.max(0, servers - 1);
-        else {
-          clients.delete(call);
-          returned.add(call);
-        }
-        if (status !== 'completed') continue;
-      }
+      if (item.type !== 'additional_tools' && !searches.observe(item)) continue;
       const schemas = new Map();
       this.activate(toolRows(item.tools, id, { schemas }), schemas);
       this.options(item.tools, id, true);
@@ -4785,9 +4802,7 @@ class Catalog {
       const selector = 'id:'+identifier;
       if (type !== 'local_shell_call' || !this.knownResults.get(selector)?.legacy) this.knownResults.set(selector,null);
     }
-    if (this.closed && (clients.size || servers)) {
-      throw new ResponseStreamProtocolError('Missing search history result', id);
-    }
+    searches.finish();
   }
   search(row, id, allowStart = false, native = false) {
     const { type, execution, status, payload } = row;
@@ -4911,17 +4926,54 @@ class Catalog {
   }
 }
 
+function checkPromptSearches(prefix, id) {
+  // Prompt registration resolves these pairs before the template is used.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool search history', id); };
+  const searches = new SearchHistory(id, true);
+  for (const row of prefix) {
+    if (!searchTypes.includes(row.type)) continue;
+    // Use the stored shape only after applying the original wire defaults.
+    // An omitted execution means client. An explicit null is invalid.
+    const view = {execution:'client',call_id:null,...row,id:row.id ?? 'shape_only',status:row.status ?? 'completed'};
+    const includes = new Set();
+    if (Object.hasOwn(view,'created_by') || !applicationId(view.id) || !storedToolJson(row) ||
+        !writeProjection(view,includes) || !writeReference(view,includes)) invalid();
+    searches.observe(view);
+  }
+  searches.finish();
+}
+
 function promptCatalog(version, id) {
   if (version == null) return null;
   const settings = version.definition?.request;
   if (!object(settings)) throw new ResponseStreamProtocolError('Invalid registered prompt catalog', id);
+  // Check the registered definition itself. Even an identical echo cannot
+  // make a duplicate or malformed search configuration valid.
+  const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
+  if (!Array.isArray(tools) || tools.length > 128) {
+    throw new ResponseStreamProtocolError('Invalid registered tools', id);
+  }
+  let search = false;
+  for (const tool of tools) {
+    if (tool?.type !== 'tool_search') continue;
+    if (search || !storedToolJson(tool) ||
+        Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
+        (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
+        (tool.description != null && typeof tool.description !== 'string') ||
+        (tool.parameters != null && !object(tool.parameters))) {
+      throw new ResponseStreamProtocolError('Invalid registered search configuration', id);
+    }
+    search = true;
+  }
   const rows = typeof settings.input === 'string' ? [] : (settings.input ?? []);
   if (!Array.isArray(rows) || rows.length > 512) {
     throw new ResponseStreamProtocolError('Invalid registered prompt input', id);
   }
   const prefix = [];
   for (const row of rows) {
-    if (row?.type === 'additional_tools') {
+    if (searchTypes.includes(row?.type)) {
+      prefix.push(row);
+    } else if (row?.type === 'additional_tools') {
       if (row.role !== 'developer' || !Array.isArray(row.tools)) {
         throw new ResponseStreamProtocolError('Invalid registered declaration', id);
       }
@@ -4931,10 +4983,8 @@ function promptCatalog(version, id) {
       return null;
     }
   }
+  checkPromptSearches(prefix,id);
   // Partial score-only records cannot prove the absence of tools.
-  if (Object.hasOwn(settings,'tools') && !Array.isArray(settings.tools)) {
-    throw new ResponseStreamProtocolError('Invalid registered tools', id);
-  }
   const fields = ['tools','tool_choice','parallel_tool_calls','max_tool_calls','prompt_cache_options'];
   const defaults = Object.fromEntries(fields.filter(k => Object.hasOwn(settings,k)).map(k => [k,settings[k]]));
   if (object(version.definition.variables)) defaults.tools ??= [];
