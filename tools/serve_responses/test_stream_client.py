@@ -2637,6 +2637,36 @@ class PromptBindingTests(unittest.TestCase):
                                            multi_agent=selected, tool_history=prior)
         client.with_options.assert_not_called()
 
+    def test_registered_agent_shared_ids_and_inherited_waits(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        body = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='multi_agent_call', action='wait_agent', call_id='op', arguments='{"target":"root/reader"}')
+        result = dict(type='multi_agent_call_output', action='wait_agent', call_id='op', output=[])
+        mcp = dict(type='mcp_call', id='op', name='read', server_label='project',
+                   arguments='{}', status='completed', output='title')
+        child = dict(type='message', id='message', status='completed', role='assistant',
+                     content=[dict(type='output_text', text='794', annotations=[])], agent=dict(agent_name='root/reader'))
+        settings = self.replay_settings(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        client = Mock()
+        for prefix, tail in (([mcp], [call, result]), ([call, result], [mcp])):
+            settings['input'] = prefix
+            with self.subTest(prefix=prefix), self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, dict(body, input=tail), response_id=reply['id'],
+                                           multi_agent=True, prompt_version=version)
+        body.update(input=[result], previous_response_id='resp_old')
+        settings['input'] = [dict(role='user', content='go')]
+        prior = dict(inherited=dict(previous_response_id='resp_old', items=[dict(call, id='prior'), child]))
+        self.assertEqual(response_client_calls(dict(reply, previous_response_id='resp_old'), request=body,
+                                               prompt_version=version, tool_history=prior), reply['output'])
+        for children in ([dict(child, agent=dict(agent_name='root/other'))], [child, dict(child, id='extra')]):
+            prior['inherited']['items'][1:] = children
+            with self.subTest(children=children), self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, body, response_id=reply['id'], multi_agent=True,
+                                           prompt_version=version, tool_history=prior)
+        client.with_options.assert_not_called()
+
     def test_registered_agent_literal_requires_named_view_before_io(self):
         from unittest.mock import Mock
         reply = self.frames()[-1]['response']

@@ -5307,9 +5307,10 @@ function registeredAgentTail(sources, request, history, id, multiAgent, material
       ids.add(row.id);
     }
     if (!agentHistoryRow(row)) {
-      if (typeof key === 'string') {
-        if (agents.has(key)) invalid();
-        other.add(key);
+      const identity = mcpHasResult(row) ? row.id : key;
+      if (typeof identity === 'string') {
+        if (agents.has(identity)) invalid();
+        other.add(identity);
       }
       continue;
     }
@@ -5339,7 +5340,19 @@ function registeredAgentTail(sources, request, history, id, multiAgent, material
     }
   }
   for (const action of agents.values()) if (action !== null) invalid();
-  return timeline.slice(offset + sources.length);
+  // Infer on private rows before observing the batch. The parent page
+  // still has to agree with the original submission.
+  const start = offset + sources.length, tail = timeline.slice(start);
+  const last = tail.findLastIndex(row => row.type === 'function_call_output' && row.call_id == null);
+  if (last >= 0) {
+    const requestCopy = {...request}, slots = new Map();
+    delete requestCopy.prompt;
+    const actions = pendingFunctions(timeline.slice(0,start+last+1),requestCopy,history,id,slots,offset);
+    if (!writeInferredTargets(actions,slots,new Map(),true)) invalid();
+    for (const [position,index] of slots) if (index >= start)
+      tail[index-start] = {...timeline[index],call_id:actions[position].call_id};
+  }
+  return tail;
 }
 
 function registeredPrograms(rows, prior, sources, id) {
@@ -5557,6 +5570,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
         if (waiting.has(pending)) return;
       }
     }
+    if (active && kind === 'message' && agentHistoryRow(row)) invalid();
     const terminal = mcpHasResult(row);
     if (terminal) {
       if (!applicationId(row.id) || seen.has(row.id)) invalid();
@@ -7387,18 +7401,21 @@ function submittedResultMatches(row, expected, {kind, name, namespace, parent}, 
   return isDeepStrictEqual(row, expected);
 }
 
-function checkPendingTargets(prefix, request, history, outputs, inferred, confirmed, id) {
+function pendingFunctions(prefix, request, history, id, slots, start = 0) {
   const invalid = () => { throw new ResponseStreamProtocolError('Unproven pending function target', id); };
   if (['prompt','session','agent'].some(k => request[k] != null) ||
       (['previous_response_id','conversation'].some(k => request[k] != null) && !history?.inherited)) invalid();
   // Include outstanding asynchronous calls even when this write omits them.
   const prior = [];
-  for (const item of prefix) {
+  for (const [index,item] of prefix.entries()) {
     if (itemReference(item) || item.type === 'compaction' ||
         (item.type === 'reasoning' && item.encrypted_content != null)) invalid();
     if (!callTypes.includes(item.type) && item.type !== 'function_call_output') continue;
-    if (!shortText(item.call_id, 256)) invalid();
     const row = {type:item.type, call_id:item.call_id};
+    if (slots && index >= start && item.type === 'function_call_output' && item.call_id == null && item.id == null) {
+      slots.set(prior.length,index);
+      Object.assign(row,{name:item.name,namespace:item.namespace});
+    } else if (!shortText(item.call_id,256)) invalid();
     const caller = item.caller;
     if (caller != null) {
       if (!isDeepStrictEqual(caller, {type:'direct'}) &&
@@ -7412,6 +7429,12 @@ function checkPendingTargets(prefix, request, history, outputs, inferred, confir
     }
     prior.push(row);
   }
+  return prior;
+}
+
+function checkPendingTargets(prefix, request, history, outputs, inferred, confirmed, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Unproven pending function target', id); };
+  const prior = pendingFunctions(prefix,request,history,id);
   for (const [call_id,caller] of confirmed) prior.push({type:'function_call_output',call_id,caller});
   const positions = new Set(inferred.map(i => prior.length + i));
   if (!writeInferredTargets([...prior, ...outputs], positions, new Map())) invalid();
@@ -9907,17 +9930,18 @@ const writeTools = [...callTypes, 'function_call_output', 'custom_tool_call_outp
   'local_shell_call', 'local_shell_call_output',
   'mcp_approval_request', 'mcp_approval_response'];
 
-function writeInferredTargets(rows, inferred, history) {
+function writeInferredTargets(rows, inferred, history, resolve = false) {
   // A later implicit result can prove that a second candidate was already
   // pending at an earlier match. Unknown fields match wildcards but need
   // not match an explicit selector.
   const pending = new Map(history);
   const seen = new Set(history.keys());
   // PendingFunctions checks consistency only up to the last inference.
-  const last = Math.max(...inferred);
+  const last = Math.max(...inferred.keys());
   for (let i = 0; i <= last; i++) {
-    const row = rows[i], key = row.call_id;
-    if (!key) continue;
+    const row = rows[i];
+    let key = row.call_id;
+    if (!key && !(resolve && inferred.has(i))) continue;
     const owner = row.caller?.caller_id;
     if (callTypes.includes(row.type)) {
       if (seen.has(key)) return false;
@@ -9933,6 +9957,7 @@ function writeInferredTargets(rows, inferred, history) {
           return call.caller?.caller_id === owner && (row.name == null || row.name === call.name) &&
             (row.namespace == null || row.namespace === space);
         });
+        if (resolve && matches.length === 1) key = row.call_id = matches[0].call_id;
         if (owner === '' || row.name === '' || matches.length !== 1 || matches[0].call_id !== key) return false;
       }
       if (pending.has(key) && pending.get(key).caller?.caller_id !== owner) return false;

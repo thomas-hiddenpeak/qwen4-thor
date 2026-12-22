@@ -6333,6 +6333,8 @@ def _registered_agent_tail(sources, request, history, rid, multi_agent, material
                 raise invalid
             ids.add(identity)
         if not _agent_history_row(row):
+            if _mcp_has_result(row):
+                key = identity
             if isinstance(key, str):
                 if key in agents:
                     raise invalid
@@ -6370,7 +6372,24 @@ def _registered_agent_tail(sources, request, history, rid, multi_agent, material
             agents[key] = None
     if any(agents.values()):
         raise invalid
-    return timeline[offset + len(sources):]
+    start = offset + len(sources)
+    tail = timeline[start:]
+    # ResolveFunctionOutputIds precedes the native batch check. Resolve
+    # only private copies. The stored parent page must still match later.
+    last = next((i for i in reversed(range(start, len(timeline)))
+                 if timeline[i].get('type') == 'function_call_output'
+                 and timeline[i].get('call_id') is None), None)
+    if last is not None:
+        posted = dict(request)
+        posted.pop('prompt', None)
+        slots = {}
+        actions = _pending_functions(timeline[:last + 1], posted, history, rid, slots, offset)
+        if not _write_inferred_targets(actions, slots.keys(), {}, resolve=True):
+            raise invalid
+        for position, index in slots.items():
+            if index >= start:
+                tail[index - start] = dict(timeline[index], call_id=actions[position]['call_id'])
+    return tail
 
 def _registered_programs(rows, prior, sources, rid):
     invalid = ResponseStreamProtocolError('Invalid registered program history', rid)
@@ -6654,6 +6673,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             while queue:
                 if queue.popleft() in waiting:
                     return
+        if active and kind == 'message' and _agent_history_row(row):
+            raise invalid
         terminal = _mcp_has_result(row)
         if terminal:
             identity = _field(row, 'id')
@@ -8737,8 +8758,8 @@ def _submitted_result_matches(row, expected, binding, *, append):
     return _write_value_matches(row, expected)
 
 
-def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed, rid):
-    """Check the original selectors before accepting a locally recorded target."""
+def _pending_functions(prefix, posted, history, rid, slots=None, start=0):
+    """Normalize the public selectors, retaining the source index for fresh implicit results."""
     invalid = ResponseStreamProtocolError('Unproven pending function target', rid)
     if (any(posted.get(k) is not None for k in ('prompt', 'session', 'agent')) or
             any(posted.get(k) is not None for k in ('conversation', 'previous_response_id'))
@@ -8747,7 +8768,7 @@ def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed
     # Include all possible rivals. An unanswered async call is pending even
     # if this particular submission intentionally supplies no result for it.
     prior = []
-    for item in prefix:
+    for index, item in enumerate(prefix):
         kind = _field(item, 'type')
         if (_item_reference(item) or kind == 'compaction' or
                 kind == 'reasoning' and _field(item, 'encrypted_content') is not None):
@@ -8755,9 +8776,13 @@ def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed
         if kind not in (*_CALL_TYPES, 'function_call_output'):
             continue
         key = _field(item, 'call_id')
-        if not _short_text(key, 256):
-            raise invalid
         row = dict(type=kind, call_id=key)
+        if (slots is not None and index >= start and kind == 'function_call_output'
+                and key is None and _field(item, 'id') is None):
+            slots[len(prior)] = index
+            row.update(name=_field(item, 'name'), namespace=_field(item, 'namespace'))
+        elif not _short_text(key, 256):
+            raise invalid
         caller = _field(item, 'caller')
         if caller is not None:
             caller = dict(_supplied_fields(caller, rid, 'tool caller'))
@@ -8774,6 +8799,13 @@ def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed
                 raise invalid
             row.update(name=name, namespace=space or '', status=status or 'completed')
         prior.append(row)
+    return prior
+
+
+def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed, rid):
+    """Check the original selectors before accepting a locally recorded target."""
+    prior = _pending_functions(prefix, posted, history, rid)
+    invalid = ResponseStreamProtocolError('Unproven pending function target', rid)
     # A confirmed sibling write changes a mutable conversation only.
     for key in confirmed:
         prior.append(dict(type='function_call_output', call_id=key, caller=confirmed[key]))
@@ -11159,7 +11191,7 @@ _WRITE_TOOLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output',
                 'mcp_approval_request', 'mcp_approval_response')
 
 
-def _write_inferred_targets(rows, inferred, history):
+def _write_inferred_targets(rows, inferred, history, *, resolve=False):
     # A later implicit result can prove that a second candidate was already
     # pending at an earlier match. Keep unobserved names and namespaces
     # unknown: they match wildcards but need not match an explicit selector.
@@ -11169,7 +11201,7 @@ def _write_inferred_targets(rows, inferred, history):
     # PendingFunctions checks consistency only up to the last inference.
     for i, row in enumerate(rows[:max(inferred) + 1]):
         key = row.get('call_id')
-        if not key:
+        if not key and not (resolve and i in inferred):
             continue
         owner = _field(row.get('caller'), 'caller_id')
         if row['type'] in _CALL_TYPES:
@@ -11184,6 +11216,8 @@ def _write_inferred_targets(rows, inferred, history):
                 name, space = row.get('name'), row.get('namespace')
                 matches = [k for k, (parent, n, ns) in pending.items()
                            if parent == owner and (name is None or name == n) and (space is None or space == ns)]
+                if resolve and len(matches) == 1:
+                    key = row['call_id'] = matches[0]
                 if owner == '' or name == '' or matches != [key]:
                     return False
             if key in pending and pending.pop(key)[0] != owner:

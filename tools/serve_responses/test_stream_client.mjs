@@ -9451,6 +9451,37 @@ test('split agent history pins the original boundary', async () => {
   assert.equal(sent,0);
 });
 
+test('registered agent shared IDs and inherited waits', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'multi_agent_call',action:'wait_agent',call_id:'op',arguments:'{"target":"root/reader"}'};
+  const result = {type:'multi_agent_call_output',action:'wait_agent',call_id:'op',output:[]};
+  const mcp = {type:'mcp_call',id:'op',name:'read',server_label:'project',arguments:'{}',status:'completed',output:'title'};
+  const child = {type:'message',id:'message',status:'completed',role:'assistant',agent:{agent_name:'root/reader'},
+    content:[{type:'output_text',text:'794',annotations:[]}]};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const [prefix,input] of [[[mcp],[call,result]],[[call,result],[mcp]]]) {
+    settings.input = prefix;
+    await assert.rejects(cancelBackgroundResponse(client,{...request,input},
+      {responseId:reply.id,promptVersion,multiAgent:true}),ResponseStreamProtocolError);
+  }
+  request.input = [result];
+  request.previous_response_id = 'resp_old';
+  settings.input = [{role:'user',content:'go'}];
+  const toolHistory = {inherited:{previous_response_id:'resp_old',items:[{...call,id:'prior'},child]}};
+  assert.deepEqual(responseClientCalls({...reply,previous_response_id:'resp_old'},
+    {request,toolHistory,promptVersion}),reply.output);
+  for (const children of [[{...child,agent:{agent_name:'root/other'}}],[child,{...child,id:'extra'}]]) {
+    toolHistory.inherited.items = [{...call,id:'prior'},...children];
+    await assert.rejects(cancelBackgroundResponse(client,request,
+      {responseId:reply.id,promptVersion,toolHistory,multiAgent:true}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered agent literal requires named view before IO', async () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
