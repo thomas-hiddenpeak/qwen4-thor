@@ -1,0 +1,55 @@
+# 续答时核对父程序和子调用
+
+[#1290](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1290) · A07、A08、A12、Q01 · L1。
+基线 `9179665e40475e4aa3e4ebe4b0206e64ac93bc50`。[八文件独立包](readback.json) `a78f6313de37`，回退 [`d9892c68e1e0`](../serve-cancel-tools-20261222/README.md)。
+只改 Python 和 Node 的 Responses 读取器、声明及测试。服务器、设备与存储不变。
+
+## 为什么要保留原派发
+
+[原生执行](../../../src/server/responses_execution.cpp)按解析后的历史[恢复程序状态](../../../src/server/responses_program.cpp)。
+每个程序必须先出现，子调用和结果均属于该程序。完成需要收齐此前的结果。中断可以在结果不全时结束程序。
+[续接](../../../src/server/responses_program_execution.cpp)使用已有的声明和指纹。[程序事件](../../../src/server/responses_program_output.cpp)在首次发布时就带完整子调用，随后由[关闭条目](../../../src/server/responses_output.cpp)发布参数结束事件。
+
+旧包即使收到可核验的完整历史，仍可能把陌生程序当成不可见的前一次派发。失败、截断和取消时还可能漏查父程序的先后顺序。
+本次核对已知的父 ID、子调用类型和结果归属。只传历史片段或隐含上下文时，读取器不能证明未见程序不存在。
+声明、权限和原始调用参数仍需单独核对。原生服务负责验证指纹。[使用边界](../../SDK_METHOD_COMPATIBILITY.md#续答时核对程序归属)
+
+## 对照与反例
+
+[生成输入](cases.py)复用[登记查询](../serve-sdk-parsed-20261222/README.md)的真实请求、回填和已存回答，核对历史版本 792。
+从原件派生会话、第二次调用、失败、截断和冲突等对照，仅用于读取协议。未让模型执行这些派生输入。
+每包 2 种前序来源 × 3 种终态 × 16 个场景 × JSON、SSE、缺尾后同 ID 查回 3 个入口 × 10 种 SDK 运行方式。
+[Python](read.py)四版均测同步和异步，[Node](read.mjs)两版。使用进程内传输，每组只创建一次。没有访问网络或启动服务。
+
+| 预期 | [旧包](old.json.gz) | [候选](new.json.gz) |
+|---|---|---|
+| 1,260 组可读记录，包括已核实、未提供前序、引用、已回填、新程序、后续调用和未完成程序 | 全部可读 | 全部可读 |
+| 1,620 组冲突，含先后颠倒、未知或已结束程序、缺少回填、错误子调用和跨程序回填 | 拒绝 120，漏报 1,500 | 全部拒绝 |
+| 触发显式 GET | 960 | 780，已知历史本身冲突时在读取事件前失败 |
+
+候选确认 420 个流式终态，包括失败与截断。查回结果不代替终态事件。可读记录不能自动触发回填或业务交付。
+[相邻路径](regression.py)重新采集 320 项普通及 beta 程序取消和查回、820 项多阶段回答，[逐项对照](regression.json.gz)与已验包一致。
+
+首轮把仅附结果 ID 的局部输入当成完整历史，两端各两项旧检查先报父程序缺失，掩盖原来的身份冲突。
+已区分局部输入、含完整声明的请求和用户提供的完整历史，未改旧断言。
+新增的重复结束反例起初复用了条目 ID，改用另一个条目 ID 后单独验证同一程序不能再次结束。
+流式子调用先导补回原生的参数结束事件，排除缺帧导致的提前拒绝。最终 Python 465 项、Node 446 项通过。
+
+## 复核
+
+在对应提交运行 `python3 -IB docs/evidence/serve-parent-history-20261222/verify.py`。
+按[独立包复核方式](../serve-effective-settings-20261222/README.md#复核)准备 `SDK_MAP` 与 `PAIR`。后者包含两个压缩包与 `old`、`new` 两个解包目录。
+离线重新[采集](collect.py)使用登记的 SDK 和 Node 24.18.0，可比较解压后的 JSON。
+
+```bash
+set -eu
+d=docs/evidence/serve-parent-history-20261222
+for side in old new; do
+  python3 -IB "$d/collect.py" "$SDK_MAP" "$PAIR" "$side" "$PAIR/$side.json.gz"
+  cmp <(gzip -dc "$PAIR/$side.json.gz") <(gzip -dc "$d/$side.json.gz")
+done
+python3 -IB "$d/regression.py" "$SDK_MAP" "$PAIR/new" "$PAIR/regression.json.gz"
+```
+
+回退时保留原签发包、可信的完整历史和原始响应。人工核对父子关系和已提交结果，按最后确认的位置恢复。
+[第二次调用的类型化回填](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1292)仍需原始派发凭据，不能用当前同名工具替代。

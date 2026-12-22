@@ -5939,6 +5939,84 @@ test('program limits count UTF-8 bytes and preserve diagnostic outputs', () => {
   }
 });
 
+test('inherited programs bind caller IDs through interruption without a new declaration', () => {
+  const { program, result, child, request, response } = programFixture();
+  request.tools.push({ type:'function', name:'read', allowed_callers:['programmatic'] });
+  for (const key of ['previous_response_id', 'conversation']) {
+    const suffix = { [key]:key==='conversation'?{ id:'prior' }:'prior' };
+    const inherited = { [key]:'prior', items:[] };
+    const options = { request:{ ...request,[key]:'prior' }, toolHistory:{ inherited } };
+    for (const status of ['completed','failed','incomplete','cancelled']) {
+      const read = (items, output) => {
+        inherited.items = items;
+        const reply = { ...response,...suffix,status,output };
+        assert.equal(readResponseResource(reply,options),reply);
+      };
+      for (const item of [result,child]) {
+        const reply = { ...response,...suffix,status,output:[item] };
+        assert.equal(readResponseResource(reply,{request:options.request}),reply);
+        read([program],[item]);
+        read([],[program,item]);
+        const ended = { ...result,id:'another' };
+        for (const [prior,output] of [[[],[item]],[[program,ended],[item]],
+          [[],[item,program]],[[program],[ended,item]]]) {
+          assert.throws(()=>read(prior,output),/program/);
+        }
+      }
+      assert.throws(()=>read([program],[child,result]),/before child/);
+      read([program],[child,{...result,status:'incomplete'}]);
+      inherited.items = [];
+      assert.throws(() => readResponseResource({ ...response,...suffix,status },
+        { ...options,request:{ ...options.request,tools:[] } }),/Unexpected new program/);
+    }
+    inherited.items = [program];
+    const reply = { ...response,...suffix,output:[child] };
+    options.request = { ...options.request,tools:[],tool_choice:'none' };
+    assert.deepEqual(responseClientCalls(reply,options),[child]);
+  }
+});
+
+test('inherited programs pair prior client dispatch and result', () => {
+  const { program, result, child, response } = programFixture();
+  const other = { ...program,id:'other',call_id:'other' };
+  const inherited = { previous_response_id:'prior', items:[program,child,other] };
+  const returned = { type:'function_call_output',call_id:'c',caller:child.caller,output:'42' };
+  const reply = { ...response,previous_response_id:'prior',output:[result] };
+  const read = input => {
+    const request = { previous_response_id:'prior',input };
+    assert.equal(readResponseResource(reply,{request,toolHistory:{inherited}}),reply);
+  };
+  read([returned]);
+  for (const input of [[],[returned,returned],[{...returned,call_id:'missing'}],
+    [{...returned,caller:null}],[{...returned,type:'custom_tool_call_output'}],
+    [{...returned,caller:{type:'program',caller_id:'other'}}]]) {
+    assert.throws(()=>read(input),/child/);
+  }
+  inherited.items = [program,child,result];
+  assert.throws(()=>read([returned]),/before child/);
+  inherited.items = [child,program];
+  assert.throws(()=>read([returned]),/program/);
+});
+
+test('an unknown inherited program never commits a cursor', async () => {
+  const { program, result, response } = programFixture();
+  const request = { previous_response_id:'prior',input:'go' };
+  const toolHistory = { inherited:{previous_response_id:'prior',items:[program]} };
+  for (const status of ['completed','failed','incomplete']) {
+    const cursor = new ResponseStreamCursor('r',2);
+    const reply = { ...response,previous_response_id:'prior',status,output:[{...result,call_id:'other'}] };
+    const terminal = { type:'response.'+status,sequence_number:3,response:reply };
+    for (const events of [[],[terminal]]) {
+      await assert.rejects(readResponseTerminal(events,{cursor,request,toolHistory,retrieveStored:()=>reply}),/program/);
+      assert.equal(cursor.sequence_number,2);
+      assert.equal(cursor.terminal,false);
+    }
+    reply.output = [result];
+    assert.equal(await readResponseTerminal([terminal],{cursor,request,toolHistory}),reply);
+    assert.equal(cursor.terminal,true);
+  }
+});
+
 test('opaque history cannot reorder or reopen local program parents', () => {
   const { program, result, child, request, response } = programFixture();
   request.previous_response_id = 'prior';

@@ -6286,6 +6286,80 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(response, request=request)
 
+    def test_inherited_program_identity_is_known_even_when_the_request_does_not_redeclare_it(self):
+        tool = dict(type='function', name='read', allowed_callers=['programmatic'])
+        for key in ('previous_response_id', 'conversation'):
+            request = dict(self.request, **{key:'prior'}, tools=self.request['tools']+[tool])
+            suffix = {key:'prior' if key=='previous_response_id' else dict(id='prior')}
+            history = dict(inherited={key:'prior', 'items':[]})
+            opts = dict(request=request, tool_history=history)
+            for state in ('completed', 'failed', 'incomplete', 'cancelled'):
+                def read(items, output):
+                    history['inherited']['items'] = items
+                    reply = dict(self.response, status=state, output=output, **suffix)
+                    self.assertIs(read_response_resource(reply, **opts), reply)
+                for item in (self.result, self.child):
+                    resource = dict(self.response, status=state, output=[item], **suffix)
+                    self.assertIs(read_response_resource(resource, request=request), resource)
+                    read([self.program], [item])
+                    read([], [self.program,item])
+                    ended = dict(self.result, id='another')
+                    for prefix, output in (([],[item]), ([self.program,ended],[item]),
+                                           ([],[item,self.program]), ([self.program],[ended,item])):
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'program'):
+                            read(prefix, output)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'before child'):
+                    read([self.program], [self.child,self.result])
+                read([self.program], [self.child,dict(self.result,status='incomplete')])
+                history['inherited']['items'] = []
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected new program'):
+                    read_response_resource(dict(self.response,status=state,**suffix),
+                                           request=dict(request,tools=[]),tool_history=history)
+            history['inherited']['items'] = [self.program]
+            reply = dict(self.response,output=[self.child],**suffix)
+            self.assertEqual(response_client_calls(reply,request=dict(request, tools=[],tool_choice='none'),
+                                                   tool_history=history), [self.child])
+
+    def test_inherited_program_pairs_prior_client_dispatch_and_result(self):
+        parent = dict(self.program, id='other', call_id='other')
+        history = dict(inherited=dict(previous_response_id='prior',items=[self.program,self.child,parent]))
+        returned = dict(type='function_call_output', call_id='c', caller=self.child['caller'], output='42')
+        resource = dict(self.response, previous_response_id='prior', output=[self.result])
+        def read(inputs):
+            request = dict(previous_response_id='prior',input=inputs)
+            self.assertIs(read_response_resource(resource,request=request,tool_history=history), resource)
+        read([returned])
+        for inputs in ([], [returned,returned], [dict(returned, call_id='missing')],
+                       [dict(returned, caller=None)], [dict(returned, type='custom_tool_call_output')],
+                       [dict(returned,caller=dict(type='program',caller_id='other'))]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'child'):
+                read(inputs)
+        history['inherited']['items'] = [self.program,self.child,self.result]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before child'):
+            read([returned])
+        history['inherited']['items'] = [self.child,self.program]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'program'):
+            read([returned])
+
+    def test_inherited_unknown_program_does_not_commit_a_cursor(self):
+        req = dict(previous_response_id='prior',input='go')
+        history = dict(inherited=dict(previous_response_id='prior',items=[self.program]))
+        for status in ('completed','failed','incomplete'):
+            cursor = ResponseStreamCursor('r', 2)
+            bad = dict(self.result, call_id='other')
+            for mode in ('get','event'):
+                reply = dict(self.response,previous_response_id='prior',status=status,output=[bad])
+                terminal = dict(type='response.'+status, sequence_number=3, response=reply)
+                events = [] if mode=='get' else [terminal]
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'program'):
+                    read_response_terminal(events, request=req, cursor=cursor, tool_history=history,
+                                           retrieve_stored=lambda _: reply)
+                self.assertEqual(cursor.sequence_number, 2)
+                self.assertFalse(cursor.terminal)
+            reply['output'] = [self.result]
+            self.assertIs(read_response_terminal([terminal],request=req,cursor=cursor,tool_history=history), reply)
+            self.assertTrue(cursor.terminal)
+
     async def test_invalid_history_is_rejected_before_lookup(self):
         cursor = ResponseStreamCursor('r', 1)
         async def fail_stream():

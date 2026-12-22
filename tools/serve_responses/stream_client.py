@@ -4701,7 +4701,7 @@ def _opaque_tools(item, index):
 
 
 def _tool_inputs(request, history, rid):
-    """Apply caller-trusted, local evidence only to the tool catalog."""
+    """Resolve local tool declarations and program identities without amending the request."""
     inputs = request.get('input')
     if history is None:
         return inputs
@@ -4912,6 +4912,42 @@ def _result_keys(item, key):
             yield field, value
 
 
+def _pending_program_children(items, rid):
+    # OpenResponsesPrograms resolves child calls in order. An inherited
+    # directory proves caller IDs, never the permissions in a fingerprint.
+    open_calls, owners = {}, {}
+    for item in items:
+        kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if kind == 'program':
+            open_calls[call] = set()
+        elif kind == 'program_output':
+            if open_calls.pop(call, None) and _field(item, 'status') == 'completed':
+                raise ResponseStreamProtocolError('Program completed before child result', rid)
+        elif kind in (*_HISTORY_CALLS, *_HISTORY_RESULTS, 'shell_call', 'shell_call_output'):
+            caller = _field(item, 'caller')
+            if _field(caller, 'type') != 'program':
+                if isinstance(call, str) and call in owners:
+                    raise ResponseStreamProtocolError('Program child caller changed', rid)
+                continue
+            parent = _field(caller, 'caller_id')
+            if not _short_text(parent, 256) or parent not in open_calls:
+                raise ResponseStreamProtocolError('Unexpected or ended program in history', rid)
+            if kind in ('shell_call', 'shell_call_output'):
+                continue  # A hosted result can arrive later in this response.
+            if not _short_text(call, 256):
+                raise ResponseStreamProtocolError('Invalid program child ID', rid)
+            if kind in (*_CALL_TYPES, 'apply_patch_call'):
+                if call in owners:
+                    raise ResponseStreamProtocolError('Duplicate program child call', rid)
+                owners[call] = (kind + '_output', parent)
+                open_calls[parent].add(call)
+            elif owners.get(call) != (kind, parent) or call not in open_calls[parent]:
+                raise ResponseStreamProtocolError('Unmatched program child result', rid)
+            else:
+                open_calls[parent].remove(call)
+    return {parent for parent, calls in open_calls.items() if calls}
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
@@ -5000,12 +5036,19 @@ class _Catalog:
         self.max_calls = min(64, limit) if limit is not None else 64
         self.known_results = {}
         self.pending_checks = {}
+        inherited = self.known_prefix and tool_history is not None and 'inherited' in tool_history
+        self.program_history_complete = self.closed or inherited
+        self.pending_programs = set()
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id, request.get('input'))
+            # Input-only projections can supply isolated result IDs for
+            # collision checks without claiming the full dispatch history.
+            complete = self.closed and (self.prior_programs or request.get('model') is not None)
+            if self.known_prefix and (inherited or complete):
+                self.pending_programs = _pending_program_children(inputs, response_id)
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
-        self.client_catalog_complete = self.closed or (
-            visible_tools and self.known_prefix and tool_history is not None and 'inherited' in tool_history)
+        self.client_catalog_complete = self.closed or (visible_tools and inherited)
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
@@ -5355,7 +5398,7 @@ class _Catalog:
                 if kind == 'program':
                     self.prior_programs.add(call)
                 else:
-                    if self.closed and call not in self.prior_programs:
+                    if self.program_history_complete and call not in self.prior_programs:
                         raise ResponseStreamProtocolError('Orphan program history result', rid)
                     self.ended_programs.add(call)
                 continue
@@ -5935,9 +5978,11 @@ class _Calls:
         declared = {_field(t, 'call_id') for t in output
                     if _field(t, 'type') == 'program' and isinstance(_field(t, 'call_id'), str)}
 
+        pending_programs = self.catalog.pending_programs.copy()
+
         def require_parent(parent):
             if parent not in parents:
-                if self.catalog.closed or parent in call_ids or parent in declared:
+                if self.catalog.program_history_complete or parent in call_ids or parent in declared:
                     raise ResponseStreamProtocolError('Unexpected or ended program', response_id)
                 # An opaque prior turn can own a continuation without a new program item.
                 parents.add(parent)
@@ -5946,7 +5991,8 @@ class _Calls:
         def program(snapshot):
             kind, _, _, call, _, _ = snapshot
             if kind == 'program':
-                if self.catalog.program is False or (self.catalog.closed and not self.catalog.program):
+                if self.catalog.program is False or (
+                        self.catalog.client_catalog_complete and not self.catalog.program):
                     raise ResponseStreamProtocolError('Unexpected new program', response_id)
                 if call in call_ids:
                     raise ResponseStreamProtocolError('Duplicate program call', response_id)
@@ -5955,18 +6001,16 @@ class _Calls:
                     programs[call] = self.catalog.program_outputs()
             else:
                 require_parent(call)
+                if call in pending_programs and snapshot[4] == 'completed':
+                    raise ResponseStreamProtocolError('Program completed before child result', response_id)
                 parents.remove(call)
             call_ids.add(call)
 
         def shell(item):
             parent, _ = _shell_source(item)
-            if parent is not None:
-                require_parent(parent)
             if not self.catalog.permits_action('shell_call', parent):
                 raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
 
-        check_program = interrupted and any(_field(t, 'type') in (
-            *_MCP_TYPES, 'shell_call', 'shell_call_output', 'code_interpreter_call') for t in output)
         direct = 0
         managed, conditional = {}, {}
         pending = None
@@ -6019,15 +6063,26 @@ class _Calls:
                 continue
             if pending or (row is not None and row.get('managed')):
                 raise ResponseStreamProtocolError('Missing managed function result', response_id)
-            if interrupted and _field(item, 'type') not in _SEARCH_TYPES:
-                kind = _field(item, 'type')
+            # An interrupted call is diagnostic, but its visible parent
+            # must still be live. Client results arrive on the next request.
+            kind = _field(item, 'type')
+            if kind in (*_CALL_TYPES, 'apply_patch_call', 'shell_call', 'shell_call_output'):
+                caller = _field(item, 'caller')
+                if _field(caller, 'type') == 'program':
+                    parent = _field(caller, 'caller_id')
+                    if not _short_text(parent, 256):
+                        raise ResponseStreamProtocolError('Invalid program caller', response_id)
+                    require_parent(parent)
+                    if kind in (*_CALL_TYPES, 'apply_patch_call'):
+                        pending_programs.add(parent)
+            if interrupted and kind not in _SEARCH_TYPES:
                 if (state == 'incomplete' and kind in _CALL_TYPES
                         and _field(item, 'status') == 'in_progress'):
                     raise ResponseStreamProtocolError('Unfinished tool in incomplete response', response_id)
                 if kind == 'code_interpreter_call' and _field(item, 'status') not in (
                         'completed', 'failed', 'incomplete'):
                     raise ResponseStreamProtocolError('Unfinished interpreter in terminal', response_id)
-                if check_program and kind in _PROGRAM_TYPES:
+                if kind in _PROGRAM_TYPES:
                     snapshot = _snapshot_item(item, response_id, self.catalog, self.projection)
                     if row and (not row.get('snapshot') or any(
                             row.get(k, snapshot) != snapshot for k in ('start', 'done'))):
@@ -6108,9 +6163,7 @@ class _Calls:
                     raise ResponseStreamProtocolError('Missing tool snapshot', response_id)
                 if kind in _ACTION_TYPES:
                     parent = snapshot[2]
-                    if parent is not None:
-                        require_parent(parent)
-                    else:
+                    if parent is None:
                         direct += 1
                     computer = snapshot[5][0] if kind == 'computer_call' else None
                     if (snapshot[4] != 'completed' or not self.catalog.permits_action(kind, parent, computer)
@@ -6135,8 +6188,6 @@ class _Calls:
                 raise ResponseStreamProtocolError('Snapshot replaced by tool call', response_id)
             identity, data, status = _call_item(item, response_id)
             _, _, call_id, _, _, _, owner, parent = identity
-            if owner == 'program':
-                require_parent(parent)
             if not self.permits(identity, parents):
                 raise ResponseStreamProtocolError('Tool call conflicts with the request', response_id)
             # Count the full terminal, including items before a saved cursor.

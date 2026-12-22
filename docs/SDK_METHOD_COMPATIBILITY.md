@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`d9892c68e1e0`](evidence/serve-cancel-tools-20261222/README.md) | 可能放过陌生或已结束的程序、错序调用和错误回填。按[前序快照](#续答时核对程序归属)另行核对，失败和截断也要检查。 |
 | [`6ff85750d140`](evidence/serve-prompt-scores-20261222/README.md) | 取消可能误判文件结果、解释器日志和网页来源。保留原件，按原 ID 显式 GET 并选择[需复核的字段](#核对取消返回的工具结果)。旧包没有取消回包专用的本地常量，GET 后仍需人工核对中断授权、容器、终态和整轮调用上限。 |
 | [`eff6b356b6c1`](evidence/serve-effective-settings-20261222/README.md) | 另查[提示版本和概率设置](#查回生成结果的概率)。回退包不接受本地版本参数，可能拒绝合法继承或漏报概率缺失。 |
 | [`9603a2217f10`](evidence/serve-instructions-tools-20261222/README.md) | 交付工具及结构化结果前，按[原生生成设置](#核对生成设置)复核省略字段、显式空值与本机实际服务档位。 |
@@ -2289,6 +2290,26 @@ Python 与 Node 读取器恢复片段后省略重复字段，保留不同的独�
 在声明别名的服务上，Python 调用 `client.capabilities(model="项目/voice", protocol_sha256=pin, template_sha256=reference)`。Node 可用 `new ChatClient(OpenAI, {baseURL, model: '项目/voice', protocolSha256: pin, templateSha256: reference})`，再调用 `await client.capabilities()`。两个摘要分别对应受信发行记录的协议和模板参考文件。
 
 能力文档的 `model` 是主名，`model_aliases` 是当前 Chat 可选别名。只有主名的旧能力文档只确认该主名。别名预检在 `requested_model` 返回请求名；实际 Chat 的 JSON 和 SSE 在 `model` 返回请求名。独立 ASR 条目可出现在模型目录。六个 SDK 版本已完成两代发现、项目查询与流式工具回填的回放。[实机与读取记录](evidence/serve-model-discovery-20261214/README.md)
+
+## 续答时核对程序归属
+
+使用[八文件独立包 `a78f6313de37`](evidence/serve-parent-history-20261222/README.md)。发出续答请求前，按原租户留存完整、有序、已解析的输入和输出。
+传入本轮请求时，把本轮输入之前的记录作为本地证据。不要重复放入本轮回填。
+
+| 已核对的前序 | Python 的 `tool_history` 或 Node 的 `toolHistory` 中的 `inherited` |
+|---|---|
+| 前一次响应 | 提供 `previous_response_id` 和 `items`，其中包括之前的用户输入、程序、子调用和已回填结果 |
+| 会话 | 提供 `conversation` 的 ID 和创建前的完整 `items`。已核验为空时才传空数组 |
+| 仅有部分页面，或另有尚未解析的历史 | 不把片段当成完整证据。取齐记录并核对原始授权后再处理工具 |
+
+本地证据不随 SDK 发给服务。JSON、SSE、续读和同 ID 查回都要用相同的请求与历史。
+已确认的程序可以继续，即使它未在本轮重新声明。新程序必须获准。子调用按原程序和调用 ID 逐项回填，
+未收齐结果时不得把程序标为完成。`program_output` 的 `incomplete` 同样结束该程序，不能再派发。
+冲突时保留原游标，不执行工具。隐含提示、托管会话或未解析的加密前缀仍可能隐藏状态。
+
+[项目登记示例](#读取结构化项目查询)由主助手给出最终答案和拒答，子助手消息单独处理。
+程序 ID 匹配不授予执行权。服务端负责验证指纹和权限。接续程序再次派发时，保留首次请求、响应和声明，
+等待[原程序声明核对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1292)或按原记录独立检查，不能借用当前同名工具的结果类型。
 
 ## 程序化工具的命名空间与调用方
 

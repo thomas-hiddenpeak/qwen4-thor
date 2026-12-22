@@ -185,10 +185,12 @@ export interface ResponseReadOptions {
   };
   responseId?: string;
   request?: object;
-  /** Trusted local snapshots for the tool catalog only. Never posted, never
+  /** Trusted local snapshots for tool declarations and program identities. Never posted, never
    * treated as current MCP approval decisions. Supply each reference once. */
   toolHistory?: {
-    /** Trusted complete resolved items before this request, including an explicitly verified empty history. */
+    /** Complete resolved items before this request, including program dispatches,
+     * children and receipts in order. Use [] only for a verified empty history.
+     * These IDs do not establish permissions or verify program fingerprints. */
     inherited?: ({ conversation: string; previous_response_id?: never } |
       { previous_response_id: string; conversation?: never }) & { items: readonly object[] };
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
