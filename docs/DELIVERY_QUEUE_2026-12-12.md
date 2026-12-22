@@ -72,7 +72,7 @@
 
 ## 已核验的源码与独立客户端
 
-**注册提示的概率继承**　[独立包 `9671cb445c4f`](evidence/serve-prompt-scores-20261222/README.md)按原提示版本核对概率设置和 GET 可见性。沿用[原请求与签发方式](SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率)，冲突保留最后确认位置。
+**注册提示的概率继承**　[独立包 `945b76014584`](evidence/serve-prompt-scores-20261222/README.md)按原提示版本核对概率设置和 GET 可见性。沿用[原请求与签发方式](SDK_METHOD_COMPATIBILITY.md#查回生成结果的概率)，冲突保留最后确认位置。
 
 **原生生成设置**　用[独立包 `eff6b356b6c1`](evidence/serve-effective-settings-20261222/README.md)核对项目回答及工具调用使用的采样、截断、文本、推理和实际服务档位。使用注册提示时保留原请求中的省略与显式空值。冲突停在最后确认位置。升级前按 `xhigh` 排队的旧任务还需[原始排队快照](SDK_METHOD_COMPATIBILITY.md#核对生成设置)。
 

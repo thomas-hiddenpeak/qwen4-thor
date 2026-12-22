@@ -95,10 +95,83 @@ def wire(events):
     return ''.join('event: '+e['type']+'\r\ndata: '+json.dumps(e)+'\r\n\r\n' for e in events)
 
 
+def additional(caps):
+    # Polling can be the first time an ID becomes visible. Compare both
+    # keyed JSON (no known ID) and GET (known ID) before publishing it.
+    for state,index in [('queued',0),('in_progress',2)]:
+        for change in ('valid','wrong-version','wrong-top'):
+            body,version,rows = sample('tool','inherited')
+            del body['stream'],body['stream_options']
+            saved = rows[index]['response']
+            assert saved['status']==state
+            if change=='wrong-version':
+                saved['prompt']['version']='2'
+            if change=='wrong-top':
+                saved['top_logprobs']=0
+            for mode in ('get','keyed-json'):
+                item = dict(body=body,version=version,source='pending',mode=mode,id=saved['id'],
+                            valid=change=='valid',saved=json.dumps(saved),state=state,capabilities=caps)
+                for route in ('ordinary','beta'):
+                    yield '/'.join(('pending',state+'-'+change,mode,route)),dict(item,beta=route=='beta')
+    # Foreground generation, a background subscriber and cancellation do
+    # not all share the same projection, even with identical top counts.
+    for rule in ('bg-top','bg-clear','bg-visible','bg-leak','bg-missing','cancel','cancel-missing'):
+        body,version,rows = sample('scores','inherited')
+        body['background']=True
+        if rule in ('bg-top','bg-leak','cancel','cancel-missing'):
+            del version['definition']['request']['include']
+        if rule=='bg-clear':
+            body['include']=None
+        for event in rows:
+            if 'response' in event:
+                event['response']['background']=True
+        rows[0]['response']['status']='queued'
+        rows.insert(1,dict(deepcopy(rows[0]),type='response.queued'))
+        for n,event in enumerate(rows):
+            event['sequence_number']=n
+        edit(rows,rule in ('bg-top','bg-clear','bg-missing','cancel-missing'),False)
+        saved=rows[-1]['response']
+        cancel = rule.startswith('cancel')
+        mode = 'cancel' if cancel else 'live'
+        item = dict(body=body,version=version,source='scores',mode=mode,id=saved['id'],
+                    saved=json.dumps(saved),wire=wire(rows),valid=rule in ('bg-top','bg-clear','bg-visible','cancel'))
+        for route in (('ordinary','beta') if cancel else ('local',)):
+            yield '/'.join(('scores',rule,mode,route)),dict(item,beta=route=='beta')
+    # Add a reasoning item in JSON only. Keep the recorded probability rows.
+    for rule in ('mixed','mixed-clear','mixed-leak','partial','partial-excess','partial-empty'):
+        body,version,rows = sample('scores','inherited')
+        saved = rows[-1]['response']
+        selectors = SELECT
+        if rule.startswith('mixed'):
+            selectors = SELECT+['reasoning.encrypted_content']
+            version['definition']['request']['include']=selectors
+            if rule!='mixed':
+                body['include']=SELECT
+            reasoning = dict(id='rs_fixture',type='reasoning',status='completed',summary=[],
+                             content=[dict(type='reasoning_text',text='check')])
+            if rule!='mixed-clear':
+                reasoning['encrypted_content']='opaque'
+            saved['output'].insert(0,reasoning)
+        else:
+            saved.update(status='incomplete',completed_at=None,incomplete_details=dict(reason='max_output_tokens'))
+            if rule=='partial-excess':
+                version['definition']['request']['top_logprobs']=saved['top_logprobs']=1
+            if rule=='partial-empty':
+                edit(saved,True,False)
+        for mode in ('direct','get'):
+            item = dict(body=body,version=version,source='scores',mode=mode,id=saved['id'],
+                        saved=json.dumps(saved),valid=rule not in ('mixed-leak','partial-excess'))
+            if mode=='get':
+                item.update(include=selectors)
+            for route in (('ordinary','beta') if mode=='get' else ('local',)):
+                yield '/'.join(('scores',rule,mode,route)),dict(item,beta=route=='beta')
+
+
 def cases():
     caps = {'responses':{'creation_receipt':dict(header='Idempotency-Key',requires_store=True,
         lookup_field='q4t_replay_only',lookup_value=True,recovery='retrieve_original_resource_or_stream',
         missing_receipt='stored_write_outcome_unknown')}}
+    yield from additional(caps)
     for source in ('answer','scores','tool'):
         for rule in (BASE+SCORES if source=='scores' else BASE):
             original,version,events = sample(source,rule)
@@ -110,6 +183,21 @@ def cases():
                 if mode=='keyed-json':
                     del body['stream'],body['stream_options']
                 valid = rule in ('inherited','explicit','include-only','hidden','cleared')
+                # Same-key lookups use only the unexpanded include from the
+                # original POST. Retain the old controls with corrected labels.
+                if source=='scores' and mode.startswith('keyed'):
+                    if rule in ('inherited','include-only'):
+                        valid=False
+                    if rule=='missing':
+                        valid=True
+                    if rule=='inherited':
+                        hidden=deepcopy(events)
+                        edit(hidden,True,False)
+                        for route in ('ordinary','beta'):
+                            yield '/'.join((source,'keyed-hidden',mode,route)),dict(
+                                source=source,mode=mode,body=body,id=hidden[-1]['response']['id'],
+                                version=version,valid=True,saved=json.dumps(hidden[-1]['response']),
+                                wire=wire(hidden),capabilities=caps,beta=route=='beta')
                 prefix = wire(events[:2])
                 item = dict(source=source,mode=mode,body=body,id=events[-1]['response']['id'],
                     version=version,valid=valid,saved=json.dumps(events[-1]['response']),

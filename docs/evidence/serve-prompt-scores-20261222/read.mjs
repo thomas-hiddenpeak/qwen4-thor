@@ -18,7 +18,11 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
       const headers = new Headers(init.headers);
       assert.equal(headers.get('x-stainless-retry-count'),'0');
       const query = beta ? {beta:'true'} : {};
-      if (mode.startsWith('keyed')) {
+      if (mode==='cancel') {
+        assert.equal(init.method,'POST');
+        assert.equal(u.pathname,'/v1/responses/'+id+'/cancel');
+        assert.ok(!init.body || init.body==='{}');
+      } else if (mode.startsWith('keyed')) {
         assert.equal(init.method,'POST');
         assert.equal(u.pathname,'/v1/responses');
         assert.equal(headers.get('idempotency-key'),'k-generation');
@@ -26,11 +30,11 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
       } else {
         assert.equal(init.method,'GET');
         assert.equal(u.pathname,'/v1/responses/'+id);
-        if (row.include?.length) query['include[]'] = row.include[0];
+
         if (['replay','resume','suffix'].includes(mode)) query.stream = 'true';
         if (mode === 'suffix') query.starting_after = String(row.after);
       }
-      assert.deepEqual([...u.searchParams].sort(),Object.entries(query).sort());
+      assert.deepEqual([...u.searchParams].sort(),Object.entries(query).concat((row.include ?? []).map(k=>['include[]',k])).sort());
       calls.push(init.method);
       const stream = ['resume','replay','keyed','suffix'].includes(mode);
       return new Response(stream ? row.wire : row.saved, {
@@ -61,10 +65,12 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
         {...(beta ? {beta:true} : {}),...(row.include?.length ? {include:row.include} : {})},
         {maxRetries:0,fetchOptions:{redirect:'error'}}) : undefined;
       result = await reader.readResponseTerminal(events,{...local,cursor,retrieveStored});
+    } else if (mode==='cancel') {
+      result = await reader.cancelBackgroundResponse(sdk,body,{...params,responseId:id});
     } else if (mode==='get') {
       result = await reader.retrieveStoredResponse(sdk,body,{...params,responseId:id});
     } else if (mode.startsWith('keyed')) {
-      result = await reader.recoverStoredResponse(sdk,body,{...params,responseId:id,
+      result = await reader.recoverStoredResponse(sdk,body,{...params,...(row.source==='pending' ? {} : {responseId:id}),
         key:'k-generation',capabilities:row.capabilities});
     } else {
       if (mode === 'suffix') {
@@ -86,22 +92,30 @@ for (const [name,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
     if (row.source === 'answer') {
       assert.equal(reader.responseStructuredText(result,local),'{"revision": 792}');
     } else if (row.source==='scores') {
-      assert.equal(result.output[0].content[0].text,'42');
+      assert.equal(result.output.at(-1).content[0].text,'42');
     } else {
       assert.equal(result.output.length,1);
       assert.equal(result.output[0].call_id,resource.output[0].call_id);
     }
     outcome = 'returned';
   } catch (error) {
-    assert.ok(error instanceof reader.ResponseStreamProtocolError,name+' '+error);
-    assert.equal(error.response_id,id,name);
-    outcome = error.message;
+    if (error instanceof reader.ResponsePending) {
+      assert.equal(row.source,'pending');
+      assert.equal(error.response_id,id);
+      assert.equal(error.status,row.state);
+      outcome='pending';
+    } else {
+      assert.ok(error instanceof reader.ResponseStreamProtocolError,name+' '+error);
+      const known=!(row.source==='pending' && mode==='keyed-json');
+      assert.equal(error.response_id,known ? id : undefined,name);
+      outcome=error.message;
+    }
   }
   assert.deepEqual(body,original);
   assert.equal(cursor.response_id,id);
   const early=['lookup','suffix'].includes(mode) && !calls.length && cursor.sequence_number===null && outcome!=='returned';
   assert.deepEqual(calls, early || ['live','direct','deliver'].includes(mode)
-    ? [] : mode.startsWith('keyed') ? ['POST'] : ['GET'],name);
+    ? [] : (mode==='cancel'||mode.startsWith('keyed')) ? ['POST'] : ['GET'],name);
   results[name] = [calls,outcome,cursor.terminal,cursor.sequence_number];
 }
 console.log(JSON.stringify({tag:'node-'+version,node:results}));

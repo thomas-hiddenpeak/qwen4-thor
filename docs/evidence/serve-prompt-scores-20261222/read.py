@@ -19,14 +19,17 @@ async def run(sync):
     def send(req):
         assert req.url.host == 'q4t.invalid' and req.headers['x-stainless-retry-count']=='0'
         query = [('beta','true')] if row['beta'] else []
-        if mode.startswith('keyed'):
+        if mode=='cancel':
+            assert req.method=='POST' and req.url.path=='/v1/responses/'+rid+'/cancel'
+            assert req.content in (b'',b'{}')
+        elif mode.startswith('keyed'):
             assert req.method=='POST' and req.url.path=='/v1/responses'
             assert req.headers['idempotency-key']=='k-generation'
             assert json.loads(req.content)==dict(original,q4t_replay_only=True)
         else:
             assert req.method=='GET' and req.url.path=='/v1/responses/'+rid
             if row.get('include'):
-                query.append(('include[]',row['include'][0]))
+                query.extend(('include[]',k) for k in row['include'])
             if mode in ('replay','resume','suffix'):
                 query.append(('stream','true'))
             if mode=='suffix':
@@ -96,11 +99,13 @@ async def run(sync):
                         cursor = reader.ResponseStreamCursor.from_checkpoint(
                             cursor.checkpoint(**auth),response_id=rid,**auth)
                     method = {'suffix':'resume','get':'retrieve','resume':'resume','replay':'replay'}.get(mode,'recover')
-                    call = getattr(reader,method+'_stored_response'+('' if sync else '_async'))
+                    op = 'cancel_background_response' if mode=='cancel' else method+'_stored_response'
+                    call = getattr(reader,op+('' if sync else '_async'))
                     if mode in ('resume','replay','suffix'):
                         params.update(cursor=cursor)
                     else:
-                        params.update(response_id=rid)
+                        if row['source']!='pending' or mode=='get':
+                            params.update(response_id=rid)
                         if mode.startswith('keyed'):
                             params.update(key='k-generation', capabilities=row['capabilities'])
                     reply = call(sdk,body,**params)
@@ -108,7 +113,7 @@ async def run(sync):
                 if row['source']=='answer':
                     assert reader.response_structured_text(result,**local) == '{"revision": 792}'
                 elif row['source']=='scores':
-                    text = result['output'][0]['content'][0]['text'] if isinstance(result,dict) else result.output[0].content[0].text
+                    text = result['output'][-1]['content'][0]['text'] if isinstance(result,dict) else result.output[-1].content[0].text
                     assert text=='42'
                 else:
                     output = result['output'] if isinstance(result,dict) else result.output
@@ -117,13 +122,17 @@ async def run(sync):
                     actual = action['call_id'] if isinstance(action,dict) else action.call_id
                     assert actual == json.loads(row['saved'])['output'][0]['call_id']
                 outcome = 'returned'
+            except reader.ResponsePending as exc:
+                assert row['source']=='pending' and exc.response_id==rid and exc.status==row['state']
+                outcome = 'pending'
             except reader.ResponseStreamProtocolError as exc:
-                assert exc.response_id==rid,(name,str(exc),exc.response_id)
+                known = not (row['source']=='pending' and mode=='keyed-json')
+                assert exc.response_id==(rid if known else None),(name,str(exc),exc.response_id)
                 outcome = str(exc)
             assert body==original and cursor.response_id==rid
             early = mode in ('lookup','suffix') and not calls and cursor.sequence_number is None and outcome!='returned'
             assert calls == ([] if mode in ('live','direct','deliver') or early else
-                             ['POST'] if mode.startswith('keyed') else ['GET']), (name,calls)
+                             ['POST'] if mode.startswith('keyed') or mode=='cancel' else ['GET']), (name,calls)
             results[name] = [calls,outcome,cursor.terminal,cursor.sequence_number]
     finally:
         if sync:

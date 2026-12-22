@@ -54,22 +54,52 @@ def expected(key, old):
                   'wrong-version':moved, 'unexpected':hidden,
                   'missing':'Logprobs do not match visible content',
                   'excess':'Invalid top_logprobs candidates'}.get(rule,status)
+    if source=='pending':
+        status = 'pending'
+        if not old and rule.endswith('wrong-top'):
+            status = 'Response top_logprobs differs from prompt'
+        if not old and rule.endswith('wrong-version'):
+            status = moved
+    if source=='scores':
+        if rule in ('partial','partial-empty','partial-excess'):
+            status = 'Invalid top_logprobs candidates' if rule=='partial-excess' and not old else 'returned'
+        if rule.startswith('mixed'):
+            status = 'Unexpected reasoning projection' if rule=='mixed-leak' else 'returned'
+            if old:
+                status = mismatch if rule=='mixed-clear' else 'Unexpected reasoning projection'
+        if rule.startswith(('bg-','cancel')):
+            status = {'bg-leak':hidden, 'bg-missing':'Logprobs do not match visible content',
+                      'cancel-missing':'Logprobs do not match visible content'}.get(rule,'returned')
+            if old:
+                status = mismatch
+                skipped = True
+        if rule=='keyed-hidden':
+            status = mismatch if old else 'returned'
+        if mode.startswith('keyed') and not old:
+            # Without an explicit selector these are receipt GETs with redaction.
+            if rule in ('inherited','include-only','excess') or (
+                    mode=='keyed' and rule in ('wrong-top','wrong-version')):
+                status = hidden
+            if rule=='missing':
+                status = 'returned'
     calls = [] if route=='local' or skipped and mode in ('suffix','lookup') else [
-        'POST' if mode.startswith('keyed') else 'GET']
+        'POST' if mode.startswith('keyed') or mode=='cancel' else 'GET']
     terminal = status=='returned' and mode in ('live','suffix')
     seq = None
     if mode in ('lookup','live','suffix') and not skipped:
         seq = 2 if source=='tool' and mode!='lookup' else 1
         if terminal:
             seq = dict(answer=17,scores=9,tool=30)[source]
+    if rule.startswith('bg-') and not old:
+        seq = 10 if terminal else 2
     return [calls,status,terminal,seq]
 
 
 def compare():
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==256 and sum(v['beta'] for v in plan.values())==104
+    assert len(plan)==311 and sum(v['beta'] for v in plan.values())==126
     assert sha256(json.dumps(plan).encode()).hexdigest()==(
-        '442f10334ab69a25955a92e4d6e0c6a810fa45e9749437581cc9a7b757a638d2')
+        '7db0e5e05e6ea66695938cb18faeb1feaf35bee0890eb02c72e39652d8adc8a1')
     versions = runpy.run_path(str(HERE/'collect.py'))['TAGS']
     old,new = [read(HERE/(s+'.json.gz')) for s in ('old','new')]
     assert old.keys()==new.keys()==set(versions)
@@ -85,14 +115,14 @@ def compare():
                 assert json.dumps(row)==json.dumps(expected(key,False)), (tag,key,row)
                 assert json.dumps(earlier[key])==json.dumps(expected(key,True)), (tag,key,earlier[key])
                 case = plan[key]
-                assert (row[1]=='returned')==case['valid']
-                totals[earlier[key][1]=='returned',case['valid']] += 1
+                assert (row[1] in ('returned','pending'))==case['valid']
+                totals[earlier[key][1] in ('returned','pending'),case['valid']] += 1
                 old_http.update(earlier[key][0])
                 new_http.update(row[0])
                 if case['mode']=='suffix':
                     positions[row[3]] += 1
-    assert totals=={(True,True):600,(False,True):610,(True,False):270,(False,False):1080}
-    assert old_http=={'GET':1080,'POST':640} and new_http=={'GET':1440,'POST':640}
+    assert totals=={(True,True):780,(False,True):680,(True,False):420,(False,False):1230}
+    assert old_http=={'GET':1320,'POST':840} and new_http=={'GET':1680,'POST':840}
     assert positions=={1:140,2:40,9:100,17:40,30:40}
     print('checked',sum(totals.values()),totals,old_http,new_http,positions)
 

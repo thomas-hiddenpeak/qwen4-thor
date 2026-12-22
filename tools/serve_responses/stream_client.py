@@ -1478,12 +1478,12 @@ _TEXT_EVENTS = {'response.' + tag + '.' + action: (action, family)
 _SCORE_INCLUDE = 'message.output_text.logprobs'
 
 
-def _score_include(options, rid):
+def _score_selectors(options, rid):
     if options is None:
-        return False
+        return ()
     if not isinstance(options, (list, tuple)) or not all(isinstance(k, str) for k in options):
         raise ResponseStreamProtocolError('Invalid include selectors', rid)
-    return _SCORE_INCLUDE in options
+    return tuple(sorted(set(options)))
 
 
 def _score_options(request, rid, defaults=None):
@@ -1494,7 +1494,7 @@ def _score_options(request, rid, defaults=None):
         top = 0
     if type(top) not in (int, float) or not 0 <= top <= 20 or int(top) != top:
         raise ResponseStreamProtocolError('Invalid top_logprobs', rid)
-    return int(top), _score_include(request.get('include', defaults.get('include')), rid)
+    return int(top), _score_selectors(request.get('include', defaults.get('include')), rid)
 
 
 def _prompt_scores(request, source, rid):
@@ -1512,7 +1512,10 @@ def _prompt_scores(request, source, rid):
             or not isinstance(definition, Mapping) or definition.get('api', 'responses') != 'responses'
             or not isinstance(defaults, Mapping)):
         raise ResponseStreamProtocolError('Invalid registered prompt version', rid)
-    return (version, *_score_options(request, rid, defaults))
+    top, selectors = _score_options(request, rid, defaults)
+    if not _RETRIEVAL_FIELDS.issuperset(selectors):
+        raise ResponseStreamProtocolError('Invalid registered prompt selectors', rid)
+    return version, top, selectors
 
 
 def _check_prompt_top(resource, profile, rid):
@@ -1533,9 +1536,16 @@ class _Probabilities:
         return cls(request, retrieval_include, rid, profile) if request is not None else None
 
     def __init__(self, request, retrieval_include, rid, profile):
-        self.top, selected = profile[1:] if profile is not None else _score_options(request, rid)
+        self.top, self.include = profile[1:] if profile is not None else _score_options(request, rid)
+        selected = _SCORE_INCLUDE in self.include
         scored = selected or self.top > 0
-        self.visible = scored if retrieval_include is None else _score_include(retrieval_include, rid) and scored
+        # An initial background stream subscribes via GET after prompt expansion.
+        if retrieval_include is not None:
+            self.visible = _SCORE_INCLUDE in _score_selectors(retrieval_include, rid) and scored
+        elif request.get('background') is True and request.get('stream') is True:
+            self.visible = selected
+        else:
+            self.visible = scored
         self.rows = {}
         self.remaining = 32 * 1024 * 1024
 
@@ -1612,6 +1622,20 @@ class _Probabilities:
     def verify(self, resource, rid):
         status = _field(resource, 'status')
         if status != 'completed' and not self.rows:
+            # A diagnostic may omit scores. Validate any actual rows even
+            # when no message events were received before the interruption.
+            output = _field(resource, 'output')
+            for item in output if isinstance(output, list) else ():
+                content = _field(item, 'content')
+                if _field(item, 'type') != 'message' or not isinstance(content, list):
+                    continue
+                for part in content:
+                    if _field(part, 'logprobs') in (None, []):
+                        continue
+                    if _field(part, 'type') != 'output_text':
+                        raise ResponseStreamProtocolError('Unexpected non-text logprobs', rid)
+                    self.check_top(resource, rid)
+                    self._snapshot(part, rid, full=True)
             return
         self.check_top(resource, rid)
         output = _field(resource, 'output')
@@ -4061,11 +4085,11 @@ def _check_file_citations(resource, rid):
                 last = end
 
 
-def _tool_projection(request, retrieval_include, probabilities):
+def _tool_projection(retrieval_include, probabilities):
     if probabilities is None:  # No original request. Still check shape and event identity.
         return None
     # The server retains search evidence even when the create projection hides it.
-    selectors = request.get('include') if retrieval_include is None else retrieval_include
+    selectors = probabilities.include if retrieval_include is None else retrieval_include
     return frozenset(selectors or ())
 
 
@@ -6889,9 +6913,9 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     speech = _Speech() if request.get('q4t_audio') is not None else None
     messages = _ProjectedAnnotations(False)
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
-        messages = _Messages(False, scores, request.get('include'), retrieval_include)
+        messages = _Messages(False, scores, scores.include, retrieval_include)
     calls = _calls_for(request, response_id=response_id, mcp_approval_requests=mcp_approval_requests,
-                       tool_history=tool_history, projection=_tool_projection(request, retrieval_include, scores))
+                       tool_history=tool_history, projection=_tool_projection(retrieval_include, scores))
     calls.output_bindings = output_bindings
     calls.catalog.approval_targets = approval_targets
     if output_bindings is not None:
@@ -7496,11 +7520,11 @@ class _Terminal:
         # A verified progress-only prefix skipped no output. A numeric-only
         # position has no event history and can start inside an output item.
         suffix = self.saw_output or self.progress == 'resumed'
-        self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
+        self.messages = (_Messages(suffix, self.probabilities, self.probabilities.include, retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
-                                _tool_projection(request, retrieval_include, self.probabilities))
+                                _tool_projection(retrieval_include, self.probabilities))
         # Even a prompt-only request with auto selection must prove every
         # dispatched item on a full GET. A terminal projection cannot do so.
         if cursor is not None and cursor._replay_check is not None:
@@ -7780,16 +7804,28 @@ def _recovery_event(event, original, response_id, records=None, legacy_queue=Non
     return event
 
 
-def _recovered(resource, original, response_id, legacy_queue=None):
+def _recovered(resource, checks):
+    original, response_id = checks['request'], checks['response_id']
+    legacy_queue, version = checks['legacy_queue'], checks['prompt_version']
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
             or response_id is not None and rid != response_id
             or _field(resource, 'object') != 'response'):
         raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
     _check_recovery_binding(resource, original, response_id, legacy_queue=legacy_queue)
-    if _field(resource, 'status') in ('queued', 'in_progress'):
-        _check_context(resource, rid, _request_context(original, rid, legacy_queue=legacy_queue))
-        _check_progress('response.created', resource, rid, None, False, None)
+    pending = _field(resource, 'status') in ('queued', 'in_progress')
+    if pending or version is not None:
+        # A lookup without a known ID must not expose the returned ID until
+        # the prompt, its effective budget and the original operation match.
+        context = _request_context(original, response_id, legacy_queue=legacy_queue, prompt_version=version)
+        if pending:
+            _check_context(resource, response_id, context)
+        else:
+            _match_prompt(context['prompt'], _prompt_signature(_field(resource, 'prompt'), response_id,
+                                                               resolved=True), response_id)
+            _check_prompt_top(resource, context['prompt_scores'], response_id)
+    if pending:
+        _check_progress('response.created', resource, response_id, None, False, None)
         raise ResponsePending(rid, _field(resource, 'status'))
     return resource
 
@@ -8254,13 +8290,15 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
+    checks['retrieval_include'] = original.get('include') or ()
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         with reply as events, _lookup_progress(checks):
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) for event in events)
-            return _recovered(read_response_terminal(checked, **checks), original, response_id, checks['legacy_queue'])
-    return read_response_resource(_recovered(reply, original, response_id, checks['legacy_queue']), **checks)
+            return _recovered(read_response_terminal(checked, **checks), checks)
+    return read_response_resource(_recovered(reply, checks), **checks)
 
 
 async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False, beta=False,
@@ -8269,14 +8307,16 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
+    checks['retrieval_include'] = original.get('include') or ()
     reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) async for event in events)
             with _lookup_progress(checks):
-                return _recovered(await read_response_terminal_async(checked, **checks), original, response_id, checks['legacy_queue'])
-    return read_response_resource(_recovered(reply, original, response_id, checks['legacy_queue']), **checks)
+                return _recovered(await read_response_terminal_async(checked, **checks), checks)
+    return read_response_resource(_recovered(reply, checks), **checks)
 
 
 _RETRIEVAL_FIELDS = frozenset((
@@ -9633,7 +9673,7 @@ def _retrieval(request, response_id, multi_agent, include, tool_history, approva
 
 
 def _retrieved(reply, checks):
-    resource = _recovered(reply, checks['request'], checks['response_id'], checks['legacy_queue'])
+    resource = _recovered(reply, checks)
     return read_response_resource(resource, **checks)
 
 
@@ -9852,6 +9892,11 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
     original = checks['request']
     if original.get('background') is not True:
         raise ResponseStreamProtocolError('Expected a background request', response_id)
+    # Cancellation returns the stored resource directly, even if the
+    # original subscriber used a GET with a narrower projection.
+    profile = _prompt_scores(original, checks['prompt_version'], response_id)
+    selectors = profile[2] if profile is not None else _score_options(original, response_id)[1]
+    checks['retrieval_include'] = (*selectors, _SCORE_INCLUDE)
     _request_context(original, response_id, history=checks['tool_history'],
                      proposals=checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                      prompt_version=checks['prompt_version'])

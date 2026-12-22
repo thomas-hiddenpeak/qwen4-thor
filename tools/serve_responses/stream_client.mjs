@@ -962,12 +962,12 @@ const textEvents = new Map([
 
 // Full content carries token bytes. Delta and done events carry only the
 // ordered scores, including each sampled token's alternatives.
-function scoreInclude(options, id) {
-  if (options == null) return false;
+function scoreSelectors(options, id) {
+  if (options == null) return [];
   if (!Array.isArray(options) || Array.from(options).some(k => typeof k !== 'string')) {
     throw new ResponseStreamProtocolError('Invalid include selectors', id);
   }
-  return options.includes('message.output_text.logprobs');
+  return [...new Set(options)].sort();
 }
 
 function scoreOptions(request, id, defaults = {}) {
@@ -976,7 +976,7 @@ function scoreOptions(request, id, defaults = {}) {
   if (top != null && (!Number.isInteger(top) || top < 0 || top > 20)) {
     throw new ResponseStreamProtocolError('Invalid top_logprobs', id);
   }
-  return [top ?? 0, scoreInclude(include, id)];
+  return [top ?? 0, scoreSelectors(include, id)];
 }
 
 function promptScores(request, source, id) {
@@ -990,7 +990,11 @@ function promptScores(request, source, id) {
       (definition.api !== undefined && definition.api !== 'responses') || !object(definition.request)) {
     throw new ResponseStreamProtocolError('Invalid registered prompt version', id);
   }
-  return [version, ...scoreOptions(request, id, definition.request)];
+  const [top, selectors] = scoreOptions(request, id, definition.request);
+  if (selectors.some(k => !retrievalFields.has(k))) {
+    throw new ResponseStreamProtocolError('Invalid registered prompt selectors', id);
+  }
+  return [version, top, selectors];
 }
 
 function checkPromptTop(resource, profile, id) {
@@ -1009,10 +1013,16 @@ class Probabilities {
   }
 
   constructor(request, retrievalInclude, id, profile) {
-    const [top, selected] = profile ? profile.slice(1) : scoreOptions(request, id);
+    const [top, include] = profile ? profile.slice(1) : scoreOptions(request, id);
+    this.include = include;
+    const selected = include.includes('message.output_text.logprobs');
     this.top = top;
     const scored = selected || top > 0;
-    this.visible = retrievalInclude == null ? scored : scoreInclude(retrievalInclude, id) && scored;
+    // An initial background stream subscribes via GET after prompt expansion.
+    if (retrievalInclude != null) this.visible =
+      scoreSelectors(retrievalInclude, id).includes('message.output_text.logprobs') && scored;
+    else if (request.background === true && request.stream === true) this.visible = selected;
+    else this.visible = scored;
     this.rows = new Map();
     this.remaining = 32 * 1024 * 1024;
   }
@@ -1089,7 +1099,21 @@ class Probabilities {
   }
 
   verify(resource, id) {
-    if (resource.status !== 'completed' && !this.rows.size) return;
+    if (resource.status !== 'completed' && !this.rows.size) {
+      // Diagnostic output may omit scores. Check any actual rows.
+      for (const item of Array.isArray(resource.output) ? resource.output : []) {
+        if (item?.type !== 'message' || !Array.isArray(item.content)) continue;
+        for (const part of item.content) {
+          if (part?.logprobs == null || (Array.isArray(part.logprobs) && !part.logprobs.length)) continue;
+          if (part.type !== 'output_text') {
+            throw new ResponseStreamProtocolError('Unexpected non-text logprobs', id);
+          }
+          this.checkTop(resource, id);
+          this.snapshot(part, id, true);
+        }
+      }
+      return;
+    }
     this.checkTop(resource, id);
     if (!Array.isArray(resource.output)) {
       if (this.visible) throw new ResponseStreamProtocolError('Missing probability output', id);
@@ -5749,8 +5773,8 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
   }
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
-    ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
-  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+    ? new Messages(false, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(false);
+  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude ?? probabilities?.include);
   calls.outputBindings = outputBindings;
   calls.catalog.approvalTargets = approvalTargets;
   if (outputBindings) calls.catalog.ambiguousOutputs = new Set();
@@ -6288,9 +6312,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     for (const name of generationSettings) lookup[name] = request[name];
   }
   const messages = request?.stream === true
-    ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
+    ? new Messages(suffix, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude ?? probabilities?.include);
   // A prompt-only request may still dispatch tools. Full replay needs their
   // events even when ordinary readers allow a projected terminal.
   if (cursor?._replayCheck) calls.plain = false;
@@ -6449,16 +6473,25 @@ function storedRequest(request, responseId) {
   return structuredClone(request);
 }
 
-function recoveredResource(resource, original, responseId, legacyQueue) {
+function recoveredResource(resource, {request:original, responseId, legacyQueue, promptVersion}) {
   const id = resource?.id;
   if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
       (responseId != null && id !== responseId) || resource.object !== 'response') {
     throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
   }
   checkRecoveryBinding(resource, original, responseId, undefined, legacyQueue);
-  if (resource.status === 'queued' || resource.status === 'in_progress') {
-    checkContext(resource, id, requestContext(original, id, undefined, undefined, undefined, false, legacyQueue));
-    checkProgress('response.created', resource, id, null, false, null);
+  const pending = resource.status === 'queued' || resource.status === 'in_progress';
+  if (pending || promptVersion != null) {
+    // A lookup without a known ID must validate the prompt before disclosing it.
+    const context = requestContext(original, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
+    if (pending) checkContext(resource, responseId, context);
+    else {
+      matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
+      checkPromptTop(resource, context.promptScores, responseId);
+    }
+  }
+  if (pending) {
+    checkProgress('response.created', resource, responseId, null, false, null);
     throw new ResponsePending(id, resource.status);
   }
   return resource;
@@ -7137,6 +7170,8 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
   const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion);
+  // PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
+  checks.retrievalInclude = original.include ?? [];
   const { api, query } = responseAPI(client, '/responses', responseId, beta, true);
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
@@ -7155,7 +7190,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
     }
   };
   const resource = await checkedRecoveryReply(pending, responseId, original.stream ? consume : null, {signal});
-  recoveredResource(resource, original, responseId, checks.legacyQueue);
+  recoveredResource(resource, checks);
   return original.stream ? resource : readResponseResource(resource, checks);
 }
 
@@ -8591,7 +8626,7 @@ export async function retrieveStoredResponse(client, request, params = {}) {
   const { checks, api, query, options } = retrieval(client, request, params);
   const { responseId } = checks;
   const reply = await checkedRecoveryReply(api.retrieve(responseId, query, options), responseId);
-  return readResponseResource(recoveredResource(reply, checks.request, responseId, checks.legacyQueue), checks);
+  return readResponseResource(recoveredResource(reply, checks), checks);
 }
 
 /** One streaming GET from the last verified event. No re-creation or automatic retries. */
@@ -8724,9 +8759,13 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.
+  // Cancellation returns the unprojected stored resource.
+  const profile = promptScores(original, checks.promptVersion, responseId);
+  const selectors = profile ? profile[2] : scoreOptions(original, responseId)[1];
+  checks.retrievalInclude = [...selectors, 'message.output_text.logprobs'];
   const pending = named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options);
   const reply = await checkedRecoveryReply(pending, responseId);
-  return readResponseResource(recoveredResource(reply, original, responseId, checks.legacyQueue), checks);
+  return readResponseResource(recoveredResource(reply, checks), checks);
 }
 
 const assistantRunEnd = new Set(['requires_action', 'cancelled', 'failed', 'completed',
