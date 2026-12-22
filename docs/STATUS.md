@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [项目标题续答](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用同版 Python 和 Node 源码示例复核批准读取的文档版本、标题与引用。[两版实录与六版 SDK 对照](evidence/serve-followup-structured-20261222/README.md)已核对，独立包和登记不变。
+* [项目标题续答](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)可用同版 Python 和 Node 源码示例复核批准读取的文档版本、标题与引用。[两版实录、SDK 提案与六版客户端对照](evidence/serve-followup-structured-20261222/README.md)已核对，独立包和登记不变。
 * [Chat 工具文本段](SDK_METHOD_COMPATIBILITY.md#chat-工具结果的原生文本简写)用八文件包 `02a4152a79d1` 显式保留省略类型的写法。回退 `4397d63ba34b` 后新建分段要写明类型。[六版 SDK 对照](evidence/serve-chat-result-parts-20261222/README.md)复用语音与拒答历史，Node 仅读取一次索引，输入合同已绑定，设备未变。
 * [工具续答独立包](SDK_METHOD_COMPATIBILITY.md#工具续答独立包) `eaf76a533654` 含 Python、Node 与类型声明，使用 `--tool-followup` 构建和校验。与默认八文件包分目录使用。浅克隆复建还需核对执行位。
 * [按原键核实工具续答](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。排队通知和截断流的诊断均防止误用父 ID。独立包 `4397d63ba34b` 支持查回时读取隐式程序子调用，退回 `2bba9d471dc3` 时保留新版处理这类请求。

@@ -15,7 +15,8 @@ test('checked title leaves the inputs intact', () => {
 
 test('require the original approval, target and exact reason', () => {
   const {reply, review, ...options} = structuredClone(original);
-  for (const change of [{approve: false}, {approve: 1}, {reason: null}, {reason: ''}]) {
+  for (const change of [{approve: false}, {approve: 1}, {reason: null}, {reason: ''},
+    {extra: null}, {proposal: {...review.proposal, optional: null}}]) {
     assert.throws(() => verifiedProjectTitle(reply, {...options, review: {...review, ...change}}),
       ProjectTitleMismatch);
   }

@@ -26,6 +26,9 @@ function parse(text) {
 export function verifiedProjectTitle(reply, {submitted, review, record, retrievalInclude}) {
   const proposal = review?.proposal;
   requireMatch(review?.approve === true && proposal?.type === 'mcp_approval_request' &&
+    same(Object.keys(review).sort(), Object.hasOwn(review, 'reason') ?
+      ['approve', 'proposal', 'reason'] : ['approve', 'proposal']) &&
+    same(Object.keys(proposal).sort(), ['arguments', 'id', 'name', 'server_label', 'type']) &&
     typeof proposal.id === 'string' && proposal.id && proposal.server_label === 'project' &&
     proposal.name === 'read_project_record');
   const path = 'docs/MODEL.md';

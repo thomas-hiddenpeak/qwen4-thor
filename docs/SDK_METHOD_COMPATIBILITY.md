@@ -604,6 +604,7 @@ Python 异步入口是 `read_tool_followup_async`。先发一次响应 GET，完
 使用同一检出的 `tools/examples` 和 `tools/serve_responses`。独立包与 rev794 随包客户端均未附带此示例。
 
 1. 应用在原任务中独立保存审批原件 `review` 和可信的 `ProjectRecords.read` 结果 `record`，包括全文摘要。
+   Python 接受映射形式的决定和 SDK 提案对象，按显式提供的字段核实。
    勿从本次回答提取预期值，勿拿更新后的工作树代替当时的版本。
 2. 先由上面的输入页助手或下方的按键助手核实整笔续答，传入同一份审批和全部函数结果。只有成功返回的资源才能作为 `reply`。
 3. 使用续答的原提交 `submitted`。以下按键查回示例也适用于异步读取后的同步核对。

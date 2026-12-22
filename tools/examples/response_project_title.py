@@ -3,10 +3,13 @@
 The caller owns the approved read and the trusted ProjectRecords.read snapshot.
 This example never opens a path supplied by the model or reissues a tool.
 """
+from collections.abc import Mapping
 import re
 
 from tools.examples.chat_client import ProtocolError, load_json, same_json_value
-from tools.serve_responses.stream_client import response_structured_text
+from tools.serve_responses.stream_client import (
+    ResponseStreamProtocolError, _supplied_fields, response_structured_text,
+)
 
 
 class ProjectTitleMismatch(ValueError):
@@ -27,7 +30,7 @@ def _parse(text):
 
 
 def _field(item, key):
-    return item.get(key) if isinstance(item, dict) else getattr(item, key, None)
+    return item.get(key) if isinstance(item, Mapping) else getattr(item, key, None)
 
 
 def verified_project_title(reply, *, submitted, review, record, retrieval_include=None):
@@ -37,9 +40,14 @@ def verified_project_title(reply, *, submitted, review, record, retrieval_includ
     contain exactly one explicit project approval. Inputs must already have
     been verified by the tool follow-up reader.
     """
-    _require(isinstance(review, dict) and review.get("approve") is True)
-    proposal = review.get("proposal")
-    _require(isinstance(proposal, dict) and proposal.get("type") == "mcp_approval_request"
+    _require(isinstance(review, Mapping) and review.get("approve") is True
+             and set(review) in ({"approve", "proposal"}, {"approve", "proposal", "reason"}))
+    try:
+        proposal = dict(_supplied_fields(review["proposal"], _field(reply, "id"), "MCP proposal"))
+    except ResponseStreamProtocolError as exc:
+        raise ProjectTitleMismatch("Invalid project proposal") from exc
+    _require(set(proposal) == {"id", "type", "server_label", "name", "arguments"}
+             and proposal.get("type") == "mcp_approval_request"
              and isinstance(proposal.get("id"), str) and proposal["id"]
              and proposal.get("server_label") == "project"
              and proposal.get("name") == "read_project_record")

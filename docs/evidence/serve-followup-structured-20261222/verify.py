@@ -86,6 +86,24 @@ def fixture(samples):
                 record=sample['record'],expected=sample['expected'])
 
 
+def check_sdk_proposals(records):
+    before = json.loads((HERE/'before-sdk.json').read_bytes())
+    assert set(before) == set(VERSIONS[:4])
+    labels = {beta+route+name for beta in ('','beta-') for route in ('get/','key/')
+              for name in ('allow/approval-only','allow/ref-implicit','disavowed')}
+    for version, modes in before.items():
+        assert set(modes) == {'sync','async_'}
+        for mode, rows in modes.items():
+            assert set(rows) == labels
+            for name, outcome in rows.items():
+                value, received, structured, actions = records[version][mode][name]
+                if name.endswith('/disavowed'):
+                    assert outcome == [value,received,structured,len(actions)] == ['rejected',False,False,0]
+                else:
+                    assert outcome == ['business-mismatch',True,True,2]
+                    assert isinstance(value,dict) and received and structured and len(actions)==2
+
+
 def main():
     samples = BUILD['cases']()
     assert canonical(json.loads((HERE/'unit.json').read_bytes())) == canonical(fixture(samples))
@@ -100,6 +118,7 @@ def main():
     else:
         raise SystemExit('Use --collect with the paths to all six SDKs, or no arguments')
     check(samples,records)
+    check_sdk_proposals(records)
     if len(sys.argv)>1:
         DATA.write_bytes(gzip.compress(canonical(records),mtime=0))
 

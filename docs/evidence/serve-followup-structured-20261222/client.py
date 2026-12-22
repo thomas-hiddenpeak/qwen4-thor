@@ -1,6 +1,8 @@
 """Use the pinned SDKs against a private, bounded in-memory transport."""
 import asyncio
 from copy import deepcopy
+from collections import UserDict
+from openai.types.responses.response_output_item import McpApprovalRequest
 import json
 import sys
 
@@ -24,6 +26,9 @@ async def run(sync):
         for beta in (False, True):
             sample, sent = deepcopy(fixture), []
             src = sample['source']
+            if name.endswith(('/allow/approval-only','/allow/ref-implicit','/disavowed')):
+                decision, = src['review']
+                src['review'] = [UserDict(decision,proposal=McpApprovalRequest(**decision['proposal']))]
 
             def handle(req):
                 assert req.url.host == 'q4t.invalid' and len(sent) < 8

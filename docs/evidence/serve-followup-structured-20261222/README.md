@@ -40,6 +40,12 @@
 均为内存传输，未联网、执行工具、启动模型或写入实际服务。读取文档快照仅用于本次证据比对。
 最初的排队样本错误地假设首次通知已有工具输出，已在构造夹具时排除这一假设。首次全量采集前缺少一份已跟踪清单，补齐后才开始采集。
 
+[初审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1346#pullrequestreview-6461550672)后用
+四版 Python 的 `McpApprovalRequest` 和 `UserDict` 决定复核。
+[原示例](before-sdk.json)的 64 组有效回答在输入核对后被误拒。修复后按显式字段读取，
+这 64 组恢复，另 32 组审批冲突仍在发送前拒绝。上述 96 组已计入 1,500 组。
+两端新增提案字段检查，5 项 Python 和 4 项 Node 单元均通过。
+
 ## 复核
 
 在原提交的仓库根目录执行 `python3 -IB docs/evidence/serve-followup-structured-20261222/verify.py`

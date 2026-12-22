@@ -1,7 +1,9 @@
 """Focused tests for publishing approved project titles."""
+from collections import UserDict
 from copy import deepcopy
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 from tools.examples.response_project_title import ProjectTitleMismatch, verified_project_title
@@ -27,6 +29,21 @@ class ProjectTitleTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ProjectTitleMismatch):
                 verified_project_title(**dict(self.sample, review=dict(self.sample["review"], **value)))
         self.sample["review"]["proposal"]["arguments"] = '{"path":"docs/OTHER.md","start_line":1,"line_count":3}'
+        with self.assertRaises(ProjectTitleMismatch):
+            verified_project_title(**self.sample)
+
+    def test_approval_uses_supplied_sdk_fields(self):
+        review = UserDict(self.sample["review"])
+        data = review["proposal"]
+        obj = SimpleNamespace(**data, model_fields_set=set(data), optional=None)
+        review["proposal"] = obj
+        self.sample["review"] = review
+        self.assertEqual(verified_project_title(**self.sample), self.expected)
+        obj.model_fields_set.add("optional")
+        with self.assertRaises(ProjectTitleMismatch):
+            verified_project_title(**self.sample)
+        obj.model_fields_set.remove("optional")
+        obj.id = "mcpr_other"
         with self.assertRaises(ProjectTitleMismatch):
             verified_project_title(**self.sample)
 
