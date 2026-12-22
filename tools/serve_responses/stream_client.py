@@ -2714,9 +2714,15 @@ def _mcp_receipt(item, rid, decision=None, *, history=False):
         approved = True if status == 'completed' or output is not None else None
         if _field(error, 'type') in ('http_error', 'mcp_protocol_error'):
             approved = True
-        if (_field(error, 'type') == 'mcp_tool_execution_error'
-                and _field(_field(error, 'content'), 'code') in ('mcp_approval_denied', 'denied')):
-            approved = False
+        if _field(error, 'type') == 'mcp_tool_execution_error':
+            content = _field(error, 'content')
+            code = _field(content, 'code')
+            if code in ('mcp_approval_denied', 'denied'):
+                if approved:
+                    invalid()
+                approved = False
+            elif isinstance(content, list) or isinstance(code, str) and code:
+                approved = True
         return known, approved
     if status in ('in_progress', 'incomplete', 'calling'):
         if error is not None or output is not None or (status == 'calling' and decision is False):
@@ -4541,6 +4547,7 @@ class _McpApprovals:
         self.echoes = {}
         self.proposals = {}
         self.receipt_targets = set()
+        self.fragments = {}
         self.settled = {}
         self.owners = {}
         items = inputs if isinstance(inputs, (list, tuple)) else ()
@@ -4588,6 +4595,9 @@ class _McpApprovals:
             self.receipt_targets.add(target)
             if _field(item, 'status') in ('completed', 'failed'):
                 self._settled(item, target, identifier, rid)
+            elif target in self.decisions:
+                self.fragments.setdefault(target, []).append(tuple(
+                    _field(item, k) for k in ('server_label', 'name', 'arguments', 'status')))
         if isinstance(identifier, str) and not _item_reference(item):
             target = (key, reason) if decision else None
             self.item_targets[identifier] = None if identifier in self.item_targets else target
@@ -4641,9 +4651,20 @@ class _McpApprovals:
                 prior = self.settled[key]
                 require(prior is not None and (prior[6] is None or prior[6] is decision))
                 targets.append(prior[1:4])
+            # A cut call can only attest an argument prefix. The longest
+            # visible prefix must agree with every shorter one.
+            prefix = ''
+            for label, name, part, status in self.fragments.get(key, ()):
+                require(status != 'calling' or decision)
+                targets.append((label, name, None))
+                if part is not None:
+                    require(isinstance(part, str) and (part.startswith(prefix) or prefix.startswith(part)))
+                    if len(part) > len(prefix):
+                        prefix = part
             for column in zip(*targets):
                 values = [v for v in column if v is not None]
                 require(all(isinstance(v, str) and v == values[0] for v in values))
+            require(all(text is None or text.startswith(prefix) for _, _, text in targets))
 
     def check_receipt(self, snapshot, digest, rid):
         _, identifier, _, _, status, (identity, _) = snapshot

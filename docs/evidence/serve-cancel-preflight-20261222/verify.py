@@ -47,8 +47,8 @@ def check(side):
     data = read(HERE/(side+'.json.gz'))
     assert set(data)==set(TAGS)
     plan = dict(runpy.run_path(str(HERE/'cases.py'))['cases']())
-    assert len(plan)==132
-    assert sha256(json.dumps(plan).encode()).hexdigest()=='6a52ca06aaf046e14f1e6519ca16f56fb62614d8fa7098edcdafd63495a00647'
+    assert len(plan)==152
+    assert sha256(json.dumps(plan).encode()).hexdigest()=='34d4d2f573b0fd766f70201ef2004e05671bd9e678d9c9dccc1508ec42d3e813'
     totals = Counter()
     old = side=='old'
     for tag in TAGS:
@@ -61,8 +61,11 @@ def check(side):
             rows = data[tag][mode]
             assert rows.keys()==plan.keys()
             wrong = ('previous-target','previous-no-history','mcp-name','mcp-label','mcp-arguments',
-                     'mcp-choice','mcp-receipt','mcp-without-proposal','mcp-denied','mcp-executed')
-            valid = ('mcp-same','mcp-unrelated','mcp-unresolved','mcp-partial','mcp-prior','mcp-no-history')
+                     'mcp-choice','mcp-receipt','mcp-without-proposal','mcp-denied','mcp-executed',
+                     'mcp-result-invalid','mcp-result-content','mcp-cut-label','mcp-cut-name',
+                     'mcp-cut-args','mcp-cut-two')
+            valid = ('mcp-same','mcp-unrelated','mcp-unresolved','mcp-partial','mcp-prior','mcp-no-history',
+                     'mcp-result-approved','mcp-cut-match','mcp-cut-unresolved','mcp-cut-no-decision')
             for rule in (*wrong,*valid):
                 for route in ('ordinary','beta'):
                     key = '/'.join(('target',rule,route))
@@ -85,8 +88,8 @@ def check(side):
                             want = [['POST'],['cancelled' if rule=='cancelled' else 'completed']]
                         assert rows[key]==want,(tag,mode,key,rows[key],want)
                         totals[tuple(rows[key][0])] += 1
-    assert totals==({('POST','GET'):760, ('POST',):560} if old else
-                    {():840,('POST','GET'):120,('POST',):360})
+    assert totals==({('POST','GET'):760, ('POST',):760} if old else
+                    {():960,('POST','GET'):120,('POST',):440})
     print(side,totals)
 
 

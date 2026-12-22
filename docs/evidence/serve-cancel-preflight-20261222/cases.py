@@ -85,8 +85,10 @@ def cases():
                                   post=post,stored=receipt,lost=rule=='lost')
 
 MCP_CONFLICTS = ('mcp-name','mcp-label','mcp-arguments','mcp-choice','mcp-receipt','mcp-without-proposal',
-                 'mcp-denied','mcp-executed')
-MCP_OK = ('mcp-same','mcp-unrelated','mcp-unresolved','mcp-partial','mcp-prior','mcp-no-history')
+                 'mcp-denied','mcp-executed','mcp-result-invalid','mcp-result-content',
+                 'mcp-cut-label','mcp-cut-name','mcp-cut-args','mcp-cut-two')
+MCP_OK = ('mcp-same','mcp-unrelated','mcp-unresolved','mcp-partial','mcp-prior','mcp-no-history',
+          'mcp-result-approved','mcp-cut-match','mcp-cut-unresolved','mcp-cut-no-decision')
 
 
 def extra_cases():
@@ -125,6 +127,29 @@ def extra_cases():
             if rule=='mcp-executed':
                 body['input'][0]['approve'] = False
                 items.append(call.copy())
+            if rule.startswith('mcp-result-'):
+                body['input'][0]['approve'] = rule=='mcp-result-approved'
+                content = dict(code='mcp_result_invalid',message='MCP result violates the native content contract')
+                if rule=='mcp-result-content':
+                    content = [dict(type='text',text='read failed')]
+                error = dict(type='mcp_tool_execution_error',content=content)
+                items.append(dict(call,status='failed',output=None,error=error))
+            if rule.startswith('mcp-cut-'):
+                cut = dict(call,status='incomplete',output=None,arguments='{')
+                if rule=='mcp-cut-label':
+                    cut['server_label'] = 'other'
+                if rule=='mcp-cut-name':
+                    cut['name'] = 'other'
+                if rule=='mcp-cut-args':
+                    cut['arguments'] = '{"line":'
+                if rule in ('mcp-cut-two','mcp-cut-unresolved'):
+                    items.clear()
+                    approvals = None
+                    cut.pop('name')
+                    items.append(dict(cut,id='prior',arguments='[' if rule=='mcp-cut-two' else '{"line":'))
+                if rule=='mcp-cut-no-decision':
+                    body['input'][0]['approve'] = False
+                items.append(cut)
             if rule=='mcp-unrelated':
                 items.append(dict(choice,id='old',approval_request_id='another',approve=False))
             if rule=='mcp-unresolved':

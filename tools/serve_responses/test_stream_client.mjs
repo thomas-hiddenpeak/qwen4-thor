@@ -7014,14 +7014,20 @@ test('cancel checks active MCP decisions and parent before POST', async () => {
   const { proposal, decision, call } = approvalFixture();
   const denied = { ...call, status:'failed', output:null, error:JSON.stringify(
     {type:'mcp_tool_execution_error',content:{code:'denied'}}) };
+  const cut = { ...call, status:'incomplete', output:null, arguments:'{' };
+  const failed = { ...denied, error:JSON.stringify(
+    {type:'mcp_tool_execution_error',content:{code:'mcp_result_invalid'}}) };
   for (const [items, mcpApprovalRequests] of [
     [[proposal], [{...proposal,name:'other'}]],
     [[{...decision,approve:false}], undefined],
     [[proposal, {...call,server_label:'other'}], undefined],
     [[{...call,arguments:'{}'}], [proposal]],
-    [[denied], undefined],
+    [[{...cut, name:'other'}], [proposal]],
+    [[{...cut, arguments:'['}], [proposal]],
+    [[denied], undefined], [[failed], undefined],
   ]) {
-    const request = { background:true, previous_response_id:'resp_prior', input:[decision] };
+    const request = { background:true, previous_response_id:'resp_prior',
+      input:[{ ...decision, approve:items[0] !== failed }] };
     const toolHistory = { inherited:{previous_response_id:'resp_prior', items} };
     for (const [responseId, message] of [['resp_prior', /previous response/], ['resp_current', /local MCP/]]) {
       const client = {get responses() { assert.fail('unexpected call'); }};

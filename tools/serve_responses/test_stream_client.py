@@ -7458,13 +7458,19 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import Mock
         denied = dict(self.call, status='failed', output=None, error=json.dumps(
             dict(type='mcp_tool_execution_error', content=dict(code='denied'))))
+        cut = dict(self.call, status='incomplete', output=None, arguments='{')
+        failed = dict(denied, error=json.dumps(dict(type='mcp_tool_execution_error',
+                                                    content=dict(code='mcp_result_invalid'))))
         for history, proposals in (
                 ([self.proposal], [dict(self.proposal, name='other')]),
                 ([dict(self.decision, approve=False)], None),
                 ([self.proposal, dict(self.call, server_label='other')], None),
                 ([dict(self.call, arguments='{}')], [self.proposal]),
-                ([denied], None)):
-            request = dict(background=True, previous_response_id='resp_prior', input=[self.decision])
+                ([dict(cut, name='other')], [self.proposal]),
+                ([dict(cut, arguments='[')], [self.proposal]),
+                ([denied], None), ([failed], None)):
+            decision = dict(self.decision, approve=history[0] is not failed)
+            request = dict(background=True, previous_response_id='resp_prior', input=[decision])
             local = dict(inherited=dict(previous_response_id='resp_prior', items=history))
             options = dict(tool_history=local, mcp_approval_requests=proposals)
             for response_id, error in [('resp_prior', 'previous response'), ('resp_current', 'local MCP')]:
