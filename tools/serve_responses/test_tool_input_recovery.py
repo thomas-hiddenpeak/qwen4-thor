@@ -207,6 +207,42 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(get.call_args.kwargs['tool_history']['inherited'], self.opts['before'])
             self.assertNotIn('call_id', self.out)
 
+    def test_split_agent_and_implicit_parent_result(self):
+        user, call = self.before
+        prior = dict(call, id='prev', call_id='old')
+        agent = dict(type='multi_agent_call', action='list_agents', call_id='agent', arguments='{}')
+        result = dict(type='multi_agent_call_output', action='list_agents', call_id='agent', output=[])
+        raw = dict(type='function_call_output', output='ok', call_id=None)
+        saved = dict(raw, id='saved', status='completed', call_id='old')
+        self.opts['request'].update(prompt=dict(id='p'), input=[result, raw])
+        self.parent['prompt'] = dict(id='p', version='1')
+        defaults = dict(input=[agent])
+        self.opts.update(multi_agent=True, limit=8, parent_prompt_version=dict(id='p', object='prompt.version',
+                         version='1', definition=dict(variables={}, request=defaults)))
+        items = [user, prior]
+        self.opts['tool_history']['inherited']['items'] = items
+        self.before[:] = [user, prior, dict(agent, id='agent1'), dict(result, id='agent2'), saved, call]
+        with patch.object(helper.responses, 'retrieve_stored_response', side_effect=ConnectionError) as get:
+            with self.assertRaises(ConnectionError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            self.assertIsNone(raw['call_id'])
+            del raw['call_id']
+            defaults['input'].append(result)
+            self.opts['request']['input'] = [raw]
+            with self.assertRaises(ConnectionError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            self.assertNotIn('call_id', raw)
+            saved['call_id'] = 'wrong'
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            saved['call_id'] = 'old'
+            other = dict(prior, id='prev2', call_id='other')
+            self.before.insert(2, other)
+            items.append(other)
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.read_tool_followup(*self.args, **self.opts)
+            self.assertEqual(get.call_count, 2)
+
     def test_parent_targets_preserve_null_and_require_the_stored_id(self):
         earlier = dict(self.before[1], id='prev', call_id='old')
         raw = dict(type='function_call_output', output='ok', call_id=None)

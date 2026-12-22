@@ -9373,6 +9373,140 @@ test('registered program projected child result', () => {
   }
 });
 
+test('registered agent split targets', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const pair = {call_id:'wait',action:'wait_agent'};
+  const call = {...pair,type:'multi_agent_call',arguments:'{"target":"root/reader"}'};
+  const parts = [{type:'output_text',text:'794',annotations:[]}];
+  const child = {type:'message',id:'child',role:'assistant',agent:{agent_name:'root/reader'},status:'completed',content:parts};
+  const result = {...pair,type:'multi_agent_call_output',output:parts};
+  const second = {...call,call_id:'next'}, end = {...result,call_id:'next'};
+  const ref = {type:'item_reference',id:'receipt'}, saved = {referenced_items:[{...result,id:'receipt'}]};
+  const empty = {agent_name:''};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const [prefix,tail,toolHistory] of [
+    [[call],[child,result]], [[call,child],[result]], [[call],[{role:'user',content:'go'},child,ref],saved],
+    [[call,second],[result,child,end]], [[{...call,agent:empty}],[{...result,agent:empty}]],
+    [[{...call,action:'list_agents',arguments:'{}'}],[{...result,action:'list_agents'}]],
+  ]) {
+    settings.input = prefix;
+    request.input = tail;
+    const options = {request,promptVersion,toolHistory}, before = structuredClone(options);
+    assert.deepEqual(responseClientCalls(reply,options),reply.output);
+    assert.deepEqual(options,before);
+  }
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const [prefix,tail,toolHistory] of [
+    [[call],[]], [[call],[ref]], [[call],[ref,ref],saved],
+    [[call],[{...result,action:'list_agents'}]], [[call],[{...result,call_id:'other'}]],
+    [[call],[{...child,agent:{agent_name:'root/other'}},result]], [[{...call,agent:empty}],[child,result]],
+    [[call],[{role:'developer',content:'go'},result]], [[call],[child,{...child,id:'other'},result]],
+    [[call,child],[{...result,id:'child'}]], [[call],[result,result]], [[call,result],[result]],
+    [[call],[result,call,result]], [[call],[{type:'function_call',name:'read',arguments:'{}',call_id:'wait'},result]],
+    [[call],[{role:'user',content:'go'},second,result,end]],
+    [[call],[ref],{referenced_items:[{...result,id:'receipt',action:'list_agents'}]}],
+  ]) {
+    settings.input = prefix;
+    request.input = tail;
+    await assert.rejects(cancelBackgroundResponse(client,request,
+      {responseId:reply.id,promptVersion,toolHistory,multiAgent:true,beta:true}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
+test('split agent history pins the original boundary', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const call = {type:'multi_agent_call',action:'list_agents',call_id:'list',arguments:'{}'};
+  const result = {type:'multi_agent_call_output',action:'list_agents',call_id:'list',output:[]};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[call]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {prompt:{id:reply.prompt.id},input:[result],stream:true,background:true};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,cursor,promptVersion}),/before a terminal/);
+  const auth = {scope:'split-agent',key:Buffer.alloc(32,115)}, token = cursor.checkpoint(auth);
+  let sent = 0;
+  const client = {responses:{retrieve:() => ++sent,cancel:() => ++sent}};
+  for (const [prefix,input] of [[[call,result],[]],[[call],[{...result,agent:{agent_name:'root'}}]]]) {
+    settings.input = prefix;
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
+    await assert.rejects(resumeStoredResponse(client,{...request,input},
+      {cursor:restored,promptVersion,multiAgent:true}),/changed/);
+    assert.equal(restored.checkpoint(auth),token);
+  }
+  settings.input = [call,result];
+  assert.deepEqual(responseClientCalls(reply,{request:{...request,input:null},promptVersion}),reply.output);
+  const toolHistory = {inherited:{previous_response_id:'resp_old',items:[{...call,id:'prior'}]}};
+  settings.input = [{role:'user',content:'continue'}];
+  const owner = {...request,previous_response_id:'resp_old'};
+  assert.deepEqual(responseClientCalls({...reply,previous_response_id:'resp_old'},
+    {request:owner,toolHistory,promptVersion}),reply.output);
+  for (const [multiAgent,old] of [[false,call],[true,{...call,action:'wait_agent'}],[true,{...call,call_id:'other'}]]) {
+    toolHistory.inherited.items = [{...old,id:'prior'}];
+    await assert.rejects(cancelBackgroundResponse(client,owner,
+      {responseId:reply.id,promptVersion,toolHistory,multiAgent}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
+test('registered agent shared IDs and inherited waits', async () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'multi_agent_call',action:'wait_agent',call_id:'op',arguments:'{"target":"root/reader"}'};
+  const result = {type:'multi_agent_call_output',action:'wait_agent',call_id:'op',output:[]};
+  const mcp = {type:'mcp_call',id:'op',name:'read',server_label:'project',arguments:'{}',status:'completed',output:'title'};
+  const child = {type:'message',id:'message',status:'completed',role:'assistant',agent:{agent_name:'root/reader'},
+    content:[{type:'output_text',text:'794',annotations:[]}]};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const [prefix,input] of [[[mcp],[call,result]],[[call,result],[mcp]]]) {
+    settings.input = prefix;
+    await assert.rejects(cancelBackgroundResponse(client,{...request,input},
+      {responseId:reply.id,promptVersion,multiAgent:true}),ResponseStreamProtocolError);
+  }
+  request.input = [result];
+  request.previous_response_id = 'resp_old';
+  settings.input = [{role:'user',content:'go'}];
+  const toolHistory = {inherited:{previous_response_id:'resp_old',items:[{...call,id:'prior'},child]}};
+  assert.deepEqual(responseClientCalls({...reply,previous_response_id:'resp_old'},
+    {request,toolHistory,promptVersion}),reply.output);
+  for (const children of [[{...child,agent:{agent_name:'root/other'}}],[child,{...child,id:'extra'}]]) {
+    toolHistory.inherited.items = [{...call,id:'prior'},...children];
+    await assert.rejects(cancelBackgroundResponse(client,request,
+      {responseId:reply.id,promptVersion,toolHistory,multiAgent:true}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
+test('registered agent local shell result alias', async () => {
+  const reply = promptFrames().at(-1).response;
+  const call = {type:'multi_agent_call',call_id:'list',action:'list_agents',arguments:'{}'};
+  const result = {type:'multi_agent_call_output',call_id:'list',action:'list_agents',output:[]};
+  const local = {type:'local_shell_call',call_id:'local',id:'l',status:'completed',
+    action:{type:'exec',command:['read_record'],env:{}}};
+  const legacy = {type:'local_shell_call_output',id:'local',output:'history only'};
+  const body = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[call]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  for (const output of [legacy,{...legacy,id:'item',call_id:'local'}]) {
+    const request = {...body,input:[result,local,output]};
+    assert.deepEqual(responseClientCalls(reply,{request,promptVersion}),reply.output);
+  }
+  assert.equal(Object.hasOwn(legacy,'call_id'),false);
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  for (const rows of [[legacy,local],[local,{...legacy,call_id:null}],[local,{...local,id:'other',call_id:'l'},legacy],
+    [local,{...legacy,call_id:'l'}],[local,legacy,{...legacy,id:'again',call_id:'local'}]]) {
+    await assert.rejects(cancelBackgroundResponse(client,{...body,input:[result,...rows]},
+      {responseId:reply.id,multiAgent:true,promptVersion}),ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
 test('registered agent literal requires named view before IO', async () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

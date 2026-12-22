@@ -170,6 +170,38 @@ test('a fixed parent requires one matching selector and a complete incoming hist
   await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
+test('split agent and implicit parent result', async () => {
+  const {options,parent,run} = setup();
+  const [user,call] = options.before.items, prior = {...call,id:'prev',call_id:'old'};
+  const agent = {type:'multi_agent_call',action:'list_agents',call_id:'agent',arguments:'{}'};
+  const result = {type:'multi_agent_call_output',action:'list_agents',call_id:'agent',output:[]};
+  const raw = {type:'function_call_output',output:'ok',call_id:null};
+  const saved = {...raw,id:'saved',status:'completed',call_id:'old'};
+  options.request.prompt = {id:'p'};
+  options.request.input = [result,raw];
+  parent.prompt = {id:'p',version:'1'};
+  const defaults = {input:[agent]};
+  options.multiAgent = true;
+  options.parentPromptVersion = {id:'p',object:'prompt.version',version:'1',definition:{variables:{},request:defaults}};
+  options.toolHistory.inherited.items = [user,prior];
+  options.before.items = [user,prior,{...agent,id:'agent1'},{...result,id:'agent2'},saved,call];
+  options.limit = 8;
+  await assert.rejects(run(),/Unexpected read/);
+  assert.equal(raw.call_id,null);
+  delete raw.call_id;
+  defaults.input.push(result);
+  options.request.input = [raw];
+  await assert.rejects(run(),/Unexpected read/);
+  assert.equal(Object.hasOwn(raw,'call_id'),false);
+  saved.call_id = 'wrong';
+  await assert.rejects(run(),ResponseStreamProtocolError);
+  saved.call_id = 'old';
+  const other = {...prior,id:'prev2',call_id:'other'};
+  options.before.items.splice(2,0,other);
+  options.toolHistory.inherited.items.push(other);
+  await assert.rejects(run(),ResponseStreamProtocolError);
+});
+
 test('check implicit parent targets without rewriting a null selector', async () => {
   const {options,run} = setup();
   const [user,call] = options.before.items;

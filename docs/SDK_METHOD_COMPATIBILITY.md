@@ -758,7 +758,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `562528f8dc48`](evidence/serve-prompt-agent-reader-20261223/README.md)、[续答包 `6a8cadfdd554`](evidence/serve-prompt-agent-package-20261223/README.md)和[项目标题包 `3c8c192085ba`](evidence/serve-prompt-agent-title-20261223/README.md)都可读取含程序、完整多代理历史对或原件引用的注册版本。
+[单轮包 `1932c61e5efe`](evidence/serve-split-agent-reader-20261223/README.md)、[续答包 `4b84ecbe73dd`](evidence/serve-split-agent-package-20261223/README.md)和[项目标题包 `4037992bde35`](evidence/serve-split-agent-title-20261223/README.md)都可核对程序、分段的多代理历史和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -773,7 +773,12 @@ proof = {
 同一租户可直接读取已登记版本。模板不能保存 `multi_agent` 执行开关，Realtime 仍用原消息类型。
 仅计数时按原版本展开 `input`，保留推理设置和选择头。`/v1/responses/input_tokens` 不接收 `prompt`。
 [实机记录](evidence/serve-prompt-agent-20261223/README.md)包括删除模板后的原响应和输入页。
-SDK 暂须在模板内保存完整的代理历史对，[跨模板和本次输入的配对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1405)仍待修复。
+单轮和工具续答的父请求支持[跨段配对](evidence/serve-split-agent-20261223/README.md)。
+例如模板末尾调用 `wait_agent` 等待 `root/reader`，本次输入可依次提交该子代理的消息和同一 `call_id` 的结果。
+给定等待最多接收一条匹配的子消息。调用、消息和结果保留各自原先的位置。即使展开顺序相同，移动条目后也不能沿用旧断点。
+显式 `input: null` 和省略输入都不追加条目，恢复时保留原来的写法。空参与者名不能代替根代理。
+仅回填工具结果的续答仍需在模板内结清代理调用。
+混合批次中，终态 MCP 的条目 ID 与代理调用 ID 不能重名。省略函数结果的目标时须能在该位置唯一确定调用，并与父轮留存的原页相符。
 已提交的请求保留原文、版本和响应 ID，避免重复创建。退回上版客户端时将这些任务留在新包上。
 
 单轮和父轮的原件放在 `tool_history.referenced_items` / `toolHistory.referenced_items`，续答模板的原件单独给
@@ -965,7 +970,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-agent-title-20261223/README.md)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-split-agent-title-20261223/README.md)。
 它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
@@ -2665,7 +2670,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-prompt-agent-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-split-agent-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
