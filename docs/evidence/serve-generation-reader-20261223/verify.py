@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-registered-text-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '90218119e3e5374b643c0ff848c67afb94a5894c94ceefa3327be43d1f9b9d18'
+    assert proof['final_archive_sha256'] == '7f980d9102b4067ef9701713ab5fb15322b78a7225a706e5990791ef3d9b9286'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -47,7 +47,9 @@ def replay(path):
             (root/name).parent.mkdir(parents=True, exist_ok=True)
             (root/name).write_bytes((ROOT/name).read_bytes())
         module = 'tools.serve_responses.test_stream_client.PromptBindingTests.test_'
-        tests = ['registered_generation_binds_cursor_before_lookup',
+        tests = ['registered_generation_overridden_instruction_budget',
+                 'registered_generation_explicit_invalid_before_cancel',
+                 'registered_generation_binds_cursor_before_lookup',
                  'registered_generation_cancel_freezes_template',
                  'registered_text_replaces_inactive_schema',
                  'registered_text_format_binds_before_the_first_echo',
@@ -74,8 +76,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 19' in results.splitlines()
-        print('twenty Python and nineteen Node checks passed in the isolated reader')
+        assert '# pass 21' in results.splitlines()
+        print('twenty-two Python and twenty-one Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':

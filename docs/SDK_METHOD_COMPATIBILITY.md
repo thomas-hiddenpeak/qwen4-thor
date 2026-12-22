@@ -758,7 +758,7 @@ proof = {
 
 ### 核对注册提示的生成设置
 
-单轮用[八文件包 `90218119e3e5`](evidence/serve-generation-reader-20261223/README.md)，工具续答用[十文件包 `5c2c5f918fb2`](evidence/serve-generation-package-20261223/README.md)。
+单轮用[八文件包 `7f980d9102b4`](evidence/serve-generation-reader-20261223/README.md)，工具续答用[十文件包 `8c17cba27ca9`](evidence/serve-generation-package-20261223/README.md)。
 保留原始请求和当时实际选中的 `prompt.version`，包括 `definition.variables` 与 `definition.request`。
 按 ID、原键、流式续读及取消时用同一份 `prompt_version` 或 `promptVersion`。续答[逐轮保留原件](#核实两轮注册提示)。
 不要把展开值写回原请求。模板选择的模型和部署别名是否可用仍由服务端决定。
