@@ -456,8 +456,14 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       if (!itemId(item?.id)) invalid();
       idsNeeded.add(item.id);
     } else if (item.type === 'function_call_output') {
-      if (item.id != null && item.call_id == null &&
-          originalResult(item,byId.get(item.id),known).call_id !== proof.call_ids[i]) invalid();
+      if (item.id != null && item.call_id == null) {
+        if (originalResult(item,byId.get(item.id),known).call_id !== proof.call_ids[i]) invalid();
+        // Keep the original target visible during key replay and resumption.
+        if (item.caller?.type === 'program') {
+          idsNeeded.add(item.id);
+          continue;
+        }
+      }
       item.call_id ??= proof.call_ids[i];
     }
   }

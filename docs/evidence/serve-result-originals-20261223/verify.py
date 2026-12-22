@@ -32,9 +32,17 @@ def check(rows, name):
                 stage, rule = key.split('/')[-2:]
                 valid = sample['outcome'] == 'ok'
                 accepted = valid and (not previous or rule == 'explicit')
+                missed_child = (name == 'program-old' and sample['mode']=='key'
+                                and rule in ('child','null'))
+                if name=='media-old' or missed_child:
+                    accepted = False
                 lengths = 0
                 if accepted:
                     lengths = sample['calls']
+                elif missed_child:
+                    lengths = 1
+                elif name=='program-new' and rule=='page':
+                    lengths = 2
                 elif rule in fixtures['PAGES']:
                     lengths = 6 if stage == 'later' else 3
                 elif name == 'trial' and rule in ('margin','retained-only'):
@@ -79,7 +87,19 @@ def verify():
     assert check(trial,'trial')[0] == dict(ok=1480,invalid=3440,GET=13560)
     counts, data = check(rows,'final')
     assert counts == dict(ok=4440,invalid=7720,GET=36920,POST=2080)
-    return [(rows,data)]
+    media = runpy.run_path(str(HERE/'media.py'))['cases']()
+    assert len(media) == 24
+    assert check(media,'media-old')[0] == dict(missed=480,invalid=480)
+    counts, results = check(media,'media-new')
+    assert counts == dict(ok=480,invalid=480,GET=3360)
+    program = runpy.run_path(str(HERE/'program.py'))['cases']
+    first = program(initial=True)
+    children = program()
+    assert (len(first),len(children)) == (14,18)
+    assert check(first,'program-old')[0] == dict(ok=160,missed=80,invalid=320,GET=280,POST=120)
+    counts, saved = check(children,'program-new')
+    assert counts == dict(ok=360,invalid=360,GET=800,POST=160)
+    return [(rows,data),(media,results),(children,saved)]
 
 
 if __name__ == '__main__':

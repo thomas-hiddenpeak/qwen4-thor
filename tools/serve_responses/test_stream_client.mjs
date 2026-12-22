@@ -9268,6 +9268,34 @@ test('registered reference preflight precedes lookup and cancel', async () => {
   }
 });
 
+test('registered original result precedes direct submission', () => {
+  const reply = promptFrames().at(-1).response;
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'function_call',name:'old',arguments:'{}',call_id:'prior'};
+  const parts = [{type:'input_image',file_id:'file_x'}];
+  const result = {type:'function_call_output',id:'past',output:parts,call_id:null};
+  const settings = {input:[call,result],tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const item = {...result,call_id:'prior',status:'completed'};
+  const key = reply.output[0].call_id, results = new Map([[key,'answer']]);
+  const submissionTargets = {call_ids:[key]};
+  const options = {request,responseId:reply.id,promptVersion,toolHistory:{referenced_items:[item]},submissionTargets};
+  const answer = {type:'function_call_output',output:'answer'};
+  const body = {previous_response_id:reply.id,input:[answer]};
+  for (const payload of ['prior answer',parts]) {
+    result.output = item.output = payload;
+    for (const row of [result,{id:'past'}]) {
+      settings.input = [call,row];
+      assert.deepEqual(verifiedResponseToolSubmission(reply,results,body,options),body);
+      submissionTargets.resolved_items = [{...answer,id:'past',call_id:key,status:'completed'}];
+      assert.throws(() => verifiedResponseToolSubmission(reply,results,body,options),ResponseStreamProtocolError);
+      delete submissionTargets.resolved_items;
+    }
+  }
+  assert.equal(result.call_id,null);
+  assert.equal(Object.hasOwn(answer,'call_id'),false);
+});
+
 test('registered original result is bound before I/O and resume', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

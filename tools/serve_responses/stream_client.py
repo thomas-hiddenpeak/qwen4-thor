@@ -4812,7 +4812,7 @@ def _original_result(source, original, rid):
             or original.get('type') != 'function_call_output' or 'created_by' in original
             or not _short_text(original.get('call_id'), 256)
             or original.get('status') not in ('completed', 'incomplete', 'in_progress')
-            or not _stored_tool_json(original, local=True) or not _write_reference(original, ())):
+            or not _stored_tool_json(original, local=True) or not _response_reference(original)):
         raise invalid
     expected = _result_page_item(dict(source, call_id=original['call_id']), source['id'], False)
     if not _write_value_matches(original, expected):
@@ -5969,7 +5969,7 @@ def _registered_rows(rows, history, rid, exact):
             # Input-list copies have status, the conversation shape does not.
             view.pop('status')
         public = dict(view)
-        if (not _write_reference(view, ()) or not _write_projection(public, ())
+        if (not _response_reference(view) or not _write_projection(public, ())
                 or not _write_value_matches(public, view)):
             raise invalid
         resolved[i] = view
@@ -6077,7 +6077,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
                 key = view['call_id'] = matches[0]
                 row = dict(row, call_id=key)
                 inferred.add(len(calls))
-        if not _short_text(key, 256) or not _write_reference(view, ()):
+        if not _short_text(key, 256) or not _response_reference(view):
             raise invalid
         if call:
             if (key in seen or not _tool_name(row['name']) or
@@ -6167,11 +6167,9 @@ def _prompt_catalog(version, rid):
     return (defaults, prefix) if defaults or prefix else None
 
 
-def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
-               projection=None, prompt_version=None):
-    """Freeze identities and direct-call limits before consuming the first event."""
+def _registered_request(request, response_id, tool_history, prompt_version, outputs=None):
+    """Use the same private prefix for parent validation and submitted targets."""
     registered = _prompt_catalog(prompt_version, response_id)
-    outputs = {}
     if registered is not None:
         defaults, prefix = registered
         prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs)
@@ -6185,6 +6183,14 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
         if not isinstance(rows, (list, tuple)):
             raise ResponseStreamProtocolError('Invalid registered request input', response_id)
         request['input'] = [*prefix, *rows]
+    return request
+
+
+def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
+               projection=None, prompt_version=None):
+    """Freeze identities and direct-call limits before consuming the first event."""
+    outputs = {}
+    request = _registered_request(request, response_id, tool_history, prompt_version, outputs)
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
@@ -8057,7 +8063,8 @@ def _result_page_item(row, item_id, append):
     return expected
 
 
-def _submission_rows(rows, targets, resource, request, history, bindings, confirmed, mutable, append, rid):
+def _submission_rows(rows, targets, resource, request, history, bindings, confirmed, mutable, append, rid,
+                     prompt_version):
     """Resolve on private comparison copies only. Never rewrite the operation."""
     if targets is None:
         return rows
@@ -8090,7 +8097,7 @@ def _submission_rows(rows, targets, resource, request, history, bindings, confir
     if mutable and observed is None and any(row.get('call_id') is None for row in submitted):
         raise invalid
     checked, inferred, ids = [], set(), set()
-    posted = _posted(request, rid)
+    posted = _registered_request(_posted(request, rid), rid, history, prompt_version)
     inputs = _tool_inputs(posted, history, rid)
     # Instructions alone do not erase inherited items.
     if isinstance(inputs, str) or (inputs is None and _fresh_input(posted)):
@@ -8214,7 +8221,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
             conversation_id = _result_owner(body.get('conversation'), rid)
     _check_result_owner(request, resource, conversation_id, rid)
     rows = _submission_rows(rows, submission_targets, resource, request, tool_history,
-                            bindings, confirmed_call_ids, conversation_id is not None, 'items' in body, rid)
+                            bindings, confirmed_call_ids, conversation_id is not None, 'items' in body, rid,
+                            prompt_version)
     pending = {row['call_id']: row for row in outputs}
     for row in rows:
         if _field(row, 'type') == 'mcp_approval_response':
@@ -10463,6 +10471,18 @@ def _write_tool_pairs(rows, sources=None):
             return False
         calls[key] = None  # Ambiguous and already answered IDs cannot bind.
     return True
+
+
+def _response_reference(item):
+    if item['type'] != 'function_call_output':
+        return _write_reference(item, ())
+    # Keep the envelope checks, but use the Responses input union for parts.
+    # Conversation appends have different image and nullable field rules.
+    output = item.get('output')
+    return (_write_reference(dict(item, output=''), ())
+            and _conversation_shape(output, _FUNCTION_RESULT_SHAPE)
+            and (isinstance(output, str) or all(_reference_media(part, False, function_input=True)
+                 for part in output if part['type'] in ('input_image', 'input_file'))))
 
 
 def _write_reference(item, includes):

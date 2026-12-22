@@ -524,6 +524,11 @@ class _Followup:
                     original = responses._original_result(item, by_id.get(item['id']), self.rid)
                     if original['call_id'] != key:
                         raise self.error
+                    # Program child ownership must also be visible to the
+                    # unmodified key replay and the first checkpoint reader.
+                    if responses._field(item.get('caller'), 'type') == 'program':
+                        references.add(item['id'])
+                        continue
                 item['call_id'] = key
         if any(r['id'] in references for r in self.prompt_items):
             raise self.error
