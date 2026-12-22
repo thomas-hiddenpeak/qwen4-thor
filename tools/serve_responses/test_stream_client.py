@@ -2036,6 +2036,121 @@ class PromptBindingTests(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls({**resource, key: value}, request={**request, key: value})
 
+    def test_native_prompt_overrides_and_effective_generation_defaults(self):
+        saved = self.frames()[-1]['response']
+        body = dict(model=saved['model'], prompt=saved['prompt'], background=True)
+        changed = dict(saved, top_p=0.5, truncation='auto',
+                       text=dict(format=dict(type='text'), verbosity='low'),
+                       reasoning=dict(saved['reasoning'], mode='pro', context='current_turn'))
+        for tier in (None, 'auto', 'default', 'scale', 'fast', 'priority', 'ultrafast', 'flex'):
+            request = dict(body, service_tier=tier)
+            self.assertEqual(response_client_calls(changed, request=request), changed['output'])
+        for override in (dict(temperature=None), dict(top_p=None), dict(truncation=None),
+                         dict(text={}), dict(text=dict(verbosity=None)), dict(reasoning=None),
+                         dict(reasoning=dict(effort='none'))):
+            with self.subTest(override=override), self.assertRaisesRegex(ResponseStreamProtocolError, 'native default'):
+                response_client_calls(changed, request=dict(body, **override))
+        # A whole caller-supplied object replaces the prompt's nested options.
+        request = dict(body, top_p=.5, truncation='auto', reasoning=dict(effort='none', mode='pro',
+                       context='current_turn'), text=dict(verbosity='low'))
+        self.assertEqual(response_client_calls(changed, request=request), changed['output'])
+        for key in ('service_tier', 'text', 'reasoning'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls({k:v for k,v in saved.items() if k!=key},
+                                      request=dict(body, text={}, reasoning=dict(effort='none')))
+
+    def test_generation_default_errors_precede_progress_and_lookup(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        first = frames[0]['response']
+        body = dict(model=first['model'], prompt=first['prompt'], background=True,
+                    stream=True, top_p=None)
+        frames[1]['response']['top_p'] = True
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'top_p'):
+            read_response_terminal(frames, cursor=cursor, request=body)
+        self.assertEqual(cursor.sequence_number, 0)
+        sdk = Mock()
+        for patch in (dict(service_tier='other'), dict(text=None), dict(text=dict(format=None)),
+                      dict(reasoning=dict(mode=None))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(sdk, dict(body, **patch), response_id=first['id'])
+        sdk.with_options.assert_not_called()
+
+    def test_native_defaults_reject_first_terminal_before_binding_id(self):
+        last = self.frames()[-1]
+        saved = last['response']
+        saved['top_p'] = .5
+        body = dict(model=saved['model'], prompt=saved['prompt'], background=True,
+                    stream=True, top_p=None)
+        cursor = ResponseStreamCursor()
+
+        def cut():
+            yield dict(last, sequence_number=0)
+            raise AssertionError('advanced past the invalid terminal')
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'top_p'):
+            read_response_terminal(cut(), request=body, cursor=cursor)
+        self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
+
+    def test_legacy_queue_pins_old_effort_only_for_the_original_response(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        for event in frames:
+            if 'response' in event:
+                event['response']['prompt'] = None
+                event['response']['reasoning']['effort'] = 'xhigh'
+        first, saved = frames[0]['response'], frames[-1]['response']
+        body = dict(input='Q', stream=True, background=True, temperature=0,
+                    tools=first['tools'], tool_choice='required', parallel_tool_calls=False)
+        opts = dict(response_id=first['id'], legacy_queue=deepcopy(first))
+        for patch in ({}, dict(reasoning=None), dict(reasoning=dict(effort=None))):
+            request = dict(body, **patch)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'reasoning.effort'):
+                response_client_calls(saved, request=request)
+            self.assertEqual(response_client_calls(saved, request=request, **opts), saved['output'])
+            call, = saved['output']
+            self.assertEqual(response_tool_outputs(saved, {call['call_id']:'ok'}, request=request,
+                                                   **opts)[0]['output'], 'ok')
+            self.assertIs(read_response_terminal(frames, request=request, **opts), saved)
+        for change in (dict(created_at=first['created_at']+1), dict(max_output_tokens=3),
+                       dict(model='other'), dict(reasoning=dict(saved['reasoning'], effort='medium'))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(saved, **change), request=body, **opts)
+        client = Mock()
+        for change in (dict(id='resp_other'), dict(status='in_progress'), dict(background=False),
+                       dict(previous_response_id='resp_other'), dict(conversation=dict(id='conv_other')),
+                       dict(metadata={'wrong':'owner'}), dict(reasoning=dict(effort='medium'))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'legacy queued|metadata|context'):
+                retrieve_stored_response(client, body, response_id=first['id'], legacy_queue=dict(first, **change))
+        for change in (dict(background=False),dict(reasoning=dict(effort='medium')),dict(max_output_tokens=1)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'legacy queued'):
+                retrieve_stored_response(client, dict(body, **change), **opts)
+        client.with_options.assert_not_called()
+
+    def test_legacy_queue_pins_prompt_version_and_operation_without_model(self):
+        frames = self.frames()
+        for event in frames:
+            if 'response' in event:
+                event['response']['reasoning']['effort'] = 'xhigh'
+        first, saved = frames[0]['response'], frames[-1]['response']
+        prompt = first['prompt']
+        opts = dict(response_id=first['id'], legacy_queue=deepcopy(first))
+        for value in (None, {}, dict(effort=None)):
+            body = dict(prompt=dict(id=prompt['id']), stream=True, background=True, reasoning=value)
+            self.assertEqual(response_client_calls(saved, request=body, **opts), saved['output'])
+            self.assertIs(read_response_terminal(frames, request=body, **opts), saved)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'reasoning.effort'):
+                response_client_calls(saved, request=dict(body, model=saved['model']))
+        for change in (dict(prompt=dict(prompt, version='2')), dict(prompt=None),
+                       dict(store=False), dict(metadata={'wrong':'owner'})):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt|metadata|flag'):
+                response_client_calls(dict(saved, **change), request=body, **opts)
+        for change in (dict(prompt=dict(prompt, version='2')), dict(prompt=None, input='Q'),
+                       dict(prompt=dict(id='prompt_other'))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+                response_client_calls(saved, request=dict(body, **change), **opts)
+
     def test_check_sampling_before_acknowledging_snapshot(self):
         frames = self.frames()
         cursor = ResponseStreamCursor()

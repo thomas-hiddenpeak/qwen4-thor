@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`9603a2217f10`](evidence/serve-instructions-tools-20261222/README.md) | 交付工具及结构化结果前，按[原生生成设置](#核对生成设置)复核省略字段、显式空值与本机实际服务档位。 |
 | [`7f52e9106229`](evidence/serve-python-raw-lookup-20261222/README.md) | 仅以指令创建且无历史时，按原工具目录逐个核对调用。直接读回前复核上下文、后台、存储、元数据和工具限制。不得依据返回的目录新增权限。 |
 | [`3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md) | Python 原始查回对象不能直接进入回调。用专用查回助手核对原始 GET。 |
 | [`a62a40f406e2`](evidence/serve-raw-probabilities-20261222/README.md) | 通用前台流回调可能漏查原操作和工具默认值。用原请求及同一投影调用专用查回或续读助手。 |
@@ -1116,6 +1117,30 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 [`i
 
 每页只检查公开结构与进度，不保证多页快照。旧项若在读取前被删除、改序或重新挂接，客户端可能看不到变化。
 需要确认写入归属时查原回执。参见[工具发现历史与变化回放](evidence/serve-conversation-pages-20261220/README.md)。
+
+### 核对生成设置
+
+从[独立包 `eff6b356b6c1`](evidence/serve-effective-settings-20261222/README.md)起，传完整原始创建体读取原生回包。保留模型、来源、工具记录和所有显式空值。
+若设置冲突，保留原响应和已确认位置，暂停执行工具、回填或写入查询凭据。
+
+| 未指定选项 | 无注册提示或代理设置时，本机回显 |
+|---|---|
+| `temperature`、`top_p` | 均为 1 |
+| `instructions`、`truncation` | 分别为 `null` 和 `disabled` |
+| `text.format`、`text.verbosity` | 普通文本格式，详略程度为 `medium` |
+| `reasoning` | 强度 `medium`、历史 `all_turns`、模式 `standard`、摘要 `null` |
+| `service_tier` | 当前本机实际使用 `default`。请求偏好可以不同 |
+
+升级前已按 `xhigh` 排队的后台任务可能没有显式指定强度。仅当本地已独立保留当时的完整排队 JSON 时，
+传入原响应 ID 和 Python 的 `legacy_queue` 或 Node 的 `legacyQueue`。使用原始创建体，保持原先省略、空 `reasoning` 或空 `effort` 的写法。
+仅适用于未引用代理或会话的已存后台请求。引用注册提示时，按快照当时选定的版本核对，保留原请求中的版本写法和变量。
+即使省略模型名，也按完整请求检查存储标志和元数据。每次读取、恢复、取消和交付都传同一份证据。
+快照保存在应用本地，不放入 POST 或检查点。程序会核对上下文、元数据、模型、创建时间和当时的输出上限。
+缺少可信快照时按当前默认值核对，若冲突则暂停交付。不要用刚查回的结果补造旧快照。
+
+注册提示可提供省略的选项。显式传入 `text` 或 `reasoning` 时，整个同名对象替换模板中的值。
+例如 `text` 只写格式时，详略程度仍取 `medium`。创建时不要给 `text`、`text.format` 或 `reasoning.mode` 传空值。
+代理、会话与部署决定的未指定值须依据实际配置。只有时间戳的局部条目不能证明完整生成设置。
 
 ### Responses 的 beta 恢复与断点续读
 

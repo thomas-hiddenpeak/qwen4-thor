@@ -294,6 +294,8 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 需要区分非常接近的属性值时，Python 保留小数，Node 在读取历史页时选择[精确模式](evidence/serve-search-history-exact-20261222/README.md)。
 恢复回答时，[用一次查回核对原回答和检索分数](evidence/serve-search-raw-answer-20261222/README.md)。Node 回调保留 SDK 请求对象，避免提前解析。
 使用[原始流的恢复助手](evidence/serve-raw-positions-20261222/README.md)核对已存回答的引用位置。引用按各文本段的 Unicode 码点定位。
+项目查询的[本机生成设置](SDK_METHOD_COMPATIBILITY.md#核对生成设置)也须与创建体一致。即使版本号相同，出现采样、推理或实际档位冲突也要暂停交付并保留原回执。
+升级前已按旧默认强度排队的任务还需单独传入原始排队快照。流首帧即为终态时，也在确认响应 ID 前检查默认值。
 仅用指令发起新的查询时，[保留原请求](evidence/serve-instructions-tools-20261222/README.md)。省略 `input` 且没有历史来源时只能交付原来声明的工具，回包无法追加权限。
 使用[流式查回回调](evidence/serve-foreground-recovery-20261222/README.md)时同时传入完整原请求。前台流收到排队状态或工具限制有变化时保留最后确认位置，暂停工具移交。
 Python 同步和异步回调都可返回[官方原始查回对象](evidence/serve-python-raw-lookup-20261222/README.md)，读取器在 SDK 解析前核对同一次 GET 的原始数字，返回带请求 ID 的 SDK 资源。

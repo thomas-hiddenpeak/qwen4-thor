@@ -14,6 +14,13 @@ stored recovery. A partial request can only bind the options supplied.
 Keep the last verified cursor on a conflict and reconcile the operation
 before using any output.
 
+For an older background job whose implicit reasoning effort was frozen as
+`xhigh`, pass the original response ID and a trusted copy of the original
+queued JSON as Python `legacy_queue` or Node `legacyQueue`. Keep it local,
+separate from the creation body and cursor. Supply it again on each read,
+resume, cancellation and result handoff. Never derive it from a later reply.
+See [effective settings and limits](../../docs/SDK_METHOD_COMPATIBILITY.md#核对生成设置).
+
 Pass the original `tools` to [check client declarations](../../docs/evidence/serve-response-tools-echo-20261220/README.md).
 Native snapshots must confirm the submitted functions, custom tools and
 their public contracts, including namespace descriptions and grammars.
@@ -361,6 +368,15 @@ The reader checks native file IDs and requires a consistent filename for
 each ID across chunks, calls and citations in the same response. Visible
 results also let it verify that the cited file appeared in an earlier hit.
 That association cannot be verified when the results are hidden.
+
+Pass the whole create body to check [effective settings](../../docs/evidence/serve-effective-settings-20261222/README.md).
+On a native resource with a creation time and a model or output budget,
+the reader checks known sampling, truncation, reasoning and text defaults.
+The local scheduler currently reports `default` even for another requested tier.
+A registered prompt can supply omitted settings. Providing a top-level field
+replaces the prompt's entire field. Keep omitted fields and explicit nulls distinct.
+Partial projections cannot establish all settings. Withhold the answer and
+tools if the checks fail and keep the last verified cursor.
 
 Pass the original `text` options on every direct read, stream and same-ID lookup.
 The standalone readers check the submitted `format` and any explicit `verbosity`
