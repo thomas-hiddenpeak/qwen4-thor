@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [仅流式包的写入助手](evidence/serve-stream-write-package-20261222/README.md)已在主机隔离包核验，纳入[双包恢复条件](evidence/serve-deployment-impact-20261222/README.md)。分发时[只取已核验的文件](SERVE_ACCESS.md#核对随包的-responses-客户端)。rev794 继续使用匹配的独立读取器与同源助手。后续核对[长稳盘余量](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1312)和[监督器失败现场](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。
+* [仅流式包的写入助手](evidence/serve-stream-write-package-20261222/README.md)已在主机隔离包核验，纳入[双包恢复条件](evidence/serve-deployment-impact-20261222/README.md)。分发时[只取已核验的文件](SERVE_ACCESS.md#核对随包的-responses-客户端)。rev794 继续使用匹配的独立读取器与同源助手。下一步核对[监督器失败现场](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314)。
 * [Chat 项目查询 v5](evidence/serve-chat-answer-ledger-20261222/README.md)查回末轮回答时核对账目、审核与服务档位。回退时为 Chat v5 和 Responses v6 保留[能读取原目录的完整源码](APPLICATION_SERVICE.md#客户端与恢复边界)。[对数概率](SDK_METHOD_COMPATIBILITY.md#核对-chat-对数概率)沿用独立包 `b64ef9ff578e`。
 * [SDK 结构化项目查询](SDK_METHOD_COMPATIBILITY.md#读取结构化项目查询)用独立包 `d9892c68e1e0`，按最终正文与原程序回执核账，拒绝额外回执。
 * [后台取消与工具结果](evidence/serve-cancel-tools-20261222/README.md)用独立包 `d9892c68e1e0`。取消时核对已保存的来源和日志，查回时按 GET 选择项核对。
@@ -111,7 +111,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * Responses [文件与网页检索](evidence/serve-search-declarations-20261220/README.md)在交接结果前核对声明和历史更新。回退时由应用核对。实际资料来源仍需服务端确认。
 * [随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)按条件逐项判断。交接命令分别统计部署条件、关联 Issue 与来源回执。语音历史引用和自定义工具压缩等源码修复仍待发包。
 * [查询回归](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)已接入普通 PR。固定 SDK 的阶段命令已本机试跑，完整工作流留到综合发行。
-* [#865 整服务物理内存硬上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865)等待能覆盖导入、服务器和驱动的强制机制及实机证据。R07 与 35B-A3B 暂缓。[长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)已核对，实跑 0 小时。用户启动前复核 12 GiB 余量。[旧实验还原](DELIVERY_QUEUE_2026-12-12.md#按需还原旧实验)可从登记目录核对四处归档，共 24 卷、689 件。
+* [#865 整服务物理内存硬上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865)等待能覆盖导入、服务器和驱动的强制机制及实机证据。R07 与 35B-A3B 暂缓。[长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)已核对，实跑 0 小时。用户启动前复核 12 GiB 余量。[旧实验还原](DELIVERY_QUEUE_2026-12-12.md#按需还原旧实验)可从登记目录核对五处归档，共 25 卷、693 件。
 * [外部资源和维护窗口](DELIVERY_QUEUE_2026-12-12.md#外部条件和保留事项)按场景单独处理。其余工作继续按总台账和风险级别推进。
 
 ## 查找交付差异与历史

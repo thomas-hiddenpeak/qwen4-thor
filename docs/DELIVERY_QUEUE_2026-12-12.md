@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [补充长稳盘余量](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1312) | Q03。仅处理可从主线证据核验的已结束实验静态库。逐件试还原、核对发行及占用排除项，保留原目录和旧入口。回退时按需恢复缺件 | L1，约 20 至 45 分钟。依赖原机副本及对应链接记录，不启动长稳 |
+| [定位监督器孤儿进程回收失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | Q03、R09。保留首次失败，区分观察器、清理与停止失败。诊断需保留原断言及失败状态，回退保留原记录 | 测试诊断 L1，约 30 至 60 分钟。依赖本机进程夹具和远端检查。若涉及运行时修改另做 L2，定位时间取决于复现条件 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -383,7 +383,7 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 
 ### 按需还原旧实验
 
-在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下四处归档，
+在登记工作区根目录执行以下命令。它按本机索引列出登记目录和开发目录下五处归档，
 每段方括号内是恢复脚本所在目录，随后是该组的原始文件绝对路径。清单仅留本机。
 保留各处原父目录、归档及开发工作区的路径。核对报错时停止操作，保留现场。
 
@@ -391,11 +391,11 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 (
   set -eu
   root=.q4t-work/disk-cleanup-20261221-closed-test-executables
-  index="$root/restore-roots-20261222.txt"
-  checks="$root/restore-checks-20261222-03.sha256"
-  printf '%s  %s\n' 49f57bfe9af1b0ac016e82eed629bfa230154b8af2d0edd90eb8213075edffe9 "$checks" | sha256sum --check --status -
+  index="$root/restore-roots-20261222-04.txt"
+  checks="$root/restore-checks-20261222-04.sha256"
+  printf '%s  %s\n' 71df84066300345e793d00d1f91cbf46994c04f5b31efb41c26e0d7eb2486996 "$checks" | sha256sum --check --status -
   sha256sum --check --strict --status "$checks"
-  test "$(wc -l < "$index")" -eq 4
+  test "$(wc -l < "$index")" -eq 5
   python3 -IB - "$index" "$checks" <<'PY'
 from pathlib import Path
 import sys
@@ -403,7 +403,7 @@ import sys
 roots, checks = (Path(arg).read_text().splitlines() for arg in sys.argv[1:])
 known = {Path(row[66:]) for row in checks if row.endswith("/manifest.json")}
 found = {p for root in roots for p in Path(root).glob("volume-*/manifest.json")}
-if len(known) != 24 or found != known:
+if len(known) != 25 or found != known:
     raise SystemExit("归档卷已变化，请核对最新交接清单")
 PY
   while IFS= read -r arc; do
@@ -414,10 +414,10 @@ PY
 ```
 
 12 月 22 日逐件试还原的范围如下。各处的 `RESTORE.txt` 保留独立操作入口。
-四处共 24 卷、689 件，含 396 个测试程序、287 个目标文件与 6 个静态库。
-`restore-volumes-20261222-03.json` 记录各卷，原版和 `-02` 索引分别保留前 20 卷和 21 卷。
-上面的命令先核对两个索引、四个恢复脚本、24 份归档及对应清单、新增三卷的来源记录，共 57 项。
-四处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
+五处共 25 卷、693 件，含 396 个测试程序、287 个目标文件与 10 个静态库。
+`restore-volumes-20261222-04.json` 记录各卷，原版、`-02` 和 `-03` 分别保留前 20、21 和 24 卷。
+上面的命令先核对两个索引、五个恢复脚本、25 份归档及对应清单、五份来源与还原记录，共 62 项。
+五处实际卷清单与固定记录完全一致才会列出原路径。若归档有变化，请重新核对最新手册。
 列举和还原期间保持归档不变，还原前对目标卷执行下文的 `check`。
 
 | 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
@@ -426,6 +426,7 @@ PY
 | 开发 | `closed-build-1179` | 1 | 2 | 140 | 3 |
 | 开发 | `closed-build-1211` | 1 | 9 | 147 | 3 |
 | 开发 | `finished-serve-test-programs-20261222` | 5 | 55 | 0 | 0 |
+| 开发 | `serve-closed-test-libs-20261222` | 1 | 0 | 0 | 4 |
 
 仅在需要重跑某个实验时操作。把以下两个占位值改成上面同一组的脚本目录和文件绝对路径，
 沿用原账号、Python 3.12 与系统 zstd。`check` 会逐件临时还原目标所在的整卷，
