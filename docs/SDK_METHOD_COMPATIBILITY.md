@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md) | Python 原始查回对象不能直接进入回调。用专用查回助手核对原始 GET。 |
 | [`a62a40f406e2`](evidence/serve-raw-probabilities-20261222/README.md) | 通用前台流回调可能漏查原操作和工具默认值。用原请求及同一投影调用专用查回或续读助手。 |
 | [`28d395280d1a`](evidence/serve-raw-positions-20261222/README.md) | 按原始 JSON 或 SSE 核对可见词元和候选的分数、字节。数值发生下溢或 SDK 已经转换类型时保留原件，暂停交付。此版误拒带旧引用位置的追加记录，按键核账用本次修订包或下行旧包。 |
 | [`b6a50ff6daa2`](evidence/serve-search-raw-answer-20261222/README.md) | 逐条对照原始引用与事件位置，避免将 SDK 已舍入的索引当成有效位置。旧版 Python 遇到整数值小数的引用事件时保留原页与游标。 |
@@ -1129,7 +1130,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 从[独立包 `3132ed5e1a18`](evidence/serve-foreground-recovery-20261222/README.md)起，向 Python、Node 通用流读取器传入查回回调及完整的流式创建体。
 有 `stream: true`，且 `input`、`instructions`、`previous_response_id`、`conversation`、`prompt` 任一非 null，或指定 `background: true` 时，首帧前绑定操作和工具约束。
 前台默认 `background: false`、`store: true`、`metadata: {}`，只有 ID 的排队事件和冲突快照在推进游标前拒绝。已知排队的前台游标不能用于查回。
-只给零散选项无法证明完整请求一致。Python 已解析回调无法核对转换前的数字，需使用专用查回助手。
+只给零散选项无法证明完整请求一致。Python 已解析回调无法核对转换前的数字，需使用专用助手或下文的原始查回对象。
 
 用[独立包 `204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
 未指定注册提示时，省略 `tool_choice` 代表 `auto`，不能传 `null`。
@@ -2651,19 +2652,34 @@ Thor 的主包和独立回退包均接受了上述后台创建。第三个事件
 
 后台作业被取消时，SSE 可能在最后一个增量处结束。rev744 随包读取器会留下原 ID 和最后的序号，调用方可用普通 GET 确认 `status=cancelled`。Python 和 Node 均在同一份历史响应中保留了序号 21。 [取消后的 SSE](evidence/serve-responses-background-business-20261109/background-remainder-01/cancelled-replay.sdk.json) · [取消后的资源](evidence/serve-responses-background-business-20261109/background-business-01/running-cancelled.poll.json)
 
-源码读取器支持可选的 `retrieve_stored`（Node 为 `retrieveStored`）。当迭代器正常结束、已知响应 ID 且还缺终态时，读取器调用它一次。若续读游标已指向最后一个事件，同样可以取回已保存的结果。回调返回的对象须为同一 ID 的 `response`，状态须为 `completed`、`incomplete`、`failed` 或 `cancelled`。应用得到原 SDK 资源，包括工具调用 ID、错误详情和用量。游标只记录收到的连续事件。 [六版 SDK 与原生读取接口的 126 次请求](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
+源码读取器支持可选的 `retrieve_stored`（Node 为 `retrieveStored`）。当迭代器正常结束、已知响应 ID 且还缺终态时，读取器调用它一次。若续读游标已指向最后一个事件，同样可以取回已保存的结果。回调返回或经 SDK 解析的资源须为同一 ID 的 `response`，状态须为 `completed`、`incomplete`、`failed` 或 `cancelled`。应用得到原 SDK 资源，包括工具调用 ID、错误详情和用量。游标只记录收到的连续事件。 [六版 SDK 与原生读取接口的 126 次请求](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
 
 ```python
-with client.responses.retrieve(cursor.response_id, stream=True, **params) as events:
-    response = read_response_terminal(events, cursor=cursor, retrieve_stored=client.responses.retrieve)
+# client 使用同一租户和最终地址，关闭重试和重定向。
+query = {"include": selectors}
+if beta:
+    query["extra_query"] = {"beta": "true"}
+
+def lookup(response_id):
+    return client.responses.with_raw_response.retrieve(response_id, **query)
+
+with client.responses.retrieve(cursor.response_id, stream=True, **query, **params) as events:
+    response = read_response_terminal(
+        events, request=body, cursor=cursor, retrieval_include=selectors,
+        retrieve_stored=lookup,
+    )
 ```
 
-异步 Python 入口可传 `retrieve_stored=async_client.responses.retrieve`。Node 可传下列回调。应用侧如需精确控制底层 HTTP 次数，可在官方 SDK 中将 `max_retries`（Node 为 `maxRetries`）设为 0。
+上例从[独立包 `7f52e9106229`](evidence/serve-python-raw-lookup-20261222/README.md)起适用。传完整流式创建体 `body`。将同一投影和 beta 选择放在 `query`，`params` 仅含本次流读的 `starting_after` 等参数。异步入口使用异步客户端的同名方法，读取器等待回调结果再解析。
+旧版使用专用查回助手。已解析对象不能证明原始字段是否重复、数值是否舍入。只校验查回的 JSON，需验证完整流时使用重放助手。
+Node 示例直接返回 SDK 请求。回调需自行禁止重试和重定向，核对代理与鉴权是否另有重发。
 
 ```javascript
 const response = await readResponseTerminal(events, {
-  cursor,
-  retrieveStored: id => client.responses.retrieve(id),
+  request: body, cursor, retrievalInclude: selectors,
+  retrieveStored: id => client.responses.retrieve(id, {
+    include: selectors, ...(beta ? {beta: true} : {}),
+  }, {maxRetries: 0, fetchOptions: {redirect: 'error'}}),
 });
 ```
 
