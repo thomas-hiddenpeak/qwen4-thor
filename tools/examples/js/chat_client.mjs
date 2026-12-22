@@ -2417,6 +2417,7 @@ function writeSDK(sdk) {
 
 export class ChatClient {
   #apiKey;
+  #historyHeaders;
   constructor(OpenAI, { baseURL = 'http://127.0.0.1:8080/v1', model = 'qwen3.8-flash-next',
     protocolSha256, templateSha256, timeoutMs = 120000, apiKey, caFile, connectHost, fetchImpl } = {}) {
     const url = new URL(baseURL);
@@ -2438,6 +2439,17 @@ export class ChatClient {
     this.fetchImpl = fetchImpl ?? nodeFetch(this.baseURL, { caFile, connectHost });
   }
 
+  #historyReader() {
+    // The Fetch adapter protects the origin. Keep the same prefix, transport
+    // and SDK settings across the detail, all pages and any reduced GET.
+    const reader = new ChatClient(this.OpenAI, {
+      baseURL:this.baseURL, apiKey:this.#apiKey, model:this.model, timeoutMs:this.timeoutMs,
+      protocolSha256:this.protocolSha256, templateSha256:this.templateSha256, fetchImpl:this.fetchImpl,
+    });
+    reader.#historyHeaders = null;
+    return reader;
+  }
+
   async transaction(action, { signal, sink } = {}, maxResponseBytes = MAX_RESPONSE_BYTES,
     expectedType, expectedStatus = 200) {
     requireValue(integer(maxResponseBytes) && maxResponseBytes > 0 && maxResponseBytes <= MAX_RESPONSE_BYTES,
@@ -2454,6 +2466,17 @@ export class ChatClient {
     const captureFetch = async (url, init) => {
       controller.signal.throwIfAborted();
       requireValue(records.length === 0, 'automatic retry or multiple requests forbidden');
+      if (this.#historyHeaders !== undefined) {
+        // A fresh SDK instance can pick up new environment defaults. Compare
+        // the effective headers before forwarding a later request to Fetch.
+        const current = [...new Headers(init.headers)];
+        if (this.#historyHeaders === null) this.#historyHeaders = current;
+        else if (!isDeepStrictEqual(current, this.#historyHeaders)) {
+          const error = new ProtocolError('stored Chat request headers changed');
+          stop(error);
+          throw error;
+        }
+      }
       const record = { chunks: [], bytes: 0, complete: false }; records.push(record);
       const response = await this.fetchImpl(url, { ...init, redirect: 'error', signal: AbortSignal.any([controller.signal, ...(init.signal ? [init.signal] : [])]) });
       if (controller.signal.aborted) {
@@ -2555,21 +2578,22 @@ export class ChatClient {
   async storedTurn(completionId, input, { pageSize = 100, expectedCount, signal,
     shrinkOnPressure = false, preserveToolArguments = false, receivedSse, expectedHistoryId } = {}) {
     checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure);
-    const timeout = AbortSignal.timeout(this.timeoutMs);
+    const reader = this.#historyReader();
+    const timeout = AbortSignal.timeout(reader.timeoutMs);
     const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
     const request = clone(input);
     const inputs = storedTurnInputs(request, expectedCount, expectedHistoryId);
     if (inputs) expectedCount = inputs.length;
-    const completion = await this.#storedCompletion(completionId, request,
+    const completion = await reader.#storedCompletion(completionId, request,
       { signal: total, preserveToolArguments, receivedSse, expectedHistoryId });
     const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
-    const messages = await this.#storedMessages(completionId,
+    const messages = await reader.#storedMessages(completionId,
       { pageSize, expectedCount, signal: total, shrinkOnPressure, expectedHistoryId: historyId }, inputs);
     return { completion, messages, historyId };
   }
 
   async storedMessages(completionId, options = {}) {
-    return this.#storedMessages(completionId, options);
+    return this.#historyReader().#storedMessages(completionId, options);
   }
 
   async #storedMessages(completionId, { pageSize = 100, expectedCount, signal,

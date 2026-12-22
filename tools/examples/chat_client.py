@@ -3,7 +3,7 @@
 Development candidate; see docs/AGENT_TOOL_CLIENT_2026-11-02.md. No requests,
 tool execution, retries, or model imports happen when this module is imported.
 """
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 import base64
@@ -3194,6 +3194,9 @@ class ChatClient:
     def _open(self, request, timeout):
         require(type(timeout) in (int, float) and math.isfinite(timeout) and
                 timeout > 0, "positive finite request deadline required")
+        if hasattr(self, "_history_headers"):
+            require(self.opener.addheaders == self._history_headers,
+                    "stored Chat opener headers changed")
         if self.timeout is not None:
             timeout = min(timeout, self.timeout)
         deadline = request.q4t_deadline = time.monotonic() + timeout
@@ -3216,19 +3219,28 @@ class ChatClient:
                                             expected_history_id)
         return result
 
+    def _history_reader(self):
+        # Keep the endpoint, credential, opener and timeout for this read.
+        # The standard opener adds its own defaults after request construction.
+        reader = copy(self)
+        if isinstance(reader.opener, urllib.request.OpenerDirector):
+            reader._history_headers = deepcopy(reader.opener.addheaders)
+        return reader
+
     def stored_turn(self, completion_id, request, *, page_size=100, expected_count=None,
                     shrink_on_pressure=False, preserve_tool_arguments=False, received_sse=None,
                     expected_history_id=None):
         """Return a matching answer and input history, or fail without exposing a partial turn."""
-        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
+        reader = self._history_reader()
+        deadline = time.monotonic() + (reader.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
         _check_history_options(page_size, expected_count, shrink_on_pressure)
         inputs = _stored_turn_inputs(request, expected_count, expected_history_id)
         if inputs is not None:
             expected_count = len(inputs)
-        result, tag = self._stored_completion(completion_id, request, preserve_tool_arguments,
-                                              received_sse, expected_history_id, deadline=deadline)
-        messages = self._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
-                                         True, tag, deadline, inputs)
+        result, tag = reader._stored_completion(completion_id, request, preserve_tool_arguments,
+                                                received_sse, expected_history_id, deadline=deadline)
+        messages = reader._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
+                                           True, tag, deadline, inputs)
         return dict(completion=result, messages=messages, history_id=tag)
 
     def _stored_completion(self, completion_id, request, preserve_tool_arguments, received_sse,
@@ -3276,9 +3288,10 @@ class ChatClient:
     def stored_messages(self, completion_id, *, page_size=100, expected_count=None,
                         shrink_on_pressure=False, require_history_id=False, expected_history_id=None):
         """An expected history ID also binds the first page to a previous detail read."""
-        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
-        return self._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
-                                     require_history_id, expected_history_id, deadline)
+        reader = self._history_reader()
+        deadline = time.monotonic() + (reader.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
+        return reader._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
+                                       require_history_id, expected_history_id, deadline)
 
     def _stored_messages(self, completion_id, page_size, expected_count, shrink_on_pressure,
                          require_history_id, expected_history_id, deadline, inputs=None):
