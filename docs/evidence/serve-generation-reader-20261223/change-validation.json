@@ -1,0 +1,27 @@
+{
+  "level": 1,
+  "scope": "Verify registered generation settings and cancellation in the isolated eight-file reader.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "docs/evidence/serve-registered-text-reader-20261223/readback.json": "7101cd9bf722417fa43458cef3134798d8c55f99a2d8b1251cc98ad3be57b12b",
+    "tools/ci/client_handoff.py": "f735c6dcd7c62dbd9ee9be5be82687c0914778e9a62987bf1de9785d0c31438c",
+    "tools/ci/release_evidence.py": "86b3b33319ff2f444534daacca7e0ddad6fa7671032df48559bd1b00164844c5",
+    "tools/ci/serve_handoff.py": "d46b256d55df277c0c731ae739b8261b920deef58510525ed1d0afd6aea89702",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "a209e6e34f82f9ddefbc0cdc2a44893ac04a0b2cfeb1ed466b7cb8a33bd58ac5",
+    "tools/serve_responses/stream_client.mjs": "438f91feb7ab9a44b3e31db584e611bf3130a5c0804f51629ec11d2d827298bb",
+    "tools/serve_responses/stream_client.py": "244a9c55e06a643d5e751e3a2feef1e1573b315e4109536ba88eab070bead164",
+    "tools/serve_responses/test_stream_client.mjs": "628707de409fa1125f0cdb5fb3b224eb5af6f20150c2bcf63bd1a7268485645e",
+    "tools/serve_responses/test_stream_client.py": "02076a4548356b43f382f1a9c81e3ebc31ede12f8e0a8e42b4077212623b652b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-generation-reader-20261223/README.md": "12c0dd9b56cca416d990bdb6ebc7e28b90b3ea0124a7c77920dcdf1afb499ec6",
+    "docs/evidence/serve-generation-reader-20261223/readback.json": "881f212136fe91052077e4d450061944e95c9917441b400b8d8842d258cb318b",
+    "docs/evidence/serve-generation-reader-20261223/verify.py": "16f2d98169aa48c85923e5c55170a45789095d1a76cc6fa02166be6291281044"
+  },
+  "verify": "docs/evidence/serve-generation-reader-20261223/verify.py"
+}
