@@ -215,6 +215,32 @@ selected = reply.select(index)
 
 每轮只能写入一次选择。写入失败时停止该轮处理。若中断发生在选择之前，`inspect_recovery` 返回 `CHOICE_REQUIRED` 和候选总数，保留上一轮历史。随后由原应用核对并持久化选择。没有选择时不能生成计划，工具已启动且结果不明时也不能重试。单候选保持原有流程。[多候选恢复记录](evidence/serve-chat-choice-recovery-20261214/README.md)
 
+## Python 在派发前拒绝整批工具
+
+适用于持有写锁、已保存完整请求、提交记录、原始响应和解析结果的应用。
+本轮还没有执行计划，也没有启动任何调用时，才能走这个分支。先按业务审核整批，
+为每个调用 ID 准备一项 `errors` 反馈。旧式函数用名称作键。
+单候选使用 `selected = reply` 和 `index = None`。多候选先按上节保存选择。
+需要反馈损坏的参数时，解析和选择均传 `preserve_tool_arguments=True`。
+
+```python
+from chat_client import append_tool_errors
+from tool_recovery import rejection_receipt, save_receipt
+
+prefix = f"round-{turn:02d}-"
+request_wire = (directory / (prefix + "request.json")).read_bytes()
+wire = (directory / (prefix + "wire.bin")).read_bytes()
+decision = rejection_receipt(request_wire, wire, errors, index=index)
+save_receipt(directory / (prefix + "plan.json"), decision)
+history = append_tool_errors(history, selected, decision["errors"])
+save_receipt(directory / (prefix + "history.json"), history)
+```
+
+拒绝和执行共用一个只能新建的计划文件。保存失败立即停止，不能切换到执行分支。
+摘要用于核对原件和误改，目录和写入方仍须可信。未写成的拒绝不能单凭历史推断。
+保留原目录及本版完整源码，停止写入后按[中断对账说明](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)检查。
+示例程序不会替应用做拒绝决定。已启动的工具即使报错也要按实际结果记账。
+
 ## Node 客户端保存 Chat 原始响应
 
 源码客户端的 `api.chat(request, { signal, sink })` 会按接收顺序把字节交给可选的 `sink`。每次调用收到独立的 `Buffer`，可以保存、修改或转移其所有权。客户端核对 SDK 解析结果、工具参数和 SSE 终态时使用原始字节。完整响应上限为 8 MiB，异步写入变慢时同一上限仍覆盖 SDK 读取。 [客户端实现](../tools/examples/js/chat_client.mjs)

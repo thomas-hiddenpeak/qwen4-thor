@@ -2245,7 +2245,13 @@ Node 源码客户端已修复工具调用后续分片的校验。省略调用 ID
 python3 -B tools/examples/tool_recovery.py --directory "$RUN" --output .q4t-work/recovery-private.json
 ```
 
-先看顶层状态和预算。仅当原请求、回复和已有执行记录核对无误且当前批次还有缺项时，
+先看顶层状态和预算。Python 应用若在[执行前明确拒绝整批](AGENT_TOOL_CLIENT_2026-11-02.md#python-在派发前拒绝整批工具)，
+报告用 `rejected_tool_calls` 单列累计拒绝数，保留原始参数和全部反馈。该轮占一次请求，
+不占工具执行次数。只缺历史时可直接从拒绝记录恢复历史，不会自动请求下一轮。
+缺少拒绝记录时不得据此推断工具未启动。遗留临时文件、混入执行记录或摘要不符时保留现场。
+旧版读取器会拒绝新格式，回退仍用同版源码检查原日志。[进程中断回放](evidence/serve-tool-rejected-batch-20261222/README.md)
+
+仅当原请求、回复和已有执行记录核对无误且当前批次还有缺项时，
 私有报告才有 `incomplete_tool_batch`。其中 `round_index`、`choice_index` 和每个调用的
 `index` 均从 0 开始。凭这三个位置和 `call_id` 对账，后续轮次可能重用相同的 ID。
 

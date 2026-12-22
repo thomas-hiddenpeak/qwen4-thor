@@ -280,6 +280,119 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-plan.json", plan)
         return result, plan
 
+    def decline(self, errors, **options):
+        return recovery.rejection_receipt(
+            (self.directory / "round-00-request.json").read_bytes(),
+            (self.directory / "round-00-wire.bin").read_bytes(), errors, **options)
+
+    def test_rejection_rebuilds_only_the_matching_batch_in_call_order(self):
+        first = dict(CALL, function=dict(name="lookup", arguments="{"))
+        second = dict(type="custom", id="second", custom=dict(name="plain", input="query"))
+        self.request["tools"].append(dict(type="custom", custom=dict(name="plain")))
+        self.submitted()
+        wire = json.dumps(whole(dict(MESSAGE, tool_calls=[first, second]),
+                                identifier=self.request["request_id"])).encode()
+        (self.directory / "round-00-wire.bin").write_bytes(wire)
+        completion = client.read_json(io.BytesIO(wire), preserve_tool_arguments=True)
+        self.save("round-00-response.json", asdict(completion))
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+        feedback = {"second": [dict(type="text", text="batch rejected")], first["id"]: "invalid JSON"}
+        for wrong in ({}, {"second": "no"}, dict(feedback, unknown="no"), dict(feedback, second=None)):
+            with self.assertRaises(client.ProtocolError):
+                self.decline(wrong)
+        plan = self.decline(feedback)
+        self.save("round-00-plan.json", plan)
+        expected = client.append_tool_errors(self.history, completion, feedback)
+        feedback["second"][0]["text"] = "changed"
+        self.assertEqual(plan["errors"]["second"][0]["text"], "batch rejected")
+        result = self.inspect()
+        self.assertEqual(result["state"], "READY_TO_REQUEST")
+        self.assertEqual(result["messages"], expected)
+        self.assertEqual(result["pending_tool_calls"], [])
+        self.assertEqual(result["known_results"], {})
+        self.assertEqual(result["rejected_tool_calls"], 2)
+        self.assertEqual(result["attempted_tool_calls"], 0)
+        self.assertEqual(result["completed_tool_calls"], 0)
+        self.assertEqual(result["remaining_tool_calls"], 8)
+        self.assertEqual(result["remaining_requests"], 3)
+        self.save("round-00-history.json", expected)
+        self.assertEqual(self.inspect(), result)
+
+    def test_rejection_still_uses_a_request(self):
+        (self.directory / "run-started.json").write_text(json.dumps(dict(self.start, max_requests=1)))
+        self.response()
+        self.save("round-00-plan.json", self.decline({CALL["id"]: "denied"}))
+        result = self.inspect()
+        self.assertEqual(result["state"], "REQUEST_BUDGET_EXHAUSTED")
+        self.assertEqual(result["remaining_requests"], 0)
+        self.assertEqual(result["messages"][-1]["content"], "denied")
+        self.assertFalse(result["automatic_retry"])
+
+    def test_rejection_does_not_replace_a_plan_or_a_started_tool(self):
+        _, plan = self.planned()
+        self.save("round-00-tool-000-started.json", plan[0])
+        with self.assertRaises(FileExistsError):
+            self.save("round-00-plan.json", self.decline({CALL["id"]: "denied"}))
+        self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+
+    def test_rejection_cannot_hide_execution_or_altered_evidence(self):
+        self.response()
+        record = self.decline({CALL["id"]: "denied"})
+        self.save("round-00-plan.json", record)
+        self.assertEqual(self.inspect()["rejected_tool_calls"], 1)
+        for field in ("request.json", "wire.bin"):
+            path = self.directory / ("round-00-" + field)
+            original = path.read_bytes()
+            path.write_bytes(b" " + original)
+            self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+            path.write_bytes(original)
+        for field in ("tool-000-started.json", "tool-000-result.json", "history.json"):
+            self.save("round-00-" + field, {})
+            self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+            (self.directory / ("round-00-" + field)).unlink()
+        path = self.directory / "round-00-plan.json"
+        for change in (dict(errors={CALL["id"]: "new"}), dict(errors={}), dict(choice_index=True),
+                       dict(choice_index=1), dict(choice_index=0.0), dict(decision_sha256="a"*64),
+                       dict(kind="rejected"), dict(extra=True)):
+            path.write_text(json.dumps(dict(record, **change)))
+            self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_rejection_needs_a_durable_choice_and_cannot_target_an_answer(self):
+        parsed, wire = self.two_choices(tool_index=1)
+        errors = {CALL["id"]: "denied"}
+        for index in (None, 0, True, 2):
+            with self.assertRaises(client.ProtocolError):
+                self.decline(errors, index=index)
+        self.save("round-00-plan.json", self.decline(errors, index=1))
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 1))
+        self.assertEqual(self.inspect()["state"], "READY_TO_REQUEST")
+        (self.directory / "round-00-choice.json").write_text(json.dumps(
+            recovery.choice_receipt(parsed, wire, 0)))
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_legacy_rejection_is_not_a_completed_invocation(self):
+        self.legacy_request()
+        message = dict(role="assistant", content=None, tool_calls=[],
+                       function_call=dict(name="lookup", arguments="{}"))
+        reply = self.response(message, finish="function_call")
+        feedback = {"lookup": "not authorized"}
+        with self.assertRaises(client.ProtocolError):
+            self.decline(feedback, index=0)
+        self.save("round-00-plan.json", self.decline(feedback))
+        result = self.inspect()
+        self.assertEqual(result["messages"], client.append_tool_errors(self.history, reply, feedback))
+        self.assertEqual(result["rejected_tool_calls"], 1)
+        self.assertEqual(result["completed_tool_calls"], 0)
+        self.assertEqual(result["messages"][-1]["role"], "function")
+
+    def test_rejection_does_not_override_strict_argument_validation(self):
+        self.request["tools"][0]["function"].update(strict=True, parameters={
+            "type": "object", "properties": {"key": {"enum": ["other"]}}, "required": ["key"]})
+        self.response()
+        with self.assertRaisesRegex(client.ProtocolError, "arguments do not match"):
+            self.decline({CALL["id"]: "denied"})
+
     def test_unmatched_reasoning_controls_cannot_open_a_valid_tool_receipt(self):
         self.response()
         self.assertEqual(self.inspect()["state"], "TOOLS_PENDING")

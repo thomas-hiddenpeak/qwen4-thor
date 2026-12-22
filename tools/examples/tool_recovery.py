@@ -18,7 +18,7 @@ import tempfile
 from chat_client import (
     CustomToolInvocation, MultiCompletion, ToolInvocation,
     _annotations, _arguments, _invocation_calls, _omit_empty_legacy_calls,
-    append_final, append_tool_results,
+    append_final, append_tool_errors, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
     validate_capabilities, validate_choice_count, validate_output_receipts,
@@ -37,6 +37,54 @@ def choice_receipt(completion, wire, index):
             0 <= index < len(completion.choices), "invalid saved choice index")
     return dict(request_id=completion.id, wire_sha256=sha256(wire).hexdigest(),
                 index=index)
+
+
+def _checked_reply(request, wire, require_usage, rejected):
+    source = io.BytesIO(wire)
+    completion = (read_sse(source, require_usage=require_usage, preserve_tool_arguments=rejected)
+                  if request["stream"] else read_json(source, preserve_tool_arguments=rejected))
+    validate_choice_count(request, completion)
+    validate_output_receipts(request, completion)
+    validate_tool_selection(request, completion, preserve_tool_arguments=rejected)
+    require(completion.id == request.get("request_id") and
+            completion.model == request.get("model"),
+            "saved response identity mismatch")
+    return completion
+
+
+def _rejection(request_wire, wire, selected, index, errors):
+    # Use the same call order, dialect, ID and result checks as live feedback.
+    # No argument string is converted into an executable invocation here.
+    batch = append_tool_errors([], selected, errors)
+    feedback = {c["id"]: row["content"] for c, row in zip(
+        _invocation_calls(batch[0]), batch[1:], strict=True)}
+    decision = dict(kind="rejected-before-dispatch-v1", request_id=selected.id,
+                    request_sha256=sha256(request_wire).hexdigest(),
+                    wire_sha256=sha256(wire).hexdigest(), choice_index=index, errors=feedback)
+    encoded = dump_json(decision, max_bytes=MAX_FILE_BYTES).encode()
+    return dict(decision, decision_sha256=sha256(encoded).hexdigest())
+
+
+def rejection_receipt(request_wire, wire, errors, *, index=None):
+    """Build a rejection for the exclusive plan slot before any tool starts.
+
+    Supply the request file bytes and response wire bytes as persisted. For
+    multiple choices also persist the matching choice_receipt before the plan.
+    A writer must publish this with save_receipt instead of an execution plan.
+    """
+    require(all(isinstance(b, bytes) and len(b) <= MAX_FILE_BYTES for b in (request_wire, wire)),
+            "invalid request or response bytes")
+    request = load_json(request_wire, exact_numbers=True)
+    require(isinstance(request, dict) and request.get("parse_response") is True and
+            type(request.get("stream")) is bool, "invalid tool rejection request")
+    request_credentials(request, required=True)
+    reply = _checked_reply(request, wire, stream_requires_usage(request), True)
+    if isinstance(reply, MultiCompletion):
+        selected = reply.select(index, preserve_tool_arguments=True)
+    else:
+        require(index is None, "unexpected choice on a single completion")
+        selected, index = reply, 0
+    return _rejection(request_wire, wire, selected, index, errors)
 
 
 def save_receipt(path, value):
@@ -140,7 +188,7 @@ def _inspect(directory):
     failure = read("failed.json")
     require(failure is None or (isinstance(failure, dict) and
             failure.get("automatic_retry") is False), "invalid failure receipt")
-    completed_tools = attempted_tools = requests = 0
+    completed_tools = attempted_tools = rejected_tools = requests = 0
     request_ids, cancel_tokens = set(), set()
 
     def finish(state, action, *, pending=None, results=None, batch=None):
@@ -157,14 +205,18 @@ def _inspect(directory):
                               "prove no execution. Never reuse request IDs.")
         if batch is not None:
             report["incomplete_tool_batch"] = batch
+        if rejected_tools:
+            report["rejected_tool_calls"] = rejected_tools
         return report
 
     for turn in range(limit):
         label = f"round-{turn:02d}"
-        request = read(label + "-request.json", exact_numbers=True)
-        if request is None:
+        request_wire = read(label + "-request.json", raw=True)
+        if request_wire is None:
             return finish("READY_TO_REQUEST", "Recheck capabilities, then use "
                 "a fresh request ID/cancel token with the saved full history.")
+        request = load_json(request_wire, exact_numbers=True)
+        require(request is not None, "null receipt: " + label + "-request.json")
         require(caps is not None and isinstance(request, dict) and
                 same_json_value(_history(request.get("messages")), history) and
                 request.get("model") == start.get("model") and
@@ -198,23 +250,16 @@ def _inspect(directory):
                 "credentials. Do not commit partial text or execute tools.")
         require(isinstance(response, dict) and wire is not None,
                 "response receipt requires raw wire")
-        source = io.BytesIO(wire)
-        completion = (read_sse(source, require_usage=require_usage)
-                      if request["stream"] else read_json(source))
-        validate_choice_count(request, completion)
-        validate_output_receipts(request, completion)
-        validate_tool_selection(request, completion)
+        plan = read(label + "-plan.json", exact_numbers=True)
+        rejected = isinstance(plan, dict) and plan.get("kind") == "rejected-before-dispatch-v1"
+        completion = _checked_reply(request, wire, require_usage, rejected)
         require(completion_matches_receipt(completion, response, start["journal_version"]),
                 "wire/receipt mismatch")
-        require(completion.id == request.get("request_id") and
-                completion.model == request.get("model"),
-                "saved response identity mismatch")
         choice_index = 0
         if isinstance(completion, MultiCompletion):
             choice = read(label + "-choice.json", exact_numbers=True)
             if choice is None:
-                # finish also rejects any plan, start, result or history already
-                # present without a durable selection.
+                require(plan is None, "tool plan without a saved choice")
                 return dict(finish("CHOICE_REQUIRED", "Review the saved choices. "
                     "Persist one explicit selection before planning or committing "
                     "this turn. Do not resubmit the request."),
@@ -223,8 +268,24 @@ def _inspect(directory):
                     choice == choice_receipt(completion, wire, choice.get("index")),
                     "choice does not match saved response")
             choice_index = choice["index"]
-            completion = completion.select(choice_index)
+            completion = completion.select(choice_index, preserve_tool_arguments=rejected)
         saved_history = _history(read(label + "-history.json", exact_numbers=True))
+        if plan is not None:
+            require(completion.finish_reason in ("tool_calls", "function_call"),
+                    "unexpected plan for a non-tool response")
+        if rejected:
+            # The plan path is exclusive. A start or result in this round
+            # contradicts rejection, even when the saved history looks valid.
+            require(not any(name.startswith(label + "-tool-") for name in files),
+                    "rejected batch has execution records")
+            expected = _rejection(request_wire, wire, completion, choice_index, plan.get("errors"))
+            require(type(plan.get("choice_index")) is int and same_json_value(plan, expected),
+                    "tool rejection receipt mismatch")
+            history = append_tool_errors(history, completion, expected["errors"])
+            require(saved_history is None or same_json_value(saved_history, history),
+                    "tool rejection history mismatch")
+            rejected_tools += len(expected["errors"])
+            continue
         if completion.finish_reason == "content_filter":
             require(saved_history is None, "filtered turn was committed")
             return finish("CONTENT_FILTERED", "The response was filtered. Keep "
@@ -254,7 +315,6 @@ def _inspect(directory):
             ToolInvocation(call["id"], call["function"]["name"],
                 _arguments(call["function"]["arguments"])))
             for call in _invocation_calls(completion.message)]
-        plan = read(label + "-plan.json", exact_numbers=True)
         require(plan is None or same_json_value(plan, invocations), "tool plan mismatch")
         results, pending, unknown = {}, [], set()
         for index, invocation in enumerate(invocations):
@@ -345,7 +405,7 @@ def main():
     # contain a private file name or a field read from the journal.
     public = {key: result[key] for key in (
         "state", "next_action", "automatic_retry", "requests", "completed_tool_calls",
-        "attempted_tool_calls", "remaining_requests", "remaining_tool_calls",
+        "attempted_tool_calls", "rejected_tool_calls", "remaining_requests", "remaining_tool_calls",
         "choice_count", "cancellation_note") if key in result}
     if "error" in result:
         public["error"] = "Invalid records. Use --output for private diagnostics."
