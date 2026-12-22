@@ -10,6 +10,7 @@ const worker = fileURLToPath(new URL('./response_project_store.py', import.meta.
 
 const lookupErrors = Object.freeze({
   lookup_busy: 'release lookup already in progress',
+  lookup_no_proof: 'no final release proof available locally',
   lookup_unresolved: 'inspect unresolved release lookup',
   lookup_refused: 'release lookup refused',
   lookup_no_call: 'release lookup ended without a tool call',
@@ -258,7 +259,7 @@ export class ResponsesReleaseLookup {
   start(options) { return this.#run(true, options); }
   resume(options) { return this.#run(false, options); }
 
-  async #run(start, { capabilities, signal }) {
+  async #run(start, { capabilities = null, signal } = {}) {
     return drive(this.client, { start, capabilities, directory: this.directory,
       identity: identity(this.client, '/responses'), settings: this.settings }, signal);
   }

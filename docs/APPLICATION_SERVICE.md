@@ -1056,7 +1056,7 @@ except ResponsePending as pending:
 授权、组织、项目、Host、beta 及幂等键。即使只取本地成功凭据，示例也会先核对配置。
 若[接收期间切换了身份](evidence/serve-project-scope-20261222/README.md)，先等待本地调用结束，让程序释放任务锁。
 恢复原身份后用原目录和能力信息调用 `resume` 或 `resume_async`。首轮尚未认领时按原键查回，
-已保存工具结果时复用结果，回答已有 ID 时按 ID 查询。有完整凭据时只核对本地文件。
+已保存工具结果时复用结果，回答已有 ID 时按 ID 查询。
 检测到变化不能撤销已发请求或已开始的本地步骤。不要在多个租户间共用可变客户端。
 
 传入 `AsyncOpenAI` 时，改用 `await job.start_async(capabilities=capabilities)` 和
@@ -1081,6 +1081,20 @@ const proof = await job.resume({ capabilities, signal });
 取消本地等待不会取消远端后台任务。等原调用退出、释放目录锁再接手。
 若认领已写入而资料结果缺失，或查不到原创建回执，先对账。不要重复读取或自动重发。
 Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时保留目录与配套读取器，用同步 Python 接手。
+
+**仅核对已保存的 Responses 凭据。** 用同版完整源码和原身份，省略 `capabilities` 或传入
+Python 的 `None`、Node 的 `null`。在当前版本上，两者都只查本地。示例仍需原客户端和可信执行环境。
+
+| 入口 | 只核对本地 | 正常接续，可能访问服务或补写进度 |
+|---|---|---|
+| Python 同步 | `job.resume()` | `job.resume(capabilities=capabilities)` |
+| Python 异步 | `await job.resume_async()` | `await job.resume_async(capabilities=capabilities)` |
+| Node | `await job.resume({})` | `await job.resume({ capabilities })` |
+
+仅核对时不发请求、不重新读取项目资料、不补写进度。缺少最终凭据时保留目录。
+有待提交的历史记录时先核对原件，再决定是否允许正常接续。传空对象作为 `capabilities` 并不表示离线。
+新建任务仍须传有效的服务能力信息。旧版即使传空值也可能按 ID 查询或修复本地记录，
+详见[两种模式的对照](evidence/serve-project-offline-20261222/README.md)。
 
 [Responses 首轮查询](evidence/serve-project-first-turn-results-20261221/README.md)只允许主助手调一次 `read_release_record`，可以有普通引导消息和推理。
 若回包夹带其他工具的结果或代理消息，即使唯一的待办看起来正确，也会返回 `lookup_invalid`。
@@ -1124,6 +1138,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 | 分类 | 调用方如何处理 |
 |---|---|
 | `lookup_busy` | 确认原调用已退出并释放锁，再从原目录接手 |
+| `lookup_no_proof` | Responses 仅查本地时没有最终凭据。远端结果仍未知。需要继续时核实原任务并传原能力信息 |
 | `lookup_unresolved` | 读取已认领但结果缺失，或历史无法核实。保留目录和原始回执，人工对账 |
 | `lookup_refused` | 首轮已确认拒答，或回答中出现拒答。保留原结论，即使随后出现调用或正确数字也不能交付 |
 | `lookup_no_call` | Chat 首轮因长度或过滤结束，或 Responses 首轮结束且没有可执行调用。核对原终止原因，禁止重发、轮询或回填 |

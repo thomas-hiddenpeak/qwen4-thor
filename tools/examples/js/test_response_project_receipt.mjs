@@ -118,6 +118,24 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('proof only neither repairs a pin nor sends a GET, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onAnswer = data => data.slice(0, 4).join('');
+    await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+    const pin = join(f.directory, 'answer-id');
+    await assert.rejects(f.job().resume(), hasCode('lookup_no_proof'));
+    renameSync(pin, join(f.directory, 'saved-pin'));
+    await assert.rejects(f.job().resume({ capabilities: null }), hasCode('lookup_no_proof'));
+    assert.ok(!existsSync(pin));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+    const proof = await f.job().resume(f);
+    assert.deepEqual(await f.job().resume({}), proof);
+    assert.deepEqual(await f.job().resume(), proof);
+    assert.deepEqual(await f.job().resume({ capabilities: null }), proof);
+    await assert.rejects(f.job({ tenant: 'other' }).resume({}), hasCode('lookup_invalid'));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+  });
+
   test('rotated call stops before claiming a read, beta=' + beta, async t => {
     const f = setup(t, { beta });
     const key = f.client.apiKey;

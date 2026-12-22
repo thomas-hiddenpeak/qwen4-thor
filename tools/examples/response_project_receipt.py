@@ -30,6 +30,7 @@ class UnresolvedRead(RuntimeError):
 
 _LOOKUP_ERRORS = {
     "lookup_busy": "release lookup already in progress",
+    "lookup_no_proof": "no final release proof available locally",
     "lookup_unresolved": "inspect unresolved release lookup",
     "lookup_refused": "release lookup refused",
     "lookup_no_call": "release lookup ended without a tool call",
@@ -498,6 +499,7 @@ class ResponsesReleaseLookup:
     retry an ambiguous send or dispatch an event delta on the caller's behalf.
     Keep beta and structured unchanged on every opening of the operation
     directory. Structured mode checks the same schema on both turns.
+    Omit capabilities on resume to verify an existing local proof only.
     """
 
     def __init__(self, directory, api, *, tenant, model, record, sha256, beta=False,
@@ -547,13 +549,13 @@ class ResponsesReleaseLookup:
     def start(self, *, capabilities):
         return self._drive(capabilities, start=True)
 
-    def resume(self, *, capabilities):
+    def resume(self, *, capabilities=None):
         return self._drive(capabilities, start=False)
 
     async def start_async(self, *, capabilities):
         return await self._drive_async(capabilities, start=True)
 
-    async def resume_async(self, *, capabilities):
+    async def resume_async(self, *, capabilities=None):
         return await self._drive_async(capabilities, start=False)
 
     def _open(self, capabilities, start, *, asynchronous):
@@ -684,16 +686,22 @@ class ResponsesReleaseLookup:
                         _AnswerEvents(root, saved["answer"], version).replay(saved["answer"]["body"], rid)
                     if version in _RESPONSES_HISTORY or "history" in receipt:
                         history = _AnswerHistory(root, saved["answer"], version)
-                        history.restore(expected_id=rid)
+                        history.restore(expected_id=rid, repair=capabilities is not None)
                         if history.rid != rid or history.digest.hex() != receipt.get("history"):
                             raise UnresolvedRead("unrelated final answer history")
                     return answer
+                # The normal answer path can repair a pin and GET it without
+                # consulting creation capabilities. Stop before either action.
+                if capabilities is None:
+                    raise ReleaseLookupError("lookup_no_proof")
                 create_answer = False
             else:
                 if any(os.path.lexists(p) for p in (result, final, root / "answer-id",
                                                    root / "answer-events", root / "answer-history",
                                                    root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Responses result missing its claim")
+                if capabilities is None:
+                    raise ReleaseLookupError("lookup_no_proof")
                 self._check(intent, capabilities)
                 first = yield from self._turn(intent["call"], capabilities, create=start)
                 binding = _binding(root, intent, first)
@@ -980,7 +988,7 @@ class _AnswerJournal(_EventLog):
         os.replace(self.pending, self.tip)
         store.sync(self.path.parent)
 
-    def restore(self, *, expected_id=...):
+    def restore(self, *, expected_id=..., repair=True):
         for frame in self.frames(for_append=True):
             self._restore_frame(json.loads(frame))
         # Chat can restore without an ID. For Responses an explicit None
@@ -989,7 +997,7 @@ class _AnswerJournal(_EventLog):
             raise UnresolvedRead("unrelated answer history ID")
         expected = dict(size=self.size, digest=self.digest.hex())
         if os.path.lexists(self.pending):
-            if self.rid is None or _load(self.pending) != expected:
+            if not repair or self.rid is None or _load(self.pending) != expected:
                 raise UnresolvedRead("interrupted answer history commit")
             self._publish()
         elif self.rid is not None or os.path.lexists(self.tip):
