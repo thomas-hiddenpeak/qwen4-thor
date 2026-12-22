@@ -123,6 +123,27 @@ test('refuse a copied SDK that changes the operation owner', async () => {
   await assert.rejects(run(),/private SDK copy/);
 });
 
+test('pin project defaults on the initial SDK reader and its derived copies', async () => {
+  const {client,run} = setup();
+  const values = ['original'];
+  client._options = {defaultHeaders:{'x-project':values}};
+  client.withOptions = () => {
+    const view = {apiKey:'fixture',_options:{defaultHeaders:{'x-env':'other'}},
+      withOptions:() => ({apiKey:'fixture',_options:{defaultHeaders:{'x-env':'other'}}})};
+    view.responses = {retrieve() {
+      values[0]='changed';
+      const child = view.withOptions({maxRetries:0});
+      assert.deepEqual(child._options.defaultHeaders,{'x-project':['original']});
+      child._options.defaultHeaders['x-project'].pop();
+      assert.deepEqual(view._options.defaultHeaders,{'x-project':['original']});
+      assert.deepEqual(client._options.defaultHeaders,{'x-project':['changed']});
+      throw Error('checked reader');
+    }};
+    return view;
+  };
+  await assert.rejects(run(),/checked reader/);
+});
+
 test('no retry or page read if the response GET disconnects', async () => {
   const {client,body,options,run} = setup();
   const calls = [];

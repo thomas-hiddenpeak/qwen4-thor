@@ -115,7 +115,9 @@ function requestCopyOptions(client) {
 
 const pinnedDefaults = Symbol('pinned operation defaults');
 
-function pinOperationDefaults(client, scoped) {
+// Internal to the file and tool readers. Only use a private SDK copy.
+export function pinOperationDefaults(client, scoped) {
+  if (!scoped || scoped === client) throw new TypeError('Expected a private SDK copy');
   // withOptions may merge fresh environment headers into each SDK copy.
   // Even an absent header or project is part of the operation's settings.
   if (client._options) {
