@@ -74,25 +74,6 @@ find_package(CUDAToolkit REQUIRED)
 include(cmake/RecoveryProbe.cmake)
 
 # ---------------------------------------------------------------------------
-# liburing (PLE SSD Stream io_uring reader dependency)
-# ---------------------------------------------------------------------------
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-  pkg_check_modules(LIBURING QUIET liburing)
-endif()
-if(LIBURING_FOUND)
-  set(Q4T_LIBURING_DEFS Q4T_HAS_LIBURING=1)
-  set(Q4T_LIBURING_INC ${LIBURING_INCLUDE_DIRS})
-  set(Q4T_LIBURING_LIBS ${LIBURING_LINK_LIBRARIES})
-  message(STATUS "liburing found: ${LIBURING_INCLUDE_DIRS}")
-else()
-  set(Q4T_LIBURING_DEFS "")
-  set(Q4T_LIBURING_INC "")
-  set(Q4T_LIBURING_LIBS "")
-  message(STATUS "liburing not found — PLE io_uring reader disabled")
-endif()
-
-# ---------------------------------------------------------------------------
 # q4t_ple — PLE n-gram hash + SSD stream (grows as modules land)
 # ---------------------------------------------------------------------------
 add_library(q4t_ple STATIC
@@ -102,13 +83,6 @@ add_library(q4t_ple STATIC
   src/ple/fp8_convert.cu
   src/ple/ple_embedding.cpp)
 target_include_directories(q4t_ple PUBLIC include)
-target_compile_definitions(q4t_ple PRIVATE ${Q4T_LIBURING_DEFS})
-if(Q4T_LIBURING_INC)
-  target_include_directories(q4t_ple PRIVATE ${Q4T_LIBURING_INC})
-endif()
-if(Q4T_LIBURING_LIBS)
-  target_link_libraries(q4t_ple PUBLIC ${Q4T_LIBURING_LIBS})
-endif()
 target_link_libraries(q4t_ple PUBLIC CUDA::cudart ${CMAKE_DL_LIBS})
 
 # ---------------------------------------------------------------------------

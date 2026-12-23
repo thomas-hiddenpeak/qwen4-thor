@@ -26,11 +26,9 @@ constexpr size_t kPageSize = 4096;
 constexpr size_t kDefaultQueueDepth = 256;
 constexpr size_t kDefaultPagePoolMiB = 32;
 constexpr size_t kDefaultMaxBatchPages = 4096;
-// io_uring ring footprint estimate for the working-memory budget. liburing
-// mmaps a single region holding the SQ array (4 B/entry), the SQEs (64
-// B/entry), the CQEs (16 B/entry) and the ring bookkeeping; for
-// kDefaultQueueDepth this is ~25 KiB. Counted as an estimate (it is not
-// introspectable from the ring) — negligible against the 32 MiB pool.
+// Approximate working-memory budget for SQEs, indices, CQEs and kernel
+// bookkeeping. The kernel can map both control rings together. SQEs have
+// their own mapping. Keep the established estimate for the Thor profile.
 constexpr size_t kRingBytesEstimate =
     kDefaultQueueDepth * (64 + 16 + 4) + 4096;
 

@@ -16,7 +16,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 | 检查层面 | 当前事实与剩余工作 |
 |---|---|
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。语法约束仍引入 XGrammar 和 Rust 正则组件，图像解码含第三方代码，文档处理仍有外部头文件需求。 |
-| 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 仅链接系统与 C++ 运行库。引擎已有的 ICU 与 liburing 会列为未消除项，新增直接依赖会使构建失败。 |
+| 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 仅链接系统与 C++ 运行库。引擎的 ICU 仍列为未消除项。新增直接依赖或重新引入 liburing 会使构建失败。 |
 | 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
 | 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。rev796 登记包仍有固定 Python 控制面，更新前须覆盖多用户策略、资源保护、配置、双包切换和恢复。 |
 | 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
@@ -257,8 +257,12 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 ## 构建与验证工具
 
 [顶层构建](../CMakeLists.txt)要求 CMake 4.0+，host/device 标准均为 C++23，
-默认目标 SM110a，本机使用 CUDA 13.3 和 g++-14。完整推理需要 liburing
-和 ICU。构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
+默认目标 SM110a，本机使用 CUDA 13.3 和 g++-14。当前源码通过
+[原生队列](../src/ple/linux_read_ring.h)直接使用 Linux io_uring。需要内核接口头文件
+和创建设备本地队列的权限。启动时队列创建失败会使 PLE 初始化失败。波次内先提交完
+全部请求，再核对完成数量、每次读取的标识与长度。异常结果按永久读故障传播，
+[实机验证](evidence/ple-native-20261224/README.md)覆盖两种读取方式和故障边界。
+完整推理仍需 ICU。构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
 [文档处理](../cmake/NativeDocuments.cmake)的头文件及系统库检查。
 [开发构建](../README.md#构建)单独输出，保留发布事务管理的 `build/q4t`。
 直接 `serve` 的核心文本推理和[源码版本机服务](../README.zh-CN.md#从源码运行本机监护服务)

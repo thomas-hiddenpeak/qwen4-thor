@@ -26,7 +26,7 @@ foreach(line IN LISTS lines)
     endif()
     # Existing direct link debt is visible on every link. It never qualifies
     # for the strict check. Remove entries as their native replacements land.
-    if(name MATCHES "^lib(icuuc|icui18n|uring)[.]so[.][0-9]+$")
+    if(name MATCHES "^lib(icuuc|icui18n)[.]so[.][0-9]+$")
       list(APPEND residual "${name}")
       continue()
     endif()

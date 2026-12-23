@@ -139,7 +139,7 @@ int main() {
                '-I' + str(ROOT / 'include'), str(out / 'comparison.cu'),
                '-Xlinker=--start-group']
     command += [str(ROOT / p) for p in libraries]
-    command += ['-Xlinker=--end-group', '-lcublasLt', '-luring', '-licui18n',
+    command += ['-Xlinker=--end-group', '-lcublasLt', '-licui18n',
                 '-licuuc', '-licudata', '-ldl', '-lpthread', '-lrt',
                 '-o', str(out / 'comparison')]
     (out / 'manifest.json').write_text(json.dumps({

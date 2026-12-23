@@ -1,0 +1,130 @@
+{
+  "ready": {
+    "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
+  },
+  "models": {
+    "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798053932,\"owned_by\":\"q4t\"}]}"
+  },
+  "chat": {
+    "body": "{\"id\":\"chatcmpl-auto-3b7a2021be59dc8b392e4f7c95f4a771\",\"object\":\"chat.completion\",\"created\":1798053932,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+    "request": {
+      "model": "qwen3.8-flash-next",
+      "temperature": 0,
+      "reasoning_effort": "none",
+      "max_tokens": 32,
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is 19 + 23? Return only the number."
+        }
+      ]
+    }
+  },
+  "tool": {
+    "body": "{\"id\":\"chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8\",\"object\":\"chat.completion\",\"created\":1798053933,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8_0\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"code\\\":\\\"THOR\\\"}\"}}]},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":363,\"completion_tokens\":27,\"total_tokens\":390}}",
+    "request": {
+      "model": "qwen3.8-flash-next",
+      "temperature": 0,
+      "reasoning_effort": "none",
+      "max_tokens": 128,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Use the lookup tool for code THOR. Then reply with only the numeric value returned by the tool."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "description": "Look up the numeric value for a given code.",
+            "strict": true,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "THOR"
+                  ]
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "lookup"
+        }
+      },
+      "parallel_tool_calls": false
+    }
+  },
+  "followup": {
+    "body": "data: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"6754319f4df287e22dc406d5a8f072bbc3bfd54c37315c28e455fe25a1f0481005b91b250b9690e27e68602b786fced588efe415c4af0b9392e85793d7b3709ae4ce0326037d324e75e907cc276b1f6b61785ebcf5e5e990f59f529f9003dbd76fdc4540a0ed75e8f8462a6f2e55ab2b43b98\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"7\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"63b1b88a10b781952bb27896b0ea26419a62575743cf1a7fbfa3380855bff526de7ca66a004e8655744b8382d0af2f0ed648e03756878196dee2754\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"3\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"390d3c58661ac99e2276baab13b0361b67070a7d81be53513912c55137b151c9b39aff89265464c3e6d6224ce59ec2e5371142728881204302c92201e4cce4c3822ae308b6e5fb9437df68871d9155b3a9a462b099e8ed59d8ffef4cb471c1067ea14a2fc112d34ad9f7cf3febfc5a70ed499b55999e3b8543629a3\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"bc0807f0a9eb3feb1e6616df73a645df4c03362e7238b481f13efdbf100a775e1ee633656205239844f048ad83b1c49c336d9a8f3a9072008a1fd745018cd5436cbf508786d1db59a1b68922a4708081f3bfbe8979b870009cc9d8a76370874585098e97ba11a20085f9c24d5d4d76d6bcfecbfb8e56187e4cac4af\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"9\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3ba0ef939bd640a2a1ac3d56b6df4b9e03ab52917781802432cb9009d4725a9c8b97b2db7933a7e92a4597440f71c0e75778e379566b2ca010bbd5951d46473f7736a6af0e8968edd0f8b54f3b2a9fb59f8b2afe453fd3573e9147643e6be460b9986fb340449413ce8b89885fb6213e1275b8ba521d43ddbaf0a69\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"9c32c8e0b4807dfc883b6f93d6c318810f44316a73c81776173f1b6e3faf3f344f78c839f710c1c15a4be3f124991959c1e70123e30d948edab9657c7ec4eb2db3\"}\r\n\r\ndata: [DONE]\r\n\r\n",
+    "request": {
+      "model": "qwen3.8-flash-next",
+      "temperature": 0,
+      "reasoning_effort": "none",
+      "max_tokens": 32,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Use the lookup tool for code THOR. Then reply with only the numeric value returned by the tool."
+        },
+        {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "call_chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8_0",
+              "type": "function",
+              "function": {
+                "name": "lookup",
+                "arguments": "{\"code\":\"THOR\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8_0",
+          "content": "7319"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "description": "Look up the numeric value for a given code.",
+            "strict": true,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "THOR"
+                  ]
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "none",
+      "stream": true
+    }
+  }
+}

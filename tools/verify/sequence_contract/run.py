@@ -24,7 +24,7 @@ for name in ['include/q4t/model/model.h', 'include/q4t/model/sequence.h', 'src/m
 libs = [a.build.resolve() / f'libq4t_{x}.a' for x in ['model','ple','quant','text','io','runtime']]
 command = ['nvcc','-std=c++23','--expt-relaxed-constexpr','-O3','-arch=sm_110a','-ccbin=g++-14','-Xcompiler=-Wall,-Wextra','-I'+str(ROOT/'include'),str(out/'check.cu'),'-Xlinker=--start-group']
 command += [str(x) for x in libs]
-command += ['-Xlinker=--end-group','-lcublasLt','-luring','-licui18n','-licuuc','-licudata','-ldl','-lpthread','-lrt','-o',str(out/'check')]
+command += ['-Xlinker=--end-group','-lcublasLt','-licui18n','-licuuc','-licudata','-ldl','-lpthread','-lrt','-o',str(out/'check')]
 (out/'binding.json').write_text(json.dumps({'libraries':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in libs},'command':command},indent=2))
 with (out/'build.log').open('w') as f: subprocess.run(command,stdout=f,stderr=subprocess.STDOUT,check=True)
 assert 'warning' not in (out/'build.log').read_text().lower()
