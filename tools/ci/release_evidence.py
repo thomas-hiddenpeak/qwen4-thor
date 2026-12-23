@@ -56,10 +56,12 @@ def check_l2_channels(queue):
     for key, item in queue.items():
         if not isinstance(item, dict):
             continue
-        # Older narrative summaries have neither an issue number nor an install flag.
+        # A summary may lack an issue field. Older unlevelled notes also used
+        # "issue" for prose. Never infer a summary from a mistyped L2 number.
         issue = item.get('issue')
-        if 'installed' not in item and type(issue) is not int and 'delivery_channel' not in item:
-            continue
+        if 'installed' not in item and 'delivery_channel' not in item:
+            if 'issue' not in item or ('level' not in item and isinstance(issue, str)):
+                continue
         level = item.get('level')
         if type(level) is int and level == 1 and 'delivery_channel' not in item:
             continue

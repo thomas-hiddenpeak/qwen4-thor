@@ -70,6 +70,10 @@ class EvidenceTests(unittest.TestCase):
                         dict(level=1, delivery_channel='source_example')):
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, 'L2'):
                 check(history=dict(item, **changes))
+        for issue in ('11', True, None):
+            with self.subTest(issue=issue), self.assertRaisesRegex(ValueError, 'L2 delivery identity'):
+                check(history=dict(level=2, issue=issue, evidence='evidence/prompt/README.md'))
+        self.assertEqual(check(note=dict(issue='historical deployment note')), [])
         for field in ('issue', 'installed', 'level'):
             with self.assertRaisesRegex(ValueError, 'L2'):
                 check(history={k: v for k, v in item.items() if k != field})

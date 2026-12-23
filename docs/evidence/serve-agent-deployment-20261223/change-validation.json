@@ -62,10 +62,10 @@
     "docs/serve-master-goals-v2.json": "ce7b2cf56aea9af70f7cd780430975e025ced232d86b0267f044207a74517218",
     "tools/ci/check_change.py": "df123b644afa554c24377503c5f8498854bfdb929cb338ed87e28861ee2b45aa",
     "tools/ci/release_conditions.py": "18f19e3f10bc5f341affaf4b5ed9e55d5778f20ebb6de86a32c7f9e88cb8c9b3",
-    "tools/ci/release_evidence.py": "ae20ac55edd689c477b2fec739900a94b5d5d8148387e2195f6e88ca56d40461",
+    "tools/ci/release_evidence.py": "e695ba6619c6c839b7e29b124702847084faa0fc7f868724b50378e15970b7db",
     "tools/ci/serve_handoff.py": "143b8ebf3ba656d0f543927968061e2342df7b6aea2b6da385a3a7a2c4f7143b",
     "tools/ci/test_release_conditions.py": "7f9f772ebeef10e7e70645cce05d0d33c2945d3d87c6d72edef1b859f84bb178",
-    "tools/ci/test_release_evidence.py": "2ea24bba475c45b2a365a0f9b0fab4fed46f561f0ecdd95e843474180ac324a7",
+    "tools/ci/test_release_evidence.py": "afa33c9308e5e05245aa1c50e82c487bd0190184018b0d086668d2e5c856445b",
     "tools/ci/test_serve_handoff.py": "bab518a7798298d0a00c1420422031402a87cac38c90206535a8af3276ed5b7a"
   },
   "artifacts": {
