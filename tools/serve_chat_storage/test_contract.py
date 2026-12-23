@@ -109,6 +109,50 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
         detail.assert_not_called()
         self.call.assert_not_called()
 
+    def test_single_page_pins_history_before_copy_and_before_response(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        for stage in ('copy', 'clear', 'response', 'sdk'):
+            with self.subTest(stage=stage):
+                client, call, response = page_client()
+                old = {'q4t_history_id': self.turn_tag}
+                changed = 'b' * 32
+                response.headers['x-q4t-chat-history'] = [changed]
+                response.content = self.page(0, *self.stored['messages'])
+
+                def clone(**kwargs):
+                    if stage == 'copy':
+                        old['q4t_history_id'] = changed
+                    return client.with_options.return_value
+
+                def dispatch(key, **options):
+                    sent = options['extra_query']
+                    self.assertEqual(sent, {'q4t_history_id': self.turn_tag})
+                    if stage == 'clear':
+                        old.clear()
+                    if stage == 'response':
+                        old['q4t_history_id'] = changed
+                    if stage == 'sdk':
+                        sent['q4t_history_id'] = changed
+                    return call.return_value
+
+                client.with_options.side_effect = clone
+                call.side_effect = dispatch
+                with self.assertRaisesRegex(ValueError, 'stored Chat history changed'):
+                    list_stored_messages(client, 'chatcmpl_a', validator=self.validator, extra_query=old)
+                call.assert_called_once()
+                call.return_value.__enter__.return_value.iter_bytes.assert_not_called()
+                call.return_value.__exit__.assert_called_once()
+
+    def test_single_page_rejects_malformed_history_before_sdk_setup(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        for tag in (None, False, [], [self.turn_tag], '', self.turn_tag.upper(), self.turn_tag+'\n'):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, 'history ID'):
+                list_stored_messages(self.client, 'chatcmpl_a', validator=self.validator,
+                                     extra_query={'q4t_history_id': tag})
+        self.client.with_options.assert_not_called()
+
     def test_history_reader_keeps_original_project_and_checks_transport_on_build(self):
         from tools.serve_chat_storage.python_client import _page_client
 
@@ -430,6 +474,37 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         self.histories = [[self.turn_tag]] * 2
         return await restore_stored_turn_async(self.client, 'chatcmpl_a', self.stored,
                                                validator=self.validator, **options)
+
+    async def test_single_page_keeps_original_tag_and_position_during_read(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages_async
+
+        self.histories = [[self.turn_tag]] * 3
+        self.pages = [(self.page(1, *self.stored['messages']),)] * 3
+        original = dict(q4t_history_id=self.turn_tag, limit=1, order='asc', after=self.key(0))
+        query = dict(original)
+
+        def dispatch(*args, **kwargs):
+            query.clear()
+            return self.send(*args, **kwargs)
+
+        self.client.chat.completions.messages.with_streaming_response.list = dispatch
+        options = dict(validator=self.validator, extra_query=query, expected_count=2)
+        page = await list_stored_messages_async(self.client, 'chatcmpl_a', **options)
+        self.assertEqual(page['first_id'], self.key(1))
+        self.assertEqual(self.calls, [{'extra_query': original}])
+        query.update(original, q4t_history_id='a' * 32)
+        with self.assertRaisesRegex(ValueError, 'stored Chat history changed'):
+            await list_stored_messages_async(self.client, 'chatcmpl_a', **options)
+        query.update(original)
+        del query['after']
+        with self.assertRaisesRegex(ValueError, 'remaining count'):
+            await list_stored_messages_async(self.client, 'chatcmpl_a', **options)
+        self.assertEqual(self.closed, [1, 2, 3])
+        self.assertEqual(self.reads, [1, 3])
+        query['q4t_history_id'] = 'bad'
+        with self.assertRaisesRegex(ValueError, 'history ID'):
+            await list_stored_messages_async(self.client, 'chatcmpl_a', **options)
+        self.assertEqual(len(self.calls), 3)
 
     async def test_turn_closes_both_streams_and_checks_the_page_tag(self):
         self.pages = [(self.detail,), (self.page(0, *self.stored['messages']),)]
