@@ -1274,11 +1274,18 @@ def _render_registered_template(request, definition, rid, *, partial=False):
         if (not _conversation_shape(message, shape)
                 or row.get('role') != 'assistant' and row.get('phase') is not None):
             raise invalid
+        # The input union has checked identities and nonnegative integral
+        # offsets (including 1.0). Only their relation to the text remains.
+        # Event sequence numbers have a different, stricter wire contract.
         for part in parts:
-            if part['type'] == 'output_text' and part.get('annotations'):
-                checker = _Messages(False)
+            if part['type'] == 'output_text':
+                length = len(part['text'])
                 for ref in part['annotations']:
-                    checker._annotation(ref, rid, len(part['text']))
+                    if 'index' in ref:
+                        if ref['index'] > length:
+                            raise invalid
+                    elif not ref['start_index'] < ref['end_index'] <= length:
+                        raise invalid
         result.append(message)
     if used.keys() != types.keys() or extra + size(skeleton) > bound:
         raise invalid

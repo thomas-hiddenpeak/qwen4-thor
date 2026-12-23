@@ -334,11 +334,11 @@
     "tools/serve_responses/receipt_shapes.py": "13798300e10944d557b6d06f12b6676c0668930454df56fd940b3718ef002352",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
     "tools/serve_responses/stream_client.mjs": "4bcb7b4800b6d59e8b969eb80fd6c4812db0f127f6b045a7a76eab1890e085e7",
-    "tools/serve_responses/stream_client.py": "f190d1755b557f3d5df4f78bb4474f9d74e67fb51065316434e01f69b6791778",
+    "tools/serve_responses/stream_client.py": "464169b94e690a57c181f79bde2e484344beccb774890ca599d87ffb5064e183",
     "tools/serve_responses/test_contract.py": "f651969161c62d7cab1ea18aeb21aa092d2c6243c133000ea45d06ffe77b109e",
     "tools/serve_responses/test_program_client.py": "16078db28e088405f006289e6b303f2effa84c911553c92c05780c84adccb76b",
-    "tools/serve_responses/test_stream_client.mjs": "362ec97d17ba05163ba6b0deb22d443020aa034e0229ed3e522622c830c9990d",
-    "tools/serve_responses/test_stream_client.py": "17a0d482a6ff0ea9aab504b2cc4440852fb189545c75390936dc464f12a6f4ba",
+    "tools/serve_responses/test_stream_client.mjs": "40090d314fe98722753b75ce2a341acbbb104f5d2396077e4a52d9f64343a929",
+    "tools/serve_responses/test_stream_client.py": "0725d6f20fbaf4e35eae695becb8ffe63ce82139cca2d431b8add5f0a038a94c",
     "tools/serve_responses/test_tool_input_recovery.mjs": "2c09ef38009209219227761fc313deafc5690c2cb35fab25d16c2945e046cec7",
     "tools/serve_responses/test_tool_input_recovery.py": "cfc809c3f39ab7e310b21b44c908eaa9f8f49d9dd26f5c7f25dd9cd446dda08e",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
@@ -349,7 +349,7 @@
     "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-bindings-20261223/README.md": "ef4b5af32c7b0f3a425ee36a82746c87ce7e807ba198bf33637a48e99ca2fad1",
+    "docs/evidence/serve-prompt-bindings-20261223/README.md": "abfb2d7a9f8972c67cbaffd2b2d9c0b25519faa3b476724587454c7e6418ab89",
     "docs/evidence/serve-prompt-bindings-20261223/after.json.gz": "7ef6e15d46893fda4f54afa8062b38d8564cf6eeef043c7a44e7bf66823a613d",
     "docs/evidence/serve-prompt-bindings-20261223/before.json.gz": "181028692b463f132a12be5173f60d64ccad2d96ed94c0a570437b7ee42647c8",
     "docs/evidence/serve-prompt-bindings-20261223/cases.py": "c79b218403eac4239e61c990c3f4ec4db85f73077d73d6e9b2b272f454328bc5",

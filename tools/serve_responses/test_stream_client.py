@@ -4586,6 +4586,14 @@ class PromptBindingTests(unittest.TestCase):
         assistant = dict(id='msg_1', type='message', status='completed', role='assistant', content=[out])
         check(dict(request=dict(input=[assistant]), variables={}), True)
         check(dict(request=dict(input=[assistant]), variables={'literal':'string'}), literal='unscanned')
+        link = dict(type='url_citation', title='', url='https://example.org', start_index=0.0, end_index=1.0)
+        path = dict(type='file_path', file_id='file_1', index=1.0)
+        for annotation, valid in ((path, True), (link, True), (dict(path, index=True), False),
+                                  (dict(path, index=0.5), False), (dict(link, start_index=1.0), False),
+                                  (dict(link, end_index=2.0), False)):
+            item = dict(assistant, content=[dict(out, text='你', annotations=[annotation])])
+            check(dict(request=dict(input=[item]), variables={}), valid)
+        self.assertIs(type(path['index']), float)
         ref = dict(type='file_path', file_id='file_1', index=len(out['text']) + 1)
         for invalid in (dict(role='user', phase='final_answer', content='text'),
                         dict(role='assistant', content=None), dict(role='system', type=None, content='x'),

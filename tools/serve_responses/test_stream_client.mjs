@@ -11236,6 +11236,13 @@ test('registered generation template binding', async () => {
   const assistant = {id:'msg_1',type:'message',status:'completed',role:'assistant',content:[out]};
   await check({request:{input:[assistant]},variables:{}},true);
   await check({request:{input:[assistant]},variables:{literal:'string'}},false,{literal:'unscanned'});
+  const link = {type:'url_citation',title:'',url:'https://example.org',start_index:0.0,end_index:1.0};
+  const path = {type:'file_path',file_id:'file_1',index:1.0};
+  for (const [annotation,valid] of [[path,true],[link,true],[{...path,index:true},false],
+    [{...path,index:0.5},false],[{...link,start_index:1.0},false],[{...link,end_index:2.0},false]]) {
+    const item = {...assistant,content:[{...out,text:'你',annotations:[annotation]}]};
+    await check({request:{input:[item]},variables:{}},valid);
+  }
   const ref = {type:'file_path',file_id:'file_1',index:out.text.length+1};
   for (const invalid of [{role:'user',phase:'final_answer',content:'text'},{role:'assistant',content:null},
     {role:'system',type:null,content:'x'},{role:'tool',content:'x'},
