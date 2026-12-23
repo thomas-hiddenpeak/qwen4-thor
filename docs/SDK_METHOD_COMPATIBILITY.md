@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`767cdb69646c`](evidence/serve-followup-program-reader-20261223/README.md) | [查回前核对本地原件](#查回前核对本地原件)，旧版可能在发送后才发现已有的 ID 或派发冲突。 |
 | [`abdf52c7f792`](evidence/serve-registered-target-reader-20261223/README.md) | [继承注册版输出约束](#核对继承的输出格式)时保留新版和当时的版本原件。 |
 | [`0c51d2889ef9`](evidence/serve-registered-reference-reader-20261223/README.md) | [已有结果带 ID 但未给调用号](#按条目-id-核对已有的函数结果)时保留新版及独立原件。 |
 | [`2db4170d4e49`](evidence/serve-registered-result-reader-20261223/README.md) | [模板含条目引用](#核对注册提示中的条目引用)时保留新版，旧包可能漏查目录。 |
@@ -775,7 +776,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-followup-program-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-response-local-target-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -1111,7 +1112,7 @@ Python 和 Node 在交付工具结果、查回、取消和续读前检查这些�
 
 ### 核对程序和多代理历史
 
-[单轮包 `767cdb69646c`](evidence/serve-followup-program-reader-20261223/README.md)、[续答包 `6bd7af2e0289`](evidence/serve-followup-program-package-20261223/README.md)和[项目标题包 `d39e3141eefe`](evidence/serve-followup-program-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `0d81da1c825a`](evidence/serve-response-local-target-reader-20261223/README.md)、[续答包 `d5beaabde59a`](evidence/serve-response-local-target-package-20261223/README.md)和[项目标题包 `276e1c1e3023`](evidence/serve-response-local-target-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -2274,6 +2275,17 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 | 断点前的工具先后不明，需要独立复核 | `replay_stored_response` | `replayStoredResponse` |
 | 已确认后台 ID，需要尝试一次取消 | `cancel_background_response` | `cancelBackgroundResponse` |
 
+#### 查回前核对本地原件
+
+按 ID 读取或用原创建键查回时，请带上原请求、已确认的响应 ID（如有）和独立保留的工具历史、审批提案及模板版本。用创建时的普通或 beta 入口。不要把本地原件写入请求体。
+
+* 已知 ID 须为 `resp_` 后跟 1 至 123 个英文字母、数字、下划线或连字符。空串和其他错误格式在调用 SDK 前拒绝，异常不携带错误 ID。首次按键查询可省略 ID。
+* 已知 ID 不能等于 `previous_response_id` 或任一已提供的程序派发 ID。即使没有指定工具选择，读取器也会在发送前核对原始程序、登记版本与回填结果。当前工具声明不能替代原始声明。
+* 尚不知道 ID 时也先核对本地材料。只有收到回复才能发现的 ID 冲突只查询一次。协议异常不提供新的可用 ID，不能据此取消任务或回填工具。
+* 若本地材料有误，从可信账本找回原件。不要换键重建、覆盖旧断点或删去证据重试。回退到上一版时，由应用在发送前完成这些核对。
+
+[六版 SDK 的请求次数和断点对照](evidence/serve-response-local-target-20261223/README.md)涵盖普通 JSON 读取、原键查回、流式续读和取消。
+
 #### 流式断点的任务归属
 
 使用[独立包 `a7579b919d5d`](evidence/serve-stream-origin-20261222/README.md)恢复 Responses 流时，请保留原请求、已核实的响应 ID、原始工具派发和最后的可信游标。普通和 beta 入口相同。
@@ -3006,9 +3018,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-followup-program-reader-20261223/README.md) | [八文件摘要](evidence/serve-followup-program-reader-20261223/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-followup-program-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-followup-program-package-20261223/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-followup-program-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-followup-program-title-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-response-local-target-reader-20261223/README.md) | [八文件摘要](evidence/serve-response-local-target-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-response-local-target-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-response-local-target-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-response-local-target-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-response-local-target-title-20261223/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。

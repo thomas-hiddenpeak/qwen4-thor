@@ -2253,7 +2253,9 @@ test('pending recovery checks frozen history before handing out a polling ID', a
         await assert.rejects(read(client, body, options), e =>
           e instanceof (conflict ? ResponseStreamProtocolError : ResponsePending) &&
           (byKey && conflict ? e.response_id == null : e.response_id === rid));
-        assert.equal(calls, conflict === 'history' ? 0 : 1);
+        // A first lookup by key cannot compare an unknown response ID.
+        const local = ['history', 'approval'].includes(conflict) || (conflict === 'previous' && !byKey);
+        assert.equal(calls, local ? 0 : 1);
       }
     }
   }
@@ -6611,6 +6613,53 @@ test('check programs that finished in the original dispatch against history', ()
     [start, {...end,result:'other'}], [start, {...end,status:'incomplete'}]]) {
     history.inherited.items = prefix.concat(proof.response.output.slice(2));
     assert.throws(() => responseToolOutputs(reply, values, options), /original program dispatch/);
+  }
+});
+
+test('replay rejects invalid explicit ID before SDK access', async () => {
+  const client = {get responses() { assert.fail('unexpected responses call'); },
+    get beta() { assert.fail('unexpected beta call'); }};
+  for (const beta of [false, true]) {
+    for (const stream of [false, true]) {
+      for (const responseId of ['', 'resp_', 'resp_bad/id', 'resp_id\n', 'resp_'+'a'.repeat(124), false, 0, []]) {
+        await assert.rejects(recoverStoredResponse(client, {input:'go', stream}, {...lookup, beta, responseId}),
+          e => e instanceof ResponseStreamProtocolError && /stored response ID/.test(e.message) &&
+            e.response_id == null);
+      }
+    }
+  }
+});
+
+test('check lookup target before GET or key replay', async () => {
+  for (const beta of [false, true]) {
+    for (const mode of ['get', 'known', 'unknown']) {
+      for (const change of ['previous', 'origin', 'proof', 'result', 'approval']) {
+        if (mode === 'unknown' && ['previous', 'origin'].includes(change)) continue;
+        const {options:{request, toolHistory}} = dispatchCase();
+        const params = {responseId:mode === 'unknown' ? undefined : 'resp_current', beta, toolHistory};
+        request.store = true;
+        const [proof] = toolHistory.program_dispatches;
+        proof.response_id = proof.response.id = 'resp_original';
+        if (change === 'previous')
+          request.previous_response_id = toolHistory.inherited.previous_response_id = params.responseId;
+        if (change === 'origin') params.responseId = 'resp_original';
+        if (change === 'proof') proof.response_id = 'other';
+        if (change === 'result') request.input[0].output = '1';
+        if (change === 'approval') {
+          delete params.toolHistory;
+          params.mcpApprovalRequests = [{type:'mcp_approval_request', id:'a', server_label:'docs',
+            name:'read', arguments:'{}'}];
+        }
+        const call = mode === 'get' ? retrieveStoredResponse : recoverStoredResponse;
+        if (mode !== 'get') Object.assign(params, lookup);
+        const frozen = structuredClone({request, params});
+        const client = { get responses() { assert.fail('unexpected responses call'); },
+          get beta() { assert.fail('unexpected beta call'); } };
+        await assert.rejects(call(client, request, params),
+          e => e instanceof ResponseStreamProtocolError && (e.response_id ?? undefined) === params.responseId);
+        assert.deepEqual({request, params}, frozen);
+      }
+    }
   }
 });
 

@@ -84,6 +84,8 @@ JSON、SSE 和按键查回的元数据写入回执应使用同一套[生成字�
 
 Responses 后台任务[按创建键或 ID 查回](SDK_METHOD_COMPATIBILITY.md#按创建键或-id-查回)时，保留创建时的工具和审批记录。任务运行中即可核对已发布的程序子调用和 MCP 回执。JSON 检查失败后只沿用原先已确认的任务 ID。使用[流式断点](SDK_METHOD_COMPATIBILITY.md#流式断点的任务归属)时，前序响应和原始工具派发 ID 均不能用作当前任务。核对终态和断点所属的前序响应或会话后再沿用。
 
+[读取或按键查回前](SDK_METHOD_COMPATIBILITY.md#查回前核对本地原件)，独立客户端会先排除与前序响应、程序派发或原始回填记录的已知冲突。首次按键查回才发现 ID 冲突时，不使用该 ID。
+
 Responses 后台任务可在[发送前核对本地记录](SDK_METHOD_COMPATIBILITY.md#发送取消前核对本地记录)。普通和 beta 入口都只尝试一次取消。回复丢失或归属不符，按原目标显式 GET，保留真实状态。
 
 Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态查询](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)。
@@ -379,7 +381,7 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 [注册提示原件](SDK_METHOD_COMPATIBILITY.md#核对注册提示的大小)每份最多 256 KiB，父轮和续答分别核对。
 [函数结果和严格参数](SDK_METHOD_COMPATIBILITY.md#核对注册函数的结果与严格参数)随原件一起保存。恢复前核对本地引用，区分开放的回填对象和显式严格参数。
 
-[十六文件包](evidence/serve-followup-program-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
+[十六文件包](evidence/serve-response-local-target-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
 
 续答把[封存前文与公开输入页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)分开核对，工具归属仍受前文声明约束。
 普通 Responses 客户端按[原选择和可见目录](SDK_METHOD_COMPATIBILITY.md#核对原请求的工具选择)核对查回、取消和续读。
