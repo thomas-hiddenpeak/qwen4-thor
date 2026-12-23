@@ -1138,6 +1138,62 @@ Q4T_TEST(compaction_agent_summary_omits_only_fresh_storage_ids) {
   return true;
 }
 
+Q4T_TEST(compaction_tool_ids_are_stable_only_in_the_private_transcript) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  for (bool custom : {false, true}) {
+    for (bool direct : {false, true}) {
+      auto request = direct ? Parse(R"({"model":"cpu-model"})")
+                            : ExecutionRequest();
+      auto input = Parse(R"([
+        {"role":"user","content":"Check the record."},
+        {"type":"function_call","name":"read_record","arguments":"{}",
+         "call_id":"lookup"},
+        {"type":"function_call_output","output":"42","call_id":"lookup"}
+      ])");
+      if (custom) {
+        input.array[1] = Parse(R"({"type":"custom_tool_call",
+          "name":"read_record","input":"revision","call_id":"lookup"})");
+        String(&input.array[2], "type", "custom_tool_call_output");
+      }
+      if (!direct)
+        input.array.push_back(Parse(R"({"role":"user","content":"Repeat."})"));
+      Field(&request, "input") = input;
+      ResponsesExecution a(objects, nullptr, false, direct);
+      ResponsesExecution b(objects, nullptr, false, direct);
+      for (auto* run : {&a, &b}) {
+        Q4T_CHECK(Ok(run->Prepare(request, Config(), Access(), 10)));
+        Q4T_CHECK(Ok(run->SelectCompaction(600, Config())));
+      }
+      const auto& plan = a.Compaction();
+      Q4T_CHECK(plan.compacted_items);
+      Q4T_CHECK(plan.source.array.size() == input.array.size());
+      Q4T_CHECK(OutputJson(plan.request) == OutputJson(b.Compaction().request));
+      const auto text = OutputJson(plan.request);
+      Q4T_CHECK(text.find("lookup") != std::string::npos);
+      Q4T_CHECK(text.find("read_record") != std::string::npos);
+      Q4T_CHECK(text.find("42") != std::string::npos);
+      for (size_t i : {1u, 2u}) {
+        const auto id = plan.source.array[i].GetString("id");
+        Q4T_CHECK(!id.empty() && text.find(id) == std::string::npos);
+        Q4T_CHECK(id != b.Compaction().source.array[i].GetString("id"));
+        Q4T_CHECK(plan.source.array[i].GetString("call_id") == "lookup");
+        String(&input.array[i], "id", id);
+      }
+      // Keep explicit tool IDs even when a prior request generated them.
+      Field(&request, "input") = input;
+      ResponsesExecution pinned(objects, nullptr, false, direct);
+      Q4T_CHECK(Ok(pinned.Prepare(request, Config(), Access(), 11)));
+      Q4T_CHECK(Ok(pinned.SelectCompaction(600, Config())));
+      const auto summary = OutputJson(pinned.Compaction().request);
+      for (size_t i : {1u, 2u})
+        Q4T_CHECK(summary.find(input.array[i].GetString("id")) !=
+                  std::string::npos);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(compaction_agent_standalone_summarizes_selected_history) {
   Fixture f;
   ObjectStore objects(f.options);
@@ -1787,6 +1843,10 @@ Q4T_TEST(conversation_compact_append_detects_racing_change_and_preserves_ids) {
             stale.input.array.front().GetString("type") == "item_reference");
   ResponsesExecution first(objects, nullptr, false, true);
   Q4T_CHECK(RunConversationCompact(&first, stale));
+  const auto transcript = OutputJson(first.Compaction().request);
+  const auto original_id = stale.input.array.front().GetString("id");
+  Q4T_CHECK(!original_id.empty());
+  Q4T_CHECK(transcript.find(original_id) != std::string::npos);
   Q4T_CHECK(Ok(conversations.Update(id, Parse(R"({"owner":"new"})"), Access())));
   const auto original = conversations.ListItems(id, {}, Access());
   Q4T_CHECK(Ok(original));

@@ -1082,7 +1082,7 @@
     },
     "POST /v1/responses": {
       "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。 原生 computer 与 computer_use_preview 仅向客户端提议动作，截图回填核对调用和确认。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。 候选源码生成摘要时省略本轮新分配的存储 ID，包括消息、函数、自定义工具与多代理调用和结果。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -1105,19 +1105,21 @@
         "tests/server_responses_mcp_state_test.cpp",
         "src/server/responses_computer.cpp",
         "docs/evidence/serve-native-computer-20261221/README.md",
-        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md",
+        "docs/evidence/serve-compaction-tool-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/compact": {
       "semantics": "真实模型记忆步骤与认证压缩窗口，返回可回填CompactedResponse。",
-      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
+      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。 候选源码生成摘要时省略本轮新分配的存储 ID，包括消息、函数、自定义工具与多代理调用和结果。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "src/server/responses_execution_compaction.cpp",
         "tests/server_responses_compaction_test.cpp",
         "docs/SERVE_RESPONSES_ADVANCED_2026-11-09.md",
         "docs/evidence/serve-compaction-delivery-20261109/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md",
+        "docs/evidence/serve-compaction-tool-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/{response_id}/cancel": {
@@ -5017,7 +5019,7 @@
     "src/server/responses_computer.h": "239112df962c09d0d04689d8b7559972eb44938f11bddf1d031bb5839daf1cd5",
     "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
     "src/server/responses_execution.cpp": "4e5ff44c20abb77b3be1b67c2ee370174fc55bcbe01c1bc1fc7a768457e23d88",
-    "src/server/responses_execution_compaction.cpp": "d617a7cb54155874ecaf1ae1be85b478935c91f067fc7476c7058cbd8737450c",
+    "src/server/responses_execution_compaction.cpp": "07681ddc6d3b6aa1112a3138fcb048c9498d29895ff9d43f5bce0128f2ed4806",
     "src/server/responses_execution_files.cpp": "a5008053a8938fa1f0898b98c3f406b4462f0507a34fc9e8540c35a2e7de530d",
     "src/server/responses_execution_inputs.cpp": "35ddbce3ccf18f70cf99e6883d3f6d9365c81f5225bf5d9723b3aad33252c1f2",
     "src/server/responses_execution_mcp_media.cpp": "4f5a524fea2526ce00c2ae434fda7712ded227b0d105fe223f8efcb582f2880a",
@@ -6503,7 +6505,7 @@
     },
     "POST /v1/responses": {
       "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。 原生 computer 与 computer_use_preview 仅向客户端提议动作，截图回填核对调用和确认。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。 候选源码生成摘要时省略本轮新分配的存储 ID，包括消息、函数、自定义工具与多代理调用和结果。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6525,18 +6527,20 @@
         "tests/server_responses_mcp_state_test.cpp",
         "src/server/responses_computer.cpp",
         "docs/evidence/serve-native-computer-20261221/README.md",
-        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md",
+        "docs/evidence/serve-compaction-tool-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/compact": {
       "semantics": "真实模型记忆步骤与认证压缩窗口，返回可回填CompactedResponse。",
-      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
+      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。 候选源码生成摘要时省略本轮新分配的存储 ID，包括消息、函数、自定义工具与多代理调用和结果。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "docs/SERVE_RESPONSES_ADVANCED_2026-11-09.md",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-compaction-delivery-20261109/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md",
+        "docs/evidence/serve-compaction-tool-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/{response_id}/cancel": {
@@ -14582,6 +14586,12 @@
   "responses_compaction_input_ids_20261223": {
     "review": "Select only server-assigned IDs using the original input and resolved own items. History IDs must still be unique. Omit selected IDs on the private summary copy only. Preserve action and call IDs, public and retained items, explicit ID controls, refusal, prefix and selector errors. Tested on the source primary light configuration.",
     "evidence": "docs/evidence/serve-compaction-input-ids-20261223/README.md",
+    "source_qualified": true,
+    "registered_revision": 794
+  },
+  "responses_compaction_tool_ids_20261223": {
+    "review": "Check the original and resolved input types at the same position, and exclude authenticated compaction and item references. Omit generated storage IDs only in the internal summary, including function and custom tool pairs. Preserve inherited IDs, call_id, explicit identity, prefix authentication, refusal and stored input items. No positional inference on a size mismatch.",
+    "evidence": "docs/evidence/serve-compaction-tool-ids-20261223/README.md",
     "source_qualified": true,
     "registered_revision": 794
   }
