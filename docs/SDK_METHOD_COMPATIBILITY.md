@@ -746,7 +746,7 @@ proof = {
   校验期间内存中会保留模板有序条目和原件，妥善保护它们。检查点绑定原件，不能从检查点还原原文。
 * 按模板位置核对消息、开发者声明、配对搜索、已结算直接调用和结果。已存消息中的 `{{}}` 保持原文。
   Python 直接保留输入页的精确小数。不要转为浮点数再核对或签发游标。
-  追加声明和已完成的搜索结果还可包含[公开 MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)和[网页搜索](#核对注册提示中的网页搜索)。保留原有顺序。
+  追加声明和已完成的搜索结果还可包含[公开 MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)和[代码解释器](#核对注册提示中的代码解释器)。保留原有顺序。
   引用自定义调用及结果需保留输入页中的 `status: "completed"`，与直接提交的原输入分开。
 * 引用调用时须保留当时已经核实的调用和结果原件。读取器不靠新目录还原旧的私有合同。
   模板直接写出调用、仅引用结果时，仍按调用位置的可见合同检查结果。未完成、程序或跨来源调用另行核实。
@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-web-tools-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-code-tools-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -847,9 +847,29 @@ proof = {
   [恢复和反例](evidence/serve-prompt-web-tools-20261223/README.md)覆盖按键查回、断点续读和审批。
   读取历史不会访问网页或替用户作决定。回退时保留签发断点的客户端包。
 
+### 核对注册提示中的代码解释器
+
+恢复项目资料查询时，按原始位置保留每轮工具清单、调用权限和容器设置。
+例如，下面的声明允许直接调用，容器采用默认内存设置并关闭网络。
+
+```json
+{"type":"code_interpreter","container":{"type":"auto","memory_limit":null,"network_policy":{"type":"disabled"}},"allowed_callers":["direct"]}
+```
+
+* 使用固定容器时保留原 `cntr_` 标识符，回显和调用都要与当时生效的声明一致。
+  自动配置中的 `memory_limit: null` 原样保留。只有执行端在绑定容器时应用默认值。
+  登记自动容器时，同一轮的直接调用须复用同一有效 `cntr_` 标识符。下一轮可以重新分配。
+  程序的解释器子调用可使用独立的自动容器，不会覆盖本轮直接调用的绑定。
+  公开登记、历史及回显中不要保存执行凭据。
+* 省略或显式留空 `allowed_callers` 时默认允许直接调用。仅允许 `programmatic` 的解释器不能接受直接选择。
+  同时核对登记和实时选择。实时覆盖不会使错误的登记变为有效。
+* 父轮若要保留日志，在原请求的 `include` 中选择 `code_interpreter_call.outputs`。
+  后续输入页按该页投影核对。保留代码、容器、执行状态和审批原件，不要把可见日志填入隐藏日志的历史页。
+  [读取与恢复](evidence/serve-prompt-code-tools-20261223/README.md)不启动容器，不重跑解释器。
+
 ### 核对程序和多代理历史
 
-[单轮包 `26dcc92f9960`](evidence/serve-prompt-web-tools-reader-20261223/README.md)、[续答包 `021ffea98bf0`](evidence/serve-prompt-web-tools-package-20261223/README.md)和[项目标题包 `1ea3b2471ca4`](evidence/serve-prompt-web-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)和原件引用。
+[单轮包 `0c166fce10fb`](evidence/serve-prompt-code-tools-reader-20261223/README.md)、[续答包 `c1d2def78f80`](evidence/serve-prompt-code-tools-package-20261223/README.md)和[项目标题包 `15505c90b50a`](evidence/serve-prompt-code-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -1061,7 +1081,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-web-tools-title-20261223/README.md)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-code-tools-title-20261223/README.md)。
 它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
@@ -2761,7 +2781,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-prompt-web-tools-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-prompt-code-tools-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

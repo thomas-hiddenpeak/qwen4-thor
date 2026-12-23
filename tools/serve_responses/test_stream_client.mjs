@@ -9391,6 +9391,118 @@ test('registered web search selection boundaries', () => {
   }
 });
 
+test('registered interpreter complete history', () => {
+  const base = {type:'code_interpreter',container:'cntr_docs'};
+  const call = {id:'ci',type:'code_interpreter_call',status:'completed',code:'print(1)',container_id:'cntr_docs',outputs:null};
+  for (const selector of [{conversation:'conv_docs'},{previous_response_id:'previous'}]) {
+    const prompt = {id:'p',version:'1'};
+    const request = {...selector,input:'lookup',prompt,tools:[],tool_choice:'auto'};
+    const reply = {...selector,id:'r',object:'response',status:'completed',prompt,tools:[],tool_choice:'auto',output:[call]};
+    if (selector.conversation) reply.conversation = {id:'conv_docs'};
+    const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[base]}}};
+    const opts = {request,promptVersion};
+    assert.equal(readResponseResource(reply,opts),reply);
+    const items = [];
+    opts.toolHistory = {inherited:{...selector,items}};
+    assert.throws(() => readResponseResource(reply,opts),ResponseStreamProtocolError);
+    items.push({type:'additional_tools',id:'prior',role:'developer',tools:[base]});
+    assert.equal(readResponseResource(reply,opts),reply);
+  }
+});
+
+test('registered interpreter declarations', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const choice = {type:'code_interpreter'};
+  const settings = {...replayGeneration(),tool_choice:choice};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const base = {...choice,container:'cntr_'+'x'.repeat(123)};
+  const auto = {type:'auto',file_ids:['file_model'],network_policy:{type:'disabled'}};
+  for (const container of [base.container,auto,...[null,'1g','4g','16g','64g'].map(memory_limit => ({...auto,memory_limit}))]) {
+    settings.tools = [{...choice,container,allowed_callers:['direct','programmatic']}];
+    const original = structuredClone(settings);
+    assert.deepEqual(read(),reply.output);
+    assert.deepEqual(settings,original);
+  }
+  for (const tools of [[],[base,base],[choice],[{...base,container:'other'}],[{...base,container:null}],
+    [{...base,container:'cntr_'+'x'.repeat(124)}],[{...base,allowed_callers:['programmatic']}],
+    [{...base,container:{...auto,memory_limit:'unknown'}}],[{...base,allowed_callers:[]}],
+    [{...base,allowed_callers:['direct','direct']}],[{...base,allowed_callers:['other']}],
+    [{type:'namespace',name:'books',description:'docs',tools:[base]}]]) {
+    settings.tools = tools;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  settings.tools = [base];
+  settings.tool_choice = {type:'allowed_tools',mode:'auto',tools:[{type:'shell'}]};
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
+test('registered interpreter lookup', async () => {
+  const reply = promptFrames().at(-1).response;
+  const choice = {type:'code_interpreter'}, base = {...choice,container:'cntr_docs'};
+  const settings = {...replayGeneration(),tools:[base],tool_choice:choice};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const body = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  let sent = 0;
+  const sdk = {responses:{retrieve:() => ++sent}};
+  for (const patch of [{tools:[]},{tools:[{...base,container:'wrong'}]},
+    {tools:[{...base,allowed_callers:['programmatic']}]},{tool_choice:{...choice,container:'cntr_docs'}}]) {
+    await assert.rejects(retrieveStoredResponse(sdk,{...body,...patch},{responseId:reply.id,promptVersion}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
+test('registered interpreter public snapshot', () => {
+  const reply = promptFrames().at(-1).response;
+  const policy = {type:'allowlist',allowed_domains:['docs.invalid']};
+  const tool = {type:'code_interpreter',container:{type:'auto',network_policy:policy,memory_limit:null}};
+  const visible = structuredClone(tool);
+  policy.domain_secrets = [{domain:'docs.invalid',name:'demo',value:'fixture'}];
+  const settings = {...replayGeneration(),tools:[visible]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:[...reply.tools,tool],tool_choice:'auto'};
+  const original = structuredClone(request);
+  const saved = {...reply,tool_choice:'auto',tools:[...reply.tools,visible]};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  assert.deepEqual(read(),reply.output);
+  assert.deepEqual(request,original);
+  assert.throws(() => responseClientCalls({...saved,tools:request.tools},{request,promptVersion}),ResponseStreamProtocolError);
+  settings.tools = [tool];
+  assert.throws(read,ResponseStreamProtocolError);
+  settings.tools = [visible];
+  policy.domain_secrets[0].domain = 'other.invalid';
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
+test('registered interpreter container lifetime', () => {
+  const prompt = {id:'p',version:'1'}, program = {type:'programmatic_tool_calling'};
+  const auto = {type:'code_interpreter',container:{type:'auto'},allowed_callers:['direct','programmatic']};
+  const fixed = {...auto,container:'cntr_fixed'}, tools = [program,fixed];
+  const run = {type:'program',id:'p',call_id:'run',code:'run()',fingerprint:'seal'};
+  const direct = {type:'code_interpreter_call',id:'ci_a',status:'completed',code:'pass',
+    container_id:'cntr_a',outputs:null};
+  const child = {...direct,id:'ci_p_'+'a'.repeat(56),container_id:'cntr_child'};
+  const old = {...direct,id:'ci_from_input',container_id:'cntr_fixed'};
+  const settings = {tools,input:[old,{type:'additional_tools',role:'developer',tools:[auto]}]};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {prompt,input:'go',tool_choice:'auto',max_tool_calls:4};
+  const reply = {id:'r',object:'response',status:'cancelled',prompt,tools,tool_choice:'auto',
+    max_tool_calls:4,output:[direct,run,child]};
+  const read = () => readResponseResource(reply,{request,promptVersion});
+  assert.equal(read(),reply);
+  Object.assign(reply,{status:'completed',output:[direct,{...direct,id:'ci_b'}]});
+  assert.equal(read(),reply);
+  reply.output[1].container_id = 'cntr_b';
+  assert.throws(read,/container/);
+  reply.output = reply.output.slice(1);
+  assert.equal(read(),reply);
+  settings.input.pop();
+  assert.throws(read,/container/);
+});
+
 test('registered file search effective catalog', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

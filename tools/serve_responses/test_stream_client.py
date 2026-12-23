@@ -2537,6 +2537,127 @@ class PromptBindingTests(unittest.TestCase):
             with self.subTest(tool=tool), self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **args)
 
+    def test_registered_interpreter_complete_history(self):
+        base = dict(type='code_interpreter', container='cntr_docs')
+        call = dict(id='ci', type='code_interpreter_call', status='completed', code='print(1)',
+                    container_id='cntr_docs', outputs=None)
+        for selector in ({'conversation':'conv_docs'}, {'previous_response_id':'previous'}):
+            ref = dict(id='p', version='1')
+            request = dict(selector, input='lookup', prompt=ref, tools=[], tool_choice='auto')
+            reply = dict(selector, id='r', object='response', status='completed', tools=[], output=[call],
+                         prompt=ref, tool_choice='auto')
+            if 'conversation' in selector:
+                reply['conversation'] = dict(id='conv_docs')
+            version = dict(ref, object='prompt.version', definition=dict(variables={}, request=dict(tools=[base])))
+            args = dict(request=request, prompt_version=version)
+            self.assertIs(read_response_resource(reply, **args), reply)
+            items = []
+            args['tool_history'] = dict(inherited=dict(selector, items=items))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+            items.append(dict(type='additional_tools', id='prior', role='developer', tools=[base]))
+            self.assertIs(read_response_resource(reply, **args), reply)
+
+    def test_registered_interpreter_declarations(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        select = dict(type='code_interpreter')
+        settings = self.replay_settings(tool_choice=select)
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        base = dict(select, container='cntr_'+'x'*123)
+        auto = dict(type='auto', file_ids=['file_model'], network_policy=dict(type='disabled'))
+        for box in (base['container'], auto, *(dict(auto, memory_limit=m) for m in (None, '1g', '4g', '16g', '64g'))):
+            settings['tools'] = [dict(select, container=box, allowed_callers=['direct','programmatic'])]
+            original = deepcopy(settings)
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+            self.assertEqual(settings, original)
+        for tools in ([], [base,base], [select], [dict(base, container='other')], [dict(base, container=None)],
+                      [dict(base, container='cntr_'+'x'*124)], [dict(base, allowed_callers=['programmatic'])],
+                      [dict(base, container=dict(auto, memory_limit='unknown'))], [dict(base, allowed_callers=[])],
+                      [dict(base, allowed_callers=['direct','direct'])], [dict(base, allowed_callers=['other'])],
+                      [dict(type='namespace', name='books', description='docs', tools=[base])]):
+            settings['tools'] = tools
+            with self.subTest(tools=tools), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings['tools'] = [base]
+        settings['tool_choice'] = dict(type='allowed_tools', mode='auto', tools=[dict(type='shell')])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+
+    def test_registered_interpreter_lookup(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        choice = dict(type='code_interpreter')
+        base = dict(choice, container='cntr_docs')
+        settings = self.replay_settings(tools=[base], tool_choice=choice)
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        body = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        sdk = Mock()
+        for patch in (dict(tools=[]), dict(tools=[dict(base, container='wrong')]),
+                      dict(tools=[dict(base, allowed_callers=['programmatic'])]),
+                      dict(tool_choice=dict(choice, container='cntr_docs'))):
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(sdk, dict(body, **patch), response_id=reply['id'], prompt_version=version)
+        self.assertEqual(sdk.mock_calls, [])
+
+    def test_registered_interpreter_public_snapshot(self):
+        reply = self.frames()[-1]['response']
+        policy = dict(type='allowlist', allowed_domains=['docs.invalid'])
+        box = dict(type='auto', network_policy=policy, memory_limit=None)
+        tool = dict(type='code_interpreter', container=box)
+        public = deepcopy(tool)
+        policy['domain_secrets'] = [dict(domain='docs.invalid', name='demo', value='fixture')]
+        settings = self.replay_settings(tools=[public])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=[*reply['tools'], tool], tool_choice='auto')
+        original = deepcopy(request)
+        saved = dict(reply, tool_choice='auto', tools=[*reply['tools'], public])
+        args = dict(request=request, prompt_version=version)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        self.assertEqual(request, original)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(saved, tools=request['tools']), **args)
+        settings['tools'] = [tool]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        settings['tools'] = [public]
+        policy['domain_secrets'][0]['domain'] = 'other.invalid'
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+
+    def test_registered_interpreter_container_lifetime(self):
+        prompt = dict(id='p', version='1')
+        program = dict(type='programmatic_tool_calling')
+        auto = dict(type='code_interpreter', container=dict(type='auto'), allowed_callers=['direct','programmatic'])
+        fixed = dict(auto, container='cntr_fixed')
+        tools = [program, fixed]
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        direct = dict(type='code_interpreter_call', id='ci_a', status='completed', code='pass',
+                      container_id='cntr_a', outputs=None)
+        child = dict(direct, id='ci_p_'+'a'*56, container_id='cntr_child')
+        old = dict(direct, id='ci_from_input', container_id='cntr_fixed')
+        settings = dict(tools=tools, input=[old, dict(type='additional_tools', role='developer', tools=[auto])])
+        version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=settings))
+        request = dict(prompt=prompt, input='go', tool_choice='auto', max_tool_calls=4)
+        reply = dict(id='r', object='response', status='cancelled', prompt=prompt, tools=tools,
+                     tool_choice='auto', max_tool_calls=4, output=[direct, run, child])
+        args = dict(request=request, prompt_version=version)
+        self.assertIs(read_response_resource(reply, **args), reply)
+        reply.update(status='completed', output=[direct, dict(direct, id='ci_b')])
+        self.assertIs(read_response_resource(reply, **args), reply)
+        reply['output'][1]['container_id'] = 'cntr_b'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'container'):
+            read_response_resource(reply, **args)
+        reply['output'] = reply['output'][1:]
+        self.assertIs(read_response_resource(reply, **args), reply)
+        settings['input'].pop()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'container'):
+            read_response_resource(reply, **args)
+
     def test_registered_file_search_effective_catalog(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')
