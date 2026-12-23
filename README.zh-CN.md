@@ -250,7 +250,11 @@ state=.q4t-work/local-service
 Unicode 15.1 字符表由 Unicode 字符数据库离线生成，
 见[数据来源、摘要与许可](third_party/licenses/unicode/README.md)。
 
-Evals 的英文 METEOR 指标使用 Princeton WordNet 3.0 同义词与词形数据，以及 NLTK 3.9.2 的 Porter 词干算法。评分复用隔离的 CPython 工作进程，词库随发行提供。[WordNet 来源与许可](third_party/licenses/wordnet/README.md) · [NLTK 来源与许可](third_party/licenses/nltk-porter/README.md)
+源码版 Evals 英文 METEOR 评分由隔离的 C++ 进程执行，使用固定的
+[WordNet 3.0 词表](third_party/licenses/wordnet/README.md)和
+[移植到 C++ 的 NLTK Porter 词干算法](third_party/licenses/nltk-porter/README.md)。
+[离线 Python 参考](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/main/README.zh-CN.md#英文-meteor-评分参考)
+独立维护。显式托管 Python 执行仍需 CPython 3.12。已登记 rev796 的评分器也仍使用 CPython。
 
 MIT (项目代码)。模型权重遵循其发布方条款。
 

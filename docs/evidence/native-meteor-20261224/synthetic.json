@@ -1,0 +1,141 @@
+{
+  "ready": {
+    "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
+  },
+  "models": {
+    "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798061261,\"owned_by\":\"q4t\"}]}"
+  },
+  "create": {
+    "body": "{\"id\":\"eval_8203c4a4849a4f319ed43f2a6f58b7d9\",\"object\":\"eval\",\"name\":\"Project scope lexical report\",\"metadata\":{},\"created_at\":1798061261,\"data_source_config\":{\"type\":\"custom\",\"schema\":{\"type\":\"object\",\"properties\":{\"item\":{\"type\":\"object\",\"required\":[\"prompt\",\"answer\"],\"properties\":{\"prompt\":{\"type\":\"string\"},\"answer\":{\"type\":\"string\"}}}},\"required\":[\"item\"]}},\"testing_criteria\":[{\"name\":\"Equivalent scope description\",\"type\":\"text_similarity\",\"evaluation_metric\":\"meteor\",\"input\":\"project plan {{sample.output_text}}\",\"reference\":\"project design {{item.answer}}\",\"pass_threshold\":0.98},{\"name\":\"Plural project paths\",\"type\":\"text_similarity\",\"evaluation_metric\":\"meteor\",\"input\":\"project paths {{sample.output_text}}\",\"reference\":\"project path {{item.answer}}\",\"pass_threshold\":0.98},{\"name\":\"Different result\",\"type\":\"text_similarity\",\"evaluation_metric\":\"meteor\",\"input\":\"project plan {{sample.output_text}}\",\"reference\":\"unrelated orange zero\",\"pass_threshold\":0.5},{\"name\":\"Word order\",\"type\":\"text_similarity\",\"evaluation_metric\":\"meteor\",\"input\":\"project paths {{sample.output_text}}\",\"reference\":\"{{item.answer}} project paths\",\"pass_threshold\":0.9},{\"name\":\"Literal suffix ing\",\"type\":\"text_similarity\",\"evaluation_metric\":\"meteor\",\"input\":\"a*ding {{sample.output_text}}\",\"reference\":\"ad {{item.answer}}\",\"pass_threshold\":0.9},{\"name\":\"Literal suffix ed\",\"type\":\"text_similarity\",\"evaluation_metric\":\"meteor\",\"input\":\"a*ded {{sample.output_text}}\",\"reference\":\"ad {{item.answer}}\",\"pass_threshold\":0.9}]}",
+    "request": {
+      "name": "Project scope lexical report",
+      "data_source_config": {
+        "type": "custom",
+        "item_schema": {
+          "type": "object",
+          "required": [
+            "prompt",
+            "answer"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "testing_criteria": [
+        {
+          "name": "Equivalent scope description",
+          "type": "text_similarity",
+          "evaluation_metric": "meteor",
+          "input": "project plan {{sample.output_text}}",
+          "reference": "project design {{item.answer}}",
+          "pass_threshold": 0.98
+        },
+        {
+          "name": "Plural project paths",
+          "type": "text_similarity",
+          "evaluation_metric": "meteor",
+          "input": "project paths {{sample.output_text}}",
+          "reference": "project path {{item.answer}}",
+          "pass_threshold": 0.98
+        },
+        {
+          "name": "Different result",
+          "type": "text_similarity",
+          "evaluation_metric": "meteor",
+          "input": "project plan {{sample.output_text}}",
+          "reference": "unrelated orange zero",
+          "pass_threshold": 0.5
+        },
+        {
+          "name": "Word order",
+          "type": "text_similarity",
+          "evaluation_metric": "meteor",
+          "input": "project paths {{sample.output_text}}",
+          "reference": "{{item.answer}} project paths",
+          "pass_threshold": 0.9
+        },
+        {
+          "name": "Literal suffix ing",
+          "type": "text_similarity",
+          "evaluation_metric": "meteor",
+          "input": "a*ding {{sample.output_text}}",
+          "reference": "ad {{item.answer}}",
+          "pass_threshold": 0.9
+        },
+        {
+          "name": "Literal suffix ed",
+          "type": "text_similarity",
+          "evaluation_metric": "meteor",
+          "input": "a*ded {{sample.output_text}}",
+          "reference": "ad {{item.answer}}",
+          "pass_threshold": 0.9
+        }
+      ]
+    }
+  },
+  "submit": {
+    "body": "{\"id\":\"evalrun_82ac8e90e1ad608e253b129316d79a40\",\"object\":\"eval.run\",\"eval_id\":\"eval_8203c4a4849a4f319ed43f2a6f58b7d9\",\"status\":\"queued\",\"name\":null,\"model\":\"qwen3.8-flash-next\",\"created_at\":1798061261,\"report_url\":\"http://127.0.0.1:40977/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40/report\",\"result_counts\":{\"total\":0,\"errored\":0,\"passed\":0,\"failed\":0},\"metadata\":{},\"data_source\":{\"type\":\"responses\",\"model\":\"qwen3.8-flash-next\",\"source\":{\"type\":\"file_content\",\"content\":[{\"item\":{\"prompt\":\"Return only counts.required_inference_or_application_service from this JSON. {\\\"counts\\\": {\\\"required_inference_or_application_service\\\": 157, \\\"excluded_platform_management_by_user\\\": 88}}\",\"answer\":\"157\"}}]},\"input_messages\":{\"type\":\"item_reference\",\"item_reference\":\"item.prompt\"},\"sampling_params\":{\"temperature\":0,\"reasoning_effort\":\"none\",\"max_completion_tokens\":48}},\"per_model_usage\":null,\"per_testing_criteria_results\":null,\"error\":null}",
+    "request": {
+      "data_source": {
+        "type": "responses",
+        "model": "qwen3.8-flash-next",
+        "source": {
+          "type": "file_content",
+          "content": [
+            {
+              "item": {
+                "prompt": "Return only counts.required_inference_or_application_service from this JSON. {\"counts\": {\"required_inference_or_application_service\": 157, \"excluded_platform_management_by_user\": 88}}",
+                "answer": "157"
+              }
+            }
+          ]
+        },
+        "input_messages": {
+          "type": "item_reference",
+          "item_reference": "item.prompt"
+        },
+        "sampling_params": {
+          "temperature": 0,
+          "reasoning_effort": "none",
+          "max_completion_tokens": 48
+        }
+      }
+    }
+  },
+  "foreign": {
+    "body": "{\"error\":{\"message\":\"Object not found\",\"type\":\"invalid_request_error\",\"code\":\"object_not_found\",\"param\":null}}"
+  },
+  "read-0": {
+    "body": "{\"id\":\"evalrun_82ac8e90e1ad608e253b129316d79a40\",\"object\":\"eval.run\",\"eval_id\":\"eval_8203c4a4849a4f319ed43f2a6f58b7d9\",\"status\":\"in_progress\",\"name\":null,\"model\":\"qwen3.8-flash-next\",\"created_at\":1798061261,\"report_url\":\"http://127.0.0.1:40977/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40/report\",\"result_counts\":{\"total\":0,\"errored\":0,\"passed\":0,\"failed\":0},\"metadata\":{},\"data_source\":{\"type\":\"responses\",\"model\":\"qwen3.8-flash-next\",\"source\":{\"type\":\"file_content\",\"content\":[{\"item\":{\"prompt\":\"Return only counts.required_inference_or_application_service from this JSON. {\\\"counts\\\": {\\\"required_inference_or_application_service\\\": 157, \\\"excluded_platform_management_by_user\\\": 88}}\",\"answer\":\"157\"}}]},\"input_messages\":{\"type\":\"item_reference\",\"item_reference\":\"item.prompt\"},\"sampling_params\":{\"temperature\":0,\"reasoning_effort\":\"none\",\"max_completion_tokens\":48}},\"per_model_usage\":null,\"per_testing_criteria_results\":[{\"testing_criteria\":\"Equivalent scope description\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Plural project paths\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Different result\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Word order\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Literal suffix ing\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Literal suffix ed\",\"passed\":0,\"failed\":0}],\"error\":null}"
+  },
+  "read-1": {
+    "body": "{\"id\":\"evalrun_82ac8e90e1ad608e253b129316d79a40\",\"object\":\"eval.run\",\"eval_id\":\"eval_8203c4a4849a4f319ed43f2a6f58b7d9\",\"status\":\"in_progress\",\"name\":null,\"model\":\"qwen3.8-flash-next\",\"created_at\":1798061261,\"report_url\":\"http://127.0.0.1:40977/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40/report\",\"result_counts\":{\"total\":0,\"errored\":0,\"passed\":0,\"failed\":0},\"metadata\":{},\"data_source\":{\"type\":\"responses\",\"model\":\"qwen3.8-flash-next\",\"source\":{\"type\":\"file_content\",\"content\":[{\"item\":{\"prompt\":\"Return only counts.required_inference_or_application_service from this JSON. {\\\"counts\\\": {\\\"required_inference_or_application_service\\\": 157, \\\"excluded_platform_management_by_user\\\": 88}}\",\"answer\":\"157\"}}]},\"input_messages\":{\"type\":\"item_reference\",\"item_reference\":\"item.prompt\"},\"sampling_params\":{\"temperature\":0,\"reasoning_effort\":\"none\",\"max_completion_tokens\":48}},\"per_model_usage\":null,\"per_testing_criteria_results\":[{\"testing_criteria\":\"Equivalent scope description\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Plural project paths\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Different result\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Word order\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Literal suffix ing\",\"passed\":0,\"failed\":0},{\"testing_criteria\":\"Literal suffix ed\",\"passed\":0,\"failed\":0}],\"error\":null}"
+  },
+  "read-2": {
+    "body": "{\"id\":\"evalrun_82ac8e90e1ad608e253b129316d79a40\",\"object\":\"eval.run\",\"eval_id\":\"eval_8203c4a4849a4f319ed43f2a6f58b7d9\",\"status\":\"completed\",\"name\":null,\"model\":\"qwen3.8-flash-next\",\"created_at\":1798061261,\"report_url\":\"http://127.0.0.1:40977/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40/report\",\"result_counts\":{\"total\":1,\"errored\":0,\"passed\":0,\"failed\":1},\"metadata\":{},\"data_source\":{\"type\":\"responses\",\"model\":\"qwen3.8-flash-next\",\"source\":{\"type\":\"file_content\",\"content\":[{\"item\":{\"prompt\":\"Return only counts.required_inference_or_application_service from this JSON. {\\\"counts\\\": {\\\"required_inference_or_application_service\\\": 157, \\\"excluded_platform_management_by_user\\\": 88}}\",\"answer\":\"157\"}}]},\"input_messages\":{\"type\":\"item_reference\",\"item_reference\":\"item.prompt\"},\"sampling_params\":{\"temperature\":0,\"reasoning_effort\":\"none\",\"max_completion_tokens\":48}},\"per_model_usage\":[{\"model_name\":\"qwen3.8-flash-next\",\"invocation_count\":1,\"prompt_tokens\":110,\"completion_tokens\":4,\"total_tokens\":114,\"cached_tokens\":0}],\"per_testing_criteria_results\":[{\"testing_criteria\":\"Equivalent scope description\",\"passed\":1,\"failed\":0},{\"testing_criteria\":\"Plural project paths\",\"passed\":1,\"failed\":0},{\"testing_criteria\":\"Different result\",\"passed\":0,\"failed\":1},{\"testing_criteria\":\"Word order\",\"passed\":0,\"failed\":1},{\"testing_criteria\":\"Literal suffix ing\",\"passed\":1,\"failed\":0},{\"testing_criteria\":\"Literal suffix ed\",\"passed\":1,\"failed\":0}],\"error\":null}"
+  },
+  "outputs": {
+    "body": "{\"object\":\"list\",\"data\":[{\"object\":\"eval.run.output_item\",\"id\":\"outputitem_b63b57d7b6f8748c283400fad4edf577\",\"run_id\":\"evalrun_82ac8e90e1ad608e253b129316d79a40\",\"eval_id\":\"eval_8203c4a4849a4f319ed43f2a6f58b7d9\",\"created_at\":1798061262,\"datasource_item_id\":0,\"datasource_item\":{\"prompt\":\"Return only counts.required_inference_or_application_service from this JSON. {\\\"counts\\\": {\\\"required_inference_or_application_service\\\": 157, \\\"excluded_platform_management_by_user\\\": 88}}\",\"answer\":\"157\"},\"sample\":{\"input\":[{\"role\":\"user\",\"content\":\"Return only counts.required_inference_or_application_service from this JSON. {\\\"counts\\\": {\\\"required_inference_or_application_service\\\": 157, \\\"excluded_platform_management_by_user\\\": 88}}\"}],\"output\":[{\"role\":\"assistant\",\"content\":\"157\"}],\"finish_reason\":\"stop\",\"model\":\"qwen3.8-flash-next\",\"temperature\":0,\"top_p\":1,\"max_completion_tokens\":48,\"seed\":3786465881905081,\"error\":null,\"usage\":{\"total_tokens\":114,\"completion_tokens\":4,\"prompt_tokens\":110,\"cached_tokens\":0}},\"results\":[{\"name\":\"Equivalent scope description\",\"type\":\"text_similarity\",\"score\":0.98148148148148151,\"passed\":true},{\"name\":\"Plural project paths\",\"type\":\"text_similarity\",\"score\":0.98148148148148151,\"passed\":true},{\"name\":\"Different result\",\"type\":\"text_similarity\",\"score\":0,\"passed\":false},{\"name\":\"Word order\",\"type\":\"text_similarity\",\"score\":0.85185185185185186,\"passed\":false},{\"name\":\"Literal suffix ing\",\"type\":\"text_similarity\",\"score\":0.9375,\"passed\":true},{\"name\":\"Literal suffix ed\",\"type\":\"text_similarity\",\"score\":0.9375,\"passed\":true}],\"status\":\"fail\"}],\"first_id\":\"outputitem_b63b57d7b6f8748c283400fad4edf577\",\"last_id\":\"outputitem_b63b57d7b6f8748c283400fad4edf577\",\"has_more\":false}"
+  },
+  "chat": {
+    "body": "{\"id\":\"chatcmpl-auto-0cd70f83e4c45753199d2013eede64bd\",\"object\":\"chat.completion\",\"created\":1798061262,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":75,\"completion_tokens\":3,\"total_tokens\":78}}",
+    "request": {
+      "model": "qwen3.8-flash-next",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Return only six times seven."
+        }
+      ],
+      "temperature": 0,
+      "reasoning_effort": "none",
+      "max_tokens": 32
+    }
+  }
+}

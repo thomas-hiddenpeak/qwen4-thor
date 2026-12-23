@@ -1,0 +1,178 @@
+[
+  {
+    "request": {
+      "input": "a*ding",
+      "reference": "ad",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 139
+    },
+    "first": {
+      "over_budget": false,
+      "work": 139,
+      "score": 0.0
+    },
+    "final": {
+      "over_budget": false,
+      "work": 139,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "a*ded",
+      "reference": "ad",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 138
+    },
+    "first": {
+      "over_budget": false,
+      "work": 138,
+      "score": 0.0
+    },
+    "final": {
+      "over_budget": false,
+      "work": 138,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "b*ding",
+      "reference": "b*ding",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 143
+    },
+    "first": {
+      "over_budget": false,
+      "work": 143,
+      "score": 0.5
+    },
+    "final": {
+      "over_budget": false,
+      "work": 143,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "hopping",
+      "reference": "hop",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 141
+    },
+    "first": {
+      "over_budget": false,
+      "work": 141,
+      "score": 0.5
+    },
+    "final": {
+      "over_budget": false,
+      "work": 141,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "buzzing",
+      "reference": "buzz",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 142
+    },
+    "first": {
+      "over_budget": false,
+      "work": 142,
+      "score": 0.5
+    },
+    "final": {
+      "over_budget": false,
+      "work": 142,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "gadd*ding",
+      "reference": "gaddd",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 145
+    },
+    "first": {
+      "over_budget": false,
+      "work": 145,
+      "score": 0.0
+    },
+    "final": {
+      "over_budget": false,
+      "work": 145,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "*ding",
+      "reference": "*ding",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 141
+    },
+    "first": {
+      "over_budget": false,
+      "work": 141,
+      "score": 0.5
+    },
+    "final": {
+      "over_budget": false,
+      "work": 141,
+      "score": 0.5
+    }
+  },
+  {
+    "request": {
+      "input": "y*ded",
+      "reference": "y*ded",
+      "meteor_work_budget": 1000
+    },
+    "original": {
+      "over_budget": false,
+      "score": 0.5,
+      "work": 141
+    },
+    "first": {
+      "over_budget": false,
+      "work": 141,
+      "score": 0.5
+    },
+    "final": {
+      "over_budget": false,
+      "work": 141,
+      "score": 0.5
+    }
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "engine": "7412b0dba39095285e97fa8fdc9e28d608327ea24c0da2cffd8d81f0e06f2de1",
+  "calls": [
+    {
+      "tag": "ready",
+      "status": 200,
+      "path": "/readyz",
+      "peer": false,
+      "sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "tag": "models",
+      "status": 200,
+      "path": "/v1/models",
+      "peer": false,
+      "sha256": "052b6add89f4694b1d71aec302b1f5aef471e0c1b1bfa733b7f9590e46d2e434"
+    },
+    {
+      "tag": "create",
+      "status": 201,
+      "path": "/v1/evals",
+      "peer": false,
+      "sha256": "f58aa87b104c82d2fba40b0658f9d2ea76d464d70c901e6ea3b426bf35128982"
+    },
+    {
+      "tag": "submit",
+      "status": 201,
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs",
+      "peer": false,
+      "sha256": "cac42160bd01f243d78181dc73c351c8d28e3753c7dfc2da5ae3cdf9ee6ec883"
+    },
+    {
+      "tag": "foreign",
+      "status": 404,
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
+      "peer": true,
+      "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    {
+      "tag": "read-0",
+      "status": 200,
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
+      "peer": false,
+      "sha256": "13af29ad356531865a76f67ef083087533ae6e085b03743a83efdaad04660659"
+    },
+    {
+      "tag": "read-1",
+      "status": 200,
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
+      "peer": false,
+      "sha256": "13af29ad356531865a76f67ef083087533ae6e085b03743a83efdaad04660659"
+    },
+    {
+      "tag": "read-2",
+      "status": 200,
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
+      "peer": false,
+      "sha256": "8dbbe9286d7ff5cfc3961674dcdd64957533d8c9dcec8e7e1e1e8bddc9e0690b"
+    },
+    {
+      "tag": "outputs",
+      "status": 200,
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40/output_items",
+      "peer": false,
+      "sha256": "d8fe364dbea8b8525a166d04b0c53347f869a944fe1989234819cec2d824008b"
+    },
+    {
+      "tag": "chat",
+      "status": 200,
+      "path": "/v1/chat/completions",
+      "peer": true,
+      "sha256": "908a94b15c761a7f2b76d98cdc0dce68216cc64629bc057fa1fa7c62884b7fd8"
+    }
+  ],
+  "passed": true,
+  "loads": 1,
+  "ready": 34.783,
+  "answer": "157",
+  "scores": [
+    0.9814814814814815,
+    0.9814814814814815,
+    0,
+    0.8518518518518519,
+    0.9375,
+    0.9375
+  ],
+  "decisions": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+  ],
+  "usage": 1,
+  "chat": "42",
+  "exit": 0,
+  "elapsed": 36.992,
+  "ports_closed": true
+}

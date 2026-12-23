@@ -1,0 +1,45 @@
+{
+  "lease": {
+    "status": "COMMAND_FAILED",
+    "child_returncode": 1,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 36,
+      "completed_queries": 36
+    }
+  },
+  "run": {
+    "engine": "a011b8dd1e2f5db92aebeee478ee8c1f7cfb517ca8799dfd483cf14719d47f45",
+    "calls": [
+      {
+        "tag": "ready",
+        "status": 403,
+        "path": "/readyz",
+        "peer": false,
+        "sha256": "8dd688729d570945a566b4a826932fef50db9c0dbfbd7d3240fdccf41c3caf82"
+      }
+    ],
+    "passed": false,
+    "loads": 1,
+    "exit": 0,
+    "elapsed": 33.692,
+    "ports_closed": true
+  },
+  "body": "{\"error\":{\"message\":\"Forbidden\",\"type\":\"permission_error\",\"code\":\"client_route_forbidden\",\"param\":null}}",
+  "cpu": [
+    "[PASS] program_worker_executes_javascript_and_freezes_time_random",
+    "  CHECK failed: result.ok() (line 253)",
+    "[FAIL] hosted_python_worker_reads_skill_and_writes_scoped_result",
+    "[PASS] evals_similarity_compares_the_decimal_score_including_meteor",
+    "[PASS] evals_meteor_native_lexicon_lowercase_and_stems",
+    "[PASS] evals_meteor_native_cost_limits_and_invalid_utf8",
+    "[PASS] evals_meteor_uses_scoped_lexical_worker_and_row_budget",
+    "[PASS] evals_text_similarity_matches_independent_lexical_oracles",
+    "7 tests, 6 passed, 1 failed, 0 skipped"
+  ]
+}

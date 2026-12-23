@@ -1,0 +1,21 @@
+{
+  "lower": {
+    "inputs": 3336192,
+    "old": "7d491f7a70e27187a236b8c83b2079a0f3f9849ebbfef3471a97d29b4737093b",
+    "native": "7d491f7a70e27187a236b8c83b2079a0f3f9849ebbfef3471a97d29b4737093b"
+  },
+  "stems": {
+    "words": 153225,
+    "inputs": 177288,
+    "mismatches": 0,
+    "old": "7a2bdaa3d2f4b1e7bb6e57d1272801575ec7a44573e5c3c05fac9e03092ba360",
+    "native": "7a2bdaa3d2f4b1e7bb6e57d1272801575ec7a44573e5c3c05fac9e03092ba360"
+  },
+  "grade": {
+    "rows": 11832,
+    "mismatches": 0,
+    "old": "53528aa2aa5ba731ea08b783ae8efbde6a22f0175032be2da38e08a72065f036",
+    "native": "53528aa2aa5ba731ea08b783ae8efbde6a22f0175032be2da38e08a72065f036",
+    "requests": "a70d6694f31942877054f3471120fa417d8672c1d04f438a6c92d56594ffbc30"
+  }
+}

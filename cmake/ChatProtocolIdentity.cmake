@@ -207,8 +207,11 @@ set(protocol_inputs
   src/server/workspace_shell.js
   cmake/workspace_shell.h.in
   src/server/contracts/shell_workspace.sha256
-  src/server/eval_meteor.py
-  third_party/nltk-porter/porter.py
+  src/server/eval_meteor.h
+  src/server/eval_meteor.cpp
+  src/server/meteor_lower.h
+  src/server/meteor_porter.cpp
+  src/server/meteor_wordnet.cpp
   third_party/wordnet/meteor-3.0.zlib
   cmake/eval_meteor.h.in
   cmake/workspace_python.h.in
@@ -1354,8 +1357,12 @@ endif()
 configure_file("${CMAKE_CURRENT_LIST_DIR}/agent_session_types.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/agent_session_types_data.h" @ONLY)
 
-file(READ "${Q4T_PROTOCOL_ROOT}/third_party/nltk-porter/porter.py" Q4T_PORTER_PYTHON)
-file(READ "${Q4T_PROTOCOL_ROOT}/src/server/eval_meteor.py" Q4T_METEOR_PYTHON)
+file(SHA256 "${Q4T_PROTOCOL_ROOT}/third_party/wordnet/meteor-3.0.zlib" wordnet_sha)
+if(NOT wordnet_sha STREQUAL "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e")
+  message(FATAL_ERROR "METEOR WordNet table differs from the pinned corpus")
+endif()
+set_source_files_properties("${Q4T_PROTOCOL_ROOT}/src/server/eval_meteor.cpp"
+  PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 file(READ "${Q4T_PROTOCOL_ROOT}/third_party/wordnet/meteor-3.0.zlib" Q4T_METEOR_LEXICON HEX)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/eval_meteor.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/eval_meteor.h" @ONLY)
