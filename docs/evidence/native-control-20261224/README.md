@@ -1,14 +1,16 @@
 # 本机原生服务与独立工具的验证
 
 跟踪 [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)。
-本轮交付渠道是主仓源码和[独立工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/tree/cf482a4424d24d790379ff1234c2d84153386db4)。
+本轮交付渠道是主仓源码和[独立工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/tree/0fab4486801672c7d089206cca36918565099c1a)。
 公开预发行版、已登记的主备包与配置均保持原样。
 
 ## 复核
 
-* 从独立工具仓的上述提交干净检出，按其 README 运行 8 个离线用例。主仓随后移除
-  `tools/` 下的 `gdn_chunked_ref.py`、`mrope_ref.py`、`roofline_prefill.py` 和
-  `loadtest.py`。保留原模型参考值。旧使用者可在新仓按同名路径运行，
+* 从独立工具仓的上述提交干净检出，按其 README 运行 12 个离线用例。主仓随后移除
+  `tools/` 下的 `gdn_chunked_ref.py`、`mrope_ref.py`、`roofline_prefill.py`、
+  `loadtest.py`、`vision_processor_ref.py` 与 `video_processor_ref.py`。
+  [处理器回执](boundary.json)中 32 个文件逐字节一致。两个 C++ 处理器直接读新仓生成的
+  目录，2 例图像和 6 例视频均通过。最后的 FAIL 是缺少必需样本的负例。保留原模型参考值。旧使用者可在新仓按同名路径运行，
   命令行参数以新仓帮助为准。
 * Thor 生产构建按[构建说明](../../../README.zh-CN.md#构建)选择原生 CMake，
   加 `-DQ4T_BUILD_TESTS=OFF -DQ4T_SERVICE_PYTHON_EXECUTABLE:FILEPATH=/nonexistent/python`，
@@ -39,6 +41,15 @@ python3 -IB docs/evidence/native-control-20261224/verify.py
   采样不能证明两次观测之间的行为。[合成请求与响应](synthetic.json)保留 HTTP
   响应体字节，离线逐个检查摘要、工具参数、关联 ID、流式终态和答案。
   停止后核对进程、端口、锁与原登记。未测性能、长稳、真实设备失能或 R07。
+
+## 独立审查后的补验
+
+[首轮结果](initial.json)对应 `765dbab2c`。修正执行许可、恢复标记、租约丢失、
+每代加载超时及 CLI 信号收尾后完成 12 组 CPU 合同。前台及恢复加载窗口为 300 秒，
+CPU 模拟目标把时间缩为 2 秒。新旧两次实机运行各用一次模型加载和三条 Chat，
+上文业务与租约回执绑定修正后的文件。审查改动后重新链接的两个程序摘要均保持不变。
+直接链接检查拒绝把引擎当作 Guardian。严格检查仍报告 ICU 和 liburing，
+当前未达到全产品零依赖。参见[依赖边界](../../ARCHITECTURE.md#生产依赖边界)。
 
 ## 仍需交付
 

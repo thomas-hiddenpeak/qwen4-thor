@@ -64,6 +64,11 @@ std::string Digest(const std::string& bytes) {
   return trace::HexDigest(trace::Sha256(
       {reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size()}));
 }
+bool RecoveryClear(const std::string& path) {
+  struct stat info {};
+  return lstat((path + ".recovery-required").c_str(), &info) < 0 &&
+         errno == ENOENT;
+}
 uint64_t Now() {
   return std::chrono::duration_cast<std::chrono::nanoseconds>(
              std::chrono::steady_clock::now().time_since_epoch())

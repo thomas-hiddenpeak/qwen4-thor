@@ -49,6 +49,15 @@ else()
     "${q4t_service_root}/src/service/native_cli.cpp")
   target_link_libraries(q4t_service_cli PUBLIC q4t_native_state)
   add_dependencies(q4t_service_cli q4t_guardian)
+  function(q4t_check_native_links target profile)
+    set(audit "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/NativeLinkAudit.cmake")
+    set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${audit}")
+    add_custom_command(TARGET ${target} POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:${target}>"
+        "-DREADELF=${CMAKE_READELF}" "-DPROFILE=${profile}" -P "${audit}"
+      VERBATIM)
+  endfunction()
+  q4t_check_native_links(q4t_guardian guardian)
 endif()
 target_include_directories(q4t_service_cli PUBLIC "${q4t_service_root}/include")
 target_compile_features(q4t_service_cli PUBLIC cxx_std_23)

@@ -104,8 +104,16 @@ the creation receipt. Avoid resubmitting a generation while its outcome is unkno
 The default `q4t` target builds both executables without invoking the Python service
 builder. Use a native CMake executable if your distribution's launcher uses Python.
 The [standalone development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)
-provide GDN and MRoPE references, prefill estimates and a local Chat workload.
+provide GDN and MRoPE references, prefill estimates, image and video preprocessing
+fixtures and a local Chat workload.
 Building or running the engine never fetches that repository.
+
+The production goal is zero external dependencies beyond the OS, C++ runtime and
+required CUDA interfaces. The [dependency inventory](docs/ARCHITECTURE.md#生产依赖边界)
+lists the remaining gaps. The default build rejects new direct ELF dependencies.
+The stricter `q4t_strict_direct_links` target also rejects the existing ICU and
+liburing dependencies. Static code, dynamically loaded libraries and subprocesses
+need separate checks.
 
 The examples use `.q4t-work/dev-build`. On a deployed device, `build/q4t` may be a
 symbolic link managed by the release transaction. Keep development builds separate.

@@ -2261,6 +2261,8 @@ int main(int argc, char** argv) {
   bool native = false;
 #ifdef Q4T_NATIVE_SERVICE
   try {
+    if (argc >= 2 && std::string(argv[1]) == "--native-model")
+      return s::native::RunModel(argc, argv);
     if (argc >= 2 && std::string(argv[1]) == "--native-journal")
       return s::native::RunJournal(argc, argv);
     if (argc == 3 && std::string(argv[1]) == "--native-controller")

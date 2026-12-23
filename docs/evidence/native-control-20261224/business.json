@@ -1,5 +1,5 @@
 {
-  "binary": "591acb1740e24676b575180709d13e1f889105882eaf6e9d47f83ff928790d26",
+  "binary": "54eec2a952cf485fe71dd6fc72905abca887afa025a69fcfb614a846289f0192",
   "requests": [
     {
       "name": "ready",
@@ -9,22 +9,22 @@
     {
       "name": "models",
       "code": 200,
-      "body_sha256": "83d3126bc98cdf530575a56fdcb3acf67502326f7cb98dc1efa0b7551cd56e7f"
+      "body_sha256": "2b337978bffc1a37d7e0a02ea5e9fd8eac9f9141446e27c04f6087be92da75dc"
     },
     {
       "name": "chat",
       "code": 200,
-      "body_sha256": "9637d92ea2bf8485b266749085c23d83de70ac8d37356684eab7905e395ff1f8"
+      "body_sha256": "dc7b6035562b1e9b899f830311d5d1dde4583fa4d27e679c28fffdd7999d136b"
     },
     {
       "name": "tool",
       "code": 200,
-      "body_sha256": "b9851411e2a8ca467dd01c0853272688514f676a3ec0ae09550df58feebba634"
+      "body_sha256": "7d3598f41639ad64b7b7597a6d49862e1dc5c4d7b4b18e166a8d49b852b7fe97"
     },
     {
       "name": "followup",
       "code": 200,
-      "body_sha256": "c12a20417595affcaaa0a951509cfe91ae153ef2f224962d9f0f1f6ef759616d"
+      "body_sha256": "861eaf6d6c39777239fcec5dd1d89dc1dd6ab214066f6be0256164133aa2f684"
     }
   ],
   "python_mapped": {
@@ -32,7 +32,7 @@
     "chat": false,
     "followup": false
   },
-  "guardian": "ba05869de7bcd413d861b2cc7a66e008ef57367c5e7e1bfe9ccd0777b7c281eb",
+  "guardian": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
   "native_roles": [
     "guardian",
     "journal",
@@ -40,7 +40,7 @@
     "model"
   ],
   "duplicate_refused": true,
-  "ready_seconds": 34.78,
+  "ready_seconds": 35.46,
   "models": [
     "qwen3.8-flash-next"
   ],
@@ -64,6 +64,6 @@
   },
   "roles_exited": true,
   "exit_code": 0,
-  "elapsed": 39.21,
+  "elapsed": 39.98,
   "port_closed": true
 }

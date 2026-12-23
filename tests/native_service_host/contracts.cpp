@@ -40,6 +40,11 @@ int FakeModel(int argc, char** argv) {
   Check(argc == 14 && std::string(argv[6]) == "--port" &&
             std::string(argv[5]) == "127.0.0.1",
         "unexpected model command");
+  const fs::path model = argv[3];
+  std::ofstream(model / "executed", std::ios::app) << "start\n";
+  if (fs::exists(model / "exit")) return 3;
+  if (fs::exists(model / "hang"))
+    for (;;) pause();
   auto sock = Listen(Number(argv[7], 65535));
   for (;;) {
     OwnedFd client(accept(sock.Get(), nullptr, nullptr));
@@ -215,8 +220,17 @@ class Fixture {
     Check(!waiting.GetBool("business_ready") &&
               Integer(waiting, "model_generation") == 0,
           "unknown cold state granted a model");
+    fs::create_symlink("missing", root_ / "lease.recovery-required");
+    std::ofstream(root_ / "visibility") << "idle";
+    auto blocked = Until([](const Json& r) {
+      auto* health = r.Find("controller_health");
+      return health && health->GetString("reason") == "gpu_recovery_required";
+    });
+    Check(Integer(blocked, "model_generation") == 0,
+          "late marker granted a model");
     Run("stop");
     Wait(pending, true);
+    fs::remove(root_ / "lease.recovery-required");
     std::cout << "PASS lease, lock, cold refusal and startup stop\n";
     std::ofstream(root_ / "visibility") << "idle";
     auto started = Run("start");
@@ -246,6 +260,14 @@ class Fixture {
                   .ok() &&
               SignalProcess(pin.Get(), SIGKILL).ok(),
           "fault injection failed");
+    std::ofstream(root_ / "lease.recovery-required");
+    auto denied = Until([](const Json& r) {
+      auto* health = r.Find("controller_health");
+      return health && health->GetString("reason") == "gpu_recovery_required";
+    });
+    Check(Integer(denied, "model_generation") == 1,
+          "late marker allowed replacement");
+    fs::remove(root_ / "lease.recovery-required");
     auto recovered = Until(
         [](const Json& r) {
           return Integer(r, "model_generation") == 2 &&
@@ -292,6 +314,103 @@ class Fixture {
           "running GPU fault did not retire the process");
     std::cout << "PASS running device fault cleanup without replacement\n";
   }
+  void Interrupted() {
+    for (const std::string op : {"run", "start"}) {
+      std::ofstream(root_ / "visibility") << "unknown";
+      auto pid = Spawn(op);
+      live_ = true;
+      Until([](const Json& r) {
+        return r.GetString("state") == "WAIT_DEPENDENCY";
+      });
+      Check(kill(pid, SIGTERM) == 0, "launcher lost");
+      Wait(pid, op == "run");
+      auto receipt = Run("status");
+      Check(receipt.GetBool("stop_durable") &&
+                receipt.GetBool("cleanup_confirmed"),
+            "launcher returned before shutdown");
+      live_ = false;
+    }
+    std::cout << "PASS foreground signal and daemon cancellation cleanup\n";
+  }
+  void ReplacedLease() {
+    Run("start");
+    fs::rename(root_ / "lease", root_ / "lease.old");
+    std::ofstream(root_ / "lease");
+    auto retired = Until([](const Json& r) {
+      return r.GetString("state") == "QUARANTINED" &&
+             r.Find("model_pid")->IsNull();
+    });
+    Check(!retired.GetBool("business_ready") &&
+              Run("stop").GetString("quarantine") == "identity_invalid",
+          "lease loss ignored");
+    std::cout << "PASS live lease replacement quarantine\n";
+  }
+  void Failures(bool hang) {
+    std::ofstream(root_ / (hang ? "hang" : "exit"));
+    auto pid = Spawn("run");
+    live_ = true;
+    auto stopped = Until(
+        [](const Json& r) { return r.GetString("state") == "QUARANTINED"; },
+        22);
+    Check(Integer(stopped, "model_generation") == 2 &&
+              Run("stop").GetString("quarantine") == "unknown_exit_repeated",
+          "model incidents not counted");
+    Wait(pid, true);
+    std::cout << "PASS bounded "
+              << (hang ? "loading timeout" : "immediate model exit") << "\n";
+  }
+  void Barrier() {
+    auto settings = Load(path_);
+    ProcessRecord self;
+    Check(ReadProcess(getpid(), &self).ok(), "cannot identify test owner");
+    OwnedFd lease(open((root_ / "lease").c_str(), O_RDWR));
+    Check(flock(lease.Get(), LOCK_EX | LOCK_NB) == 0, "lease busy");
+    for (int test = 0; test < 3; ++test) {
+      int pair[2];
+      Check(socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0,
+            "no barrier");
+      OwnedFd parent(pair[0]), child(pair[1]);
+      auto ticket = SystemId("uuid");
+      auto pid = fork();
+      Check(pid >= 0, "barrier fork failed");
+      if (!pid) {
+        parent.Reset();
+        std::vector<std::string> args = {
+            "test",
+            "--native-model",
+            path_,
+            std::to_string(child.Get()),
+            std::to_string(lease.Get()),
+            std::to_string(getppid()),
+            std::to_string(self.identity.start_ticks),
+            ticket,
+            "1"};
+        std::vector<char*> pointers;
+        for (auto& a : args) pointers.push_back(a.data());
+        try {
+          _exit(RunModel(args.size(), pointers.data()));
+        } catch (const std::exception&) {
+          _exit(1);
+        }
+      }
+      child.Reset();
+      if (test == 2)
+        fs::create_symlink("missing", root_ / "lease.recovery-required");
+      if (test)
+        Send(parent.Get(),
+             w::Object({{"ticket", w::String(ticket)},
+                        {"service_id", w::String(settings.id)},
+                        {"generation", w::Unsigned(test == 2 ? 1 : 2)}}));
+      if (test == 2)
+        Check(Receive(parent.Get(), 2000).GetBool("recovery_pending"),
+              "late marker ignored");
+      parent.Reset();
+      Wait(pid, false);
+      Check(!fs::exists(root_ / "executed"), "model executed without grant");
+    }
+    std::cout
+        << "PASS interrupted, stale and recovery-blocked execution permits\n";
+  }
   void DeviceFault() {
     std::ofstream(root_ / "visibility") << "lost";
     auto pending = Spawn("run");
@@ -325,6 +444,11 @@ int main(int argc, char** argv) {
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    Fixture(root / "barrier").Barrier();
+    Fixture(root / "signal").Interrupted();
+    Fixture(root / "lost").ReplacedLease();
+    Fixture(root / "fast").Failures(false);
+    Fixture(root / "timeout").Failures(true);
     Fixture(root / "lifecycle").Exercise();
     Fixture(root / "device").DeviceFault();
     Fixture(root / "running").RunningFault();

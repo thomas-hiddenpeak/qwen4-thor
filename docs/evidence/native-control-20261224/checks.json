@@ -1,6 +1,11 @@
 {
   "native": [
     "PASS budgets, generation, clock and durable intent",
+    "PASS interrupted, stale and recovery-blocked execution permits",
+    "PASS foreground signal and daemon cancellation cleanup",
+    "PASS live lease replacement quarantine",
+    "PASS bounded immediate model exit",
+    "PASS bounded loading timeout",
     "PASS lease, lock, cold refusal and startup stop",
     "PASS daemon, single instance and telemetry loss",
     "PASS recovery, quarantine and clean stop",
@@ -9,8 +14,8 @@
     "PASS running device fault cleanup without replacement"
   ],
   "compatibility": "test_source_tampering_refuses_before_import_and_ignores_pythonpath (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_source_tampering_refuses_before_import_and_ignores_pythonpath) ... ok\ntest_interpreter_identity_change_refuses_native_dispatch (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_interpreter_identity_change_refuses_native_dispatch) ... ok\ntest_no_tools_is_explicit_error_without_model_or_fallback_command (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_no_tools_is_explicit_error_without_model_or_fallback_command) ... ok\ntest_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals) ... ok\ntest_foreground_control_stop_and_lease_release (tools.serve_recovery.test_runtime.RuntimeTests.test_foreground_control_stop_and_lease_release) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.640s\n\nOK",
-  "standalone": "test_chunked_and_short_final_chunk (test_tools.ToolTests.test_chunked_and_short_final_chunk) ... ok\ntest_cli (test_tools.ToolTests.test_cli) ... ok\ntest_error_is_not_retried (test_tools.ToolTests.test_error_is_not_retried) ... ok\ntest_guides (test_tools.ToolTests.test_guides) ... ok\ntest_invalid_completion (test_tools.ToolTests.test_invalid_completion) ... ok\ntest_mrope_invalid (test_tools.ToolTests.test_mrope_invalid) ... ok\ntest_mrope_reference (test_tools.ToolTests.test_mrope_reference) ... ok\ntest_workload (test_tools.ToolTests.test_workload) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.279s\n\nOK",
-  "tool_revision": "cf482a4424d24d790379ff1234c2d84153386db4",
+  "standalone": "test_block_major (test_processors.ProcessorTests.test_block_major) ... ok\ntest_grid_and_resize (test_processors.ProcessorTests.test_grid_and_resize) ... ok\ntest_no_overwrite (test_processors.ProcessorTests.test_no_overwrite) ... ok\ntest_video_inputs (test_processors.ProcessorTests.test_video_inputs) ... ok\ntest_chunked_and_short_final_chunk (test_tools.ToolTests.test_chunked_and_short_final_chunk) ... ok\ntest_cli (test_tools.ToolTests.test_cli) ... ok\ntest_error_is_not_retried (test_tools.ToolTests.test_error_is_not_retried) ... ok\ntest_guides (test_tools.ToolTests.test_guides) ... ok\ntest_invalid_completion (test_tools.ToolTests.test_invalid_completion) ... ok\ntest_mrope_invalid (test_tools.ToolTests.test_mrope_invalid) ... ok\ntest_mrope_reference (test_tools.ToolTests.test_mrope_reference) ... ok\ntest_workload (test_tools.ToolTests.test_workload) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.619s\n\nOK",
+  "tool_revision": "0fab4486801672c7d089206cca36918565099c1a",
   "registered": {
     "revision": 796,
     "unchanged": true,
@@ -18,6 +23,6 @@
   },
   "interpreter_trap_hits": 0,
   "legacy_build": false,
-  "engine_sha256": "591acb1740e24676b575180709d13e1f889105882eaf6e9d47f83ff928790d26",
-  "guardian_sha256": "ba05869de7bcd413d861b2cc7a66e008ef57367c5e7e1bfe9ccd0777b7c281eb"
+  "engine_sha256": "54eec2a952cf485fe71dd6fc72905abca887afa025a69fcfb614a846289f0192",
+  "guardian_sha256": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef"
 }

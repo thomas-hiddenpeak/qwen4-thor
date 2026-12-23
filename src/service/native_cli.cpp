@@ -1,10 +1,10 @@
 #include "q4t/service/service_cli.h"
 
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/file.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
-#include <sys/stat.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -127,11 +127,33 @@ OwnedFd Lease(const std::string& path) {
           "GPU lease busy");
   }
   Check(CheckInheritedLease(lease.Get(), path).ok(), "GPU lease not held");
-  struct stat info {};
-  Check(lstat((path + ".recovery-required").c_str(), &info) < 0 &&
-            errno == ENOENT,
-        "GPU lease recovery required");
+  Check(RecoveryClear(path), "GPU lease recovery required");
   return lease;
+}
+
+volatile sig_atomic_t interrupted = 0;
+void Interrupt(int) { interrupted = 1; }
+
+// The CLI owns exactly one unreaped direct child. Never signal historical
+// PIDs, or release their locks on a timeout. A live Guardian retains custody.
+void WaitForExit(pid_t child, bool cancel) {
+  uint64_t deadline = 0;
+  for (;;) {
+    int status = 0;
+    const pid_t done = waitpid(child, &status, WNOHANG);
+    if (done == child) {
+      Check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "Guardian terminated unexpectedly, check status");
+      return;
+    }
+    Check(done == 0 || (done < 0 && errno == EINTR), "Guardian exit unknown");
+    if ((cancel || interrupted) && !deadline) {
+      Check(kill(child, SIGTERM) == 0 || errno == ESRCH, "cannot forward stop");
+      deadline = Now() + 55'000'000'000ULL;
+    }
+    Check(!deadline || Now() < deadline, "stop unconfirmed, check status");
+    usleep(50'000);
+  }
 }
 
 Json Launch(const Settings& settings, bool daemon) {
@@ -157,6 +179,11 @@ Json Launch(const Settings& settings, bool daemon) {
   const auto channel = std::to_string(daemon ? child.Get() : 0);
   const auto pid = std::to_string(self.identity.pid);
   const auto ticks = std::to_string(self.identity.start_ticks);
+  struct sigaction stop {};
+  stop.sa_handler = Interrupt;
+  sigemptyset(&stop.sa_mask);
+  for (int signal : {SIGTERM, SIGHUP, SIGINT})
+    Check(sigaction(signal, &stop, nullptr) == 0, "cannot capture stop signal");
   const auto guardian = fork();
   Check(guardian >= 0, "Guardian launch failed");
   if (!guardian) {
@@ -182,25 +209,34 @@ Json Launch(const Settings& settings, bool daemon) {
   lease.Reset();
   instance.Reset();
   if (!daemon) {
-    int status = 0;
-    pid_t done;
-    do {
-      done = waitpid(guardian, &status, 0);
-    } while (done < 0 && errno == EINTR);
-    Check(done == guardian && WIFEXITED(status) && WEXITSTATUS(status) == 0,
-          "Guardian terminated unexpectedly");
+    WaitForExit(guardian, false);
     return Offline(settings);
   }
   ProcessRecord record;
-  Check(ReadProcess(guardian, &record).ok(), "Guardian exited during startup");
-  const auto ready = Reply(parent.Get(), settings, record.identity, 305'000);
-  Check(ready.GetBool("business_ready") && !ready.GetBool("daemon_detached"),
-        "Guardian not ready");
-  Send(parent.Get(), Message(settings, "detach"));
-  auto result = Reply(parent.Get(), settings, record.identity, 3000);
-  Check(result.GetBool("business_ready") && result.GetBool("daemon_detached"),
-        "startup commit unknown, check status");
-  return result;
+  try {
+    Check(ReadProcess(guardian, &record).ok(),
+          "Guardian exited during startup");
+    Check(!interrupted, "startup cancelled");
+    const auto ready = Reply(parent.Get(), settings, record.identity, 305'000);
+    Check(ready.GetBool("business_ready") &&
+              !ready.GetBool("daemon_detached") && !interrupted,
+          "Guardian not ready or startup cancelled");
+    Send(parent.Get(), Message(settings, "detach"));
+  } catch (...) {
+    parent.Reset();
+    WaitForExit(guardian, true);
+    Offline(settings);
+    throw;
+  }
+  // After the commit was sent the daemon may already belong to the operator.
+  try {
+    auto result = Reply(parent.Get(), settings, record.identity, 3000);
+    Check(result.GetBool("business_ready") && result.GetBool("daemon_detached"),
+          "startup acknowledgement mismatch");
+    return result;
+  } catch (...) {
+    throw std::runtime_error("startup commit unknown, check status");
+  }
 }
 
 Json Dispatch(int argc, char** argv) {

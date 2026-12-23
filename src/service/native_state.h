@@ -21,6 +21,7 @@ std::string SystemId(const char* name);
 std::string Hash(const std::string& path);
 std::string Digest(const std::string& bytes);
 uint64_t Now();
+bool RecoveryClear(const std::string& path);
 void Send(int fd, const Json& value);
 Json Receive(int fd, int timeout_ms);
 void CheckPeer(int fd, ProcessIdentity parent);
@@ -43,6 +44,7 @@ void Validate(const Settings& settings, const Json& state);
 Json Apply(Json& state, const Json& request, uint64_t at,
            const std::string& boot);
 
+int RunModel(int argc, char** argv);
 int RunJournal(int argc, char** argv);
 int RunController(const std::string& directory);
 enum Observation { kIdle = 0, kBusy = 20, kUnknown = 21, kDeviceFault = 22 };

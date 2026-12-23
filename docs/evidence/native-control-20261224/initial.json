@@ -1,0 +1,85 @@
+{
+  "business": {
+    "binary": "591acb1740e24676b575180709d13e1f889105882eaf6e9d47f83ff928790d26",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "models",
+        "code": 200,
+        "body_sha256": "83d3126bc98cdf530575a56fdcb3acf67502326f7cb98dc1efa0b7551cd56e7f"
+      },
+      {
+        "name": "chat",
+        "code": 200,
+        "body_sha256": "9637d92ea2bf8485b266749085c23d83de70ac8d37356684eab7905e395ff1f8"
+      },
+      {
+        "name": "tool",
+        "code": 200,
+        "body_sha256": "b9851411e2a8ca467dd01c0853272688514f676a3ec0ae09550df58feebba634"
+      },
+      {
+        "name": "followup",
+        "code": 200,
+        "body_sha256": "c12a20417595affcaaa0a951509cfe91ae153ef2f224962d9f0f1f6ef759616d"
+      }
+    ],
+    "python_mapped": {
+      "ready": false,
+      "chat": false,
+      "followup": false
+    },
+    "guardian": "ba05869de7bcd413d861b2cc7a66e008ef57367c5e7e1bfe9ccd0777b7c281eb",
+    "native_roles": [
+      "guardian",
+      "journal",
+      "controller",
+      "model"
+    ],
+    "duplicate_refused": true,
+    "ready_seconds": 34.78,
+    "models": [
+      "qwen3.8-flash-next"
+    ],
+    "chat": "42",
+    "tool": {
+      "name": "lookup",
+      "arguments": "{\"code\":\"THOR\"}"
+    },
+    "followup": "7319",
+    "finish": [
+      "stop"
+    ],
+    "passed": true,
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "elapsed": 39.21,
+    "port_closed": true
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 41,
+      "completed_queries": 41
+    }
+  }
+}

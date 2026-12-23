@@ -89,7 +89,13 @@ python3 -IB tools/ci/client_handoff.py --check "$package"
 默认 `q4t` 目标构建两个可执行程序，不执行 Python 管理脚本生成器。如果发行版的
 CMake 启动器依赖 Python，可直接使用原生 CMake 程序。
 [独立开发工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)提供
-GDN、MRoPE 参考实现、预填充估算和本机 Chat 负载工具。引擎构建和运行均不会拉取该仓库。
+GDN、MRoPE 参考实现、预填充估算、图像与视频预处理夹具生成器和本机 Chat 负载工具。
+引擎构建和运行均不会拉取该仓库。
+
+项目要求生产路径在操作系统、C++ 运行时和必需的 CUDA 接口之外实现零外部依赖。
+[依赖清单](docs/ARCHITECTURE.md#生产依赖边界)记录尚未消除的部分。默认构建拒绝新增
+ELF 直接依赖。严格目标 `q4t_strict_direct_links` 还会拒绝现有 ICU 和 liburing 依赖。
+静态代码、按需加载的库与子进程须另行核对。
 
 下面的开发构建及直接运行示例使用 `.q4t-work/dev-build`。在已部署设备上，
 `build/q4t` 可能链接到正在管理的版本，不能用开发构建覆盖。开发验证按

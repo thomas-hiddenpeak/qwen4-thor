@@ -1,6 +1,7 @@
 #include "native_state.h"
 
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
 #include <sys/socket.h>
@@ -20,6 +21,11 @@ using w::Object;
 using w::String;
 using w::Unsigned;
 constexpr uint64_t kSecond = 1'000'000'000;
+#ifdef Q4T_NATIVE_HOST_FIXTURE
+constexpr uint64_t kLoadWindow = 2 * kSecond;
+#else
+constexpr uint64_t kLoadWindow = 300 * kSecond;
+#endif
 
 std::string Required(const char* key) {
   const auto* value = std::getenv(key);
@@ -193,6 +199,44 @@ Readiness Ready(pid_t pid, uint64_t port) {
 }
 }  // namespace
 
+// The forked child has no CUDA context. It must be registered durably with
+// its actual PID before the controller permits exec of the pinned model.
+int RunModel(int argc, char** argv) {
+  Check(argc == 9, "invalid model barrier");
+  const auto settings = Load(argv[2]);
+  const int fd = Number(argv[3], 1'000'000);
+  const int lease = Number(argv[4], 1'000'000);
+  const ProcessIdentity controller{
+      static_cast<pid_t>(Number(argv[5], INT32_MAX)),
+      Number(argv[6], INT64_MAX)};
+  CheckPeer(fd, controller);
+  const auto permit = Receive(fd, 10'000);
+  Check(w::HasKeys(permit, {"service_id", "ticket", "generation"}) &&
+            Text(permit, "service_id") == settings.id &&
+            Text(permit, "ticket") == argv[7] &&
+            Integer(permit, "generation") == Number(argv[8], INT64_MAX),
+        "invalid model permit");
+  settings.Verify();
+  const auto port = std::to_string(settings.port);
+  std::string home = "HOME=" + settings.directory;
+  char path[] = "PATH=/nonexistent";
+  char lang[] = "LANG=C.UTF-8";
+  char* env[] = {path, lang, home.data(), nullptr};
+  CheckPeer(fd, controller);
+  Check(fcntl(fd, F_SETFD, FD_CLOEXEC) == 0 &&
+            CheckInheritedLease(lease, settings.lease).ok(),
+        "GPU custody lost");
+  if (!RecoveryClear(settings.lease)) {
+    Send(fd, Object({{"recovery_pending", Boolean(true)}}));
+    return 1;
+  }
+  execle(settings.engine.c_str(), settings.engine.c_str(), "serve",
+         "--model-dir", settings.model.c_str(), "--host", "127.0.0.1", "--port",
+         port.c_str(), "--max-seq", "1", "--max-len", "8192", "--max-prefill",
+         "2048", nullptr, env);
+  return 1;
+}
+
 int RunController(const std::string& directory) {
   auto settings = Load(directory);
   Channel channel(settings);
@@ -206,7 +250,13 @@ int RunController(const std::string& directory) {
     } catch (const std::exception&) {
       Quarantine(channel, "identity_invalid");
     }
-    Check(CheckInheritedLease(lease, settings.lease).ok(), "GPU custody lost");
+    if (!CheckInheritedLease(lease, settings.lease).ok())
+      Quarantine(channel, "identity_invalid");
+    if (!RecoveryClear(settings.lease)) {
+      channel.Health("WAIT_DEPENDENCY", kUnknown, "gpu_recovery_required");
+      sleep(1);
+      continue;
+    }
     int visibility = observer.Query(lease, settings.lease);
     if (visibility == kDeviceFault) Quarantine(channel, "device_failure");
     if (visibility != kIdle) {
@@ -215,6 +265,7 @@ int RunController(const std::string& directory) {
       sleep(3);
       continue;
     }
+    if (!RecoveryClear(settings.lease)) continue;
     auto proof = Object({{"cleanup_complete", Boolean(true)},
                          {"resources_safe", Boolean(true)},
                          {"identity_valid", Boolean(true)},
@@ -238,14 +289,21 @@ int RunController(const std::string& directory) {
     const auto ticket = Text(grant, "ticket");
     const auto generation = Integer(grant, "generation");
     ChildProcess model;
-    Check(SpawnProcess(
-              {settings.engine, "serve", "--model-dir", settings.model,
-               "--host", "127.0.0.1", "--port", std::to_string(settings.port),
-               "--max-seq", "1", "--max-len", "8192", "--max-prefill", "2048"},
-              {"PATH=/nonexistent", "LANG=C.UTF-8", "HOME=" + directory},
-              {lease}, &model)
+    int pair[2];
+    ProcessRecord self;
+    Check(ReadProcess(getpid(), &self).ok() &&
+              socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0,
+          "cannot establish launch barrier");
+    OwnedFd permit(pair[0]), worker(pair[1]);
+    Check(SpawnProcess({"/proc/self/exe", "--native-model", settings.directory,
+                        std::to_string(worker.Get()), std::to_string(lease),
+                        std::to_string(self.identity.pid),
+                        std::to_string(self.identity.start_ticks), ticket,
+                        std::to_string(generation)},
+                       {}, {lease, worker.Get()}, &model)
               .ok(),
-          "model spawn failed");
+          "model barrier failed");
+    worker.Reset();
     const auto owner =
         Object({{"pid", Unsigned(model.identity.pid)},
                 {"start_ticks", Unsigned(model.identity.start_ticks)},
@@ -260,6 +318,10 @@ int RunController(const std::string& directory) {
       Check(reply.GetBool("recorded"), "registration refused");
     };
     record("spawned");
+    Send(permit.Get(), Object({{"service_id", String(settings.id)},
+                               {"ticket", String(ticket)},
+                               {"generation", Unsigned(generation)}}));
+    const auto load_until = Now() + kLoadWindow;
     bool ready = false;
     uint64_t observe_at = Now() + 10 * kSecond;
     for (;;) {
@@ -268,6 +330,15 @@ int RunController(const std::string& directory) {
       Check(ReapProcess(model.pidfd.Get(), &done, &code).ok(),
             "model exit unknown");
       if (done) {
+        char byte;
+        if (!ready &&
+            recv(permit.Get(), &byte, 1, MSG_DONTWAIT | MSG_PEEK) > 0 &&
+            Receive(permit.Get(), 0).GetBool("recovery_pending")) {
+          // Already issued grants remain spent. Do not charge an unexecuted
+          // model as an unexplained exit or issue another grant while blocked.
+          record("retired");
+          break;
+        }
         auto fault = channel.Transaction(
             "fault", Object({{"generation", Unsigned(generation)},
                              {"fingerprint",
@@ -282,6 +353,20 @@ int RunController(const std::string& directory) {
           }
         }
         break;
+      }
+      if (!CheckInheritedLease(lease, settings.lease).ok()) {
+        channel.Transaction("quarantine",
+                            Object({{"reason", String("identity_invalid")}}));
+        return 1;
+      }
+      if (!ready && Now() >= load_until) {
+        // The timeout is a model incident. Root drains this generation and
+        // enforces the same persistent recovery budgets before replacement.
+        channel.Transaction(
+            "fault", Object({{"generation", Unsigned(generation)},
+                             {"fingerprint", String(Digest("startup_timeout"))},
+                             {"unknown", Boolean(true)}}));
+        return 1;
       }
       if (Now() >= observe_at) {
         visibility = observer.Query(lease, settings.lease);
