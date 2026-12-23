@@ -84,6 +84,15 @@ MCP_HISTORY_INPUTS = {
     'docs/evidence/serve-realtime-mcp-qualified-profiles-20261120/records.tar.gz',
 }
 POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
+MATRIX_COUNT_CHECK = (
+    'python3', '-B', '-m', 'unittest',
+    'tools.serve_audit.test_scope_methods.ScopedMethodsTest.'
+    'test_application_matrix_counts_the_current_chat_and_http_contract',
+)
+MATRIX_COUNT_INPUTS = {
+    'docs/APPLICATION_SERVICE.md', 'docs/serve-chat-request-v1.schema.json',
+    'docs/serve-openapi-bundle-v1.json', 'tools/serve_audit/scope_routes.py',
+}
 INVENTORY = 'tools/serve_audit/inventory.json'
 INVENTORY_CHECK = 'tools/serve_audit/check_inventory.py'
 INVENTORY_CONTRACT = ('python3', '-IB', INVENTORY_CHECK, '--self-check')
@@ -244,6 +253,8 @@ def handoff_affected(paths, root):
 
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
+    if MATRIX_COUNT_INPUTS.intersection(paths):
+        jobs.add(MATRIX_COUNT_CHECK)
     if DOC_EXAMPLES.intersection(paths):
         jobs.add(unit_for('tools/ci/test_documents.py'))
     if 'tools/serve_responses/eval_client.mjs' in paths:
