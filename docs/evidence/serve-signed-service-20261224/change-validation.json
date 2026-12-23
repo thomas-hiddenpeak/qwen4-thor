@@ -127,6 +127,7 @@
     "docs/evidence/serve-signed-service-20261224/media-02.tar.gz": "9ef891c7debe87aa4c4fac8e2b836f18ea1e8437f52d789037b7b4c967c2ea04",
     "docs/evidence/serve-signed-service-20261224/media-03.tar.gz": "9917d146e64fc5c6f3739e9966fb3f6485dcf81bf039ca9ea00148661dec81c1",
     "docs/evidence/serve-signed-service-20261224/network-01.tar.gz": "fac309fb2d74ef2878b3f4c89f721c460b57ffe7af74fac3613bcb8059cb24db",
+    "docs/evidence/serve-signed-service-20261224/phase-job.log": "92533c19503ea28d3c3a9f84f2a118b60a4db03a372cd32ee73896398afed6b3",
     "docs/evidence/serve-signed-service-20261224/pressure-01.tar.gz": "f53b30c7475736b852db03db30eeefcd9afcf9aa3d2152fc5f3c508b3c0d4fae",
     "docs/evidence/serve-signed-service-20261224/program-01.tar.gz": "4173351dded4b49eb7b3e6aca68d24bab416afabf41b13c8ff14196c92832832",
     "docs/evidence/serve-signed-service-20261224/projection-01.tar.gz": "d75f91783c0c140c064845181c16d282920a49ca4e6a75f8381c16b4b1c9dba0",
@@ -135,7 +136,7 @@
     "docs/evidence/serve-signed-service-20261224/resources-fallback-02.tar.gz": "2381f95654f7cccde85a8f140d77a087639ded894cfc2c8b7d43029c2716ea96",
     "docs/evidence/serve-signed-service-20261224/sources.tar.gz": "09fe6416f2c05fdd7cfac5f38379ae9726d86b702fd20e31aa063c2ab752d65d",
     "docs/evidence/serve-signed-service-20261224/success_contract.py": "16ac65eba35872eed3bb1c5b1b4826127bb6b6c533fcebf7b0827aef003d9dca",
-    "docs/evidence/serve-signed-service-20261224/verify.py": "bb63b5125bc6a57d10f5b60f9ccd7a75ab0595cfaec8f38dcabab315dbdbc75f"
+    "docs/evidence/serve-signed-service-20261224/verify.py": "b2e2204abf37b15f9d60459ebadbf7c0dda1822b4e455d9c892e48269496c7ae"
   },
   "verify": "docs/evidence/serve-signed-service-20261224/verify.py",
   "device": {

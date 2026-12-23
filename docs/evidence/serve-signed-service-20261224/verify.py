@@ -14,7 +14,7 @@ ROOT = HERE.parents[2]
 EVIDENCE = ROOT / 'docs/evidence'
 sys.path.insert(0, str(ROOT))
 from tools.ci.release_conditions import file_handoff
-from tools.evalscope.nvml_process_query import verify_lease_samples
+from tools.evalscope.nvml_process_query import fresh_sample, verify_lease_samples
 
 ROLES = ('primary', 'fallback')
 TAGS = ('0-primary', '1-fallback', '2-primary')
@@ -42,14 +42,29 @@ def read(files, key):
 def lease(name, files, observed):
     record = read(files, 'lease/exit.json')
     samples = [json.loads(x) for x in files['lease/nvml-queries.jsonl'].splitlines()]
-    assert samples and not samples[-1]['pids'] and record['lease_inherited_by_child']
+    assert record['compute_backend'] == 'nvml' and record['lease_inherited_by_child']
+    assert samples and not samples[0]['pids'] and not samples[-1]['pids']
     assert {pid for s in samples for pid in s['pids']} == observed
     if name in FAILURES:
         assert record['status'] == 'COMMAND_FAILED' and record['child_returncode'] == 1
         session = record['nvml_session']
         assert session['worker_reaped'] and session['worker_returncode'] == 0
         assert len(samples) == session['completed_queries'] == session['queries']
-        assert all(s['status'] == 'OK' and s['worker_pid'] == session['worker_pid'] for s in samples)
+        assert session['status'] == 'OK' and record['nvml_worker_lifetime'] == 'lease'
+        assert type(session['worker_pid']) is int and session['worker_pid'] > 0
+        seen = set()
+        for i, row in enumerate([*samples, session['shutdown']]):
+            assert row['worker_pid'] == session['worker_pid'] and row['status'] == 'OK'
+            assert row['worker_lifetime'] == 'lease'
+            nonce = row['request_id']
+            assert len(nonce) == 32 and all(c in '0123456789abcdef' for c in nonce)
+            assert nonce not in seen
+            seen.add(nonce)
+            if i == len(samples):
+                assert row['operation'] == 'shutdown' and row['api_calls'] == ['shutdown']
+            else:
+                assert row['operation'] == 'query'
+                fresh_sample(row, row['api_calls'], i == 0)
     else:
         verify_lease_samples(record, samples)
     return len(samples)
@@ -77,12 +92,17 @@ def standby():
         pids.add(start['model_pid'])
         clear = read(files, role + '/cleanup.json')
         assert all(clear[k] for k in ('normal_stop', 'ports_free', 'owned_processes_gone'))
-        assert len(clear['models']) == 1
+        assert clear['models'] == [[start['model_pid'], start['model_start_ticks']]]
+        assert row['cleanup_sha256'] == digest(files[role + '/cleanup.json'])
+        assert row['client_sha256'] == digest(files[role + '/client/result.json'])
         m = read(files, role + '/client/result.json')
         sdk = read(files, role + '/client/sdk.json')
         assert m == row['metrics'] and m['sdk_capture_sha256'] == digest(files[role + '/client/sdk.json'])
         assert m['official_python'] == ('2.8.1' if role == 'primary' else '2.33.0')
         assert m['answer_matched'] and m['answer'] == sdk['answer']
+        assert m['model_requests'] == 2 and m['http_requests'] == 4
+        assert m['stored_matches'] and m['reason'] == 'completed'
+        assert m['citation'] == sdk['citation']
         assert sdk['stored_matches'] and sdk['foreign_status'] == 404
         assert sdk['citation'] == '[docs/MODEL.md:L1-L3]' and sdk['reason'] == 'completed'
         assert m['final_event'] == 'response.completed'
@@ -258,14 +278,24 @@ def signed_files(files):
         assert entry['business']['file_receipts'] == run['business']['file_receipts']
 
 
+def released(ends):
+    return sum('released=1 outcome=success' in x and
+               not {'reason=complete', 'reason=completed'}.isdisjoint(x.split())
+               for x in ends)
+
+
 def media(stages):
     counts = {'audio-source-routing': (12, 7), 'file-history': (19, 4),
               'history-attachments': (31, 11), 'video-history': (20, 6),
               'tool-video': (23, 3), 'scheduler-argmax': (4, 3)}
+    for key in ('0-primary/wire.json.gz', 'lease/exit.json', 'plan.json'):
+        assert stages['media-01'][0][key] == stages['media-02'][0]['driver/media-01/' + key]
     passed = {role: set() for role in ROLES}
     for name in ('media-01', 'media-02', 'media-03'):
         files, runs = stages[name]
         for tag, row in runs.items():
+            closed_ends = read(files, tag + '/closed.json')['ends']
+            used = set()
             for case, item in read(files, tag + '/wire.json.gz').items():
                 r = item['result']
                 if case == 'scheduler-argmax' and name == 'media-02':
@@ -274,6 +304,11 @@ def media(stages):
                 assert r['status'] == 'PASS' and not r.get('errors')
                 requests, answers = counts[case]
                 assert (len(r['requests']), len(r['answers'])) == (requests, answers)
+                assert r['model_pid'] == row['pid']
+                for entry in item['ends']:
+                    assert entry in closed_ends and entry not in used
+                    used.add(entry)
+                assert released(item['ends']) == answers
                 if case == 'scheduler-argmax':
                     assert r['answers'] == {'original': ['Green', 276, 2], 'swap-user': ['Blue', 265, 2],
                                              'chat-user': ['Green', 256, 2]}
@@ -282,7 +317,7 @@ def media(stages):
                 passed[role].add(case)
     assert all(v == counts.keys() for v in passed.values())
     ends = read(stages['media-01'][0], '0-primary/closed.json')['ends']
-    assert sum('released=1 outcome=success reason=complete' in x for x in ends) == 28
+    assert released(ends) == 28 and released(ends[-7:]) == 6
 
 
 def applications(stages):
@@ -547,6 +582,11 @@ def sources():
     suite = read(files, 'observed-host-suite.json')
     assert suite['total'] == suite['passed'] == 4617 and suite['skipped'] == suite['failed'] == 0
     assert suite['url'].startswith(phase['run'] + '/job/')
+    lines = (HERE / 'phase-job.log').read_text().splitlines()
+    contracts, ctest, total = lines
+    assert contracts.endswith('3: 4617 tests, 4617 passed, 0 failed, 0 skipped')
+    assert '3/65 Test  #3: q4t_public_host_contracts' in ctest and 'Passed' in ctest
+    assert total.endswith('100% tests passed, 0 tests failed out of 65')
     binding = read(files, 'proof.json')
     assert binding['previous_revision'] == 794 and binding['distinct_services_and_engines']
     assert binding['model_starts'] == 0
