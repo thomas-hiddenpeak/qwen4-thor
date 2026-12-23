@@ -32424,6 +32424,7 @@
         "readback": "evidence/serve-file-recovery-20261217/readback.json",
         "source_qualified": "evidence/serve-file-recovery-20261217/change-validation.json",
         "cancel_lookup_validation": "evidence/serve-upload-cancel-lookup-20261219/change-validation.json",
+        "pair_handoff_rehearsal": "evidence/serve-file-cancel-handoff-20261223/change-validation.json",
         "remaining": "Ship engine, ingress and declarations together. Exercise cross-package retrieval of all three resources, lookup after lost cancellation, conflicts and fallback at the next applicable integrated release. Do not enable these retries on rev794."
       },
       {
@@ -37333,6 +37334,21 @@
           "unchanged_receipts": 4,
           "changed_input_receipts": 6,
           "changed_artifact_receipts": 0,
+          "whole_task_complete": false
+        },
+        "file_cancel_handoff_rehearsal": {
+          "level": 1,
+          "issue": 1457,
+          "verification": "evidence/serve-file-cancel-handoff-20261223/change-validation.json",
+          "evidence": "evidence/serve-file-cancel-handoff-20261223/README.md",
+          "registered_revision": 794,
+          "source_base": "d9377927408a2ec2a56c08d2fead952e7831a483",
+          "model_starts": 0,
+          "fixture_starts": 3,
+          "tls_requests": 46,
+          "refusals": 17,
+          "lost_cancel_bodies": 2,
+          "actual_package_pair_tested": false,
           "whole_task_complete": false
         },
         "file_handoff_rehearsal": {

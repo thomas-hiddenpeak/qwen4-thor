@@ -1,0 +1,79 @@
+{
+  "status": "COMMAND_FAILED",
+  "command": [
+    "python3",
+    "-IB",
+    "docs/evidence/serve-file-cancel-handoff-20261223/driver.py",
+    "$REGISTERED_BUILD",
+    ".q4t-work/serve-upload-cancel-lookup-20261219",
+    ".q4t-work/serve-file-cancel-handoff-20261223/run"
+  ],
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 1,
+  "external_lease": false,
+  "finished": {
+    "utc": "2026-12-23T09:18:05.723647+00:00",
+    "monotonic": 6207568.240523499,
+    "pid": 911998
+  },
+  "error": "KeyError: 'Q4T_MANAGED_LEASE_FD'",
+  "events": [
+    {
+      "utc": "2026-12-23T09:18:04.439824+00:00",
+      "monotonic": 6207566.956702495,
+      "pid": 911998,
+      "event": "lease_acquired"
+    },
+    {
+      "utc": "2026-12-23T09:18:04.439868+00:00",
+      "monotonic": 6207566.956745866,
+      "pid": 911998,
+      "event": "cleanup_capabilities",
+      "pidfd": true
+    },
+    {
+      "utc": "2026-12-23T09:18:04.523619+00:00",
+      "monotonic": 6207567.040509522,
+      "pid": 911998,
+      "event": "preflight",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:04.524066+00:00",
+      "monotonic": 6207567.040946342,
+      "pid": 911998,
+      "event": "child_started",
+      "child_pid": 912002
+    },
+    {
+      "utc": "2026-12-23T09:18:04.609348+00:00",
+      "monotonic": 6207567.126234254,
+      "pid": 911998,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:05.694341+00:00",
+      "monotonic": 6207568.211230357,
+      "pid": 911998,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:05.723616+00:00",
+      "monotonic": 6207568.240495471,
+      "pid": 911998,
+      "event": "lease_released",
+      "status": "COMMAND_FAILED"
+    }
+  ]
+}

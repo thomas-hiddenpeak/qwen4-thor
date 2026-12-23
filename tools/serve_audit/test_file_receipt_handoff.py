@@ -18,6 +18,12 @@ def edit_body(row, **changes):
     row['body'] = base64.b64encode(json.dumps(body).encode()).decode()
 
 
+def live(stage):
+    caps = {k: dict(creation_receipt=v) for k, v in stage['receipts'].items()}
+    caps['uploads'].update(endpoint='/v1/uploads', create=True, cancel=True, complete=True, parts=True)
+    return caps
+
+
 def synthetic_bindings(stages):
     """Only exercise the packaging adapter. These hashes identify no real package."""
     def digest(label):
@@ -27,8 +33,7 @@ def synthetic_bindings(stages):
     for role, stage in zip(('primary', 'fallback', 'primary'), stages, strict=True):
         packages[role] = dict(role=role, manifest_sha256=digest(role), binary=digest('engine'),
                               protocol=digest('protocol'), ingress_sha256=digest('ingress'))
-        caps = {k: dict(creation_receipt=v) for k, v in stage['receipts'].items()}
-        wire = json.dumps(caps).encode()
+        wire = json.dumps(live(stage)).encode()
         wires.append(wire)
         boots.append(dict(role=role, manifest=digest(role), engine=digest('engine'),
                           protocol=digest('protocol'), ingress=digest('ingress'),
@@ -42,6 +47,8 @@ class FileReceiptHandoff(unittest.TestCase):
     def setUp(self):
         path = EVIDENCE/'serve-file-receipt-handoff-20261217/observations.json.gz'
         self.stages = json.loads(gzip.decompress(path.read_bytes()))['stages']
+        path = EVIDENCE/'serve-file-cancel-handoff-20261223/observations.json.gz'
+        self.current = json.loads(gzip.decompress(path.read_bytes()))['stages']
 
     def test_both_directions_and_completed_upload(self):
         state = handoff.review(self.stages)
@@ -110,13 +117,129 @@ class FileReceiptHandoff(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'extra requests'):
             handoff.review(self.stages)
 
+    def test_old_receipts_cannot_qualify_or_mix_with_the_new_plan(self):
+        with self.assertRaisesRegex(ValueError, 'format'):
+            handoff.review_pair(*synthetic_bindings(self.stages))
+        for stage in (0, 1, 2):
+            for version in (None, 'q4t-file-handoff-v1'):
+                changed = deepcopy(self.current)
+                if version is None:
+                    del changed[stage]['format']
+                else:
+                    changed[stage]['format'] = version
+                with self.assertRaises(ValueError):
+                    handoff.review_pair(*synthetic_bindings(changed))
+        send = Mock()
+        caps = live(self.current[0])
+        for flag in ('cancel', 'create', 'parts', 'complete'):
+            changed = deepcopy(caps)
+            changed['uploads'][flag] = False
+            with self.assertRaisesRegex(ValueError, 'operations'):
+                handoff.exercise(self.current[0]['run_id'], [], changed, send, cancel=send)
+        with self.assertRaisesRegex(ValueError, 'transport'):
+            handoff.exercise(self.current[0]['run_id'], [], caps, send)
+        with self.assertRaisesRegex(ValueError, 'format'):
+            handoff.exercise(self.stages[0]['run_id'], self.stages[:1], caps, send, cancel=send)
+        send.assert_not_called()
+
+    def test_two_lost_cancellations_and_one_return_check(self):
+        self.assertEqual([len(stage['requests']) for stage in self.current], [6, 21, 19])
+        previous = []
+        for i, stage in enumerate(self.current):
+            rows = iter(stage['requests'])
+            dropped = []
+
+            def send(tenant, method, path, headers, body, *, discard=False):
+                row = next(rows)
+                self.assertIs(discard, path.endswith('/cancel'))
+                self.assertEqual((tenant, method, path), tuple(row['request'][k] for k in ('tenant','method','path')))
+                if discard:
+                    self.assertEqual((tenant, method, headers, body), ('alpha', 'POST', {}, None))
+                    dropped.append(path)
+                    return row['status'], row['retry'], None
+                return row['status'], row['retry'], base64.b64decode(row['body'])
+
+            result = handoff.exercise(stage['run_id'], previous, live(stage), send,
+                                      cancel=lambda *args: send(*args, discard=True))
+            self.assertEqual(result, stage)
+            self.assertEqual(len(dropped), int(i < 2))
+            self.assertIsNone(next(rows, None))
+            previous.append(result)
+        states = handoff.review_pair(*synthetic_bindings(previous))
+        for side in (0, 1):
+            self.assertEqual(states[side+1]['cancelled'],
+                             dict(states[side]['cancelling']['upload'], status='cancelled'))
+
+    def test_reject_nonloss_duplicate_cancellation_or_reused_target(self):
+        for i, start in ((0, 3), (1, 18)):
+            rows = self.current[i]['requests']
+            target = json.loads(base64.b64decode(rows[1 if not i else 13]['body']))['id']
+            for change in ('read', 'status', 'lost', 'extra', 'missing', 'wrong', 'reused', 'part'):
+                changed = deepcopy(self.current)
+                batch = changed[i]['requests']
+                cancel = batch[start+2]
+                if change == 'read':
+                    cancel['body'] = ''
+                if change == 'status':
+                    cancel['status'] = 503
+                if change == 'lost':
+                    del cancel['request']['discard_body']
+                if change == 'extra':
+                    batch.append(cancel)
+                if change == 'missing':
+                    batch.pop()
+                if change == 'wrong':
+                    cancel['request']['path'] = '/v1/uploads/' + target + '/cancel'
+                if change == 'reused':
+                    edit_body(batch[start], id=target)
+                    edit_body(batch[start+1], upload_id=target)
+                    cancel['request']['path'] = '/v1/uploads/' + target + '/cancel'
+                if change == 'part':
+                    edit_body(batch[start+1], upload_id=target)
+                with self.subTest(stage=i, change=change), self.assertRaises(ValueError):
+                    handoff.review(changed)
+
+    def test_confirm_original_id_owner_and_part_closure_in_both_directions(self):
+        for i in (1, 2):
+            for edit in ('id', 'status', 'file', 'count', 'key', 'path', 'close', 'retry', 'tenant', 'peer', 'duplicate'):
+                changed = deepcopy(self.current)
+                lookup, closed, peer = changed[i]['requests'][15:18]
+                if edit == 'id':
+                    edit_body(lookup, id='upload_'+'0'*32)
+                if edit == 'status':
+                    edit_body(lookup, status='pending')
+                if edit == 'file':
+                    edit_body(lookup, file={})
+                if edit == 'count':
+                    edit_body(lookup, bytes=9.0)
+                if edit == 'key':
+                    lookup['request']['headers']['Idempotency-Key'] = 'other'
+                if edit == 'path':
+                    lookup['request']['path'] = '/v1/uploads'
+                if edit == 'close':
+                    edit_body(closed, error=dict(code='upload_not_found'))
+                if edit == 'retry':
+                    closed['retry'] = 'true'
+                if edit == 'tenant':
+                    peer['request']['tenant'] = 'alpha'
+                if edit == 'peer':
+                    peer['status'] = 200
+                if edit == 'duplicate':
+                    raw = base64.b64decode(lookup['body'])
+                    lookup['body'] = base64.b64encode(b'{"status":"pending",' + raw[1:]).decode()
+                with self.subTest(stage=i, edit=edit), self.assertRaises(ValueError):
+                    handoff.review_pair(*synthetic_bindings(changed))
+        edit_body(self.current[2]['requests'][-1], status='pending')
+        with self.assertRaisesRegex(ValueError, 'reopened'):
+            handoff.review(self.current)
+
     def test_pair_requires_two_qualified_manifests_and_three_clean_boots(self):
-        packages, boots, wires = synthetic_bindings(self.stages)
-        self.assertEqual(handoff.review_pair(packages, boots, wires), handoff.review(self.stages))
+        packages, boots, wires = synthetic_bindings(self.current)
+        self.assertEqual(handoff.review_pair(packages, boots, wires), handoff.review(self.current))
         for key, value in (('role', 'primary'), ('manifest', boots[0]['manifest']),
                            ('ingress', '0'*64), ('engine', '0'*64), ('protocol', '0'*64),
                            ('starts', 2), ('ports_free', False), ('model_exit', 1),
-                           ('status', 'FAIL'), ('registered_unchanged', False), ('http_calls', 14)):
+                           ('status', 'FAIL'), ('registered_unchanged', False), ('http_calls', 20)):
             changed = deepcopy(boots)
             changed[1][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
@@ -126,7 +249,13 @@ class FileReceiptHandoff(unittest.TestCase):
             handoff.review_pair(packages, boots, wires)
 
     def test_pair_rechecks_actual_capabilities_on_every_start(self):
-        packages, boots, wires = synthetic_bindings(self.stages)
+        packages, boots, wires = synthetic_bindings(self.current)
+        wire = json.loads(wires[2])
+        wire['uploads']['cancel'] = False
+        wires[2] = json.dumps(wire).encode()
+        boots[2]['capabilities'] = sha256(wires[2]).hexdigest()
+        with self.assertRaisesRegex(ValueError, 'Missing Upload operations'):
+            handoff.review_pair(packages, boots, wires)
         wires[2] = b'{}'
         with self.assertRaisesRegex(ValueError, 'Mismatched live capabilities'):
             handoff.review_pair(packages, boots, wires)

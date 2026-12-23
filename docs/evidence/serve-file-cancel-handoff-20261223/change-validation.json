@@ -1,0 +1,30 @@
+{
+  "level": 1,
+  "scope": "Check the release handoff for lost Upload cancellation bodies on both transitions. One native test build, no package or service change.",
+  "inputs": {
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-file-receipt-handoff-20261217/observations.json.gz": "8e28784b52597856bc28bce3455c3f29982ffc906e6e9b48dc67043d8c5fb26a",
+    "docs/evidence/serve-file-recovery-20261217/build.json.gz": "d3184fae9fd0158c2378ad31380e657f42285e23834df0ee4ffc1278233b6eaf",
+    "docs/evidence/serve-file-recovery-20261217/change-validation.json": "736d8065fefd4bbca269b09b18b429c617807bade56fb15eda3552feb30f4c54",
+    "docs/evidence/serve-file-recovery-20261217/observation.json.gz": "e56fccd05f2c395949e77c9570ed49ae541cd26d12aab41ac2d3cfd326ccb78a",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/serve_audit/creation_recovery_matrix.py": "883573c48d420c74c0dc2de51024df71d7d89d7916b68a61fca82dde36bccfe0",
+    "tools/serve_audit/file_receipt_handoff.py": "ac62172ead8f228cb49e7b44c8002f571442659e6e90d24377071dac33193959",
+    "tools/serve_audit/file_receipt_matrix.py": "43db3a7e887f7a410f3cb2b3a79f30693e8f79c4cda93251016d73fbc23b609c",
+    "tools/serve_audit/refresh_release_handoff.py": "538663961c01796ca96195f6c84cc949fea6470922b15dbf2cbc98c50e37f8d7",
+    "tools/serve_audit/test_file_receipt_handoff.py": "e0e5d7cadca7949fe37f69f0d6a641eba872a6ffd69d46ac32b1608fb28b20d4",
+    "tools/serve_recovery/child.py": "a7225c67a067e8a28b2d92bc063f7d6ef6c3d04995ba21cc2d973e21ce214b3a",
+    "tools/serve_recovery/native_ingress.py": "485e06a25f1faaf8a049a751194a998b936ae2e5a950e188b1f9c7f7d13f8e27",
+    "tools/serve_recovery/test_native_access.py": "74131feb66280716b90f62d08e6bc3c41daa16d4c992ad9931d8396dc6071178",
+    "tools/serve_responses/test_files_transport.py": "543dfda1b0eacb350e1eb8b018698a2242d941a388acf8400af119fcb0292e91"
+  },
+  "artifacts": {
+    "docs/evidence/serve-file-cancel-handoff-20261223/README.md": "f44e2002f65e7107c2d26d0803244d2c6f2a9dc1b7014830ad6bb445a835f92a",
+    "docs/evidence/serve-file-cancel-handoff-20261223/driver.py": "69912374f10ccf39973982fe8ec69e4ef153f47689676358dfeec6e05b26438a",
+    "docs/evidence/serve-file-cancel-handoff-20261223/first.json": "872855963279a153b89e8b90761665cb1e21e55b805a4a37a13ac956421305eb",
+    "docs/evidence/serve-file-cancel-handoff-20261223/lease.json": "c95d187cd92abd32db90c99ee222cf0779b257b2c3920dea2d89e2f1bf489545",
+    "docs/evidence/serve-file-cancel-handoff-20261223/observations.json.gz": "6d90cf2e03ec2f51e19868c9041afe34a96fcfbc49c0f10f66a7581c7600b388",
+    "docs/evidence/serve-file-cancel-handoff-20261223/verify.py": "f6a196169e702cb09ab31b91c269058878efe8550ae15687afbed7a8b1e35cd7"
+  },
+  "verify": "docs/evidence/serve-file-cancel-handoff-20261223/verify.py"
+}
