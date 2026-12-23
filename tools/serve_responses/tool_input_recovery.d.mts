@@ -30,6 +30,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
    * Keep public MCP endpoints, filters and caller rules, including later discoveries.
    * Keep each file_search declaration separately from the result visibility
    * requested for that turn. Do not copy visible hits into redacted input pages.
+   * Keep web_search source and result projections independent for each turn.
+   * Retain the submitted variant, query and policy. Recovery never visits a URL.
    * Neither selection is sent on the wire. Historical actions are never reissued. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently retained proposals for live decisions in the parent turn only. */

@@ -2429,6 +2429,114 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **params)
 
+    def test_registered_web_search_live_overrides_before_lookup(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        web = dict(type='web_search', filters=dict(allowed_domains=['docs.project.invalid']))
+        settings = self.replay_settings(tools=reply['tools'], input=[dict(role='user', content='query')])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        sdk = Mock()
+        for patch in (dict(tools=[dict(web, filters=dict(allowed_domains=['bad/path']))]),
+                      dict(tools=[dict(type='file_search', vector_store_ids=['vs_a','vs_a'])]),
+                      dict(tools=reply['tools'], tool_choice=dict(type='web_search')),
+                      dict(tool_choice=dict(type='web_search_preview')),
+                      dict(tool_choice=dict(type='web_search', name='docs'))):
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(sdk, dict(request, **patch), response_id=reply['id'], prompt_version=version)
+        self.assertEqual(sdk.mock_calls, [])
+
+    def test_registered_web_search_mixed_number_bytes(self):
+        import json
+        from decimal import Decimal
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        settings = self.replay_settings(tools=[dict(type='web_search')])
+        definition = dict(variables={}, request=settings)
+        version = dict(saved['prompt'], object='prompt.version', definition=definition)
+        args = dict(request=request, prompt_version=version)
+        base = dict(type='file_search', vector_store_ids=['vs_docs'])
+        # Each member of an in-list, and the list itself, cost 64 plus the key.
+        values = [0.75, 'x' * (65536 - 3 * 65 - 4)]
+        mixed = dict(base, filters=dict(type='in', key='x', value=values))
+        settings['tools'].append(mixed)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        values[1] += 'a'
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        settings['tools'].pop()
+        settings['input'] = [dict(id='extra')]
+        row = dict(type='additional_tools', id='extra', role='developer', tools=[mixed])
+        history = dict(referenced_items=[row])
+        for number in (0.75, Decimal('0.75'), Decimal('0.75000000000000001')):
+            values[:] = [number, 'x' * (65536 - 3 * 65 - len(str(number)))]
+            self.assertEqual(response_client_calls(saved, tool_history=history, **args), reply['output'])
+            values[1] += 'a'
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, tool_history=history, **args)
+        del settings['input']
+        settings['tools'].append(dict(base, ranking_options=dict(score_threshold=0.75)))
+        settings['input'] = ''
+        size = len(json.dumps(definition, separators=(',', ':')).encode())
+        settings['input'] = 'x' * (256 * 1024 - size)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        settings['input'] += 'a'
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+
+    def test_registered_web_search_complete_history(self):
+        base = dict(type='web_search')
+        call = dict(id='ws', type='web_search_call', status='completed', action=dict(type='search', query='x', queries=['x']))
+        for selector in ({'conversation':'conv_docs'}, {'previous_response_id':'previous'}):
+            ref = dict(id='p', version='1')
+            request = dict(selector, input='lookup', prompt=ref, tools=[], tool_choice='auto')
+            reply = dict(selector, id='r', object='response', status='completed', tools=[], output=[call],
+                         prompt=ref, tool_choice='auto')
+            if 'conversation' in selector:
+                reply['conversation'] = dict(id='conv_docs')
+            version = dict(ref, object='prompt.version', definition=dict(variables={}, request=dict(tools=[base])))
+            args = dict(request=request, prompt_version=version)
+            self.assertIs(read_response_resource(reply, **args), reply)
+            items = []
+            args['tool_history'] = dict(inherited=dict(selector, items=items))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared web search'):
+                read_response_resource(reply, **args)
+            items.append(dict(type='additional_tools', id='prior', role='developer', tools=[base]))
+            self.assertIs(read_response_resource(reply, **args), reply)
+
+    def test_registered_web_search_selection_boundaries(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        web = dict(type='web_search')
+        alias = dict(type='web_search_2025_08_26')
+        preview = dict(type='web_search_preview')
+        file = dict(type='file_search')
+        docs = dict(file, vector_store_ids=['vs_docs'])
+        choice = dict(type='allowed_tools', mode='auto', tools=[alias, file])
+        settings = self.replay_settings(tools=[web]*63+[alias]+[docs]*64, tool_choice=choice)
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        settings['tools'][-1] = preview
+        choice['tools'].append(preview)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        choice['tools'].append(web)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        settings.update(tools=[web], tool_choice=alias)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for tool in (preview, dict(web, filters=dict(allowed_domains=['bad/path'])),
+                     dict(web, user_location=dict(country='cn')), dict(web, image_settings=dict(max_results=1)),
+                     dict(web, return_token_budget='none'), dict(web, search_content_types=['text','text']),
+                     dict(type='namespace', name='books', description='docs', tools=[web])):
+            settings['tools'] = [tool]
+            with self.subTest(tool=tool), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+
     def test_registered_file_search_effective_catalog(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')
@@ -12670,7 +12778,7 @@ class FileSearchReceipts(unittest.TestCase):
 class WebSearchReceipts(unittest.TestCase):
     def setUp(self):
         self.page = 'https://news.example.org/page'
-        self.hit = dict(type='image_result', image_url='https://cdn.test/one', source_website_url=self.page,
+        self.hit = dict(type='image_result', image_url='https://cdn.example.org/one', source_website_url=self.page,
                         thumbnail_url=None, thumbnail_width=64, image_height=720, caption='路线')
         self.action = dict(type='search', query='路线', queries=['路线', 'PLE'],
                            sources=[dict(type='url', url=self.page)])
@@ -12683,6 +12791,21 @@ class WebSearchReceipts(unittest.TestCase):
 
     def read(self, **options):
         return read_response_resource(self.resource, request=self.req, **options)
+
+    def test_web_image_sources_share_one_policy(self):
+        self.read()
+        self.hit['image_url'] = 'https://cdn.test/one'
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        # The other declaration allows this image but not its source page.
+        self.req['tools'].append(dict(self.tool, filters=dict(allowed_domains=['cdn.test'])))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.tool['filters']['allowed_domains'].append('cdn.test')
+        self.read()
+        self.tool['filters']['blocked_domains'] = ['cdn.test']
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
 
     def test_web_search_declaration_alias_and_nested_options(self):
         self.resource['tools'] = [dict(reversed(list(self.tool.items())))]
@@ -12739,7 +12862,7 @@ class WebSearchReceipts(unittest.TestCase):
             self.read()
 
     def test_entire_selected_declaration_applies(self):
-        self.item['results'] = [self.hit, dict(self.hit, image_url='https://cdn.test/two')]
+        self.item['results'] = [self.hit, dict(self.hit, image_url='https://cdn.example.org/two')]
         self.req['tools'].append(dict(self.tool, image_settings=dict(max_results=2, caption=False)))
         with self.assertRaises(ResponseStreamProtocolError):
             self.read()

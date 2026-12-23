@@ -100,7 +100,7 @@ def _registered_tools(tools, invalid, *, nested=False, allow_search=False, local
     elif not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     for tool in tools:
-        if not nested and isinstance(tool, dict) and tool.get('type') in ('mcp', 'file_search'):
+        if not nested and isinstance(tool, dict) and tool.get('type') in ('mcp', 'file_search', *responses._WEB_SEARCH_TYPES):
             continue
         if allow_search and isinstance(tool, dict) and tool.get('type') == 'tool_search':
             if (tool.keys() - {'type', 'execution', 'description', 'parameters'}

@@ -3451,13 +3451,13 @@ function webLimit(tool, id) {
   if (!['low', 'medium', 'high'].includes(size) || !Array.isArray(types) ||
       !Number.isInteger(count) || count < 1 || count > 128 || typeof caption !== 'boolean') invalid();
   return { preview: tool.type.startsWith('web_search_preview'), pages: { low: 4, medium: 8, high: 16 }[size],
-    count: types.includes('image') ? count : 0, caption,
+    count: types.includes('image') ? count : 0, caption, text: types.includes('text'),
     allowed: domains('allowed_domains'), blocked: domains('blocked_domains') };
 }
 
 function webReceipt(item, id, catalog, projection) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search receipt', id); };
-  if (!catalog.webLimits.length && catalog.closed && catalog.hasInput) {
+  if (!catalog.webLimits.length && catalog.hasInput && catalog.clientCatalogComplete && catalog.knownPrefix) {
     throw new ResponseStreamProtocolError('Undeclared web search', id);
   }
   const { action, status, results } = item;
@@ -3507,7 +3507,7 @@ function webReceipt(item, id, catalog, projection) {
       if (image?.type !== 'image_result' || Object.keys(image).some(k => !fields.includes(k))) invalid();
       const { source_website_url: page, image_url: src, caption } = image;
       hosts.add(webHost(page, id));
-      webHost(src, id);
+      hosts.add(webHost(src, id));
       if (urls && !urls.includes(page)) invalid();
       if (caption != null) {
         if (!shortText(caption, 4096) || caption.includes('\0')) invalid();
@@ -3518,10 +3518,25 @@ function webReceipt(item, id, catalog, projection) {
       images.push(image);
     }
   }
-  const permits = ({ preview, pages, count, caption, allowed, blocked }) => {
+  // The server groups images by distinct source in page order. Open
+  // and find can follow redirects but still return at most one page.
+  const origins = [];
+  for (const {source_website_url:page} of images ?? []) {
+    if (origins.at(-1) !== page) origins.push(page);
+  }
+  const displayed = new Set(origins);
+  if (displayed.size !== origins.length || (type !== 'search' && origins.length > 1)) invalid();
+  if (urls !== null) {
+    const visible = urls.filter(page => displayed.has(page));
+    if (new Set(urls).size !== urls.length || visible.length !== origins.length ||
+        visible.some((page,i) => page !== origins[i])) invalid();
+  }
+  const permits = ({ preview, pages, count, caption, allowed, blocked, text }) => {
     if (catalog.actionChoices && !catalog.actionChoices.some(
       k => webSearchTypes.includes(k) && k.startsWith('web_search_preview') === preview)) return false;
-    if (urls?.length > pages || images?.length > count || (captions && !caption)) return false;
+    if (urls?.length > pages || origins.length > pages || images?.length > count || (captions && !caption)) return false;
+    // An image-only search never includes a page without an accepted image.
+    if (!text && urls && (urls.length > count || (images && urls.length !== origins.length))) return false;
     for (const host of hosts) {
       const matches = domain => host === domain || host.endsWith('.' + domain);
       if ((allowed.length && !allowed.some(matches)) || blocked.some(matches)) return false;
@@ -3651,10 +3666,9 @@ function fileFilter(filter, id, wire = false, local = false) {
         if (/[\uD800-\uDFFF]/u.test(scalar)) invalid();
         remaining -= Buffer.byteLength(scalar);
       } else if (Number.isFinite(scalar)) {
-        if (wire) {
-          if (Number.isInteger(scalar) && !Number.isSafeInteger(scalar)) invalid();
-          remaining -= JSON.stringify(scalar).length;
-        }
+        if (wire && Number.isInteger(scalar) && !Number.isSafeInteger(scalar)) invalid();
+        // Charge ordinary retained numbers as well as raw input-page decimals.
+        if (wire || local) remaining -= JSON.stringify(scalar).length;
       } else if (local && JSON.isRawJSON?.(scalar)) {
         remaining -= scalar.rawJSON.length;
         precise.push(historyOperand(scalar, invalid));
@@ -5425,17 +5439,28 @@ function historyHas(predicate, rows, request, history) {
     .some(group => Array.isArray(group) && group.some(predicate));
 }
 
-function registeredFileSelection(choice, count, known, id) {
+function registeredSearchSelection(choice, files, web, known, id) {
   const allowed = choice?.type === 'allowed_tools';
   const selectors = allowed ? choice.tools : [choice];
   if (!Array.isArray(selectors)) return;
-  const files = selectors.filter(s => s?.type === 'file_search');
-  if (!files.length) return;
-  if (files.some(s => !keys(s,['type'])) ||
-      (allowed && (!keys(choice,['type','mode','tools']) || !['auto','required'].includes(choice.mode) ||
-        selectors.length > 128)) ||
-      (known && (!count || selectors.length + (count - 1)*files.length > 128))) {
-    throw new ResponseStreamProtocolError('Invalid file search selection',id);
+  let expanded = selectors.length;
+  for (const selector of selectors) {
+    const kind = selector?.type;
+    if (!registeredSearchType(kind)) continue;
+    let count = files;
+    if (kind !== 'file_search') {
+      const preview = kind.startsWith('web_search_preview');
+      count = 0;
+      for (const [key,n] of web) {
+        if (key.startsWith('web_search_preview') === preview) count += n;
+      }
+    }
+    expanded += count - 1;
+    if (!keys(selector,['type']) ||
+        (allowed && (!keys(choice,['type','mode','tools']) || !['auto','required'].includes(choice.mode) ||
+          selectors.length > 128)) || (known && (!count || expanded > 128))) {
+      throw new ResponseStreamProtocolError('Invalid search selection',id);
+    }
   }
 }
 
@@ -5444,19 +5469,29 @@ function effectiveSearch(request, defaults, history, rows, posted, id) {
   const initial = (request.tools === undefined ? defaults?.tools : request.tools) ?? [];
   if (!Array.isArray(initial)) throw new ResponseStreamProtocolError('Invalid registered tools',id);
   let files = 0;
+  const web = new Map(webSearchTypes.map(k => [k,0]));
   for (const tool of initial) {
-    if (tool?.type !== 'file_search') continue;
-    registeredFileSearch(tool,id,true);
-    files++;
+    if (tool?.type === 'file_search') {
+      registeredFileSearch(tool,id,true);
+      files++;
+    } else if (web.has(tool?.type)) {
+      registeredWebSearch(tool,id,true);
+      web.set(tool.type,web.get(tool.type)+1);
+    }
   }
   const offset = rows.length - posted.length;
   for (const [i,row] of rows.entries()) {
     if (row?.type !== 'tool_search_output' && row?.type !== 'additional_tools') continue;
     const local = i < offset || itemReference(posted[i - offset]);
     for (const tool of row.tools) {
-      if (tool?.type !== 'file_search') continue;
-      registeredFileSearch(tool,id,false,local);
-      if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') files ||= 1;
+      const active = row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed';
+      if (tool?.type === 'file_search') {
+        registeredFileSearch(tool,id,false,local);
+        if (active) files ||= 1;
+      } else if (web.has(tool?.type)) {
+        registeredWebSearch(tool,id,false);
+        if (active) web.set(tool.type,web.get(tool.type) || 1);
+      }
     }
   }
   const known = (request.tools !== undefined || defaults?.tools !== undefined) &&
@@ -5464,7 +5499,7 @@ function effectiveSearch(request, defaults, history, rows, posted, id) {
     ((request.conversation == null && request.previous_response_id == null) || history?.inherited != null) &&
     !rows.some(opaqueTools);
   const choice = request.tool_choice === undefined ? defaults?.tool_choice : request.tool_choice;
-  registeredFileSelection(choice,files,known,id);
+  registeredSearchSelection(choice,files,web,known,id);
 }
 
 function registeredTail(sources, request, history, id, multiAgent, materialize, discovery, defaults) {
@@ -5976,6 +6011,26 @@ function registeredFileSearch(tool, id, top, local = false) {
       !(hybrid.embedding_weight || hybrid.text_weight))) invalid();
 }
 
+function registeredWebSearch(tool, id, top) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered web search declaration',id); };
+  if (!storedToolJson(tool)) invalid();
+  let shape = tool;
+  // Preview REST accepts the flag but always uses live access. Stored
+  // preview items do not carry this field.
+  if (top && tool.type.startsWith('web_search_preview') && Object.hasOwn(tool,'external_web_access')) {
+    if (typeof tool.external_web_access !== 'boolean') invalid();
+    shape = {...tool};
+    delete shape.external_web_access;
+  }
+  const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[shape]};
+  if (!writeReference(view,[])) invalid();
+  webLimit(tool,id);
+}
+
+export function registeredSearchType(type) {
+  return type === 'file_search' || webSearchTypes.includes(type);
+}
+
 // Internal to the response and follow-up readers. Validate registration
 // originals even when a live request supplies a replacement tools array.
 export function validateRegisteredPublicTools(tools, id, top = false, local = false) {
@@ -5983,9 +6038,13 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   const labels = new Set();
   for (const tool of tools) {
-    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => ['mcp','file_search'].includes(t?.type))) invalid();
+    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp' || registeredSearchType(t?.type))) invalid();
     if (tool?.type === 'file_search') {
       registeredFileSearch(tool,id,top,local);
+      continue;
+    }
+    if (webSearchTypes.includes(tool?.type)) {
+      registeredWebSearch(tool,id,top);
       continue;
     }
     if (tool?.type !== 'mcp') continue;
@@ -6012,7 +6071,7 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
   }
 }
 
-// Resolve the public MCP and file search choices visible at registration, before overrides.
+// Resolve the public MCP and hosted search choices visible at registration, before overrides.
 // References can add declarations at invocation, never retroactively.
 export function validateRegisteredPublicCatalog(definition, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection', id); };
@@ -6023,7 +6082,9 @@ export function validateRegisteredPublicCatalog(definition, id) {
   checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
   const active = new Map();
   let files = tools.filter(t => t?.type === 'file_search').length;
-  let present = files > 0;
+  // Replace by exact type. Expand choices by family, including dated aliases.
+  const web = new Map(webSearchTypes.map(k => [k,tools.filter(t => t?.type === k).length]));
+  let present = files > 0 || [...web.values()].some(Boolean);
   for (const tool of tools) {
     if (tool?.type !== 'mcp') continue;
     present = true;
@@ -6034,6 +6095,12 @@ export function validateRegisteredPublicCatalog(definition, id) {
       if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
       validateRegisteredPublicTools(row.tools,id);
       for (const tool of row.tools) {
+        if (web.has(tool?.type)) {
+          present = true;
+          if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
+            web.set(tool.type,web.get(tool.type) || 1);
+          }
+        }
         if (tool?.type === 'file_search') {
           present = true;
           if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') files ||= 1;
@@ -6059,7 +6126,7 @@ export function validateRegisteredPublicCatalog(definition, id) {
         !['auto','required'].includes(choice.mode) ||
         !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
   }
-  registeredFileSelection(choice,files,true,id);
+  registeredSearchSelection(choice,files,web,true,id);
   for (const selector of selectors) {
     if (selector?.type !== 'mcp') continue;
     const {server_label:label,name} = selector;
@@ -9144,6 +9211,9 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
       if (agents || historyHas(searchHistoryRow,catalog[1],request,toolHistory) ||
           catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
+      } else {
+        // Even a message-only template may have a live search override.
+        effectiveSearch(request,catalog[0],toolHistory,[],[],responseId);
       }
       Object.assign(saved,catalog[0],{input:catalog[1]});
     }

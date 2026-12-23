@@ -9291,6 +9291,106 @@ test('registered search inherited activation order', () => {
   }
 });
 
+test('registered web search live overrides before lookup', async () => {
+  const reply = promptFrames().at(-1).response;
+  const web = {type:'web_search',filters:{allowed_domains:['docs.project.invalid']}};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[{role:'user',content:'query'}]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  let sent = 0;
+  const sdk = {responses:{retrieve:() => ++sent}};
+  for (const patch of [{tools:[{...web,filters:{allowed_domains:['bad/path']}}]},
+    {tools:[{type:'file_search',vector_store_ids:['vs_a','vs_a']}]},
+    {tools:reply.tools,tool_choice:{type:'web_search'}},
+    {tool_choice:{type:'web_search_preview'}},{tool_choice:{type:'web_search',name:'docs'}}]) {
+    await assert.rejects(retrieveStoredResponse(sdk,{...request,...patch},{responseId:reply.id,promptVersion}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(sent,0);
+});
+
+test('registered web search mixed number bytes', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const settings = {...replayGeneration(),tools:[{type:'web_search'}]};
+  const definition = {variables:{},request:settings};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition};
+  const read = toolHistory => responseClientCalls(saved,{request,promptVersion,toolHistory});
+  const base = {type:'file_search',vector_store_ids:['vs_docs']};
+  // Each member of an in-list, and the list itself, cost 64 plus the key.
+  const values = [0.75,'x'.repeat(65536 - 3 * 65 - 4)];
+  const mixed = {...base,filters:{type:'in',key:'x',value:values}};
+  settings.tools.push(mixed);
+  assert.deepEqual(read(),reply.output);
+  values[1] += 'a';
+  assert.throws(() => read(),ResponseStreamProtocolError);
+  settings.tools.pop();
+  settings.input = [{id:'extra'}];
+  const row = {type:'additional_tools',id:'extra',role:'developer',tools:[mixed]};
+  const history = {referenced_items:[row]};
+  for (const number of [0.75,JSON.rawJSON('0.75'),JSON.rawJSON('0.75000000000000001')]) {
+    values[0] = number;
+    values[1] = 'x'.repeat(65536 - 3 * 65 - JSON.stringify(number).length);
+    assert.deepEqual(read(history),reply.output);
+    values[1] += 'a';
+    assert.throws(() => read(history),ResponseStreamProtocolError);
+  }
+  settings.tools.push({...base,ranking_options:{score_threshold:0.75}});
+  settings.input = '';
+  settings.input = 'x'.repeat(256 * 1024 - Buffer.byteLength(JSON.stringify(definition)));
+  assert.deepEqual(read(),reply.output);
+  settings.input += 'a';
+  assert.throws(() => read(),ResponseStreamProtocolError);
+});
+
+test('registered web search complete history', () => {
+  const base = {type:'web_search'};
+  const call = {id:'ws',type:'web_search_call',status:'completed',action:{type:'search',query:'x',queries:['x']}};
+  for (const selector of [{conversation:'conv_docs'},{previous_response_id:'previous'}]) {
+    const prompt = {id:'p',version:'1'};
+    const request = {...selector,input:'lookup',prompt,tools:[],tool_choice:'auto'};
+    const reply = {...selector,id:'r',object:'response',status:'completed',prompt,tools:[],tool_choice:'auto',output:[call]};
+    if (selector.conversation) reply.conversation = {id:'conv_docs'};
+    const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[base]}}};
+    const opts = {request,promptVersion};
+    assert.equal(readResponseResource(reply,opts),reply);
+    const items = [];
+    opts.toolHistory = {inherited:{...selector,items}};
+    assert.throws(() => readResponseResource(reply,opts),/Undeclared web search/);
+    items.push({type:'additional_tools',id:'prior',role:'developer',tools:[base]});
+    assert.equal(readResponseResource(reply,opts),reply);
+  }
+});
+
+test('registered web search selection boundaries', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const web = {type:'web_search'}, alias = {type:'web_search_2025_08_26'};
+  const preview = {type:'web_search_preview'}, file = {type:'file_search'};
+  const docs = {...file,vector_store_ids:['vs_docs']};
+  const choice = {type:'allowed_tools',mode:'auto',tools:[alias,file]};
+  const settings = {...replayGeneration(),tools:[...Array(63).fill(web),alias,...Array(64).fill(docs)],tool_choice:choice};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  assert.deepEqual(read(),reply.output);
+  settings.tools[127] = preview;
+  choice.tools.push(preview);
+  assert.deepEqual(read(),reply.output);
+  choice.tools.push(web);
+  assert.throws(read,ResponseStreamProtocolError);
+  Object.assign(settings,{tools:[web],tool_choice:alias});
+  assert.deepEqual(read(),reply.output);
+  for (const tool of [preview,{...web,filters:{allowed_domains:['bad/path']}},
+    {...web,user_location:{country:'cn'}},{...web,image_settings:{max_results:1}},
+    {...web,return_token_budget:'none'},{...web,search_content_types:['text','text']},
+    {type:'namespace',name:'books',description:'docs',tools:[web]}]) {
+    settings.tools = [tool];
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+});
+
 test('registered file search effective catalog', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};
@@ -11845,7 +11945,7 @@ test('file search holds its cursor if an SDK object changes after done', async (
 
 function webSearchReceipt() {
   const page = 'https://news.example.org/page';
-  const hit = { type: 'image_result', image_url: 'https://cdn.test/one', source_website_url: page,
+  const hit = { type: 'image_result', image_url: 'https://cdn.example.org/one', source_website_url: page,
     thumbnail_url: null, thumbnail_width: 64, image_height: 720, caption: '路线' };
   const action = { type: 'search', query: '路线', queries: ['路线', 'PLE'], sources: [{ type: 'url', url: page }] };
   const item = { type: 'web_search_call', id: 'ws_x', status: 'completed', action, results: [hit] };
@@ -11856,6 +11956,20 @@ function webSearchReceipt() {
   const read = retrievalInclude => readResponseResource(resource, { request, retrievalInclude });
   return { page, hit, action, item, resource, tool, request, read };
 }
+
+test('web image sources share one policy', () => {
+  const { hit, request, tool, read } = webSearchReceipt();
+  read();
+  hit.image_url = 'https://cdn.test/one';
+  assert.throws(read,ResponseStreamProtocolError);
+  // The other declaration allows this image but not its source page.
+  request.tools.push({...tool,filters:{allowed_domains:['cdn.test']}});
+  assert.throws(read,ResponseStreamProtocolError);
+  tool.filters.allowed_domains.push('cdn.test');
+  read();
+  tool.filters.blocked_domains = ['cdn.test'];
+  assert.throws(read,ResponseStreamProtocolError);
+});
 
 test('web search checks the selected type and nested options', () => {
   const { resource, tool, read } = webSearchReceipt();
@@ -11918,7 +12032,7 @@ test('web page commands and budget-skipped queries retain their action', () => {
 
 test('a single selected web declaration must account for all visible results', () => {
   const { request, tool, item, hit, read } = webSearchReceipt();
-  item.results = [hit, { ...hit, image_url: 'https://cdn.test/two' }];
+  item.results = [hit, { ...hit, image_url: 'https://cdn.example.org/two' }];
   request.tools.push({ ...tool, image_settings: { max_results: 2, caption: false } });
   assert.throws(read, ResponseStreamProtocolError);
   request.tools[1].image_settings.caption = true;

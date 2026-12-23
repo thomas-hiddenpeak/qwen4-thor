@@ -2,7 +2,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  registeredLiteral, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
+  registeredLiteral, registeredSearchType, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
   snapshotToolHistory, verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
@@ -77,7 +77,7 @@ function registeredTools(tools, invalid, id, nested=false, allowSearch=false, lo
   if (!nested) validateRegisteredPublicTools(tools,id,allowSearch,local);
   else if (!Array.isArray(tools) || tools.length > 128) invalid();
   for (const tool of tools) {
-    if (!nested && ['mcp','file_search'].includes(tool?.type)) continue;
+    if (!nested && (tool?.type === 'mcp' || registeredSearchType(tool?.type))) continue;
     if (allowSearch && tool?.type === 'tool_search') {
       if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
           (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
