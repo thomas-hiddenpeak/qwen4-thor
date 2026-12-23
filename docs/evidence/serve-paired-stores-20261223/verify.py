@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -12,6 +13,9 @@ EVIDENCE = HERE.parent
 UPLOAD = EVIDENCE / "serve-upload-integers-20261220"
 EXPIRY = EVIDENCE / "serve-container-expiry-20261220"
 MEDIA = EVIDENCE / "serve-chat-media-fields-20261220"
+sys.path.insert(0, str(ROOT))
+from tools.examples import chat_client
+
 OWNERS = ("alpha", "beta")
 TAGS = ("0-primary", "1-fallback", "2-primary")
 HANDLERS = {
@@ -95,6 +99,9 @@ def check_run(tag, row, wire, package, count):
     assert row["http_calls"] == count + 1 and len(wire["events"]) == row["business"]["requests"] == count
     assert list(wire["checks"]) == row["business"]["checks"]
     assert row["model_requests"] == row["business"]["generations"] == int(tag != TAGS[2])
+    for module in (chat_client, chat_client.deadline_http):
+        file = Path(module.__file__).resolve()
+        assert sha(file) == package["client_files"][str(file.relative_to(ROOT))]
     assert wire["checks"]["reader"] == package["client_files"]["tools/examples/chat_client.py"]
 
 
@@ -223,6 +230,19 @@ def grants(i, readings, sessions, events):
     assert next(views, None) is None
 
 
+def continuation(pages, samples, *, drop_video=False):
+    messages = chat_client.restore_stored_messages(
+        samples["seconds"]["id"], [chat_client.load_json(pages["seconds"], exact_numbers=True)])
+    frame, = messages[0]["content"]
+    assert frame["type"] == "video_frames" and len(frame["video_frames"]) == 2
+    if drop_video:
+        messages.clear()
+    messages.append(dict(role="user", content="Reply with just the number. What is 17 plus 25?"))
+    body = dict(model="qwen3.8-flash-next", messages=messages, temperature=0, seed=42,
+                max_tokens=32, chat_template_kwargs={"enable_thinking": False}, store=False, stream=False)
+    return sha256(chat_client.dump_json(body).encode()).hexdigest()
+
+
 def history(i, row, checks, events, pages, samples):
     base = "/v1/chat/completions"
     keep = pages if i < 2 else ("seconds", "above", "long-above")
@@ -244,6 +264,7 @@ def history(i, row, checks, events, pages, samples):
         assert bad["param"] == checks[label]["param"] == "messages[0].content[0].video_timestamps[1]"
         assert "id=unregistered event=end stage=validation" in line and "released=0 outcome=error" in line
     event = expect(events, "video-continue", "media", "POST", 200, base)
+    assert event["request"] == continuation(pages, samples)
     answer = checks["completion"]
     assert event["reply"] == response_hash(answer)
     choice, = answer["choices"]
@@ -302,7 +323,7 @@ def main():
     stages = [read(tag + ".json.gz") for tag in TAGS]
     verify(stages, result, plan)
     # Change one recorded fact at a time. Never count the same outcome twice.
-    for attack in range(8):
+    for attack in range(9):
         changed = deepcopy(stages)
         checks = changed[1]["checks"]
         if attack == 0:
@@ -321,14 +342,18 @@ def main():
         elif attack == 6:
             rows = checks["container-beta-candidate"][-1][-1]["data"]
             next(r for r in rows if r["name"] == "legacy")["last_active_at"] += 1
-        else:
+        elif attack == 7:
             checks["container-beta-candidate"][0][-1]["last_active_at"] -= 1
+        else:
+            samples = runpy.run_path(str(MEDIA / "cases.py"))["examples"]()
+            event = next(e for e in changed[1]["events"] if e["group"] == "video-continue")
+            event["request"] = continuation(read("pages.json.gz"), samples, drop_video=True)
         try:
             verify(changed, result, plan)
         except AssertionError:
             continue
         raise AssertionError(f"Invalid observation accepted in case {attack}")
-    print("Verified three starts, 272 HTTP requests, two continuations and eight rejected counterexamples.")
+    print("Verified three starts, 272 HTTP requests, two continuations and nine rejected counterexamples.")
 
 
 if __name__ == "__main__":

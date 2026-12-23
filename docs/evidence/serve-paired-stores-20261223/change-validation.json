@@ -18,6 +18,8 @@
     "docs/evidence/serve-upload-integers-20261220/driver.py": "cf2c903b124693bda3954daef4ab111b4f36ed1b9e5aba865c493ed12371788f",
     "docs/evidence/serve-upload-integers-20261220/original-link.json": "e1e74a32cf1bfaa54998a407ff32632c32c3e9f78642d66a81671a29a55c8c33",
     "docs/evidence/serve-upload-integers-20261220/vectors.py": "ab383d644bd16ce5bf4b131f962a33acb239ee33505bd6b5d39c67c37030904d",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/serve_responses/test_files_transport.py": "543dfda1b0eacb350e1eb8b018698a2242d941a388acf8400af119fcb0292e91"
   },
   "artifacts": {
@@ -36,7 +38,7 @@
     "docs/evidence/serve-paired-stores-20261223/reopen_server_v2.py.txt": "6cbe07550824c26a0799874a5c23182959a97a0b227af070dfeb7419e7994732",
     "docs/evidence/serve-paired-stores-20261223/results.json.gz": "b2711811adebc638495cb31ecad3d73665a05820b7b55a479bc57b5a709cb3a4",
     "docs/evidence/serve-paired-stores-20261223/run_reopens_v2.py.txt.gz": "9d26f7d94739ec852e54dedba8ddcd5d01b37d6301f0394737583dfef128df07",
-    "docs/evidence/serve-paired-stores-20261223/verify.py": "2b52012040de1025ebb5a53be3a48704e53d26b021f26295197d6fcaffc40190",
+    "docs/evidence/serve-paired-stores-20261223/verify.py": "98786899698c7de9cde2302042255e5ed7d41b1f4bb56aa82496183bd5b6b499",
     "docs/evidence/serve-paired-stores-20261223/writes.json.gz": "746ab5e04263cfb0aeb7df28cd250404f73b0900625cc830378838d8d884f405"
   }
 }
