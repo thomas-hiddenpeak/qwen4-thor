@@ -10649,6 +10649,29 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request['multi_agent']['enabled'] = False
         self.assertEqual(response_client_calls(self.response, request=self.request), [self.lookup])
 
+    def test_hosted_agent_names_after_search_budget(self):
+        name = 'multi_agent_list_agents'
+        eager = [dict(type='function', name=f'local_{i}') for i in range(121)]
+        for family, target, extra in (('function', 'read', eager), ('custom', name, []),
+                                      ('function', name, [])):
+            tool = dict(self.tool, type=family, name=target)
+            call = dict(self.call, arguments=dict(paths=[target]))
+            result = dict(self.result, tools=[tool])
+            resource = dict(self.response, output=[call, result])
+            request = dict(self.request, tools=[*extra, self.request['tools'][0], tool],
+                           multi_agent=dict(enabled=True), max_tool_calls=2)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool|capacity'):
+                read_response_resource(resource, request=request)
+            request['max_tool_calls'] = 1
+            if family == 'function' and target == name:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                    read_response_resource(resource, request=request)
+                continue
+            self.assertIs(read_response_resource(resource, request=request), resource)
+            # A new request gets a fresh budget even with a completed search in its history.
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool|capacity'):
+                read_response_resource(dict(resource, output=[]), request=dict(request, input=[call, result]))
+
     def test_client_search_schema_and_execution_echo(self):
         tool = dict(type='tool_search', execution='client', parameters=dict(type='number', minimum=17.0))
         request = dict(self.request, tools=[tool])

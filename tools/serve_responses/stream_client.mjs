@@ -3159,9 +3159,11 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram, conditio
   }
   for (const call of exhausted) programs.delete(call);
   for (const parent of children) programs.add(parent);
-  if (used + Math.max(Number(requiresProgram), programs.size) > limit) {
+  const total = used + Math.max(Number(requiresProgram), programs.size);
+  if (total > limit) {
     throw new ResponseStreamProtocolError('Native tool call budget exceeded', id);
   }
+  return total === limit;
 }
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
@@ -5104,6 +5106,7 @@ class Catalog {
     this.appendAgentTools = this.reserveAgentNames &&
       (['auto','required'].includes(request.tool_choice) ||
        (request.tool_choice === undefined && request.prompt == null));
+    this.discoveredAgentCustom = false;
     this.checkAgentNames(id);
     if (toolHistory && Object.hasOwn(toolHistory, 'program_dispatches')) {
       const { dispatches, origins } = programDispatches(toolHistory, this, input, id);
@@ -5524,8 +5527,11 @@ class Catalog {
     const paths = this.pending.shift();
     // An unavailable parent catalog cannot license a reserved name.
     for (const [row] of payload) {
-      if (this.reservedAgentFunction(row))
+      if (!this.reservedAgentFunction(row)) continue;
+      if (row.type === 'function')
         throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+      // Custom names only collide if the continuation appends hosted tools.
+      this.discoveredAgentCustom = true;
     }
     if (this.clientCatalogComplete || this.deferred.length || this.execution) {
       const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
@@ -5564,7 +5570,6 @@ class Catalog {
         this.historyMcp.set(t.name, initial);
       }
       this.activate(expected.map(([row]) => row), schemas);
-      this.checkAgentCapacity(id);
     }
   }
   reservedAgentFunction({type,name,namespace,direct}) {
@@ -5577,10 +5582,16 @@ class Catalog {
       throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
     this.checkAgentCapacity(id);
   }
-  checkAgentCapacity(id) {
+  checkAgentContinuation(id, exhausted) {
+    if (!exhausted && this.discoveredAgentCustom)
+      throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+    this.checkAgentCapacity(id, exhausted);
+  }
+  checkAgentCapacity(id, exhausted = false) {
     // The service counts private MCP expansions. Enforce the locally known minimum.
     if (!this.appendAgentTools || !this.checkAgentSlots) return;
-    let count = agentToolNames.size + (this.managedAgent ? agentLifecycle.size : 0);
+    // Normalization still bounds active tools before native removal.
+    let count = exhausted ? 0 : agentToolNames.size + (this.managedAgent ? agentLifecycle.size : 0);
     for (const row of this.active) if (['function','custom'].includes(row.type) && row.direct) ++count;
     for (const owners of this.actions.values()) if (owners.includes('direct')) ++count;
     count += this.fileLimits.length + this.webLimits.length + Number(Boolean(this.program)) +
@@ -7493,8 +7504,9 @@ class Calls {
         if (!receipts.has(key)) throw new ResponseStreamProtocolError('Missing MCP approval receipt', id);
       }
     }
-    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram,
-      conditional, this.intervals, interrupted);
+    const exhausted = checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed,
+      this.catalog.mcpRequiresProgram, conditional, this.intervals, interrupted);
+    this.catalog.checkAgentContinuation(id, exhausted);
     if (interrupted) return;
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {

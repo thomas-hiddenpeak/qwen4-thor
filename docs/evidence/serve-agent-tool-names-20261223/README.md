@@ -19,6 +19,7 @@
 
 [原生辅助程序](native.cpp)直接调用 `ModelTools`、`ActionName` 和 `ValidateToolDefinitions`。
 [记录](native.txt)含普通和托管两种模式的十四项名称核对与四项容量边界。
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1445#pullrequestreview-6474688058)补充了搜索用尽本轮预算的边界。原两端均以超出容量误拒。双端用例 `hosted agent names after search budget` 覆盖剩余一项、刚好耗尽和新请求重置。`responses_tool_search_execution.cpp` 对成功搜索计费，`responses_file_search_execution.cpp` 在续答前判断预算，`responses_plan.cpp` 仍检查函数保留名，但耗尽后不追加托管定义。
 读取器只核对能确认的占用。私有 MCP 工具的实际展开数量由服务核对。
 下面可在仓库根目录用 Bash 重建对照。
 

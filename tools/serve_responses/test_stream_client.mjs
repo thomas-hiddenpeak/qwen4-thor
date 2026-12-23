@@ -7144,6 +7144,27 @@ test('hosted agent names check completed search', () => {
   assert.deepEqual(responseClientCalls(response,{request}),[lookup]);
 });
 
+test('hosted agent names after search budget', () => {
+  const {request,response,call,tool,result} = discoveryFixture();
+  const name = 'multi_agent_list_agents';
+  const eager = Array.from({length:121}, (_,i) => ({type:'function',name:'local_'+i}));
+  for (const [family,target,extra] of [['function','read',eager],['custom',name,[]],['function',name,[]]]) {
+    const found = {...tool,type:family,name:target};
+    const output = [{...call,arguments:{paths:[target]}},{...result,tools:[found]}];
+    const resource = {...response,output};
+    const body = {...request,tools:[...extra,request.tools[0],found],multi_agent:{enabled:true},max_tool_calls:2};
+    assert.throws(() => readResponseResource(resource,{request:body}),/hosted agent tool|capacity/);
+    body.max_tool_calls = 1;
+    if (family === 'function' && target === name) {
+      assert.throws(() => readResponseResource(resource,{request:body}),/hosted agent tool/);
+      continue;
+    }
+    assert.equal(readResponseResource(resource,{request:body}),resource);
+    assert.throws(() => readResponseResource({...resource,output:[]},{request:{...body,input:output}}),
+      /hosted agent tool|capacity/);
+  }
+});
+
 test('the client tool search echo binds execution and parameters', () => {
   const tool = { type:'tool_search', execution:'client', parameters:{ type:'number', minimum:17 } };
   const request = { tools:[tool] };

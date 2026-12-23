@@ -3897,8 +3897,10 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             used += 1
         elif kind == 'shell_call_output':
             used += 1
-    if used + max(int(requires_program), len((programs - exhausted) | children)) > limit:
+    total = used + max(int(requires_program), len((programs - exhausted) | children))
+    if total > limit:
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
+    return total == limit
 
 
 _DEFAULT_KEYS = frozenset((
@@ -6170,6 +6172,7 @@ class _Catalog:
         # earlier explicit function-name check still applies for every choice.
         self.append_agent_tools = self.reserve_agent_names and request.get('tool_choice', 'auto') in (
             'auto', 'required') and ('tool_choice' in request or request.get('prompt') is None)
+        self.discovered_agent_custom = False
         self._check_agent_names(response_id)
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
@@ -6616,7 +6619,11 @@ class _Catalog:
         # Even an unavailable parent catalog cannot license a reserved name.
         for (family, name, space, direct, *_), _, _ in payload:
             if self.reserved_agent_function(family, name, space, direct):
-                raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+                if family == 'function':
+                    raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+                # The batch can consume the last native slot. Only a
+                # continuation that appends hosted tools collides with custom.
+                self.discovered_agent_custom = True
         if self.client_catalog_complete or self.deferred or self.execution:
             expected = [(r, pins, target) for r, pins, target in self.deferred if
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
@@ -6650,7 +6657,6 @@ class _Catalog:
                     self.mcp[label] = initial
                     self.history_mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
-            self._check_agent_capacity(rid)
 
     def reserved_agent_function(self, family, name, space, direct):
         # Namespaced functions are remapped and program-only functions
@@ -6664,12 +6670,18 @@ class _Catalog:
             raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
         self._check_agent_capacity(rid)
 
-    def _check_agent_capacity(self, rid):
+    def check_agent_continuation(self, rid, exhausted):
+        if not exhausted and self.discovered_agent_custom:
+            raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+        self._check_agent_capacity(rid, exhausted)
+
+    def _check_agent_capacity(self, rid, exhausted=False):
         # Enforce the visible lower bound. A private MCP directory can
         # expand into zero or more functions and is counted by the service.
         if not self.append_agent_tools or not self.check_agent_slots:
             return
-        slots = len(_AGENT_TOOL_NAMES) + (len(_AGENT_LIFECYCLE) if self.managed_agent else 0)
+        # Normalization still bounds active tools before native removal.
+        slots = 0 if exhausted else len(_AGENT_TOOL_NAMES) + (len(_AGENT_LIFECYCLE) if self.managed_agent else 0)
         slots += sum(kind in ('function', 'custom') and direct for kind, _, _, direct, *_ in self.active)
         slots += sum('direct' in owners for owners in self.actions.values())
         slots += len(self.file_limits) + len(self.web_limits) + bool(self.program) + bool(self.execution)
@@ -8783,9 +8795,10 @@ class _Calls:
             _check_agent_receipts(output, response_id, managed, interrupted)
         if not interrupted and not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
-        _check_native_budget(output, self.catalog.max_calls, response_id, managed,
-                             self.catalog.mcp_requires_program, conditional, self.intervals,
-                             interrupted=interrupted)
+        exhausted = _check_native_budget(output, self.catalog.max_calls, response_id, managed,
+                                         self.catalog.mcp_requires_program, conditional, self.intervals,
+                                         interrupted=interrupted)
+        self.catalog.check_agent_continuation(response_id, exhausted)
         if interrupted:
             return
         if matched != self.rows.keys():
