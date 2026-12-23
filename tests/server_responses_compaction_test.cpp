@@ -1080,6 +1080,64 @@ Json AgentHistory() {
 }
 }  // namespace
 
+Q4T_TEST(compaction_agent_summary_omits_only_fresh_storage_ids) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.responses_multi_agent = true;
+  for (bool direct : {true, false}) {
+    auto request = direct ? Parse(R"({"model":"cpu-model"})")
+                          : ExecutionRequest();
+    auto input = AgentHistory();
+    // Automatic mode needs the next user turn to trigger compaction.
+    if (direct) input.array.pop_back();
+    Field(&request, "input") = input;
+    ResponsesExecution first(objects, nullptr, false, direct);
+    ResponsesExecution second(objects, nullptr, false, direct);
+    for (auto* run : {&first, &second}) {
+      Q4T_CHECK(Ok(run->Prepare(request, config, Access(), 10)));
+      Q4T_CHECK(Ok(run->SelectCompaction(600, config)));
+    }
+    const auto& plan = first.Compaction();
+    const auto& other = second.Compaction();
+    Q4T_CHECK(plan.compacted_items &&
+              plan.source.array.size() == input.array.size());
+    Q4T_CHECK(other.source.array.size() == plan.source.array.size());
+    Q4T_CHECK(OutputJson(plan.request) == OutputJson(other.request));
+    const auto* messages = plan.request.GetArray("messages");
+    Q4T_CHECK(messages && messages->array.size() == 2);
+    const auto text = messages->array.back().GetString("content");
+    const auto split = text.find("\n\n");
+    Q4T_CHECK(split != std::string::npos);
+    const auto transcript = Parse(text.substr(split + 2));
+    Q4T_CHECK(transcript.array.size() == input.array.size());
+    for (size_t i : {0u, 2u, 3u}) {
+      const auto id = plan.source.array[i].GetString("id");
+      Q4T_CHECK(!id.empty() && id != other.source.array[i].GetString("id"));
+      Q4T_CHECK(!transcript.array[i].Has("id"));
+    }
+    Q4T_CHECK(transcript.array[1].GetString("id") == "msg_history");
+    Q4T_CHECK(transcript.array[2].GetString("call_id") == "ac");
+    Q4T_CHECK(transcript.array[3].GetString("call_id") == "ac");
+    Q4T_CHECK(transcript.array[2].GetString("action") == "list_agents");
+    Q4T_CHECK(OutputJson(transcript).find("worker-one") != std::string::npos);
+    Q4T_CHECK(!plan.retained.array.empty());
+    Q4T_CHECK(OutputJson(plan.retained.array[0]) ==
+              OutputJson(plan.source.array[direct ? 0 : 4]));
+
+    // A caller may supply a value that looks exactly like a generated ID.
+    const auto explicit_id = plan.source.array[2].GetString("id");
+    String(&input.array[2], "id", explicit_id);
+    Field(&request, "input") = input;
+    ResponsesExecution pinned(objects, nullptr, false, direct);
+    Q4T_CHECK(Ok(pinned.Prepare(request, config, Access(), 10)));
+    Q4T_CHECK(Ok(pinned.SelectCompaction(600, config)));
+    Q4T_CHECK(OutputJson(pinned.Compaction().request).find(explicit_id) !=
+              std::string::npos);
+  }
+  return true;
+}
+
 Q4T_TEST(compaction_agent_standalone_summarizes_selected_history) {
   Fixture f;
   ObjectStore objects(f.options);

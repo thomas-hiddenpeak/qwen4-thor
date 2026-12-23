@@ -1082,7 +1082,7 @@
     },
     "POST /v1/responses": {
       "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。 原生 computer 与 computer_use_preview 仅向客户端提议动作，截图回填核对调用和确认。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -1104,18 +1104,20 @@
         "tests/server_responses_input_test.cpp",
         "tests/server_responses_mcp_state_test.cpp",
         "src/server/responses_computer.cpp",
-        "docs/evidence/serve-native-computer-20261221/README.md"
+        "docs/evidence/serve-native-computer-20261221/README.md",
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/compact": {
       "semantics": "真实模型记忆步骤与认证压缩窗口，返回可回填CompactedResponse。",
-      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。",
+      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "src/server/responses_execution_compaction.cpp",
         "tests/server_responses_compaction_test.cpp",
         "docs/SERVE_RESPONSES_ADVANCED_2026-11-09.md",
         "docs/evidence/serve-compaction-delivery-20261109/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/{response_id}/cancel": {
@@ -4325,7 +4327,7 @@
     "include/q4t/server/request_progress.h": "ff1ae915b1e4fd3656d591bcdb694c5d1fe28f496d21835777722e55202fdcb8",
     "include/q4t/server/responses_agent_tree.h": "3837e4beb9b02f4b44b1d82d87866d6924f8eadedbfecb777cf7a65fb6422215",
     "include/q4t/server/responses_api.h": "f983801bc925bdde2de664bf7aa8b9a025c78b00e2c144ef8e4c0b1164efff05",
-    "include/q4t/server/responses_compaction.h": "9931c2ebbba767dfca2ae3fd5913ccb885a97e8edc92b6236db6bbac535c9a87",
+    "include/q4t/server/responses_compaction.h": "42f3e3da0e66f88e09297485833b6c6d31778fbde05c7264b21f2a5da631fef2",
     "include/q4t/server/responses_crypto.h": "14cefa29363e4de0aded3d48bb23480261fa16064c09556961257d80e81065a1",
     "include/q4t/server/responses_execution.h": "b14a8202f9fe1f8854b2f4f4f1585c438297122f8d78cd9e934d914a909ec587",
     "include/q4t/server/responses_file_search.h": "ea8d3d44355934fe5e70cefb431225c5b79f6c2eb780be202d6030a39b6ab03c",
@@ -5010,12 +5012,12 @@
     "src/server/responses_agent_tree.cpp": "543eebf1088d6b680596a9db2455d77d9f07c097821336a4d1ea8325fe820fca",
     "src/server/responses_api.cpp": "96974efb09ffb97425b9d9bad270caae69c8e31c6f8db1bb653a860962951636",
     "src/server/responses_automation_execution.cpp": "0d583208665bc9b7e0fae0d0dba5a1d925c07c5fa14fc93a833051cb3a1911cf",
-    "src/server/responses_compaction.cpp": "d4411e3bd1609a618ca05066d9a37d37d6c3866f9c613b71fdc0bca03117c3a2",
+    "src/server/responses_compaction.cpp": "aa248dc8908a7505fa182c636f973070c38936174230bcc6ab98203fc1de5099",
     "src/server/responses_computer.cpp": "a1209f737c2aeb9f6dcc4d35972800dce1571fa2f0609e1a337f5151f350daeb",
     "src/server/responses_computer.h": "239112df962c09d0d04689d8b7559972eb44938f11bddf1d031bb5839daf1cd5",
     "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
     "src/server/responses_execution.cpp": "4e5ff44c20abb77b3be1b67c2ee370174fc55bcbe01c1bc1fc7a768457e23d88",
-    "src/server/responses_execution_compaction.cpp": "4f83744a9bf3b2f9a044e066ada14c2796802d930d0f82d827c421c1b70400e2",
+    "src/server/responses_execution_compaction.cpp": "d617a7cb54155874ecaf1ae1be85b478935c91f067fc7476c7058cbd8737450c",
     "src/server/responses_execution_files.cpp": "a5008053a8938fa1f0898b98c3f406b4462f0507a34fc9e8540c35a2e7de530d",
     "src/server/responses_execution_inputs.cpp": "35ddbce3ccf18f70cf99e6883d3f6d9365c81f5225bf5d9723b3aad33252c1f2",
     "src/server/responses_execution_mcp_media.cpp": "4f5a524fea2526ce00c2ae434fda7712ded227b0d105fe223f8efcb582f2880a",
@@ -6501,7 +6503,7 @@
     },
     "POST /v1/responses": {
       "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。 原生 computer 与 computer_use_preview 仅向客户端提议动作，截图回填核对调用和确认。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。 计算机工具需新版源码。rev794 尚未包含。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6522,17 +6524,19 @@
         "tests/server_responses_input_test.cpp",
         "tests/server_responses_mcp_state_test.cpp",
         "src/server/responses_computer.cpp",
-        "docs/evidence/serve-native-computer-20261221/README.md"
+        "docs/evidence/serve-native-computer-20261221/README.md",
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/compact": {
       "semantics": "真实模型记忆步骤与认证压缩窗口，返回可回填CompactedResponse。",
-      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。",
+      "boundary": "共享原请求准入、截止和真实用量；已交付实际模型/SDK验证，不把压缩当作无损token截取或跳过权限检查。 候选源码生成摘要时省略本轮新分配给消息及多代理调用、结果的存储 ID。显式 ID、原历史、真实拒答和窗口校验保留。待双包更新。",
       "evidence": [
         "docs/SERVE_RESPONSES_ADVANCED_2026-11-09.md",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-compaction-delivery-20261109/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-compaction-input-ids-20261223/README.md"
       ]
     },
     "POST /v1/responses/{response_id}/cancel": {
@@ -14572,6 +14576,12 @@
   "client_recovery_review_20261223": {
     "review": "An explicit upgrade admits computer_call only with the exact client executor, result type, variants and boolean false. Preserve the complete retry and stored history declarations, renderer and actual role-specific predecessor on both capacities. Automatic migration between the new profiles preserves semantic capabilities. Reject automatic or implicit extensions and both downgrade modes. Sealed-package recovery remains open.",
     "evidence": "docs/evidence/serve-native-continuity-20261223/README.md",
+    "source_qualified": true,
+    "registered_revision": 794
+  },
+  "responses_compaction_input_ids_20261223": {
+    "review": "Select only server-assigned IDs using the original input and resolved own items. History IDs must still be unique. Omit selected IDs on the private summary copy only. Preserve action and call IDs, public and retained items, explicit ID controls, refusal, prefix and selector errors. Tested on the source primary light configuration.",
+    "evidence": "docs/evidence/serve-compaction-input-ids-20261223/README.md",
     "source_qualified": true,
     "registered_revision": 794
   }

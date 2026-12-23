@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <unordered_set>
+
 #include "q4t/server/responses_plan.h"
 #include "q4t/server/state_cipher.h"
 
@@ -26,11 +29,13 @@ struct ResponsesCompactionPlan {
   ChatRequestPlan chat;
 };
 
-Status PlanResponsesCompaction(const io::Json& history,
-                               ResponsesCompactionMode mode, int output_limit,
-                               const ChatPlanConfig& config,
-                               ResponsesCompactionPlan* plan,
-                               ChatPlanError* error);
+// Assigned IDs can be omitted only from the private summary prompt. Keep
+// source and retained items intact for storage, replay and prefix checks.
+Status PlanResponsesCompaction(
+    const io::Json& history, ResponsesCompactionMode mode, int output_limit,
+    const ChatPlanConfig& config, ResponsesCompactionPlan* plan,
+    ChatPlanError* error,
+    const std::unordered_set<std::string>& assigned_ids = {});
 
 // The wrapper carries its original item ID because the public input contract
 // permits an omitted ID. The ID is authenticated by the inner AEAD binding.

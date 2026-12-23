@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <unordered_set>
 
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
@@ -11,6 +12,32 @@
 namespace q4t::server {
 namespace {
 using namespace object_detail;
+
+// ResolveItems assigns a fresh storage ID to a new message or agent turn.
+// Derive provenance from the original input, never from the ID spelling.
+// References and inherited history identify existing objects.
+std::unordered_set<std::string> AssignedIds(const ResponseStatePlan& plan) {
+  const auto* input = plan.request.Find("input");
+  const auto& items = plan.own_input.array;
+  if (!input || items.empty()) return {};
+  if (input->IsString() && items.size() == 1 &&
+      items.front().GetString("type") == "message")
+    return {items.front().GetString("id")};
+  if (!input->IsArray() || input->array.size() != items.size()) return {};
+  std::unordered_set<std::string> ids;
+  for (size_t i = 0; i < items.size(); ++i) {
+    const auto& raw = input->array[i];
+    if (const auto* id = raw.Find("id"); id && !id->IsNull()) continue;
+    const auto type = raw.GetString("type", "message");
+    if (type != "message" && type != "multi_agent_call" &&
+        type != "multi_agent_call_output")
+      continue;
+    if (items[i].GetString("type") == type)
+      ids.insert(items[i].GetString("id"));
+  }
+  return ids;
+}
+
 ObjectReply Failure(const Status& status, const ChatPlanError& error) {
   auto reply = Error(error.http_status, error.code, status.message());
   reply.value = Object({{"param", String(error.param)}});
@@ -48,7 +75,7 @@ ObjectReply ResponsesExecution::SelectCompaction(size_t input_tokens,
       files_ ? file_history_ : generation_history_,
       standalone_compaction_ ? ResponsesCompactionMode::kStandalone
                              : ResponsesCompactionMode::kAutomatic,
-      memory_budget, selected_config, &candidate, &error);
+      memory_budget, selected_config, &candidate, &error, AssignedIds(plan_));
   if (!status) return Failure(status, error);
   if (candidate.retained.array.size() >= 4096)
     return Error(400, "compaction_output_limit",
