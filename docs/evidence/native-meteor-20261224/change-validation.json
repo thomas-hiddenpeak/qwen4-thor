@@ -1,0 +1,40 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "8bfc17d1e6f2846d55fb656f5654c380721323281ce27fb1b61a0c3b5ebe626f",
+    "cmake/ChatProtocolIdentity.cmake": "bbf98489469b111a6f902c648ab757edc8808c85ccccdc57907a7ebdfae287c1",
+    "cmake/HostTestSources.cmake": "18701897ac474cef675a78735e5e9f4e5d93e1888f55f542309b7bab8d18084f",
+    "cmake/eval_meteor.h.in": "570ab143f55c63c6a72b626b53a5d86cb97ca9b88ba3e97681005ea62f08f28f",
+    "src/server/eval_meteor.cpp": "d87b92ad569002b4715b7ffb9471a1aec4555d7612d38964e536d3bdfdd24c1a",
+    "src/server/eval_meteor.h": "f48c7f7519f09c8169676200c4785256b374e37d066ca58178e36133d9dd5feb",
+    "src/server/eval_meteor.py": "deleted",
+    "src/server/meteor_lower.h": "bc201c498231bf79cd983b62f34e3a1d4e69ce28b6b6c51ad4c617b2ee0ab15b",
+    "src/server/meteor_porter.cpp": "72dfbf8539086102b5217eb347222c1861d4d58555445c8827cba8ef1d2ef2ff",
+    "src/server/meteor_wordnet.cpp": "3d8d0de961a309f21e1c58278925dcd008be3bd04099ae63a1270a56d169199b",
+    "src/server/native_python.cpp": "d948cb919d8981f67d0dbb35f1086eba5dd9c62bb596d27897db3a38d5ab58b3",
+    "src/server/native_python.h": "ca242b04a6270b905db65dfb1f541b3ea98d283c92dfee9049e7a055c7ebe5b1",
+    "src/server/program_worker.cpp": "adf9a2aaffcd4608192c978363c0982c8bb717ada181959eadc8a955bba3942e",
+    "tests/meteor_parity.cpp": "090529a2519fd7f8c5d81dc1e51b737cdf54ad7c1086e11a08fc4a27d69f404c",
+    "tests/server_evals_test.cpp": "db3663bc715f7e577f4a2e76d6e0c83f0c30f844d8c9552cd587703bc12e1bc7",
+    "third_party/nltk-porter/porter.py": "deleted",
+    "tools/serve_audit/check_inventory.py": "f7975cd0f91e4c257b1339e00e84b73a090c6f80eb57f9c4ea7ef217ed845d95",
+    "tools/serve_audit/inventory.json": "ce43c0a81f6533d5cb292bbe7b6b9c7e6d549c213e222a04cc6ff7cbd039e7ed",
+    "tools/serve_responses/prepare_meteor_lexicon.py": "deleted",
+    "tools/unicode/generate.cpp": "d1bdcd512dbbc83d47568767658d1b2242d240c94d0233ae5d9d261713366c56"
+  },
+  "artifacts": {
+    "docs/evidence/native-meteor-20261224/business.json": "3355b5e2cd73df85dd48e9248ddfebdf4391f0bb7bfb5f33bcb8919e918ae9b7",
+    "docs/evidence/native-meteor-20261224/checks.json": "0515fd5c9b833e844ce58bffe8d23fb5194a93859b2ac6f6a140a5a5105b0ec2",
+    "docs/evidence/native-meteor-20261224/initial.json": "0821f1d849f2a0c8b34b5bc6efdccfcc6c77115b69d260cff322c1be784acd40",
+    "docs/evidence/native-meteor-20261224/lease.json": "bf5b4390e01dcf637080e340c0f7b10b3758689c01fb9b6c0cec677a28326f52",
+    "docs/evidence/native-meteor-20261224/parity.json": "979f570701d7189ffd7acbceccfa43f9e8396be552cc2e721c8220099bfcfee1",
+    "docs/evidence/native-meteor-20261224/synthetic.json": "cb03a35eba4e7d84c9845ac40410f14d74ebc9f2664b796b8b1fb52b92be7694",
+    "docs/evidence/native-meteor-20261224/verify.py": "77d64dc2458a3ef7d39fe40c82339a8baddfae0c4a130d245d06a3df1f3714dd",
+    "docs/evidence/native-meteor-20261224/worker.json": "6cff626bf6b862fb1896d7dd5b1a006e24e2394579601c447129c189c5997def"
+  },
+  "verify": "docs/evidence/native-meteor-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-meteor-20261224/lease.json"
+  }
+}

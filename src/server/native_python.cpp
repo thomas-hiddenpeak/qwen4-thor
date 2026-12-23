@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <string>
 
-#include "q4t/server/eval_meteor.h"
 #include "q4t/server/file_document_worker.h"
 #include "q4t/server/workspace_python.h"
 
@@ -35,7 +34,7 @@ struct Python {
   int (*run)(const char*, void*);
   void (*decref)(PyObject*);
 
-  bool Load(bool workspace) {
+  bool Load() {
     void* library = dlopen("libpython3.12.so.1.0", RTLD_NOW | RTLD_GLOBAL);
     if (!library) return false;
     for (const auto* flag : {"Py_IsolatedFlag", "Py_IgnoreEnvironmentFlag",
@@ -46,11 +45,9 @@ struct Python {
     }
     // The exec worker has a fixed C locale. Give Python workspace text files
     // the same UTF-8 default as the JSON and shell boundaries.
-    if (workspace) {
-      int* utf8 = nullptr;
-      if (!Symbol(library, "Py_UTF8Mode", &utf8)) return false;
-      *utf8 = 1;
-    }
+    int* utf8_mode = nullptr;
+    if (!Symbol(library, "Py_UTF8Mode", &utf8_mode)) return false;
+    *utf8_mode = 1;
     return Symbol(library, "Py_InitializeEx", &initialize) &&
            Symbol(library, "Py_SetPath", &set_path) &&
            Symbol(library, "PyImport_AddModule", &module) &&
@@ -65,14 +62,12 @@ struct Python {
 };
 }  // namespace
 
-bool RunIsolatedPython(std::string_view request, std::string* result,
-                       bool meteor) {
+bool RunIsolatedPython(std::string_view request, std::string* result) {
   Python python{};
-  if (!python.Load(!meteor)) return false;
+  if (!python.Load()) return false;
   python.set_path(L"/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload");
   python.initialize(0);
-  if (python.run(meteor ? kMeteorPython : kWorkspacePython, nullptr) != 0)
-    return false;
+  if (python.run(kWorkspacePython, nullptr) != 0) return false;
   auto* main = python.module("__main__");
   auto* globals = main ? python.globals(main) : nullptr;
   if (!globals) return false;

@@ -225,7 +225,7 @@ rev790 主备包均带有可选媒体程序，实际启用取决于所选传输�
 | TLS/浏览器 | 系统OpenSSL按需加载，凭据独立有界读取/轮换；IPv4/IPv6、mTLS/本地CRL和CORS | 原生CPU/浏览器及真实TLS业务通过，坏证书保持有效旧上下文，模型不重启 |
 | 音频服务 | [语音识别](../src/server/asr_service.cpp)、[翻译](../src/server/chat_audio_translation.cpp)和[语音合成](../src/server/tts_service.cpp)按资产启用。压缩音频在隔离进程按需使用系统编解码器 | [音频 API 与实测](../README.md#原生音频)覆盖转录、翻译、Speech 和 Chat 等组合。听感和相似度仍待人工验收 |
 | 原生网页搜索 | [抓取与索引](../src/server/web_index.cpp)供 [Chat](../src/server/chat_web_search.cpp) 和 [Responses](../src/server/responses_web_execution.cpp) 使用 | 按部署策略限定来源，未配置时不影响普通文本请求 |
-| 可选 Python 执行 | [隔离进程](../src/server/native_python.cpp)按需加载系统 CPython 3.12 | 用于相应容器工具和评估任务，缺少运行库会影响依赖它的任务 |
+| 可选 Python 执行 | [隔离进程](../src/server/native_python.cpp)按需加载系统 CPython 3.12 | 显式托管 Python 代码仍需解释器。源码版 [METEOR](../src/server/eval_meteor.cpp) 在原有隔离与预算内由 C++ 执行。已登记 rev796 的这两项功能均使用 CPython。 |
 
 实现入口：[原生HTTP](../include/q4t/server/chat_server.h)、
 [鉴权与配额](../src/server/client_policy.cpp)、

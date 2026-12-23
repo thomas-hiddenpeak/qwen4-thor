@@ -1,0 +1,42 @@
+{
+  "registered": {
+    "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "revision": 796,
+    "desired": "STOPPED",
+    "unchanged": true
+  },
+  "tools": "eaadcfcaefd69d7865601cc7be98024394408cd6",
+  "lexicon": "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e",
+  "stemmer_reference": "06461524b1a0ebb00cbb3042e89622e2f24ad2c3b5f491a5427f3c807addeb1e",
+  "host": [
+    "[PASS] program_worker_executes_javascript_and_freezes_time_random",
+    "[PASS] hosted_python_worker_reads_skill_and_writes_scoped_result",
+    "[PASS] hosted_python_workspace_utf8_and_missing_file_errno",
+    "[PASS] hosted_python_workspace_keeps_file_identity_and_isolates_clients",
+    "[PASS] evals_similarity_compares_the_decimal_score_including_meteor",
+    "[PASS] evals_meteor_native_lexicon_lowercase_and_stems",
+    "[PASS] evals_meteor_native_cost_limits_and_invalid_utf8",
+    "[PASS] evals_meteor_uses_scoped_lexical_worker_and_row_budget",
+    "[PASS] evals_text_similarity_matches_independent_lexical_oracles",
+    "[PASS] hosted_python_terminal_item_is_advertised_by_capabilities",
+    "[PASS] hosted_python_file_links_bind_committed_unicode_paths_and_skip_missing_files",
+    "[PASS] hosted_python_tool_choice_is_mapped_to_an_owned_builtin",
+    "12 tests, 12 passed, 0 failed, 0 skipped"
+  ],
+  "source": "f2d2870bc3143479ddaa8fda36825c1d8c7d4f69",
+  "prior_engine": "fdc4acda07138062c6701dd3f1058cdd0521910b6322487cd91739c6b34e2f9f",
+  "strict": "Unresolved direct engine dependencies libicuuc.so.74",
+  "no_build_python": true,
+  "reservation": {
+    "status": "PASS",
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606
+  },
+  "final_quota": {
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0
+  }
+}

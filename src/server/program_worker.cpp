@@ -5,6 +5,7 @@
 #include <cstring>
 #include <ctime>
 
+#include "eval_meteor.h"
 #include "object_protocol.h"
 #include "program_vm.h"
 #include "native_python.h"
@@ -310,18 +311,18 @@ ObjectReply ExecuteMeteorWorker(const io::Json& input,
 
 int MaybeRunProgramWorker(int argc, char** argv) {
   if (argc < 2) return -1;
-  const bool meteor = std::strcmp(argv[1], "--eval-meteor-worker") == 0;
-  const bool python =
-      meteor || std::strcmp(argv[1], "--hosted-python-worker") == 0;
+  const bool is_meteor = std::strcmp(argv[1], "--eval-meteor-worker") == 0;
+  const bool python = std::strcmp(argv[1], "--hosted-python-worker") == 0;
   const bool shell = std::strcmp(argv[1], "--hosted-shell-worker") == 0;
   const bool action = std::strcmp(argv[1], "--chatkit-action-worker") == 0;
-  if (!shell && !python && !action && std::strcmp(argv[1], "--program-worker"))
+  if (!shell && !python && !is_meteor && !action &&
+      std::strcmp(argv[1], "--program-worker"))
     return -1;
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
   try {
     uint64_t size = 0;
     if (!detail::WorkerTransfer(&size, sizeof(size), false) || !size ||
-        size > (python || shell ? kWorkspaceBytes : kInputBytes))
+        size > (python || shell || is_meteor ? kWorkspaceBytes : kInputBytes))
       return 3;
     std::string bytes(size, '\0');
     if (!detail::WorkerTransfer(bytes.data(), bytes.size(), false)) return 3;
@@ -334,9 +335,32 @@ int MaybeRunProgramWorker(int argc, char** argv) {
                  ? 0
                  : 3;
     }
+    if (is_meteor) {
+      if (!detail::EnterNativeDocumentSandbox()) return 4;
+      Json row;
+      io::JsonParseLimits limits{4, 7, kWorkspaceBytes, true};
+      if (!io::ParseJson(bytes, &row, true, limits)) return 3;
+      const auto* text = row.Find("input");
+      const auto* reference = row.Find("reference");
+      const auto budget = row.GetInt("meteor_work_budget", -1);
+      if (row.object.size() != 3 || !text || !text->IsString() ||
+          !reference || !reference->IsString() || budget < 0)
+        return 3;
+      const auto grade = meteor::Grade(text->str, reference->str, budget);
+      Json score;
+      if (!grade.over_budget) {
+        score.type = Json::Type::kNumber;
+        score.number = grade.score;
+      }
+      auto result = OutputJson(Object({
+          {"over_budget", Boolean(grade.over_budget)},
+          {"score", score},
+          {"work", Number(grade.work)}}));
+      return detail::WorkerTransfer(result.data(), result.size(), true) ? 0 : 3;
+    }
     if (python) {
       std::string result;
-      if (!detail::RunIsolatedPython(bytes, &result, meteor)) return 4;
+      if (!detail::RunIsolatedPython(bytes, &result)) return 4;
       return detail::WorkerTransfer(result.data(), result.size(), true) ? 0 : 3;
     }
     Json input;

@@ -294,9 +294,12 @@ The project code uses the MIT license. The terms set by each model publisher app
 
 - Unicode 15.1 character tables are generated offline from the Unicode Character
   Database. See the [source digests and license](third_party/licenses/unicode/README.md).
-- The English METEOR metric for Evals uses Princeton WordNet 3.0 synonyms and morphology data
-  and the NLTK 3.9.2 Porter stemmer. Scoring reuses an isolated CPython worker. The lexicon ships
-  with the release. See [WordNet](third_party/licenses/wordnet/README.md) and [NLTK](third_party/licenses/nltk-porter/README.md) for provenance and licenses.
+- English METEOR grading in source builds runs in a sandboxed C++ worker with a
+  fixed [WordNet 3.0 lexicon](third_party/licenses/wordnet/README.md) and a
+  [C++ adaptation of the NLTK Porter stemmer](third_party/licenses/nltk-porter/README.md).
+  The [offline Python reference](https://github.com/thomas-hiddenpeak/qwen4-thor-tools#english-meteor-reference)
+  is maintained separately. Explicit hosted Python execution still needs CPython
+  3.12. The installed rev796 grader also uses CPython.
 - Native programmatic tools use the QuickJS core dated 2026-06-04 (MIT, Fabrice Bellard and Charlie Gordon).
   See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
   The isolated worker excludes qjs, Node.js, and OS modules. See the [implementation and acceptance plan](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md).

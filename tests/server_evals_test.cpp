@@ -7,10 +7,12 @@
 #include <barrier>
 #include <cmath>
 #include <cstdlib>
+#include <stdexcept>
 #include <thread>
 #include <filesystem>
 
 #include "../src/server/eval_grading.h"
+#include "../src/server/eval_meteor.h"
 #include "../src/server/eval_runs.h"
 #include "../src/server/eval_sampling.h"
 #include "../src/server/eval_trajectory.h"
@@ -1813,6 +1815,41 @@ Q4T_TEST(evals_similarity_compares_the_decimal_score_including_meteor) {
     }
   }
   return true;
+}
+
+Q4T_TEST(evals_meteor_native_lexicon_lowercase_and_stems) {
+  Q4T_CHECK(meteor::Lower(U"İ ΟΣ ΟΣ\u0301Ι ẞ") == U"i\u0307 ος οσ\u0301ι ß");
+  Q4T_CHECK(meteor::Stem(U"dying") == U"die");
+  Q4T_CHECK(meteor::Stem(U"skies") == U"sky");
+  Q4T_CHECK(meteor::Stem(U"relational") == U"relat");
+  Q4T_CHECK(meteor::Stem(U"hopping") == U"hop");
+  Q4T_CHECK(meteor::Stem(U"running") == U"run");
+  Q4T_CHECK(meteor::Grade("project plan 231", "project design 231", 2048)
+                .score == 0.9814814814814815);
+  Q4T_CHECK(meteor::Grade("project paths 231", "231 project paths", 2048)
+                .score == 0.8518518518518519);
+  Q4T_CHECK(meteor::Grade("a b a", "a a b", 2048).score == 0.5);
+  return true;
+}
+
+Q4T_TEST(evals_meteor_native_cost_limits_and_invalid_utf8) {
+  auto grade = meteor::Grade("Σ\x1c猫", "σ 猫", 274);
+  Q4T_CHECK(!grade.over_budget && grade.work == 274 && grade.score == 0.9375);
+  grade = meteor::Grade("Σ\x1c猫", "σ 猫", 273);
+  Q4T_CHECK(grade.over_budget && grade.work == 0);
+  Q4T_CHECK(meteor::Grade("", "", 0).score == 0);
+  Q4T_CHECK(!meteor::Grade(std::string(256, 'x'), "", 512).over_budget);
+  Q4T_CHECK(meteor::Grade(std::string(257, 'x'), "", 512).over_budget);
+  std::string words;
+  for (int i = 0; i < 65536; ++i) words += "a ";
+  Q4T_CHECK(!meteor::Grade(words, "", 1 << 23).over_budget);
+  Q4T_CHECK(meteor::Grade(words + "a", "", 1 << 23).over_budget);
+  try {
+    (void)meteor::Grade("\xf4\x90\x80\x80", "", 1000);
+    return false;
+  } catch (const std::invalid_argument&) {
+    return true;
+  }
 }
 
 Q4T_TEST(evals_meteor_uses_scoped_lexical_worker_and_row_budget) {
