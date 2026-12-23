@@ -19,9 +19,12 @@ assert cases['interpreter_trap_hits'] == 0 and cases['legacy_build'] is False
 assert cases['engine_sha256'] == run['binary']
 assert cases['guardian_sha256'] == run['guardian']
 assert cases['registered'] == dict(revision=796, unchanged=True, desired='STOPPED')
-assert cases['host_total'] == '13 tests, 13 passed, 0 failed, 0 skipped'
-assert len(set(cases['host'])) == 13
+assert cases['host_total'] == '14 tests, 14 passed, 0 failed, 0 skipped'
+assert cases["sanitized_total"] == cases["host_total"]
+assert {"libasan", "libubsan"} <= {lib.split(".")[0] for lib in cases["sanitized_needed"]}
+assert len(set(cases['host'])) == 14
 assert {s for s in cases['host'] if s.startswith('ple_ring_')} == {
+    'ple_ring_partial_wakes_wait_for_the_whole_wave',
     'ple_ring_registered_pool_and_bounds',
     'ple_ring_plain_reads_partial_submit_and_cleanup',
     'ple_ring_validate_out_of_order_wrapped_completions',
@@ -34,6 +37,12 @@ for component in ('engine', 'guardian', 'host_needed'):
 assert set(run['ple']) == {'ready', 'chat', 'followup'}
 for sample in run['ple'].values():
     assert sample == dict(kernel_rings=1, liburing_mapped=False, sidecar_open=True)
+original = json.loads((root/'initial.json').read_bytes())
+assert original['commit'] == 'ab5319c05072dd0e3ff342203d02ef128d511290'
+assert original['lease']['status'] == 'COMPLETED' and original['business']['passed']
+assert original['checks']['host_total'] == '13 tests, 13 passed, 0 failed, 0 skipped'
+assert original['checks']['engine_sha256'] == original['business']['binary'] != run['binary']
+assert original['business']['guardian'] == run['guardian']
 packets = json.loads((root/'synthetic.json').read_bytes())
 assert [r['name'] for r in run['requests']] == ['ready', 'models', 'chat', 'tool', 'followup']
 for row in run['requests']:

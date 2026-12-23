@@ -3,10 +3,10 @@
     "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
   },
   "models": {
-    "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798053932,\"owned_by\":\"q4t\"}]}"
+    "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798054361,\"owned_by\":\"q4t\"}]}"
   },
   "chat": {
-    "body": "{\"id\":\"chatcmpl-auto-3b7a2021be59dc8b392e4f7c95f4a771\",\"object\":\"chat.completion\",\"created\":1798053932,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+    "body": "{\"id\":\"chatcmpl-auto-c44e630fd6b50da18d9a5762e26c71e3\",\"object\":\"chat.completion\",\"created\":1798054362,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
     "request": {
       "model": "qwen3.8-flash-next",
       "temperature": 0,
@@ -21,7 +21,7 @@
     }
   },
   "tool": {
-    "body": "{\"id\":\"chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8\",\"object\":\"chat.completion\",\"created\":1798053933,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8_0\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"code\\\":\\\"THOR\\\"}\"}}]},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":363,\"completion_tokens\":27,\"total_tokens\":390}}",
+    "body": "{\"id\":\"chatcmpl-auto-966d5e58109d8e66e14e15489509b324\",\"object\":\"chat.completion\",\"created\":1798054362,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_chatcmpl-auto-966d5e58109d8e66e14e15489509b324_0\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"code\\\":\\\"THOR\\\"}\"}}]},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":363,\"completion_tokens\":27,\"total_tokens\":390}}",
     "request": {
       "model": "qwen3.8-flash-next",
       "temperature": 0,
@@ -68,7 +68,7 @@
     }
   },
   "followup": {
-    "body": "data: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"6754319f4df287e22dc406d5a8f072bbc3bfd54c37315c28e455fe25a1f0481005b91b250b9690e27e68602b786fced588efe415c4af0b9392e85793d7b3709ae4ce0326037d324e75e907cc276b1f6b61785ebcf5e5e990f59f529f9003dbd76fdc4540a0ed75e8f8462a6f2e55ab2b43b98\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"7\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"63b1b88a10b781952bb27896b0ea26419a62575743cf1a7fbfa3380855bff526de7ca66a004e8655744b8382d0af2f0ed648e03756878196dee2754\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"3\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"390d3c58661ac99e2276baab13b0361b67070a7d81be53513912c55137b151c9b39aff89265464c3e6d6224ce59ec2e5371142728881204302c92201e4cce4c3822ae308b6e5fb9437df68871d9155b3a9a462b099e8ed59d8ffef4cb471c1067ea14a2fc112d34ad9f7cf3febfc5a70ed499b55999e3b8543629a3\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"bc0807f0a9eb3feb1e6616df73a645df4c03362e7238b481f13efdbf100a775e1ee633656205239844f048ad83b1c49c336d9a8f3a9072008a1fd745018cd5436cbf508786d1db59a1b68922a4708081f3bfbe8979b870009cc9d8a76370874585098e97ba11a20085f9c24d5d4d76d6bcfecbfb8e56187e4cac4af\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"9\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3ba0ef939bd640a2a1ac3d56b6df4b9e03ab52917781802432cb9009d4725a9c8b97b2db7933a7e92a4597440f71c0e75778e379566b2ca010bbd5951d46473f7736a6af0e8968edd0f8b54f3b2a9fb59f8b2afe453fd3573e9147643e6be460b9986fb340449413ce8b89885fb6213e1275b8ba521d43ddbaf0a69\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-458dbc64d450e79461e02cfcb77430cb\",\"object\":\"chat.completion.chunk\",\"created\":1798053935,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"9c32c8e0b4807dfc883b6f93d6c318810f44316a73c81776173f1b6e3faf3f344f78c839f710c1c15a4be3f124991959c1e70123e30d948edab9657c7ec4eb2db3\"}\r\n\r\ndata: [DONE]\r\n\r\n",
+    "body": "data: {\"id\":\"chatcmpl-auto-8dc78a5332e79eae23876da6b0f6dac7\",\"object\":\"chat.completion.chunk\",\"created\":1798054364,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"2b867773a13af4bde9ecbe4911f317cc9387c0f589a65bedd3ff54d4f322040a5d78efcdb24e871c59d11274dc941ca831303\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-8dc78a5332e79eae23876da6b0f6dac7\",\"object\":\"chat.completion.chunk\",\"created\":1798054364,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"7\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"d6290c3d3521bd40bd7daf16fe2e2c2eeb5b2e183ec165896baa882481240a6cd3424d6f833dbcf583c5b1676aa9cc5eba54f9965ef560e600399ce5a422a065ce07451eefe9089fd3258ffab263ce033fb2238ccdab7acd9f783b14725de1b54397c731c8fa5d9e44ce8dbe8c7e8ed1c1abcd9a3f33c6f1e9e48b9\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-8dc78a5332e79eae23876da6b0f6dac7\",\"object\":\"chat.completion.chunk\",\"created\":1798054364,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"3\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"4e5d9805cdde2c995f38edc86cc2afb880991c2485938baf7c52df9e4596bc1482930fafa9c019685698cd11f5c4be1af84545af0c3a225fdc812c93fc8860f11469a8eaf22b11e9026d1c9e065e6ae7eae5b57b9bede75e7ce9afadb0dce4fe2fad43e8417e7c0b2fa47a96e64703c417793534d2c354dac342cd6\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-8dc78a5332e79eae23876da6b0f6dac7\",\"object\":\"chat.completion.chunk\",\"created\":1798054364,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"d341a7a85a98e463d4d66e4bf96376b0440c2e42b4659b1dcc882c6cb85964fab6d0ab7cad48c375f5886e2aa7f25a54252c3fc370c9650df59675b\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-8dc78a5332e79eae23876da6b0f6dac7\",\"object\":\"chat.completion.chunk\",\"created\":1798054364,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"9\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"6171ee52a40bb2d3c94887e0ea377f02a2b37e74232129cdb318e7497f725f746602157b47cd892f71399453251b76cc0a1463dfb901a30be85b037\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-8dc78a5332e79eae23876da6b0f6dac7\",\"object\":\"chat.completion.chunk\",\"created\":1798054364,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"b4\"}\r\n\r\ndata: [DONE]\r\n\r\n",
     "request": {
       "model": "qwen3.8-flash-next",
       "temperature": 0,
@@ -83,7 +83,7 @@
           "role": "assistant",
           "tool_calls": [
             {
-              "id": "call_chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8_0",
+              "id": "call_chatcmpl-auto-966d5e58109d8e66e14e15489509b324_0",
               "type": "function",
               "function": {
                 "name": "lookup",
@@ -94,7 +94,7 @@
         },
         {
           "role": "tool",
-          "tool_call_id": "call_chatcmpl-auto-f1ba1f274ab54d201c3a11d5a14cdcb8_0",
+          "tool_call_id": "call_chatcmpl-auto-966d5e58109d8e66e14e15489509b324_0",
           "content": "7319"
         }
       ],

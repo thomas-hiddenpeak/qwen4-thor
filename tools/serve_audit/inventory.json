@@ -4522,7 +4522,7 @@
     "src/model/model_head.cu": "a14d811cff1ef692f6179be723779ea8b06525e4c160beafc7c3d3e337377f83",
     "src/model/model_owner.cpp": "cc3a998e52d4cca44bd695f40e1bf01f4ee2d75ce9f0c437d07757582d60e2bf",
     "src/mtp/mtp.cu": "c2e6bb780cc42c80c649dc0e4fa18b6b7e714da17c6baaf46a97938099d07184",
-    "src/ple/linux_read_ring.h": "f58e2c3a5908a72c7673c448935ca9b5f274730d688aefac129f73627216cf81",
+    "src/ple/linux_read_ring.h": "c9684151bbc0dff2137ab0904a2ee4588363060c72a4a047b93e89621d9ea72b",
     "src/ple/page_reader.cpp": "18f2a95bc6fa511f3ab68ca2bf068360128dadbafe7de7df72d3b9e57edeb5e7",
     "src/ple/ple_embedding.cpp": "5f2a8584698642f55d0b2931aa6f44fdf0571d49e0f9b8cf22a345ac6fd5f400",
     "src/quant/moe_gemm.cu": "6c53ef0fd522a35baa6706b6d2ca1f5a882bc65e1a5f1182753b2a8a7f2df437",

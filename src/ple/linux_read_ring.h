@@ -86,6 +86,32 @@ struct RingMapping {
   }
 };
 
+// Enter returns the number of submissions, not the number of completions.
+// With an existing CQE a signal can wake GETEVENTS with rc == 0 before
+// the entire wave is ready. Keep the CQ head fixed and never resubmit.
+// The tail can advance at most count times. Also bound wakes without progress.
+template <class System>
+bool WaitForWave(int fd, uint32_t start, uint32_t count, uint32_t* tail,
+                 uint32_t* overflow) {
+  constexpr unsigned kMaxIdleRetries = 8;
+  unsigned idle = 0;
+  auto completed = [&] {
+    return std::atomic_ref(*tail).load(std::memory_order_acquire) - start;
+  };
+  uint32_t ready = completed();
+  while (ready < count) {
+    if (std::atomic_ref(*overflow).load(std::memory_order_acquire))
+      return false;
+    const int rc = System::Enter(fd, 0, count);
+    if (rc != 0 && rc != -EINTR) return false;
+    const uint32_t next = completed();
+    if (next < ready || (next == ready && ++idle > kMaxIdleRetries))
+      return false;
+    ready = next;
+  }
+  return ready == count;
+}
+
 template <class System = Kernel>
 class LinuxReadRing {
  public:
@@ -184,13 +210,8 @@ class LinuxReadRing {
     }
     if (Load(sq_head_) != start + n || Load(dropped_) != 0)
       return Status::Fail("io_uring dropped a submission");
-    if (Load(cq_tail_) - start < n) {
-      int rc;
-      do {
-        rc = System::Enter(fd_, 0, n);
-      } while (rc == -EINTR && ++interruptions <= kMaxInterrupts);
-      if (rc != 0) return Status::Fail("io_uring wait failed");
-    }
+    if (!WaitForWave<System>(fd_, start, n, cq_tail_, overflow_))
+      return Status::Fail("io_uring wait failed");
     const Status decoded = DecodeCompletions(reads, cqes_, cq_mask_, sequence_,
                                              Load(cq_tail_), Load(overflow_));
     if (!decoded.ok()) return decoded;

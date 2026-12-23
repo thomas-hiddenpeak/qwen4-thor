@@ -24,9 +24,20 @@ python3 -IB docs/evidence/ple-native-20261224/verify.py
   进程的其余缺口见[依赖清单](../../ARCHITECTURE.md#生产依赖边界)。21 个辅助构建命令
   用 Python 语法树逐项比对，仅删除对应链接参数。旧实验重放应配套使用原提交的命令。
 
+## 独立评审和补验
+
+[首轮 13 项与业务回执](initial.json)及[当时的原始样本](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/ab5319c05072dd0e3ff342203d02ef128d511290/docs/evidence/ple-native-20261224/synthetic.json)
+对应早期引擎。评审指出，信号打断等待时，已有部分完成项的内核队列可提前返回成功。
+修正后反复读取实际的完成数量，保留原消费位置，按原目标继续等待，最多允许八次
+无进展重试。新增第 14 项 CPU 检查，模拟提前成功、中断后等齐、持续缺失和溢出。
+模拟覆盖返回值与队列状态，未向真实模型发送信号。两次实机短验分别用一次模型加载和三条 Chat。
+另用前置的拒绝编译头文件与无效同名链接库检测 liburing 引用，开启 ASan、UBSan 与泄漏检查，
+独立调试构建的 14 项全部通过。
+以下记录对应修正后的引擎。
+
 ## 设备业务
 
-在一份[严格租约](lease.json)内使用 `--nvml-session --inherit-lease`，按
+修正后在一份[严格租约](lease.json)内使用 `--nvml-session --inherit-lease`，按
 [原生服务方式](../native-control-20261224/README.md)新建独立回环配置并运行一代模型。
 [实际结果](business.json)在就绪、算术和工具回填后采样模型进程的映射与文件描述符。
 三次均有内核队列和真实 PLE 表，未见 liburing 映射。采样无法证明两次采样之间的行为。

@@ -446,3 +446,40 @@ Q4T_TEST(ple_ring_gather_multiple_batches_exact_tail_and_duplicates) {
     Q4T_CHECK(out[i] == 0);
   return true;
 }
+
+
+Q4T_TEST(ple_ring_partial_wakes_wait_for_the_whole_wave) {
+  using q4t::ple::internal::WaitForWave;
+  struct Woken {
+    static int Enter(int, unsigned submit, unsigned wait) {
+      if (submit != 0 || wait != 2) return -EINVAL;
+      ++calls();
+      if (calls() == 1) return 0;
+      if (calls() == 2) return -EINTR;
+      if (calls() == 3) ++tail();
+      return 0;
+    }
+    static uint32_t& tail() {
+      static uint32_t value;
+      return value;
+    }
+    static unsigned& calls() {
+      static unsigned value;
+      return value;
+    }
+  };
+  uint32_t overflow = 0;
+  // CQ head UINT32_MAX, one CQE already visible at the first wake.
+  Woken::tail() = 0;
+  Woken::calls() = 0;
+  Q4T_CHECK(WaitForWave<Woken>(-1, UINT32_MAX, 2, &Woken::tail(), &overflow));
+  Q4T_CHECK(Woken::calls() == 3);
+  // Subsequent wakes keep returning zero without the second CQE.
+  Woken::tail() = 0;
+  Q4T_CHECK(!WaitForWave<Woken>(-1, UINT32_MAX, 2, &Woken::tail(), &overflow));
+  Q4T_CHECK(Woken::calls() == 12);
+  overflow = 1;
+  Q4T_CHECK(!WaitForWave<Woken>(-1, UINT32_MAX, 2, &Woken::tail(), &overflow));
+  Q4T_CHECK(Woken::calls() == 12);
+  return true;
+}
