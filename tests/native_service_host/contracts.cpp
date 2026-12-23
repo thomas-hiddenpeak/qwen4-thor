@@ -35,8 +35,8 @@ void RejectPackagedEntry(const fs::path& root) {
     const pid_t child = fork();
     Check(child >= 0, "entry fork failed");
     if (child == 0) {
-      execl(guardian.c_str(), guardian.c_str(), "--config", config.c_str(), mode,
-            static_cast<char*>(nullptr));
+      execl(guardian.c_str(), guardian.c_str(), "--config", config.c_str(),
+            mode, static_cast<char*>(nullptr));
       _exit(127);
     }
     int status = 0;
@@ -182,8 +182,7 @@ class Fixture {
     }
   }
   pid_t Spawn(std::string op, const std::vector<std::string>& extra = {}) {
-    std::vector<std::string> args = {"/proc/self/exe", "service", op, "--state",
-                                     path_};
+    std::vector<std::string> args = {program_, "service", op, "--state", path_};
     args.insert(args.end(), extra.begin(), extra.end());
     std::vector<char*> ptrs;
     for (auto& s : args) ptrs.push_back(s.data());
@@ -237,6 +236,89 @@ class Fixture {
       if (test(reply)) return reply;
     } while (Now() < end);
     throw std::runtime_error("state timeout");
+  }
+  void SwitchPair() {
+    const fs::path old = fs::canonical("/proc/self/exe");
+    const auto alternate = root_ / "candidate";
+    fs::create_directory(alternate);
+    const auto next = alternate / "q4t";
+    const auto supervisor = alternate / "q4t-guardian";
+    fs::copy_file(old, next);
+    fs::copy_file(old.parent_path() / "q4t-guardian", supervisor);
+    const auto id = Text(Run("version-status"), "selection");
+    const auto original = Hash(path_ / "native.json");
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    const auto engine = Hash(next);
+    const auto guardian = Hash(supervisor);
+    std::vector<std::string> args{"--expected-selection", id,
+                                  "--engine-sha256",      engine,
+                                  "--guardian-sha256",    guardian};
+    Run("rollback", false, {"--expected-selection", id});
+    Run("upgrade", false, args);  // Already selected.
+    program_ = next;
+    for (const auto& name : {"guardian.lock", "writer.lock"}) {
+      auto lock = Lock(Load(path_), name);
+      Run("upgrade", false, args);
+    }
+    auto bad = args;
+    bad[3] = std::string(64, '0');
+    Run("upgrade", false, bad);
+    fs::rename(supervisor, alternate / "real");
+    fs::copy_file(next, supervisor);
+    bad = args;
+    bad.back() = Hash(supervisor);  // Correct file hash, wrong build.
+    Run("upgrade", false, bad);
+    const auto state = path_;
+    path_ = root_ / "mismatched";
+    Run("init", false, init_);
+    Check(!fs::exists(path_), "wrong Guardian initialized a new state");
+    path_ = state;
+    fs::remove(supervisor);
+    fs::create_hard_link(old.parent_path() / "q4t-guardian", supervisor);
+    Run("upgrade", false, args);
+    fs::remove(supervisor);
+    fs::create_symlink("real", supervisor);
+    Run("upgrade", false, args);
+    fs::remove(supervisor);
+    fs::rename(alternate / "real", supervisor);
+    auto settings = Load(path_);
+    auto running = ReadState(settings);
+    for (auto& [key, item] : running.object)
+      if (key == "desired") item = w::String("RUNNING");
+    Persist(settings, running);
+    Run("upgrade", false, args);
+    Persist(settings, InitialState(settings));
+    const auto saved = Hash(path_ / "native-ledger.json");
+    Check(Hash(path_ / "native.json") == original && !ledger.empty(),
+          "failed upgrade changed selected release");
+    const auto upgraded = Run("upgrade", true, args);
+    const auto activated = Text(upgraded, "selection");
+    Check(activated != id && Load(path_).engine == next &&
+              Text(*upgraded.Find("previous"), "engine") == old &&
+              Hash(path_ / "native-ledger.json") == saved,
+          "release switch changed ledger or lost old pair");
+    Run("check");
+    Run("upgrade", false, args);
+    Run("rollback", false, {"--expected-selection", id});
+    program_ = old;
+    Run("start", false);
+    // Missing active Guardian must not prevent recovery with a separate CLI.
+    fs::remove(supervisor);
+    Run("check", false);
+    Run("rollback", true, {"--expected-selection", activated});
+    const auto restored = Run("version-status");
+    Check(Text(restored, "selection") != id &&
+              restored.Find("previous")->IsNull() &&
+              Hash(path_ / "native.json") == original &&
+              Hash(path_ / "native-ledger.json") == saved,
+          "rollback failed to restore v1 bytes or reused old selection");
+    fs::copy_file(old.parent_path() / "q4t-guardian", supervisor);
+    program_ = next;
+    Run("upgrade", false, args);
+    program_ = old;
+    Run("check");
+    std::cout
+        << "PASS native version switch, pins, stale replay and rollback\n";
   }
   void Exercise() {
     Run("init", false, init_);
@@ -472,6 +554,7 @@ class Fixture {
 
  private:
   fs::path root_, path_;
+  std::string program_ = "/proc/self/exe";
   std::vector<std::string> init_;
   bool live_ = false;
 };
@@ -491,6 +574,7 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     RejectPackagedEntry(root);
+    Fixture(root / "versions").SwitchPair();
     Fixture(root / "barrier").Barrier();
     Fixture(root / "signal").Interrupted();
     Fixture(root / "lost").ReplacedLease();

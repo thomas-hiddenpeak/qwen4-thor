@@ -1,0 +1,229 @@
+{
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 75,
+      "completed_queries": 75
+    }
+  },
+  "switches": {
+    "original": "72eee03e0ec3e334b096527bd33967ea7dace5632d6bd4bd3ee93362b52af501",
+    "restored": "72eee03e0ec3e334b096527bd33967ea7dace5632d6bd4bd3ee93362b52af501",
+    "ledger_before": "322fbfa2740da3c97f56eae8fbdb9d75ea5a672ce432a67131a0f903057c1939",
+    "ledger_after_first_stop": "110fa9a979a529368addd8509419036287f8a452154fffd6492bb33d64eee01e",
+    "ledger_after_rollback": "110fa9a979a529368addd8509419036287f8a452154fffd6492bb33d64eee01e",
+    "startup_when_switching": false,
+    "old_check_refused": true,
+    "stale_refused": true,
+    "live_switch_refused": true,
+    "original_status": {
+      "service_id": "83814f46-20b2-495c-a885-56145af07074",
+      "selection": "676b08e12af0382d434025a9d6c905a75086803cef51570d4e5fbd772cf82358",
+      "active": {
+        "engine_sha256": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+        "guardian_sha256": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d"
+      },
+      "previous": null
+    },
+    "active_status": {
+      "service_id": "83814f46-20b2-495c-a885-56145af07074",
+      "selection": "b66f6408b08cb393977d1dacbd4f46c78c3cee9ce4d2db38acaa6e0d7c63766b",
+      "active": {
+        "engine_sha256": "b207ebd6cfd5cd5632c2f8ddbddeb7dcf8a00fa3426fc19c65a992e925394d7b",
+        "guardian_sha256": "2c71a6733ba66181541bd46643629e4c8e62ce9f4434fcd70a0649270796110a"
+      },
+      "previous": {
+        "engine_sha256": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+        "guardian_sha256": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d"
+      }
+    },
+    "restored_status": {
+      "service_id": "83814f46-20b2-495c-a885-56145af07074",
+      "selection": "534991260efa8461fed46b932c6c2219af9d65219a75af44320ee39a66871257",
+      "active": {
+        "engine_sha256": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+        "guardian_sha256": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d"
+      },
+      "previous": null
+    }
+  },
+  "business": [
+    {
+      "binary": "b207ebd6cfd5cd5632c2f8ddbddeb7dcf8a00fa3426fc19c65a992e925394d7b",
+      "requests": [
+        {
+          "name": "ready",
+          "code": 200,
+          "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+        },
+        {
+          "name": "models",
+          "code": 200,
+          "body_sha256": "8a4683ab69a62059da2050749a47dddfee0bc470d17e2fcf9d2c82da9c4b6a4b"
+        },
+        {
+          "name": "chat",
+          "code": 200,
+          "body_sha256": "3426c72821d60975bbd611aaddf9623606605ee18016f99f5fd2012fa3b2e7d7"
+        }
+      ],
+      "python_mapped": {
+        "ready": false,
+        "chat": false
+      },
+      "guardian": "2c71a6733ba66181541bd46643629e4c8e62ce9f4434fcd70a0649270796110a",
+      "native_roles": [
+        "guardian",
+        "journal",
+        "controller",
+        "model"
+      ],
+      "duplicate_refused": true,
+      "ready_seconds": 34.52,
+      "ple": {
+        "ready": {
+          "liburing_mapped": false,
+          "kernel_rings": 1,
+          "sidecar_open": true
+        },
+        "chat": {
+          "liburing_mapped": false,
+          "kernel_rings": 1,
+          "sidecar_open": true
+        }
+      },
+      "models": [
+        "qwen3.8-flash-next"
+      ],
+      "chat": "42",
+      "passed": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1
+      },
+      "roles_exited": true,
+      "exit_code": 0,
+      "elapsed": 35.96,
+      "port_closed": true,
+      "calls": {
+        "ready": {
+          "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
+        },
+        "models": {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798056308,\"owned_by\":\"q4t\"}]}"
+        },
+        "chat": {
+          "body": "{\"id\":\"chatcmpl-auto-5582dbbba0e4be5816620b14f93a785e\",\"object\":\"chat.completion\",\"created\":1798056309,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+          "request": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "binary": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+      "requests": [
+        {
+          "name": "ready",
+          "code": 200,
+          "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+        },
+        {
+          "name": "models",
+          "code": 200,
+          "body_sha256": "5415dd36dcdab50df039ba9e3cd5cd0e440409d35479044e8637f6bfc31c1a33"
+        },
+        {
+          "name": "chat",
+          "code": 200,
+          "body_sha256": "a3ef6537f0452365dff76fff210c6ce82ac14af3e8b17c950577ea8e67f42ef3"
+        }
+      ],
+      "python_mapped": {
+        "ready": false,
+        "chat": false
+      },
+      "guardian": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d",
+      "native_roles": [
+        "guardian",
+        "journal",
+        "controller",
+        "model"
+      ],
+      "duplicate_refused": true,
+      "ready_seconds": 35.39,
+      "ple": {
+        "ready": {
+          "liburing_mapped": false,
+          "kernel_rings": 1,
+          "sidecar_open": true
+        },
+        "chat": {
+          "liburing_mapped": false,
+          "kernel_rings": 1,
+          "sidecar_open": true
+        }
+      },
+      "models": [
+        "qwen3.8-flash-next"
+      ],
+      "chat": "42",
+      "passed": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 2,
+        "model": 2
+      },
+      "roles_exited": true,
+      "exit_code": 0,
+      "elapsed": 36.89,
+      "port_closed": true,
+      "calls": {
+        "ready": {
+          "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
+        },
+        "models": {
+          "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798056346,\"owned_by\":\"q4t\"}]}"
+        },
+        "chat": {
+          "body": "{\"id\":\"chatcmpl-auto-7d6a5c9fccb35e1c100086ad7ffbcb63\",\"object\":\"chat.completion\",\"created\":1798056346,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+          "request": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

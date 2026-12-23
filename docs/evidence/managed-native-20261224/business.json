@@ -1,0 +1,172 @@
+[
+  {
+    "binary": "d72aef70202dac45a238f119ba73fd0428f54ee024e6463a53bbdc6cdbbc63b0",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "models",
+        "code": 200,
+        "body_sha256": "33edadf259ee95149e128abf52fe6889343c4b6be1b893a4fb813de3efd529c0"
+      },
+      {
+        "name": "chat",
+        "code": 200,
+        "body_sha256": "1bba7d7cccb738abf442f73453dd3a79283542e4bc7e0de9c5bf9732116e747c"
+      }
+    ],
+    "python_mapped": {
+      "ready": false,
+      "chat": false
+    },
+    "guardian": "12eb49c99d44abf573226d3423579d8ee27b5f78a55dbe24f7789cd03adeaef3",
+    "native_roles": [
+      "guardian",
+      "journal",
+      "controller",
+      "model"
+    ],
+    "duplicate_refused": true,
+    "ready_seconds": 34.36,
+    "ple": {
+      "ready": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "chat": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "models": [
+      "qwen3.8-flash-next"
+    ],
+    "chat": "42",
+    "passed": true,
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "elapsed": 35.81,
+    "port_closed": true,
+    "calls": {
+      "ready": {
+        "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
+      },
+      "models": {
+        "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798056518,\"owned_by\":\"q4t\"}]}"
+      },
+      "chat": {
+        "body": "{\"id\":\"chatcmpl-auto-de09d4612c71db7db658ba1a31e58129\",\"object\":\"chat.completion\",\"created\":1798056519,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "temperature": 0,
+          "reasoning_effort": "none",
+          "max_tokens": 32,
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is 19 + 23? Return only the number."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "binary": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "models",
+        "code": 200,
+        "body_sha256": "309853b259570df0604ad443df9f226a987f69ffdc104903500850b2d9373970"
+      },
+      {
+        "name": "chat",
+        "code": 200,
+        "body_sha256": "149eefa459b4fc3a510858772d05cf62129631ab2293a710ca6f695e1ac1395a"
+      }
+    ],
+    "python_mapped": {
+      "ready": false,
+      "chat": false
+    },
+    "guardian": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d",
+    "native_roles": [
+      "guardian",
+      "journal",
+      "controller",
+      "model"
+    ],
+    "duplicate_refused": true,
+    "ready_seconds": 34.47,
+    "ple": {
+      "ready": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "chat": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "models": [
+      "qwen3.8-flash-next"
+    ],
+    "chat": "42",
+    "passed": true,
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 2,
+      "model": 2
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "elapsed": 35.93,
+    "port_closed": true,
+    "calls": {
+      "ready": {
+        "body": "{\"status\":\"ready\",\"live\":true,\"ready\":true}"
+      },
+      "models": {
+        "body": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798056554,\"owned_by\":\"q4t\"}]}"
+      },
+      "chat": {
+        "body": "{\"id\":\"chatcmpl-auto-8c8de57dcb2eb6d40d2ba8b95757d391\",\"object\":\"chat.completion\",\"created\":1798056555,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "temperature": 0,
+          "reasoning_effort": "none",
+          "max_tokens": 32,
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is 19 + 23? Return only the number."
+            }
+          ]
+        }
+      }
+    }
+  }
+]

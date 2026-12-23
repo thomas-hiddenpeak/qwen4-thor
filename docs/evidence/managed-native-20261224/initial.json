@@ -1,0 +1,79 @@
+{
+  "lease": {
+    "status": "COMMAND_FAILED",
+    "child_returncode": 1,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 39,
+      "completed_queries": 39
+    }
+  },
+  "reason": "TypeError saving the restored selection after rollback. The harness reused its output path variable for the Chat request.",
+  "first": {
+    "binary": "b207ebd6cfd5cd5632c2f8ddbddeb7dcf8a00fa3426fc19c65a992e925394d7b",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "models",
+        "code": 200,
+        "body_sha256": "5027fb152518b5674f6bf8e10cfe009d69a457e5181017bf442db94e433cdcfb"
+      },
+      {
+        "name": "chat",
+        "code": 200,
+        "body_sha256": "e9a2e9127bf4a5af0e452ea31b2368ae4fada66720dc47182ef041372f991881"
+      }
+    ],
+    "python_mapped": {
+      "ready": false,
+      "chat": false
+    },
+    "guardian": "2c71a6733ba66181541bd46643629e4c8e62ce9f4434fcd70a0649270796110a",
+    "native_roles": [
+      "guardian",
+      "journal",
+      "controller",
+      "model"
+    ],
+    "duplicate_refused": true,
+    "ready_seconds": 35.18,
+    "ple": {
+      "ready": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "chat": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "models": [
+      "qwen3.8-flash-next"
+    ],
+    "chat": "42",
+    "passed": true,
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "elapsed": 36.64,
+    "port_closed": true
+  }
+}

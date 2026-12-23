@@ -1,0 +1,60 @@
+{
+  "native": [
+    "budgets, generation, clock and durable intent",
+    "packaged config and external journal refused",
+    "native version switch, pins, stale replay and rollback",
+    "interrupted, stale and recovery-blocked execution permits",
+    "foreground signal and daemon cancellation cleanup",
+    "live lease replacement quarantine",
+    "bounded immediate model exit",
+    "bounded loading timeout",
+    "lease, lock, cold refusal and startup stop",
+    "daemon, single instance and telemetry loss",
+    "recovery, quarantine and clean stop",
+    "corrupt state and symlink refused",
+    "positive device failure",
+    "running device fault cleanup without replacement"
+  ],
+  "init": {
+    "service_id": "b5701c36-f3c3-41a9-8448-996fa940cad5",
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "live_control": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "business_ready": false,
+    "generations": {
+      "controller": 0,
+      "model": 0
+    },
+    "revision": 0,
+    "quarantine": null
+  },
+  "engine_sha256": "d72aef70202dac45a238f119ba73fd0428f54ee024e6463a53bbdc6cdbbc63b0",
+  "guardian_sha256": "12eb49c99d44abf573226d3423579d8ee27b5f78a55dbe24f7789cd03adeaef3",
+  "engine": [
+    "libcudart.so.13",
+    "libicui18n.so.74",
+    "libicuuc.so.74",
+    "libcublasLt.so.13",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "guardian": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "legacy_build": false,
+  "interpreter_trap_hits": 0,
+  "registered": {
+    "revision": 796,
+    "unchanged": true,
+    "desired": "STOPPED",
+    "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74"
+  }
+}

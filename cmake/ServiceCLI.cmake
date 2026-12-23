@@ -58,6 +58,14 @@ else()
       VERBATIM)
   endfunction()
   q4t_check_native_links(q4t_guardian guardian)
+  set(pin_script "${CMAKE_CURRENT_LIST_DIR}/NativeGuardianPin.cmake")
+  set(pin_header "${CMAKE_CURRENT_BINARY_DIR}/native_guardian_pin.h")
+  set_property(TARGET q4t_guardian APPEND PROPERTY LINK_DEPENDS "${pin_script}")
+  add_custom_command(TARGET q4t_guardian POST_BUILD
+    BYPRODUCTS "${pin_header}"
+    COMMAND "${CMAKE_COMMAND}" "-DGUARDIAN=$<TARGET_FILE:q4t_guardian>"
+      "-DOUTPUT=${pin_header}" -P "${pin_script}" VERBATIM)
+  target_include_directories(q4t_service_cli PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
 add_dependencies(q4t_service_cli q4t_guardian)
 target_include_directories(q4t_service_cli PUBLIC "${q4t_service_root}/include")
