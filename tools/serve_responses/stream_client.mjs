@@ -4540,9 +4540,15 @@ function toolInputs(request, history, id) {
     const target = key === 'conversation' && object(request[key]) ? request[key].id : request[key];
     require(valid(target) && prior[key] === target && bounded(prior.items));
     inherited = prior.items;
-    for (const item of inherited) require(!itemReference(item));
-    if (inherited[0]?.type === 'compaction')
-      require(Object.hasOwn(history,'sealed_prefix') && inherited[0].id != null);
+    for (const [index,item] of inherited.entries()) {
+      require(!itemReference(item));
+      if (item?.type === 'compaction') {
+        // A persisted ID must already exist and agree with its envelope.
+        require(item.id != null && compactionId(item));
+        require(index || Object.hasOwn(history,'sealed_prefix'));
+      }
+      if (item?.type === 'reasoning' && item.encrypted_content != null) require(applicationId(item.id));
+    }
     if (input === undefined) input = [];
     else if (typeof input === 'string') input = [{type:'message',role:'user',content:input}];
   }
@@ -8339,10 +8345,11 @@ function pendingFunctions(prefix, request, history, id, slots, start = 0) {
   for (const [index,item] of prefix.entries()) {
     if (index < omitted) continue;
     if (itemReference(item)) invalid();
-    if (item.type === 'compaction' || (item.type === 'reasoning' && item.encrypted_content != null)) {
-      if (!seal || seal.encrypted_content !== item.encrypted_content) invalid();
-      continue;
-    }
+    // Fresh encrypted reasoning has its own ciphertext. The saved seal
+    // only proves the omitted prefix, never a pending result target.
+    if (item.type === 'compaction' && (!compactionId(item) || (index === omitted && !seal))) invalid();
+    if (item.type === 'reasoning' && item.encrypted_content != null &&
+        (!applicationId(item.id) || typeof item.encrypted_content !== 'string' || !item.encrypted_content)) invalid();
     if (!callTypes.includes(item.type) && item.type !== 'function_call_output') continue;
     const row = {type:item.type, call_id:item.call_id};
     if (slots && index >= start && item.type === 'function_call_output' && item.call_id == null && item.id == null) {

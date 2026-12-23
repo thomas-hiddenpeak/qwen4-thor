@@ -25,7 +25,10 @@ def verify():
     cases = fixtures['cases']()
     prior, data = packed('before'), packed('after')
     baseline = fixtures['cases'](baseline=True)
-    assert len(cases) == 85 and len(baseline) == 70
+    middle = packed('review')
+    second = {k:v for k,v in cases.items() if '/second-seal/' in k}
+    assert len(second) == 9 and middle['samples'] == sha256(canonical(second)).hexdigest()
+    assert len(cases) == 94 and len(baseline) == 70
     for key, sample in baseline.items():
         assert {k:v for k,v in cases[key].items() if k!='private'} == sample
     assert prior['samples'] == sha256(canonical(baseline)).hexdigest()
@@ -64,6 +67,11 @@ def verify():
                         counts['prior_extra'] += int(extra)
                         counts['prior_miss'] += int(ok and not reported)
                     answer, accepted, requests = logs[mode][flags+'/'+key]
+                    if key in second:
+                        earlier, received, calls = middle['results'][variant][mode][flags+'/'+key]
+                        assert received is (name=='valid') and calls==requests
+                        assert earlier == (sample['expected'] if received else 'invalid')
+                        counts['second_miss'] += int(ok and not received)
                     assert accepted is ok
                     assert answer == (sample['expected'] if ok else 'invalid')
                     assert len(requests) == (sample['calls'] if ok else 2 if name=='page' else 0)
@@ -87,7 +95,7 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts == dict(prior_extra=384, prior_miss=800, answer=1200, preflight=1600, page=600, GET=9240, POST=600)
+    assert counts == dict(prior_extra=384, prior_miss=800, second_miss=120, answer=1440, preflight=1600, page=720, GET=11280, POST=720)
     print('SDK replay', dict(counts))
     return [(cases, data)]
 

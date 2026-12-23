@@ -162,10 +162,8 @@ function bindParentTargets(request, history, prefix, resolved, invalid) {
   for (let i=0; i<=last; ++i) {
     const row = prefix[i], key = row?.call_id;
     if (!row || reference(row)) invalid();
-    if (row.type === 'compaction' || (row.type === 'reasoning' && row.encrypted_content != null)) {
-      if (!history?.sealed_prefix || history.sealed_prefix.encrypted_content !== row.encrypted_content) invalid();
-      continue;
-    }
+    // persistedInputs verified the seal. Only public calls and results
+    // can affect the pending set. A later seal may use different ciphertext.
     if (i >= start && inferred(rows[i-start])) {
       const source = rows[i-start];
       if (row.type !== 'function_call_output') invalid();

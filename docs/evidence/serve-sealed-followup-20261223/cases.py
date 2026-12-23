@@ -43,6 +43,15 @@ def change(sample, route, label):
         public.remove(saved)
     before[:0] = deepcopy(public)
     data[:0] = deepcopy(public)
+    if route=='second-seal':
+        request['include'] = ['reasoning.encrypted_content']
+        output = src['resource']['output']
+        index = len(before)-len(output)+1
+        note = dict(type='reasoning',id='note',summary=[dict(type='summary_text',text='Check release')],
+                    status='completed',encrypted_content='q4t1:second')
+        output.insert(1,note)
+        before.insert(index,dict(note,encrypted_content=None))
+        data.insert(index,dict(note,encrypted_content=None))
     if label=='page':
         data[0]['id'] = 'changed'
     if label=='implicit':
@@ -63,9 +72,11 @@ def cases(*, baseline=False):
     for mode in ('get','key','ok'):
         if mode=='ok' and baseline:
             continue
-        for route in ('compaction','reasoning','inherited-reasoning','template-compaction','template-reasoning'):
+        for route in ('compaction','reasoning','inherited-reasoning','template-compaction','template-reasoning','second-seal'):
+            if route=='second-seal' and baseline:
+                continue
             for label in ('valid','implicit','injected','wrong-seal','wrong-id','dropped','page'):
-                if mode=='ok' and label not in ('valid','implicit','page'):
+                if (mode=='ok' or route=='second-seal') and label not in ('valid','implicit','page'):
                     continue
                 sample = deepcopy(seed[mode+'/title/history'])
                 change(sample,route,label)

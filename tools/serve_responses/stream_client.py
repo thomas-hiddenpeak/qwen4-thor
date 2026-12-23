@@ -5558,9 +5558,14 @@ def _tool_inputs(request, history, rid):
         require(isinstance(target, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', target)
                 and prior[key] == target and bounded(prior['items']))
         inherited = prior['items']
-        require(all(not _item_reference(t) for t in inherited))
-        if inherited and _field(inherited[0], 'type') == 'compaction':
-            require('sealed_prefix' in history and _field(inherited[0], 'id') is not None)
+        for index, item in enumerate(inherited):
+            require(not _item_reference(item))
+            if _field(item, 'type') == 'compaction':
+                # A persisted ID must already exist and agree with its envelope.
+                require(_field(item, 'id') is not None and _compaction_id(item))
+                require(index or 'sealed_prefix' in history)
+            if _field(item, 'type') == 'reasoning' and _field(item, 'encrypted_content') is not None:
+                require(_application_id(_field(item, 'id')))
         if 'input' not in request:
             inputs = []
         elif isinstance(inputs, str):
@@ -9855,10 +9860,14 @@ def _pending_functions(prefix, posted, history, rid, slots=None, start=0, *, per
         kind = _field(item, 'type')
         if _item_reference(item):
             raise invalid
-        if kind == 'compaction' or kind == 'reasoning' and _field(item, 'encrypted_content') is not None:
-            if not seal or seal['encrypted_content'] != _field(item, 'encrypted_content'):
+        # The retained seal proves the omitted prefix. Later encrypted
+        # reasoning (including fresh output) has its own ciphertext.
+        if kind == 'compaction' and (not _compaction_id(item) or index == omitted and not seal):
+            raise invalid
+        if kind == 'reasoning' and _field(item, 'encrypted_content') is not None:
+            opaque = _field(item, 'encrypted_content')
+            if not _application_id(_field(item, 'id')) or not isinstance(opaque, str) or not opaque:
                 raise invalid
-            continue
         if kind not in (*_CALL_TYPES, 'function_call_output'):
             continue
         key = _field(item, 'call_id')
