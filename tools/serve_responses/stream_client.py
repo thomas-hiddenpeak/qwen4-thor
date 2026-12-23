@@ -611,7 +611,7 @@ def _agent_configuration(value, rid):
     """Keep omission, null and an explicitly disabled configuration distinct."""
     if value is None:
         return None
-    fields = _supplied_fields(value, rid, 'multi-agent configuration')
+    fields = _wire_fields(value, rid, 'multi-agent configuration')
     invalid = ResponseStreamProtocolError('Invalid multi-agent configuration', rid)
     if type(fields.get('enabled')) is not bool or fields.keys() - {'enabled', 'max_concurrent_subagents'}:
         raise invalid
@@ -683,12 +683,19 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
 
 
 def _check_agent_echo(resource, rid, expected, stored):
-    # Native responses omit this option. An explicit echo cannot change it.
-    if _progress_has(resource, 'multi_agent'):
-        echoed = _agent_configuration(_field(resource, 'multi_agent'), rid)
-        if (stored or expected is not ...) and (
-                expected is ... or not _write_value_matches(echoed, expected)):
-            raise ResponseStreamProtocolError('Response multi-agent configuration differs from request', rid)
+    # Native responses omit this option. SDKs may keep it only as an extra,
+    # outside model_fields_set. A literal JSON key "model_extra" is unrelated.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    if isinstance(extra, Mapping) and 'multi_agent' in extra:
+        value = extra['multi_agent']
+    elif _progress_has(resource, 'multi_agent'):
+        value = _field(resource, 'multi_agent')
+    else:
+        return
+    echoed = _agent_configuration(value, rid)
+    if (stored or expected is not ...) and (
+            expected is ... or not _write_value_matches(echoed, expected)):
+        raise ResponseStreamProtocolError('Response multi-agent configuration differs from request', rid)
 
 
 def _check_tool_settings(resource, rid, policy):

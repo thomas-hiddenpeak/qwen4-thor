@@ -1528,6 +1528,20 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                         read_response_resource(dict(response, multi_agent=change), request=request)
         self.assertEqual(client.mock_calls, [])
 
+        # Pydantic may store an undeclared echo only in model_extra.
+        request = dict(input='read', background=True, multi_agent=dict(enabled=True))
+        for value in (None, dict(enabled=False), SimpleNamespace(
+                enabled=True, model_fields_set={'enabled'}, model_extra={'other':True})):
+            extra = dict(multi_agent=value)
+            sdk = SimpleNamespace(**response, model_fields_set=set(response), model_extra=extra)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(sdk, request=request)
+            literal = dict(response, model_extra=extra)
+            self.assertIs(read_response_resource(literal, request=request), literal)
+        sdk = SimpleNamespace(**response, model_fields_set=set(response),
+                              model_extra=dict(multi_agent=dict(enabled=True)))
+        self.assertIs(read_response_resource(sdk, request=request), sdk)
+
     async def test_recovery_rejects_implicit_selectors_before_transport(self):
         from unittest.mock import Mock
         request = dict(background=True, input='Q')

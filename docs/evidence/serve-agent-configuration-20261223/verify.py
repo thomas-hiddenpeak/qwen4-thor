@@ -86,7 +86,39 @@ def verify():
                         counts[method]+=1
     assert counts == dict(bad_config=1120, missing_selector=420, answer=1140, preflight=1540, GET=7600, POST=380)
     print('SDK replay', dict(counts))
-    return [(cases, data)]
+    echoes = fixtures['echoes']()
+    old_echo, new_echo = packed('echo-before'), packed('echo-after')
+    assert len(echoes)==18 and old_echo['samples']==new_echo['samples']==sha256(canonical(echoes)).hexdigest()
+    assert set(old_echo['results']) == set(new_echo['results']) == set(VERSIONS)
+    outcomes = Counter()
+    for variant, logs in new_echo['results'].items():
+        old = old_echo['results'][variant]
+        assert set(logs)==set(old)==set(data['results'][variant])
+        assert old['version']==logs['version']==variant.split('-')[1]
+        for mode in set(logs)-{'version'}:
+            assert len(old[mode])==len(logs[mode])==4*len(echoes)
+            for key, sample in echoes.items():
+                path, _, name = key.split('/')
+                for flags in ('00','01','10','11'):
+                    slot = flags+'/'+key
+                    named = flags[1]=='1'
+                    ok = named and name in ('same','literal')
+                    missed = (named and not ok and variant.startswith('python-')
+                              and (path!='ok' or variant=='python-2.8.1'))
+                    # The same application operation without an echo supplies the
+                    # exact expected sequence of requests up to a conflict.
+                    calls = data['results'][variant][mode][flags+'/'+path+'/child/on'][2]
+                    for version, success in ((old[mode], ok or missed),(logs[mode],ok)):
+                        value, received, actual = version[slot]
+                        assert received is success
+                        assert value==(sample['expected'] if success else 'invalid')
+                        assert actual==(calls if success else calls[:1])
+                    if missed:
+                        outcomes['old_miss'] += 1
+                    outcomes['answer' if ok else 'echo' if named else 'preflight'] += 1
+    assert outcomes==dict(old_miss=144,answer=120,echo=240,preflight=360)
+    print('SDK response extras', dict(outcomes))
+    return [(cases, data), (echoes, new_echo)]
 
 
 if __name__=='__main__':
