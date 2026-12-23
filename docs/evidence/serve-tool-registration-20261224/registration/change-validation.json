@@ -281,7 +281,7 @@
     "docs/evidence/serve-tool-registration-20261224/registration/source-reuse.json": "8ef04d00f66495be28e495a8fa56d436ab29d2520d121774acf4d1919f14caec",
     "docs/evidence/serve-tool-registration-20261224/registration/stopped-transaction.json": "603e78980391cb964c185bb2ebd514d108b0bf50ced4b11341a06efe1b0b92b5",
     "docs/evidence/serve-tool-registration-20261224/registration/vector-host.log": "72a34f0f40f764bc905e7f609ebd6437cccfe21a81c318dae41f8636187837ea",
-    "docs/evidence/serve-tool-registration-20261224/registration/verify.py": "116784fc9b478f56ba20ad3dd43b43e097f964f46524d9b9fcf271577ea1532c"
+    "docs/evidence/serve-tool-registration-20261224/registration/verify.py": "3a27f1074fb06d92d3449bedb038679d9767996556d3b6e40a68c86f1c752b81"
   },
   "verify": "docs/evidence/serve-tool-registration-20261224/registration/verify.py",
   "device": {

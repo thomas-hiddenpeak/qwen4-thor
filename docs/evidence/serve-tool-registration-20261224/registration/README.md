@@ -4,7 +4,9 @@
 
 ## 版本标签与发行范围
 
-`q4t-serve-rev796` 是本机内部交接用的 Git 标签，锚定含本次回执的主线合入点。实际编译和签封来源分列如下。主、备原生引擎分别为 `fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74` 和 `434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8`，共享同版管理器和客户端。完整源码版本见[阶段比对](phase-source-comparison.json)，Python SDK 2.8.1、2.33.0、3.42.1、3.55.1 与 Node SDK 6.34.0、7.47.0 的读取器摘要见[回放矩阵](project-stream-sdks.json)。
+`q4t-serve-rev796` 是本机内部交接用的 Git 标签，锚定含本次回执的主线合入点。实际编译和签封来源分列如下。主、备原生引擎分别为 `fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74` 和 `434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8`，共享同版管理器和客户端。
+
+[原生构建计划](../../serve-tool-delivery-20261223/native-plan.json)的导出基线为 `a418e88a3`。从 rev794 两条父链独立导出，回退角色保留专有的三项 Evals 输入。[实际构建来源](../../serve-tool-delivery-20261223/programs.json)中的主包 `c9077343d07fe46a7b0defa6d4e09c9adda58c48` 和回退包 `5572ebfa5399cc6ae753967d34418de07154098c` 是各自独立源码库的提交，不能在本仓库直接检出。两包使用同一原生入口 `597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439`。共享管理器与客户端的提交见[阶段比对](phase-source-comparison.json)。Python SDK 2.8.1、2.33.0、3.42.1、3.55.1 与 Node SDK 6.34.0、7.47.0 的读取器摘要见[回放矩阵](project-stream-sdks.json)。
 
 本次向仓库交付源码和可复核记录，设备部署为内部签封交付。未发布公开 GitHub Release、设备镜像、客户配置或模型权重。仅检出源码不能重建本机私有数据与运行环境。
 
@@ -15,7 +17,7 @@
 | 默认主包 | `a067ba62d031` | `6d3997e3` | v231 |
 | 同批回退 | `2dc70533945e` | `8b9766fe` | v230 |
 
-通过 [服务入口](../../../SERVE_ACCESS.md)选择并核对实际部署。完整 SHA-256 见[发行回执](../issued.json)。主备均有文件创建查回、已存 Chat 条件操作、多代理、压缩历史和工具结果修正。发生断线时按[操作和客户端版本](../../../SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)核实，禁止自动补写。保留原请求、项目、选择器、键和已核验位置。
+通过 [服务入口](../../../SERVE_ACCESS.md)选择并核对实际部署。主备清单和默认引擎摘要见[发行回执](../issued.json)，两份完整的工具协议与回退引擎摘要见[签封清单](packages.json)。主备均有文件创建查回、已存 Chat 条件操作、多代理、压缩历史和工具结果修正。发生断线时按[操作和客户端版本](../../../SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)核实，禁止自动补写。保留原请求、项目、选择器、键和已核验位置。
 
 仅在本批等能力包之间回退。只读项目任务须[逐条显式迁移](../../../../tools/project_tasks/README.md)。从旧主、旧备分别到两个新角色，以及新角色互转，共[六个方向](installed-task-transitions.json)。没有新增向 rev794 逆向迁移的许可。旧环境继续按原始格式隔离运行，不能把未知结果的工具调用再执行一次。
 
@@ -25,7 +27,7 @@
 
 | 组别 | 可核对的范围 |
 |---|---|
-| 生产源码和阶段检查 | [引擎](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1480) `a418e88a3`、[管理程序](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1481) `919c59fe1`、客户端 `24ea9c873`。[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51365498900) 在 `f6718ba14` 通过 65 项 CTest，主机合同组 4,617 项通过，0 失败、0 跳过。[188 条源码路径](phase-source-comparison.json)及[两包各 208 份交付文件](distribution-plan.json)均核对。每个角色相对各自父包有 24 条变化。合入记录及末次独立评审的同账号 COMMENT 见[五个 PR](reviews.json)，不计 GitHub 批准。 |
+| 生产源码和阶段检查 | [原生导出基线](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1480) `a418e88a3`、[管理程序](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1481) `919c59fe1`、客户端 `24ea9c873`。[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51365498900) 在 `f6718ba14` 通过 65 项 CTest，主机合同组 4,617 项通过，0 失败、0 跳过。[188 条源码路径](phase-source-comparison.json)及[两包各 208 份交付文件](distribution-plan.json)均核对。每个角色相对各自父包有 24 条变化。合入记录及末次独立评审的同账号 COMMENT 见[五个 PR](reviews.json)，不计 GitHub 批准。 |
 | 资格与真实用户请求 | [四种容量与角色](../../serve-tool-delivery-20261223/README.md)共 52 条 TLS 请求、14 次生成。[项目接续](../../serve-tool-summary-continuity-20261223/README.md)共 5 次启动、12 条 TLS Chat、6 次资料读取，无重复读取。54 项迁移合同通过。两包[双向压缩与会话](../../serve-signed-summary-20261223/README.md)核对 248 次 HTTPS，保留真实拒答。 |
 | 应用与恢复 | [签封实测](../../serve-signed-service-20261224/README.md)含多代理、上传与取消查回、重开旧数据、工具、压力、媒体和 72 次 beta SDK 调用。托管回退包与主包在隔离目录各启动一次，8 次 HTTP、4 次生成，均查到 `docs/MODEL.md` 实际记录。账户隔离、进程退出和 20 份保护文件已核对。录制的[项目工具流](managed.http.tar.gz)另用[六版 SDK 离线回放](project-stream-sdks.json)，20 次派发、20 次完整读取、20 次恢复、100 次错误拒绝。 |
 | 来源、部署条件与分流 | [来源区间](coverage.json)截至主线 `61d2b5269`，较 `9d895dd79` 新增 454 份回执。95 份 L2 中有 34 份在部署组之外，含上次发行 3 份、完整源码示例 22 份、被替代候选 6 份与本轮补证 3 份。356 份输入中 8 份无同级引用，含 7 份 L1 工具及文档、监督器诊断测试。后者只改了孤儿进程检查，随包测试主体不变，既有 25 项通过记录和[诊断用例](../../serve-orphan-boundaries-20261222/README.md)分别保留。未将文件引用当作整组业务通过。 |

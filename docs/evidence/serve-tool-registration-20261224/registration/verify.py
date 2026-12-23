@@ -71,6 +71,15 @@ def packages(record):
         assert selection['roles'][role] == dict(
             manifest=current[role], binary=pair[role]['binary'], protocol=pair[role]['protocol'],
             parent_manifest=record['previous'][role], parent_binary=prior_pair[role]['binary'])
+    programs = read(ENGINE / 'programs.json')
+    assert programs['primary']['source'] != programs['fallback']['source']
+    assert programs['primary']['ingress'] == programs['fallback']['ingress']
+    for role in ROLES:
+        source, package = programs[role], pair[role]
+        assert source['source'] == package['native_source'] != record['runtime_source']
+        assert source['engine'] == package['binary'] and source['ingress'] == package['ingress_sha256']
+        assert source['protocol'] == package['protocol'] and source['parent_manifest'] == package['parent']
+        assert source['parent_engine'] == prior_pair[role]['binary']
     distribution = read(HERE / 'distribution-plan.json')
     assert distribution == read(TASKS / 'distribution-plan.json')
     assert pin(HERE / 'distribution-plan.json') == record['distribution']['plan_sha256']
