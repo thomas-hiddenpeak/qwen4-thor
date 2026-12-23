@@ -33355,7 +33355,7 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 794,
-      "gate": "Issue #1465 has qualified the capacity of both a418e88a3 candidates. Device cutover requires sealed business and migration evidence, managed recovery, applicable phase CI and a stopped handoff."
+      "gate": "Issue #1465 has sealed both a418e88a3 candidates with the 919c59fe1 manager and verified six directed Chat task transitions. Device cutover requires the remaining business, managed recovery, applicable phase CI and a stopped handoff."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -44544,7 +44544,9 @@
       "registered_parent": 794,
       "source_commit": "a418e88a3e15774a457419bfb10e5f936ba4e7e4",
       "scope": "Both candidate engines with normal and light settings. Four real launches, 52 HTTPS requests and 14 model calls in one successful lease. First lease failed when the fallback launch lacked available memory. The service admission policy is unchanged.",
-      "remaining": "Seal both packages. Validate task continuity, deployment conditions, managed rollback, phase evidence and device handoff."
+      "sealed_pair": "evidence/serve-tool-summary-continuity-20261223/packages.json",
+      "task_continuity": "evidence/serve-tool-summary-continuity-20261223/change-validation.json",
+      "remaining": "Verify deployed tool history, all pending conditions, managed rollback, phase evidence and device handoff."
     },
     "responses_compaction_tool_ids_20261223": {
       "state": "source_verified_pending_integrated_release",

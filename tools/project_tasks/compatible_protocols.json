@@ -561,6 +561,72 @@
       "release": "pair-reserve-main-484fb8f47",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf"
+    },
+    {
+      "archive_sha256": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Rechecked summary-only omission of newly allocated action IDs. No Responses compression or stored history migration is authorized by this Chat grant. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-6d3997e34",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff"
+    },
+    {
+      "archive_sha256": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Rechecked summary-only omission of newly allocated action IDs. No Responses compression or stored history migration is authorized by this Chat grant. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-8b9766fe4",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141"
+    },
+    {
+      "archive_sha256": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Rechecked summary-only omission of newly allocated action IDs. No Responses compression or stored history migration is authorized by this Chat grant. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-6d3997e34",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff"
+    },
+    {
+      "archive_sha256": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Rechecked summary-only omission of newly allocated action IDs. No Responses compression or stored history migration is authorized by this Chat grant. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-8b9766fe4",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141"
+    },
+    {
+      "archive_sha256": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Rechecked summary-only omission of newly allocated action IDs. No Responses compression or stored history migration is authorized by this Chat grant. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-8b9766fe4",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141"
+    },
+    {
+      "archive_sha256": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Rechecked summary-only omission of newly allocated action IDs. No Responses compression or stored history migration is authorized by this Chat grant. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-6d3997e34",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff"
     }
   ]
 }
