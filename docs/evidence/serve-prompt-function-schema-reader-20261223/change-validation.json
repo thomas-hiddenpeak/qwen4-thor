@@ -39,18 +39,18 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "569ca7d286de9c784ff15dc1e1828133b39e0883011acbe58042b6947dd6e64b",
-    "tools/serve_responses/stream_client.py": "a9f84b5c1205ff21572258c9fa8fb0b7f45831e4b2873c164410a3e884db7807",
-    "tools/serve_responses/test_stream_client.mjs": "c81ae92e2cdbebcdc8e797e84a8ebb96a2509713602659919884389c3174ccda",
-    "tools/serve_responses/test_stream_client.py": "85db33a4dd4f330770ee27de66ef6347a909c0e4a7a4cfef9c700a333e7a0130",
+    "tools/serve_responses/stream_client.mjs": "55c3b770f135e322724188533b75de75a93d5d81cca6181fa380c289e54a0c73",
+    "tools/serve_responses/stream_client.py": "566986b742650db19c3776a3bdf0b90f6b3260973275024c79a22d5f73c1971e",
+    "tools/serve_responses/test_stream_client.mjs": "3179d0e1ca5ac8e023d7302f4fd4bfda3a0fe5c79fb5de9278aca58e17f62565",
+    "tools/serve_responses/test_stream_client.py": "d5d2747fd03079d74634355114fa749dc3dcd6f08abee8022f318293dffe3451",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
     "tools/serve_responses/tool_input_recovery.mjs": "81b6fdec48108440697c2d9b44201f1754bdb6820d06221f405d8d0d73953e73",
     "tools/serve_responses/tool_input_recovery.py": "b64f04dcf4a6348fa6fb9059db48a4d260a7b583ab2c71df5a8ac5f7306626b5"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-function-schema-reader-20261223/README.md": "f2fc35488ba9778e650fdfa342a6029ac5019f6f16d1a9bd9c6f06be7ebcab07",
-    "docs/evidence/serve-prompt-function-schema-reader-20261223/readback.json": "ed64f7ffdc4bc9303d0e71f8df785c3624e6f0d2596b5cb16c326bb3795f2449",
-    "docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py": "cbc5ea3659e3f2c6a4a6eed14a5b3010b6e9f28bd595463b94dacc75820f90dc"
+    "docs/evidence/serve-prompt-function-schema-reader-20261223/README.md": "dac15079980124f7f50cb502fb77b2bde0d4a75c0ebef07c21cb0a0d5e444bb0",
+    "docs/evidence/serve-prompt-function-schema-reader-20261223/readback.json": "a91eafdc2c36007fc1c3e333c4fd74f8c6cd439744322dd61dad5399a1501bc8",
+    "docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py": "9fc2376b904ce6ee08af564a829dc1c89638c3d63a38eb8533532811f5225a9e"
   },
   "verify": "docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py"
 }
