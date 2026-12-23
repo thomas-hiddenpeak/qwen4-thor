@@ -71,6 +71,92 @@ class ClientHandoffTests(unittest.TestCase):
                 handoff.run(self.root, check=candidate)
         self.assertFalse(self.target.parent.exists())
 
+    def test_actual_files_are_read_only_and_cover_only_the_selected_delivery(self):
+        self.qualify_title()
+        commit = self.git('rev-parse', 'HEAD').decode().strip()
+        self.write('notes', 'not shipped')
+        with (patch.object(handoff, 'archive', side_effect=AssertionError),
+              patch.object(handoff, 'publish', side_effect=AssertionError)):
+            for options, row, count in (({}, self.row, 8), ({'tool_followup': True}, self.followup, 10),
+                                        ({'project_title': True}, self.title, 16)):
+                self.assertEqual(handoff.run(self.root, check_files=self.root, **options),
+                                 dict(commit=commit, directory=str(self.root), files=count,
+                                      source_commit=row.get('source_commit', commit), package=row['package'],
+                                      archives_checked=False, expected_archive_sha256=row['sha256']))
+        self.assertFalse(self.target.parent.exists())
+        # The worktree has changed but Git still reports a matching tree.
+        self.write('tools/serve_responses/write_client.py', 'another version')
+        self.assertEqual(handoff.run(self.root, check_files=self.root)['files'], 8)
+        for options in ({'tool_followup': True}, {'project_title': True}):
+            with self.assertRaisesRegex(ValueError, 'write_client.py'):
+                handoff.run(self.root, check_files=self.root, **options)
+        self.assertEqual((self.root / 'notes').read_text(), '"not shipped"')
+
+    def test_files_reject_wrong_mode_missing_and_redirected_members(self):
+        link = self.root / 'root-link'
+        link.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaises(OSError):
+            handoff.run(self.root, check_files=str(link) + '/')
+        member = self.root / handoff.FILES[-1]
+        member.chmod(0o755)
+        with self.assertRaisesRegex(ValueError, 'regular'):
+            handoff.run(self.root, check_files=self.root)
+        member.chmod(0o644)
+        copy = member.rename(self.root / 'copy')
+        with self.assertRaises(FileNotFoundError):
+            handoff.run(self.root, check_files=self.root)
+        member.mkdir()
+        with self.assertRaisesRegex(ValueError, 'regular'):
+            handoff.run(self.root, check_files=self.root)
+        member.rmdir()
+        member.symlink_to(copy)
+        with self.assertRaisesRegex(ValueError, 'regular'):
+            handoff.run(self.root, check_files=self.root)
+        member.unlink()
+        copy.rename(member)
+        saved = member.parent.rename(self.root / 'saved')
+        member.parent.symlink_to(saved, target_is_directory=True)
+        with self.assertRaises(OSError):
+            handoff.run(self.root, check_files=self.root)
+        with self.assertRaisesRegex(ValueError, 'either'):
+            handoff.run(self.root, check=self.target, check_files=self.root)
+
+    def test_files_use_the_recording_commit_even_when_shallow_or_changed(self):
+        self.qualify_title()
+        recorded = self.git('rev-parse', 'HEAD').decode().strip()
+        shallow = self.root / 'shallow'
+        self.git('clone', '--quiet', '--no-local', '--depth=1', str(self.root), str(shallow))
+        with patch.object(handoff, 'archive', side_effect=AssertionError):
+            result = handoff.run(shallow, check_files=shallow, project_title=True)
+            self.assertEqual(result['source_commit'], self.title['source_commit'])
+        self.assertNotEqual(recorded, self.title['source_commit'])
+        with self.assertRaisesRegex(ValueError, 'No standalone'):
+            handoff.run(self.root, self.title['source_commit'], check_files=shallow, project_title=True)
+        # The new checkout has newer source than its independently pinned package.
+        self.write('tools/serve_responses/stream_client.py', 'newer')
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'stream_client.py'):
+            handoff.run(self.root, check_files=self.root, project_title=True)
+        self.assertEqual(handoff.run(self.root, recorded, check_files=shallow, project_title=True), result)
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            handoff.run(self.root, recorded[:8], check_files=shallow, project_title=True)
+
+    def test_file_actions_are_exclusive(self):
+        with (patch.object(handoff, 'ROOT', self.root), patch('sys.stdout', new_callable=io.StringIO) as out,
+              patch('sys.argv', ['client_handoff', '--check-files', str(self.root)])):
+            handoff.main()
+            self.assertFalse(json.loads(out.getvalue())['archives_checked'])
+        with (patch.object(handoff, 'ROOT', self.root), patch('sys.stderr', new_callable=io.StringIO),
+              patch('sys.argv', ['client_handoff', '--check-files', '']), self.assertRaises(SystemExit) as failure):
+            handoff.main()
+        self.assertEqual(failure.exception.code, 2)
+        for option in (['--build'], ['--check', str(self.target)]):
+            with (patch('sys.argv', ['client_handoff', '--check-files', str(self.root), *option]),
+                  patch('sys.stderr', new_callable=io.StringIO), self.assertRaises(SystemExit) as failure):
+                handoff.main()
+            self.assertEqual(failure.exception.code, 2)
+        self.assertFalse(self.target.parent.exists())
+
     def test_stale_source_and_exact_prior_commit(self):
         self.write(handoff.FILES[1], 'new content')
         self.commit()

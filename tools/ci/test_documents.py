@@ -49,6 +49,50 @@ class DocumentChanges(unittest.TestCase):
                          '`[inline](#absent)`\n```md\n[example](#wrong)\n```\n')
         self.check()
 
+    def test_sdk_links_follow_the_selected_delivery_not_just_existing_files(self):
+        for version in ('older', 'newer'):
+            self.write(f'docs/evidence/{version}/README.md', '# Package')
+            self.write(f'docs/evidence/{version}/readback.json', '{}')
+        def goals(version):
+            row = dict(package='project.tar.gz', reader_delivery=f'evidence/{version}/README.md')
+            self.write(documents.SERVE_GOALS, json.dumps(dict(
+                execution_queue=dict(project_title_client_handoff=row))))
+        def guide(version, proof):
+            self.write(documents.SDK_GUIDE,
+                       '| Package | Guide | Proof |\n|---|---|---|\n'
+                       f'| `project.tar.gz` | [Guide](evidence/{version}/README.md) | '
+                       f'[Proof](evidence/{proof}/readback.json) |\n'
+                       'Earlier example [old](evidence/older/readback.json)\n')
+        goals('older')
+        guide('older', 'older')
+        head = self.commit()
+        def check():
+            documents.check(self.root, check_change.changed(self.base, head, self.root), self.base, head)
+        check()
+        self.base = head
+        goals('newer')
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, 'project.tar.gz'):
+            check()
+        self.base = head
+        guide('newer', 'older')
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, 'project.tar.gz'):
+            check()
+        guide('newer', 'newer')
+        head = self.commit()
+        check()
+        self.base = head
+        guide_text = (self.root / documents.SDK_GUIDE).read_text()
+        self.write(documents.SDK_GUIDE, '```md\n' + guide_text + '```\n')
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, 'project.tar.gz'):
+            check()
+        (self.root / documents.SDK_GUIDE).unlink()
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, 'project.tar.gz'):
+            check()
+
     def test_changed_fragment_on_existing_target(self):
         self.write('README.md', '[go](docs/guide.md#absent)\n')
         with self.assertRaisesRegex(ValueError, 'no heading'):

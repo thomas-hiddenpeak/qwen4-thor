@@ -4,12 +4,14 @@ The trust anchor is the operator's reviewed Git commit. No historical code,
 model, deployment registry or client SDK is loaded.
 """
 import argparse
+from contextlib import ExitStack
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tarfile
@@ -199,7 +201,44 @@ def publish(root, data, digest, package=PACKAGE):
     return target
 
 
-def run(root, source_commit=None, check=None, *, tool_followup=False, project_title=False):
+def verify_files(directory, sources):
+    """Check only the listed files in a stable extraction or source tree."""
+    # The paths come from the fixed client allowlist. Open each component
+    # relative to the previous directory, never following an application link.
+    if not directory:
+        raise ValueError('Expected a client directory')
+    flags = os.O_RDONLY | os.O_NOFOLLOW
+    with ExitStack() as opened:
+        root = os.open(Path(directory), flags | os.O_DIRECTORY)
+        opened.callback(os.close, root)
+        parents = {Path('.'): root}
+        for name, expected in sorted(sources.items()):
+            path = Path(name)
+            for folder in reversed(path.parents):
+                if folder not in parents:
+                    fd = os.open(folder.name, flags | os.O_DIRECTORY, dir_fd=parents[folder.parent])
+                    opened.callback(os.close, fd)
+                    parents[folder] = fd
+            parent = parents[path.parent]
+            info = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o111:
+                raise ValueError(f'Expected a non-executable regular client file {name!r}')
+            fd = os.open(path.name, flags | os.O_NONBLOCK, dir_fd=parent)
+            with os.fdopen(fd, 'rb') as stream:
+                before = os.fstat(fd)
+                if not stat.S_ISREG(before.st_mode) or not os.path.samestat(info, before):
+                    raise ValueError(f'Client file changed while opening {name!r}')
+                digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                after = os.fstat(fd)
+                if (digest != expected or before.st_ctime_ns != after.st_ctime_ns
+                        or after.st_mode & 0o111):
+                    raise ValueError(f'Client file differs from the selected delivery {name!r}')
+
+
+def run(root, source_commit=None, check=None, *, tool_followup=False, project_title=False,
+        check_files=None):
+    if check_files is not None and check is not None:
+        raise ValueError('Choose either an archive or a directory')
     if tool_followup and project_title:
         raise ValueError('Choose one standalone client package')
     client = PROJECT_TITLE if project_title else FOLLOWUP if tool_followup else None
@@ -214,7 +253,7 @@ def run(root, source_commit=None, check=None, *, tool_followup=False, project_ti
             raise ValueError(f'No standalone {client.name} package at this commit')
         sources = _pinned_sources(repo, commit, row, client)
         digest, package = row['sha256'], client.package
-        if check is None:
+        if check is None and check_files is None:
             # Prefer the pinned tree, including its Git archive attributes.
             # A depth-limited checkout can also reproduce the exact bytes
             # locally. The final archive digest remains mandatory either way.
@@ -227,6 +266,11 @@ def run(root, source_commit=None, check=None, *, tool_followup=False, project_ti
     else:
         digest, sources = identities(repo, commit)
         package = PACKAGE
+    if check_files is not None:
+        verify_files(check_files, sources)
+        return dict(commit=commit, package=package, directory=str(check_files), files=len(sources),
+                    source_commit=row['source_commit'] if client else commit,
+                    expected_archive_sha256=digest, archives_checked=False)
     if check is None:
         data = archive(repo, source, tuple(sources))
         verify_archive(io.BytesIO(data), digest, sources)
@@ -245,7 +289,7 @@ def run(root, source_commit=None, check=None, *, tool_followup=False, project_ti
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-commit', help='Exact Git commit ID (default: HEAD)')
+    parser.add_argument('--source-commit', help='Exact Git commit recording the delivery (default: HEAD)')
     package = parser.add_mutually_exclusive_group()
     package.add_argument('--tool-followup', action='store_true',
                          help='Use the separately qualified Responses tool follow-up client')
@@ -254,10 +298,12 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--build', action='store_true', help='Write under build/clients/<sha256>/')
     action.add_argument('--check', type=Path, metavar='ARCHIVE', help='Read only')
+    action.add_argument('--check-files', metavar='DIRECTORY',
+                        help='Read only the listed client files in a stable source or extraction directory')
     args = parser.parse_args()
     try:
         result = run(ROOT, args.source_commit, args.check, tool_followup=args.tool_followup,
-                     project_title=args.project_title)
+                     project_title=args.project_title, check_files=args.check_files)
     except (KeyError, ValueError, TypeError, OSError, tarfile.TarError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

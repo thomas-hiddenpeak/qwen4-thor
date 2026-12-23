@@ -53,7 +53,7 @@ python3 -IB tools/ci/client_handoff.py --check "$package"
 ```
 
 成功时输出提交、归档路径、SHA-256 和 `files`。默认包有 8 个文件。核对工具续答还可用 [10 文件独立包](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包)，在构建和校验两步都追加 `--tool-followup`。输出在 `build/clients/`，
-不会切换服务端。需要使用已安装版本时，先按[随包与独立客户端差异](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+不会切换服务端。解压后或改用源码时，按所选包[核对应用目录](docs/SDK_METHOD_COMPATIBILITY.md#核对应用目录)。需要使用已安装版本时，先按[随包与独立客户端差异](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
 确认调用场景。创建需要保存的请求时关闭 SDK 自动重试。断线后优先按已取得的资源 ID 查询。
 未收到 ID 时，先查所用版本是否支持创建回执，结果未知时避免重复生成。
 
