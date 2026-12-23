@@ -1106,6 +1106,77 @@ def _registered_options(request, version, rid):
     return {key: value for key, value in settings.items() if key not in request}
 
 
+def _check_input_message(row, invalid, *, rendered=False):
+    """Check the wire source before a saved page can mask fields or add IDs."""
+    shape = _COMPACT_AGENT_SHAPES['message'] if _agent_history_row(row) else _APPEND_MESSAGE_SHAPE
+    if (not _conversation_shape(row, shape, (list, tuple))
+            or row.get('role') != 'assistant' and row.get('phase') is not None
+            or 'id' in row and not _application_id(row['id'])):
+        raise invalid
+    if isinstance(row['content'], str):
+        return
+    for part in row['content']:
+        # Rendering already checked each original and each bound media value.
+        if not rendered and part['type'] in ('input_image', 'input_file') and not _reference_media(part, False):
+            raise invalid
+        # The input union checks identities and nonnegative integral offsets
+        # (including 1.0). Event sequence numbers have a stricter contract.
+        if part['type'] == 'output_text':
+            length = len(part['text'])
+            for ref in part['annotations']:
+                if 'index' in ref:
+                    if ref['index'] > length:
+                        raise invalid
+                elif not ref['start_index'] < ref['end_index'] <= length:
+                    raise invalid
+
+
+def _message_ids(rows, rid, history=None):
+    # Item IDs share one namespace after prompt expansion. Tool call IDs
+    # and legacy result aliases are checked separately by the call reader.
+    seen = {}
+    for row in rows:
+        key = _field(row, 'id')
+        if key is None and _field(row, 'type') == 'compaction':
+            key = _compaction_id(row)
+        if not isinstance(key, str):
+            continue
+        message = _field(row, 'type') == 'message' or (
+            _field(row, 'type') is None and _has_field(row, 'role'))
+        if key in seen and (message or seen[key]):
+            detail = ' in local tool history' if history is not None else ''
+            raise ResponseStreamProtocolError('Repeated Responses message ID' + detail, rid)
+        seen[key] = message
+
+
+def _submitted_messages(request, rid, history):
+    """Only the posted messages are sources. Leave references and tool payloads to their readers."""
+    rows = request.get('input')
+    # PromptRegistry normalizes a null tail to no additional rows. An
+    # ordinary Responses creation rejects an explicitly null input.
+    if 'input' not in request or isinstance(rows, str) or rows is None and request.get('prompt') is not None:
+        return
+    if rows is None and history is not None:
+        raise ResponseStreamProtocolError('Invalid input for local tool history', rid)
+    invalid = ResponseStreamProtocolError('Invalid submitted Responses message', rid)
+    if not isinstance(rows, (list, tuple)) or len(rows) > 4096:
+        raise invalid
+    _message_ids(rows, rid, history)
+    for item in rows:
+        kind = _field(item, 'type')
+        message = (kind == 'message' or _has_field(item, 'role') and kind != 'additional_tools'
+                   or kind is None and _has_field(item, 'content'))
+        if not message:
+            if kind is None and not _has_field(item, 'id'):
+                raise invalid
+            continue
+        row = _supplied_fields(item, rid, 'input message')
+        content = row.get('content')
+        if isinstance(content, (list, tuple)) and any(not isinstance(part, Mapping) for part in content):
+            row = dict(row, content=[_supplied_fields(part, rid, 'message part') for part in content])
+        _check_input_message(row, invalid)
+
+
 def _render_registered_template(request, definition, rid, *, partial=False):
     """Render a private comparison copy. Resolved items and values stay literal."""
     invalid = ResponseStreamProtocolError('Invalid registered prompt template', rid)
@@ -1270,22 +1341,7 @@ def _render_registered_template(request, definition, rid, *, partial=False):
                 extra += width + int(bool(parts))
                 parts.append(value)
         message = dict(row, content=parts)
-        shape = _COMPACT_AGENT_SHAPES['message'] if _agent_history_row(row) else _APPEND_MESSAGE_SHAPE
-        if (not _conversation_shape(message, shape)
-                or row.get('role') != 'assistant' and row.get('phase') is not None):
-            raise invalid
-        # The input union has checked identities and nonnegative integral
-        # offsets (including 1.0). Only their relation to the text remains.
-        # Event sequence numbers have a different, stricter wire contract.
-        for part in parts:
-            if part['type'] == 'output_text':
-                length = len(part['text'])
-                for ref in part['annotations']:
-                    if 'index' in ref:
-                        if ref['index'] > length:
-                            raise invalid
-                    elif not ref['start_index'] < ref['end_index'] <= length:
-                        raise invalid
+        _check_input_message(message, invalid, rendered=True)
         result.append(message)
     if used.keys() != types.keys() or extra + size(skeleton) > bound:
         raise invalid
@@ -1357,6 +1413,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     pin_profile = (*profile, inherited) if inherited else profile
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
+    _submitted_messages(request, response_id, history)
     request = {**effective, **inherited} if inherited else effective
     registered = prompt_version is not None and 'variables' in prompt_version['definition']
     expected['tool_policy']['review'] = _review_policy(request, response_id, registered=registered)
@@ -6811,7 +6868,8 @@ _REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY
 
 def _agent_history_row(row):
     kind = _field(row, 'type')
-    return kind in _REGISTERED_AGENT or kind == 'message' and isinstance(row, Mapping) and 'agent' in row
+    return kind in _REGISTERED_AGENT or kind == 'message' and (
+        'agent' in row if isinstance(row, Mapping) else _field(row, 'agent') is not None)
 
 
 def _search_history_row(row):
@@ -6917,6 +6975,7 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     # Even a message-only template may have an opaque live reference or
     # sealed prefix. Use the same resolved order as the dispatch catalog.
     _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
+    _message_ids(timeline, rid, history)
     if not discovery and not named:
         return ()
     offset = len(timeline) - len(posted)
@@ -9308,7 +9367,8 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
         response_id = _field(resource, 'id')
     original = request
     request = _posted(request, response_id)
-    context = _request_context(request, response_id, legacy_queue=legacy_queue, prompt_version=prompt_version)
+    context = _request_context(request, response_id, history=tool_history, legacy_queue=legacy_queue,
+                               prompt_version=prompt_version)
     scores = _Probabilities.for_request(request if original is not None else None, retrieval_include,
                                         response_id, context.get('prompt_scores'))
     fmt = _answer_format(request, response_id, prompt_version)
@@ -9387,7 +9447,7 @@ def _check_mcp_source(request, rid):
     if not isinstance(tools, (tuple, list)) or any(not isinstance(_field(t, 'type'), str) for t in tools):
         raise invalid
     items = body.get('input', ())
-    if isinstance(items, str):
+    if isinstance(items, str) or items is None and body.get('prompt') is not None:
         return
     if not isinstance(items, (tuple, list)):
         raise invalid
@@ -11029,19 +11089,25 @@ def _response_api(client, response_id, beta, options, original=None, *, writing=
 
 
 def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=None, prompt_version=None,
-                   multi_agent=False):
+                   multi_agent=False, *, cursor=None):
     """Freeze local evidence before either an SDK request or event iteration."""
-    if legacy_queue is not None or prompt_version is not None:
-        _request_context(original, response_id, stored=True, legacy_queue=legacy_queue, prompt_version=prompt_version)
+    if cursor is not None or legacy_queue is not None or prompt_version is not None:
+        # A changed request must fail its existing binding first. Recheck
+        # the frozen evidence on entry to the stream as usual.
+        _request_context(original, response_id, cursor, tool_history, approvals, stored=True,
+                         legacy_queue=legacy_queue, prompt_version=prompt_version)
+    else:
+        _submitted_messages(original, response_id, tool_history)
+    # The named selector is independent of beta=true and of prompt use.
+    catalog = _prompt_catalog(prompt_version, response_id)
+    agents = _history_has(_agent_history_row, catalog[1] if catalog else (), original, tool_history)
+    if not multi_agent and agents:
+        raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.
-        catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
-            agents = _history_has(_agent_history_row, prefix, original, tool_history)
-            if not multi_agent and agents:
-                raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
             if (agents or _history_has(_search_history_row, prefix, original, tool_history)
                     or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
                            for t in prefix)):
@@ -12498,7 +12564,8 @@ async def recover_stored_write_async(client, target, request, *, key, capabiliti
     return _write_receipt(reply, *checks)
 
 
-def _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None, prompt_version=None):
+def _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None, prompt_version=None,
+                    *, cursor=None):
     if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
         raise ResponseStreamProtocolError('Expected a stored response ID', None)
     if type(multi_agent) is not bool:
@@ -12507,12 +12574,15 @@ def _known_response(request, response_id, multi_agent, tool_history, approvals, 
     options = {}
     if multi_agent:
         options['extra_headers'] = {'OpenAI-Beta': 'responses_multi_agent=v1'}
-    checks = _stored_checks(original, response_id, tool_history, approvals, legacy_queue, prompt_version, multi_agent)
+    checks = _stored_checks(original, response_id, tool_history, approvals, legacy_queue, prompt_version, multi_agent,
+                            cursor=cursor)
     return options, checks
 
 
-def _retrieval(request, response_id, multi_agent, include, tool_history, approvals, legacy_queue=None, prompt_version=None):
-    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue, prompt_version)
+def _retrieval(request, response_id, multi_agent, include, tool_history, approvals, legacy_queue=None, prompt_version=None,
+               *, cursor=None):
+    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue, prompt_version,
+                                      cursor=cursor)
     if (not isinstance(include, (list, tuple))
             or any(not isinstance(k, str) or k not in _RETRIEVAL_FIELDS for k in include)):
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
@@ -12552,7 +12622,8 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
     if not isinstance(cursor, ResponseStreamCursor):
         raise ResponseStreamProtocolError('Expected a stored Response cursor', None)
     rid = cursor.response_id
-    options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals, legacy_queue, prompt_version)
+    options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals, legacy_queue, prompt_version,
+                                 cursor=cursor)
     if cursor.terminal or checks['request'].get('stream') is not True:
         raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
     # Check local bindings before GET, then recheck on stream entry.
