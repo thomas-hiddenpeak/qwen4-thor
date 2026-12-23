@@ -4370,7 +4370,8 @@ test('bind references and sealed prefix before lookup', async () => {
 test('local history must bind exactly before lookup', async () => {
   const { events } = callFixture();
   const ref = { type: 'item_reference', id: 'a' };
-  const item = { type: 'message', id: 'a', role: 'user', content: 'hello' };
+  const item = { type: 'message', id: 'a', role: 'user', status: 'completed',
+    content: [{ type: 'input_text', text: 'hello' }] };
   const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
   const references = (...referenced_items) => ({ referenced_items });
   const sealed = (items = [item], encrypted_content = 'sealed') => ({ sealed_prefix: { items, encrypted_content } });
@@ -11268,6 +11269,77 @@ test('registered generation override checks original limits', () => {
   }
 });
 
+test('submitted message sources', async () => {
+  const request = {background:true,tools:[]};
+  const reply = {id:'resp_docs',object:'response',status:'completed',background:true,tools:[],output:[]};
+  const image = {type:'input_image',detail:'auto',image_url:'https://example.org/img'};
+  const file = {type:'input_file',file_id:'file_1'};
+  const text = {type:'input_text',text:'{{literal}}',prompt_cache_breakpoint:{mode:'explicit',ttl:'30m'}};
+  const ref = {type:'file_path',file_id:'file_1',index:1.0};
+  const output = {type:'output_text',text:'你',annotations:[ref]};
+  const assistant = {type:'message',role:'assistant',status:'completed',id:'a',content:[output]};
+  const user = {role:'user',content:'ok'};
+  const accepted = [user,{...user,content:[]},{role:'developer',content:[text,image,file]},
+    {type:'message',role:'user',status:'completed',content:[text]},
+    {role:'system',content:'literal {{raw}}',phase:null},
+    {role:'assistant',content:[{...image,image_url:null,file_id:'file_2'}]},
+    {...assistant,content:[file]},{...assistant,phase:'commentary'}];
+  const rejected = [{...user,content:null},{...user,phase:'commentary'},{...user,id:null},
+    {...user,status:null},{...user,type:null},{...user,type:'not_message'},{...user,other:'ignored'},
+    {role:'system'},{role:'tool',content:'not a result'},
+    {type:'message',id:'a',role:'user',content:'hello'},
+    {type:'message',id:'a',role:'user',status:'completed',content:[{type:'input_image',file_id:'file_A'}]},
+    {...assistant,content:[output,text]},{...assistant,id:''},
+    {...assistant,content:[{...output,annotations:[{...ref,index:2}]}]}];
+  for (const part of [{...text,extra:false},{...text,prompt_cache_breakpoint:null},
+    {...image,file_id:'file_1'},{...image,image_url:null},{...file,file_id:null},{...file,file_data:'YQ=='},output]) {
+    rejected.push({...user,content:[part]});
+  }
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  for (const input of [null,user,[null],[{}],[assistant,assistant],[{...assistant,id:'bad id'}],Array(4097).fill(user)]) {
+    assert.throws(() => readResponseResource(reply,{request:{...request,input}}),ResponseStreamProtocolError);
+  }
+  const prompt = {id:'p',version:'1'};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{request:{input:'prefix'},variables:{}}};
+  assert.ok(readResponseResource({...reply,prompt},{request:{...request,input:null,prompt},promptVersion}));
+  for (const row of accepted) {
+    request.input = [row];
+    const original = structuredClone(request);
+    assert.equal(readResponseResource(reply,{request}),reply);
+    assert.deepEqual(request,original);
+  }
+  for (const row of rejected) {
+    request.input = [row];
+    const original = structuredClone(request);
+    assert.throws(() => readResponseResource(reply,{request}),ResponseStreamProtocolError,JSON.stringify(row));
+    for (const method of [retrieveStoredResponse,cancelBackgroundResponse]) {
+      await assert.rejects(method(client,request,{responseId:reply.id}),ResponseStreamProtocolError);
+    }
+    assert.deepEqual(request,original);
+  }
+});
+
+test('submitted message tool and resume', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const row = {role:'user',content:'{{literal}}'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,input:[row]};
+  const settings = {...replayGeneration(),tools:reply.tools};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const options = {request,promptVersion};
+  assert.deepEqual(responseClientCalls(reply,options),reply.output);
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{...options,cursor}),/before a terminal/);
+  const auth = {key:Buffer.alloc(32,1),scope:'submission'};
+  const token = cursor.checkpoint(auth);
+  row.content = null;
+  assert.throws(() => responseClientCalls(reply,options),ResponseStreamProtocolError);
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  await assert.rejects(resumeStoredResponse(client,request,{cursor,promptVersion}),ResponseStreamProtocolError);
+  assert.equal(cursor.checkpoint(auth),token);
+  row.content = '{{literal}}';
+  assert.equal(await readResponseTerminal(frames.slice(3),{...options,cursor}),reply);
+});
+
 test('registered generation definition bytes', async () => {
   const ref = {id:'p',version:'1'};
   const request = {input:'go',prompt:ref,background:true,tools:[],instructions:'short'};
@@ -11867,8 +11939,8 @@ test('resume binds submitted input and settings before a standard or beta GET', 
 });
 
 test('resume binds media and local references before iteration', async () => {
-  const message = { type: 'message', id: 'msg_1', role: 'user',
-    content: [{ type: 'input_image', file_id: 'file_A' }] };
+  const message = { type: 'message', id: 'msg_1', role: 'user', status: 'completed',
+    content: [{ type: 'input_image', detail: 'auto', file_id: 'file_A' }] };
   for (const referenced of [false, true]) {
     const input = [referenced ? { type: 'item_reference', id: 'msg_1' } : message];
     const toolHistory = referenced ? { referenced_items: [message] } : undefined;

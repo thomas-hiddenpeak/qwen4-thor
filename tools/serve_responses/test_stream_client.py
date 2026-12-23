@@ -4620,6 +4620,87 @@ class PromptBindingTests(unittest.TestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read_response_resource(reply, request=request, prompt_version=version)
 
+    def test_submitted_message_sources(self):
+        from unittest.mock import Mock
+        request = dict(background=True, tools=[])
+        reply = dict(id='resp_docs', object='response', status='completed', background=True, tools=[], output=[])
+        image = dict(type='input_image', detail='auto', image_url='https://example.org/img')
+        file = dict(type='input_file', file_id='file_1')
+        marker = dict(mode='explicit', ttl='30m')
+        text = dict(type='input_text', text='{{literal}}', prompt_cache_breakpoint=marker)
+        ref = dict(type='file_path', file_id='file_1', index=1.0)
+        output = dict(type='output_text', text='你', annotations=[ref])
+        assistant = dict(type='message', role='assistant', status='completed', id='a', content=[output])
+        user = dict(role='user', content='ok')
+        accepted = [user, dict(user, content=[]), dict(role='developer', content=(text, image, file)),
+                    dict(type='message', role='user', content=[text], status='completed'),
+                    dict(role='system', content='literal {{raw}}', phase=None),
+                    dict(role='assistant', content=[dict(image, image_url=None, file_id='file_2')]),
+                    dict(assistant, content=[file]), dict(assistant, phase='commentary')]
+        rejected = [dict(user, content=None), dict(user, phase='commentary'), dict(user, id=None),
+                    dict(user, status=None), dict(user, type=None), dict(user, type='not_message'),
+                    dict(user, other='ignored'),
+                    dict(role='system'), dict(role='tool', content='not a result'),
+                    dict(type='message', id='a', role='user', content='hello'),
+                    dict(type='message', id='a', role='user', status='completed',
+                         content=[dict(type='input_image', file_id='file_A')]),
+                    dict(assistant, content=[output, text]), dict(assistant, id=''),
+                    dict(assistant, content=[dict(output, annotations=[dict(ref, index=2)])])]
+        for part in (dict(text, extra=False), dict(text, prompt_cache_breakpoint=None),
+                     dict(image, file_id='file_1'), dict(image, image_url=None),
+                     dict(file, file_id=None), dict(file, file_data='YQ=='), output):
+            rejected.append(dict(user, content=[part]))
+        for items in (None, user, [None], [{}], [assistant, assistant], [dict(assistant, id='bad id')], [user]*4097):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=dict(request, input=items))
+        ref = dict(id='p', version='1')
+        version = dict(ref, object='prompt.version', definition=dict(request=dict(input='prefix'), variables={}))
+        self.assertIsNotNone(read_response_resource(dict(reply, prompt=ref),
+            request=dict(request, input=None, prompt=ref), prompt_version=version))
+        for row in accepted:
+            request['input'] = [row]
+            original = deepcopy(request)
+            self.assertIs(read_response_resource(reply, request=request), reply)
+            self.assertEqual(request, original)
+        for row in rejected:
+            with self.subTest(row=row):
+                request['input'] = [row]
+                original = deepcopy(request)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(reply, request=request)
+                for method in (retrieve_stored_response, cancel_background_response):
+                    client = Mock()
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        method(client, request, response_id=reply['id'])
+                    self.assertEqual(client.mock_calls, [])
+                self.assertEqual(request, original)
+
+    def test_submitted_message_tool_and_resume(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        row = dict(role='user', content='{{literal}}')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, input=[row])
+        settings = self.replay_settings(tools=reply['tools'])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        options = dict(request=request, prompt_version=version)
+        self.assertEqual(response_client_calls(reply, **options), reply['output'])
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], cursor=cursor, **options)
+        auth = dict(scope='submission', key=b'x'*32)
+        token = cursor.checkpoint(**auth)
+        row['content'] = None
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, **options)
+        client = Mock()
+        with self.assertRaises(ResponseStreamProtocolError):
+            resume_stored_response(client, request, cursor=cursor, prompt_version=version)
+        self.assertEqual(client.mock_calls, [])
+        self.assertEqual(cursor.checkpoint(**auth), token)
+        row['content'] = '{{literal}}'
+        self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **options), reply)
+
     def test_registered_generation_definition_bytes(self):
         from unittest.mock import Mock
         ref = dict(id='p', version='1')
@@ -5526,8 +5607,8 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         client.with_options.assert_not_called()
 
     def test_resume_binds_media_and_resolved_history_before_iteration(self):
-        message = dict(type='message', id='msg_1', role='user',
-                       content=[dict(type='input_image', file_id='file_A')])
+        message = dict(type='message', id='msg_1', role='user', status='completed',
+                       content=[dict(type='input_image', detail='auto', file_id='file_A')])
         for reference in (False, True):
             inputs = [dict(type='item_reference', id='msg_1') if reference else message]
             history = dict(referenced_items=[message]) if reference else None
@@ -8250,7 +8331,8 @@ class ResponseCallTests(unittest.TestCase):
 
     def test_local_history_must_bind_exactly_and_never_post(self):
         ref = dict(type='item_reference', id='a')
-        item = dict(id='a', type='message', role='user', content='hello')
+        item = dict(id='a', type='message', role='user', status='completed',
+                    content=[dict(type='input_text', text='hello')])
         seal = dict(type='compaction', id='s', encrypted_content='sealed')
         saved = dict(encrypted_content='sealed', items=[item])
         for inputs, local in [
