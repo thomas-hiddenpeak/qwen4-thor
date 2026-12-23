@@ -44,7 +44,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
 * [多代理登记](evidence/serve-prompt-agent-20261223/README.md)已通过候选服务验收，rev794 仍用原件引用。独立客户端可核对[分段代理历史](evidence/serve-split-agent-20261223/README.md)、[分段搜索](evidence/serve-split-search-20261223/README.md)、[登记工具、操作声明与审批](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)及[工具名称与选择](evidence/serve-prompt-catalog-tools-20261223/README.md)。实时选择区分未知前缀与已核实的空目录。已核对布尔搜索、约束检查顺序、子树容量边界及[函数结果与严格参数](evidence/serve-prompt-function-schema-20261223/README.md)。
-* 项目工具可按三种独立包的登记[核对实际应用目录和源码](SDK_METHOD_COMPATIBILITY.md#核对应用目录)。交付登记和手册中的三种包双向核对。[注册提示原件](SDK_METHOD_COMPATIBILITY.md#核对注册提示的大小)每轮分别核对 256 KiB 上限。查回、取消和续读保留原字段。[模板绑定](SDK_METHOD_COMPATIBILITY.md#核对模板绑定和消息原件)已覆盖登记选项、变量、消息和字符串输入的断点。[实际提交的消息](SDK_METHOD_COMPATIBILITY.md#核对实际提交的消息)按原文核实状态、媒体来源、跨条目重号（含压缩封装 ID）和多代理选择。下一步[区分已保存的引用、继承与封存历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1436)。
+* 项目工具可按三种独立包的登记[核对应用目录与源码](SDK_METHOD_COMPATIBILITY.md#核对应用目录)。[注册提示](SDK_METHOD_COMPATIBILITY.md#核对模板绑定和消息原件)核对大小、变量和选项。[本次提交](SDK_METHOD_COMPATIBILITY.md#核对实际提交的消息)与[独立历史](SDK_METHOD_COMPATIBILITY.md#核对独立保留的历史消息)分开核对，保留引用原件与在先快照。下一步[核对多代理配置与恢复选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1438)。
 * [工具续答断流恢复](SDK_METHOD_COMPATIBILITY.md#从检查点续读工具续答)在流结束后核实全部输入。从十文件包 `9591ab110a2c` 起支持。回退 `6577fea7b4db` 时按已知 ID 从头核对，多代理任务保留新版。
 * [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。
 * [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。从八文件包 `3f1b92ffda03` 起可用，回退 `31189308e7bf` 时应用先核对原转写。
