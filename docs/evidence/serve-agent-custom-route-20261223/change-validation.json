@@ -94,7 +94,7 @@
     "src/server/responses_websocket.cpp": "3e1255490a9f26de634ef42a7d6bb7f45519b84e084753d81712240132de733a",
     "src/server/responses_websocket_session.cpp": "152d776b599ab67fbe3f5893586ea193cb98a795ec6dcb7054975efb2ce91765",
     "src/server/responses_websocket_steering.cpp": "dc2eca6d40a2d21f4c9bf500344af4cd9e921f62318198277956559d9ab6f857",
-    "tests/server_responses_execution_test.cpp": "18b8376fa3b1b78ab1ef3b47ff2916e4973f511694d8173a2df1758587fd29ed",
+    "tests/server_responses_execution_test.cpp": "7daee4bf24f5962a380fc8a095124d07cb737f31ffbb3133782930d7e0d13899",
     "tests/support/object_worker.h": "9b2583334f4a18852d22e228ae24eae8e20fbc3d1cceb86f9d8c0f50b54704db",
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
     "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
@@ -109,8 +109,8 @@
   "artifacts": {
     "docs/evidence/serve-agent-custom-route-20261223/device.py": "2bb4d9dc75456b828eeaa2602c4887b3502a82871af0aa53828128f70db35222",
     "docs/evidence/serve-agent-custom-route-20261223/entry.cpp": "da0a4bf853bb928416a283cc0518a30d51111ad33d87f4c656d6c9c861177f24",
-    "docs/evidence/serve-agent-custom-route-20261223/first-link.json": "066f4159028649557230c5ca7c2f67ad591ae35bf8881a8d51adb10829987315",
-    "docs/evidence/serve-agent-custom-route-20261223/first-test.txt": "67929ef0f626b065645d2ef7bcf46533953532a9762095354e310d437a9840c1",
+    "docs/evidence/serve-agent-custom-route-20261223/first-link.json": "f3a372b7bf7965fd643821d3602130f6ffae1389b10071dbaaa3067c477b68c3",
+    "docs/evidence/serve-agent-custom-route-20261223/first-test.txt": "a8cda29cff26421a49cc85145cd8c1c6a3ee3d9d03a3ecc53937abdf7d85215e",
     "docs/evidence/serve-agent-custom-route-20261223/first.json.gz": "f22f6a272b8abd6dfe9b84b8233a41f94bcd21c6e19b8772e33870deced9988b",
     "docs/evidence/serve-agent-custom-route-20261223/http-driver.txt": "720f8a16fe9df6b6c49be7398c08eb19baec5aee5fa5cbc77b36a01af01a0bb6",
     "docs/evidence/serve-agent-custom-route-20261223/http-lease.json": "826b2dc270d569da5a2206b79c940d41f9cf2e8c506e1de3416d677aaa56c56d",
@@ -128,7 +128,7 @@
     "docs/evidence/serve-agent-custom-route-20261223/restart.py": "86b83c7c2988b01ca32c4cb25f2c7e8e4634f609ee448035679cf502cbc1c446",
     "docs/evidence/serve-agent-custom-route-20261223/review-inventory.json": "84781189046d6e0ff4df9e2b492615d51e96280b579f75fa228a2ed86b62fcde",
     "docs/evidence/serve-agent-custom-route-20261223/sources.json.gz": "323bb984dd3c09aa791bd45d6c78eed10cfd32865d2d0b8eb7a4f5d275604944",
-    "docs/evidence/serve-agent-custom-route-20261223/units-link.json": "b81f1afa0477f65f4d827836ae0d157ec146dac43fac957c9ea441bb5dcbd794",
+    "docs/evidence/serve-agent-custom-route-20261223/units-link.json": "deadb4f21dc7186b265f855568d4fde040f1a53cb465132eec973ac37aa19abd",
     "docs/evidence/serve-agent-custom-route-20261223/units-list.txt": "09c7de41cc243f8f250699ffe6becdbc761dff2f9d5e5195c795264980d630fb",
     "docs/evidence/serve-agent-custom-route-20261223/units.txt": "a4fa4b3f3b69c8aa7f692817da3bf9f8b26939066ba89bfa5b05297be460c10f",
     "docs/evidence/serve-agent-custom-route-20261223/verify.py": "e281b431ef8ec3dd93a6f13dfa61c01b52fead2a83c10c0193d8ab387a019aab"

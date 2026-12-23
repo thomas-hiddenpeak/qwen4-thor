@@ -92,7 +92,8 @@ Q4T_TEST(responses_custom_agent_name_routes_by_declared_type) {
         "input":"query project","reasoning":{"effort":"none"},
         "tools":[{"type":"custom","name":"multi_agent_list_agents"}]})");
       if (enabled)
-        request.object.emplace_back("multi_agent", Parse(R"({"enabled":true})"));
+        request.object.emplace_back("multi_agent",
+                                    Parse(R"({"enabled":true})"));
       const auto selection = allowed
           ? R"({"type":"allowed_tools","mode":"required","tools":[
                  {"type":"custom","name":"multi_agent_list_agents"}]})"
@@ -140,7 +141,8 @@ Q4T_TEST(responses_custom_agent_name_routes_by_declared_type) {
       ResponsesExecution next(store);
       Q4T_CHECK(Ok(next.Prepare(body, config, Access(), 44)));
       const auto prompt = OutputJson(next.Generation().input.messages);
-      Q4T_CHECK(prompt.contains("read title") && prompt.contains("version_794"));
+      Q4T_CHECK(prompt.contains("read title") &&
+                prompt.contains("version_794"));
     }
   }
   return true;
@@ -160,7 +162,8 @@ Q4T_TEST(responses_custom_agent_name_rejects_conflicting_call_types) {
     "tool_choice":{"type":"custom","name":"multi_agent_list_agents"}})");
   for (bool as_custom : {false, true}) {
     ResponsesExecution run(store);
-    Q4T_CHECK(Ok(run.Prepare(as_custom ? hosted : custom, config, Access(), 42)));
+    Q4T_CHECK(
+        Ok(run.Prepare(as_custom ? hosted : custom, config, Access(), 42)));
     std::string wire;
     Q4T_CHECK(Ok(run.Begin(&wire)));
     ResponseDelta delta;

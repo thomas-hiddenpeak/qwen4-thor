@@ -25,7 +25,7 @@
     "src/server/file_webp.cpp": "5a0b365a1921a92106a4daf33e1f3fa6b99b9b1250bd4e9143e36abf9a23f75e",
     "src/server/file_document_worker.cpp": "b0890336ecef0569e0e1598cdcce4a9d0ebe1b8f7acbdd214404138391703619",
     "src/server/file_video.cpp": "7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45",
-    "route_test.cpp": "18b8376fa3b1b78ab1ef3b47ff2916e4973f511694d8173a2df1758587fd29ed"
+    "route_test.cpp": "7daee4bf24f5962a380fc8a095124d07cb737f31ffbb3133782930d7e0d13899"
   },
-  "binary": "216722cf83f8f38ee2e0cdfe998b107a2c493875956c8d4cd034e4af9f050768"
+  "binary": "977dbc42bfbf693c28b334a45a0136d8d6e75eaf3e4a8d24b1122fa4b22a835b"
 }
