@@ -153,7 +153,7 @@ def check_role(r, usage, package):
 
 def counterexamples(r, usage, package):
     refused = []
-    for lang in ('sync', 'async', 'node'):
+    for index, lang in enumerate(('sync', 'async', 'node')):
         for case in ('over', 'under', 'foreign', 'beta', 'retry', 'tokens', 'partial', 'duplicate_end', 'zero'):
             altered = copy.deepcopy(r)
             active = copy.deepcopy(usage)
@@ -173,13 +173,17 @@ def counterexamples(r, usage, package):
             if case == 'partial':
                 child['partial'][-1]['delta'] += '?'
             if case == 'duplicate_end':
-                active['ends'].append(active['ends'][-1])
+                event = active['ends'][3 * index + 2]
+                rid = child['confirmed']['id']
+                assert f' id={rid} event=end ' in event
+                assert ' reason=explicit_cancel ' in event
+                active['ends'].append(event)
             if case == 'zero':
                 calls[7]['path'] = calls[7]['path'].replace('starting_after=0','starting_after=1')
             try:
                 check_role(altered, active, package)
             except AssertionError:
-                refused.append([lang,case])
+                refused.append([lang, case, rid] if case == 'duplicate_end' else [lang, case])
             else:
                 raise AssertionError((lang, case))
     return refused
