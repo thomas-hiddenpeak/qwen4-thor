@@ -132,7 +132,7 @@ Pipeline (verify_logits.py 自动编排):
   near-tie)。
 - **多模态**: 走另一条已闭合验证链 — ViT CUDA vs numpy l2_rel (image
   0.0317 / video 0.0206, 纯 BF16 精度) + 3D MRoPE 差分
-  (tools/mrope_diff_test.cpp vs mrope_ref.py, 63 坐标逐位一致)。多模态
+  (tools/mrope_diff_test.cpp vs [mrope_ref.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/cf482a4424d24d790379ff1234c2d84153386db4/tools/mrope_ref.py), 63 坐标逐位一致)。多模态
   的端到端 logits 对比 (含视觉特征注入) 尚未纳入本 harness, 属后续扩展。
 
 ## 校准基线 (2026-09-12, 完整 48 层)
