@@ -593,7 +593,9 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
                 ? "OpenAI-Beta: chatkit_beta=v1\r\n" : "") +
            (headers.agents_beta && server::IsManagedAgentTarget(path)
                 ? "OpenAI-Beta: agents=v1\r\n" : "") +
-           (headers.responses_multi_agent && server::IsResponsesTarget(path)
+           (headers.responses_multi_agent &&
+                    (server::IsResponsesTarget(path) ||
+                     (method == "POST" && server::IsPromptTarget(path)))
                 ? "OpenAI-Beta: responses_multi_agent=v1\r\n" : "") +
            (!headers.legacy_sdk_version.empty() &&
                     (server::IsResponsesTarget(path) ||

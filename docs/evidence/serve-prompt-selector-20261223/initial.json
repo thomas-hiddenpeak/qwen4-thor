@@ -1,0 +1,865 @@
+{
+  "primary": {
+    "entry": {
+      "role": "primary",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 1034522,
+      "business": {
+        "requests": 92,
+        "generations": 23,
+        "ends": 38,
+        "failed": [
+          "compact",
+          "prompts",
+          "custom",
+          "new-browser"
+        ],
+        "cases": [
+          "mcp",
+          "computer",
+          "confirmation",
+          "search",
+          "compact",
+          "prompts",
+          "custom"
+        ]
+      },
+      "http_calls": 93,
+      "model_requests": 23,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 121302470656
+      },
+      "engine": "1e2a1560457aa736641f1cf24c31d01cffab11ae2f91f99cbde31ae3777e2df3",
+      "protocol": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf",
+      "ingress": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+      "manifest": "c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268",
+      "wire_sha256": "cbe2a834c07d376ae8cf5f65afa88f5afa4ee3de2e01ffbb943cd87e9886b310",
+      "capabilities": "43115fb48d1c9620ed1346fe788490d70f597610810cf54666148d05cc8ecd17",
+      "configuration": "2f4b2240b0b5594f4bc24ad4b3afc2f660d7c59b3620d2ac595e1a706b775130",
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 87197052152,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    },
+    "prompts": {
+      "status": "INCOMPLETE",
+      "requests": [
+        {
+          "name": "unselected-new",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        },
+        {
+          "name": "other-selector",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "assistants=v2"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        },
+        {
+          "name": "no-authority",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ],
+                "multi_agent": {
+                  "enabled": true
+                }
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "responses_multi_agent=v1"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "unsupported field: multi_agent",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "definition.request.multi_agent"
+            }
+          }
+        },
+        {
+          "name": "no-realtime",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {},
+              "api": "realtime"
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "responses_multi_agent=v1"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        },
+        {
+          "name": "new",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "responses_multi_agent=v1"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        }
+      ],
+      "revision": 794,
+      "reader": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+      "checks": {
+        "unselected-new": true,
+        "other-selector": true,
+        "no-authority": true,
+        "no-realtime": true,
+        "new": false
+      }
+    }
+  },
+  "fallback": {
+    "entry": {
+      "role": "fallback",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 1035943,
+      "business": {
+        "requests": 82,
+        "generations": 16,
+        "ends": 32,
+        "failed": [
+          "held-browser",
+          "mcp",
+          "compact",
+          "prompts",
+          "custom",
+          "new-browser"
+        ],
+        "cases": [
+          "handoff-computer",
+          "mcp",
+          "computer",
+          "confirmation",
+          "search",
+          "compact",
+          "prompts",
+          "custom"
+        ]
+      },
+      "http_calls": 83,
+      "model_requests": 16,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 121040166912
+      },
+      "engine": "e0bb675710406b8c19da9e42f1097f0cd35d5dae7126d57c89ee85b6b0b73940",
+      "protocol": "f76e411581281d050899a099379d5ed128a8ad2fa9a4c206fe4d2c40b0dcc588",
+      "ingress": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+      "manifest": "fd4e63d57cfa64cb64c292da7e3014b23c4ca2cc09faf0b0af4f90b719dd8a51",
+      "wire_sha256": "2c66eac142b25fd82f382070340bb36b400e40917a3c278b742b2a9d110a4cfc",
+      "capabilities": "ac213eced103803b2cffe5c8efdf2e55205091138237c82ce0945eb7e2130e1e",
+      "configuration": "39d88c45c705dcaa2186b8bd658b71da3fba164a80b0c3c4078a4205450c581f",
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 87156548424,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    },
+    "prompts": {
+      "status": "INCOMPLETE",
+      "requests": [
+        {
+          "name": "unselected-new",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        },
+        {
+          "name": "other-selector",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "assistants=v2"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        },
+        {
+          "name": "no-authority",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ],
+                "multi_agent": {
+                  "enabled": true
+                }
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "responses_multi_agent=v1"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "unsupported field: multi_agent",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "definition.request.multi_agent"
+            }
+          }
+        },
+        {
+          "name": "no-realtime",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {},
+              "api": "realtime"
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "responses_multi_agent=v1"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        },
+        {
+          "name": "new",
+          "path": "/v1/prompts",
+          "method": "POST",
+          "request": {
+            "definition": {
+              "request": {
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "Ask the reader for the installed q4t revision."
+                  },
+                  {
+                    "type": "multi_agent_call",
+                    "action": "wait_agent",
+                    "agent": {
+                      "agent_name": "root"
+                    },
+                    "arguments": "{\"target\":\"root/reader\"}",
+                    "id": null,
+                    "call_id": "read_revision"
+                  },
+                  {
+                    "type": "message",
+                    "id": "msg_reader_revision",
+                    "role": "assistant",
+                    "status": "completed",
+                    "agent": {
+                      "agent_name": "root/reader"
+                    },
+                    "content": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "multi_agent_call_output",
+                    "action": "wait_agent",
+                    "call_id": "read_revision",
+                    "output": [
+                      {
+                        "type": "output_text",
+                        "text": "The installed q4t publication revision is 794.",
+                        "annotations": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json",
+            "OpenAI-Beta": "responses_multi_agent=v1"
+          },
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Value is outside the item enum",
+              "type": "invalid_request_error",
+              "code": "invalid_prompt",
+              "param": "input[1].type"
+            }
+          }
+        }
+      ],
+      "revision": 794,
+      "reader": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+      "checks": {
+        "unselected-new": true,
+        "other-selector": true,
+        "no-authority": true,
+        "no-realtime": true,
+        "new": false
+      }
+    }
+  }
+}

@@ -557,11 +557,16 @@ def responses_beta_maps():
     default $q4t_realtime_header;
     "~(^|,)[ \t]*openai-beta\.realtime-v1[ \t]*(,|$)" realtime=v1;
   }
+  map $request_method $q4t_prompt_beta {
+    default "";
+    POST $q4t_multi_agent;
+  }
   map $uri $q4t_responses_beta {
     default "";
     /v1/realtime $q4t_realtime_selector;
     ~^/v1/chatkit/(sessions|threads)(/|$) $q4t_chatkit_beta;
     ~^/v1/responses(/|$) $q4t_multi_agent;
+    ~^/v1/prompts(/|$) $q4t_prompt_beta;
     ~^/v1/(assistants|threads)(/|$) $q4t_assistants_beta;
     ~^/v1/(agents|vaults)(/|$) $q4t_agent_config;
   }'''

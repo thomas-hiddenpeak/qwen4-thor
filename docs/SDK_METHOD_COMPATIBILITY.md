@@ -1125,6 +1125,11 @@ Python 和 Node 在交付工具结果、查回、取消和续读前检查这些�
 
 在候选服务登记专有项时，创建模板、追加版本和调用 Responses 各自发送 `OpenAI-Beta: responses_multi_agent=v1`。
 同一租户可直接读取已登记版本。模板不能保存 `multi_agent` 执行开关，Realtime 仍用原消息类型。
+[已修复的原生入口与可选 nginx 配置](evidence/serve-prompt-selector-20261223/README.md)对
+`POST /v1/prompts`、`POST /v1/prompts/{id}` 和 `POST /v1/prompts/{id}/versions`
+保留上述选择。使用可选 nginx 时需按新版本重新生成并加载配置。
+旧入口可能在创建时返回 `400 invalid_prompt`，字段为 `input[1].type`。
+在 rev794 上继续使用原始输入和引用，等主备包均验收后再依赖这类模板。
 仅计数时按原版本展开 `input`，保留推理设置和选择头。`/v1/responses/input_tokens` 不接收 `prompt`。
 [实机记录](evidence/serve-prompt-agent-20261223/README.md)包括删除模板后的原响应和输入页。
 单轮和工具续答的父请求支持[跨段配对](evidence/serve-split-agent-20261223/README.md)。
