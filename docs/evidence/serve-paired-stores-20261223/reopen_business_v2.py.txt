@@ -1,0 +1,205 @@
+"""Exercise both packaged services against one closed historic fixture store."""
+from contextlib import closing
+from http.client import HTTPSConnection
+from pathlib import Path
+import gzip,hashlib,json,os,runpy,shutil,socket,ssl,subprocess,sys,time,traceback,importlib.util
+stage=Path(__file__).resolve().parent
+repo=stage.parents[1]
+host=Path('/home/rm01/models/dev/qwen4-thor')
+hub=host/'docs/evidence'
+uploads=hub/'serve-upload-integers-20261220'
+expiry=hub/'serve-container-expiry-20261220'
+media=hub/'serve-chat-media-fields-20261220'
+legacy=repo/'build'/uploads.name/'original'
+oldmedia=repo/'.q4t-work'/media.name/'original'
+ingress=repo/'build/serve-compact-parent-20261220/q4t-ingress'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.loads(p.read_bytes())
+def write(p,data):
+ with p.open('xb') as f:f.write(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0))
+def pins():
+ assert sha(legacy)==read(uploads/'original-link.json')['binary']
+ assert sha(oldmedia)==read(media/'original-link.json')['binary']
+ assert sha(ingress)==read(hub/'serve-batch-files-20261220/ingress.json')['binary']
+ files=[legacy,oldmedia,ingress,uploads/'driver.py',uploads/'vectors.py',expiry/'business.py',expiry/'conditions.py',media/'cases.py',media/'device.json.gz',repo/'tools/serve_responses/test_files_transport.py']
+ return {str(p.relative_to(repo) if p.is_relative_to(repo) else p.relative_to(host)):sha(p) for p in files}
+def drivers():
+ u=runpy.run_path(str(uploads/'driver.py'))
+ e=runpy.run_path(str(expiry/'business.py'))
+ m=runpy.run_path(str(media/'cases.py'))['examples']()
+ assert m['above']['id']=='chatcmpl_media_11'
+ old=json.loads(gzip.decompress((media/'device.json.gz').read_bytes()))['old']['read']
+ assert len(old)==29
+ return u,e,m,old
+data={}
+def prepare(out):
+ u,e,m,old=drivers()
+ origin=out/'legacy'
+ origin.mkdir(mode=0o700)
+ os.environ.update(Q4T_FILES_INGRESS=str(ingress),Q4T_TEST_OUTPUT_DIR=str(origin),PYTHONDONTWRITEBYTECODE='1')
+ from tools.serve_responses import test_files_transport as transport
+ assert transport.INGRESS==ingress
+ transport.HOST=legacy
+ certs=origin/'certs'
+ transport.certificates(certs)
+ stack=transport.Stack(origin/'writer',certs,native=True,tls=True,prefix='/receipt',json_limit=65536)
+ before=len(stack.admissions);trace={}
+ try:
+  a,b=stack.key,stack.other_key
+  for tenant in ('alpha','beta'):
+   if tenant=='beta':stack.key,stack.other_key=b,a
+   saved=data[tenant]={'upload':{},'container':{}}
+   history=trace[tenant]={'upload':[],'container':[]}
+   for group,fn in [('upload',u),('container',e)]:
+    fn['exercise']('original',u['transact'](stack,history[group]),saved[group])
+  assert stack.error is None
+ finally:
+  stack.close()
+  write(origin/'writes.json.gz',trace)
+  for filename in ('ingress.json','policy.json'):(stack.directory/filename).unlink(missing_ok=True)
+  shutil.rmtree(certs)
+ assert stack.backend.returncode==0 and stack.entry.returncode in (0,-15) and not stack.thread.is_alive()
+ ready=read(stack.directory/'ready.json')
+ for port in (stack.port,ready['port'],ready['operations']):
+  with socket.socket() as s:
+   s.settimeout(1);assert s.connect_ex(('127.0.0.1',port))!=0
+ assert before==2 and len(stack.admissions)==before+2*8,(before,len(stack.admissions))
+ assert sum(len(rows) for t in trace.values() for rows in t.values())==8
+ db=out/'isolated'
+ shutil.copytree(stack.directory/'objects',db)
+ lines=''.join('{"id":"'+m[k]['id']+'","request":'+m[k]['request']+'}\n' for k in old)
+ result=subprocess.run([str(oldmedia),'store',str(db)],input=lines,text=True,timeout=50,capture_output=True)
+ assert result.returncode==0,(result.returncode,result.stderr[-180:])
+ pages=dict(zip(old,result.stdout.splitlines(),strict=True))
+ assert pages==old
+ write(origin/'pages.json.gz',pages)
+ return dict(public=9,uploads=4,containers=4,pages=len(old),backend=stack.backend.returncode,ingress=stack.entry.returncode,ports_free=True,admissions=len(stack.admissions),media_exit=result.returncode)
+def business(front,cert,keys,model,folder,op,proc,gw,out,i,core,operations):
+ u,e,m,old=drivers()
+ ctx=ssl.create_default_context(cafile=cert)
+ events=[]; checks={}; errors={}; gen=0
+ owners=('alpha','beta')
+ def send(tenant,method,path,raw,headers,kind):
+  assert len(events)<(120,150,50)[i] and proc.poll() is None and gw.poll() is None
+  time.sleep(.055)
+  with closing(HTTPSConnection('127.0.0.1',front,context=ctx,timeout=90)) as conn:
+   conn.request(method,'/service'+path,raw,dict(headers,Authorization='Bearer '+keys[tenant]))
+   with conn.getresponse() as resp:
+    body=resp.read(2**20); assert len(body)<2**20 and all(k.encode() not in body for k in keys.values())
+    row=dict(group=kind,owner=tenant,method=method,path=path,status=resp.status,reply=hashlib.sha256(body).hexdigest(),
+             request=hashlib.sha256(raw or b'').hexdigest(),cache=resp.headers.get_all('cache-control') or [])
+    if resp.status>=400:
+     err=json.loads(body)['error'];row.update(error=err.get('code'),param=err.get('param'))
+    events.append(row)
+    if path.startswith('/v1/chatkit/sessions'):assert row['cache']==['no-store'],row
+    return resp.status,body
+ def call(kind,tenant,method,path,status,body=None,selector=None):
+  raw=body.encode() if isinstance(body,str) else json.dumps(body).encode() if body is not None else None
+  headers={'Content-Type':'application/json'} if raw else {}
+  if selector:headers['OpenAI-Beta']=selector
+  code,wire=send(tenant,method,path,raw,headers,kind)
+  assert code==status,(kind,status,code,events[-1].get('error'),events[-1].get('param'))
+  return wire
+ def scenario(group,owner,phase,actor):
+  records=checks[group+'-'+owner+'-'+phase]=[]
+  def request(label,method,path,expected,raw=None,key='',other=False,media='application/json'):
+   headers={'Content-Type':media} if raw is not None else {}
+   if key:headers['Idempotency-Key']=key if key.startswith('legacy-') else owner+'-'+key
+   t=owners[1-owners.index(owner)] if other else owner
+   status,body=send(t,method,path,raw.encode() if raw else None,headers,group)
+   value=body.decode() if path.endswith('/content') and status==200 else json.loads(body)
+   records.append([label,method,path,raw,key,other,media,status,value])
+   assert expected==status,(group,phase,label,status,events[-1].get('error'))
+   return value
+  actor['exercise'](phase,request,data[owner][group])
+ def renew(owner):
+  # Refresh one-minute leases at the real handoff boundary. Never edit the clock.
+  records=checks['refresh-'+owner]=[]
+  for label,row in data[owner]['container'].items():
+   minutes=row['expires_after']['minutes']
+   if minutes>2:continue
+   raw=call('refresh',owner,'GET','/v1/containers/'+row['id'],200)
+   value=json.loads(raw)
+   assert value['id']==row['id'] and value['created_at']==row['created_at'] and value['expires_after']==row['expires_after'] and value['last_active_at']>=row['last_active_at']
+   records.append([label,value]);row.update(value)
+ def chatkit():
+  base='/v1/chatkit/sessions'
+  beta='chatkit_beta=v1'
+  results=checks['sessions']=[]
+  def grant(tenant):
+   agent=json.loads(call('ck-agent',tenant,'POST','/v1/agents',201,{'model':model},'agents=v1'))
+   item=json.loads(call('ck-issue',tenant,'POST',base,200,dict(user='held-qualification',workflow={'id':agent['id']},expires_after=dict(anchor='created_at',seconds=600)),beta))
+   assert item['status']=='active' and item['client_secret'].startswith('cksec_')
+   data[tenant]['session']=dict(id=item['id'],expires_at=item['expires_at'])
+   data[tenant]['agent']=agent['id']
+  def inspect(tenant,state,cancel=False):
+   record=data[tenant]['session']
+   path=base+'/'+record['id']
+   if cancel:
+    # Drop the first successful response and rely on the read-only status.
+    call('ck-cancel',tenant,'POST',path+'/cancel',200,{},beta)
+   current=json.loads(call('ck-observe',tenant,'GET',path+'/status',200,selector=beta))
+   assert current==dict(record,object='q4t.chatkit.session_status',status=state),current.keys()
+   results.append([tenant,current,cancel])
+   peer=owners[1-owners.index(tenant)]
+   call('ck-other',peer,'GET',path+'/status',404,selector=beta)
+  if i<2:grant(owners[i]);inspect(owners[i],'active')
+  if i:
+   owner=owners[i-1];inspect(owner,'active');inspect(owner,'cancelled',True)
+   agent=data[owner]['agent']
+   call('ck-close',owner,'DELETE','/v1/agents/'+agent,200,selector='agents=v1')
+  if i==2:inspect('alpha','cancelled')
+ def history():
+  nonlocal gen
+  binary=core/'clients/tools/examples/chat_client.py'
+  sys.modules.pop('deadline_http',None);sys.path.insert(0,str(binary.parent))
+  spec=importlib.util.spec_from_file_location('paired_reader_'+str(i),binary)
+  client=importlib.util.module_from_spec(spec);sys.modules[spec.name]=client;spec.loader.exec_module(client)
+  assert Path(client.deadline_http.__file__)==binary.with_name('deadline_http.py')
+  sys.path.pop(0)
+  checks['reader']=sha(binary)
+  pages=checks['pages']={}
+  samples=old if i<2 else {k:old[k] for k in ('seconds','above','long-above')}
+  base='/v1/chat/completions'
+  for k,expected in samples.items():
+   cid=m[k]['id']
+   page=call('old-page','media','GET',base+'/'+cid+'/messages',200).decode()
+   assert page==expected,(k,len(page),len(expected))
+   pages[k]=hashlib.sha256(page.encode()).hexdigest()
+  call('foreign-page','alpha','GET',base+'/'+m['seconds']['id']+'/messages',404)
+  if i==2:return
+  for k in ('above','long-above'):
+   cid=m[k]['id']
+   try:client.restore_stored_messages(cid,[client.load_json(old[k],exact_numbers=True)])
+   except client.ProtocolError as ex:assert 'invalid video timestamp' in str(ex)
+   else:raise AssertionError(k+' accepted')
+   body=m[k]['request'].replace('"store":true','"store":false')
+   value=json.loads(call('limit-'+k,'media','POST',base,400,body))
+   assert value['error']['code'] and value['error']['param']=='messages[0].content[0].video_timestamps[1]',value['error']
+   checks[k]=value['error']
+  turns=client.restore_stored_messages(m['seconds']['id'],[client.load_json(old['seconds'],exact_numbers=True)])
+  turns.append(dict(role='user',content='Reply with just the number. What is 17 plus 25?'))
+  spec=dict(model=model,messages=turns,temperature=0,seed=42,max_tokens=32,chat_template_kwargs={'enable_thinking':False},store=False,stream=False)
+  answer=json.loads(call('video-continue','media','POST',base,200,client.dump_json(spec)))
+  gen+=1
+  checks['completion']=answer
+  assert answer['choices'][0]['finish_reason']=='stop'
+ def run(name,fn):
+  try:fn()
+  except Exception as ex:
+   errors[name]=dict(type=type(ex).__name__,message=str(ex)[:220],line=traceback.extract_tb(ex.__traceback__)[-1].lineno)
+   print('failure',name,errors[name],flush=True)
+ try:
+  if i:run('container-reopen',lambda:scenario('container',owners[i-1],'reopened',e))
+  if i<2:run('container-create',lambda:scenario('container',owners[i],'candidate',e))
+  if i:run('upload-reopen',lambda:scenario('upload',owners[i-1],'reopened',u))
+  if i<2:run('upload-create',lambda:scenario('upload',owners[i],'candidate',u))
+  run('chatkit',chatkit)
+  run('history',history)
+  if i<2:
+   for t in owners[i:]:run('refresh-'+t,lambda:renew(t))
+ finally:
+  write(folder/'wire.json.gz',dict(events=events,checks=checks,errors=errors))
+ assert op('/readyz')[0]==200
+ print('stage',i,len(events),gen,'failed',list(errors),flush=True)
+ return dict(requests=len(events),generations=gen,failed=list(errors),checks=list(checks))

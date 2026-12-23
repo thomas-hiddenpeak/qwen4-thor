@@ -1,0 +1,44 @@
+{
+  "level": 2,
+  "scope": "Paired sealed services read legacy uploads, renew containers, restore video history and resume ChatKit status on both transitions",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-paired-stores-20261223/lease.json"
+  },
+  "verify": "docs/evidence/serve-paired-stores-20261223/verify.py",
+  "inputs": {
+    "docs/evidence/serve-batch-files-20261220/ingress.json": "31614e111a2bfd69f456f48789450b3c41d399fe00a22b0b856255aedcc8b015",
+    "docs/evidence/serve-chat-media-fields-20261220/cases.py": "77699fde9d5105dd6cf9a3802a9e890c86750a8ec4ad1cfe2dabb9ef4944de76",
+    "docs/evidence/serve-chat-media-fields-20261220/device.json.gz": "42eda4a7368ace03d3509904429dd7867b26de2cc37422d15ca496b859837208",
+    "docs/evidence/serve-chat-media-fields-20261220/original-link.json": "6d41d292bbfb08fc093465f6ba4560025aa5fdfa30212c6abbb5f5c5532f9a46",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-container-expiry-20261220/business.py": "689be6a69eb5621d73cb4fedaacb070d0730625e424275ed70d3eb98c973b1d9",
+    "docs/evidence/serve-container-expiry-20261220/conditions.py": "7959b13476788d5677580486a9914579003a5b6b32dad84fdfe2c3412a491caf",
+    "docs/evidence/serve-registered-continuity-20261223/packages.json": "e68a48a135328782f19f657bc8bf9c58bc74fa28534f088e226452d30627c794",
+    "docs/evidence/serve-upload-integers-20261220/driver.py": "cf2c903b124693bda3954daef4ab111b4f36ed1b9e5aba865c493ed12371788f",
+    "docs/evidence/serve-upload-integers-20261220/original-link.json": "e1e74a32cf1bfaa54998a407ff32632c32c3e9f78642d66a81671a29a55c8c33",
+    "docs/evidence/serve-upload-integers-20261220/vectors.py": "ab383d644bd16ce5bf4b131f962a33acb239ee33505bd6b5d39c67c37030904d",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/serve_responses/test_files_transport.py": "543dfda1b0eacb350e1eb8b018698a2242d941a388acf8400af119fcb0292e91"
+  },
+  "artifacts": {
+    "docs/evidence/serve-paired-stores-20261223/0-primary.cap": "e1e05f4c87f4188bd46d828f73ee4b5e8327ff1b419aa5e397308a2e89f840b4",
+    "docs/evidence/serve-paired-stores-20261223/0-primary.json.gz": "7f70b55efe4b4ed1ec162f2a8ba30e00ed8cfccf44be8ebfafac07a1430c4767",
+    "docs/evidence/serve-paired-stores-20261223/1-fallback.cap": "a5f4164983164f8174edfc6063e50ce53e0c5909886056ebae9eb1ff9547f9ca",
+    "docs/evidence/serve-paired-stores-20261223/1-fallback.json.gz": "53b5fda38026e20fc60e3a4e0c01028f406130127761e24011b4ee7185bcd8b4",
+    "docs/evidence/serve-paired-stores-20261223/2-primary.cap": "e1e05f4c87f4188bd46d828f73ee4b5e8327ff1b419aa5e397308a2e89f840b4",
+    "docs/evidence/serve-paired-stores-20261223/2-primary.json.gz": "41db2eeab6042c043f57eb97e6a753e0ab02bb7e04baace94f21424857cef448",
+    "docs/evidence/serve-paired-stores-20261223/before.json.gz": "727aa107b729b25f024ce1a91d2f431a2df7a984e775f5d26758e42808094fd7",
+    "docs/evidence/serve-paired-stores-20261223/lease.json": "578d2a6acef5def5b110d206dbf2765dc7ffaa688caac92ff20afc241c2b1ee8",
+    "docs/evidence/serve-paired-stores-20261223/original.json": "4a9398a69084453b80b986206d8c5318983ad72d21bc2ba4aac9c45d97f4e982",
+    "docs/evidence/serve-paired-stores-20261223/pages.json.gz": "dbe4a6bb50e122d6b8c071aecbd38981832c0c0d3599f10eb1ed2649b97ddaa0",
+    "docs/evidence/serve-paired-stores-20261223/plan.json": "17b50cfec913b6d09c9ccc4c593ecc6c0fb02e122f686333fd050132e3725b1e",
+    "docs/evidence/serve-paired-stores-20261223/reopen_business_v2.py.txt": "587d2e2f5e3613f7f5455c67de7e3a1a67579a3ed72f2b77e29e92d67c1e58e1",
+    "docs/evidence/serve-paired-stores-20261223/reopen_server_v2.py.txt": "6cbe07550824c26a0799874a5c23182959a97a0b227af070dfeb7419e7994732",
+    "docs/evidence/serve-paired-stores-20261223/results.json.gz": "b2711811adebc638495cb31ecad3d73665a05820b7b55a479bc57b5a709cb3a4",
+    "docs/evidence/serve-paired-stores-20261223/run_reopens_v2.py.txt.gz": "9d26f7d94739ec852e54dedba8ddcd5d01b37d6301f0394737583dfef128df07",
+    "docs/evidence/serve-paired-stores-20261223/verify.py": "98786899698c7de9cde2302042255e5ed7d41b1f4bb56aa82496183bd5b6b499",
+    "docs/evidence/serve-paired-stores-20261223/writes.json.gz": "746ab5e04263cfb0aeb7df28cd250404f73b0900625cc830378838d8d884f405"
+  }
+}
