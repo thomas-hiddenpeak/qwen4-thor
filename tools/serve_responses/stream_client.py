@@ -4707,7 +4707,8 @@ def _file_receipt(item, rid, catalog, visible):
     def invalid():
         raise ResponseStreamProtocolError('Invalid file search receipt', rid)
 
-    if not catalog.file_limits and catalog.closed and catalog.has_input:
+    if (not catalog.file_limits and catalog.has_input and catalog.client_catalog_complete
+            and catalog.known_prefix):
         raise ResponseStreamProtocolError('Undeclared file search', rid)
     status, queries, results = (_field(item, k) for k in ('status', 'queries', 'results'))
     if (not isinstance(queries, list) or len(queries) > 16
@@ -6385,6 +6386,26 @@ def _check_catalog_capacity(tools, rows, rid):
                                                _field(row, 'status') in (None, 'completed')))
 
 
+def _search_shape(row):
+    """Project retained file numbers for the item union's type-only checks."""
+    if _field(row, 'type') not in ('additional_tools', 'tool_search_output') or not isinstance(row.get('tools'), list):
+        return row
+
+    # All numeric nodes of this union member only require JSON numbers.
+    # The original values, never these placeholders, reach _file_limit,
+    # weight validation, page and checkpoint comparisons.
+    def shape(v):
+        if type(v) is Decimal and v.is_finite():
+            return 0
+        if isinstance(v, list):
+            return [shape(item) for item in v]
+        if isinstance(v, dict):
+            return {k: shape(item) for k, item in v.items()}
+        return v
+
+    return dict(row, tools=[shape(t) if _field(t, 'type') == 'file_search' else t for t in row['tools']])
+
+
 def _check_prompt_searches(rows, rid, posted=None):
     """Check registration literals, then the complete resolved history at use."""
     searches = _SearchHistory(rid, True)
@@ -6422,7 +6443,8 @@ def _check_prompt_searches(rows, rid, posted=None):
             view['execution'] = 'client'
             row = dict(row, execution='client')
         if (not _application_id(view.get('id')) or not _write_projection(view, ())
-                or not _write_reference(view, ()) or local and not _write_value_matches(view, row)):
+                or not _write_reference(_search_shape(view) if local else view, ())
+                or local and not _write_value_matches(view, row)):
             raise invalid
         if kind == 'additional_tools':
             continue
@@ -6461,11 +6483,59 @@ def _history_has(predicate, rows, request, history):
         if isinstance(group, (list, tuple)) for t in group)
 
 
+def _registered_file_selection(choice, count, known, rid):
+    """Bind file-only selectors before and after tools/choice overrides."""
+    allowed = _field(choice, 'type') == 'allowed_tools'
+    selectors = _field(choice, 'tools') if allowed else [choice]
+    if not isinstance(selectors, (list, tuple)):
+        return
+    files = [s for s in selectors if _field(s, 'type') == 'file_search']
+    if not files:
+        return
+    if (any(s != {'type': 'file_search'} for s in files)
+            or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
+                            or choice['mode'] not in ('required', 'auto') or len(selectors) > 128)
+            or known and (not count or len(selectors) + (count - 1)*len(files) > 128)):
+        raise ResponseStreamProtocolError('Invalid file search selection', rid)
+
+
+def _effective_search(request, defaults, history, rows, posted, rid):
+    """Check a live override without treating a private MCP request as public."""
+    initial = request.get('tools', defaults.get('tools')) or ()
+    if not isinstance(initial, (tuple, list)):
+        raise ResponseStreamProtocolError('Invalid registered tools', rid)
+    files = 0
+    for tool in initial:
+        if _field(tool, 'type') == 'file_search':
+            _registered_file_search(tool, rid, True)
+            files += 1
+    offset = len(rows) - len(posted)
+    for i, row in enumerate(rows):
+        kind = _field(row, 'type')
+        if kind not in ('additional_tools', 'tool_search_output'):
+            continue
+        local = i < offset or _item_reference(posted[i - offset])
+        for tool in row['tools']:
+            if _field(tool, 'type') == 'file_search':
+                _registered_file_search(tool, rid, False, local=local)
+                if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                    files = files or 1
+    known = ('tools' in request or 'tools' in defaults) and not any(
+        request.get(k) is not None for k in ('agent', 'session'))
+    if request.get('conversation') is not None or request.get('previous_response_id') is not None:
+        known = known and _field(history, 'inherited') is not None
+    if any(_opaque_tools(t, i) for i, t in enumerate(rows)):
+        known = False
+    _registered_file_selection(request.get('tool_choice', defaults.get('tool_choice')), files, known, rid)
+
+
 def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults):
     """Check the combined relationship graph. Only the private batch check sees the tail."""
     named = _history_has(_agent_history_row, sources, request, history)
-    if not named and not discovery:
-        return ()
+    if not discovery:
+        _effective_search(request, defaults, history, (), (), rid)
+        if not named:
+            return ()
     if discovery:
         _check_prompt_searches(sources, rid)
     invalid = ResponseStreamProtocolError('Invalid registered agent history' if named else
@@ -6482,7 +6552,8 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     timeline = _tool_inputs(dict(request, input=posted), history, rid)
     if discovery:
         _check_prompt_searches(timeline, rid, posted)
-        _check_catalog_capacity(request.get('tools', defaults), timeline, rid)
+        _check_catalog_capacity(request.get('tools', defaults.get('tools')), timeline, rid)
+        _effective_search(request, defaults, history, timeline, posted, rid)
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()
     for index, row in enumerate(timeline):
@@ -6780,7 +6851,7 @@ def _registered_rows(rows, request, history, rid, exact):
             # Input-list copies have status, the conversation shape does not.
             view.pop('status')
         public = dict(view)
-        if ((not _agent_history_row(view) and not _response_reference(view)) or not _write_projection(public, ())
+        if ((not _agent_history_row(view) and not _response_reference(_search_shape(view))) or not _write_projection(public, ())
                 or not _write_value_matches(public, view)):
             raise invalid
         resolved[i] = view
@@ -6788,12 +6859,12 @@ def _registered_rows(rows, request, history, rid, exact):
 
 
 def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None,
-                      multi_agent=None, defaults=()):
+                      multi_agent=None, defaults=None):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
     rows = _registered_rows(rows, request, history, rid, materialize)
     discovery = _history_has(_search_history_row, sources, request, history)
-    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults)
+    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults or {})
     if not rows and not tail and not discovery:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
@@ -6951,9 +7022,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             row = _registered_history(row, rid)
         if kind in ('additional_tools', 'tool_search_output'):
             if check_tools:
-                check_tools(row.get('tools'))
+                check_tools(row.get('tools'), reference)
             else:
-                _registered_mcp_tools(row.get('tools'), rid)
+                _registered_public_tools(row.get('tools'), rid, local=reference)
         item_id = _field(row, 'id')
         if item_id is not None:
             if not _application_id(item_id) or item_id in ids:
@@ -7056,16 +7127,47 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     return projected
 
 
-def _registered_mcp_tools(tools, rid):
+def _registered_file_search(tool, rid, top, *, local=False):
+    """Validate a retained file_search without accessing a vector store."""
+    invalid = ResponseStreamProtocolError('Invalid registered file search declaration', rid)
+    # Top-level REST filters default to eq. A stored input item still
+    # needs its exact item shape. Do not change the retained declaration.
+    predicate = _field(tool, 'filters')
+    shape = tool
+    if top and isinstance(predicate, dict) and 'type' not in predicate:
+        shape = dict(tool, filters=dict(predicate, type='eq'))
+    view = dict(type='additional_tools', id='shape_only', role='developer', tools=[shape])
+    if (not isinstance(tool, dict) or not _stored_tool_json(tool, local=local)
+            or not _write_reference(_search_shape(view) if local else view, ())):
+        raise invalid
+    stores = tool['vector_store_ids']
+    if (len(stores) > 16 or len(set(stores)) != len(stores)
+            or any(not _application_id(k) or not k.startswith('vs_') for k in stores)):
+        raise invalid
+    _file_limit(tool, rid, wire=not local)
+    hybrid = tool.get('ranking_options', {}).get('hybrid_search')
+    if hybrid is not None:
+        weights = (hybrid['embedding_weight'], hybrid['text_weight'])
+        try:
+            if any(v < 0 or not math.isfinite(v) or v and not float(v) for v in weights) or not any(weights):
+                raise invalid
+        except OverflowError:
+            raise invalid from None
+
+
+def _registered_public_tools(tools, rid, *, top=False, local=False):
     """Check public registration originals before applying live overrides."""
-    invalid = ResponseStreamProtocolError('Invalid registered MCP declaration', rid)
+    invalid = ResponseStreamProtocolError('Invalid registered tool declaration', rid)
     if not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     labels = set()
     for tool in tools:
         if _field(tool, 'type') == 'namespace' and isinstance(_field(tool, 'tools'), list):
-            if any(_field(t, 'type') == 'mcp' for t in tool['tools']):
+            if any(_field(t, 'type') in ('mcp','file_search') for t in tool['tools']):
                 raise invalid
+        if _field(tool, 'type') == 'file_search':
+            _registered_file_search(tool, rid, top, local=local)
+            continue
         if _field(tool, 'type') != 'mcp':
             continue
         # PlanResponsesMcpDefinition also validates directories which never
@@ -7094,19 +7196,20 @@ def _registered_mcp_tools(tools, rid):
         _McpPolicy(tool, rid)
 
 
-def _registered_mcp_catalog(definition, rid):
+def _registered_public_catalog(definition, rid):
     """Resolve the public selectors visible at registration, before overrides."""
     settings = definition['request']
-    invalid = ResponseStreamProtocolError('Invalid registered MCP selection', rid)
+    invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
-    _registered_mcp_tools(tools, rid)
+    _registered_public_tools(tools, rid, top=True)
     rows = settings.get('input')
     if isinstance(rows, list) and len(rows) > 512:
         raise invalid
     _check_catalog_capacity(tools, rows if isinstance(rows, list) else (), rid)
     active = {t['server_label']: t for t in tools
               if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
-    present = any(_field(t, 'type') == 'mcp' for t in tools)
+    files = sum(_field(t, 'type') == 'file_search' for t in tools)
+    present = bool(files) or any(_field(t, 'type') == 'mcp' for t in tools)
     if isinstance(rows, list):
         for row in rows:
             kind = _field(row, 'type')
@@ -7114,8 +7217,12 @@ def _registered_mcp_catalog(definition, rid):
                 continue
             # At registration item references have not been resolved.
             group = _field(row, 'tools')
-            _registered_mcp_tools(group, rid)
+            _registered_public_tools(group, rid)
             for tool in group:
+                if _field(tool, 'type') == 'file_search':
+                    present = True
+                    if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                        files = files or 1
                 if _field(tool, 'type') == 'mcp':
                     present = True
                     if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
@@ -7135,6 +7242,7 @@ def _registered_mcp_catalog(definition, rid):
                 or choice.get('mode') not in ('auto', 'required')
                 or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
             raise invalid
+    _registered_file_selection(choice, files, True, rid)
     for selector in selectors:
         if _field(selector, 'type') != 'mcp':
             continue
@@ -7158,7 +7266,7 @@ def _prompt_catalog(version, rid):
     # Registration checks the original configuration even if the request
     # overrides it. A matching response echo cannot repair a damaged record.
     tools = settings.get('tools', [])
-    _registered_mcp_catalog(version['definition'], rid)
+    _registered_public_catalog(version['definition'], rid)
     search = False
     for tool in tools:
         if _field(tool, 'type') != 'tool_search':
@@ -7205,7 +7313,7 @@ def _registered_request(request, response_id, tool_history, prompt_version, outp
     if registered is not None:
         defaults, prefix = registered
         prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs,
-                                   defaults=defaults.get('tools', ()))
+                                   defaults=defaults)
         request = {**defaults, **request}
         # Partial records can constrain choice without proving a full catalog.
         if 'tools' in defaults:
