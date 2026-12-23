@@ -1,0 +1,67 @@
+[
+  {
+    "number": 1480,
+    "merge": "a418e88a3e15774a457419bfb10e5f936ba4e7e4",
+    "branch": "main",
+    "head": "b218b13b8fed555dcfabd62ae1c49e6ca35b18ac",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1480",
+    "merged_at": "2026-12-23T14:16:18Z",
+    "check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51353093680/job/158653550183",
+    "conclusion": "SUCCESS",
+    "review": "COMMENTED",
+    "reviewed": "b218b13b8fed555dcfabd62ae1c49e6ca35b18ac",
+    "reviewed_at": "2026-12-23T14:15:52Z"
+  },
+  {
+    "number": 1481,
+    "merge": "919c59fe1b3a5d1c329fcafc81d0e168329c7eb3",
+    "branch": "main",
+    "head": "6646c39da4c9d82adf51e9a3b21462d7c42cab2e",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1481",
+    "merged_at": "2026-12-23T14:50:31Z",
+    "check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51360265780/job/158678397536",
+    "conclusion": "SUCCESS",
+    "review": "COMMENTED",
+    "reviewed": "6646c39da4c9d82adf51e9a3b21462d7c42cab2e",
+    "reviewed_at": "2026-12-23T14:50:00Z"
+  },
+  {
+    "number": 1482,
+    "merge": "f6718ba14e80a2b9a98e3f833ddbeaf91d685b32",
+    "branch": "main",
+    "head": "bfc065262a56b5f8eaf221b8659a49e5d1eb0fde",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1482",
+    "merged_at": "2026-12-23T15:09:23Z",
+    "check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51363901967/job/158691009593",
+    "conclusion": "SUCCESS",
+    "review": "COMMENTED",
+    "reviewed": "bfc065262a56b5f8eaf221b8659a49e5d1eb0fde",
+    "reviewed_at": "2026-12-23T15:08:51Z"
+  },
+  {
+    "number": 1483,
+    "merge": "49046613b9ebf24d1e56bc377f3e805325a28c0e",
+    "branch": "main",
+    "head": "163d8fe1cc68b5451735a5f0a248eae9a4689882",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1483",
+    "merged_at": "2026-12-23T15:33:29Z",
+    "check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51369769628/job/158711293140",
+    "conclusion": "SUCCESS",
+    "review": "COMMENTED",
+    "reviewed": "163d8fe1cc68b5451735a5f0a248eae9a4689882",
+    "reviewed_at": "2026-12-23T15:32:59Z"
+  },
+  {
+    "number": 1484,
+    "merge": "61d2b5269770bb278772a17fe65ff09f6f08c9dd",
+    "branch": "main",
+    "head": "864b7bcbc6945616211adb67fac5af2f1bc3c67d",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1484",
+    "merged_at": "2026-12-23T16:40:04Z",
+    "check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51384101083/job/158761228732",
+    "conclusion": "SUCCESS",
+    "review": "COMMENTED",
+    "reviewed": "864b7bcbc6945616211adb67fac5af2f1bc3c67d",
+    "reviewed_at": "2026-12-23T16:39:36Z"
+  }
+]

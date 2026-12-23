@@ -1,0 +1,30 @@
+{
+  "chat_responses_client_handoff": {
+    "archive": "0d81da1c825aff508a770478aaa6a48db03664c704e33f3b8a1b9b3c0de82ae2",
+    "reader": "evidence/serve-response-local-target-reader-20261223/README.md",
+    "code_files": 7,
+    "separate_files": []
+  },
+  "project_title_client_handoff": {
+    "archive": "276e1c1e30234a977514e508baf94ae1463e6bc9072f32cd0d52c051310fceff",
+    "reader": "evidence/serve-response-local-target-title-20261223/README.md",
+    "code_files": 15,
+    "separate_files": [
+      "tools/serve_responses/tool_input_recovery.d.mts",
+      "tools/serve_responses/tool_input_recovery.mjs",
+      "tools/serve_responses/tool_input_recovery.py",
+      "tools/examples/response_project_title.py",
+      "tools/examples/js/response_project_title.mjs"
+    ]
+  },
+  "tool_followup_client_handoff": {
+    "archive": "d5beaabde59afad4f5c7a7adea0ed81973fe2c8174937778a9f69bd5e9f28f75",
+    "reader": "evidence/serve-response-local-target-package-20261223/README.md",
+    "code_files": 9,
+    "separate_files": [
+      "tools/serve_responses/tool_input_recovery.d.mts",
+      "tools/serve_responses/tool_input_recovery.mjs",
+      "tools/serve_responses/tool_input_recovery.py"
+    ]
+  }
+}

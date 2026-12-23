@@ -11,7 +11,7 @@
 
 ## 原生服务入口与可选前置
 
-代理需保留 Responses 的完整查询，尤其是 `beta=true`、`starting_after=0` 和多值 `include[]`，并独立透传幂等键、多代理选择和 SDK 重试计数。不要重定向或自动再发写入。应用可使用[查回与续流助手](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。设备上的服务包未包含本次独立客户端更新。
+代理需保留 Responses 的完整查询，尤其是 `beta=true`、`starting_after=0` 和多值 `include[]`，并独立透传幂等键、多代理选择和 SDK 重试计数。不要重定向或自动再发写入。应用可使用[查回与续流助手](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。rev796 两包已带[单次写入及续流所需文件](evidence/serve-tool-registration-20261224/registration/packages.json)。旧包按[客户端选择说明](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)另取。
 
 Responses 客户端和网关不要全局注入 `OpenAI-Beta`。按原请求独立指定多代理头和 beta 查询。
 使用[同版读取器和写入助手](evidence/serve-response-selector-headers-20261221/README.md)在请求发出前检查默认选择。
@@ -54,7 +54,7 @@ NVML/日志/指标失能不触发切档，原设备故障保护保持。
 消费、故障和预算。`service status/observe`显示当前恢复等待角色、原因
 和剩余时间。冷启动/资源与宿主组合仍按总计划继续。
 
-[从 rev794 升级的候选管理程序](evidence/serve-tool-delivery-20261223/README.md)要求显式确认新增能力。修复摘要后的主包使用 v231 记录，回退包使用 v230，不能套用原候选的 v229、v228。只有同批且通过资格核验的等能力主备包才能自动互换。Responses 的 `computer_call` 交由客户端处理，服务端不会自动执行。不能将新增能力的配置直接降回 rev794。[新签封包的双向续答](evidence/serve-signed-summary-20261223/README.md)已核对压缩历史、工具和会话。设备仍使用原管理程序，升级前仍须通过其余业务和托管恢复验收。
+[从 rev794 升级到 rev796 的管理程序](evidence/serve-tool-delivery-20261223/README.md)要求显式确认新增能力。修复摘要后的主包使用 v231 记录，回退包使用 v230，不能套用原候选的 v229、v228。只有同批且通过资格核验的等能力主备包才能自动互换。Responses 的 `computer_call` 交由客户端处理，服务端不会自动执行。不能将新增能力的配置直接降回 rev794。[新签封包的双向续答](evidence/serve-signed-summary-20261223/README.md)已核对压缩历史、工具和会话。[rev796 已完成主备登记](evidence/serve-tool-registration-20261224/issued.json)。在设备上确认选择的版本、容量和服务意图后再启动。旧服务保留原数据，未决操作不得依靠切回旧版重试。
 
 ### 核对实际执行的服务管理代码
 
@@ -222,9 +222,9 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 
 ### 删除后复用已存 Chat 的完成 ID
 
-[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。检查 `/v1/capabilities` 中的 `stored_chat.history.create` 和 `keyed_replay`。保存 `X-Q4T-Chat-History`，从首次读取起传 `q4t_history_id`。SSE 响应头只标识拟保存的记录，收到成功终态和 EOF 或核对查回结果后再使用回答。代理需透传该响应头，跨域时在允许的来源下显式暴露它。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
+[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。检查 `/v1/capabilities` 中的 `stored_chat.history.create` 和 `keyed_replay`。保存 `X-Q4T-Chat-History`，从首次读取起传 `q4t_history_id`。SSE 响应头只标识拟保存的记录，收到成功终态和 EOF 或核对查回结果后再使用回答。代理需透传该响应头，跨域时在允许的来源下显式暴露它。使用 rev794 的主备包时，仍须为每轮生成使用唯一完成 ID。
 
-[已存 Chat 存储交接预演](evidence/serve-chat-store-handoff-20261217/README.md)通过 L1。分别链接 rev794 主包、新源码和回退包的原生库，完成升级、回退、再升级共 38 次操作。回退包的普通元数据更新保留了新记录的标识，重新升级后查回历史回执未覆盖该更新。回退包对带条件的读取、更新和删除返回 400，应用不能自动去掉条件重发。rev794 仍不支持历史条件，需保持 ID 唯一。设备保持停止，两包未替换。
+[已存 Chat 存储交接预演](evidence/serve-chat-store-handoff-20261217/README.md)通过 L1。分别链接 rev794 主包、新源码和回退包的原生库，完成升级、回退、再升级共 38 次操作。回退包的普通元数据更新保留了新记录的标识，重新升级后查回历史回执未覆盖该更新。回退包对带条件的读取、更新和删除返回 400，应用不能自动去掉条件重发。rev794 仍不支持历史条件，需保持 ID 唯一。预演期间未改动设备上的两个包。
 
 [已存 Chat 条件读写](evidence/serve-chat-history-guard-20261217/README.md)通过源码 L2。详情、输入分页、元数据写入、回执查回和删除可绑定同一条历史。复用完成 ID 后，5 种过期操作均返回 409。先核对 `/v1/capabilities` 的 `stored_chat.history`。详情 GET 返回 `X-Q4T-Chat-History`，在后续各页、详情、元数据 POST 和 DELETE 的查询串中带上 `q4t_history_id`。代理必须透传条件和响应头。收到 `409 stored_chat_history_changed` 时丢弃部分结果并核实目标，不要去掉条件自动重发。该条件只区分记录，无法识别同一记录的元数据版本。未带条件的首次请求仍按当前 ID 执行。
 
@@ -232,15 +232,15 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 
 [新引擎和原生 TLS 入口](evidence/serve-chat-incarnation-20261217/README.md)在读取新记录的消息页时返回 `X-Q4T-Chat-History`，值为 32 个小写十六进制字符。外部代理需要保留该响应头。跨域浏览器如需读取，请将其加入 `exposed_headers`。只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。
 
-元数据更新不改变历史标识。旧记录的未绑定回执及同名重建前的旧键可能返回 `409 stored_write_outcome_unknown`，请核实当前记录。禁止自动换键重发。回退旧服务前请停止复用 ID，结束在途翻页，停用跨版本元数据重试。已登记 rev794 保持停止，主备包未变。使用这两个包时请为每次生成分配新 ID。
+元数据更新不改变历史标识。旧记录的未绑定回执及同名重建前的旧键可能返回 `409 stored_write_outcome_unknown`，请核实当前记录。禁止自动换键重发。回退旧服务前请停止复用 ID，结束在途翻页，停用跨版本元数据重试。继续使用 rev794 的两个包时，请为每次生成分配新 ID。
 
 ### 余量受限时读取文件列表
 
-已登记 rev794 的 `GET /v1/files` 每次固定预留 32 MiB。采用[新引擎](evidence/serve-file-list-memory-20261217/README.md)后，小页从 64 KiB 起按实际返回的元数据增长。若收到 `503 file_list_memory_exhausted`，保留最后一次成功的 `after` 游标及原筛选条件，减小 `limit` 再读。单条也失败或遇到 `object_reply_memory_exhausted` 时等余量恢复后再请求。总额度不足时仍可在入场时报错。
+旧版 rev794 的 `GET /v1/files` 每次固定预留 32 MiB。采用[新引擎](evidence/serve-file-list-memory-20261217/README.md)后，小页从 64 KiB 起按实际返回的元数据增长。若收到 `503 file_list_memory_exhausted`，保留最后一次成功的 `after` 游标及原筛选条件，减小 `limit` 再读。单条也失败或遇到 `object_reply_memory_exhausted` 时等余量恢复后再请求。总额度不足时仍可在入场时报错。
 
 ### 文件和分片丢失响应后的查回
 
-源码 L2 已通过。已登记 rev794 的主备包均不提供这三项回执，依赖此能力的部署需同时更新入口和引擎。 升级后先向实际入口请求 `GET /v1/capabilities`，核对 `files.creation_receipt`、`uploads.creation_receipt`，以及 `uploads.creation_receipt.operations` 中的 `create` 和 `parts`。代理需原样保留查询参数、`Idempotency-Key` 和 `X-Stainless-Retry-Count`。任一条件不满足时关闭 SDK 自动重试。不要假定旧请求可以查回。
+源码 L2 已通过。rev794 不提供这三项回执。使用 rev796 时应成对更新入口和引擎。 升级后先向实际入口请求 `GET /v1/capabilities`，核对 `files.creation_receipt`、`uploads.creation_receipt`，以及 `uploads.creation_receipt.operations` 中的 `create` 和 `parts`。代理需原样保留查询参数、`Idempotency-Key` 和 `X-Stainless-Retry-Count`。任一条件不满足时关闭 SDK 自动重试。不要假定旧请求可以查回。
 
 每个创建操作使用独立的 `Idempotency-Key`，在同一客户端下跨接口唯一。键长 1 至 255 个可见 ASCII 字符，不含逗号或空格。把原请求、操作键和文件来源一起保存。首次提交不带查回参数。若响应丢失，24 小时内用同一客户端和键向**原 POST 路径**重发相同内容，在查询串附加 `?q4t_replay_only=true`。查回也要发送全部字节，仍受原请求大小和速率限制。换 multipart 边界或表单顺序不影响匹配。
 
@@ -315,7 +315,7 @@ Node 的文件名只传基本名称。SDK 会去掉目录，因此助手在发�
 
 带正数 SDK 重试计数的请求只查回执。`504 object_commit_unknown` 表示提交结果未明。`409 stored_write_outcome_unknown` 表示当前没有可用回执，不能由此推断原写入失败。`409 idempotency_key_conflict` 要求核对键、目标和内容。`stored_result_unavailable` 或 `upload_not_pending` 表示原资源不可再取或分片会话已结束。已知 ID 时优先检查原资源，完成与取消仍用原 Upload ID。不要换键盲重发。首次请求没有提供键，或超过回执期后普通重发，均可能产生新资源。
 
-降回 rev794 前，先停止相关写入并核清未决结果，禁止依赖新能力的客户端在旧包上自动重发。新旧包混用时也应关闭此功能。详见[实测记录](evidence/serve-file-recovery-20261217/README.md)。
+rev796 使用同批回退包。隔离保留在 rev794 的原任务和数据，禁止依赖新能力的客户端在旧包上自动重发。新旧包混用时也应关闭此功能。详见[实测记录](evidence/serve-file-recovery-20261217/README.md)。
 
 ### 按原始长度与摘要核对文件
 
@@ -1119,7 +1119,7 @@ with raw_stream.parse(to=Stream[ProgramStreamEvent]) as events:
 
 ### 可选 nginx 前置
 
-[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。保留请求的重试计数和响应的禁止重试标记，禁用代理自行重发。运行取消和读取保持原处理。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。
+[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。保留请求的重试计数和响应的禁止重试标记，禁用代理自行重发。运行取消和读取保持原处理。旧版 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。
 
 新版模板和原生入口还会转发[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)的重试计数，预热同时保留幂等键。rev794 未登记本组保护。删除 Agent 会话或工件、预热环境和写入工作区时须关闭 SDK 及代理自动重试。
 

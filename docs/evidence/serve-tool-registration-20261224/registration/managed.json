@@ -1,0 +1,90 @@
+{
+  "packages": [
+    {
+      "role": "fallback",
+      "binary": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+      "package": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "observed": {
+        "guardian_pid": 1247802,
+        "controller_pid": 1247808,
+        "gateway_pid": 1247805,
+        "model_pid": 1248039,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "model_start_ticks": 623145292
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 4,
+        "answer_matched": true,
+        "id": "resp_369924723e79dd2b39cbd02f1d05c87c",
+        "answer": "# MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "parent": "call_prog_1b9068fca5b4bb58987889a032ce169c",
+        "child": "call_p_2a53c94bf5ed62e77382deaaa42392da35d6c2a32402756614403681",
+        "reason": "completed",
+        "stored_matches": true,
+        "final_event": "response.completed",
+        "source_sha256": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+        "wire_sha256": "f5b11839885ec645bbecdc423443104dc6c6cd08159ceec37c69f7eeb283d9eb",
+        "distributed_reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "sdk_capture_sha256": "91dc56c24087456cc614a9fe6385095a1ee08efd103c71bd8421b5bda653bef9",
+        "official_python": "2.33.0"
+      },
+      "client_sha256": "f49cc89ef11ca29daec637a52b65a336db0750262e3717d25509cb2744463da4",
+      "cleanup_sha256": "453db234188af57021c037135940992eba0c9b6b9d55573476135331790db261"
+    },
+    {
+      "role": "primary",
+      "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+      "package": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+      "observed": {
+        "guardian_pid": 1250688,
+        "controller_pid": 1250694,
+        "gateway_pid": 1250691,
+        "model_pid": 1251158,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "model_start_ticks": 623168191
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 4,
+        "answer_matched": true,
+        "id": "resp_2c834e50c21d48f9807a24e539cda1e9",
+        "answer": "# MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "parent": "call_prog_f98e032693cfe0aae43418cee66bb6ee",
+        "child": "call_p_fe8529ad3ef11977f4aca409655ee3c71e62ac5f1b56d6c9439fb7c3",
+        "reason": "completed",
+        "stored_matches": true,
+        "final_event": "response.completed",
+        "source_sha256": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+        "wire_sha256": "d41c5f56012d00f5831aec9d5e0dcd4f91140ce73ab9f6ce5d25f3f0fd47ea6a",
+        "distributed_reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "sdk_capture_sha256": "41f22b6fa698cfb9d8915279e7c337dd8bbd0e81bfaf966181d0df52d0018543",
+        "official_python": "2.8.1"
+      },
+      "client_sha256": "ae4df6eca9bde60ed1093d98cb9cf3b86149b593119cd01a8b1c705e05f3648b",
+      "cleanup_sha256": "5c03a2984baf9adba7dcc275d2cde61f5fe0648d709b4cb1a54e15c402339061"
+    }
+  ],
+  "model_starts": 2,
+  "model_requests": 4,
+  "http_requests": 8,
+  "physical_revision": 794,
+  "status_scope": "Sealed service, typed project tool, streaming, persisted results and cross-tenant isolation",
+  "answer_matches": 2,
+  "protected_files": 20,
+  "lease_held_for_both": true,
+  "client_requests": 8,
+  "status": "PASS",
+  "strict_samples": 520,
+  "monitor_reaped": true,
+  "plan_sha256": "445491f7fdd24e18f61bafe163cd19a05633f80d00ca2937fa67592ed460d2fa",
+  "lease_sha256": "fa1a2ef473bb2043f5d6ddaead9d573c519794756ecaeb1f5fd936b7574b704a"
+}

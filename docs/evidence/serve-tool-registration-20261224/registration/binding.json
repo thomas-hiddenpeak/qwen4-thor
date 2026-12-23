@@ -1,0 +1,10 @@
+{
+  "primary": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+  "fallback": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+  "bound_release_sha256": "779f7121db5b9a38733b3c98d09ba4909e092f3b40cd49419c58fb0ba74c3846",
+  "qualified_release_sha256": "746062cf4787d3324a03bccdbf94844dceb9407dcc6e19d217e683e2cebd5c7f",
+  "decision_sha256": "97ce9ea601c1e593afbe1224d31252652fe87317299b7a94ea3a6937abf43d73",
+  "previous_revision": 794,
+  "model_starts": 0,
+  "distinct_services_and_engines": true
+}

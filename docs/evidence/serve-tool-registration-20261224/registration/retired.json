@@ -1,0 +1,37 @@
+{
+  "generations": {
+    "current_unchanged": true,
+    "deleted_files": 0,
+    "generations": [
+      "70cd59dfe45d8005738d6d5e858a771677743792e5842a0eb94e753788e6ea64"
+    ],
+    "model_actions": false,
+    "packages_unchanged": true,
+    "plan_sha256": "d4e27722c5ec10d9052acd89858c638f78f952eaae57366ff8fe0ec9b3cefa4f",
+    "publication_revision": 794,
+    "status": "RETIRED"
+  },
+  "versions": {
+    "current_unchanged": true,
+    "cycles": [
+      "9ac6a476-1991-40ad-92d1-14bbbf8a1a33"
+    ],
+    "deleted_files": 0,
+    "model_actions": false,
+    "plan_sha256": "57cca889dc8dfae46786d8d9a4760037365a70d9a180222e97edb8a9971aeb1c",
+    "status": "RETIRED",
+    "version_policy_unchanged": true
+  },
+  "intents": {
+    "current_unchanged": true,
+    "deleted_files": 0,
+    "model_actions": false,
+    "packages_unchanged": true,
+    "plan_sha256": "278367399938f334e4174bd02a39f142dad4127ccc32e1af01c008782cc44d46",
+    "publication_revision": 794,
+    "requests": [
+      "b77bb743-eb00-4f07-9d68-3e22de7c94e8"
+    ],
+    "status": "RETIRED"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "manager": "919c59fe1b3a5d1c329fcafc81d0e168329c7eb3",
+  "client_source": "24ea9c8730b377148b335648ff0955c7d75b58e9",
+  "phase": "f6718ba14e80a2b9a98e3f833ddbeaf91d685b32",
+  "engine": "a418e88a3e15774a457419bfb10e5f936ba4e7e4",
+  "original_run": 51354495505,
+  "run": 51365498900,
+  "roles": {
+    "primary": {
+      "files": 208,
+      "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+      "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74"
+    },
+    "fallback": {
+      "files": 208,
+      "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "binary": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8"
+    }
+  },
+  "distribution_sha256": "94cd2458ece0f2327df7e5b38c4d2420a7f23889bb15fc7a5aabe1cb8d6bfb7d",
+  "source_paths": 188,
+  "outside_documentation": [
+    "tools/project_tasks/README.md",
+    "tools/project_tasks/compatible_protocols.json",
+    "tools/project_tasks/compatible_runtimes.json"
+  ],
+  "all_edits": 45,
+  "diff_sha256": "a7eb946460828c39d41d01f1ee51db13d8fec5f78549419219cbe400440c5fc6"
+}

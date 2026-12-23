@@ -1,5 +1,7 @@
 # Chat 工具客户端
 
+[rev796 的两份登记包](evidence/serve-tool-registration-20261224/registration/README.md)支持已存 Chat 的历史标识和条件读写。复用完成 ID 时须核对历史标识，旧记录缺少身份时继续使用唯一完成 ID。
+
 ## 找回未收到 ID 的 Chat
 
 按[组合表](evidence/serve-stored-write-matrix-20261218/matrix.csv)选择 `/v1/chat/completions` 和 `lookup_sync` 或 `lookup_async`。仅查询时关闭自动重试。已删除、缺少键记录或其他租户的答复均不能触发自动重建。
@@ -100,11 +102,11 @@ const turn = await api.storedTurn(saved.completion.id, request, {
 });
 ```
 
-需要按键查回时分别使用 `recover_stored_completion` 和 `recoverStoredCompletion`。可用同一开关取得历史标识。已知可信标识时再传 `expected_history_id` 或 `expectedHistoryId`。未收到标识、标识不匹配或流不完整时不能据此重发创建。默认不启用新返回格式。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
+需要按键查回时分别使用 `recover_stored_completion` 和 `recoverStoredCompletion`。可用同一开关取得历史标识。已知可信标识时再传 `expected_history_id` 或 `expectedHistoryId`。未收到标识、标识不匹配或流不完整时不能据此重发创建。默认不启用新返回格式。使用 rev794 的主备包时，仍须为每轮生成使用唯一完成 ID。
 
-[Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。异步入口需 Python 3.11 及以上。同步入口在分块之间及返回前检查预算，无法抢占忽略超时的底层传输。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
+[Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。异步入口需 Python 3.11 及以上。同步入口在分块之间及返回前检查预算，无法抢占忽略超时的底层传输。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。使用 rev794 时，仍须使用唯一完成 ID。
 
-独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。请传入实际发送的 `messages` 或原始字符串 `prompt`，客户端会在读取前留存副本并推导消息数。显式条数冲突会在发出 GET 前失败。缺少这两项时无法核对原始输入。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。
+独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。请传入实际发送的 `messages` 或原始字符串 `prompt`，客户端会在读取前留存副本并推导消息数。显式条数冲突会在发出 GET 前失败。缺少这两项时无法核对原始输入。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。使用 rev794 时，继续使用唯一完成 ID。
 
 独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。
 原请求须启用 `store`。两种调用都会先读取详情，再把详情标识带到每一页，共用一次读取时限。

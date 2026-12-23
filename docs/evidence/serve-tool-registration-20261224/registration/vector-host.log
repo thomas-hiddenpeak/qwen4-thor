@@ -1,0 +1,5 @@
+phase-host-contracts	Run all public host contracts	2026-12-23T15:36:39.1778105Z 3: [PASS] vector_ingestion_cancel_after_committed_model_keeps_usage_without_publication
+phase-host-contracts	Run all public host contracts	2026-12-23T15:36:43.6577063Z 3: [PASS] vector_jobs_memory_wait_keeps_claim_and_releases_client_lane
+phase-host-contracts	Run all public host contracts	2026-12-23T15:36:45.0126374Z 3: [PASS] vector_jobs_memory_wait_observes_cancellation_and_original_expiry
+phase-host-contracts	Run all public host contracts	2026-12-23T15:36:45.3375827Z 3: [PASS] vector_jobs_pressure_during_encoding_precedes_token_reservation
+phase-host-contracts	Run all public host contracts	2026-12-23T15:36:45.4915834Z 3: [PASS] vector_jobs_pressure_after_quota_releases_before_invocation

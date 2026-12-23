@@ -1,0 +1,16 @@
+{
+  "publication_revision": 796,
+  "operator_sha256": "da79f049560a362c63ef6507d13764f405731dcd1d1956e5b24ebec9707d4f63",
+  "available_bytes": 13010288640,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tool-delivery-20261223/paired/primary/bundle",
+      "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

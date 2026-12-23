@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+[rev796 签封服务](evidence/serve-signed-service-20261224/README.md)的两份主备包都已验证 Python 同步、异步和 Node 的 beta 创建查回、续流和取消。另用两包真实的[项目资料流](evidence/serve-tool-registration-20261224/registration/project-stream-sdks.json)做六版本离线回放。下面按各自版本保留先前证据。
+
 ### Responses beta 从首事件恢复
 
 在 rev794 的私有服务中，[同步 Python](evidence/serve-beta-live-20261219/README.md)和
