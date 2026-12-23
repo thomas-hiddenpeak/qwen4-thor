@@ -8,8 +8,6 @@ set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_ARCHITECTURES 110a)
 find_package(CUDAToolkit REQUIRED)
 find_package(Threads REQUIRED)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 get_filename_component(Q4T_ROOT "../.." ABSOLUTE)
 add_library(q4t_tts_replay_core STATIC
   ${Q4T_ROOT}/src/audio/tts_config.cpp
@@ -28,6 +26,7 @@ add_library(q4t_tts_replay_core STATIC
   ${Q4T_ROOT}/src/audio/tts_codec.cu
   ${Q4T_ROOT}/src/audio/tts_synthesis.cpp
   ${Q4T_ROOT}/src/quant/lt_cache.cpp
+  ${Q4T_ROOT}/src/text/unicode.cpp
   ${Q4T_ROOT}/src/text/tokenizer.cpp
   ${Q4T_ROOT}/src/io/json.cpp
   ${Q4T_ROOT}/src/trace/sha256.cpp
@@ -35,7 +34,7 @@ add_library(q4t_tts_replay_core STATIC
 target_include_directories(q4t_tts_replay_core PUBLIC
   ${Q4T_ROOT}/include ${Q4T_ROOT}/third_party)
 target_link_libraries(q4t_tts_replay_core PUBLIC
-  CUDA::cudart CUDA::cublasLt PkgConfig::ICU)
+  CUDA::cudart CUDA::cublasLt)
 target_compile_options(q4t_tts_replay_core PRIVATE
   $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Werror>
   $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=-Wall,-Wextra,-Werror>)

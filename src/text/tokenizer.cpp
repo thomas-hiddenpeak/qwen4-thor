@@ -22,14 +22,9 @@
 #include <utility>
 #include <vector>
 
-#include <unicode/bytestream.h>
-#include <unicode/edits.h>
-#include <unicode/normalizer2.h>
-#include <unicode/unistr.h>
-#include <unicode/utypes.h>
-
 #include "q4t/io/json.h"
 #include "q4t/text/pretokenizer.h"
+#include "q4t/text/unicode.h"
 
 namespace q4t {
 namespace text {
@@ -168,54 +163,6 @@ bool InitializeByteMapping(TokenizerData& data, std::string* err) {
       *err = "duplicate GPT-2 byte mapping";
       return false;
     }
-  }
-  return true;
-}
-
-// Decode a single UTF-8 code point at `offset`, advancing `offset`.
-bool DecodeUtf8At(std::string_view input, std::size_t* offset,
-                  std::uint32_t* codepoint) {
-  const std::size_t start = *offset;
-  if (start >= input.size()) return false;
-  const unsigned char* b =
-      reinterpret_cast<const unsigned char*>(input.data() + start);
-  auto cont = [&](std::size_t i) -> bool {
-    return start + i < input.size() &&
-           (b[i] & 0xC0) == 0x80;
-  };
-  std::uint32_t cp = 0;
-  std::size_t len = 0;
-  if (b[0] < 0x80) {
-    cp = b[0];
-    len = 1;
-  } else if ((b[0] & 0xE0) == 0xC0 && cont(1)) {
-    cp = ((b[0] & 0x1F) << 6) | (b[1] & 0x3F);
-    len = 2;
-  } else if ((b[0] & 0xF0) == 0xE0 && cont(1) && cont(2)) {
-    cp = ((b[0] & 0x0F) << 12) | ((b[1] & 0x3F) << 6) | (b[2] & 0x3F);
-    len = 3;
-  } else if ((b[0] & 0xF8) == 0xF0 && cont(1) && cont(2) && cont(3)) {
-    cp = ((b[0] & 0x07) << 18) | ((b[1] & 0x3F) << 12) |
-         ((b[2] & 0x3F) << 6) | (b[3] & 0x3F);
-    len = 4;
-  } else {
-    return false;
-  }
-  // Reject overlong encodings and surrogates.
-  if (len == 2 && cp < 0x80) return false;
-  if (len == 3 && cp < 0x800) return false;
-  if (len == 4 && cp < 0x10000) return false;
-  if (cp >= 0xD800 && cp <= 0xDFFF) return false;
-  *codepoint = cp;
-  *offset = start + len;
-  return true;
-}
-
-bool ValidateUtf8(std::string_view input) {
-  std::size_t offset = 0;
-  std::uint32_t cp = 0;
-  while (offset < input.size()) {
-    if (!DecodeUtf8At(input, &offset, &cp)) return false;
   }
   return true;
 }
@@ -658,39 +605,21 @@ bool EncodeNormalSegment(const TokenizerData& data, std::string_view segment,
                          std::string* err, const EncodeOptions& options) {
   if (EncodingCancelled(options, err)) return false;
   if (segment.empty()) return true;
-  if (!ValidateUtf8(segment)) {
-    *err = "input is not valid UTF-8";
-    return false;
-  }
   if (segment.size() >
       static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max())) {
-    *err = "input exceeds ICU string length";
+    *err = "input exceeds tokenizer string length";
     return false;
   }
-  UErrorCode status = U_ZERO_ERROR;
-  const icu::Normalizer2* normalizer = icu::Normalizer2::getNFCInstance(status);
-  if (U_FAILURE(status) || normalizer == nullptr) {
-    *err = std::string("could not acquire ICU NFC normalizer: ") +
-           u_errorName(status);
+  std::string normalized;
+  const auto status =
+      unicode::Normalize(segment, &normalized, nullptr, options.cancelled);
+  if (!status) {
+    *err = status.message();
     return false;
   }
-  const icu::UnicodeString unicode = icu::UnicodeString::fromUTF8(
-      icu::StringPiece(segment.data(),
-                       static_cast<std::int32_t>(segment.size())));
-  icu::UnicodeString normalized;
-  normalizer->normalize(unicode, normalized, status);
   if (EncodingCancelled(options, err)) return false;
-  if (U_FAILURE(status)) {
-    *err = std::string("ICU NFC normalization failed: ") +
-           u_errorName(status);
-    return false;
-  }
-  std::string piece;
-  auto encode_span = [&](std::int32_t start, std::int32_t end) -> bool {
-    const icu::UnicodeString sub =
-        normalized.tempSubStringBetween(start, end);
-    piece.clear();
-    sub.toUTF8String(piece);
+  auto encode_span = [&](size_t start, size_t end) -> bool {
+    const auto piece = std::string_view(normalized).substr(start, end - start);
     if (piece.size() > data.limits.max_input_bytes) {
       *err = "normalized piece exceeds max_input_bytes";
       return false;
@@ -1064,7 +993,7 @@ Status Tokenizer::Decode(const std::vector<std::uint32_t>& ids,
     std::size_t offset = 0;
     while (offset < byte_symbols.size()) {
       std::uint32_t cp = 0;
-      if (!DecodeUtf8At(byte_symbols, &offset, &cp)) {
+      if (!unicode::Read(byte_symbols, &offset, &cp)) {
         return false;
       }
       const auto decoded = data.byte_decoder.find(cp);
@@ -1123,21 +1052,16 @@ Status Tokenizer::EchoByteOffsets(std::string_view source,
   std::string decoded;
   auto result = Decode(ids, false, &decoded);
   if (!result) return result;
-  UErrorCode status = U_ZERO_ERROR;
-  icu::Edits edits;
+  std::vector<unicode::Edit> edits;
   std::string normal;
   if (normalized) {
-    const auto* nfc = icu::Normalizer2::getNFCInstance(status);
-    if (U_FAILURE(status) || !nfc)
-      return Status::Fail("echo NFC normalizer unavailable");
-    icu::StringByteSink<std::string> sink(&normal);
-    nfc->normalizeUTF8(0, icu::StringPiece(source.data(), source.size()), sink,
-                       &edits, status);
-    if (U_FAILURE(status)) return Status::Fail("echo NFC normalization failed");
+    result = unicode::Normalize(source, &normal, &edits, options.cancelled);
+    if (!result) return result;
   }
   if (decoded != (normalized ? normal : source))
     return Status::Fail("echo tokens do not match the original prompt");
-  auto iterator = edits.getFineIterator();
+  auto it = edits.begin();
+  size_t source_base = 0, destination_base = 0;
   size_t destination = 0;
   std::vector<size_t> prepared;
   prepared.reserve(ids.size());
@@ -1146,12 +1070,16 @@ Status Tokenizer::EchoByteOffsets(std::string_view source,
       return Status::Fail("echo offset mapping cancelled");
     size_t original = destination;
     if (normalized) {
-      if (!iterator.findDestinationIndex(static_cast<int32_t>(destination),
-                                          status) || U_FAILURE(status))
+      if (destination >= normal.size())
         return Status::Fail("cannot map echo token to NFC source");
-      original = iterator.sourceIndex();
-      if (!iterator.hasChange())
-        original += destination - iterator.destinationIndex();
+      while (it != edits.end() && it->end <= destination) {
+        source_base = it->source_end;
+        destination_base = it->end;
+        ++it;
+      }
+      original = it != edits.end() && it->destination <= destination
+                     ? it->source
+                     : source_base + (destination - destination_base);
     }
     prepared.push_back(original);
     std::string piece;

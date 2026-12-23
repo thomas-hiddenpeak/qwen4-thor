@@ -1,0 +1,131 @@
+{
+  "binary": "fdc4acda07138062c6701dd3f1058cdd0521910b6322487cd91739c6b34e2f9f",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "models",
+      "code": 200,
+      "body_sha256": "40bf549299064e43be3e2c288e7b50ef5c780bfb5283caca56ec0a86476ec240"
+    },
+    {
+      "name": "chat",
+      "code": 200,
+      "body_sha256": "27ccb87a108ef4f545f7e89a81af3178388282f4cd6b9e15c473919ac6c9d2f8"
+    },
+    {
+      "name": "echo",
+      "code": 200,
+      "body_sha256": "2e11d5d167afda7afea7131612f886fc0eef2e33397936c858a8342a9fc3ee1a"
+    },
+    {
+      "name": "edge",
+      "code": 200,
+      "body_sha256": "f928c847a5cf0b6e10cb211d3bbcdae2cda5ec0f5db0ca0d5bece63cb1ad93b7"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "chat": false,
+    "echo": false,
+    "edge": false
+  },
+  "guardian": "58ec0bce82d184a3296f532aeca5a21eaf75903799ff8b8e5ec970b5e0ddee02",
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 35.52,
+  "icui18n_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "chat": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "echo": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "edge": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "chat": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "echo": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "edge": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "models": [
+    "qwen3.8-flash-next"
+  ],
+  "chat": "42",
+  "echo_offsets": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    11,
+    13,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    22,
+    22,
+    22,
+    22
+  ],
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 37.97,
+  "port_closed": true
+}

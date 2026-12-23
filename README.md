@@ -113,8 +113,11 @@ required CUDA interfaces. The [dependency inventory](docs/ARCHITECTURE.md#生产
 lists the remaining gaps. The default build rejects new direct ELF dependencies.
 The [native tokenizer scanner](docs/evidence/native-text-20261224/README.md)
 implements both pinned split patterns. The default link check rejects
-`libicui18n`. The stricter `q4t_strict_direct_links` target still rejects
-`libicuuc`, used for normalization, Unicode properties and word boundaries.
+`libicui18n`. [Native Unicode processing](docs/evidence/unicode-native-20261224/README.md)
+provides NFC, character properties and case folding without ICU in the
+tokenizer and voice consent checks. The full service still needs `libicuuc`
+for Japanese and Korean word boundaries during audio alignment. The stricter
+`q4t_strict_direct_links` target continues to reject this dependency.
 PLE uses the Linux `io_uring` interface directly. It needs the
 kernel headers at build time and permission to create a ring at runtime.
 The [Thor check](docs/evidence/ple-native-20261224/README.md) covers builds
@@ -289,6 +292,8 @@ See [reference notes](docs/REFERENCE.md) for the remaining projects.
 
 The project code uses the MIT license. The terms set by each model publisher apply to its weights.
 
+- Unicode 15.1 character tables are generated offline from the Unicode Character
+  Database. See the [source digests and license](third_party/licenses/unicode/README.md).
 - The English METEOR metric for Evals uses Princeton WordNet 3.0 synonyms and morphology data
   and the NLTK 3.9.2 Porter stemmer. Scoring reuses an isolated CPython worker. The lexicon ships
   with the release. See [WordNet](third_party/licenses/wordnet/README.md) and [NLTK](third_party/licenses/nltk-porter/README.md) for provenance and licenses.
