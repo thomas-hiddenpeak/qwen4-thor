@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#核对注册提示中的文件检索) · [项目标题验证](../serve-prompt-file-tools-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/ca344c59a99e77f15afbe80aa6f29ed78e0572fa)为 `ca344c59a99e77f15afbe80aa6f29ed78e0572fa`。
-SHA-256 为 `4d9170e8928882e8811d5cdb732335771b7b5c06d6f98d06d6984e9877f1a782`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/c5c9554cadfa836337eeaede397d3d18236d3845)为 `c5c9554cadfa836337eeaede397d3d18236d3845`。
+SHA-256 为 `d9c3e4c47489284b9c31c25e8862049580432242408612316a660304494480aa`。
 与[前包](../serve-prompt-mcp-tools-package-20261223/README.md)相比，变更了 Responses 单轮与续答读取器及其类型声明。
 共享文件与[八文件包](../serve-prompt-file-tools-reader-20261223/README.md)一致。两包分别解压，保留原目录和声明文件。
 
@@ -11,11 +11,11 @@ SHA-256 为 `4d9170e8928882e8811d5cdb732335771b7b5c06d6f98d06d6984e9877f1a782`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/4d9170e8928882e8811d5cdb732335771b7b5c06d6f98d06d6984e9877f1a782/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/d9c3e4c47489284b9c31c25e8862049580432242408612316a660304494480aa/q4t-responses-tool-followup.tar.gz
 ```
 
 [验证程序](verify.py)核对交付身份。需要在项目独占租约内复跑时，依次追加归档路径、SDK 路径表和 TypeScript 的 `bin/tsc`。
-六版 SDK 的 7,880 项与源码逐项一致，TypeScript 严格检查通过。隔离验证另取同版示例及其依赖。也可直接选择[十六文件包](../serve-prompt-file-tools-title-20261223/README.md)。
+六版 SDK 的 8,360 项与源码逐项一致，TypeScript 严格检查通过。隔离验证另取同版示例及其依赖。也可直接选择[十六文件包](../serve-prompt-file-tools-title-20261223/README.md)。
 两个包均未替换设备服务。
 
 回退时从含上一登记的可信检出核对。涉及注册文件检索的任务须保留新版及原件。

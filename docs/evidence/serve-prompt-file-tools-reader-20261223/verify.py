@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-prompt-mcp-tools-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'caabebf51f778da945879635185ba970a125719c10f0eee6fe2e47a6ea1d58b8'
+    assert proof['final_archive_sha256'] == '25d4d78abf870eb2647734dfba672be85d4dbd1db7f1393574afad4bd59b7926'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -60,6 +60,8 @@ def replay(path):
                  'registered_program_projected_child_result',
                  'registered_agent_shared_ids_and_inherited_waits',
                  'registered_agent_local_shell_result_alias',
+                 'registered_file_search_effective_catalog',
+                 'registered_file_search_complete_history',
                  'registered_file_search_declaration_boundaries',
                  'registered_mcp_reference_byte_limits',
                  'registered_mcp_activation_limits',
@@ -119,8 +121,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 56' in results.splitlines()
-        print('57 Python and 56 Node checks passed in the isolated reader')
+        assert '# pass 58' in results.splitlines()
+        print('59 Python and 58 Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
