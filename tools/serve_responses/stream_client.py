@@ -1106,7 +1106,7 @@ def _registered_options(request, version, rid):
     return {key: value for key, value in settings.items() if key not in request}
 
 
-def _check_input_message(row, invalid, *, rendered=False):
+def _check_input_message(row, invalid, *, rendered=False, projected=False):
     """Check the wire source before a saved page can mask fields or add IDs."""
     shape = _COMPACT_AGENT_SHAPES['message'] if _agent_history_row(row) else _APPEND_MESSAGE_SHAPE
     if (not _conversation_shape(row, shape, (list, tuple))
@@ -1117,8 +1117,10 @@ def _check_input_message(row, invalid, *, rendered=False):
         return
     for part in row['content']:
         # Rendering already checked each original and each bound media value.
-        if not rendered and part['type'] in ('input_image', 'input_file') and not _reference_media(part, False):
-            raise invalid
+        if not rendered and part['type'] in ('input_image', 'input_file'):
+            mask = projected and part.get('image_url') is None
+            if not _reference_media(part, mask):
+                raise invalid
         # The input union checks identities and nonnegative integral offsets
         # (including 1.0). Event sequence numbers have a stricter contract.
         if part['type'] == 'output_text':
@@ -1131,14 +1133,19 @@ def _check_input_message(row, invalid, *, rendered=False):
                     raise invalid
 
 
+def _visible_item_id(row):
+    key = _field(row, 'id')
+    if key is None and _field(row, 'type') == 'compaction':
+        return _compaction_id(row)
+    return key
+
+
 def _message_ids(rows, rid, history=None):
     # Item IDs share one namespace after prompt expansion. Tool call IDs
     # and legacy result aliases are checked separately by the call reader.
     seen = {}
     for row in rows:
-        key = _field(row, 'id')
-        if key is None and _field(row, 'type') == 'compaction':
-            key = _compaction_id(row)
+        key = _visible_item_id(row)
         if not isinstance(key, str):
             continue
         message = _field(row, 'type') == 'message' or (
@@ -5432,6 +5439,57 @@ def _original_result(source, original, rid):
     return original
 
 
+def _history_message(row):
+    kind = _field(row, 'type')
+    return kind in (None, 'message') or kind != 'additional_tools' and _has_field(row, 'role')
+
+
+def _retained_message(row, rid, *, projected):
+    """Validate the saved row, before canonicalization can replace missing fields."""
+    if not _history_message(row):
+        return
+    invalid = ResponseStreamProtocolError('Invalid message in local tool history', rid)
+    if (not isinstance(row, dict) or row.get('type') != 'message'
+            or not _application_id(row.get('id')) or 'status' not in row
+            or not isinstance(row.get('content'), (list, tuple))):
+        raise invalid
+
+    # Input pages retain exact decimal tokens. The union checks the sign
+    # of logprobs and integral positions/bytes. Never round to a float or
+    # replace any token in the evidence used for equality or checkpoints.
+    def view(value, depth=0, key=None):
+        if depth > 9:  # Through content, scores, top candidates and their bytes.
+            raise invalid
+        if key == 'logprob' and type(value) in (Decimal, int):
+            # Match the native parser's range before comparing the exact sign.
+            try:
+                number = float(value)
+            except (ValueError, OverflowError):
+                raise invalid from None
+            if not math.isfinite(number) or number == 0 and value != 0:
+                raise invalid
+            return 0 if value <= 0 else 1
+        if type(value) is Decimal:
+            if not value.is_finite() or not math.isfinite(value):
+                raise invalid
+            if value != value.to_integral_value() or not 0 <= value <= (1 << 53) - 1:
+                raise invalid
+            return int(value)
+        if isinstance(value, dict):
+            return {k: view(v, depth+1, k) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [view(v, depth+1) for v in value]
+        return value
+
+    _check_input_message(view(row), invalid, projected=projected)
+    if not _stored_tool_json(row, local=True):
+        raise invalid
+    if 'agent' in row:
+        _agent_owner(row, rid)
+        if not row['content']:
+            raise invalid
+
+
 def _tool_inputs(request, history, rid):
     """Resolve local tool declarations and program identities without amending the request."""
     inputs = request.get('input')
@@ -5514,10 +5572,16 @@ def _tool_inputs(request, history, rid):
         inherited = [*prefix, *inherited]
 
     require(len(inherited) + len(resolved) <= 4096)
+    # A referenced item is an independent original. Only the earlier
+    # window can be an already projected input page with a hidden URL.
+    for item in references:
+        _retained_message(item, rid, projected=False)
+    for item in inherited:
+        _retained_message(item, rid, projected=True)
     resolved = [*inherited, *resolved]
     seen = set()
     for item in resolved:
-        key = _field(item, 'id')
+        key = _visible_item_id(item)
         if key is not None:
             require(isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key)
                     and key not in seen)
@@ -5579,9 +5643,7 @@ def _historical_owners(inputs):
         return (owners, local_aliases, prior_ids), sources, local_targets
     for item in inputs:
         kind = _field(item, 'type')
-        identifier = _field(item, 'id')
-        if identifier is None and kind == 'compaction':
-            identifier = _compaction_id(item)
+        identifier = _visible_item_id(item)
         if isinstance(identifier, str):
             prior_ids.add(identifier)
         key, caller = _field(item, 'call_id'), _field(item, 'caller')
@@ -6392,9 +6454,7 @@ class _Catalog:
                 for selector in _result_keys(item, result.get('call_id')):
                     self.known_results[selector] = None if invalid or selector in self.known_results else result
             elif not _item_reference(item):
-                identifier = _field(item, 'id')
-                if identifier is None and kind == 'compaction':
-                    identifier = _compaction_id(item)
+                identifier = _visible_item_id(item)
                 if isinstance(identifier, str):
                     reserved.append((identifier, kind))
             if kind == 'mcp_list_tools':
@@ -6975,7 +7035,8 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     # Even a message-only template may have an opaque live reference or
     # sealed prefix. Use the same resolved order as the dispatch catalog.
     _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
-    _message_ids(timeline, rid, history)
+    if history is None:  # _tool_inputs checked every ID in a resolved history.
+        _message_ids(timeline, rid)
     if not discovery and not named:
         return ()
     offset = len(timeline) - len(posted)
@@ -6997,6 +7058,10 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
                 other.add(key)
             continue
         reference = index >= offset and _item_reference(posted[index - offset])
+        if kind == 'message' and (reference or index < offset):
+            # _tool_inputs verified the owner, content and original scores.
+            # The batch check below still binds this child to its wait.
+            continue
         if not isinstance(row, dict) or not _stored_tool_json(row, local=reference or index < offset):
             raise invalid
         view = row
@@ -7261,12 +7326,14 @@ def _registered_rows(rows, request, history, rid, exact):
         if not _item_reference(source):
             continue
         kind = _field(item, 'type')
+        if kind == 'message':
+            # _tool_inputs checked the original. Its URL or scores may
+            # legitimately differ from their later public projection.
+            continue
         if (not isinstance(item, dict) or not _stored_tool_json(item, local=True) or 'created_by' in item
-                or kind not in ('message', 'additional_tools', *_REGISTERED_LITERALS)):
+                or kind not in ('additional_tools', *_REGISTERED_LITERALS)):
             raise invalid
         view = dict(_mcp_page_item(item, rid))
-        if kind == 'message' and item.get('role') not in ('system', 'developer', 'user', 'assistant'):
-            raise invalid
         if kind == 'additional_tools' and item.get('role') != 'developer':
             raise invalid
         if kind in _REGISTERED_CALLS and item.get('status') != 'completed':
@@ -7289,7 +7356,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     rows = _registered_rows(rows, request, history, rid, materialize)
     discovery = _history_has(_search_history_row, sources, request, history)
     tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults or {})
-    if not rows and not tail and not discovery:
+    if not rows and not tail and not discovery and not _history_has(_agent_history_row, (), None, history):
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
     prior = _field(_field(history, 'inherited'), 'items')
@@ -7834,6 +7901,10 @@ def _registered_request(request, response_id, tool_history, prompt_version, outp
     """Use the same private prefix for parent validation and submitted targets."""
     registered = _prompt_catalog(prompt_version, response_id)
     request = _with_prompt_text(request, prompt_version)
+    if registered is None and _history_has(_agent_history_row, (), None, tool_history):
+        # A wait and its children may all be resolved from the local history.
+        # Apply the same batch check without synthesizing a template.
+        _registered_calls([], request, tool_history, response_id)
     if registered is not None:
         defaults, prefix = registered
         prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs,
@@ -11103,6 +11174,13 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
     agents = _history_has(_agent_history_row, catalog[1] if catalog else (), original, tool_history)
     if not multi_agent and agents:
         raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
+    if catalog is None and tool_history is not None:
+        # Validate the container even when a malformed list hides every row.
+        # Registered prefixes resolve their references with the tail below.
+        if _history_has(_agent_history_row, (), None, tool_history):
+            _registered_calls([], original, tool_history, response_id)
+        else:
+            _tool_inputs(original, tool_history, response_id)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.
