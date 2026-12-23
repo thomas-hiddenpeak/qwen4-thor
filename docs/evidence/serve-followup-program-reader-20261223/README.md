@@ -2,14 +2,14 @@
 
 [保留程序派发原件](../../SDK_METHOD_COMPATIBILITY.md#在续答中保留程序派发原件) · [六版 SDK 对照](../serve-followup-program-20261223/README.md) · [文件清单](readback.json)
 
-来源提交 `17c2ed8faf1c0a1e2a11dd0c8906bbd48c34c76c`。归档 SHA-256 为 `05a03dcb9a4d6ec9d041f8df9734c8b667750a11f5cf7da0aaaf88df0dc64ab1`。
+来源提交 `8c332ffa4be1e40eefb23c9f8cc30eff8c0269c9`。归档 SHA-256 为 `767cdb69646cd0ff9a1dce3b47cc621fe762b9dc30cfbe1e2ec7aba39ec341c6`。
 相对[前版](../serve-agent-tool-replay-reader-20261223/README.md)，仅更新共享读取器及其声明。保留原目录及原断点，勿混用不同版本的文件。
 
 在含本登记的可信检出执行以下步骤。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/05a03dcb9a4d6ec9d041f8df9734c8b667750a11f5cf7da0aaaf88df0dc64ab1/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/767cdb69646cd0ff9a1dce3b47cc621fe762b9dc30cfbe1e2ec7aba39ec341c6/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-followup-program-reader-20261223/verify.py
 ```
 

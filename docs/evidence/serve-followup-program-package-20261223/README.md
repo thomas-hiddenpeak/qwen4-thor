@@ -2,14 +2,14 @@
 
 [保留程序派发原件](../../SDK_METHOD_COMPATIBILITY.md#在续答中保留程序派发原件) · [六版 SDK 对照](../serve-followup-program-20261223/README.md) · [文件清单](readback.json)
 
-来源提交 `17c2ed8faf1c0a1e2a11dd0c8906bbd48c34c76c`。归档 SHA-256 为 `dd1a2ba8be8c7fdd72b4fbb02b81fccd765629bf46f8885f6b43c3037d32d0d8`。
+来源提交 `8c332ffa4be1e40eefb23c9f8cc30eff8c0269c9`。归档 SHA-256 为 `6bd7af2e0289d52fd70a2883b49bcdd399905544e2764fbf0124ae27355d9750`。
 相对[前版](../serve-agent-tool-replay-package-20261223/README.md)，仅更新共享读取器及其声明和两端续答助手。保留原目录及原断点，勿混用不同版本的文件。
 
 在含本登记的可信检出执行以下步骤。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/dd1a2ba8be8c7fdd72b4fbb02b81fccd765629bf46f8885f6b43c3037d32d0d8/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/6bd7af2e0289d52fd70a2883b49bcdd399905544e2764fbf0124ae27355d9750/q4t-responses-tool-followup.tar.gz
 python3 -IB docs/evidence/serve-followup-program-package-20261223/verify.py
 ```
 

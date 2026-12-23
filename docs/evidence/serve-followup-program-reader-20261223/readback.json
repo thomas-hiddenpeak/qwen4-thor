@@ -5,16 +5,16 @@
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
-    "tools/serve_responses/stream_client.d.mts": "172137b626c495729be43c2931acde24c8064a651d36c39c8b88d13d919a2f42",
-    "tools/serve_responses/stream_client.mjs": "3ec481113367812b01ea7dfcd70361486470948bd031080a2e731c35610762b0",
-    "tools/serve_responses/stream_client.py": "438ee231b6ab1e2b1c3c537190d7f860314628aa0c9c989692e59c279c7ace72"
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "431d99fbe6e81d4882b490b09cf33a2d8d689a37c2419da18a494c9cb5ed5089",
+    "tools/serve_responses/stream_client.py": "baec13acf86301a2e47fe7972e53e749a883d46e8e8990c2104f4c4109de31c3"
   },
-  "final_archive_sha256": "05a03dcb9a4d6ec9d041f8df9734c8b667750a11f5cf7da0aaaf88df0dc64ab1",
+  "final_archive_sha256": "767cdb69646cd0ff9a1dce3b47cc621fe762b9dc30cfbe1e2ec7aba39ec341c6",
   "previous_archive_sha256": "8bf8288a869eb4e5691a5aa25f2a5dec1908623255e5b013e61cca176e8eb3b7",
   "changed": [
     "tools/serve_responses/stream_client.d.mts",
     "tools/serve_responses/stream_client.mjs",
     "tools/serve_responses/stream_client.py"
   ],
-  "source_commit": "17c2ed8faf1c0a1e2a11dd0c8906bbd48c34c76c"
+  "source_commit": "8c332ffa4be1e40eefb23c9f8cc30eff8c0269c9"
 }
