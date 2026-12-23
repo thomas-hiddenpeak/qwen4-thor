@@ -11,6 +11,11 @@
 [设备登记](docs/STATUS.md#当前实际默认) · [接口矩阵](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
 [客户端版本](docs/SDK_METHOD_COMPATIBILITY.md) · [待办与验收](docs/DELIVERY_QUEUE_2026-12-12.md)
 
+**[下载 Thor 预发行版](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/q4t-serve-rev796-preview.1)** ·
+[校验和快速上手（英文）](docs/releases/serve-rev796-preview.1.md)。
+Linux aarch64 二进制可直接运行 `q4t serve`，模型需另行准备。
+托管部署需要单独的服务包及其绑定的 Python 解释器。
+
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
 n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
 约 47.68 GiB 的整表。主机等待读取和行重排完成后，再异步上传到 GPU。

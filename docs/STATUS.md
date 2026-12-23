@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [Thor 公开预发行版](releases/serve-rev796-preview.1.md)提供精简源码和独立的 Linux aarch64 直接推理程序。导出提交 `98c5b7df7` 与在机签封双包分别验收。请勿用下载文件替换已登记程序。托管命令仍依赖随包管理代码及固定的 Python 解释器。
 * [本机主备登记](evidence/serve-tool-registration-20261224/registration/README.md)已完成。受控内网可用原生 TLS、独立密钥、工具回填与写入查回。已登记仍为停止状态。切换前先核对[运行条件与回退](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)。
 * **如何选客户端**　两个角色各带 18 个客户端文件。独立包 `0d81da1c825a` 的七份代码与类型文件均一致。工具续答和项目标题仍取各自的[完整独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。写入结果未知时保留原请求，按[操作类型](SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)查明。
 * [本轮部署核对](evidence/serve-tool-registration-20261224/registration/condition-match.json)覆盖全部 37 项条件、36 个来源 Issue。[两份原生源码](evidence/serve-tool-delivery-20261223/programs.json)沿各自的父链导出。此前的拒答、首次 CI 失败、内存准入拒绝和[浏览器默认采样未完成](evidence/serve-signed-service-20261224/README.md)继续保留。监督器首次超时 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) 尚未定位。
