@@ -5247,6 +5247,28 @@ class Catalog {
   }
 }
 
+function checkDiscoveryNames(tools, id) {
+  // A single historical catalog cannot override itself, even in progress.
+  const slots = new Set(), namespaces = new Set(), labels = new Set();
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid or duplicate search declaration',id); };
+  for (const row of toolRows(tools,id)) {
+    if (row.type === 'mcp') {
+      if (!shortText(row.name,256) || labels.has(row.name)) invalid();
+      labels.add(row.name);
+    } else {
+      const key = slot(row);
+      if (!toolName(row.name) || slots.has(key)) invalid();
+      slots.add(key);
+    }
+  }
+  for (const tool of tools) {
+    if (tool?.type === 'namespace') {
+      if (!toolName(tool.name) || namespaces.has(tool.name)) invalid();
+      namespaces.add(tool.name);
+    }
+  }
+}
+
 function checkPromptSearches(rows, id, posted) {
   // Registration sees literals. Invocation sees the resolved timeline.
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool search history', id); };
@@ -5255,6 +5277,7 @@ function checkPromptSearches(rows, id, posted) {
   const owners = new Set(), others = new Set();
   for (const [index,row] of rows.entries()) {
     const key = mcpHasResult(row) ? row.id : row?.call_id;
+    if (row?.type === 'tool_search_output' || row?.type === 'additional_tools') checkDiscoveryNames(row.tools,id);
     if (!searchTypes.includes(row?.type)) {
       if (typeof key === 'string') others.add(key);
       continue;
@@ -5304,11 +5327,10 @@ function historyHas(predicate, rows, request, history) {
     .some(group => Array.isArray(group) && group.some(predicate));
 }
 
-function registeredTail(sources, request, history, id, multiAgent, materialize) {
+function registeredTail(sources, request, history, id, multiAgent, materialize, discovery) {
   // Resolve the combined history privately. The tool-only follow-up must
   // settle its own template without borrowing submitted tool results.
   const named = historyHas(agentHistoryRow,sources,request,history);
-  const discovery = historyHas(searchHistoryRow,sources,request,history);
   if (!named && !discovery) return [];
   if (discovery) checkPromptSearches(sources,id);
   const invalid = () => { throw new ResponseStreamProtocolError(
@@ -5562,8 +5584,9 @@ function registeredRows(rows, request, history, id, exact) {
 // reader. The pinned definition and the original write are never modified.
 export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools, multiAgent}={}) {
   let rows = registeredRows(sources,request,history,id,materialize);
-  const tail = registeredTail(sources,request,history,id,multiAgent,materialize);
-  if (!rows.length && !tail.length) return rows;
+  const discovery = historyHas(searchHistoryRow,sources,request,history);
+  const tail = registeredTail(sources,request,history,id,multiAgent,materialize,discovery);
+  if (!rows.length && !tail.length && !discovery) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const inherited = history?.inherited?.items ?? [], prefix = history?.sealed_prefix?.items ?? [];
   if (!Array.isArray(inherited) || !Array.isArray(prefix) || prefix.length + inherited.length + rows.length > 4096)
@@ -5597,7 +5620,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       if (!applicationId(row.id) || seen.has(row.id)) invalid();
       seen.add(row.id);
     }
-    if (active && !inherited) {
+    if (active && (!inherited || searches)) {
       if (kind === 'message' || kind == null) {
         if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
         else if (!(row.role === 'assistant' && !steering && !returning && !Object.hasOwn(row,'agent') &&
@@ -5759,6 +5782,8 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       observe(registeredAction(row,id,reference,local,seen,aliases));
     } else observe(row);
   }
+  // The tool-only follow-up validates submitted results separately.
+  if (discovery && !materialize && waiting.size) invalid();
   return projected;
 }
 

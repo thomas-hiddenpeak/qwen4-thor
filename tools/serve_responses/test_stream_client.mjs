@@ -9291,6 +9291,65 @@ test('registered search inherited activation order', () => {
   }
 });
 
+test('registered search catalog boundaries', async () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto',tools:[]};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true};
+  const call = {type:'tool_search_call',id:'find',execution:'client',status:'completed',
+    call_id:'query',arguments:{query:'project'}};
+  const found = {type:'tool_search_output',call_id:'query',tools:reply.tools};
+  const settings = {...replayGeneration(),tools:[],input:[{id:'find'}]};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const toolHistory = {referenced_items:[call]}, params = {request,promptVersion,toolHistory};
+  const tool = reply.tools[0], custom = {type:'custom',name:tool.name};
+  const group = {type:'namespace',name:'books',description:'docs',tools:[tool]};
+  const mcp = {type:'mcp',server_label:'records',server_url:'https://project.invalid/mcp'};
+  let sent = 0;
+  const client = {responses:{cancel:() => ++sent}};
+  const sibling = {type:'function_call',name:'old',call_id:'sibling',arguments:'{}'};
+  const complete = {type:'function_call_output',call_id:'sibling',output:'done'};
+  for (const rows of [[sibling,found,complete],[{...sibling,async:true},found]]) {
+    request.input = rows;
+    assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  }
+  request.input = [sibling,found];
+  assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+  request.input = [{...found,tools:[tool,group]}];
+  assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  for (const tools of [[tool,custom],[tool,tool],[{...group,tools:[tool,custom]}],
+    [group,{...group,tools:[{...custom,name:'other'}]}],[mcp,mcp]]) {
+    for (const status of ['completed','in_progress','incomplete']) {
+      request.input = [{...found,tools,status}];
+      if (status === 'in_progress') request.input.push(found);
+      await assert.rejects(cancelBackgroundResponse(client,request,
+        {responseId:reply.id,promptVersion,toolHistory}),ResponseStreamProtocolError);
+    }
+  }
+  assert.equal(sent,0);
+  request.input = [{...found,tools:[tool,custom]}];
+  assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+});
+
+test('registered search inherited batch', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto',tools:[],previous_response_id:'resp_old'};
+  const request = {prompt:{id:reply.prompt.id},previous_response_id:'resp_old',input:[],background:true,stream:true};
+  const call = {type:'tool_search_call',id:'find',execution:'client',status:'completed',
+    call_id:'query',arguments:{query:'project'}};
+  const found = {type:'tool_search_output',id:'result',execution:'client',status:'completed',
+    call_id:'query',tools:reply.tools};
+  const message = {type:'message',id:'m',role:'user',status:'completed',content:[{type:'input_text',text:'more'}]};
+  const toolHistory = {inherited:{previous_response_id:'resp_old',items:[call,message]},referenced_items:[found]};
+  const settings = {...replayGeneration(),tools:[],input:[{id:'result'}]};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const params = {request,promptVersion,toolHistory};
+  assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  for (const role of ['developer','system']) {
+    message.role = role;
+    assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+  }
+});
+
 test('only paired completed template searches supply a client tool', () => {
   const reply = promptFrames().at(-1).response;
   const request = {prompt:{id:reply.prompt.id},stream:true,background:true};

@@ -2429,6 +2429,68 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **params)
 
+    def test_registered_search_catalog_boundaries(self):
+        from unittest.mock import Mock
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto', tools=[])
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
+        call = dict(type='tool_search_call', id='find', execution='client', status='completed',
+                    call_id='query', arguments=dict(query='project'))
+        found = dict(type='tool_search_output', call_id='query', tools=reply['tools'])
+        settings = self.replay_settings(tools=[], input=[dict(id='find')])
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        history = dict(referenced_items=[call])
+        params = dict(request=request, prompt_version=version, tool_history=history)
+        tool = reply['tools'][0]
+        custom = dict(type='custom', name=tool['name'])
+        group = dict(type='namespace', name='books', description='docs', tools=[tool])
+        mcp = dict(type='mcp', server_label='records', server_url='https://project.invalid/mcp')
+        client = Mock()
+        sibling = dict(type='function_call', name='old', call_id='sibling', arguments='{}')
+        complete = dict(type='function_call_output', call_id='sibling', output='done')
+        for rows in ([sibling, found, complete], [dict(sibling, **{'async': True}), found]):
+            request['input'] = rows
+            self.assertEqual(response_client_calls(saved, **params), reply['output'])
+        request['input'] = [sibling, found]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **params)
+        request['input'] = [dict(found, tools=[tool, group])]
+        self.assertEqual(response_client_calls(saved, **params), reply['output'])
+        for tools in ([tool, custom], [tool, tool], [dict(group, tools=[tool, custom])],
+                      [group, dict(group, tools=[dict(custom, name='other')])], [mcp, mcp]):
+            for status in ('completed', 'in_progress', 'incomplete'):
+                request['input'] = [dict(found, tools=tools, status=status)]
+                if status == 'in_progress':
+                    request['input'].append(found)
+                with self.subTest(tools=tools, status=status), self.assertRaises(ResponseStreamProtocolError):
+                    cancel_background_response(client, request, response_id=reply['id'], prompt_version=version,
+                                               tool_history=history)
+        self.assertEqual(client.mock_calls, [])
+        request['input'] = [dict(found, tools=[tool, custom])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **params)
+
+    def test_registered_search_inherited_batch(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto', tools=[], previous_response_id='resp_old')
+        request = dict(prompt=dict(id=reply['prompt']['id']), previous_response_id='resp_old', stream=True,
+                       background=True, input=[])
+        call = dict(type='tool_search_call', id='find', execution='client', status='completed',
+                    call_id='query', arguments=dict(query='project'))
+        found = dict(type='tool_search_output', id='result', execution='client', status='completed',
+                     call_id='query', tools=reply['tools'])
+        message = dict(type='message', id='m', status='completed', role='user',
+                       content=[dict(type='input_text', text='more')])
+        history = dict(inherited=dict(previous_response_id='resp_old', items=[call, message]), referenced_items=[found])
+        settings = self.replay_settings(tools=[], input=[dict(id='result')])
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        params = dict(request=request, prompt_version=version, tool_history=history)
+        self.assertEqual(response_client_calls(saved, **params), reply['output'])
+        for role in ('developer', 'system'):
+            message['role'] = role
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **params)
+
     def test_only_paired_completed_template_searches_supply_a_client_tool(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)

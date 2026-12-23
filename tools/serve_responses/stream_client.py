@@ -6260,6 +6260,27 @@ class _Catalog:
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
+def _check_discovery_names(tools, rid):
+    """A single historical catalog cannot override itself, even in progress."""
+    slots, namespaces, labels = set(), set(), set()
+    invalid = ResponseStreamProtocolError('Invalid or duplicate search declaration', rid)
+    for kind, name, space, *_ in _tool_rows(tools, rid):
+        if kind == 'mcp':
+            if not _short_text(name, 256) or name in labels:
+                raise invalid
+            labels.add(name)
+        else:
+            if not _tool_name(name) or (name, space) in slots:
+                raise invalid
+            slots.add((name, space))
+    for tool in tools:
+        if _field(tool, 'type') == 'namespace':
+            name = _field(tool, 'name')
+            if not _tool_name(name) or name in namespaces:
+                raise invalid
+            namespaces.add(name)
+
+
 def _check_prompt_searches(rows, rid, posted=None):
     """Check registration literals, then the complete resolved history at use."""
     searches = _SearchHistory(rid, True)
@@ -6269,6 +6290,8 @@ def _check_prompt_searches(rows, rid, posted=None):
     for index, row in enumerate(rows):
         kind = _field(row, 'type')
         key = _field(row, 'id' if _mcp_has_result(row) else 'call_id')
+        if kind in ('tool_search_output', 'additional_tools'):
+            _check_discovery_names(_field(row, 'tools'), rid)
         if kind not in _SEARCH_TYPES:
             if isinstance(key, str):
                 others.add(key)
@@ -6329,10 +6352,9 @@ def _history_has(predicate, rows, request, history):
         if isinstance(group, (list, tuple)) for t in group)
 
 
-def _registered_tail(sources, request, history, rid, multi_agent, materialize):
+def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery):
     """Check the combined relationship graph. Only the private batch check sees the tail."""
     named = _history_has(_agent_history_row, sources, request, history)
-    discovery = _history_has(_search_history_row, sources, request, history)
     if not named and not discovery:
         return ()
     if discovery:
@@ -6660,8 +6682,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
     rows = _registered_rows(rows, request, history, rid, materialize)
-    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize)
-    if not rows and not tail:
+    discovery = _history_has(_search_history_row, sources, request, history)
+    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery)
+    if not rows and not tail and not discovery:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
     prior = _field(_field(history, 'inherited'), 'items')
@@ -6709,7 +6732,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             if not _application_id(identity) or identity in seen:
                 raise invalid
             seen.add(identity)
-        if active and not inherited:
+        if active and (not inherited or searches):
             if kind in ('message', None):
                 parts = row.get('content')
                 if row.get('role') == 'user' and 'agent' not in row:
@@ -6891,6 +6914,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             reference = _item_reference(source) or _projected_result(source) and row is not source
             row = _registered_action(row, rid, reference, local, seen, aliases)
         observe(row)
+    # The tool-only follow-up validates its submitted results separately.
+    if discovery and not materialize and waiting:
+        raise invalid
     return projected
 
 
