@@ -383,6 +383,7 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 
 续答把[封存前文与公开输入页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)分开核对，工具归属仍受前文声明约束。
 普通 Responses 客户端按[原选择和可见目录](SDK_METHOD_COMPATIBILITY.md#核对原请求的工具选择)核对查回、取消和续读。
+程序回填后按[首次派发原件](SDK_METHOD_COMPATIBILITY.md#在续答中保留程序派发原件)核对后续子调用。保留原注册版本及已确认回执。
 普通函数和自定义工具的[调用归属](SDK_METHOD_COMPATIBILITY.md#核对工具调用归属)须与事件和终态一致。保留业务记录后再判断工具是否已经执行。
 启用多代理时，直接函数须避开[托管操作名](SDK_METHOD_COMPATIBILITY.md#核对代理操作与工具重名)。按生效目录核对，不按前缀统一拒绝。
 在[候选服务的同名调用](evidence/serve-agent-custom-route-20261223/README.md)中，显式选中的自定义工具交给应用执行。

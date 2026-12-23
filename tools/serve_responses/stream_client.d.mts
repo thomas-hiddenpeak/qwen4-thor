@@ -220,6 +220,8 @@ export interface ResponseReadOptions {
       request: object;
       response_id: string;
       response: object;
+      /** Original registered version, separate from the continuation's prompt. */
+      prompt_version?: NonNullable<ResponseReadOptions['promptVersion']>;
       tool_history?: Omit<NonNullable<ResponseReadOptions['toolHistory']>, 'program_dispatches'>;
     }[];
     /** Complete resolved items before this request, including program dispatches,

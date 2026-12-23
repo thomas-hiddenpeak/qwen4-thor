@@ -4956,25 +4956,30 @@ function programDispatches(history, catalog, input, id) {
   for (let i = 0; i < proofs.length; i++) {
     require(Object.hasOwn(proofs, i));
     const proof = proofs[i];
-    require(keys(proof, ['request','response_id','response']) ||
-      keys(proof, ['request','response_id','response','tool_history']));
-    const { request, response_id:original, response:reply, tool_history:source } = proof;
+    const optional = ['tool_history','prompt_version'];
+    require(object(proof) && keys(proof, ['request','response_id','response',
+      ...optional.filter(key => Object.hasOwn(proof, key))]));
+    const { request, response_id:original, response:reply, tool_history:source, prompt_version:version } = proof;
     // Only local history may carry exact numeric tokens from a page.
     try {
       require(Object.getPrototypeOf(proof) === Object.prototype && storedToolJson(request) &&
-        storedToolJson(reply) && (!Object.hasOwn(proof, 'tool_history') || storedToolJson(source, true)));
+        storedToolJson(reply) && (!Object.hasOwn(proof, 'tool_history') || storedToolJson(source, true)) &&
+        (!Object.hasOwn(proof, 'prompt_version') || (object(version) && storedToolJson(version))));
     } catch { require(false); }
     require(applicationId(original) && original !== id && !seen.has(original) &&
       object(request) && object(reply) && reply.object === 'response' && reply.id === original &&
       reply.status === 'completed' && Array.isArray(reply.tools) &&
       (!Object.hasOwn(proof, 'tool_history') || (object(source) && !Object.hasOwn(source, 'program_dispatches'))));
     seen.add(original);
-    require(creationSource(request) && Array.isArray(request.tools));
+    if (version) require(reply.prompt?.version === version.version);
+    const defaults = version?.definition?.request;
+    require(creationSource(request) && Array.isArray(Object.hasOwn(request,'tools') ? request.tools : defaults?.tools));
     // Reuse the terminal contract and its ordered discovery checks. Do
     // not assemble old results or take a declaration from the echo.
     const captured = new Map();
     try {
-      readResource(reply, { request, responseId:original, toolHistory:source }, false, null, null, captured);
+      readResource(reply, { request, responseId:original, toolHistory:source, promptVersion:version },
+        false, null, null, captured);
     } catch (error) {
       if (!(error instanceof ResponseStreamProtocolError)) throw error;
       // A bad local original must never redirect recovery to that ID.
