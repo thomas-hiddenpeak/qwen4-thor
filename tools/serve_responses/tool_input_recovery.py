@@ -258,7 +258,8 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
         raise invalid
     # Apply identical follow-up restrictions after resolving references.
     prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
-                                         multi_agent=multi_agent, check_tools=lambda tools: _registered_tools(tools, invalid))
+                                         multi_agent=multi_agent, defaults=settings.get('tools', ()),
+                                         check_tools=lambda tools: _registered_tools(tools, invalid))
     return prefix, settings
 
 

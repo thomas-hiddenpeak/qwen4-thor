@@ -198,7 +198,7 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   // Apply identical follow-up restrictions after resolving references.
   validateRegisteredMcpCatalog(definition,id);
   const checkTools = tools => registeredTools(tools,invalid,id);
-  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent}),settings];
+  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings.tools}),settings];
 }
 
 function reader(client) {

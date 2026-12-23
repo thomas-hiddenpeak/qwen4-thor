@@ -9372,7 +9372,62 @@ test('registered MCP fresh directory on an inherited turn', () => {
     assert.equal(read(),reply);
     server.require_approval = 'always';
     assert.throws(read,/approval mode/);
+    server.require_approval = 'never';
+    for (const output of [[call],[listing,call]]) {
+      reply.output = output;
+      server.defer_loading = true;
+      assert.throws(read,/Undeclared MCP/);
+      delete server.defer_loading;
+    }
+    reply.output = [call];
+    assert.throws(read,/Unlisted MCP/);
+    server.defer_loading = true;
+    request.input = [{type:'additional_tools',role:'developer',tools:[{...server,defer_loading:false}]}];
+    reply.output = [listing,call];
+    assert.equal(read(),reply);
+    delete server.defer_loading;
+    request.input = 'lookup';
+    reply.output = [call];
+    const prior = () => readResponseResource(reply,{request,toolHistory:{inherited:{...selector,items:[listing]}}});
+    assert.equal(prior(),reply);
+    server.require_approval = 'always';
+    assert.throws(prior,/approval mode/);
+    server.require_approval = 'never';
+    reply.output = [{type:'mcp_approval_request',name:'read',arguments:'{}',id:'proposal',server_label:'project'}];
+    assert.equal(prior(),reply);
   }
+});
+
+test('registered MCP activation limits', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools};
+  const settings = replayGeneration();
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const args = {request,promptVersion};
+  const read = () => responseClientCalls(saved,args);
+  const tools = Array.from({length:129},(_,i) => ({type:'mcp',server_label:String(i),tunnel_id:'local'}));
+  const add = tools => ({type:'additional_tools',role:'developer',tools});
+  const repeated = n => Array.from({length:n},() => add(tools.slice(0,1)));
+  const groups = end => [add(tools.slice(0,65)),add(tools.slice(65,end))];
+  for (const rows of [repeated(128),groups(127)]) {
+    settings.input = rows;
+    assert.deepEqual(read(),reply.output);
+  }
+  for (const rows of [repeated(129),groups(129),groups(128)]) {
+    settings.input = rows;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  settings.tools = tools.slice(0,128);
+  settings.input = [add(tools.slice(-1))];
+  assert.throws(read,ResponseStreamProtocolError);
+  settings.tools = [];
+  settings.input = [{id:'first'},{id:'last'}];
+  const originals = groups(127).map((row,i) => ({...row,...settings.input[i]}));
+  args.toolHistory = {referenced_items:originals};
+  assert.deepEqual(read(),reply.output);
+  originals[1].tools.push(tools[127]);
+  assert.throws(read,ResponseStreamProtocolError);
 });
 
 test('registered search catalog boundaries', async () => {

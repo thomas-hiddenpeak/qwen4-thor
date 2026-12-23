@@ -53,14 +53,19 @@ def verify():
                 assert accepted is expected and answer==(sample['expected'] if expected else 'invalid')
                 assert len(requests)==(sample['calls'] if expected else 0)
     data = packed('final')
-    assert len(cases)==182 and sha256(canonical(cases)).hexdigest()==data['samples']
+    assert len(cases)==184 and sha256(canonical(cases)).hexdigest()==data['samples']
     assert set(data['results'])==set(VERSIONS)
+    review = packed('second-review')
+    assert review['samples'] == data['samples'] and set(review['results']) == set(VERSIONS)
+    changed = 0
     counts=Counter()
     for variant,logs in data['results'].items():
         assert logs['version']==variant.split('-')[1]
         modes=['node'] if variant.startswith('node-') else ['sync','async_']
         assert set(logs)=={'version',*modes}
         for mode in modes:
+            initial = review['results'][variant][mode]
+            assert initial.keys() == logs[mode].keys()
             assert len(logs[mode])==4*len(cases)
             for key,sample in cases.items():
                 _,split,rule=key.split('/')
@@ -70,6 +75,13 @@ def verify():
                     conflict=rule.endswith('page')
                     expected=sample['calls'] if ok else sample['failure_at'] if conflict else 0
                     answer,accepted,requests=logs[mode][flags+'/'+key]
+                    before = initial[flags+'/'+key]
+                    if rule == 'session-deferred':
+                        assert before[0] == sample['expected'] and before[1] is True
+                        assert len(before[2]) == sample['calls']
+                        changed += 1
+                    else:
+                        assert before == [answer,accepted,requests]
                     assert accepted is ok and len(requests)==expected
                     assert answer==(sample['expected'] if ok else 'invalid')
                     counts['answer' if ok else 'page' if conflict else 'preflight']+=1
@@ -92,7 +104,8 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts==dict(answer=1360,page=960,preflight=4960,GET=12840,POST=920)
+    assert changed == 80
+    assert counts==dict(answer=1360,page=960,preflight=5040,GET=12840,POST=920)
     print('SDK replay',dict(counts))
     return [(cases,data)]
 

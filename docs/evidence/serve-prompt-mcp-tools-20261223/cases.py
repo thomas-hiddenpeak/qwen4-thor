@@ -27,6 +27,8 @@ def cases(*, extended=True):
                     rules += ['activate', 'activation-denied']
                 if split == 'additional':
                     rules += ['session', 'session-never', 'shadow', 'choose', 'wrong-choice']
+                if split == 'parent':
+                    rules += ['session-deferred']
                 if split != 'followup':
                     rules += ['no-approval']
                 if split == 'additional':
@@ -113,10 +115,13 @@ def cases(*, extended=True):
                     pv['tool_choice'] = dict(type='allowed_tools',mode='required',tools=[
                         dict(type='mcp',server_label='project',
                              name='read_project_record' if rule=='choose' else 'other')])
-                if rule in ('session','session-never'):
+                if rule in ('session','session-never','session-deferred'):
                     request['conversation'] = 'conv_docs'
                     parent['conversation'] = dict(id='conv_docs')
                     src['history']['inherited'] = dict(conversation='conv_docs',items=[])
+                    if rule == 'session-deferred':
+                        tool['defer_loading'] = True
+                        parent['tools'][0]['defer_loading'] = True
                     if rule == 'session-never':
                         tool['require_approval'] = {'never':{'read_only':True}}
                 if rule == 'shadow':

@@ -5763,7 +5763,7 @@ class _Catalog:
         # Sealed programs can continue without redeclaring their MCP servers.
         no_program = not (self.prior_programs - self.ended_programs)
         self.mcp_visible = self.closed and no_program
-        self.fresh_mcp_visible = self.client_catalog_complete and self.known_prefix and no_program
+        self.bound_mcp_catalog = self.client_catalog_complete and self.known_prefix and no_program
 
     def _local_result_target(self, item, rid):
         identifier, key = _field(item, 'id'), _field(item, 'call_id')
@@ -5927,7 +5927,10 @@ class _Catalog:
     def verify_mcp(self, snapshot, directories, parents, rid, *, partial=False):
         kind, identifier, _, _, _, (identity, data) = snapshot
         label = identity[0]
-        if self.mcp_visible and label not in self.loaded_mcp:
+        # A saved approval outcome can use a sealed private binding. New
+        # listings, proposals and direct calls need an active declaration.
+        check_active = self.mcp_visible or (self.bound_mcp_catalog and len(identity) != 3)
+        if check_active and label not in self.loaded_mcp:
             raise ResponseStreamProtocolError('Undeclared MCP server', rid)
         policy = self.mcp.get(label)
         if kind == 'mcp_list_tools':
@@ -5956,7 +5959,7 @@ class _Catalog:
                 raise ResponseStreamProtocolError('Stale MCP directory after discovery', rid)
         if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
-        complete = self.mcp_visible and self.has_input
+        complete = check_active and self.has_input
         if kind == 'mcp_approval_request' and identifier in self.approvals.decisions:
             raise ResponseStreamProtocolError('Repeated MCP approval request', rid)
         if len(identity) == 3:
@@ -5978,11 +5981,7 @@ class _Catalog:
             self.approval_targets[identifier] = (policy, direct, program, hint, self.history_mcp)
         if policy and not policy.allowed(name, hint):
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
-        # A bound history plus a new listing proves the direct policy of
-        # this call without proving every private catalog from prior turns.
-        fresh_policy = (self.fresh_mcp_visible and label in self.loaded_mcp
-                        and entry is not None and entry is not self.prior_directories.get(label))
-        if not (self.mcp_visible or fresh_policy):
+        if not check_active:
             # A hidden turn cannot turn an explicitly direct-only target
             # into a program child. Prior approval results returned above.
             visible = policy if label in self.loaded_mcp else None
@@ -6292,6 +6291,57 @@ def _check_discovery_names(tools, rid):
             namespaces.add(name)
 
 
+def _check_catalog_capacity(tools, rows, rid):
+    """Count active callables and activations like ResolveResponsesToolHistory."""
+    invalid = ResponseStreamProtocolError('Registered tool catalog exceeds capacity', rid)
+    slots = set()
+    active = activations = 0
+
+    def add(group, initial):
+        nonlocal active
+        if not isinstance(group, (list, tuple)) or len(group) > 128:
+            raise invalid
+        declared = 0
+        for tool in group:
+            namespace = _field(tool, 'type') == 'namespace'
+            space = _field(tool, 'name') if namespace else None
+            children = _field(tool, 'tools') if namespace else (tool,)
+            if not isinstance(children, (list, tuple)) or namespace and not isinstance(space, str):
+                raise invalid
+            for child in children:
+                declared += 1
+                if declared > 128:
+                    raise invalid
+                if initial and _field(child, 'defer_loading') is True:
+                    continue
+                kind = _field(child, 'type')
+                if kind in ('function', 'custom'):
+                    key = ('named', space, _field(child, 'name'))
+                elif kind == 'mcp':
+                    key = ('mcp', _field(child, 'server_label'))
+                else:
+                    key = (kind,)
+                if any(k is not None and not isinstance(k, str) for k in key):
+                    raise invalid
+                # Distinct initial built-ins may have the same type. A later
+                # declaration replaces the first matching slot, never all.
+                if initial or key not in slots:
+                    active += 1
+                    if active > 128:
+                        raise invalid
+                slots.add(key)
+
+    add(tools if tools is not None else (), True)
+    for row in rows:
+        kind = _field(row, 'type')
+        if (kind == 'additional_tools' or kind == 'tool_search_output'
+                and _field(row, 'status') in (None, 'completed')):
+            activations += 1
+            if activations > 128:
+                raise invalid
+            add(_field(row, 'tools'), False)
+
+
 def _check_prompt_searches(rows, rid, posted=None):
     """Check registration literals, then the complete resolved history at use."""
     searches = _SearchHistory(rid, True)
@@ -6368,7 +6418,7 @@ def _history_has(predicate, rows, request, history):
         if isinstance(group, (list, tuple)) for t in group)
 
 
-def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery):
+def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults):
     """Check the combined relationship graph. Only the private batch check sees the tail."""
     named = _history_has(_agent_history_row, sources, request, history)
     if not named and not discovery:
@@ -6389,6 +6439,7 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     timeline = _tool_inputs(dict(request, input=posted), history, rid)
     if discovery:
         _check_prompt_searches(timeline, rid, posted)
+        _check_catalog_capacity(request.get('tools', defaults), timeline, rid)
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()
     for index, row in enumerate(timeline):
@@ -6694,12 +6745,12 @@ def _registered_rows(rows, request, history, rid, exact):
 
 
 def _registered_calls(rows, request, history, rid, *, materialize=False, outputs=None, check_tools=None,
-                      multi_agent=None):
+                      multi_agent=None, defaults=()):
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
     rows = _registered_rows(rows, request, history, rid, materialize)
     discovery = _history_has(_search_history_row, sources, request, history)
-    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery)
+    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults)
     if not rows and not tail and not discovery:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
@@ -7006,10 +7057,11 @@ def _registered_mcp_catalog(definition, rid):
     invalid = ResponseStreamProtocolError('Invalid registered MCP selection', rid)
     tools = settings.get('tools', [])
     _registered_mcp_tools(tools, rid)
+    rows = settings.get('input')
+    _check_catalog_capacity(tools, rows if isinstance(rows, list) else (), rid)
     active = {t['server_label']: t for t in tools
               if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
     present = any(_field(t, 'type') == 'mcp' for t in tools)
-    rows = settings.get('input')
     if isinstance(rows, list):
         if len(rows) > 512:
             raise invalid
@@ -7109,7 +7161,8 @@ def _registered_request(request, response_id, tool_history, prompt_version, outp
     request = _with_prompt_text(request, prompt_version)
     if registered is not None:
         defaults, prefix = registered
-        prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs)
+        prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs,
+                                   defaults=defaults.get('tools', ()))
         request = {**defaults, **request}
         # Partial records can constrain choice without proving a full catalog.
         if 'tools' in defaults:

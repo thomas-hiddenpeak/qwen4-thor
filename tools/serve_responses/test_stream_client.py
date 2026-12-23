@@ -2515,6 +2515,70 @@ class PromptBindingTests(unittest.TestCase):
             server['require_approval'] = 'always'
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
                 read_response_resource(reply, **args)
+            server['require_approval'] = 'never'
+            for items in ([call], [listing, call]):
+                reply['output'] = items
+                server['defer_loading'] = True
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared MCP'):
+                    read_response_resource(reply, **args)
+                del server['defer_loading']
+            reply['output'] = [call]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unlisted MCP'):
+                read_response_resource(reply, **args)
+            # The declared target is available after explicit activation.
+            server['defer_loading'] = True
+            request['input'] = [dict(type='additional_tools', role='developer',
+                                     tools=[dict(server, defer_loading=False)])]
+            reply['output'] = [listing, call]
+            self.assertIs(read_response_resource(reply, **args), reply)
+            del server['defer_loading']
+            request['input'] = 'lookup'
+            args['tool_history']['inherited']['items'] = [listing]
+            reply['output'] = [call]
+            self.assertIs(read_response_resource(reply, **args), reply)
+            server['require_approval'] = 'always'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
+                read_response_resource(reply, **args)
+            # A stricter sealed policy can require approval even under 'never'.
+            server['require_approval'] = 'never'
+            reply['output'] = [dict(type='mcp_approval_request', name='read', arguments='{}',
+                                    id='proposal', server_label='project')]
+            self.assertIs(read_response_resource(reply, **args), reply)
+
+    def test_registered_mcp_activation_limits(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        tools = [dict(type='mcp', server_label=str(i), tunnel_id='local') for i in range(129)]
+
+        def add(group):
+            return dict(type='additional_tools', role='developer', tools=group)
+
+        # The live function occupies one slot, each replacement still consumes
+        # an activation. The registration defaults are checked independently.
+        for rows in ([add(tools[:1])]*128, [add(tools[:65]), add(tools[65:127])]):
+            settings['input'] = rows
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for rows in ([add(tools[:1])]*129, [add(tools[:65]), add(tools[65:])],
+                     [add(tools[:65]), add(tools[65:128])]):
+            settings['input'] = rows
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings['tools'] = tools[:128]
+        settings['input'] = [add(tools[-1:])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        settings['tools'] = []
+        settings['input'] = [dict(id='first'), dict(id='last')]
+        originals = [dict(add(tools[:65]), id='first'), dict(add(tools[65:127]), id='last')]
+        args['tool_history'] = dict(referenced_items=originals)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        originals[1]['tools'].append(tools[127])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
 
     def test_registered_search_catalog_boundaries(self):
         from unittest.mock import Mock
