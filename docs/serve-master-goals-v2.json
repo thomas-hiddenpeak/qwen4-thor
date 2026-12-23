@@ -32411,7 +32411,7 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "source_condition_version": 1,
+    "source_condition_version": 2,
     "conditional_deployment_blockers": [
       {
         "condition": "Deployments relying on keyed File, Upload or Part creation after a lost response.",
@@ -32831,6 +32831,19 @@
           "1211": "evidence/serve-compaction-agents-20261221/change-validation.json"
         },
         "remaining": "On both packages verify the multi-agent selector, intervening users, retained pairs and replay after rollback. Preserve uncompressed history on rev794."
+      },
+      {
+        "condition": "Register and expand stored prompt versions that include Responses multi-agent history.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1403": "evidence/serve-prompt-agent-20261223/change-validation.json"
+        },
+        "remaining": "On both packages check creation and append with the named selector, count and generate with the selected version, refuse unselected use and restore stored items after restart and rollback. Keep original history on rev794."
       },
       {
         "condition": "Select a global custom tool with the same name as a hosted Responses agent action while multi_agent is enabled.",
@@ -44637,6 +44650,7 @@
     },
     "project_chat_structured_lookup": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example_and_rev794_private_primary",
       "issue": 1011,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44649,6 +44663,7 @@
     },
     "project_chat_answer_proof": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example_and_rev794_private_primary",
       "issue": 993,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44704,6 +44719,7 @@
     },
     "project_lookup_first_terminal": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example",
       "issue": 1059,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44714,6 +44730,7 @@
     },
     "project_lookup_event_tail": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example",
       "issue": 1057,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44734,6 +44751,7 @@
     },
     "chat_project_async_lookup": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example_and_rev794_private_primary",
       "issue": 1051,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44744,6 +44762,7 @@
     },
     "project_async_lookup": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example_and_rev794_private_primary",
       "issue": 1007,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44754,6 +44773,7 @@
     },
     "project_structured_lookup": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example_and_rev794_private_primary",
       "issue": 1005,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44764,6 +44784,7 @@
     },
     "project_beta_lookup": {
       "level": 2,
+      "delivery_channel": "source_example",
       "state": "accepted_source_example_and_rev794_private_primary",
       "issue": 938,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44773,6 +44794,7 @@
     },
     "beta_async_live_recovery": {
       "level": 2,
+      "delivery_channel": "standalone_readers",
       "state": "accepted_on_rev794_private_primary_with_standalone_readers",
       "issue": 936,
       "tasks": ["A07", "A08", "A12", "Q01"],
@@ -44886,19 +44908,21 @@
       "installed": false
     },
     "registered_agent_history_20261223": {
+      "state": "source_verified_pending_integrated_release",
       "level": 2,
       "source_commit": "81c730a353a49daf6f68f79771eb6c3e930a158e",
       "installed": false,
       "issue": 1403,
       "client_followup": 1405,
-      "evidence": "evidence/serve-prompt-agent-20261223/README.md",
+      "evidence": "evidence/serve-prompt-agent-20261223/change-validation.json",
       "starts": 3,
       "answers": 2,
       "revision": 794,
       "clients": 6,
       "selector": "responses_multi_agent=v1",
       "count": "expanded_input",
-      "reader": "paired_agent_history"
+      "reader": "paired_agent_history",
+      "guide": "evidence/serve-prompt-agent-20261223/README.md"
     },
     "split_agent_history_20261223": {
       "level": 1,

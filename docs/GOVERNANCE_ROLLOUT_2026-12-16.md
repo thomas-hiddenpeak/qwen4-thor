@@ -83,6 +83,10 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
   `deployment_counts.source_mapping` 中的 `conditions` 和 `other_conditions` 加起来等于
   `deployment_counts.total`。`issues` 逐个统计待随包验证的来源 Issue，`receipts` 只对映射中的回执路径去重。
   未记录映射的旧版为 `null`。按 `deployment_conditions` 逐项核对部署和回退，保留没有来源映射的条件。
+* [版本 2](evidence/serve-agent-deployment-20261223/README.md) 核对 L2 工作项的正整数 `issue` 和布尔值 `installed`。
+  对尚未随包安装的工作，原生与随包改动用下述待发行状态。独立交付的应用示例和读取器保留
+  `accepted_` 开头的验收状态，分别填写 `delivery_channel` 为 `source_example` 或 `standalone_readers`。
+  同一工作项不能同时使用独立渠道和待发行状态。L1 客户端仍按实际包登记。
 * 新增 `source_verified_pending_integrated_release` 记录时，在适用的部署条件的 `source_cases` 中
   用 Issue 编号指向同一份 `evidence/` 下的 L2 回执。每项只归一组，共用回执的 Issue 逐项列出。
   交接、来源清单和[默认双包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)一起检查映射及回执正文的级别。

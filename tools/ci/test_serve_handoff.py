@@ -333,6 +333,25 @@ class ServeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Q03'):
             handoff.check_identity(self.ledger, self.record)
 
+    def test_delivery_channel_rule_preserves_old_snapshots(self):
+        self.queue.update(source_condition_version=1,
+                          registration_case=dict(issue=11, level=2, installed=False,
+                                                 evidence='evidence/prompt/README.md'))
+        before = self.commit()
+        self.queue['source_condition_version'] = 2
+        with self.assertRaisesRegex(ValueError, 'L2 delivery channel: 11'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+        old = handoff.snapshot(self.root, before, check=True)
+        self.assertEqual(old['deployment_counts']['total'], 1)
+        path = 'evidence/prompt/change-validation.json'
+        self.write('docs/' + path, '{"level":2}')
+        self.queue['registration_case'].update(state='source_verified_pending_integrated_release',
+                                               evidence=path)
+        self.pending.update(source_cases={'11': path}, package_status='source_qualified_not_in_registered_pair')
+        latest = handoff.snapshot(self.root, self.commit(), check=True)
+        self.assertEqual(latest['deployment_conditions'][0]['source_cases'], {'11': path})
+        self.assertEqual(latest['deployment_counts']['source_mapping']['issues'], 1)
+
     def test_source_cases_remain_separate_from_installed_observations(self):
         before = self.commit()
         path = 'evidence/test/change-validation.json'

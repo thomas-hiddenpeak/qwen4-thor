@@ -50,16 +50,52 @@ def receipts(value):
             yield from receipts(child)
 
 
+def check_l2_channels(queue):
+    """An unclassified source delivery must not disappear from both channels."""
+    issues = set()
+    for key, item in queue.items():
+        if not isinstance(item, dict):
+            continue
+        # Older narrative summaries have neither an issue number nor an install flag.
+        issue = item.get('issue')
+        if 'installed' not in item and type(issue) is not int and 'delivery_channel' not in item:
+            continue
+        level = item.get('level')
+        if type(level) is int and level == 1 and 'delivery_channel' not in item:
+            continue
+        if (type(level) is not int or level != 2 or type(issue) is not int or
+                issue <= 0 or issue in issues or type(item.get('installed')) is not bool):
+            raise ValueError(f'Invalid L2 delivery identity: {key}')
+        issues.add(issue)
+        state = item.get('state')
+        if state == 'source_verified_pending_integrated_release':
+            if 'delivery_channel' in item:
+                raise ValueError(f'Conflicting L2 delivery channels: {issue}')
+            continue  # The source case and its L2 receipt are checked below.
+        if item['installed']:
+            if not isinstance(state, str) or not state.strip() or 'delivery_channel' in item:
+                raise ValueError(f'Conflicting installed L2 delivery: {issue}')
+            continue
+        if (item.get('delivery_channel') not in ('source_example', 'standalone_readers') or
+                not isinstance(state, str) or not state.startswith('accepted_')):
+            raise ValueError(f'Missing L2 delivery channel: {issue}')
+
+
 def deployment_conditions(queue, record, read_receipt):
     """Bind pending source cases to one scenario each, independently of receipt deduplication."""
     groups = queue.get('conditional_deployment_blockers', [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
         raise ValueError('Expected a list of deployment conditions')
+    if queue.get('source_condition_version') != 2 and any(
+            isinstance(item, dict) and 'delivery_channel' in item for item in queue.values()):
+        raise ValueError('Explicit L2 delivery channels require source condition version 2')
     if 'source_condition_version' not in queue and not any('source_cases' in g for g in groups):
         return groups  # Historical queues did not yet record the case-to-condition mapping.
     version = queue.get('source_condition_version')
-    if type(version) is not int or version != 1:
-        raise ValueError('Expected source condition version 1')
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError('Expected source condition version 1 or 2')
+    if version == 2:
+        check_l2_channels(queue)
     pair = publication(record)
     revision = record['publication']['publication_revision']
     if type(queue.get('registered_baseline')) is not int or queue['registered_baseline'] != revision:

@@ -230,6 +230,12 @@ class ConditionTests(unittest.TestCase):
         self.pins['docs/' + path] = sha(receipt.read_text())
         self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
         self.assertEqual(active(), self.queue)
+        queue['source_condition_version'] = 2
+        queue['prompt'] = dict(level=2, installed=False, issue=3, evidence='evidence/test/README.md')
+        with self.assertRaisesRegex(ValueError, 'L2 delivery channel: 3'):
+            active()
+        del queue['prompt']
+        self.assertEqual(active(), self.queue)
         report = self.check(issued=True)
         self.assertEqual(report['issued_revision'], 10)
         self.assertEqual(report['groups'][0]['source_cases'], row['source_cases'])
