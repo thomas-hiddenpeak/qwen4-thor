@@ -43,6 +43,8 @@
 
 ## 查找交付差异与历史
 
+[英文首页](../README.md) · [简体中文首页](../README.zh-CN.md) · [双语维护要求](DOCUMENTATION.md#先判断哪项事实变了) · [原生入口和可选 nginx 的依赖](../README.md#license-and-third-party-notices)
+
 [登记前进展](HISTORY_STATUS_2026-12-24.md) · [逐项验收与旧版限制](HISTORY_DELIVERY_QUEUE_2026-12-24.md)
 
 [项目资料查询与回归选择](HISTORY_STATUS_2026-12-20_PROJECT.md) · [上一轮接续记录](HISTORY_STATUS_2026-12-20.md) · [交付和验收快照](HISTORY_DELIVERY_QUEUE_2026-12-20.md) · [更早状态](HISTORY_STATUS_2026-12-19.md) · [日志](log/README.md)
