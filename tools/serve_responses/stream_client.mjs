@@ -167,13 +167,13 @@ function toolPin(request, id, history, proposals, profile) {
 function indexedDeclarations(tools, id, request = false) {
   // Native bindings publish their original index and public declaration.
   return tools.flatMap((tool, i) => {
-    if (tool?.type === 'code_interpreter' && request) {
+    if (request && ['code_interpreter','shell'].includes(tool?.type)) {
       const view = structuredClone(tool);
       writePublicTools([view]);
       return [[i, toolDigest(view, id)]];
     }
-    return ['file_search','tool_search','code_interpreter'].includes(tool?.type) ||
-      webSearchTypes.includes(tool?.type) || computerTools.includes(tool?.type)
+    return ['file_search','tool_search'].includes(tool?.type) ||
+      webSearchTypes.includes(tool?.type) || directSelections.includes(tool?.type)
       ? [[i, toolDigest(tool, id)]] : [];
   });
 }
@@ -1522,7 +1522,16 @@ function shellWorkspace(workspaces, parent, owner, id) {
 
 function shellEnvironment(catalog, parent, owner, id) {
   if (!catalog.shellEnv) return;
-  const { local, container } = catalog.shellEnv;
+  let { local, container } = catalog.shellEnv;
+  if (catalog.registeredContext && !local) {
+    if (!applicationId(owner) || !owner.startsWith('cntr_'))
+      throw new ResponseStreamProtocolError('Invalid shell container',id);
+    // Program workspaces have a lifetime separate from this turn's direct calls.
+    if (parent == null && container == null) {
+      catalog.shellContainer ??= owner;
+      container = catalog.shellContainer;
+    }
+  }
   if (local !== (owner == null) || (container != null && container !== owner) ||
       (parent != null && !catalog.actions.get('shell').includes('programmatic'))) {
     throw new ResponseStreamProtocolError('Shell environment differs from request', id);
@@ -1629,7 +1638,18 @@ function checkShellPairs(output, catalog, declared, id, interrupted, events) {
   }
   for (const [call, parent] of history.pending) register(call, parent);
   const reserved = new Set([...history.other, ...catalog.priorPrograms, ...ended, ...declared]);
+  // Only newly declared programs use this turn's automatic declaration.
+  const automatic = catalog.registeredContext && catalog.shellEnv && !catalog.shellEnv.local &&
+    catalog.shellEnv.container == null;
+  const assigned = new Set();
   for (const item of output) {
+    if (automatic && item?.type === 'program' && typeof item.call_id === 'string') {
+      if (!applicationId(item.id)) throw new ResponseStreamProtocolError('Invalid shell program ID',id);
+      // ProgramShellEnvironment binds the workspace to the item ID.
+      const workspace = 'cntr_' + createHash('sha256').update(item.id + '/shell').digest('hex').slice(0,32);
+      shellWorkspace(workspaces,item.call_id,workspace,id);
+      assigned.add(workspace);
+    }
     if (item?.type !== 'shell_call' && item?.type !== 'shell_call_output' && typeof item?.call_id === 'string') {
       reserved.add(item.call_id);
     }
@@ -1660,6 +1680,8 @@ function checkShellPairs(output, catalog, declared, id, interrupted, events) {
         continue;
       }
       const { parent, owner } = shellSource(item);
+      if (parent == null && assigned.has(owner))
+        throw new ResponseStreamProtocolError('Direct call used a program workspace',id);
       shellWorkspace(workspaces, parent, owner, id);
       shellEnvironment(catalog, parent, owner, id);
       current.set(call, shellContract(item));
@@ -4913,6 +4935,7 @@ class Catalog {
       } else if (tool?.type === 'shell') {
         const container = tool.environment?.type === 'container_reference' ? tool.environment.container_id : null;
         this.shellEnv = { local: tool.environment?.type === 'local', container };
+        this.shellContainer = null;
         this.containers.set('shell_call', container);
       }
       if (computerTools.includes(tool?.type)) {
@@ -4939,7 +4962,7 @@ class Catalog {
         if (this.execution === 'client') this.searchSchema = structuredClone(tool.parameters ?? { type: 'object' });
       }
       if (tool?.type === 'programmatic_tool_calling') this.program = tool.enabled !== false;
-      if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
+      if (!['namespace','shell'].includes(tool?.type) && !directTools.includes(tool?.type)) this.directOnly = false;
     }
   }
   verifyMcp(snapshot, directories, parents, id, partial = false) {
@@ -5040,7 +5063,7 @@ class Catalog {
     const family = computer ?? type.slice(0, -'_call'.length);
     if (parent == null && this.actionChoices && !this.actionChoices.includes(family)) return false;
     const owners = this.actions.get(family);
-    if ((computer || parent != null || (family === 'code_interpreter' && this.knownPrefix)) &&
+    if ((computer || parent != null || (this.knownPrefix && (this.registeredContext || family === 'code_interpreter'))) &&
         this.clientCatalogComplete && !owners) return false;
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
@@ -5510,7 +5533,7 @@ function effectiveHostedTools(request, defaults, history, rows, posted, id) {
     const local = i < offset || itemReference(posted[i - offset]);
     const active = row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed';
     const slot = registeredDirectSlots(row.tools,id,local);
-    if (active) Object.assign(actions,slot);
+    if (active) checkDirectSlots(Object.assign(actions,slot),id);
     for (const tool of row.tools) {
       if (tool?.type === 'file_search') {
         registeredFileSearch(tool,id,false,local);
@@ -6049,23 +6072,34 @@ function registeredDirectSlots(tools, id, isPublic) {
     const kind = tool?.type;
     if (!directSelections.includes(kind)) continue;
     if (!object(tool) || Object.hasOwn(slots,kind)) invalid();
-    const {container,allowed_callers:callers} = tool;
+    const {allowed_callers:callers} = tool;
     if (callers != null && (!Array.isArray(callers) || !callers.length ||
         callers.some(v => !['direct','programmatic'].includes(v)) || new Set(callers).size !== callers.length)) invalid();
-    if (kind === 'programmatic_tool_calling') {
-      slots[kind] = tool.enabled !== false;
-      continue;
-    }
-    slots[kind] = callers == null || callers.includes('direct');
-    if (kind !== 'code_interpreter') continue;
+    // Validate closed field sets even when a later group supersedes this one.
     const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[tool]};
     if (!storedToolJson(tool) || !writeReference(view,[])) invalid();
+    slots[kind] = callers == null || callers.includes('direct');
+    if (computerTools.includes(kind)) computerDeclaration(tool,id);
+    let container;
+    if (kind === 'shell') {
+      const env = tool.environment;
+      if (env?.type === 'local' && env.skills?.length > 200) invalid();
+      container = env?.type === 'container_reference' ? env.container_id : env;
+    } else if (kind === 'code_interpreter') container = tool.container;
+    else continue;
     if (typeof container === 'string' && (!applicationId(container) || !container.startsWith('cntr_'))) invalid();
     const policy = container?.network_policy;
     if (policy?.domain_secrets?.length && (isPublic ||
         policy.domain_secrets.some(g => !g.domain || !policy.allowed_domains.includes(g.domain)))) invalid();
   }
+  checkDirectSlots(slots,id);
   return slots;
+}
+
+function checkDirectSlots(slots, id) {
+  // Both computer declarations address the same native tool.
+  if (computerTools.every(kind => Object.hasOwn(slots,kind)))
+    throw new ResponseStreamProtocolError('Duplicate computer tool',id);
 }
 
 function registeredWebSearch(tool, id, top) {
@@ -6095,7 +6129,7 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   const labels = new Set();
   for (const tool of tools) {
-    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp' || t?.type === 'code_interpreter' || registeredSearchType(t?.type))) invalid();
+    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp' || directSelections.includes(t?.type) || registeredSearchType(t?.type))) invalid();
     if (tool?.type === 'file_search') {
       registeredFileSearch(tool,id,top,local);
       continue;
@@ -6154,7 +6188,9 @@ export function validateRegisteredPublicCatalog(definition, id) {
       const slot = validateRegisteredPublicTools(row.tools,id);
       if (Object.keys(slot).length) {
         present = true;
-        if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') Object.assign(actions,slot);
+        if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
+          checkDirectSlots(Object.assign(actions,slot),id);
+        }
       }
       for (const tool of row.tools) {
         if (web.has(tool?.type)) {
@@ -6291,13 +6327,16 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
 
 function callSelection(catalog, choice) {
   let selectors = null;
-  const named = directTools.includes(choice?.type);
+  const local = catalog.shellEnv?.local;
+  const directTypes = local ? [...directTools, 'shell'] : directTools;
+  const named = directTypes.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
-  let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
+  const directOnly = catalog.directOnly && (!catalog.shellEnv || local);
+  let required = named || (choice === 'required' && catalog.closed && directOnly);
   if (choice === 'none') selectors = [];
   else if (choice?.type === 'allowed_tools') {
     selectors = Array.isArray(choice.tools) ? choice.tools : [];
-    required = choice.mode === 'required' && selectors.every(t => directTools.includes(t?.type));
+    required = choice.mode === 'required' && selectors.every(t => directTypes.includes(t?.type));
   } else if (choice?.type != null) {
     // A forced hosted tool is also an allowlist for new direct calls.
     selectors = [choice];
@@ -6742,6 +6781,9 @@ class Calls {
     };
     const shell = item => {
       const { parent } = shellSource(item);
+      if (parent == null && item.environment?.type === 'local' && ++direct > 1 && this.single) {
+        throw new ResponseStreamProtocolError('Multiple direct calls',id);
+      }
       if (!this.catalog.permitsAction('shell_call', parent)) {
         throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
       }

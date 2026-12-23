@@ -74,10 +74,11 @@ function inputRow(source, saved) {
 }
 
 function registeredTools(tools, invalid, id, nested=false, allowSearch=false, local=false) {
-  if (!nested) validateRegisteredPublicTools(tools,id,allowSearch,local);
+  let actions;
+  if (!nested) actions = validateRegisteredPublicTools(tools,id,allowSearch,local);
   else if (!Array.isArray(tools) || tools.length > 128) invalid();
   for (const tool of tools) {
-    if (!nested && (tool?.type === 'mcp' || tool?.type === 'code_interpreter' || registeredSearchType(tool?.type))) continue;
+    if (!nested && (tool?.type === 'mcp' || Object.hasOwn(actions,tool?.type) || registeredSearchType(tool?.type))) continue;
     if (allowSearch && tool?.type === 'tool_search') {
       if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
           (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||

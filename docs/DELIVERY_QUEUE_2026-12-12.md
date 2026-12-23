@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [操作声明与程序入口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1421) | A01、A07、A12、Q01。合并核对六类登记、调用权限、公开投影和恢复。依赖登记、已结算操作和资料查询原件，不执行历史动作。按签发包回退 | L1 约 2 至 4 小时。若涉及执行或状态另做 L2 |
+| [注册工具的名称与选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1424) | A01、A07、A12、Q01。对照函数、自定义工具与命名空间，核对原始登记、实时覆盖和工具回填。依赖原生选择规则与资料查询原件，核实前后差异。按签发版本回退 | L1 约 2 至 4 小时。执行或持久化变化另做 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -87,7 +87,7 @@
 
 **从同一项目核对 Chat**　[八文件包 `c772d3528d2d`](evidence/serve-chat-history-project-20261222/README.md)固定一次读取的入口和传输。Python SDK 助手另取完整源码。退回 `02a4152a79d1` 时，应用须自行固定项目和环境。
 
-**核对文档标题**　[十六文件包 `15505c90b50a`](evidence/serve-prompt-code-tools-title-20261223/README.md)含工具续答、标题和引用核对。按[应用步骤](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)保留原审批与独立文档快照。注册版还需[读取器返回的证明](evidence/serve-verified-project-title-20261223/README.md)。可退回同版完整源码。原八文件、十文件包及设备 rev794 未附带标题示例。
+**核对文档标题**　[十六文件包 `e2bcf13514c2`](evidence/serve-prompt-action-tools-title-20261223/README.md)含工具续答、标题和引用核对。按[应用步骤](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)保留原审批与独立文档快照。注册版还需[读取器返回的证明](evidence/serve-verified-project-title-20261223/README.md)。可退回同版完整源码。原八文件、十文件包及设备 rev794 未附带标题示例。
 
 **保留工具结果简写**　[八文件包 `02a4152a79d1`](evidence/serve-chat-result-parts-20261222/README.md)在显式开启时接受省略类型的原生文本段。退回 `4397d63ba34b` 后新回填使用显式类型，已提交的原文保持不变。
 
@@ -97,7 +97,7 @@
 
 **核实同一项目的输入**　[续答读取](evidence/serve-followup-project-20261222/README.md)的首个请求与后续各页保留原项目默认头。共享传输变化或断线时不交付，恢复后沿用原键或已知 ID 从头核对。
 
-**应用侧核对工具续答**　[十文件包 `c1d2def78f80`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)、[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)、[核对已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)、[推理与压缩历史](SDK_METHOD_COMPATIBILITY.md#保留注册提示中的推理与压缩历史)、[缓存、压缩与访问设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的缓存压缩与访问设置)、[审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)、[生成设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)、[继承格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)、[已有结果的目标](evidence/serve-result-originals-20261223/README.md)、[模板条目引用](evidence/serve-prompt-references-20261223/README.md)、[已结算调用](evidence/serve-prompt-results-20261223/README.md)、[搜索历史](evidence/serve-prompt-search-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `0c166fce10fb`](evidence/serve-prompt-code-tools-reader-20261223/README.md)可核对单轮。回退到 `36855ec77d00` 的三个独立包时，含[注册代码解释器](evidence/serve-prompt-code-tools-20261223/README.md)的任务保留新版和原件。无仓库应用先在可信检出验包再取文件。
+**应用侧核对工具续答**　[十文件包 `562412de53db`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)、[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)、[核对已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)、[推理与压缩历史](SDK_METHOD_COMPATIBILITY.md#保留注册提示中的推理与压缩历史)、[缓存、压缩与访问设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的缓存压缩与访问设置)、[审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)、[生成设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)、[继承格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)、[已有结果的目标](evidence/serve-result-originals-20261223/README.md)、[模板条目引用](evidence/serve-prompt-references-20261223/README.md)、[已结算调用](evidence/serve-prompt-results-20261223/README.md)、[搜索历史](evidence/serve-prompt-search-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `8b2e18336818`](evidence/serve-prompt-action-tools-reader-20261223/README.md)可核对单轮。回退到 `6649fc72fc8d` 的三个独立包时，含[注册操作声明](evidence/serve-prompt-action-tools-20261223/README.md)的任务保留新版和原件。无仓库应用先在可信检出验包再取文件。
 
 **续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。八文件包 `4397d63ba34b` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
 

@@ -253,8 +253,8 @@ def _tool_pin(request, rid, history, proposals, prompt_scores):
 
 
 def _indexed_declarations(tools, rid, *, request=False):
-    # Search, interpreter and computer declarations keep their initial slot. The projection keeps
-    # the original declaration, including omitted vs explicit null options.
+    # Preserve the slot and public fields of each search or action,
+    # including the difference between omitted and explicit null options.
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
         raise ResponseStreamProtocolError('Invalid search declaration list', rid)
 
@@ -292,10 +292,10 @@ def _indexed_declarations(tools, rid, *, request=False):
         slots = []
         for i, tool in enumerate(tools):
             kind = _field(tool, 'type')
-            if kind not in ('tool_search', 'file_search', 'code_interpreter', *_WEB_SEARCH_TYPES, *_COMPUTER_TOOLS):
+            if kind not in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES, *_DIRECT_SELECTIONS):
                 continue
             public = supplied(tool)
-            if request and kind == 'code_interpreter':
+            if request and kind in ('code_interpreter', 'shell'):
                 _write_public_tools([public])
             slots.append((i, _tool_digest(public, rid)))
         return tuple(slots)
@@ -2099,6 +2099,15 @@ def _shell_environment(catalog, parent, owner, rid):
     if catalog.shell_env is None:
         return
     local, container = catalog.shell_env
+    if catalog.registered_context and not local:
+        if not _application_id(owner) or not owner.startswith('cntr_'):
+            raise ResponseStreamProtocolError('Invalid shell container', rid)
+        # Direct calls share a container per turn. Program workspaces have
+        # their own lifetime and are checked by _shell_workspace.
+        if parent is None and container is None:
+            if catalog.shell_container is None:
+                catalog.shell_container = owner
+            container = catalog.shell_container
     if (local != (owner is None) or (container is not None and container != owner)
             or (parent is not None and 'programmatic' not in catalog.actions['shell'])):
         raise ResponseStreamProtocolError('Shell environment differs from request', rid)
@@ -2206,8 +2215,20 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted, events):
     for call, parent in history.pending.items():
         pending.setdefault(parent, set()).add(call)
     reserved = history.other | catalog.prior_programs | ended | declared
+    # Only programs declared in this response are known to use this
+    # turn's automatic shell declaration. A prior program may be sealed.
+    automatic = catalog.registered_context and catalog.shell_env == (False, None)
+    assigned = set()
     for item in output:
         kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if automatic and kind == 'program' and isinstance(call, str):
+            program = _field(item, 'id')
+            if not _application_id(program):
+                raise ResponseStreamProtocolError('Invalid shell program ID', rid)
+            # ProgramShellEnvironment binds the workspace to the item ID.
+            workspace = 'cntr_' + hashlib.sha256((program + '/shell').encode()).hexdigest()[:32]
+            _shell_workspace(workspaces, call, workspace, rid)
+            assigned.add(workspace)
         if kind not in ('shell_call', 'shell_call_output') and isinstance(call, str):
             reserved.add(call)
         parent, _ = _shell_source(item)
@@ -2233,6 +2254,8 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted, events):
                 current[call] = None  # A proposal cannot authorize a result.
                 continue
             parent, owner = _shell_source(item)
+            if parent is None and isinstance(owner, str) and owner in assigned:
+                raise ResponseStreamProtocolError('Direct call used a program workspace', rid)
             _shell_workspace(workspaces, parent, owner, rid)
             _shell_environment(catalog, parent, owner, rid)
             current[call] = _shell_contract(item)
@@ -5931,6 +5954,7 @@ class _Catalog:
                 local = _field(env, 'type') == 'local'
                 owner = _field(env, 'container_id') if _field(env, 'type') == 'container_reference' else None
                 self.shell_env = local, owner
+                self.shell_container = None
                 self.containers['shell_call'] = owner
             if kind in _COMPUTER_TOOLS:
                 if 'computer' in declared or (self.computer and self.computer[0] != kind):
@@ -5956,7 +5980,7 @@ class _Catalog:
                     self.search_schema = {'type': 'object'} if schema is None else deepcopy(schema)
             if kind == 'programmatic_tool_calling':
                 self.program = _field(tool, 'enabled') is not False
-            if kind != 'namespace' and kind not in _DIRECT_TOOLS:
+            if kind not in ('namespace', 'shell') and kind not in _DIRECT_TOOLS:
                 self.direct_only = False
 
     def verify_mcp(self, snapshot, directories, parents, rid, *, partial=False):
@@ -6053,7 +6077,8 @@ class _Catalog:
         if parent is None and self.action_choices is not None and family not in self.action_choices:
             return False
         owners = self.actions.get(family)
-        bound = computer or parent is not None or (family == 'code_interpreter' and self.known_prefix)
+        bound = (computer or parent is not None or
+                 self.known_prefix and (self.registered_context or family == 'code_interpreter'))
         if bound and self.client_catalog_complete and not owners:
             return False
         if owners is None:
@@ -6577,7 +6602,7 @@ def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
         local = i < offset or _item_reference(posted[i - offset])
         slot = _registered_direct_slots(row['tools'], rid, public=local)
         if slot and (kind == 'additional_tools' or _field(row, 'status') in (None, 'completed')):
-            actions.update(slot)
+            actions = _check_direct_slots(actions | slot, rid)
         for tool in row['tools']:
             if _field(tool, 'type') == 'file_search':
                 _registered_file_search(tool, rid, False, local=local)
@@ -7242,22 +7267,35 @@ def _registered_direct_slots(tools, rid, *, public):
                                     or any(v not in ('direct', 'programmatic') for v in callers)
                                     or len(set(callers)) != len(callers)):
             raise invalid
-        if kind == 'programmatic_tool_calling':
-            slots[kind] = tool.get('enabled') is not False
-            continue
-        slots[kind] = callers is None or 'direct' in callers
-        if kind != 'code_interpreter':
-            continue
+        # Validate closed field sets even for a declaration superseded later.
         view = dict(type='additional_tools', id='shape_only', role='developer', tools=[tool])
         if not _stored_tool_json(tool) or not _write_reference(view, ()):
             raise invalid
-        owner = tool['container']
+        slots[kind] = callers is None or 'direct' in callers
+        if kind in _COMPUTER_TOOLS:
+            _computer_declaration(tool, rid)
+        if kind == 'shell':
+            env = tool.get('environment')
+            if _field(env, 'type') == 'local' and len(env.get('skills', ())) > 200:
+                raise invalid
+            owner = env['container_id'] if _field(env, 'type') == 'container_reference' else env
+        elif kind == 'code_interpreter':
+            owner = tool['container']
+        else:
+            continue
         if isinstance(owner, str) and (not _application_id(owner) or not owner.startswith('cntr_')):
             raise invalid
         policy = _field(owner, 'network_policy')
         grants = _field(policy, 'domain_secrets')
         if grants and (public or any(not g['domain'] or g['domain'] not in policy['allowed_domains'] for g in grants)):
             raise invalid
+    return _check_direct_slots(slots, rid)
+
+
+def _check_direct_slots(slots, rid):
+    # The regular and preview declarations share a single native tool.
+    if all(kind in slots for kind in _COMPUTER_TOOLS):
+        raise ResponseStreamProtocolError('Duplicate computer tool', rid)
     return slots
 
 
@@ -7288,7 +7326,7 @@ def _registered_public_tools(tools, rid, *, top=False, local=False):
     labels = set()
     for tool in tools:
         if _field(tool, 'type') == 'namespace' and isinstance(_field(tool, 'tools'), list):
-            if any(_field(t, 'type') in ('mcp', 'file_search', 'code_interpreter', *_WEB_SEARCH_TYPES) for t in tool['tools']):
+            if any(_field(t, 'type') in ('mcp', 'file_search', *_DIRECT_SELECTIONS, *_WEB_SEARCH_TYPES) for t in tool['tools']):
                 raise invalid
         if _field(tool, 'type') == 'file_search':
             _registered_file_search(tool, rid, top, local=local)
@@ -7354,7 +7392,7 @@ def _registered_public_catalog(definition, rid):
             if slot:
                 present = True
                 if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
-                    actions.update(slot)
+                    actions = _check_direct_slots(actions | slot, rid)
             for tool in group:
                 family = _field(tool, 'type')
                 if family in _WEB_SEARCH_TYPES:
@@ -7500,16 +7538,19 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
 
 def _call_selection(catalog, choice):
     selectors = None
-    named = _field(choice, 'type') in _DIRECT_TOOLS
+    local = catalog.shell_env is not None and catalog.shell_env[0]
+    direct_types = (*_DIRECT_TOOLS, 'shell') if local else _DIRECT_TOOLS
+    named = _field(choice, 'type') in direct_types
     # A hosted action or program can satisfy required without a direct call.
-    required = named or (choice == 'required' and catalog.closed and catalog.direct_only)
+    direct_only = catalog.direct_only and (catalog.shell_env is None or local)
+    required = named or (choice == 'required' and catalog.closed and direct_only)
     if choice == 'none':
         selectors = ()
     elif _field(choice, 'type') == 'allowed_tools':
         allowed = _field(choice, 'tools')
         selectors = allowed if isinstance(allowed, (tuple, list)) else ()
         required = _field(choice, 'mode') == 'required' and all(
-            _field(t, 'type') in _DIRECT_TOOLS for t in selectors)
+            _field(t, 'type') in direct_types for t in selectors)
     elif _field(choice, 'type') is not None:
         # A forced hosted tool is also an allowlist for new direct calls.
         selectors = [choice]
@@ -7951,7 +7992,12 @@ class _Calls:
             call_ids.add(call)
 
         def shell(item):
+            nonlocal direct
             parent, _ = _shell_source(item)
+            if parent is None and _field(_field(item, 'environment'), 'type') == 'local':
+                direct += 1
+                if self.single and direct > 1:
+                    raise ResponseStreamProtocolError('Multiple direct calls', response_id)
             if not self.catalog.permits_action('shell_call', parent):
                 raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
 

@@ -9410,6 +9410,153 @@ test('registered interpreter complete history', () => {
   }
 });
 
+test('registered action slots', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const settings = {...replayGeneration()};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const skill = {name:'doc',description:'title',path:'docs'};
+  const local = {type:'local',skills:Array(200).fill(skill)};
+  const patch = {type:'apply_patch'}, program = {type:'programmatic_tool_calling'};
+  const shell = {type:'shell'}, screen = {type:'computer'};
+  const preview = {type:'computer_use_preview',display_width:1,display_height:Number.MAX_SAFE_INTEGER,environment:'linux'};
+  for (const tool of [patch,program,shell,screen,preview,{type:'local_shell'},
+    {...shell,environment:null},{...shell,environment:local},
+    {...shell,environment:{type:'container_reference',container_id:'cntr_docs'}},
+    {...shell,environment:{type:'container_auto',memory_limit:null}},
+    {...patch,allowed_callers:['direct','programmatic']}]) {
+    Object.assign(settings,{tools:[tool],tool_choice:{type:tool.type}});
+    assert.deepEqual(read(),reply.output);
+  }
+  settings.tool_choice = 'auto';
+  for (const group of [[program,program],[screen,preview],[{...screen,environment:'mac'}],
+    [{...program,enabled:true}],[{type:'local_shell',allowed_callers:null}],
+    [{...shell,environment:{type:'local',skills:null}}],
+    [{...shell,environment:{...local,skills:[...local.skills,skill]}}],
+    [{...shell,environment:{type:'container_reference',container_id:'bad'}}],
+    [{...patch,allowed_callers:['direct','direct']}],[{...preview,display_height:2**53}],
+    [{type:'namespace',name:'books',description:'docs',tools:[program]}]]) {
+    settings.tools = group;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  Object.assign(settings,{tools:[screen],input:[{type:'additional_tools',role:'developer',tools:[preview]}]});
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
+test('registered action private shell', () => {
+  const prompt = {id:'p',version:'1'};
+  const policy = {type:'allowlist',allowed_domains:['docs.invalid']};
+  const shell = {type:'shell',environment:{type:'container_auto',network_policy:policy}};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[shell]}}};
+  const original = structuredClone(shell);
+  original.environment.network_policy.domain_secrets = [{domain:'docs.invalid',name:'example',value:'synthetic'}];
+  const request = {prompt,input:'go',tools:[original],tool_choice:'auto'};
+  const reply = {id:'r',object:'response',status:'completed',prompt,tools:[shell],tool_choice:'auto',output:[]};
+  const args = {request,promptVersion}, copy = structuredClone(request);
+  assert.equal(readResponseResource(reply,args),reply);
+  assert.deepEqual(request,copy);
+  assert.throws(() => readResponseResource({...reply,tools:[original]},args),ResponseStreamProtocolError);
+  promptVersion.definition.request.tools = [original];
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+});
+
+test('registered action container lifetime', () => {
+  const prompt = {id:'p',version:'1'};
+  const shell = {type:'shell',allowed_callers:['direct','programmatic']};
+  const tools = [shell,{type:'programmatic_tool_calling'}];
+  const direct = {type:'shell_call',id:'sh_a',call_id:'a',status:'completed',action:{commands:['read_title']},
+    environment:{type:'container_reference',container_id:'cntr_a'}};
+  const out = {type:'shell_call_output',id:'so_a',call_id:'a',status:'completed',
+    output:[{stdout:'ok',stderr:'',outcome:{type:'exit',exit_code:0}}]};
+  const run = {type:'program',id:'p',call_id:'run',code:'run()',fingerprint:'seal'};
+  const caller = {type:'program',caller_id:'run'};
+  // ProgramShellEnvironment takes the program item ID, not its call ID.
+  const workspace = 'cntr_c067d923ad4093fc1010bc3d6d9ace3b';
+  const child = {...direct,id:'sh_b',call_id:'b',caller,environment:{...direct.environment,container_id:workspace}};
+  const childOut = {...out,id:'so_b',call_id:'b',caller};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools}}};
+  const request = {prompt,input:'go',tool_choice:'auto',max_tool_calls:4};
+  const reply = {id:'r',object:'response',status:'cancelled',prompt,tools,tool_choice:'auto',
+    max_tool_calls:4,output:[direct,out,run,child,childOut]};
+  const args = {request,promptVersion};
+  assert.equal(readResponseResource(reply,args),reply);
+  for (const wrong of ['cntr_b','cntr_a','cntr_771d551334fdaa6c28c899c7591f4a4d']) {
+    child.environment.container_id = wrong;
+    assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  }
+  child.environment.container_id = workspace;
+  run.id = 'q';
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  run.id = 'p';
+  direct.environment.container_id = workspace;
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  direct.environment.container_id = 'cntr_a';
+  shell.environment = {...direct.environment};
+  child.environment.container_id = 'cntr_a';
+  assert.equal(readResponseResource(reply,args),reply);
+  delete shell.environment;
+  child.environment.container_id = workspace;
+  shell.allowed_callers = ['direct'];
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  Object.assign(reply,{status:'completed',output:[direct,out]});
+  assert.equal(readResponseResource(reply,args),reply);
+  shell.environment = {type:'container_reference',container_id:'cntr_b'};
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+});
+
+test('registered action complete history', () => {
+  const prompt = {id:'p',version:'1'};
+  const tool = {type:'shell',environment:{type:'local'}};
+  const call = {type:'shell_call',id:'sh_a',call_id:'a',status:'completed',action:{commands:['read_title']},
+    environment:{type:'local'}};
+  const request = {prompt,previous_response_id:'prior',input:'go',tools:[],tool_choice:'auto'};
+  const reply = {id:'r',object:'response',status:'completed',prompt,tools:[],previous_response_id:'prior',
+    tool_choice:'auto',output:[call]};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[tool]}}};
+  const args = {request,promptVersion};
+  assert.equal(readResponseResource(reply,args),reply);
+  const items = [];
+  args.toolHistory = {inherited:{previous_response_id:'prior',items}};
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  items.push({type:'additional_tools',id:'more',role:'developer',tools:[tool]});
+  assert.equal(readResponseResource(reply,args),reply);
+});
+
+test('registered action shell limits', () => {
+  const prompt = {id:'p',version:'1'};
+  const shell = {type:'shell',environment:{type:'local'}};
+  const call = {type:'shell_call',id:'sh_a',call_id:'a',status:'completed',action:{commands:['read_title']},
+    environment:{type:'local'}};
+  const other = {...call,id:'sh_b',call_id:'b'};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[shell]}}};
+  const request = {prompt,input:'go'};
+  const reply = {id:'r',object:'response',status:'completed',prompt,tools:[shell]};
+  const args = {request,promptVersion};
+  const named = {type:'shell'};
+  for (const [tool_choice,parallel_tool_calls,low,high] of [
+    ['auto',false,0,1],['auto',true,0,2],[named,true,1,1],['required',false,1,1],
+    [{type:'allowed_tools',mode:'required',tools:[named]},true,1,2]]) {
+    Object.assign(request,{tool_choice,parallel_tool_calls});
+    Object.assign(reply,{tool_choice,parallel_tool_calls});
+    for (let n=0;n<=2;n++) {
+      reply.output = [call,other].slice(0,n);
+      if (n>=low && n<=high) assert.equal(readResponseResource(reply,args),reply);
+      else assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+    }
+  }
+  shell.environment = {type:'container_auto'};
+  Object.assign(request,{tool_choice:'auto',parallel_tool_calls:false});
+  Object.assign(reply,{tool_choice:'auto',parallel_tool_calls:false,output:[]});
+  for (const row of [call,other]) {
+    reply.output.push({...row,environment:{type:'container_reference',container_id:'cntr_docs'}},
+      {type:'shell_call_output',id:'so_'+row.id,call_id:row.call_id,status:'completed',
+        output:[{stdout:'ok',stderr:'',outcome:{type:'exit',exit_code:0}}]});
+  }
+  assert.equal(readResponseResource(reply,args),reply);
+});
+
 test('registered interpreter declarations', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

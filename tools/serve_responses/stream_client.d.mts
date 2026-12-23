@@ -180,6 +180,8 @@ export interface ResponseReadOptions {
    * REST declaration explicitly supplied external_web_access=false.
    * Keep the code_interpreter container, caller policy and output selection.
    * Retain null memory limits exactly. Only the executing service applies defaults.
+   * Preserve shell environments, patch permissions, computer variants and the
+   * program entry point in their original slots. Keep program workspaces separate.
    * Credentials belong to the live request. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions
