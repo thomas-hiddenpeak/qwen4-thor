@@ -1,0 +1,176 @@
+"""Collect four capacity observations in one GPU lease with the normal launch settings."""
+import json,os,secrets,socket,subprocess,sys,time,uuid,ssl,hashlib
+from contextlib import ExitStack
+from http.client import HTTPConnection, HTTPSConnection
+from pathlib import Path
+stage=Path(__file__).resolve().parent; repo=stage.parents[1];sys.path.insert(0,str(repo))
+public=repo/'docs/evidence'/stage.name
+actor_dir=public.parent/'serve-reader-provider-release-20261215'
+delegated_dir=public.parent/'serve-responses-group-20261215'
+shell_dir=repo/'build/serve-moe-stream-release-20261216'
+sys.path[:0]=[str(delegated_dir),str(shell_dir)]
+from business import run as shell
+sys.path.insert(0,str(actor_dir))
+from capacity_actor import run as business
+from delegated import capture
+from tools.serve_service import package
+from tools.serve_recovery import journal,quota_control,usage_control,profile_contract
+from tools.serve_recovery.child import verify_lease
+from tools.evalscope import gpu_exclusive
+from tools.serve_ops import contracts
+from tools.serve_realtime.ingress_fixture import NativeIngress,certificate
+host=Path('/home/rm01/models/dev/qwen4-thor'); st=host/'build/service-native-state'
+paired=host/'.q4t-work/serve-combined-delivery-20261217/paired'
+out=Path(sys.argv[1]).resolve(); own=stage
+issued=repo/'docs/evidence/serve-combined-delivery-20261217/issued.json'
+sdk=json.loads((repo/'build/stored-tool-wire/sdk-plan.json').read_bytes())
+def sha(p):
+    with p.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+def read(p):return json.loads(p.read_bytes())
+def save(p,j):
+    with p.open('x') as f:json.dump(j,f,indent=2);f.write('\n')
+def protected():
+    paths=read(Path('/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/managed-combined-delivery-01/plan.json'))['protected']
+    assert {'build/q4t','build/q4t.release.json','build/service.release.json','build/service/manifest.json'} <= paths.keys() and len(paths)==20
+    return {p:sha(host/p) for p in paths}
+def kill(proc):
+    if proc.poll() is None:
+        proc.terminate()
+        try:proc.wait(35)
+        except subprocess.TimeoutExpired:proc.kill();proc.wait(8)
+def ports():
+    with ExitStack() as held:
+        lst=[held.enter_context(socket.socket()) for _ in range(3)]
+        for s in lst:s.bind(('127.0.0.1',0))
+        return [s.getsockname()[1] for s in lst]
+def free(lst):
+    with ExitStack() as held:
+        for port in lst:
+            s=held.enter_context(socket.socket());s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);s.bind(('127.0.0.1',port))
+def get(port,url,tls=None,key=None):
+    c=(HTTPSConnection('127.0.0.1',port,timeout=15,context=ssl.create_default_context(cafile=tls)) if tls else HTTPConnection('127.0.0.1',port,timeout=3))
+    try:
+        c.request('GET',url,headers={'Authorization':'Bearer '+key} if key else {});r=c.getresponse();return r.status,r.read(3*1024*1024+1)
+    finally:c.close()
+def perform(role,cap,fd,baseline, *, network_policy=None, actor=None):
+    prog=read(stage/role/'program.json');dest=stage/role/'source/build/production'
+    parent=paired/role/'bundle';core=parent/'engine';base=read(parent/'manifest.json');meta=read(core/'manifest.json')
+    assert sha(parent/'manifest.json')==prog['parent_manifest'] and sha(dest/'q4t')==prog['engine'] and sha(dest/'q4t-ingress')==prog['ingress']!=sha(parent/'bin/q4t-ingress')
+    assert all(sha(dest/k)==v for k,v in prog['workers'].items())
+    profile=base['recovery_profiles']['profiles'][cap];meta=dict(meta,settings=dict(meta['settings'],profile=profile))
+    folder=out/role/cap;folder.mkdir(parents=True,mode=0o700);state=folder/'state';state.mkdir(mode=0o700)
+    port,op,front=ports();tls=certificate(folder/'tls')
+    keys={name:secrets.token_hex(32) for name in ('alpha','beta')}; token=secrets.token_hex(32)
+    clients=[dict(c,requests_per_minute=60,tokens_per_minute=32000) for c in read(core/'client-policy.json')['clients'] if c['id'] in keys];assert len(clients)==2
+    policy=folder/'client-policy.json';save(policy,dict(version=3,revision=0,fair_queue=True,gateway_token=token,clients=clients))
+    args=package.command(core,meta,state_directory=state);assert args[0]==str(core/'q4t') and args.count('--no-mtp')==int(cap=='light');args[0]=str(dest/'q4t')
+    for flag,arg in {'--port':port,'--operations-port':op,'--client-policy-file':policy,'--object-store-dir':folder/'objects'}.items():
+        assert args.count(flag)==1;args[args.index(flag)+1]=str(arg)
+    if network_policy is not None: args.extend(['--shell-network-policy-file',str(network_policy)])
+    identity=str(uuid.uuid4()); env=dict(os.environ,Q4T_SERVICE_ID=identity,Q4T_POLICY_PARENT_PID=str(os.getpid()),Q4T_POLICY_PARENT_START=str(journal.process_start(os.getpid())),Q4T_MODEL_GENERATION='1')
+    channel=usage_control.Channel(quota_control.address(identity,1)); proc=gateway=None
+    result=dict(role=role,profile=cap,status='INCOMPLETE',starts=0)
+    try:
+        with (folder/'model.log').open('xb') as f:proc=subprocess.Popen(args,cwd=repo,stdin=subprocess.DEVNULL,stdout=f,stderr=f,env=env,pass_fds=(fd,))
+        result.update(pid=proc.pid,starts=1);end=time.monotonic()+220
+        while time.monotonic()<end:
+            assert proc.poll() is None,'candidate quit before ready'
+            try:
+                if get(op,'/readyz')[0]==200:break
+            except OSError:pass
+            time.sleep(.2)
+        else:raise TimeoutError('candidate readiness')
+        assert sha(Path('/proc',str(proc.pid),'exe'))==prog['engine']
+        normal=[s.decode() for s in Path('/proc',str(proc.pid),'cmdline').read_bytes().split(b'\0') if s];assert normal==args
+        normal[0]='<engine>'
+        for flag in ('--port','--operations-port','--client-policy-file','--object-store-dir'):normal[normal.index(flag)+1]='<runtime>'
+        if network_policy is not None: normal[normal.index('--shell-network-policy-file')+1]='<operator-policy>'
+        save(folder/'process-arguments.json',normal)
+        status,raw=get(op,'/v1/config');assert status==200,(status,raw[:120]);(folder/'settings.wire').write_bytes(raw)
+        config=json.loads(raw);assert config['protocol_source_sha256']==prog['protocol'] and config['runtime']['mtp_enabled']==(cap=='primary')
+        profile_contract.configuration(profile,contracts.configuration(config,version=5));admission=config['startup_memory']['checks']['before_allocations'];assert profile_contract.startup_memory(admission)>0
+        channel.request('usage_restore')
+        for _ in range(300):
+            if channel.step(proc.pid,journal.process_start(proc.pid))['applied']:break
+            time.sleep(.02)
+        else:raise TimeoutError('usage restore')
+        gateway=NativeIngress(folder/'ingress',dest/'q4t-ingress',front,port,op,token,keys,tls,lambda:proc.poll() is None,body_bytes=8*1024**2,http_policy={'request_timeout_seconds':120})
+        status,raw=get(front,'/v1/capabilities',tls['certificate'],keys['alpha']);assert status==200
+        assert json.loads(raw)['protocol_source_sha256']==prog['protocol'] and sha(Path('/proc',str(gateway.process.pid),'exe'))==prog['ingress']
+        assert json.loads(raw)['model_aliases'] == [] and not meta['settings'].get('model_names')
+        (folder/'capabilities.wire').write_bytes(raw)
+        from tools.serve_recovery import profile_record,profile_live_reuse as live
+        before=profile_record.read(parent/('profile-'+cap+'.json'))['capabilities']
+        expected=dict(live.client_recovery_capabilities(before),protocol_source_sha256=prog['protocol'])
+        assert package.same_json(json.loads(raw),expected),[k for k in set(expected)|set(json.loads(raw)) if not package.same_json(expected.get(k),json.loads(raw).get(k))]
+
+        from tools.serve_recovery import profile_migration as migration
+        restored=live.client_recovery_capabilities(json.loads(raw), reverse=True)
+        assert package.same_json(dict(restored, protocol_source_sha256=before['protocol_source_sha256']), before)
+        semantic=[]
+        for item in (before,json.loads(raw)):
+            data=dict(item)
+            del data['protocol_source_sha256']
+            semantic.append(migration.semantic_capabilities(data))
+        assert migration.explicit_extension(*semantic) and not migration.explicit_extension(*semantic[::-1])
+        if network_policy is not None: assert read(folder/'capabilities.wire')['responses']['shell']['hosted']['network']=='allowlist'
+        client=business(front,tls['certificate'],keys,config['model'],cap,folder,role=role,distribution=stage/role/'source')
+        save(folder/'sdk.json',client)
+        assert client['model_requests']==2 and client['requests']==4
+        assert proc.poll() is None and get(op,'/readyz')[0]==200
+        extra=capture(front,tls['certificate'],keys,config['model'],folder) if cap=='primary' else None
+        assert proc.poll() is None and get(op,'/readyz')[0]==200
+        if cap=='primary':
+            shell_result=shell(front,tls['certificate'],keys,config['model'],folder,lambda path:get(op,path),proc,gateway.process,read(issued)['publication'])
+            assert len(shell_result['requests'])==12 and len(shell_result['answers'])==2 and get(op,'/readyz')[0]==200
+            result['shell_sha256']=sha(folder/'business.json')
+        result.update(status='PASS',delegated=extra,http_calls=client['requests']+1+(16 if extra else 0),model_requests=client['model_requests']+(3 if extra else 0),before_allocations=admission,engine=prog['engine'],protocol=prog['protocol'],ingress=prog['ingress'],customer_sha256=sha(folder/'sdk.json'),wire_sha256=sha(folder/'http.json.gz'),capabilities=sha(folder/'capabilities.wire'),configuration=sha(folder/'settings.wire'),normalized_arguments=sha(folder/'process-arguments.json'))
+    finally:
+        try:channel.close()
+        finally:
+            try:
+                if gateway:gateway.close()
+            finally:
+                if proc:kill(proc)
+                for p in (policy,Path(tls['key']),folder/'ingress/ingress.json'):p.unlink(missing_ok=True)
+                if proc and proc.returncode==0:
+                    reports=[json.loads(l.split('[cuda-quota] ')[1]) for l in (folder/'model.log').read_text().splitlines() if '"event":"server_destroyed"' in l]
+                    assert len(reports)==1
+                    q=reports[0];result['quota']=q
+                    assert q['enabled'] and q['peak_bytes']>0 and not q['poisoned'] and all(q[k]==0 for k in ('charged_bytes','live_bytes','pending_bytes','unknown_bytes','entries','byte_rejections','entry_rejections','stream_rejections','contract_failures','backend_failures')),q
+                free((port,op,front));result.update(model_exit=proc.returncode if proc else None,ports_free=True,registered_unchanged=baseline==protected());save(folder/'execution.json',result)
+    assert result['model_exit']==0 and result['registered_unchanged'];return result
+if __name__=='__main__':
+    os.umask(0o077);fd=int(os.environ['Q4T_MANAGED_LEASE_FD']);verify_lease(fd,gpu_exclusive.common_lock())
+    from tools.serve_audit.refresh_release_handoff import verify_registration
+    assert 'Q4T_MOE_STREAMS' not in os.environ
+    verify_registration(host/'build',read(issued)['publication'],stopped_handoff=True)
+    assert os.statvfs(out).f_bavail*os.statvfs(out).f_frsize>12*2**30
+    assert sha(shell_dir/'business.py')=='671425ef1c51089c1dac6752c1913da827c9c321f27d4cf41036bea96d673eb4'
+    baseline=protected();pub=read(issued)['publication']
+    assert pub['publication_revision']==read(st/'service-publication/policy.json')['state']['policy']['revision']==794 and read(st/'ledger.json')['state']['desired']=='STOPPED'
+    assert all(sha(paired/r/'bundle/manifest.json')==pub[r] for r in ('primary','fallback'))
+    save(out/'plan.json',dict(registered=794,driver_sha256=sha(stage/'capacity.py'),protected=baseline,source_sha256=sha(repo/'docs/MODEL.md'),issued_sha256=sha(issued),actor_sha256=sha(actor_dir/'capacity_actor.py'),sdk_actor_sha256=sha(repo/'tools/serve_responses/program_client.py'),programs=read(stage/'programs.json'),maximum_starts=4,maximum_generations=14,maximum_public_requests=52,shell_sha256=sha(shell_dir/"business.py"),delegated_sha256=sha(delegated_dir/'delegated.py')))
+    runs={}
+    for cap in ('primary','light'):
+        for role in ('primary','fallback'):
+            runs.setdefault(role,{})
+            # Defer launches until the OS has reclaimed memory from the last process.
+            threshold = (120783008684 if cap == 'primary' else 114234016052) + 512*2**20
+            deadline = time.monotonic() + 120
+            consecutive = 0
+            while consecutive < 4:
+                assert time.monotonic() < deadline, 'memory not recovered before launch'
+                available = next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
+                consecutive = consecutive + 1 if available >= threshold else 0
+                with (out/'available.jsonl').open('a') as f:
+                    print(json.dumps(dict(role=role,cap=cap,threshold=threshold,available=available,monotonic=time.monotonic())),file=f)
+                time.sleep(1)
+            print('start',role,cap,flush=True)
+            runs[role][cap]=perform(role,cap,fd,baseline)
+            print('pass',role,cap,runs[role][cap]['http_calls'],runs[role][cap]['model_requests'],flush=True)
+    verify_registration(host/'build',pub,stopped_handoff=True)
+    for k,n in [('http_calls',52),('model_requests',14),('starts',4)]:
+        assert sum(row[k] for caps in runs.values() for row in caps.values())==n
+    save(out/'executions.json',runs)
+    assert baseline==protected() and sha(stage/'capacity.py')==read(out/'plan.json')['driver_sha256']

@@ -2294,6 +2294,42 @@ INTEGRATED_RELEASES = {
             'primary': '7626e7add571e5074f945b5a598eca1ad9ccaad165faa3da87eb569b87f45022',
             'light': '8b076b109af0303b3f4122baaa437d9e5f4dd0ef620089ecf4b2d0d88668bde8'
         }
+    },
+    'q4t-profile-business-v230': {
+        'parent': 'q4t-profile-business-v226',
+        'retain_workers': True,
+        'client_recovery': True,
+        'format': 'q4t-tool-summary-fallback-v1',
+        'label': 'ACCEPT_TOOL_SUMMARY_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'tool-summary-fallback.json',
+        'acceptance': '786add00bb4d5b733d7ee64635aff296a46ec324338543da13998687adae3879',
+        'ingress': '597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439',
+        'witnesses': {
+            'primary': 'd0243a1dd10071ce68db08a175c94d8915cc371018d5c69e6580822b35774fe6',
+            'light': '81858bc6f1d828ad83195f6d4515bfaabd9e3ae74dd8a6a98cd288e46fbfa5a3'
+        },
+        'reviewed': {
+            'primary': 'd96c1197dd9170e3751bbcf75865b92ef08cbc19cdfecb580867200835403465',
+            'light': '62a2975df26676aac7b0e627693501895c47e5aa337cd55ae1084f8ece9a0a59'
+        }
+    },
+    'q4t-profile-business-v231': {
+        'parent': 'q4t-profile-business-v227',
+        'retain_workers': True,
+        'client_recovery': True,
+        'format': 'q4t-tool-summary-primary-v1',
+        'label': 'ACCEPT_TOOL_SUMMARY_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'tool-summary-primary.json',
+        'acceptance': 'f499f7f13b85b0f4b46a9736c601f76a8d93100511c3beda8e5bc3c9613055ff',
+        'ingress': '597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439',
+        'witnesses': {
+            'primary': 'cae5d19a760e77d6ebffb82a0d8e6f131ac48a8f913f21e6c9ae02c1ecad8313',
+            'light': 'd3504b166dc319ac78dea7aabff1cc3080035195b36ae5c8ab82c19df2cb38ef'
+        },
+        'reviewed': {
+            'primary': '39fbb967079bb4de7502a36e85da8050208d312557949a75c9c85badec703b4f',
+            'light': '18cc4f18e7a67b8496754896313ed472b07065a69fa4f1a7842354c1af4c6288'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
