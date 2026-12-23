@@ -11209,6 +11209,33 @@ test('registered generation definition bytes', async () => {
     }
     assert.equal(settings.instructions,saved);
   }
+
+  // Check the untouched definition before and after freezing the SDK evidence.
+  const frames = promptFrames(), saved = frames.at(-1).response;
+  const body = {prompt:{id:saved.prompt.id},tools:saved.tools,tool_choice:'required',
+    background:true,stream:true,instructions:null};
+  const settings = {...replayGeneration(), instructions:''};
+  const definition = {variables:{},request:settings};
+  settings.instructions = 'a'.repeat(262144 - Buffer.byteLength(JSON.stringify(definition)));
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition};
+  const options = {responseId:saved.id,promptVersion};
+  const client = {responses:{retrieve:async () => saved,cancel:async () => saved}};
+  for (const check of [retrieveStoredResponse,cancelBackgroundResponse]) {
+    assert.equal(await check(client,body,options),saved);
+  }
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request:body,cursor,promptVersion}),/before a terminal/);
+  const reads = [];
+  client.responses.retrieve = async (_,query) => {
+    reads.push(query.starting_after);
+    return frames.slice(3);
+  };
+  settings.instructions += '!';
+  await assert.rejects(resumeStoredResponse(client,body,{cursor,promptVersion}),/prompt definition/);
+  assert.deepEqual(reads,[]);
+  settings.instructions = settings.instructions.slice(0,-1);
+  assert.equal(await resumeStoredResponse(client,body,{cursor,promptVersion}),saved);
+  assert.deepEqual(reads,[frames[2].sequence_number]);
 });
 
 test('registered generation overridden instruction budget', async () => {

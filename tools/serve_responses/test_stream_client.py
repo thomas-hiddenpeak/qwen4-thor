@@ -4555,6 +4555,37 @@ class PromptBindingTests(unittest.TestCase):
                 self.assertEqual(client.mock_calls, [])
             self.assertEqual(settings['instructions'], snapshot)
 
+        # Frozen lookup evidence cannot acquire synthetic text/tools/input.
+        from contextlib import nullcontext
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), tools=reply['tools'], tool_choice='required',
+                       background=True, stream=True, instructions=None)
+        settings = self.replay_settings(instructions='')
+        definition = dict(variables={}, request=settings)
+        settings['instructions'] = 'a' * (262144 - len(json.dumps(definition, separators=(',', ':'))))
+        version = dict(reply['prompt'], object='prompt.version', definition=definition)
+        local = dict(response_id=reply['id'], prompt_version=version)
+        for op in (retrieve_stored_response, cancel_background_response):
+            with self.subTest(operation=op.__name__):
+                client = Mock()
+                api = client.with_options.return_value.responses
+                api.retrieve.return_value = api.cancel.return_value = reply
+                self.assertIs(op(client, request, **local), reply)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, prompt_version=version, cursor=cursor)
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        settings['instructions'] += '!'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt definition'):
+            resume_stored_response(client, request, cursor=cursor, prompt_version=version)
+        client.with_options.assert_not_called()
+        settings['instructions'] = settings['instructions'][:-1]
+        get.return_value = nullcontext(frames[3:])
+        self.assertIs(resume_stored_response(client, request, cursor=cursor, prompt_version=version), reply)
+        self.assertEqual(get.call_args.kwargs['starting_after'], frames[2]['sequence_number'])
+
     def test_registered_generation_overridden_instruction_budget(self):
         reply = self.frames()[-1]['response']
         variables = dict(x='a' * 32769)

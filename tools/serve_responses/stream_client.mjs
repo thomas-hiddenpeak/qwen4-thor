@@ -9443,14 +9443,8 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue, promptVersion);
   }
   if (promptVersion != null) {
-    // Freeze ordered template rows (including messages) for the cursor
-    // and pending-call checks. Never copy them into the posted request.
-    const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
-    const saved = withPromptText({include,top_logprobs},promptVersion);
-    for (const key of registeredKeys) {
-      const value = promptVersion.definition.request[key];
-      if (value !== undefined) saved[key] = value;
-    }
+    // Snapshot the registered definition without expanding defaults. A
+    // synthesized field could push a valid definition over the byte limit.
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       const agents = historyHas(agentHistoryRow,catalog[1],request,toolHistory);
@@ -9464,13 +9458,9 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
         // Even a message-only template may have a live search override.
         registeredTail(catalog[1],request,toolHistory,responseId,multiAgent,false,false,catalog[0]);
       }
-      Object.assign(saved,catalog[0],{input:catalog[1]});
     }
-    const definition = {request:structuredClone(saved)};
-    if (promptVersion.definition.variables !== undefined) {
-      definition.variables = structuredClone(promptVersion.definition.variables);
-    }
-    promptVersion = {id,version,object:'prompt.version',definition};
+    promptVersion = {id:promptVersion.id,version:promptVersion.version,object:'prompt.version',
+      definition:snapshotToolHistory(promptVersion.definition,responseId)};
   }
   // The caller's local evidence must survive both transport and iteration.
   return { request, responseId, legacyQueue: structuredClone(legacyQueue), promptVersion,

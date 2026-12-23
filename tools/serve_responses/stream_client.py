@@ -10909,11 +10909,8 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
     if legacy_queue is not None or prompt_version is not None:
         _request_context(original, response_id, stored=True, legacy_queue=legacy_queue, prompt_version=prompt_version)
     if prompt_version is not None:
-        # Freeze ordered template rows (including messages) for the cursor
-        # and pending-call checks. Never copy them into the posted request.
-        fields = prompt_version['definition']['request']
-        saved = {k: fields[k] for k in ('top_logprobs', 'include', *_REGISTERED_OPTIONS) if k in fields}
-        saved = _with_prompt_text(saved, prompt_version)
+        # Retain the exact definition used for registration. Expanding defaults
+        # in the snapshot can push a valid definition over the byte limit.
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
@@ -10932,12 +10929,8 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
                 # the effective selection. Check before issuing GET or replay.
                 _registered_tail(prefix, original, tool_history, response_id, multi_agent,
                                  False, False, defaults)
-            saved.update(defaults, input=prefix)
-        definition = dict(request=deepcopy(saved))
-        if 'variables' in prompt_version['definition']:
-            definition['variables'] = deepcopy(prompt_version['definition']['variables'])
         prompt_version = dict(id=prompt_version['id'], version=prompt_version['version'],
-                              object='prompt.version', definition=definition)
+                              object='prompt.version', definition=deepcopy(prompt_version['definition']))
     return dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
                 legacy_queue=deepcopy(legacy_queue), prompt_version=prompt_version,
                 mcp_approval_requests=deepcopy(approvals))
