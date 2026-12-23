@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 下次综合发行的实际缺口 | Q02、Q03。按[验收依赖](#验收依赖与排期)对照 rev794 的源码和当前主线，逐项追溯新增 L2、无同级证据的生产路径及尚未安排的随包行为，优先处理可能误用旧包的路径。保留现有登记与客户原件 | L1 核对约 1 小时。若涉及运行时修复，单列 L2。新设备包在 L3 验收 |
+| 主备原生源码能否接续 | Q02、Q03。按 rev794 的两份原生源码、CMake 协议清单和当前生产改动核对差异与迁移。确认回退专有修改可保留，找出真实构建阻塞。保留登记与现有实验路径 | L1 只读预检约 1 至 2 小时。运行时问题另做 L2。阶段构建与登记集中 L3 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -358,6 +358,10 @@ python3 -IB tools/ci/release_evidence.py --since-commit "$base" \
 `impact.ungrouped_l2_receipts` 列出区间内新增或修改、且未归入任何部署条件的 L2 回执。
 对照源码变化与交付渠道逐件分流。独立客户端和上一轮发行记录可单列。涉及新包行为时补齐部署条件。
 
+从 `9d895dd79` 到 #1460 的 `6b5664037`，新增 439 份回执，其中 82 份 L2。
+25 份未归组的 L2 包括上轮三份发行回执与 22 份完整源码示例。缺同级引用的六条路径对应台账、文档和发行条件工具及测试、监督器测试。
+监督器现场保留 #1314。新制包还须[冻结新增客户端](#冻结新制包的客户端清单)。正式候选仍要按实际提交重算。
+
 [截至 #1309 的核对](evidence/serve-deployment-impact-20261222/README.md)追溯了 24 份未分组 L2 和四条缺同级引用的 L1 路径。新增两项双包条件，分别检查 beta 断线恢复和过程消息后的结构化最终回答。现用 rev794 时请取匹配的独立读取器，写入助手另取同版源码。不要用独立包或项目查询的结果代替随包验收。冻结新提交后仍须重新比较。
 仅作为补充引用的回执仍会列出。删除的路径另见 `source_delta.receipts.removed`。
 
@@ -421,6 +425,31 @@ python3 -IB tools/ci/release_capacity.py \
 各组以完整的来源回执集合匹配，可共享个别依赖。重复覆盖、遗漏、摘要改变、主备角色或协议错配都会报错。
 同目录的 distribution-plan.json 提供两包文件的预期摘要。组内客户端和管理文件的路径并集须对应 source-reuse.json 的两类清单。核对工具同时检查每个包的文件摘要和计划内的已变路径。此步可在签封后立即执行，优先发现漏装或沿用旧版的文件。
 工具不更改队列。仍需逐项核对实际业务结果、登记和在机身份。
+
+### 冻结新制包的客户端清单
+
+新制包采用前序包的功能选择，按本次打包器的清单版本选取文件。
+仅重封旧包时保留原清单。两者的读写依赖不同。
+例如 rev794 主备原先各有 13 件，按 `3cd5cf86d` 新制时各需 18 件。
+新增三件 `write_client` 和两件 Node `compact_client`，包括类型声明。
+此前的[压缩](evidence/serve-compute-package-20261221/README.md)和[仅流式](evidence/serve-stream-write-package-20261222/README.md)分别有独立测试。
+
+以下是只读对照。登记目录、两份旧包和 Git 对象须仍可访问。在仓库根目录执行。
+正式冻结时把两个提交和 Live 记录换成已审核的输入，确认工作区的打包器与服务提交相同。
+
+~~~sh
+stage=docs/evidence/serve-combined-delivery-20261217
+source_commit=$(git rev-parse '3cd5cf86d^{commit}')
+client_commit="$source_commit"
+python3 -IB tools/ci/release_preflight.py plan-distribution \
+  --registration "$stage/issued.json" --packages "$stage/registration/packages.json" \
+  --source-commit "$source_commit" --client-commit "$client_commit" --fresh-clients \
+  --live-worker-record docs/evidence/serve-live-worker-memory-20261214/workers.json
+~~~
+
+* `--fresh-clients` 生成 v4。省略 `--client-commit` 时取服务提交。分别在 `client_selection` 中记录影响文件选择的开关，在 `previous_clients` 中记录角色原清单。签封后即使文件名相同，也须核对开关。新文件在 `changes` 中的旧摘要为 `null`，目标摘要在 `files`。如改变客户端功能选择，须另审该变化，不能直接沿用此计划。
+* 冻结计划原文为 `registration/distribution-plan.json`。将审核的 SHA-256 同时用于两次 `verify-seal --plan-sha256` 及 `source-reuse.json` 的 `distribution_plan_sha256`。每份引擎的 `client_distribution_source_commit` 必须匹配客户端提交。来源的 `client_sources` 和分组证明的 `clients` 须覆盖两包新增或变动的并集。主备各自核对所选文件。仅主包启用压缩时，备包无须安装主包独有文件。正式回执继续绑定 `source-reuse.json`。
+* 在此示例中两包各 208 条路径，22 条新增或变化，含 16 个客户端文件。计划只核对交付内容。实际签封、随包导入与业务、容量和迁移仍待 L3。回退至 `3cd5cf86d` 的工具只核对 v1 至 v3。保留新版工具验证 v4，勿删项或降级清单。
 
 ### 绑定文件交接业务记录
 
@@ -598,7 +627,7 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 
 阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](../tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
 
-签封后、受管服务启动前，以 `verify-seal` 分别核验两份包的 schema。增量发行可在编译和设备验收前用 `plan-distribution` 从已登记双包及审定提交固定随包客户端、内外层模块。对该组候选，将 `--distribution-plan`、`--plan-sha256` 和 `--role` 一并传给同一签封入口。需要本轮媒体保护的候选，在制订分发计划时加上 [`--live-worker-record`](evidence/serve-live-distribution-20261214/README.md)，再把对应计划和摘要交给签封检查。旧 schema 回执仍按原输入复核。 [当前双包命令及读回](evidence/serve-distribution-preflight-20261213/README.md) · [早期 schema 实测](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
+签封后、受管服务启动前，以 `verify-seal` 分别核验两份包的 schema。增量发行可在编译和设备验收前用 `plan-distribution` 从已登记双包及审定提交固定随包客户端、内外层模块。新制包须[按当前清单选择客户端](#冻结新制包的客户端清单)。对该组候选，将 `--distribution-plan`、`--plan-sha256` 和 `--role` 一并传给同一签封入口。需要本轮媒体保护的候选，在制订分发计划时加上 [`--live-worker-record`](evidence/serve-live-distribution-20261214/README.md)，再把对应计划和摘要交给签封检查。旧 schema 回执仍按原输入复核。 [当前双包命令及读回](evidence/serve-distribution-preflight-20261213/README.md) · [早期 schema 实测](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
 
 阶段发行时使用 `python3 -IB tools/ci/check_phase.py <完整候选提交>` 核验
 该提交的最新完整运行及实际执行的构建、合同步骤，并将输出绑定到本次封包记录。

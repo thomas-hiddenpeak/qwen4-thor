@@ -238,6 +238,65 @@ class ConditionTests(unittest.TestCase):
         for row in self.packages.values():
             row.update(manager=self.plan['source_commit'], client_source=self.plan['client_commit'])
 
+    def fresh_distribution(self):
+        self.split_distribution()
+        self.plan['format'] = audit.FRESH_DISTRIBUTION
+        for row in self.plan['roles'].values():
+            row['client_selection'] = dict(compaction=False, programmatic_tools=True, stream=False,
+                                           chat_stream=False, chat_usage=False, evals=False)
+            row['previous_clients'] = {'engine/clients/tools/other.py': sha('unchanged')}
+            row['changes']['engine/clients/tools/sdk.py'] = None
+        self.sources['distribution_plan_sha256'] = sha(json.dumps(self.plan))
+        self.issued['qualification']['packages_sha256'] = sha(json.dumps(self.packages))
+        self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
+
+    def test_fresh_issuance_binds_the_previous_inventory_and_its_changes(self):
+        self.fresh_distribution()
+        self.assertEqual(self.check(issued=True)['issued_revision'], 10)
+        pin = self.sources.pop('distribution_plan_sha256')
+        with self.assertRaisesRegex(ValueError, 'does not bind the distribution plan'):
+            self.check()
+        self.sources['distribution_plan_sha256'] = pin
+        key = 'engine/clients/tools/sdk.py'
+        for row in self.plan['roles'].values():
+            row['previous_clients'][key] = row['files'][key]
+            del row['changes'][key]
+        with self.assertRaisesRegex(ValueError, 'does not bind the distribution plan'):
+            self.check(issued=True)
+        self.sources['distribution_plan_sha256'] = sha(json.dumps(self.plan))
+        with self.assertRaisesRegex(ValueError, 'Publication does not bind'):
+            self.check(issued=True)
+
+    def test_fresh_distribution_requires_proof_for_previously_absent_clients(self):
+        self.fresh_distribution()
+        self.assertEqual(self.check()['source_receipts'], self.pins)
+        self.sources['client_sources'].clear()
+        for proof in self.proofs:
+            proof['clients'] = []
+        with self.assertRaisesRegex(ValueError, 'Unrecorded primary client_files change'):
+            self.check()
+
+    def test_fresh_distribution_does_not_allow_silent_additions_or_inventory_downgrade(self):
+        self.fresh_distribution()
+        key = 'engine/clients/tools/sdk.py'
+        for role, row in self.plan['roles'].items():
+            with self.subTest(role=role):
+                del row['changes'][key]
+                with self.assertRaisesRegex(ValueError, 'Incomplete client inventory'):
+                    self.check()
+                row['changes'][key] = None
+                row['previous_clients'][key] = sha('old')
+                with self.assertRaisesRegex(ValueError, 'Incomplete client inventory'):
+                    self.check()
+                del row['previous_clients'][key]
+                del self.packages[role]['client_files']['tools/sdk.py']
+                with self.assertRaisesRegex(ValueError, 'Incomplete client distribution'):
+                    self.check()
+                self.packages[role]['client_files']['tools/sdk.py'] = sha('reader')
+        self.plan['format'] = 'q4t-incremental-distribution-v3'
+        with self.assertRaisesRegex(ValueError, 'client inventory version'):
+            self.check()
+
     def test_split_source_verifies_each_origin_on_both_packages(self):
         self.split_distribution()
         self.check()

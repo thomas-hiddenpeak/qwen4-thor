@@ -634,6 +634,183 @@ class ReleasePreflightTest(unittest.TestCase):
         service['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
         return self.write(package / 'manifest.json', service)
 
+    def client_fixture(self, role, *, fresh=False):
+        """Build a terminal-only or compact fixture with independently chosen inventory."""
+        pkg = preflight.package
+        directory = self.root / role
+        engine = directory / 'engine'
+        service = pkg.read(directory / 'manifest.json')
+        core = pkg.read(engine / 'manifest.json')
+        metadata = pkg.read(engine / 'q4t.release.json')
+        compact = role == 'primary'
+        responses = metadata['chat_protocol']['responses']
+        responses.update(stream=True, compaction=dict(enabled=compact))
+        readers = [self.reader]
+        terminal = list(pkg.RESPONSE_TERMINAL_READERS)
+        if compact:
+            readers.append(pkg.RESPONSE_READERS['compaction'])
+            if fresh:
+                core['response_sdk_readers_version'] = 2
+                readers.extend(pkg.RESPONSE_COMPUTE_READERS)
+        elif fresh:
+            core['response_terminal_sdk_readers_version'] = 2
+            terminal.extend(pkg.RESPONSE_WRITE_READERS)
+        for field, names in [('response_sdk_readers', readers), ('response_terminal_sdk_readers', terminal)]:
+            core[field] = {}
+            for name in names:
+                src = self.repo / name
+                if not fresh and not src.exists():
+                    self.write(src, name.encode())
+                core[field][name] = self.write(engine / 'clients' / name, src.read_bytes())
+        core['files']['q4t.release.json'] = self.write(engine / 'q4t.release.json', metadata)
+        service['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
+        pin = self.write(directory / 'manifest.json', service)
+        if not fresh:
+            self.packages[role]['manifest_sha256'] = self.registration[role] = pin
+        return pin
+
+    def fresh_fixture(self):
+        self.distribution_pair()
+        for role in self.packages:
+            self.client_fixture(role)
+        for name in preflight.package.RESPONSE_COMPUTE_READERS:
+            self.write(self.repo / name, name.encode())
+        self.write(self.repo / 'tools/serve_service/package.py', Path(preflight.package.__file__).read_bytes())
+        return self.freeze_clients()
+
+    def freeze_clients(self):
+        git = ['git', '-C', str(self.repo)]
+        subprocess.run([*git, 'add', 'tools'], check=True)
+        subprocess.run([*git, '-c', 'user.name=Test', '-c', 'user.email=test@localhost',
+                        'commit', '-qm', 'reader changes'], check=True)
+        return subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+
+    def test_fresh_inventory_covers_new_readers_on_both_packages_and_checks_seals(self):
+        head = self.fresh_fixture()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo, fresh_clients=True)
+        self.assertEqual(plan['format'], preflight.FRESH_DISTRIBUTION)
+        self.assertEqual(plan['client_commit'], head)
+        legacy = preflight.plan_distribution(self.registration, self.packages, head, self.repo)
+        for role, names in [('primary', preflight.package.RESPONSE_COMPUTE_READERS),
+                            ('fallback', preflight.package.RESPONSE_WRITE_READERS)]:
+            row, old = plan['roles'][role], legacy['roles'][role]
+            additions = {preflight.CLIENT_ROOT + n for n in names}
+            self.assertEqual(row['files'].keys() - old['files'].keys(), additions)
+            self.assertEqual(row['changes'], old['changes'] | dict.fromkeys(additions))
+            root = self.root / role
+            pin = self.reseal(role, client_commit=head)
+            with self.assertRaisesRegex(ValueError, 'fresh client inventory'):
+                preflight.verify_seal(root, pin, self.docs, distribution=plan, role=role)
+            pin = self.client_fixture(role, fresh=True)
+            verified = preflight.verify_seal(root, pin, self.docs, distribution=plan, role=role)
+            self.assertEqual(verified['distribution']['members'], len(row['files']))
+            with self.assertRaisesRegex(ValueError, 'distribution differs'):
+                preflight.verify_seal(root, pin, self.docs, distribution=legacy, role=role)
+            other = 'primary' if role == 'fallback' else 'fallback'
+            with self.assertRaisesRegex(ValueError, 'does not descend'):
+                preflight.verify_seal(root, pin, self.docs, distribution=plan, role=other)
+            (root / 'engine/clients' / names[0]).unlink()
+            with self.assertRaises((OSError, RuntimeError)):
+                preflight.verify_seal(root, pin, self.docs, distribution=plan, role=role)
+
+    def test_fresh_inventory_keeps_features_even_if_reader_paths_do_not_change(self):
+        head = self.fresh_fixture()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo, fresh_clients=True)
+        self.reseal('primary', client_commit=head)
+        self.client_fixture('primary', fresh=True)
+        pkg = preflight.package
+        root = self.root / 'primary'
+        engine = root / 'engine'
+        service = pkg.read(root / 'manifest.json')
+        core = pkg.read(engine / 'manifest.json')
+        release = pkg.read(engine / 'q4t.release.json')
+        readers = preflight.fresh_client_paths(release)
+        responses = release['chat_protocol']['responses']
+        for mode in ('programmatic_tools', 'stream'):
+            if mode == 'stream':
+                responses['programmatic_tools']['enabled'] = True
+                responses['stream'] = False
+                core['response_sdk_readers'].update(core.pop('response_terminal_sdk_readers'))
+            else:
+                responses['programmatic_tools']['enabled'] = False
+            self.assertEqual(preflight.fresh_client_paths(release), readers)
+            core['files']['q4t.release.json'] = self.write(engine / 'q4t.release.json', release)
+            service['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
+            pin = self.write(root / 'manifest.json', service)
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'client selection'):
+                preflight.verify_seal(root, pin, self.docs, distribution=plan, role='primary')
+
+    def test_role_specific_seals_and_proofs_agree_on_the_same_plan(self):
+        from tools.ci import release_conditions
+
+        head = self.fresh_fixture()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo, fresh_clients=True)
+        source = dict(distribution_plan_sha256=self.write(self.root/'distribution-plan.json', plan),
+                      client_sources={}, service_sources={self.module: preflight.package.sha(self.repo/self.module)})
+        packages = {}
+        for role in self.packages:
+            self.reseal(role, client_commit=head)
+            pin = self.client_fixture(role, fresh=True)
+            root = self.root / role
+            preflight.verify_seal(root, pin, self.docs, distribution=plan, role=role)
+            engine = preflight.package.read(root / 'manifest.json')['engine_manifest_sha256']
+            files = preflight.package.verify_response_readers(root / 'engine', engine)
+            packages[role] = dict(parent=self.registration[role], manager=head, client_source=head,
+                                  client_files=files, service_sources=source['service_sources'])
+            source['client_sources'].update(files)
+        proofs = [dict(key='clients', clients=sorted(source['client_sources']), service=[self.module])]
+
+        def check():
+            release_conditions.check_members(self.root, packages, source, proofs, plan['publication_revision'])
+
+        check()
+        only_primary = 'tools/serve_responses/compact_client.mjs'
+        self.assertNotIn(only_primary, packages['fallback']['client_files'])
+        for role in packages:
+            writer = preflight.package.RESPONSE_WRITE_READERS[0]
+            readers = packages[role]['client_files']
+            pin = readers.pop(writer)
+            with self.assertRaisesRegex(ValueError, 'Incomplete client distribution'):
+                check()
+            readers[writer] = pin
+        source['client_sources']['tools/unused.py'] = 'c'*64
+        proofs[0]['clients'].append('tools/unused.py')
+        with self.assertRaisesRegex(ValueError, 'not selected'):
+            check()
+        del source['client_sources']['tools/unused.py']
+        proofs[0]['clients'].pop()
+        del source['client_sources'][only_primary]
+        proofs[0]['clients'].remove(only_primary)
+        with self.assertRaisesRegex(ValueError, 'Unrecorded primary client_files'):
+            check()
+
+    def test_fresh_inventory_requires_approved_packager_and_full_client_source(self):
+        head = self.fresh_fixture()
+        args = self.registration, self.packages, head, self.repo
+        with self.assertRaisesRegex(ValueError, 'Missing from frozen source'):
+            preflight.plan_distribution(*args, fresh_clients=True, client_commit=self.commit)
+        writer = preflight.package.RESPONSE_WRITE_READERS[0]
+        self.write(self.repo / writer, b'new client version')
+        new = self.freeze_clients()
+        plan = preflight.plan_distribution(*args, fresh_clients=True, client_commit=new)
+        for row in plan['roles'].values():
+            self.assertEqual(row['files'][preflight.CLIENT_ROOT + writer], preflight.package.sha(self.repo / writer))
+        self.write(self.repo / 'tools/serve_service/package.py', b'other packager')
+        with self.assertRaisesRegex(ValueError, 'frozen service source'):
+            preflight.plan_distribution(self.registration, self.packages, self.freeze_clients(), self.repo,
+                                        fresh_clients=True, client_commit=head)
+
+    def test_fresh_inventory_does_not_require_streaming_or_enable_other_features(self):
+        pkg = preflight.package
+        self.assertEqual(preflight.fresh_client_paths({}), set())
+        metadata = dict(chat_protocol=dict(responses=dict(compaction=dict(enabled=True))))
+        names = [*pkg.RESPONSE_READERS.values(), *pkg.RESPONSE_COMPUTE_READERS, *pkg.RESPONSE_TERMINAL_READERS]
+        self.assertEqual(preflight.fresh_client_paths(metadata), {preflight.CLIENT_ROOT + n for n in names})
+        metadata = dict(chat_protocol=dict(chat=dict(stream=True, stream_include_usage=True),
+                                           evals=dict(endpoint='/v1/evals')))
+        self.assertEqual(preflight.fresh_client_paths(metadata),
+                         {preflight.CLIENT_ROOT + n for n in (*pkg.CHAT_READERS, *pkg.EVAL_READERS)})
+
     def test_independent_client_pin_excludes_later_reader_and_keeps_manager(self):
         old = self.distribution_pair()
         self.write(self.repo / self.module, b'new manager')
