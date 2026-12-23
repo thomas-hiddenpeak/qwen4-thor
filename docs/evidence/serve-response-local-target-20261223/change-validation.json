@@ -5,8 +5,8 @@
     "docs/evidence/serve-followup-program-20261223/source.json.gz": "1e37aa1583a092a2188f0165903065850fc0207702bcb16cadf22a1f7fe2496b",
     "tools/serve_responses/stream_client.mjs": "45bab150cb4d2a756fe2b09503653f6f1644954dc840d7745f7edbe76620e157",
     "tools/serve_responses/stream_client.py": "bb9d94feec71ae376e3ac0cf43c01da2030b96c878cfb9db26c3137a9d41bed8",
-    "tools/serve_responses/test_stream_client.mjs": "cc1eb7a114272e8dafdde7f8843d7b38186c9094b4aa54a848012ea9fcc31ada",
-    "tools/serve_responses/test_stream_client.py": "3eb3dfbb9e69ce0264fc40cc698580422842d896f9937f4c333780e7cf363ce7"
+    "tools/serve_responses/test_stream_client.mjs": "0661ff1abcf47b567efec20d0b481aa3455dcf645b3ab07d537896c4df6078d2",
+    "tools/serve_responses/test_stream_client.py": "633d6004c950f421ef1d1c9ffca556187d32f9cf792c8a946c4376c317897cab"
   },
   "artifacts": {
     "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",

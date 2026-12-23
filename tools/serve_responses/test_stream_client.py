@@ -1862,7 +1862,8 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                                 else:
                                     await read(client, body, **options)
                             self.assertEqual(err.exception.response_id, None if by_key and conflict else rid)
-                            if conflict == 'history':  # Locally knowable even before a polling ID exists.
+                            # A first lookup by key cannot compare an unknown response ID.
+                            if conflict in ('history', 'approval') or conflict == 'previous' and not by_key:
                                 send.assert_not_called()
                             else:
                                 send.assert_called_once()

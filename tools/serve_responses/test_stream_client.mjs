@@ -2253,7 +2253,9 @@ test('pending recovery checks frozen history before handing out a polling ID', a
         await assert.rejects(read(client, body, options), e =>
           e instanceof (conflict ? ResponseStreamProtocolError : ResponsePending) &&
           (byKey && conflict ? e.response_id == null : e.response_id === rid));
-        assert.equal(calls, conflict === 'history' ? 0 : 1);
+        // A first lookup by key cannot compare an unknown response ID.
+        const local = ['history', 'approval'].includes(conflict) || (conflict === 'previous' && !byKey);
+        assert.equal(calls, local ? 0 : 1);
       }
     }
   }
