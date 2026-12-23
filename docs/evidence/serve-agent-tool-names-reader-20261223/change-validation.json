@@ -39,17 +39,17 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "fe05b85819f7e7fa12fcb53ba1e32939893c4e6c2a22dc6a3f94c5c18f736ef0",
-    "tools/serve_responses/stream_client.py": "7262243e966f4bb6b1f694a80994656ec5b35c18f9248f056ff1d435b8be2e87",
-    "tools/serve_responses/test_stream_client.mjs": "e254c38c7af7b1c7c4d75031e4e28c81e344fe78e829820ddb43e3c9f72d1630",
-    "tools/serve_responses/test_stream_client.py": "0eb020665d039d30ef0781a974967477147d5bd964bcbfb0b73e70097c1bea18",
+    "tools/serve_responses/stream_client.mjs": "12736a862508b163f63bc059e31c396ae2475ee678602af9973a6ee7b5a392c9",
+    "tools/serve_responses/stream_client.py": "427338b1cb57aacfee4eca8b4831fb354e306f96ef07a16bb25f4586e1bc771e",
+    "tools/serve_responses/test_stream_client.mjs": "d45d22c919ece4b0425528d118b9c538703b0f191f91dc5c974fea4dae6c8a3a",
+    "tools/serve_responses/test_stream_client.py": "03abe8f03cb1f774d92e1ae6ffc0aab308b2215dfc531e848f6fed9e181f0497",
     "tools/serve_responses/tool_input_recovery.mjs": "14fa58f47ec5443ac6186b431bf55e85b0f178497e1c4148a86bfa1fc3cb155b",
     "tools/serve_responses/tool_input_recovery.py": "6b5a5b7aaa01bbe5697a3ef23bc63c24488d0eee2d2b91178ce8809c92454c88"
   },
   "artifacts": {
-    "docs/evidence/serve-agent-tool-names-reader-20261223/README.md": "69063b192c6af933432d59df1721a9daae6b4e93fe9b6ec7efa09feec8262057",
-    "docs/evidence/serve-agent-tool-names-reader-20261223/readback.json": "98ee22b53b264f5578ce10bd3139436a0eb43f07af0abf8e7849579f6965e329",
-    "docs/evidence/serve-agent-tool-names-reader-20261223/verify.py": "2187ab2c635537cd0428346e15b4ada302b1ff1b3b5f78822bdf9329007d683e"
+    "docs/evidence/serve-agent-tool-names-reader-20261223/README.md": "03c87da5d9a6bd55d8a988eac0200cb15ac6dcd68a6a52c08cc121ccb3fc7ffe",
+    "docs/evidence/serve-agent-tool-names-reader-20261223/readback.json": "8515f6cecf1c2556eff9a756738c5fb09bcea1871f9a50848a7ce2f59e74f5c9",
+    "docs/evidence/serve-agent-tool-names-reader-20261223/verify.py": "3ee4bb46262336eece9fa7cc11c88b1a6679feaddc3e6221fd1964fc841dad0d"
   },
   "verify": "docs/evidence/serve-agent-tool-names-reader-20261223/verify.py"
 }
