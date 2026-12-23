@@ -2,7 +2,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  registeredLiteral, registeredSearchType, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
+  renderRegisteredTemplate, registeredSearchType, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
   snapshotToolHistory, verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
@@ -108,94 +108,8 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   const {definition} = version;
   if (!object(definition) || (definition.api !== undefined && definition.api !== 'responses') ||
       !object(definition.request)) invalid();
-  const {variables:types} = definition, variables = ref.variables ?? {}, settings = {...definition.request};
-  const fields = new Set(['model','instructions','input','reasoning','text','tools','tool_choice',
-    'parallel_tool_calls','temperature','top_p','top_logprobs','max_output_tokens','max_tool_calls',
-    'truncation','include','context_management','prompt_cache_key','prompt_cache_retention',
-    'prompt_cache_options','moderation','access_programs']);
-  if (Object.keys(settings).some(key => !fields.has(key))) invalid();
-  if (!object(types) || !object(variables) || Object.keys(types).length > 64 ||
-      Object.keys(types).length !== Object.keys(variables).length) invalid();
-  const used = new Set();
-  let remaining = 192 << 20;
-  function expand(text) {
-    if (typeof text !== 'string') invalid();
-    const parts = [];
-    function append(value) {
-      const part = typeof value === 'string' ? {type:'input_text',text:value} : value;
-      remaining -= Buffer.byteLength(JSON.stringify(part));
-      if (remaining < 0 || parts.length >= 1024) invalid();
-      parts.push(part);
-    }
-    let start = 0;
-    while (start < text.length) {
-      const opening = text.indexOf('{{',start);
-      if (opening < 0) {
-        append(text.slice(start));
-        break;
-      }
-      if (opening > start) append(text.slice(start,opening));
-      const closing = text.indexOf('}}',opening+2);
-      if (closing < 0) invalid();
-      let left = opening+2, right = closing;
-      while (left < right && text[left] === ' ') ++left;
-      while (right > left && text[right-1] === ' ') --right;
-      const name = text.slice(left,right);
-      if (!Object.hasOwn(types,name) || !Object.hasOwn(variables,name)) invalid();
-      used.add(name);
-      const value = variables[name], kind = types[name];
-      if (!(kind === 'string' && typeof value === 'string' ||
-            ['input_text','input_image','input_file'].includes(kind) && object(value) && value.type === kind)) invalid();
-      append(value);
-      start = closing+2;
-    }
-    if (!parts.length) append('');
-    return parts;
-  }
-  if (settings.instructions != null) {
-    const rendered = expand(settings.instructions);
-    for (const part of rendered) {
-      if (part.type !== 'input_text' || Object.hasOwn(part,'prompt_cache_breakpoint') ||
-          typeof part.text !== 'string') invalid();
-    }
-    settings.instructions = rendered.map(p => p.text).join('');
-  }
-  const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
-  if (!Array.isArray(items) || items.length > 512) invalid();
-  const prefix = items.map(row => {
-    // References are resolved after rendering. Stored text is literal.
-    if (object(row) && reference(row)) return row;
-    // Non-message items stay literal. The shared reader validates the original and its ID.
-    if (object(row) && registeredLiteral(row.type)) return row;
-    if (object(row) && row.type === 'additional_tools') {
-      if (row.role !== 'developer' || Object.keys(row).some(k => !['type','id','role','tools'].includes(k))) invalid();
-      return row;
-    }
-    if (!object(row) || (row.type !== undefined && row.type !== 'message') ||
-        !['system','developer','user','assistant'].includes(row.role)) invalid();
-    const content = typeof row.content === 'string' ? [{type:'input_text',text:row.content}] : row.content;
-    if (!Array.isArray(content)) invalid();
-    const parts = [];
-    for (const part of content) {
-      if (!object(part)) invalid();
-      if (part.type === 'input_text') {
-        if (Object.keys(part).some(k => !['type','text','prompt_cache_breakpoint'].includes(k))) invalid();
-        const expanded = expand(part.text);
-        if (Object.hasOwn(part,'prompt_cache_breakpoint')) {
-          const last = expanded.at(-1), boundary = part.prompt_cache_breakpoint;
-          if (Object.hasOwn(last,'prompt_cache_breakpoint') &&
-              !isDeepStrictEqual(last.prompt_cache_breakpoint,boundary)) invalid();
-          expanded[expanded.length-1] = {...last,prompt_cache_breakpoint:boundary};
-        }
-        parts.push(...expanded);
-      } else parts.push(part);
-      if (parts.length > 1024) invalid();
-    }
-    return {...row,content:parts};
-  });
-  if (used.size !== Object.keys(types).length) invalid();
-  // Apply identical follow-up restrictions after resolving references.
   validateRegisteredPublicCatalog(definition,id);
+  const [prefix,settings] = renderRegisteredTemplate(request,definition,id);
   const checkTools = (tools,local) => registeredTools(tools,invalid,id,false,local);
   return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings}),settings];
 }

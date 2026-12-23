@@ -4518,7 +4518,7 @@ class PromptBindingTests(unittest.TestCase):
         client = Mock()
         for change in (dict(max_output_tokens=193), dict(temperature=1), dict(model='other'),
                        dict(instructions='other'), dict(top_p=.5), dict(reasoning=dict(effort='max')),
-                       dict(truncation='auto')):
+                       dict(truncation='auto'), dict(input='other')):
             edited = deepcopy(version)
             edited['definition']['request'].update(change)
             restored = ResponseStreamCursor.from_checkpoint(token, response_id=reply['id'], **secret)
@@ -4529,6 +4529,88 @@ class PromptBindingTests(unittest.TestCase):
         self.assertIs(read_response_terminal(frames[3:], request=request, cursor=cursor, prompt_version=version), reply)
         self.assertEqual(version, original)
         self.assertNotIn('model', request)
+
+    def test_registered_generation_template_binding(self):
+        from unittest.mock import Mock
+        prompt = dict(id='p', version='1')
+        request = dict(prompt=prompt, input='ok', tools=[], background=True, instructions=None)
+        reply = dict(prompt=prompt, id='resp_docs', object='response', status='completed',
+                     background=True, tools=[], instructions=None, output=[])
+        version = dict(prompt, object='prompt.version')
+        client = Mock()
+
+        def check(source, ok=False, **variables):
+            prompt['variables'] = variables
+            version['definition'] = source
+            before = deepcopy([request, reply, version])
+            if ok:
+                self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+            else:
+                with self.subTest(case=str(source)[:160]):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(reply, request=request, prompt_version=version)
+                    for method in (retrieve_stored_response, cancel_background_response):
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            method(client, request, response_id=reply['id'], prompt_version=version)
+                    self.assertEqual(client.mock_calls, [])
+            self.assertEqual([request, reply, version], before)
+
+        for source in (dict(request={}, variables={}, extra=1), dict(request={}, variables=None),
+                       dict(api=None, request={}, variables={})):
+            check(source)
+        for settings in (dict(stream=False), dict(store=None), dict(previous_response_id='r'),
+                         dict(input='{{bad}}'), dict(instructions='{{bad}}'), dict(input='{{bad')):
+            check(dict(request=settings, variables={}))
+        check(dict(request=dict(input=None, instructions=None), variables={}), True)
+        check(dict(request=dict(top_logprobs=0)), True, x='historical')
+        part = dict(type='input_text', text='{{a}}')
+        boundary = dict(mode='explicit', ttl='30m')
+        values = dict(a=dict(part, text='{{literal}}'), b='你好',
+                      image=dict(type='input_image', detail='auto', file_id='file_123'),
+                      file=dict(type='input_file', file_id='file_456'))
+        kinds = dict(a='input_text', b='string', image='input_image', file='input_file')
+        row = dict(role='user', content=[dict(part, prompt_cache_breakpoint=boundary),
+                                         dict(part, text='{{ b }}{{image}}{{file}}')])
+        source = dict(request=dict(input=[row], instructions='{{ b }}'), variables=kinds)
+        check(source, True, **values)
+        for key, change in [('image', dict(image_url='https://example.org/a')),
+                            ('file', dict(file_id=None)), ('a', dict(extra=None)),
+                            ('a', dict(prompt_cache_breakpoint=dict(boundary, ttl='12h')))]:
+            check(source, **{**values, key:dict(values[key], **change)})
+        check(dict(source, request=dict(source['request'], instructions='{{image}}')), **values)
+        check(dict(source, request=dict(input='{{ a }}{{ b }}{{image}}')), **values)
+        check(dict(request=dict(input='{{\tb}}'), variables=dict(b='string')), b='ok')
+        check(dict(request=dict(input='{{b}}'*1024), variables=dict(b='string')), True, b='')
+        check(dict(request=dict(input='{{b}}'*1025), variables=dict(b='string')), b='')
+        out = dict(type='output_text', text='你{{literal}}', annotations=[])
+        assistant = dict(id='msg_1', type='message', status='completed', role='assistant', content=[out])
+        check(dict(request=dict(input=[assistant]), variables={}), True)
+        check(dict(request=dict(input=[assistant]), variables={'literal':'string'}), literal='unscanned')
+        ref = dict(type='file_path', file_id='file_1', index=len(out['text']) + 1)
+        for invalid in (dict(role='user', phase='final_answer', content='text'),
+                        dict(role='assistant', content=None), dict(role='system', type=None, content='x'),
+                        dict(role='tool', content='x'), dict(role='user', content=[dict(part, text='x', extra=1)]),
+                        dict(role='user', content=[dict(part, text='x', prompt_cache_breakpoint=None)]),
+                        dict(assistant, content=[out, dict(part, text='x')]),
+                        dict(assistant, content=[dict(out, annotations=[ref])])):
+            check(dict(request=dict(input=[invalid]), variables={}))
+
+    def test_registered_generation_override_checks_original_limits(self):
+        ref = dict(id='p', version='1')
+        request = dict(prompt=ref, input='ok', tools=[], top_logprobs=None, include=None,
+                       parallel_tool_calls=True, max_tool_calls=None)
+        reply = dict(prompt=ref, id='resp_docs', object='response', status='completed',
+                     tools=[], output=[], top_logprobs=0, parallel_tool_calls=True, max_tool_calls=None)
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request={}))
+        for name, bad, good in [('include', ['unregistered'], ['web_search_call.results']),
+                                ('top_logprobs', 21, 20), ('parallel_tool_calls', 1, False),
+                                ('max_tool_calls', 0, 2147483647)]:
+            with self.subTest(option=name):
+                settings = version['definition']['request'] = {name: good}
+                self.assertIs(read_response_resource(reply, request=request, prompt_version=version), reply)
+                settings[name] = bad
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(reply, request=request, prompt_version=version)
 
     def test_registered_generation_definition_bytes(self):
         from unittest.mock import Mock

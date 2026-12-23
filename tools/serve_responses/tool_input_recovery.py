@@ -1,7 +1,6 @@
 """Read a Responses follow-up by ID, saved stream position or original key."""
 from copy import deepcopy
 from decimal import Decimal
-import json
 
 from . import stream_client as responses
 from . import write_client as pages
@@ -131,125 +130,8 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
             or not isinstance(definition.get('request'), dict)):
         raise invalid
     responses._prompt_scores(request, version, invalid.response_id)
-    settings = definition['request'].copy()
     responses._registered_public_catalog(definition, invalid.response_id)
-    # Only fields allowed in a Responses template can become parent defaults.
-    if settings.keys() - {'model', 'instructions', 'input', 'reasoning', 'text', 'tools',
-                          'tool_choice', 'parallel_tool_calls', 'temperature', 'top_p', 'top_logprobs',
-                          'max_output_tokens', 'max_tool_calls', 'truncation', 'include',
-                          'context_management', 'prompt_cache_key', 'prompt_cache_retention',
-                          'prompt_cache_options', 'moderation', 'access_programs'}:
-        raise invalid
-    variables = ref.get('variables')
-    variables = {} if variables is None else variables
-    types = definition.get('variables')
-    if (not isinstance(types, dict) or not isinstance(variables, dict) or
-            len(types) > 64 or types.keys() != variables.keys()):
-        raise invalid
-    used = set()
-    remaining = 192 << 20
-
-    def expand(text):
-        if not isinstance(text, str):
-            raise invalid
-        parts = []
-
-        def append(value):
-            nonlocal remaining
-            item = dict(type='input_text', text=value) if isinstance(value, str) else value
-            try:
-                remaining -= len(json.dumps(item, ensure_ascii=False, separators=(',', ':')).encode())
-            except (TypeError, ValueError, RecursionError, OverflowError):
-                raise invalid from None
-            if remaining < 0 or len(parts) >= 1024:
-                raise invalid
-            parts.append(item)
-
-        start = 0
-        while start < len(text):
-            opening = text.find('{{', start)
-            if opening < 0:
-                append(text[start:])
-                break
-            if opening > start:
-                append(text[start:opening])
-            closing = text.find('}}', opening + 2)
-            name = text[opening+2:closing].strip(' ')
-            if closing < 0 or name not in types:
-                raise invalid
-            used.add(name)
-            value, kind = variables[name], types[name]
-            if not (kind == 'string' and isinstance(value, str) or
-                    kind in ('input_text', 'input_image', 'input_file')
-                    and isinstance(value, dict) and value.get('type') == kind):
-                raise invalid
-            append(value)
-            start = closing + 2
-        if not parts:
-            append('')
-        return parts
-
-    instructions = settings.get('instructions')
-    if instructions is not None:
-        rendered = expand(instructions)
-        for part in rendered:
-            if (part['type'] != 'input_text' or 'prompt_cache_breakpoint' in part
-                    or not isinstance(part.get('text'), str)):
-                raise invalid
-        settings['instructions'] = ''.join(part['text'] for part in rendered)
-    items = settings.get('input')
-    if items is None:
-        items = []
-    if isinstance(items, str):
-        items = [dict(role='user', content=items)]
-    if not isinstance(items, list) or len(items) > 512:
-        raise invalid
-    result = []
-    for row in items:
-        if isinstance(row, dict) and responses._item_reference(row):
-            # References are resolved after rendering. Stored text is literal.
-            result.append(row)
-            continue
-        if isinstance(row, dict) and row.get('type') in responses._REGISTERED_LITERALS:
-            # Non-message items stay literal. The shared reader validates the original and its ID.
-            result.append(row)
-            continue
-        if isinstance(row, dict) and row.get('type') == 'additional_tools':
-            if (row.get('role') != 'developer' or row.keys() - {'type', 'id', 'role', 'tools'}):
-                raise invalid
-            result.append(row)
-            continue
-        if (not isinstance(row, dict) or row.get('type', 'message') != 'message'
-                or row.get('role') not in ('system', 'developer', 'user', 'assistant')):
-            raise invalid
-        content = row.get('content')
-        if isinstance(content, str):
-            content = [dict(type='input_text', text=content)]
-        if not isinstance(content, list):
-            raise invalid
-        parts = []
-        for part in content:
-            if not isinstance(part, dict):
-                raise invalid
-            if part.get('type') == 'input_text':
-                if part.keys() - {'type', 'text', 'prompt_cache_breakpoint'}:
-                    raise invalid
-                expanded = expand(part.get('text'))
-                if 'prompt_cache_breakpoint' in part:
-                    boundary = part['prompt_cache_breakpoint']
-                    last = expanded[-1]
-                    if ('prompt_cache_breakpoint' in last and
-                            not _same(last['prompt_cache_breakpoint'], boundary)):
-                        raise invalid
-                    expanded[-1] = dict(last, prompt_cache_breakpoint=boundary)
-                parts.extend(expanded)
-            else:
-                parts.append(part)
-            if len(parts) > 1024:
-                raise invalid
-        result.append(dict(row, content=parts))
-    if used != types.keys():
-        raise invalid
+    result, settings = responses._render_registered_template(request, definition, invalid.response_id)
     # Apply identical follow-up restrictions after resolving references.
     prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
                                          multi_agent=multi_agent, defaults=settings,
