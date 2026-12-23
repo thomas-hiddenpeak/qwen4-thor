@@ -1,0 +1,224 @@
+"""Build role-specific profile receipts from the frozen integrated responses and real capacity traces."""
+import copy,gzip,hashlib,json,os,subprocess,sys
+from pathlib import Path
+stage=Path(__file__).resolve().parent
+repo=stage.parents[1]
+sys.path.insert(0,str(repo))
+from tools.serve_ops import contracts
+from tools.serve_recovery import ledger,profile_acceptance,profile_contract,profile_record,profile_evidence,profile_live_reuse as live
+from tools.serve_service import package
+host=Path('/home/rm01/models/dev/qwen4-thor')
+paired=host/'.q4t-work/serve-combined-delivery-20261217/paired'
+public=stage/'evidence'
+prev=repo/'docs/evidence/serve-combined-delivery-20261217'
+frozen='a418e88a3e15774a457419bfb10e5f936ba4e7e4'
+delegated=prev.parent/'serve-responses-group-20261215'
+actors=prev.parent/'serve-reader-provider-release-20261215'
+keys={'fallback':('q4t-profile-business-v230','q4t-profile-business-v226'),
+      'primary':('q4t-profile-business-v231','q4t-profile-business-v227')}
+file='tools/serve_recovery/profile_live_reuse.py'
+def read(p):return json.loads(p.read_bytes())
+def sha(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def save(p,j):
+    raw=(json.dumps(j,indent=2,ensure_ascii=False)+'\n').encode()
+    p.parent.mkdir(parents=True,exist_ok=True)
+    if p.exists():assert p.read_bytes()==raw,p
+    else:p.write_bytes(raw)
+def q(role):return stage/('qualification-'+role)
+def material(run):
+    plan=read(run/'plan.json');jobs=read(run/'executions.json');exitfile=run/'lease/exit.json';lease=read(exitfile)
+    samples=[json.loads(row) for row in (run/'lease/nvml-queries.jsonl').read_bytes().splitlines()]
+    assert len({j['pid'] for g in jobs.values() for j in g.values()})==4
+    assert {p for s in samples for p in s['pids']}=={j['pid'] for g in jobs.values() for j in g.values()} and samples[-1]['pids']==[]
+    assert plan['registered']==794 and plan['actor_sha256']==sha(actors/'capacity_actor.py') and plan['sdk_actor_sha256']==sha(repo/'tools/serve_responses/program_client.py') and plan['issued_sha256']==sha(prev/'issued.json') and plan['source_sha256']==sha(repo/'docs/MODEL.md')
+    assert all(sha(host/n)==v for n,v in plan['protected'].items())
+    report=dict(previous=794,lease_sha256=sha(exitfile),pid_samples=len(samples),programs={})
+    for role,group in jobs.items():
+        program=read(stage/role/'program.json');old=paired/role/'bundle';reg=read(old/'manifest.json')['recovery_profiles']
+        observations={}
+        for cap,job in group.items():
+            p=run/role/cap;parent=profile_record.read(old/('profile-'+cap+'.json'))
+            assert job['status']=='PASS' and job['registered_unchanged'] and job['starts']==1 and job['model_exit']==0 and job['ports_free']
+            assert job['engine']==program['engine'] and job['protocol']==program['protocol'] and job['ingress']==program['ingress']
+            assert job['configuration']==sha(p/'settings.wire') and job['capabilities']==sha(p/'capabilities.wire') and job['normalized_arguments']==sha(p/'process-arguments.json')
+            after=read(p/'capabilities.wire');before=parent['capabilities']
+            sys.path[:0]=[str(delegated),str(actors)]
+            assert package.same_json(after,dict(live.client_recovery_capabilities(before),protocol_source_sha256=program['protocol']))
+            assert program['workers']==read(stage/'distribution-plan.json')['live_workers']['files']
+            sdk=read(p/'sdk.json');wire=json.loads(gzip.decompress((p/'http.json.gz').read_bytes()))
+            assert sdk['requests']==4 and sdk['model_requests']==2 and sdk['capacity']==cap and sdk['source_sha256']==plan['source_sha256']
+            assert sdk['stored_matches'] and sdk['foreign_status']==404 and sdk['transport']=='https'
+            sys.path[:0]=[str(delegated),str(actors)]
+            from capacity_actor import check_http
+            check_http(wire,sdk)
+            from delegated import verify
+            assert plan['delegated_sha256']==sha(delegated/'delegated.py')
+            if cap=='primary':
+                data=p/'delegated.json.gz'
+                assert job['delegated']==dict(verify(json.loads(gzip.decompress(data.read_bytes()))),wire_sha256=sha(data))
+                assert job['model_requests']==5 and job['http_calls']==21
+                assert job['shell_sha256']==sha(p/'business.json') and plan['shell_sha256']==sha(repo/'build/serve-moe-stream-release-20261216/business.py')
+                business=read(p/'business.json')
+                assert len(business['requests'])==12 and len(business['answers'])==2 and business['model_pid']==job['pid']
+            else:
+                assert job['delegated'] is None and job['model_requests']==2 and job['http_calls']==5
+            assert job['customer_sha256']==sha(p/'sdk.json') and job['wire_sha256']==sha(p/'http.json.gz')
+            observations[cap]=dict(capacity=reg['profiles'][cap],engine=program['engine'],protocol=program['protocol'],
+                retained_engine=program['parent_engine'],retained_profile_sha256=sha(old/('profile-'+cap+'.json')),
+                ingress_sha256=program['ingress'],lease_sha256=sha(exitfile),before_allocations=job['before_allocations'],
+                configuration_sha256=job['configuration'],capabilities_sha256=job['capabilities'],normalized_arguments=job['normalized_arguments'],
+                model_pid=job['pid'],lease_cleanup=True,sdk_sha256=sha(p/'sdk.json'),
+                retained_sdk_sha256=parent['business']['live']['observation']['sdk_sha256'],
+                customer={k:v for k,v in sdk.items() if k!='endpoint_receipts'},wire_sha256=job['wire_sha256'])
+        env=profile_acceptance.environment(lease,samples,[dict(remaining=samples[-1]['pids'],model_exit=j['model_exit'],
+            ports_released=j['ports_free'],lease_continuously_held=lease['lease_inherited_by_child']) for j in group.values()])
+        env['lease_result_sha256']=sha(exitfile)
+        m=dict(role=role,frozen=frozen,previous_manifest=sha(old/'manifest.json'),source=program['source'],engine=program['engine'],
+               protocol=program['protocol'],ingress=program['ingress'],workers=program['workers'],actor=plan['actor_sha256'],source_sha256=plan['source_sha256'],
+               environment=env,witnesses=observations,container_source=sha(repo/'src/server/file_video_container.h'))
+        save(q(role)/'material.json',m)
+        report['programs'][role]={cap:o['customer'] for cap,o in observations.items()}
+    report.update(starts=4,model_requests=sum(j['model_requests'] for g in jobs.values() for j in g.values()),
+                  public_requests=sum(j['http_calls'] for g in jobs.values() for j in g.values()))
+    assert report['model_requests']==14 and report['public_requests']==52
+    save(public/'device.json',report);save(stage/'capacity-location.json',dict(path=str(run)))
+def render(final):
+    source=(stage/'profile-template.py').read_text()
+    rows={}
+    for role,(key,parent) in keys.items():
+        m=read(q(role)/'material.json')
+        rows[key]=dict(parent=parent,retain_workers=True,client_recovery=True,format='q4t-tool-summary-'+role+'-v1',label='ACCEPT_TOOL_SUMMARY_'+role.upper()+'_TLS_PRIMARY_LIGHT',
+            receipt='tool-summary-'+role+'.json',acceptance=sha(q(role)/'material.json'),ingress=m['ingress'],
+            witnesses={cap:ledger.digest(v) for cap,v in m['witnesses'].items()},reviewed=read(q(role)/'pins.json') if final else {})
+    marker = "\n}\nPACKAGED_RELEASES = "
+    assert source.count(marker)==1
+    fields=json.dumps(rows,indent=4).replace('"', "'").replace(": true", ": True").splitlines()[1:-1]
+    source=source.replace(marker,',\n'+'\n'.join(fields)+marker)
+    compile(source,file,'exec')
+    current=sha(repo/file)
+    assert current==read(stage/'profile-start.json')['sha256'] or current==sha(stage/'preliminary.py')
+    save_source=stage/('final.py' if final else 'preliminary.py')
+    if save_source.exists():assert save_source.read_text()==source
+    else:save_source.write_text(source)
+    (repo/file).write_text(source)
+def bind(role,final):
+    key,kind=keys[role];row=live.INTEGRATED_RELEASES[key];m=read(q(role)/'material.json'); run=Path(read(stage/'capacity-location.json')['path'])
+    oldroot=paired/role/'bundle';oldcore=read(oldroot/'engine/manifest.json'); oldman=read(oldroot/'manifest.json');registry=copy.deepcopy(oldman['recovery_profiles']);settings=oldcore['settings']
+    out=q(role)/'profiles';out.mkdir(exist_ok=True);pins={};rejected=[]
+    for cap in ('primary','light'):
+        p=run/role/cap;obs=m['witnesses'][cap];parent=profile_record.read(oldroot/('profile-'+cap+'.json'))
+        assert live.record_hash(parent)==live.SCOPED_PROFILE_DIGESTS[row['parent']][cap] and parent['format']==row['parent']
+        child=copy.deepcopy(parent);identity=profile_contract.binding(m['engine'],m['protocol'],oldcore['model_files'],parent['identity']['model_assets'],settings['native_embedding'],settings['native_asr'],settings['native_tts'],settings['native_tts_base'],settings['native_tts_design'])
+        child.update(format=key,identity=identity,capabilities=read(p/'capabilities.wire'),configuration=contracts.configuration(read(p/'settings.wire'),version=5),startup_memory=obs['before_allocations'],environment=m['environment'])
+        prev_live=parent['business']['live'];evidence=dict(prev_live['evidence_sha256']);evidence[row['receipt']]=ledger.digest(obs)
+        child['business']['live']=dict(workers=dict(oldcore['live_workers'],engine_sha256=m['engine'],files=m['workers']),acceptance_sha256=row['acceptance'],evidence_sha256=evidence,observation=obs)
+        live.attach(child,parent)
+        assert live.previous_record(child)==parent
+        path=out/(cap+'.json')
+        if not path.exists():profile_record.save(path,child)
+        else:assert profile_record.read(path)==child
+        pins[cap]=sha(path);registry['identity']=identity
+        registry['qualifications'][cap]=profile_contract.qualification(cap,child['capacity'],identity,child['capabilities'],child['configuration'],child['startup_memory'],pins[cap])
+    save(q(role)/'pins.json',pins);save(out/'registry.json',registry)
+    if not final:return
+    assert row['reviewed']==pins
+    profile_contract.validate(registry)
+    for cap in pins:
+        child=profile_record.read(out/(cap+'.json'));profile_evidence.validate(child,registry,cap,pins[cap]);live.verify_ingress(child['business']['live'],m['ingress'],pins[cap])
+        receipt,witnesses,acceptance,*_=live.INTEGRATED_PREDECESSORS[key]
+        for section,fields in (('observation',('engine','protocol','model_pid','lease_sha256','retained_profile_sha256','configuration_sha256','capabilities_sha256','sdk_sha256','wire_sha256','lease_cleanup')),
+                               ('customer',tuple(obs['customer']))):
+            for field in fields:
+                probe=copy.deepcopy(child);v=probe['business']['live']['observation']
+                (v if section=='observation' else v['customer'])[field]=None
+                try:live.scoped_live_witness(probe,witnesses,receipt,acceptance,'Integrated reader and provider')
+                except ValueError:rejected.append(cap+'/'+section+'/'+field)
+                else:raise ValueError('Accepted a changed release witness '+field)
+        for field,digest in [('tool_history_source_sha256','0'*64),('renderer_source_sha256','1'*64),('message_profile','changed')]:
+            probe=copy.deepcopy(child)
+            probe['capabilities']['template'][field]=digest
+            try:live.attach(probe,live.previous_record(child))
+            except ValueError:rejected.append(cap+'/template/'+field)
+            else:raise ValueError('Accepted an unreviewed template change: '+field)
+        for bogus in (None, ['unqualified']):
+            probe=copy.deepcopy(child)
+            probe['capabilities']['model_aliases']=bogus
+            try:live.attach(probe,live.previous_record(child))
+            except ValueError:rejected.append(cap+'/aliases/'+str(bogus))
+            else:raise ValueError('Accepted an unqualified model alias declaration')
+        displaced=copy.deepcopy(child)
+        displaced['business']['live']['workers']['engine_sha256']=m['witnesses'][cap]['retained_profile_sha256']
+        try:live.attach(displaced,live.previous_record(child))
+        except ValueError as err:
+            assert 'retained Live workers or engine changed' in str(err)
+            rejected.append(cap+'/worker-engine')
+        else:raise AssertionError('accepted unrelated worker engine')
+        for worker in m['workers']:
+            probe=copy.deepcopy(child)
+            probe['business']['live']['workers']['files'][worker]='0'*64
+            try:live.attach(probe,live.previous_record(child))
+            except ValueError:rejected.append(cap+'/workers/'+worker)
+            else:raise AssertionError('accepted other worker')
+        for section,name,value in [('chat','legacy_tools',{'parallel_default':True}),('file_inputs','native_video',{'containers':['mkv']})]:
+            probe=copy.deepcopy(child)
+            probe['capabilities'][section][name].update(value)
+            try:live.attach(probe,live.previous_record(child))
+            except ValueError:rejected.append(cap+'/capabilities/'+name)
+            else:raise AssertionError('accepted other capabilities')
+        parent_record=live.previous_record(child)
+        for section,name,value in [
+            ('responses','programmatic_tools',{'program_state_versions':[True,2]}),
+            ('responses','programmatic_tools',{'max_vm_output_bytes':1048577}),
+            ('responses','creation_receipt',{'lookup_value':1}),
+            ('responses','creation_retry',{'status':200}),
+            ('application_state','stored_chat_creation_receipt',{'requires_store':False}),
+            ('application_state','stored_chat_creation_retry',{'code':'unknown'}),
+            ('application_state','stored_write_receipts',{'post_paths':[]}),
+            ('batches','creation_receipt',{'retention_seconds':86399}),
+            ('evals','write_receipts',{'missing_receipt':'recreate'})]:
+            probe=copy.deepcopy(child)
+            probe['capabilities'][section][name].update(value)
+            try:live.attach(probe,parent_record)
+            except ValueError as err:
+                assert 'unreviewed client recovery' in str(err),str(err)
+                rejected.append(cap+'/receipt/'+section+'/'+name+'/'+next(iter(value)))
+            else:raise AssertionError('accepted other write or program declaration')
+        for name in sorted(child['capabilities'].keys()-parent_record['capabilities'].keys()):
+            probe=copy.deepcopy(child)
+            del probe['capabilities'][name]
+            try:live.attach(probe,parent_record)
+            except ValueError as err:
+                assert 'unreviewed client recovery' in str(err)
+                rejected.append(cap+'/missing/'+name)
+            else:raise AssertionError('missing recovery declaration accepted')
+        for section,name,field,value in [
+                ('responses','computer','executor','hosted'),
+                ('responses','computer','automatic_execution',0),
+                ('responses','computer','variants',['computer']),
+                ('stored_chat','history','legacy_tagged',True),
+                ('stored_chat','history','sse_header_confirms_commit',0),
+                ('files','creation_receipt','lookup_query',''),
+                ('uploads','creation_receipt','retention_seconds',86400.0),
+                ('vector_stores','write_retry','search',True),
+                ('conversations','delete_retry','automatic_retry',True),
+                ('chatkit','session_status','client_secret',True),
+                ('chatkit','write_retry','direct_upload',1)]:
+            probe=copy.deepcopy(child)
+            probe['capabilities'][section][name][field]=value
+            try:live.attach(probe,parent_record)
+            except ValueError as err:
+                assert 'unreviewed client recovery' in str(err)
+                rejected.append(cap+'/client/'+section+'/'+name+'/'+field)
+            else:raise AssertionError('changed recovery declaration accepted')
+        try:live.verify_ingress(child['business']['live'],'0'*64,pins[cap])
+        except ValueError:rejected.append(cap+'/other-ingress')
+        else:raise ValueError('Accepted an unqualified ingress')
+    save(q(role)/'verified.json',dict(status='PASS',source=m['source'],role=role,profile_hashes=pins,acceptance=sha(q(role)/'material.json'),reader=sha(repo/file),migration_reader=sha(repo/'tools/serve_recovery/profile_migration.py'),negative_controls=rejected))
+if __name__=='__main__':
+    mode=sys.argv[1]
+    if mode=='material':material(Path(sys.argv[2]).resolve())
+    elif mode in ('preliminary','final'):render(mode=='final')
+    elif mode in ('bind','verify'):
+        for role in keys:bind(role,mode=='verify')
+    else:raise ValueError(mode)

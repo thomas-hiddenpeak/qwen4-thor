@@ -1,0 +1,16 @@
+{"role": "primary", "cap": "primary", "threshold": 121319879596, "available": 121515540480, "monotonic": 6226514.196584425}
+{"role": "primary", "cap": "primary", "threshold": 121319879596, "available": 121516036096, "monotonic": 6226515.196952032}
+{"role": "primary", "cap": "primary", "threshold": 121319879596, "available": 121516040192, "monotonic": 6226516.197160358}
+{"role": "primary", "cap": "primary", "threshold": 121319879596, "available": 121515782144, "monotonic": 6226517.19730682}
+{"role": "fallback", "cap": "primary", "threshold": 121319879596, "available": 121580650496, "monotonic": 6226678.555274912}
+{"role": "fallback", "cap": "primary", "threshold": 121319879596, "available": 121583271936, "monotonic": 6226679.555567712}
+{"role": "fallback", "cap": "primary", "threshold": 121319879596, "available": 121566593024, "monotonic": 6226680.555965542}
+{"role": "fallback", "cap": "primary", "threshold": 121319879596, "available": 121568813056, "monotonic": 6226681.556236731}
+{"role": "primary", "cap": "light", "threshold": 114770886964, "available": 121580773376, "monotonic": 6226845.654927556}
+{"role": "primary", "cap": "light", "threshold": 114770886964, "available": 121582301184, "monotonic": 6226846.655207205}
+{"role": "primary", "cap": "light", "threshold": 114770886964, "available": 121590755328, "monotonic": 6226847.655472521}
+{"role": "primary", "cap": "light", "threshold": 114770886964, "available": 121591607296, "monotonic": 6226848.655735014}
+{"role": "fallback", "cap": "light", "threshold": 114770886964, "available": 121681551360, "monotonic": 6226925.868952037}
+{"role": "fallback", "cap": "light", "threshold": 114770886964, "available": 121675210752, "monotonic": 6226926.86923143}
+{"role": "fallback", "cap": "light", "threshold": 114770886964, "available": 121677307904, "monotonic": 6226927.869430768}
+{"role": "fallback", "cap": "light", "threshold": 114770886964, "available": 121678036992, "monotonic": 6226928.86961255}
