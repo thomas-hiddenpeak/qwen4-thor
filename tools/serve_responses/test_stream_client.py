@@ -4751,6 +4751,16 @@ class PromptBindingTests(unittest.TestCase):
                 response[path] = dict(id='old') if path == 'conversation' else 'old'
                 history = dict(inherited={path:'old', 'items':items})
             opts = dict(request=request, tool_history=history)
+            if path in ('previous_response_id', 'conversation'):
+                sealed = dict(history, sealed_prefix=dict(encrypted_content=seal['encrypted_content'],
+                                                           items=[source]))
+                items[:] = [seal]
+                self.assertIs(read_response_resource(response, request=request, tool_history=sealed), response)
+                for wrong in (dict(seal, id=None), dict(seal, encrypted_content='other')):
+                    items[:] = [wrong]
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(response, request=request, tool_history=sealed)
+                items.clear()
             for malformed in ([source, []] if path == 'reference' else [source]):
                 broken = deepcopy(history)
                 if path == 'reference':

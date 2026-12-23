@@ -11384,6 +11384,16 @@ test('retained message history', async () => {
       toolHistory = {inherited:{[path]:'old',items}};
     }
     const opts = {request,toolHistory};
+    if (path === 'previous_response_id' || path === 'conversation') {
+      const sealed = {...toolHistory,sealed_prefix:{encrypted_content:seal.encrypted_content,items:[source]}};
+      items.push(seal);
+      assert.equal(readResponseResource(response,{request,toolHistory:sealed}),response);
+      for (const wrong of [{...seal,id:null},{...seal,encrypted_content:'other'}]) {
+        items[0] = wrong;
+        assert.throws(() => readResponseResource(response,{request,toolHistory:sealed}),ResponseStreamProtocolError);
+      }
+      items.length = 0;
+    }
     for (const malformed of path === 'reference' ? [source,[]] : [source]) {
       const broken = structuredClone(toolHistory);
       if (path === 'reference') broken.referenced_items = malformed;

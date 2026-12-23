@@ -17,6 +17,49 @@ function setup() {
     body,{...options,...extra})};
 }
 
+test('sealed followup preserves private tools and public window', async () => {
+  const {responseClientCalls} = await import('./stream_client.mjs');
+  const {parent,body,options} = setup();
+  delete options.followupId;
+  const results = new Map([['one','794']]);
+  const strict = {type:'function',name:'hidden',strict:true,parameters:{
+    type:'object',required:['n'],properties:{n:{type:'integer'}}}};
+  const earlier = {type:'additional_tools',role:'developer',id:'private',tools:[strict]};
+  const first = options.before.items[0];
+  const seal = {type:'compaction',encrypted_content:'q4tc1:seal:q4t1:opaque'};
+  for (const row of [seal,{type:'reasoning',id:'seal',summary:[],encrypted_content:'q4t1:opaque'}]) {
+    options.request.input = [row,{role:'user',content:'go'}];
+    options.toolHistory.sealed_prefix = {encrypted_content:row.encrypted_content,items:[earlier]};
+    const page = row===seal ? {...row,id:'seal'} : {...row,encrypted_content:null};
+    const items = options.before.items = [page,first,parent.output[0]];
+    const saved = structuredClone(options);
+    const bound = await toolFollowupBindings(parent,results,body,options);
+    const history = bound.toolHistory;
+    assert.deepEqual(history.sealed_prefix.items,[earlier]);
+    assert.deepEqual(history.inherited.items,[{...row,id:'seal'},...items.slice(1)]);
+    assert.deepEqual(options,saved);
+    const request = {...body,input:[{...body.input[0],call_id:'one'}]};
+    const call = {...parent.output[0],id:'new',call_id:'two',name:'hidden'};
+    const response = {id:'resp_b',conversation:{id:'c'},status:'completed',object:'response',output:[call]};
+    assert.throws(() => responseClientCalls(response,{request,...bound}),/declaration/);
+    call.arguments = '{"n":2}';
+    assert.deepEqual(responseClientCalls(response,{request,...bound}),[call]);
+    for (const changed of [[earlier,...items],items.slice(1),[{...page,id:'other'},...items.slice(1)]]) {
+      const before = {conversation:'c',items:changed};
+      await assert.rejects(toolFollowupBindings(parent,results,body,{...options,before,maxPages:3}),
+        ResponseStreamProtocolError);
+    }
+    if (row === seal) {
+      delete history.inherited.items[0].id;
+      assert.throws(() => responseClientCalls(response,{request,...bound}), ResponseStreamProtocolError);
+      const {persistedInputs} = await import('./stream_client.mjs');
+      assert.throws(() => persistedInputs(options.request,null,'resp_a'), ResponseStreamProtocolError);
+    }
+    history.sealed_prefix.items[0].tools.length = 0;
+    assert.deepEqual(options,saved);
+  }
+});
+
 test('agent configuration binds only the submitted lookup', async () => {
   const {parent,body,options} = setup();
   delete options.followupId;
@@ -251,6 +294,29 @@ test('split agent and implicit parent result', async () => {
   options.before.items.splice(2,0,other);
   options.toolHistory.inherited.items.push(other);
   await assert.rejects(run(),ResponseStreamProtocolError);
+});
+
+test('sealed parent matches an implicit result at its public position', async () => {
+  const {parent,body,options} = setup();
+  const [user,call] = options.before.items;
+  const earlier = {...call,id:'visible',call_id:'old'};
+  const raw = {type:'function_call_output',output:'ok',call_id:null};
+  const saved = {...raw,id:'saved',status:'completed',call_id:'old'};
+  const seal = {type:'compaction',id:'c1',encrypted_content:'q4tc1:c1:q4t1:opaque'};
+  options.toolHistory.sealed_prefix = {encrypted_content:seal.encrypted_content,
+    items:[{...call,id:'prior',call_id:'hidden'}]};
+  options.request.input = [seal,user,earlier,raw];
+  options.before.items = [seal,user,earlier,saved,call];
+  options.limit = 4;
+  delete options.followupId;
+  const bind = () => toolFollowupBindings(parent,new Map([['one','794']]),body,options);
+  assert.deepEqual((await bind()).toolHistory.inherited,options.before);
+  assert.equal(raw.call_id,null);
+  saved.call_id = 'hidden';
+  await assert.rejects(bind(),ResponseStreamProtocolError);
+  options.request.input.splice(2,1);
+  options.before.items.splice(2,1);
+  await assert.rejects(bind(),ResponseStreamProtocolError);
 });
 
 test('check implicit parent targets without rewriting a null selector', async () => {
