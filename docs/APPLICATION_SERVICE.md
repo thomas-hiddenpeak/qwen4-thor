@@ -384,6 +384,8 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 续答把[封存前文与公开输入页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)分开核对，工具归属仍受前文声明约束。
 普通 Responses 客户端按[原选择和可见目录](SDK_METHOD_COMPATIBILITY.md#核对原请求的工具选择)核对查回、取消和续读。
 启用多代理时，直接函数须避开[托管操作名](SDK_METHOD_COMPATIBILITY.md#核对代理操作与工具重名)。按生效目录核对，不按前缀统一拒绝。
+在[候选服务的同名调用](evidence/serve-agent-custom-route-20261223/README.md)中，显式选中的自定义工具交给应用执行。
+rev794 上请给新工具另取名称。查回已有调用时保留原始工具名。
 查回含 `multi_agent` 的原请求时，显式空值与禁用也要保留[提交时的命名选择](SDK_METHOD_COMPATIBILITY.md#核对多代理配置和原查回选择)。
 使用[独立保留的消息](SDK_METHOD_COMPATIBILITY.md#核对独立保留的历史消息)时，按 ID 引用请保留图片原件。前序响应和会话快照中的隐藏地址不能补作来源。
 普通和 beta 的[工具续答核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)沿用原项目的默认请求头。

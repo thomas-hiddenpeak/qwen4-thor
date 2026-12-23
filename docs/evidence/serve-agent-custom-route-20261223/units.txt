@@ -1,0 +1,9 @@
+[PASS] responses_custom_agent_name_routes_by_declared_type
+[PASS] responses_custom_agent_name_rejects_conflicting_call_types
+[PASS] responses_hosted_agents_dispatch_to_child_and_return_owned_events
+[PASS] responses_hosted_agents_interrupt_and_send_before_child_generation
+[PASS] responses_hosted_agents_keep_selection_and_budget_after_queue_recovery
+[PASS] responses_multi_agent_history_survives_frozen_and_queued_restore
+[PASS] responses_custom_output_projection_keeps_conversation_lifecycle
+[PASS] responses_custom_grammar_standard_shape_reaches_generation_plan
+8 tests, 8 passed, 0 failed, 0 skipped

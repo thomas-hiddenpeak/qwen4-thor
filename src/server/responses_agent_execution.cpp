@@ -108,11 +108,23 @@ Status ResponsesExecution::AppendAgent(const ResponseDelta& delta,
   auto& bytes =
       session_call ? session_call_argument_bytes_ : agent_argument_bytes_;
   auto found = pending.find(call.index);
-  if (delta.tool_start && !session_call &&
-      (!agents_ ||
-       ResponsesAgentTree::ActionName(call.name, envelope_.managed_agent_tools)
-           .empty()))
-    return {};
+  if (delta.tool_start && !session_call) {
+    if (!agents_ ||
+        ResponsesAgentTree::ActionName(call.name, envelope_.managed_agent_tools)
+            .empty())
+      return {};
+    // An explicit choice can omit hosted functions. Only a global direct
+    // custom tool keeps the same model name. Namespaces are remapped.
+    const bool custom = std::ranges::any_of(
+        program_tools_.array, [&](const io::Json& tool) {
+          return tool.GetString("type") == "custom" &&
+                 tool.GetString("name") == call.name &&
+                 ResponsesToolAllows(tool, "direct");
+        });
+    if (custom != call.custom)
+      return Status::Fail("Agent tool type differs from the active catalog");
+    if (custom) return {};
+  }
   if (!delta.tool_start && found == pending.end()) return {};
   *handled = true;
   wire->clear();

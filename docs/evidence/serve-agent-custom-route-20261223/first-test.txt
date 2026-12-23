@@ -1,0 +1,5 @@
+  CHECK failed: run.Append(delta, {}, &wire) (line 109)
+[FAIL] responses_custom_agent_name_routes_by_declared_type
+  CHECK failed: !run.Append(delta, {}, &wire) (line 172)
+[FAIL] responses_custom_agent_name_rejects_conflicting_call_types
+2 tests, 0 passed, 2 failed, 0 skipped

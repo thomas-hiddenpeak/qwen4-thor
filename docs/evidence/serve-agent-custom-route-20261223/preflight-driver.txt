@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-custom-route-20261223/device.py", line 238, in <module>
+    run(repo, stage, Path(sys.argv[1]).resolve()/'build', Path(sys.argv[2]).resolve())
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-custom-route-20261223/device.py", line 36, in run
+    fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
+             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_MANAGED_LEASE_FD'

@@ -80,6 +80,102 @@ Json ModerationReport(bool flagged) {
 }
 }  // namespace
 
+Q4T_TEST(responses_custom_agent_name_routes_by_declared_type) {
+  for (bool enabled : {false, true}) {
+    for (bool allowed : {false, true}) {
+      Fixture fixture;
+      ObjectStore store(fixture.options);
+      auto config = Config();
+      config.structured = true;
+      config.responses_multi_agent = true;
+      auto request = Parse(R"({
+        "input":"query project","reasoning":{"effort":"none"},
+        "tools":[{"type":"custom","name":"multi_agent_list_agents"}]})");
+      if (enabled)
+        request.object.emplace_back("multi_agent",
+                                    Parse(R"({"enabled":true})"));
+      const auto selection = allowed
+          ? R"({"type":"allowed_tools","mode":"required","tools":[
+                 {"type":"custom","name":"multi_agent_list_agents"}]})"
+          : R"({"type":"custom","name":"multi_agent_list_agents"})";
+      request.object.emplace_back("tool_choice", Parse(selection));
+      ResponsesExecution run(store);
+      Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+      std::string wire;
+      Q4T_CHECK(Ok(run.Begin(&wire)));
+      ResponseDelta delta;
+      delta.kind = ResponseDelta::Kind::kTool;
+      delta.call = {0, "call_docs", "multi_agent_list_agents", "read ", true};
+      Q4T_CHECK(run.Append(delta, {}, &wire));
+      Q4T_CHECK(!run.PendingAgents());
+      Q4T_CHECK(wire.contains("response.output_item.added"));
+      Q4T_CHECK(wire.contains("response.custom_tool_call_input.delta"));
+      delta.tool_start = false;
+      delta.call = {0, "", "", "title", true};
+      Q4T_CHECK(run.Append(delta, {}, &wire));
+      Q4T_CHECK(wire.contains("response.custom_tool_call_input.delta"));
+      Q4T_CHECK(!run.PendingAgents());
+      Q4T_CHECK(Ok(run.Checkpoint()));
+      Q4T_CHECK(Ok(run.Finish(false, 1, {8, 0, 3, 0}, 43, &wire)));
+      ResponsesReadPlan read;
+      read.id = run.Id();
+      read.stream = true;
+      read.obfuscation = false;
+      ResponsesReplay replay;
+      Q4T_CHECK(Ok(ReadResponsesState(store, read, Access(), &replay)));
+      Q4T_CHECK(replay.wire.contains("response.custom_tool_call_input.done"));
+      Q4T_CHECK(!replay.wire.contains("multi_agent_call"));
+      auto saved = ResponsesState(store).Retrieve(run.Id(), Access());
+      Q4T_CHECK(Ok(saved));
+      const auto* items = saved.value.GetArray("output");
+      Q4T_CHECK(items && items->array.size() == 1);
+      const auto& item = items->array.front();
+      Q4T_CHECK(item.GetString("type") == "custom_tool_call");
+      Q4T_CHECK(item.GetString("name") == "multi_agent_list_agents");
+      Q4T_CHECK(item.GetString("call_id") == "call_docs");
+      Q4T_CHECK(item.GetString("input") == "read title");
+      auto body = Parse(R"({"input":[{"type":"custom_tool_call_output",
+        "call_id":"call_docs","output":"version_794"}]})");
+      body.object.emplace_back("previous_response_id",
+                               Parse('"' + run.Id() + '"'));
+      ResponsesExecution next(store);
+      Q4T_CHECK(Ok(next.Prepare(body, config, Access(), 44)));
+      const auto prompt = OutputJson(next.Generation().input.messages);
+      Q4T_CHECK(prompt.contains("read title") &&
+                prompt.contains("version_794"));
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(responses_custom_agent_name_rejects_conflicting_call_types) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  auto config = Config();
+  config.structured = true;
+  config.responses_multi_agent = true;
+  const auto hosted = Parse(R"({"input":"delegate",
+    "multi_agent":{"enabled":true}})");
+  const auto custom = Parse(R"({"input":"query project",
+    "multi_agent":{"enabled":true},
+    "tools":[{"type":"custom","name":"multi_agent_list_agents"}],
+    "tool_choice":{"type":"custom","name":"multi_agent_list_agents"}})");
+  for (bool as_custom : {false, true}) {
+    ResponsesExecution run(store);
+    Q4T_CHECK(
+        Ok(run.Prepare(as_custom ? hosted : custom, config, Access(), 42)));
+    std::string wire;
+    Q4T_CHECK(Ok(run.Begin(&wire)));
+    ResponseDelta delta;
+    delta.kind = ResponseDelta::Kind::kTool;
+    delta.call = {0, "call_docs", "multi_agent_list_agents", "{}", as_custom};
+    Q4T_CHECK(!run.Append(delta, {}, &wire));
+    Q4T_CHECK(!run.PendingAgents());
+    Q4T_CHECK(run.PublicResponse().GetArray("output")->array.empty());
+  }
+  return true;
+}
+
 Q4T_TEST(responses_hosted_agents_dispatch_to_child_and_return_owned_events) {
   Fixture fixture;
   ObjectStore store(fixture.options);

@@ -32833,6 +32833,19 @@
         "remaining": "On both packages verify the multi-agent selector, intervening users, retained pairs and replay after rollback. Preserve uncompressed history on rev794."
       },
       {
+        "condition": "Select a global custom tool with the same name as a hosted Responses agent action while multi_agent is enabled.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1446": "evidence/serve-agent-custom-route-20261223/change-validation.json"
+        },
+        "remaining": "On each package check custom selection and allowed lists, conflicting function names, hosted dispatch, stored replay and one application result. Use distinct new names on rev794. Preserve original calls across rollback."
+      },
+      {
         "condition": "Use the bundled Python or Node Responses client to recover a beta creation, resume its events or cancel it.",
         "observed_on_revision": 794,
         "observed_packages": {
@@ -45137,6 +45150,17 @@
       ],
       "reader": "tool_choice_recovery",
       "mock_cases": 6120
+    },
+    "agent_custom_route_20261223": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1446,
+      "installed": false,
+      "evidence": "evidence/serve-agent-custom-route-20261223/change-validation.json",
+      "scope": "Custom selection and allowed list with an agent action name, saved SSE recovery from a verified cursor and project document read after restart.",
+      "starts": 2,
+      "requests": 12,
+      "revision": 794
     },
     "project_title_client_handoff": {
       "state": "source_and_standalone_verified",

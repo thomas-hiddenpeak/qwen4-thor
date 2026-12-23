@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [同名自定义工具事件路由](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1446) | A01、A07、A12。核对强制选择和允许列表的头、增量、终态及回填，区分托管函数和应用工具。回退保留原设备包和调用记录 | 原生复现约 1 至 2 小时，运行时变更 L2，独占租约内做有界 HTTP 与恢复验收 |
+| [多代理模板的随包交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1448) | A01、A12、Q02、Q03。对照登记和原生差异，补齐漏列条件和回归，复核主线交接。保留旧台账和历史命令 | L1，约 1 至 2 小时。复用源码 L2，设备不换包 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -395,6 +395,7 @@ python3 -IB tools/ci/release_capacity.py \
 登记双包观察到的限制涉及文件、上传会话和分片创建结果，不能据此启用重试。上传取消后查回也在这一组。
 
 * [压缩与输入计数助手](evidence/serve-compute-package-20261221/README.md)在 rev794 上取[同版完整源码](SERVE_ACCESS.md#按原选择器计数和压缩)。未来主备引擎包须各自运行 `verify-clients` 并从随包目录检查两种语言，旧包重封装保留原文件集合。
+* [同名自定义工具](evidence/serve-agent-custom-route-20261223/README.md)已通过候选服务的强制选择、允许列表、启动后续读和结果回填。rev794 上新工具避开重名。主备包复核时同时检查重名函数拒绝和托管分派。
 * [多代理历史登记与展开](evidence/serve-prompt-agent-20261223/README.md)需要候选服务和新读取包。rev794 仍使用原件引用。合批时核对两个版本的普通与具名入口、计数、冻结记录及主备查回。回退前改选旧模板，保留新定义和签发包。
 * [多代理历史压缩](evidence/serve-compaction-agents-20261221/README.md)依赖新引擎。rev794 保留原始上下文。发行时对主备包分别验证代理调用、用户插话、无选择器拒绝、接续及双向回退。
 * 在 rev794 上为 [Files 小页](evidence/serve-file-list-memory-20261217/README.md)保留固定申请余量，遇到 [Responses 条目错误](evidence/serve-item-projection-20261218/README.md)时按原件复核字段。依赖[可选网关模板](evidence/serve-gateway-write-headers-20261218/README.md)的部署须单独核对写入请求头。
