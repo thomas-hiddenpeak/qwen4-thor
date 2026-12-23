@@ -7529,6 +7529,19 @@ def _registered_public_group(tools, rid, *, top=False, local=False, history=()):
 
 def _registered_public_catalog(definition, rid):
     """Resolve the public selectors visible at registration, before overrides."""
+    # The registry limits each original definition before live overrides.
+    # Runtime variables, expanded instructions and the other turn are separate.
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+    remaining = 256 * 1024
+    try:
+        for part in _history_json(definition, encoder):
+            remaining -= len(part.encode())
+            if remaining < 0:
+                break
+    except (ValueError, TypeError, RecursionError):
+        raise ResponseStreamProtocolError('Invalid registered prompt definition', rid) from None
+    if remaining < 0:
+        raise ResponseStreamProtocolError('Registered prompt definition exceeds 256 KiB', rid)
     settings = definition['request']
     invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
@@ -7544,7 +7557,6 @@ def _registered_public_catalog(definition, rid):
     # SameSlot replaces one exact type. Public choice expands to the whole
     # family, including the dated alias, only after those replacements.
     web = {kind: sum(_field(t, 'type') == kind for t in tools) for kind in _WEB_SEARCH_TYPES}
-    present = bool(tools)
     if isinstance(rows, list):
         for row in rows:
             kind = _field(row, 'type')
@@ -7554,31 +7566,20 @@ def _registered_public_catalog(definition, rid):
             group = _field(row, 'tools')
             slot, additions = _registered_public_group(group, rid)
             if slot or additions:
-                present = True
                 if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                     actions = _check_direct_slots(actions | slot, rid)
                     clients.update(additions)
             for tool in group:
                 family = _field(tool, 'type')
                 if family in _WEB_SEARCH_TYPES:
-                    present = True
                     if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                         web[family] = web[family] or 1
                 if _field(tool, 'type') == 'file_search':
-                    present = True
                     if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                         files = files or 1
                 if _field(tool, 'type') == 'mcp':
-                    present = True
                     if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                         active[tool['server_label']] = tool
-    if present:
-        encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(',', ':'))
-        try:
-            if sum(len(s.encode()) for s in _history_json(definition, encoder)) > 256 * 1024:
-                raise invalid
-        except (ValueError, TypeError, RecursionError):
-            raise invalid from None
     selectors = _registered_selectors(settings.get('tool_choice', 'auto'), rid)
     _registered_hosted_selection(selectors, files, web, actions, True, rid)
     _registered_client_selection(selectors, clients, rid, registration=True)

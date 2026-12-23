@@ -11188,6 +11188,29 @@ test('registered generation binds cursor before lookup', async () => {
   assert.equal(Object.hasOwn(request,'model'),false);
 });
 
+test('registered generation definition bytes', async () => {
+  const ref = {id:'p',version:'1'};
+  const request = {input:'go',prompt:ref,background:true,tools:[],instructions:'short'};
+  const reply = {id:'resp_docs',object:'response',status:'completed',background:true,
+    prompt:ref,tools:[],temperature:0.25,instructions:'short',output:[]};
+  for (const original of [{},{tools:[]},{tools:[{type:'function',name:'title'}]}]) {
+    const settings = {...original,temperature:0.25,instructions:'读原件\n"标题"\\\u001f'};
+    const definition = {variables:{},request:settings};
+    const promptVersion = {...ref,object:'prompt.version',definition};
+    settings.instructions += 'a'.repeat(256 * 1024 - Buffer.byteLength(JSON.stringify(definition)));
+    const read = () => readResponseResource(reply,{request,promptVersion});
+    assert.equal(read(),reply);
+    settings.instructions += '!';
+    const saved = settings.instructions;
+    assert.throws(read,/prompt definition/);
+    const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+    for (const check of [retrieveStoredResponse,cancelBackgroundResponse]) {
+      await assert.rejects(check(client,request,{responseId:reply.id,promptVersion}),/prompt definition/);
+    }
+    assert.equal(settings.instructions,saved);
+  }
+});
+
 test('registered generation overridden instruction budget', async () => {
   const reply = promptFrames().at(-1).response;
   const variables = {x:'a'.repeat(32769)};
