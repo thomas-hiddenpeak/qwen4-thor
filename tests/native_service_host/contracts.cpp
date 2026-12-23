@@ -47,16 +47,22 @@ void RejectPackagedEntry(const fs::path& root) {
   char events[4096];
   Check(read(notify.Get(), events, sizeof(events)) == -1 && errno == EAGAIN,
         "native Guardian opened legacy config");
-  for (bool native : {false, true}) {
+  auto reject = [&](const char* interpreter, const char* script,
+                    JournalDomain domain, bool native) {
     JournalClient client;
     const auto result =
-        client.Start("/unused", "/unused", root, SystemId("uuid"), Now(),
-                     1'000'000'000, JournalDomain::kCore, false, native);
+        client.Start(interpreter, script, root, SystemId("uuid"), Now(),
+                     1'000'000'000, domain, false, native);
     Check(!result.ok() && client.State() == JournalState::kFrozen &&
               result.message() ==
                   "native Guardian requires the internal core journal",
-          "native journal accepted interpreter arguments");
-  }
+          "native journal accepted an incompatible launch");
+  };
+  reject("", "", JournalDomain::kCore, false);
+  reject("", "", JournalDomain::kVersion, true);
+  reject("/unused", "", JournalDomain::kCore, true);
+  reject("", "/unused", JournalDomain::kCore, true);
+  reject("/unused", "/unused", JournalDomain::kCore, false);
   std::cout << "PASS packaged config and external journal refused\n";
 }
 

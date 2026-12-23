@@ -7,7 +7,7 @@
     "src/service/guardian_main.cpp": "e293e404cbdbbe823f93f429653c464367d01283d7f9c02d70325ff57273c1c0",
     "tests/guardian_journal_test.cpp": "0a7fb2de90d34271a446634196592a4a3cfd9bdb9479822c1978477e55bc9cc5",
     "tests/host/CMakeLists.txt": "df8a6a6e6c7339c3ae90a56d2eff130a0744ab3ae8105aa65cb0478e991e694b",
-    "tests/native_service_host/contracts.cpp": "eabcd256f8cfb6453f7308c6b689d2e4e275ba20ff15173b3ed5ebbc0ce5cc0d",
+    "tests/native_service_host/contracts.cpp": "550072a51dc07d757a030130e626311f62b7e1d0ebdb5541d6701e8a6f2e676b",
     "tools/serve_audit/inventory.json": "83f15f93976a5c942908c388e51f212c5e3dc8e034cfcb75584ca68697e1606d"
   },
   "artifacts": {
