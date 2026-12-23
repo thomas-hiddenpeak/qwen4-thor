@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [主备原生候选](evidence/serve-native-continuity-20261223/README.md)保留回退包专有的 Evals 实现。两个角色的常规、轻量配置都已通过 TLS 项目工具验收。[签封与六向任务续答](evidence/serve-registered-continuity-20261223/README.md)已验。[两包随附读取器和 beta 恢复](evidence/serve-paired-readers-20261223/README.md)分别通过。[首次阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51312399678) 的 8 项失败已在本机修复并复核。完整阶段检查、应用写入、跨包查回和托管回退待核。设备仍用 rev794。
+* [主备原生候选](evidence/serve-native-continuity-20261223/README.md)保留回退包专有的 Evals 实现。两个角色的常规、轻量配置都已通过 TLS 项目工具验收。[签封与六向任务续答](evidence/serve-registered-continuity-20261223/README.md)已验。[两包随附读取器和 beta 恢复](evidence/serve-paired-readers-20261223/README.md)分别通过。[首次阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51312399678) 的 8 项失败已在本机修复并复核。[上传、容器、视频页和 ChatKit 跨包重开](evidence/serve-paired-stores-20261223/README.md)已验。完整阶段检查、其余应用业务和托管回退待核。设备仍用 rev794。
 * [已存 Chat 的单页读取](SDK_METHOD_COMPATIBILITY.md#读取已存-chat-的单页消息)已在仓库的 Python 同步和异步助手中固定本次历史和游标。rev794 仍需唯一完成 ID。
 * [新制包的客户端清单](DELIVERY_QUEUE_2026-12-12.md#冻结新制包的客户端清单)已在 rev794 主备输入上核对。两边各需新增 5 件，核对时按角色检查能力选择及文件。两个候选各 18 件已签封并核对，其他应用业务与设备登记待 L3。
 * [文件回执交接](evidence/serve-file-cancel-handoff-20261223/README.md)已用同一版原生测试程序完成三轮预演。两个方向均查回丢失确认的上传取消，另一租户只收到标准的未知结果错误。[发行核对](DELIVERY_QUEUE_2026-12-12.md#绑定文件交接业务记录)区分来源已核对和交接记录已验证。显式空回执将阻止核对通过。主备包实测仍待 L3，rev794 继续禁用文件创建查回。
