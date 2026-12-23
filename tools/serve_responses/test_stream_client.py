@@ -10662,6 +10662,14 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
                            multi_agent=dict(enabled=True), max_tool_calls=2)
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool|capacity'):
                 read_response_resource(resource, request=request)
+            if family != 'function' or target != name:
+                second = dict(call, id='ts_b')
+                last = dict(result, id='tso_b')
+                sequential = dict(resource, output=[call, result, second, last])
+                parallel = dict(resource, output=[call, second, result, last])
+                self.assertIs(read_response_resource(parallel, request=request), parallel)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool|capacity'):
+                    read_response_resource(sequential, request=request)
             request['max_tool_calls'] = 1
             if family == 'function' and target == name:
                 with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):

@@ -7154,6 +7154,13 @@ test('hosted agent names after search budget', () => {
     const resource = {...response,output};
     const body = {...request,tools:[...extra,request.tools[0],found],multi_agent:{enabled:true},max_tool_calls:2};
     assert.throws(() => readResponseResource(resource,{request:body}),/hosted agent tool|capacity/);
+    if (family !== 'function' || target !== name) {
+      const [first, receipt] = output, second = {...first,id:'ts_b'}, last = {...receipt,id:'tso_b'};
+      const sequential = {...resource,output:[first,receipt,second,last]};
+      const parallel = {...resource,output:[first,second,receipt,last]};
+      assert.equal(readResponseResource(parallel,{request:body}),parallel);
+      assert.throws(() => readResponseResource(sequential,{request:body}),/hosted agent tool|capacity/);
+    }
     body.max_tool_calls = 1;
     if (family === 'function' && target === name) {
       assert.throws(() => readResponseResource(resource,{request:body}),/hosted agent tool/);

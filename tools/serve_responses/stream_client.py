@@ -6172,6 +6172,7 @@ class _Catalog:
         # earlier explicit function-name check still applies for every choice.
         self.append_agent_tools = self.reserve_agent_names and request.get('tool_choice', 'auto') in (
             'auto', 'required') and ('tool_choice' in request or request.get('prompt') is None)
+        self.agent_discovery = False
         self.discovered_agent_custom = False
         self._check_agent_names(response_id)
         # A matched inherited snapshot can close the client directory without
@@ -6616,6 +6617,7 @@ class _Catalog:
         if execution != 'server' or status != 'completed' or not self.pending:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
+        self.agent_discovery = self.append_agent_tools
         # Even an unavailable parent catalog cannot license a reserved name.
         for (family, name, space, direct, *_), _, _ in payload:
             if self.reserved_agent_function(family, name, space, direct):
@@ -6671,6 +6673,9 @@ class _Catalog:
         self._check_agent_capacity(rid)
 
     def check_agent_continuation(self, rid, exhausted):
+        if not self.agent_discovery:
+            return
+        self.agent_discovery = False
         if not exhausted and self.discovered_agent_custom:
             raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
         self._check_agent_capacity(rid, exhausted)
@@ -8556,6 +8561,7 @@ class _Calls:
             prefix = _managed_prefix(item)
             if prefix:
                 snapshot = _managed_snapshot(item, prefix, response_id)
+                self.catalog.check_agent_continuation(response_id, exhausted=False)
                 kind, _, _, name, call_id, data = snapshot
                 if self.catalog.closed or (prefix.startswith('agentop_') and not self.catalog.agent_enabled):
                     raise ResponseStreamProtocolError('Unexpected managed function identity', response_id)
@@ -8622,6 +8628,17 @@ class _Calls:
                         if key in call_ids or key in self.catalog.prior_owners[0] or interrupted_ids[key] != 1:
                             raise ResponseStreamProtocolError('Duplicate interrupted program child', response_id)
                         call_ids.add(key)
+            # A batch opens its searches before publishing results. A
+            # later root search, agent, interpreter or hosted shell therefore
+            # proves a continuation with budget left. Program children and
+            # MCP can still be published by the batch that did the search.
+            if self.catalog.agent_discovery and (
+                    kind in (*_HOSTED_SEARCH, 'tool_search_call', 'multi_agent_call')
+                    or kind == 'code_interpreter_call' and isinstance(identifier, str)
+                    and not re.fullmatch(r'ci_p_[0-9a-f]{56}', identifier)
+                    or kind == 'shell_call' and self.catalog.shell_env and not self.catalog.shell_env[0]
+                    and _field(_field(item, 'caller'), 'type') != 'program'):
+                self.catalog.check_agent_continuation(response_id, exhausted=False)
             # Stored progress can already publish a program child or an
             # approval execution. Other hosted work can still be open.
             if running and kind not in (*_MCP_TYPES, *_PROGRAM_TYPES, *_SEARCH_TYPES):

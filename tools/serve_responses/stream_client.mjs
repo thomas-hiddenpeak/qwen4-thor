@@ -5106,6 +5106,7 @@ class Catalog {
     this.appendAgentTools = this.reserveAgentNames &&
       (['auto','required'].includes(request.tool_choice) ||
        (request.tool_choice === undefined && request.prompt == null));
+    this.agentDiscovery = false;
     this.discoveredAgentCustom = false;
     this.checkAgentNames(id);
     if (toolHistory && Object.hasOwn(toolHistory, 'program_dispatches')) {
@@ -5525,6 +5526,7 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unpaired tool search output', id);
     }
     const paths = this.pending.shift();
+    this.agentDiscovery = this.appendAgentTools;
     // An unavailable parent catalog cannot license a reserved name.
     for (const [row] of payload) {
       if (!this.reservedAgentFunction(row)) continue;
@@ -5583,6 +5585,8 @@ class Catalog {
     this.checkAgentCapacity(id);
   }
   checkAgentContinuation(id, exhausted) {
+    if (!this.agentDiscovery) return;
+    this.agentDiscovery = false;
     if (!exhausted && this.discoveredAgentCustom)
       throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
     this.checkAgentCapacity(id, exhausted);
@@ -7257,6 +7261,7 @@ class Calls {
       const prefix = managedPrefix(item);
       if (prefix) {
         const snapshot = managedSnapshot(item, prefix, id);
+        this.catalog.checkAgentContinuation(id, false);
         const [type, , , name, call, data] = snapshot;
         if (this.catalog.closed || (prefix.startsWith('agentop_') && !this.catalog.agentEnabled)) {
           throw new ResponseStreamProtocolError('Unexpected managed function identity', id);
@@ -7329,6 +7334,16 @@ class Calls {
           }
           callIds.add(key);
         }
+      }
+      // A new root search, agent, interpreter or hosted shell after a
+      // search result proves a continuation with budget left. Program
+      // children and MCP may still belong to the same batch.
+      if (this.catalog.agentDiscovery &&
+          ([...hostedSearch,'tool_search_call','multi_agent_call'].includes(item?.type) ||
+           (item?.type === 'code_interpreter_call' && !/^ci_p_[0-9a-f]{56}$/.test(item.id)) ||
+           (item?.type === 'shell_call' && this.catalog.shellEnv && !this.catalog.shellEnv.local &&
+            item.caller?.type !== 'program'))) {
+        this.catalog.checkAgentContinuation(id, false);
       }
       // A live checkpoint can publish program children and MCP receipts
       // while unrelated hosted actions are still open.
