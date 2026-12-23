@@ -32678,9 +32678,10 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_cases": {
-          "976": "evidence/serve-compact-retained-20261220/change-validation.json"
+          "976": "evidence/serve-compact-retained-20261220/change-validation.json",
+          "1479": "evidence/serve-compaction-tool-ids-20261223/change-validation.json"
         },
-        "remaining": "Check retained files, matched SDK readers, user isolation, explicit input status rejection and standard and beta continuation on both packages including rollback."
+        "remaining": "Check generated and explicit IDs in function and custom tool summaries, retained files, matched SDK readers, user isolation, explicit input status rejection and standard and beta continuation on both packages including rollback."
       },
       {
         "condition": "Require exact Upload byte counts and file expiry seconds on new JSON requests, including writes without an idempotency key.",
@@ -44531,6 +44532,20 @@
       "scope": "Check embedded action arguments and call identifiers before advancing agent input pages. Six SDKs, 1296 observations per version of the source helpers, no execution or change to stored data.",
       "evidence": "evidence/serve-agent-page-arguments-20261222/change-validation.json",
       "installed": false
+    },
+    "responses_compaction_tool_ids_20261223": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1479,
+      "evidence": "evidence/serve-compaction-tool-ids-20261223/change-validation.json",
+      "guide": "evidence/serve-compaction-tool-ids-20261223/README.md",
+      "installed": false,
+      "revision": 794,
+      "engine_role": "primary",
+      "profile": "light",
+      "engine": "e9a1a724190cb5186ada147448b458f660e0fce353ef0798b80151a75b0e802d",
+      "scope": "55 focused cases and six paired summary inputs. One lease and 19 HTTPS calls for function and custom tool compaction, stored and direct continuation, prefix and selector errors and explicit refusal controls.",
+      "remaining": "Refresh both engines and dependent qualifications with #1465, including retained files and cross-package continuation."
     },
     "responses_compaction_assigned_ids_20261223": {
       "state": "source_verified_pending_integrated_release",

@@ -1,0 +1,38 @@
+{
+  "level": 2,
+  "scope": "Stabilize private Responses summaries for function and custom tool histories. Verify generated versus explicit IDs and references, direct and stored continuation, refusal and tampering on Thor.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-compaction-tool-ids-20261223/lease.json"
+  },
+  "verify": "docs/evidence/serve-compaction-tool-ids-20261223/verify.py",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "91dbc61da7aca7d1b5a7e7f0cb33893c1952f25ff6a41a8246de3c3a1f7e2902",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-compaction-input-ids-20261223/change-validation.json": "1db5c2fe2c075d798910df5132b5b49dbdc7e3cf73a015f679bfa081159552ff",
+    "docs/evidence/serve-compaction-input-ids-20261223/inputs.tar.gz": "22d8cba51dc6ebf7743580f25e63dce5bb9fff60f0cefb76a6f87356f410bbb4",
+    "docs/evidence/serve-compaction-input-ids-20261223/trials.tar.gz": "a799236dbe198b087b7641fa27a078a0a2505fea1fa655e093ae2d791bc1e580",
+    "docs/evidence/serve-compaction-input-ids-20261223/verify.py": "10625aaa41d93ed89526def1993e99d0dcc01a46f0308e3fdf278572e1d3012f",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/change-validation.json": "e7c0695e3c3f17689e9b1a8b0b0be0c430652dc6bcbe7e2496d69f1d0902146d",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/packages.json": "23ce924ca2c9dc108c66cd8c30973fd735b814386cf56253dd5e7850dab03069",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/signed.tar.gz": "a0f72cf8a48e3f05d20335ab4e353a5f4fe9e19288b3f6afd9f4ea4795f220cb",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/tools.tar.gz": "3559de50b36483f7c76da1e669218ed705ec6fb8733ce18fed4446528493bb20",
+    "include/q4t/server/responses_compaction.h": "42f3e3da0e66f88e09297485833b6c6d31778fbde05c7264b21f2a5da631fef2",
+    "src/server/agent_registration.cpp": "9ba03652a8c497ca8f9fae31c928ffd2ad6adcf623978e67561cdc04c6056049",
+    "src/server/chatkit_client.cpp": "098effaa7af386fb18981bec71923659fa1d3c36c81311e8dc40803055c2b4bc",
+    "src/server/object_store.cpp": "ca2553c80093f76b66df75ee50f0bac5a526ee05c82bf5cffcf639895e85a245",
+    "src/server/responses_compaction.cpp": "aa248dc8908a7505fa182c636f973070c38936174230bcc6ab98203fc1de5099",
+    "src/server/responses_execution.cpp": "4e5ff44c20abb77b3be1b67c2ee370174fc55bcbe01c1bc1fc7a768457e23d88",
+    "src/server/responses_execution_compaction.cpp": "07681ddc6d3b6aa1112a3138fcb048c9498d29895ff9d43f5bce0128f2ed4806",
+    "src/server/responses_state.cpp": "8b3d209e147c034acc960b4a338bf24ad6cb777031c0e009c830619bbe64ecbf",
+    "src/server/responses_tool_catalog_history.cpp": "3823c4808a480b4c00fd418e1fc4fbb18a32567da75538abe4378352fbc26f66",
+    "tests/server_responses_compaction_test.cpp": "25888ad0ac57baefa8393c907a579cb6de94ca11365e98feb9e594bc745394c7",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-compaction-tool-ids-20261223/comparisons.tar.gz": "b093401090f21ed7c1409d11006a9a582c18f7d6cbff9fa6d2ef0184a0925f9f",
+    "docs/evidence/serve-compaction-tool-ids-20261223/lease.json": "f491763d5947db91cc9702c8e8a34dd00be849bcb95b1f6799dd9d242678fd16",
+    "docs/evidence/serve-compaction-tool-ids-20261223/transport.tar.gz": "702f9a629bea01df6e6cb4c5722020c64ab4a276b43af4d041c9c0b73d44ea7e",
+    "docs/evidence/serve-compaction-tool-ids-20261223/verify.py": "0a5bc83321020acba2d216f5308255047e34d05accd57f9bdb5bd90b651fb082"
+  }
+}

@@ -13,9 +13,9 @@ namespace q4t::server {
 namespace {
 using namespace object_detail;
 
-// ResolveItems assigns a fresh storage ID to a new message or agent turn.
-// Derive provenance from the original input, never from the ID spelling.
-// References and inherited history identify existing objects.
+// Match ResolveItems: a new input gets a storage ID unless it already
+// identifies an object or opens an authenticated compaction. Compare the
+// original and resolved items, never the spelling of an ID.
 std::unordered_set<std::string> AssignedIds(const ResponseStatePlan& plan) {
   const auto* input = plan.request.Find("input");
   const auto& items = plan.own_input.array;
@@ -28,11 +28,11 @@ std::unordered_set<std::string> AssignedIds(const ResponseStatePlan& plan) {
   for (size_t i = 0; i < items.size(); ++i) {
     const auto& raw = input->array[i];
     if (const auto* id = raw.Find("id"); id && !id->IsNull()) continue;
-    const auto type = raw.GetString("type", "message");
-    if (type != "message" && type != "multi_agent_call" &&
-        type != "multi_agent_call_output")
+    const auto type = raw.GetString("type");
+    if (type == "compaction" || type == "item_reference" ||
+        (type.empty() && !raw.Has("role")))
       continue;
-    if (items[i].GetString("type") == type)
+    if (items[i].GetString("type") == (type.empty() ? "message" : type))
       ids.insert(items[i].GetString("id"));
   }
   return ids;
