@@ -220,9 +220,9 @@ The project code uses the MIT license. The terms set by each model publisher app
 - The native gateway uses the project's POSIX HTTP parser, process management, and JSON components.
   The optional tunnel header forwarding configuration and process tests draw on the
   [nginx 1.30.6 header variable implementation](https://github.com/nginx/nginx/blob/release-1.30.6/src/http/ngx_http_variables.c).
-  No nginx code was copied. nginx is optional for proxy interoperability tests and the explicit legacy
-  gateway mode. Default packages omit it. Any future source imports must document their revision,
-  origin, scope, and required copyright notices.
+  No nginx code was copied. Default packages omit nginx. You need its executable only for optional
+  nginx interoperability tests or if you explicitly select the legacy nginx gateway.
+  Any future source imports must document their revision, origin, scope, and required copyright notices.
 - Schema v2 format tests use [pinned JSON Schema Test Suite fixtures](tests/fixtures/schema_formats/README.md)
   under MIT. An isolated worker calls the system [libidn2](https://www.gnu.org/software/libidn/#libidn2)
   IDNA2008 interface (LGPL-3.0-or-later) for hostname and email validation, without copying the library
