@@ -233,6 +233,29 @@ class FileReceiptHandoff(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'reopened'):
             handoff.review(self.current)
 
+    def test_peer_error_cannot_carry_owner_data_despite_expected_status_and_code(self):
+        for i in (1, 2):
+            for edit in ('result', 'param', 'message', 'type', 'extension'):
+                changed = deepcopy(self.current)
+                rows = changed[i]['requests']
+                upload = json.loads(base64.b64decode(rows[15]['body']))
+                peer = rows[17]
+                error = json.loads(base64.b64decode(peer['body']))['error']
+                if edit == 'result':
+                    edit_body(peer, upload=upload)
+                else:
+                    if edit == 'param':
+                        error['param'] = upload['id']
+                    if edit == 'message':
+                        error['message'] += ' ' + upload['id']
+                    if edit == 'type':
+                        error['type'] = 'server_error'
+                    if edit == 'extension':
+                        error['object'] = upload
+                    edit_body(peer, error=error)
+                with self.subTest(stage=i, edit=edit), self.assertRaisesRegex(ValueError, 'refusal'):
+                    handoff.review_pair(*synthetic_bindings(changed))
+
     def test_pair_requires_two_qualified_manifests_and_three_clean_boots(self):
         packages, boots, wires = synthetic_bindings(self.current)
         self.assertEqual(handoff.review_pair(packages, boots, wires), handoff.review(self.current))

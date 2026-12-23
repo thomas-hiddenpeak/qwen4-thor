@@ -215,7 +215,18 @@ def _step(run_id, previous, exchange, *, current):
             return raw
         result = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_fields)
         if error:
-            require(retry == 'false' and result['error']['code'] == error, 'Wrong retry or error code')
+            require(retry == 'false' and isinstance(result, dict) and set(result) == {'error'},
+                    'Unexpected handoff refusal')
+            detail = result['error']
+            require(isinstance(detail, dict) and set(detail) == {'type', 'param', 'code', 'message'} and
+                    detail['code'] == error and detail['type'] == 'conflict_error' and
+                    detail['param'] is None and isinstance(detail['message'], str) and detail['message'],
+                    'Unexpected handoff refusal fields')
+            if peer:
+                # A tenant with no receipt gets no details of the owner's result.
+                require(error == UNKNOWN and detail['message'] ==
+                        'Automatic retry skipped. Check the previous write before resubmitting',
+                        'Unexpected peer refusal message')
         return result
 
     state = _exercise(run_id, index, previous, ask)

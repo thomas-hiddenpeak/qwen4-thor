@@ -42,3 +42,5 @@ python3 -IB tools/evalscope/gpu_exclusive.py --inherit-lease --nvml-session \
   --output ".q4t-work/$name/lease-new" -- \
   python3 -IB "docs/evidence/$name/driver.py" "$registered" "$fixture" ".q4t-work/$name/run-new"
 ```
+
+[首轮独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1458#pullrequestreview-6476540843)发现仅检查 409、错误码和重试头仍可能接受夹带上传信息的错误回包。保持这些字段不变，两个方向各五个反例先复现误收，再按[原生未知结果文案](../../../src/server/stored_read.h)及标准错误结构逐一拒绝。14 项离线检查和新旧两份原始交接回放通过。
