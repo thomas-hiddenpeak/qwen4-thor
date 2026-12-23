@@ -3013,9 +3013,8 @@ function schemaTypes(schema, result = false) {
   return true;
 }
 
-function searchDefaults(schema, depth = 0, echo = null, nodes = null) {
+function searchDefaults(schema, depth = 0, echo = null) {
   if (depth > 64 || !object(schema)) return false;
-  nodes?.add(schema);
   const kind = schema.type;
   if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
       (Array.isArray(kind) && kind.includes('object'))) {
@@ -3034,7 +3033,7 @@ function searchDefaults(schema, depth = 0, echo = null, nodes = null) {
     schema.additionalProperties = false;
     schema.required = keys;
   }
-  const child = value => searchDefaults(value, depth + 1, echo, nodes);
+  const child = value => searchDefaults(value, depth + 1, echo);
   for (const key of ['properties', '$defs']) {
     if (Object.hasOwn(schema, key) &&
         (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
@@ -3042,10 +3041,7 @@ function searchDefaults(schema, depth = 0, echo = null, nodes = null) {
   // StrictDefaults also visits allOf and oneOf. Only anyOf contributes graph nodes.
   for (const key of ['anyOf', 'allOf', 'oneOf']) {
     if (!Object.hasOwn(schema,key)) continue;
-    if (!Array.isArray(schema[key])) return false;
-    for (const value of schema[key]) {
-      if (!searchDefaults(value,depth+1,echo,key === 'anyOf' ? nodes : null)) return false;
-    }
+    if (!Array.isArray(schema[key]) || !schema[key].every(child)) return false;
   }
   return !Object.hasOwn(schema,'items') || child(schema.items);
 }
@@ -3122,21 +3118,51 @@ function peerKeywords(node, types, id, root, nodes, targets, totals, result) {
   return !(node.minLength > node.maxLength || node.minItems > node.maxItems);
 }
 
-function validSchemaGraph(root, nodes, id, result = false) {
-  // Match Collect, Definition and Depth in order. A normal fallback during
-  // collection must not turn into a capacity error from a different branch.
-  const targets = new Map();
+function validSchemaGraph(root, id, result = false) {
+  const nodes = new Set(), targets = new Map();
   const capacity = () => { throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id); };
-  let count = 0, props = 0;
+  let props = 0;
   const totals = {enums:0,characters:0};
-  for (const node of nodes) {
-    if (++count > 20000) capacity();
-    props += Object.keys(node.properties ?? {}).length;
-    if (props > 5000 || (node.anyOf && !node.anyOf.length)) return false;
-    for (const field of ['properties','$defs']) {
-      for (const key of Object.keys(node[field] ?? {})) totals.characters += codePoints(key);
+
+  function collect(node, depth = 0) {
+    // Boolean subschemas need distinct identities for reference validation.
+    // Only this graph copy uses placeholders. Value checks use the original.
+    if (result && typeof node === 'boolean') node = {};
+    if (!object(node)) return null;
+    if (depth > 64 || nodes.size >= 20000) capacity();
+    nodes.add(node);
+    // A child capacity error takes precedence over an empty anyOf here.
+    for (const key of ['properties','$defs']) {
+      if (!Object.hasOwn(node,key)) continue;
+      const members = node[key];
+      if (!object(members)) return null;
+      const names = Object.keys(members);
+      if (key === 'properties') {
+        props += names.length;
+        if (props > 5000) return null;
+      }
+      for (const name of names) {
+        totals.characters += codePoints(name);
+        members[name] = collect(members[name],depth+1);
+        if (!members[name]) return null;
+      }
     }
+    if (Object.hasOwn(node,'anyOf')) {
+      if (!Array.isArray(node.anyOf) || !node.anyOf.length) return null;
+      for (let i = 0; i < node.anyOf.length; ++i) {
+        node.anyOf[i] = collect(node.anyOf[i],depth+1);
+        if (!node.anyOf[i]) return null;
+      }
+    }
+    if (Object.hasOwn(node,'items')) {
+      node.items = collect(node.items,depth+1);
+      if (!node.items) return null;
+    }
+    if (result && object(node.additionalProperties) && !collect(node.additionalProperties,depth+1)) return null;
+    return node;
   }
+
+  if (!object(root) || !collect(root)) return false;
   for (const node of nodes) {
     if (!schemaTypes(node,result)) return false;
     const types = Array.isArray(node.type) ? node.type : Object.hasOwn(node,'type') ? [node.type] : [];
@@ -3180,31 +3206,7 @@ function declarationSchema(value, id, result) {
       return v;
     }));
   } catch { invalid(); }
-  const nodes = new Set();
-  function collect(node, depth = 0) {
-    if (depth > 64 || nodes.size >= 20000) invalid();
-    // Boolean subschemas need distinct identities for reference validation.
-    // Only this graph copy uses placeholders. Value checks use the original.
-    if (result && typeof node === 'boolean') node = {};
-    if (!object(node)) invalid();
-    nodes.add(node);
-    for (const key of ['properties','$defs']) {
-      if (!Object.hasOwn(node,key)) continue;
-      const members = node[key];
-      if (!object(members)) invalid();
-      for (const name of Object.keys(members)) members[name] = collect(members[name],depth+1);
-    }
-    if (Object.hasOwn(node,'anyOf')) {
-      if (!Array.isArray(node.anyOf) || !node.anyOf.length) invalid();
-      node.anyOf = node.anyOf.map(child => collect(child,depth+1));
-    }
-    if (Object.hasOwn(node,'items')) node.items = collect(node.items,depth+1);
-    if (result && object(node.additionalProperties)) collect(node.additionalProperties,depth+1);
-    return node;
-  }
-  if (!object(root)) invalid();
-  collect(root);
-  if (!validSchemaGraph(root,nodes,id,result)) invalid();
+  if (!validSchemaGraph(root,id,result)) invalid();
 }
 
 function argumentBinding(tool, id) {
@@ -3226,8 +3228,8 @@ function argumentBinding(tool, id) {
   }
   if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
   if (tool.strict == null) {
-    const normalized = structuredClone(params), nodes = new Set();
-    if (searchDefaults(normalized, 0, null, nodes) && validSchemaGraph(normalized, nodes, id)) {
+    const normalized = structuredClone(params);
+    if (searchDefaults(normalized) && validSchemaGraph(normalized, id)) {
       return { schema: normalized, advisory: false, strict: true };
     }
   }

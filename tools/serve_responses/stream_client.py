@@ -3703,12 +3703,10 @@ def _schema_types(schema, *, result=False):
     return True
 
 
-def _search_defaults(schema, depth=0, *, echo=None, nodes=None):
+def _search_defaults(schema, depth=0, *, echo=None):
     """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
     if depth > 64 or not isinstance(schema, dict):
         return False
-    if nodes is not None:
-        nodes[id(schema)] = schema
     kind = schema.get('type')
     if ('properties' in schema or kind == 'object'
             or (isinstance(kind, (list, tuple)) and 'object' in kind)):
@@ -3730,7 +3728,7 @@ def _search_defaults(schema, depth=0, *, echo=None, nodes=None):
         schema.update(additionalProperties=False, required=keys)
 
     def child(node):
-        return _search_defaults(node, depth+1, echo=echo, nodes=nodes)
+        return _search_defaults(node, depth+1, echo=echo)
 
     for key in ('properties', '$defs'):
         members = schema.get(key, {})
@@ -3740,11 +3738,8 @@ def _search_defaults(schema, depth=0, *, echo=None, nodes=None):
         children = schema.get(key, ())
         if not isinstance(children, (list, tuple)):
             return False
-        # StrictDefaults traverses all three, but only anyOf contributes
-        # schema nodes to OutputSchemaGraph.
-        for value in children:
-            if not _search_defaults(value, depth+1, echo=echo, nodes=nodes if key == 'anyOf' else None):
-                return False
+        if not all(child(value) for value in children):
+            return False
     return 'items' not in schema or child(schema['items'])
 
 
@@ -3861,25 +3856,60 @@ def _peer_keywords(node, kinds, rid, root, nodes, targets, totals, *, result):
                for suffix in ('Length', 'Items'))
 
 
-def _valid_schema_graph(root, nodes, rid, *, result=False):
+def _valid_schema_graph(root, rid, *, result=False):
     """Match Collect, Definition and Depth in order, including the first failure."""
-    targets = {}
+    nodes, targets = {}, {}
     capacity = ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
-    # Collect all properties, including unused definitions, before checking
-    # any bound. A normal fallback here must not become a capacity failure.
     props = 0
     totals = dict(enums=0, characters=0)
-    for index, node in enumerate(nodes.values()):
-        if index >= 20000:
+
+    def collect(node, depth=0):
+        nonlocal props
+        # A boolean subschema occupies a distinct location. Only this private
+        # copy uses placeholders for references. Value checks use the original.
+        if result and type(node) is bool:
+            node = {}
+        if not isinstance(node, dict):
+            return None
+        if depth > 64 or len(nodes) >= 20000:
             raise capacity
-        props += len(node.get('properties', {}))
-        if props > 5000 or 'anyOf' in node and not node['anyOf']:
-            return False
+        nodes[id(node)] = node
+        # Descend into the maps before inspecting anyOf. A child capacity
+        # error and a parent's ordinary inference fallback are not equivalent.
         for field in ('properties', '$defs'):
-            for name in node.get(field, {}):
+            members = node.get(field, {})
+            if not isinstance(members, dict):
+                return None
+            if field == 'properties':
+                props += len(members)
+                if props > 5000:
+                    return None
+            for name, child in members.items():
                 if not isinstance(name, str):
-                    return False
+                    return None
                 totals['characters'] += len(name)
+                members[name] = collect(child, depth+1)
+                if members[name] is None:
+                    return None
+        if 'anyOf' in node:
+            choices = node['anyOf']
+            if not isinstance(choices, list) or not choices:
+                return None
+            for index, child in enumerate(choices):
+                choices[index] = collect(child, depth+1)
+                if choices[index] is None:
+                    return None
+        if 'items' in node:
+            node['items'] = collect(node['items'], depth+1)
+            if node['items'] is None:
+                return None
+        if result and isinstance(node.get('additionalProperties'), dict):
+            if collect(node['additionalProperties'], depth+1) is None:
+                return None
+        return node
+
+    if not isinstance(root, dict) or collect(root) is None:
+        return False
     for node in nodes.values():
         if not _schema_types(node, result=result):
             return False
@@ -3931,40 +3961,8 @@ def _valid_schema_graph(root, nodes, rid, *, result=False):
 
 def _declaration_schema(value, rid, *, result):
     """Validate declarations on a wire copy, without synthesizing required fields."""
-    invalid = ResponseStreamProtocolError('Invalid registered tool schema', rid)
-    root = _schema_numbers(value, rid)
-    nodes = {}
-
-    def collect(node, depth=0):
-        if depth > 64 or len(nodes) >= 20000:
-            raise invalid
-        # A boolean subschema occupies its own graph location. Give it a
-        # distinct identity so a reference to an unrelated true annotation
-        # cannot resolve through a shared scalar. Never use this copy for values.
-        if result and type(node) is bool:
-            node = {}
-        if not isinstance(node, dict):
-            raise invalid
-        nodes[id(node)] = node
-        for field in ('properties', '$defs'):
-            members = node.get(field, {})
-            if not isinstance(members, dict):
-                raise invalid
-            for key, child in members.items():
-                members[key] = collect(child, depth+1)
-        if 'anyOf' in node:
-            if not isinstance(node['anyOf'], list) or not node['anyOf']:
-                raise invalid
-            node['anyOf'] = [collect(child, depth+1) for child in node['anyOf']]
-        if 'items' in node:
-            node['items'] = collect(node['items'], depth+1)
-        if result and isinstance(node.get('additionalProperties'), dict):
-            collect(node['additionalProperties'], depth+1)
-        return node
-
-    collect(root)
-    if not isinstance(root, dict) or not _valid_schema_graph(root, nodes, rid, result=result):
-        raise invalid
+    if not _valid_schema_graph(_schema_numbers(value, rid), rid, result=result):
+        raise ResponseStreamProtocolError('Invalid registered tool schema', rid)
 
 
 def _argument_binding(tool, rid):
@@ -3982,8 +3980,7 @@ def _argument_binding(tool, rid):
         # Keep the original contract intact in that case.
         # The wire expands shared nodes and converts tuples to arrays.
         normalized = _schema_numbers(params, rid)
-        nodes = {}
-        if _search_defaults(normalized, nodes=nodes) and _valid_schema_graph(normalized, nodes, rid):
+        if _search_defaults(normalized) and _valid_schema_graph(normalized, rid):
             return _ArgumentBinding(normalized, False, output, True)
     # A failed inference keeps the existing local checks for this function,
     # but cannot make other declarations strict.

@@ -2628,6 +2628,24 @@ class PromptBindingTests(unittest.TestCase):
                     with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
                         read_response_resource(reply, **args)
 
+        # The graph visits properties and $defs before anyOf, then items.
+        # Root + child + 19,998 empty subschemas exactly fill the graph.
+        full = dict(anyOf=[{} for _ in range(19998)])
+        large = dict(anyOf=full['anyOf']+[{}])
+        root = dict(type='object', anyOf=[])
+        for schema, passed in (
+                (dict(root, properties={'x':full}), True),
+                (dict(root, properties={'x':large}), False),
+                (dict(root, **{'$defs':{'x':large}}), False),
+                (dict(root, items=large), True),
+                (dict(root, properties={'x':large}, items=dict(type='object', additionalProperties=True)), True)):
+            settings['tools'] = [dict(fn, parameters=schema)]
+            if passed:
+                self.assertIs(read_response_resource(reply, **args), reply)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                    read_response_resource(reply, **args)
+
     def test_registered_schema_discovery(self):
         ref = dict(id='p', version='1')
         settings = {}

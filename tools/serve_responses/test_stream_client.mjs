@@ -9472,6 +9472,22 @@ test('registered schema dialects', async () => {
       else assert.throws(read,/capacity/);
     }
   }
+
+  // Root + child + 19,998 branches exactly fill the graph. Properties
+  // and $defs precede a malformed anyOf, while items follows it.
+  const full = {anyOf:Array.from({length:19998},()=>({}))}, tooMany = {anyOf:[...full.anyOf,{}]};
+  const base = {type:'object',anyOf:[]};
+  for (const [schema,pass] of [
+    [{...base,properties:{x:full}},true],
+    [{...base,properties:{x:tooMany}},false],
+    [{...base,$defs:{x:tooMany}},false],
+    [{...base,items:tooMany},true],
+    [{...base,properties:{x:tooMany},items:{type:'object',additionalProperties:true}},true],
+  ]) {
+    settings.tools = [{...fn,parameters:schema}];
+    if (pass) assert.equal(read(),reply);
+    else assert.throws(read,/capacity/);
+  }
 });
 
 test('registered schema discovery', () => {

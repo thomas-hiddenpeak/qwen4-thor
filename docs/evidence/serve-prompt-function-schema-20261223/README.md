@@ -31,6 +31,11 @@
 两端现先收集整张图，再按原顺序检查声明。限内与越界、交换字段顺序、省略与显式空值均有定向对照。
 修订后的 9,200 次回放与上一次结果逐字节一致。
 
+[子树边界复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1429#pullrequestreview-6472870604)还发现，
+当父级 `anyOf` 为空、子树先超过容量时，两个客户端都会错误回退。改用同一套递归收集流程后，
+20,000 个节点仍可回退，`properties` 与 `$defs` 子树的第 20,001 个节点会先报超限。
+若超限子树位于 `items`，或开放对象使默认值推断提前结束，仍保留原有回退。两端五组对照通过。
+
 用 `python3 -IB docs/evidence/serve-prompt-function-schema-20261223/verify.py` 离线核对。
 持项目独占租约时可追加 [SDK 路径表](../serve-prompt-references-20261223/README.md)复放。
 
