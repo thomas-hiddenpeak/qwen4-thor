@@ -1,0 +1,25 @@
+{
+  "previous_archive_sha256": "c1d2def78f8008accb9ceae86ed202133dc7015ed9b96bd9a316a432c39f56dc",
+  "final_archive_sha256": "023657be2e856816c6c1a9c06fca651433831a0c43637eedbaab3dc75d33a0b0",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/serve_responses/stream_client.d.mts": "713a41d38b901550ab6feb6e7e157da4178dea36995585da73c1881fea842dac",
+    "tools/serve_responses/stream_client.mjs": "17ec994219b7629c326dcbd531905ad11ba9766cb49014c828c84aa22654735e",
+    "tools/serve_responses/stream_client.py": "193509499e8bda88c27bc7f4c7d8c692ccb062621f6693a508145caf7067dc2d",
+    "tools/serve_responses/tool_input_recovery.d.mts": "a2e60f50c5ca903ca44c6203e5ad720d62a9e23d93ab9109f345a1f897806d7a",
+    "tools/serve_responses/tool_input_recovery.mjs": "a3e6e8e8b1242693579a35ed94778cd5379a33c345688f57f169446f9a3fe947",
+    "tools/serve_responses/tool_input_recovery.py": "6eedb8572e0f99a49a256c45209684ca58e91b0cb70810b719e296c2ce49cbf7",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+  },
+  "changed": [
+    "tools/serve_responses/stream_client.d.mts",
+    "tools/serve_responses/stream_client.mjs",
+    "tools/serve_responses/stream_client.py",
+    "tools/serve_responses/tool_input_recovery.d.mts",
+    "tools/serve_responses/tool_input_recovery.mjs",
+    "tools/serve_responses/tool_input_recovery.py"
+  ],
+  "source_commit": "59db5da8366ae4eb631a7fb65b07c28b387b9e22"
+}

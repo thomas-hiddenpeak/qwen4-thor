@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [多代理登记](evidence/serve-prompt-agent-20261223/README.md)已通过候选服务验收，rev794 仍用原件引用。独立客户端支持[分段代理历史](evidence/serve-split-agent-20261223/README.md)、[分段搜索](evidence/serve-split-search-20261223/README.md)、[注册 MCP 目录](evidence/serve-prompt-mcp-tools-20261223/README.md)、[文件检索](evidence/serve-prompt-file-tools-20261223/README.md)、[网页搜索](evidence/serve-prompt-web-tools-20261223/README.md)和[解释器与审批](evidence/serve-prompt-code-tools-20261223/README.md)，核对同轮直接调用的自动容器。接着核对[操作声明与程序入口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1421)。
+* [多代理登记](evidence/serve-prompt-agent-20261223/README.md)已通过候选服务验收，rev794 仍用原件引用。独立客户端支持[分段代理历史](evidence/serve-split-agent-20261223/README.md)、[分段搜索](evidence/serve-split-search-20261223/README.md)、[注册 MCP 目录](evidence/serve-prompt-mcp-tools-20261223/README.md)、[文件检索](evidence/serve-prompt-file-tools-20261223/README.md)、[网页搜索](evidence/serve-prompt-web-tools-20261223/README.md)、[解释器与审批](evidence/serve-prompt-code-tools-20261223/README.md)和[操作声明](evidence/serve-prompt-action-tools-20261223/README.md)。接着核对[工具名称与选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1424)。
 * [工具续答断流恢复](SDK_METHOD_COMPATIBILITY.md#从检查点续读工具续答)在流结束后核实全部输入。从十文件包 `9591ab110a2c` 起支持。回退 `6577fea7b4db` 时按已知 ID 从头核对，多代理任务保留新版。
 * [Chat 离线还原](SDK_METHOD_COMPATIBILITY.md#离线还原已保存的-chat-消息页)按同一份消息页计量并恢复内容。八文件包 `b4399e9c1b11`，回退 `3f1b92ffda03` 时先固定原页。
 * [Chat 语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)在保留历史 ID 和准备工具前检查完整转写。从八文件包 `3f1b92ffda03` 起可用，回退 `31189308e7bf` 时应用先核对原转写。
