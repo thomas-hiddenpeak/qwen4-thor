@@ -4751,6 +4751,29 @@ class PromptBindingTests(unittest.TestCase):
                 response[path] = dict(id='old') if path == 'conversation' else 'old'
                 history = dict(inherited={path:'old', 'items':items})
             opts = dict(request=request, tool_history=history)
+            if path in ('previous_response_id', 'conversation'):
+                sealed = dict(history, sealed_prefix=dict(encrypted_content=seal['encrypted_content'],
+                                                           items=[source]))
+                items[:] = [seal]
+                self.assertIs(read_response_resource(response, request=request, tool_history=sealed), response)
+                for wrong in (dict(seal, id=None), dict(seal, id='other'),
+                              dict(seal, encrypted_content='other')):
+                    items[:] = [wrong]
+                    sealed['sealed_prefix']['encrypted_content'] = wrong['encrypted_content']
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(response, request=request, tool_history=sealed)
+                    items[:] = [source, wrong]
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(response, **opts)
+                items[:] = [source, seal]
+                self.assertIs(read_response_resource(response, **opts), response)
+                items[:] = [dict(type='reasoning', summary=[], encrypted_content='q4t1:next')]
+                sealed['sealed_prefix']['encrypted_content'] = 'q4t1:next'
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(response, request=request, tool_history=sealed)
+                items[0]['id'] = 'next'
+                self.assertIs(read_response_resource(response, request=request, tool_history=sealed), response)
+                items.clear()
             for malformed in ([source, []] if path == 'reference' else [source]):
                 broken = deepcopy(history)
                 if path == 'reference':

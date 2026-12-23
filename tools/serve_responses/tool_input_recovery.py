@@ -173,16 +173,8 @@ class _Followup:
                 not isinstance(followup_prompt_items, list) or len(followup_prompt_items) > 512):
             raise self.error
         self.prompt_items = deepcopy(followup_prompt_items or [])
-        self.template, followup_defaults = _prompt_prefix(
-            self.body, self.prompt_version, self.error,
-            dict(inherited=before, referenced_items=self.prompt_items), multi_agent, materialize=True)
-        if 'tools' in followup_defaults and 'tools' not in self.body:
-            _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
-        self.registration = dict(defaults=followup_defaults, template=self.template)
-        self.count = len(before['items']) + len(self.template) + len(self.body['input'])
-        if self.count > min(4096, limit * max_pages):
+        if len(before['items']) + len(self.body['input']) > min(4096, limit * max_pages):
             raise self.error
-        self.pages = (self.count + limit - 1) // limit
         self.owner = before[selector]
         if (not responses._application_id(self.owner) or 'extra_body' in request or
                 request.get('previous_response_id') == followup_id):
@@ -227,12 +219,44 @@ class _Followup:
             del original['prompt'], self.parent['prompt']
         self.options = dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
                             mcp_approval_requests=parent_proposals)
+        # Keep the page snapshot separate from the private context used for
+        # call ownership and checkpoints. Hidden prefix rows have no page slots.
+        self.history = dict(inherited=self.before, referenced_items=self.prompt_items)
+        prior = responses._persisted_inputs(original, tool_history, self.rid)
+        if tool_history and 'sealed_prefix' in tool_history:
+            seal = tool_history['sealed_prefix']
+            self.history['sealed_prefix'] = deepcopy(seal)
+            for index, item in enumerate(prior):
+                if (responses._field(item, 'type') in ('compaction', 'reasoning')
+                        and responses._field(item, 'encrypted_content') == seal['encrypted_content']):
+                    if index >= len(self.before['items']):
+                        raise self.error
+                    saved = self.before['items'][index]
+                    if (not isinstance(saved, dict) or saved.get('type') != item['type']
+                            or item.get('id') not in (None, saved.get('id'))):
+                        raise self.error
+                    if item['type'] == 'reasoning':
+                        # The original ciphertext is known independently. Keep
+                        # the public page redacted and compare it below.
+                        self.history['inherited'] = deepcopy(self.before)
+                        self.history['inherited']['items'][index]['encrypted_content'] = seal['encrypted_content']
+                    break
+        self.template, followup_defaults = _prompt_prefix(
+            self.body, self.prompt_version, self.error,
+            self.history, multi_agent, materialize=True)
+        if 'tools' in followup_defaults and 'tools' not in self.body:
+            _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
+        self.registration = dict(defaults=followup_defaults, template=self.template)
+        self.count = len(before['items']) + len(self.template) + len(self.body['input'])
+        if self.count > min(4096, limit * max_pages):
+            raise self.error
+        self.pages = (self.count + limit - 1) // limit
         self.decisions = deepcopy(mcp_decisions)
         self.proposals, self.approvals = None, {}
         self.selectors = dict(beta=beta, multi_agent=multi_agent)
         self.limit = limit
         self.ids, self.outputs = [], []
-        self._check_prefix(confirmed_appends)
+        self._check_prefix(confirmed_appends, prior)
 
     def _confirmed(self, batches):
         # Earlier writes are complete receipts for this same conversation.
@@ -267,7 +291,7 @@ class _Followup:
             entries.extend(_input_row(row, row) for row in rows)
         return confirmed, entries
 
-    def _parent_targets(self, prefix):
+    def _parent_targets(self, prefix, resolved):
         # ResolveFunctionOutputIds ran on the parent's own input too.
         # Check the saved target against the calls pending *at that slot*.
         # Only the private request copy used for validation may change.
@@ -279,7 +303,6 @@ class _Followup:
                     and row.get('type') == 'function_call_output' and row.get('call_id') is None]
         if not implicit:
             return
-        resolved = responses._tool_inputs(request, history, self.rid)
         start = len(resolved) - len(rows)
         if start < 0 or start + len(rows) > len(prefix):
             raise self.error
@@ -300,8 +323,9 @@ class _Followup:
                 if responses._field(resolved[index], 'call_id') != saved['call_id']:
                     raise self.error
                 continue
-            responses._check_pending_targets(prefix[:index], request, history, [saved], {0}, {}, self.rid)
-            rows[i] = dict(rows[i], call_id=saved['call_id'])
+            responses._check_pending_targets(prefix[:index], request, history, [saved], {0}, {},
+                                             self.rid, persisted=True)
+            rows[i] = resolved[index] = dict(rows[i], call_id=saved['call_id'])
 
     def _result_positions(self):
         # Approval IDs and function call IDs have separate namespaces. Bind
@@ -335,7 +359,7 @@ class _Followup:
             raise self.error
         return positions
 
-    def _check_prefix(self, batches):
+    def _check_prefix(self, batches, inputs):
         # Never identify a turn by a suffix of a newly read history. Bind its
         # entire pre-write snapshot, including the calls of the known parent.
         prefix = self.before['items']
@@ -343,7 +367,7 @@ class _Followup:
             raise self.error
         if len({r['id'] for r in prefix}) != len(prefix):
             raise self.error
-        self._parent_targets(prefix)
+        self._parent_targets(prefix, inputs)
         positions = self._result_positions()
         self.confirmed, earlier = self._confirmed(batches)
         if positions:
@@ -371,7 +395,6 @@ class _Followup:
                 raise self.error
         elif not responses._fresh_input(request) or inherited is not None:
             raise self.error
-        inputs = responses._tool_inputs(request, history, self.rid)
         if isinstance(inputs, str):
             inputs = [dict(type='message', role='user', content=inputs)]
         if inputs is None and 'input' not in request:
@@ -386,7 +409,12 @@ class _Followup:
                 raise self.error
             # An inherited page is already in the input-list view. Never fill
             # a missing ID or restore a dropped field from the later page.
-            expected = original if inherited and index < len(inherited['items']) else _input_row(original, saved)
+            if inherited and index < len(inherited['items']):
+                expected = original
+                if original.get('type') == 'reasoning' and original.get('encrypted_content'):
+                    expected = dict(original, encrypted_content=None)
+            else:
+                expected = _input_row(original, saved)
             if not _same(responses._mcp_page_item(saved, self.rid), responses._mcp_page_item(expected, self.rid)):
                 raise self.error
 
@@ -424,7 +452,7 @@ class _Followup:
         if any(r['id'] in references for r in self.prompt_items):
             raise self.error
         submitted = [r for r in saved if r['id'] in references]
-        self.history = dict(inherited=self.before, referenced_items=self.prompt_items + submitted)
+        self.history['referenced_items'] = self.prompt_items + submitted
 
     @staticmethod
     def _valid_id(rid):

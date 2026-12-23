@@ -5558,7 +5558,14 @@ def _tool_inputs(request, history, rid):
         require(isinstance(target, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', target)
                 and prior[key] == target and bounded(prior['items']))
         inherited = prior['items']
-        require(all(not _opaque_tools(t, i) for i, t in enumerate(inherited)))
+        for index, item in enumerate(inherited):
+            require(not _item_reference(item))
+            if _field(item, 'type') == 'compaction':
+                # A persisted ID must already exist and agree with its envelope.
+                require(_field(item, 'id') is not None and _compaction_id(item))
+                require(index or 'sealed_prefix' in history)
+            if _field(item, 'type') == 'reasoning' and _field(item, 'encrypted_content') is not None:
+                require(_application_id(_field(item, 'id')))
         if 'input' not in request:
             inputs = []
         elif isinstance(inputs, str):
@@ -5600,14 +5607,15 @@ def _tool_inputs(request, history, rid):
         require(all(not _item_reference(t) and _field(t, 'type') != 'compaction' for t in prefix))
         # A reasoning record can restore only a missing leading prefix. A
         # compaction with public items already authenticates the entire prefix.
-        seal = next((t for t in resolved if _field(t, 'type') == 'compaction' or
+        # On a later turn the same seal can already be in the inherited window.
+        visible = [*inherited, *resolved]
+        seal = next((t for t in visible if _field(t, 'type') == 'compaction' or
                      (_field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content'))), None)
-        require(seal is not None and (_field(seal, 'type') == 'reasoning' or
-                                     (not inherited and seal is resolved[0]))
+        require(seal is not None and (_field(seal, 'type') == 'reasoning' or seal is visible[0])
                 and isinstance(saved['encrypted_content'], str) and saved['encrypted_content']
                 and saved['encrypted_content'] == _field(seal, 'encrypted_content'))
         # Reasoning restores a missing prefix of the whole history. A leading
-        # compaction can restore it only when no previous turn is present.
+        # compaction can restore it only at the start of the public window.
         inherited = [*prefix, *inherited]
 
     require(len(inherited) + len(resolved) <= 4096)
@@ -5626,6 +5634,29 @@ def _tool_inputs(request, history, rid):
                     and key not in seen)
             seen.add(key)
     return resolved
+
+
+def _persisted_inputs(request, history, rid):
+    # Resolve and verify the full history first. The service restores omitted
+    # items only in generation_history_, never in persisted input_items.
+    rows = _tool_inputs(request, history, rid)
+    if history and 'sealed_prefix' in history:
+        rows = rows[len(history['sealed_prefix']['items']):]
+    if not isinstance(rows, (list, tuple)):
+        return rows
+    if rows and _field(rows[0], 'type') == 'compaction' and history is None:
+        raise ResponseStreamProtocolError('Missing sealed history', rid)
+    # ResolveItems takes the ID from a compaction envelope before storage.
+    # A later page cannot supply or change that identity.
+    result = []
+    for row in rows:
+        if _field(row, 'type') == 'compaction':
+            key = _compaction_id(row)
+            if not key or not isinstance(row, dict):
+                raise ResponseStreamProtocolError('Invalid persisted compaction identity', rid)
+            row = dict(row, id=key)
+        result.append(row)
+    return result
 
 
 def _compaction_id(item):
@@ -9809,7 +9840,7 @@ def _submitted_result_matches(row, expected, binding, *, append):
     return _write_value_matches(row, expected)
 
 
-def _pending_functions(prefix, posted, history, rid, slots=None, start=0):
+def _pending_functions(prefix, posted, history, rid, slots=None, start=0, *, persisted=False):
     """Normalize the public selectors, retaining the source index for fresh implicit results."""
     invalid = ResponseStreamProtocolError('Unproven pending function target', rid)
     if (any(posted.get(k) is not None for k in ('prompt', 'session', 'agent')) or
@@ -9818,12 +9849,25 @@ def _pending_functions(prefix, posted, history, rid, slots=None, start=0):
         raise invalid
     # Include all possible rivals. An unanswered async call is pending even
     # if this particular submission intentionally supplies no result for it.
+    # ResolveFunctionOutputIds precedes unsealing. Only persisted calls
+    # compete for the target, even if a private prefix also contains calls.
+    seal = _field(history, 'sealed_prefix')
+    omitted = len(seal['items']) if seal and not persisted else 0
     prior = []
     for index, item in enumerate(prefix):
+        if index < omitted:
+            continue
         kind = _field(item, 'type')
-        if (_item_reference(item) or kind == 'compaction' or
-                kind == 'reasoning' and _field(item, 'encrypted_content') is not None):
+        if _item_reference(item):
             raise invalid
+        # The retained seal proves the omitted prefix. Later encrypted
+        # reasoning (including fresh output) has its own ciphertext.
+        if kind == 'compaction' and (not _compaction_id(item) or index == omitted and not seal):
+            raise invalid
+        if kind == 'reasoning' and _field(item, 'encrypted_content') is not None:
+            opaque = _field(item, 'encrypted_content')
+            if not _application_id(_field(item, 'id')) or not isinstance(opaque, str) or not opaque:
+                raise invalid
         if kind not in (*_CALL_TYPES, 'function_call_output'):
             continue
         key = _field(item, 'call_id')
@@ -9853,9 +9897,9 @@ def _pending_functions(prefix, posted, history, rid, slots=None, start=0):
     return prior
 
 
-def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed, rid):
+def _check_pending_targets(prefix, posted, history, outputs, inferred, confirmed, rid, *, persisted=False):
     """Check the original selectors before accepting a locally recorded target."""
-    prior = _pending_functions(prefix, posted, history, rid)
+    prior = _pending_functions(prefix, posted, history, rid, persisted=persisted)
     invalid = ResponseStreamProtocolError('Unproven pending function target', rid)
     # A confirmed sibling write changes a mutable conversation only.
     for key in confirmed:

@@ -26,6 +26,48 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         self.client = SimpleNamespace(api_key='fixture', with_options=lambda **_: SimpleNamespace(api_key='fixture'))
         self.args = self.client, self.parent, dict(one='794'), self.body
 
+    def test_sealed_followup_preserves_private_tools_and_public_window(self):
+        from copy import deepcopy
+        from tools.serve_responses.stream_client import response_client_calls
+        opts = dict(self.opts)
+        del opts['followup_id']
+        strict = dict(type='function', name='hidden', strict=True, parameters=dict(
+            type='object', required=['n'], properties=dict(n=dict(type='integer'))))
+        earlier = dict(type='additional_tools', role='developer', id='private', tools=[strict])
+        first = self.before[0]
+        seal = dict(type='compaction', encrypted_content='q4tc1:seal:q4t1:opaque')
+        for row in (seal, dict(type='reasoning', id='seal', summary=[], encrypted_content='q4t1:opaque')):
+            opts['request']['input'] = [row, dict(role='user', content='go')]
+            opts['tool_history']['sealed_prefix'] = dict(encrypted_content=row['encrypted_content'], items=[earlier])
+            page = dict(row,id='seal') if row is seal else dict(row,encrypted_content=None)
+            self.before[:] = [page, first, self.parent['output'][0]]
+            saved = deepcopy(opts)
+            bound = helper.tool_followup_bindings(*self.args[1:], **opts)
+            history = bound['tool_history']
+            self.assertEqual(history['sealed_prefix']['items'], [earlier])
+            self.assertEqual(history['inherited']['items'], [dict(row,id='seal'), *self.before[1:]])
+            self.assertEqual(opts, saved)
+            request = dict(self.body, input=[dict(self.out, call_id='one')])
+            call = dict(self.parent['output'][0], id='new', call_id='two', name='hidden')
+            response = dict(self.reply, object='response', output=[call])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'declaration'):
+                response_client_calls(response, request=request, **bound)
+            call['arguments'] = '{"n":2}'
+            self.assertEqual(response_client_calls(response, request=request, **bound), [call])
+            for change in ([earlier, *self.before], self.before[1:], [dict(page,id='other'), *self.before[1:]]):
+                wrong = dict(before=dict(conversation='c', items=change), max_pages=3)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    helper.tool_followup_bindings(*self.args[1:], **dict(opts,**wrong))
+            if row is seal:
+                # An inherited item is already persisted and must have its own ID.
+                del history['inherited']['items'][0]['id']
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(response, request=request, **bound)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    helper.responses._persisted_inputs(opts['request'], None, 'resp_a')
+            history['sealed_prefix']['items'][0]['tools'].clear()
+            self.assertEqual(opts, saved)
+
     def test_agent_configuration_binds_only_the_submitted_lookup(self):
         opts = self.opts.copy()
         del opts['followup_id']
@@ -292,6 +334,31 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 helper.read_tool_followup(*self.args, **self.opts)
             self.assertEqual(get.call_count, 2)
+
+    def test_sealed_parent_matches_implicit_result_at_its_public_position(self):
+        user, call = self.before
+        earlier = dict(call,id='visible',call_id='old')
+        raw = dict(type='function_call_output',output='ok',call_id=None)
+        saved = dict(raw,id='saved',status='completed',call_id='old')
+        seal = dict(type='compaction',id='c1',encrypted_content='q4tc1:c1:q4t1:opaque')
+        private = dict(call,id='prior',call_id='hidden')
+        history = self.opts['tool_history']
+        history['sealed_prefix'] = dict(encrypted_content=seal['encrypted_content'],items=[private])
+        self.opts['request']['input'] = [seal,user,earlier,raw]
+        self.before[:] = [seal,user,earlier,saved,call]
+        opts = dict(self.opts,limit=4)
+        del opts['followup_id']
+        bound = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertEqual(bound['tool_history']['inherited'], opts['before'])
+        self.assertIsNone(raw['call_id'])
+        saved['call_id'] = 'hidden'
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+        # A hidden call alone is not eligible for persisted ID inference.
+        self.before.remove(earlier)
+        opts['request']['input'].remove(earlier)
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
 
     def test_parent_targets_preserve_null_and_require_the_stored_id(self):
         earlier = dict(self.before[1], id='prev', call_id='old')

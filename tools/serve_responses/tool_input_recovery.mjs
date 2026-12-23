@@ -1,7 +1,7 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  agentConfiguration, mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
+  agentConfiguration, mcpPageItem, originalResult, persistedInputs, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
   renderRegisteredTemplate, registeredSearchType, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
   snapshotToolHistory, verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
@@ -139,12 +139,13 @@ function reader(client) {
 
 // Resolve implicit results in the private parent request before validating
 // its new calls. No later call, result or GET can disambiguate an earlier one.
-function bindParentTargets(request, history, prefix, invalid) {
+function bindParentTargets(request, history, prefix, resolved, invalid) {
   const rows = request.input;
   // Known result IDs use retained originals. Only infer a brand new result.
   const inferred = row => row?.type === 'function_call_output' && row.call_id == null && row.id == null;
   if (!Array.isArray(rows) || !rows.some(inferred)) return;
-  const start = (history?.inherited?.items?.length ?? 0) + (history?.sealed_prefix?.items?.length ?? 0);
+  // ResolveFunctionOutputIds sees only the persisted window.
+  const start = history?.inherited?.items?.length ?? 0;
   if (!Number.isInteger(start) || start < 0 || start + rows.length > prefix.length ||
       request.prompt != null || request.session != null || request.agent != null) invalid();
   const pending = new Map(), seen = new Set();
@@ -160,8 +161,9 @@ function bindParentTargets(request, history, prefix, invalid) {
   const last = start + rows.findLastIndex(inferred);
   for (let i=0; i<=last; ++i) {
     const row = prefix[i], key = row?.call_id;
-    if (!row || reference(row) || row.type === 'compaction' ||
-        (row.type === 'reasoning' && row.encrypted_content != null)) invalid();
+    if (!row || reference(row)) invalid();
+    // persistedInputs verified the seal. Only public calls and results
+    // can affect the pending set. A later seal may use different ciphertext.
     if (i >= start && inferred(rows[i-start])) {
       const source = rows[i-start];
       if (row.type !== 'function_call_output') invalid();
@@ -169,7 +171,7 @@ function bindParentTargets(request, history, prefix, invalid) {
         (source.name == null || source.name === call.name) &&
         (source.namespace == null || source.namespace === (call.namespace ?? '')));
       if (matches.length !== 1 || matches[0].call_id !== key) invalid();
-      rows[i-start] = {...source,call_id:key};
+      rows[i-start] = resolved[i] = {...source,call_id:key};
     }
     if (!['function_call','custom_tool_call','function_call_output'].includes(row.type)) continue;
     if (!short(key)) invalid();
@@ -293,13 +295,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   if (agentConfiguration(body.multi_agent,known) !== undefined && !multiAgent) invalid();
   const originals = followupPromptItems ?? [];
   if (!Array.isArray(originals) || originals.length > 512 || (originals.length && !followupPromptVersion)) invalid();
-  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,
-    {inherited:before,referenced_items:originals},known,multiAgent,true);
-  if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
-    registeredTools(followupDefaults.tools,invalid,known,true);
-  }
-  const count = before.items.length + template.length + body.input.length;
-  if (count > Math.min(4096,limit*maxPages)) invalid();
+  if (before.items.length + body.input.length > Math.min(4096,limit*maxPages)) invalid();
   parent = structuredClone(parent);
   results = structuredClone(results);
   const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid,toolHistory,responseId,multiAgent);
@@ -318,8 +314,34 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     delete request.prompt;
     delete parent.prompt;
   }
+  // Preserve the public page. Only the private checkpoint and tool context
+  // carry the prefix and the independently retained reasoning ciphertext.
+  const history = {inherited:before,referenced_items:originals};
+  const inputs = persistedInputs(request,toolHistory,known);
+  if (toolHistory && Object.hasOwn(toolHistory,'sealed_prefix')) {
+    const seal = toolHistory.sealed_prefix;
+    history.sealed_prefix = seal;
+    for (const [index,item] of inputs.entries()) {
+      if (!['compaction','reasoning'].includes(item?.type) ||
+          item.encrypted_content !== seal.encrypted_content) continue;
+      const saved = before.items[index];
+      if (saved?.type !== item.type || (item.id != null && item.id !== saved.id)) invalid();
+      if (item.type === 'reasoning') {
+        history.inherited = snapshotToolHistory(before,known);
+        history.inherited.items[index].encrypted_content = seal.encrypted_content;
+      }
+      break;
+    }
+  }
+  const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,
+    history,known,multiAgent,true);
+  if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
+    registeredTools(followupDefaults.tools,invalid,known,true);
+  }
+  const count = before.items.length + template.length + body.input.length;
+  if (count > Math.min(4096,limit*maxPages)) invalid();
   const original = {request,responseId,toolHistory,mcpApprovalRequests:parentMcpApprovalRequests};
-  bindParentTargets(request,toolHistory,before.items,invalid);
+  bindParentTargets(request,toolHistory,before.items,inputs,invalid);
   const registration = {defaults:followupDefaults,template};
   const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid,registration);
   const {confirmedCallIds,entries} = confirmedInputs(confirmedAppends,parent,original,before,fixed,invalid);
@@ -346,24 +368,17 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   } else if (prior != null || request.prompt != null || request.agent != null || request.session != null ||
       (request.input == null && (Object.hasOwn(request,'input') || request.instructions == null))) invalid();
   const inherited = prior?.items ?? [];
-  const references = new Map((toolHistory?.referenced_items ?? []).map(r => [r.id,r]));
-  const inputs = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
-  if (!Array.isArray(inputs)) invalid();
-  const current = inputs.map(row => {
-    if (reference(row)) return references.get(row?.id);
-    if (row?.type === 'function_call_output' && row.id != null && row.call_id == null)
-      return originalResult(row,references.get(row.id),known);
-    if (row?.type === 'local_shell_call_output' && !Object.hasOwn(row,'call_id') && references.has(row.id))
-      return originalResult(row,references.get(row.id),known);
-    return row;
-  });
-  const parentRows = [...inherited,...(toolHistory?.sealed_prefix?.items ?? []),...current,...parent.output];
+  const current = typeof inputs === 'string' ? [{role:'user',content:inputs}] : (inputs ?? []);
+  if (!Array.isArray(current)) invalid();
+  const parentRows = [...current,...parent.output];
   if (parentRows.length + entries.length !== before.items.length ||
       !isDeepStrictEqual(before.items.slice(parentRows.length),entries)) invalid();
   for (const [i,row] of parentRows.entries()) {
     const saved = before.items[i];
     if (!row || (row.id != null && row.id !== saved.id)) invalid();
-    const expected = i < inherited.length ? row : inputRow(row,saved);
+    let expected = row;
+    if (i >= inherited.length) expected = inputRow(row,saved);
+    else if (row.type === 'reasoning' && row.encrypted_content) expected = {...row,encrypted_content:null};
     if (!isDeepStrictEqual(mcpPageItem(saved,known),mcpPageItem(expected,known))) invalid();
   }
 
@@ -392,7 +407,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     }
   }
   if (originals.some(row => idsNeeded.has(row.id))) invalid();
-  const history = {inherited:before,referenced_items:[...originals,...stored.filter(row => idsNeeded.has(row.id))]};
+  history.referenced_items = [...originals,...stored.filter(row => idsNeeded.has(row.id))];
   const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),
     ...(followupPromptVersion != null ? {promptVersion:followupPromptVersion} : {})};
   if (bindingsOnly) return bindings;

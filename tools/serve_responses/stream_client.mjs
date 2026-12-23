@@ -4540,7 +4540,15 @@ function toolInputs(request, history, id) {
     const target = key === 'conversation' && object(request[key]) ? request[key].id : request[key];
     require(valid(target) && prior[key] === target && bounded(prior.items));
     inherited = prior.items;
-    for (const [i, item] of inherited.entries()) require(!opaqueTools(item, i));
+    for (const [index,item] of inherited.entries()) {
+      require(!itemReference(item));
+      if (item?.type === 'compaction') {
+        // A persisted ID must already exist and agree with its envelope.
+        require(item.id != null && compactionId(item));
+        require(index || Object.hasOwn(history,'sealed_prefix'));
+      }
+      if (item?.type === 'reasoning' && item.encrypted_content != null) require(applicationId(item.id));
+    }
     if (input === undefined) input = [];
     else if (typeof input === 'string') input = [{type:'message',role:'user',content:input}];
   }
@@ -4575,13 +4583,15 @@ function toolInputs(request, history, id) {
     for (const item of saved.items) require(!itemReference(item) && item.type !== 'compaction');
     // A reasoning record may restore an omitted leading prefix. A compaction
     // with public items already authenticates its entire prefix.
-    const seal = resolved.find(t => t?.type === 'compaction' ||
+    // A later turn can inherit the seal itself.
+    const visible = [...inherited,...resolved];
+    const seal = visible.find(t => t?.type === 'compaction' ||
       (t?.type === 'reasoning' && t.encrypted_content));
-    require(seal && (seal.type === 'reasoning' || (!inherited.length && seal === resolved[0])) &&
+    require(seal && (seal.type === 'reasoning' || seal === visible[0]) &&
       typeof saved.encrypted_content === 'string' && saved.encrypted_content &&
       saved.encrypted_content === seal.encrypted_content);
     // Reasoning restores a missing prefix of the whole history. Compaction
-    // can restore it only in the absence of a previous turn.
+    // can restore it only at the start of the public window.
     inherited = [...saved.items, ...inherited];
   }
   require(inherited.length + resolved.length <= 4096);
@@ -4597,6 +4607,23 @@ function toolInputs(request, history, id) {
     seen.add(key);
   }
   return resolved;
+}
+
+// Only generation_history_ restores the omitted items. Resolve the complete
+// history first, then return the persisted input window for page comparison.
+export function persistedInputs(request, history, id) {
+  let rows = toolInputs(request,history,id);
+  if (history?.sealed_prefix) rows = rows.slice(history.sealed_prefix.items.length);
+  if (!Array.isArray(rows)) return rows;
+  if (rows[0]?.type === 'compaction' && history == null)
+    throw new ResponseStreamProtocolError('Missing sealed history',id);
+  return rows.map(row => {
+    if (row?.type !== 'compaction') return row;
+    // ResolveItems takes this identity from the envelope, never from a later page.
+    const key = compactionId(row);
+    if (!key) throw new ResponseStreamProtocolError('Invalid persisted compaction identity',id);
+    return {...row,id:key};
+  });
 }
 
 // Check the public envelope. Only the service authenticates its contents.
@@ -8310,10 +8337,19 @@ function pendingFunctions(prefix, request, history, id, slots, start = 0) {
   if (['prompt','session','agent'].some(k => request[k] != null) ||
       (['previous_response_id','conversation'].some(k => request[k] != null) && !history?.inherited)) invalid();
   // Include outstanding asynchronous calls even when this write omits them.
+  // ResolveFunctionOutputIds only considers persisted calls, before opening
+  // a seal. Preserve the absolute indices used to bind submitted result slots.
+  const seal = history?.sealed_prefix;
+  const omitted = seal?.items.length ?? 0;
   const prior = [];
   for (const [index,item] of prefix.entries()) {
-    if (itemReference(item) || item.type === 'compaction' ||
-        (item.type === 'reasoning' && item.encrypted_content != null)) invalid();
+    if (index < omitted) continue;
+    if (itemReference(item)) invalid();
+    // Fresh encrypted reasoning has its own ciphertext. The saved seal
+    // only proves the omitted prefix, never a pending result target.
+    if (item.type === 'compaction' && (!compactionId(item) || (index === omitted && !seal))) invalid();
+    if (item.type === 'reasoning' && item.encrypted_content != null &&
+        (!applicationId(item.id) || typeof item.encrypted_content !== 'string' || !item.encrypted_content)) invalid();
     if (!callTypes.includes(item.type) && item.type !== 'function_call_output') continue;
     const row = {type:item.type, call_id:item.call_id};
     if (slots && index >= start && item.type === 'function_call_output' && item.call_id == null && item.id == null) {

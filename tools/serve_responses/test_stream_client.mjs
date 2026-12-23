@@ -11384,6 +11384,26 @@ test('retained message history', async () => {
       toolHistory = {inherited:{[path]:'old',items}};
     }
     const opts = {request,toolHistory};
+    if (path === 'previous_response_id' || path === 'conversation') {
+      const sealed = {...toolHistory,sealed_prefix:{encrypted_content:seal.encrypted_content,items:[source]}};
+      items.push(seal);
+      assert.equal(readResponseResource(response,{request,toolHistory:sealed}),response);
+      for (const wrong of [{...seal,id:null},{...seal,id:'other'},{...seal,encrypted_content:'other'}]) {
+        items.splice(0,items.length,wrong);
+        sealed.sealed_prefix.encrypted_content = wrong.encrypted_content;
+        assert.throws(() => readResponseResource(response,{request,toolHistory:sealed}),ResponseStreamProtocolError);
+        items.unshift(source);
+        assert.throws(() => readResponseResource(response,opts),ResponseStreamProtocolError);
+      }
+      items.splice(0,items.length,source,seal);
+      assert.equal(readResponseResource(response,opts),response);
+      items.splice(0,items.length,{type:'reasoning',summary:[],encrypted_content:'q4t1:next'});
+      sealed.sealed_prefix.encrypted_content = 'q4t1:next';
+      assert.throws(() => readResponseResource(response,{request,toolHistory:sealed}),ResponseStreamProtocolError);
+      items[0].id = 'next';
+      assert.equal(readResponseResource(response,{request,toolHistory:sealed}),response);
+      items.length = 0;
+    }
     for (const malformed of path === 'reference' ? [source,[]] : [source]) {
       const broken = structuredClone(toolHistory);
       if (path === 'reference') broken.referenced_items = malformed;
