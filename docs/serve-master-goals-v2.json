@@ -44940,7 +44940,15 @@
       "direct_controls": 6,
       "tls_prompt_requests": 26,
       "answers": 2,
-      "optional_nginx": "proxy_contract"
+      "optional_nginx": "proxy_contract",
+      "capacity_refresh": {
+        "delivery_issue": 1465,
+        "evidence": "evidence/serve-paired-ingress-20261223/change-validation.json",
+        "profiles": 4,
+        "tls_requests": 52,
+        "generations": 14,
+        "state": "identity_verified_pending_reseal"
+      }
     },
     "registered_agent_history_20261223": {
       "state": "source_verified_pending_integrated_release",
