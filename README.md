@@ -12,6 +12,11 @@ with a native HTTP gateway, process supervision, and rollback.
 [Installed version](docs/STATUS.md#当前实际默认) · [API compatibility](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
 [Client versions](docs/SDK_METHOD_COMPATIBILITY.md) · [Acceptance queue](docs/DELIVERY_QUEUE_2026-12-12.md)
 
+**[Download the Thor preview](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/q4t-serve-rev796-preview.1)** ·
+[Checksums and quick start](docs/releases/serve-rev796-preview.1.md).
+The Linux aarch64 binary runs `q4t serve` directly. Supply the model separately.
+Managed deployments require a separate service package and its pinned Python interpreter.
+
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
 demand avoids pinning the entire 47.68 GiB table in memory. The host waits for reads and
