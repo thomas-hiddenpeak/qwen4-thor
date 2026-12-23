@@ -6004,14 +6004,18 @@ def _program_dispatches(history, catalog, inputs, rid):
 
     bound, seen = {}, set()
     for proof in proofs:
-        require(isinstance(proof, dict) and set(proof) in (
-            {'request', 'response_id', 'response'}, {'request', 'response_id', 'response', 'tool_history'}))
+        required = {'request', 'response_id', 'response'}
+        optional = {'tool_history', 'prompt_version', 'mcp_approval_requests'}
+        require(isinstance(proof, dict) and required <= proof.keys() <= required | optional)
         request, original, reply = proof['request'], proof['response_id'], proof['response']
-        source = proof.get('tool_history')
+        source, version = proof.get('tool_history'), proof.get('prompt_version')
+        approvals = proof.get('mcp_approval_requests')
         # Only local history may carry exact numeric tokens from a page.
         try:
             require(_stored_tool_json(request) and _stored_tool_json(reply)
-                    and _stored_tool_json(source, local=True))
+                    and _stored_tool_json(source, local=True) and _stored_tool_json(version)
+                    and ('mcp_approval_requests' not in proof or
+                         isinstance(approvals, (list, tuple)) and _stored_tool_json(approvals, local=True)))
         except RecursionError:
             require(False)
         require(_application_id(original) and original != rid and original not in seen
@@ -6021,13 +6025,17 @@ def _program_dispatches(history, catalog, inputs, rid):
                 and ('tool_history' not in proof or isinstance(source, dict) and 'program_dispatches' not in source))
         seen.add(original)
         posted = _posted(request, rid)
-        require(_creation_source(posted) and isinstance(posted.get('tools'), list))
+        if 'prompt_version' in proof:
+            require(isinstance(version, dict) and
+                    _field(reply.get('prompt'), 'version') == version.get('version'))
+        defaults = _field(_field(version, 'definition'), 'request')
+        require(_creation_source(posted) and isinstance(posted.get('tools', _field(defaults, 'tools')), list))
         # Reuse the terminal contract and its ordered discovery checks. Do
         # not assemble old results or take a declaration from the echo.
         captured = {}
         try:
-            _read_resource(reply, request, original, None, None, source, structured_text=False,
-                           capture_programs=captured)
+            _read_resource(reply, request, original, None, approvals, source, structured_text=False,
+                           prompt_version=version, capture_programs=captured)
         except ResponseStreamProtocolError:
             # A bad local original must never redirect recovery to that ID.
             raise ResponseStreamProtocolError('Invalid original program response', rid) from None

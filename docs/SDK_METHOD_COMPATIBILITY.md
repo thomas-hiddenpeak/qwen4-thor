@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-agent-tool-replay-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-followup-program-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -1111,7 +1111,7 @@ Python 和 Node 在交付工具结果、查回、取消和续读前检查这些�
 
 ### 核对程序和多代理历史
 
-[单轮包 `8bf8288a869e`](evidence/serve-agent-tool-replay-reader-20261223/README.md)、[续答包 `af882f5505ed`](evidence/serve-agent-tool-replay-package-20261223/README.md)和[项目标题包 `1564a2bb04cb`](evidence/serve-agent-tool-replay-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `767cdb69646c`](evidence/serve-followup-program-reader-20261223/README.md)、[续答包 `6bd7af2e0289`](evidence/serve-followup-program-package-20261223/README.md)和[项目标题包 `d39e3141eefe`](evidence/serve-followup-program-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -3006,9 +3006,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-agent-tool-replay-reader-20261223/README.md) | [八文件摘要](evidence/serve-agent-tool-replay-reader-20261223/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-agent-tool-replay-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-agent-tool-replay-package-20261223/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-agent-tool-replay-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-agent-tool-replay-title-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-followup-program-reader-20261223/README.md) | [八文件摘要](evidence/serve-followup-program-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-followup-program-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-followup-program-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-followup-program-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-followup-program-title-20261223/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
@@ -3505,11 +3505,32 @@ Python 与 Node 读取器恢复片段后省略重复字段，保留不同的独�
 [项目登记示例](#读取结构化项目查询)由主助手给出最终答案和拒答，子助手消息单独处理。
 程序 ID 匹配不授予执行权。服务端负责验证指纹和权限。
 
+### 在续答中保留程序派发原件
+
+程序第一次调用工具时，保存原始请求、独立记录的响应 ID 和完整的已完成响应，含当时的工具列表。
+若由注册提示提供工具声明，另存入口实际选择的版本。模板的引用和当前同名函数无法单独证明原声明。
+
+* 使用[工具续答助手](#从续答输入页确认实际回填)时，父轮若启动程序，传入原始父请求和响应。
+  父轮使用模板时传 `parent_prompt_version` 或 `parentPromptVersion`。本次续答自己的模板仍单独传入。
+* 已经是后续轮次时，按[原程序的第二次工具调用](#原程序的第二次工具调用)提供 `program_dispatches`。
+  其中每条记录的 `prompt_version` 保存该次派发实际使用的注册版本。若该轮审批了 MCP 请求，
+  在同一条记录的 `mcp_approval_requests` 中保留独立提案。Python 与 Node 内层字段同名。
+  这些提案只用于核对原派发。续答轮的审批仍按[当前的实际决定](#区分注册提示中的历史与本轮审批)单独处理。
+  仅用八文件包时，必须自行向读取器传递这些原件。
+* 同批启动的多个程序共用一份完整原件。仍有程序在等待时保留全部兄弟程序及其发布顺序。
+  最后一个程序完成或以 `incomplete` 结束后，助手不再将这份原件带到下一轮。历史账本继续保留。
+* 原始记录仅供本地比对，可能含私有请求信息。不要发送、打印或混入应用请求。
+  原键查回保留当时省略的调用 ID。按 ID 查回时只能在核对副本内补全目标。
+  冲突时不派发，不重写结果，保留已确认位置。
+
+旧包可能在首次回填后丢失原件。回退时用原签发包读取旧断点，另外用含此修复的完整文件集和原件核对后续子调用。
+[普通及 beta 查回记录](evidence/serve-followup-program-20261223/README.md)
+
 ### 原程序的第二次工具调用
 
 首次派发时从同一租户的可信账本留存实际发送的 JSON 请求、原始完成响应和单独记录的响应 ID。
 后续同一程序再次发出函数或自定义调用时，把这些原件放在本地历史的 `program_dispatches`。
-原件要有初始工具列表、程序和已发布的子调用。仅有工具回显、脱敏指纹或本轮同名工具时，不能据此回填。
+原件要有初始工具列表、程序和已发布的子调用。初始列表可来自原始请求或经核实的原注册版本。仅有工具回显、脱敏指纹或本轮同名工具时，不能据此回填。
 
 ```python
 from tools.serve_responses.stream_client import response_client_calls, response_tool_outputs

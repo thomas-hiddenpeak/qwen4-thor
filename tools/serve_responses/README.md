@@ -1415,6 +1415,15 @@ after checking all items. Keep progress unchanged on any error. Restart
 the read explicitly when appropriate. See the
 [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填).
 
+Keep the full parent response and the original request. An open program
+retains its dispatch across the ID lookup, replay-only lookup and stream
+resume. Supply the parent's original registered version when applicable.
+For later calls, include `program_dispatches` in the parent's history.
+Each record can carry its own `prompt_version` and `mcp_approval_requests`.
+Keep original proposals separate from later approvals. A local binding can contain
+private request data. Keep it out of HTTP bodies and logs.
+See [program continuations](../../docs/SDK_METHOD_COMPATIBILITY.md#在续答中保留程序派发原件).
+
 If the first receipt was lost, use `recover_tool_followup`,
 `recover_tool_followup_async` or `recoverToolFollowup` with the same proof.
 Omit the follow-up ID and pass the original `key` and `capabilities` from that

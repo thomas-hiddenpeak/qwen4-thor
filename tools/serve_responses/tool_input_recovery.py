@@ -139,6 +139,40 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
     return prefix, settings
 
 
+def _carry_programs(history, request, parent, prior, version, proposals, invalid):
+    # The parent's calls and the entire public prefix are already checked.
+    # Keep every sibling in an original until its last program ends.
+    ended = {row.get('call_id') for row in history['inherited']['items']
+             if row.get('type') == 'program_output'}
+
+    def active(reply):
+        return any(row.get('type') == 'program' and row.get('call_id') not in ended
+                   for row in reply['output'])
+
+    prior = prior or {}
+    records = [record for record in prior.get('program_dispatches', ())
+               if active(record['response'])]
+    if active(parent):
+        # Use the caller's untouched request, never the resolved GET copy,
+        # the public input page or the tools echoed by today's response.
+        defaults = version['definition']['request'] if version is not None else {}
+        if not isinstance(request.get('tools', defaults.get('tools')), list) or not isinstance(parent.get('tools'), list):
+            raise invalid
+        record = dict(request=request, response_id=parent['id'], response=parent)
+        if version is not None:
+            record['prompt_version'] = version
+        if proposals is not None:
+            record['mcp_approval_requests'] = proposals
+        context = {k: v for k, v in prior.items() if k != 'program_dispatches'}
+        if context:
+            record['tool_history'] = context
+        records.append(record)
+    if len(records) > 64:
+        raise invalid
+    if records:
+        history['program_dispatches'] = deepcopy(records)
+
+
 class _Followup:
     """No partial progress escapes an interrupted read."""
 
@@ -257,6 +291,8 @@ class _Followup:
         self.limit = limit
         self.ids, self.outputs = [], []
         self._check_prefix(confirmed_appends, prior)
+        _carry_programs(self.history, request, parent, tool_history, version, parent_proposals, self.error)
+        responses._check_original_tools(self.body, self.rid, self.history, self.proposals, self.prompt_version)
 
     def _confirmed(self, batches):
         # Earlier writes are complete receipts for this same conversation.
@@ -453,7 +489,6 @@ class _Followup:
             raise self.error
         submitted = [r for r in saved if r['id'] in references]
         self.history['referenced_items'] = self.prompt_items + submitted
-        responses._check_original_tools(self.body, self.rid, self.history, self.proposals, self.prompt_version)
 
     @staticmethod
     def _valid_id(rid):

@@ -335,6 +335,181 @@ test('check implicit parent targets without rewriting a null selector', async ()
   await assert.rejects(run(),ResponseStreamProtocolError);
 });
 
+test('program dispatch survives a partial append and async child', async () => {
+  const {responseToolOutputs, responseClientCalls} = await import('./stream_client.mjs');
+  const {options,parent,body} = setup();
+  delete options.followupId;
+  const caller = {type:'program',caller_id:'owner'};
+  const program = {type:'program',id:'p',call_id:'owner',fingerprint:'proof',code:'read()'};
+  const earlier = {type:'function_call',id:'f0',call_id:'old',name:'earlier',arguments:'{}',status:'completed'};
+  Object.assign(options.request.tools[0],{async:true,allowed_callers:['programmatic'],output_schema:{type:'integer'}});
+  options.request.tools.push({type:'function',name:'earlier'},{type:'programmatic_tool_calling'});
+  parent.tools = structuredClone(options.request.tools);
+  Object.assign(parent.output[0],{async:true,caller});
+  Object.assign(body.input[0],{call_id:'one',caller});
+  parent.output.unshift(program);
+  parent.output.push(earlier);
+  const result = {type:'function_call_output',output:'first',call_id:'old'};
+  const entry = {...result,id:'early',status:'completed'};
+  const receipt = {object:'list',data:[entry],first_id:'early',last_id:'early',has_more:false};
+  options.limit = 3;
+  options.before.items = [options.before.items[0],...structuredClone(parent.output),{...entry}];
+  options.confirmedAppends = [{conversation:'c',results:new Map([['old','first']]),targets:{call_ids:['old']},
+    submitted:{items:[result]},receipt}];
+  const before = structuredClone({parent,body,options});
+  const bind = () => toolFollowupBindings(parent,new Map([['one','794']]),body,options);
+  const bound = await bind();
+  assert.deepEqual({parent,body,options},before);
+  const [proof] = bound.toolHistory.program_dispatches;
+  assert.deepEqual(proof.tool_history,options.toolHistory);
+  assert.deepEqual(proof.request,options.request);
+  const child = {...parent.output[1],id:'fc2',call_id:'two'};
+  const reply = {...parent,id:'resp_b',output:[child]};
+  delete reply.tools;
+  const args = {request:body,responseId:reply.id,...bound};
+  assert.deepEqual(responseToolOutputs(reply,new Map([['two','795']]),args)[0].caller,caller);
+  assert.throws(() => responseToolOutputs(reply,new Map([['two','false']]),args),ResponseStreamProtocolError);
+  for (const change of [{async:false},{name:'earlier'}]) {
+    assert.throws(() => responseClientCalls({...reply,output:[{...child,...change}]},args),ResponseStreamProtocolError);
+  }
+  entry.output = 'changed';
+  await assert.rejects(bind(),ResponseStreamProtocolError);
+  options.request.tools[0].name = 'changed';
+  assert.equal(proof.request.tools[0].name,'lookup');
+});
+
+test('program dispatch keeps the original implicit result and flat history', async () => {
+  const {responseClientCalls} = await import('./stream_client.mjs');
+  const {options,parent,body} = setup();
+  delete options.followupId;
+  options.limit = 10;
+  const {request,toolHistory} = options;
+  request.tools[0].allowed_callers = ['programmatic'];
+  request.tools.push({type:'programmatic_tool_calling'});
+  const old = {type:'program',id:'p',call_id:'old',fingerprint:'proof',code:'a()'};
+  const call = {...parent.output[0],id:'earlier',call_id:'before',caller:{type:'program',caller_id:'old'}};
+  const previous = {input:'earlier',tools:structuredClone(request.tools)};
+  const response = {object:'response',id:'resp_prior',status:'completed',
+    tools:structuredClone(request.tools),output:[old,call]};
+  toolHistory.program_dispatches = [{request:previous,response_id:response.id,response}];
+  toolHistory.inherited.items = structuredClone(response.output);
+  request.input = [{type:'function_call_output',caller:call.caller,output:'done'}];
+  const saved = {...request.input[0],id:'earlier-result',call_id:'before',status:'completed'};
+  const current = {...old,id:'q',call_id:'new',fingerprint:'second'};
+  const owner = {type:'program',caller_id:'new'};
+  parent.tools = structuredClone(request.tools);
+  parent.output[0].caller = body.input[0].caller = owner;
+  body.input[0].call_id = 'one';
+  parent.output.unshift(current);
+  options.before.items = structuredClone([old,call,saved,...parent.output]);
+  const bind = () => toolFollowupBindings(parent,new Map([['one','794']]),body,options);
+  const args = await bind();
+  const [first,last] = args.toolHistory.program_dispatches;
+  assert.deepEqual(first,toolHistory.program_dispatches[0]);
+  assert.deepEqual(last.tool_history,{inherited:toolHistory.inherited});
+  assert.ok(!Object.hasOwn(last.request.input[0],'call_id'));
+  assert.ok(!Object.hasOwn(request.input[0],'call_id'));
+  for (const caller of [owner,call.caller]) {
+    const issued = {...call,id:'again',call_id:'another',caller};
+    const follow = {...parent,id:'resp_b',output:[issued]};
+    delete follow.tools;
+    assert.deepEqual(responseClientCalls(follow,{request:body,...args}),[issued]);
+  }
+  request.prompt = {id:'reg'};
+  parent.prompt = {id:'reg',version:'1'};
+  const version = {id:'reg',version:'1',object:'prompt.version',definition:{variables:{},request:{tools:request.tools}}};
+  delete request.tools;
+  options.parentPromptVersion = version;
+  const registered = await bind();
+  assert.ok(!Object.hasOwn(registered,'promptVersion'));
+  const record = registered.toolHistory.program_dispatches.at(-1);
+  assert.deepEqual(record.prompt_version,version);
+  assert.ok(!Object.hasOwn(record.request,'tools'));
+  const issued = {...call,id:'again',call_id:'another',caller:owner};
+  const follow = {id:'resp_b',object:'response',status:'completed',conversation:{id:'c'},output:[issued]};
+  const read = () => responseClientCalls(follow,{request:body,...registered});
+  assert.deepEqual(read(),[issued]);
+  for (const wrong of [null,{...version,version:'2'},{...version,id:'other'},
+    {...version,definition:{variables:{},request:{tools:[]}}}]) {
+    record.prompt_version = wrong;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  delete record.prompt_version;
+  assert.throws(read,ResponseStreamProtocolError);
+  request.tools = [];
+  await assert.rejects(bind(),ResponseStreamProtocolError);
+  delete request.tools;
+  delete parent.tools;
+  await assert.rejects(bind(),ResponseStreamProtocolError);
+});
+
+test('program dispatch keeps its own registered approval', async () => {
+  const {responseClientCalls} = await import('./stream_client.mjs');
+  const {options,parent,body} = setup();
+  delete options.followupId;
+  options.limit = 10;
+  const proposal = {type:'mcp_approval_request',id:'ask',name:'read',server_label:'project',arguments:'{"line":1}'};
+  const decision = {type:'mcp_approval_response',id:'decision',request_id:'ask',approval_request_id:'ask',approve:true};
+  const receipt = {...proposal,type:'mcp_call',id:'m',status:'completed',approval_request_id:'ask',output:'read'};
+  const program = {type:'program',id:'p',call_id:'owner',fingerprint:'proof',code:'read()'};
+  options.request.prompt = {id:'reg'};
+  options.request.tools[0].allowed_callers = ['programmatic'];
+  options.request.tools.push({type:'programmatic_tool_calling'},
+    {type:'mcp',server_label:'project',server_url:'https://example.org'});
+  parent.tools = structuredClone(options.request.tools);
+  parent.prompt = {id:'reg',version:'1'};
+  const definition = {variables:{},request:{input:[proposal,decision]}};
+  options.parentPromptVersion = {id:'reg',version:'1',object:'prompt.version',definition};
+  options.parentMcpApprovalRequests = [{...proposal}];
+  parent.output[0].caller = body.input[0].caller = {type:'program',caller_id:'owner'};
+  body.input[0].call_id = 'one';
+  parent.output.unshift(receipt,program);
+  options.before.items = structuredClone([proposal,decision,options.before.items[0],...parent.output]);
+  const issued = {...parent.output.at(-1),id:'again',call_id:'two'};
+  const follow = {id:'resp_b',object:'response',status:'completed',conversation:{id:'c'},output:[issued]};
+  const bound = await toolFollowupBindings(parent,new Map([['one','794']]),body,options);
+  assert.equal(bound.mcpApprovalRequests,undefined);
+  options.parentMcpApprovalRequests[0].arguments = '{}';
+  const read = () => responseClientCalls(follow,{request:body,...bound});
+  assert.deepEqual(read(),[issued]);
+  const [record] = bound.toolHistory.program_dispatches;
+  assert.deepEqual(record.mcp_approval_requests,[proposal]);
+  for (const other of [[], null, [{...proposal,arguments:'{}'}], [{...proposal,id:'other'}]]) {
+    record.mcp_approval_requests = other;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  delete record.mcp_approval_requests;
+  bound.mcpApprovalRequests = [proposal];
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
+test('program dispatch expires only with its last sibling', async () => {
+  const {options,parent,body} = setup();
+  delete options.followupId;
+  options.limit = 10;
+  const first = {type:'program',id:'p',call_id:'owner',fingerprint:'one',code:'a()'};
+  const other = {...first,id:'q',call_id:'second',fingerprint:'two'};
+  const tools = [{type:'programmatic_tool_calling'}];
+  const request = {input:'prior',tools,parallel_tool_calls:true};
+  const response = {object:'response',id:'resp_prior',status:'completed',tools,output:[first,other]};
+  const record = {request,response_id:response.id,response};
+  options.toolHistory.program_dispatches = [record];
+  options.toolHistory.inherited.items = structuredClone(response.output);
+  options.before.items.unshift(...structuredClone(response.output));
+  const bind = () => toolFollowupBindings(parent,new Map([['one','794']]),body,options);
+  for (const [i,program] of response.output.entries()) {
+    const ended = {type:'program_output',id:'end'+i,call_id:program.call_id,
+      status:i === 0 ? 'completed' : 'incomplete',result:''};
+    parent.output.splice(i,0,ended);
+    options.before.items.splice(3+i,0,{...ended});
+    const {toolHistory} = await bind();
+    if (i) assert.ok(!Object.hasOwn(toolHistory,'program_dispatches'));
+    else assert.deepEqual(toolHistory.program_dispatches,[record]);
+  }
+  first.fingerprint = 'altered';
+  await assert.rejects(bind(),ResponseStreamProtocolError);
+});
+
 test('a late tool needs the complete independently confirmed earlier write', async () => {
   const {options,parent,body,run} = setup();
   options.limit = 3;

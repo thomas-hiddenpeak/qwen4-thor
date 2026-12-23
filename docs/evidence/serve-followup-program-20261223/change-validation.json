@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "Bind active program dispatches across follow-up retrieval and replay with a separately retained prompt version. No service or storage changes.",
+  "inputs": {
+    "docs/evidence/serve-followup-resume-20261223/cases.py": "a764838c04062a9015df3fe9d00e8e0a1c8af7a4f6302b06def5c865bb1568aa",
+    "docs/evidence/serve-followup-resume-20261223/contract.mts": "a916ee37f52b54441d7929335db2ca358a48318c0ac6b17512992008f9df7c51",
+    "docs/evidence/serve-program-dispatch-20261222/cases.py": "1dbeee3f933c788d563b60f5ba82a4a6613d54293b88046c0fa5f6211d695f73",
+    "docs/evidence/serve-program-dispatch-20261222/options.mts": "9168bf1753f6f96a295e9c60d1afa1da4b0a7120477b88a44093c40c08ed35f3",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "431d99fbe6e81d4882b490b09cf33a2d8d689a37c2419da18a494c9cb5ed5089",
+    "tools/serve_responses/stream_client.py": "baec13acf86301a2e47fe7972e53e749a883d46e8e8990c2104f4c4109de31c3",
+    "tools/serve_responses/test_tool_input_recovery.mjs": "22f178043814d8554fffd84415eae4021e08f40f5282b2bbe27e953f0376f119",
+    "tools/serve_responses/test_tool_input_recovery.py": "c62409c6762a35cab157363cf001c45eccb2cce749b49696c37bca7c7da8a0e0",
+    "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
+    "tools/serve_responses/tool_input_recovery.mjs": "2b9ed01c29f49f49e7be517e28120abf3a5dd9980bb95b9e44128e28b9c0e114",
+    "tools/serve_responses/tool_input_recovery.py": "37105ab3545354c336373922637403cbe7bf3d6b6ace57e7682a9e4eb962850c",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-followup-program-20261223/after.json.gz": "807729a4d5b38bd7b3b5325149e035a5240b80dd950204ff4371a48751bafe91",
+    "docs/evidence/serve-followup-program-20261223/before.json.gz": "6c1567b3077f1658cdd50b146c46e8002e00505c0f2da2cc9285912530e8ef94",
+    "docs/evidence/serve-followup-program-20261223/cases.py": "1ce973d8c0879b160f163506fab030aeb30bf247ef3acc83aa981d975a66d9e7",
+    "docs/evidence/serve-followup-program-20261223/client.mjs": "5e23b98157bf02eaa8805b31b6c39336dec0f96d1c217badfe0e83f1acc0fd42",
+    "docs/evidence/serve-followup-program-20261223/client.py": "e68a824c30d5d98b73ff1337b1ebcb6b356fa17645fded66d1ba908e7eda1e0a",
+    "docs/evidence/serve-followup-program-20261223/collect.py": "99e7b4af87898ff09cc27ae33a78e8cd1985fb5363964c06148369a2dfd263fd",
+    "docs/evidence/serve-followup-program-20261223/options.mts": "3ce7a3889f17a3b4bca9575cd9e34dd338d16e73e19a60e7d42cc74258aaeef4",
+    "docs/evidence/serve-followup-program-20261223/reader.mjs": "333725904dabea5184bfc7d4638b4bc2435a91b530659f014fd37622b5034d6a",
+    "docs/evidence/serve-followup-program-20261223/reader.py": "793a55b22344801ed32c0dd33a5fc7bbea25a4346343f25f24803a493b7b52d3",
+    "docs/evidence/serve-followup-program-20261223/source.json.gz": "1e37aa1583a092a2188f0165903065850fc0207702bcb16cadf22a1f7fe2496b",
+    "docs/evidence/serve-followup-program-20261223/verify.py": "4a4a4eb4bbf72be88d15260e36588f2021042293500e41e358970cfd79f723ea"
+  },
+  "verify": "docs/evidence/serve-followup-program-20261223/verify.py"
+}

@@ -392,6 +392,181 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
                     targets=dict(call_ids=['old']),
                     receipt=dict(object='list', data=[entry], first_id='early', last_id='early', has_more=False))
 
+    def test_program_dispatch_survives_a_partial_append_and_async_child(self):
+        from copy import deepcopy
+        batch = self._earlier_write()
+        opts = dict(self.opts, confirmed_appends=[batch])
+        del opts['followup_id']
+        tools = opts['request']['tools']
+        tools[0].update(allowed_callers=['programmatic'], output_schema=dict(type='integer'))
+        tools.append(dict(type='programmatic_tool_calling'))
+        self.parent['tools'] = deepcopy(tools)
+        caller = dict(type='program', caller_id='owner')
+        program = dict(type='program', id='p', call_id='owner', fingerprint='proof', code='read()')
+        self.parent['output'][0]['caller'] = self.before[1]['caller'] = self.out['caller'] = caller
+        self.parent['output'].insert(0, program)
+        self.before.insert(1, deepcopy(program))
+        self.out['call_id'] = 'one'
+        before = deepcopy((self.args[1:], opts))
+        bound = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertEqual((self.args[1:], opts), before)
+        proof, = bound['tool_history']['program_dispatches']
+        self.assertEqual(proof['tool_history'], opts['tool_history'])
+        self.assertEqual(proof['request'], opts['request'])
+        child = dict(self.parent['output'][1], id='fc2', call_id='two')
+        reply = dict(self.reply, object='response', output=[child])
+        args = dict(request=self.body, response_id=reply['id'], **bound)
+        build = helper.responses.response_tool_outputs
+        self.assertEqual(build(reply, dict(two='795'), **args)[0]['caller'], caller)
+        with self.assertRaises(ResponseStreamProtocolError):
+            build(reply, dict(two='false'), **args)
+        for change in ({'async':False}, dict(name='earlier')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.responses.response_client_calls(dict(reply, output=[dict(child, **change)]), **args)
+        batch['receipt']['data'][0]['output'] = 'changed'
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+        tools[0]['name'] = 'changed'
+        self.assertEqual(proof['request']['tools'][0]['name'], 'lookup')
+
+    def test_program_dispatch_turn_keeps_the_original_implicit_result_and_flat_history(self):
+        from copy import deepcopy
+        opts = dict(self.opts, limit=10)
+        del opts['followup_id']
+        request, history = opts['request'], opts['tool_history']
+        request['tools'][0]['allowed_callers'] = ['programmatic']
+        request['tools'].append(dict(type='programmatic_tool_calling'))
+        old = dict(type='program', id='p', call_id='old', fingerprint='proof', code='a()')
+        call = dict(self.parent['output'][0], id='earlier', call_id='before',
+                    caller=dict(type='program', caller_id='old'))
+        previous = dict(input='earlier', tools=deepcopy(request['tools']))
+        reply = dict(object='response', id='resp_prior', status='completed',
+                     tools=deepcopy(request['tools']), output=[old, call])
+        history['program_dispatches'] = [dict(request=previous, response_id=reply['id'], response=reply)]
+        history['inherited']['items'] = deepcopy(reply['output'])
+        request['input'] = [dict(type='function_call_output', caller=call['caller'], output='done')]
+        saved = dict(request['input'][0], id='earlier-result', call_id='before', status='completed')
+        current = dict(old, id='q', call_id='new', fingerprint='second')
+        owner = dict(type='program', caller_id='new')
+        self.parent['tools'] = deepcopy(request['tools'])
+        self.parent['output'][0]['caller'] = self.out['caller'] = owner
+        self.out['call_id'] = 'one'
+        self.parent['output'].insert(0, current)
+        self.before[:] = deepcopy([old, call, saved, *self.parent['output']])
+        args = helper.tool_followup_bindings(*self.args[1:], **opts)
+        first, last = args['tool_history']['program_dispatches']
+        self.assertEqual(first, history['program_dispatches'][0])
+        self.assertEqual(last['tool_history'], dict(inherited=history['inherited']))
+        self.assertNotIn('call_id', last['request']['input'][0])
+        self.assertNotIn('call_id', request['input'][0])
+        for caller in (owner, call['caller']):
+            issued = dict(call, id='again', call_id='another', caller=caller)
+            follow = dict(self.reply, object='response', output=[issued])
+            self.assertEqual(helper.responses.response_client_calls(follow, request=self.body, **args), [issued])
+        # An immutable parent template can supply the new program's
+        # declaration. It is not the continuation's template.
+        request['prompt'] = dict(id='reg')
+        self.parent['prompt'] = dict(id='reg', version='1')
+        version = dict(id='reg', version='1', object='prompt.version',
+                       definition=dict(variables={}, request=dict(tools=request.pop('tools'))))
+        opts['parent_prompt_version'] = version
+        registered = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertNotIn('prompt_version', registered)
+        record = registered['tool_history']['program_dispatches'][-1]
+        self.assertEqual(record['prompt_version'], version)
+        self.assertNotIn('tools', record['request'])
+        issued = dict(call, id='again', call_id='another', caller=owner)
+        follow = dict(self.reply, object='response', output=[issued])
+        self.assertEqual(helper.responses.response_client_calls(follow, request=self.body, **registered), [issued])
+        for wrong in (None, dict(version, version='2'), dict(version, id='other'),
+                      dict(version, definition=dict(variables={}, request=dict(tools=[])))):
+            record['prompt_version'] = wrong
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.responses.response_client_calls(follow, request=self.body, **registered)
+        del record['prompt_version']
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.responses.response_client_calls(follow, request=self.body, **registered)
+        request['tools'] = []
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+        del request['tools']
+        del self.parent['tools']
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+
+    def test_program_dispatch_keeps_its_own_registered_approval(self):
+        from copy import deepcopy
+        opts = dict(self.opts, limit=10)
+        del opts['followup_id']
+        proposal = dict(type='mcp_approval_request', id='ask', name='read',
+                        server_label='project', arguments='{"line":1}')
+        decision = dict(type='mcp_approval_response', id='decision', request_id='ask',
+                        approval_request_id='ask', approve=True)
+        receipt = dict(proposal, type='mcp_call', id='m', status='completed',
+                       approval_request_id='ask', output='read')
+        program = dict(type='program', id='p', call_id='owner', fingerprint='proof', code='read()')
+        request = opts['request']
+        request['prompt'] = dict(id='reg')
+        request['tools'][0]['allowed_callers'] = ['programmatic']
+        request['tools'].extend([dict(type='programmatic_tool_calling'),
+                                 dict(type='mcp', server_label='project', server_url='https://example.org')])
+        self.parent['tools'] = deepcopy(request['tools'])
+        self.parent['prompt'] = dict(id='reg', version='1')
+        definition = dict(variables={}, request=dict(input=[proposal, decision]))
+        opts['parent_prompt_version'] = dict(id='reg', version='1', object='prompt.version', definition=definition)
+        opts['parent_mcp_approval_requests'] = [deepcopy(proposal)]
+        self.parent['output'][0]['caller'] = self.out['caller'] = dict(type='program', caller_id='owner')
+        self.out['call_id'] = 'one'
+        self.parent['output'][:0] = [receipt, program]
+        self.before[:] = deepcopy([proposal, decision, self.before[0], *self.parent['output']])
+        issued = dict(self.parent['output'][-1], id='again', call_id='two')
+        follow = dict(self.reply, object='response', output=[issued])
+        bound = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertIsNone(bound['mcp_approval_requests'])
+        opts['parent_mcp_approval_requests'][0]['arguments'] = '{}'
+
+        def read():
+            return helper.responses.response_client_calls(follow, request=self.body, **bound)
+        self.assertEqual(read(), [issued])
+        record, = bound['tool_history']['program_dispatches']
+        self.assertEqual(record['mcp_approval_requests'], [proposal])
+        for other in ([], None, [dict(proposal, arguments='{}')], [dict(proposal, id='other')]):
+            record['mcp_approval_requests'] = other
+            with self.assertRaises(ResponseStreamProtocolError):
+                read()
+        del record['mcp_approval_requests']
+        bound['mcp_approval_requests'] = [proposal]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read()
+
+    def test_program_dispatch_expires_only_with_its_last_sibling(self):
+        from copy import deepcopy
+        opts = dict(self.opts, limit=10)
+        del opts['followup_id']
+        first = dict(type='program', id='p', call_id='owner', fingerprint='one', code='a()')
+        other = dict(first, id='q', call_id='second', fingerprint='two')
+        tools = [dict(type='programmatic_tool_calling')]
+        source = dict(input='prior', tools=tools, parallel_tool_calls=True)
+        reply = dict(object='response', id='resp_prior', status='completed', tools=tools, output=[first,other])
+        record = dict(request=source, response_id=reply['id'], response=reply)
+        history = opts['tool_history']
+        history['program_dispatches'] = [record]
+        history['inherited']['items'] = deepcopy(reply['output'])
+        self.before[:0] = deepcopy(reply['output'])
+        for i, program in enumerate(reply['output']):
+            ended = dict(type='program_output', id='end'+str(i), call_id=program['call_id'],
+                         status='completed' if i == 0 else 'incomplete', result='')
+            self.parent['output'].insert(i, ended)
+            self.before.insert(3+i, ended.copy())
+            result = helper.tool_followup_bindings(*self.args[1:], **opts)['tool_history']
+            if i:
+                self.assertNotIn('program_dispatches', result)
+            else:
+                self.assertEqual(result['program_dispatches'], [record])
+        record['response']['output'][0]['fingerprint'] = 'altered'
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper.tool_followup_bindings(*self.args[1:], **opts)
+
     async def test_late_call_uses_the_receipt_and_page_without_rewriting_the_operation(self):
         batch = self._earlier_write()
         pages = [dict(data=self.before[:3], has_more=True), dict(data=[self.before[3], self.result], has_more=False)]

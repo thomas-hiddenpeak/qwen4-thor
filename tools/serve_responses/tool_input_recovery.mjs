@@ -238,6 +238,28 @@ function confirmedInputs(batches, parent, original, before, fixed, invalid) {
   return {confirmedCallIds,entries};
 }
 
+function carryPrograms(history, request, parent, prior, version, proposals, invalid) {
+  // The checked prefix decides when the last sibling in a record ends.
+  const ended = new Set(history.inherited.items.filter(row => row.type === 'program_output')
+    .map(row => row.call_id));
+  const active = reply => reply.output.some(row => row?.type === 'program' && !ended.has(row.call_id));
+  const records = (prior?.program_dispatches ?? []).filter(record => active(record.response));
+  if (active(parent)) {
+    // Keep the unmodified original and its local context. Dispatch lists
+    // stay flat even when this turn starts a program and resumes another.
+    const tools = Object.hasOwn(request,'tools') ? request.tools : version?.definition.request.tools;
+    if (!Array.isArray(tools) || !Array.isArray(parent.tools)) invalid();
+    const record = {request, response_id:parent.id, response:structuredClone(parent)};
+    if (version != null) record.prompt_version = version;
+    if (proposals != null) record.mcp_approval_requests = proposals;
+    const {program_dispatches, ...context} = prior ?? {};
+    if (Object.keys(context).length) record.tool_history = context;
+    records.push(record);
+  }
+  if (records.length > 64) invalid();
+  if (records.length) history.program_dispatches = records;
+}
+
 /** Local history and approvals for the original terminal reader. No I/O. */
 export async function toolFollowupBindings(parent, results, submitted, options) {
   if (Object.hasOwn(options,'followupId')) throw new TypeError('Unexpected follow-up ID for initial read');
@@ -296,8 +318,14 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const originals = followupPromptItems ?? [];
   if (!Array.isArray(originals) || originals.length > 512 || (originals.length && !followupPromptVersion)) invalid();
   if (before.items.length + body.input.length > Math.min(4096,limit*maxPages)) invalid();
+  const originalParent = parent;
   parent = structuredClone(parent);
   results = structuredClone(results);
+  // Resolving implicit result IDs and template defaults must never
+  // rewrite the request retained as a program's original dispatch.
+  if (Array.isArray(parent?.output) && parent.output.some(row => row?.type === 'program')) {
+    request = snapshotToolHistory(posted, known);
+  }
   const [prefix,defaults] = promptPrefix(request,parentPromptVersion,invalid,toolHistory,responseId,multiAgent);
   if (parentPromptVersion != null) {
     const supplied = typeof request.input === 'string' ? [{role:'user',content:request.input}] : (request.input ?? []);
@@ -408,6 +436,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   }
   if (originals.some(row => idsNeeded.has(row.id))) invalid();
   history.referenced_items = [...originals,...stored.filter(row => idsNeeded.has(row.id))];
+  carryPrograms(history, posted, originalParent, toolHistory, parentPromptVersion, parentMcpApprovalRequests, invalid);
   const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),
     ...(followupPromptVersion != null ? {promptVersion:followupPromptVersion} : {})};
   checkOriginalTools(body,known,history,mcpApprovalRequests,followupPromptVersion);
