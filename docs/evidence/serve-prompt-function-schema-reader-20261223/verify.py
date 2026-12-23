@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-prompt-catalog-tools-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'da78d93904b51b944200b19aca717d917403f49abffb306aa6825142aaf2b95a'
+    assert proof['final_archive_sha256'] == 'ae96a334d5925ec835b45cf4c05541b0add7695ac6be3a48c8ee9d6d04aa5b83'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
