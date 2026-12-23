@@ -1,0 +1,34 @@
+{
+  "primary_and_continuity": [
+    "docs/evidence/serve-combined-continuity-20261217/change-validation.json",
+    "docs/evidence/serve-combined-delivery-20261217/change-validation.json",
+    "docs/evidence/serve-combined-delivery-20261217/registration/change-validation.json"
+  ],
+  "project_examples": {
+    "1306": "docs/evidence/serve-chat-answer-ledger-20261222/change-validation.json",
+    "993": "docs/evidence/serve-chat-answer-proof-20261220/change-validation.json",
+    "1252": "docs/evidence/serve-chat-claim-20261222/change-validation.json",
+    "1249": "docs/evidence/serve-chat-first-decision-20261222/change-validation.json",
+    "1185": "docs/evidence/serve-chat-lookup-errors-20261221/change-validation.json",
+    "1360": "docs/evidence/serve-chat-offline-20261223/change-validation.json",
+    "1051": "docs/evidence/serve-chat-project-async-20261220/change-validation.json",
+    "1011": "docs/evidence/serve-chat-release-schema-20261220/change-validation.json",
+    "1247": "docs/evidence/serve-project-answer-pin-20261222/change-validation.json",
+    "1007": "docs/evidence/serve-project-async-20261220/change-validation.json",
+    "938": "docs/evidence/serve-project-beta-20261220/change-validation.json",
+    "1059": "docs/evidence/serve-project-call-decision-20261220/change-validation.json",
+    "1243": "docs/evidence/serve-project-call-pin-20261222/change-validation.json",
+    "1057": "docs/evidence/serve-project-event-tail-20261220/change-validation.json",
+    "1251": "docs/evidence/serve-project-followup-20261222/change-validation.json",
+    "1357": "docs/evidence/serve-project-offline-20261222/change-validation.json",
+    "1231": "docs/evidence/serve-project-restore-ledger-20261222/change-validation.json",
+    "1356": "docs/evidence/serve-project-scope-20261222/change-validation.json",
+    "1259": "docs/evidence/serve-project-structured-20261222/change-validation.json",
+    "1181": "docs/evidence/serve-project-terminal-loss-20261221/change-validation.json",
+    "1005": "docs/evidence/serve-project-typed-20261220/change-validation.json",
+    "1319": "docs/evidence/serve-tool-rejected-batch-20261222/change-validation.json"
+  },
+  "native_prompt": {
+    "1403": "docs/evidence/serve-prompt-agent-20261223/change-validation.json"
+  }
+}

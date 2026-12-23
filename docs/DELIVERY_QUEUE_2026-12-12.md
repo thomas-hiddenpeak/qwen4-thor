@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [多代理模板的随包交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1448) | A01、A12、Q02、Q03。对照登记和原生差异，补齐漏列条件和回归，复核主线交接。保留旧台账和历史命令 | L1，约 1 至 2 小时。复用源码 L2，设备不换包 |
+| 同名工具的客户端续读 | A07、A12、Q01。复用[候选实机记录](evidence/serve-agent-custom-route-20261223/README.md)，核对 Python 和 Node 读取器在调用头和参数中断时的断点、类型冲突与一次回填。复用已覆盖组合，保留旧包和原始凭据 | L1，先用约 1 小时核查剩余组合，确有缺口再按风险验收 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -376,6 +376,9 @@ python3 -IB tools/ci/release_capacity.py \
 [本次结果](evidence/serve-capacity-reuse-20261215/compared.json)匹配四份容量记录，未启动模型。以后替换路径和两份独立摘要。
 
 ### 随包差异的核对
+
+[多代理模板登记](evidence/serve-agent-deployment-20261223/README.md)在候选服务上已验，已补入随包复核。
+交接版本 2 检查未安装的 L2 事项是否标明渠道。发行冻结时仍应按实际提交发现新增回执，检查没有进入台账的改动。
 
 从[上次盘点](evidence/serve-deployment-impact-20261222/README.md)的 `503c05170` 到 #1353 的 `8c503a6fb`，
 新增 19 份 L1 和 2 份 L2 回执。L2 中[流式包的写入助手](evidence/serve-stream-write-package-20261222/README.md)

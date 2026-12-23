@@ -53,6 +53,46 @@ class EvidenceTests(unittest.TestCase):
         self.write(evidence.GOALS, dict(execution_queue=dict(
             conditional_deployment_blockers=[self.queue])))
 
+    def test_unclassified_l2_cannot_disappear_from_both_channels(self):
+        record = dict(status='PASS', publication=dict(status='PASS', publication_revision=4,
+                                                      primary='a' * 64, fallback='b' * 64))
+        queue = dict(source_condition_version=2, registered_baseline=4,
+                     conditional_deployment_blockers=[])
+        item = dict(issue=11, level=2, installed=False, evidence='evidence/one/README.md')
+
+        def check(**cases):
+            return evidence.deployment_conditions(dict(queue, **cases), record, self.fail)
+
+        for changes in ({}, dict(state=''), dict(state='pending'), dict(state='accepted_source_example'),
+                        dict(delivery_channel='standalone_readers'),
+                        dict(state='accepted_source_example', delivery_channel='unknown'),
+                        dict(issue=True), dict(installed=0), dict(level=2.0), dict(installed=True),
+                        dict(level=1, delivery_channel='source_example')):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, 'L2'):
+                check(history=dict(item, **changes))
+        for issue in ('11', True, None):
+            with self.subTest(issue=issue), self.assertRaisesRegex(ValueError, 'L2 delivery identity'):
+                check(history=dict(level=2, issue=issue, evidence='evidence/prompt/README.md'))
+        self.assertEqual(check(note=dict(issue='historical deployment note')), [])
+        for field in ('issue', 'installed', 'level'):
+            with self.assertRaisesRegex(ValueError, 'L2'):
+                check(history={k: v for k, v in item.items() if k != field})
+        external = dict(item, state='accepted_source_example', delivery_channel='source_example')
+        readers = dict(item, issue=12, state='accepted_on_primary', delivery_channel='standalone_readers')
+        self.assertEqual(check(example=external, reader=readers, client=dict(item, level=1),
+                               historical=dict(level=2), shipped=dict(item, issue=13, installed=True, state='registered')), [])
+        with self.assertRaisesRegex(ValueError, 'identity'):
+            check(example=external, duplicate=external)
+        pending = dict(item, state='source_verified_pending_integrated_release', evidence=self.first[5:])
+        with self.assertRaisesRegex(ValueError, 'Conflicting'):
+            check(history=dict(pending, delivery_channel='source_example'))
+        with self.assertRaisesRegex(ValueError, 'Unassigned'):
+            check(history=pending)
+        queue['source_condition_version'] = 1
+        self.assertEqual(check(history=item), [])
+        with self.assertRaisesRegex(ValueError, 'version 2'):
+            check(example=external)
+
     def test_frozen_case_coverage_uses_both_issues_for_one_receipt(self):
         ref = 'evidence/pair/issued.json'
         pair = dict(primary='a' * 64, fallback='b' * 64)
@@ -85,7 +125,7 @@ class EvidenceTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate(dict(queue, conditional_deployment_blockers=[dict(row, source_cases=bad)]))
         for overrides in (dict(registered_baseline=3), dict(source_condition_version=True),
-                          dict(source_condition_version=2), dict(second=item),
+                          dict(source_condition_version=3), dict(second=item),
                           dict(first=dict(item, issue=True)), dict(first=dict(item, installed=True)),
                           dict(first=dict(item, level=1)), dict(first=dict(item, evidence='other')),
                           dict(conditional_deployment_blockers=[]),
