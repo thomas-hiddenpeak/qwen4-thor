@@ -13,6 +13,10 @@
 * Python 252 项、Node 174 项定向通过。初次新增用例在 Python 有 19 处缺少拒绝，Node 两组失败。
   旧测试中出现带 ID 却缺状态、图片缺细节的原件。补全合法样本，保留原断点和历史冲突断言，另测旧写法被拒绝。
   本次输入改成显式空值曾抢先报消息错误，已恢复先报断点不一致。普通创建拒绝空输入，注册提示允许空的追加输入。
+* [首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1437#pullrequestreview-6473549184)与[首轮检查](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51252018313)后补测。
+  无模板的多代理消息查回、按键、续读和取消要求原选择。消息与推理、引用或注册前缀冲突时拒绝。
+  MCP 审批区分注册提示的空追加和普通请求的空输入。另两组动作夹具改用完整状态和文本部件，保留原冲突断言。
+  保留本地历史冲突的错误类别，两端读取器分别通过 598 和 574 项。
 
 用 `python3 -IB docs/evidence/serve-submitted-messages-20261223/verify.py` 离线核对。
 在项目独占租约内可追加 [SDK 路径表](../serve-prompt-references-20261223/README.md)复放。

@@ -3613,7 +3613,7 @@ test('actions cannot take a visible item ID or drop their program caller', () =>
   const call = {id:'f',type:'function_call',name:'lookup',call_id:'new',arguments:'{}'};
   const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};
   const bound = {...row,caller:patch.caller};
-  const message = {type:'message',role:'user',id:'msg',content:'help'};
+  const message = {type:'message',role:'user',id:'msg',status:'completed',content:[{type:'input_text',text:'help'}]};
   const ref = {type:'item_reference',id:'out'};
   for (const [input,item] of [[[patch],row],[[patch,bound],{...row,caller:null}],
     [[patch],{...bound,id:'a'}],[[patch,message],{...bound,id:'msg'}],[[direct,ref,message],{...row,id:'msg'}]]) {
@@ -3862,7 +3862,8 @@ test('the computer echo binds the initial slot independently of a replacement', 
   }
   value.tools = tools;
   for (const id of ['cu','prior']) {
-    const original = {...request,input:[{type:'message',id,role:'user',content:'lookup'}]};
+    const message = {type:'message',id,role:'user',status:'completed',content:[{type:'input_text',text:'lookup'}]};
+    const original = {...request,input:[message]};
     const run = () => responseClientCalls(value,{request:original});
     if (id === 'cu') assert.throws(run,ResponseStreamProtocolError);
     else assert.deepEqual(run(),[call]);
@@ -7527,6 +7528,12 @@ test('prompt does not permit new MCP approval when tools are disabled', () => {
     ResponseStreamProtocolError);
   reply.tool_choice = 'auto';
   assert.equal(responseMcpDecisions(reply, review, opts).input[0].approve, true);
+  opts.request.input = null;
+  const original = structuredClone(opts);
+  assert.equal(responseMcpDecisions(reply, review, opts).input[0].approve, true);
+  assert.deepEqual(opts, original);
+  delete opts.request.prompt;
+  assert.throws(() => responseMcpDecisions(reply, review, opts), /original MCP request/);
   const { request, response } = approvalFixture();
   const done = { ...response, prompt: reply.prompt, tool_choice: 'none' };
   assert.equal(readResponseResource(done, { request: { ...request, prompt: reply.prompt } }), done);
@@ -11317,6 +11324,37 @@ test('submitted message sources', async () => {
     }
     assert.deepEqual(request,original);
   }
+  const reasoning = {type:'reasoning',id:'a',summary:[]};
+  const valid = {...request,input:[assistant,{...reasoning,id:'b'}]};
+  assert.equal(readResponseResource(reply,{request:valid}),reply);
+  promptVersion.definition.request.input = [assistant];
+  for (const [input,opts] of [[[assistant,reasoning],{}],[[reasoning,assistant],{}],
+    [[assistant,{id:'a'}],{}],[[assistant],{promptVersion}]]) {
+    const original = {...request,input,...(opts.promptVersion ? {prompt} : {})};
+    assert.throws(() => readResponseResource({...reply,prompt:original.prompt},{request:original,...opts}),/message/);
+    await assert.rejects(retrieveStoredResponse(client,original,{responseId:reply.id,...opts}),/message/);
+  }
+});
+
+test('submitted message selector', async () => {
+  const child = {type:'message',id:'child',role:'assistant',agent:{agent_name:'root/reader'},
+    status:'completed',content:[{type:'output_text',text:'794',annotations:[]}]};
+  const request = {background:true,stream:true,input:[child]}, responseId = 'resp_docs';
+  const cursor = new ResponseStreamCursor(responseId);
+  for (const [method,opts] of [[retrieveStoredResponse,{responseId}],[recoverStoredResponse,lookup],
+    [resumeStoredResponse,{cursor}],[cancelBackgroundResponse,{responseId}]]) {
+    const sent = [];
+    const send = (...args) => { sent.push(args.at(-1)); throw Error('reached SDK'); };
+    const client = {responses:{retrieve:send,create:send,cancel:send}};
+    for (const beta of [false,true]) {
+      await assert.rejects(method(client,request,{...opts,beta}),/selector/);
+    }
+    assert.equal(sent.length,0);
+    await assert.rejects(method(client,request,{...opts,multiAgent:true}),/reached SDK/);
+    assert.equal(sent.length,1);
+    assert.equal(sent[0].headers['OpenAI-Beta'],'responses_multi_agent=v1');
+  }
+  assert.equal(cursor.sequence_number,null);
 });
 
 test('submitted message tool and resume', async () => {

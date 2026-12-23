@@ -659,15 +659,32 @@ function checkInputMessage(row, id, rendered = false) {
   if (row.role === 'assistant') compactAnnotations(row.content,id);
 }
 
-function submittedMessages(request, id) {
+function messageIds(rows, id, history) {
+  // Item IDs share one namespace after expansion. Call IDs and legacy
+  // result aliases have their own checks in the call reader.
+  const seen = new Map();
+  for (const row of rows) {
+    if (typeof row?.id !== 'string') continue;
+    const message = row.type === 'message' || (row.type == null && Object.hasOwn(row,'role'));
+    if (seen.has(row.id) && (message || seen.get(row.id))) {
+      const detail = history != null ? ' in local tool history' : '';
+      throw new ResponseStreamProtocolError('Repeated Responses message ID' + detail, id);
+    }
+    seen.set(row.id,message);
+  }
+}
+
+function submittedMessages(request, id, history) {
   // Check only the posted messages. Public response pages may mask images
   // and add fields, and tool-defined objects are not input messages.
   // Only PromptRegistry converts a null tail to no additional items.
   const rows = request.input;
   if (rows === undefined || typeof rows === 'string' || (rows === null && request.prompt != null)) return;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid submitted Responses message', id); };
+  if (rows === null && history != null)
+    throw new ResponseStreamProtocolError('Invalid input for local tool history', id);
   if (!Array.isArray(rows) || rows.length > 4096) invalid();
-  const seen = new Set();
+  messageIds(rows,id,history);
   for (const row of rows) {
     if (!object(row)) invalid();
     const message = row.type === 'message' || (Object.hasOwn(row,'role') && row.type !== 'additional_tools') ||
@@ -677,10 +694,6 @@ function submittedMessages(request, id) {
       continue;
     }
     checkInputMessage(row,id);
-    if (Object.hasOwn(row,'id')) {
-      if (seen.has(row.id)) invalid();
-      seen.add(row.id);
-    }
   }
 }
 
@@ -878,7 +891,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(effective, id) };
-  submittedMessages(request,id);
+  submittedMessages(request,id,history);
   request = effective;
   const registered = promptVersion?.definition.variables !== undefined;
   expected.toolPolicy.review = reviewPolicy(request,id,registered);
@@ -5845,7 +5858,10 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   }
   // Opaque references and seals can also occur without visible discovery rows.
   effectiveHostedTools(request,defaults,history,timeline,posted,id);
-  if (!discovery && !named) return [];
+  if (!discovery && !named) {
+    if (history == null) messageIds(posted,id);
+    return [];
+  }
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
   for (const [index,row] of timeline.entries()) {
@@ -7930,7 +7946,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
   mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}, structuredText, outputBindings, approvalTargets,
   capturePrograms) {
-  const context = requestContext(request, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
+  const context = requestContext(request, responseId, undefined, toolHistory, undefined, false, legacyQueue, promptVersion);
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId, context.promptScores);
   const format = answerFormat(request, responseId, promptVersion);
   if (structuredText && !format) {
@@ -7987,7 +8003,8 @@ function checkMcpSource(request, id) {
   }
   if ('tools' in request && (!Array.isArray(request.tools) ||
       request.tools.some(t => typeof t?.type !== 'string'))) invalid();
-  if (!('input' in request) || typeof request.input === 'string') return;
+  if (!('input' in request) || typeof request.input === 'string' ||
+      (request.input === null && request.prompt != null)) return;
   if (!Array.isArray(request.input)) invalid();
   for (const item of request.input) {
     if (itemReference(item)) {
@@ -9582,16 +9599,17 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     // Preserve checkpoint mismatch errors before validating the new message body.
     requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, true, legacyQueue, promptVersion);
   } else {
-    submittedMessages(request,responseId);
+    submittedMessages(request,responseId,toolHistory);
   }
+  // The named selector is independent of beta=true and of prompt use.
+  const catalog = promptCatalog(promptVersion,responseId);
+  const agents = historyHas(agentHistoryRow,catalog?.[1],request,toolHistory);
+  if (!multiAgent && agents)
+    throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
   if (promptVersion != null) {
     // Snapshot the registered definition without expanding defaults. A
     // synthesized field could push a valid definition over the byte limit.
-    const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
-      const agents = historyHas(agentHistoryRow,catalog[1],request,toolHistory);
-      if (!multiAgent && agents)
-        throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
       // A missing original must stop lookup and cancellation before SDK I/O.
       if (agents || historyHas(searchHistoryRow,catalog[1],request,toolHistory) ||
           catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {

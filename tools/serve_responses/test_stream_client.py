@@ -4675,6 +4675,44 @@ class PromptBindingTests(unittest.TestCase):
                     self.assertEqual(client.mock_calls, [])
                 self.assertEqual(request, original)
 
+        reasoning = dict(type='reasoning', id='a', summary=[])
+        original = dict(request, input=[assistant, dict(reasoning, id='b')])
+        self.assertIs(read_response_resource(reply, request=original), reply)
+        version['definition']['request']['input'] = [assistant]
+        for items, options in (([assistant, reasoning], {}), ([reasoning, assistant], {}),
+                               ([assistant, dict(id='a')], {}), ([assistant], dict(prompt_version=version))):
+            original = dict(request, input=items)
+            if options:
+                original['prompt'] = ref
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'message'):
+                read_response_resource(dict(reply, prompt=original.get('prompt')), request=original, **options)
+            client = Mock()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'message'):
+                retrieve_stored_response(client, original, response_id=reply['id'], **options)
+            self.assertEqual(client.mock_calls, [])
+
+    def test_submitted_message_selector(self):
+        from unittest.mock import Mock
+        parts = [dict(type='output_text', text='794', annotations=[])]
+        child = dict(type='message', id='child', role='assistant', agent=dict(agent_name='root/reader'),
+                     status='completed', content=parts)
+        request = dict(background=True, stream=True, input=[child])
+        cursor = ResponseStreamCursor('resp_docs')
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=ReceiptLookupTests.receipt)))
+        for method, opts in ((retrieve_stored_response, dict(response_id='resp_docs')),
+                             (recover_stored_response, lookup), (resume_stored_response, dict(cursor=cursor)),
+                             (cancel_background_response, dict(response_id='resp_docs'))):
+            client = Mock()
+            client.with_options.side_effect = RuntimeError('reached SDK')
+            for beta in (False, True):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
+                    method(client, request, beta=beta, **opts)
+            self.assertEqual(client.mock_calls, [])
+            with self.assertRaisesRegex(RuntimeError, 'reached SDK'):
+                method(client, request, multi_agent=True, **opts)
+            client.with_options.assert_called_once()
+        self.assertIsNone(cursor.sequence_number)
+
     def test_submitted_message_tool_and_resume(self):
         from unittest.mock import Mock
         frames = self.frames()
@@ -7545,7 +7583,8 @@ class ClientActionTests(unittest.TestCase):
         patch = dict(self.patch, caller=dict(type='program', caller_id='p'))
         row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
         bound = dict(row, caller=patch['caller'])
-        message = dict(type='message', role='user', id='msg', content='help')
+        message = dict(type='message', role='user', id='msg', status='completed',
+                       content=[dict(type='input_text', text='help')])
         ref = dict(type='item_reference', id='out')
         for prior, item in [([patch], row), ([patch, bound], dict(row, caller=None)),
                             ([patch], dict(bound, id='a')), ([patch, message], dict(bound, id='msg')),
@@ -7790,7 +7829,9 @@ class ClientActionTests(unittest.TestCase):
                 response_client_calls(dict(value, tools=echo), request=req)
         value['tools'] = tools
         for identifier in ['cu', 'prior']:
-            original = dict(req, input=[dict(type='message', id=identifier, role='user', content='lookup')])
+            message = dict(type='message', id=identifier, role='user', status='completed',
+                           content=[dict(type='input_text', text='lookup')])
+            original = dict(req, input=[message])
             if identifier == 'cu':
                 with self.assertRaises(ResponseStreamProtocolError):
                     response_client_calls(value, request=original)
@@ -10800,6 +10841,13 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             read_response_resource(dict(warm, output=[dict(listing, tools='bad')]), **opts)
         reply['tool_choice'] = 'auto'
         self.assertTrue(response_mcp_decisions(reply, [dict(review, approve=True)], **opts)['input'][0]['approve'])
+        opts['request']['input'] = None
+        original = deepcopy(opts)
+        self.assertTrue(response_mcp_decisions(reply, [dict(review, approve=True)], **opts)['input'][0]['approve'])
+        self.assertEqual(opts, original)
+        opts['request'].pop('prompt')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original MCP request'):
+            response_mcp_decisions(reply, [dict(review, approve=True)], **opts)
         followup = dict(self.request, prompt=reply['prompt'])
         done = dict(self.response, prompt=reply['prompt'], tool_choice='none')
         self.assertIs(read_response_resource(done, request=followup), done)

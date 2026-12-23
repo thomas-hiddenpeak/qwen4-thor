@@ -1131,17 +1131,35 @@ def _check_input_message(row, invalid, *, rendered=False):
                     raise invalid
 
 
-def _submitted_messages(request, rid):
+def _message_ids(rows, rid, history=None):
+    # Item IDs share one namespace after prompt expansion. Tool call IDs
+    # and legacy result aliases are checked separately by the call reader.
+    seen = {}
+    for row in rows:
+        key = _field(row, 'id')
+        if not isinstance(key, str):
+            continue
+        message = _field(row, 'type') == 'message' or (
+            _field(row, 'type') is None and _has_field(row, 'role'))
+        if key in seen and (message or seen[key]):
+            detail = ' in local tool history' if history is not None else ''
+            raise ResponseStreamProtocolError('Repeated Responses message ID' + detail, rid)
+        seen[key] = message
+
+
+def _submitted_messages(request, rid, history):
     """Only the posted messages are sources. Leave references and tool payloads to their readers."""
     rows = request.get('input')
     # PromptRegistry normalizes a null tail to no additional rows. An
     # ordinary Responses creation rejects an explicitly null input.
     if 'input' not in request or isinstance(rows, str) or rows is None and request.get('prompt') is not None:
         return
+    if rows is None and history is not None:
+        raise ResponseStreamProtocolError('Invalid input for local tool history', rid)
     invalid = ResponseStreamProtocolError('Invalid submitted Responses message', rid)
     if not isinstance(rows, (list, tuple)) or len(rows) > 4096:
         raise invalid
-    seen = set()
+    _message_ids(rows, rid, history)
     for item in rows:
         kind = _field(item, 'type')
         message = (kind == 'message' or _has_field(item, 'role') and kind != 'additional_tools'
@@ -1155,10 +1173,6 @@ def _submitted_messages(request, rid):
         if isinstance(content, (list, tuple)) and any(not isinstance(part, Mapping) for part in content):
             row = dict(row, content=[_supplied_fields(part, rid, 'message part') for part in content])
         _check_input_message(row, invalid)
-        if 'id' in row:
-            if row['id'] in seen:
-                raise invalid
-            seen.add(row['id'])
 
 
 def _render_registered_template(request, definition, rid, *, partial=False):
@@ -1397,7 +1411,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     pin_profile = (*profile, inherited) if inherited else profile
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
-    _submitted_messages(request, response_id)
+    _submitted_messages(request, response_id, history)
     request = {**effective, **inherited} if inherited else effective
     registered = prompt_version is not None and 'variables' in prompt_version['definition']
     expected['tool_policy']['review'] = _review_policy(request, response_id, registered=registered)
@@ -6852,7 +6866,8 @@ _REGISTERED_LITERALS = (*_SEARCH_TYPES, *_REGISTERED_CALLS, *_REGISTERED_HISTORY
 
 def _agent_history_row(row):
     kind = _field(row, 'type')
-    return kind in _REGISTERED_AGENT or kind == 'message' and isinstance(row, Mapping) and 'agent' in row
+    return kind in _REGISTERED_AGENT or kind == 'message' and (
+        'agent' in row if isinstance(row, Mapping) else _field(row, 'agent') is not None)
 
 
 def _search_history_row(row):
@@ -6959,6 +6974,8 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     # sealed prefix. Use the same resolved order as the dispatch catalog.
     _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
     if not discovery and not named:
+        if history is None:
+            _message_ids(posted, rid)
         return ()
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()
@@ -9349,7 +9366,8 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
         response_id = _field(resource, 'id')
     original = request
     request = _posted(request, response_id)
-    context = _request_context(request, response_id, legacy_queue=legacy_queue, prompt_version=prompt_version)
+    context = _request_context(request, response_id, history=tool_history, legacy_queue=legacy_queue,
+                               prompt_version=prompt_version)
     scores = _Probabilities.for_request(request if original is not None else None, retrieval_include,
                                         response_id, context.get('prompt_scores'))
     fmt = _answer_format(request, response_id, prompt_version)
@@ -9428,7 +9446,7 @@ def _check_mcp_source(request, rid):
     if not isinstance(tools, (tuple, list)) or any(not isinstance(_field(t, 'type'), str) for t in tools):
         raise invalid
     items = body.get('input', ())
-    if isinstance(items, str):
+    if isinstance(items, str) or items is None and body.get('prompt') is not None:
         return
     if not isinstance(items, (tuple, list)):
         raise invalid
@@ -11078,16 +11096,17 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         _request_context(original, response_id, cursor, tool_history, approvals, stored=True,
                          legacy_queue=legacy_queue, prompt_version=prompt_version)
     else:
-        _submitted_messages(original, response_id)
+        _submitted_messages(original, response_id, tool_history)
+    # The named selector is independent of beta=true and of prompt use.
+    catalog = _prompt_catalog(prompt_version, response_id)
+    agents = _history_has(_agent_history_row, catalog[1] if catalog else (), original, tool_history)
+    if not multi_agent and agents:
+        raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.
-        catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
-            agents = _history_has(_agent_history_row, prefix, original, tool_history)
-            if not multi_agent and agents:
-                raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
             if (agents or _history_has(_search_history_row, prefix, original, tool_history)
                     or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
                            for t in prefix)):
