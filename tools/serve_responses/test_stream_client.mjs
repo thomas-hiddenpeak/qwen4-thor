@@ -10414,7 +10414,9 @@ test('registered agent and program batch order', async () => {
     settings.input = rows.map(r => saved.includes(r) ? {type:'item_reference',id:r.id} : r);
     return saved.length ? {promptVersion,toolHistory:{referenced_items:saved}} : {promptVersion};
   }
+  const scored = {...parts[0],logprobs:[{token:'7',bytes:[55],logprob:JSON.rawJSON('-0.1'),top_logprobs:[]}]};
   for (const rows of [[direct,call,child,result,output],
+    [call,{...child,content:parts},result],[call,{...child,content:[scored]},result],
     [direct,call,{role:'user',content:'go'},{...child,status:'incomplete'},result,output],
     [direct,program,end,output]])
     assert.deepEqual(responseClientCalls(reply,{request,...options(rows)}),reply.output);
@@ -11274,6 +11276,93 @@ test('registered generation override checks original limits', () => {
     settings[name] = bad;
     assert.throws(read,ResponseStreamProtocolError,name);
   }
+});
+
+test('retained message history', async () => {
+  const reply = {id:'resp_docs',object:'response',status:'completed',background:true,tools:[],output:[]};
+  const image = {type:'input_image',detail:'auto',image_url:'https://example.org/pic'};
+  const text = {type:'input_text',text:'read'}, file = {type:'input_file',file_id:'file_1'};
+  const ref = {type:'file_path',file_id:'file_2',index:1};
+  const output = {type:'output_text',text:'你',annotations:[ref]};
+  const source = {type:'message',id:'msg',status:'completed',role:'user',content:[text]};
+  const assistant = {...source,role:'assistant',content:[output]};
+  const score = {bytes:[1],token:'x',logprob:JSON.rawJSON('-0.250000000000000000000000000001'),top_logprobs:[]};
+  const row = {...assistant,content:[{...output,logprobs:[score]}]};
+  const seal = {type:'compaction',id:'c',encrypted_content:'q4tc1:c:q4t1:opaque'};
+  const accepted = [source,assistant,{...source,content:[image,file]},row,
+    {...assistant,phase:'final_answer'},{...assistant,agent:{agent_name:'root/reader'}}];
+  const bad = [{...source,content:null},{...source,role:null},{...source,role:'tool'},
+    {...source,type:null},{...source,phase:'final_answer'},{...source,extra:'x'},
+    {...source,status:null},{...source,content:[{...image,file_id:'file_x'}]},
+    {...source,content:[{...file,file_id:null}]},{...source,content:[output]},
+    {...assistant,content:[{...output,annotations:[{...ref,index:2}]}]},
+    {...assistant,content:[text,output]},{...assistant,agent:{other:true}},
+    {...assistant,content:[{type:'output_text',text:'x',logprobs:[{logprob:-0.25}]}]},
+    {...assistant,content:[{...output,logprobs:[{logprob:-0.25}]}]},
+    {...assistant,content:[{...output,annotations:[{...ref,index:JSON.rawJSON('1.0000000000000000001')}]}]},
+    {...assistant,content:[{...output,logprobs:[{...score,logprob:JSON.rawJSON('1e-500')}]}]}];
+  for (const name of ['role','content','status','type']) {
+    const copy = {...source};
+    delete copy[name];
+    bad.push(copy);
+  }
+  const masked = {...source,content:[{...image,image_url:null}]};
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  for (const path of ['reference','previous_response_id','conversation','seal']) {
+    const items = [], request = {background:true,tools:[],input:'read'}, response = {...reply};
+    let toolHistory;
+    if (path === 'reference') {
+      request.input = [{id:'msg'}];
+      toolHistory = {referenced_items:items};
+    } else if (path === 'seal') {
+      request.input = [seal];
+      toolHistory = {sealed_prefix:{encrypted_content:seal.encrypted_content,items}};
+    } else {
+      request[path] = 'old';
+      response[path] = path === 'conversation' ? {id:'old'} : 'old';
+      toolHistory = {inherited:{[path]:'old',items}};
+    }
+    const opts = {request,toolHistory};
+    for (const item of [...accepted,...(path === 'reference' ? [] : [masked])]) {
+      items[0] = item;
+      const original = JSON.stringify(opts);
+      assert.equal(readResponseResource(response,opts),response);
+      assert.equal(JSON.stringify(opts),original);
+    }
+    for (const item of [...bad,...(path === 'reference' ? [masked] : [])]) {
+      items[0] = item;
+      const original = JSON.stringify(opts);
+      assert.throws(() => readResponseResource(response,opts),ResponseStreamProtocolError,path+original);
+      for (const method of [retrieveStoredResponse,cancelBackgroundResponse,recoverStoredResponse]) {
+        const flags = method === recoverStoredResponse ? lookup : {responseId:reply.id};
+        await assert.rejects(method(client,request,{toolHistory,beta:true,multiAgent:true,...flags}),
+          ResponseStreamProtocolError);
+      }
+      assert.equal(JSON.stringify(opts),original);
+    }
+  }
+});
+
+test('retained message tool and resume', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const part = {type:'input_image',detail:'auto',image_url:'https://example.org/docs'};
+  const original = {type:'message',id:'msg',role:'user',status:'completed',content:[part]};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,input:'go'};
+  const settings = {...replayGeneration(),tools:reply.tools,input:[{id:'msg'}]};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const opts = {promptVersion,toolHistory:{referenced_items:[original]}};
+  assert.deepEqual(responseClientCalls(reply,{request,...opts}),reply.output);
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0,3),{request,...opts,cursor}),/before a terminal/);
+  const auth = {key:Buffer.alloc(32,1),scope:'retained'};
+  const token = cursor.checkpoint(auth), url = part.image_url;
+  part.image_url = null;
+  assert.throws(() => responseClientCalls(reply,{request,...opts}),ResponseStreamProtocolError);
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  await assert.rejects(resumeStoredResponse(client,request,{cursor,...opts}),/changed/);
+  assert.equal(cursor.checkpoint(auth),token);
+  part.image_url = url;
+  assert.equal(await readResponseTerminal(frames.slice(3),{request,...opts,cursor}),reply);
 });
 
 test('submitted message sources', async () => {

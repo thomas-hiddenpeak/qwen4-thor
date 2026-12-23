@@ -1,0 +1,11 @@
+tools/serve_responses/tool_input_recovery.mjs:47
+    for (const part of row.content) {
+                           ^
+
+TypeError: row.content is not iterable
+    at inputRow (tools/serve_responses/tool_input_recovery.mjs:47:28)
+    at followup (tools/serve_responses/tool_input_recovery.mjs:364:51)
+    at toolFollowupBindings (tools/serve_responses/tool_input_recovery.mjs:242:10)
+    at docs/evidence/serve-prompt-catalog-tools-20261223/client.mjs:80:28
+
+Node.js v24.18.0

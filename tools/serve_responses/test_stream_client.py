@@ -3680,7 +3680,10 @@ class PromptBindingTests(unittest.TestCase):
             settings['input'] = [dict(type='item_reference', id=r['id']) if r in saved else r for r in rows]
             return dict(prompt_version=version, tool_history=dict(referenced_items=saved) if saved else None)
 
+        scored = dict(parts[0], logprobs=[dict(token='7', bytes=[55], logprob=Decimal('-0.1'), top_logprobs=[])])
         for rows in ([direct, call, child, result, output],
+                     [call, dict(child, content=parts), result],
+                     [call, dict(child, content=[scored]), result],
                      [direct, call, dict(role='user', content='go'), dict(child, status='incomplete'), result, output],
                      [direct, program, end, output]):
             self.assertEqual(response_client_calls(reply, request=request, **options(rows)), reply['output'])
@@ -4619,6 +4622,101 @@ class PromptBindingTests(unittest.TestCase):
                 settings[name] = bad
                 with self.assertRaises(ResponseStreamProtocolError):
                     read_response_resource(reply, request=request, prompt_version=version)
+
+    def test_retained_message_history(self):
+        from unittest.mock import Mock
+        reply = dict(id='resp_docs', object='response', status='completed', background=True, tools=[], output=[])
+        image = dict(type='input_image', detail='auto', image_url='https://example.org/pic')
+        text = dict(type='input_text', text='read')
+        file = dict(type='input_file', file_id='file_1')
+        ref = dict(type='file_path', file_id='file_2', index=1)
+        output = dict(type='output_text', text='你', annotations=[ref])
+        source = dict(type='message', id='msg', status='completed', role='user', content=[text])
+        agent = dict(agent_name='root/reader')
+        assistant = dict(source, role='assistant', content=[output])
+        score = dict(bytes=[1], token='x', logprob=Decimal('-0.250000000000000000000000000001'),
+                     top_logprobs=[])
+        row = dict(assistant, content=[dict(output, logprobs=[score])])
+        seal = dict(type='compaction', id='c', encrypted_content='q4tc1:c:q4t1:opaque')
+        accepted = [source, assistant, dict(source, content=[image, file]), row,
+                    dict(assistant, phase='final_answer'), dict(assistant, agent=agent)]
+        bad = [dict(source, content=None), dict(source, role=None), dict(source, role='tool'),
+               dict(source, type=None), dict(source, phase='final_answer'), dict(source, extra='x'),
+               dict(source, status=None), dict(source, content=[dict(image, file_id='file_x')]),
+               dict(source, content=[dict(file, file_id=None)]), dict(source, content=[output]),
+               dict(assistant, content=[dict(output, annotations=[dict(ref, index=2)])]),
+               dict(assistant, content=[text, output]), dict(assistant, agent=dict(other=True)),
+               dict(assistant, content=[dict(type='output_text', text='x', logprobs=[dict(logprob=-0.25)])]),
+               dict(assistant, content=[dict(output, logprobs=[dict(logprob=-0.25)])]),
+               dict(assistant, content=[dict(output, annotations=[dict(ref, index=Decimal('1.000000000001'))])]),
+               dict(assistant, content=[dict(output, logprobs=[dict(score, logprob=Decimal('1e-500'))])])]
+        for name in ('role', 'content', 'status', 'type'):
+            bad.append({k:v for k,v in source.items() if k != name})
+        masked = dict(source, content=[dict(image, image_url=None)])
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=ReceiptLookupTests.receipt)))
+        for path in ('reference', 'previous_response_id', 'conversation', 'seal'):
+            items = []
+            request = dict(background=True, tools=[], input='read')
+            response = dict(reply)
+            if path == 'reference':
+                request['input'] = [dict(id='msg')]
+                history = dict(referenced_items=items)
+            elif path == 'seal':
+                request['input'] = [seal]
+                history = dict(sealed_prefix=dict(encrypted_content=seal['encrypted_content'], items=items))
+            else:
+                request[path] = 'old'
+                response[path] = dict(id='old') if path == 'conversation' else 'old'
+                history = dict(inherited={path:'old', 'items':items})
+            opts = dict(request=request, tool_history=history)
+            for item in accepted + ([masked] if path != 'reference' else []):
+                items[:] = [item]
+                original = deepcopy(opts)
+                with self.subTest(path=path, item=item):
+                    self.assertIs(read_response_resource(response, **opts), response)
+                    self.assertEqual(opts, original)
+            for item in bad + ([masked] if path == 'reference' else []):
+                items[:] = [item]
+                original = deepcopy(opts)
+                with self.subTest(path=path, item=item):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(response, **opts)
+                    client = Mock()
+                    for method, flags in ((retrieve_stored_response, dict(response_id=reply['id'])),
+                                          (cancel_background_response, dict(response_id=reply['id'])),
+                                          (recover_stored_response, lookup)):
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            method(client, beta=True, multi_agent=True, **flags, **opts)
+                    self.assertEqual(client.mock_calls, [])
+                    self.assertEqual(opts, original)
+
+    def test_retained_message_tool_and_resume(self):
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        original = dict(type='message', id='msg', role='user', status='completed',
+                        content=[dict(type='input_image', detail='auto', image_url='https://example.org/docs')])
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, input='go')
+        settings = self.replay_settings(tools=reply['tools'], input=[dict(id='msg')])
+        version = dict(reply['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        opts = dict(request=request, prompt_version=version, tool_history=dict(referenced_items=[original]))
+        self.assertEqual(response_client_calls(reply, **opts), reply['output'])
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], cursor=cursor, **opts)
+        auth = dict(scope='retained', key=b'x'*32)
+        token = cursor.checkpoint(**auth)
+        part = original['content'][0]
+        url, part['image_url'] = part['image_url'], None
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, **opts)
+        client = Mock()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+            resume_stored_response(client, cursor=cursor, **opts)
+        self.assertEqual(client.mock_calls, [])
+        self.assertEqual(cursor.checkpoint(**auth), token)
+        part['image_url'] = url
+        self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
 
     def test_submitted_message_sources(self):
         from unittest.mock import Mock
@@ -5568,9 +5666,10 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
     def test_page_numbers_bind_exactly_on_resume(self):
         request = dict(input='read', conversation='conv_a', stream=True)
         opening = dict(self.created, response=dict(id='resp_a', conversation=dict(id='conv_a')))
-        score = dict(logprob=Decimal('-0.250000000000000000000000000001'))
-        message = dict(type='message', role='assistant', id='m',
-                       content=[dict(type='output_text', text='x', logprobs=[score])])
+        score = dict(logprob=Decimal('-0.250000000000000000000000000001'),
+                     token='x', bytes=[120], top_logprobs=[])
+        message = dict(type='message', role='assistant', id='m', status='completed',
+                       content=[dict(type='output_text', text='x', annotations=[], logprobs=[score])])
         history = dict(inherited=dict(conversation='conv_a', items=[message]))
 
         def checkpoint():

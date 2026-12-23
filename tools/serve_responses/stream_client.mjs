@@ -644,7 +644,7 @@ function registeredOptions(request, version, id) {
   return settings;
 }
 
-function checkInputMessage(row, id, rendered = false) {
+function checkInputMessage(row, id, {rendered = false, projected = false} = {}) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid submitted Responses message', id); };
   const shape = agentHistoryRow(row) ? compactAgentShapes.message : appendMessageShape;
   if (!conversationShape(row,shape) || (row.role !== 'assistant' && row.phase != null) ||
@@ -653,7 +653,9 @@ function checkInputMessage(row, id, rendered = false) {
   // The renderer has already checked literal and variable media sources.
   if (!rendered) {
     for (const part of row.content) {
-      if (!object(part) || (['input_image','input_file'].includes(part.type) && !referenceMedia(part,false))) invalid();
+      if (!object(part)) invalid();
+      const mask = projected && part.image_url == null;
+      if (['input_image','input_file'].includes(part.type) && !referenceMedia(part,mask)) invalid();
     }
   }
   if (row.role === 'assistant') compactAnnotations(row.content,id);
@@ -833,7 +835,7 @@ export function renderRegisteredTemplate(request, definition, id, partial = fals
       }
     }
     const message = {...row,content:parts};
-    checkInputMessage(message,id,true);
+    checkInputMessage(message,id,{rendered:true});
     prefix.push(message);
   }
   if (used.size !== Object.keys(types).length || extra + size(skeleton) > bound) invalid();
@@ -4457,6 +4459,37 @@ export function originalResult(source, original, id) {
   return original;
 }
 
+const historyMessage = row => row?.type == null || row.type === 'message' ||
+  (row.type !== 'additional_tools' && Object.hasOwn(row,'role'));
+
+function retainedMessage(row, id, projected) {
+  if (!historyMessage(row)) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid message in local tool history',id); };
+  if (!object(row) || row.type !== 'message' || !applicationId(row.id) ||
+      !Object.hasOwn(row,'status') || !Array.isArray(row.content)) invalid();
+  // Exact page numbers remain unmodified in the caller's evidence and
+  // checkpoint. Only sign and integer positions/bytes matter to the union.
+  function view(value, depth = 0, key) {
+    if (depth > 9) invalid(); // Through scores, top candidates and their bytes.
+    if (JSON.isRawJSON?.(value)) {
+      const token = historyOperand(value,invalid);
+      if (key === 'logprob') return token.sign;
+      const n = Number(value.rawJSON);
+      if (token.power < 0 || !Number.isSafeInteger(n) || n < 0) invalid();
+      return n;
+    }
+    if (Array.isArray(value)) return value.map(v => view(v,depth+1));
+    if (object(value)) return Object.fromEntries(Object.entries(value).map(([k,v]) => [k,view(v,depth+1,k)]));
+    return value;
+  }
+  checkInputMessage(view(row),id,{projected});
+  if (!storedToolJson(row,true)) invalid();
+  if (Object.hasOwn(row,'agent')) {
+    agentOwner(row,id);
+    if (!row.content.length) invalid();
+  }
+}
+
 function toolInputs(request, history, id) {
   let input = request.input;
   if (history == null) return input;
@@ -4522,6 +4555,9 @@ function toolInputs(request, history, id) {
     inherited = [...saved.items, ...inherited];
   }
   require(inherited.length + resolved.length <= 4096);
+  // Only an earlier window can already be a projected input page.
+  for (const item of references) retainedMessage(item,id,false);
+  for (const item of inherited) retainedMessage(item,id,true);
   resolved = [...inherited, ...resolved];
   const seen = new Set();
   for (const item of resolved) {
@@ -5879,6 +5915,9 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
       continue;
     }
     const reference = index >= offset && itemReference(posted[index - offset]);
+    // toolInputs checked owner, content and original scores. The batch
+    // check below still binds the child to its wait.
+    if (kind === 'message' && (reference || index < offset)) continue;
     if (!storedToolJson(row,reference || index < offset)) invalid();
     const view = kind !== 'message' && row.id == null && !reference && index >= offset ?
       {...row,id:'shape_only'} : row;
@@ -6084,10 +6123,11 @@ function registeredRows(rows, request, history, id, exact) {
     if (source?.type === 'function_call_output' && projectedResult(source) && projectedResult(resolved[i])) invalid();
     if (!itemReference(source)) continue;
     const item = resolved[i], kind = item?.type;
+    // toolInputs checked the original. A projected page can mask URLs and scores.
+    if (kind === 'message') continue;
     if (!object(item) || !storedToolJson(item,['additional_tools','tool_search_output'].includes(kind)) ||
         Object.hasOwn(item,'created_by') ||
-        (!['message','additional_tools'].includes(kind) && !registeredLiteral(kind))) invalid();
-    if (kind === 'message' && !['system','developer','user','assistant'].includes(item.role)) invalid();
+        (kind !== 'additional_tools' && !registeredLiteral(kind))) invalid();
     if (kind === 'additional_tools' && item.role !== 'developer') invalid();
     if (registeredCalls.includes(kind) && item.status !== 'completed') invalid();
     const view = {...mcpPageItem(item,id)};
@@ -9605,6 +9645,8 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
   const agents = historyHas(agentHistoryRow,catalog?.[1],request,toolHistory);
   if (!multiAgent && agents)
     throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
+  // Registered prefixes resolve their originals together with the tail below.
+  if (!catalog && historyHas(historyMessage,[],null,toolHistory)) toolInputs(request,toolHistory,responseId);
   if (promptVersion != null) {
     // Snapshot the registered definition without expanding defaults. A
     // synthesized field could push a valid definition over the byte limit.
