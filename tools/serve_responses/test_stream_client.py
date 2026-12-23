@@ -4530,6 +4530,62 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(version, original)
         self.assertNotIn('model', request)
 
+    def test_registered_generation_definition_bytes(self):
+        from unittest.mock import Mock
+        ref = dict(id='p', version='1')
+        request = dict(input='go', prompt=ref, background=True, tools=[], instructions='short')
+        reply = dict(id='resp_docs', object='response', status='completed', background=True,
+                     prompt=ref, tools=[], temperature=0.25, instructions='short', output=[])
+        for original in ({}, dict(tools=[]), dict(tools=[dict(type='function', name='title')])):
+            settings = dict(original, temperature=0.25, instructions='读原件\n"标题"\\\u001f')
+            definition = dict(variables={}, request=settings)
+            version = dict(ref, object='prompt.version', definition=definition)
+            used = len(json.dumps(definition, ensure_ascii=False, separators=(',', ':')).encode())
+            settings['instructions'] += 'a' * (256 * 1024 - used)
+            local = dict(request=request, prompt_version=version)
+            self.assertIs(read_response_resource(reply, **local), reply)
+            settings['instructions'] += '!'
+            snapshot = settings['instructions']
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt definition'):
+                read_response_resource(reply, **local)
+            for check in (retrieve_stored_response, cancel_background_response):
+                client = Mock()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt definition'):
+                    check(client, request, response_id=reply['id'], prompt_version=version)
+                self.assertEqual(client.mock_calls, [])
+            self.assertEqual(settings['instructions'], snapshot)
+
+        # Frozen lookup evidence cannot acquire synthetic text/tools/input.
+        from contextlib import nullcontext
+        frames = self.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), tools=reply['tools'], tool_choice='required',
+                       background=True, stream=True, instructions=None)
+        settings = self.replay_settings(instructions='')
+        definition = dict(variables={}, request=settings)
+        settings['instructions'] = 'a' * (262144 - len(json.dumps(definition, separators=(',', ':'))))
+        version = dict(reply['prompt'], object='prompt.version', definition=definition)
+        local = dict(response_id=reply['id'], prompt_version=version)
+        for op in (retrieve_stored_response, cancel_background_response):
+            with self.subTest(operation=op.__name__):
+                client = Mock()
+                api = client.with_options.return_value.responses
+                api.retrieve.return_value = api.cancel.return_value = reply
+                self.assertIs(op(client, request, **local), reply)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=request, prompt_version=version, cursor=cursor)
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        settings['instructions'] += '!'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt definition'):
+            resume_stored_response(client, request, cursor=cursor, prompt_version=version)
+        client.with_options.assert_not_called()
+        settings['instructions'] = settings['instructions'][:-1]
+        get.return_value = nullcontext(frames[3:])
+        self.assertIs(resume_stored_response(client, request, cursor=cursor, prompt_version=version), reply)
+        self.assertEqual(get.call_args.kwargs['starting_after'], frames[2]['sequence_number'])
+
     def test_registered_generation_overridden_instruction_budget(self):
         reply = self.frames()[-1]['response']
         variables = dict(x='a' * 32769)

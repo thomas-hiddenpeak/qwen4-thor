@@ -6317,6 +6317,20 @@ function registeredPublicGroup(tools, id, top = false, local = false, history = 
 // References can add declarations at invocation, never retroactively.
 export function validateRegisteredPublicCatalog(definition, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection', id); };
+  // Match the registry before live overrides. Expanded text, runtime variables
+  // and the other turn have separate budgets.
+  let size;
+  try {
+    size = Buffer.byteLength(JSON.stringify(definition, (_, value) => {
+      if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError();
+      return value;
+    }));
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid registered prompt definition', id);
+  }
+  if (size > 256 * 1024) {
+    throw new ResponseStreamProtocolError('Registered prompt definition exceeds 256 KiB', id);
+  }
   const {request:settings} = definition;
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
   const history = Array.isArray(settings.input) ? settings.input : [];
@@ -6327,10 +6341,8 @@ export function validateRegisteredPublicCatalog(definition, id) {
   let files = tools.filter(t => t?.type === 'file_search').length;
   // Replace by exact type. Expand choices by family, including dated aliases.
   const web = new Map(webSearchTypes.map(k => [k,tools.filter(t => t?.type === k).length]));
-  let present = tools.length > 0;
   for (const tool of tools) {
     if (tool?.type !== 'mcp') continue;
-    present = true;
     if (!tool.defer_loading) active.set(tool.server_label,tool);
   }
   if (Array.isArray(settings.input)) {
@@ -6338,7 +6350,6 @@ export function validateRegisteredPublicCatalog(definition, id) {
       if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
       const {actions:slot,clients:additions} = registeredPublicGroup(row.tools,id);
       if (Object.keys(slot).length || additions.size) {
-        present = true;
         if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
           checkDirectSlots(Object.assign(actions,slot),id);
           for (const [key,t] of additions) clients.set(key,t);
@@ -6346,27 +6357,19 @@ export function validateRegisteredPublicCatalog(definition, id) {
       }
       for (const tool of row.tools) {
         if (web.has(tool?.type)) {
-          present = true;
           if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
             web.set(tool.type,web.get(tool.type) || 1);
           }
         }
         if (tool?.type === 'file_search') {
-          present = true;
           if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') files ||= 1;
         }
         if (tool?.type !== 'mcp') continue;
-        present = true;
         if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
           active.set(tool.server_label,tool);
         }
       }
     }
-  }
-  if (present) {
-    try {
-      if (new TextEncoder().encode(JSON.stringify(definition)).length > 256 * 1024) invalid();
-    } catch { invalid(); }
   }
   const choice = Object.hasOwn(settings,'tool_choice') ? settings.tool_choice : 'auto';
   const selectors = registeredSelectors(choice,id);
@@ -9440,14 +9443,8 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     requestContext(request, responseId, undefined, undefined, undefined, true, legacyQueue, promptVersion);
   }
   if (promptVersion != null) {
-    // Freeze ordered template rows (including messages) for the cursor
-    // and pending-call checks. Never copy them into the posted request.
-    const {id, version, definition:{request:{include, top_logprobs}}} = promptVersion;
-    const saved = withPromptText({include,top_logprobs},promptVersion);
-    for (const key of registeredKeys) {
-      const value = promptVersion.definition.request[key];
-      if (value !== undefined) saved[key] = value;
-    }
+    // Snapshot the registered definition without expanding defaults. A
+    // synthesized field could push a valid definition over the byte limit.
     const catalog = promptCatalog(promptVersion,responseId);
     if (catalog) {
       const agents = historyHas(agentHistoryRow,catalog[1],request,toolHistory);
@@ -9461,13 +9458,9 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
         // Even a message-only template may have a live search override.
         registeredTail(catalog[1],request,toolHistory,responseId,multiAgent,false,false,catalog[0]);
       }
-      Object.assign(saved,catalog[0],{input:catalog[1]});
     }
-    const definition = {request:structuredClone(saved)};
-    if (promptVersion.definition.variables !== undefined) {
-      definition.variables = structuredClone(promptVersion.definition.variables);
-    }
-    promptVersion = {id,version,object:'prompt.version',definition};
+    promptVersion = {id:promptVersion.id,version:promptVersion.version,object:'prompt.version',
+      definition:snapshotToolHistory(promptVersion.definition,responseId)};
   }
   // The caller's local evidence must survive both transport and iteration.
   return { request, responseId, legacyQueue: structuredClone(legacyQueue), promptVersion,
