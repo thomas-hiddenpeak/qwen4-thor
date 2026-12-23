@@ -842,12 +842,14 @@ proof = {
   顶层 REST 声明即使传 `external_web_access: false` 也不能关闭。预览版输入项不带此字段。
 * 要求来源时选 `web_search_call.action.sources`，要求图像结果时另选 `web_search_call.results`。
   保留原始查询、打开的地址和页内查找内容。来源与结果独立核对，父轮可见字段不能补进隐藏这些字段的输入页。
+  来源页与图片地址必须同时符合一份有效声明。纯图片搜索的每个可见来源都应有图片。
+  若只请求结果，仍会按图片来源核对页数。打开或查找只允许一页，重定向后的地址可以不同。
   [恢复和反例](evidence/serve-prompt-web-tools-20261223/README.md)覆盖按键查回、断点续读和审批。
   读取历史不会访问网页或替用户作决定。回退时保留签发断点的客户端包。
 
 ### 核对程序和多代理历史
 
-[单轮包 `73b6dfd3501b`](evidence/serve-prompt-web-tools-reader-20261223/README.md)、[续答包 `1a1c5c1190df`](evidence/serve-prompt-web-tools-package-20261223/README.md)和[项目标题包 `adc120065bf0`](evidence/serve-prompt-web-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)和原件引用。
+[单轮包 `26dcc92f9960`](evidence/serve-prompt-web-tools-reader-20261223/README.md)、[续答包 `021ffea98bf0`](evidence/serve-prompt-web-tools-package-20261223/README.md)和[项目标题包 `1ea3b2471ca4`](evidence/serve-prompt-web-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 

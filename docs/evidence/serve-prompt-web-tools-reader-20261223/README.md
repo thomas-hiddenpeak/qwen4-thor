@@ -6,11 +6,11 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/73b6dfd3501b27622327fffd93e2d946dfc0728d0455797733c83e0f0c330414/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/26dcc92f99602131ed15baa42ebaf7789330a1df874226bb751107bc4ca2e697/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-prompt-web-tools-reader-20261223/verify.py
 ```
 
-SHA-256 为 `73b6dfd3501b27622327fffd93e2d946dfc0728d0455797733c83e0f0c330414`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `26dcc92f99602131ed15baa42ebaf7789330a1df874226bb751107bc4ca2e697`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-prompt-file-tools-reader-20261223/README.md)更新 Responses 读取器和类型说明。
 Python 63 项、Node 62 项覆盖注册网页搜索、文件检索、MCP 目录、分段工具搜索、原机记录、多代理专有项和引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务源码已支持新入口，设备登记保持原样。
 
