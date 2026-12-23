@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-sealed-followup-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '4660d564b69652265f545741b86d5bf8352cd124503b81a6279b02146c2de4ee'
+    assert proof['final_archive_sha256'] == '382e3ad57867e931bc8f56722fc78a81479329cac6628c4c66a553d6f406b79a'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -147,13 +147,14 @@ def replay(path):
                         'tools.serve_responses.test_stream_client.ReceiptLookupTests.test_agent_configuration_checks_the_operation_before_access',
                         'tools.serve_responses.test_stream_client.ReceiptLookupTests.test_hosted_agent_names_check_the_effective_directory',
                         'tools.serve_responses.test_stream_client.DiscoveryTests.test_hosted_agent_names_check_completed_search',
+                        'tools.serve_responses.test_stream_client.DiscoveryTests.test_hosted_agent_names_after_search_budget',
                         *(module+case for case in tests)], cwd=root, timeout=60, check=True)
         pattern = '^(hosted agent names |agent configuration |retained message |submitted message |registered schema |registered client |registered action |registered interpreter |registered web search |registered file search |registered search catalog |registered search split |registered search inherited |split agent history |registered program |registered agent |registered MCP |registered actions |registered history |registered selection |registered moderation |registered generation |registered text |registered original result|registered reference|registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 89' in results.splitlines()
-        print('90 Python and 89 Node checks passed in the isolated reader')
+        assert '# pass 90' in results.splitlines()
+        print('91 Python and 90 Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
