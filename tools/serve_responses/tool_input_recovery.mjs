@@ -73,12 +73,12 @@ function inputRow(source, saved) {
   return row;
 }
 
-function registeredTools(tools, invalid, id, nested=false, allowSearch=false, local=false) {
-  let actions;
-  if (!nested) actions = validateRegisteredPublicTools(tools,id,allowSearch,local);
-  else if (!Array.isArray(tools) || tools.length > 128) invalid();
+function registeredTools(tools, invalid, id, allowSearch=false, local=false) {
+  const actions = validateRegisteredPublicTools(tools,id,allowSearch,local);
+  // The shared catalog reader already checked the whole group, including namespaces.
   for (const tool of tools) {
-    if (!nested && (tool?.type === 'mcp' || Object.hasOwn(actions,tool?.type) || registeredSearchType(tool?.type))) continue;
+    if (['function','custom','namespace','mcp'].includes(tool?.type) ||
+        Object.hasOwn(actions,tool?.type) || registeredSearchType(tool?.type)) continue;
     if (allowSearch && tool?.type === 'tool_search') {
       if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
           (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
@@ -87,10 +87,7 @@ function registeredTools(tools, invalid, id, nested=false, allowSearch=false, lo
       allowSearch = false;
       continue;
     }
-    if (typeof tool?.name !== 'string' || tool.name.length === 0 || Buffer.byteLength(tool.name) > 256 ||
-        /[\uD800-\uDFFF]/u.test(tool.name) || Object.hasOwn(tool,'authorization') || Object.hasOwn(tool,'headers')) invalid();
-    if (!nested && tool.type === 'namespace') registeredTools(tool.tools,invalid,id,true);
-    else if (!['function','custom'].includes(tool.type)) invalid();
+    invalid();
   }
 }
 
@@ -198,7 +195,7 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   if (used.size !== Object.keys(types).length) invalid();
   // Apply identical follow-up restrictions after resolving references.
   validateRegisteredPublicCatalog(definition,id);
-  const checkTools = (tools,local) => registeredTools(tools,invalid,id,false,false,local);
+  const checkTools = (tools,local) => registeredTools(tools,invalid,id,false,local);
   return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings}),settings];
 }
 
@@ -382,7 +379,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,
     {inherited:before,referenced_items:originals},known,multiAgent,true);
   if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
-    registeredTools(followupDefaults.tools,invalid,known,false,true);
+    registeredTools(followupDefaults.tools,invalid,known,true);
   }
   const count = before.items.length + template.length + body.input.length;
   if (count > Math.min(4096,limit*maxPages)) invalid();
@@ -398,7 +395,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       mcpApprovalRequests:parentMcpApprovalRequests});
     if (parent.prompt?.version !== parentPromptVersion.version) invalid();
     // [] replaces all defaults. The catalog applies additions at their slots.
-    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,responseId,false,true);
+    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,responseId,true);
     for (const key of Object.keys(defaults)) if (request[key] === undefined) request[key] = defaults[key];
     request.input = [...prefix,...supplied];
     delete request.prompt;

@@ -9410,6 +9410,110 @@ test('registered interpreter complete history', () => {
   }
 });
 
+test('registered client names', () => {
+  const ref = {id:'p',version:'1'};
+  const request = {input:'go',prompt:ref,tools:[],tool_choice:'auto'};
+  const reply = {id:'r',object:'response',status:'completed',prompt:ref,tools:[],tool_choice:'auto',output:[]};
+  const settings = {};
+  const promptVersion = {...ref,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => readResponseResource(reply,{request,promptVersion});
+  for (const type of ['function','custom']) {
+    const pick = {type,name:'界'.repeat(85)+'X'};
+    const tool = type === 'function' ? {...pick} : {...pick,description:null,format:null};
+    settings.tools = [tool];
+    delete settings.tool_choice;
+    assert.equal(read(),reply);
+    settings.tool_choice = pick;
+    assert.equal(read(),reply);
+    assert.deepEqual(settings.tools[0],type === 'function' ? pick : {...pick,description:null,format:null});
+    for (const bad of [null,false,{},[],'bad',{type:'unknown'},{type:'tool_search'},
+        {type:'allowed_tools',mode:'auto',tools:[pick,null]},
+        {...pick,name:pick.name+'X'},{...pick,name:'q4t_ns_missing'},{...pick,namespace:'docs'}]) {
+      settings.tool_choice = bad;
+      assert.throws(read,ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('registered client live selection', async () => {
+  const ref = {id:'p',version:'1'};
+  const pick = {type:'function',name:'title'}, named = {...pick,name:'docs.title'};
+  const space = {type:'namespace',name:'docs',description:'Records',tools:[pick]};
+  const settings = {tools:[space],tool_choice:pick};
+  const promptVersion = {...ref,object:'prompt.version',definition:{variables:{},request:settings}};
+  const choice = {type:'allowed_tools',mode:'auto',tools:[named]};
+  const request = {input:'go',prompt:ref,tool_choice:choice};
+  const reply = {id:'r',object:'response',status:'completed',prompt:ref,tools:[space],tool_choice:choice,output:[]};
+  const read = () => readResponseResource(reply,{request,promptVersion});
+  assert.equal(read(),reply);
+  for (const choices of [[pick,named],[{...named,type:'custom'}],[{...pick,name:'missing'}]]) {
+    choice.tools = choices;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  choice.tools = [pick];
+  request.tools = reply.tools = [space,{...space,name:'other'}];
+  assert.throws(read,ResponseStreamProtocolError);
+  request.tools.push({...pick,allowed_callers:['programmatic']});
+  assert.throws(read,ResponseStreamProtocolError);
+  request.tools[2] = pick;
+  assert.equal(read(),reply);
+  const stopped = new Error('SDK lookup');
+  const sdk = new Proxy({}, {get() {throw stopped;}});
+  reply.id = 'resp_docs';
+  const lookup = toolHistory => retrieveStoredResponse(sdk,request,{responseId:reply.id,promptVersion,toolHistory});
+  for (const bad of [{type:'unknown'},{...choice,tools:[]},{...choice,tools:[pick,null]},
+                     {...choice,mode:'bad'},null]) {
+    request.tool_choice = reply.tool_choice = bad;
+    assert.throws(read,ResponseStreamProtocolError);
+    await assert.rejects(lookup(),ResponseStreamProtocolError);
+  }
+  request.tool_choice = reply.tool_choice = choice;
+  request.tools = reply.tools = [];
+  const msg = {type:'message',id:'a',role:'user',content:'go'};
+  const add = {type:'additional_tools',id:'a',role:'developer',tools:[{...pick,parameters:null,strict:null}]};
+  for (const item of [{type:'item_reference',id:'a'},
+    {type:'compaction',id:'s',encrypted_content:'q4tc1:s:q4t1:opaque'},
+    {type:'reasoning',id:'z',summary:[],encrypted_content:'q4t1:opaque'}]) {
+    request.input = [item];
+    for (const original of [null,msg,add]) {
+      const toolHistory = !original ? undefined : item.encrypted_content ?
+        {sealed_prefix:{encrypted_content:item.encrypted_content,items:[original]}} : {referenced_items:[original]};
+      const check = () => readResponseResource(reply,{request,promptVersion,toolHistory});
+      if (original === msg) {
+        assert.throws(check,ResponseStreamProtocolError);
+        await assert.rejects(lookup(toolHistory),ResponseStreamProtocolError);
+      } else {
+        assert.equal(check(),reply);
+        await assert.rejects(lookup(toolHistory),err => err === stopped);
+      }
+    }
+  }
+});
+
+test('registered client activation', () => {
+  const ref = {id:'p',version:'1'}, pick = {type:'custom',name:'title'};
+  const space = {type:'namespace',name:'docs',description:'Records',tools:[pick]};
+  const tools = [{...space,tools:[{...pick,defer_loading:true}]},{type:'tool_search',execution:'client'}];
+  const settings = {tools};
+  const promptVersion = {...ref,object:'prompt.version',definition:{variables:{},request:settings}};
+  const choice = {type:'allowed_tools',mode:'auto',tools:[pick]};
+  const request = {input:'go',prompt:ref,tool_choice:choice};
+  const reply = {id:'r',object:'response',status:'completed',prompt:ref,tools,tool_choice:choice,output:[]};
+  const args = {request,promptVersion};
+  const read = () => readResponseResource(reply,args);
+  assert.throws(read,ResponseStreamProtocolError);
+  request.previous_response_id = reply.previous_response_id = 'prior';
+  assert.equal(read(),reply);
+  const items = [];
+  args.toolHistory = {inherited:{previous_response_id:'prior',items}};
+  assert.throws(read,ResponseStreamProtocolError);
+  items.push({type:'additional_tools',role:'developer',id:'add',tools:[space]});
+  assert.equal(read(),reply);
+  items.push({type:'additional_tools',role:'developer',id:'change',
+    tools:[{...space,tools:[{...pick,type:'function'}]}]});
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
 test('registered action slots', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

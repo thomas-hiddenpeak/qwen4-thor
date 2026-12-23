@@ -182,6 +182,8 @@ export interface ResponseReadOptions {
    * Retain null memory limits exactly. Only the executing service applies defaults.
    * Preserve shell environments, patch permissions, computer variants and the
    * program entry point in their original slots. Keep program workspaces separate.
+   * Retain public function and custom names, namespace descriptions and
+   * tool_choice separately from live overrides and later discoveries.
    * Credentials belong to the live request. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions

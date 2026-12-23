@@ -93,15 +93,14 @@ def _reader(client):
     return scoped
 
 
-def _registered_tools(tools, invalid, *, nested=False, allow_search=False, local=False):
+def _registered_tools(tools, invalid, *, allow_search=False, local=False):
     """Only independently retained declarations, never a response echo."""
-    if not nested:
-        actions = responses._registered_public_tools(tools, invalid.response_id, top=allow_search, local=local)
-    elif not isinstance(tools, list) or len(tools) > 128:
-        raise invalid
+    actions = responses._registered_public_tools(tools, invalid.response_id, top=allow_search, local=local)
+    # The shared catalog reader has already checked names, namespace
+    # members, caller lists and field sets for this entire group.
+    supported = ('function', 'custom', 'namespace', 'mcp', 'file_search', *actions, *responses._WEB_SEARCH_TYPES)
     for tool in tools:
-        if (not nested and isinstance(tool, dict) and tool.get('type') in
-                ('mcp', 'file_search', *actions, *responses._WEB_SEARCH_TYPES)):
+        if isinstance(tool, dict) and tool.get('type') in supported:
             continue
         if allow_search and isinstance(tool, dict) and tool.get('type') == 'tool_search':
             if (tool.keys() - {'type', 'execution', 'description', 'parameters'}
@@ -111,13 +110,7 @@ def _registered_tools(tools, invalid, *, nested=False, allow_search=False, local
                 raise invalid
             allow_search = False
             continue
-        if (not isinstance(tool, dict) or not responses._short_text(tool.get('name'), 256)
-                or any(key in tool for key in ('authorization', 'headers'))):
-            raise invalid
-        if not nested and tool.get('type') == 'namespace':
-            _registered_tools(tool.get('tools'), invalid, nested=True)
-        elif tool.get('type') not in ('function', 'custom'):
-            raise invalid
+        raise invalid
 
 
 def _prompt_prefix(request, version, invalid, history, multi_agent, *, materialize=False):

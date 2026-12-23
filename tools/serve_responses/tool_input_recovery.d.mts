@@ -36,6 +36,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
    * for each turn. Do not supply execution credentials as public history.
    * Keep public action declarations and their caller lists for both turns.
    * Retain container IDs on executed shell calls, including automatic assignments.
+   * Preserve namespace descriptions and original direct or programmatic
+   * caller permissions. An override cannot repair an invalid registered choice.
    * Neither selection is sent on the wire. Historical actions are never reissued. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently retained proposals for live decisions in the parent turn only. */

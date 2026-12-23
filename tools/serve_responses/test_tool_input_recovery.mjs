@@ -90,6 +90,8 @@ test('a registered namespace may contain only client declarations', async () => 
   delete proof.request.tools;
   proof.parentPromptVersion = {id:'p',object:'prompt.version',version:'1',
     definition:{variables:{},request:defaults}};
+  await assert.rejects(toolFollowupBindings(parent,values,body,proof),ResponseStreamProtocolError);
+  group.description = 'Books';
   await toolFollowupBindings(parent,values,body,proof);
   for (const other of [group,{...child,type:'mcp'},{...child,headers:{}},
     {...child,authorization:'private'},{...child,name:''}]) {

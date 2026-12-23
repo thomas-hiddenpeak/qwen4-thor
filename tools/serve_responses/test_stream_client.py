@@ -2558,6 +2558,127 @@ class PromptBindingTests(unittest.TestCase):
             items.append(dict(type='additional_tools', id='prior', role='developer', tools=[base]))
             self.assertIs(read_response_resource(reply, **args), reply)
 
+    def test_registered_client_names(self):
+        ref = dict(id='p', version='1')
+        request = dict(input='go', prompt=ref, tools=[], tool_choice='auto')
+        reply = dict(id='r', object='response', status='completed', prompt=ref,
+                     tools=[], tool_choice='auto', output=[])
+        settings = {}
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        for kind in ('function', 'custom'):
+            pick = dict(type=kind, name='界'*85+'X')
+            tool = dict(pick)
+            if kind == 'custom':
+                tool.update(description=None, format=None)
+            settings.update(tools=[tool])
+            settings.pop('tool_choice', None)
+            self.assertIs(read_response_resource(reply, **args), reply)
+            settings['tool_choice'] = pick
+            self.assertIs(read_response_resource(reply, **args), reply)
+            self.assertEqual(settings['tools'][0], dict(pick) if kind == 'function' else
+                             dict(pick, description=None, format=None))
+            for bad in (None, False, {}, [], 'bad', dict(type='unknown'), dict(type='tool_search'),
+                        dict(type='allowed_tools', mode='auto', tools=[pick, None]),
+                        dict(pick, name=pick['name']+'X'), dict(pick, name='q4t_ns_missing'),
+                        dict(pick, namespace='docs')):
+                settings['tool_choice'] = bad
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(reply, **args)
+
+    def test_registered_client_live_selection(self):
+        ref = dict(id='p', version='1')
+        pick = dict(type='function', name='title')
+        named = dict(pick, name='docs.title')
+        space = dict(type='namespace', name='docs', description='Records', tools=[pick])
+        settings = dict(tools=[space], tool_choice=pick)
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=settings))
+        choice = dict(type='allowed_tools', mode='auto', tools=[named])
+        request = dict(input='go', prompt=ref, tool_choice=choice)
+        reply = dict(id='r', object='response', status='completed', prompt=ref,
+                     tools=[space], tool_choice=choice, output=[])
+        args = dict(request=request, prompt_version=version)
+        self.assertIs(read_response_resource(reply, **args), reply)
+        for choices in ([pick, named], [dict(named, type='custom')], [dict(pick, name='missing')]):
+            choice['tools'] = choices
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+        choice['tools'] = [pick]
+        request['tools'] = reply['tools'] = [space, dict(space, name='other')]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        request['tools'].append(dict(pick, allowed_callers=['programmatic']))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        request['tools'][-1] = pick
+        self.assertIs(read_response_resource(reply, **args), reply)
+
+        class NoNetwork:
+            @staticmethod
+            def with_options(**kwargs):
+                raise RuntimeError('SDK lookup')
+        reply['id'] = 'resp_docs'
+        for bad in (dict(type='unknown'), dict(choice, tools=[]), dict(choice, tools=[pick, None]),
+                    dict(choice, mode='bad'), None):
+            request['tool_choice'] = reply['tool_choice'] = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(NoNetwork(), response_id=reply['id'], **args)
+        request['tool_choice'] = reply['tool_choice'] = choice
+        request['tools'] = reply['tools'] = []
+        msg = dict(type='message', id='a', role='user', content='go')
+        add = dict(type='additional_tools', id='a', role='developer',
+                   tools=[dict(pick, parameters=None, strict=None)])
+        for item in (dict(type='item_reference', id='a'),
+                     dict(type='compaction', id='s', encrypted_content='q4tc1:s:q4t1:opaque'),
+                     dict(type='reasoning', id='z', summary=[], encrypted_content='q4t1:opaque')):
+            request['input'] = [item]
+            for original in (None, msg, add):
+                if original is None:
+                    history = None
+                elif 'encrypted_content' in item:
+                    history = dict(sealed_prefix=dict(encrypted_content=item['encrypted_content'], items=[original]))
+                else:
+                    history = dict(referenced_items=[original])
+                args['tool_history'] = history
+                if original is msg:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(reply, **args)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        retrieve_stored_response(NoNetwork(), response_id=reply['id'], **args)
+                else:
+                    self.assertIs(read_response_resource(reply, **args), reply)
+                    with self.assertRaisesRegex(RuntimeError, '^SDK lookup$'):
+                        retrieve_stored_response(NoNetwork(), response_id=reply['id'], **args)
+
+    def test_registered_client_activation(self):
+        ref = dict(id='p', version='1')
+        pick = dict(type='custom', name='title')
+        space = dict(type='namespace', name='docs', description='Records', tools=[pick])
+        tools = [dict(space, tools=[dict(pick, defer_loading=True)]), dict(type='tool_search', execution='client')]
+        settings = dict(tools=tools)
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=settings))
+        choice = dict(type='allowed_tools', mode='auto', tools=[pick])
+        request = dict(input='go', prompt=ref, tool_choice=choice)
+        reply = dict(id='r', object='response', status='completed', prompt=ref,
+                     tools=tools, tool_choice=choice, output=[])
+        args = dict(request=request, prompt_version=version)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        request['previous_response_id'] = reply['previous_response_id'] = 'prior'
+        self.assertIs(read_response_resource(reply, **args), reply)
+        items = []
+        args['tool_history'] = dict(inherited=dict(previous_response_id='prior', items=items))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        items.append(dict(type='additional_tools', role='developer', id='add', tools=[space]))
+        self.assertIs(read_response_resource(reply, **args), reply)
+        items.append(dict(type='additional_tools', role='developer', id='change',
+                          tools=[dict(space, tools=[dict(pick, type='function')])]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+
     def test_registered_action_slots(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')

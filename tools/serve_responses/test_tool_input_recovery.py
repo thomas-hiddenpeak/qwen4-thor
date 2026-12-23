@@ -90,6 +90,9 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         invalid = ResponseStreamProtocolError('invalid', 'resp_b')
         child = dict(type='function', name='lookup')
         group = dict(type='namespace', name='books', tools=[child])
+        with self.assertRaises(ResponseStreamProtocolError):
+            helper._registered_tools([group], invalid)
+        group['description'] = 'Books'
         helper._registered_tools([group], invalid)
         for other in (group, dict(child, type='mcp'), dict(child, headers={}),
                       dict(child, authorization='private'), dict(child, name='')):
