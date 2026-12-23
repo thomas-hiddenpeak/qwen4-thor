@@ -1,0 +1,96 @@
+{
+  "roles": {
+    "primary": {
+      "manifest": "c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268",
+      "engine": "a33f915386b40dcca8756683529eccb299e5168e7380518a6e60b3709217dca3",
+      "files": {
+        "tools/serve_responses/compact_client.py": "a6fb78f7f65b16e1f038d9f6e25b0bae83f9355d3958959c15efdbfee335efc4",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9",
+        "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+        "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+        "tools/serve_responses/compact_client.mjs": "9df6a591f0637a9f9ee1a8576d9154df39afa251ae01aded0c5a5791613996cb",
+        "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+        "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+        "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
+        "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+        "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+        "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+        "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+        "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+        "tools/serve_responses/eval_client.py": "7aa56146806af2b79d0de26c5fe571bbc5c83ea1c104a7d1d98c2daaab2d18b1",
+        "tools/serve_responses/eval_client.d.ts": "7d3cbc8b0a5af4370741555e0c3751eada28df33ff98b13a76d609b403a31d35",
+        "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
+        "tools/serve_responses/eval_client.d.mts": "4afe6160db39e677b53ccfec4f270cb2e7a249508c145f3420ff2ddc0a1868a6"
+      },
+      "compact": {
+        "cases": 2520,
+        "wire": "4f63fdf5d0e04385c695861385768354cef753efa51aa4d3dde19874755909d3"
+      },
+      "types": {
+        "node-6.34.0": "pass",
+        "node-7.47.0": "pass"
+      },
+      "lookup": {
+        "cases": 40,
+        "wire": "f88e125927572741d090dcc24b40c9afdbd84f7a1fbd4b2ee004a56e905525ec"
+      },
+      "phase": {
+        "cases": 1270,
+        "wire": "4ddd4795c97e8acc9bb7a540b1b9bd32cd1585d961e547c5aa4a3a6771bbc581"
+      }
+    },
+    "fallback": {
+      "manifest": "fd4e63d57cfa64cb64c292da7e3014b23c4ca2cc09faf0b0af4f90b719dd8a51",
+      "engine": "9387bd75e0b65dee24cb995311ba3dba48850006ed52f4ce4ba7b2914b7c1aa5",
+      "files": {
+        "tools/serve_responses/compact_client.py": "a6fb78f7f65b16e1f038d9f6e25b0bae83f9355d3958959c15efdbfee335efc4",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9",
+        "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+        "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+        "tools/serve_responses/compact_client.mjs": "9df6a591f0637a9f9ee1a8576d9154df39afa251ae01aded0c5a5791613996cb",
+        "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+        "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+        "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
+        "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+        "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+        "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+        "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+        "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+        "tools/serve_responses/eval_client.py": "7aa56146806af2b79d0de26c5fe571bbc5c83ea1c104a7d1d98c2daaab2d18b1",
+        "tools/serve_responses/eval_client.d.ts": "7d3cbc8b0a5af4370741555e0c3751eada28df33ff98b13a76d609b403a31d35",
+        "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
+        "tools/serve_responses/eval_client.d.mts": "4afe6160db39e677b53ccfec4f270cb2e7a249508c145f3420ff2ddc0a1868a6"
+      },
+      "compact": {
+        "cases": 2520,
+        "wire": "4f63fdf5d0e04385c695861385768354cef753efa51aa4d3dde19874755909d3"
+      },
+      "types": {
+        "node-6.34.0": "pass",
+        "node-7.47.0": "pass"
+      },
+      "lookup": {
+        "cases": 40,
+        "wire": "f88e125927572741d090dcc24b40c9afdbd84f7a1fbd4b2ee004a56e905525ec"
+      },
+      "phase": {
+        "cases": 1270,
+        "wire": "4ddd4795c97e8acc9bb7a540b1b9bd32cd1585d961e547c5aa4a3a6771bbc581"
+      }
+    }
+  },
+  "driver": "695643d9f973d20cc44d5498cf9bf2aef690b67045a12c54883cfe3f383725ea",
+  "node": "v24.18.0",
+  "compiler": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
+  "sdk": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "starts": 0
+}

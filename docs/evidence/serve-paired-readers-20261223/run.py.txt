@@ -1,0 +1,43 @@
+"""Each candidate exercises the Python sync and async and Node beta paths on one engine."""
+import json,subprocess,os,sys
+from pathlib import Path
+here=Path(__file__).resolve().parent
+stage=here.parent
+repo=stage.parents[1]
+sys.path.insert(0,str(repo))
+from tools.evalscope.gpu_exclusive import common_lock
+from tools.serve_service.package import read,sha
+from tools.serve_recovery.child import verify_lease
+sdks=read(repo/'build/stored-tool-wire/sdk-plan.json')['sdks']
+host=Path('/home/rm01/models/dev/qwen4-thor')
+plan=dict(roles=read(stage/'packages.json'),inputs={n:sha(here/n) for n in ('driver.py','sync.py','exercise.py','node.mjs','run.py')},
+          parent=sha(repo/'docs/evidence/serve-combined-delivery-20261217/issued.json'),
+          starts=2,maximum_sdk=72,maximum_capability_reads=6,maximum_generations=18,maximum_tls=8)
+assert {n:r['manifest_sha256'] for n,r in plan['roles'].items()}=={"primary":"c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268","fallback":"fd4e63d57cfa64cb64c292da7e3014b23c4ca2cc09faf0b0af4f90b719dd8a51"}
+assert common_lock()==host/'.q4t-work/gpu-exclusive.lock'
+out=here/sys.argv[1]
+if out.name=='preflight':
+    fd=None
+else:
+    fd=int(os.environ['Q4T_MANAGED_LEASE_FD'])
+    verify_lease(fd,common_lock())
+    with (out/'plan.json').open('x') as f:json.dump(plan,f,indent=2)
+for role in plan['roles']:
+    env=dict(os.environ);env.pop('OPENAI_API_KEY',None)
+    target=out/role if fd is not None else out
+    print(role,flush=True)
+    subprocess.run([sdks['python-3.55.1'],'-IBu',here/'driver.py',host,target,
+                    sdks['node-7.47.0'],role],cwd=repo,env=env,
+                   pass_fds=(fd,) if fd is not None else (),check=True,timeout=390)
+    assert all(sha(here/n)==v for n,v in plan['inputs'].items())
+    if fd is not None:
+        verify_lease(fd,common_lock())
+        r=read(target/'results.json')
+        assert r['status']=='OBSERVED' and r['exit']==0 and r['protected']==13 and r['unchanged'] and r['ports_free']
+        lines=(target/'model.log').read_text().splitlines()
+        ends=[l for l in lines if ' event=end ' in l]
+        quota,=[json.loads(l.split('[cuda-quota] ')[-1]) for l in lines if '"event":"server_destroyed"' in l]
+        assert len(ends)==9 and sum(' reason=explicit_cancel ' in l for l in ends)==3
+        assert quota['enabled'] and quota['peak_bytes'] and not any(quota[k] for k in ('poisoned','entries','charged_bytes','live_bytes','pending_bytes','unknown_bytes','backend_failures','contract_failures'))
+        with (target/'usage.json').open('x') as f:json.dump(dict(ends=ends,quota=quota),f,indent=2)
+        print(role,'cleaned up',len(ends),'generations')

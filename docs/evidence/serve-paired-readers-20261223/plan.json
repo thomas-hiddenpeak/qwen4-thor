@@ -1,0 +1,157 @@
+{
+  "roles": {
+    "primary": {
+      "role": "primary",
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-continuity-20261223/paired/primary/bundle",
+      "manifest_sha256": "c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268",
+      "engine_manifest_sha256": "a33f915386b40dcca8756683529eccb299e5168e7380518a6e60b3709217dca3",
+      "parent": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "binary": "1e2a1560457aa736641f1cf24c31d01cffab11ae2f91f99cbde31ae3777e2df3",
+      "protocol": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf",
+      "native_source": "b86e6fcf43095c07fb1d10b97a624777b1165522",
+      "manager": "05fd88857849fa86b3e0f56bd4503f89148baa07",
+      "client_source": "24ea9c8730b377148b335648ff0955c7d75b58e9",
+      "client_files": {
+        "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+        "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+        "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+        "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+        "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+        "tools/serve_responses/compact_client.mjs": "9df6a591f0637a9f9ee1a8576d9154df39afa251ae01aded0c5a5791613996cb",
+        "tools/serve_responses/compact_client.py": "a6fb78f7f65b16e1f038d9f6e25b0bae83f9355d3958959c15efdbfee335efc4",
+        "tools/serve_responses/eval_client.d.mts": "4afe6160db39e677b53ccfec4f270cb2e7a249508c145f3420ff2ddc0a1868a6",
+        "tools/serve_responses/eval_client.d.ts": "7d3cbc8b0a5af4370741555e0c3751eada28df33ff98b13a76d609b403a31d35",
+        "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
+        "tools/serve_responses/eval_client.py": "7aa56146806af2b79d0de26c5fe571bbc5c83ea1c104a7d1d98c2daaab2d18b1",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+        "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
+        "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+        "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+        "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+        "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+      },
+      "shell": {
+        "profile": "q4t-hosted-shell-package-v1",
+        "engine_sha256": "1e2a1560457aa736641f1cf24c31d01cffab11ae2f91f99cbde31ae3777e2df3",
+        "source_manifest_sha256": "42adecf14129e93a2cc67f59646d1aaff4c53d74202184055a954ddfeb75b3d0",
+        "distribution_sha256": "bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf",
+        "files": {
+          "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+          "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+          "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+          "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+          "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+          "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+          "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+        }
+      },
+      "reader_count": 18,
+      "source_files": 170,
+      "native_source_count": 86,
+      "ingress_sha256": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+      "native_build_sha256": "b6843328703105bd1c4bb54393fa6b7a6ff0721d42713f7b3d1ecf39d8c02db9",
+      "service_sources": {
+        "tools/serve_gateway/gateway.py": "dc751f3af2a7c78f0d21e4cd9b645de0820d31859a62cc851d8309ad8fd9529e",
+        "tools/serve_recovery/child.py": "a7225c67a067e8a28b2d92bc063f7d6ef6c3d04995ba21cc2d973e21ce214b3a",
+        "tools/serve_recovery/controller.py": "c7a8878a0be1546432ffbc25fb1aa92e3424669ffe971721af2f03e9bdd5d754",
+        "tools/serve_recovery/gateway_config.py": "16882c002000eb2a4150ff5cd055bf2e597d35c80e27b5a108f88483bc415ec2",
+        "tools/serve_recovery/profile_live_reuse.py": "86d708c4c245c6941832f545b0948429e3c5ea666e79f03220df80713a20268f",
+        "tools/serve_recovery/profile_migration.py": "7e0193fb3513c89c89c9955ac8e0d232c40c121aa1d372a4d07f48577f092b2e",
+        "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9"
+      },
+      "profile_sha256": {
+        "primary": "7626e7add571e5074f945b5a598eca1ad9ccaad165faa3da87eb569b87f45022",
+        "light": "8b076b109af0303b3f4122baaa437d9e5f4dd0ef620089ecf4b2d0d88668bde8"
+      },
+      "openapi_sha256": "15595d863f2a46a9171918c5755d7a21f9cee17fd1aa2f3d4bf1bcbe9ce30b61",
+      "capacity_qualification": "faecdbc394a5f4f39b04c924f241992756e78f05a57d8a43fc05a85fc8a6ddb3",
+      "model_assets": 223,
+      "source_http": "87b72f215952c28fe63bceaa27b678cb500c3699722e3c7011b607ab9f7fc74c",
+      "model_starts": 0
+    },
+    "fallback": {
+      "role": "fallback",
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-continuity-20261223/paired/fallback/bundle",
+      "manifest_sha256": "fd4e63d57cfa64cb64c292da7e3014b23c4ca2cc09faf0b0af4f90b719dd8a51",
+      "engine_manifest_sha256": "9387bd75e0b65dee24cb995311ba3dba48850006ed52f4ce4ba7b2914b7c1aa5",
+      "parent": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+      "binary": "e0bb675710406b8c19da9e42f1097f0cd35d5dae7126d57c89ee85b6b0b73940",
+      "protocol": "f76e411581281d050899a099379d5ed128a8ad2fa9a4c206fe4d2c40b0dcc588",
+      "native_source": "d37d8371bed9846b51ecf95c6993e212057d118d",
+      "manager": "05fd88857849fa86b3e0f56bd4503f89148baa07",
+      "client_source": "24ea9c8730b377148b335648ff0955c7d75b58e9",
+      "client_files": {
+        "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+        "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+        "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+        "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+        "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+        "tools/serve_responses/compact_client.mjs": "9df6a591f0637a9f9ee1a8576d9154df39afa251ae01aded0c5a5791613996cb",
+        "tools/serve_responses/compact_client.py": "a6fb78f7f65b16e1f038d9f6e25b0bae83f9355d3958959c15efdbfee335efc4",
+        "tools/serve_responses/eval_client.d.mts": "4afe6160db39e677b53ccfec4f270cb2e7a249508c145f3420ff2ddc0a1868a6",
+        "tools/serve_responses/eval_client.d.ts": "7d3cbc8b0a5af4370741555e0c3751eada28df33ff98b13a76d609b403a31d35",
+        "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
+        "tools/serve_responses/eval_client.py": "7aa56146806af2b79d0de26c5fe571bbc5c83ea1c104a7d1d98c2daaab2d18b1",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+        "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
+        "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+        "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+        "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+        "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+      },
+      "shell": {
+        "profile": "q4t-hosted-shell-package-v1",
+        "engine_sha256": "e0bb675710406b8c19da9e42f1097f0cd35d5dae7126d57c89ee85b6b0b73940",
+        "source_manifest_sha256": "3a536a59997a72d56e42c00eb61609dbd7547ee68768077042b8226e1c2eef6c",
+        "distribution_sha256": "bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf",
+        "files": {
+          "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+          "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+          "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+          "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+          "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+          "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+          "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+        }
+      },
+      "reader_count": 18,
+      "source_files": 170,
+      "native_source_count": 86,
+      "ingress_sha256": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+      "native_build_sha256": "e0b9d45d33e7e28da90f3c32b7dfdbc5167d834c590a9706f82f3a3aa9a9e396",
+      "service_sources": {
+        "tools/serve_gateway/gateway.py": "dc751f3af2a7c78f0d21e4cd9b645de0820d31859a62cc851d8309ad8fd9529e",
+        "tools/serve_recovery/child.py": "a7225c67a067e8a28b2d92bc063f7d6ef6c3d04995ba21cc2d973e21ce214b3a",
+        "tools/serve_recovery/controller.py": "c7a8878a0be1546432ffbc25fb1aa92e3424669ffe971721af2f03e9bdd5d754",
+        "tools/serve_recovery/gateway_config.py": "16882c002000eb2a4150ff5cd055bf2e597d35c80e27b5a108f88483bc415ec2",
+        "tools/serve_recovery/profile_live_reuse.py": "86d708c4c245c6941832f545b0948429e3c5ea666e79f03220df80713a20268f",
+        "tools/serve_recovery/profile_migration.py": "7e0193fb3513c89c89c9955ac8e0d232c40c121aa1d372a4d07f48577f092b2e",
+        "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9"
+      },
+      "profile_sha256": {
+        "primary": "f87078f2da2770e9e8ad19ddbc7873e108bec077a94941a64798ee0927a9ed3f",
+        "light": "dfc46165fdde05e8f8ebf0e1ce223ea9227bd90deba41427614526c5f6e12410"
+      },
+      "openapi_sha256": "15595d863f2a46a9171918c5755d7a21f9cee17fd1aa2f3d4bf1bcbe9ce30b61",
+      "capacity_qualification": "5511ed5926d3de1c9c5cfd559b4192030a050c715012d3aa5421f2c99148da6b",
+      "model_assets": 223,
+      "source_http": "87b72f215952c28fe63bceaa27b678cb500c3699722e3c7011b607ab9f7fc74c",
+      "model_starts": 0
+    }
+  },
+  "inputs": {
+    "driver.py": "818ae3dd6c44dbdac919a3d7856de9bb20b27b48362ebac7a947516ea2309ec6",
+    "sync.py": "f89629cd0eadf3d0bc88f666fae1a42c5584849e173c5894c151c9fe7dcde0b8",
+    "exercise.py": "67237e548d523d6c5dd0bee2221caa949ab97e9a87b3e31f4cd5838fc87e5e77",
+    "node.mjs": "74292ec4df7d04353fa2afde4c5dd0c44304a3471b12aac2d7cfe14575732f38",
+    "run.py": "a59b3a4d91c0fb21c762110697cd3f4b4eb2f5065b71858220ac91810172e878"
+  },
+  "parent": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+  "starts": 2,
+  "maximum_sdk": 72,
+  "maximum_capability_reads": 6,
+  "maximum_generations": 18,
+  "maximum_tls": 8
+}
