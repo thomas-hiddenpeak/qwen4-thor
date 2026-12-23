@@ -379,9 +379,10 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 [注册提示原件](SDK_METHOD_COMPATIBILITY.md#核对注册提示的大小)每份最多 256 KiB，父轮和续答分别核对。
 [函数结果和严格参数](SDK_METHOD_COMPATIBILITY.md#核对注册函数的结果与严格参数)随原件一起保存。恢复前核对本地引用，区分开放的回填对象和显式严格参数。
 
-[十六文件包](evidence/serve-sealed-followup-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
+[十六文件包](evidence/serve-agent-tool-names-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
 
 续答把[封存前文与公开输入页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)分开核对，工具归属仍受前文声明约束。
+启用多代理时，直接函数须避开[托管操作名](SDK_METHOD_COMPATIBILITY.md#核对代理操作与工具重名)。按生效目录核对，不按前缀统一拒绝。
 查回含 `multi_agent` 的原请求时，显式空值与禁用也要保留[提交时的命名选择](SDK_METHOD_COMPATIBILITY.md#核对多代理配置和原查回选择)。
 使用[独立保留的消息](SDK_METHOD_COMPATIBILITY.md#核对独立保留的历史消息)时，按 ID 引用请保留图片原件。前序响应和会话快照中的隐藏地址不能补作来源。
 普通和 beta 的[工具续答核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)沿用原项目的默认请求头。
