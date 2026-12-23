@@ -17,10 +17,10 @@ SUITE = HERE.parent/'serve-split-search-20261223'
 def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     previous = json.loads((HERE.parent/'serve-split-agent-title-20261223'/'readback.json').read_bytes())
-    assert proof['source_commit'] == '0642aa1863865cc60abc3f53d75aed110258454e'
+    assert proof['source_commit'] == '414e73ed7cad92ea4a89b6bb2a26a721c0fac37e'
     assert proof['previous_archive_sha256'] == previous['final_archive_sha256']
     digest = proof['final_archive_sha256']
-    assert digest == 'a94e6087bbc5d92c892eb6166571d5fe95568113dc14938d8a2af9d78f054bc2'
+    assert digest == 'cc632a28bf93d700b60e7b4b6a9b11294986dad22b6d066fb25744390639f40b'
     assert f'build/clients/{digest}/{clients.PROJECT_TITLE_PACKAGE}' in (HERE/'README.md').read_text()
     files = proof['files']
     assert len(files) == 16 and set(files) == set(previous['files']) == set(clients.PROJECT_TITLE_FILES)

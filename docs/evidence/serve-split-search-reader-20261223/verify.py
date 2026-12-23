@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-split-agent-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '760940c716f37cb1f340f8d0c4c5810f2d35617596860b630072f6c86b4392d9'
+    assert proof['final_archive_sha256'] == '5301b7d75ce06cc38e6a48c628afc9a9166af7bfc896e51e7135b410581dcfa9'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -60,6 +60,8 @@ def replay(path):
                  'registered_program_projected_child_result',
                  'registered_agent_shared_ids_and_inherited_waits',
                  'registered_agent_local_shell_result_alias',
+                 'registered_search_catalog_boundaries',
+                 'registered_search_inherited_batch',
                  'registered_search_split_targets',
                  'registered_search_inherited_activation_order',
                  'registered_agent_split_targets',
@@ -107,12 +109,12 @@ def replay(path):
         subprocess.run([sys.executable, '-IB', '-c',
                         'import sys,unittest;sys.path.insert(0,".");unittest.main(module=None)',
                         *(module+case for case in tests)], cwd=root, timeout=60, check=True)
-        pattern = '^(registered search split |registered search inherited |split agent history |registered program |registered agent |registered MCP |registered actions |registered history |registered selection |registered moderation |registered generation |registered text |registered original result|registered reference|registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
+        pattern = '^(registered search catalog |registered search split |registered search inherited |split agent history |registered program |registered agent |registered MCP |registered actions |registered history |registered selection |registered moderation |registered generation |registered text |registered original result|registered reference|registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 48' in results.splitlines()
-        print('49 Python and 48 Node checks passed in the isolated reader')
+        assert '# pass 50' in results.splitlines()
+        print('51 Python and 50 Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
