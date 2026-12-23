@@ -39,19 +39,19 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "86aaad3ec4117a4fe8c6bffe1e59b7ffc7f9a8eb311be19ea9f91d2fb7e6f232",
-    "tools/serve_responses/stream_client.py": "9878a4470f9efef7fca32ae99c902f12b2a93906d7500dfddfce6533adb22fba",
-    "tools/serve_responses/test_stream_client.mjs": "fa651b03abb5e5c4e12cf840c42fd7fc59c153b7f9ebd3d9db5a83eadba332cc",
-    "tools/serve_responses/test_stream_client.py": "005102a83c06bf8226aee257a254cf6abba346d670082c5d07378ef7be402cf4",
+    "tools/serve_responses/stream_client.mjs": "331e8f31791ef4c7743323d00de3819a024dbec935c942d4b7e6486bd33f0c8f",
+    "tools/serve_responses/stream_client.py": "d9ea84c8fdb04430057307a722a29edbffa542c69a5fc83912cacfcaf2aa38a2",
+    "tools/serve_responses/test_stream_client.mjs": "810d5e4459f37b147f6c8f0f10ddd99503e7359c92e1c0778718922a9e6ff85c",
+    "tools/serve_responses/test_stream_client.py": "38360d9255f25eed2300665f6b5e3e92845e007a6441265aba64c842e94470a7",
     "tools/serve_responses/test_tool_input_recovery.mjs": "d53c127d29ed2e78b8be909a94daae3291b8814231769a7cdac5e83e2e630fdf",
     "tools/serve_responses/test_tool_input_recovery.py": "c0142352f2269c6a8c92a6da954078d4ef709f2adb24a09ca63a8c03a71d8468",
-    "tools/serve_responses/tool_input_recovery.mjs": "a99dad00cebdb1af72f18a06fa9e8d432844c69c5e18a30495c1c949722c5d15",
+    "tools/serve_responses/tool_input_recovery.mjs": "bba78e2e28c3f94f51d2f3fcd09e36a78f050745add4beb6cb60baba7e039f1a",
     "tools/serve_responses/tool_input_recovery.py": "59be6046292513447621ff0bbb101ea3cd1419676f993c39dd8839ce1bcb7a03"
   },
   "artifacts": {
-    "docs/evidence/serve-sealed-followup-reader-20261223/README.md": "a71a90113ab3f4a1be63e65e92243a35a06e389293e62521b522317a2fb9a422",
-    "docs/evidence/serve-sealed-followup-reader-20261223/readback.json": "742ffd563de8586e08fe40118209f0d10b9f093585b5182a33ad825ba0261547",
-    "docs/evidence/serve-sealed-followup-reader-20261223/verify.py": "db50a8abd46be238c17419a597e3a4dd0e9c7876eb84702ab1dcbc550519679a"
+    "docs/evidence/serve-sealed-followup-reader-20261223/README.md": "9990533eeeb5f3a97e80017524e29bace5729044860a24eff1d435cb15e8140a",
+    "docs/evidence/serve-sealed-followup-reader-20261223/readback.json": "9307ea6370ef77dd51bcc181dea940939367e06c06a6e4334385cc03b149707f",
+    "docs/evidence/serve-sealed-followup-reader-20261223/verify.py": "a0627c8fc9570d52cff33ed5beab018968c9803fe1a78a23553f75d6272c2282"
   },
   "verify": "docs/evidence/serve-sealed-followup-reader-20261223/verify.py"
 }

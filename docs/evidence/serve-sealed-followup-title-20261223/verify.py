@@ -17,10 +17,10 @@ SUITE = HERE.parent/'serve-sealed-followup-20261223'
 def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     previous = json.loads((HERE.parent/'serve-agent-configuration-title-20261223'/'readback.json').read_bytes())
-    assert proof['source_commit'] == 'c6b21d0f73dd7f6870aa4deda2c8bc71b7a18b8c'
+    assert proof['source_commit'] == '5acc62217d1fdbe8482057fbcd4e80c103ac478d'
     assert proof['previous_archive_sha256'] == previous['final_archive_sha256']
     digest = proof['final_archive_sha256']
-    assert digest == '87c540e8ff2d6e1abd88460acc256b603469ea2ffa78342da2104b4e8e004481'
+    assert digest == '8b60c4a866cc8026a2e82cf7130fe9a88c871fbd153e7f4e0e79338aecb5d9e4'
     assert f'build/clients/{digest}/{clients.PROJECT_TITLE_PACKAGE}' in (HERE/'README.md').read_text()
     files = proof['files']
     assert len(files) == 16 and set(files) == set(previous['files']) == set(clients.PROJECT_TITLE_FILES)

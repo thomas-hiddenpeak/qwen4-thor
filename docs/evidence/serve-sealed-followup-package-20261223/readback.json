@@ -1,13 +1,13 @@
 {
   "previous_archive_sha256": "2917e30b731b7c80751627e7f743659e4c09ed08d1c793db05d37b9df58bdf2a",
-  "final_archive_sha256": "c46b3fc17e15035b086c56ae9f221381ec7aa778b390616d2dcbf704461a5f54",
+  "final_archive_sha256": "047bbd610566383e7c690b70c46c4e2a93d925ae3e260251992fb66e3cca10db",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "86aaad3ec4117a4fe8c6bffe1e59b7ffc7f9a8eb311be19ea9f91d2fb7e6f232",
-    "tools/serve_responses/stream_client.py": "9878a4470f9efef7fca32ae99c902f12b2a93906d7500dfddfce6533adb22fba",
+    "tools/serve_responses/stream_client.mjs": "331e8f31791ef4c7743323d00de3819a024dbec935c942d4b7e6486bd33f0c8f",
+    "tools/serve_responses/stream_client.py": "d9ea84c8fdb04430057307a722a29edbffa542c69a5fc83912cacfcaf2aa38a2",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
-    "tools/serve_responses/tool_input_recovery.mjs": "a99dad00cebdb1af72f18a06fa9e8d432844c69c5e18a30495c1c949722c5d15",
+    "tools/serve_responses/tool_input_recovery.mjs": "bba78e2e28c3f94f51d2f3fcd09e36a78f050745add4beb6cb60baba7e039f1a",
     "tools/serve_responses/tool_input_recovery.py": "59be6046292513447621ff0bbb101ea3cd1419676f993c39dd8839ce1bcb7a03",
     "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
     "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
@@ -19,5 +19,5 @@
     "tools/serve_responses/tool_input_recovery.mjs",
     "tools/serve_responses/tool_input_recovery.py"
   ],
-  "source_commit": "c6b21d0f73dd7f6870aa4deda2c8bc71b7a18b8c"
+  "source_commit": "5acc62217d1fdbe8482057fbcd4e80c103ac478d"
 }
