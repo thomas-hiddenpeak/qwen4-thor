@@ -5,6 +5,11 @@
 #include "q4t/service/guardian_version.h"
 #include "q4t/service/guardian_wire.h"
 
+#ifdef Q4T_NATIVE_SERVICE
+#include "native_state.h"
+#include <filesystem>
+#endif
+
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
@@ -161,6 +166,7 @@ struct Config {
   Json cold_admission;
   int lease_fd = -1;
   int outer_instance_fd = -1;
+  int native_instance_fd = -1;
   int64_t term_ns = 30 * kSecond, kill_ns = 5 * kSecond;
   int64_t heartbeat_ns = 15 * kSecond;
   uint64_t memory_floor_mib = 1024;
@@ -169,6 +175,38 @@ struct Config {
   int startup_fd = -1;
   int64_t startup_ns = 300 * kSecond;
 };
+#ifdef Q4T_NATIVE_SERVICE
+// Only the standalone command constructs this profile. External configuration
+// cannot select a different worker, interpreter or ledger for the native path.
+Config NativeConfig(char** argv) {
+  namespace n = s::native;
+  const auto settings = n::Load(argv[2]);
+  Require(std::filesystem::equivalent("/proc/self/exe", settings.guardian) &&
+              n::Hash("/proc/self/exe") == settings.guardian_hash,
+          "unexpected native Guardian");
+  Config config;
+  config.directory = settings.directory;
+  config.service_id = settings.id;
+  config.lease_path = settings.lease;
+  config.boot_id = n::SystemId("boot_id");
+  config.controller = {"/proc/self/exe", "--native-controller",
+                       settings.directory};
+  config.lease_fd = n::Number(argv[3], 1'000'000);
+  config.native_instance_fd = n::Number(argv[4], 1'000'000);
+  config.startup_fd = n::Number(argv[5], 1'000'000);
+  config.daemon = config.startup_fd != 0;
+  config.launcher = {static_cast<pid_t>(n::Number(argv[6], INT32_MAX)),
+                     n::Number(argv[7], INT64_MAX)};
+  Require(config.native_instance_fd >= 3 && config.lease_fd >= 3 &&
+              config.lease_fd != config.native_instance_fd &&
+              (!config.daemon || (config.startup_fd >= 3 &&
+                 config.startup_fd != config.lease_fd &&
+                 config.startup_fd != config.native_instance_fd)),
+          "invalid native custody");
+  return config;
+}
+#endif
+
 Config ReadConfig(const std::string& path) {
   Json value;
   Require(w::Parse(ReadFile(path, true), &value).ok(),
@@ -386,7 +424,13 @@ class Guardian {
                 (info.st_mode & 0777) == 0700,
             "private service directory required");
     const std::string lock = config_.directory + "/guardian.lock";
-    if (config_.outer_instance_fd >= 0) {
+    if (config_.native_instance_fd >= 0) {
+      Require(s::CheckInheritedLease(config_.native_instance_fd, lock).ok(),
+              "native instance lock not held");
+      instance_.Reset(config_.native_instance_fd);
+      Require(fcntl(instance_.Get(), F_SETFD, FD_CLOEXEC) == 0,
+              "cannot retain native instance lock");
+    } else if (config_.outer_instance_fd >= 0) {
       // The explicit outer owner retains this description across child exit,
       // cleanup and core reconciliation. No second root can interleave. The
       // descriptor is real kernel custody, never a grant inferred from JSON.
@@ -436,7 +480,8 @@ class Guardian {
     const auto status =
         journal_.Start(config_.python, config_.journal, config_.directory,
                        config_.service_id, Now(), 5 * kSecond,
-                       s::JournalDomain::kCore, true);
+                       s::JournalDomain::kCore, true,
+                       config_.native_instance_fd >= 0);
     if (!status.ok()) Freeze(status.message());
   }
 
@@ -2213,15 +2258,36 @@ class Guardian {
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 4 || std::string(argv[1]) != "--config" ||
+  bool native = false;
+#ifdef Q4T_NATIVE_SERVICE
+  try {
+    if (argc >= 2 && std::string(argv[1]) == "--native-model")
+      return s::native::RunModel(argc, argv);
+    if (argc >= 2 && std::string(argv[1]) == "--native-journal")
+      return s::native::RunJournal(argc, argv);
+    if (argc == 3 && std::string(argv[1]) == "--native-controller")
+      return s::native::RunController(argv[2]);
+    if (argc == 2 && std::string(argv[1]) == "--native-observe")
+      return s::native::ObserveDevice();
+    native = argc == 8 && std::string(argv[1]) == "--native-service";
+  } catch (const std::exception& error) {
+    std::fprintf(stderr, "Native worker stopped. %s\n", error.what());
+    return 1;
+  }
+#endif
+  if (!native && (argc != 4 || std::string(argv[1]) != "--config" ||
       (std::string(argv[3]) != "--activate" &&
-       std::string(argv[3]) != "--resume")) {
+       std::string(argv[3]) != "--resume"))) {
     std::fprintf(stderr,
                  "Usage: q4t-guardian --config FILE --activate|--resume\n");
     return 2;
   }
   try {
-    auto config = ReadConfig(argv[2]);
+    auto config =
+#ifdef Q4T_NATIVE_SERVICE
+        native ? NativeConfig(argv) :
+#endif
+        ReadConfig(argv[2]);
     struct sigaction action {};
     action.sa_handler = SignalHandler;
     sigemptyset(&action.sa_mask);
@@ -2233,7 +2299,7 @@ int main(int argc, char** argv) {
       Require(sigaction(SIGUSR1, &action, nullptr) == 0,
               "outer ownership observation unavailable");
     Guardian guardian(std::move(config),
-                      std::string(argv[3]) == "--activate");
+                      native || std::string(argv[3]) == "--activate");
     guardian.Initialize();
     for (;;) {
       try {

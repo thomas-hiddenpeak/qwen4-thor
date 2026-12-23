@@ -1,7 +1,7 @@
 // Differential test: C++ video processor vs the real transformers 5.16.1
 // Qwen3VLVideoProcessor (torchvision backend) ground truth.
 //
-// Reference (tools/video_processor_ref.py) runs the real processor on
+// Reference (qwen4-thor-tools/tools/video_processor_ref.py) runs the real processor on
 // deterministic synthetic frame sequences (saved as lossless PNGs so the C++
 // side decodes the EXACT same uint8 pixels) and records pixel_values_videos +
 // video_grid_thw to tools/video_processor_ref.json.
@@ -24,7 +24,9 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fcntl.h>
 #include <string>
 #include <unistd.h>
@@ -36,7 +38,11 @@ using q4t::vision::ProcessVideo;
 using q4t::vision::ProcessorConfig;
 using q4t::vision::ProcessedVideo;
 
-const char* kDir = "/home/rm01/models/dev/qwen4-thor/tools";
+std::string FixtureDirectory() {
+  if (const auto* path = std::getenv("Q4T_VIDEO_FIXTURES")) return path;
+  return (std::filesystem::path(__FILE__).parent_path().parent_path() /
+          "tools").string();
+}
 
 bool FileExists(const char* path) {
   int fd = open(path, O_RDONLY);
@@ -106,7 +112,7 @@ bool CheckCase(const q4t::io::Json& c, const std::string& case_name) {
   for (int f = 0; f < F; ++f) {
     // The reference names frames video_frames_<case>_<i>.png (lossless PNG).
     const std::string path =
-        std::string(kDir) + "/video_frames_" + case_name + "_" +
+        FixtureDirectory() + "/video_frames_" + case_name + "_" +
         std::to_string(f) + ".png";
     std::vector<uint8_t> d = ReadFile(path.c_str());
     if (d.empty()) {
@@ -171,21 +177,27 @@ bool CheckCase(const q4t::io::Json& c, const std::string& case_name) {
 }  // namespace
 
 Q4T_TEST(video_processor) {
-  const std::string json_path = std::string(kDir) + "/video_processor_ref.json";
+  const std::string json_path = FixtureDirectory() + "/video_processor_ref.json";
   if (!FileExists(json_path.c_str())) {
     Q4T_SKIP("[video_processor] skipped: reference absent");
   }
   std::vector<uint8_t> raw = ReadFile(json_path.c_str());
   std::string content(raw.begin(), raw.end());
   q4t::io::Json root;
-  // The checked-in reference artifact holds ~8.6M values, above the default
+  // The generated reference artifact holds ~8.6M values, above the default
   // 4M server limit; this test-only parse uses an explicit larger limit.
   q4t::io::JsonParseLimits ref_limits;
   ref_limits.max_values = 16 * 1024 * 1024;
+  ref_limits.reject_duplicate_keys = true;
   q4t::Status s = q4t::io::ParseJson(content, &root, false, ref_limits);
   if (!s.ok()) {
     std::printf("  [video_processor] parse failed: %s\n", s.message().c_str());
     return false;
+  }
+  for (const char* name : {"v2_224x320", "v4_224x320", "v8_224x320",
+                           "v5_odd_224x320", "v4_448x640",
+                           "v4_225x321_bicubic"}) {
+    if (!root.Has(name)) return false;
   }
   bool all_ok = true;
   int n = 0;

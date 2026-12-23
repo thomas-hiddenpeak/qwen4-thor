@@ -1,0 +1,69 @@
+{
+  "binary": "54eec2a952cf485fe71dd6fc72905abca887afa025a69fcfb614a846289f0192",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "models",
+      "code": 200,
+      "body_sha256": "2b337978bffc1a37d7e0a02ea5e9fd8eac9f9141446e27c04f6087be92da75dc"
+    },
+    {
+      "name": "chat",
+      "code": 200,
+      "body_sha256": "dc7b6035562b1e9b899f830311d5d1dde4583fa4d27e679c28fffdd7999d136b"
+    },
+    {
+      "name": "tool",
+      "code": 200,
+      "body_sha256": "7d3598f41639ad64b7b7597a6d49862e1dc5c4d7b4b18e166a8d49b852b7fe97"
+    },
+    {
+      "name": "followup",
+      "code": 200,
+      "body_sha256": "861eaf6d6c39777239fcec5dd1d89dc1dd6ab214066f6be0256164133aa2f684"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "chat": false,
+    "followup": false
+  },
+  "guardian": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 35.46,
+  "models": [
+    "qwen3.8-flash-next"
+  ],
+  "chat": "42",
+  "tool": {
+    "name": "lookup",
+    "arguments": "{\"code\":\"THOR\"}"
+  },
+  "followup": "7319",
+  "finish": [
+    "stop"
+  ],
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 39.98,
+  "port_closed": true
+}

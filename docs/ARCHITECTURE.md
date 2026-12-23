@@ -5,12 +5,34 @@
 [待验能力](DELIVERY_QUEUE_2026-12-12.md)分别记录。
 旧设计记录见[历史版本](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/7356f235e972b5e1be201923a4ba27b214b31e12/docs/ARCHITECTURE.md)。
 
+## 生产依赖边界
+
+项目以原生 C++/CUDA 实现生产能力。操作系统、C++ 运行时、目标硬件必需的
+CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用验收、恢复策略和
+状态迁移而把验证脚本用于生产管理，导致解释器消失后连启动与停止都受影响。
+新入口将这些生命周期操作迁到 C++。生产路径的其余依赖仍按
+[迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)逐项解决。
+
+| 检查层面 | 当前事实与剩余工作 |
+|---|---|
+| 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。语法约束仍引入 XGrammar 和 Rust 正则组件，图像解码含第三方代码，文档处理仍有外部头文件需求。 |
+| 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 仅链接系统与 C++ 运行库。引擎已有的 ICU 与 liburing 会列为未消除项，新增直接依赖会使构建失败。 |
+| 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
+| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。rev796 登记包仍有固定 Python 控制面，更新前须覆盖多用户策略、资源保护、配置、双包切换和恢复。 |
+| 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
+
+构建后执行 `cmake --build .q4t-work/dev-build --target q4t_strict_direct_links`
+可对两个本机程序执行严格 ELF 直接链接检查。已知未消除的库也会使此检查失败。
+单独检查 ELF 无法覆盖静态代码、按需加载、子进程或网络服务。消除依赖时仍需提供
+原能力等价性、负面用例和适用的真实设备结果。
+
 ## 运行入口与模块
 
 - [命令入口](../src/main.cpp)将 `generate`、`serve`、`service` 分开派发。
   `generate` 使用独立单序列路径。`serve` 直接启动模型服务，默认加载 MTP
-  k=3，`--no-mtp` 可关闭。[服务管理](../src/service/service_cli.cpp)核验
-  包清单和解释器，调用控制面管理部署及恢复。另有探测、策略检查和诊断命令。
+  k=3，`--no-mtp` 可关闭。默认[本机管理入口](../src/service/native_cli.cpp)
+  管理独立的回环服务。[登记版管理程序](../src/service/service_cli.cpp)
+  核验包清单和解释器，调用控制面管理部署及恢复。另有探测、策略检查和诊断命令。
   性能验收使用[真实 HTTP E2E](EVALUATION.md)。
 - [HTTP 分发](../src/server/chat_http.cpp)连接生成请求和应用资源。
   [对象存储](../src/server/object_store.cpp)保存按客户隔离的持久记录，
@@ -239,8 +261,14 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 和 ICU。构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
 [文档处理](../cmake/NativeDocuments.cmake)的头文件及系统库检查。
 [开发构建](../README.md#构建)单独输出，保留发布事务管理的 `build/q4t`。
-直接 `serve` 的核心文本推理无需 Python。托管服务的控制器、日志账本和入口管理
-仍使用 Python，原生入口进程本身是 C++。默认封装无需 nginx。
+直接 `serve` 的核心文本推理和[源码版本机服务](../README.zh-CN.md#从源码运行本机监护服务)
+无需 Python。[构建选择](../cmake/ServiceCLI.cmake)默认链接原生 CLI，联建 Guardian。
+[控制器](../src/service/native_controller.cpp)与[账本进程](../src/service/native_journal.cpp)
+复用同一 Guardian 的进程树回收、内存准入和独占租约。[独立观察进程](../src/service/native_observer.cpp)
+按需加载 NVML。原生状态与登记包状态分开。[登记版](STATUS.md#当前实际默认)的控制器、
+日志账本和入口管理仍使用 Python，入口进程本身是 C++。默认封装无需 nginx。
+当前[迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)
+保留多客户接入、版本切换及回退、应用工作进程与开发工具的迁移要求。
 评估工具也使用Python；共享GPU验证lease及其局限见
 [评估工具说明](../tools/evalscope/README.md)。
 

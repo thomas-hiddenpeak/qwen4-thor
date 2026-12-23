@@ -710,6 +710,8 @@ def reviewed_sources(root):
                        root / "tools/serve_soak/native_observations.py",
                        root / "tools/serve_soak/native_report.py",
                        root / "cmake/GuardianProcess.cmake",
+                       root / "cmake/ServiceCLI.cmake",
+                       root / "cmake/NativeLinkAudit.cmake",
                        root / "cmake/NativeIngress.cmake",
                        root / "cmake/NativeCrypto.cmake",
                        root / "cmake/NativeDocuments.cmake",

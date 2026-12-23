@@ -1,0 +1,41 @@
+{
+  "guardian": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "engine": [
+    "libcudart.so.13",
+    "libicui18n.so.74",
+    "libicuuc.so.74",
+    "liburing.so.2",
+    "libcublasLt.so.13",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "guardian_wrong_binary": "rejected",
+  "strict_direct_links": "unresolved",
+  "fixtures": [
+    "PASS byte-identical image 4",
+    "PASS byte-identical video 28"
+  ],
+  "processor_tests": [
+    "  [a] grid=[1,16,16] L=256 max_abs_diff=0.000000000 l2_rel=0.000000 (identity)",
+    "  [b] grid=[1,14,20] L=280 max_abs_diff=0.000000000 l2_rel=0.000000 (bicubic)",
+    "[PASS] vision_processor",
+    "  [case] F=2 grid=[1,14,20] L=280 max_abs_diff=0.000000 l2_rel=0.000000",
+    "  [case] F=4 grid=[2,14,20] L=560 max_abs_diff=0.000000 l2_rel=0.000000",
+    "  [case] F=8 grid=[4,14,20] L=1120 max_abs_diff=0.000000 l2_rel=0.000000",
+    "  [case] F=5 grid=[3,14,20] L=840 max_abs_diff=0.000000 l2_rel=0.000000",
+    "  [case] F=4 grid=[2,28,40] L=2240 max_abs_diff=0.000000 l2_rel=0.000000",
+    "  [case] F=4 grid=[2,14,20] L=560 max_abs_diff=0.015686 l2_rel=0.001056",
+    "  [video_processor] 6 cases",
+    "[PASS] video_processor",
+    "2 tests, 2 passed, 0 failed, 0 skipped",
+    "[FAIL] video_processor"
+  ]
+}

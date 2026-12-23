@@ -1,32 +1,67 @@
 # Host-only management dispatch, shared by the engine and CPU contract fixture.
 include_guard(GLOBAL)
-set(Q4T_SERVICE_PYTHON_EXECUTABLE "/usr/bin/python3" CACHE FILEPATH
-    "Service interpreter with Linux memfd and pidfd support (Python >= 3.11)")
 set(q4t_service_root "${CMAKE_CURRENT_LIST_DIR}/..")
-set(q4t_service_builder "${q4t_service_root}/tools/serve_recovery/build_tools.py")
-execute_process(COMMAND "${Q4T_SERVICE_PYTHON_EXECUTABLE}" -I -B
-  "${q4t_service_builder}" --check-runtime COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND "${Q4T_SERVICE_PYTHON_EXECUTABLE}" -I -B "${q4t_service_builder}" --list
-  OUTPUT_VARIABLE q4t_service_sources OUTPUT_STRIP_TRAILING_WHITESPACE
-  COMMAND_ERROR_IS_FATAL ANY)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${q4t_service_root}/tools/serve_recovery/bundle.py"
-  "${q4t_service_root}/tools/serve_service/package.py")
-file(GLOB_RECURSE q4t_service_notices CONFIGURE_DEPENDS
-  "${q4t_service_root}/third_party/licenses/*")
-add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/service-tools/snapshot.done"
-  COMMAND "${Q4T_SERVICE_PYTHON_EXECUTABLE}" -I -B "${q4t_service_builder}"
-    --output "${CMAKE_CURRENT_BINARY_DIR}/service-tools"
-  DEPENDS "${q4t_service_builder}" ${q4t_service_sources} ${q4t_service_notices}
-  VERBATIM)
-add_custom_target(q4t_service_tools
-  DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/service-tools/snapshot.done")
-add_library(q4t_service_cli STATIC
-  "${q4t_service_root}/src/service/service_cli.cpp")
+option(Q4T_ENABLE_LEGACY_SERVICE
+  "Build the pinned Python dispatcher for recovery packages through v28" OFF)
+if(Q4T_ENABLE_LEGACY_SERVICE)
+  set(Q4T_SERVICE_PYTHON_EXECUTABLE "/usr/bin/python3" CACHE FILEPATH
+      "Service interpreter with Linux memfd and pidfd support (Python >= 3.11)")
+  set(q4t_service_builder "${q4t_service_root}/tools/serve_recovery/build_tools.py")
+  execute_process(COMMAND "${Q4T_SERVICE_PYTHON_EXECUTABLE}" -I -B
+    "${q4t_service_builder}" --check-runtime COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND "${Q4T_SERVICE_PYTHON_EXECUTABLE}" -I -B "${q4t_service_builder}" --list
+    OUTPUT_VARIABLE q4t_service_sources OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${q4t_service_root}/tools/serve_recovery/bundle.py"
+    "${q4t_service_root}/tools/serve_service/package.py")
+  file(GLOB_RECURSE q4t_service_notices CONFIGURE_DEPENDS
+    "${q4t_service_root}/third_party/licenses/*")
+  add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/service-tools/snapshot.done"
+    COMMAND "${Q4T_SERVICE_PYTHON_EXECUTABLE}" -I -B "${q4t_service_builder}"
+      --output "${CMAKE_CURRENT_BINARY_DIR}/service-tools"
+    DEPENDS "${q4t_service_builder}" ${q4t_service_sources} ${q4t_service_notices}
+    VERBATIM)
+  add_custom_target(q4t_service_tools
+    DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/service-tools/snapshot.done")
+  add_library(q4t_service_cli STATIC
+    "${q4t_service_root}/src/service/service_cli.cpp")
+  add_dependencies(q4t_service_cli q4t_service_tools)
+else()
+  include(${CMAKE_CURRENT_LIST_DIR}/GuardianProcess.cmake)
+  add_library(q4t_native_state STATIC
+    "${q4t_service_root}/src/service/native_state.cpp"
+    "${q4t_service_root}/src/service/native_ledger.cpp"
+    "${q4t_service_root}/src/trace/sha256.cpp")
+  target_link_libraries(q4t_native_state PUBLIC q4t_guardian_journal)
+  target_compile_options(q4t_native_state PRIVATE -Wall -Wextra -Werror)
+  target_sources(q4t_guardian PRIVATE
+    "${q4t_service_root}/src/service/native_observer.cpp"
+    "${q4t_service_root}/src/service/native_controller.cpp"
+    "${q4t_service_root}/src/service/native_journal.cpp")
+  target_link_libraries(q4t_guardian PRIVATE q4t_native_state ${CMAKE_DL_LIBS})
+  target_compile_definitions(q4t_guardian PRIVATE Q4T_NATIVE_SERVICE=1)
+  if(CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES)
+    target_include_directories(q4t_guardian SYSTEM PRIVATE
+      ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES})
+  endif()
+  add_library(q4t_service_cli STATIC
+    "${q4t_service_root}/src/service/native_cli.cpp")
+  target_link_libraries(q4t_service_cli PUBLIC q4t_native_state)
+  add_dependencies(q4t_service_cli q4t_guardian)
+  function(q4t_check_native_links target profile)
+    set(audit "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/NativeLinkAudit.cmake")
+    set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${audit}")
+    add_custom_command(TARGET ${target} POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:${target}>"
+        "-DREADELF=${CMAKE_READELF}" "-DPROFILE=${profile}" -P "${audit}"
+      VERBATIM)
+  endfunction()
+  q4t_check_native_links(q4t_guardian guardian)
+endif()
 target_include_directories(q4t_service_cli PUBLIC "${q4t_service_root}/include")
 target_compile_features(q4t_service_cli PUBLIC cxx_std_23)
 target_compile_options(q4t_service_cli PRIVATE -Wall -Wextra -Werror)
-add_dependencies(q4t_service_cli q4t_service_tools)
 if(NOT DEFINED Q4T_BUILD_TESTS OR Q4T_BUILD_TESTS)
   add_executable(q4t_service_cli_fixture
     "${q4t_service_root}/tests/service_cli_fixture.cpp"

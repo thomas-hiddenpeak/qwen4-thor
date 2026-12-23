@@ -58,7 +58,7 @@
   纯文本逻辑位置升级为 transformers 5.16.1 的 3D MRoPE (t, h, w 三行
   坐标 + `mrope_position_delta`)。布局统一为 `[3, max_len]` 绝对位置表,
   prefill/decode/压缩 key 共用一张表; 差分测试 `tools/mrope_diff_test.cpp`
-  vs Python 参考 `tools/mrope_ref.py` 63 坐标逐位一致。坐标验证不覆盖
+  vs Python 参考 [mrope_ref.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/cf482a4424d24d790379ff1234c2d84153386db4/tools/mrope_ref.py) 63 坐标逐位一致。坐标验证不覆盖
   旋转符号。后续[视觉端到端验证](VISION_PRODUCTION_RESULT_2026-11-07.md)与
   [媒体缓存及分块验证](evidence/serve-media-state-cache-delivery-20261117/README.md)
   分别记录了适用的输入、原始失败及复验范围。

@@ -40,7 +40,7 @@ class JournalClient {
                const std::string& directory, const std::string& service_id,
                int64_t now_ns, int64_t timeout_ns,
                JournalDomain domain = JournalDomain::kCore,
-               bool observe_memory = false);
+               bool observe_memory = false, bool native_core = false);
   // The independent channel carries observations only. Its loss cannot
   // freeze the role-authority journal. All reads here are nonblocking.
   void PollMemory();

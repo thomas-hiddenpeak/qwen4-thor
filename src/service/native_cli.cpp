@@ -1,0 +1,283 @@
+#include "q4t/service/service_cli.h"
+
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/file.h>
+#include <sys/prctl.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <map>
+
+#include "native_state.h"
+
+namespace q4t::service {
+namespace {
+using namespace native;
+namespace fs = std::filesystem;
+
+constexpr char kHelp[] =
+    "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
+    "FILE\n"
+    "q4t service check|status|start|run|stop --state DIR\n"
+    "Native local profile, IPv4 loopback only. Use the same existing GPU lock "
+    "for all instances. Keep q4t-guardian next to q4t. Manage registered "
+    "packages with their own pinned q4t.\n";
+
+Json Message(const Settings& settings, const std::string& op) {
+  return w::Object({{"service_id", w::String(settings.id)},
+                    {"version", w::Unsigned(1)},
+                    {"op", w::String(op)}});
+}
+
+Json Reply(int fd, const Settings& settings, ProcessIdentity owner, int ms) {
+  auto reply = Receive(fd, ms);
+  Check(
+      Text(reply, "service_id") == settings.id &&
+          Integer(reply, "version") == 1 &&
+          Integer(reply, "guardian_pid") == static_cast<uint64_t>(owner.pid) &&
+          Integer(reply, "guardian_start_ticks") == owner.start_ticks,
+      "wrong Guardian reply");
+  return reply;
+}
+void Idle(const Json& state) {
+  for (const auto& slot : state.Find("active")->object)
+    Check(slot.second.IsNull(), "unfinished grant requires reconciliation");
+  Check(Text(state, "desired") == "STOPPED",
+        "unfinished run requires reconciliation");
+}
+Json Offline(const Settings& settings) {
+  auto instance = Lock(settings, "guardian.lock", true);
+  auto writer = Lock(settings, "writer.lock", true);
+  const auto state = ReadState(settings);
+  Idle(state);
+  return w::Object({{"service_id", w::String(settings.id)},
+                    {"state", w::String("STOPPED")},
+                    {"desired", w::String("STOPPED")},
+                    {"live_control", w::Boolean(false)},
+                    {"stop_durable", w::Boolean(true)},
+                    {"cleanup_confirmed", w::Boolean(true)},
+                    {"business_ready", w::Boolean(false)},
+                    {"generations", *state.Find("generations")},
+                    {"revision", *state.Find("revision")},
+                    {"quarantine", *state.Find("quarantine")}});
+}
+Json Control(const Settings& settings, const std::string& op) {
+  const auto name = "q4t-" + std::to_string(geteuid()) + "-" + settings.id;
+  sockaddr_un address{};
+  address.sun_family = AF_UNIX;
+  Check(name.size() + 1 < sizeof(address.sun_path), "control name too long");
+  std::memcpy(address.sun_path + 1, name.data(), name.size());
+  OwnedFd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
+  Check(fd.Get() >= 0, "control socket unavailable");
+  if (connect(fd.Get(), reinterpret_cast<sockaddr*>(&address),
+              offsetof(sockaddr_un, sun_path) + 1 + name.size()) != 0) {
+    Check(errno == ECONNREFUSED, "control unavailable");
+    return Offline(settings);
+  }
+  ucred peer{};
+  socklen_t size = sizeof(peer);
+  ProcessRecord record;
+  OwnedFd pidfd;
+  Check(getsockopt(fd.Get(), SOL_SOCKET, SO_PEERCRED, &peer, &size) == 0 &&
+            peer.uid == geteuid() && ReadProcess(peer.pid, &record).ok() &&
+            OpenProcess(record.identity, &pidfd).ok() &&
+            Hash("/proc/" + std::to_string(peer.pid) + "/exe") ==
+                settings.guardian_hash,
+        "unknown control peer");
+  Send(fd.Get(), Message(settings, op));
+  auto reply =
+      Reply(fd.Get(), settings, record.identity, op == "stop" ? 55'000 : 3'000);
+  if (op == "stop") {
+    Check(reply.GetBool("stop_durable") && reply.GetBool("cleanup_confirmed") &&
+              reply.GetString("state") == "STOPPED",
+          "stop unconfirmed");
+    bool exited = false;
+    for (int i = 0; i < 200 && !exited; ++i) {
+      Check(ProcessExited(pidfd.Get(), &exited).ok(), "Guardian exit unknown");
+      if (!exited) usleep(10'000);
+    }
+    Check(exited, "Guardian still running");
+    return Offline(settings);
+  }
+  auto state = ReadState(settings);
+  reply.object.emplace_back("desired", *state.Find("desired"));
+  reply.object.emplace_back("live_control", w::Boolean(true));
+  return reply;
+}
+
+OwnedFd Lease(const std::string& path) {
+  OwnedFd lease;
+  if (const auto* value = std::getenv("Q4T_MANAGED_LEASE_FD")) {
+    const int supplied = Number(value, 1'000'000);
+    Check(CheckInheritedLease(supplied, path).ok(),
+          "invalid inherited GPU lease");
+    lease.Reset(fcntl(supplied, F_DUPFD_CLOEXEC, 3));
+  } else {
+    lease.Reset(
+        open(path.c_str(), O_CLOEXEC | O_NOFOLLOW | O_RDWR | O_NONBLOCK));
+    Check(lease.Get() >= 3 && flock(lease.Get(), LOCK_EX | LOCK_NB) == 0,
+          "GPU lease busy");
+  }
+  Check(CheckInheritedLease(lease.Get(), path).ok(), "GPU lease not held");
+  Check(RecoveryClear(path), "GPU lease recovery required");
+  return lease;
+}
+
+volatile sig_atomic_t interrupted = 0;
+void Interrupt(int) { interrupted = 1; }
+
+// The CLI owns exactly one unreaped direct child. Never signal historical
+// PIDs, or release their locks on a timeout. A live Guardian retains custody.
+void WaitForExit(pid_t child, bool cancel) {
+  uint64_t deadline = 0;
+  for (;;) {
+    int status = 0;
+    const pid_t done = waitpid(child, &status, WNOHANG);
+    if (done == child) {
+      Check(WIFEXITED(status) && WEXITSTATUS(status) == 0,
+            "Guardian terminated unexpectedly, check status");
+      return;
+    }
+    Check(done == 0 || (done < 0 && errno == EINTR), "Guardian exit unknown");
+    if ((cancel || interrupted) && !deadline) {
+      Check(kill(child, SIGTERM) == 0 || errno == ESRCH, "cannot forward stop");
+      deadline = Now() + 55'000'000'000ULL;
+    }
+    Check(!deadline || Now() < deadline, "stop unconfirmed, check status");
+    usleep(50'000);
+  }
+}
+
+Json Launch(const Settings& settings, bool daemon) {
+  auto instance = Lock(settings, "guardian.lock");
+  {
+    auto writer = Lock(settings, "writer.lock");
+    auto state = ReadState(settings);
+    Idle(state);
+    Check(state.Find("quarantine")->IsNull(), "persistent quarantine");
+  }
+  settings.Verify();
+  Check(fs::equivalent("/proc/self/exe", settings.engine),
+        "use the pinned engine");
+  auto lease = Lease(settings.lease);
+  ProcessRecord self;
+  Check(ReadProcess(getpid(), &self).ok(), "cannot identify launcher");
+  int pair[2];
+  Check(socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0,
+        "startup channel unavailable");
+  OwnedFd parent(pair[0]), child(pair[1]);
+  const auto lease_fd = std::to_string(lease.Get());
+  const auto instance_fd = std::to_string(instance.Get());
+  const auto channel = std::to_string(daemon ? child.Get() : 0);
+  const auto pid = std::to_string(self.identity.pid);
+  const auto ticks = std::to_string(self.identity.start_ticks);
+  struct sigaction stop {};
+  stop.sa_handler = Interrupt;
+  sigemptyset(&stop.sa_mask);
+  for (int signal : {SIGTERM, SIGHUP, SIGINT})
+    Check(sigaction(signal, &stop, nullptr) == 0, "cannot capture stop signal");
+  const auto guardian = fork();
+  Check(guardian >= 0, "Guardian launch failed");
+  if (!guardian) {
+    if (setsid() < 0 || prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0 ||
+        close_range(3, ~0U, CLOSE_RANGE_CLOEXEC) != 0 ||
+        fcntl(lease.Get(), F_SETFD, 0) != 0 ||
+        fcntl(instance.Get(), F_SETFD, 0) != 0)
+      _exit(125);
+    if (daemon) {
+      if (fcntl(child.Get(), F_SETFD, 0) != 0) _exit(125);
+      int null = open("/dev/null", O_RDWR | O_CLOEXEC);
+      if (null < 3) _exit(125);
+      for (int fd = 0; fd < 3; ++fd)
+        if (dup2(null, fd) < 0) _exit(125);
+    }
+    char* env[] = {nullptr};
+    execle(settings.guardian.c_str(), "q4t-guardian", "--native-service",
+           settings.directory.c_str(), lease_fd.c_str(), instance_fd.c_str(),
+           channel.c_str(), pid.c_str(), ticks.c_str(), nullptr, env);
+    _exit(126);
+  }
+  child.Reset();
+  lease.Reset();
+  instance.Reset();
+  if (!daemon) {
+    WaitForExit(guardian, false);
+    return Offline(settings);
+  }
+  ProcessRecord record;
+  try {
+    Check(ReadProcess(guardian, &record).ok(),
+          "Guardian exited during startup");
+    Check(!interrupted, "startup cancelled");
+    const auto ready = Reply(parent.Get(), settings, record.identity, 305'000);
+    Check(ready.GetBool("business_ready") &&
+              !ready.GetBool("daemon_detached") && !interrupted,
+          "Guardian not ready or startup cancelled");
+    Send(parent.Get(), Message(settings, "detach"));
+  } catch (...) {
+    parent.Reset();
+    WaitForExit(guardian, true);
+    Offline(settings);
+    throw;
+  }
+  // After the commit was sent the daemon may already belong to the operator.
+  try {
+    auto result = Reply(parent.Get(), settings, record.identity, 3000);
+    Check(result.GetBool("business_ready") && result.GetBool("daemon_detached"),
+          "startup acknowledgement mismatch");
+    return result;
+  } catch (...) {
+    throw std::runtime_error("startup commit unknown, check status");
+  }
+}
+
+Json Dispatch(int argc, char** argv) {
+  std::map<std::string, std::string> options;
+  const std::string op = argv[2];
+  for (int i = 3; i < argc; i += 2)
+    Check(i + 1 < argc && *argv[i + 1] &&
+              options.emplace(argv[i], argv[i + 1]).second,
+          "missing or duplicate argument");
+  Check(options.contains("--state"), "--state required");
+  const auto directory =
+      fs::absolute(options.at("--state")).lexically_normal().string();
+  if (op == "init") {
+    Check(options.size() == 4 && options.contains("--model-dir") &&
+              options.contains("--port") && options.contains("--lease"),
+          "init requires --model-dir, --lease and --port");
+    return Offline(Initialize(directory, options.at("--model-dir"),
+                              options.at("--lease"),
+                              Number(options.at("--port"), 65535)));
+  }
+  Check(options.size() == 1, "unexpected option");
+  auto settings = Load(directory);
+  if (op == "start" || op == "run") return Launch(settings, op == "start");
+  Check(op == "check" || op == "status" || op == "stop",
+        "unknown service command");
+  if (op == "check") settings.Verify();
+  return Control(settings, op == "stop" ? "stop" : "status");
+}
+}  // namespace
+
+int RunService(int argc, char** argv) {
+  if (argc < 3 || (argc == 3 && std::string(argv[2]) == "--help")) {
+    std::fputs(kHelp, stdout);
+    return argc == 3 ? 0 : 2;
+  }
+  try {
+    std::puts(native::Encode(Dispatch(argc, argv)).c_str());
+    return 0;
+  } catch (const std::exception& error) {
+    std::fprintf(stderr, "Native service command failed. %s\n", error.what());
+    return 1;
+  }
+}
+}  // namespace q4t::service

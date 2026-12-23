@@ -884,6 +884,17 @@ include(cmake/ServiceCLI.cmake)
 add_executable(q4t src/main.cpp src/service/live_worker_exec.cpp
   src/server/serve_diagnostics.cpp)
 q4t_link_structured_output(q4t)
+if(NOT Q4T_ENABLE_LEGACY_SERVICE)
+  q4t_check_native_links(q4t engine)
+  add_custom_target(q4t_strict_direct_links
+    COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t_guardian>"
+      "-DREADELF=${CMAKE_READELF}" -DPROFILE=guardian -DSTRICT=ON
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
+    COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t>"
+      "-DREADELF=${CMAKE_READELF}" -DPROFILE=engine -DSTRICT=ON
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
+    DEPENDS q4t q4t_guardian VERBATIM)
+endif()
 target_include_directories(q4t PRIVATE include)
 target_link_libraries(q4t PRIVATE q4t_model q4t_text q4t_ple q4t_quant
                                   q4t_server q4t_service_cli CUDA::cudart)
