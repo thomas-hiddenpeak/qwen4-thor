@@ -3096,12 +3096,60 @@ def _call_async(item, response_id):
     return False
 
 
+def _call_field(value, key):
+    # Some SDK projections retain extensions only in model_extra. In a raw
+    # Mapping the literal key "model_extra" is itself an unrelated extension.
+    if isinstance(value, Mapping):
+        return value.get(key, ...)
+    extra = getattr(value, 'model_extra', None)
+    if isinstance(extra, Mapping) and key in extra:
+        return extra[key]
+    return _field(value, key) if _progress_has(value, key) else ...
+
+
+def _check_call_origin(value, rid):
+    if any(_call_field(value, key) is not ... for key in ('agent', 'action', 'role')):
+        raise ResponseStreamProtocolError('Unexpected owner on a client tool call', rid)
+
+
+def _call_owner(caller, rid):
+    fields = {'type': 'direct'} if caller is None else _wire_fields(caller, rid, 'tool caller')
+    owner, parent = fields.get('type'), fields.get('caller_id')
+    if ((owner == 'direct' and set(fields) == {'type'}) or
+            (owner == 'program' and set(fields) == {'type', 'caller_id'} and _short_text(parent, 256))):
+        return owner, parent
+    raise ResponseStreamProtocolError('Invalid tool call identity or payload', rid)
+
+
+def _call_event_identity(row, event, rid):
+    # A replay can begin inside the argument stream. Keep every supplied
+    # identity field until the final item even when later events omit it.
+    _check_call_origin(event, rid)
+    echo = row.setdefault('echo', {})
+    for index, key in ((1, 'item_id'), (2, 'call_id'), (3, 'name'), (4, 'namespace')):
+        value = _call_field(event, key)
+        if value is ...:
+            continue
+        valid = (_short_text(value, 256) if index < 3 else
+                 _tool_name(value) or (key == 'namespace' and value is None))
+        if not valid or echo.setdefault(index, value) != value:
+            raise ResponseStreamProtocolError('Conflicting tool event identity', rid)
+    caller = _call_field(event, 'caller')
+    if caller is not ...:
+        for index, value in enumerate(_call_owner(caller, rid), 6):
+            if echo.setdefault(index, value) != value:
+                raise ResponseStreamProtocolError('Conflicting tool event caller', rid)
+    current = row.get('start') or (row['done'][0] if 'done' in row else None)
+    if current and any(current[i] != value for i, value in echo.items()):
+        raise ResponseStreamProtocolError('Conflicting tool event identity', rid)
+
+
 def _call_item(item, response_id):
+    _check_call_origin(item, response_id)
     kind = _field(item, 'type')
     identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
     namespace, caller = _field(item, 'namespace'), _field(item, 'caller')
-    fields = {'type': 'direct'} if caller is None else _supplied_fields(caller, response_id, 'tool caller')
-    owner, parent = fields.get('type'), fields.get('caller_id')
+    owner, parent = _call_owner(caller, response_id)
     status = _field(item, 'status')
     asynchronous = _call_async(item, response_id)
     data = _field(item, 'arguments' if kind == 'function_call' else 'input')
@@ -3111,10 +3159,7 @@ def _call_item(item, response_id):
             or _progress_has(item, 'input' if kind == 'function_call' else 'arguments')
             or (namespace is not None and not _tool_name(namespace))
             or type(asynchronous) is not bool
-            or owner not in ('direct', 'program')
-            or (owner == 'program' and (status not in (None, 'completed')
-                                        or set(fields) != {'type', 'caller_id'} or not _short_text(parent, 256)))
-            or (owner == 'direct' and set(fields) != {'type'})):
+            or (owner == 'program' and status not in (None, 'completed'))):
         raise ResponseStreamProtocolError('Invalid tool call identity or payload', response_id)
     identity = (kind, identifier, call_id, name, namespace, bool(asynchronous), owner, parent)
     return identity, data, status
@@ -8356,13 +8401,7 @@ class _Calls:
             data = _field(event, 'delta' if action == 'delta' else field)
             if not isinstance(data, str):
                 raise ResponseStreamProtocolError('Invalid tool argument data', response_id)
-            # Older events omit the name. A later omission must not erase
-            # the binding from an earlier delta, including on a suffix.
-            if _progress_has(event, 'name'):
-                name = _field(event, 'name')
-                if (not _tool_name(name) or row.setdefault('name', name) != name
-                        or ('start' in row and row['start'][3] != name)):
-                    raise ResponseStreamProtocolError('Conflicting tool argument name', response_id)
+            _call_event_identity(row, event, response_id)
             if action == 'done':
                 row['end'] = data
             else:
@@ -8383,6 +8422,7 @@ class _Calls:
                 if status == 'in_progress' or (status == 'incomplete' and 'end' in row):
                     raise ResponseStreamProtocolError('Invalid tool completion status', response_id)
                 row['done'] = (identity, data, status)
+            _call_event_identity(row, event, response_id)
         try:
             self.size += len(data.encode()) + 1
         except UnicodeError:
@@ -8400,7 +8440,8 @@ class _Calls:
         if (row.get('start', identity) != identity
                 or ('done' in row and row['done'][:2] != (identity, data))
                 or row.get('argument', identity[:2]) != identity[:2]
-                or row.get('name') not in (None, identity[3]) or row.get('end', data) != data):
+                or any(identity[i] != value for i, value in row.get('echo', {}).items())
+                or row.get('end', data) != data):
             raise ResponseStreamProtocolError('Tool call differs from terminal', rid)
         # Program children are published atomically. A suffix may omit the
         # start, but cannot append bytes to a completed argument.

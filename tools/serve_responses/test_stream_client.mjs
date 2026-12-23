@@ -4217,6 +4217,37 @@ test('direct and program calls have distinct start conditions', async () => {
   }), ResponseStreamProtocolError);
 });
 
+test('client tool ownership survives partial replay', async () => {
+  const { request, response, events } = callFixture();
+  const echo = {item_id:'fc_a', name:'lookup', call_id:'call_a', namespace:null, caller:{type:'direct'}};
+  for (const slot of [1, 2, 3, 4]) {
+    const frames = [...events];
+    frames[slot] = {...events[slot], ...echo, vendor_extension:true};
+    assert.equal(await readResponseTerminal(frames, {request}), response);
+    for (const change of [{call_id:'different'}, {namespace:'other'}, {item_id:'other'},
+      {caller:{type:'program', caller_id:'run'}}, {caller:{type:'direct', x:1}}, {agent:null},
+      {agent:{agent_name:'root/other'}}, {action:'list_agents'}, {role:'assistant'}]) {
+      frames[slot] = {...events[slot], ...change};
+      for (const after of slot > 1 ? [null, 1] : [null]) {
+        const cursor = new ResponseStreamCursor('resp_a', after);
+        await assert.rejects(readResponseTerminal(after ? frames.slice(2) : frames,
+          {request, cursor}), ResponseStreamProtocolError);
+        assert.equal(cursor.terminal, false);
+        assert.equal(cursor.sequence_number, after ?? 0);
+      }
+    }
+  }
+  for (const [key, value] of [['call_id','wrong'], ['namespace','other']]) {
+    const changed = [{...events[2], [key]:value}, {...events[3], [key]:echo[key]}];
+    await assert.rejects(readResponseTerminal([...changed, ...events.slice(4)],
+      {request, cursor:new ResponseStreamCursor('resp_a', 1)}), ResponseStreamProtocolError);
+  }
+  const stored = {...response, output:[{...response.output[0], agent:{agent_name:'root/other'}}]};
+  assert.throws(() => responseClientCalls(stored, {request}), ResponseStreamProtocolError);
+  const item = {...response.output[0], model_extra:{agent:'extension'}};
+  assert.deepEqual(responseClientCalls({...response, output:[item]}, {request}), [item]);
+});
+
 test('argument events bind each explicit name even on a suffix', async () => {
   const {request, events, response} = callFixture();
   for (const slot of [2, 3]) {

@@ -8426,6 +8426,44 @@ class ResponseCallTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events[:2], request=request, retrieve_stored=lambda _: events[-1]['response'])
 
+    def test_client_tool_ownership_survives_partial_replay(self):
+        echo = dict(item_id='fc_a', name='lookup', call_id='call_a', namespace=None, caller=dict(type='direct'))
+        for slot in (1, 2, 3, 4):
+            events = list(self.events)
+            events[slot] = dict(events[slot], **echo, vendor_extension=True)
+            self.assertIs(read_response_terminal(events, request=self.request), self.response)
+            for update in (dict(call_id='different'), dict(namespace='other'), dict(item_id='other'),
+                           dict(caller=dict(type='program', caller_id='run')), dict(caller=dict(type='direct', x=1)),
+                           dict(agent=dict(agent_name='root/other')), dict(agent=None),
+                           dict(action='list_agents'), dict(role='assistant')):
+                events[slot] = dict(self.events[slot], **update)
+                for after in ((None, 1) if slot > 1 else (None,)):
+                    cursor = ResponseStreamCursor('resp_a', after)
+                    with self.subTest(slot=slot, after=after, update=update), self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(events[2:] if after else events, request=self.request, cursor=cursor)
+                    self.assertFalse(cursor.terminal)
+                    self.assertEqual(cursor.sequence_number, after or 0)
+        first, end = self.events[2:4]
+        for key, value in (('call_id', 'wrong'), ('namespace', 'other')):
+            changed = [dict(first, **{key:value}), dict(end, **{key:echo[key]})]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(changed + self.events[4:], cursor=ResponseStreamCursor('resp_a', 1),
+                                       request=self.request)
+        # An SDK may synthesize an absent optional field, or retain an
+        # actual extension separately from the declared fields.
+        projected = SimpleNamespace(**self.call, model_fields_set=set(self.call), agent=None, model_extra={})
+        saved = dict(self.response, output=[projected])
+        self.assertEqual(response_client_calls(saved, request=self.request), [projected])
+        projected.model_extra['agent'] = dict(agent_name='root/other')
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, request=self.request)
+        nested = dict(self.call, model_extra=dict(agent='extension'))
+        self.assertEqual(response_client_calls(dict(saved, output=[nested]), request=self.request), [nested])
+        event = SimpleNamespace(**first, model_fields_set=set(first), model_extra=dict(call_id='wrong'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([event, *self.events[3:]], request=self.request,
+                                   cursor=ResponseStreamCursor('resp_a', 1))
+
     def test_argument_events_bind_each_explicit_name(self):
         for slot in (2, 3):
             for name in (None, '', False, ' lookup', 'search'):
