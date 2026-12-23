@@ -1,10 +1,13 @@
 import copy
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.ci import release_conditions as audit
 
@@ -110,6 +113,23 @@ class ConditionTests(unittest.TestCase):
         del self.issued['qualification']['file_handoff_sha256']
         with self.assertRaisesRegex(ValueError, 'issued file handoff'):
             self.check(issued=True, pin=pin)
+
+    def test_explicit_null_receipt_never_selects_preliminary_mode(self):
+        pin = self.save_file_case(*self.file_case())
+        self.assertEqual(self.check(pin=pin)['file_handoff']['status'], 'verified')
+        previous, queue, issued = (self.root/name for name in ('previous', 'queue', 'issued'))
+        previous.write_text(json.dumps(self.prior))
+        queue.write_text(json.dumps(self.queue))
+        issued.write_text('null')
+        cmd = ['release_conditions', '--previous', str(previous), '--conditions', str(queue),
+               '--registration', str(self.root), '--issued', str(issued)]
+        for extra in ([], ['--file-handoff-sha256', pin]):
+            with self.subTest(extra=extra), patch.object(sys, 'argv', cmd + extra):
+                with patch.object(sys, 'stderr', new_callable=io.StringIO) as error:
+                    with self.assertRaises(SystemExit) as stop:
+                        audit.main()
+                self.assertEqual(stop.exception.code, 2)
+                self.assertIn('Expected an issued receipt object', error.getvalue())
 
     def test_handoff_requires_exact_run_order_roles_and_capabilities_after_repin(self):
         runs, wires = self.file_case()

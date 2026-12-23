@@ -437,7 +437,7 @@ qualification["file_handoff_sha256"] = sha256(payload).hexdigest()
 ```
 
 * 登记前在来源核对命令追加 `--file-handoff-sha256` 和本次资格记录保存的摘要。核对工具读取 `registration/file-handoff.json` 的同一份字节，重放两次取消查回、分片关闭和另一租户的拒绝，核实三次实际能力与角色。通过后状态为 `verified`，请求数依次为 6、21、19。
-* 登记后追加 `--issued` 和本次发行回执。发行回执的 `qualification.file_handoff_sha256` 必须存在。命令行摘要不能代替回执绑定。记录缺失或不一致时保留现场和上次登记。
+* 登记后追加 `--issued` 和本次发行回执。显式提供的回执必须是 JSON 对象，`null` 会被拒绝。发行回执的 `qualification.file_handoff_sha256` 必须存在。命令行摘要不能代替回执绑定。记录缺失或不一致时保留现场和上次登记。
 * 业务记录上限 8 MiB。此检查只验证所给记录的内容和归属。发行驱动仍须验证真实进程、同一测试存储、租约、完整请求计量及实际设备。回退旧工具时单独运行新版 `review_pair`，独立核对资格摘要及登记关联。
 
 #### 复核旧版发行

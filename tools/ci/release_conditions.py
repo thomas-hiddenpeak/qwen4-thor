@@ -278,8 +278,12 @@ def main():
             conditions = read(args.conditions)
         else:
             conditions = active_conditions(ROOT, previous)
-        report = match(conditions, previous, args.registration,
-                       issued=read(args.issued) if args.issued else None,
+        issued = None
+        if args.issued is not None:
+            issued = read(args.issued)
+            if not isinstance(issued, dict):
+                raise ValueError('Expected an issued receipt object')
+        report = match(conditions, previous, args.registration, issued=issued,
                        file_handoff_sha256=args.file_handoff_sha256)
     except (ValueError, RuntimeError, OSError, KeyError, TypeError, AttributeError) as exc:
         parser.error(str(exc))
