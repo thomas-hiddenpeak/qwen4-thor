@@ -8,7 +8,7 @@
     "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
     "docs/evidence/serve-response-local-target-20261223/before.json.gz": "6c987bb53e42f95c6b90f9d5e721c96d4c434cbee7d0b840be4a6ad74005cf33",
     "docs/evidence/serve-response-local-target-20261223/cases.py": "6d1163a0858cf33b6d6f8c42e4c263a9956f2462a60ada63e02eb50ea7de34a8",
-    "docs/evidence/serve-response-local-target-20261223/change-validation.json": "61996dc022ddcb42d823824da211c4beefa8159ca8489fe0d41d2796471c108b",
+    "docs/evidence/serve-response-local-target-20261223/change-validation.json": "4a024fc646b963c1eaaa0849f0fd4918ab314a31d20bc553ddd4c7bf381b0a31",
     "docs/evidence/serve-response-local-target-20261223/client.mjs": "9fb8f88f79d18efed2769af77382ca64061cd200abb130275656d69a94915fde",
     "docs/evidence/serve-response-local-target-20261223/client.py": "b5b022a3dbb0dbd12dc14f08a12c300754a66e51dc9f8c2976e52a12ee7e0ce8",
     "docs/evidence/serve-response-local-target-20261223/collect.py": "c002dcbf85f794db76ab4a81e3c7cd31a777b00c7e5f7825ce215d68029bcc91",
@@ -20,13 +20,13 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
-    "tools/serve_responses/stream_client.mjs": "45bab150cb4d2a756fe2b09503653f6f1644954dc840d7745f7edbe76620e157",
-    "tools/serve_responses/stream_client.py": "bb9d94feec71ae376e3ac0cf43c01da2030b96c878cfb9db26c3137a9d41bed8"
+    "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
+    "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f"
   },
   "artifacts": {
-    "docs/evidence/serve-response-local-target-reader-20261223/README.md": "e28ccf75e391f3d0da7d86a5108d7af5818a2c2ba32f0c23f57b1c8e792455d2",
-    "docs/evidence/serve-response-local-target-reader-20261223/readback.json": "dc924acdec90afcf92f5e1547a27f4f72b415ba29f9ba11c6b235ac1caf089e8",
-    "docs/evidence/serve-response-local-target-reader-20261223/verify.py": "d3a14ada8ec6ae4f3e76b0bbe7eac8b62961ee934d11db31881b9b005af1f58b"
+    "docs/evidence/serve-response-local-target-reader-20261223/README.md": "7ecf59de35c6461763677325a18789bf80e2d13e29831d36e2aee9be34b1f198",
+    "docs/evidence/serve-response-local-target-reader-20261223/readback.json": "ca4a9d7af21351479c616c40d6b88c95d5f09f13223709551767a8d40e10813b",
+    "docs/evidence/serve-response-local-target-reader-20261223/verify.py": "21433d13cc8548c538b24359497b78255430baa3be9e97ce0ab205641d95d250"
   },
   "verify": "docs/evidence/serve-response-local-target-reader-20261223/verify.py"
 }

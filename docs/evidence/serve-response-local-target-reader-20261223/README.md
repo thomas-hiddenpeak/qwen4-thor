@@ -2,14 +2,14 @@
 
 [查回前核对本地原件](../../SDK_METHOD_COMPATIBILITY.md#查回前核对本地原件) · [六版 SDK 对照](../serve-response-local-target-20261223/README.md) · [文件清单](readback.json)
 
-来源提交 `83fa2269bf5439b97c978bb2b2f98edde40eafd4`。归档 SHA-256 为 `bb211f487e5771a7a2546ea59ed911582cb3b873a550c029764278c1a46b9f0d`。
+来源提交 `1d75391a0845fdad1bf8e7e8daf6b1988e88431a`。归档 SHA-256 为 `0d81da1c825aff508a770478aaa6a48db03664c704e33f3b8a1b9b3c0de82ae2`。
 相对[前版](../serve-followup-program-reader-20261223/README.md)，仅 Python 和 Node 两个共享读取器改变。保留原目录及原断点，勿混用不同版本的文件。
 
 在含本登记的可信检出执行以下步骤。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/bb211f487e5771a7a2546ea59ed911582cb3b873a550c029764278c1a46b9f0d/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/0d81da1c825aff508a770478aaa6a48db03664c704e33f3b8a1b9b3c0de82ae2/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-response-local-target-reader-20261223/verify.py
 ```
 
