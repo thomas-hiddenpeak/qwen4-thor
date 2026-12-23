@@ -9410,6 +9410,102 @@ test('registered interpreter complete history', () => {
   }
 });
 
+test('registered action slots', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const settings = {...replayGeneration()};
+  const promptVersion = {...reply.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const skill = {name:'doc',description:'title',path:'docs'};
+  const local = {type:'local',skills:Array(200).fill(skill)};
+  const patch = {type:'apply_patch'}, program = {type:'programmatic_tool_calling'};
+  const shell = {type:'shell'}, screen = {type:'computer'};
+  const preview = {type:'computer_use_preview',display_width:1,display_height:Number.MAX_SAFE_INTEGER,environment:'linux'};
+  for (const tool of [patch,program,shell,screen,preview,{type:'local_shell'},
+    {...shell,environment:null},{...shell,environment:local},
+    {...shell,environment:{type:'container_reference',container_id:'cntr_docs'}},
+    {...shell,environment:{type:'container_auto',memory_limit:null}},
+    {...patch,allowed_callers:['direct','programmatic']}]) {
+    Object.assign(settings,{tools:[tool],tool_choice:{type:tool.type}});
+    assert.deepEqual(read(),reply.output);
+  }
+  settings.tool_choice = 'auto';
+  for (const group of [[program,program],[screen,preview],[{...screen,environment:'mac'}],
+    [{...program,enabled:true}],[{type:'local_shell',allowed_callers:null}],
+    [{...shell,environment:{type:'local',skills:null}}],
+    [{...shell,environment:{...local,skills:[...local.skills,skill]}}],
+    [{...shell,environment:{type:'container_reference',container_id:'bad'}}],
+    [{...patch,allowed_callers:['direct','direct']}],[{...preview,display_height:2**53}],
+    [{type:'namespace',name:'books',description:'docs',tools:[program]}]]) {
+    settings.tools = group;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  Object.assign(settings,{tools:[screen],input:[{type:'additional_tools',role:'developer',tools:[preview]}]});
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
+test('registered action private shell', () => {
+  const prompt = {id:'p',version:'1'};
+  const policy = {type:'allowlist',allowed_domains:['docs.invalid']};
+  const shell = {type:'shell',environment:{type:'container_auto',network_policy:policy}};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[shell]}}};
+  const original = structuredClone(shell);
+  original.environment.network_policy.domain_secrets = [{domain:'docs.invalid',name:'example',value:'synthetic'}];
+  const request = {prompt,input:'go',tools:[original],tool_choice:'auto'};
+  const reply = {id:'r',object:'response',status:'completed',prompt,tools:[shell],tool_choice:'auto',output:[]};
+  const args = {request,promptVersion}, copy = structuredClone(request);
+  assert.equal(readResponseResource(reply,args),reply);
+  assert.deepEqual(request,copy);
+  assert.throws(() => readResponseResource({...reply,tools:[original]},args),ResponseStreamProtocolError);
+  promptVersion.definition.request.tools = [original];
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+});
+
+test('registered action container lifetime', () => {
+  const prompt = {id:'p',version:'1'};
+  const shell = {type:'shell',allowed_callers:['direct','programmatic']};
+  const tools = [shell,{type:'programmatic_tool_calling'}];
+  const direct = {type:'shell_call',id:'sh_a',call_id:'a',status:'completed',action:{commands:['read_title']},
+    environment:{type:'container_reference',container_id:'cntr_a'}};
+  const out = {type:'shell_call_output',id:'so_a',call_id:'a',status:'completed',
+    output:[{stdout:'ok',stderr:'',outcome:{type:'exit',exit_code:0}}]};
+  const run = {type:'program',id:'p',call_id:'run',code:'run()',fingerprint:'seal'};
+  const caller = {type:'program',caller_id:'run'};
+  const child = {...direct,id:'sh_b',call_id:'b',caller,environment:{...direct.environment,container_id:'cntr_b'}};
+  const childOut = {...out,id:'so_b',call_id:'b',caller};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools}}};
+  const request = {prompt,input:'go',tool_choice:'auto',max_tool_calls:4};
+  const reply = {id:'r',object:'response',status:'cancelled',prompt,tools,tool_choice:'auto',
+    max_tool_calls:4,output:[direct,out,run,child,childOut]};
+  const args = {request,promptVersion};
+  assert.equal(readResponseResource(reply,args),reply);
+  shell.allowed_callers = ['direct'];
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  Object.assign(reply,{status:'completed',output:[direct,out]});
+  assert.equal(readResponseResource(reply,args),reply);
+  shell.environment = {type:'container_reference',container_id:'cntr_b'};
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+});
+
+test('registered action complete history', () => {
+  const prompt = {id:'p',version:'1'};
+  const tool = {type:'shell',environment:{type:'local'}};
+  const call = {type:'shell_call',id:'sh_a',call_id:'a',status:'completed',action:{commands:['read_title']},
+    environment:{type:'local'}};
+  const request = {prompt,previous_response_id:'prior',input:'go',tools:[],tool_choice:'auto'};
+  const reply = {id:'r',object:'response',status:'completed',prompt,tools:[],previous_response_id:'prior',
+    tool_choice:'auto',output:[call]};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[tool]}}};
+  const args = {request,promptVersion};
+  assert.equal(readResponseResource(reply,args),reply);
+  const items = [];
+  args.toolHistory = {inherited:{previous_response_id:'prior',items}};
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  items.push({type:'additional_tools',id:'more',role:'developer',tools:[tool]});
+  assert.equal(readResponseResource(reply,args),reply);
+});
+
 test('registered interpreter declarations', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

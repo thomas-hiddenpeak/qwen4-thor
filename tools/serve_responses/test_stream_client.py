@@ -2558,6 +2558,112 @@ class PromptBindingTests(unittest.TestCase):
             items.append(dict(type='additional_tools', id='prior', role='developer', tools=[base]))
             self.assertIs(read_response_resource(reply, **args), reply)
 
+    def test_registered_action_slots(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        skill = dict(name='doc', description='title', path='docs')
+        local = dict(type='local', skills=[skill]*200)
+        patch = dict(type='apply_patch')
+        program = dict(type='programmatic_tool_calling')
+        shell = dict(type='shell')
+        screen = dict(type='computer')
+        preview = dict(type='computer_use_preview', display_width=1, display_height=2**53-1, environment='linux')
+        for tool in (patch, program, shell, screen, preview, dict(type='local_shell'),
+                     dict(shell, environment=None), dict(shell, environment=local),
+                     dict(shell, environment=dict(type='container_reference', container_id='cntr_docs')),
+                     dict(shell, environment=dict(type='container_auto', memory_limit=None)),
+                     dict(patch, allowed_callers=['direct','programmatic'])):
+            settings.update(tools=[tool], tool_choice=dict(type=tool['type']))
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        settings['tool_choice'] = 'auto'
+        for group in ([program, program], [screen, preview], [dict(screen, environment='mac')],
+                      [dict(program, enabled=True)], [dict(type='local_shell', allowed_callers=None)],
+                      [dict(shell, environment=dict(type='local', skills=None))],
+                      [dict(shell, environment=dict(local, skills=local['skills']+[skill]))],
+                      [dict(shell, environment=dict(type='container_reference', container_id='bad'))],
+                      [dict(patch, allowed_callers=['direct','direct'])], [dict(preview, display_height=2**53)],
+                      [dict(type='namespace', name='books', description='docs', tools=[program])]):
+            settings['tools'] = group
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        # A live override cannot make conflicting template declarations valid.
+        settings.update(tools=[screen], input=[dict(type='additional_tools',role='developer',tools=[preview])])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+
+    def test_registered_action_private_shell(self):
+        prompt = dict(id='p', version='1')
+        policy = dict(type='allowlist', allowed_domains=['docs.invalid'])
+        shell = dict(type='shell', environment=dict(type='container_auto', network_policy=policy))
+        version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=dict(tools=[shell])))
+        private = deepcopy(shell)
+        private['environment']['network_policy']['domain_secrets'] = [
+            dict(domain='docs.invalid', name='example', value='synthetic')]
+        request = dict(prompt=prompt, input='go', tools=[private], tool_choice='auto')
+        reply = dict(id='r', object='response', status='completed', prompt=prompt,
+                     tools=[shell], tool_choice='auto', output=[])
+        args = dict(request=request, prompt_version=version)
+        original = deepcopy(request)
+        self.assertIs(read_response_resource(reply, **args), reply)
+        self.assertEqual(request, original)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(reply, tools=[private]), **args)
+        version['definition']['request']['tools'] = [private]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+
+    def test_registered_action_container_lifetime(self):
+        prompt = dict(id='p', version='1')
+        shell = dict(type='shell', allowed_callers=['direct','programmatic'])
+        tools = [shell, dict(type='programmatic_tool_calling')]
+        direct = dict(type='shell_call', id='sh_a', call_id='a', status='completed',
+                      action=dict(commands=['read_title']),
+                      environment=dict(type='container_reference', container_id='cntr_a'))
+        out = dict(type='shell_call_output', id='so_a', call_id='a', status='completed',
+                   output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        caller = dict(type='program', caller_id='run')
+        child = dict(direct, id='sh_b', call_id='b', caller=caller, environment=dict(direct['environment'],
+                                                                                   container_id='cntr_b'))
+        child_out = dict(out, id='so_b', call_id='b', caller=caller)
+        version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=dict(tools=tools)))
+        request = dict(prompt=prompt, input='go', tool_choice='auto', max_tool_calls=4)
+        reply = dict(id='r', object='response', status='cancelled', prompt=prompt, tools=tools,
+                     tool_choice='auto', max_tool_calls=4, output=[direct, out, run, child, child_out])
+        args = dict(request=request, prompt_version=version)
+        self.assertIs(read_response_resource(reply, **args), reply)
+        shell['allowed_callers'] = ['direct']
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        reply.update(status='completed', output=[direct, out])
+        self.assertIs(read_response_resource(reply, **args), reply)
+        shell['environment'] = dict(type='container_reference', container_id='cntr_b')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+
+    def test_registered_action_complete_history(self):
+        prompt = dict(id='p', version='1')
+        tool = dict(type='shell', environment=dict(type='local'))
+        call = dict(type='shell_call', id='sh_a', call_id='a', status='completed',
+                    action=dict(commands=['read_title']), environment=dict(type='local'))
+        request = dict(prompt=prompt, previous_response_id='prior', input='go', tools=[], tool_choice='auto')
+        reply = dict(id='r', object='response', status='completed', prompt=prompt, tools=[],
+                     previous_response_id='prior', tool_choice='auto', output=[call])
+        version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=dict(tools=[tool])))
+        args = dict(request=request, prompt_version=version)
+        self.assertIs(read_response_resource(reply, **args), reply)
+        items = []
+        args['tool_history'] = dict(inherited=dict(previous_response_id='prior', items=items))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        items.append(dict(type='additional_tools', id='more', role='developer', tools=[tool]))
+        self.assertIs(read_response_resource(reply, **args), reply)
+
     def test_registered_interpreter_declarations(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')
