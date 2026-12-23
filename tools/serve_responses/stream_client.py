@@ -1137,6 +1137,8 @@ def _message_ids(rows, rid, history=None):
     seen = {}
     for row in rows:
         key = _field(row, 'id')
+        if key is None and _field(row, 'type') == 'compaction':
+            key = _compaction_id(row)
         if not isinstance(key, str):
             continue
         message = _field(row, 'type') == 'message' or (
@@ -6973,9 +6975,8 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     # Even a message-only template may have an opaque live reference or
     # sealed prefix. Use the same resolved order as the dispatch catalog.
     _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
+    _message_ids(timeline, rid, history)
     if not discovery and not named:
-        if history is None:
-            _message_ids(posted, rid)
         return ()
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()

@@ -11325,11 +11325,14 @@ test('submitted message sources', async () => {
     assert.deepEqual(request,original);
   }
   const reasoning = {type:'reasoning',id:'a',summary:[]};
-  const valid = {...request,input:[assistant,{...reasoning,id:'b'}]};
+  const seal = {type:'compaction',encrypted_content:'q4tc1:a:q4t1:opaque'};
+  const distinct = {...seal,encrypted_content:'q4tc1:c:q4t1:opaque'};
+  const valid = {...request,input:[assistant,{...reasoning,id:'b'},distinct]};
   assert.equal(readResponseResource(reply,{request:valid}),reply);
   promptVersion.definition.request.input = [assistant];
   for (const [input,opts] of [[[assistant,reasoning],{}],[[reasoning,assistant],{}],
-    [[assistant,{id:'a'}],{}],[[assistant],{promptVersion}]]) {
+    [[assistant,{id:'a'}],{}],[[assistant],{promptVersion}],[[assistant,seal],{}],
+    [[seal,assistant],{}],[[seal],{promptVersion}]]) {
     const original = {...request,input,...(opts.promptVersion ? {prompt} : {})};
     assert.throws(() => readResponseResource({...reply,prompt:original.prompt},{request:original,...opts}),/message/);
     await assert.rejects(retrieveStoredResponse(client,original,{responseId:reply.id,...opts}),/message/);

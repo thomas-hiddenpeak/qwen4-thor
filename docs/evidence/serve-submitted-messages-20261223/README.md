@@ -17,6 +17,7 @@
   无模板的多代理消息查回、按键、续读和取消要求原选择。消息与推理、引用或注册前缀冲突时拒绝。
   MCP 审批区分注册提示的空追加和普通请求的空输入。另两组动作夹具改用完整状态和文本部件，保留原冲突断言。
   保留本地历史冲突的错误类别，两端读取器分别通过 598 和 574 项。
+  [复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1437#pullrequestreview-6473593941)后补测压缩条目省略 ID 时与消息的冲突。覆盖同号、异号、两种顺序和模板拼接。
 
 用 `python3 -IB docs/evidence/serve-submitted-messages-20261223/verify.py` 离线核对。
 在项目独占租约内可追加 [SDK 路径表](../serve-prompt-references-20261223/README.md)复放。

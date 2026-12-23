@@ -4676,11 +4676,15 @@ class PromptBindingTests(unittest.TestCase):
                 self.assertEqual(request, original)
 
         reasoning = dict(type='reasoning', id='a', summary=[])
-        original = dict(request, input=[assistant, dict(reasoning, id='b')])
+        seal = dict(type='compaction', encrypted_content='q4tc1:a:q4t1:opaque')
+        distinct = dict(seal, encrypted_content='q4tc1:c:q4t1:opaque')
+        original = dict(request, input=[assistant, dict(reasoning, id='b'), distinct])
         self.assertIs(read_response_resource(reply, request=original), reply)
         version['definition']['request']['input'] = [assistant]
         for items, options in (([assistant, reasoning], {}), ([reasoning, assistant], {}),
-                               ([assistant, dict(id='a')], {}), ([assistant], dict(prompt_version=version))):
+                               ([assistant, dict(id='a')], {}), ([assistant], dict(prompt_version=version)),
+                               ([assistant, seal], {}), ([seal, assistant], {}),
+                               ([seal], dict(prompt_version=version))):
             original = dict(request, input=items)
             if options:
                 original['prompt'] = ref

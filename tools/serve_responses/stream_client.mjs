@@ -664,13 +664,14 @@ function messageIds(rows, id, history) {
   // result aliases have their own checks in the call reader.
   const seen = new Map();
   for (const row of rows) {
-    if (typeof row?.id !== 'string') continue;
+    const key = row?.id ?? (row?.type === 'compaction' ? compactionId(row) : null);
+    if (typeof key !== 'string') continue;
     const message = row.type === 'message' || (row.type == null && Object.hasOwn(row,'role'));
-    if (seen.has(row.id) && (message || seen.get(row.id))) {
+    if (seen.has(key) && (message || seen.get(key))) {
       const detail = history != null ? ' in local tool history' : '';
       throw new ResponseStreamProtocolError('Repeated Responses message ID' + detail, id);
     }
-    seen.set(row.id,message);
+    seen.set(key,message);
   }
 }
 
@@ -5858,10 +5859,8 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   }
   // Opaque references and seals can also occur without visible discovery rows.
   effectiveHostedTools(request,defaults,history,timeline,posted,id);
-  if (!discovery && !named) {
-    if (history == null) messageIds(posted,id);
-    return [];
-  }
+  messageIds(timeline,id,history);
+  if (!discovery && !named) return [];
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
   for (const [index,row] of timeline.entries()) {
