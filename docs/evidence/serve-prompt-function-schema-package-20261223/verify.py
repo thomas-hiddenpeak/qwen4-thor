@@ -19,22 +19,22 @@ from tools.ci import client_handoff as clients
 def verify():
     read = lambda path: json.loads((path / 'readback.json').read_bytes())
     current = read(HERE)
-    assert current['final_archive_sha256'] == '69f04e236020c9b97b124dbb610979db105e55576e7393c7b85249889846b4dd'
+    assert current['final_archive_sha256'] == 'bd5b6b3c4c6668ff727616ae7f794d6b32ef8bd614484c4f68791d428a405dbf'
     digest = current['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.FOLLOWUP_PACKAGE}' in guide and f'`{digest}`' in guide
-    assert current['source_commit'] == '13e182e61545f337f7fa77c74b4c4027a62df040'
+    assert current['source_commit'] == '1bdadb32f2f011a7de6bfb0bdc8de57287b56d3d'
     previous = read(HERE.parent / 'serve-prompt-catalog-tools-package-20261223')
     chat = read(HERE.parent / 'serve-prompt-function-schema-reader-20261223')
     assert current['previous_archive_sha256'] == previous['final_archive_sha256']
     assert set(current['files']) == set(previous['files']) == set(clients.FOLLOWUP_FILES)
     changed = sorted(f for f, h in current['files'].items() if previous['files'][f] != h)
     assert changed == current['changed'] == sorted(
-        ['tools/serve_responses/'+stem+'.'+ext for stem in ('stream_client',)
+        ['tools/serve_responses/'+stem+'.'+ext for stem in ('stream_client','tool_input_recovery')
          for ext in ('py','mjs','d.mts')])
     for name in set(current['files']) & set(chat['files']):
         assert current['files'][name] == chat['files'][name]
-    print('10 files, three updated files, shared readers match')
+    print('10 files, six updated files, shared readers match')
     return current
 
 

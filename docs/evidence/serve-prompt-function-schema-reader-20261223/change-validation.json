@@ -39,15 +39,18 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "8330677192fe89f663edd1c8327e4aa63d1ad3832211afadbf2b5e5c512f7f58",
-    "tools/serve_responses/stream_client.py": "0f17524bc3c1ce703c3dcdefa5709e93c796efbe2f96abf96254d44cabbc0947",
-    "tools/serve_responses/test_stream_client.mjs": "428f7cac826eb81ecf72eae68b47ad03554bed8c50e1d8df92d27ecee39fba6a",
-    "tools/serve_responses/test_stream_client.py": "7dc6f0c88abb9ca8508a1d862ed9afe5b4f2b384010675272aee86e2513317be"
+    "tools/serve_responses/stream_client.mjs": "569ca7d286de9c784ff15dc1e1828133b39e0883011acbe58042b6947dd6e64b",
+    "tools/serve_responses/stream_client.py": "a9f84b5c1205ff21572258c9fa8fb0b7f45831e4b2873c164410a3e884db7807",
+    "tools/serve_responses/test_stream_client.mjs": "c81ae92e2cdbebcdc8e797e84a8ebb96a2509713602659919884389c3174ccda",
+    "tools/serve_responses/test_stream_client.py": "85db33a4dd4f330770ee27de66ef6347a909c0e4a7a4cfef9c700a333e7a0130",
+    "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
+    "tools/serve_responses/tool_input_recovery.mjs": "81b6fdec48108440697c2d9b44201f1754bdb6820d06221f405d8d0d73953e73",
+    "tools/serve_responses/tool_input_recovery.py": "b64f04dcf4a6348fa6fb9059db48a4d260a7b583ab2c71df5a8ac5f7306626b5"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-function-schema-reader-20261223/README.md": "e39d5be9826fe91b25ed351e20f3ff58e8928a3612a9f13d38d9d12e7f49c37f",
-    "docs/evidence/serve-prompt-function-schema-reader-20261223/readback.json": "01ef8d5454fcb4e4b0610aa6c8953fbabe18871a9e5cb117800ba1b485e296be",
-    "docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py": "73ce1a9b4fd91628f783aa184e7a08ee4022e9d1e0b8edc6301cf7be6a8f6f01"
+    "docs/evidence/serve-prompt-function-schema-reader-20261223/README.md": "f2fc35488ba9778e650fdfa342a6029ac5019f6f16d1a9bd9c6f06be7ebcab07",
+    "docs/evidence/serve-prompt-function-schema-reader-20261223/readback.json": "ed64f7ffdc4bc9303d0e71f8df785c3624e6f0d2596b5cb16c326bb3795f2449",
+    "docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py": "cbc5ea3659e3f2c6a4a6eed14a5b3010b6e9f28bd595463b94dacc75820f90dc"
   },
   "verify": "docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py"
 }

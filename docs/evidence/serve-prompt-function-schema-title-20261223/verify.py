@@ -17,10 +17,10 @@ SUITE = HERE.parent/'serve-prompt-function-schema-20261223'
 def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     previous = json.loads((HERE.parent/'serve-prompt-catalog-tools-title-20261223'/'readback.json').read_bytes())
-    assert proof['source_commit'] == '13e182e61545f337f7fa77c74b4c4027a62df040'
+    assert proof['source_commit'] == '1bdadb32f2f011a7de6bfb0bdc8de57287b56d3d'
     assert proof['previous_archive_sha256'] == previous['final_archive_sha256']
     digest = proof['final_archive_sha256']
-    assert digest == '3387e5c8af31ba05ae384d971d342922f41cacf3804d45173d52cea049550a64'
+    assert digest == 'e8edee19ffc394a9a3c6286c25c4edcc1abae7f80e7b99ed068e7aa6b6dd6ca9'
     assert f'build/clients/{digest}/{clients.PROJECT_TITLE_PACKAGE}' in (HERE/'README.md').read_text()
     files = proof['files']
     assert len(files) == 16 and set(files) == set(previous['files']) == set(clients.PROJECT_TITLE_FILES)
@@ -33,7 +33,7 @@ def verify():
         if key == 'followup':
             assert changes == proof['changed'] == other['changed']
             assert proof['source_commit'] == other['source_commit']
-    print('16 files, all shared files match, three Responses files updated')
+    print('16 files, all shared files match, six Responses files updated')
     return proof
 
 

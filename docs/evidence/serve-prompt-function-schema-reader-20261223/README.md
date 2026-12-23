@@ -6,15 +6,15 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/fa30ddb2147eaf8c9726c724dea0ed7f418e4ad2c3af14e2152c997843f88135/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/0c6086dea07af206f7c35d06e7aa328f099ecbba91f98d97ba1f11a0d5f7bedc/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-prompt-function-schema-reader-20261223/verify.py
 ```
 
-SHA-256 为 `fa30ddb2147eaf8c9726c724dea0ed7f418e4ad2c3af14e2152c997843f88135`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `0c6086dea07af206f7c35d06e7aa328f099ecbba91f98d97ba1f11a0d5f7bedc`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-prompt-catalog-tools-reader-20261223/README.md)更新 Responses 读取器和类型说明。
 Python 79 项、Node 78 项覆盖注册函数约束、工具名称、操作声明、代码解释器、网页搜索、文件检索、MCP 目录、分段工具搜索、原机记录、多代理专有项和引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务源码已支持新入口，设备登记保持原样。
 
-回退时从含旧登记的可信检出核对。前包可能接受被实时工具列表覆盖的无效函数约束。
+回退时从含旧登记的可信检出核对。前包可能接受无效函数约束或拒绝合法布尔搜索规则。
 此类任务保留当前包、原提交和原版本。旧断点保留签发包，不能跨版续读时用已知 ID 重新核对。
 
 ```sh
