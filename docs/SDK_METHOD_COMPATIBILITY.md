@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-sealed-followup-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-agent-tool-names-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -922,6 +922,31 @@ proof = {
 
 [恢复与反例](evidence/serve-prompt-catalog-tools-20261223/README.md)涵盖标准与 beta 查回。
 
+### 核对代理操作与工具重名
+
+开启 `multi_agent.enabled` 时，先核对最终生效的工具目录。以下六个名字用于托管代理操作。
+
+| 操作 | 保留的函数名 |
+|---|---|
+| 创建、查询、等待 | `multi_agent_spawn_agent`、`multi_agent_list_agents`、`multi_agent_wait_agent` |
+| 发送消息、追加任务、中断 | `multi_agent_send_message`、`multi_agent_followup_task`、`multi_agent_interrupt_agent` |
+
+保留名约束可直接调用、没有命名空间的函数。即使 `tool_choice` 为 `none` 或并发上限为零，也要避开重名。
+命名空间中的同名函数、仅供程序调用的函数和未激活的延迟声明可保留。
+默认选择、`auto` 和 `required` 会追加托管工具。此时全局可直接调用的自定义工具也不能重名。
+模型最多接收 128 个工具，普通模式追加六个后最多再容纳 122 个，托管模式追加八个后最多再容纳 120 个。
+读取器在历史足够时核对已知下限，私有 MCP 目录展开后的总数由服务核对。
+服务端搜索用完本轮工具调用预算后，同一轮的后续生成不再追加托管工具。同批搜索一起结算。已有结果后再次发起搜索时，前一批结束时的目录也须合法。全局直接函数仍须避开保留名。新请求按自己的预算核对已发现的声明。
+`none` 和对象选择不会追加托管工具。强制选择同名自定义工具的[原生事件路由](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1446)仍待验证，请避开这些名字。
+提交前请按实际调用方式选择名称。已经提交的操作应保留原件，不能改名后重放。
+
+服务为托管代理会话与 ChatKit 另保留 `multi_agent_close_subagent` 和 `multi_agent_resume_subagent`。
+普通 Responses 可使用这两个名字。读取器在本地上下文明确含有 `agent` 或 `session` 时检查附加名称。
+请勿为通过检查在原请求中增删字段。应用仍要保存原配置、注册版本和工具搜索结果。
+
+两端按历史顺序应用声明，完成的工具搜索可以改变生效目录。发现冲突时停止查回、取消或工具交付，保留已确认的断点。
+[六版 SDK 对照](evidence/serve-agent-tool-names-20261223/README.md) · [原选择](#核对多代理配置和原查回选择)
+
 ### 区分封存前文和公开输入页
 
 父轮用压缩条目或加密推理恢复了缺失前文时，应用应分别保留两份记录。
@@ -1056,7 +1081,7 @@ Python 和 Node 在交付工具结果、查回、取消和续读前检查这些�
 
 ### 核对程序和多代理历史
 
-[单轮包 `899757f6ed29`](evidence/serve-sealed-followup-reader-20261223/README.md)、[续答包 `047bbd610566`](evidence/serve-sealed-followup-package-20261223/README.md)和[项目标题包 `8b60c4a866cc`](evidence/serve-sealed-followup-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `09ad9792d7b5`](evidence/serve-agent-tool-names-reader-20261223/README.md)、[续答包 `a069c94053f3`](evidence/serve-agent-tool-names-package-20261223/README.md)和[项目标题包 `dd6505df71dd`](evidence/serve-agent-tool-names-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -2951,9 +2976,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-sealed-followup-reader-20261223/README.md) | [八文件摘要](evidence/serve-sealed-followup-reader-20261223/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-sealed-followup-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-sealed-followup-package-20261223/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-sealed-followup-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-sealed-followup-title-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-agent-tool-names-reader-20261223/README.md) | [八文件摘要](evidence/serve-agent-tool-names-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-agent-tool-names-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-agent-tool-names-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-agent-tool-names-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-agent-tool-names-title-20261223/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。

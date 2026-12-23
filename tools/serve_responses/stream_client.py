@@ -3036,6 +3036,7 @@ _ARG_EVENTS = {
 # These IDs and names are reserved by the session, automation and subagent
 # writers. An ordinary client function can legitimately share the same name.
 _MANAGED_PREFIXES = ('agentop_root_', 'agentop_child_', 'agentskill_', 'agentauto_')
+_AGENT_LIFECYCLE = ('multi_agent_close_subagent', 'multi_agent_resume_subagent')
 
 
 def _managed_prefix(item):
@@ -3055,7 +3056,7 @@ def _managed_snapshot(item, prefix, rid):
     elif prefix == 'agentauto_':
         valid = name == 'manage_automation'
     else:
-        valid = name in ('multi_agent_close_subagent', 'multi_agent_resume_subagent')
+        valid = name in _AGENT_LIFECYCLE
     if (not valid or not _short_text(identifier, 256) or identifier == prefix or not _short_text(call, 256)
             or _field(item, 'status') != 'completed' or not isinstance(payload, str)
             or any(_field(item, key) is not None for key in ('caller', 'namespace', 'async', 'async_'))):
@@ -3487,6 +3488,7 @@ def _verify_shell_events(seen, item, digests, begins, ends, rid):
 
 _AGENT_ACTIONS = ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
                   'followup_task', 'interrupt_agent')
+_AGENT_TOOL_NAMES = frozenset('multi_agent_' + name for name in _AGENT_ACTIONS)
 # ResponsesAgentTree can append a slash and a 64-byte leaf per entry.
 _AGENT_PATH_BYTES = len('root') + 512 * 65
 
@@ -3895,8 +3897,10 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             used += 1
         elif kind == 'shell_call_output':
             used += 1
-    if used + max(int(requires_program), len((programs - exhausted) | children)) > limit:
+    total = used + max(int(requires_program), len((programs - exhausted) | children))
+    if total > limit:
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
+    return total == limit
 
 
 _DEFAULT_KEYS = frozenset((
@@ -6082,12 +6086,15 @@ class _Catalog:
                        if family != 'mcp'}
         # An inherited declaration can override even an eager function.
         # Keep dispatch checks, but never infer its output schema from an echo.
-        hidden = (any(request.get(k) is not None for k in ('prompt', 'agent', 'session'))
+        hidden = (request.get('prompt') is not None
                   or any(request.get(k) is not None for k in ('previous_response_id', 'conversation'))
                   and (not tool_history or 'inherited' not in tool_history)
                   or isinstance(inputs, (tuple, list)) and any(
                       _field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content') for t in inputs)
                   and (not tool_history or 'sealed_prefix' not in tool_history))
+        self.check_agent_slots = not hidden
+        self.managed_agent = request.get('session') is not None or request.get('agent') is not None
+        hidden = hidden or self.managed_agent
         self.result_slots = set() if hidden else self.loaded.copy()
         self.known_prefix = not hidden
         self.ambiguous_outputs = None
@@ -6158,6 +6165,16 @@ class _Catalog:
             if self.known_prefix and (inherited or complete):
                 self.pending_programs = _pending_program_children(
                     inputs, response_id, request.get('input'), self.known_results)
+        # PlanGeneration checks function names after applying the complete
+        # history, even for tool_choice=none. Only explicit enablement is proof.
+        self.reserve_agent_names = _field(request.get('multi_agent'), 'enabled') is True
+        # An object selection or "none" omits the hosted definitions. The
+        # earlier explicit function-name check still applies for every choice.
+        self.append_agent_tools = self.reserve_agent_names and request.get('tool_choice', 'auto') in (
+            'auto', 'required') and ('tool_choice' in request or request.get('prompt') is None)
+        self.agent_discovery = False
+        self.discovered_agent_custom = False
+        self._check_agent_names(response_id)
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
         self.client_catalog_complete = self.closed or (visible_tools and inherited)
@@ -6549,6 +6566,7 @@ class _Catalog:
                 self.loaded.clear()
                 self.result_slots.clear()
                 self.known_prefix = False
+                self.check_agent_slots = False
                 self.loaded_mcp.clear()
                 self.history_mcp.clear()
                 self.prior_directories.clear()
@@ -6599,6 +6617,15 @@ class _Catalog:
         if execution != 'server' or status != 'completed' or not self.pending:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
+        self.agent_discovery = self.append_agent_tools
+        # Even an unavailable parent catalog cannot license a reserved name.
+        for (family, name, space, direct, *_), _, _ in payload:
+            if self.reserved_agent_function(family, name, space, direct):
+                if family == 'function':
+                    raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+                # The batch can consume the last native slot. Only a
+                # continuation that appends hosted tools collides with custom.
+                self.discovered_agent_custom = True
         if self.client_catalog_complete or self.deferred or self.execution:
             expected = [(r, pins, target) for r, pins, target in self.deferred if
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
@@ -6632,6 +6659,39 @@ class _Catalog:
                     self.mcp[label] = initial
                     self.history_mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
+
+    def reserved_agent_function(self, family, name, space, direct):
+        # Namespaced functions are remapped and program-only functions
+        # are removed before ResponsesAgentTree::ActionName runs.
+        named = family == 'function' or family == 'custom' and self.append_agent_tools
+        return (self.reserve_agent_names and named and space is None and direct
+                and (name in _AGENT_TOOL_NAMES or self.managed_agent and name in _AGENT_LIFECYCLE))
+
+    def _check_agent_names(self, rid):
+        if self.reserve_agent_names and any(self.reserved_agent_function(*row[:4]) for row in self.active):
+            raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+        self._check_agent_capacity(rid)
+
+    def check_agent_continuation(self, rid, exhausted):
+        if not self.agent_discovery:
+            return
+        self.agent_discovery = False
+        if not exhausted and self.discovered_agent_custom:
+            raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+        self._check_agent_capacity(rid, exhausted)
+
+    def _check_agent_capacity(self, rid, exhausted=False):
+        # Enforce the visible lower bound. A private MCP directory can
+        # expand into zero or more functions and is counted by the service.
+        if not self.append_agent_tools or not self.check_agent_slots:
+            return
+        # Normalization still bounds active tools before native removal.
+        slots = 0 if exhausted else len(_AGENT_TOOL_NAMES) + (len(_AGENT_LIFECYCLE) if self.managed_agent else 0)
+        slots += sum(kind in ('function', 'custom') and direct for kind, _, _, direct, *_ in self.active)
+        slots += sum('direct' in owners for owners in self.actions.values())
+        slots += len(self.file_limits) + len(self.web_limits) + bool(self.program) + bool(self.execution)
+        if slots > 128:
+            raise ResponseStreamProtocolError('Hosted agent tools exceed callable capacity', rid)
 
     def program_outputs(self):
         # A program seals the declarations available at its own start.
@@ -8065,6 +8125,8 @@ def _call_selection(catalog, choice):
         # A resumed program has a sealed catalog from its original turn.
         if owner == 'program' and parent in catalog.prior_programs:
             return parent in parents
+        if catalog.reserved_agent_function(family, name, space, owner != 'program'):
+            return False
         if catalog.client_catalog_complete or (name, space) in catalog.loaded:
             matches = [row for row in catalog.active if row[:3] == (family, name, space)]
             if len(matches) != 1:
@@ -8499,6 +8561,7 @@ class _Calls:
             prefix = _managed_prefix(item)
             if prefix:
                 snapshot = _managed_snapshot(item, prefix, response_id)
+                self.catalog.check_agent_continuation(response_id, exhausted=False)
                 kind, _, _, name, call_id, data = snapshot
                 if self.catalog.closed or (prefix.startswith('agentop_') and not self.catalog.agent_enabled):
                     raise ResponseStreamProtocolError('Unexpected managed function identity', response_id)
@@ -8565,6 +8628,17 @@ class _Calls:
                         if key in call_ids or key in self.catalog.prior_owners[0] or interrupted_ids[key] != 1:
                             raise ResponseStreamProtocolError('Duplicate interrupted program child', response_id)
                         call_ids.add(key)
+            # A batch opens its searches before publishing results. A
+            # later root search, agent, interpreter or hosted shell therefore
+            # proves a continuation with budget left. Program children and
+            # MCP can still be published by the batch that did the search.
+            if self.catalog.agent_discovery and (
+                    kind in (*_HOSTED_SEARCH, 'tool_search_call', 'multi_agent_call')
+                    or kind == 'code_interpreter_call' and isinstance(identifier, str)
+                    and not re.fullmatch(r'ci_p_[0-9a-f]{56}', identifier)
+                    or kind == 'shell_call' and self.catalog.shell_env and not self.catalog.shell_env[0]
+                    and _field(_field(item, 'caller'), 'type') != 'program'):
+                self.catalog.check_agent_continuation(response_id, exhausted=False)
             # Stored progress can already publish a program child or an
             # approval execution. Other hosted work can still be open.
             if running and kind not in (*_MCP_TYPES, *_PROGRAM_TYPES, *_SEARCH_TYPES):
@@ -8738,9 +8812,10 @@ class _Calls:
             _check_agent_receipts(output, response_id, managed, interrupted)
         if not interrupted and not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
-        _check_native_budget(output, self.catalog.max_calls, response_id, managed,
-                             self.catalog.mcp_requires_program, conditional, self.intervals,
-                             interrupted=interrupted)
+        exhausted = _check_native_budget(output, self.catalog.max_calls, response_id, managed,
+                                         self.catalog.mcp_requires_program, conditional, self.intervals,
+                                         interrupted=interrupted)
+        self.catalog.check_agent_continuation(response_id, exhausted)
         if interrupted:
             return
         if matched != self.rows.keys():
@@ -11265,10 +11340,14 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             _registered_calls([], original, tool_history, response_id)
         else:
             _tool_inputs(original, tool_history, response_id)
+    enabled = _field(original.get('multi_agent'), 'enabled') is True
+    if enabled:
+        _calls_for(original, response_id=response_id, tool_history=tool_history,
+                   mcp_approval_requests=approvals, prompt_version=prompt_version)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.
-        if catalog is not None:
+        if catalog is not None and not enabled:
             defaults, prefix = catalog
             if (agents or _history_has(_search_history_row, prefix, original, tool_history)
                     or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY

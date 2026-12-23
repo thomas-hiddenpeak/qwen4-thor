@@ -2404,6 +2404,8 @@ function managedPrefix(item) {
   }
 }
 
+const agentLifecycle = new Set(['multi_agent_close_subagent', 'multi_agent_resume_subagent']);
+
 function managedSnapshot(item, prefix, id) {
   const { type, name, call_id: call } = item;
   const payload = type === 'function_call' ? item.arguments : item.output;
@@ -2414,7 +2416,7 @@ function managedSnapshot(item, prefix, id) {
   } else if (prefix === 'agentauto_') {
     valid = name === 'manage_automation';
   } else {
-    valid = ['multi_agent_close_subagent', 'multi_agent_resume_subagent'].includes(name);
+    valid = agentLifecycle.has(name);
   }
   if (!valid || !shortText(item.id, 256) || item.id === prefix || !shortText(call, 256) ||
       item.status !== 'completed' || typeof payload !== 'string' ||
@@ -2803,6 +2805,7 @@ function verifyShellEvents(seen, item, digests, begins, ends, id) {
 
 const agentActions = new Set(['list_agents', 'spawn_agent', 'wait_agent', 'send_message',
   'followup_task', 'interrupt_agent']);
+const agentToolNames = new Set(Array.from(agentActions, name => 'multi_agent_' + name));
 // ResponsesAgentTree can append a slash and a 64-byte leaf per entry.
 const agentPathBytes = 'root'.length + 512 * 65;
 
@@ -3156,9 +3159,11 @@ function checkNativeBudget(output, limit, id, managed, requiresProgram, conditio
   }
   for (const call of exhausted) programs.delete(call);
   for (const parent of children) programs.add(parent);
-  if (used + Math.max(Number(requiresProgram), programs.size) > limit) {
+  const total = used + Math.max(Number(requiresProgram), programs.size);
+  if (total > limit) {
     throw new ResponseStreamProtocolError('Native tool call budget exceeded', id);
   }
+  return total === limit;
 }
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
@@ -5022,10 +5027,13 @@ class Catalog {
     // eager declaration at dispatch. Apply later input items in order.
     this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
     // Keep dispatch checks separate from evidence for an output schema.
-    const hidden = ['prompt','agent','session'].some(k => request[k] != null) ||
+    const hiddenHistory = request.prompt != null ||
       (['previous_response_id','conversation'].some(k => request[k] != null) && !toolHistory?.inherited) ||
       (Array.isArray(input) && input.some(t => t?.type === 'reasoning' && t.encrypted_content) &&
         !toolHistory?.sealed_prefix);
+    this.checkAgentSlots = !hiddenHistory;
+    this.managedAgent = request.session != null || request.agent != null;
+    const hidden = hiddenHistory || this.managedAgent;
     this.resultSlots = hidden ? new Set() : new Set(this.loaded);
     this.knownPrefix = !hidden;
     this.loadedMcp = new Set(this.active.filter(t => t.type === 'mcp').map(t => t.name));
@@ -5092,6 +5100,15 @@ class Catalog {
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
     this.clientCatalogComplete = this.closed || (visibleTools && inherited);
+    // Check the final history even for tool_choice=none. Only explicit
+    // enablement proves that the native planner reserves these names.
+    this.reserveAgentNames = request.multi_agent?.enabled === true;
+    this.appendAgentTools = this.reserveAgentNames &&
+      (['auto','required'].includes(request.tool_choice) ||
+       (request.tool_choice === undefined && request.prompt == null));
+    this.agentDiscovery = false;
+    this.discoveredAgentCustom = false;
+    this.checkAgentNames(id);
     if (toolHistory && Object.hasOwn(toolHistory, 'program_dispatches')) {
       const { dispatches, origins } = programDispatches(toolHistory, this, input, id);
       this.dispatches = dispatches;
@@ -5457,6 +5474,7 @@ class Catalog {
         this.loaded.clear();
         this.resultSlots.clear();
         this.knownPrefix = false;
+        this.checkAgentSlots = false;
         this.loadedMcp.clear();
         this.historyMcp.clear();
         this.priorDirectories.clear();
@@ -5508,6 +5526,15 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unpaired tool search output', id);
     }
     const paths = this.pending.shift();
+    this.agentDiscovery = this.appendAgentTools;
+    // An unavailable parent catalog cannot license a reserved name.
+    for (const [row] of payload) {
+      if (!this.reservedAgentFunction(row)) continue;
+      if (row.type === 'function')
+        throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+      // Custom names only collide if the continuation appends hosted tools.
+      this.discoveredAgentCustom = true;
+    }
     if (this.clientCatalogComplete || this.deferred.length || this.execution) {
       const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
         (t.namespace && paths.includes(t.namespace + '.' + t.name)));
@@ -5546,6 +5573,35 @@ class Catalog {
       }
       this.activate(expected.map(([row]) => row), schemas);
     }
+  }
+  reservedAgentFunction({type,name,namespace,direct}) {
+    const named = type === 'function' || (type === 'custom' && this.appendAgentTools);
+    return this.reserveAgentNames && named && namespace == null && direct &&
+      (agentToolNames.has(name) || (this.managedAgent && agentLifecycle.has(name)));
+  }
+  checkAgentNames(id) {
+    if (this.reserveAgentNames && this.active.some(row => this.reservedAgentFunction(row)))
+      throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+    this.checkAgentCapacity(id);
+  }
+  checkAgentContinuation(id, exhausted) {
+    if (!this.agentDiscovery) return;
+    this.agentDiscovery = false;
+    if (!exhausted && this.discoveredAgentCustom)
+      throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+    this.checkAgentCapacity(id, exhausted);
+  }
+  checkAgentCapacity(id, exhausted = false) {
+    // The service counts private MCP expansions. Enforce the locally known minimum.
+    if (!this.appendAgentTools || !this.checkAgentSlots) return;
+    // Normalization still bounds active tools before native removal.
+    let count = exhausted ? 0 : agentToolNames.size + (this.managedAgent ? agentLifecycle.size : 0);
+    for (const row of this.active) if (['function','custom'].includes(row.type) && row.direct) ++count;
+    for (const owners of this.actions.values()) if (owners.includes('direct')) ++count;
+    count += this.fileLimits.length + this.webLimits.length + Number(Boolean(this.program)) +
+      Number(Boolean(this.execution));
+    if (count > 128)
+      throw new ResponseStreamProtocolError('Hosted agent tools exceed callable capacity',id);
   }
   programOutputs() {
     // Bind program children to the declarations visible when the program began.
@@ -6767,6 +6823,7 @@ function callSelection(catalog, choice) {
     // A resumed program has a sealed catalog from its original turn.
     if (owner === 'program' && catalog.priorPrograms.has(parent)) return parents.has(parent);
     let candidate = { type: family, name, namespace };
+    if (catalog.reservedAgentFunction({...candidate,direct:owner !== 'program'})) return false;
     if (catalog.clientCatalogComplete || catalog.loaded.has(slot({ name, namespace }))) {
       const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;
@@ -7204,6 +7261,7 @@ class Calls {
       const prefix = managedPrefix(item);
       if (prefix) {
         const snapshot = managedSnapshot(item, prefix, id);
+        this.catalog.checkAgentContinuation(id, false);
         const [type, , , name, call, data] = snapshot;
         if (this.catalog.closed || (prefix.startsWith('agentop_') && !this.catalog.agentEnabled)) {
           throw new ResponseStreamProtocolError('Unexpected managed function identity', id);
@@ -7276,6 +7334,16 @@ class Calls {
           }
           callIds.add(key);
         }
+      }
+      // A new root search, agent, interpreter or hosted shell after a
+      // search result proves a continuation with budget left. Program
+      // children and MCP may still belong to the same batch.
+      if (this.catalog.agentDiscovery &&
+          ([...hostedSearch,'tool_search_call','multi_agent_call'].includes(item?.type) ||
+           (item?.type === 'code_interpreter_call' && !/^ci_p_[0-9a-f]{56}$/.test(item.id)) ||
+           (item?.type === 'shell_call' && this.catalog.shellEnv && !this.catalog.shellEnv.local &&
+            item.caller?.type !== 'program'))) {
+        this.catalog.checkAgentContinuation(id, false);
       }
       // A live checkpoint can publish program children and MCP receipts
       // while unrelated hosted actions are still open.
@@ -7451,8 +7519,9 @@ class Calls {
         if (!receipts.has(key)) throw new ResponseStreamProtocolError('Missing MCP approval receipt', id);
       }
     }
-    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram,
-      conditional, this.intervals, interrupted);
+    const exhausted = checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed,
+      this.catalog.mcpRequiresProgram, conditional, this.intervals, interrupted);
+    this.catalog.checkAgentContinuation(id, exhausted);
     if (interrupted) return;
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
@@ -9705,6 +9774,12 @@ export function snapshotToolHistory(history, responseId) {
   }
 }
 
+export function checkAgentTools(request,id,history,approvals,version) {
+  if (request.multi_agent?.enabled !== true) return false;
+  callsFor(request,false,id,approvals,history,undefined,version);
+  return true;
+}
+
 function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent, cursor) {
   if (cursor != null || legacyQueue != null || promptVersion != null) {
     // Preserve checkpoint mismatch errors before validating the new message body.
@@ -9723,10 +9798,11 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     if (historyHas(agentHistoryRow,[],null,toolHistory)) resolveRegisteredCalls([],request,toolHistory,responseId);
     else toolInputs(request,toolHistory,responseId);
   }
+  const enabled = checkAgentTools(request,responseId,toolHistory,mcpApprovalRequests,promptVersion);
   if (promptVersion != null) {
     // Snapshot the registered definition without expanding defaults. A
     // synthesized field could push a valid definition over the byte limit.
-    if (catalog) {
+    if (catalog && !enabled) {
       // A missing original must stop lookup and cancellation before SDK I/O.
       if (agents || historyHas(searchHistoryRow,catalog[1],request,toolHistory) ||
           catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
