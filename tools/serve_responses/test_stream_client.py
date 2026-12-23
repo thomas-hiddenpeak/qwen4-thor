@@ -1655,7 +1655,10 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                                 else:
                                     await read(client, body, **options)
                             self.assertEqual(err.exception.response_id, None if by_key and conflict else rid)
-                            send.assert_called_once()
+                            if conflict == 'history':  # Locally knowable even before a polling ID exists.
+                                send.assert_not_called()
+                            else:
+                                send.assert_called_once()
                             sdk.cancel.assert_not_called()
 
     async def test_pending_work_binds_published_approvals_without_closing_open_items(self):
@@ -3697,6 +3700,28 @@ class PromptBindingTests(unittest.TestCase):
                 cancel_background_response(client, request, response_id=reply['id'], multi_agent=True, **options(rows))
         client.with_options.assert_not_called()
 
+        # A resolved batch keeps the same wait targets even without a template.
+        plain = dict(id='resp_docs', object='response', status='completed', background=True, tools=[], output=[])
+        for prior in (False, True):
+            for rows, valid in (([call, child, result], True), ([child], True),
+                                ([call, dict(child, agent=dict(agent_name='root/other')), result], False),
+                                ([call, child, dict(child, id='extra'), result], False)):
+                body = dict(background=True, tools=[], input=[dict(id=t['id']) for t in rows])
+                history = dict(referenced_items=rows)
+                if prior:
+                    body.update(previous_response_id='old', input=[])
+                    history = dict(inherited=dict(previous_response_id='old', items=rows))
+                opts = dict(request=body, tool_history=history)
+                response = dict(plain, previous_response_id='old') if prior else plain
+                if valid:
+                    self.assertEqual(response_client_calls(response, **opts), [])
+                else:
+                    with self.subTest(prior=prior, rows=len(rows)), self.assertRaises(ResponseStreamProtocolError):
+                        response_client_calls(response, **opts)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        cancel_background_response(client, response_id=plain['id'], multi_agent=True, **opts)
+        self.assertEqual(client.mock_calls, [])
+
     def test_registered_program_projected_child_result(self):
         reply = self.frames()[-1]['response']
         request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True)
@@ -4650,6 +4675,11 @@ class PromptBindingTests(unittest.TestCase):
                dict(assistant, content=[dict(output, logprobs=[dict(logprob=-0.25)])]),
                dict(assistant, content=[dict(output, annotations=[dict(ref, index=Decimal('1.000000000001'))])]),
                dict(assistant, content=[dict(output, logprobs=[dict(score, logprob=Decimal('1e-500'))])])]
+        for value in (Decimal('-0e-400'), Decimal('-5e-324'), Decimal('-1e-400'), -(10**400)):
+            dest = accepted if value == 0 or value == Decimal('-5e-324') else bad
+            candidate = dict(bytes=[1], token='x', logprob=value)
+            for entry in (dict(score, logprob=value), dict(score, top_logprobs=[candidate])):
+                dest.append(dict(assistant, content=[dict(output, logprobs=[entry])]))
         for name in ('role', 'content', 'status', 'type'):
             bad.append({k:v for k,v in source.items() if k != name})
         masked = dict(source, content=[dict(image, image_url=None)])
@@ -4669,6 +4699,18 @@ class PromptBindingTests(unittest.TestCase):
                 response[path] = dict(id='old') if path == 'conversation' else 'old'
                 history = dict(inherited={path:'old', 'items':items})
             opts = dict(request=request, tool_history=history)
+            for malformed in ([source, []] if path == 'reference' else [source]):
+                broken = deepcopy(history)
+                if path == 'reference':
+                    broken['referenced_items'] = malformed
+                else:
+                    broken['sealed_prefix' if path == 'seal' else 'inherited']['items'] = malformed
+                client = Mock()
+                for method, flags in ((retrieve_stored_response, dict(response_id=reply['id'])),
+                                      (recover_stored_response, lookup)):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        method(client, request, tool_history=broken, **flags)
+                self.assertEqual(client.mock_calls, [])
             for item in accepted + ([masked] if path != 'reference' else []):
                 items[:] = [item]
                 original = deepcopy(opts)
@@ -4689,6 +4731,26 @@ class PromptBindingTests(unittest.TestCase):
                             method(client, beta=True, multi_agent=True, **flags, **opts)
                     self.assertEqual(client.mock_calls, [])
                     self.assertEqual(opts, original)
+
+        for inherited in (False, True):
+            seal = dict(type='compaction', encrypted_content='q4tc1:msg:q4t1:opaque')
+            request = dict(background=True, tools=[], input=[dict(id='msg'), seal])
+            history = dict(referenced_items=[source])
+            response = dict(reply)
+            if inherited:
+                request.update(input=[seal], previous_response_id='resp_prior')
+                response['previous_response_id'] = 'resp_prior'
+                history = dict(inherited=dict(previous_response_id='resp_prior', items=[source]))
+            opts = dict(request=request, tool_history=history)
+            with self.subTest(inherited=inherited):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(response, **opts)
+                client = Mock()
+                with self.assertRaises(ResponseStreamProtocolError):
+                    retrieve_stored_response(client, response_id=reply['id'], **opts)
+                self.assertEqual(client.mock_calls, [])
+                seal['encrypted_content'] = 'q4tc1:other:q4t1:opaque'
+                self.assertIs(read_response_resource(response, **opts), response)
 
     def test_retained_message_tool_and_resume(self):
         from unittest.mock import Mock

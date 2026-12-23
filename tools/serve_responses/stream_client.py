@@ -1133,14 +1133,19 @@ def _check_input_message(row, invalid, *, rendered=False, projected=False):
                     raise invalid
 
 
+def _visible_item_id(row):
+    key = _field(row, 'id')
+    if key is None and _field(row, 'type') == 'compaction':
+        return _compaction_id(row)
+    return key
+
+
 def _message_ids(rows, rid, history=None):
     # Item IDs share one namespace after prompt expansion. Tool call IDs
     # and legacy result aliases are checked separately by the call reader.
     seen = {}
     for row in rows:
-        key = _field(row, 'id')
-        if key is None and _field(row, 'type') == 'compaction':
-            key = _compaction_id(row)
+        key = _visible_item_id(row)
         if not isinstance(key, str):
             continue
         message = _field(row, 'type') == 'message' or (
@@ -5455,11 +5460,18 @@ def _retained_message(row, rid, *, projected):
     def view(value, depth=0, key=None):
         if depth > 9:  # Through content, scores, top candidates and their bytes.
             raise invalid
+        if key == 'logprob' and type(value) in (Decimal, int):
+            # Match the native parser's range before comparing the exact sign.
+            try:
+                number = float(value)
+            except (ValueError, OverflowError):
+                raise invalid from None
+            if not math.isfinite(number) or number == 0 and value != 0:
+                raise invalid
+            return 0 if value <= 0 else 1
         if type(value) is Decimal:
             if not value.is_finite() or not math.isfinite(value):
                 raise invalid
-            if key == 'logprob':
-                return 0 if value <= 0 else 1
             if value != value.to_integral_value() or not 0 <= value <= (1 << 53) - 1:
                 raise invalid
             return int(value)
@@ -5569,7 +5581,7 @@ def _tool_inputs(request, history, rid):
     resolved = [*inherited, *resolved]
     seen = set()
     for item in resolved:
-        key = _field(item, 'id')
+        key = _visible_item_id(item)
         if key is not None:
             require(isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key)
                     and key not in seen)
@@ -5631,9 +5643,7 @@ def _historical_owners(inputs):
         return (owners, local_aliases, prior_ids), sources, local_targets
     for item in inputs:
         kind = _field(item, 'type')
-        identifier = _field(item, 'id')
-        if identifier is None and kind == 'compaction':
-            identifier = _compaction_id(item)
+        identifier = _visible_item_id(item)
         if isinstance(identifier, str):
             prior_ids.add(identifier)
         key, caller = _field(item, 'call_id'), _field(item, 'caller')
@@ -6444,9 +6454,7 @@ class _Catalog:
                 for selector in _result_keys(item, result.get('call_id')):
                     self.known_results[selector] = None if invalid or selector in self.known_results else result
             elif not _item_reference(item):
-                identifier = _field(item, 'id')
-                if identifier is None and kind == 'compaction':
-                    identifier = _compaction_id(item)
+                identifier = _visible_item_id(item)
                 if isinstance(identifier, str):
                     reserved.append((identifier, kind))
             if kind == 'mcp_list_tools':
@@ -7027,7 +7035,8 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     # Even a message-only template may have an opaque live reference or
     # sealed prefix. Use the same resolved order as the dispatch catalog.
     _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
-    _message_ids(timeline, rid, history)
+    if history is None:  # _tool_inputs checked every ID in a resolved history.
+        _message_ids(timeline, rid)
     if not discovery and not named:
         return ()
     offset = len(timeline) - len(posted)
@@ -7347,7 +7356,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     rows = _registered_rows(rows, request, history, rid, materialize)
     discovery = _history_has(_search_history_row, sources, request, history)
     tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults or {})
-    if not rows and not tail and not discovery:
+    if not rows and not tail and not discovery and not _history_has(_agent_history_row, (), None, history):
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
     prior = _field(_field(history, 'inherited'), 'items')
@@ -7892,6 +7901,10 @@ def _registered_request(request, response_id, tool_history, prompt_version, outp
     """Use the same private prefix for parent validation and submitted targets."""
     registered = _prompt_catalog(prompt_version, response_id)
     request = _with_prompt_text(request, prompt_version)
+    if registered is None and _history_has(_agent_history_row, (), None, tool_history):
+        # A wait and its children may all be resolved from the local history.
+        # Apply the same batch check without synthesizing a template.
+        _registered_calls([], request, tool_history, response_id)
     if registered is not None:
         defaults, prefix = registered
         prefix = _registered_calls(prefix, request, tool_history, response_id, outputs=outputs,
@@ -11161,10 +11174,13 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
     agents = _history_has(_agent_history_row, catalog[1] if catalog else (), original, tool_history)
     if not multi_agent and agents:
         raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
-    if catalog is None and _history_has(_history_message, (), None, tool_history):
-        # Registered prefixes must resolve their references together with
-        # the tail below. Other reads can check the original immediately.
-        _tool_inputs(original, tool_history, response_id)
+    if catalog is None and tool_history is not None:
+        # Validate the container even when a malformed list hides every row.
+        # Registered prefixes resolve their references with the tail below.
+        if _history_has(_agent_history_row, (), None, tool_history):
+            _registered_calls([], original, tool_history, response_id)
+        else:
+            _tool_inputs(original, tool_history, response_id)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.

@@ -19,6 +19,11 @@
   旧断点样本补齐原生页要求的状态、标注及概率部件，保留原数值对照，缺字段另作反例。
   另复现并修复代理子消息的旧版省略概率和精确概率被误拒。覆盖封存前缀、原始引用及字符位置、重复读取和断点保持。
 
+* [首轮审查](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1439#pullrequestreview-6473804641)后补充无模板等待批次、消息与压缩条目重号、概率数值范围及错误历史容器。
+  两端先复现漏检，再核对引用和继承两种来源。保留独立消息、真零和最小负数值，覆盖候选概率的下溢和整数溢出。
+  先前预期前序 ID 错误仍会访问一次 SDK，Python 8 个组合和 Node 1 组失败。改为断言这项本地冲突零次发送，其余轮询、审批和查回仍核对实际调用。
+  封存前缀和工具续答公开页的区别续查 [#1440](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1440)。
+
 在源码目录执行 `python3 -IB docs/evidence/serve-retained-messages-20261223/verify.py` 核对回放记录。
 在项目独占租约内追加 [SDK 路径表](../serve-prompt-references-20261223/README.md)可重放新版。
 [八文件包](../serve-retained-messages-reader-20261223/README.md) · [十文件包](../serve-retained-messages-package-20261223/README.md) · [十六文件包](../serve-retained-messages-title-20261223/README.md)

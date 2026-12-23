@@ -2096,7 +2096,7 @@ test('pending recovery checks frozen history before handing out a polling ID', a
         await assert.rejects(read(client, body, options), e =>
           e instanceof (conflict ? ResponseStreamProtocolError : ResponsePending) &&
           (byKey && conflict ? e.response_id == null : e.response_id === rid));
-        assert.equal(calls, 1);
+        assert.equal(calls, conflict === 'history' ? 0 : 1);
       }
     }
   }
@@ -10427,6 +10427,26 @@ test('registered agent and program batch order', async () => {
     await assert.rejects(cancelBackgroundResponse(client,request,{responseId:reply.id,multiAgent:true,...options(rows)}),
       ResponseStreamProtocolError);
   assert.equal(sent,0);
+  // The same wait targets apply to a resolved batch without a template.
+  const plain = {id:'resp_docs',object:'response',status:'completed',background:true,tools:[],output:[]};
+  for (const prior of [false,true]) {
+    for (const [rows,valid] of [[[call,child,result],true],[[child],true],
+      [[call,{...child,agent:{agent_name:'root/other'}},result],false],
+      [[call,child,{...child,id:'extra'},result],false]]) {
+      const body = {background:true,tools:[],input:rows.map(({id}) => ({id}))};
+      if (prior) Object.assign(body,{previous_response_id:'old',input:[]});
+      const toolHistory = prior ? {inherited:{previous_response_id:'old',items:rows}} : {referenced_items:rows};
+      const response = prior ? {...plain,previous_response_id:'old'} : plain;
+      const read = () => responseClientCalls(response,{request:body,toolHistory});
+      if (valid) assert.deepEqual(read(),[]);
+      else {
+        assert.throws(read,ResponseStreamProtocolError);
+        await assert.rejects(cancelBackgroundResponse(client,body,{responseId:plain.id,multiAgent:true,toolHistory}),
+          ResponseStreamProtocolError);
+      }
+    }
+  }
+  assert.equal(sent,0);
 });
 
 test('registered program projected child result', () => {
@@ -11301,6 +11321,12 @@ test('retained message history', async () => {
     {...assistant,content:[{...output,logprobs:[{logprob:-0.25}]}]},
     {...assistant,content:[{...output,annotations:[{...ref,index:JSON.rawJSON('1.0000000000000000001')}]}]},
     {...assistant,content:[{...output,logprobs:[{...score,logprob:JSON.rawJSON('1e-500')}]}]}];
+  for (const value of ['-0e-400','-5e-324','-1e-400','-1e400']) {
+    const list = ['-0e-400','-5e-324'].includes(value) ? accepted : bad;
+    const logprob = JSON.rawJSON(value);
+    for (const entry of [{...score,logprob},{...score,top_logprobs:[{bytes:[1],token:'x',logprob}]}])
+      list.push({...assistant,content:[{...output,logprobs:[entry]}]});
+  }
   for (const name of ['role','content','status','type']) {
     const copy = {...source};
     delete copy[name];
@@ -11323,6 +11349,15 @@ test('retained message history', async () => {
       toolHistory = {inherited:{[path]:'old',items}};
     }
     const opts = {request,toolHistory};
+    for (const malformed of path === 'reference' ? [source,[]] : [source]) {
+      const broken = structuredClone(toolHistory);
+      if (path === 'reference') broken.referenced_items = malformed;
+      else (broken.sealed_prefix ?? broken.inherited).items = malformed;
+      for (const method of [retrieveStoredResponse,recoverStoredResponse]) {
+        const flags = method === recoverStoredResponse ? lookup : {responseId:reply.id};
+        await assert.rejects(method(client,request,{toolHistory:broken,...flags}),ResponseStreamProtocolError);
+      }
+    }
     for (const item of [...accepted,...(path === 'reference' ? [] : [masked])]) {
       items[0] = item;
       const original = JSON.stringify(opts);
@@ -11340,6 +11375,21 @@ test('retained message history', async () => {
       }
       assert.equal(JSON.stringify(opts),original);
     }
+  }
+  for (const inherited of [false,true]) {
+    const seal = {type:'compaction',encrypted_content:'q4tc1:msg:q4t1:opaque'};
+    const request = {background:true,tools:[],input:[{id:'msg'},seal]}, response = {...reply};
+    let toolHistory = {referenced_items:[source]};
+    if (inherited) {
+      request.input = [seal];
+      response.previous_response_id = request.previous_response_id = 'resp_prior';
+      toolHistory = {inherited:{previous_response_id:'resp_prior',items:[source]}};
+    }
+    assert.throws(() => responseClientCalls(response,{request,toolHistory}),ResponseStreamProtocolError);
+    await assert.rejects(retrieveStoredResponse(client,request,{responseId:reply.id,toolHistory}),
+      ResponseStreamProtocolError);
+    seal.encrypted_content = 'q4tc1:other:q4t1:opaque';
+    assert.equal(readResponseResource(response,{request,toolHistory}),response);
   }
 });
 

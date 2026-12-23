@@ -661,12 +661,16 @@ function checkInputMessage(row, id, {rendered = false, projected = false} = {}) 
   if (row.role === 'assistant') compactAnnotations(row.content,id);
 }
 
+function visibleItemId(row) {
+  return row?.id ?? (row?.type === 'compaction' ? compactionId(row) : null);
+}
+
 function messageIds(rows, id, history) {
   // Item IDs share one namespace after expansion. Call IDs and legacy
   // result aliases have their own checks in the call reader.
   const seen = new Map();
   for (const row of rows) {
-    const key = row?.id ?? (row?.type === 'compaction' ? compactionId(row) : null);
+    const key = visibleItemId(row);
     if (typeof key !== 'string') continue;
     const message = row.type === 'message' || (row.type == null && Object.hasOwn(row,'role'));
     if (seen.has(key) && (message || seen.get(key))) {
@@ -4473,8 +4477,11 @@ function retainedMessage(row, id, projected) {
     if (depth > 9) invalid(); // Through scores, top candidates and their bytes.
     if (JSON.isRawJSON?.(value)) {
       const token = historyOperand(value,invalid);
-      if (key === 'logprob') return token.sign;
       const n = Number(value.rawJSON);
+      if (key === 'logprob') {
+        if (n === 0 && token.sign !== 0) invalid();
+        return token.sign;
+      }
       if (token.power < 0 || !Number.isSafeInteger(n) || n < 0) invalid();
       return n;
     }
@@ -4561,9 +4568,10 @@ function toolInputs(request, history, id) {
   resolved = [...inherited, ...resolved];
   const seen = new Set();
   for (const item of resolved) {
-    if (item.id == null) continue;
-    require(valid(item.id) && !seen.has(item.id));
-    seen.add(item.id);
+    const key = visibleItemId(item);
+    if (key == null) continue;
+    require(valid(key) && !seen.has(key));
+    seen.add(key);
   }
   return resolved;
 }
@@ -4614,7 +4622,7 @@ function historicalOwners(input) {
   }
   if (!Array.isArray(input)) return {owners, localAliases, priorIds, resultSources, localTargets};
   for (const item of input) {
-    const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
+    const identifier = visibleItemId(item);
     if (typeof identifier === 'string') priorIds.add(identifier);
     const client = (historyCalls.includes(item?.type) || historyResults.includes(item?.type))
       && !managedPrefix(item);
@@ -5371,7 +5379,7 @@ class Catalog {
           this.knownResults.set(selector, invalid || this.knownResults.has(selector) ? null : result);
         }
       } else if (!itemReference(item)) {
-        const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
+        const identifier = visibleItemId(item);
         if (nonempty(identifier)) reserved.push([identifier,item.type]);
       }
       if (item?.type === 'mcp_list_tools') {
@@ -5895,7 +5903,8 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   }
   // Opaque references and seals can also occur without visible discovery rows.
   effectiveHostedTools(request,defaults,history,timeline,posted,id);
-  messageIds(timeline,id,history);
+  // toolInputs checked every ID in a resolved history.
+  if (history == null) messageIds(timeline,id);
   if (!discovery && !named) return [];
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
@@ -6147,7 +6156,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   let rows = registeredRows(sources,request,history,id,materialize);
   const discovery = historyHas(searchHistoryRow,sources,request,history);
   const tail = registeredTail(sources,request,history,id,multiAgent,materialize,discovery,defaults);
-  if (!rows.length && !tail.length && !discovery) return rows;
+  if (!rows.length && !tail.length && !discovery && !historyHas(agentHistoryRow,[],null,history)) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const inherited = history?.inherited?.items ?? [], prefix = history?.sealed_prefix?.items ?? [];
   if (!Array.isArray(inherited) || !Array.isArray(prefix) || prefix.length + inherited.length + rows.length > 4096)
@@ -6631,6 +6640,9 @@ function registeredRequest(request, id, toolHistory, promptVersion, outputs) {
   // Use the same private prefix for parent validation and submitted targets.
   const registered = promptCatalog(promptVersion,id);
   request = withPromptText(request,promptVersion);
+  // The same batch check binds waits and children resolved without a template.
+  if (!registered && historyHas(agentHistoryRow,[],null,toolHistory))
+    resolveRegisteredCalls([],request,toolHistory,id);
   if (registered) {
     const prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id,{outputs,defaults:registered[0]});
     request = withRegisteredDefaults(request, registered);
@@ -9645,8 +9657,12 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
   const agents = historyHas(agentHistoryRow,catalog?.[1],request,toolHistory);
   if (!multiAgent && agents)
     throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
-  // Registered prefixes resolve their originals together with the tail below.
-  if (!catalog && historyHas(historyMessage,[],null,toolHistory)) toolInputs(request,toolHistory,responseId);
+  // Malformed containers can hide every row. A registered prefix must
+  // resolve its originals together with the tail below.
+  if (!catalog && toolHistory != null) {
+    if (historyHas(agentHistoryRow,[],null,toolHistory)) resolveRegisteredCalls([],request,toolHistory,responseId);
+    else toolInputs(request,toolHistory,responseId);
+  }
   if (promptVersion != null) {
     // Snapshot the registered definition without expanding defaults. A
     // synthesized field could push a valid definition over the byte limit.
