@@ -1,0 +1,77 @@
+{
+  "engine": "5ffd0a461e3b95462e11b536bcbbe3c180f36e8d6a53af45e5b5768222b35a26",
+  "guardian": "58ec0bce82d184a3296f532aeca5a21eaf75903799ff8b8e5ec970b5e0ddee02",
+  "original": "3f4e133c78c90342ede0917c8076a0f88f28cd2b51dd5dcff76ff8798f3f0601",
+  "restored": "3f4e133c78c90342ede0917c8076a0f88f28cd2b51dd5dcff76ff8798f3f0601",
+  "ledger_before": "e422d2e9b4b63cfddec3a1fdf442380fdc27f66f1ff03ab514e44406c6a99bd7",
+  "ledger_after": "e422d2e9b4b63cfddec3a1fdf442380fdc27f66f1ff03ab514e44406c6a99bd7",
+  "multi": [
+    [
+      "Release",
+      "a1f93845452555cfefae3669725da294bbccf5b31ee706586634c65b25e6d136"
+    ],
+    [
+      "Debug",
+      "a0b2f25f9b35030f1b10b53f5acf6589339d8c0709c70072f96b16571cdd065b"
+    ],
+    [
+      "Release",
+      "a1f93845452555cfefae3669725da294bbccf5b31ee706586634c65b25e6d136"
+    ]
+  ],
+  "prior": {
+    "switch": {
+      "code": 1,
+      "msg": "Native service command failed. selection commit unknown, read version-status"
+    },
+    "original_selection_readable": false,
+    "same_file_bytes": false,
+    "same_ledger": true,
+    "init": {
+      "service_id": "a4a8465d-aeaf-455a-b9bc-f6f8ff7a7f67",
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "live_control": false,
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "business_ready": false,
+      "generations": {
+        "controller": 0,
+        "model": 0
+      },
+      "revision": 0,
+      "quarantine": null
+    },
+    "init_created": true
+  },
+  "fixed": {
+    "switch": {
+      "code": 1,
+      "msg": "Native service command failed. unreadable selection, use UTF-8 paths"
+    },
+    "original_selection_readable": true,
+    "same_file_bytes": true,
+    "same_ledger": true,
+    "init": {
+      "code": 1,
+      "msg": "Native service command failed. unreadable selection, use UTF-8 paths"
+    },
+    "init_created": false
+  },
+  "cases": [
+    "budgets, generation, clock and durable intent",
+    "packaged config and external journal refused",
+    "native version switch, pins, stale replay and rollback",
+    "interrupted, stale and recovery-blocked execution permits",
+    "foreground signal and daemon cancellation cleanup",
+    "live lease replacement quarantine",
+    "bounded immediate model exit",
+    "bounded loading timeout",
+    "lease, lock, cold refusal and startup stop",
+    "daemon, single instance and telemetry loss",
+    "recovery, quarantine and clean stop",
+    "corrupt state and symlink refused",
+    "positive device failure",
+    "running device fault cleanup without replacement"
+  ]
+}

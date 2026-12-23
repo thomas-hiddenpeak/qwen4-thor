@@ -121,7 +121,7 @@ OwnedFd Open(const std::string& path, int flags) {
         "missing or unsafe service file");
   return fd;
 }
-Json Read(const std::string& path) {
+Json Read(const std::string& path, std::string* identity = nullptr) {
   auto fd = Open(path, O_RDONLY);
   std::array<char, w::kMaxFrame + 1> buffer;
   auto n = read(fd.Get(), buffer.data(), buffer.size());
@@ -132,21 +132,46 @@ Json Read(const std::string& path) {
           w::HasKeys(envelope, {"payload", "sha256"}) &&
           Digest(Encode(*envelope.Find("payload"))) == Text(envelope, "sha256"),
       "service state integrity error");
+  if (identity) {
+    // A rollback to identical v1 bytes still creates a new selection.
+    struct stat info {};
+    Check(fstat(fd.Get(), &info) == 0 && info.st_nlink == 1,
+          "selection changed during read");
+    *identity =
+        Digest(Text(envelope, "sha256") + "/" + std::to_string(info.st_dev) +
+               "/" + std::to_string(info.st_ino) + "/" +
+               std::to_string(info.st_ctim.tv_sec) + "/" +
+               std::to_string(info.st_ctim.tv_nsec));
+  }
   return *envelope.Find("payload");
 }
-void Write(const std::string& directory, const char* name, const Json& value) {
-  const auto bytes = Encode(w::Object(
+std::string Envelope(const Json& value) {
+  return Encode(w::Object(
       {{"payload", value}, {"sha256", w::String(Digest(Encode(value)))}}));
+}
+std::string SelectionBytes(const Json& value) {
+  // Linux path bytes may not be valid JSON text. Check the exact bytes the
+  // reader will see before creating state or replacing the only selection.
+  const auto bytes = Envelope(value);
+  Json parsed;
+  Check(w::Parse(bytes, &parsed).ok() && Encode(parsed) == bytes,
+        "unreadable selection, use UTF-8 paths");
+  return bytes;
+}
+void Write(const std::string& directory, const char* name,
+           const std::string& bytes) {
   OwnedFd dir(open(directory.c_str(), O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
   const auto pending = directory + "/.pending-" + SystemId("uuid");
   auto fd = Open(pending, O_CREAT | O_EXCL | O_WRONLY);
-  Check(dir.Get() >= 0 &&
-            write(fd.Get(), bytes.data(), bytes.size()) ==
-                static_cast<ssize_t>(bytes.size()) &&
-            fsync(fd.Get()) == 0 &&
-            renameat(AT_FDCWD, pending.c_str(), dir.Get(), name) == 0 &&
-            fsync(dir.Get()) == 0,
-        "service state commit failed");
+  if (dir.Get() < 0 ||
+      write(fd.Get(), bytes.data(), bytes.size()) !=
+          static_cast<ssize_t>(bytes.size()) ||
+      fsync(fd.Get()) != 0 ||
+      renameat(AT_FDCWD, pending.c_str(), dir.Get(), name) != 0) {
+    unlink(pending.c_str());
+    throw std::runtime_error("service state commit failed");
+  }
+  Check(fsync(dir.Get()) == 0, "service state commit unknown, inspect state");
 }
 }  // namespace
 
@@ -161,9 +186,8 @@ void Settings::Verify() const {
             fs::canonical(lease) == lease && fs::is_regular_file(lease),
         "native service input changed");
 }
-Settings Load(const std::string& directory) {
-  Private(directory);
-  const auto cfg = Read(directory + "/native.json");
+namespace {
+Settings DecodeSettings(const std::string& directory, const Json& cfg) {
   Check(w::HasKeys(cfg, {"format", "directory", "service_id", "engine",
                          "guardian", "model", "lease", "engine_hash",
                          "guardian_hash", "model_hash", "port"}) &&
@@ -185,8 +209,118 @@ Settings Load(const std::string& directory) {
         "invalid service identity or port");
   return settings;
 }
+Json EncodeSettings(const Settings& s) {
+  return w::Object({{"format", w::String("q4t-local-v1")},
+                    {"directory", w::String(s.directory)},
+                    {"service_id", w::String(s.id)},
+                    {"engine", w::String(s.engine)},
+                    {"guardian", w::String(s.guardian)},
+                    {"model", w::String(s.model)},
+                    {"lease", w::String(s.lease)},
+                    {"engine_hash", w::String(s.engine_hash)},
+                    {"guardian_hash", w::String(s.guardian_hash)},
+                    {"model_hash", w::String(s.model_hash)},
+                    {"port", w::Unsigned(s.port)}});
+}
+Json DescribePair(const Settings& s) {
+  return w::Object({{"engine", w::String(s.engine)},
+                    {"guardian", w::String(s.guardian)},
+                    {"engine_sha256", w::String(s.engine_hash)},
+                    {"guardian_sha256", w::String(s.guardian_hash)}});
+}
+void CheckPair(const Settings& a, const Settings& b) {
+  Check(a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
+            a.lease == b.lease && a.port == b.port && a.engine != b.engine &&
+            a.guardian != b.guardian &&
+            fs::path(a.engine).parent_path() / "q4t-guardian" == a.guardian &&
+            fs::path(b.engine).parent_path() / "q4t-guardian" == b.guardian,
+        "incompatible native service selections");
+}
+}  // namespace
+
+Selection ReadSelection(const std::string& directory) {
+  Private(directory);
+  Selection result;
+  const auto cfg = Read(directory + "/native.json", &result.id);
+  if (cfg.GetString("format") == "q4t-local-v2") {
+    Check(w::HasKeys(cfg, {"format", "active", "previous"}),
+          "invalid selection format");
+    result.active = DecodeSettings(directory, *cfg.Find("active"));
+    result.previous = *cfg.Find("previous");
+    CheckPair(result.active, DecodeSettings(directory, result.previous));
+  } else {
+    result.active = DecodeSettings(directory, cfg);
+  }
+  return result;
+}
+
+Settings Load(const std::string& directory) {
+  return ReadSelection(directory).active;
+}
+
+Json DescribeSelection(const Selection& selection) {
+  const auto& s = selection.active;
+  Json previous;
+  if (!selection.previous.IsNull())
+    previous = DescribePair(DecodeSettings(s.directory, selection.previous));
+  return w::Object({{"service_id", w::String(s.id)},
+                    {"selection", w::String(selection.id)},
+                    {"active", DescribePair(s)},
+                    {"previous", previous}});
+}
+
+Selection SwitchSelection(const std::string& directory,
+                          const std::string& expected,
+                          const std::string& engine_sha,
+                          const std::string& guardian_sha, bool rollback) {
+  const auto observed = Load(directory);
+  auto instance = Lock(observed, "guardian.lock");
+  auto writer = Lock(observed, "writer.lock");
+  const auto current = ReadSelection(directory);
+  Check(current.id == expected, "stale native selection, read version-status");
+  const auto& s = current.active;
+  const auto ledger = ReadState(s);
+  Check(Text(ledger, "desired") == "STOPPED", "stop service before switching");
+  for (const auto& slot : ledger.Find("active")->object)
+    Check(slot.second.IsNull(), "unfinished grant requires reconciliation");
+  Json target;
+  if (rollback) {
+    Check(!current.previous.IsNull(), "no retained native release");
+    // A damaged active pair must not block a return to an intact previous one.
+    DecodeSettings(directory, current.previous).Verify();
+    target = current.previous;
+  } else {
+    s.Verify();
+    Settings next = s;
+    const auto engine = fs::canonical("/proc/self/exe");
+    next.engine = engine;
+    next.guardian = engine.parent_path() / "q4t-guardian";
+    next.engine_hash = engine_sha;
+    next.guardian_hash = guardian_sha;
+    CheckPair(s, next);
+    next.Verify();
+    Check(fs::equivalent("/proc/self/exe", next.engine) &&
+              !fs::equivalent(s.engine, next.engine) &&
+              !fs::equivalent(s.guardian, next.guardian) &&
+              !fs::equivalent(s.engine, next.guardian) &&
+              !fs::equivalent(s.guardian, next.engine),
+          "install a separate native pair");
+    target = w::Object({{"format", w::String("q4t-local-v2")},
+                        {"active", EncodeSettings(next)},
+                        {"previous", EncodeSettings(s)}});
+  }
+  Check(ReadSelection(directory).id == expected, "selection changed");
+  Write(directory, "native.json", SelectionBytes(target));
+  try {
+    return ReadSelection(directory);
+  } catch (...) {
+    throw std::runtime_error("selection commit unknown, read version-status");
+  }
+}
+
 Settings Initialize(const std::string& directory, const std::string& model,
-                    const std::string& lease, uint64_t port) {
+                    const std::string& lease, uint64_t port,
+                    const std::string& guardian_sha) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -197,28 +331,18 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     guardian,
                     root,
                     fs::canonical(lease),
-                    Hash(engine),
-                    Hash(guardian),
+                    Hash("/proc/self/exe"),
+                    guardian_sha,
                     Hash(root / "config.json"),
                     port};
   settings.Verify();
+  const auto config = SelectionBytes(EncodeSettings(settings));
   Check(mkdir(directory.c_str(), 0700) == 0, "init needs a new directory");
   Private(directory);
   for (const auto* name : {"guardian.lock", "writer.lock"})
     Open(directory + "/" + name, O_RDWR | O_CREAT | O_EXCL);
   Persist(settings, InitialState(settings));
-  Write(directory, "native.json",
-        w::Object({{"format", w::String("q4t-local-v1")},
-                   {"directory", w::String(directory)},
-                   {"service_id", w::String(settings.id)},
-                   {"engine", w::String(engine)},
-                   {"guardian", w::String(guardian)},
-                   {"model", w::String(root)},
-                   {"lease", w::String(settings.lease)},
-                   {"engine_hash", w::String(settings.engine_hash)},
-                   {"guardian_hash", w::String(settings.guardian_hash)},
-                   {"model_hash", w::String(settings.model_hash)},
-                   {"port", w::Unsigned(port)}}));
+  Write(directory, "native.json", config);
   OwnedFd parent(
       open(fs::path(directory).parent_path().c_str(), O_DIRECTORY | O_CLOEXEC));
   Check(parent.Get() >= 0 && fsync(parent.Get()) == 0, "init sync failed");
@@ -237,6 +361,6 @@ Json ReadState(const Settings& settings) {
 }
 void Persist(const Settings& settings, const Json& state) {
   Validate(settings, state);
-  Write(settings.directory, "native-ledger.json", state);
+  Write(settings.directory, "native-ledger.json", Envelope(state));
 }
 }  // namespace q4t::service::native

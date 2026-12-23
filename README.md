@@ -202,6 +202,27 @@ Once serving, loss of telemetry alone leaves a healthy model running. A second
 unexplained model exit triggers persistent quarantine. Preserve the state directory
 for investigation if a stop is unconfirmed or a grant remains active.
 
+### Change a local engine and Guardian together
+
+Stop the local service first. Keep both original files in place. Install the
+new `q4t` and its matching `q4t-guardian` in a separate directory. Set `next`
+to the new executable path and obtain both SHA-256 values from a trusted build
+record. Read the current `selection` into `expected` before upgrading.
+
+```bash
+"$next" service version-status --state "$state"
+"$next" service upgrade --state "$state" --expected-selection "$expected" \
+  --engine-sha256 "$engine_sha" --guardian-sha256 "$guardian_sha"
+"$next" service check --state "$state"
+```
+
+Start explicitly with the selected executable. A switch preserves the ledger
+and keeps one previous pair. To roll back, stop again, refresh `expected` from
+`version-status`, then run `"$next" service rollback --state "$state" --expected-selection "$expected"`.
+This restores the previous v1 configuration. Use the original executable from
+then on. If a commit is uncertain, inspect the selection before taking action.
+Keep the upgraded CLI available until rollback is complete.
+
 ### Operate a registered deployment
 
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades

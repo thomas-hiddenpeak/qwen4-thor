@@ -33,9 +33,23 @@ struct Settings {
   void Verify() const;
 };
 
+// A release changes only the two pinned programs. The previous snapshot
+// is a flat v1 configuration so an old engine can read it after rollback.
+struct Selection {
+  Settings active;
+  Json previous;
+  std::string id;
+};
+Selection ReadSelection(const std::string& directory);
+Json DescribeSelection(const Selection& selection);
+Selection SwitchSelection(const std::string& directory,
+                          const std::string& expected,
+                          const std::string& engine_sha,
+                          const std::string& guardian_sha, bool rollback);
 Settings Load(const std::string& directory);
 Settings Initialize(const std::string& directory, const std::string& model,
-                    const std::string& lease, uint64_t port);
+                    const std::string& lease, uint64_t port,
+                    const std::string& guardian_sha);
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 Json ReadState(const Settings& settings);
 void Persist(const Settings& settings, const Json& state);

@@ -269,10 +269,15 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 无需 Python。[构建选择](../cmake/ServiceCLI.cmake)默认链接原生 CLI，联建 Guardian。
 [控制器](../src/service/native_controller.cpp)与[账本进程](../src/service/native_journal.cpp)
 复用同一 Guardian 的进程树回收、内存准入和独占租约。[独立观察进程](../src/service/native_observer.cpp)
-按需加载 NVML。原生状态与登记包状态分开。[登记版](STATUS.md#当前实际默认)的控制器、
+按需加载 NVML。原生状态与登记包状态分开。
+[本机切换](../README.zh-CN.md#成对切换本机引擎与-guardian)由新引擎校验编译时固定的 Guardian
+摘要、操作方提供的两个摘要和读取配置时取得的选择标识。独占实例与写入锁后检查持久停止
+及未结授权，将当前与上一版配置一同写入 `q4t-local-v2`。回退恢复单个 `q4t-local-v1`，
+保留账本及隔离状态。两种操作均不启动模型。旧版读取前须先回退。
+[登记版](STATUS.md#当前实际默认)的控制器、
 日志账本和入口管理仍使用 Python，入口进程本身是 C++。默认封装无需 nginx。
 当前[迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)
-保留多客户接入、版本切换及回退、应用工作进程与开发工具的迁移要求。
+保留多客户接入、发行登记及故障回退、应用工作进程与开发工具的迁移要求。
 评估工具也使用Python；共享GPU验证lease及其局限见
 [评估工具说明](../tools/evalscope/README.md)。
 

@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <map>
 
+#include "native_guardian_pin.h"
 #include "native_state.h"
 
 namespace q4t::service {
@@ -26,7 +27,12 @@ namespace fs = std::filesystem;
 constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE\n"
-    "q4t service check|status|start|run|stop --state DIR\n"
+    "q4t service check|status|start|run|stop|version-status --state DIR\n"
+    "q4t service upgrade --state DIR --expected-selection ID "
+    "--engine-sha256 SHA --guardian-sha256 SHA\n"
+    "q4t service rollback --state DIR --expected-selection ID\n"
+    "Run upgrade with the new q4t. Stop before switching. The engine and "
+    "Guardian must be installed together in a separate directory.\n"
     "Native local profile, IPv4 loopback only. Use the same existing GPU lock "
     "for all instances. Keep q4t-guardian next to q4t. Manage registered "
     "packages with their own pinned q4t.\n";
@@ -156,8 +162,11 @@ void WaitForExit(pid_t child, bool cancel) {
   }
 }
 
-Json Launch(const Settings& settings, bool daemon) {
-  auto instance = Lock(settings, "guardian.lock");
+Json Launch(const Settings& observed, bool daemon) {
+  auto instance = Lock(observed, "guardian.lock");
+  const auto settings = Load(observed.directory);
+  Check(settings.id == observed.id && settings.guardian_hash == kGuardianSha256,
+        "use the selected native release");
   {
     auto writer = Lock(settings, "writer.lock");
     auto state = ReadState(settings);
@@ -253,11 +262,29 @@ Json Dispatch(int argc, char** argv) {
     Check(options.size() == 4 && options.contains("--model-dir") &&
               options.contains("--port") && options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
-    return Offline(Initialize(directory, options.at("--model-dir"),
-                              options.at("--lease"),
-                              Number(options.at("--port"), 65535)));
+    return Offline(Initialize(
+        directory, options.at("--model-dir"), options.at("--lease"),
+        Number(options.at("--port"), 65535), kGuardianSha256));
+  }
+  if (op == "upgrade" || op == "rollback") {
+    const bool rollback = op == "rollback";
+    Check(options.contains("--expected-selection") &&
+              (rollback ? options.size() == 2
+                        : options.size() == 4 &&
+                              options.contains("--engine-sha256") &&
+                              options.contains("--guardian-sha256")),
+          "invalid version switch arguments");
+    if (!rollback)
+      Check(options.at("--guardian-sha256") == kGuardianSha256,
+            "native Guardian does not match this engine");
+    return DescribeSelection(SwitchSelection(
+        directory, options.at("--expected-selection"),
+        rollback ? "" : options.at("--engine-sha256"),
+        rollback ? "" : options.at("--guardian-sha256"), rollback));
   }
   Check(options.size() == 1, "unexpected option");
+  if (op == "version-status")
+    return DescribeSelection(ReadSelection(directory));
   auto settings = Load(directory);
   if (op == "start" || op == "run") return Launch(settings, op == "start");
   Check(op == "check" || op == "status" || op == "stop",

@@ -173,6 +173,25 @@ state=.q4t-work/local-service
 运行中单独失去监控不会重启健康模型。第二次原因不明的模型退出会进入持久隔离。
 有未结清的启动授权或停止未确认时，保留状态目录供排查。
 
+### 成对切换本机引擎与 Guardian
+
+先停止本机服务，保留原来的两个文件。在单独目录安装新版 `q4t` 与配套的
+`q4t-guardian`。将 `next` 设为新引擎路径，从可信构建记录取得两个 SHA-256。
+先从查询结果读取当前 `selection`，赋给 `expected` 后执行升级。
+
+```bash
+"$next" service version-status --state "$state"
+"$next" service upgrade --state "$state" --expected-selection "$expected" \
+  --engine-sha256 "$engine_sha" --guardian-sha256 "$guardian_sha"
+"$next" service check --state "$state"
+```
+
+用选中程序显式启动。切换保留账本和一对上版程序的引用。需要回退时再次停机，
+从 `version-status` 刷新 `expected`，执行
+`"$next" service rollback --state "$state" --expected-selection "$expected"`。
+恢复上版 v1 配置后改用原程序。提交结果未知时先查明当前选择。
+回退完成前请保留支持切换的新版管理命令。
+
 ### 管理已登记的服务
 
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
