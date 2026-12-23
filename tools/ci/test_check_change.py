@@ -28,6 +28,21 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual((commands, needs), ([gate.HANDOFF_CHECK], {}))
         self.assertEqual(gate.select(['docs/ARCHITECTURE.md']), ([], set(), {}))
 
+    def test_application_counts_follow_the_guide_and_its_inputs(self):
+        for source in ('docs/APPLICATION_SERVICE.md',
+                       'docs/serve-chat-request-v1.schema.json',
+                       'docs/serve-openapi-bundle-v1.json',
+                       'tools/serve_audit/scope_routes.py'):
+            with self.subTest(source=source):
+                commands, _, _ = gate.select([source], self.root)
+                self.assertIn(gate.MATRIX_COUNT_CHECK, commands)
+        commands, _, _ = gate.select(['docs/APPLICATION_SERVICE.md',
+                                      'docs/serve-openapi-bundle-v1.json'], self.root)
+        self.assertEqual(commands.count(gate.MATRIX_COUNT_CHECK), 1)
+        for other in ('docs/SDK_METHOD_COMPATIBILITY.md',
+                      'docs/serve-vision-request-v1.schema.json'):
+            self.assertNotIn(gate.MATRIX_COUNT_CHECK, gate.select([other], self.root)[0])
+
     def test_eval_readers_select_their_pinned_sdks(self):
         py = 'tools/serve_responses/test_eval_client.py'
         js = 'tools/serve_responses/eval_client.mjs'
