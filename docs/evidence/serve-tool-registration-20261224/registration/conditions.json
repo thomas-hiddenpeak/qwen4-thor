@@ -1,0 +1,972 @@
+[
+  {
+    "key": "files_handoff",
+    "condition": "Deployments relying on keyed File, Upload or Part creation after a lost response.",
+    "receipts": [
+      "docs/evidence/serve-file-cancel-handoff-20261223/change-validation.json",
+      "docs/evidence/serve-file-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-upload-cancel-lookup-20261219/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/child.py",
+      "tools/serve_recovery/profile_live_reuse.py",
+      "tools/serve_recovery/profile_migration.py"
+    ]
+  },
+  {
+    "key": "chat_history",
+    "condition": "Deployments reusing stored Chat IDs across deletion, metadata retries or paginated reads.",
+    "receipts": [
+      "docs/evidence/serve-chat-creation-history-20261217/change-validation.json",
+      "docs/evidence/serve-chat-delete-retry-20261217/change-validation.json",
+      "docs/evidence/serve-chat-history-guard-20261217/change-validation.json",
+      "docs/evidence/serve-chat-incarnation-20261217/change-validation.json",
+      "docs/evidence/serve-chat-metadata-readback-20261217/change-validation.json",
+      "docs/evidence/serve-chat-store-handoff-20261217/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/chat_client.py",
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/chat_client.mjs",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  },
+  {
+    "key": "conversation_delete",
+    "condition": "Deployments allowing automatic retries of conversation or conversation item DELETE requests.",
+    "receipts": [
+      "docs/evidence/serve-conversation-delete-retry-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "agent_session",
+    "condition": "Depend on automatic retry protection for Agent session creation, updates, events, session or artifact deletion, workspace prewarm or workspace file creation.",
+    "receipts": [
+      "docs/evidence/serve-agent-session-retry-20261218/change-validation.json",
+      "docs/evidence/serve-agent-workspace-retry-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "application_writes",
+    "condition": "Rely on automatic retry suppression for Agent registrations, automations, templates, vaults, webhooks, prompts, Assistants, threads and runs.",
+    "receipts": [
+      "docs/evidence/serve-application-write-guard-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "vector_writes",
+    "condition": "Rely on automatic retry suppression for vector stores, file associations and batch creation.",
+    "receipts": [
+      "docs/evidence/serve-vector-write-retry-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "file_writes",
+    "condition": "Rely on automatic retry suppression for Skills, Containers and file deletion.",
+    "receipts": [
+      "docs/evidence/serve-file-resource-retry-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "session_writes",
+    "condition": "Rely on automatic retry suppression for session issuance, live calls, voice mutations, video characters or resource deletes.",
+    "receipts": [
+      "docs/evidence/serve-beta-delete-retry-20261221/change-validation.json",
+      "docs/evidence/serve-session-write-retry-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "chatkit_browser",
+    "condition": "Expect the ChatKit browser endpoint and direct upload to recognize automatic retries.",
+    "receipts": [
+      "docs/evidence/serve-chatkit-browser-retry-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "media_sources",
+    "condition": "Require the server to reject malformed image and file sources before conversation persistence.",
+    "receipts": [
+      "docs/evidence/serve-response-media-sources-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "vector_ingest",
+    "condition": "Require shared admission for vector pages and defer ingestion before model execution under memory pressure.",
+    "receipts": [
+      "docs/evidence/serve-vector-ingestion-recheck-20261218/change-validation.json",
+      "docs/evidence/serve-vector-page-memory-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "vector_search",
+    "condition": "Require shared memory admission for vector content, multi-store search and ranking before model work.",
+    "receipts": [
+      "docs/evidence/serve-vector-search-memory-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "audio_sources",
+    "condition": "Require ID3-prefixed audio, prompt video-only transcription refusal or first-track FLAC in Matroska or Ogg.",
+    "receipts": [
+      "docs/evidence/serve-audio-source-routing-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  },
+  {
+    "key": "responses_history",
+    "condition": "Retain Responses message phases or attachments across roles, stored inputs and conversation history.",
+    "receipts": [
+      "docs/evidence/serve-file-history-20261220/change-validation.json",
+      "docs/evidence/serve-history-attachments-20261220/change-validation.json",
+      "docs/evidence/serve-history-phases-20261219/change-validation.json",
+      "docs/evidence/serve-video-history-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "tool_video",
+    "condition": "Use video with tool outputs or MCP, or submit nested program calls with tool and file history.",
+    "receipts": [
+      "docs/evidence/serve-mcp-video-20261220/change-validation.json",
+      "docs/evidence/serve-program-child-video-20261220/change-validation.json",
+      "docs/evidence/serve-program-input-20261220/change-validation.json",
+      "docs/evidence/serve-tool-video-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "inline_program",
+    "condition": "Replay inline program results or spreadsheet summaries in foreground or background Responses.",
+    "receipts": [
+      "docs/evidence/serve-program-background-20261220/change-validation.json",
+      "docs/evidence/serve-program-inline-replay-20261220/change-validation.json",
+      "docs/evidence/serve-program-sheets-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "batch_program",
+    "condition": "Resume Batch program rows with frozen local files, inline results or remote fetch policies.",
+    "receipts": [
+      "docs/evidence/serve-batch-files-20261220/change-validation.json",
+      "docs/evidence/serve-batch-network-20261220/change-validation.json",
+      "docs/evidence/serve-program-batch-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/child.py"
+    ]
+  },
+  {
+    "key": "batch_policy",
+    "condition": "Keep pending Batch defaults and quota accounting across client policy updates or managed worker recovery.",
+    "receipts": [
+      "docs/evidence/serve-batch-policy-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/child.py",
+      "tools/serve_recovery/controller.py"
+    ]
+  },
+  {
+    "key": "greedy_scratch",
+    "condition": "Rely on forward scratch reuse in ordinary packed greedy decoding.",
+    "receipts": [
+      "docs/evidence/serve-scheduler-argmax-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "chat_audio_citations",
+    "condition": "Continue stored Chat with a cited refusal and a separate audio transcript.",
+    "receipts": [
+      "docs/evidence/serve-audio-refusal-citations-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/child.py"
+    ]
+  },
+  {
+    "key": "compact_retained",
+    "condition": "Compact a Responses history containing custom calls and retained file results.",
+    "receipts": [
+      "docs/evidence/serve-compact-retained-20261220/change-validation.json",
+      "docs/evidence/serve-compaction-tool-ids-20261223/change-validation.json",
+      "docs/evidence/serve-tool-delivery-20261223/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/serve_responses/stream_client.py"
+    ],
+    "service": [
+      "tools/serve_recovery/child.py",
+      "tools/serve_recovery/profile_live_reuse.py",
+      "tools/serve_recovery/profile_migration.py",
+      "tools/serve_service/package.py"
+    ]
+  },
+  {
+    "key": "upload_integers",
+    "condition": "Require exact Upload byte counts and file expiry seconds on new JSON requests, including writes without an idempotency key.",
+    "receipts": [
+      "docs/evidence/serve-upload-integers-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/child.py"
+    ]
+  },
+  {
+    "key": "container_expiry",
+    "condition": "Reject fractional Container idle minutes and values outside the configured store lifetime before preparing files or skills.",
+    "receipts": [
+      "docs/evidence/serve-container-expiry-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/child.py"
+    ]
+  },
+  {
+    "key": "chat_media",
+    "condition": "Check exact timestamp bounds before rounding and prevent invalid video frame history from being submitted again.",
+    "receipts": [
+      "docs/evidence/serve-chat-media-fields-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  },
+  {
+    "key": "chatkit_status",
+    "condition": "Observe a ChatKit session without cancelling again when a cancellation reply is lost.",
+    "receipts": [
+      "docs/evidence/serve-chatkit-session-cache-20261220/change-validation.json",
+      "docs/evidence/serve-chatkit-session-status-20261220/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_recovery/gateway_config.py"
+    ]
+  },
+  {
+    "key": "file_list",
+    "condition": "Require small Files pages to stay readable when a fixed 32 MiB reservation would fail.",
+    "receipts": [
+      "docs/evidence/serve-file-list-memory-20261217/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "input_projection",
+    "condition": "Depend on Responses validation locating the failing field in the matching item type.",
+    "receipts": [
+      "docs/evidence/serve-item-projection-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  },
+  {
+    "key": "gateway_headers",
+    "condition": "Rely on receipt and retry headers across the optional gateway templates for protected writes.",
+    "receipts": [
+      "docs/evidence/serve-gateway-write-headers-20261218/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": [
+      "tools/serve_gateway/gateway.py",
+      "tools/serve_recovery/gateway_config.py"
+    ]
+  },
+  {
+    "key": "mcp_interleaved",
+    "condition": "Submit interleaved MCP decisions and function or custom tool results in one Responses continuation.",
+    "receipts": [
+      "docs/evidence/serve-mcp-mixed-resume-20261221/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  },
+  {
+    "key": "computer_actions",
+    "condition": "Use native computer or computer_use_preview actions and screenshot continuation in Responses.",
+    "receipts": [
+      "docs/evidence/serve-native-computer-20261221/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  },
+  {
+    "key": "search_callers",
+    "condition": "Select public search tools or rely on interpreter caller restrictions for Responses preparation.",
+    "receipts": [
+      "docs/evidence/serve-public-search-callers-20261221/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [],
+    "service": []
+  },
+  {
+    "key": "sdk_compute",
+    "condition": "Use packaged SDK helpers to count Responses input or submit and verify a compact window without a source checkout.",
+    "receipts": [
+      "docs/evidence/serve-compute-package-20261221/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/serve_responses/compact_client.d.mts",
+      "tools/serve_responses/compact_client.mjs",
+      "tools/serve_responses/compact_client.py",
+      "tools/serve_responses/eval_client.d.ts",
+      "tools/serve_responses/eval_client.mjs",
+      "tools/serve_responses/eval_client.py",
+      "tools/serve_responses/write_client.d.mts"
+    ],
+    "service": [
+      "tools/serve_service/package.py"
+    ]
+  },
+  {
+    "key": "compact_agents",
+    "condition": "Compact Responses history containing multi-agent messages, calls or results and continue with the returned window or stored response ID.",
+    "receipts": [
+      "docs/evidence/serve-compaction-agents-20261221/change-validation.json",
+      "docs/evidence/serve-compaction-input-ids-20261223/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/serve_responses/compact_client.d.mts",
+      "tools/serve_responses/write_client.d.mts"
+    ],
+    "service": []
+  },
+  {
+    "key": "prompt_versions",
+    "condition": "Register and expand stored prompt versions that include Responses multi-agent history.",
+    "receipts": [
+      "docs/evidence/serve-prompt-agent-20261223/change-validation.json",
+      "docs/evidence/serve-prompt-selector-20261223/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/chat_client.py",
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/chat_client.mjs",
+      "tools/examples/js/node_transport.mjs",
+      "tools/serve_responses/write_client.d.mts",
+      "tools/serve_responses/write_client.mjs",
+      "tools/serve_responses/write_client.py"
+    ],
+    "service": [
+      "tools/serve_gateway/gateway.py",
+      "tools/serve_recovery/gateway_config.py"
+    ]
+  },
+  {
+    "key": "custom_route",
+    "condition": "Select a global custom tool with the same name as a hosted Responses agent action while multi_agent is enabled.",
+    "receipts": [
+      "docs/evidence/serve-agent-custom-route-20261223/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/chat_client.py"
+    ],
+    "service": []
+  },
+  {
+    "key": "sdk_beta",
+    "condition": "Use the bundled Python or Node Responses client to recover a beta creation, resume its events or cancel it.",
+    "receipts": [
+      "docs/evidence/serve-beta-async-20261220/change-validation.json",
+      "docs/evidence/serve-beta-live-20261219/change-validation.json",
+      "docs/evidence/serve-sdk-beta-recovery-20261219/change-validation.json",
+      "docs/evidence/serve-stream-write-package-20261222/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs",
+      "tools/serve_responses/compact_client.d.mts",
+      "tools/serve_responses/compact_client.mjs",
+      "tools/serve_responses/compact_client.py",
+      "tools/serve_responses/stream_client.d.mts",
+      "tools/serve_responses/stream_client.mjs",
+      "tools/serve_responses/stream_client.py",
+      "tools/serve_responses/write_client.d.mts",
+      "tools/serve_responses/write_client.mjs",
+      "tools/serve_responses/write_client.py"
+    ],
+    "service": [
+      "tools/serve_recovery/child.py",
+      "tools/serve_service/package.py"
+    ]
+  },
+  {
+    "key": "structured_final",
+    "condition": "Use the bundled Responses readers to select a structured final answer after assistant commentary.",
+    "receipts": [
+      "docs/evidence/serve-structured-phase-20261219/change-validation.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+        "inputs": "1b974201c840a2c7b659770d52abe0161b944fb93c4a38e808856a71601294a4"
+      },
+      "fallback": {
+        "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "engine": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+        "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+        "inputs": "0c3291fb204a575d9b009ba5e5aa6daaf813180870defe72cdc6a8811c864e10"
+      }
+    },
+    "clients": [
+      "tools/examples/deadline_http.py",
+      "tools/examples/js/node_transport.mjs"
+    ],
+    "service": []
+  }
+]

@@ -1,5 +1,8 @@
 # 应用服务层与 OpenAI 兼容矩阵
 
+> **本机 rev796** 的[两份登记包](evidence/serve-tool-registration-20261224/registration/packages.json)均包含文件创建查回、已存 Chat 条件读写、ChatKit 会话状态、媒体与工具历史修复。下文的 rev794 限制供旧环境对照。线上先核对服务声明和客户身份，查不到结果时保留未决操作。
+> [交付范围与回退](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制) · [客户端搭配](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+
 ### Agent 会话断线后的写入
 
 [Agent 会话写入重试](evidence/serve-agent-session-retry-20261218/README.md)通过源码 L2。原生入口已转发重试计数。创建和更新遇到自动重试返回 409，事件只能凭相同会话、相同键和相同内容的成功回执确认。取消回执只指向原轮次。rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用 Python 的 `client.with_options(max_retries=0)` 或 Node 的 `client.withOptions({maxRetries: 0})`。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。同版原生入口和可选 nginx 配置均已验证。自有入口须透传 `X-Stainless-Retry-Count`、事件的 `Idempotency-Key` 及响应的 `X-Should-Retry`。仅看能力字段 `agent_session_write_retry` 无法排除旧入口漏传。
@@ -121,11 +124,11 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。应用须传入原请求并使用原租户。没有收齐流式事件时，查询仅核对实际观察到的片段。
 
-当前源码可以在[大记录无法读取时](evidence/serve-owned-response-cancel-20261217/README.md)取消同租户、已受理的本进程后台任务。普通写入因余量不足在提交前被拒时，存储进程可[直接提交原检查点](evidence/serve-durable-response-cancel-20261217/README.md)并释放任务槽。收到 `503 response_cancel_pending` 和 `X-Should-Retry: false` 后停止重发。保存原 ID，稍后用相同租户显式 GET 核对结果。存储本身失能或事务提交前进程退出时，持久取消仍未确认。设备 rev792 尚未包含这两项修复。
+当前源码可以在[大记录无法读取时](evidence/serve-owned-response-cancel-20261217/README.md)取消同租户、已受理的本进程后台任务。普通写入因余量不足在提交前被拒时，存储进程可[直接提交原检查点](evidence/serve-durable-response-cancel-20261217/README.md)并释放任务槽。收到 `503 response_cancel_pending` 和 `X-Should-Retry: false` 后停止重发。保存原 ID，稍后用相同租户显式 GET 核对结果。存储本身失能或事务提交前进程退出时，持久取消仍未确认。旧版 rev792 尚未包含这两项修复。
 
 独立包 `c918831957b5` 支持[单次取消后台回答](evidence/serve-cancel-recovery-matrix-20261217/README.md)，保留真实终态，出错后应用可按原 ID 查询进度。若上游代理移除 `X-Should-Retry`，仍会关闭本次 SDK 自动重试。目标 ID 在发送前由应用确认。
 
-当前源码对 `POST /v1/responses/{id}/cancel` 的[终态回包](evidence/serve-response-cancel-memory-20261217/README.md)检查可用内存。收到 `503 response_read_memory_exhausted` 和 `X-Should-Retry: false` 时，停止重发取消。余量恢复后使用原租户 `GET /v1/responses/{id}`。原任务可能已完成，也可能确实被取消。其他 503 仍可能早于取消信号。设备 rev792 尚未包含本项检查。
+当前源码对 `POST /v1/responses/{id}/cancel` 的[终态回包](evidence/serve-response-cancel-memory-20261217/README.md)检查可用内存。收到 `503 response_read_memory_exhausted` 和 `X-Should-Retry: false` 时，停止重发取消。余量恢复后使用原租户 `GET /v1/responses/{id}`。原任务可能已完成，也可能确实被取消。其他 503 仍可能早于取消信号。旧版 rev792 尚未包含本项检查。
 
 ### Responses 的 MCP 选择
 
@@ -147,7 +150,7 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 ### Responses 的计算机操作
 
-从[已验源码](evidence/serve-native-computer-20261221/README.md)构建的服务可声明 `computer` 有序动作或 `computer_use_preview` 单动作，支持注册、计数、流式查回和截图续答。识别截图需 `--allow-media --max-seq 1`。设备 rev794 尚未包含本项。
+从[已验源码](evidence/serve-native-computer-20261221/README.md)构建的服务可声明 `computer` 有序动作或 `computer_use_preview` 单动作，支持注册、计数、流式查回和截图续答。识别截图需 `--allow-media --max-seq 1`。旧版 rev794 不含本项。
 [接入方](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)须逐项审阅动作、取得必要授权、核对待确认项并控制截图披露。服务和独立读取器都不操作桌面。[源码预检](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)核对已提供的动作和回填。只给父响应 ID 时由服务解析，缺少确认或调用 ID 不符时在读图前拒绝。
 
 ### Responses 的历史消息与引用
@@ -209,7 +212,7 @@ rev794 尚无此修复。使用已保存的合法文本时，可以在同一租�
   `input[0].content[0].image_url`。只发引用时，错误不会暴露所引用消息的内部路径。
 
 这是 q4t 原生模板的扩展。系统和开发者消息使用各自的系统指令段，勿将不可信图片放入指令。
-直接 Chat 仍只接受用户角色图片。当前设备 rev794 未包含此扩展。
+直接 Chat 仍只接受用户角色图片。旧版 rev794 未包含此扩展。
 内嵌 PNG 和上传的 PNG 已分别实测。视频见[使用视频历史](#使用视频历史)。
 
 #### 删除上传源后继续使用文件
@@ -250,7 +253,7 @@ rev794 尚无此修复。使用已保存的合法文本时，可以在同一租�
 在已有 MCP 工具目录的历史中也可用 `input_file` 传入视频。服务端查找工具后会沿用已准备的帧，
 无需再次提交视频。[原生续答验证](evidence/serve-mcp-video-20261220/README.md)覆盖本地目录重开与工具发现。
 单槽 HTTPS 已验证 MP4 和 WebM 的首尾颜色、原条目重用、按 ID 引用和同会话续问。
-本项未变更设备 rev794，也没有扩大硬解码或视觉并发范围。
+该项测试未扩大硬解码或视觉并发范围。
 
 [Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。按 ID 引用历史时，在提示转换前复核引用位置和字节。该次验收时设备为 rev792。
 
@@ -541,7 +544,7 @@ rev794 上请给新工具另取名称。查回已有调用时保留原始工具�
 旧版已排队的行或下载策略发生变化时，这条路径只保留本地处理能力。来源被策略拒绝时，
 请查看错误文件的 `param` 字段，按需更正来源并只重交失败行。
 [下载次数与拒绝位置](evidence/serve-batch-network-20261220/README.md)已在本机受控站点复核。
-已登记的 rev794 仍请使用已存回答。[五行对照与恢复记录](evidence/serve-program-batch-20261220/README.md)
+旧版 rev794 仍请使用已存回答。[五行对照与恢复记录](evidence/serve-program-batch-20261220/README.md)
 
 调用 ID 或先前结果错配会在准备时拒绝。程序单次子调用的参数串上限是 128 KiB。
 函数按完整 JSON 字符串的字节数计，含括号和引号，超限时计数和准备都会拒绝。
@@ -753,7 +756,7 @@ rev504 按公开字段 `refusal` 返回拒答消息。调用方原先提供拒�
 
 如果单个拒答片段还附有引用和语音 ID，需要保留原片段的位置。
 新版 Chat 和 preflight 会把不同的转写追加在片段之后，保留原文上的引用。
-设备 rev794 尚未包含这项修复。详见[带引用的语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)。
+旧版 rev794 不含这项修复。详见[带引用的语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)。
 
 从完整语音回包生成历史引用或准备同轮工具时，[独立客户端](evidence/serve-chat-audio-transcript-20261223/README.md)先检查转写。使用设备随包客户端时，由应用在流结束后核对完整转写是否为非空 UTF-8、无 NUL 且最多 1 MiB。已有纯 ID 引用继续由服务按客户和有效期解析。
 
@@ -1000,6 +1003,8 @@ Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最�
 回退应用时保留能读在途目录的完整源码，继续用它处理已建任务。
 旧目录按原版本接续，无法补证过去有没有丢失完整事件。请另行保护目录和备份，
 本地摘要无法识别整份事件文件连同摘要一起回退到自洽的旧副本。
+
+以下项目查询示例固定读取 rev794 的历史发行回执，答案为 `794`。记录身份和处理请求的服务版本可以不同。新任务查询当前登记时，应将路径和 SHA-256 一起改为[当前发行回执](evidence/serve-tool-registration-20261224/issued.json)的实际值，既有操作继续使用原记录。
 
 使用同步 Python 的 [`ChatReleaseLookup`](evidence/serve-chat-answer-proof-20261220/README.md) 时，给 `ChatClient` 配置直接可达的原生 TLS 地址、CA 和密钥。
 用当前源码中的 `tools/examples/chat_client.py` 或[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)中的同版文件。
@@ -1282,19 +1287,19 @@ Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/s
 
 查询 `GET /v1/capabilities` 的 `responses.creation_retry`。未携带 `Idempotency-Key` 时，对 [Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)，正数 `X-Stainless-Retry-Count` 在默认存储、后台、会话、上个回答、提示模板、非空工具、多代理配置或语音输出时会收到 `409 response_creation_outcome_unknown`。如已知原 `resp_…`，在同一租户查询。首发的 `request_id` 不能当作回答 ID。
 
-[Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。设备 rev792 尚无此能力。先确认 `application_state.stored_chat_creation_receipt` 和代理转交 `Idempotency-Key`。每次创建多占一个私有对象，最多保留 24 小时。回执缺失、未完成或答案已删除时，显式只查询返回 409。工具按调用 ID 核对执行记录。
+[Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。旧版 rev792 尚无此能力。先确认 `application_state.stored_chat_creation_receipt` 和代理转交 `Idempotency-Key`。每次创建多占一个私有对象，最多保留 24 小时。回执缺失、未完成或答案已删除时，显式只查询返回 409。工具按调用 ID 核对执行记录。
 
-如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，设备 rev792 尚无此服务端能力。
+如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，旧版 rev792 尚无此服务端能力。
 
 [完整源码和独立包 `49b10851fe16`](evidence/serve-chat-diagnostic-prefix-20261221/README.md)支持核对带原生服务错误的已收前缀。首次错误仍会抛出。已收到完整选择时，按原键或已知 ID 显式查询，保留从开头起的连续原文，含错误及其可选结束标记。无完整选择时保留原文，省略前缀参数。再次报错、查回冲突或诊断后有额外生成时停止并对账。
 
-使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。设备 rev792 尚无此能力。
+使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。旧版 rev792 尚无此能力。
 
 在 `GET /v1/capabilities` 中查看 `application_state.stored_chat_creation_retry`。对 `store=true` 且未带键的 Chat 创建请求，正数 `X-Stainless-Retry-Count` 触发[生成前拒绝](evidence/serve-chat-creation-replay-20261217/README.md)。客户端收到 `409 stored_chat_outcome_unknown` 时仅凭原已知 ID 查询。404 或缺少 ID 时保留未知，不自动再次生成。标记仅用于保守拒绝，不能佐证首发已经执行。
 
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。调用 `stored_completion` 或 `storedCompletion`，提供原完成 ID 和请求约束。结果未知时不要再次创建。
 
-初次创建时遇到[Chat 存储错误](evidence/serve-chat-save-retry-20261216/README.md)，新版引擎对 408、409、429 和 5xx 发送 `X-Should-Retry: false`。已开始的流只能读取流内错误。504 默认业务码为 `gateway_timeout`，已有业务错误码优先。响应头前断线仍要关闭创建的自动重试，并按原 ID 查询。404 保留结果未知。Thor 主机验证通过，设备仍登记 rev792。
+初次创建时遇到[Chat 存储错误](evidence/serve-chat-save-retry-20261216/README.md)，新版引擎对 408、409、429 和 5xx 发送 `X-Should-Retry: false`。已开始的流只能读取流内错误。504 默认业务码为 `gateway_timeout`，已有业务错误码优先。响应头前断线仍要关闭创建的自动重试，并按原 ID 查询。404 保留结果未知。Thor 主机验证通过，该项核验时设备登记为 rev792。
 
 源码候选在[初次保存 Chat](evidence/serve-chat-save-memory-20261216/README.md)时可能返回 `503 chat_save_memory_exhausted`。可在生成前拒绝，也可能在生成后核对答案和快照时失败。客户端要保留完成 ID 并先核对历史，避免自动重发。
 

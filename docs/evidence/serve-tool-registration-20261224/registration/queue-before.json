@@ -1,0 +1,479 @@
+[
+  {
+    "condition": "Deployments relying on keyed File, Upload or Part creation after a lost response.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-file-recovery-20261217/readback.json",
+    "source_qualified": "evidence/serve-file-recovery-20261217/change-validation.json",
+    "cancel_lookup_validation": "evidence/serve-upload-cancel-lookup-20261219/change-validation.json",
+    "pair_handoff_rehearsal": "evidence/serve-file-cancel-handoff-20261223/change-validation.json",
+    "remaining": "Ship engine, ingress and declarations together. Exercise cross-package retrieval of all three resources, lookup after lost cancellation, conflicts and fallback at the next applicable integrated release. Do not enable these retries on rev794."
+  },
+  {
+    "condition": "Deployments reusing stored Chat IDs across deletion, metadata retries or paginated reads.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-chat-incarnation-20261217/change-validation.json",
+    "remaining": "Upgrade engine and ingress together. Verify JSON and SSE creation, keyed replay and the first conditional read across both roles. Forward q4t_history_id, X-Q4T-Chat-History, SDK delete retry counts and X-Should-Retry. Retain old records and rollback checks. Keep IDs unique on rev794.",
+    "delete_retry_validation": "evidence/serve-chat-delete-retry-20261217/change-validation.json",
+    "history_condition_validation": "evidence/serve-chat-history-guard-20261217/change-validation.json",
+    "store_handoff_validation": "evidence/serve-chat-store-handoff-20261217/change-validation.json",
+    "creation_history_validation": "evidence/serve-chat-creation-history-20261217/change-validation.json",
+    "metadata_recovery_client": "evidence/serve-chat-metadata-readback-20261217/change-validation.json"
+  },
+  {
+    "condition": "Deployments allowing automatic retries of conversation or conversation item DELETE requests.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-conversation-delete-retry-20261218/change-validation.json",
+    "remaining": "Disable automatic SDK and proxy DELETE retries on rev794. Ship engine and ingress together. Check retry headers, a reattached tool result, a later conversation revision, ordinary deletion and rollback on both roles."
+  },
+  {
+    "condition": "Depend on automatic retry protection for Agent session creation, updates, events, session or artifact deletion, workspace prewarm or workspace file creation.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-agent-session-retry-20261218/change-validation.json",
+    "remaining": "Disable automatic SDK and proxy retries on these routes on rev794. Pair the new entrypoint and engine. Verify marked attempts, own event and prewarm receipts, foreign keys, later turns, both deletes and workspace files on both roles.",
+    "workspace_qualification": "evidence/serve-agent-workspace-retry-20261218/change-validation.json"
+  },
+  {
+    "condition": "Rely on automatic retry suppression for Agent registrations, automations, templates, vaults, webhooks, prompts, Assistants, threads and runs.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-application-write-guard-20261218/change-validation.json",
+    "remaining": "Disable automatic retries for these operations on rev794. Include the engine and ingress together at the next integrated release. Check a delayed thread edit and delete, automation invocation and webhook rotation on both roles."
+  },
+  {
+    "condition": "Rely on automatic retry suppression for vector stores, file associations and batch creation.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-vector-write-retry-20261218/change-validation.json",
+    "remaining": "Disable automatic retries for these writes on rev794. Test detach, reattach, a late delete and subsequent retrieval with the matching engine and ingress in the next integrated pair."
+  },
+  {
+    "condition": "Rely on automatic retry suppression for Skills, Containers and file deletion.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-file-resource-retry-20261218/change-validation.json",
+    "remaining": "Disable automatic retries for these ten writes on rev794. Check version retention, delayed deletes and file creation receipts with matched ingress and engines at the next integrated release."
+  },
+  {
+    "condition": "Rely on automatic retry suppression for session issuance, live calls, voice mutations, video characters or resource deletes.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-session-write-retry-20261218/change-validation.json",
+    "beta_delete_retry": "evidence/serve-beta-delete-retry-20261221/change-validation.json",
+    "remaining": "Use one-shot writes on rev794. Verify marked retries, cancellation and issued credentials with matched ingress and engines at the next integrated release."
+  },
+  {
+    "condition": "Expect the ChatKit browser endpoint and direct upload to recognize automatic retries.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-chatkit-browser-retry-20261218/change-validation.json",
+    "remaining": "Disable browser write retries and redirects on rev794. At the next integrated release confirm both session-authorized POST endpoints and one-use reserved attachments."
+  },
+  {
+    "condition": "Require the server to reject malformed image and file sources before conversation persistence.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-response-media-sources-20261218/change-validation.json",
+    "remaining": "Prevalidate submitted sources on rev794. Check atomic rejection, masked reads and item references at the next combined release."
+  },
+  {
+    "condition": "Require shared admission for vector pages and defer ingestion before model execution under memory pressure.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-vector-page-memory-20261218/change-validation.json",
+    "remaining": "On rev794 limit page sizes and schedule imports with adequate headroom. Verify both admission errors, wait state and one ingestion on the next combined release. Include pressure after tokenization, zero-cost cancellation and single-attempt completion under the original claim.",
+    "post_tokenization_check": "evidence/serve-vector-ingestion-recheck-20261218/change-validation.json"
+  },
+  {
+    "condition": "Require shared memory admission for vector content, multi-store search and ranking before model work.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-vector-search-memory-20261218/change-validation.json",
+    "remaining": "Limit corpus size and simultaneous retrieval on rev794. Verify pre-model refusal, unaffected Chat and recovered search bytes at the next combined release."
+  },
+  {
+    "condition": "Require ID3-prefixed audio, prompt video-only transcription refusal or first-track FLAC in Matroska or Ogg.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-audio-source-routing-20261218/change-validation.json",
+    "remaining": "On rev794 send untagged recordings and confirm an audio track before transcription. Avoid Matroska and Ogg FLAC. Check both combined packages for transcription, rejection and stored Chat readback."
+  },
+  {
+    "condition": "Retain Responses message phases or attachments across roles, stored inputs and conversation history.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "903": "evidence/serve-history-phases-20261219/change-validation.json",
+      "905": "evidence/serve-history-attachments-20261220/change-validation.json",
+      "909": "evidence/serve-file-history-20261220/change-validation.json",
+      "911": "evidence/serve-video-history-20261220/change-validation.json"
+    },
+    "remaining": "On both packages compare visible and redacted pages, owner isolation, reopened input, token counts and generation with the applicable text, image, document or video history."
+  },
+  {
+    "condition": "Use video with tool outputs or MCP, or submit nested program calls with tool and file history.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "913": "evidence/serve-tool-video-20261220/change-validation.json",
+      "914": "evidence/serve-mcp-video-20261220/change-validation.json",
+      "917": "evidence/serve-program-input-20261220/change-validation.json",
+      "918": "evidence/serve-program-child-video-20261220/change-validation.json"
+    },
+    "remaining": "Verify tool ownership, validation locations and prepared frames on both packages. Check count and generation with inherited calls and program child inputs."
+  },
+  {
+    "condition": "Replay inline program results or spreadsheet summaries in foreground or background Responses.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "920": "evidence/serve-program-inline-replay-20261220/change-validation.json",
+      "924": "evidence/serve-program-sheets-20261220/change-validation.json",
+      "926": "evidence/serve-program-background-20261220/change-validation.json"
+    },
+    "remaining": "On both packages verify the prior result before work transfer. Check token accounting, rejection of altered inputs and recovery without reexecuting the child."
+  },
+  {
+    "condition": "Resume Batch program rows with frozen local files, inline results or remote fetch policies.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "928": "evidence/serve-program-batch-20261220/change-validation.json",
+      "930": "evidence/serve-batch-files-20261220/change-validation.json",
+      "934": "evidence/serve-batch-network-20261220/change-validation.json"
+    },
+    "remaining": "Check the original row, scoped manifests, current fetch restrictions, replay and terminal or expired jobs after reopening on each package."
+  },
+  {
+    "condition": "Keep pending Batch defaults and quota accounting across client policy updates or managed worker recovery.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "931": "evidence/serve-batch-policy-20261220/change-validation.json",
+      "933": "evidence/serve-batch-policy-20261220/change-validation.json"
+    },
+    "remaining": "On both packages confirm effective defaults, current execution limits and self-check and quota restoration before durable work. Check that recovery does not duplicate charges."
+  },
+  {
+    "condition": "Rely on forward scratch reuse in ordinary packed greedy decoding.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "906": "evidence/serve-scheduler-argmax-20261220/change-validation.json"
+    },
+    "remaining": "Verify scratch growth, reuse, failure handling and teardown on both packages. This does not establish the independent system memory bound in R08."
+  },
+  {
+    "condition": "Continue stored Chat with a cited refusal and a separate audio transcript.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "941": "evidence/serve-audio-refusal-citations-20261220/change-validation.json"
+    },
+    "remaining": "On both packages verify original citation offsets, message readback, JSON and SSE continuations, invalid ranges and owner isolation."
+  },
+  {
+    "condition": "Compact a Responses history containing custom calls and retained file results.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "976": "evidence/serve-compact-retained-20261220/change-validation.json",
+      "1465": "evidence/serve-tool-delivery-20261223/change-validation.json",
+      "1479": "evidence/serve-compaction-tool-ids-20261223/change-validation.json"
+    },
+    "remaining": "Bind both sealed engines to their measured normal and light records and verify qualified peer migration. Check generated and explicit IDs in function and custom tool summaries, retained files, matched SDK readers, user isolation, explicit input status rejection and standard and beta continuation on both packages including rollback."
+  },
+  {
+    "condition": "Require exact Upload byte counts and file expiry seconds on new JSON requests, including writes without an idempotency key.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1031": "evidence/serve-upload-integers-20261220/change-validation.json"
+    },
+    "remaining": "On both packages verify rejection without a stored write, integer exponents, corrected key reuse, completion and old receipt replay after upgrade and rollback. Check creation receipt support separately."
+  },
+  {
+    "condition": "Reject fractional Container idle minutes and values outside the configured store lifetime before preparing files or skills.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1033": "evidence/serve-container-expiry-20261220/change-validation.json"
+    },
+    "remaining": "Check deadline validation, missing file priority, existing records, renewed activity, deletion and tenant isolation in both packages across upgrade and rollback."
+  },
+  {
+    "condition": "Check exact timestamp bounds before rounding and prevent invalid video frame history from being submitted again.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1055": "evidence/serve-chat-media-fields-20261220/change-validation.json"
+    },
+    "remaining": "Check both packages for upper-bound rejection without a new record, valid video replay, old page retrieval, and separate WebP image handling across upgrade and rollback."
+  },
+  {
+    "condition": "Observe a ChatKit session without cancelling again when a cancellation reply is lost.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1061": "evidence/serve-chatkit-session-status-20261220/change-validation.json",
+      "1063": "evidence/serve-chatkit-session-cache-20261220/change-validation.json"
+    },
+    "remaining": "Check capability discovery and project-only reads of old and new grants in both packages across upgrade and rollback. Include cancellation, natural expiry and isolation without disclosing the secret or refreshing the grant. Verify no-store on session creation, cancellation, status and related errors through direct and TLS paths."
+  },
+  {
+    "condition": "Require small Files pages to stay readable when a fixed 32 MiB reservation would fail.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-file-list-memory-20261217/change-validation.json",
+    "remaining": "Allow for the fixed reservation on rev794. Check empty, filtered and bounded pages, rejection under pressure, delivery through TLS, release of reservations and healthy Chat in each package."
+  },
+  {
+    "condition": "Depend on Responses validation locating the failing field in the matching item type.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-item-projection-20261218/change-validation.json",
+    "remaining": "Keep the original input for manual diagnosis on rev794. Check ambiguous message variants, malformed IDs, error paths, valid tool results and readback on both packaged servers."
+  },
+  {
+    "condition": "Rely on receipt and retry headers across the optional gateway templates for protected writes.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-gateway-write-headers-20261218/change-validation.json",
+    "remaining": "On rev794 verify forwarding independently and disable automatic retries. Check both packaged templates, public declarations, forwarded and omitted keys and counters. Keep the native path independent of nginx."
+  },
+  {
+    "condition": "Submit interleaved MCP decisions and function or custom tool results in one Responses continuation.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1089": "evidence/serve-mcp-mixed-resume-20261221/change-validation.json"
+    },
+    "remaining": "On rev794 plan separate turns for new requests. For an already submitted mixed request, keep the original request, approval and execution record and look up by original key or ID. Never split and resubmit. Check both packages with stored parent history, approval and denial, item order and replay without duplicate execution across upgrade and rollback."
+  },
+  {
+    "condition": "Use native computer or computer_use_preview actions and screenshot continuation in Responses.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1166": "evidence/serve-native-computer-20261221/change-validation.json"
+    },
+    "remaining": "Keep new actions disabled on rev794. Check ordinary and beta creation, count, action ownership, confirmation errors, compaction, stored event resume and screenshot continuation on both packages. Enable media in the single-sequence profile for screenshots. Preserve matching readers on rollback."
+  },
+  {
+    "condition": "Select public search tools or rely on interpreter caller restrictions for Responses preparation.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1175": "evidence/serve-public-search-callers-20261221/change-validation.json"
+    },
+    "remaining": "Use type selection and independently verify caller rights on rev794. Check ordinary and beta creation and counts on both packages, including indexed errors, container defaults and disallowed callers before execution."
+  },
+  {
+    "condition": "Use packaged SDK helpers to count Responses input or submit and verify a compact window without a source checkout.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1209": "evidence/serve-compute-package-20261221/change-validation.json"
+    },
+    "remaining": "Use matching source files on rev794. Verify both release packages with verify-clients and replay both SDKs from their own clients directories, including fallback. Preserve older inventories when repacking."
+  },
+  {
+    "condition": "Compact Responses history containing multi-agent messages, calls or results and continue with the returned window or stored response ID.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1211": "evidence/serve-compaction-agents-20261221/change-validation.json",
+      "1476": "evidence/serve-compaction-input-ids-20261223/change-validation.json"
+    },
+    "remaining": "On both packages verify the multi-agent selector, intervening users, retained pairs and replay after rollback. Check stable summary inputs, explicit IDs and genuine refusals in standalone and automatic compaction. Preserve uncompressed history on rev794."
+  },
+  {
+    "condition": "Register and expand stored prompt versions that include Responses multi-agent history.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1403": "evidence/serve-prompt-agent-20261223/change-validation.json",
+      "1471": "evidence/serve-prompt-selector-20261223/change-validation.json"
+    },
+    "remaining": "On both packages check creation and append with the named selector, count and generate with the selected version, refuse unselected use and restore stored items after restart and rollback. Keep original history on rev794."
+  },
+  {
+    "condition": "Select a global custom tool with the same name as a hosted Responses agent action while multi_agent is enabled.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_cases": {
+      "1446": "evidence/serve-agent-custom-route-20261223/change-validation.json"
+    },
+    "remaining": "On each package check custom selection and allowed lists, conflicting function names, hosted dispatch, stored replay and one application result. Use distinct new names on rev794. Preserve original calls across rollback."
+  },
+  {
+    "condition": "Use the bundled Python or Node Responses client to recover a beta creation, resume its events or cancel it.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-sdk-beta-recovery-20261219/change-validation.json",
+    "sync_reader": "evidence/serve-beta-live-20261219/change-validation.json",
+    "async_readers": "evidence/serve-beta-async-20261220/change-validation.json",
+    "source_cases": {
+      "1310": "evidence/serve-stream-write-package-20261222/change-validation.json"
+    },
+    "remaining": "Use matching standalone readers and source write helpers on rev794. Recheck the actual readers and single-write helpers of both sealed packages, including rollback. Preserve the beta selector on lookup by key, resume from zero after TLS replacement, deny foreign lookups and settle cancellation exactly once. Earlier live runs used standalone readers on the private primary only."
+  },
+  {
+    "condition": "Use the bundled Responses readers to select a structured final answer after assistant commentary.",
+    "observed_on_revision": 794,
+    "observed_packages": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    },
+    "package_status": "source_qualified_not_in_registered_pair",
+    "source_qualified": "evidence/serve-structured-phase-20261219/change-validation.json",
+    "remaining": "Use standalone readers on rev794. Replay commentary alone, a following final answer or refusal and a conflicting phase in JSON, SSE and resumed responses with both packages. Only the reader contract is relevant here. Project lookup state and migration require the full source example."
+  }
+]

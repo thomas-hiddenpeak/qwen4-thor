@@ -1,0 +1,37 @@
+{
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 796,
+    "version_revision": 327,
+    "profile_revision": 198,
+    "previous_profile_revision": 197,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "fallback": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+    "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 794,
+    "version_revision": 326,
+    "profile_revision": 197,
+    "previous_profile_revision": 196,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+    "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "lease_directory": "lease-1",
+  "lease_sha256": "67bb5e1761a7aea00bf9d545f75b80cefa7fbc241ea4365908184fe31f5e0a22",
+  "strict_samples": 2831,
+  "inputs": 631,
+  "evidence_manifest_sha256": "78495a5e4bf5c37ccbf2265c5e7d6edd7bbf9af4c4b74e63622d4f56154ed716",
+  "binding_sha256": "356a86f2d0a8dd625430fd6d50c477ab3920293625d3877249b580901fea89ed",
+  "managed_business_sha256": "0f42652ce822530bec75dec3ac8bc3a76fd4dacd8d7089c2e51e84f610ee9dac"
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "publication_revision": 796,
+  "version_revision": 327,
+  "profile_revision": 198,
+  "previous_profile_revision": 197,
+  "desired": "STOPPED",
+  "model_starts": 0,
+  "primary": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+  "fallback": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+  "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+  "protected_files": 13,
+  "profile_budget_preserved": true
+}

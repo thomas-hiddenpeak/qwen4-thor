@@ -1,0 +1,39 @@
+{
+  "publication": 796,
+  "version": 327,
+  "profile": 198,
+  "selected": "primary",
+  "stable": true,
+  "automatic_start": false,
+  "durable": true,
+  "stopped": true,
+  "checked": true,
+  "selection_enabled": true,
+  "release_ready": true,
+  "capacity_selection": "primary",
+  "roles": {
+    "primary": {
+      "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+      "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+      "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+      "parent_manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "parent_binary": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba"
+    },
+    "fallback": {
+      "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "binary": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+      "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+      "parent_manifest": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+      "parent_binary": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be"
+    }
+  },
+  "source_hashes": {
+    "publish.bound.stdout": "0a4c63bb7ee5afb942f9e6cbc42903627e4268100e203984a2cb6770cd66165e",
+    "registered.json": "3d0aa61296deb9e229c8b87d3b99a6785bb732fbfa5d8193bdd02ec63221dd89",
+    "version-register.bound.stdout": "afc8a568fbe7015fb4dc230131d0b47c0053988b411da1cc1bca8f26128468a5",
+    "status.bound.stdout": "57564155b5015862866511a74ec52d45f5061024c39f6d4600af5c74a586ab9b",
+    "check.bound.stdout": "8c796cfccb5a05226d20876a7163459a82674fc01cf914719383d2f89b9633e8",
+    "publish-status.bound.stdout": "f3caf8bf36259d6938d71fb2e869e168d196ba9502cbb98a1d86fce259950c16",
+    "version-status.bound.stdout": "dab3f01ef264ca968553fe3ad9e2b83a86977e938408095d5d92e1413567941c"
+  }
+}

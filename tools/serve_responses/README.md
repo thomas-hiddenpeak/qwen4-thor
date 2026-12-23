@@ -1,5 +1,10 @@
 # Native Responses acceptance and declarations
 
+The [registered rev796 pair](../../docs/evidence/serve-tool-registration-20261224/registration/README.md)
+ships 18 client files. The seven source and type files from `0d81da1c825a` match both packages.
+Use the complete standalone archives for tool follow-up and project-title examples.
+The rev794 restrictions below apply to deployments pinned to that release.
+
 Set `Idempotency-Key` on the individual operation and reuse it only for
 the matching lookup. Let the SDK set `X-Stainless-Retry-Count`. Remove both
 from client and HTTP defaults, including `OPENAI_CUSTOM_HEADERS`. Use the
