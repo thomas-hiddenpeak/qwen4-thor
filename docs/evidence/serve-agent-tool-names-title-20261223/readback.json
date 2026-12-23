@@ -6,8 +6,8 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "71ce2aa2ee5a85110b603cfb064fc2070d01cdcb2ceddd8d165ce6067ef95a1a",
-    "tools/serve_responses/stream_client.py": "d840beb6e9b806603dfbe59667ffa79f994b359ed7cf808723a5f94e583a1d95",
+    "tools/serve_responses/stream_client.mjs": "0a0ff5a19cf376c74c13ac653e491362299c5c4326f7f0666df0a4f746663756",
+    "tools/serve_responses/stream_client.py": "d7fe7bc16e3a1fcda6520c510f40f4f5a19b91d24475635ff614415c51ff6327",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
     "tools/serve_responses/tool_input_recovery.mjs": "14fa58f47ec5443ac6186b431bf55e85b0f178497e1c4148a86bfa1fc3cb155b",
     "tools/serve_responses/tool_input_recovery.py": "6b5a5b7aaa01bbe5697a3ef23bc63c24488d0eee2d2b91178ce8809c92454c88",
@@ -17,10 +17,10 @@
     "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
     "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6"
   },
-  "final_archive_sha256": "9c9e4ea6d4625635b8d91d01f904c501844176ced631672dae274b01a43f46d3",
+  "final_archive_sha256": "dd6505df71dd53ab33b9e893e8f5edc9fa3bad50986eb337cdd03f9388b93744",
   "compared_archives": {
-    "standalone": "382e3ad57867e931bc8f56722fc78a81479329cac6628c4c66a553d6f406b79a",
-    "followup": "d5d6e6264906375f704ea66e3132954ecabcb71c1678eb39d0eeac6517a78725"
+    "standalone": "09ad9792d7b5cfd2efecdca796749a6ae79e2ab19c5cef2d509292b41c5378d6",
+    "followup": "a069c94053f363293810924bf212653dba03584ff5bb0d474a3048713adba244"
   },
   "previous_archive_sha256": "8b60c4a866cc8026a2e82cf7130fe9a88c871fbd153e7f4e0e79338aecb5d9e4",
   "changed": [
@@ -29,5 +29,5 @@
     "tools/serve_responses/tool_input_recovery.mjs",
     "tools/serve_responses/tool_input_recovery.py"
   ],
-  "source_commit": "b29c9b1baae9f2891b6ac44e9dc3605c4f312e5e"
+  "source_commit": "8fb3d872a3ca8e3e73efad9773e0a0d525576844"
 }
