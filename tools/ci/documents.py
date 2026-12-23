@@ -109,22 +109,23 @@ def check_client_links(root, head, paths):
     """An older delivery may still exist, so link existence alone is insufficient."""
     if SDK_GUIDE not in paths and SERVE_GOALS not in paths:
         return
+    from tools.ci.client_handoff import FOLLOWUP, PACKAGE, PROJECT_TITLE
+
     current = read_blobs(root, head, {SERVE_GOALS, SDK_GUIDE})
-    if SERVE_GOALS not in current:
-        return
-    queue = json.loads(current[SERVE_GOALS]).get('execution_queue', {})
+    queue = json.loads(current.get(SERVE_GOALS, '{}')).get('execution_queue', {})
     lines = list(prose_lines(current.get(SDK_GUIDE, '')))
-    for key in ('chat_responses_client_handoff', 'tool_followup_client_handoff',
-                'project_title_client_handoff'):
-        if key not in queue:
-            continue
-        row = queue[key]
-        package = row['package']
-        guide = 'docs/' + row['reader_delivery']
-        readback = posixpath.join(posixpath.dirname(guide), 'readback.json')
+    for key, package in (('chat_responses_client_handoff', PACKAGE),
+                         (FOLLOWUP.key, FOLLOWUP.package), (PROJECT_TITLE.key, PROJECT_TITLE.package)):
         rows = [line.rstrip().removesuffix('|').rsplit('|', 2) for line in lines
                 if line.startswith(f'| `{package}` |')]
-        if (len(rows) != 1 or len(rows[0]) != 3
+        if key not in queue:
+            if rows:
+                raise ValueError(f'{SDK_GUIDE}: unregistered client package {package}')
+            continue
+        row = queue[key]
+        guide = 'docs/' + row['reader_delivery']
+        readback = posixpath.join(posixpath.dirname(guide), 'readback.json')
+        if (row['package'] != package or len(rows) != 1 or len(rows[0]) != 3
                 or parse(SDK_GUIDE, rows[0][-2])[0] != {(guide, '')}
                 or parse(SDK_GUIDE, rows[0][-1])[0] != {(readback, '')}):
             raise ValueError(f'{SDK_GUIDE}: update the delivery and readback links for {package} to {guide}')
