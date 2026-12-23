@@ -74,4 +74,15 @@ assert cases['registered'] == dict(revision=796, unchanged=True, desired='STOPPE
     binary='fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74')
 assert set(cases['guardian']) == {'libc.so.6', 'libgcc_s.so.1', 'libstdc++.so.6',
                                   'ld-linux-aarch64.so.1'}
+review = read('review.json')
+assert review['cases'] == cases['native']
+assert review['original'] == review['restored'] and review['ledger_before'] == review['ledger_after']
+assert review['engine'] != cases['engine_sha256'] and review['guardian'] != cases['guardian_sha256']
+assert [m[0] for m in review['multi']] == ['Release', 'Debug', 'Release']
+assert review['multi'][0][1] == review['multi'][2][1] != review['multi'][1][1]
+for field in ('same_file_bytes', 'original_selection_readable'):
+    assert not review['prior'][field] and review['fixed'][field]
+assert review['prior']['init_created'] and not review['fixed']['init_created']
+assert review['fixed']['init']['code'] == review['fixed']['switch']['code'] == 1
+assert review['prior']['same_ledger'] and review['fixed']['same_ledger']
 print('PASS native upgrade and rollback, two generations, actual Chat, registered service preserved')

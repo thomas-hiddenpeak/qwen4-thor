@@ -281,16 +281,32 @@ class Fixture {
     Run("upgrade", false, args);
     fs::remove(supervisor);
     fs::rename(alternate / "real", supervisor);
+    const auto invalid = root_ / "invalid-\xff";
+    fs::rename(alternate, invalid);
+    program_ = invalid / "q4t";
+    path_ = root_ / "unreadable";
+    Run("init", false, init_);
+    Check(!fs::exists(path_), "invalid path initialized a new state");
+    path_ = state;
+    Run("upgrade", false, args);
+    Check(Text(Run("version-status"), "selection") == id &&
+              Hash(path_ / "native.json") == original &&
+              Hash(path_ / "native-ledger.json") == ledger,
+          "refused switch changed selection or ledger");
+    fs::rename(invalid, alternate);
+    program_ = next;
     auto settings = Load(path_);
     auto running = ReadState(settings);
     for (auto& [key, item] : running.object)
       if (key == "desired") item = w::String("RUNNING");
     Persist(settings, running);
+    const auto live = Hash(path_ / "native-ledger.json");
     Run("upgrade", false, args);
+    Check(Hash(path_ / "native.json") == original &&
+              Hash(path_ / "native-ledger.json") == live,
+          "failed upgrade changed selected release or stop intent");
     Persist(settings, InitialState(settings));
     const auto saved = Hash(path_ / "native-ledger.json");
-    Check(Hash(path_ / "native.json") == original && !ledger.empty(),
-          "failed upgrade changed selected release");
     const auto upgraded = Run("upgrade", true, args);
     const auto activated = Text(upgraded, "selection");
     Check(activated != id && Load(path_).engine == next &&

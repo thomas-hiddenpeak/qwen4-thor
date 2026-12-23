@@ -145,9 +145,21 @@ Json Read(const std::string& path, std::string* identity = nullptr) {
   }
   return *envelope.Find("payload");
 }
-void Write(const std::string& directory, const char* name, const Json& value) {
-  const auto bytes = Encode(w::Object(
+std::string Envelope(const Json& value) {
+  return Encode(w::Object(
       {{"payload", value}, {"sha256", w::String(Digest(Encode(value)))}}));
+}
+std::string SelectionBytes(const Json& value) {
+  // Linux path bytes may not be valid JSON text. Check the exact bytes the
+  // reader will see before creating state or replacing the only selection.
+  const auto bytes = Envelope(value);
+  Json parsed;
+  Check(w::Parse(bytes, &parsed).ok() && Encode(parsed) == bytes,
+        "unreadable selection, use UTF-8 paths");
+  return bytes;
+}
+void Write(const std::string& directory, const char* name,
+           const std::string& bytes) {
   OwnedFd dir(open(directory.c_str(), O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW));
   const auto pending = directory + "/.pending-" + SystemId("uuid");
   auto fd = Open(pending, O_CREAT | O_EXCL | O_WRONLY);
@@ -298,7 +310,7 @@ Selection SwitchSelection(const std::string& directory,
                         {"previous", EncodeSettings(s)}});
   }
   Check(ReadSelection(directory).id == expected, "selection changed");
-  Write(directory, "native.json", target);
+  Write(directory, "native.json", SelectionBytes(target));
   try {
     return ReadSelection(directory);
   } catch (...) {
@@ -324,12 +336,13 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash(root / "config.json"),
                     port};
   settings.Verify();
+  const auto config = SelectionBytes(EncodeSettings(settings));
   Check(mkdir(directory.c_str(), 0700) == 0, "init needs a new directory");
   Private(directory);
   for (const auto* name : {"guardian.lock", "writer.lock"})
     Open(directory + "/" + name, O_RDWR | O_CREAT | O_EXCL);
   Persist(settings, InitialState(settings));
-  Write(directory, "native.json", EncodeSettings(settings));
+  Write(directory, "native.json", config);
   OwnedFd parent(
       open(fs::path(directory).parent_path().c_str(), O_DIRECTORY | O_CLOEXEC));
   Check(parent.Get() >= 0 && fsync(parent.Get()) == 0, "init sync failed");
@@ -348,6 +361,6 @@ Json ReadState(const Settings& settings) {
 }
 void Persist(const Settings& settings, const Json& state) {
   Validate(settings, state);
-  Write(settings.directory, "native-ledger.json", state);
+  Write(settings.directory, "native-ledger.json", Envelope(state));
 }
 }  // namespace q4t::service::native
