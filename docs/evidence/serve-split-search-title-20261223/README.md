@@ -2,15 +2,15 @@
 
 [使用步骤](../../SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题) · [文件清单](readback.json) · [交付记录](change-validation.json)
 
-[固定来源](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/414e73ed7cad92ea4a89b6bb2a26a721c0fac37e)保留[上一包](../serve-split-agent-title-20261223/README.md)的十六个文件。
+[固定来源](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/842abac27ed1ea021619308feca0e39a64cc3990)保留[上一包](../serve-split-agent-title-20261223/README.md)的十六个文件。
 本次更新的三个文件与[十文件包](../serve-split-search-package-20261223/README.md)一致。
 应用保留程序、原审批和文档记录。分段搜索需保留模板边界、搜索原件和选择头。读取记录不会执行历史工具。
 
-从含本登记的可信检出构建与检查。SHA-256 是 `cc632a28bf93d700b60e7b4b6a9b11294986dad22b6d066fb25744390639f40b`。
+从含本登记的可信检出构建与检查。SHA-256 是 `a4ed0b908cb8260662f1ebeb8c216ae0a40c66897857483044f0ceaf2541b3b3`。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/cc632a28bf93d700b60e7b4b6a9b11294986dad22b6d066fb25744390639f40b/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/a4ed0b908cb8260662f1ebeb8c216ae0a40c66897857483044f0ceaf2541b3b3/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-split-search-title-20261223/verify.py
 ```
 

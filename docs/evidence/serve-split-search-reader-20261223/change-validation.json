@@ -39,15 +39,15 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "e38677018a470e97342db57c333920674b2afe1a65f9d2f98888682f0af3f392",
-    "tools/serve_responses/stream_client.mjs": "f3f470861c32cacb307138a84c07649b0af682572620e73f0390ae3988c5e153",
-    "tools/serve_responses/stream_client.py": "c6143965f776060db33d71977cd321da4fa3a82360eb4d4512d137b4141c159b",
-    "tools/serve_responses/test_stream_client.mjs": "e5196a206617c6da353be17e6973f48139c4d80f01122892c27d3f7e428d2d6f",
-    "tools/serve_responses/test_stream_client.py": "e4682d8d049272efaa8c3f679e134887c9b855d04e77b46da383878a74e8be29"
+    "tools/serve_responses/stream_client.mjs": "5edc5f32673aea3ff599e901c7089a53305e8c86979c2e6b99a011cea0ccfd2d",
+    "tools/serve_responses/stream_client.py": "91089e865ac5b862729dde54400ee79e5a7b1106ca9d9002fca333492d3dc1ec",
+    "tools/serve_responses/test_stream_client.mjs": "cdc5a8786d89d20b743c7d643f77ac6f77932ff60e58993738a8f102c5ed1c7a",
+    "tools/serve_responses/test_stream_client.py": "8ae59d64c5e8de9867c6021acf64be6455139294b1566e5547b29b16ed399ed6"
   },
   "artifacts": {
-    "docs/evidence/serve-split-search-reader-20261223/README.md": "2c2017188e73176542759982fc2fe2cf3abea9146ceeb79ec39bf92eb830221f",
-    "docs/evidence/serve-split-search-reader-20261223/readback.json": "031b5a1c32aca0e2a40eecd66443f0292bc6c094d3ebbbc620f88e999813c684",
-    "docs/evidence/serve-split-search-reader-20261223/verify.py": "05adbf309fd260e00191ffea3e81f1e93c8f17d449ee9924ced5a323e2c3683a"
+    "docs/evidence/serve-split-search-reader-20261223/README.md": "10e51220e559d9f56687827b232384d0794214942d929e6f9252bbc5e9230299",
+    "docs/evidence/serve-split-search-reader-20261223/readback.json": "24e7fb8dc247eda9f2d44e6985949187cb8c3136c225ed821e2006e32ff03d91",
+    "docs/evidence/serve-split-search-reader-20261223/verify.py": "8bf4cec47ba569b4e75725561a3606fd90ea41ba105d864df647fd5e7de870cf"
   },
   "verify": "docs/evidence/serve-split-search-reader-20261223/verify.py"
 }

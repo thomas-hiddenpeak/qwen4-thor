@@ -690,7 +690,9 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
   若其 `call_id` 为 `query`，本次 `input` 可包含 `{"type":"tool_search_output","call_id":"query","tools":[]}`。
   空目录只结清搜索。使用结果引用时也要独立保存该原件。
 * 继承记录须绑定原会话或上轮 ID。有调用 ID 的旧继承记录可省略客户端执行方式。
-  同一份目录中的函数和自定义工具在同一命名空间内不能重名，进度结果也适用。不同目录中已完成的结果依次生效，可替换先前的声明。
+  每份目录最多包含一个搜索配置。函数和自定义工具在同一命名空间内不能重名，进度结果也适用。
+  不同目录中已完成的结果依次生效，可替换先前的声明。追加目录 `additional_tools` 只接受开发者角色。
+  同批结果按调用 ID 和类型结算一次，给出名称或命名空间时须与原调用一致。
 * 等待搜索期间可以追加普通用户消息。开发者消息会要求结清批次。同批同步调用也要有结果，异步调用可稍后结算。
   工具专用续答的正文仍只回填已核实的工具结果。
 * 继续用原版模板、原始输入、历史快照和签发包恢复。退回上一组三包时，跨段搜索的任务保留新版。
@@ -772,7 +774,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `5301b7d75ce0`](evidence/serve-split-search-reader-20261223/README.md)、[续答包 `790e51cf1333`](evidence/serve-split-search-package-20261223/README.md)和[项目标题包 `cc632a28bf93`](evidence/serve-split-search-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索和原件引用。
+[单轮包 `a542a618761c`](evidence/serve-split-search-reader-20261223/README.md)、[续答包 `f9445e6fde07`](evidence/serve-split-search-package-20261223/README.md)和[项目标题包 `a4ed0b908cb8`](evidence/serve-split-search-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
