@@ -4219,13 +4219,14 @@ test('direct and program calls have distinct start conditions', async () => {
 
 test('client tool ownership survives partial replay', async () => {
   const { request, response, events } = callFixture();
-  const echo = {item_id:'fc_a', name:'lookup', call_id:'call_a', namespace:null, caller:{type:'direct'}};
+  const echo = {item_id:'fc_a', name:'lookup', call_id:'call_a', namespace:null, async:false, caller:{type:'direct'}};
   for (const slot of [1, 2, 3, 4]) {
     const frames = [...events];
     frames[slot] = {...events[slot], ...echo, vendor_extension:true};
     assert.equal(await readResponseTerminal(frames, {request}), response);
     for (const change of [{call_id:'different'}, {namespace:'other'}, {item_id:'other'},
       {caller:{type:'program', caller_id:'run'}}, {caller:{type:'direct', x:1}}, {agent:null},
+      {async:true}, {async:0}, {async:null}, {async_:false},
       {agent:{agent_name:'root/other'}}, {action:'list_agents'}, {role:'assistant'}]) {
       frames[slot] = {...events[slot], ...change};
       for (const after of slot > 1 ? [null, 1] : [null]) {
@@ -4237,11 +4238,14 @@ test('client tool ownership survives partial replay', async () => {
       }
     }
   }
-  for (const [key, value] of [['call_id','wrong'], ['namespace','other']]) {
+  for (const [key, value] of [['call_id','wrong'], ['namespace','other'], ['async',true]]) {
     const changed = [{...events[2], [key]:value}, {...events[3], [key]:echo[key]}];
     await assert.rejects(readResponseTerminal([...changed, ...events.slice(4)],
       {request, cursor:new ResponseStreamCursor('resp_a', 1)}), ResponseStreamProtocolError);
   }
+  for (const item of [events[1].item, events[4].item, response.output[0], request.tools[0]]) item.async = true;
+  events[2].async = true;
+  assert.equal(await readResponseTerminal(events, {request}), response);
   const stored = {...response, output:[{...response.output[0], agent:{agent_name:'root/other'}}]};
   assert.throws(() => responseClientCalls(stored, {request}), ResponseStreamProtocolError);
   const item = {...response.output[0], model_extra:{agent:'extension'}};

@@ -2467,6 +2467,15 @@ function callEventIdentity(row, event, id) {
     }
     echo.set(index, value);
   }
+  if (Object.hasOwn(event, 'async_')) {
+    throw new ResponseStreamProtocolError('Ambiguous tool async flag', id);
+  }
+  if (Object.hasOwn(event, 'async')) {
+    if (typeof event.async !== 'boolean' || (echo.has(5) && echo.get(5) !== event.async)) {
+      throw new ResponseStreamProtocolError('Conflicting tool event async flag', id);
+    }
+    echo.set(5, event.async);
+  }
   if (Object.hasOwn(event, 'caller')) {
     const caller = callOwner(event.caller, id);
     for (const [i, value] of caller.entries()) {

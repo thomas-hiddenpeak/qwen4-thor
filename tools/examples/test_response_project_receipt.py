@@ -2705,8 +2705,10 @@ class ReleaseLookup(unittest.TestCase):
                       output="{}", status="completed")
         for rows in ([self.call, result], [result, self.call], [dict(self.call, agent=other)],
                      [dict(message, agent=other), self.call]):
-            error = (lookup.responses.ResponseStreamProtocolError if result in rows
-                     else lookup.ReleaseLookupError)
+            # The reader rejects unpaired results and foreign function
+            # owners. Only the sibling message reaches local validation.
+            error = (lookup.ReleaseLookupError if rows[0]["type"] == "message"
+                     else lookup.responses.ResponseStreamProtocolError)
             with self.assertRaises(error) as failed:
                 self.dispatch(dict(self.resource, output=rows))
             self.assertEqual(lookup.release_lookup_error_code(failed.exception), "lookup_invalid")

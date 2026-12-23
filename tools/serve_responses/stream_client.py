@@ -3081,19 +3081,19 @@ def _tool_name(value):
     return _short_text(value, 256) and not re.search(r'[\x00-\x1f\x7f<>]', value)
 
 
-def _call_async(item, response_id):
+def _call_async(item, response_id, default=False):
     # SDK objects synthesize absent optional fields. Only values actually
     # present on the wire participate in the history contract.
-    wire_async = _progress_has(item, 'async')
-    sdk_async = _progress_has(item, 'async_')
+    wire_async = _call_field(item, 'async')
+    sdk_async = _call_field(item, 'async_')
     # New SDKs can move a second, colliding key into model_extra under
     # the very same name as the declared Python attribute.
     extra = item if isinstance(item, Mapping) else getattr(item, 'model_extra', None)
-    if sdk_async and (wire_async or isinstance(extra, Mapping) and 'async_' in extra):
-        raise ResponseStreamProtocolError('Ambiguous tool async flag', response_id)
-    if wire_async or sdk_async:
-        return _field(item, 'async' if wire_async else 'async_')
-    return False
+    if sdk_async is not ...:
+        if wire_async is not ... or isinstance(extra, Mapping) and 'async_' in extra:
+            raise ResponseStreamProtocolError('Ambiguous tool async flag', response_id)
+        return sdk_async
+    return default if wire_async is ... else wire_async
 
 
 def _call_field(value, key):
@@ -3134,6 +3134,10 @@ def _call_event_identity(row, event, rid):
                  _tool_name(value) or (key == 'namespace' and value is None))
         if not valid or echo.setdefault(index, value) != value:
             raise ResponseStreamProtocolError('Conflicting tool event identity', rid)
+    asynchronous = _call_async(event, rid, default=...)
+    if asynchronous is not ...:
+        if type(asynchronous) is not bool or echo.setdefault(5, asynchronous) != asynchronous:
+            raise ResponseStreamProtocolError('Conflicting tool event async flag', rid)
     caller = _call_field(event, 'caller')
     if caller is not ...:
         for index, value in enumerate(_call_owner(caller, rid), 6):
