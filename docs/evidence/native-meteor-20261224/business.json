@@ -1,5 +1,5 @@
 {
-  "engine": "a011b8dd1e2f5db92aebeee478ee8c1f7cfb517ca8799dfd483cf14719d47f45",
+  "engine": "7412b0dba39095285e97fa8fdc9e28d608327ea24c0da2cffd8d81f0e06f2de1",
   "calls": [
     {
       "tag": "ready",
@@ -13,84 +13,88 @@
       "status": 200,
       "path": "/v1/models",
       "peer": false,
-      "sha256": "0315224d23b6320a69829deffc07495c10452346d13ffb7a95c37e186f89cd39"
+      "sha256": "052b6add89f4694b1d71aec302b1f5aef471e0c1b1bfa733b7f9590e46d2e434"
     },
     {
       "tag": "create",
       "status": 201,
       "path": "/v1/evals",
       "peer": false,
-      "sha256": "f42402bef4391444019097876a9f6032377a92f072fe384e0e919d4e9529e873"
+      "sha256": "f58aa87b104c82d2fba40b0658f9d2ea76d464d70c901e6ea3b426bf35128982"
     },
     {
       "tag": "submit",
       "status": 201,
-      "path": "/v1/evals/eval_addb1af4b802dc06b27c6c140a4eb922/runs",
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs",
       "peer": false,
-      "sha256": "d2beeeeac558c2492869672127667875e0d864674cc39a88cc895f1d8aca7e80"
+      "sha256": "cac42160bd01f243d78181dc73c351c8d28e3753c7dfc2da5ae3cdf9ee6ec883"
     },
     {
       "tag": "foreign",
       "status": 404,
-      "path": "/v1/evals/eval_addb1af4b802dc06b27c6c140a4eb922/runs/evalrun_6dd18895fc7895060257f15c9a198f3b",
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
       "peer": true,
       "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
     },
     {
       "tag": "read-0",
       "status": 200,
-      "path": "/v1/evals/eval_addb1af4b802dc06b27c6c140a4eb922/runs/evalrun_6dd18895fc7895060257f15c9a198f3b",
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
       "peer": false,
-      "sha256": "04e067e8a2d479af7245331b9480f77a76a50088a322dd2d8107fa75fe66ffe6"
+      "sha256": "13af29ad356531865a76f67ef083087533ae6e085b03743a83efdaad04660659"
     },
     {
       "tag": "read-1",
       "status": 200,
-      "path": "/v1/evals/eval_addb1af4b802dc06b27c6c140a4eb922/runs/evalrun_6dd18895fc7895060257f15c9a198f3b",
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
       "peer": false,
-      "sha256": "04e067e8a2d479af7245331b9480f77a76a50088a322dd2d8107fa75fe66ffe6"
+      "sha256": "13af29ad356531865a76f67ef083087533ae6e085b03743a83efdaad04660659"
     },
     {
       "tag": "read-2",
       "status": 200,
-      "path": "/v1/evals/eval_addb1af4b802dc06b27c6c140a4eb922/runs/evalrun_6dd18895fc7895060257f15c9a198f3b",
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40",
       "peer": false,
-      "sha256": "2497486a65fd79ce37663a8484389d37a098fac2a5c73f07bc9193024277c592"
+      "sha256": "8dbbe9286d7ff5cfc3961674dcdd64957533d8c9dcec8e7e1e1e8bddc9e0690b"
     },
     {
       "tag": "outputs",
       "status": 200,
-      "path": "/v1/evals/eval_addb1af4b802dc06b27c6c140a4eb922/runs/evalrun_6dd18895fc7895060257f15c9a198f3b/output_items",
+      "path": "/v1/evals/eval_8203c4a4849a4f319ed43f2a6f58b7d9/runs/evalrun_82ac8e90e1ad608e253b129316d79a40/output_items",
       "peer": false,
-      "sha256": "ae31f166a4b54693b98590b6b20a8b6030039af9c7003f17dcf88e05cea4359b"
+      "sha256": "d8fe364dbea8b8525a166d04b0c53347f869a944fe1989234819cec2d824008b"
     },
     {
       "tag": "chat",
       "status": 200,
       "path": "/v1/chat/completions",
       "peer": true,
-      "sha256": "912db792adcd37adaa272ce206d3edac7b65035c825fbf32a388b4735270023c"
+      "sha256": "908a94b15c761a7f2b76d98cdc0dce68216cc64629bc057fa1fa7c62884b7fd8"
     }
   ],
   "passed": true,
   "loads": 1,
-  "ready": 33.435,
+  "ready": 34.783,
   "answer": "157",
   "scores": [
     0.9814814814814815,
     0.9814814814814815,
     0,
-    0.8518518518518519
+    0.8518518518518519,
+    0.9375,
+    0.9375
   ],
   "decisions": [
     true,
     true,
     false,
-    false
+    false,
+    true,
+    true
   ],
   "usage": 1,
   "chat": "42",
   "exit": 0,
-  "elapsed": 35.641,
+  "elapsed": 36.992,
   "ports_closed": true
 }

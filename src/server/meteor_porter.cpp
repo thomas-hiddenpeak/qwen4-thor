@@ -51,6 +51,10 @@ void Step1b(std::u32string& w) {
       w += U'e';
     } else if (n > 1 && w[n - 2] == w.back() && pattern.consonant) {
       if (Word(U"lsz").find(w.back()) == Word::npos) w.pop_back();
+    } else if (w.ends_with(U"*d")) {
+      // NLTK also tries the double-consonant marker as a literal suffix.
+      // Its replacement is the last character of the intermediate word.
+      w.erase(n - 2, 1);
     } else if (pattern.measure == 1 && pattern.cvc) {
       w += U'e';
     }

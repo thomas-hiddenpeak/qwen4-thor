@@ -8,7 +8,7 @@
     "status": "OK",
     "worker_returncode": 0,
     "worker_reaped": true,
-    "queries": 38,
-    "completed_queries": 38
+    "queries": 39,
+    "completed_queries": 39
   }
 }

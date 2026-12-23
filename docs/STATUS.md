@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1503 原生 METEOR](evidence/native-meteor-20261224/README.md)在隔离进程内用 C++ 评分。旧算法与词表转换器已迁至[工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/6)。补验 12 项主机合同、6 项进程检查、真实 Evals 和跨客户隔离通过。显式 Python 工作区、日韩词典和其他依赖仍待解除。rev796 保持原登记。
+* [#1503 原生 METEOR](evidence/native-meteor-20261224/README.md)在隔离进程内用 C++ 评分。旧算法与词表转换器已迁至[工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/6)。评审修正字面后缀后，13 项主机合同、6 项进程检查、真实 Evals 六项评分和跨客户隔离通过。显式 Python 工作区、日韩词典和其他依赖仍待解除。rev796 保持原登记。
 * [#1501 原生 Unicode](evidence/unicode-native-20261224/README.md)覆盖分词、回显、语音同意及对齐清洗。修正首轮 760 个偏移差异后，3,531,562 组对照、50 项主机用例、一次实机 Chat 和两次原文回显通过。另补验独立模板探针与嵌入校验环境。完整引擎仍为日韩语音对齐链接 ICU 公共库，尚不具备零外部依赖发行资格。
 * [#1499 原生预分词](evidence/native-text-20261224/README.md)移除引擎对 `libicui18n` 的链接。两套规则逐段对照、3,000 组词表结果、46 项主机测试和 Thor Chat、原文回显通过。严格直接链接检查仍检出 `libicuuc`。继续保留登记版。
 * [#1497 本机成对升级与回退](evidence/managed-native-20261224/README.md)两代程序各完成一条 Chat，切换保留账本，回退恢复上版配置。评审后修正非法目录名与多配置摘要，复验 14 组 CPU 合同和实物离线切换。仅适用于原生本机入口。正式登记仍为 rev796，发行双包与多客户控制面迁移继续由 #1491 跟踪。

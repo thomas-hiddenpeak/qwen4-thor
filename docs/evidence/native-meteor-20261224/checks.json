@@ -13,6 +13,7 @@
     "[PASS] hosted_python_worker_reads_skill_and_writes_scoped_result",
     "[PASS] hosted_python_workspace_utf8_and_missing_file_errno",
     "[PASS] hosted_python_workspace_keeps_file_identity_and_isolates_clients",
+    "[PASS] evals_python_compares_the_returned_decimal_and_defaults_to_half",
     "[PASS] evals_similarity_compares_the_decimal_score_including_meteor",
     "[PASS] evals_meteor_native_lexicon_lowercase_and_stems",
     "[PASS] evals_meteor_native_cost_limits_and_invalid_utf8",
@@ -21,7 +22,7 @@
     "[PASS] hosted_python_terminal_item_is_advertised_by_capabilities",
     "[PASS] hosted_python_file_links_bind_committed_unicode_paths_and_skip_missing_files",
     "[PASS] hosted_python_tool_choice_is_mapped_to_an_owned_builtin",
-    "12 tests, 12 passed, 0 failed, 0 skipped"
+    "13 tests, 13 passed, 0 failed, 0 skipped"
   ],
   "source": "f2d2870bc3143479ddaa8fda36825c1d8c7d4f69",
   "prior_engine": "fdc4acda07138062c6701dd3f1058cdd0521910b6322487cd91739c6b34e2f9f",

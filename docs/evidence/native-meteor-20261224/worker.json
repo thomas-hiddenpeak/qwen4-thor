@@ -1,10 +1,10 @@
 {
-  "binary": "a011b8dd1e2f5db92aebeee478ee8c1f7cfb517ca8799dfd483cf14719d47f45",
+  "binary": "7412b0dba39095285e97fa8fdc9e28d608327ea24c0da2cffd8d81f0e06f2de1",
   "cases": [
     {
       "name": "lexical",
       "status": 0,
-      "observations": 36,
+      "observations": 39,
       "python_seen": false,
       "result": {
         "over_budget": false,
@@ -15,7 +15,7 @@
     {
       "name": "over",
       "status": 0,
-      "observations": 14,
+      "observations": 16,
       "python_seen": false,
       "result": {
         "over_budget": true,
@@ -26,7 +26,7 @@
     {
       "name": "wrong_type",
       "status": 3,
-      "observations": 14,
+      "observations": 17,
       "python_seen": false
     },
     {
@@ -44,7 +44,7 @@
     {
       "name": "duplicate",
       "status": 3,
-      "observations": 14,
+      "observations": 16,
       "python_seen": false
     }
   ]

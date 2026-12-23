@@ -34,8 +34,8 @@ def verify():
         binary='fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74')
     assert checks['reservation'] == dict(status='PASS', allocated=1606, consumed=1606, freed=1606)
     assert checks['final_quota'] == dict(charged_bytes=0, live_bytes=0, pending_bytes=0, unknown_bytes=0)
-    assert checks['host'][-1] == '12 tests, 12 passed, 0 failed, 0 skipped'
-    assert len(set(checks['host'][:-1])) == 12
+    assert checks['host'][-1] == '13 tests, 13 passed, 0 failed, 0 skipped'
+    assert len(set(checks['host'][:-1])) == 13
     assert all(s.startswith('[PASS] ') for s in checks['host'][:-1])
     first = read('initial.json')
     case = 'hosted_python_worker_reads_skill_and_writes_scoped_result'
@@ -49,7 +49,19 @@ def verify():
     assert json.loads(first['body'])['error']['code'] == 'client_route_forbidden'
     run = read('business.json')
     process = read('worker.json')
-    assert run['engine'] == first['run']['engine'] == process['binary']
+    previous = read('pre-review.json')
+    assert first['run']['engine'] == previous['business']['engine'] != run['engine']
+    assert previous['business']['passed'] and previous['business']['ports_closed']
+    assert previous['business']['scores'] == run['scores'][:4]
+    assert previous['lease']['status'] == 'COMPLETED'
+    assert run['engine'] == process['binary']
+    cases = read('literal.json')
+    assert len(cases) == 8
+    assert [c['request']['input'] for c in cases if c['first'] != c['original']] == [
+        'a*ding', 'a*ded', 'gadd*ding']
+    for c in cases:
+        assert c['original'] == c['final'] and c['final']['score'] == 0.5
+        assert c['original']['work'] == c['first']['work']
     rows = process['cases']
     assert [row['name'] for row in rows] == ['lexical', 'over', 'wrong_type', 'extra', 'negative', 'duplicate']
     assert [row['status'] for row in rows] == [0, 0, 3, 3, 3, 3]
@@ -58,7 +70,7 @@ def verify():
     assert rows[1]['result'] == dict(over_budget=True, score=None, work=0)
     lease = read('lease.json')
     assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
-    for observation, count in [(lease, 38), (first['lease'], 36)]:
+    for observation, count in [(lease, 39), (previous['lease'], 38), (first['lease'], 36)]:
         assert observation['lease_inherited_by_child'] and not observation['performance_acceptance']
         monitor = observation['nvml_session']
         assert monitor['status'] == 'OK' and monitor['worker_reaped'] and monitor['worker_returncode'] == 0
@@ -78,7 +90,8 @@ def verify():
     assert bodies['ready']['ready']
     assert bodies['foreign']['error']['code'] == 'object_not_found'
     criteria = wire['create']['request']['testing_criteria']
-    assert len(criteria) == 4 and all(x['evaluation_metric'] == 'meteor' for x in criteria)
+    assert [c['input'] for c in criteria[-2:]] == ['a*ding {{sample.output_text}}', 'a*ded {{sample.output_text}}']
+    assert len(criteria) == 6 and all(x['evaluation_metric'] == 'meteor' for x in criteria)
     final = bodies['read-2']
     assert final['status'] == 'completed' and final['id'] == bodies['submit']['id']
     assert final['result_counts'] == dict(total=1, errored=0, passed=0, failed=1)
@@ -90,10 +103,10 @@ def verify():
     assert row['run_id'] == final['id'] and row['eval_id'] == final['eval_id'] == bodies['create']['id']
     assert row['sample']['output'][0]['content'].strip() == run['answer'] == '157'
     assert [x['score'] for x in row['results']] == run['scores'] == [
-        0.9814814814814815, 0.9814814814814815, 0, 0.8518518518518519]
-    assert [x['passed'] for x in row['results']] == run['decisions'] == [True, True, False, False]
+        0.9814814814814815, 0.9814814814814815, 0, 0.8518518518518519, 0.9375, 0.9375]
+    assert [x['passed'] for x in row['results']] == run['decisions'] == [True, True, False, False, True, True]
     assert bodies['chat']['choices'][0]['message']['content'].strip() == run['chat'] == '42'
-    print('PASS native METEOR reference, worker boundaries, 12 host tests and Thor Evals / Chat')
+    print('PASS native METEOR reference, worker boundaries, 13 host tests and Thor Evals / Chat')
 
 
 def replay(tools, driver):
@@ -187,6 +200,11 @@ def replay(tools, driver):
         assert native == struct.pack('<BQd', ref['over_budget'], ref['work'], ref['score'] or 0.)
         grades.update(native)
     assert grades.hexdigest() == expected['grade']['old']
+    for case in read('literal.json'):
+        row = case['request']
+        assert meteor_ref.evaluate(row, lexicon) == case['original']
+        flag, cost, score = pipe([], (json.dumps(row)+'\n').encode()).split()
+        assert dict(over_budget=bool(int(flag)), work=int(cost), score=float(score)) == case['final']
     print('PASS independent replay of lowercase contexts, stems and grades')
 
 

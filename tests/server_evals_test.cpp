@@ -1823,6 +1823,11 @@ Q4T_TEST(evals_meteor_native_lexicon_lowercase_and_stems) {
   Q4T_CHECK(meteor::Stem(U"skies") == U"sky");
   Q4T_CHECK(meteor::Stem(U"relational") == U"relat");
   Q4T_CHECK(meteor::Stem(U"hopping") == U"hop");
+  Q4T_CHECK(meteor::Stem(U"buzzing") == U"buzz");
+  Q4T_CHECK(meteor::Stem(U"a*ding") == U"ad");
+  Q4T_CHECK(meteor::Stem(U"a*ded") == U"ad");
+  Q4T_CHECK(meteor::Stem(U"b*ding") == U"b*ding");
+  Q4T_CHECK(meteor::Grade("a*ding", "ad", 139).score == 0.5);
   Q4T_CHECK(meteor::Stem(U"running") == U"run");
   Q4T_CHECK(meteor::Grade("project plan 231", "project design 231", 2048)
                 .score == 0.9814814814814815);
@@ -1870,6 +1875,8 @@ Q4T_TEST(evals_meteor_uses_scoped_lexical_worker_and_row_budget) {
   Q4T_CHECK(result.ok());
   Q4T_CHECK(result.value.GetNumber("score") == 0.9375);
   Q4T_CHECK(work < 65536);
+  result = compare("a*ded", "ad", work);
+  Q4T_CHECK(result.ok() && result.value.GetNumber("score") == 0.5);
   result = compare("green river", "blue auto", work);
   Q4T_CHECK(result.ok() && result.value.GetNumber("score") == 0);
   result = compare("blue car", "blue auto", work, true);
