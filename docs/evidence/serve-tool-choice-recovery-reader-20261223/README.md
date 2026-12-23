@@ -6,13 +6,13 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/c5f29c94c8801b44d254678fdf80f6ef52636982b1054bda523b163319ef5146/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/8bf34b3bb44e0a992b4ceda704b7a6b7125f2ab85ae5a4b6efbe5075895f9f06/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-tool-choice-recovery-reader-20261223/verify.py
 ```
 
-SHA-256 为 `c5f29c94c8801b44d254678fdf80f6ef52636982b1054bda523b163319ef5146`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `8bf34b3bb44e0a992b4ceda704b7a6b7125f2ab85ae5a4b6efbe5075895f9f06`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-agent-tool-names-reader-20261223/README.md)更新 Python、Node 两个 Responses 读取器，类型声明未变。
-Python 93 项、Node 92 项覆盖普通工具选择、托管回执、代理操作重名、搜索激活、继承压缩项、多代理配置、工具名称、操作声明、代码解释器、网页搜索、文件检索、MCP 目录、分段工具搜索、原机记录、多代理专有项和引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务和设备登记保持原样。
+Python 94 项、Node 93 项覆盖普通工具选择、托管回执、代理操作重名、搜索激活、继承压缩项、多代理配置、工具名称、操作声明、代码解释器、网页搜索、文件检索、MCP 目录、分段工具搜索、原机记录、多代理专有项和引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务和设备登记保持原样。
 
 回退时从含旧登记的可信检出核对。前包未完整检查普通请求的原始工具选择。
 此类任务保留当前包、原提交和原版本。旧断点保留签发包，不能跨版续读时用已知 ID 重新核对。

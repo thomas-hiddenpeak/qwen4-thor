@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-agent-tool-names-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == 'c5f29c94c8801b44d254678fdf80f6ef52636982b1054bda523b163319ef5146'
+    assert proof['final_archive_sha256'] == '8bf34b3bb44e0a992b4ceda704b7a6b7125f2ab85ae5a4b6efbe5075895f9f06'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -149,14 +149,15 @@ def replay(path):
                         'tools.serve_responses.test_stream_client.DiscoveryTests.test_hosted_agent_names_check_completed_search',
                         'tools.serve_responses.test_stream_client.DiscoveryTests.test_hosted_agent_names_after_search_budget',
                         'tools.serve_responses.test_stream_client.ReceiptLookupTests.test_original_tool_choice_blocks_all_io',
+                        'tools.serve_responses.test_stream_client.ReceiptLookupTests.test_original_tool_choice_at_mcp_bounds_and_missing_history',
                         'tools.serve_responses.test_stream_client.DelegatedResultTests.test_original_tool_choice_required_accepts_agent_receipts',
                         *(module+case for case in tests)], cwd=root, timeout=60, check=True)
         pattern = '^(original tool choice |hosted agent names |agent configuration |retained message |submitted message |registered schema |registered client |registered action |registered interpreter |registered web search |registered file search |registered search catalog |registered search split |registered search inherited |split agent history |registered program |registered agent |registered MCP |registered actions |registered history |registered selection |registered moderation |registered generation |registered text |registered original result|registered reference|registered search and client calls|registered results reserve|changed registered result target|only paired completed template searches|changed registered search query|prompt echo cannot relax|changed registered declarations|registered prompt scores bind|signed prompt cursor binds)'
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 92' in results.splitlines()
-        print('93 Python and 92 Node checks passed in the isolated reader')
+        assert '# pass 93' in results.splitlines()
+        print('94 Python and 93 Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
