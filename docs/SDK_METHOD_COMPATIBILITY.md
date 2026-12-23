@@ -782,16 +782,20 @@ proof = {
   例如 `{"type":"mcp","server_label":"project","server_url":"https://project.invalid/mcp","allowed_tools":["read_project_record"]}`。
   示例域名仅用于说明字段。
 * 不在注册版本保存 `headers` 或 `authorization`。实时请求需要凭据时由应用在该请求中提供完整 `tools`。
-  显式数组包括空数组会替换模板顶层声明。仍须保留当时的完整公开版本。不同目录中的同名声明按生效顺序核对。
+  显式数组包括空数组会替换模板顶层声明。仍须保留当时的完整公开版本。原件中的空串 `authorization`、
+  空对象或 `null` 的 `headers` 可原样保留。公开响应和已存输入页不应出现这些字段。
+  登记时先核对原选择器与当时已生效的声明，引用和实时覆盖不能补足缺失项。
+  不同目录中的同名声明按生效顺序核对，已被替换的模板默认名单不再参与审批。
 * [提案、明确的决定和执行记录](#区分注册提示中的历史与本轮审批)各自保管。恢复时对照原目标、允许列表、调用者和输入页，
-  不从回显取得权限。按键查回仍用原提交，不展开模板，不重新发起外部调用。
+  不从回显取得权限。首次批准若须凭据，应用要随该次实时请求重新提供。查回时不推断凭据是否可用。
+  按键查回仍用原提交，不展开模板，不重新发起外部调用。
 * [验证范围与反例](evidence/serve-prompt-mcp-tools-20261223/README.md)采用模拟传输。
   退回上一组三包时，含注册目录的在途任务保留新版、断点签发包与原件。
   设备 rev794 上的审批与同步函数回填仍按[原有版本边界](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)分轮安排。
 
 ### 核对程序和多代理历史
 
-[单轮包 `1af46f515a76`](evidence/serve-prompt-mcp-tools-reader-20261223/README.md)、[续答包 `059661fe4d2b`](evidence/serve-prompt-mcp-tools-package-20261223/README.md)和[项目标题包 `a67ced764b40`](evidence/serve-prompt-mcp-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)和原件引用。
+[单轮包 `54b59ff00686`](evidence/serve-prompt-mcp-tools-reader-20261223/README.md)、[续答包 `26fffdfa1778`](evidence/serve-prompt-mcp-tools-package-20261223/README.md)和[项目标题包 `1bcf09493c00`](evidence/serve-prompt-mcp-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
