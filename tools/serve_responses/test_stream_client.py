@@ -2628,8 +2628,10 @@ class PromptBindingTests(unittest.TestCase):
                    output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
         caller = dict(type='program', caller_id='run')
-        child = dict(direct, id='sh_b', call_id='b', caller=caller, environment=dict(direct['environment'],
-                                                                                   container_id='cntr_b'))
+        # ProgramShellEnvironment uses the program item ID, not its call ID.
+        workspace = 'cntr_c067d923ad4093fc1010bc3d6d9ace3b'
+        child = dict(direct, id='sh_b', call_id='b', caller=caller,
+                     environment=dict(direct['environment'], container_id=workspace))
         child_out = dict(out, id='so_b', call_id='b', caller=caller)
         version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=dict(tools=tools)))
         request = dict(prompt=prompt, input='go', tool_choice='auto', max_tool_calls=4)
@@ -2637,6 +2639,24 @@ class PromptBindingTests(unittest.TestCase):
                      tool_choice='auto', max_tool_calls=4, output=[direct, out, run, child, child_out])
         args = dict(request=request, prompt_version=version)
         self.assertIs(read_response_resource(reply, **args), reply)
+        for wrong in ('cntr_b', 'cntr_a', 'cntr_771d551334fdaa6c28c899c7591f4a4d'):
+            child['environment']['container_id'] = wrong
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+        child['environment']['container_id'] = workspace
+        run['id'] = 'q'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        run['id'] = 'p'
+        direct['environment']['container_id'] = workspace
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+        direct['environment']['container_id'] = 'cntr_a'
+        shell['environment'] = dict(direct['environment'])
+        child['environment']['container_id'] = 'cntr_a'
+        self.assertIs(read_response_resource(reply, **args), reply)
+        del shell['environment']
+        child['environment']['container_id'] = workspace
         shell['allowed_callers'] = ['direct']
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(reply, **args)
@@ -2662,6 +2682,41 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(reply, **args)
         items.append(dict(type='additional_tools', id='more', role='developer', tools=[tool]))
+        self.assertIs(read_response_resource(reply, **args), reply)
+
+    def test_registered_action_shell_limits(self):
+        prompt = dict(id='p', version='1')
+        shell = dict(type='shell', environment=dict(type='local'))
+        call = dict(type='shell_call', id='sh_a', call_id='a', status='completed',
+                    action=dict(commands=['read_title']), environment=dict(type='local'))
+        other = dict(call, id='sh_b', call_id='b')
+        version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=dict(tools=[shell])))
+        request = dict(prompt=prompt, input='go')
+        reply = dict(id='r', object='response', status='completed', prompt=prompt, tools=[shell])
+        args = dict(request=request, prompt_version=version)
+        named = dict(type='shell')
+        for choice, parallel, low, high in (('auto', False, 0, 1), ('auto', True, 0, 2),
+                                            (named, True, 1, 1), ('required', False, 1, 1),
+                                            (dict(type='allowed_tools', mode='required', tools=[named]), True, 1, 2)):
+            request.update(tool_choice=choice, parallel_tool_calls=parallel)
+            reply.update(tool_choice=choice, parallel_tool_calls=parallel)
+            for count in range(3):
+                reply['output'] = [call, other][:count]
+                with self.subTest(choice=choice, count=count, parallel=parallel):
+                    if low <= count <= high:
+                        self.assertIs(read_response_resource(reply, **args), reply)
+                    else:
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            read_response_resource(reply, **args)
+        # Successive hosted actions do not consume the client dispatch slot.
+        shell['environment'] = dict(type='container_auto')
+        request.update(tool_choice='auto', parallel_tool_calls=False)
+        reply.update(tool_choice='auto', parallel_tool_calls=False, output=[])
+        for row in (call, other):
+            reply['output'].extend([
+                dict(row, environment=dict(type='container_reference', container_id='cntr_docs')),
+                dict(type='shell_call_output', id='so_'+row['id'], call_id=row['call_id'], status='completed',
+                     output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])])
         self.assertIs(read_response_resource(reply, **args), reply)
 
     def test_registered_interpreter_declarations(self):

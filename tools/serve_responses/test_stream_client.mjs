@@ -9472,7 +9472,9 @@ test('registered action container lifetime', () => {
     output:[{stdout:'ok',stderr:'',outcome:{type:'exit',exit_code:0}}]};
   const run = {type:'program',id:'p',call_id:'run',code:'run()',fingerprint:'seal'};
   const caller = {type:'program',caller_id:'run'};
-  const child = {...direct,id:'sh_b',call_id:'b',caller,environment:{...direct.environment,container_id:'cntr_b'}};
+  // ProgramShellEnvironment takes the program item ID, not its call ID.
+  const workspace = 'cntr_c067d923ad4093fc1010bc3d6d9ace3b';
+  const child = {...direct,id:'sh_b',call_id:'b',caller,environment:{...direct.environment,container_id:workspace}};
   const childOut = {...out,id:'so_b',call_id:'b',caller};
   const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools}}};
   const request = {prompt,input:'go',tool_choice:'auto',max_tool_calls:4};
@@ -9480,6 +9482,22 @@ test('registered action container lifetime', () => {
     max_tool_calls:4,output:[direct,out,run,child,childOut]};
   const args = {request,promptVersion};
   assert.equal(readResponseResource(reply,args),reply);
+  for (const wrong of ['cntr_b','cntr_a','cntr_771d551334fdaa6c28c899c7591f4a4d']) {
+    child.environment.container_id = wrong;
+    assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  }
+  child.environment.container_id = workspace;
+  run.id = 'q';
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  run.id = 'p';
+  direct.environment.container_id = workspace;
+  assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+  direct.environment.container_id = 'cntr_a';
+  shell.environment = {...direct.environment};
+  child.environment.container_id = 'cntr_a';
+  assert.equal(readResponseResource(reply,args),reply);
+  delete shell.environment;
+  child.environment.container_id = workspace;
   shell.allowed_callers = ['direct'];
   assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
   Object.assign(reply,{status:'completed',output:[direct,out]});
@@ -9503,6 +9521,39 @@ test('registered action complete history', () => {
   args.toolHistory = {inherited:{previous_response_id:'prior',items}};
   assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
   items.push({type:'additional_tools',id:'more',role:'developer',tools:[tool]});
+  assert.equal(readResponseResource(reply,args),reply);
+});
+
+test('registered action shell limits', () => {
+  const prompt = {id:'p',version:'1'};
+  const shell = {type:'shell',environment:{type:'local'}};
+  const call = {type:'shell_call',id:'sh_a',call_id:'a',status:'completed',action:{commands:['read_title']},
+    environment:{type:'local'}};
+  const other = {...call,id:'sh_b',call_id:'b'};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[shell]}}};
+  const request = {prompt,input:'go'};
+  const reply = {id:'r',object:'response',status:'completed',prompt,tools:[shell]};
+  const args = {request,promptVersion};
+  const named = {type:'shell'};
+  for (const [tool_choice,parallel_tool_calls,low,high] of [
+    ['auto',false,0,1],['auto',true,0,2],[named,true,1,1],['required',false,1,1],
+    [{type:'allowed_tools',mode:'required',tools:[named]},true,1,2]]) {
+    Object.assign(request,{tool_choice,parallel_tool_calls});
+    Object.assign(reply,{tool_choice,parallel_tool_calls});
+    for (let n=0;n<=2;n++) {
+      reply.output = [call,other].slice(0,n);
+      if (n>=low && n<=high) assert.equal(readResponseResource(reply,args),reply);
+      else assert.throws(() => readResponseResource(reply,args),ResponseStreamProtocolError);
+    }
+  }
+  shell.environment = {type:'container_auto'};
+  Object.assign(request,{tool_choice:'auto',parallel_tool_calls:false});
+  Object.assign(reply,{tool_choice:'auto',parallel_tool_calls:false,output:[]});
+  for (const row of [call,other]) {
+    reply.output.push({...row,environment:{type:'container_reference',container_id:'cntr_docs'}},
+      {type:'shell_call_output',id:'so_'+row.id,call_id:row.call_id,status:'completed',
+        output:[{stdout:'ok',stderr:'',outcome:{type:'exit',exit_code:0}}]});
+  }
   assert.equal(readResponseResource(reply,args),reply);
 });
 

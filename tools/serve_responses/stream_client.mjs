@@ -1638,7 +1638,18 @@ function checkShellPairs(output, catalog, declared, id, interrupted, events) {
   }
   for (const [call, parent] of history.pending) register(call, parent);
   const reserved = new Set([...history.other, ...catalog.priorPrograms, ...ended, ...declared]);
+  // Only newly declared programs use this turn's automatic declaration.
+  const automatic = catalog.registeredContext && catalog.shellEnv && !catalog.shellEnv.local &&
+    catalog.shellEnv.container == null;
+  const assigned = new Set();
   for (const item of output) {
+    if (automatic && item?.type === 'program' && typeof item.call_id === 'string') {
+      if (!applicationId(item.id)) throw new ResponseStreamProtocolError('Invalid shell program ID',id);
+      // ProgramShellEnvironment binds the workspace to the item ID.
+      const workspace = 'cntr_' + createHash('sha256').update(item.id + '/shell').digest('hex').slice(0,32);
+      shellWorkspace(workspaces,item.call_id,workspace,id);
+      assigned.add(workspace);
+    }
     if (item?.type !== 'shell_call' && item?.type !== 'shell_call_output' && typeof item?.call_id === 'string') {
       reserved.add(item.call_id);
     }
@@ -1669,6 +1680,8 @@ function checkShellPairs(output, catalog, declared, id, interrupted, events) {
         continue;
       }
       const { parent, owner } = shellSource(item);
+      if (parent == null && assigned.has(owner))
+        throw new ResponseStreamProtocolError('Direct call used a program workspace',id);
       shellWorkspace(workspaces, parent, owner, id);
       shellEnvironment(catalog, parent, owner, id);
       current.set(call, shellContract(item));
@@ -4949,7 +4962,7 @@ class Catalog {
         if (this.execution === 'client') this.searchSchema = structuredClone(tool.parameters ?? { type: 'object' });
       }
       if (tool?.type === 'programmatic_tool_calling') this.program = tool.enabled !== false;
-      if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
+      if (!['namespace','shell'].includes(tool?.type) && !directTools.includes(tool?.type)) this.directOnly = false;
     }
   }
   verifyMcp(snapshot, directories, parents, id, partial = false) {
@@ -6314,13 +6327,16 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
 
 function callSelection(catalog, choice) {
   let selectors = null;
-  const named = directTools.includes(choice?.type);
+  const local = catalog.shellEnv?.local;
+  const directTypes = local ? [...directTools, 'shell'] : directTools;
+  const named = directTypes.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
-  let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
+  const directOnly = catalog.directOnly && (!catalog.shellEnv || local);
+  let required = named || (choice === 'required' && catalog.closed && directOnly);
   if (choice === 'none') selectors = [];
   else if (choice?.type === 'allowed_tools') {
     selectors = Array.isArray(choice.tools) ? choice.tools : [];
-    required = choice.mode === 'required' && selectors.every(t => directTools.includes(t?.type));
+    required = choice.mode === 'required' && selectors.every(t => directTypes.includes(t?.type));
   } else if (choice?.type != null) {
     // A forced hosted tool is also an allowlist for new direct calls.
     selectors = [choice];
@@ -6765,6 +6781,9 @@ class Calls {
     };
     const shell = item => {
       const { parent } = shellSource(item);
+      if (parent == null && item.environment?.type === 'local' && ++direct > 1 && this.single) {
+        throw new ResponseStreamProtocolError('Multiple direct calls',id);
+      }
       if (!this.catalog.permitsAction('shell_call', parent)) {
         throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
       }

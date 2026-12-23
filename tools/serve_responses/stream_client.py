@@ -2215,8 +2215,20 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted, events):
     for call, parent in history.pending.items():
         pending.setdefault(parent, set()).add(call)
     reserved = history.other | catalog.prior_programs | ended | declared
+    # Only programs declared in this response are known to use this
+    # turn's automatic shell declaration. A prior program may be sealed.
+    automatic = catalog.registered_context and catalog.shell_env == (False, None)
+    assigned = set()
     for item in output:
         kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if automatic and kind == 'program' and isinstance(call, str):
+            program = _field(item, 'id')
+            if not _application_id(program):
+                raise ResponseStreamProtocolError('Invalid shell program ID', rid)
+            # ProgramShellEnvironment binds the workspace to the item ID.
+            workspace = 'cntr_' + hashlib.sha256((program + '/shell').encode()).hexdigest()[:32]
+            _shell_workspace(workspaces, call, workspace, rid)
+            assigned.add(workspace)
         if kind not in ('shell_call', 'shell_call_output') and isinstance(call, str):
             reserved.add(call)
         parent, _ = _shell_source(item)
@@ -2242,6 +2254,8 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted, events):
                 current[call] = None  # A proposal cannot authorize a result.
                 continue
             parent, owner = _shell_source(item)
+            if parent is None and isinstance(owner, str) and owner in assigned:
+                raise ResponseStreamProtocolError('Direct call used a program workspace', rid)
             _shell_workspace(workspaces, parent, owner, rid)
             _shell_environment(catalog, parent, owner, rid)
             current[call] = _shell_contract(item)
@@ -5966,7 +5980,7 @@ class _Catalog:
                     self.search_schema = {'type': 'object'} if schema is None else deepcopy(schema)
             if kind == 'programmatic_tool_calling':
                 self.program = _field(tool, 'enabled') is not False
-            if kind != 'namespace' and kind not in _DIRECT_TOOLS:
+            if kind not in ('namespace', 'shell') and kind not in _DIRECT_TOOLS:
                 self.direct_only = False
 
     def verify_mcp(self, snapshot, directories, parents, rid, *, partial=False):
@@ -7524,16 +7538,19 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
 
 def _call_selection(catalog, choice):
     selectors = None
-    named = _field(choice, 'type') in _DIRECT_TOOLS
+    local = catalog.shell_env is not None and catalog.shell_env[0]
+    direct_types = (*_DIRECT_TOOLS, 'shell') if local else _DIRECT_TOOLS
+    named = _field(choice, 'type') in direct_types
     # A hosted action or program can satisfy required without a direct call.
-    required = named or (choice == 'required' and catalog.closed and catalog.direct_only)
+    direct_only = catalog.direct_only and (catalog.shell_env is None or local)
+    required = named or (choice == 'required' and catalog.closed and direct_only)
     if choice == 'none':
         selectors = ()
     elif _field(choice, 'type') == 'allowed_tools':
         allowed = _field(choice, 'tools')
         selectors = allowed if isinstance(allowed, (tuple, list)) else ()
         required = _field(choice, 'mode') == 'required' and all(
-            _field(t, 'type') in _DIRECT_TOOLS for t in selectors)
+            _field(t, 'type') in direct_types for t in selectors)
     elif _field(choice, 'type') is not None:
         # A forced hosted tool is also an allowlist for new direct calls.
         selectors = [choice]
@@ -7975,7 +7992,12 @@ class _Calls:
             call_ids.add(call)
 
         def shell(item):
+            nonlocal direct
             parent, _ = _shell_source(item)
+            if parent is None and _field(_field(item, 'environment'), 'type') == 'local':
+                direct += 1
+                if self.single and direct > 1:
+                    raise ResponseStreamProtocolError('Multiple direct calls', response_id)
             if not self.catalog.permits_action('shell_call', parent):
                 raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
 
