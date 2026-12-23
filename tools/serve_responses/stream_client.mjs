@@ -3018,9 +3018,8 @@ function schemaKeywords(schema, result = false) {
   return true;
 }
 
-function searchDefaults(schema, depth = 0, root = null, echo = null, nodes = null) {
+function searchDefaults(schema, depth = 0, echo = null, nodes = null) {
   if (depth > 64 || !object(schema)) return false;
-  if (root && !schemaKeywords(schema)) return false;
   nodes?.add(schema);
   const kind = schema.type;
   if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
@@ -3040,16 +3039,20 @@ function searchDefaults(schema, depth = 0, root = null, echo = null, nodes = nul
     schema.additionalProperties = false;
     schema.required = keys;
   }
-  const child = value => searchDefaults(value, depth + 1, root, echo, nodes);
+  const child = value => searchDefaults(value, depth + 1, echo, nodes);
   for (const key of ['properties', '$defs']) {
     if (Object.hasOwn(schema, key) &&
         (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
   }
-  if (Object.hasOwn(schema, 'items') && !child(schema.items)) return false;
+  // StrictDefaults also visits allOf and oneOf. Only anyOf contributes graph nodes.
   for (const key of ['anyOf', 'allOf', 'oneOf']) {
-    if (Object.hasOwn(schema, key) && (!Array.isArray(schema[key]) || !schema[key].every(child))) return false;
+    if (!Object.hasOwn(schema,key)) continue;
+    if (!Array.isArray(schema[key])) return false;
+    for (const value of schema[key]) {
+      if (!searchDefaults(value,depth+1,echo,key === 'anyOf' ? nodes : null)) return false;
+    }
   }
-  return true;
+  return !Object.hasOwn(schema,'items') || child(schema.items);
 }
 
 const peerFields = [
@@ -3079,7 +3082,12 @@ function peerKeywords(node, types, id, result) {
   for (const suffix of ['Length', 'Items']) {
     const min = has('min' + suffix) ? node['min' + suffix] : 0;
     const max = has('max' + suffix) ? node['max' + suffix] : 2147483647;
-    if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || min > max || max > 2147483647) return false;
+    if (!Number.isInteger(min) || !Number.isInteger(max)) return false;
+    const kind = suffix === 'Length' ? 'string' : 'array';
+    if ((!types.length || types.includes(kind)) && Math.max(min,max) > 2147483647) {
+      throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id);
+    }
+    if (min < 0 || min > max) return false;
   }
   for (const field of ['enum', 'const']) {
     if (!has(field)) continue;
@@ -3105,8 +3113,12 @@ function validSchemaGraph(root, nodes, id, result = false) {
   // Unused definitions still participate. A pointer into an annotation
   // cannot make the other functions strict.
   const targets = new Map();
+  // Inference may fall back on a dialect error, never on resource exhaustion.
+  const capacity = () => { throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id); };
+  if (nodes.size > 20000) capacity();
   let props = 0, enums = 0, characters = 0;
   for (const node of nodes) {
+    if (!schemaKeywords(node,result)) return false;
     const has = k => Object.hasOwn(node, k);
     if (has('$ref')) {
       let target;
@@ -3136,13 +3148,19 @@ function validSchemaGraph(root, nodes, id, result = false) {
     }
   }
   let effective = root;
-  for (let i = 0; i < 64 && targets.has(effective); i++) effective = targets.get(effective);
-  if (targets.has(effective) ||
-      (!result && (effective.type !== 'object' || Object.hasOwn(effective,'anyOf')))) return false;
+  const chain = new Set();
+  while (targets.has(effective)) {
+    if (chain.size >= 64) capacity();
+    if (chain.has(effective)) return false;
+    chain.add(effective);
+    effective = targets.get(effective);
+  }
+  if (!result && (effective.type !== 'object' || Object.hasOwn(effective,'anyOf'))) return false;
   const active = new Set(), seen = new Map();
   function visit(node, depth) {
     if (active.has(node)) return true;
-    if (depth > (result ? 64 : 10) || active.size >= 64) return false;
+    if (active.size >= 64) capacity();
+    if (depth > (result ? 64 : 10)) return false;
     if (seen.get(node) >= depth) return true;
     seen.set(node, depth);
     active.add(node);
@@ -3173,7 +3191,7 @@ function declarationSchema(value, id, result) {
     // Boolean subschemas need distinct identities for reference validation.
     // Only this graph copy uses placeholders. Value checks use the original.
     if (result && typeof node === 'boolean') node = {};
-    if (!object(node) || !schemaKeywords(node,result)) invalid();
+    if (!object(node)) invalid();
     nodes.add(node);
     for (const key of ['properties','$defs']) {
       if (!Object.hasOwn(node,key)) continue;
@@ -3214,8 +3232,7 @@ function argumentBinding(tool, id) {
   if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
   if (tool.strict == null) {
     const normalized = structuredClone(params), nodes = new Set();
-    if ((normalized.type === 'object' || Object.hasOwn(normalized, '$ref')) &&
-        searchDefaults(normalized, 0, params, null, nodes) && validSchemaGraph(normalized, nodes, id)) {
+    if (searchDefaults(normalized, 0, null, nodes) && validSchemaGraph(normalized, nodes, id)) {
       return { schema: normalized, advisory: false, strict: true };
     }
   }
@@ -3247,7 +3264,7 @@ function submittedProjection(tool, id, identity, binding) {
   if (implicit) {
     // Only the generated required lists are order independent.
     schema = structuredClone(schema);
-    searchDefaults(schema, 0, null, 'derive');
+    searchDefaults(schema, 0, 'derive');
   }
   const effective = toolDigest([binding.strict, schema, tool.output_schema], id);
   const slim = [raw];
@@ -3263,7 +3280,7 @@ function returnedProjection(tool, id, identity) {
   let ordered = null;
   if (tool.type === 'function' && tool.strict === true && tool.parameters != null) {
     const schema = structuredClone(tool.parameters);
-    if (searchDefaults(schema, 0, null, 'verify')) ordered = toolDigest([true, schema, tool.output_schema], id);
+    if (searchDefaults(schema, 0, 'verify')) ordered = toolDigest([true, schema, tool.output_schema], id);
   }
   return { identity, exact, ordered };
 }
@@ -5386,7 +5403,8 @@ function registeredClients(tools, id, initial, history = []) {
   for (const tool of tools) {
     if (tool?.type === 'tool_search') {
       discovery = true;
-      if (tool.parameters != null) declarationSchema(tool.parameters,id,true);
+      // Only search parameters permit a boolean root.
+      if (tool.parameters != null && typeof tool.parameters !== 'boolean') declarationSchema(tool.parameters,id,true);
     } else if (tool?.defer_loading === true) discovery = true;
   }
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client declaration',id); };
@@ -5412,6 +5430,7 @@ function registeredClients(tools, id, initial, history = []) {
         if (params != null) {
           if (!object(params) || (Object.hasOwn(params,'properties') && !object(params.properties))) invalid();
           if (child.strict === true || discovery) declarationSchema(params,id,child.strict !== true);
+          if (child.strict == null) argumentBinding(child,id);
         }
         if (child.output_schema != null) declarationSchema(child.output_schema,id,true);
       }
@@ -6381,7 +6400,7 @@ function promptCatalog(version, id) {
         Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
         (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
         (tool.description != null && typeof tool.description !== 'string') ||
-        (tool.parameters != null && !object(tool.parameters))) {
+        (tool.parameters != null && typeof tool.parameters !== 'boolean' && !object(tool.parameters))) {
       throw new ResponseStreamProtocolError('Invalid registered search configuration', id);
     }
     search = true;

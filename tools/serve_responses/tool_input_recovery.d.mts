@@ -38,6 +38,8 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
    * Retain container IDs on executed shell calls, including automatic assignments.
    * Preserve namespace descriptions and original direct or programmatic
    * caller permissions. An override cannot repair an invalid registered choice.
+   * Preserve boolean tool_search parameter schemas. Only search accepts a boolean root.
+   * An omitted strict flag still requires enough schema capacity for inference.
    * Neither selection is sent on the wire. Historical actions are never reissued. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently retained proposals for live decisions in the parent turn only. */

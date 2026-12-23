@@ -2634,6 +2634,35 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(reply, **args)
 
+        request['tools'] = reply['tools'] = []
+        for field in ('parameters', 'output_schema'):
+            for flag in (True, False):
+                settings['tools'] = [dict(type='function', name='title', **{field:flag})]
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(reply, **args)
+        for count in (63, 64):
+            definitions = {str(i):{'$ref':'#/$defs/'+str(i+1)} for i in range(count-1)}
+            definitions[str(count-1)] = dict(type='object')
+            settings['tools'] = [dict(fn, parameters={'$ref':'#/$defs/0','$defs':definitions})]
+            if count == 63:
+                self.assertIs(read_response_resource(reply, **args), reply)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                    read_response_resource(reply, **args)
+        del request['tools']
+        call = dict(type='tool_search_call', id='q', call_id='look', status='completed',
+                    execution='client', arguments={'query':'docs'})
+        for flag in (True, False):
+            settings['tools'] = reply['tools'] = [dict(type='tool_search', execution='client', parameters=flag)]
+            reply['output'] = []
+            self.assertIs(read_response_resource(reply, **args), reply)
+            reply['output'] = [call]
+            if flag:
+                self.assertIs(read_response_resource(reply, **args), reply)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Search arguments'):
+                    read_response_resource(reply, **args)
+
     def test_registered_client_names(self):
         ref = dict(id='p', version='1')
         request = dict(input='go', prompt=ref, tools=[], tool_choice='auto')

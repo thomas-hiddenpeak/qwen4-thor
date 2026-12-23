@@ -3709,11 +3709,9 @@ def _schema_keywords(schema, *, result=False):
     return True
 
 
-def _search_defaults(schema, depth=0, root=None, *, echo=None, nodes=None):
+def _search_defaults(schema, depth=0, *, echo=None, nodes=None):
     """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
     if depth > 64 or not isinstance(schema, dict):
-        return False
-    if root is not None and not _schema_keywords(schema):
         return False
     if nodes is not None:
         nodes[id(schema)] = schema
@@ -3738,19 +3736,22 @@ def _search_defaults(schema, depth=0, root=None, *, echo=None, nodes=None):
         schema.update(additionalProperties=False, required=keys)
 
     def child(node):
-        return _search_defaults(node, depth+1, root, echo=echo, nodes=nodes)
+        return _search_defaults(node, depth+1, echo=echo, nodes=nodes)
 
     for key in ('properties', '$defs'):
         members = schema.get(key, {})
         if not isinstance(members, dict) or not all(child(v) for v in members.values()):
             return False
-    if 'items' in schema and not child(schema['items']):
-        return False
     for key in ('anyOf', 'allOf', 'oneOf'):
         children = schema.get(key, ())
-        if not isinstance(children, (list, tuple)) or not all(child(v) for v in children):
+        if not isinstance(children, (list, tuple)):
             return False
-    return True
+        # StrictDefaults traverses all three, but only anyOf contributes
+        # schema nodes to OutputSchemaGraph.
+        for value in children:
+            if not _search_defaults(value, depth+1, echo=echo, nodes=nodes if key == 'anyOf' else None):
+                return False
+    return 'items' not in schema or child(schema['items'])
 
 
 _ArgumentBinding = namedtuple('_ArgumentBinding', 'schema advisory output strict')
@@ -3817,7 +3818,12 @@ def _peer_keywords(node, kinds, rid, *, result):
         bounds = node.get('min' + suffix, 0), node.get('max' + suffix, 2147483647)
         if not all(map(integer, bounds)):
             return False
-        if not 0 <= bounds[0] <= bounds[1] <= 2147483647:
+        # Resource exhaustion at inference is fatal. Ordinary dialect
+        # incompatibilities alone permit a non-strict fallback.
+        kind = 'string' if suffix == 'Length' else 'array'
+        if (not kinds or kind in kinds) and max(bounds) > 2147483647:
+            raise ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
+        if not 0 <= bounds[0] <= bounds[1]:
             return False
     for field in ('enum', 'const'):
         if field not in node:
@@ -3847,8 +3853,13 @@ def _valid_schema_graph(root, nodes, rid, *, result=False):
     # Even unused definitions participate in schema validation. Only actual
     # schema nodes can be referenced, never objects inside annotations.
     targets = {}
+    capacity = ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
+    if len(nodes) > 20000:
+        raise capacity
     props = enums = characters = 0
     for key, node in nodes.items():
+        if not _schema_keywords(node, result=result):
+            return False
         if '$ref' in node:
             try:
                 target = _schema_ref(root, node['$ref'])
@@ -3885,11 +3896,15 @@ def _valid_schema_graph(root, nodes, rid, *, result=False):
             if not ('number' in kinds or 'integer' in kinds) and node.keys() & _NUMERIC_FIELDS:
                 return False
     effective = root
-    for _ in range(64):
-        if id(effective) not in targets:
-            break
+    chain = set()
+    while id(effective) in targets:
+        if len(chain) >= 64:
+            raise capacity
+        if id(effective) in chain:
+            return False
+        chain.add(id(effective))
         effective = targets[id(effective)]
-    if '$ref' in effective or not result and (effective.get('type') != 'object' or 'anyOf' in effective):
+    if not result and (effective.get('type') != 'object' or 'anyOf' in effective):
         return False
     active, seen = set(), {}
 
@@ -3897,7 +3912,9 @@ def _valid_schema_graph(root, nodes, rid, *, result=False):
         key = id(node)
         if key in active:
             return True
-        if depth > (64 if result else 10) or len(active) >= 64:
+        if len(active) >= 64:
+            raise capacity
+        if depth > (64 if result else 10):
             return False
         if seen.get(key, -1) >= depth:
             return True
@@ -3933,7 +3950,7 @@ def _declaration_schema(value, rid, *, result):
         # cannot resolve through a shared scalar. Never use this copy for values.
         if result and type(node) is bool:
             node = {}
-        if not isinstance(node, dict) or not _schema_keywords(node, result=result):
+        if not isinstance(node, dict):
             raise invalid
         nodes[id(node)] = node
         for field in ('properties', '$defs'):
@@ -3973,9 +3990,7 @@ def _argument_binding(tool, rid):
         # The wire expands shared nodes and converts tuples to arrays.
         normalized = _schema_numbers(params, rid)
         nodes = {}
-        if ((normalized.get('type') == 'object' or '$ref' in normalized) and
-                _search_defaults(normalized, root=params, nodes=nodes) and
-                _valid_schema_graph(normalized, nodes, rid)):
+        if _search_defaults(normalized, nodes=nodes) and _valid_schema_graph(normalized, nodes, rid):
             return _ArgumentBinding(normalized, False, output, True)
     # A failed inference keeps the existing local checks for this function,
     # but cannot make other declarations strict.
@@ -6415,7 +6430,9 @@ def _registered_clients(tools, rid, *, initial, history=()):
     for tool in tools:
         if _field(tool, 'type') == 'tool_search':
             discovery = True
-            if _field(tool, 'parameters') is not None:
+            # Search accepts a boolean root. Ordinary function parameters
+            # and output_schema still require an object when supplied.
+            if _field(tool, 'parameters') is not None and type(tool['parameters']) is not bool:
                 _declaration_schema(tool['parameters'], rid, result=True)
         elif _field(tool, 'defer_loading') is True:
             discovery = True
@@ -6449,6 +6466,8 @@ def _registered_clients(tools, rid, *, initial, history=()):
                         raise invalid
                     if child.get('strict') is True or discovery:
                         _declaration_schema(params, rid, result=child.get('strict') is not True)
+                    if child.get('strict') is None:
+                        _argument_binding(child, rid)
                 if child.get('output_schema') is not None:
                     _declaration_schema(child['output_schema'], rid, result=True)
     # SameSlot replaces a function with a custom tool of the same name,
@@ -7605,7 +7624,7 @@ def _prompt_catalog(version, rid):
                 or tool.keys() - {'type', 'execution', 'description', 'parameters'}
                 or tool.get('execution', 'server') not in ('server', 'client')
                 or (tool.get('description') is not None and not isinstance(tool['description'], str))
-                or (tool.get('parameters') is not None and not isinstance(tool['parameters'], dict))):
+                or (tool.get('parameters') is not None and not isinstance(tool['parameters'], (dict, bool)))):
             raise ResponseStreamProtocolError('Invalid registered search configuration', rid)
         search = True
     rows = settings.get('input')

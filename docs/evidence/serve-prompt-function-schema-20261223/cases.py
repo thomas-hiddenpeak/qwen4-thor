@@ -88,3 +88,42 @@ def cases():
                 s['outcome']='ok' if name in SUCCESS else 'invalid'
                 samples[mode+'/'+slot+'/'+name]=s
     return samples
+
+
+def boundaries():
+    original=runpy.run_path(str(BASE/'cases.py'))['cases']()
+    samples={}
+    limit=2**31-1
+    def nested(kind, maximum):
+        child = dict(type=kind)
+        if kind=='string':
+            child['maxLength']=maximum
+        else:
+            child.update(maxItems=maximum,items=dict(type='integer'))
+        return dict(type='object',properties=dict(value=child))
+    tip=nested('string',limit+1)
+    fn=dict(type='function',name='title')
+    ok = {
+        'last-string':dict(fn,parameters=nested('string',limit)),
+        'last-array':dict(fn,parameters=nested('array',limit)),
+        'explicit':dict(fn,strict=False,parameters=tip),
+        'stopped':dict(fn,parameters=dict(tip,additionalProperties=True)),
+        'true':dict(type='tool_search',execution='client',parameters=True),
+        'false':dict(type='tool_search',execution='client',parameters=False),
+    }
+    invalid = {
+        'long-string':dict(fn,parameters=tip),
+        'long-array':dict(fn,strict=None,parameters=nested('array',limit+1)),
+        'long-ref':dict(fn,parameters={'$ref':'#/$defs/root','$defs':{'root':tip}}),
+        'long-min':dict(fn,parameters=dict(type='object',properties=dict(ids=dict(
+            type='array',items=dict(type='string'),minItems=limit+1)))),
+    }
+    for mode in ('get','key'):
+        for slot in ('parent','followup'):
+            for name,tool in (ok|invalid).items():
+                s=deepcopy(original[mode+'/title/history'])
+                settings=s['pv' if slot=='parent' else 'fv']['definition']['request']
+                settings.update(tools=[deepcopy(tool)])
+                s['outcome']='ok' if name in ok else 'invalid'
+                samples[mode+'/'+slot+'/'+name]=s
+    return samples

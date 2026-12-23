@@ -27,9 +27,14 @@ def verify():
     assert len(cases) == 190 and len([c for c in cases.values() if 'issued' in c]) == 3
     assert prior['samples'] == sha256(canonical(cases)).hexdigest()
     assert set(prior['results']) == set(VERSIONS)
+    extra=fixtures['boundaries']()
+    review=packed('review')
+    assert len(extra)==40 and not cases.keys() & extra.keys()
+    assert review['samples']==sha256(canonical(extra)).hexdigest() and set(review['results'])==set(VERSIONS)
+    cases.update(extra)
     original=Counter()
     data = packed('final')
-    assert len(cases)==190 and sha256(canonical(cases)).hexdigest()==data['samples']
+    assert len(cases)==230 and sha256(canonical(cases)).hexdigest()==data['samples']
     assert set(data['results'])==set(VERSIONS)
     counts=Counter()
     for variant,logs in data['results'].items():
@@ -38,24 +43,35 @@ def verify():
         assert set(logs)=={'version',*modes}
         old = prior['results'][variant]
         assert set(old)==set(logs) and old['version']==logs['version']
+        first=review['results'][variant]
+        assert set(first)==set(logs) and first['version']==logs['version']
         for mode in modes:
-            assert set(old[mode])==set(logs[mode])
+            assert set(first[mode])=={flag+'/'+key for key in extra for flag in ('00','01','10','11')}
+            assert set(old[mode])==set(logs[mode])-set(first[mode])
             assert len(logs[mode])==4*len(cases)
             for key,sample in cases.items():
                 _,split,rule=key.split('/')
                 assert split in ('parent','followup','history')
                 for flags in ('00','01','10','11'):
-                    ok=rule in fixtures['SUCCESS']
-                    assert sample['outcome'] == ('ok' if ok else 'invalid')
-                    assert ok == (rule not in fixtures['NEGATIVE'])
-                    previous,reported,calls=old[mode][flags+'/'+key]
-                    assert reported is True and previous==sample['expected'] and len(calls)==sample['calls']
-                    original['correct' if ok else 'wrong']+=1
+                    if key in extra:
+                        ok=not rule.startswith('long-')
+                        previous,reported,calls=first[mode][flags+'/'+key]
+                        assert reported is (rule not in ('true','false'))
+                        original['edge_ok' if reported==ok else 'miss' if reported else 'rejected']+=1
+                    else:
+                        ok=rule in fixtures['SUCCESS']
+                        assert ok == (rule not in fixtures['NEGATIVE'])
+                        previous,reported,calls=old[mode][flags+'/'+key]
+                        assert reported is True
+                        original['correct' if ok else 'wrong']+=1
+                    assert sample['outcome']==('ok' if ok else 'invalid')
+                    assert previous==(sample['expected'] if reported else 'invalid')
+                    assert len(calls)==(sample['calls'] if reported else 0)
                     expected=sample['calls'] if ok else 0
                     answer,accepted,requests=logs[mode][flags+'/'+key]
                     assert accepted is ok and len(requests)==expected, key
                     assert answer==(sample['expected'] if ok else 'invalid')
-                    if ok:
+                    if ok and reported:
                         assert calls==requests
                     counts['answer' if ok else 'preflight']+=1
                     for i,(method,url,header) in enumerate(requests):
@@ -77,8 +93,8 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert original==dict(correct=2920,wrong=4680)
-    assert counts==dict(answer=2920,preflight=4680,GET=19040,POST=1400)
+    assert original==dict(correct=2920,wrong=4680,edge_ok=640,miss=640,rejected=320)
+    assert counts==dict(answer=3880,preflight=5320,GET=25280,POST=1880)
     print('Previous reader',dict(original))
     print('SDK replay',dict(counts))
     return [(cases,data)]

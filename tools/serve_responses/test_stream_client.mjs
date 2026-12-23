@@ -9478,6 +9478,32 @@ test('registered schema discovery', () => {
   delete settings.tools;
   request.tools = reply.tools = [{...fn,parameters:{type:'object',properties:[]}}];
   assert.throws(read,ResponseStreamProtocolError);
+  request.tools = reply.tools = [];
+  for (const field of ['parameters','output_schema']) {
+    for (const flag of [true,false]) {
+      settings.tools = [{type:'function',name:'title',[field]:flag}];
+      assert.throws(read,ResponseStreamProtocolError);
+    }
+  }
+  for (const count of [63,64]) {
+    const defs = {};
+    for (let i=0; i<count-1; i++) defs[i] = {$ref:'#/$defs/'+(i+1)};
+    defs[count-1] = {type:'object'};
+    settings.tools = [{...fn,parameters:{$ref:'#/$defs/0',$defs:defs}}];
+    if (count === 63) assert.equal(read(),reply);
+    else assert.throws(read,/capacity/);
+  }
+  delete request.tools;
+  const call = {type:'tool_search_call',id:'q',call_id:'look',status:'completed',
+    execution:'client',arguments:{query:'docs'}};
+  for (const flag of [true,false]) {
+    settings.tools = reply.tools = [{type:'tool_search',execution:'client',parameters:flag}];
+    reply.output = [];
+    assert.equal(read(),reply);
+    reply.output = [call];
+    if (flag) assert.equal(read(),reply);
+    else assert.throws(read,/Search arguments/);
+  }
 });
 
 test('registered client names', () => {
