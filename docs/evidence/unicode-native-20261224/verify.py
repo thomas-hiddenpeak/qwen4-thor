@@ -29,6 +29,15 @@ assert all(v and not any('icu' in f for f in v) for v in cases['needed'].values(
 assert set(cases['icu_symbols']) == {'ubrk_close_74', 'ubrk_first_74', 'ubrk_next_74',
     'ubrk_open_74', 'ubrk_setUText_74', 'utext_close_74', 'utext_openUTF8_74'}
 assert 'libicuuc.so.74' in cases['strict']
+portable = read('portable.json')
+torch = 'test_reference_venv_entry_keeps_torch_environment'
+assert len(portable['device']) == 5 and set(portable['device'].values()) == {'ok'}
+assert portable['hosted_simulation'] == {**portable['device'], torch: 'skipped'}
+assert portable['missing_environment_control'] == {**portable['device'], torch: 'ERROR'}
+probe = portable['probe']
+assert probe['contract'] and probe['profile'] and probe['rendered']
+assert 'hello e\u0301' in probe['prompt'] and len(probe['ids']) == 69
+assert portable['probe_needed'] and not any('icu' in s for s in portable['probe_needed'])
 assert cases['registered'] == dict(revision=796, unchanged=True, desired='STOPPED',
     binary='fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74')
 lease = read('lease.json')

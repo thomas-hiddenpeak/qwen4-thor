@@ -40,6 +40,25 @@ python3 -IB docs/evidence/unicode-native-20261224/verify.py
 五个独立构建目标没有 ICU 直接链接。主引擎的 ICU 符号限于日韩对齐所需的
 七个文本及词边界函数。严格直接链接检查仍未通过。
 
+## 工具补验
+
+更新嵌入来源清单后，[首次托管检查](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51434475288/job/158935590490)
+因没有 NumPy 失败。仅当该用例缺少 NumPy 时，选择器在临时环境安装 1.26.4。
+在隔离目录用 `-S` 关闭系统包发现，模拟 GitHub 托管执行器，四项通用检查通过。
+设备比对仍要求原来的 Torch 2.14.0+cpu。Thor 本机五项全过，移除托管标识后
+缺少设备环境的对照按预期失败。见[工具记录](portable.json)。
+
+独立评审发现 B1 模板探针直接构建分词器。补齐新 Unicode 实现、协议标识头和
+现有消息合同的来源，实测以下请求生成 69 个词元，保留原始组合重音。该目标无
+ICU 链接。补验不改变生产程序，复用下面的同一实机记录。
+
+```sh
+python3 -IB tools/ci/selected_unit.py tools/native_embedding/test_acceptance.py
+cmake -S tools/serve_stage_b1 -B .q4t-work/b1-native -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Release
+cmake --build .q4t-work/b1-native --parallel
+echo '{"contents":["hello e\u0301"],"request":{"model":"qwen3.8-flash-next","messages":[{"role":"user","content":"hello e\u0301"}]}}' | .q4t-work/b1-native/template_probe "$MODEL_DIR/tokenizer.json"
+```
+
 ## Thor 业务
 
 按[本机服务指南](../../../README.zh-CN.md#从源码运行本机监护服务)隔离状态，
