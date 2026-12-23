@@ -39,15 +39,15 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "346f89c48283c17f4c41fed7bd89eade076c24e5528d41508a7920a7079108fa",
-    "tools/serve_responses/stream_client.py": "9428d66d0f5a29c2c5322faee25da1ab73bfdc193f224924e259729685224a42",
-    "tools/serve_responses/test_stream_client.mjs": "6f28e6abe3812abea4c13f6c9a39d4250172fe3d1bb1238db69f34b0ee8f8165",
-    "tools/serve_responses/test_stream_client.py": "74b92d5d48f2448a20396d67c38381d331dd71fb001068a39e283bdaca36a76c"
+    "tools/serve_responses/stream_client.mjs": "10bc90b789f67059c254d0c4e02ffe5f180ddfd13d9ba4d1771362ecdcc950a9",
+    "tools/serve_responses/stream_client.py": "18847002ee1e5dd1b04bea3fef50d2ff1c10fd49b96a69ca2e1845b0713d4aec",
+    "tools/serve_responses/test_stream_client.mjs": "2184c6f629d56ef981426896ddabc474b22ccb67610c4d5ef066c200ed61c50d",
+    "tools/serve_responses/test_stream_client.py": "4672507c5c9b401284b0413e3c1b4f5ef5333e78bb524eb559749cde631f4bfc"
   },
   "artifacts": {
-    "docs/evidence/serve-submitted-messages-reader-20261223/README.md": "f6612f68d46be415994210e062ecd49510a072a786b50596e56eeb5b779466cc",
-    "docs/evidence/serve-submitted-messages-reader-20261223/readback.json": "0a1715118c0d27ceb732e369567458c5964dab89d137336dbf782c54b53f28bb",
-    "docs/evidence/serve-submitted-messages-reader-20261223/verify.py": "e78c244d799749a52b143956a3e337ed97ce48ca658d3df61444bf21e270419f"
+    "docs/evidence/serve-submitted-messages-reader-20261223/README.md": "43f32c0d0d978b8c27b25518555a17b75ea387d94d4cc896dd50e43d3e31aae3",
+    "docs/evidence/serve-submitted-messages-reader-20261223/readback.json": "11cf669dc6ac3e0a78ab1c705c3b9c7fbcb668ff55e62958ebe063e9da8df6dd",
+    "docs/evidence/serve-submitted-messages-reader-20261223/verify.py": "e33b5d101b992d0a6ec5c182467f8837880a68485908139c3e0e349603809661"
   },
   "verify": "docs/evidence/serve-submitted-messages-reader-20261223/verify.py"
 }
