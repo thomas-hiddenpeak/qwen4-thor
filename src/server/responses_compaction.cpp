@@ -228,11 +228,11 @@ ObjectReply Expanded(const Json& retained, size_t index, const std::string& id,
 }
 }  // namespace
 
-Status PlanResponsesCompaction(const Json& history,
-                               ResponsesCompactionMode mode, int output_limit,
-                               const ChatPlanConfig& config,
-                               ResponsesCompactionPlan* plan,
-                               ChatPlanError* error) {
+Status PlanResponsesCompaction(
+    const Json& history, ResponsesCompactionMode mode, int output_limit,
+    const ChatPlanConfig& config, ResponsesCompactionPlan* plan,
+    ChatPlanError* error,
+    const std::unordered_set<std::string>& assigned_ids) {
   *plan = {};
   *error = {};
   auto valid = ValidateHistory(history, config.responses_multi_agent, error);
@@ -345,10 +345,14 @@ Status PlanResponsesCompaction(const Json& history,
         "Distinguish pending actions from completed actions. Mention "
         "repeated information once. Write only the summary, in the "
         "conversation's language.";
-    if (end < items.size() || has_media_transcript) {
+    if (end < items.size() || has_media_transcript || !assigned_ids.empty()) {
       auto transcript = Array();
       transcript.array.assign(items.begin(), items.begin() + end);
-      OmitInlineMedia(&transcript);
+      for (auto& item : transcript.array) {
+        if (assigned_ids.contains(item.GetString("id"))) Remove(&item, {"id"});
+      }
+      if (end < items.size() || has_media_transcript)
+        OmitInlineMedia(&transcript);
       if (has_media_transcript && Media(transcript)) {
         instructions +=
             " Attachment descriptors in this transcript stand for original "

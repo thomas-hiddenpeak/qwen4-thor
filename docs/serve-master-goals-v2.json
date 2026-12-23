@@ -32829,9 +32829,10 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_cases": {
-          "1211": "evidence/serve-compaction-agents-20261221/change-validation.json"
+          "1211": "evidence/serve-compaction-agents-20261221/change-validation.json",
+          "1476": "evidence/serve-compaction-input-ids-20261223/change-validation.json"
         },
-        "remaining": "On both packages verify the multi-agent selector, intervening users, retained pairs and replay after rollback. Preserve uncompressed history on rev794."
+        "remaining": "On both packages verify the multi-agent selector, intervening users, retained pairs and replay after rollback. Check stable summary inputs, explicit IDs and genuine refusals in standalone and automatic compaction. Preserve uncompressed history on rev794."
       },
       {
         "condition": "Register and expand stored prompt versions that include Responses multi-agent history.",
@@ -44530,6 +44531,20 @@
       "scope": "Check embedded action arguments and call identifiers before advancing agent input pages. Six SDKs, 1296 observations per version of the source helpers, no execution or change to stored data.",
       "evidence": "evidence/serve-agent-page-arguments-20261222/change-validation.json",
       "installed": false
+    },
+    "responses_compaction_assigned_ids_20261223": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1476,
+      "evidence": "evidence/serve-compaction-input-ids-20261223/change-validation.json",
+      "guide": "evidence/serve-compaction-input-ids-20261223/README.md",
+      "installed": false,
+      "revision": 794,
+      "engine_role": "primary",
+      "profile": "light",
+      "engine": "49bc1e07fa7f0834b543e80580bbd10f38c888ace26ec5c79934cebea6c056e5",
+      "scope": "54 focused tests. Alternating explicit histories on the signed engine reproduced 502/200/200/502. First source launch stopped on shell resource mismatch. Final source launch passed 17 HTTPS calls covering direct and automatic agent compaction, lookup and replay, explicit refusal, tampered prefix and missing selector.",
+      "remaining": "Refresh both engines and dependent qualifications under #1465. The phase for e762acb predates the fix."
     },
     "responses_agent_compaction": {
       "state": "source_verified_pending_integrated_release",
