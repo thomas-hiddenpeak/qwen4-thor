@@ -2,8 +2,8 @@
 
 [使用说明](../../SDK_METHOD_COMPATIBILITY.md#核对注册提示中的文件检索) · [项目标题验证](../serve-prompt-file-tools-20261223/README.md) · [十文件清单](readback.json)
 
-[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/c5c9554cadfa836337eeaede397d3d18236d3845)为 `c5c9554cadfa836337eeaede397d3d18236d3845`。
-SHA-256 为 `d9c3e4c47489284b9c31c25e8862049580432242408612316a660304494480aa`。
+[来源提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/c532da47804f5bee9c4386b2d1dcc65397f14de4)为 `c532da47804f5bee9c4386b2d1dcc65397f14de4`。
+SHA-256 为 `9e516e9fc50468f9a994e90622047852a850f9bdfbd412ded0d5be310be313ee`。
 与[前包](../serve-prompt-mcp-tools-package-20261223/README.md)相比，变更了 Responses 单轮与续答读取器及其类型声明。
 共享文件与[八文件包](../serve-prompt-file-tools-reader-20261223/README.md)一致。两包分别解压，保留原目录和声明文件。
 
@@ -11,7 +11,7 @@ SHA-256 为 `d9c3e4c47489284b9c31c25e8862049580432242408612316a660304494480aa`�
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/d9c3e4c47489284b9c31c25e8862049580432242408612316a660304494480aa/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/9e516e9fc50468f9a994e90622047852a850f9bdfbd412ded0d5be310be313ee/q4t-responses-tool-followup.tar.gz
 ```
 
 [验证程序](verify.py)核对交付身份。需要在项目独占租约内复跑时，依次追加归档路径、SDK 路径表和 TypeScript 的 `bin/tsc`。

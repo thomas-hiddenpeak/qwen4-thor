@@ -813,6 +813,7 @@ proof = {
 * 顶层工具可以由实时 `tools` 整组替换。原件本身仍须合法。顶层比较省略 `type` 时默认为 `eq`。
   追加或发现的声明保留输入项的完整形状。开发者追加或已完成的搜索结果遇到同类声明时替换首个位置。
   引用要保留独立原件，不能补足登记时缺失的选择目标。
+  直接提交的工具发现结果省略 `status` 或填 `null` 都按已完成处理，未完成结果不会激活新声明。
 * 实时覆盖后再次核对选择范围。若已有完整历史，空目录不能解释检索调用。
   恢复时保留输入页小数原值。Python 读取器保留 `Decimal`，Node 续答器自动启用
   `exactFileSearch: true`。自行读取 Node 输入页时也要开启该选项，保留 `JSON.rawJSON`，
@@ -827,7 +828,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `25d4d78abf87`](evidence/serve-prompt-file-tools-reader-20261223/README.md)、[续答包 `d9c3e4c47489`](evidence/serve-prompt-file-tools-package-20261223/README.md)和[项目标题包 `196ee2bcb3f7`](evidence/serve-prompt-file-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)和原件引用。
+[单轮包 `023b5624039a`](evidence/serve-prompt-file-tools-reader-20261223/README.md)、[续答包 `9e516e9fc504`](evidence/serve-prompt-file-tools-package-20261223/README.md)和[项目标题包 `c0af9929e08d`](evidence/serve-prompt-file-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
