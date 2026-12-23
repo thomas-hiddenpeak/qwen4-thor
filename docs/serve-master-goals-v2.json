@@ -32842,7 +32842,8 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_cases": {
-          "1403": "evidence/serve-prompt-agent-20261223/change-validation.json"
+          "1403": "evidence/serve-prompt-agent-20261223/change-validation.json",
+          "1471": "evidence/serve-prompt-selector-20261223/change-validation.json"
         },
         "remaining": "On both packages check creation and append with the named selector, count and generate with the selected version, refuse unselected use and restore stored items after restart and rollback. Keep original history on rev794."
       },
@@ -44923,6 +44924,23 @@
       "scope": "Four Responses roles with inline PNGs, visible and redacted conversation pages, references, owner checks, phase and guidance error locations, token counts and post-rejection continuation.",
       "evidence": "evidence/serve-history-attachments-20261220/change-validation.json",
       "installed": false
+    },
+    "registered_prompt_selector_20261223": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "installed": false,
+      "issue": 1471,
+      "evidence": "evidence/serve-prompt-selector-20261223/change-validation.json",
+      "guide": "evidence/serve-prompt-selector-20261223/README.md",
+      "revision": 794,
+      "starts": 1,
+      "engine_role": "primary",
+      "profile": "light",
+      "source_ingress": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+      "direct_controls": 6,
+      "tls_prompt_requests": 26,
+      "answers": 2,
+      "optional_nginx": "proxy_contract"
     },
     "registered_agent_history_20261223": {
       "state": "source_verified_pending_integrated_release",

@@ -418,6 +418,23 @@ class Stack:
             forwarded_count=len(self.forwarded), cpu_fixture=True), indent=2)+'\n')
 
 
+class PromptMapTests(unittest.TestCase):
+    def test_prompt_selection_in_both_renderers(self):
+        from tools.serve_gateway import gateway
+        from tools.serve_recovery import gateway_config
+        folder = ROOT / 'build' / 'prompt-map'
+        value = config(folder)
+        managed = gateway_config.render(value, folder, 18184, 'b' * 64)
+        standalone = gateway.render(value['policy'], folder)
+        for text in (managed, standalone):
+            self.assertIn('map $request_method $q4t_prompt_beta {\n'
+                          '    default "";\n'
+                          '    POST $q4t_multi_agent;\n  }', text)
+            self.assertEqual(text.count('~^/v1/prompts(/|$) $q4t_prompt_beta;'), 1)
+            self.assertIn('~^/v1/responses(/|$) $q4t_multi_agent;', text)
+            self.assertIn('proxy_set_header OpenAI-Beta $q4t_responses_beta;', text)
+
+
 class NginxTests(unittest.TestCase):
     def test_vector_batch_presentation_preserves_client_and_version(self):
         self.ready()
@@ -587,6 +604,11 @@ class NginxTests(unittest.TestCase):
         cls.libc.prctl(36, cls.old.value, 0, 0, 0)
 
     def setUp(self):
+        global NGINX
+        if NGINX is None:
+            # Discovery has no --nginx argument. Use the verified CI fixture.
+            from tools.serve_gateway.test_gateway import optional_nginx_binary
+            NGINX = optional_nginx_binary()
         self.stack = Stack(self.output)
 
     def tearDown(self):
@@ -829,6 +851,36 @@ class NginxTests(unittest.TestCase):
                          ('/v1/vaults', 'alpha', 'agents=v1'))
         self.stack.request({}, path='/v1/vaults', extra={'OpenAI-Beta': 'agents=v10'})
         self.assertNotIn('openai_beta', self.stack.application_requests[-1])
+
+    def test_prompt_writes_preserve_only_selected_multi_agent_history(self):
+        self.ready()
+        root = '/v1/prompts'
+        prompt = root + '/prompt_a'
+        selector = 'responses_multi_agent=v1'
+        for method, path, supplied, expected in (
+                ('POST', root, 'other, ' + selector, selector),
+                ('POST', prompt, selector, selector),
+                ('POST', prompt + '/versions', selector, selector),
+                ('POST', root, selector + '0', None),
+                ('POST', root, 'agents=v1', None),
+                ('POST', root, None, None),
+                ('GET', root, selector, None),
+                ('GET', prompt, selector, None),
+                ('GET', prompt + '/versions/1', selector, None),
+                ('DELETE', prompt, selector, None),
+                ('POST', '/v1/conversations', selector, None)):
+            with self.subTest(method=method, path=path, supplied=supplied):
+                headers = {'OpenAI-Beta': supplied} if supplied else {}
+                before = len(self.stack.application_requests)
+                status, _, _ = self.stack.request(
+                    {} if method == 'POST' else None, method=method,
+                    path=path, extra=headers)
+                self.assertEqual(status, 200)
+                self.assertEqual(len(self.stack.application_requests), before + 1)
+                row = self.stack.application_requests[-1]
+                self.assertEqual((row['method'], row['path'], row['client']),
+                                 (method, path, 'alpha'))
+                self.assertEqual(row.get('openai_beta'), expected)
 
     def test_responses_beta_selection_reaches_authenticated_model(self):
         self.ready()
