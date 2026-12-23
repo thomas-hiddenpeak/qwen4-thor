@@ -558,6 +558,7 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False, r
         if isinstance(resource, dict):
             if not write_receipt:
                 _check_wire_settings(resource, rid)
+                inspect(resource.get('multi_agent'))
             elif resource.get('object') == 'chat.completion':
                 # Check counters and token scores before SDK conversion.
                 reader = _chat_reader()
@@ -606,6 +607,26 @@ def _tool_call_limit(request, rid):
     return limit
 
 
+def _agent_configuration(value, rid):
+    """Keep omission, null and an explicitly disabled configuration distinct."""
+    if value is None:
+        return None
+    fields = _wire_fields(value, rid, 'multi-agent configuration')
+    invalid = ResponseStreamProtocolError('Invalid multi-agent configuration', rid)
+    if type(fields.get('enabled')) is not bool or fields.keys() - {'enabled', 'max_concurrent_subagents'}:
+        raise invalid
+    if 'max_concurrent_subagents' in fields:
+        count = fields['max_concurrent_subagents']
+        # The native scheduler caps the effective count, not the submitted value.
+        try:
+            if (type(count) not in (int, float) or not math.isfinite(count)
+                    or count < 0 or count != int(count)):
+                raise invalid
+        except OverflowError:
+            raise invalid from None
+    return dict(fields)
+
+
 def _tool_settings(request, rid, *, stored=False):
     # A partial reader may not know the original settings. Even with a
     # complete submission a registered prompt can supply omitted fields.
@@ -629,7 +650,8 @@ def _tool_settings(request, rid, *, stored=False):
     public = choice
     if _field(choice, 'type') in ('local_shell', 'web_search', 'web_search_2025_08_26'):
         public = dict(type='allowed_tools', mode='required', tools=[choice])
-    return dict(choice=_tool_digest(public, rid) if public is not None else None,
+    return dict(agent=_agent_configuration(request['multi_agent'], rid) if 'multi_agent' in request else ...,
+                choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, stored=stored, empty_catalog=empty_catalog,
                 prompt_tools={} if request.get('prompt') is not None else None,
                 inherit_text='text' not in request,
@@ -660,9 +682,26 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
     return dict(settings, pin=pin, client_tools=client_tools, searches=searches)
 
 
+def _check_agent_echo(resource, rid, expected, stored):
+    # Native responses omit this option. SDKs may keep it only as an extra,
+    # outside model_fields_set. A literal JSON key "model_extra" is unrelated.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    if isinstance(extra, Mapping) and 'multi_agent' in extra:
+        value = extra['multi_agent']
+    elif _progress_has(resource, 'multi_agent'):
+        value = _field(resource, 'multi_agent')
+    else:
+        return
+    echoed = _agent_configuration(value, rid)
+    if (stored or expected is not ...) and (
+            expected is ... or not _write_value_matches(echoed, expected)):
+        raise ResponseStreamProtocolError('Response multi-agent configuration differs from request', rid)
+
+
 def _check_tool_settings(resource, rid, policy):
     choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
     native = _progress_has(resource, 'created_at')
+    _check_agent_echo(resource, rid, policy['agent'], policy['stored'])
     selection = _check_selection(resource, rid, policy, native)
     # The public catalog contains the original definitions. Later discovery
     # and additional_tools change the active catalog, not this snapshot.
@@ -11172,8 +11211,9 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
     # The named selector is independent of beta=true and of prompt use.
     catalog = _prompt_catalog(prompt_version, response_id)
     agents = _history_has(_agent_history_row, catalog[1] if catalog else (), original, tool_history)
-    if not multi_agent and agents:
-        raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
+    if not multi_agent and ('multi_agent' in original or agents):
+        raise ResponseStreamProtocolError('Named multi-agent history or configuration requires its original selector',
+                                          response_id)
     if catalog is None and tool_history is not None:
         # Validate the container even when a malformed list hides every row.
         # Registered prefixes resolve their references with the tail below.
@@ -12844,6 +12884,7 @@ def _replay_cursor(cursor, observed, request):
         if not isinstance(request, Mapping):
             raise ResponseStreamProtocolError('Expected the original stored JSON body', rid)
         _check_operation(observed, _operation_settings(request, rid, stored=True), rid, stored=True)
+        _check_agent_echo(observed, rid, request.get('multi_agent', ...), True)
 
     def check(sequence, kind, progress, saw_output, response):
         if sequence == 0 and kind != 'response.created':

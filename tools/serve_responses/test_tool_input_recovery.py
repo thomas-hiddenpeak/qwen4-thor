@@ -26,6 +26,26 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         self.client = SimpleNamespace(api_key='fixture', with_options=lambda **_: SimpleNamespace(api_key='fixture'))
         self.args = self.client, self.parent, dict(one='794'), self.body
 
+    def test_agent_configuration_binds_only_the_submitted_lookup(self):
+        opts = self.opts.copy()
+        del opts['followup_id']
+        for config in (None, dict(enabled=False), dict(enabled=True, max_concurrent_subagents=0)):
+            # A locally supplied parent can come from a different operation.
+            parent = dict(opts, request=dict(opts['request'], multi_agent=config))
+            expected = helper.tool_followup_bindings(*self.args[1:], **parent)
+            submitted = dict(self.body, multi_agent=config)
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.tool_followup_bindings(self.parent, self.args[2], submitted, **opts)
+            self.assertEqual(helper.tool_followup_bindings(
+                self.parent, self.args[2], submitted, multi_agent=True, **opts), expected)
+        for key in ('parent', 'child'):
+            body = dict(self.body)
+            request = dict(opts['request'])
+            (body if key == 'child' else request)['multi_agent'] = dict(enabled=False, max_concurrent_subagents=0.5)
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.tool_followup_bindings(self.parent, self.args[2], body,
+                                              **dict(opts, request=request, multi_agent=True))
+
     def test_recovery_keeps_exact_file_search_input_page(self):
         import json
         limit = '0.70000000000000001'

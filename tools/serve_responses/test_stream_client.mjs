@@ -1889,6 +1889,32 @@ test('reject operation defaults on normal and beta lookup and cancel', async () 
   }
 });
 
+test('agent configuration checks the operation before access', async () => {
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  const ok = [null,{enabled:false},{enabled:true},{enabled:false,max_concurrent_subagents:0},
+    {enabled:true,max_concurrent_subagents:1.0},{enabled:true,max_concurrent_subagents:2**54}];
+  const invalid = [true,[],{},{enabled:1},{enabled:true,other:null},
+    ...[null,true,'1',-1,0.5,Infinity].map(n => ({enabled:false,max_concurrent_subagents:n}))];
+  const response = {id:'resp_a',object:'response',output:[],status:'completed',background:true};
+  for (const multi_agent of [...ok,...invalid]) {
+    const request = {input:'read',background:true,multi_agent};
+    for (const method of [retrieveStoredResponse,cancelBackgroundResponse,recoverStoredResponse]) {
+      const flags = method === recoverStoredResponse ? lookup : {responseId:'resp_a'};
+      await assert.rejects(method(client,request,{...flags,beta:true,multiAgent:invalid.includes(multi_agent)}),
+        ResponseStreamProtocolError);
+    }
+    if (invalid.includes(multi_agent)) {
+      assert.throws(() => readResponseResource(response,{request}),ResponseStreamProtocolError);
+    } else {
+      assert.equal(readResponseResource(response,{request}),response);
+      const echo = {...response,multi_agent};
+      assert.equal(readResponseResource(echo,{request}),echo);
+      for (const change of [{enabled:1},{enabled:true,max_concurrent_subagents:3}])
+        assert.throws(() => readResponseResource({...response,multi_agent:change},{request}),ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('recovery never inherits a multi-agent selector or consumes header iterators', async () => {
   const pair = ['OPENAI-beta', 'responses_multi_agent=v1'];
   const once = [pair].values();
@@ -2010,7 +2036,8 @@ test('cancellation returns a checked snapshot or the original error without a fo
   for (const [edit, failure] of [[{}, null], [{id: 'resp_other'}, ResponseStreamProtocolError],
     [{metadata: {job: 'wrong'}}, ResponseStreamProtocolError], [{store: false}, ResponseStreamProtocolError],
     [{status: 'in_progress'}, ResponsePending], [{}, lost]]) {
-    const request = {input: 'Q', background: true, stream: true, metadata: {job: 'one'}};
+    const request = {input: 'Q', background: true, stream: true, metadata: {job: 'one'},
+      multi_agent:failure ? null : {enabled:false}};
     const snapshot = {id: 'resp_a', object: 'response', status: 'cancelled', store: true,
       background: true, output: [], metadata: {job: 'one'}, ...edit};
     let sent = 0;
@@ -2030,12 +2057,18 @@ test('cancellation returns a checked snapshot or the original error without a fo
 });
 
 test('stored response settings and counts retain their wire values', async () => {
-  const read = token => {
+  const read = (token, config = {}) => {
     const raw = '{"object":"response","id":"resp_a","store":true,"background":true,' +
       '"metadata":{},"status":"cancelled","output":[],' + token + '}';
     const client = {responses:{retrieve:() => compactRequest(JSON.parse(raw), raw)}};
-    return retrieveStoredResponse(client,{input:'Q',background:true},{responseId:'resp_a'});
+    return retrieveStoredResponse(client,{input:'Q',background:true,...config},{responseId:'resp_a',multiAgent:true});
   };
+  for (const [token,n,valid] of [['1.00',1,true],['1.00000000000000001',1,false],['1e-400',0,false]]) {
+    const lookup = read('"multi_agent":{"enabled":true,"max_concurrent_subagents":'+token+'}',
+      {multi_agent:{enabled:true,max_concurrent_subagents:n}});
+    if (valid) assert.equal((await lookup).status,'cancelled');
+    else await assert.rejects(lookup,ResponseStreamProtocolError);
+  }
   for (const value of ['"temperature":0.69999999999999996', '"temperature":2.9802322387695312e-8',
     '"max_output_tokens":32.0', '"top_p":1e0', '"completed_at":null']) {
     assert.equal((await read(value)).status,'cancelled');
@@ -2300,6 +2333,8 @@ test('saved operation must match before full replay', async () => {
         assert.deepEqual(reads, []);
       }
     }
+    await assert.rejects(replay({...observed,multi_agent:{enabled:true}}), /multi-agent/);
+    assert.deepEqual(reads, []);
     assert.deepEqual(await replay(structuredClone(observed)), end);
     assert.deepEqual(reads, [[base.id, { stream: true }]]);
     assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, true]);
