@@ -678,8 +678,24 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
   完成结果里的客户端工具只影响后续调用。旧结果仍按原调用的参数与结果格式核实。
 * 断点绑定查询和结果。变更、缺失或错页时用原件核对已知响应 ID，保留签发包，不重做工具。
   回退 `602b8c89c7de` 或 `a18ea7c067f1` 时，含模板搜索的任务保留新版。
-  跨模板才能配对的搜索和托管权限仍需独立核实，暂停自动交付。
+  [托管目录与权限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1412)仍需独立核实，保留原审批。
   [回放和范围](evidence/serve-prompt-search-20261223/README.md)
+
+[当前三包](#核对程序和多代理历史)还可核对[分段搜索](evidence/serve-split-search-20261223/README.md)。
+模板内直接写入的搜索仍须在登记时配完。单轮请求和工具续答的父请求还可在模板中引用已保存的搜索调用，
+在本次输入交回结果或引用结果原件。也可在模板中引用结果，结清已经核实的继承调用。
+
+* 例如模板以 `{"type":"item_reference","id":"find"}` 结尾。调用时在
+  `tool_history.referenced_items` 或 `toolHistory.referenced_items` 中提供原调用，保留 ID、参数、状态、执行方式和调用 ID。
+  若其 `call_id` 为 `query`，本次 `input` 可包含 `{"type":"tool_search_output","call_id":"query","tools":[]}`。
+  空目录只结清搜索。使用结果引用时也要独立保存该原件。
+* 继承记录须绑定原会话或上轮 ID。有调用 ID 的旧继承记录可省略客户端执行方式。
+  每份目录最多包含一个搜索配置。函数和自定义工具在同一命名空间内不能重名，进度结果也适用。
+  不同目录中已完成的结果依次生效，可替换先前的声明。追加目录 `additional_tools` 只接受开发者角色。
+  同批结果按调用 ID 和类型结算一次，给出名称或命名空间时须与原调用一致。
+* 等待搜索期间可以追加普通用户消息。开发者消息会要求结清批次。同批同步调用也要有结果，异步调用可稍后结算。
+  工具专用续答的正文仍只回填已核实的工具结果。
+* 继续用原版模板、原始输入、历史快照和签发包恢复。退回上一组三包时，跨段搜索的任务保留新版。
 
 ### 核对注册提示中已完成的调用
 
@@ -758,7 +774,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `1932c61e5efe`](evidence/serve-split-agent-reader-20261223/README.md)、[续答包 `4b84ecbe73dd`](evidence/serve-split-agent-package-20261223/README.md)和[项目标题包 `4037992bde35`](evidence/serve-split-agent-title-20261223/README.md)都可核对程序、分段的多代理历史和原件引用。
+[单轮包 `a542a618761c`](evidence/serve-split-search-reader-20261223/README.md)、[续答包 `f9445e6fde07`](evidence/serve-split-search-package-20261223/README.md)和[项目标题包 `a4ed0b908cb8`](evidence/serve-split-search-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -970,7 +986,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-split-agent-title-20261223/README.md)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-split-search-title-20261223/README.md)。
 它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
@@ -2670,7 +2686,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-split-agent-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-split-search-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

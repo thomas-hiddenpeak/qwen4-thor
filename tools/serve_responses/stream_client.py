@@ -6260,28 +6260,79 @@ class _Catalog:
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
 
-def _check_prompt_searches(prefix, rid, sources=None):
-    """A reusable definition must pair its own searches before expansion."""
+def _check_discovery_names(tools, rid):
+    """A single historical catalog cannot override itself, even in progress."""
+    slots, namespaces, labels = set(), set(), set()
+    invalid = ResponseStreamProtocolError('Invalid or duplicate search declaration', rid)
+    search = False
+    for kind, name, space, *_ in _tool_rows(tools, rid):
+        if kind == 'mcp':
+            if not _short_text(name, 256) or name in labels:
+                raise invalid
+            labels.add(name)
+        else:
+            if not _tool_name(name) or (name, space) in slots:
+                raise invalid
+            slots.add((name, space))
+    for tool in tools:
+        if _field(tool, 'type') == 'tool_search':
+            if search or tool.get('execution', 'server') not in ('client', 'server'):
+                raise invalid
+            search = True
+        if _field(tool, 'type') == 'namespace':
+            name = _field(tool, 'name')
+            if not _tool_name(name) or name in namespaces:
+                raise invalid
+            namespaces.add(name)
+
+
+def _check_prompt_searches(rows, rid, posted=None):
+    """Check registration literals, then the complete resolved history at use."""
     searches = _SearchHistory(rid, True)
-    for index, row in enumerate(prefix):
-        kind = row.get('type')
-        if kind not in _SEARCH_TYPES:
+    offset = len(rows) - len(posted) if posted is not None else 0
+    owners, others = set(), set()
+    invalid = ResponseStreamProtocolError('Invalid registered tool search history', rid)
+    for index, row in enumerate(rows):
+        kind = _field(row, 'type')
+        key = _field(row, 'id' if _mcp_has_result(row) else 'call_id')
+        if kind in ('tool_search_output', 'additional_tools'):
+            _check_discovery_names(_field(row, 'tools'), rid)
+        if kind == 'additional_tools' and _field(row, 'role') != 'developer':
+            raise invalid
+        if kind not in (*_SEARCH_TYPES, 'additional_tools'):
+            if isinstance(key, str):
+                others.add(key)
             continue
-        # Stored rows have generated IDs and defaults. Only status and the
-        # IDs are nullable on input. An omitted execution means client.
+        # Apply wire defaults only to literal input. A saved original has
+        # already been projected and cannot supply missing fields by default.
+        local = posted is not None and (index < offset or _item_reference(posted[index - offset]))
+        if not isinstance(row, dict) or 'created_by' in row or not _stored_tool_json(row, local=local):
+            raise invalid
         view = dict(row)
-        if view.get('id') is None:
-            view['id'] = 'shape_only'
-        if view.get('status') is None:
-            view['status'] = 'completed'
-        view.setdefault('execution', 'client')
-        view.setdefault('call_id', None)
-        local = sources is not None and _item_reference(sources[index])
-        if ('created_by' in view or not _application_id(view['id']) or not _stored_tool_json(row, local=local)
-                or not _write_projection(view, ()) or not _write_reference(view, ())):
-            raise ResponseStreamProtocolError('Invalid registered tool search history', rid)
+        if not local:
+            if view.get('id') is None:
+                view['id'] = 'shape_only'
+            if kind in _SEARCH_TYPES:
+                if view.get('status') is None:
+                    view['status'] = 'completed'
+                view.setdefault('execution', 'client')
+                view.setdefault('call_id', None)
+        elif index < offset and 'execution' not in view and _short_text(key, 256):
+            # Legacy inherited histories can omit client execution. An
+            # item_reference still requires the complete saved original.
+            view['execution'] = 'client'
+            row = dict(row, execution='client')
+        if (not _application_id(view.get('id')) or not _write_projection(view, ())
+                or not _write_reference(view, ()) or local and not _write_value_matches(view, row)):
+            raise invalid
+        if kind == 'additional_tools':
+            continue
         searches.observe(view)
+        if kind == 'tool_search_call' and view['status'] == 'completed' and view['execution'] == 'client':
+            owners.add(key)
     searches.finish()
+    if owners & others:
+        raise invalid
 
 
 _REGISTERED_CALLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output')
@@ -6300,28 +6351,38 @@ def _agent_history_row(row):
     return kind in _REGISTERED_AGENT or kind == 'message' and isinstance(row, Mapping) and 'agent' in row
 
 
-def _named_history(rows, request, history):
-    return any(_agent_history_row(t) for group in (
+def _search_history_row(row):
+    return _field(row, 'type') in (*_SEARCH_TYPES, 'additional_tools')
+
+
+def _history_has(predicate, rows, request, history):
+    return any(predicate(t) for group in (
         rows, _field(request, 'input'), _field(history, 'referenced_items'),
         _field(_field(history, 'inherited'), 'items'), _field(_field(history, 'sealed_prefix'), 'items'))
         if isinstance(group, (list, tuple)) for t in group)
 
 
-def _registered_agent_tail(sources, request, history, rid, multi_agent, materialize):
+def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery):
     """Check the combined relationship graph. Only the private batch check sees the tail."""
-    if not _named_history(sources, request, history):
+    named = _history_has(_agent_history_row, sources, request, history)
+    if not named and not discovery:
         return ()
-    invalid = ResponseStreamProtocolError('Invalid registered agent history', rid)
+    if discovery:
+        _check_prompt_searches(sources, rid)
+    invalid = ResponseStreamProtocolError('Invalid registered agent history' if named else
+                                          'Invalid registered tool search history', rid)
     # A tool-only follow-up must settle the template independently. Its
     # submitted tool results cannot stand in for an agent or a child message.
     suffix = () if materialize or request.get('input') is None else request['input']
     if isinstance(suffix, str):
         suffix = [dict(role='user', content=suffix)]
-    if (multi_agent is False or not isinstance(suffix, (list, tuple))
+    if (named and multi_agent is False or not isinstance(suffix, (list, tuple))
             or len(sources) + len(suffix) > 4096):
         raise invalid
     posted = [*sources, *suffix]
     timeline = _tool_inputs(dict(request, input=posted), history, rid)
+    if discovery:
+        _check_prompt_searches(timeline, rid, posted)
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()
     for index, row in enumerate(timeline):
@@ -6631,9 +6692,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     """Resolve settled direct calls in a private copy. Never dispatch history."""
     sources = rows
     rows = _registered_rows(rows, request, history, rid, materialize)
-    _check_prompt_searches(rows, rid, sources)
-    tail = _registered_agent_tail(sources, request, history, rid, multi_agent, materialize)
-    if not rows and not tail:
+    discovery = _history_has(_search_history_row, sources, request, history)
+    tail = _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery)
+    if not rows and not tail and not discovery:
         return rows
     invalid = ResponseStreamProtocolError('Unverified registered client call history', rid)
     prior = _field(_field(history, 'inherited'), 'items')
@@ -6653,6 +6714,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     # ResponsesInput keeps one batch across all three segments. Only the
     # registered rows are projected, so submitted inputs stay in their own slots.
     waiting = set()
+    # A discovery can close alongside ordinary calls. Keep their original
+    # targets after the first return so neither ID nor result can be reused.
+    siblings = {}
     agent_waits = {}
     searches = 0
     returning = steering = automatic = False
@@ -6681,7 +6745,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             if not _application_id(identity) or identity in seen:
                 raise invalid
             seen.add(identity)
-        if active and not inherited:
+        if discovery and child and isinstance(key, str) and key in siblings:
+            raise invalid
+        if active and (not inherited or searches):
             if kind in ('message', None):
                 parts = row.get('content')
                 if row.get('role') == 'user' and 'agent' not in row:
@@ -6737,6 +6803,24 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and not child:
             if not _short_text(key, 256):
                 raise invalid
+            if discovery:
+                if call:
+                    if key in siblings:
+                        raise invalid
+                    if kind in _CALL_TYPES:
+                        _call_item(dict(row, id=row.get('id') or 'shape_only'), rid)
+                    siblings[key] = row
+                else:
+                    target = siblings.get(key)
+                    if not target or kind != target['type'] + '_output':
+                        raise invalid
+                    if kind in _REGISTERED_CALLS:
+                        if (row.get('caller') not in (None, {'type': 'direct'})
+                                or not isinstance(row.get('output'), (str, list))
+                                or any(row.get(k) is not None and row[k] != (target.get(k) or '')
+                                       for k in ('name', 'namespace'))):
+                            raise invalid
+                    siblings[key] = None
             if call:
                 if _call_async(row, rid) is not True:
                     waiting.add(key)
@@ -6863,6 +6947,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             reference = _item_reference(source) or _projected_result(source) and row is not source
             row = _registered_action(row, rid, reference, local, seen, aliases)
         observe(row)
+    # The tool-only follow-up validates its submitted results separately.
+    if discovery and not materialize and waiting:
+        raise invalid
     return projected
 
 
@@ -10159,17 +10246,16 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         catalog = _prompt_catalog(prompt_version, response_id)
         if catalog is not None:
             defaults, prefix = catalog
-            agents = _named_history(prefix, original, tool_history)
+            agents = _history_has(_agent_history_row, prefix, original, tool_history)
             if not multi_agent and agents:
                 raise ResponseStreamProtocolError('Named multi-agent history requires its original selector', response_id)
-            if agents or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
-                             for t in prefix):
+            if (agents or _history_has(_search_history_row, prefix, original, tool_history)
+                    or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
+                           for t in prefix)):
                 # A missing original must also stop a lookup or cancellation
                 # before the SDK can send it, including an ID-less replay.
                 _calls_for(original, response_id=response_id, tool_history=tool_history,
                            mcp_approval_requests=approvals, prompt_version=prompt_version)
-            else:
-                _check_prompt_searches(prefix, response_id)
             saved.update(defaults, input=prefix)
         definition = dict(request=deepcopy(saved))
         if 'variables' in prompt_version['definition']:
