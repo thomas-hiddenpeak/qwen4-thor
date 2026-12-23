@@ -2804,6 +2804,25 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 
 当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。
 
+### 读取已存 Chat 的单页消息
+
+用同版仓库的 [Python 助手](../tools/serve_chat_storage/python_client.py)和校验器。
+从原始创建、原键查回或此前已核实的详情中保存 `X-Q4T-Chat-History`。下面的 `client`、`completion_id` 和 `tag` 分别为原项目的 SDK 客户端、完成 ID 和该标识。
+
+~~~python
+from tools.serve_chat_storage.python_client import list_stored_messages, stored_messages_validator
+
+page = list_stored_messages(
+    client, completion_id, validator=stored_messages_validator(),
+    limit=1, order="asc", extra_query={"q4t_history_id": tag},
+)
+~~~
+
+异步入口是 `await list_stored_messages_async(...)`。在调用开始执行时固定查询，包括 `extra_query` 覆盖的标识、页长、方向及游标。
+异步调用应在开始执行前保持参数原样。显式标识须为 32 位小写十六进制。收到 409、响应标识不符或页位置错误时，停止拼接并核对原记录。
+未带标识的单页读取无法区分同名重建。需要整轮输入时用 [整轮助手](evidence/serve-sdk-stored-turn-20261217/README.md)。
+[四版 SDK 对照](evidence/serve-chat-page-history-20261223/README.md)仅随完整源码交付。回退到 `6b5664037` 时每次读取单独保留查询副本，直到消费结束。rev794 仍须使用唯一完成 ID。
+
 ### 核对 Chat 对数概率
 
 从[独立包 `b64ef9ff578e`](evidence/serve-chat-token-probabilities-20261222/README.md)起，Python 和 Node 在正文、拒答及 `top_logprobs` 的每个 token 上检查 `logprob`。它必须是有限且不大于零的数字。允许正常双精度舍入，如 `-0.99999999999999999` 可读成 `-1`。保留可表示的极小负数。非零值下溢为零时拒绝，正负零本身均可接受。

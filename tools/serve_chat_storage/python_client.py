@@ -1,5 +1,6 @@
 """Read stored Chat turns with OpenAI or AsyncOpenAI and the q4t schema."""
 import asyncio
+from collections.abc import Mapping
 from decimal import InvalidOperation
 import hashlib
 import io
@@ -49,12 +50,26 @@ def _decode_page(content):
         raise ValueError('invalid stored message JSON') from exc
 
 
-def _check_slice(page, completion_id, query, expected_count):
+def _page_options(query):
+    # Capture scalar selectors before SDK setup can run callbacks. The SDK
+    # and the verifier must not share a mutable extra_query with each other
+    # or with the caller. Preserve the SDK's extra_query precedence.
+    extra = query.get('extra_query')
+    if extra is None:
+        return query, query
+    if not isinstance(extra, Mapping):
+        raise ValueError('expected a stored message query mapping')
+    extra = dict(extra)
+    if 'q4t_history_id' in extra and not chat._valid_history_id(extra['q4t_history_id']):
+        raise ValueError('invalid expected stored Chat history ID')
+    return dict(query, extra_query=extra), {**query, **extra}
+
+
+def _check_slice(page, completion_id, options, expected_count):
     from tools.serve_protocol.check_contract import stored_tool_field_error, tool_history_errors
 
     # Match StoredChatMessageId and StoredChats::Messages. A self-consistent
     # pair of page cursors alone cannot identify the requested completion.
-    options = {**query, **(query.get('extra_query') or {})}
     limit = options.get('limit', 20)
     order = options.get('order', 'asc')
     after = options.get('after')
@@ -145,12 +160,9 @@ def _validate_page(content, completion_id, validator, expected_count, query, hea
 def _bind_page(headers, history, query):
     if history is not None:
         history.bind_page(headers)
-    else:
-        extra = query.get('extra_query') or {}
-        if 'q4t_history_id' in extra:
-            from tools.examples.chat_client import _history_header
-            if _history_header(headers, True) != extra['q4t_history_id']:
-                raise ValueError('stored Chat history changed')
+    elif 'q4t_history_id' in query:
+        if chat._history_header(headers, True) != query['q4t_history_id']:
+            raise ValueError('stored Chat history changed')
 
 
 def _page_client(client):
@@ -166,9 +178,12 @@ def _sync_page(client, completion_id, validator, expected_count, query, remainin
     _check_target(completion_id, expected_count)
     if remaining <= 0:
         raise ValueError('stored Chat history exceeds byte limit')
+    options, query = _page_options(query)
+    if history is None:
+        client = _page_client(client)
     content = bytearray()
     messages = client.chat.completions.messages.with_streaming_response
-    with messages.list(completion_id, **query) as response:
+    with messages.list(completion_id, **options) as response:
         _check_response(response.http_response)
         _bind_page(response.http_response.headers, history, query)
         for chunk in response.iter_bytes(chunk_size=64 * 1024):
@@ -186,7 +201,7 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     from tools.examples.chat_client import MAX_RESPONSE_BYTES
 
     _check_target(completion_id, expected_count)
-    page, _ = _sync_page(_page_client(client), completion_id, validator, expected_count,
+    page, _ = _sync_page(client, completion_id, validator, expected_count,
                          query, MAX_RESPONSE_BYTES)
     return page
 
@@ -198,9 +213,12 @@ async def _async_page(client, completion_id, validator, expected_count, query, r
         raise ValueError('stored Chat history exceeds byte limit')
     # The SDK context closes the response on cancellation, header failure
     # and overflow. Count decoded bytes even without a Content-Length header.
+    options, query = _page_options(query)
+    if history is None:
+        client = _page_client(client)
     content = bytearray()
     messages = client.chat.completions.messages.with_streaming_response
-    async with messages.list(completion_id, **query) as response:
+    async with messages.list(completion_id, **options) as response:
         _check_response(response.http_response)
         _bind_page(response.http_response.headers, history, query)
         async for chunk in response.iter_bytes(chunk_size=64 * 1024):
@@ -218,7 +236,7 @@ async def list_stored_messages_async(client, completion_id, *, validator, expect
     from tools.examples.chat_client import MAX_RESPONSE_BYTES
 
     _check_target(completion_id, expected_count)
-    page, _ = await _async_page(_page_client(client), completion_id, validator, expected_count,
+    page, _ = await _async_page(client, completion_id, validator, expected_count,
                                 query, MAX_RESPONSE_BYTES)
     return page
 

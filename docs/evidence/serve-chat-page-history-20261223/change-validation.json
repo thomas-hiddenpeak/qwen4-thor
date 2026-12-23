@@ -1,0 +1,30 @@
+{
+  "level": 1,
+  "scope": "Stored Chat single page identity on four Python SDKs with in-memory transports. Source only. No device or server changes.",
+  "inputs": {
+    "tools/serve_chat_storage/python_client.py": "813e17e89e007b18b977f31659adc0cf70ffc7e5fadd828f0db528264229ca3e",
+    "tools/serve_chat_storage/test_contract.py": "6af3f3cad39100a57d9844baded6ec0f2532e53d5e9dc3137db19f2906ee873c",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/serve_protocol/check_contract.py": "15803e0153d959fa90d9c3325780dbc706d8158850bf5e24458f8a8802c33c06",
+    "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+    "tools/serve_audit/creation_recovery_matrix.py": "883573c48d420c74c0dc2de51024df71d7d89d7916b68a61fca82dde36bccfe0",
+    "tools/serve_audit/stored_write_matrix.py": "569e9d67349322ee750daa4137de72d548158c508fbe840a374da5ccdc6079e7",
+    "docs/serve-application-v1.schema.json": "460cf36b0fcd14edfa47fb75982371f1d894c809a725db65cd4759983404d08d",
+    "docs/evidence/serve-chat-creation-history-20261217/change-validation.json": "007008a7bc340c29e68bdf5c6cd8ba0fab9ed19af9bacfec956abf2128bdada8",
+    "docs/evidence/serve-chat-creation-history-20261217/requests.json.gz": "2df5ddd86b63284fc28de0dee0981240d331ba1d88c67dcc522172cba58b2a0e",
+    "docs/evidence/serve-chat-creation-history-20261217/wire.json.gz": "864362c74e0e25f9983fea2f0914dc2d18c74950c957c804f011caa9d3699573",
+    "docs/evidence/serve-chat-history-guard-20261217/change-validation.json": "e29e81a38a42ce93baeee98603dac49086bd143cfb3d883270504cadbfe0ace9",
+    "docs/evidence/serve-chat-history-guard-20261217/requests.json.gz": "d595e14007dcbfac694c73571c161ecdb9c53cb98c4fe73b73dcac2836a7ad30",
+    "docs/evidence/serve-chat-history-guard-20261217/wire.json.gz": "3ab9849892cd61f2a036ac1b5d3904f0b7f26260a5613317eb0f3c5e2cb752f9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-page-history-20261223/README.md": "06e3070a3c06145fc825f63c11d71ce7b80c79114c61f2647ac12af110ba96a8",
+    "docs/evidence/serve-chat-page-history-20261223/base.txt": "4bf74f18417e963106fe72b4a5126a7e8352f6649b86fa06eadd57eb6f5d2161",
+    "docs/evidence/serve-chat-page-history-20261223/driver.py": "1e5b7818817df37355e333993efdefc1cf5bdd987d7bf68cc5f74a7878aacc59",
+    "docs/evidence/serve-chat-page-history-20261223/replay.py": "56354ff5cdb1ca367effd3a675b4eb4d0b033023f4177e215df6f280e523f74f",
+    "docs/evidence/serve-chat-page-history-20261223/results.json.gz": "6667e3dec0ac55e001810df712798e36f67a9de1c76c9c71e28b5cba5f04b91c",
+    "docs/evidence/serve-chat-page-history-20261223/verify.py": "9d17cab673d97f6ec1d0882e165a50d7d0dbd0e900874e759de062e99ec43a73"
+  },
+  "verify": "docs/evidence/serve-chat-page-history-20261223/verify.py"
+}
