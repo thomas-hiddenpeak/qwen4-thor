@@ -5717,7 +5717,10 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     const kind = row?.type;
     if (registeredHistory.includes(kind) && !registeredActions.includes(kind) && !registeredMcpTypes.includes(kind))
       row = registeredHistoryItem(row,id);
-    if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
+    if (kind === 'additional_tools' || kind === 'tool_search_output') {
+      if (checkTools) checkTools(row.tools);
+      else validateRegisteredMcpTools(row.tools,id);
+    }
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
       ids.add(row.id);
@@ -5813,6 +5816,36 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
 }
 
 
+// Internal to the response and follow-up readers. Validate registration
+// originals even when a live request supplies a replacement tools array.
+export function validateRegisteredMcpTools(tools, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered MCP declaration', id); };
+  if (!Array.isArray(tools) || tools.length > 128) invalid();
+  const labels = new Set();
+  for (const tool of tools) {
+    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp')) invalid();
+    if (tool?.type !== 'mcp') continue;
+    // Unlike a redacted live request, the retained declaration needs one
+    // endpoint and no credentials. Do not normalize the saved identity.
+    const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[tool]};
+    if (!storedToolJson(tool) || !writeReference(view,[]) || !shortText(tool.server_label,256) ||
+        labels.has(tool.server_label) || mcpTargetPin(tool,id,true) == null ||
+        new TextEncoder().encode(tool.server_description ?? '').length > 65536 ||
+        new TextEncoder().encode(JSON.stringify(tool)).length > (1 << 20)) invalid();
+    labels.add(tool.server_label);
+    if (Object.hasOwn(tool,'tunnel_id') && !shortText(tool.tunnel_id,256)) invalid();
+    if (Object.hasOwn(tool,'server_url')) {
+      const url = tool.server_url;
+      if (url.length > 8192 || /[^\x21-\x7e]|\\/.test(url)) invalid();
+      const authority = /^https?:\/\/[^/?#]+/.exec(url.toLowerCase());
+      if (!authority) invalid();
+      webHost(authority[0] + '/', id);
+    }
+    toolRows([tool],id);
+    new McpPolicy(tool,id);
+  }
+}
+
 function promptCatalog(version, id) {
   if (version == null) return null;
   const settings = version.definition?.request;
@@ -5820,9 +5853,7 @@ function promptCatalog(version, id) {
   // Check the registered definition itself. Even an identical echo cannot
   // make a duplicate or malformed search configuration valid.
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  if (!Array.isArray(tools) || tools.length > 128) {
-    throw new ResponseStreamProtocolError('Invalid registered tools', id);
-  }
+  validateRegisteredMcpTools(tools,id);
   let search = false;
   for (const tool of tools) {
     if (tool?.type !== 'tool_search') continue;
@@ -7425,11 +7456,19 @@ function boundResults(resource, results, confirmedCallIds, bindings, id,
   return items;
 }
 
-function checkApprovalTargets(body, proposals, targets, id) {
+// The original body still determines receipt and checkpoint identity.
+export function reviewFollowupDecisions(parent, decisions, options, body, registration) {
+  const targets = new Map();
+  const batch = reviewedDecisions(parent,decisions,options,undefined,targets);
+  checkApprovalTargets(body,batch.mcpApprovalRequests,targets,options.responseId,registration);
+  return batch;
+}
+
+function checkApprovalTargets(body, proposals, targets, id, {defaults={}, template=[]} = {}) {
   const invalid = () => {
     throw new ResponseStreamProtocolError('Approval submission differs from the reviewed target', id);
   };
-  const {tools = [], max_tool_calls:limit} = body;
+  const {tools = [], max_tool_calls:limit} = {...defaults,...body};
   if (limit != null && (!Number.isInteger(limit) || limit < proposals.length || limit > 2147483647)) invalid();
   toolRows(tools, id);
   const declarations = new Map();
@@ -7441,6 +7480,15 @@ function checkApprovalTargets(body, proposals, targets, id) {
     declarations.set(label, new McpPolicy(tool, id));
     if (tool.defer_loading) deferred.add(label);
   }
+  const activated = new Map();
+  for (const row of template) {
+    if (row.type === 'additional_tools' ||
+        (row.type === 'tool_search_output' && (row.status ?? 'completed') === 'completed')) {
+      for (const tool of row.tools) {
+        if (tool.type === 'mcp') activated.set(tool.server_label, new McpPolicy(tool,id));
+      }
+    }
+  }
   for (const proposal of proposals) {
     const label = proposal.server_label;
     const {original, direct, program, hint, history} = targets.get(proposal.id);
@@ -7448,7 +7496,7 @@ function checkApprovalTargets(body, proposals, targets, id) {
     // Native history activations override eager declarations. Only a
     // sealed program can continue without a visible active definition.
     const posted = declarations.get(label);
-    const current = history.get(label) ?? (deferred.has(label) ? undefined : posted);
+    const current = activated.get(label) ?? history.get(label) ?? (deferred.has(label) ? undefined : posted);
     if (!current && !direct && !posted) continue;
     if (!current || original?.target == null) invalid();
     // A reused directory may hide the hint. Cover all original possibilities.
@@ -7623,6 +7671,10 @@ function submissionRows(rows, targets, resource, request, history, bindings, con
 /** Verify a saved tool-only write locally. Return a private copy in the
  * original submission order, which is part of the server's receipt key. */
 export function verifiedResponseToolSubmission(resource, results, submitted, options) {
+  return verifyFollowupSubmission(resource, results, submitted, options);
+}
+
+export function verifyFollowupSubmission(resource, results, submitted, options, registration) {
   const { request, responseId: id, conversationId, confirmedCallIds = [], mcpDecisions } = options ?? {};
   const invalid = () => { throw new ResponseStreamProtocolError('Tool submission differs from the original calls', id); };
   let body;
@@ -7640,7 +7692,7 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     bindings = new Map();
     const targets = new Map();
     const batch = reviewedDecisions(resource, mcpDecisions, options, bindings, targets);
-    checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id);
+    checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id, registration);
     for (const item of batch.input) approvals.set(item.approval_request_id, item);
   }
   const outputs = boundResults(resource, results, confirmedCallIds, bindings, id,

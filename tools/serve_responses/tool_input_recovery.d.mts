@@ -27,6 +27,7 @@ export type ToolFollowupProof = Pick<ResponseReadOptions, 'toolHistory'> & {
   submissionTargets: OriginalTargets;
   /** Retain both registry selections separately with literal reasoning, compaction,
    * search, code interpreter and settled client action pairs in order.
+   * Keep public MCP endpoints, filters and caller rules, including later discoveries.
    * Neither selection is sent on the wire. Historical actions are never reissued. */
   parentPromptVersion?: NonNullable<ResponseReadOptions['promptVersion']>;
   /** Independently retained proposals for live decisions in the parent turn only. */

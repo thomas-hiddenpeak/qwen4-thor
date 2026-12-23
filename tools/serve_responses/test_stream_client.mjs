@@ -9291,6 +9291,42 @@ test('registered search inherited activation order', () => {
   }
 });
 
+test('registered MCP declaration boundaries', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools};
+  const definition = {variables:{},request:replayGeneration()};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const base = {type:'mcp',server_label:'records'};
+  const server = {...base,server_url:'HTTPS://[::1]:443/query?arg=1#part',server_description:'',
+    require_approval:{always:{read_only:true},never:{tool_names:['find']}},
+    allowed_callers:['direct','programmatic']};
+  for (const tool of [server,{...base,connector_id:'connector_gmail',allowed_tools:null},
+    {...base,tunnel_id:'local',allowed_callers:null,require_approval:null}]) {
+    definition.request = {...replayGeneration(),tools:[tool]};
+    assert.deepEqual(read(),reply.output);
+  }
+  for (const tool of [base,{...server,tunnel_id:'second'},{...base,connector_id:'unknown'},
+    {...base,tunnel_id:'界'.repeat(86)},{...server,server_label:'界'.repeat(86)},
+    {...server,authorization:'hidden'},{...server,headers:null},{...server,unknown:1},
+    {...server,allowed_tools:Array(257).fill('a')},{...server,allowed_tools:{read_only:null}},
+    {...server,require_approval:{always:{tool_names:['']}}},{...server,allowed_callers:[]},
+    {...server,server_description:'界'.repeat(21846)},{...server,defer_loading:null},
+    {...server,server_url:'https://example.invalid:65536'},{...server,server_url:'https://invalid host'},
+    {...server,server_url:'https://bad@host'},{...server,server_url:'ftp://example.invalid'},
+    {...server,server_url:'https://[12]'},{...server,server_url:'https://example.invalid/'+'a'.repeat(8192)}]) {
+    for (const group of [{tools:[tool]},{input:[{type:'additional_tools',role:'developer',tools:[tool]}]}]) {
+      definition.request = {...replayGeneration(),...group};
+      assert.throws(read, e => e instanceof ResponseStreamProtocolError && !e.message.includes('hidden'));
+    }
+  }
+  for (const tools of [[server,server],[{type:'namespace',name:'books',tools:[server]}]]) {
+    definition.request = {...replayGeneration(),tools};
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+});
+
 test('registered search catalog boundaries', async () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto',tools:[]};

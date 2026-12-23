@@ -2429,6 +2429,44 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **params)
 
+    def test_registered_mcp_declaration_boundaries(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        base = dict(type='mcp', server_label='records')
+        server = dict(base, server_url='HTTPS://[::1]:443/query?arg=1#part', server_description='',
+                      require_approval={'always': {'read_only': True}, 'never': {'tool_names': ['find']}},
+                      allowed_callers=['direct', 'programmatic'])
+        # An explicit live override must not bypass validation of the original.
+        for tool in (server, dict(base, connector_id='connector_gmail', allowed_tools=None),
+                     dict(base, tunnel_id='local', allowed_callers=None, require_approval=None)):
+            settings['tools'] = [tool]
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for tool in (base, dict(server, tunnel_id='second'), dict(base, connector_id='unknown'),
+                     dict(base, tunnel_id='界'*86), dict(server, server_label='界'*86),
+                     dict(server, authorization='hidden'), dict(server, headers=None), dict(server, unknown=1),
+                     dict(server, allowed_tools=['a']*257), dict(server, allowed_tools={'read_only': None}),
+                     dict(server, require_approval={'always': {'tool_names': ['']}}),
+                     dict(server, allowed_callers=[]), dict(server, server_description='界'*21846),
+                     dict(server, defer_loading=None), dict(server, server_url='https://example.invalid:65536'),
+                     dict(server, server_url='https://invalid host'), dict(server, server_url='https://bad@host'),
+                     dict(server, server_url='ftp://example.invalid'), dict(server, server_url='https://[12]'),
+                     dict(server, server_url='https://example.invalid/' + 'a'*8192)):
+            for directories in (dict(tools=[tool]), dict(input=[dict(type='additional_tools',
+                                                                     role='developer', tools=[tool])])):
+                with self.subTest(keys=list(tool), placement=list(directories)):
+                    version['definition']['request'] = self.replay_settings(**directories)
+                    with self.assertRaises(ResponseStreamProtocolError) as error:
+                        response_client_calls(saved, **args)
+                    self.assertNotIn('hidden', str(error.exception))
+        for tools in ([server, server], [dict(type='namespace', name='books', tools=[server])]):
+            version['definition']['request'] = self.replay_settings(tools=tools)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+
     def test_registered_search_catalog_boundaries(self):
         from unittest.mock import Mock
         reply = self.frames()[-1]['response']
