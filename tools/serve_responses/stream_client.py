@@ -6518,7 +6518,7 @@ def _effective_search(request, defaults, history, rows, posted, rid):
         for tool in row['tools']:
             if _field(tool, 'type') == 'file_search':
                 _registered_file_search(tool, rid, False, local=local)
-                if kind == 'additional_tools' or row.get('status', 'completed') == 'completed':
+                if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                     files = files or 1
     known = ('tools' in request or 'tools' in defaults) and not any(
         request.get(k) is not None for k in ('agent', 'session'))

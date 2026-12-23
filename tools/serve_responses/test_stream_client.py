@@ -2451,6 +2451,24 @@ class PromptBindingTests(unittest.TestCase):
                                  tools=[dict(base, vector_store_ids=['vs_a','vs_a'])])]
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(saved, **args)
+        del request['input'], request['tools'], request['tool_choice']
+        saved['tool_choice'] = allow
+        call = dict(type='tool_search_call', id='find', execution='client', status='completed',
+                    call_id='query', arguments=dict(query='project'))
+        found = dict(type='tool_search_output', call_id='query', tools=[base])
+        settings.update(tools=reply['tools'], input=[call, found])
+        for status in ({}, {'status': None}, {'status': 'completed'}):
+            with self.subTest(status=status):
+                found.update(status)
+                self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        found['status'] = 'incomplete'
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        request['tool_choice'] = settings.pop('tool_choice')
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        found['status'] = None
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
 
     def test_registered_file_search_complete_history(self):
         base = dict(type='file_search', vector_store_ids=['vs_docs'])

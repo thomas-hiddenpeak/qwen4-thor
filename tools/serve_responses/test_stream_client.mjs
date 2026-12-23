@@ -9308,6 +9308,25 @@ test('registered file search effective catalog', () => {
   request.tool_choice = saved.tool_choice = 'auto';
   request.input = [{type:'additional_tools',role:'developer',tools:[{...base,vector_store_ids:['vs_a','vs_a']}]}];
   assert.throws(read,ResponseStreamProtocolError);
+  delete request.input;
+  delete request.tools;
+  delete request.tool_choice;
+  saved.tool_choice = allow;
+  const call = {type:'tool_search_call',id:'find',execution:'client',status:'completed',
+    call_id:'query',arguments:{query:'project'}};
+  const found = {type:'tool_search_output',call_id:'query',tools:[base]};
+  Object.assign(settings,{tools:reply.tools,input:[call,found]});
+  for (const values of [{},{status:null},{status:'completed'}]) {
+    Object.assign(found,values);
+    assert.deepEqual(read(),reply.output);
+  }
+  found.status = 'incomplete';
+  assert.throws(read,ResponseStreamProtocolError);
+  request.tool_choice = settings.tool_choice;
+  delete settings.tool_choice;
+  assert.throws(read,ResponseStreamProtocolError);
+  found.status = null;
+  assert.deepEqual(read(),reply.output);
 });
 
 test('registered file search complete history', () => {
