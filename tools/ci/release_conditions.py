@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.ci.check_change import file_digest, safe_path
 from tools.ci.release_evidence import GOALS, ROLES, deployment_conditions, digest, publication, receipts
+from tools.ci.release_preflight import FRESH_DISTRIBUTION, check_client_changes
 from tools.serve_service.package import decode_metadata, read
 
 MEMBERS = (
@@ -42,7 +43,8 @@ def identities(packages, previous):
 def check_distribution_sources(plan, packages):
     """A split release must pin both origins on each independently sealed role."""
     version = plan.get('format')
-    if version != 'q4t-incremental-distribution-v3':
+    check_client_changes(plan)
+    if version not in ('q4t-incremental-distribution-v3', FRESH_DISTRIBUTION):
         if 'client_commit' in plan or 'require_live_workers' in plan:
             raise ValueError('Separate client pins require a split distribution plan')
         return
@@ -68,15 +70,20 @@ def check_members(registration, packages, sources, proofs, revision):
     if not plan_path.exists() and not plan_path.is_symlink():
         # Receipt-only records carry no file claims. Never silently downgrade
         # a partial file qualification to this form.
-        if any(scope in sources or any(field in row for row in packages.values())
-               or any(claim in proof for proof in proofs)
-               for claim, scope, field, _ in MEMBERS):
+        if 'distribution_plan_sha256' in sources or any(
+                scope in sources or any(field in row for row in packages.values())
+                or any(claim in proof for proof in proofs) for claim, scope, field, _ in MEMBERS):
             raise ValueError('Missing distribution plan for package files')
         return
-    plan = read(plan_path)
+    from tools.serve_ops.identity import bounded_file
+
+    # The source record is itself pinned at issuance. Bind the original
+    # inventory too, so a new file cannot later be relabelled as inherited.
+    raw = bounded_file(plan_path, 2 * 1024**2)
+    plan = decode_metadata(raw.decode('utf-8'))
     if (plan.get('format') not in ('q4t-incremental-distribution-v1',
                                   'q4t-incremental-distribution-v2',
-                                  'q4t-incremental-distribution-v3')
+                                  'q4t-incremental-distribution-v3', FRESH_DISTRIBUTION)
             or type(plan['publication_revision']) is not int or plan['publication_revision'] != revision
             or plan['roles'].keys() != set(ROLES)
             or any(plan['roles'][role]['manifest'] != packages[role]['parent'] for role in ROLES)):
@@ -85,6 +92,9 @@ def check_members(registration, packages, sources, proofs, revision):
            for row in plan['roles'].values() for field in ('files', 'changes')):
         raise ValueError('Invalid distribution file records')
     check_distribution_sources(plan, packages)
+    if plan['format'] == FRESH_DISTRIBUTION or 'distribution_plan_sha256' in sources:
+        if sources.get('distribution_plan_sha256') != sha256(raw).hexdigest():
+            raise ValueError('Source record does not bind the distribution plan')
     for claim, scope, field, prefix in MEMBERS:
         expected = sources.get(scope, {})
         if not isinstance(expected, dict):

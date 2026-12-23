@@ -547,9 +547,48 @@ def verify_live_workers(bundle, service, expected):
     return dict(engine=binary, files=selection['files'], record_sha256=expected['sha256'])
 
 
+CLIENT_ROOT = 'engine/clients/'
+FRESH_DISTRIBUTION = 'q4t-incremental-distribution-v4'
+
+
+def fresh_client_paths(metadata):
+    """Use the new-build reader versions for the registered capabilities."""
+    compact = package.RESPONSE_READERS['compaction'] in package.response_reader_paths(metadata)
+    terminal = package.response_terminal_paths(metadata)
+    paths = package.response_reader_paths(metadata, version=2 if compact else 1)
+    paths.extend(package.response_terminal_paths(metadata, version=2 if terminal and not compact else 1))
+    paths.extend(package.chat_reader_paths(metadata))
+    paths.extend(package.eval_reader_paths(metadata))
+    return {CLIENT_ROOT + path for path in paths}
+
+
+def check_client_changes(plan):
+    """New readers must appear in the changed set, even with no previous digest."""
+    fresh = plan['format'] == FRESH_DISTRIBUTION
+    for row in plan['roles'].values():
+        if ('previous_clients' in row) != fresh:
+            raise ValueError('Unexpected client inventory version')
+        if not fresh:
+            continue
+        previous = row['previous_clients']
+        current = {p: pin for p, pin in row['files'].items() if p.startswith(CLIENT_ROOT)}
+        changes = {p: pin for p, pin in row['changes'].items() if p.startswith(CLIENT_ROOT)}
+        if (not isinstance(previous, dict) or not previous.keys() <= current.keys()
+                or any(not isinstance(pin, str) or not re.fullmatch('[0-9a-f]{64}', pin)
+                       for pin in (*previous.values(), *current.values()))
+                or changes != {p: previous.get(p) for p, pin in current.items() if previous.get(p) != pin}):
+            raise ValueError('Incomplete client inventory changes')
+
+
 def plan_distribution(registration, packages, commit, repository=ROOT, *,
-                      live_worker_record=None, client_commit=None):
-    """Freeze installed paths independently when clients ship on a different schedule."""
+                      live_worker_record=None, client_commit=None, fresh_clients=False):
+    """Freeze inherited members or plan new clients for the same capabilities."""
+    if fresh_clients:
+        packager = 'tools/serve_service/package.py'
+        if source_hashes(repository, commit, {packager})[packager] != package.sha(Path(package.__file__)):
+            raise ValueError('Run the packager from the frozen service source')
+        if client_commit is None:
+            client_commit = commit
     previous = registration.get('publication', registration)
     if previous['primary'] == previous['fallback']:
         raise ValueError('Expected independent primary and fallback manifests')
@@ -562,6 +601,15 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *,
         service = package.read(checked(bundle / 'manifest.json', previous[role]))
         release, files = distribution_files(bundle, service)
         roles[role] = dict(manifest=previous[role], release=release, files=files)
+        if fresh_clients:
+            metadata = package.read(checked(bundle / 'engine/q4t.release.json', release))
+            selected = fresh_client_paths(metadata)
+            existing = {p: pin for p, pin in files.items() if p.startswith(CLIENT_ROOT)}
+            if not existing.keys() <= selected:
+                raise ValueError(f'Fresh inventory would drop a registered {role} client')
+            roles[role]['previous_clients'] = existing
+            for name in selected - existing.keys():
+                files[name] = None
     if roles['primary']['release'] == roles['fallback']['release']:
         raise ValueError('Expected independent primary and fallback engine releases')
     # After the optional engine directory, remove the installed "source/" or "clients/" prefix.
@@ -585,19 +633,21 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *,
         plan['format'] = 'q4t-incremental-distribution-v2'
         plan['live_workers'] = live_worker_plan(repository, commit, live_worker_record)
     if client_commit is not None:
-        plan.update(format='q4t-incremental-distribution-v3', client_commit=client_commit,
-                    require_live_workers=live_worker_record is not None)
+        plan.update(format=FRESH_DISTRIBUTION if fresh_clients else 'q4t-incremental-distribution-v3',
+                    client_commit=client_commit, require_live_workers=live_worker_record is not None)
+    check_client_changes(plan)
     return plan
 
 
 def verify_distribution(bundle, service, plan, role):
     version = plan.get('format')
-    separate = version == 'q4t-incremental-distribution-v3'
+    separate = version in ('q4t-incremental-distribution-v3', FRESH_DISTRIBUTION)
     media = plan.get('require_live_workers') if separate else version == 'q4t-incremental-distribution-v2'
     if ((not separate and not media and version != 'q4t-incremental-distribution-v1') or
             separate != ('client_commit' in plan) or separate != ('require_live_workers' in plan) or
             role not in ('primary', 'fallback') or media is not ('live_workers' in plan)):
         raise ValueError('Expected an incremental distribution plan and package role')
+    check_client_changes(plan)
     row = plan['roles'][role]
     release, actual = distribution_files(bundle, service)
     metadata = package.read(checked(bundle / 'engine/q4t.release.json', release))
@@ -607,6 +657,10 @@ def verify_distribution(bundle, service, plan, role):
                 metadata.get('client_distribution_source_commit') != client or
                 not any(p.startswith('engine/clients/') for p in actual)):
             raise ValueError('Packaged clients differ from reviewed client commit')
+    if version == FRESH_DISTRIBUTION:
+        readers = {name for name in actual if name.startswith(CLIENT_ROOT)}
+        if readers != fresh_client_paths(metadata):
+            raise ValueError('Sealed package lacks the fresh client inventory')
     if release != row['release']:
         if metadata.get('inherited_release', {}).get('sha256') != row['release']:
             raise ValueError(f'Engine release does not descend from registered {role}')
@@ -744,6 +798,9 @@ def main():
     planned.add_argument('--source-commit', required=True, help='Full reviewed commit for the distributed clients and modules')
     planned.add_argument('--client-commit',
                          help='Optional separate full commit for engine/clients only')
+    planned.add_argument('--fresh-clients', action='store_true',
+                         help='Plan a new build with the registered capabilities and current reader versions. '
+                              'Defaults the client commit to the service source commit.')
     planned.add_argument('--live-worker-record',
                          help='Optional tracked docs/evidence JSON with reviewed Live worker binaries for both roles')
     sealed = commands.add_parser('verify-seal', help='Check sealed schema bytes against the frozen source')
@@ -782,7 +839,8 @@ def main():
         result['plan_sha256'] = args.plan_sha256
     elif args.command == 'plan-distribution':
         result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit,
-                                   live_worker_record=args.live_worker_record, client_commit=args.client_commit)
+                                   live_worker_record=args.live_worker_record, client_commit=args.client_commit,
+                                   fresh_clients=args.fresh_clients)
     elif args.command == 'verify-seal':
         parts = [part is not None for part in (args.distribution_plan, args.plan_sha256, args.role)]
         if any(parts) and not all(parts):
