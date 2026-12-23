@@ -3451,7 +3451,7 @@ function webLimit(tool, id) {
   if (!['low', 'medium', 'high'].includes(size) || !Array.isArray(types) ||
       !Number.isInteger(count) || count < 1 || count > 128 || typeof caption !== 'boolean') invalid();
   return { preview: tool.type.startsWith('web_search_preview'), pages: { low: 4, medium: 8, high: 16 }[size],
-    count: types.includes('image') ? count : 0, caption,
+    count: types.includes('image') ? count : 0, caption, text: types.includes('text'),
     allowed: domains('allowed_domains'), blocked: domains('blocked_domains') };
 }
 
@@ -3507,7 +3507,7 @@ function webReceipt(item, id, catalog, projection) {
       if (image?.type !== 'image_result' || Object.keys(image).some(k => !fields.includes(k))) invalid();
       const { source_website_url: page, image_url: src, caption } = image;
       hosts.add(webHost(page, id));
-      webHost(src, id);
+      hosts.add(webHost(src, id));
       if (urls && !urls.includes(page)) invalid();
       if (caption != null) {
         if (!shortText(caption, 4096) || caption.includes('\0')) invalid();
@@ -3518,10 +3518,25 @@ function webReceipt(item, id, catalog, projection) {
       images.push(image);
     }
   }
-  const permits = ({ preview, pages, count, caption, allowed, blocked }) => {
+  // The server groups images by distinct source in page order. Open
+  // and find can follow redirects but still return at most one page.
+  const origins = [];
+  for (const {source_website_url:page} of images ?? []) {
+    if (origins.at(-1) !== page) origins.push(page);
+  }
+  const displayed = new Set(origins);
+  if (displayed.size !== origins.length || (type !== 'search' && origins.length > 1)) invalid();
+  if (urls !== null) {
+    const visible = urls.filter(page => displayed.has(page));
+    if (new Set(urls).size !== urls.length || visible.length !== origins.length ||
+        visible.some((page,i) => page !== origins[i])) invalid();
+  }
+  const permits = ({ preview, pages, count, caption, allowed, blocked, text }) => {
     if (catalog.actionChoices && !catalog.actionChoices.some(
       k => webSearchTypes.includes(k) && k.startsWith('web_search_preview') === preview)) return false;
-    if (urls?.length > pages || images?.length > count || (captions && !caption)) return false;
+    if (urls?.length > pages || origins.length > pages || images?.length > count || (captions && !caption)) return false;
+    // An image-only search never includes a page without an accepted image.
+    if (!text && urls && (urls.length > count || (images && urls.length !== origins.length))) return false;
     for (const host of hosts) {
       const matches = domain => host === domain || host.endsWith('.' + domain);
       if ((allowed.length && !allowed.some(matches)) || blocked.some(matches)) return false;

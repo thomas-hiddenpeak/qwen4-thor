@@ -11945,7 +11945,7 @@ test('file search holds its cursor if an SDK object changes after done', async (
 
 function webSearchReceipt() {
   const page = 'https://news.example.org/page';
-  const hit = { type: 'image_result', image_url: 'https://cdn.test/one', source_website_url: page,
+  const hit = { type: 'image_result', image_url: 'https://cdn.example.org/one', source_website_url: page,
     thumbnail_url: null, thumbnail_width: 64, image_height: 720, caption: '路线' };
   const action = { type: 'search', query: '路线', queries: ['路线', 'PLE'], sources: [{ type: 'url', url: page }] };
   const item = { type: 'web_search_call', id: 'ws_x', status: 'completed', action, results: [hit] };
@@ -11956,6 +11956,20 @@ function webSearchReceipt() {
   const read = retrievalInclude => readResponseResource(resource, { request, retrievalInclude });
   return { page, hit, action, item, resource, tool, request, read };
 }
+
+test('web image sources share one policy', () => {
+  const { hit, request, tool, read } = webSearchReceipt();
+  read();
+  hit.image_url = 'https://cdn.test/one';
+  assert.throws(read,ResponseStreamProtocolError);
+  // The other declaration allows this image but not its source page.
+  request.tools.push({...tool,filters:{allowed_domains:['cdn.test']}});
+  assert.throws(read,ResponseStreamProtocolError);
+  tool.filters.allowed_domains.push('cdn.test');
+  read();
+  tool.filters.blocked_domains = ['cdn.test'];
+  assert.throws(read,ResponseStreamProtocolError);
+});
 
 test('web search checks the selected type and nested options', () => {
   const { resource, tool, read } = webSearchReceipt();
@@ -12018,7 +12032,7 @@ test('web page commands and budget-skipped queries retain their action', () => {
 
 test('a single selected web declaration must account for all visible results', () => {
   const { request, tool, item, hit, read } = webSearchReceipt();
-  item.results = [hit, { ...hit, image_url: 'https://cdn.test/two' }];
+  item.results = [hit, { ...hit, image_url: 'https://cdn.example.org/two' }];
   request.tools.push({ ...tool, image_settings: { max_results: 2, caption: false } });
   assert.throws(read, ResponseStreamProtocolError);
   request.tools[1].image_settings.caption = true;

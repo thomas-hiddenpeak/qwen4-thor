@@ -12778,7 +12778,7 @@ class FileSearchReceipts(unittest.TestCase):
 class WebSearchReceipts(unittest.TestCase):
     def setUp(self):
         self.page = 'https://news.example.org/page'
-        self.hit = dict(type='image_result', image_url='https://cdn.test/one', source_website_url=self.page,
+        self.hit = dict(type='image_result', image_url='https://cdn.example.org/one', source_website_url=self.page,
                         thumbnail_url=None, thumbnail_width=64, image_height=720, caption='路线')
         self.action = dict(type='search', query='路线', queries=['路线', 'PLE'],
                            sources=[dict(type='url', url=self.page)])
@@ -12791,6 +12791,21 @@ class WebSearchReceipts(unittest.TestCase):
 
     def read(self, **options):
         return read_response_resource(self.resource, request=self.req, **options)
+
+    def test_web_image_sources_share_one_policy(self):
+        self.read()
+        self.hit['image_url'] = 'https://cdn.test/one'
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        # The other declaration allows this image but not its source page.
+        self.req['tools'].append(dict(self.tool, filters=dict(allowed_domains=['cdn.test'])))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.tool['filters']['allowed_domains'].append('cdn.test')
+        self.read()
+        self.tool['filters']['blocked_domains'] = ['cdn.test']
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
 
     def test_web_search_declaration_alias_and_nested_options(self):
         self.resource['tools'] = [dict(reversed(list(self.tool.items())))]
@@ -12847,7 +12862,7 @@ class WebSearchReceipts(unittest.TestCase):
             self.read()
 
     def test_entire_selected_declaration_applies(self):
-        self.item['results'] = [self.hit, dict(self.hit, image_url='https://cdn.test/two')]
+        self.item['results'] = [self.hit, dict(self.hit, image_url='https://cdn.example.org/two')]
         self.req['tools'].append(dict(self.tool, image_settings=dict(max_results=2, caption=False)))
         with self.assertRaises(ResponseStreamProtocolError):
             self.read()

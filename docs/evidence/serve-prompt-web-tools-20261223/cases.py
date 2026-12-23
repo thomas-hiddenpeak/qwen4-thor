@@ -7,7 +7,7 @@ BASE = Path(__file__).resolve().parents[1]/'serve-verified-project-title-2026122
 
 
 SUCCESS = {'success','hidden','dated','preview','preview-flag','allow','choose','override',
-           'open','find','image','followup'}
+           'open','find','image','followup','image-text','image-open','image-hide-sources','image-hide-results','image-group'}
 
 
 def cases(*, extended=True):
@@ -21,12 +21,15 @@ def cases(*, extended=True):
             if mode != 'ok':
                 rules += ['dated','preview','open','find','blocked','foreign','too-many','absent','unexpected',
                           'domain','country','location','budget','preview-filter','preview-location','content',
-                          'image','caption','image-origin','ignored','no-review']
+                          'image','caption','image-origin','image-blocked','image-outside','ignored','no-review']
                 if split != 'reference':
                     rules += ['choose','bad-choice','allow','cross']
                 if split == 'parent':
                     rules += ['override','override-invalid','echo','preview-flag','flag','followup','bad-followup',
-                              'live-location','live-allow','live-removed','live-override','live-followup']
+                              'live-location','live-allow','live-removed','live-override','live-followup',
+                              'image-text','image-open','image-hide-sources','image-hide-results','image-group',
+                              'image-no-result','image-no-match','image-limit','image-duplicate','image-hidden-limit',
+                              'image-open-two','image-order','image-split']
                 if split == 'additional':
                     rules += ['stale','role']
                 if split == 'reference':
@@ -114,8 +117,11 @@ def cases(*, extended=True):
                     tool['search_content_types'] = ['text','text']
                 if rule == 'ignored':
                     tool['image_settings'] = dict(max_results=1)
-                if rule in ('image','caption','image-origin'):
-                    tool.update(search_content_types=['image'],image_settings=dict(max_results=1,caption=False))
+                if rule in ('image','caption') or rule.startswith('image-'):
+                    count = 5 if rule == 'image-hidden-limit' else 3 if rule in (
+                        'image-duplicate','image-no-match','image-group','image-order','image-open-two','image-split') else 1
+                    types = ['text','image'] if rule == 'image-text' else ['image']
+                    tool.update(search_content_types=types,image_settings=dict(max_results=count,caption=False))
                 if split != 'parent':
                     # Do not leave a second, unrelated family enabled on
                     # replacement. Merge matches the exact type.
@@ -162,7 +168,7 @@ def cases(*, extended=True):
                     call['action'] = dict(type='open_page',url=url)
                     if rule == 'find':
                         call['action'].update(type='find_in_page',pattern='model')
-                if rule in ('image','caption','image-origin'):
+                if rule in ('image','caption') or rule.startswith('image-'):
                     request['include'].append('web_search_call.results')
                     hit = dict(type='image_result',image_url='https://cdn.project.invalid/model.png',source_website_url=url)
                     call['results'] = [hit]
@@ -170,6 +176,37 @@ def cases(*, extended=True):
                         hit['caption'] = 'hidden'
                     if rule == 'image-origin':
                         hit['source_website_url'] = url+'/other'
+                    if rule == 'image-blocked':
+                        hit['image_url'] = 'https://deny.project.invalid/model.png'
+                    if rule == 'image-outside':
+                        hit['image_url'] = 'https://other.invalid/model.png'
+                    other = url + '/other'
+                    extra = dict(hit,source_website_url=other,image_url=hit['image_url']+'2')
+                    if rule in ('image-text','image-no-result'):
+                        call['results'] = []
+                    if rule in ('image-hide-sources','image-hidden-limit'):
+                        request['include'].remove('web_search_call.action.sources')
+                        del action['sources']
+                        if rule == 'image-hidden-limit':
+                            call['results'] = [dict(hit,source_website_url=url+str(i)) for i in range(5)]
+                    if rule in ('image-hide-results','image-limit'):
+                        request['include'].remove('web_search_call.results')
+                        del call['results']
+                    if rule in ('image-no-match','image-limit','image-group','image-order','image-split'):
+                        action['sources'].append(dict(type='url',url=other))
+                    if rule == 'image-duplicate':
+                        action['sources'].append(deepcopy(action['sources'][0]))
+                    if rule in ('image-open','image-open-two'):
+                        call['action'] = dict(type='open_page',url=url+'/redirect')
+                        if rule == 'image-open-two':
+                            call['results'].append(extra)
+                    second = dict(hit,image_url=hit['image_url']+'3')
+                    if rule == 'image-group':
+                        call['results'] = [hit,second,extra]
+                    if rule == 'image-order':
+                        call['results'] = [extra,hit]
+                    if rule == 'image-split':
+                        call['results'] = [hit,extra,second]
                 parent['output'].insert(1, call)
                 stored = deepcopy(call)
                 stored['action'].pop('sources',None)

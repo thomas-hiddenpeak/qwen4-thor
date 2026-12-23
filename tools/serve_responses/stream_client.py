@@ -4282,7 +4282,8 @@ def _web_limit(tool, rid):
         invalid()
     preview = _field(tool, 'type').startswith('web_search_preview')
     return (preview, pages.get(size, 8), count if types and 'image' in types else 0,
-            caption is True, domains('allowed_domains'), domains('blocked_domains'))
+            caption is True, domains('allowed_domains'), domains('blocked_domains'),
+            types is None or 'text' in types)
 
 
 def _web_receipt(item, rid, catalog, projection):
@@ -4353,7 +4354,7 @@ def _web_receipt(item, rid, catalog, projection):
                 invalid()
             page, src, caption = (image.get(k) for k in ('source_website_url', 'image_url', 'caption'))
             hosts.add(_web_host(page, rid))
-            _web_host(src, rid)
+            hosts.add(_web_host(src, rid))
             if urls is not None and page not in urls:
                 invalid()
             if caption is not None:
@@ -4369,13 +4370,30 @@ def _web_receipt(item, rid, catalog, projection):
                     invalid()
             images.append(dict(image))
 
+    # PageContext emits the images of each distinct source in order. A
+    # redirect can change the page URL of an open or find operation.
+    origins = []
+    for image in images or ():
+        page = image['source_website_url']
+        if not origins or origins[-1] != page:
+            origins.append(page)
+    if len(set(origins)) != len(origins) or (kind != 'search' and len(origins) > 1):
+        invalid()
+    if urls is not None:
+        displayed = set(origins)
+        if len(set(urls)) != len(urls) or [u for u in urls if u in displayed] != origins:
+            invalid()
+
     def permits(limit):
-        preview, pages, count, can_caption, allowed, blocked = limit
+        preview, pages, count, can_caption, allowed, blocked, text = limit
         if catalog.action_choices is not None and not any(
                 k in _WEB_SEARCH_TYPES and k.startswith('web_search_preview') == preview
                 for k in catalog.action_choices):
             return False
-        if len(urls or ()) > pages or len(images or ()) > count or (captions and not can_caption):
+        if max(len(urls or ()), len(origins)) > pages or len(images or ()) > count or (captions and not can_caption):
+            return False
+        # With no text the server skips pages lacking an accepted image.
+        if not text and urls is not None and (len(urls) > count or images is not None and urls != origins):
             return False
         for host in hosts:
             def matches(domain):

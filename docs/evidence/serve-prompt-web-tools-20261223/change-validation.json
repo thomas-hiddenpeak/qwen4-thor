@@ -283,9 +283,11 @@
     "src/server/responses_state.cpp": "8b3d209e147c034acc960b4a338bf24ad6cb777031c0e009c830619bbe64ecbf",
     "src/server/responses_tool_catalog_history.cpp": "3823c4808a480b4c00fd418e1fc4fbb18a32567da75538abe4378352fbc26f66",
     "src/server/responses_tool_search.cpp": "42b50b7e4333a91a0636c950ecc7a3d69472e3ba2691f7237489f66c8cd7a3a1",
+    "src/server/responses_web_context.cpp": "b74ebb191d60ef4a95a2b5af8c963e703c58fc848e13c79c262b298f7f8ed04d",
     "src/server/responses_web_search.cpp": "34a5de8a8f1ef8aac754040305cf53d5e67efb31ecc60d40d5963baa4ef2b4a9",
     "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee",
     "src/server/vector_search_plan.cpp": "7f8a9cdb0c7cf7030c3b1f358c907fc44ad31042532b0c5a3035043b8cf0b221",
+    "src/server/web_execution.cpp": "b75bdf8843814febbf2a78dc27d42363f68c625234a07c02b18c31c87f9841d3",
     "src/server/web_search_contract.cpp": "becf6ef0ec9a67d5a8daac58e50b14fbfee327304dcc57ec7e7999db2a0289c6",
     "tests/server_mcp_transport_test.cpp": "70d7bfd1d8c6095feeb139e361a4a2fe96c291ad7c4a538850c2028ac689accc",
     "tests/server_prompt_registry_test.cpp": "4a8afa3ffd49b236af83cc3e528354bb0a46bde36b7166abccda92c4db4d97e6",
@@ -318,12 +320,12 @@
     "tools/serve_responses/prompt_acceptance.py": "6a937f2500a5d050682d91cf86cca18c9492b0035c7d9db0d27d89c64a27c012",
     "tools/serve_responses/receipt_shapes.py": "13798300e10944d557b6d06f12b6676c0668930454df56fd940b3718ef002352",
     "tools/serve_responses/stream_client.d.mts": "7493c9650a72572086c14e6769ae69ddba1848d8118d0075f3c051afb4c0a192",
-    "tools/serve_responses/stream_client.mjs": "2d52e1ac8bf854aae36566c5fc26d36c48e6ec81ea80a6326e749fbc592e29e4",
-    "tools/serve_responses/stream_client.py": "9afd2324ba460e6e424082c0a43ced82dd2f8f5d955b0704c7477be5755c517e",
+    "tools/serve_responses/stream_client.mjs": "d1fa782b2c7779141baa154599fc73655c983745c265ba631b1891f093b0558c",
+    "tools/serve_responses/stream_client.py": "4aac04a2e1ee40277354107cf6bcf042bc6990cfe68c1fd688fb2db2fc19d8b4",
     "tools/serve_responses/test_contract.py": "f651969161c62d7cab1ea18aeb21aa092d2c6243c133000ea45d06ffe77b109e",
     "tools/serve_responses/test_program_client.py": "16078db28e088405f006289e6b303f2effa84c911553c92c05780c84adccb76b",
-    "tools/serve_responses/test_stream_client.mjs": "8f48e15790a9f4777fc4796969d3180b7669e0895bcf13a3bdcc83db55c1996a",
-    "tools/serve_responses/test_stream_client.py": "ba881c0fc520a6eca0f7e22167e107e3fd995ab92c2c76f58b77263a4896e502",
+    "tools/serve_responses/test_stream_client.mjs": "4c7213a4cdc1919b5e676070502bd5810857a2ec190107dbb4cf3ce31c79c5c2",
+    "tools/serve_responses/test_stream_client.py": "1b02c56065713db8005294e1f7ef049f2b3352c1566bc49b9195cbe5e6515b09",
     "tools/serve_responses/test_tool_input_recovery.mjs": "84656a0612807f99f0396c4e61a8b8b145d42f8722662751d3a0ff76f68b8ec3",
     "tools/serve_responses/test_tool_input_recovery.py": "0d7dda1e11515f60c966d4d77bb7aff4fb88c7c0ff30098fe8805ef6767e5163",
     "tools/serve_responses/tool_input_recovery.d.mts": "877ec1f43d26a891a546ba240ad63eb04f728ceff6873f7b7a953adc069ee5c7",
@@ -334,11 +336,12 @@
     "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-web-tools-20261223/README.md": "7ca511593c8a8cac233784885d9e8d0dbc99ec98a6f4243df9cb6296340e4a35",
+    "docs/evidence/serve-prompt-web-tools-20261223/README.md": "2b2ce493597c91f52a37d96de44871793a5e3750967fe6be370e15e72e5505e1",
     "docs/evidence/serve-prompt-web-tools-20261223/before.json.gz": "4d0ec76e40f2113d8c3f222eb9f9bb987f53e008461c5519a5aa94cfee1fdf58",
-    "docs/evidence/serve-prompt-web-tools-20261223/cases.py": "323e4effb9cbdfa2c7e3b81d23bc471e7b3c01772b4f3d7e635478eab87f2a4b",
-    "docs/evidence/serve-prompt-web-tools-20261223/final.json.gz": "bdd2cba9891e385bd144b4a74f4aaafe8134c01e61464eed1f1f47b741252e18",
-    "docs/evidence/serve-prompt-web-tools-20261223/verify.py": "233ed59ec0b8b6e17306fa246a50ecf23f9b45f113079f471b51a6110e02a5fb"
+    "docs/evidence/serve-prompt-web-tools-20261223/cases.py": "7f2448efedd70ec5e392966f279604465da85ed45b83f14bd4772c62402281da",
+    "docs/evidence/serve-prompt-web-tools-20261223/final.json.gz": "68bf2f5c8c78047a7f47470389e41bcb6e3a10cd17f4499f15012525249c4572",
+    "docs/evidence/serve-prompt-web-tools-20261223/first-review.json.gz": "7e7a6d585777cf8daf6b476fb3e731045e17e3783ec4116aeb804d046c45a235",
+    "docs/evidence/serve-prompt-web-tools-20261223/verify.py": "3cbcbad0411de71bcd428f051f6fc24c96230a5bfbc17115c6c77879fb661846"
   },
   "verify": "docs/evidence/serve-prompt-web-tools-20261223/verify.py"
 }

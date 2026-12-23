@@ -35,8 +35,21 @@ def verify():
                                   for flag in ('00', '01', '10', '11') for name in prior}
     print('Old reader rejected 240 valid web search histories before I/O')
     cases = fixtures['cases']()
+    review = packed('first-review')
+    sample = {k:v for k,v in cases.items() if k.split('/')[-1] in ["image-blocked","image-outside","image-no-result","image-no-match","image-limit","image-duplicate","image-hidden-limit","image-open-two","image-order","image-split"]}
+    assert len(sample) == 28 and review['samples'] == sha256(canonical(sample)).hexdigest()
+    assert set(review['results'])==set(VERSIONS)
+    for variant,logs in review['results'].items():
+        assert logs['version']==variant.split('-')[1]
+        modes=['node'] if variant.startswith('node-') else ['sync','async_']
+        assert set(logs)=={'version',*modes}
+        for mode in modes:
+            assert set(logs[mode]) == {flag+'/'+name for flag in ('00','01','10','11') for name in sample}
+            for key,(answer,accepted,requests) in logs[mode].items():
+                row = sample[key[3:]]
+                assert accepted is True and answer==row['expected'] and len(requests)==row['calls']
     data = packed('final')
-    assert len(cases)==227 and sha256(canonical(cases)).hexdigest()==data['samples']
+    assert len(cases)==265 and sha256(canonical(cases)).hexdigest()==data['samples']
     assert set(data['results'])==set(VERSIONS)
     counts=Counter()
     for variant,logs in data['results'].items():
@@ -77,7 +90,7 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts==dict(answer=2480,page=1320,echo=80,preflight=5200,GET=21600,POST=1600)
+    assert counts==dict(answer=2880,page=1320,echo=80,preflight=6320,GET=24200,POST=1800)
     print('SDK replay',dict(counts))
     return [(cases,data)]
 
