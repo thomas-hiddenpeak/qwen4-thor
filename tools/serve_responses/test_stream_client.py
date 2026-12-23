@@ -2609,6 +2609,25 @@ class PromptBindingTests(unittest.TestCase):
         settings.update(tools=[dict(fn, strict=True, parameters=dict(obj, properties={'n':number}, required=['n']))])
         self.assertIs(read_response_resource(reply, **args), reply)
 
+        # Collect precedes Definition, and bounds precede the array items check.
+        over = 2**31
+        limit = dict(type='array', maxItems=over-1)
+        long = dict(type='array', maxItems=over)
+        child = dict(type='string', maxLength=over)
+        for schema, passed in (
+                (dict(type='object', properties={'x':limit}), True),
+                (dict(type='object', properties={'x':long}), False),
+                (dict(type='object', properties={'x':child}, **{'$defs':{'dead':{'anyOf':[]}}}), True),
+                (dict(type='object', properties={'x':dict(type='array', extra=True, maxItems=over)}), True),
+                (dict(type='object', properties={'x':dict(long, extra=True)}), False)):
+            for option in ({}, dict(strict=None)):
+                settings['tools'] = [dict(fn, parameters=schema, **option)]
+                if passed:
+                    self.assertIs(read_response_resource(reply, **args), reply)
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                        read_response_resource(reply, **args)
+
     def test_registered_schema_discovery(self):
         ref = dict(id='p', version='1')
         settings = {}

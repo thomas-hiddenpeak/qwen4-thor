@@ -3001,9 +3001,8 @@ const defaultKeys = new Set([
   'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'enum', 'const',
 ]);
 
-function schemaKeywords(schema, result = false) {
+function schemaTypes(schema, result = false) {
   // Tool results permit untyped nodes. Generation requires a type or constraint.
-  if (Object.keys(schema).some(k => !defaultKeys.has(k))) return false;
   if (Object.hasOwn(schema, 'type')) {
     const types = Array.isArray(schema.type) ? schema.type : [schema.type];
     if (!types.length || new Set(types).size !== types.length ||
@@ -3011,10 +3010,6 @@ function schemaKeywords(schema, result = false) {
       return false;
     }
   } else if (!result && !['$ref', 'anyOf', 'enum', 'const'].some(k => Object.hasOwn(schema, k))) return false;
-  if (Object.hasOwn(schema, 'format') &&
-      !['date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname']
-        .includes(schema.format)) return false;
-  // Resolve references only after collecting every schema node.
   return true;
 }
 
@@ -3062,90 +3057,90 @@ const peerFields = [
 ];
 const numericFields = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'];
 
-function peerKeywords(node, types, id, result) {
-  const has = k => Object.hasOwn(node, k);
-  // Untyped unions and references can carry unnormalized object keywords.
-  if (has('additionalProperties') && node.additionalProperties !== false &&
-      (!result || (node.additionalProperties !== true && !object(node.additionalProperties)))) return false;
-  if (has('required') && (!Array.isArray(node.required) ||
-      !node.required.every(key => typeof key === 'string') ||
-      new Set(node.required).size !== node.required.length)) return false;
-  if (!result && (has('properties') || (types.includes('object') && !has('anyOf') && !has('$ref')))) {
-    const properties = node.properties ?? {}, required = node.required ?? [];
-    if (node.additionalProperties !== false || required.length !== Object.keys(properties).length ||
-        required.some(name => !Object.hasOwn(properties,name))) return false;
-  }
-  if (['title', 'description', '$comment', '$schema', 'pattern'].some(
-    k => has(k) && typeof node[k] !== 'string')) return false;
-  if (has('examples') && !Array.isArray(node.examples)) return false;
-  if (numericFields.some(k => has(k) && !Number.isFinite(node[k])) || node.multipleOf <= 0) return false;
-  for (const suffix of ['Length', 'Items']) {
-    const min = has('min' + suffix) ? node['min' + suffix] : 0;
-    const max = has('max' + suffix) ? node['max' + suffix] : 2147483647;
-    if (!Number.isInteger(min) || !Number.isInteger(max)) return false;
-    const kind = suffix === 'Length' ? 'string' : 'array';
-    if ((!types.length || types.includes(kind)) && Math.max(min,max) > 2147483647) {
-      throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id);
+function peerKeywords(node, types, id, root, nodes, targets, totals, result) {
+  const has = k => Object.hasOwn(node,k);
+  for (const [field,value] of Object.entries(node)) {
+    if (!defaultKeys.has(field)) return false;
+    if (types.length && peerFields.some(([kind,fields]) => !types.includes(kind) && fields.includes(field))) {
+      return false;
     }
-    if (min < 0 || min > max) return false;
-  }
-  for (const field of ['enum', 'const']) {
-    if (!has(field)) continue;
-    const values = field === 'enum' ? node.enum : [node.const];
-    if (!Array.isArray(values) || !values.length || values.length > 1000) return false;
-    const seen = new Set();
-    let characters = 0;
-    for (const value of values) {
-      const kind = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
-      if (types.length && !types.includes(kind) && !(Number.isInteger(value) && types.includes('integer'))) {
-        return false;
-      }
-      if (typeof value === 'string') characters += codePoints(value);
-      if (values.length > 1) seen.add(toolDigest(value, id));
-    }
-    if (values.length > 1 && seen.size !== values.length) return false;
-    if (values.length > 250 && characters > 15000) return false;
-  }
-  return true;
-}
-
-function validSchemaGraph(root, nodes, id, result = false) {
-  // Unused definitions still participate. A pointer into an annotation
-  // cannot make the other functions strict.
-  const targets = new Map();
-  // Inference may fall back on a dialect error, never on resource exhaustion.
-  const capacity = () => { throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id); };
-  if (nodes.size > 20000) capacity();
-  let props = 0, enums = 0, characters = 0;
-  for (const node of nodes) {
-    if (!schemaKeywords(node,result)) return false;
-    const has = k => Object.hasOwn(node, k);
-    if (has('$ref')) {
+    if (field === '$ref') {
       let target;
-      try { target = schemaRef(root, node.$ref, () => { throw new TypeError(); }); }
+      try { target = schemaRef(root, value, () => { throw new TypeError(); }); }
       catch (error) {
         if (error instanceof TypeError) return false;
         throw error;
       }
       if (!nodes.has(target)) return false;
-      targets.set(node, target);
+      targets.set(node,target);
+    } else if (field === 'additionalProperties') {
+      if (value !== false && !(result && (value === true || object(value)))) return false;
+    } else if (field === 'required') {
+      if (!Array.isArray(value) || !value.every(k => typeof k === 'string') ||
+          new Set(value).size !== value.length) return false;
+    } else if (['title','description','$comment','$schema','pattern'].includes(field)) {
+      if (typeof value !== 'string') return false;
+    } else if (field === 'format') {
+      if (!['date','time','date-time','duration','uuid','ipv4','ipv6','email','hostname'].includes(value)) return false;
+    } else if (field === 'examples') {
+      if (!Array.isArray(value)) return false;
+    } else if (numericFields.includes(field)) {
+      if (types.length && !types.includes('number') && !types.includes('integer')) return false;
+      if (!Number.isFinite(value) || (field === 'multipleOf' && value <= 0)) return false;
+    } else if (['minLength','maxLength','minItems','maxItems'].includes(field)) {
+      if (!Number.isInteger(value) || value < 0) return false;
+      if (value > 2147483647) throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id);
+    } else if (field === 'enum' || field === 'const') {
+      const values = field === 'enum' ? value : [value];
+      if (!Array.isArray(values) || !values.length) return false;
+      if (field === 'enum') {
+        totals.enums += values.length;
+        if (totals.enums > 1000) return false;
+      }
+      const seen = new Set();
+      let width = 0;
+      for (const item of values) {
+        const kind = item === null ? 'null' : Array.isArray(item) ? 'array' : typeof item;
+        if (types.length && !types.includes(kind) && !(Number.isInteger(item) && types.includes('integer'))) {
+          return false;
+        }
+        if (typeof item === 'string') width += codePoints(item);
+        if (values.length > 1) seen.add(toolDigest(item,id));
+      }
+      if (values.length > 1 && seen.size !== values.length) return false;
+      if (values.length > 250 && width > 15000) return false;
+      totals.characters += width;
     }
-    const types = Array.isArray(node.type) ? node.type : has('type') ? [node.type] : [];
-    if (!result && types.includes('array') && !['items', 'anyOf', '$ref'].some(has)) return false;
-    if (has('anyOf') && !node.anyOf.length) return false;
-    if (!peerKeywords(node, types, id, result)) return false;
+  }
+  if (totals.characters > 120000) return false;
+  if (!result && (has('properties') || (types.includes('object') && !has('anyOf') && !has('$ref')))) {
+    const properties = node.properties ?? {}, required = node.required ?? [];
+    if (node.additionalProperties !== false || required.length !== Object.keys(properties).length ||
+        required.some(name => !Object.hasOwn(properties,name))) return false;
+  }
+  if (!result && types.includes('array') && !['items','anyOf','$ref'].some(has)) return false;
+  return !(node.minLength > node.maxLength || node.minItems > node.maxItems);
+}
+
+function validSchemaGraph(root, nodes, id, result = false) {
+  // Match Collect, Definition and Depth in order. A normal fallback during
+  // collection must not turn into a capacity error from a different branch.
+  const targets = new Map();
+  const capacity = () => { throw new ResponseStreamProtocolError('Registered tool schema capacity exceeded',id); };
+  let count = 0, props = 0;
+  const totals = {enums:0,characters:0};
+  for (const node of nodes) {
+    if (++count > 20000) capacity();
     props += Object.keys(node.properties ?? {}).length;
-    enums += node.enum?.length ?? 0;
-    for (const field of ['properties', '$defs']) {
-      for (const key of Object.keys(node[field] ?? {})) characters += codePoints(key);
+    if (props > 5000 || (node.anyOf && !node.anyOf.length)) return false;
+    for (const field of ['properties','$defs']) {
+      for (const key of Object.keys(node[field] ?? {})) totals.characters += codePoints(key);
     }
-    for (const value of node.enum ?? []) if (typeof value === 'string') characters += codePoints(value);
-    if (typeof node.const === 'string') characters += codePoints(node.const);
-    if (props > 5000 || enums > 1000 || characters > 120000) return false;
-    if (types.length) {
-      if (peerFields.some(([kind, fields]) => !types.includes(kind) && fields.some(has))) return false;
-      if (!types.includes('number') && !types.includes('integer') && numericFields.some(has)) return false;
-    }
+  }
+  for (const node of nodes) {
+    if (!schemaTypes(node,result)) return false;
+    const types = Array.isArray(node.type) ? node.type : Object.hasOwn(node,'type') ? [node.type] : [];
+    if (!peerKeywords(node,types,id,root,nodes,targets,totals,result)) return false;
   }
   let effective = root;
   const chain = new Set();

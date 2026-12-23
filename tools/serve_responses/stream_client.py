@@ -3689,10 +3689,8 @@ _DEFAULT_KEYS = frozenset((
     'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'enum', 'const'))
 
 
-def _schema_keywords(schema, *, result=False):
+def _schema_types(schema, *, result=False):
     # Tool results permit untyped nodes. Generation requires a type or a constraint.
-    if not _DEFAULT_KEYS.issuperset(schema):
-        return False
     if 'type' in schema:
         types = schema['type']
         types = types if isinstance(types, (tuple, list)) else [types]
@@ -3702,10 +3700,6 @@ def _schema_keywords(schema, *, result=False):
             return False
     elif not result and not any(k in schema for k in ('$ref', 'anyOf', 'enum', 'const')):
         return False
-    if 'format' in schema and schema['format'] not in (
-            'date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname'):
-        return False
-    # References resolve only after every schema node has been collected.
     return True
 
 
@@ -3764,7 +3758,7 @@ _PEER_FIELDS = (
 _NUMERIC_FIELDS = {'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'}
 
 
-def _peer_keywords(node, kinds, rid, *, result):
+def _peer_keywords(node, kinds, rid, root, nodes, targets, totals, *, result):
     # Invalid annotations, bounds or enum values also cause a fallback.
     # Union and reference nodes can carry object keywords without a
     # type or properties. StrictDefaults leaves those keywords untouched.
@@ -3792,109 +3786,108 @@ def _peer_keywords(node, kinds, rid, *, result):
             return type(value), value
         raise ResponseStreamProtocolError('Invalid enum', rid)
 
-    additional = node.get('additionalProperties', False)
-    if result:
-        if not isinstance(additional, (dict, bool)):
+    for field, value in node.items():
+        if field not in _DEFAULT_KEYS:
             return False
-    elif additional is not False:
-        return False
-    required = node.get('required', ())
-    if (not isinstance(required, (list, tuple)) or not all(isinstance(k, str) for k in required)
-            or len(set(required)) != len(required)):
-        return False
-    if not result and ('properties' in node or 'object' in kinds and not node.keys() & {'anyOf', '$ref'}):
-        if node.get('additionalProperties') is not False or set(required) != node.get('properties', {}).keys():
+        if kinds and any(kind not in kinds and field in keys for kind, keys in _PEER_FIELDS):
             return False
-    if any(not isinstance(node[k], str) for k in
-           node.keys() & {'title', 'description', '$comment', '$schema', 'pattern'}):
-        return False
-    if 'examples' in node and not isinstance(node['examples'], (list, tuple)):
-        return False
-    if any(not number(node[k]) for k in node.keys() & _NUMERIC_FIELDS):
-        return False
-    if node.get('multipleOf', 1) <= 0:
-        return False
-    for suffix in ('Length', 'Items'):
-        bounds = node.get('min' + suffix, 0), node.get('max' + suffix, 2147483647)
-        if not all(map(integer, bounds)):
-            return False
-        # Resource exhaustion at inference is fatal. Ordinary dialect
-        # incompatibilities alone permit a non-strict fallback.
-        kind = 'string' if suffix == 'Length' else 'array'
-        if (not kinds or kind in kinds) and max(bounds) > 2147483647:
-            raise ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
-        if not 0 <= bounds[0] <= bounds[1]:
-            return False
-    for field in ('enum', 'const'):
-        if field not in node:
-            continue
-        values = node[field] if field == 'enum' else [node[field]]
-        if not isinstance(values, (tuple, list)) or not 1 <= len(values) <= 1000:
-            return False
-        if len(values) > 250 and sum(len(v) for v in values if isinstance(v, str)) > 15000:
-            return False
-        seen = set()
-        for value in values:
-            if kinds:
-                kind = 'number' if number(value) else {
-                    bool: 'boolean', str: 'string', list: 'array', tuple: 'array',
-                    dict: 'object', type(None): 'null'}.get(type(value))
-                if kind not in kinds and not ('integer' in kinds and integer(value)):
-                    return False
-            if len(values) > 1:
-                seen.add(enum_key(value))
-        if len(values) > 1 and len(seen) != len(values):
-            return False
-    return True
-
-
-def _valid_schema_graph(root, nodes, rid, *, result=False):
-    """Check local references, dialect and bounds after collecting all declarations."""
-    # Even unused definitions participate in schema validation. Only actual
-    # schema nodes can be referenced, never objects inside annotations.
-    targets = {}
-    capacity = ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
-    if len(nodes) > 20000:
-        raise capacity
-    props = enums = characters = 0
-    for key, node in nodes.items():
-        if not _schema_keywords(node, result=result):
-            return False
-        if '$ref' in node:
+        if field == '$ref':
             try:
-                target = _schema_ref(root, node['$ref'])
+                target = _schema_ref(root, value)
             except (KeyError, ValueError, IndexError, TypeError):
                 return False
             if id(target) not in nodes:
                 return False
-            targets[key] = target
-        kinds = node.get('type', ())
-        if isinstance(kinds, str):
-            kinds = (kinds,)
-        if not result and 'array' in kinds and not node.keys() & {'items', 'anyOf', '$ref'}:
+            targets[id(node)] = target
+        elif field == 'additionalProperties':
+            if value is not False and not (result and isinstance(value, (dict, bool))):
+                return False
+        elif field == 'required':
+            if (not isinstance(value, list) or not all(isinstance(k, str) for k in value)
+                    or len(set(value)) != len(value)):
+                return False
+        elif field in ('title', 'description', '$comment', '$schema', 'pattern'):
+            if not isinstance(value, str):
+                return False
+        elif field == 'format':
+            if value not in ('date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname'):
+                return False
+        elif field == 'examples':
+            if not isinstance(value, list):
+                return False
+        elif field in _NUMERIC_FIELDS:
+            if kinds and 'number' not in kinds and 'integer' not in kinds:
+                return False
+            if not number(value) or field == 'multipleOf' and value <= 0:
+                return False
+        elif field in ('minLength', 'maxLength', 'minItems', 'maxItems'):
+            if not integer(value) or value < 0:
+                return False
+            if value > 2147483647:
+                raise ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
+        elif field in ('enum', 'const'):
+            values = value if field == 'enum' else [value]
+            if not isinstance(values, list) or not values:
+                return False
+            if field == 'enum':
+                totals['enums'] += len(values)
+                if totals['enums'] > 1000:
+                    return False
+            width = sum(len(v) for v in values if isinstance(v, str))
+            if len(values) > 250 and width > 15000:
+                return False
+            totals['characters'] += width
+            seen = set()
+            for item in values:
+                if kinds:
+                    kind = 'number' if number(item) else {
+                        bool: 'boolean', str: 'string', list: 'array',
+                        dict: 'object', type(None): 'null'}.get(type(item))
+                    if kind not in kinds and not ('integer' in kinds and integer(item)):
+                        return False
+                if len(values) > 1:
+                    seen.add(enum_key(item))
+            if len(values) > 1 and len(seen) != len(values):
+                return False
+    if totals['characters'] > 120000:
+        return False
+    if not result and ('properties' in node or 'object' in kinds and not node.keys() & {'anyOf', '$ref'}):
+        if (node.get('additionalProperties') is not False or
+                set(node.get('required', ())) != node.get('properties', {}).keys()):
             return False
-        if 'anyOf' in node and not node['anyOf']:
-            return False
-        if not _peer_keywords(node, kinds, rid, result=result):
-            return False
+    if not result and 'array' in kinds and not node.keys() & {'items', 'anyOf', '$ref'}:
+        return False
+    return all(node.get('min'+suffix, 0) <= node.get('max'+suffix, 2147483647)
+               for suffix in ('Length', 'Items'))
+
+
+def _valid_schema_graph(root, nodes, rid, *, result=False):
+    """Match Collect, Definition and Depth in order, including the first failure."""
+    targets = {}
+    capacity = ResponseStreamProtocolError('Registered tool schema capacity exceeded', rid)
+    # Collect all properties, including unused definitions, before checking
+    # any bound. A normal fallback here must not become a capacity failure.
+    props = 0
+    totals = dict(enums=0, characters=0)
+    for index, node in enumerate(nodes.values()):
+        if index >= 20000:
+            raise capacity
         props += len(node.get('properties', {}))
-        enums += len(node.get('enum', ()))
+        if props > 5000 or 'anyOf' in node and not node['anyOf']:
+            return False
         for field in ('properties', '$defs'):
             for name in node.get(field, {}):
                 if not isinstance(name, str):
                     return False
-                characters += len(name)
-        characters += sum(len(v) for v in node.get('enum', ()) if isinstance(v, str))
-        if isinstance(node.get('const'), str):
-            characters += len(node['const'])
-        if props > 5000 or enums > 1000 or characters > 120000:
+                totals['characters'] += len(name)
+    for node in nodes.values():
+        if not _schema_types(node, result=result):
             return False
-        if kinds:
-            for kind, fields in _PEER_FIELDS:
-                if kind not in kinds and node.keys() & fields:
-                    return False
-            if not ('number' in kinds or 'integer' in kinds) and node.keys() & _NUMERIC_FIELDS:
-                return False
+        kinds = node.get('type', ())
+        if isinstance(kinds, str):
+            kinds = (kinds,)
+        if not _peer_keywords(node, kinds, rid, root, nodes, targets, totals, result=result):
+            return False
     effective = root
     chain = set()
     while id(effective) in targets:

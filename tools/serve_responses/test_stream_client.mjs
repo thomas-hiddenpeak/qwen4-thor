@@ -9456,6 +9456,22 @@ test('registered schema dialects', async () => {
   settings.tools = [{...fn,strict:true,parameters:{type:'object',additionalProperties:false,
     properties:{n:number},required:['n']}}];
   assert.equal(read(),reply);
+  // Collect precedes Definition, and bounds precede the array items check.
+  const over = 2**31, limit = {type:'array',maxItems:over-1}, large = {type:'array',maxItems:over};
+  const child = {type:'string',maxLength:over};
+  for (const [schema,pass] of [
+    [{type:'object',properties:{x:limit}},true],
+    [{type:'object',properties:{x:large}},false],
+    [{type:'object',properties:{x:child},$defs:{dead:{anyOf:[]}}},true],
+    [{type:'object',properties:{x:{type:'array',extra:true,maxItems:over}}},true],
+    [{type:'object',properties:{x:{...large,extra:true}}},false],
+  ]) {
+    for (const option of [{},{strict:null}]) {
+      settings.tools = [{...fn,parameters:schema,...option}];
+      if (pass) assert.equal(read(),reply);
+      else assert.throws(read,/capacity/);
+    }
+  }
 });
 
 test('registered schema discovery', () => {

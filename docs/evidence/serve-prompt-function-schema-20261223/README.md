@@ -26,6 +26,11 @@
 [最终回放](final.json.gz)共 230 组、9,200 次。3,880 次合法交付，5,320 次发送前拒绝，
 25,280 次 GET 和 1,880 次只查回 POST。定向 418 和 341 项重验通过，含 63 与 64 条引用、两种布尔搜索的实际调用与普通函数根类型。
 
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1429#pullrequestreview-6472815979)补充了同时存在多个错误的反例。
+原实现对缺少 `items` 且 `maxItems` 超限的数组错误地回退，对收集节点就会失败的空 `anyOf` 又错误地报超限。
+两端现先收集整张图，再按原顺序检查声明。限内与越界、交换字段顺序、省略与显式空值均有定向对照。
+修订后的 9,200 次回放与上一次结果逐字节一致。
+
 用 `python3 -IB docs/evidence/serve-prompt-function-schema-20261223/verify.py` 离线核对。
 持项目独占租约时可追加 [SDK 路径表](../serve-prompt-references-20261223/README.md)复放。
 
