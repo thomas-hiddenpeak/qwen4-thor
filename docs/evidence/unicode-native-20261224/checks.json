@@ -1,0 +1,163 @@
+{
+  "base": "e357c770758e9ad40716c4577bd7de04bf2b2629",
+  "initial": [
+    "rows=19074 edits=0",
+    "right=104",
+    "edit mismatch 104 344 native 0:0:6 prior 2:2:4 ",
+    "edit mismatch 65 104 301 327 native 1:1:7 prior 3:3:4 ",
+    "right=105",
+    "edit mismatch 105 344 native 0:0:6 prior 2:2:4 ",
+    "edit mismatch 65 105 301 327 native 1:1:7 prior 3:3:4 ",
+    "right=118",
+    "edit mismatch 118 344 native 0:0:6 prior 2:2:4 ",
+    "edit mismatch 65 118 301 327 native 1:1:7 prior 3:3:4 ",
+    "right=119",
+    "edit mismatch 119 344 native 0:0:6 prior 2:2:4 ",
+    "edit mismatch 65 119 301 327 native 1:1:7 prior 3:3:4 ",
+    "right=122",
+    "right=123",
+    "left=0 right=380 edits=760",
+    "cases=3531562 edit_failures=760"
+  ],
+  "oracle": [
+    "rows=19074 edits=0",
+    "left=0 right=0 edits=0",
+    "cases=3531562 edit_failures=0"
+  ],
+  "samples": "871238e37e3be0696ec2bd0891119a041b052da1a84485eda05a5438724b223e",
+  "generator": "c8042603604cf23684bcf252948670758d9e73a0f94c8d1ae02cdd4f3a6c912f",
+  "host": [
+    "tokenizer_completion_echo_maps_nfc_to_original_characters",
+    "tokenizer_streaming_utf8_response",
+    "tokenizer_load_real",
+    "tokenizer_special_search_work_is_bounded",
+    "tokenizer_cancel_clears_partial_ids_and_reuses_regex",
+    "tokenizer_golden_encode",
+    "tokenizer_roundtrip_real",
+    "tokenizer_special_tokens",
+    "asr_tokenizer_literal_context_cannot_introduce_template_markers",
+    "asr_tokenizer_matches_official_ids_decode_and_no_implicit_eos",
+    "asr_tokenizer_distinguishes_audio_markers_and_model_padding_rows",
+    "asr_tokenizer_rejects_changed_specials_and_preserves_previous_owner",
+    "asr_tokenizer_rejects_corrupt_vocabulary_merges_and_limits",
+    "asr_tokenizer_encoding_budget_cancel_and_reuse",
+    "asr_tokenizer_profile_keeps_main_model_vocabulary_and_golden_ids",
+    "embedding_tokenizer_matches_reference_ids_with_trained_eos",
+    "embedding_tokenizer_profile_does_not_relax_qwen4_default",
+    "embedding_tokenizer_eos_budget_and_cancellation_are_atomic",
+    "embedding_tokenizer_rejects_wrong_eos_and_fractional_ids",
+    "embedding_architecture_rejects_wrong_compute_contract",
+    "embedding_tensor_contract_pins_actual_names_shapes_and_bytes",
+    "embedding_weight_layout_rejects_payload_and_extent_corruption",
+    "embedding_workspace_is_bounded_for_short_and_maximum_inputs",
+    "aligner_tokenizer_matches_official_timestamp_prompts",
+    "aligner_tokenizer_rejects_timestamp_metadata_and_family_drift",
+    "aligner_tokenizer_literal_text_cannot_inject_time_slots",
+    "aligner_tokenizer_budget_failure_preserves_owner_and_clears_cancel",
+    "aligner_words_match_reference_cleaning_and_original_byte_ranges",
+    "aligner_native_japanese_korean_words_keep_real_source_spans",
+    "aligner_words_reject_invalid_utf8_and_budgets_atomically",
+    "aligner_words_cancel_without_output_and_clean_injected_markers",
+    "aligner_timestamp_repair_matches_reference_anchors_and_anomalies",
+    "aligner_actual_predictions_keep_raw_values_and_report_repairs",
+    "aligner_timestamp_range_and_audio_duration_fail_atomically",
+    "aligner_timestamp_cancel_and_storage_limits_preserve_owner",
+    "voice_consent_matches_case_spacing_and_punctuation_only",
+    "voice_consent_preserves_negation_order_and_additional_speech",
+    "voice_consent_canonical_unicode_case_keeps_diacritics",
+    "voice_consent_combining_vowels_and_digits_are_not_discarded",
+    "voice_consent_confusable_letters_do_not_gain_permission",
+    "voice_consent_hidden_control_and_malformed_utf8_fail_atomically",
+    "voice_consent_empty_oversized_and_invalid_expected_fail_atomically",
+    "voice_consent_word_substitution_and_truncation_are_mismatches",
+    "tts_tokenizer_matches_official_profile_without_implicit_tokens",
+    "tts_tokenizer_does_not_accept_asr_or_changed_audio_padding",
+    "tts_tokenizer_literal_inputs_cancel_and_budgets",
+    "native_unicode_rejects_invalid_scalar_encodings",
+    "native_unicode_owns_changed_spans_and_preserves_utf8_offsets",
+    "native_unicode_orders_long_mark_runs_and_honors_cancellation",
+    "native_unicode_fold_expands_without_dropping_marks"
+  ],
+  "needed": {
+    "q4t_unicode_native_tests": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t_pretokenizer_parity": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t_voice_consent_tests": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t_asr_tokenizer_tests": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t_tts_execution_tests": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ]
+  },
+  "icu_symbols": [
+    "ubrk_close_74",
+    "ubrk_first_74",
+    "ubrk_next_74",
+    "ubrk_open_74",
+    "ubrk_setUText_74",
+    "utext_close_74",
+    "utext_openUTF8_74"
+  ],
+  "strict": "Unresolved direct engine dependencies libicuuc.so.74",
+  "engine": "fdc4acda07138062c6701dd3f1058cdd0521910b6322487cd91739c6b34e2f9f",
+  "guardian": "58ec0bce82d184a3296f532aeca5a21eaf75903799ff8b8e5ec970b5e0ddee02",
+  "split": [
+    "marks=1 inputs=7684 spans=6792278 scalars=1112064",
+    "marks=0 inputs=7684 spans=6814052 scalars=1112064"
+  ],
+  "parity": {
+    "old": "5b1d09ba610fe76ae9c0aae59c7e32ba182c1d622fdd90888f54e037dbaa59bd",
+    "native": "5b1d09ba610fe76ae9c0aae59c7e32ba182c1d622fdd90888f54e037dbaa59bd",
+    "nopkg": "5b1d09ba610fe76ae9c0aae59c7e32ba182c1d622fdd90888f54e037dbaa59bd"
+  },
+  "edge_ids": [
+    169791,
+    136,
+    230,
+    52033,
+    933,
+    149252,
+    136,
+    230,
+    52033
+  ],
+  "edge_offsets": [
+    0,
+    2,
+    2,
+    2,
+    4,
+    7,
+    16,
+    16,
+    16
+  ],
+  "registered": {
+    "revision": 796,
+    "unchanged": true,
+    "desired": "STOPPED",
+    "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74"
+  }
+}

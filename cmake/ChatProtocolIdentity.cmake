@@ -165,6 +165,9 @@ set(protocol_inputs
   src/server/chat_moderation.cpp
   include/q4t/text/voice_consent.h
   src/text/voice_consent.cpp
+  include/q4t/text/unicode.h
+  include/q4t/text/unicode_data.h
+  src/text/unicode.cpp
   include/q4t/text/pretokenizer.h
   include/q4t/text/tokenizer.h
   src/text/tokenizer.cpp

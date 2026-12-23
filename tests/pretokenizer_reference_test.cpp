@@ -3,6 +3,7 @@
 #include "q4t/text/pretokenizer.h"
 
 #include <unicode/uregex.h>
+#include <unicode/unistr.h>
 
 #include <array>
 #include <cstdio>
@@ -36,16 +37,25 @@ void Compare(bool marks) {
     uregex_setText(reference.get(), subject.getBuffer(), subject.length(),
                    &error);
     Check(U_SUCCESS(error));
-    int32_t position = 0;
-    auto emit = [&](int32_t start, int32_t end) {
+    std::string utf8;
+    subject.toUTF8String(utf8);
+    size_t position = 0;
+    int32_t unit = 0;
+    auto emit = [&](size_t start, size_t end) {
       Check(start == position && start < end);
       Check(uregex_findNext(reference.get(), &error));
       int32_t first = uregex_start(reference.get(), 0, &error);
       int32_t last = uregex_end(reference.get(), 0, &error);
-      if (first != start || last != end) {
+      const int32_t begin = unit;
+      for (size_t b = start; b < end;) {
+        uint32_t cp;
+        Check(q4t::text::unicode::Read(utf8, &b, &cp) && b <= end);
+        unit += U16_LENGTH(cp);
+      }
+      if (first != begin || last != unit) {
         std::fprintf(stderr, "input %zu marks=%d range %d-%d expected %d-%d\n",
-                     inputs, marks, start, end, first, last);
-        for (int i = start; i < text.length() && i < start + 15; ++i)
+                     inputs, marks, begin, unit, first, last);
+        for (int i = begin; i < text.length() && i < begin + 15; ++i)
           std::fprintf(stderr, "%04x ", text.charAt(i));
         std::fprintf(stderr, "\n");
         return false;
@@ -54,8 +64,8 @@ void Compare(bool marks) {
       position = end;
       return true;
     };
-    Check(SplitNormalized(text, marks, emit, [] { return false; }));
-    Check(position == text.length() &&
+    Check(SplitNormalized(utf8, marks, emit, [] { return false; }));
+    Check(position == utf8.size() && unit == text.length() &&
           !uregex_findNext(reference.get(), &error));
     Check(U_SUCCESS(error));
     ++inputs;
@@ -90,12 +100,14 @@ void Compare(bool marks) {
   }
   sample.remove();
   for (int i = 0; i < 65536; ++i) sample.append(UChar32{0x10404});
+  std::string long_input;
+  sample.toUTF8String(long_input);
   int calls = 0;
   Check(!SplitNormalized(
-      sample, marks, [](int32_t, int32_t) { return true; },
+      long_input, marks, [](size_t, size_t) { return true; },
       [&] { return ++calls == 3; }));
   Check(!SplitNormalized(
-      sample, marks, [](int32_t, int32_t) { return false; },
+      long_input, marks, [](size_t, size_t) { return false; },
       [] { return false; }));
   compare(sample);
   std::printf("marks=%d inputs=%zu spans=%zu scalars=1112064\n", marks, inputs,

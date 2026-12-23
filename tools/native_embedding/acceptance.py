@@ -73,7 +73,9 @@ def prepare(args):
         'include/q4t/model/embedding_model.h',
         'src/model/embedding_model.cu', 'src/model/embedding_layout.cpp',
         'src/server/embedding_assets.cpp', 'src/server/grammar_process.cpp',
-        'src/text/tokenizer.cpp']}
+        'src/text/tokenizer.cpp', 'include/q4t/text/pretokenizer.h',
+        'src/text/unicode.cpp', 'include/q4t/text/unicode.h',
+        'include/q4t/text/unicode_data.h']}
     save(args.output / 'plan.json', dict(
         limits=LIMITS, binary=str(args.binary.resolve()),
         binary_sha256=sha(args.binary), assets=str(args.assets.resolve()),

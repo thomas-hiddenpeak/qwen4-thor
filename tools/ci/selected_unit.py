@@ -183,6 +183,17 @@ def run_node(path):
 
 if __name__ == '__main__':
     path = Path(sys.argv[1])
+    if (path.as_posix() == 'tools/native_embedding/test_acceptance.py'
+            and util.find_spec('numpy') is None):
+        if sys.argv[2:] == ['--embedding-env']:
+            sys.exit('Embedding comparison needs NumPy in its private test environment')
+        build = Path.cwd() / 'build'
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build, prefix='embedding-contract-') as tmp:
+            python = install_test_env(tmp, '--retries', '1', '--timeout', '20', 'numpy==1.26.4')
+            subprocess.run([python, '-IB', Path(__file__).resolve(), path, '--embedding-env'],
+                           check=True)
+        sys.exit(0)
     if schema_suite(path) and not schema_versions_match():
         if sys.argv[2:] == ['--schema-env']:
             sys.exit('Schema validation environment does not match the pinned versions')

@@ -2,56 +2,40 @@
 
 #include <string>
 
-#include <unicode/normalizer2.h>
-#include <unicode/uchar.h>
-#include <unicode/unistr.h>
-#include <unicode/utf8.h>
+#include "q4t/text/unicode.h"
 
 namespace q4t::text {
 namespace {
 Status Normalize(std::string_view source, size_t limit, std::string* out) {
   if (source.empty() || source.size() > limit)
     return Status::Fail("Consent text is empty or exceeds its byte budget");
-  // ICU's convenience UTF-8 constructor substitutes invalid input. Validate
-  // scalars first and reject invisible formatting/control characters rather
-  // than accidentally making adversarial text equal to an allowed phrase.
-  for (int32_t i = 0; i < static_cast<int32_t>(source.size());) {
-    UChar32 code;
-    U8_NEXT(source.data(), i, static_cast<int32_t>(source.size()), code);
-    if (code < 0 || code == 0 ||
-        ((u_charType(code) == U_CONTROL_CHAR ||
-          u_charType(code) == U_FORMAT_CHAR) &&
-         !u_isUWhiteSpace(code)))
+  size_t at = 0;
+  uint32_t cp;
+  while (at < source.size()) {
+    if (!unicode::Read(source, &at, &cp))
+      return Status::Fail("Consent text contains invalid or hidden characters");
+    const auto p = unicode::Lookup(cp);
+    if (!cp || (p.Has(unicode::kHidden) && !p.Has(unicode::kSpace)))
       return Status::Fail("Consent text contains invalid or hidden characters");
   }
-  auto input = icu::UnicodeString::fromUTF8(
-      icu::StringPiece(source.data(), static_cast<int32_t>(source.size())));
-  UErrorCode error = U_ZERO_ERROR;
-  const auto* nfc = icu::Normalizer2::getNFCInstance(error);
-  if (U_FAILURE(error) || !nfc)
-    return Status::Fail("Consent normalization unavailable");
-  icu::UnicodeString canonical;
-  nfc->normalize(input, canonical, error);
-  if (U_FAILURE(error)) return Status::Fail("Consent normalization failed");
-  canonical.foldCase(U_FOLD_CASE_DEFAULT);
-  icu::UnicodeString folded;
-  nfc->normalize(canonical, folded, error);
-  if (U_FAILURE(error))
-    return Status::Fail("Consent case normalization failed");
-  icu::UnicodeString retained;
-  for (int32_t i = 0; i < folded.length();) {
-    const auto code = folded.char32At(i);
-    i += U16_LENGTH(code);
-    if (u_isUWhiteSpace(code) || u_ispunct(code)) continue;
-    const auto type = u_charType(code);
-    if (!u_isalnum(code) && type != U_NON_SPACING_MARK &&
-        type != U_COMBINING_SPACING_MARK && type != U_ENCLOSING_MARK)
+  std::string canonical, expanded, folded;
+  auto status = unicode::Normalize(source, &canonical);
+  if (!status) return status;
+  at = 0;
+  while (unicode::Read(canonical, &at, &cp)) unicode::Fold(cp, &expanded);
+  status = unicode::Normalize(expanded, &folded);
+  if (!status) return status;
+  std::string retained;
+  at = 0;
+  while (unicode::Read(folded, &at, &cp)) {
+    const auto p = unicode::Lookup(cp);
+    if (p.Has(unicode::kSpace | unicode::kPunctuation)) continue;
+    if (!p.Has(unicode::kLetter | unicode::kDecimal | unicode::kMark))
       return Status::Fail("Consent text contains a non-speech symbol");
-    retained.append(code);
+    unicode::Append(cp, &retained);
   }
-  if (retained.isEmpty())
-    return Status::Fail("Consent text contains no speech");
-  retained.toUTF8String(*out);
+  if (retained.empty()) return Status::Fail("Consent text contains no speech");
+  *out = std::move(retained);
   return {};
 }
 }  // namespace

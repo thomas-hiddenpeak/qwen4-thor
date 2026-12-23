@@ -1,0 +1,45 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "ebd58f5ae52453f3ecd610bcbd921c163a2f54ef4a42e69b5f3df7a2d9bdbf38",
+    "cmake/ChatProtocolIdentity.cmake": "c0698db92fcba88be83ae96c366e419d3f18dd4e2ecd85ef0312d00852d3ea41",
+    "cmake/ModelAssetTests.cmake": "aca7d0e7286c36d46da7ecc2fab93544622d82180ae2940127ca69f43026ef6d",
+    "cmake/NativeTtsTests.cmake": "70ba9c7a4fd3de05537b77f34c555e8831ca8db31e29f12f1d809e2f5e649df9",
+    "docs/serve-input-semantics-v1.json": "53ebfc76406d5a1d417cd5931481656f4b95260cffaa2d7fc0ad5e916babcb32",
+    "include/q4t/text/pretokenizer.h": "0011662cc0de47b7db40c50d26e633a7ffd66c6aa75ce6a085a84da1ec960773",
+    "include/q4t/text/tokenizer.h": "bba571281d4d0347236523618e2d84836034308794921577f4092479fda5d2c9",
+    "include/q4t/text/unicode.h": "fc51937f4346d997275145a1243db93c8b782dfe52bca12ab2b0b51819580838",
+    "include/q4t/text/unicode_data.h": "c8042603604cf23684bcf252948670758d9e73a0f94c8d1ae02cdd4f3a6c912f",
+    "src/audio/aligner_postprocess.cpp": "bae1015852cebceec1918d46ddd789e4ba4bcab54e5b24fecb3bb44a6e0865c9",
+    "src/text/tokenizer.cpp": "46b4414fd97a348640e7d0ad93193b56e4cec579943bdaa14d7769ce8d788951",
+    "src/text/unicode.cpp": "1aaf58fd90989d9fb708a6e4d15b5c512e28ae6ad241b246573a0a4f2a2eb6ed",
+    "src/text/voice_consent.cpp": "84a66a4e7bdb374312e1c8ef1845fee90ed9d94c09d42501abbd970c455a8cc6",
+    "tests/host/CMakeLists.txt": "e352fb0e1902d6fc5787dc6e543cdb005311d321dce2bda0c427d2e0c127ec6d",
+    "tests/pretokenizer_reference_test.cpp": "c2019e7ce4f750a9a9fa034a0a01838224a6654f8db56f8d87b70ab531421282",
+    "tests/unicode_native_test.cpp": "19f5e3c0de64996f930798f3ad8c818d461838d435d070fae992b9dafa764699",
+    "tests/unicode_reference_test.cpp": "df2488d276e2b847e9d5a1ccb122d5deeeb52594d2792cd553c3035f850585f1",
+    "third_party/licenses/unicode/LICENSE.txt": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "tools/ci/selected_unit.py": "0bd9acf551cfca96f1665410a28e91b89079869d4e3414b23c47fd210a1b8ae8",
+    "tools/native_asr/CMakeLists.txt": "e61fe7996b2de659e85bb496efdac91c9c34261efc9e2d04e349643c28e250d7",
+    "tools/native_embedding/acceptance.py": "d3af10672f43363f7a14888bbd7c7bb03f16ff4062fe04e47123d133540cdaad",
+    "tools/native_embedding/test_acceptance.py": "fed2a31b8e450ccf6e06d1b01661c5c51021f37972d16ebae75d97bd1b799b7d",
+    "tools/native_tts/CMakeLists.txt": "d1f1b356caf555b795b230c846ccaf30850da9620bed42009c31610305fc7708",
+    "tools/serve_audit/inventory.json": "d2cd2054dab151c0574e8ebbb1e9e1d3d4d577552e3f3446c70c5efdc7b7cf0d",
+    "tools/serve_protocol/build_contract.py": "34fbbd95aef14636316779684b285dbe4825a0bec2ea475bb417504f705b6211",
+    "tools/serve_stage_b1/CMakeLists.txt": "040701995f29dce4d4d791683b1ba30b7ad9c0ff56a5b5aa8f640f5f3edf0b88",
+    "tools/unicode/generate.cpp": "e148560f1c2c00be519a801d57ffcfab9eb6bb5ebcce1bc2c5091a050a3c3a19"
+  },
+  "artifacts": {
+    "docs/evidence/unicode-native-20261224/business.json": "e4bf321a3aefeb42e7d523b418602e2dff90aa15340ad9e251df7eb88f80ef2e",
+    "docs/evidence/unicode-native-20261224/checks.json": "8fc26483fa2e86f5910df32cb76137bea008d8f4f8e405b822ccfde86a843c0d",
+    "docs/evidence/unicode-native-20261224/lease.json": "9e0471d597cfe0298dc6c4b5fe39d31cd38b33a141743dcf2c25646f04c26399",
+    "docs/evidence/unicode-native-20261224/portable.json": "bb615f02959d3e4d9eaaad28e932e7ab2bb0598f49bd5f40e581dd54d703ec5b",
+    "docs/evidence/unicode-native-20261224/synthetic.json": "02cd222a5ff6e9f4abb40e6fb868aad2c62a22363b55f02ce78d65f1c1ab9dfe",
+    "docs/evidence/unicode-native-20261224/verify.py": "a3bb0094865ca57a2f948b75778b1068ac5d999373382232037778a6a167b17c"
+  },
+  "verify": "docs/evidence/unicode-native-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/unicode-native-20261224/lease.json"
+  }
+}

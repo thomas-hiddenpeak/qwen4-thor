@@ -52,7 +52,7 @@ struct EncodeStats {
 
 struct EncodeOptions {
   // Cooperative checkpoints surround normalization/matching and bound BPE
-  // loop work. An individual ICU call or string search is not preempted.
+  // loop work. An individual sort or string search is not preempted.
   std::function<bool()> cancelled = {};
   EncodeStats* stats = nullptr;
   // Qwen3 Embedding's trained postprocessor appends EOS. The Qwen4 profile

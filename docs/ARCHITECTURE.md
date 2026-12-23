@@ -64,7 +64,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   像素比例，分配前检查显示尺寸预算；v3快照保留来源几何，旧快照
   仍可读。媒体主轻、显示几何与整树恢复证据见STATUS。
 - `src/ple/`实现ngram hash、页去重读取和FP8转换；`src/io/`负责权重/
-  JSON配置，`src/text/`负责基于ICU的BPE tokenizer。
+  JSON 配置，`src/text/` 负责原生 NFC、预分词和 BPE。
 
 ## PLE实际数据流
 
@@ -265,7 +265,13 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 [预分词](../include/q4t/text/pretokenizer.h)在每次调用内按两套固定规则依次处理缩写、
 单词、数字、标点和空白。主模型单词含组合标记，其他配置按各自已有元数据校验。
 保留分词互斥与原有内存边界。[差分结果](evidence/native-text-20261224/README.md)
-覆盖切分、实际词表与回显。归一化、Unicode 属性和日韩对齐词边界仍使用 `libicuuc`。
+覆盖切分、实际词表与回显。
+[原生 Unicode](../src/text/unicode.cpp)从固定的 15.1.0 字符表取得属性、规范分解、
+可组合字符和大小写映射。按规范组合类稳定排序并重组，韩文音节按算法处理。
+回显将变化片段映射到原起点，其余字节沿用原位置增量。
+分词、同意文本和通用对齐清洗共用这些操作。词典分词单独链接在
+`q4t_alignment_words`，日韩对齐的七个词边界及文本接口仍来自 `libicuuc`。
+[验证和剩余依赖](evidence/unicode-native-20261224/README.md)分别记录了独立目标与完整引擎。
 构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
 [文档处理](../cmake/NativeDocuments.cmake)的头文件及系统库检查。
 [开发构建](../README.md#构建)单独输出，保留发布事务管理的 `build/q4t`。

@@ -788,6 +788,7 @@ def semantics():
         "include/q4t/server/completion_response.h", "src/server/completion_response.cpp",
         "src/server/chat_generation.cpp", "src/server/token_logprobs.cpp",
         "src/server/sampling.cpp", "include/q4t/text/pretokenizer.h",
+        "include/q4t/text/unicode.h", "include/q4t/text/unicode_data.h", "src/text/unicode.cpp",
         "include/q4t/text/tokenizer.h", "src/text/tokenizer.cpp",
         "src/server/chat_http.cpp", "src/server/chat_metrics.cpp",
         "src/server/client_request.cpp", "src/service/ingress_main.cpp"],

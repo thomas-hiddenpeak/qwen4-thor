@@ -1,9 +1,11 @@
 """Negative controls for the numerical/retrieval decision, no model loading."""
 import json
+import os
 import subprocess
 from pathlib import Path
 import tempfile
 import unittest
+import venv
 
 import numpy as np
 
@@ -11,6 +13,24 @@ from tools.native_embedding.acceptance import compare, reference_interpreter
 
 
 class Decision(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        Path('.q4t-work').mkdir(exist_ok=True)
+
+    def test_reference_venv_entry_keeps_environment_without_model_assets(self):
+        with tempfile.TemporaryDirectory(dir='.q4t-work') as temporary:
+            root = Path(temporary)
+            venv.EnvBuilder(with_pip=False, symlinks=True).create(root)
+            interpreter = root / 'bin/python'
+            result = subprocess.run([reference_interpreter(interpreter), '-IB', '-c',
+                'import sys; print(sys.prefix)'], check=True, text=True,
+                capture_output=True, timeout=30)
+            self.assertEqual(Path(result.stdout.strip()).resolve(), root.resolve())
+
+    @unittest.skipIf(os.getenv('GITHUB_ACTIONS') == 'true' and
+                     os.getenv('RUNNER_ENVIRONMENT') == 'github-hosted' and
+                     not Path('.q4t-work/refenv').exists(),
+                     'device-only Torch environment is absent on hosted CI')
     def test_reference_venv_entry_keeps_torch_environment(self):
         interpreter = Path('.q4t-work/refenv/bin/python')
         result = subprocess.run([reference_interpreter(interpreter), '-c',

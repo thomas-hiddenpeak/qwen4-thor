@@ -97,29 +97,25 @@ target_include_directories(q4t_io PUBLIC include)
 target_link_libraries(q4t_io PUBLIC CUDA::cudart)
 
 # ---------------------------------------------------------------------------
-# ICU common library (normalization, character properties and word breaks)
+# Native NFC, full case fold and pinned byte-level BPE.
 # ---------------------------------------------------------------------------
+add_library(q4t_text STATIC src/text/tokenizer.cpp src/text/unicode.cpp
+  src/text/voice_consent.cpp)
+target_include_directories(q4t_text PUBLIC include)
+target_link_libraries(q4t_text PUBLIC q4t_io)
+
+# The full service still needs ICU common for dictionary word boundaries.
+add_library(q4t_alignment_words STATIC src/audio/aligner_postprocess.cpp)
+target_include_directories(q4t_alignment_words PUBLIC include)
+target_link_libraries(q4t_alignment_words PUBLIC q4t_text)
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
-  pkg_check_modules(ICU QUIET icu-uc)
+  pkg_check_modules(ALIGNMENT_ICU QUIET IMPORTED_TARGET icu-uc)
 endif()
-if(ICU_FOUND)
-  set(Q4T_HAS_ICU 1)
-  message(STATUS "ICU found: ${ICU_VERSION} — tokenizer enabled")
+if(TARGET PkgConfig::ALIGNMENT_ICU)
+  target_link_libraries(q4t_alignment_words PUBLIC PkgConfig::ALIGNMENT_ICU)
 else()
-  set(Q4T_HAS_ICU 0)
-  message(STATUS "ICU not found — tokenizer disabled")
-endif()
-
-# ---------------------------------------------------------------------------
-# q4t_text — GPT-2 Byte-Level BPE tokenizer (ICU 74 for NFC and properties)
-# ---------------------------------------------------------------------------
-if(Q4T_HAS_ICU)
-  add_library(q4t_text STATIC src/text/tokenizer.cpp
-    src/text/voice_consent.cpp
-    src/audio/aligner_postprocess.cpp)
-  target_include_directories(q4t_text PUBLIC include ${ICU_INCLUDE_DIRS})
-  target_link_libraries(q4t_text PUBLIC q4t_io ${ICU_LINK_LIBRARIES})
+  target_link_libraries(q4t_alignment_words PUBLIC icuuc)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -235,7 +231,7 @@ if(TARGET q4t_text)
 endif()
 
 # Targeted embedding reference replay; no performance acceptance claims.
-if(Q4T_HAS_ICU)
+if(TARGET q4t_text)
   add_executable(q4t_embedding_replay EXCLUDE_FROM_ALL
     tools/native_embedding/model_replay.cpp src/server/embedding_assets.cpp
     src/server/model_assets.cpp
@@ -264,7 +260,7 @@ add_executable(q4t_moe_replay EXCLUDE_FROM_ALL
   tools/verify/moe_replay/main.cpp)
 target_link_libraries(q4t_moe_replay PRIVATE q4t_moe_replay_gpu
   q4t_moe_replay_io)
-if(Q4T_HAS_ICU)
+if(TARGET q4t_text)
   add_executable(q4t_moe_real_capture EXCLUDE_FROM_ALL
     tools/verify/moe_replay_real/capture.cpp)
   target_link_libraries(q4t_moe_real_capture PRIVATE q4t_moe_replay_gpu
@@ -849,6 +845,7 @@ if(Q4T_SERVE_FAULT_INJECTION)
   target_compile_definitions(q4t_server PRIVATE Q4T_SERVE_FAULT_INJECTION=1)
 endif()
 target_link_libraries(q4t_server PUBLIC q4t_model q4t_text q4t_io q4t_runtime
+                                        q4t_alignment_words
                                         CUDA::cudart q4t_guardian_process)
 
 # ---------------------------------------------------------------------------
@@ -1323,7 +1320,7 @@ if(Q4T_BUILD_TESTS)
     tests/vision_e2e_test.cpp
     tests/test_main.cpp)
   set(Q4T_TEST_LIBS q4t_ple q4t_io q4t_quant q4t_model q4t_runtime)
-  if(Q4T_HAS_ICU)
+  if(TARGET q4t_text)
     list(APPEND Q4T_TEST_SOURCES tests/text_tokenizer_test.cpp
                                  tests/mtp_verify_numerics_test.cpp
                                  tests/mtp_sixcell_test.cpp)
@@ -1432,7 +1429,7 @@ q4t_link_native_documents(q4t_tests)
 endif()
 
 # Host-only release-contract slice; the exact required list rejects absent
-# tokenizer registration when ICU is unavailable. No CUDA/model GPU tests run.
+# tokenizer registration. No CUDA/model GPU tests run.
 if(Q4T_BUILD_TESTS)
   include(cmake/HostTestSources.cmake)
   include(cmake/NativeVadTests.cmake)
@@ -1479,10 +1476,10 @@ if(Q4T_BUILD_TESTS)
   target_include_directories(q4t_host_tests SYSTEM PRIVATE third_party)
   target_include_directories(q4t_host_tests PRIVATE ${Q4T_CHAT_PROTOCOL_INCLUDE_DIR})
   target_link_libraries(q4t_host_tests PRIVATE q4t_io Threads::Threads ${CMAKE_DL_LIBS})
-  if(Q4T_HAS_ICU)
+  if(TARGET q4t_text)
     add_executable(q4t_aligner_postprocess_tests EXCLUDE_FROM_ALL
       tests/test_main.cpp tests/aligner_postprocess_test.cpp)
-    target_link_libraries(q4t_aligner_postprocess_tests PRIVATE q4t_text)
+    target_link_libraries(q4t_aligner_postprocess_tests PRIVATE q4t_alignment_words)
     target_compile_options(q4t_aligner_postprocess_tests PRIVATE
       -Wall -Wextra -Werror)
     add_executable(q4t_asr_tokenizer_tests EXCLUDE_FROM_ALL

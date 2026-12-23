@@ -4,9 +4,7 @@
 #include "q4t/audio/aligner_postprocess.h"
 
 #include <unicode/ubrk.h>
-#include <unicode/uchar.h>
 #include <unicode/utext.h>
-#include <unicode/utf8.h>
 
 #include <algorithm>
 #include <limits>
@@ -14,25 +12,27 @@
 #include <utility>
 
 #include "q4t/audio/aligner_config.h"
+#include "q4t/text/unicode.h"
 
 namespace q4t::audio {
 namespace {
+namespace u = q4t::text::unicode;
 struct Character {
-  UChar32 value;
+  uint32_t value;
   size_t first, end;
 };
-bool Kept(UChar32 c) {
-  const auto type = u_charType(c);
-  return c == '\'' || (type >= U_UPPERCASE_LETTER && type <= U_OTHER_LETTER) ||
-         (type >= U_DECIMAL_DIGIT_NUMBER && type <= U_OTHER_NUMBER);
+bool Kept(uint32_t c) {
+  return c == '\'' || u::Lookup(c).Has(u::kLetter | u::kNumber);
 }
-bool Cjk(UChar32 c) {
+bool Cjk(uint32_t c) {
   return (c >= 0x4e00 && c <= 0x9fff) || (c >= 0x3400 && c <= 0x4dbf) ||
          (c >= 0x20000 && c <= 0x2a6df) || (c >= 0x2a700 && c <= 0x2b73f) ||
          (c >= 0x2b740 && c <= 0x2b81f) || (c >= 0x2b820 && c <= 0x2ceaf) ||
          (c >= 0xf900 && c <= 0xfaff);
 }
-bool Space(UChar32 c) { return u_isUWhiteSpace(c) || (c >= 0x1c && c <= 0x1f); }
+bool Space(uint32_t c) {
+  return u::Lookup(c).Has(u::kSpace) || (c >= 0x1c && c <= 0x1f);
+}
 Status Cancelled() { return Status::Fail("alignment processing cancelled"); }
 }  // namespace
 
@@ -46,15 +46,12 @@ Status SplitAlignerWords(std::string_view text, std::string_view language,
   if (cancelled && cancelled()) return Cancelled();
   std::vector<Character> characters;
   characters.reserve(text.size());
-  const auto bytes = reinterpret_cast<const uint8_t*>(text.data());
-  const int length = static_cast<int>(text.size());
-  for (int i = 0; i < length;) {
-    const int first = i;
-    UChar32 value;
-    U8_NEXT(bytes, i, length, value);
-    if (value < 0) return Status::Fail("invalid alignment UTF-8 text");
-    characters.push_back(
-        {value, static_cast<size_t>(first), static_cast<size_t>(i)});
+  for (size_t i = 0; i < text.size();) {
+    const auto first = i;
+    uint32_t value;
+    if (!u::Read(text, &i, &value))
+      return Status::Fail("invalid alignment UTF-8 text");
+    characters.push_back({value, first, i});
     if ((characters.size() & 63) == 0 && cancelled && cancelled())
       return Cancelled();
   }
@@ -84,7 +81,7 @@ Status SplitAlignerWords(std::string_view text, std::string_view language,
     std::unique_ptr<UBreakIterator, decltype(&ubrk_close)> iterator(
         ubrk_open(UBRK_WORD, locale, nullptr, 0, &error), &ubrk_close);
     UText source = UTEXT_INITIALIZER;
-    utext_openUTF8(&source, text.data(), length, &error);
+    utext_openUTF8(&source, text.data(), text.size(), &error);
     if (U_SUCCESS(error)) ubrk_setUText(iterator.get(), &source, &error);
     utext_close(&source);  // Iterator owns a shallow clone; text stays alive.
     if (U_FAILURE(error) || !iterator)
