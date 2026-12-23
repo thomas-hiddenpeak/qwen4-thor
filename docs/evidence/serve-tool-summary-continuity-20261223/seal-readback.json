@@ -1,0 +1,12 @@
+{
+  "mode": "already sealed manifests, readback only",
+  "programs": {
+    "primary": 0,
+    "fallback": 0
+  },
+  "manifests": {
+    "primary": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "fallback": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a"
+  },
+  "unchanged_files": 1234
+}

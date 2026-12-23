@@ -1,0 +1,134 @@
+{
+  "step-0": {
+    "source_sha256": "d973c53dc570e5cbb2eac194866e7991a1721769418160b1649abf53a7308f09",
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 85721335960,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "ends": [
+      "[q4t][request] instance=0 id=agent-b064ba5271202acad3a8b3e05ad6247c event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=7443.516 slot_wait_ms=0.049 model_lock_ms=0.014 tokenizer_lock_ms=0.021 scheduler_completion_ms=3328.391 stream_write_ms=0.740 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-b064ba5271202acad3a8b3e05ad6247c safety_identifier_sha256=-",
+      "[q4t][request] instance=1 id=agent-57a977879f0d12db81294d21677cc667 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=5048.848 slot_wait_ms=0.028 model_lock_ms=0.014 tokenizer_lock_ms=0.019 scheduler_completion_ms=1657.476 stream_write_ms=0.655 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-57a977879f0d12db81294d21677cc667 safety_identifier_sha256=-"
+    ]
+  },
+  "step-1": {
+    "source_sha256": "7663dd89ff5a3cf32b3ef5477f5f18f1cab86e1b589f16b6661b253dcce3d120",
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 85721335960,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "ends": [
+      "[q4t][request] instance=0 id=agent-f82c806030b07ef37d0c315e36b416eb event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=6410.141 slot_wait_ms=0.031 model_lock_ms=0.013 tokenizer_lock_ms=0.021 scheduler_completion_ms=3066.694 stream_write_ms=0.744 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-f82c806030b07ef37d0c315e36b416eb safety_identifier_sha256=-",
+      "[q4t][request] instance=1 id=agent-5925c280627b36410eeef89fe0a41988 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=4286.906 slot_wait_ms=0.029 model_lock_ms=0.013 tokenizer_lock_ms=0.021 scheduler_completion_ms=956.182 stream_write_ms=0.749 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-5925c280627b36410eeef89fe0a41988 safety_identifier_sha256=-"
+    ]
+  },
+  "step-2": {
+    "source_sha256": "8231db1d798ae432926a5096d911d1df162da13188bf1b90ed0160c294923ea2",
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 85741000344,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "ends": [
+      "[q4t][request] instance=0 id=agent-b7ec6446c7bb51c10ba0d4280f87ce7d event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=7172.130 slot_wait_ms=0.028 model_lock_ms=0.013 tokenizer_lock_ms=0.019 scheduler_completion_ms=3894.626 stream_write_ms=1.880 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-b7ec6446c7bb51c10ba0d4280f87ce7d safety_identifier_sha256=-",
+      "[q4t][request] instance=1 id=agent-384620ed93b32e59875451c79112506a event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=3979.200 slot_wait_ms=0.037 model_lock_ms=0.013 tokenizer_lock_ms=0.019 scheduler_completion_ms=735.155 stream_write_ms=1.832 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-384620ed93b32e59875451c79112506a safety_identifier_sha256=-",
+      "[q4t][request] instance=2 id=agent-b99fcac3c2a7d92af79ecc468fc2c787 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=3941.471 slot_wait_ms=0.029 model_lock_ms=0.013 tokenizer_lock_ms=0.020 scheduler_completion_ms=629.470 stream_write_ms=0.680 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-b99fcac3c2a7d92af79ecc468fc2c787 safety_identifier_sha256=-"
+    ]
+  },
+  "step-3": {
+    "source_sha256": "e964d1357353b48674772715eaee4db916e207c52d8839d94021f8f7c69a503d",
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 85741000344,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "ends": [
+      "[q4t][request] instance=0 id=agent-ec648c777fc13936b3ab884638605dfd event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=4362.774 slot_wait_ms=0.037 model_lock_ms=0.013 tokenizer_lock_ms=0.017 scheduler_completion_ms=1092.997 stream_write_ms=2.019 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-ec648c777fc13936b3ab884638605dfd safety_identifier_sha256=-",
+      "[q4t][request] instance=1 id=agent-00b9c57b80395b7557f23cbbaaa54b61 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=3973.880 slot_wait_ms=0.028 model_lock_ms=0.013 tokenizer_lock_ms=0.019 scheduler_completion_ms=730.865 stream_write_ms=1.882 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-00b9c57b80395b7557f23cbbaaa54b61 safety_identifier_sha256=-",
+      "[q4t][request] instance=2 id=agent-7b50599fc7aa7e0ffa54593073a1192d event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=3933.054 slot_wait_ms=0.031 model_lock_ms=0.013 tokenizer_lock_ms=0.018 scheduler_completion_ms=627.242 stream_write_ms=0.635 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-7b50599fc7aa7e0ffa54593073a1192d safety_identifier_sha256=-",
+      "[q4t][request] instance=3 id=agent-7eefb0e1b6c0f21a6e27813b9f9a0e3c event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=3968.869 slot_wait_ms=0.028 model_lock_ms=0.013 tokenizer_lock_ms=0.017 scheduler_completion_ms=728.944 stream_write_ms=1.803 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-7eefb0e1b6c0f21a6e27813b9f9a0e3c safety_identifier_sha256=-"
+    ]
+  },
+  "step-4": {
+    "source_sha256": "cf61e987d84e417a43bb2a8b0ef599ad7e2ed0deecc04bf7084b846a79eb8cdf",
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 85741000344,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "ends": [
+      "[q4t][request] instance=0 id=agent-416a0c92ff4ddebd33dcacfefcb1f3d2 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=4160.889 slot_wait_ms=0.032 model_lock_ms=0.013 tokenizer_lock_ms=0.018 scheduler_completion_ms=887.024 stream_write_ms=1.962 input_wait_ms=0.000 scheduler_waits=1 trace_id=agent-416a0c92ff4ddebd33dcacfefcb1f3d2 safety_identifier_sha256=-"
+    ]
+  }
+}

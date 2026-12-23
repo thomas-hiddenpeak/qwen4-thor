@@ -1,0 +1,29 @@
+{
+  "role": "fallback",
+  "manager": "7e0193fb3513c89c89c9955ac8e0d232c40c121aa1d372a4d07f48577f092b2e",
+  "previous": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+  "target": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+  "permit_format": "q4t-profile-migration-permit-v7",
+  "permit_sha256": "cc6752b978b63cef3ec8cdbe48ee0985afd9a98b3e740b377c40c22ba7d225e0",
+  "verified": {
+    "explicit_downgrade": {
+      "refused": true,
+      "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+    },
+    "automatic_upgrade": {
+      "refused": true,
+      "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+    },
+    "automatic_downgrade": {
+      "refused": true,
+      "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+    },
+    "explicit_peer_sha256": "3ff6cfbbfcc1c171f33b5d62054feae2ea9edcf3311b7f3a3c3dcd8f8be1d1f3"
+  },
+  "peer": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+  "automatic_peer_sha256": "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3",
+  "malformed_refused": true,
+  "model_starts": 0,
+  "preseal_matches": true,
+  "preseal": "8d8d8dca2d4360a3c4d29abd7f72e800afc140c7bf680bd0ff1cd092cd96b76e"
+}

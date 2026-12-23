@@ -1,0 +1,73 @@
+"""Exercise the registration path with the exact manager shipped in each candidate."""
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import sys
+stage = Path(__file__).resolve().parent
+repo = stage.parents[1]
+host = Path('/home/rm01/models/dev/qwen4-thor/.q4t-work')
+role = sys.argv[1]
+assert role in ('primary', 'fallback')
+old = host/'serve-combined-delivery-20261217/paired'/role/'bundle'
+new = host/'serve-tool-delivery-20261223/paired'/role/'bundle'
+src = new/'source'
+sys.path[:0] = [str(src), str(repo)]
+runpy.run_path(str(repo/'tools/serve_recovery/acceptance.py'))['pin_packaged_modules'](src)
+from tools.serve_recovery import ledger, profile_manager, profile_evidence, profile_migration
+assert all(Path(m.__file__).is_relative_to(src) for m in (ledger,profile_manager,profile_evidence,profile_migration))
+def read(p):
+    return json.loads(p.read_bytes())
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+before, after = (read(p/'manifest.json') for p in (old,new))
+pair=read(stage/'packages.json')
+reference=read(repo/'docs/evidence'/stage.name/(role+'-registry.json'))
+assert sha(new/'manifest.json')==pair[role]['manifest_sha256'] and sha(old/'manifest.json')==pair[role]['parent']==reference['parent']
+for n,h in after['files'].items():
+    if n.startswith('source/'):assert sha(new/n)==h
+with profile_evidence.qualification_scope():
+    permit = profile_manager.compatible(before,after,old,new)
+    profile_migration.validate(permit)
+    assert permit['automatic'] is False and permit['from_registry'] != permit['to_registry']
+    assert permit['from_identity'] != permit['to_identity']
+    def auto(a,b,x,y):
+        return profile_migration.permit(a['recovery_profiles'],b['recovery_profiles'],
+            profile_manager.evidence(x,a),profile_manager.evidence(y,b),
+            a['recovery_profile_policy'],b['recovery_profile_policy'],automatic=True)
+    verified={}
+    for reason,action in (
+        ('explicit_downgrade',lambda:profile_manager.compatible(after,before,new,old)),
+        ('automatic_upgrade',lambda:auto(before,after,old,new)),
+        ('automatic_downgrade',lambda:auto(after,before,new,old))):
+        try:action()
+        except ValueError as err:
+            assert 'without an explicit qualified extension' in str(err),str(err)
+            verified[reason]=dict(refused=True,error=str(err))
+        else:raise AssertionError('accepted an unsafe prior version transition')
+    peer=new.parent.parent/('primary' if role=='fallback' else 'fallback')/'bundle'
+    alternate=read(peer/'manifest.json')
+    rollback=auto(after,alternate,new,peer)
+    profile_migration.validate(rollback)
+    assert rollback['automatic'] and rollback['from_registry']==permit['to_registry']
+    assert rollback['to_registry']!=permit['from_registry']
+    peer_explicit=profile_manager.compatible(after,alternate,new,peer)
+    profile_migration.validate(peer_explicit)
+    assert peer_explicit['automatic'] is False
+    verified['explicit_peer_sha256']=ledger.digest(peer_explicit)
+    stale = dict(permit, to_registry='bad')
+    try:profile_migration.validate(stale)
+    except ValueError:pass
+    else:raise AssertionError('accepted malformed migration binding')
+report = dict(role=role,manager=sha(src/'tools/serve_recovery/profile_migration.py'),
+              previous=sha(old/'manifest.json'),target=sha(new/'manifest.json'),permit_format=permit['format'],
+              permit_sha256=ledger.digest(permit),verified=verified,peer=sha(peer/"manifest.json"),
+              automatic_peer_sha256=ledger.digest(rollback),malformed_refused=True,model_starts=0)
+for name, pin in [('explicit_peer',verified['explicit_peer_sha256']),('automatic_peer',report['automatic_peer_sha256']),('explicit_upgrade',report['permit_sha256'])]:
+    assert pin==reference['accepted'][name]['sha256']
+assert {k:v['error'] for k,v in verified.items() if type(v) is dict}=={k:reference['rejected'][k] for k in verified if type(verified[k]) is dict}
+report.update(preseal_matches=True,preseal=sha(repo/'docs/evidence'/stage.name/(role+'-registry.json')))
+path=stage/('migration-'+role+'.json')
+if path.exists():assert read(path)==report
+else:path.write_text(json.dumps(report,indent=2)+'\n')
+print(role,permit['format'])
