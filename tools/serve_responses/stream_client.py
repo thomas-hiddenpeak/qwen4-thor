@@ -6084,12 +6084,15 @@ class _Catalog:
                        if family != 'mcp'}
         # An inherited declaration can override even an eager function.
         # Keep dispatch checks, but never infer its output schema from an echo.
-        hidden = (any(request.get(k) is not None for k in ('prompt', 'agent', 'session'))
+        hidden = (request.get('prompt') is not None
                   or any(request.get(k) is not None for k in ('previous_response_id', 'conversation'))
                   and (not tool_history or 'inherited' not in tool_history)
                   or isinstance(inputs, (tuple, list)) and any(
                       _field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content') for t in inputs)
                   and (not tool_history or 'sealed_prefix' not in tool_history))
+        self.check_agent_slots = not hidden
+        self.managed_agent = request.get('session') is not None or request.get('agent') is not None
+        hidden = hidden or self.managed_agent
         self.result_slots = set() if hidden else self.loaded.copy()
         self.known_prefix = not hidden
         self.ambiguous_outputs = None
@@ -6163,7 +6166,10 @@ class _Catalog:
         # PlanGeneration checks function names after applying the complete
         # history, even for tool_choice=none. Only explicit enablement is proof.
         self.reserve_agent_names = _field(request.get('multi_agent'), 'enabled') is True
-        self.managed_agent = request.get('session') is not None or request.get('agent') is not None
+        # An object selection or "none" omits the hosted definitions. The
+        # earlier explicit function-name check still applies for every choice.
+        self.append_agent_tools = self.reserve_agent_names and request.get('tool_choice', 'auto') in (
+            'auto', 'required') and ('tool_choice' in request or request.get('prompt') is None)
         self._check_agent_names(response_id)
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
@@ -6556,6 +6562,7 @@ class _Catalog:
                 self.loaded.clear()
                 self.result_slots.clear()
                 self.known_prefix = False
+                self.check_agent_slots = False
                 self.loaded_mcp.clear()
                 self.history_mcp.clear()
                 self.prior_directories.clear()
@@ -6606,6 +6613,10 @@ class _Catalog:
         if execution != 'server' or status != 'completed' or not self.pending:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
+        # Even an unavailable parent catalog cannot license a reserved name.
+        for (family, name, space, direct, *_), _, _ in payload:
+            if self.reserved_agent_function(family, name, space, direct):
+                raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
         if self.client_catalog_complete or self.deferred or self.execution:
             expected = [(r, pins, target) for r, pins, target in self.deferred if
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
@@ -6639,19 +6650,31 @@ class _Catalog:
                     self.mcp[label] = initial
                     self.history_mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
-            self._check_agent_names(rid)
+            self._check_agent_capacity(rid)
 
-    def _check_agent_names(self, rid):
-        if not self.reserve_agent_names:
-            return
+    def reserved_agent_function(self, family, name, space, direct):
         # Namespaced functions are remapped and program-only functions
         # are removed before ResponsesAgentTree::ActionName runs.
-        for family, name, space, direct, *_ in self.active:
-            if family != 'function' or space is not None or not direct:
-                continue
-            if (name in _AGENT_TOOL_NAMES
-                    or self.managed_agent and name in _AGENT_LIFECYCLE):
-                raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+        named = family == 'function' or family == 'custom' and self.append_agent_tools
+        return (self.reserve_agent_names and named and space is None and direct
+                and (name in _AGENT_TOOL_NAMES or self.managed_agent and name in _AGENT_LIFECYCLE))
+
+    def _check_agent_names(self, rid):
+        if self.reserve_agent_names and any(self.reserved_agent_function(*row[:4]) for row in self.active):
+            raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
+        self._check_agent_capacity(rid)
+
+    def _check_agent_capacity(self, rid):
+        # Enforce the visible lower bound. A private MCP directory can
+        # expand into zero or more functions and is counted by the service.
+        if not self.append_agent_tools or not self.check_agent_slots:
+            return
+        slots = len(_AGENT_TOOL_NAMES) + (len(_AGENT_LIFECYCLE) if self.managed_agent else 0)
+        slots += sum(kind in ('function', 'custom') and direct for kind, _, _, direct, *_ in self.active)
+        slots += sum('direct' in owners for owners in self.actions.values())
+        slots += len(self.file_limits) + len(self.web_limits) + bool(self.program) + bool(self.execution)
+        if slots > 128:
+            raise ResponseStreamProtocolError('Hosted agent tools exceed callable capacity', rid)
 
     def program_outputs(self):
         # A program seals the declarations available at its own start.
@@ -8085,6 +8108,8 @@ def _call_selection(catalog, choice):
         # A resumed program has a sealed catalog from its original turn.
         if owner == 'program' and parent in catalog.prior_programs:
             return parent in parents
+        if catalog.reserved_agent_function(family, name, space, owner != 'program'):
+            return False
         if catalog.client_catalog_complete or (name, space) in catalog.loaded:
             matches = [row for row in catalog.active if row[:3] == (family, name, space)]
             if len(matches) != 1:

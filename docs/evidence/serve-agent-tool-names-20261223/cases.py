@@ -68,7 +68,7 @@ def change(s, route, name):
             version['tools'][0].pop('authorization')
 
 
-def cases():
+def cases(*, original=False):
     seed = runpy.run_path(str(BASE/'cases.py'))['cases']()
     samples = {}
     for mode in ('get','key','ok'):
@@ -80,6 +80,13 @@ def cases():
                     continue
                 sample = deepcopy(seed[mode+'/title/history'])
                 change(sample,route,name)
-                sample['outcome'] = 'invalid' if name in BAD else 'ok'
+                custom = route=='parent' and name in ('custom','replace-function')
+                sample['outcome'] = 'invalid' if name in BAD or (custom and not original) else 'ok'
+                if mode=='ok' and custom and not original:
+                    # Sign the same child with a legal local parent, then try
+                    # recovery with the conflicting parent configuration.
+                    saved = deepcopy(sample['source']['request'])
+                    saved['multi_agent']['enabled'] = False
+                    sample['issuedRequest'] = saved
                 samples[f'{mode}/{route}/{name}'] = sample
     return samples

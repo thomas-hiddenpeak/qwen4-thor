@@ -1922,6 +1922,22 @@ test('hosted agent names check the effective directory', async () => {
     await assert.rejects(retrieveStoredResponse(client,{...current,tools:[]},
       {toolHistory,multiAgent:true,responseId:'resp_a'}), /hosted agent tool/);
   }
+  const custom = {type:'custom',name:'multi_agent_list_agents'};
+  const base = {input:'read',background:true,multi_agent};
+  for (const choice of [{},{tool_choice:'auto'},{tool_choice:'required'}])
+    assert.throws(() => readResponseResource(response,{request:{...base,tools:[custom],...choice}}),
+      /hosted agent tool/);
+  for (const update of [{tools:[custom],tool_choice:'none'},
+        {tools:[{type:'namespace',name:'docs',description:'Docs',tools:[custom]}]}])
+    assert.equal(readResponseResource(response,{request:{...base,...update}}),response);
+  for (const [extra,limit] of [[{},122],[{session:'managed'},120]]) {
+    const tools = Array.from({length:limit},(_,i) => ({type:'function',name:'t'+i}));
+    const request = {...base,tools,...extra};
+    assert.equal(readResponseResource(response,{request}),response);
+    tools.push({type:'custom',name:'end'});
+    assert.throws(() => readResponseResource(response,{request}),/capacity/);
+    assert.equal(readResponseResource(response,{request:{...request,tool_choice:'none'}}),response);
+  }
   for (const name of ['multi_agent_resume_subagent','multi_agent_close_subagent']) {
     const request = {input:'read',tools:[{type:'function',name}],multi_agent,background:true};
     assert.equal(readResponseResource(response,{request}),response);
@@ -7114,6 +7130,16 @@ test('hosted agent names check completed search', () => {
   call.arguments.paths = [name];
   assert.deepEqual(responseClientCalls({...response,output:[]},{request}),[]);
   assert.throws(() => responseClientCalls(response,{request}),/hosted agent tool/);
+  const partial = {input:'read',previous_response_id:'resp_old',multi_agent:{enabled:true}};
+  const prior = {...response,previous_response_id:'resp_old'};
+  for (const output of [[lookup],response.output.slice(0,2),response.output])
+    assert.throws(() => responseClientCalls({...prior,output},{request:partial}), ResponseStreamProtocolError);
+  const custom = {type:'custom_tool_call',name,id:'t',call_id:'t',input:'read'};
+  assert.throws(() => responseClientCalls({...prior,output:[custom]},{request:partial}), ResponseStreamProtocolError);
+  for (const item of [{...lookup,namespace:'books'},{...lookup,name:name+'_local'},{...custom,namespace:'books'}])
+    assert.deepEqual(responseClientCalls({...prior,output:[item]},{request:partial}),[item]);
+  partial.multi_agent = null;
+  assert.deepEqual(responseClientCalls({...prior,output:[lookup]},{request:partial}),[lookup]);
   request.multi_agent.enabled = false;
   assert.deepEqual(responseClientCalls(response,{request}),[lookup]);
 });

@@ -5025,10 +5025,13 @@ class Catalog {
     // eager declaration at dispatch. Apply later input items in order.
     this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
     // Keep dispatch checks separate from evidence for an output schema.
-    const hidden = ['prompt','agent','session'].some(k => request[k] != null) ||
+    const hiddenHistory = request.prompt != null ||
       (['previous_response_id','conversation'].some(k => request[k] != null) && !toolHistory?.inherited) ||
       (Array.isArray(input) && input.some(t => t?.type === 'reasoning' && t.encrypted_content) &&
         !toolHistory?.sealed_prefix);
+    this.checkAgentSlots = !hiddenHistory;
+    this.managedAgent = request.session != null || request.agent != null;
+    const hidden = hiddenHistory || this.managedAgent;
     this.resultSlots = hidden ? new Set() : new Set(this.loaded);
     this.knownPrefix = !hidden;
     this.loadedMcp = new Set(this.active.filter(t => t.type === 'mcp').map(t => t.name));
@@ -5098,7 +5101,9 @@ class Catalog {
     // Check the final history even for tool_choice=none. Only explicit
     // enablement proves that the native planner reserves these names.
     this.reserveAgentNames = request.multi_agent?.enabled === true;
-    this.managedAgent = request.session != null || request.agent != null;
+    this.appendAgentTools = this.reserveAgentNames &&
+      (['auto','required'].includes(request.tool_choice) ||
+       (request.tool_choice === undefined && request.prompt == null));
     this.checkAgentNames(id);
     if (toolHistory && Object.hasOwn(toolHistory, 'program_dispatches')) {
       const { dispatches, origins } = programDispatches(toolHistory, this, input, id);
@@ -5465,6 +5470,7 @@ class Catalog {
         this.loaded.clear();
         this.resultSlots.clear();
         this.knownPrefix = false;
+        this.checkAgentSlots = false;
         this.loadedMcp.clear();
         this.historyMcp.clear();
         this.priorDirectories.clear();
@@ -5516,6 +5522,11 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unpaired tool search output', id);
     }
     const paths = this.pending.shift();
+    // An unavailable parent catalog cannot license a reserved name.
+    for (const [row] of payload) {
+      if (this.reservedAgentFunction(row))
+        throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+    }
     if (this.clientCatalogComplete || this.deferred.length || this.execution) {
       const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
         (t.namespace && paths.includes(t.namespace + '.' + t.name)));
@@ -5553,17 +5564,29 @@ class Catalog {
         this.historyMcp.set(t.name, initial);
       }
       this.activate(expected.map(([row]) => row), schemas);
-      this.checkAgentNames(id);
+      this.checkAgentCapacity(id);
     }
   }
+  reservedAgentFunction({type,name,namespace,direct}) {
+    const named = type === 'function' || (type === 'custom' && this.appendAgentTools);
+    return this.reserveAgentNames && named && namespace == null && direct &&
+      (agentToolNames.has(name) || (this.managedAgent && agentLifecycle.has(name)));
+  }
   checkAgentNames(id) {
-    if (!this.reserveAgentNames) return;
-    for (const {type,name,namespace,direct} of this.active) {
-      if (type !== 'function' || namespace != null || !direct) continue;
-      if (agentToolNames.has(name) ||
-          (this.managedAgent && agentLifecycle.has(name)))
-        throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
-    }
+    if (this.reserveAgentNames && this.active.some(row => this.reservedAgentFunction(row)))
+      throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
+    this.checkAgentCapacity(id);
+  }
+  checkAgentCapacity(id) {
+    // The service counts private MCP expansions. Enforce the locally known minimum.
+    if (!this.appendAgentTools || !this.checkAgentSlots) return;
+    let count = agentToolNames.size + (this.managedAgent ? agentLifecycle.size : 0);
+    for (const row of this.active) if (['function','custom'].includes(row.type) && row.direct) ++count;
+    for (const owners of this.actions.values()) if (owners.includes('direct')) ++count;
+    count += this.fileLimits.length + this.webLimits.length + Number(Boolean(this.program)) +
+      Number(Boolean(this.execution));
+    if (count > 128)
+      throw new ResponseStreamProtocolError('Hosted agent tools exceed callable capacity',id);
   }
   programOutputs() {
     // Bind program children to the declarations visible when the program began.
@@ -6785,6 +6808,7 @@ function callSelection(catalog, choice) {
     // A resumed program has a sealed catalog from its original turn.
     if (owner === 'program' && catalog.priorPrograms.has(parent)) return parents.has(parent);
     let candidate = { type: family, name, namespace };
+    if (catalog.reservedAgentFunction({...candidate,direct:owner !== 'program'})) return false;
     if (catalog.clientCatalogComplete || catalog.loaded.has(slot({ name, namespace }))) {
       const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;

@@ -14,7 +14,7 @@ fixtures = runpy.run_path(str(HERE/'cases.py'))
 adapter = runpy.run_path(str(HERE.parent/'serve-prompt-references-20261223'/'verify.py'))
 canonical, collect = adapter['canonical'], adapter['collect']
 VERSIONS = adapter['VERSIONS']
-collect.__globals__['HERE'] = HERE.parent/'serve-prompt-catalog-tools-20261223'
+collect.__globals__['HERE'] = HERE
 
 
 def packed(name):
@@ -25,8 +25,19 @@ def verify():
     cases = fixtures['cases']()
     prior, data = packed('before'), packed('after')
     assert len(cases) == 78
-    digest = sha256(canonical(cases)).hexdigest()
-    assert data['samples'] == prior['samples'] == digest
+    baseline = fixtures['cases'](original=True)
+    intermediate = packed('review')
+    assert data['samples'] == sha256(canonical(cases)).hexdigest()
+    assert intermediate['samples'] == prior['samples'] == sha256(canonical(baseline)).hexdigest()
+    assert set(baseline)==set(cases)
+    native = (HERE/'native.txt').read_text().splitlines()
+    shared = ('spawn_agent','interrupt_agent','list_agents','send_message','followup_task','wait_agent')
+    for added,actions in ((6,shared),(8,(*shared,'close_subagent','resume_subagent'))):
+        for index,action in enumerate(actions,1):
+            assert native.pop(0) == f'{added} multi_agent_{action} tools[{index}].function.name'
+        for n in (128,129):
+            assert native.pop(0) == f'{added} {n-added} {int(n==128)}'
+    assert not native
     assert set(prior['results']) == set(data['results']) == set(VERSIONS)
     counts = Counter()
     for variant, logs in data['results'].items():
@@ -43,7 +54,15 @@ def verify():
                 parent = sample['source']['request']
                 source = submitted if route=='child' else parent
                 assert name in (*fixtures['OK'], *fixtures['BAD'])
-                conflict = name in fixtures['BAD']
+                custom = route=='parent' and name in ('custom','replace-function')
+                conflict = name in fixtures['BAD'] or custom
+                ref = baseline[key]
+                assert {k:v for k,v in sample.items() if k not in ('outcome','issuedRequest')} == {
+                    k:v for k,v in ref.items() if k!='outcome'}
+                if custom:
+                    assert parent['tool_choice']=='required' and ref['outcome']=='ok'
+                    if path=='ok':
+                        assert sample['issuedRequest']==dict(parent,multi_agent=dict(enabled=False))
                 assert (name=='omitted') == ('multi_agent' not in source)
                 if conflict:
                     assert source['multi_agent']['enabled'] is True
@@ -56,6 +75,12 @@ def verify():
                     assert previous == (sample['expected'] if selected else 'invalid')
                     assert len(calls) == (sample['calls'] if selected else 0)
                     answer, accepted, requests = logs[mode][flags+'/'+key]
+                    first = intermediate['results'][variant][mode][flags+'/'+key]
+                    if custom:
+                        assert first == [previous,reported,calls]
+                        counts['custom_miss'] += 1
+                    else:
+                        assert first == [answer,accepted,requests]
                     ok = selected and not conflict
                     assert accepted is ok
                     assert answer == (sample['expected'] if ok else 'invalid')
@@ -80,7 +105,7 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts == dict(name_conflict=720, missing_selector=520, answer=1880, GET=12460, POST=700)
+    assert counts == dict(name_conflict=960, custom_miss=240, missing_selector=520, answer=1640, GET=10860, POST=620)
     print('SDK replay', dict(counts))
     return [(cases, data)]
 

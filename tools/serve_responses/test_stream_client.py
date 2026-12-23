@@ -1542,6 +1542,23 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                 retrieve_stored_response(client, dict(current, tools=[]), tool_history=dict(inherited=inherited),
                                          multi_agent=True, response_id='resp_a')
         self.assertEqual(client.mock_calls, [])
+        custom = dict(type='custom', name='multi_agent_list_agents')
+        base = dict(input='read', background=True, multi_agent=agent)
+        for choice in ({}, dict(tool_choice='auto'), dict(tool_choice='required')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                read_response_resource(response, request=dict(base, tools=[custom], **choice))
+        # "none" omits the hosted definitions, and a namespaced tool has a different model name.
+        for update in (dict(tools=[custom], tool_choice='none'), dict(tools=[dict(
+                type='namespace',name='docs',description='Docs',tools=[custom])])):
+            self.assertIs(read_response_resource(response, request=dict(base, **update)), response)
+        for extra, limit in (({},122), (dict(session='managed'),120)):
+            tools = [dict(type='function', name=f't{i}') for i in range(limit)]
+            request = dict(base, tools=tools, **extra)
+            self.assertIs(read_response_resource(response, request=request), response)
+            tools.append(dict(type='custom', name='end'))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                read_response_resource(response, request=request)
+            self.assertIs(read_response_resource(response, request=dict(request, tool_choice='none')), response)
         for name in ('multi_agent_resume_subagent', 'multi_agent_close_subagent'):
             request = dict(input='read', tools=[dict(type='function', name=name)], multi_agent=agent,
                            background=True)
@@ -10615,6 +10632,20 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response_client_calls(dict(self.response, output=[]), request=self.request), [])
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
             response_client_calls(self.response, request=self.request)
+        # A missing inherited directory cannot release a known hosted name.
+        partial = dict(input='read', previous_response_id='resp_old', multi_agent=dict(enabled=True))
+        prior = dict(self.response, previous_response_id='resp_old')
+        for rows in ([self.lookup], [self.call, self.result], prior['output']):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(prior, output=rows), request=partial)
+        custom = dict(type='custom_tool_call', name=name, id='t', call_id='t', input='read')
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(prior, output=[custom]), request=partial)
+        for row in (dict(self.lookup, namespace='books'), dict(self.lookup, name=name + '_local'),
+                    dict(custom, namespace='books')):
+            self.assertEqual(response_client_calls(dict(prior, output=[row]), request=partial), [row])
+        partial['multi_agent'] = None
+        self.assertEqual(response_client_calls(dict(prior, output=[self.lookup]), request=partial), [self.lookup])
         self.request['multi_agent']['enabled'] = False
         self.assertEqual(response_client_calls(self.response, request=self.request), [self.lookup])
 
