@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from tools.ci import check_change, documents
+from tools.ci import client_handoff as clients
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -48,6 +49,71 @@ class DocumentChanges(unittest.TestCase):
                          '[repeat](docs/guide.md#a-test-1) [web](https://example.org/#absent)\n'
                          '`[inline](#absent)`\n```md\n[example](#wrong)\n```\n')
         self.check()
+
+    def test_sdk_links_follow_the_selected_delivery_not_just_existing_files(self):
+        for version in ('older', 'newer'):
+            self.write(f'docs/evidence/{version}/README.md', '# Package')
+            self.write(f'docs/evidence/{version}/readback.json', '{}')
+        def goals(version):
+            row = dict(package=clients.PROJECT_TITLE.package, reader_delivery=f'evidence/{version}/README.md')
+            self.write(documents.SERVE_GOALS, json.dumps(dict(
+                execution_queue=dict(project_title_client_handoff=row))))
+        def guide(version, proof):
+            self.write(documents.SDK_GUIDE,
+                       '| Package | Guide | Proof |\n|---|---|---|\n'
+                       f'| `{clients.PROJECT_TITLE.package}` | [Guide](evidence/{version}/README.md) | '
+                       f'[Proof](evidence/{proof}/readback.json) |\n'
+                       'Earlier example [old](evidence/older/readback.json)\n')
+        goals('older')
+        guide('older', 'older')
+        head = self.commit()
+        def check():
+            documents.check(self.root, check_change.changed(self.base, head, self.root), self.base, head)
+        check()
+        self.base = head
+        goals('newer')
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, clients.PROJECT_TITLE.package):
+            check()
+        self.base = head
+        guide('newer', 'older')
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, clients.PROJECT_TITLE.package):
+            check()
+        guide('newer', 'newer')
+        head = self.commit()
+        check()
+        self.base = head
+        guide_text = (self.root / documents.SDK_GUIDE).read_text()
+        self.write(documents.SDK_GUIDE, '```md\n' + guide_text + '```\n')
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, clients.PROJECT_TITLE.package):
+            check()
+        (self.root / documents.SDK_GUIDE).unlink()
+        head = self.commit()
+        with self.assertRaisesRegex(ValueError, clients.PROJECT_TITLE.package):
+            check()
+
+    def test_sdk_directory_table_cannot_keep_an_unregistered_package(self):
+        self.write(documents.SERVE_GOALS, '{"execution_queue": {}}')
+        self.write(documents.SDK_GUIDE, '# Older snapshot\n')
+        self.base = self.commit()
+        for client in (clients.FOLLOWUP, clients.PROJECT_TITLE):
+            with self.subTest(client=client.key):
+                self.write(documents.SDK_GUIDE, f'| `{client.package}` | [a](evidence/previous/README.md) | '
+                           '[b](evidence/previous/readback.json) |\n')
+                self.write('docs/evidence/previous/README.md', 'guide')
+                self.write('docs/evidence/previous/readback.json', '{}')
+                row = dict(package=client.package, reader_delivery='evidence/previous/README.md')
+                self.write(documents.SERVE_GOALS, json.dumps(dict(execution_queue={client.key: row})))
+                before = self.commit()
+                documents.check(self.root, {documents.SDK_GUIDE, documents.SERVE_GOALS}, self.base, before)
+                self.write(documents.SERVE_GOALS, '{"execution_queue": {}}')
+                after = self.commit()
+                with self.assertRaisesRegex(ValueError, 'unregistered'):
+                    documents.check(self.root, {documents.SERVE_GOALS}, before, after)
+                self.write(documents.SDK_GUIDE, '# Older snapshot\n')
+                documents.check(self.root, {documents.SDK_GUIDE}, after, self.commit())
 
     def test_changed_fragment_on_existing_target(self):
         self.write('README.md', '[go](docs/guide.md#absent)\n')

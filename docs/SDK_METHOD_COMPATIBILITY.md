@@ -5,11 +5,11 @@
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
 从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check`，查看当前和回退版本的摘要前缀与说明路径。
-追加 `--json` 可读 `standalone_client` 和 `tool_followup_client` 中的完整摘要。交接命令只核对提交记录，收到的文件还需[验包](#生成与复核独立包)。
+追加 `--json` 可读 `standalone_client`、`tool_followup_client` 和 `project_title_client` 中的完整摘要。交接命令只核对提交记录。收到的归档还需[验包](#生成与复核独立包)，使用前再[核对应用目录](#核对应用目录)。
 
 | 场景 | 操作 |
 |---|---|
-| 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。核实工具续答可单独取[工具续答包](#工具续答独立包)。两轮查询示例另取对应源码。 |
+| 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。核实工具续答可单独取[工具续答包](#工具续答独立包)。核对项目标题和引用可取[十六文件包](#核对工具续答里的项目标题)。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
 | 回退 | 用所选提交验包，按下表逐项补做检查。在途任务保留原签发包。 |
 
@@ -1164,8 +1164,8 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-function-schema-title-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。切回完整源码时，使用[该包登记](evidence/serve-prompt-function-schema-title-20261223/readback.json)中 `source_commit` 对应的检出。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](#核对应用目录)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。切回完整源码时，取[十六文件登记](#核对应用目录)中 `source_commit` 对应的检出。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。
@@ -1175,7 +1175,7 @@ python3 -IB tools/ci/client_handoff.py --project-title --build
 python3 -IB tools/ci/client_handoff.py --project-title --check /path/to/q4t-responses-project-title.tar.gz
 ```
 
-校验后解压到新的应用目录，保留 `tools` 下的相对路径。从解压目录运行以下示例。
+校验后解压到新的应用目录，保留 `tools` 下的相对路径。用 `--project-title --check-files` 指定该目录，核对通过后从解压目录运行以下示例。
 在线恢复时由应用提供 OpenAI SDK。单独核对已保存的 JSON 无需模型、源码仓库或 SDK。包内不含业务记录或凭据。
 
 1. 应用在原任务中独立保存审批原件 `review` 和可信的 `ProjectRecords.read` 结果 `record`，包括全文摘要。
@@ -2841,6 +2841,32 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 直接使用设备随包客户端 | [rev794 主备包](evidence/serve-combined-delivery-20261217/registration/packages.json)的 Chat 和 Responses 读端与独立包 `4a8a30dfd0f3` 的七个代码及类型文件相同。支持已存媒体、工具和写入回执检查。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
+### 核对应用目录
+
+先在含交付记录的可信 Git 检出中确定版本。下表只列当前登记。旧任务应查原签发时的记录，保留原件和原目录。
+
+| 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
+|---|---|---|---|
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-prompt-function-schema-reader-20261223/README.md) | [八文件摘要](evidence/serve-prompt-function-schema-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-prompt-function-schema-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-prompt-function-schema-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-prompt-function-schema-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-prompt-function-schema-title-20261223/readback.json) |
+
+收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
+从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
+
+```sh
+python3 -IB tools/ci/client_handoff.py --check-files /path/to/reader
+python3 -IB tools/ci/client_handoff.py --tool-followup --check-files /path/to/followup
+python3 -IB tools/ci/client_handoff.py --project-title --check-files /path/to/project
+```
+
+* `commit` 是登记版本。默认取核验工具所在仓库的 HEAD。核对旧任务时，追加 `--source-commit` 和原登记提交的完整 40 位 ID。
+  `source_commit` 是配套源码版本。十文件包和十六文件包可能在源码提交之后才完成登记。取出这份源码后，仍用登记提交核对它。
+* `--check-files` 只读所选清单，逐件核对普通文件、执行位和 SHA-256。目录在核对期间应保持稳定，根目录本身、内部路径和清单文件都不能用符号链接。
+  允许目录含其他文件。八文件检查通过仅说明这八项相符。需要标题示例时须用 `--project-title`。
+* 输出的 `expected_archive_sha256` 来自登记，`archives_checked` 为 `false`。目录检查不读取归档，不导入代码，也不判断运行中进程实际加载的模块。
+  应用仍需固定导入路径。核对失败时保留原目录，取匹配版本到新目录，重新核对后再切换。不要跨版本覆盖或继续签发检查点。
+
 ### 生成与复核独立包
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
@@ -2850,7 +2876,7 @@ python3 -IB tools/ci/client_handoff.py --build
 python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-handoff.tar.gz
 ```
 
-[核验工具](../tools/ci/client_handoff.py)默认读取运行时的 HEAD 提交，忽略工作区未提交的修改。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。使用当时将该包登记为当前包的提交，不能把归档摘要当成提交号。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
+[核验工具](../tools/ci/client_handoff.py)的 `--build` 和 `--check` 默认按 HEAD 提交核对来源，忽略工作区未提交的修改。`--check-files` 会读取指定目录中的实际文件，包括未提交的变化。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。使用当时将该包登记为当前包的提交，不能把归档摘要当成提交号。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
 
 生成沿用 Git 归档和 gzip，写入 `build/clients/<sha256>/`，不会覆盖冲突文件。只读校验不解包到磁盘。验证通过后，将包解压到新的应用目录并保留相对路径。Python 和 Node 的 Chat 入口在 `tools/examples/chat_client.py` 和 `tools/examples/js/chat_client.mjs`。Responses 入口在 `tools/serve_responses/stream_client.py` 和 `stream_client.mjs`，附 TypeScript 声明。包中还包括许可证和两个传输模块。官方 SDK 由应用提供，Python 的 `tool_recovery.py` 随项目源码维护。核验无需模型、设备登记或网络服务。
 
@@ -2864,7 +2890,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-prompt-function-schema-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](#核对应用目录)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

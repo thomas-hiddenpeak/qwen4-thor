@@ -1,5 +1,6 @@
 """Check local Markdown changes against two Git snapshots without a full site build."""
 from io import BytesIO
+import json
 import posixpath
 import re
 import subprocess
@@ -35,9 +36,8 @@ def read_blobs(root, ref, names):
     return blobs
 
 
-def parse(name, body):
-    """Local inline links, ATX headings and explicit anchors in project Markdown."""
-    links, anchors = set(), set()
+def prose_lines(body):
+    """Ignore fenced examples when looking for links and published instructions."""
     fence = None
     for line in body.splitlines():
         if fence:
@@ -48,6 +48,13 @@ def parse(name, body):
         if opening:
             fence = opening[1]
             continue
+        yield line
+
+
+def parse(name, body):
+    """Local inline links, ATX headings and explicit anchors in project Markdown."""
+    links, anchors = set(), set()
+    for line in prose_lines(body):
         title = HEADING.fullmatch(line)
         if title:
             text = re.sub(r'\s+#+\s*$', '', title[1]).strip()
@@ -94,7 +101,38 @@ def inbound(root, head, targets):
     return {item.decode().removeprefix(head + ':') for item in result.stdout.split(b'\0') if item}
 
 
+SDK_GUIDE = 'docs/SDK_METHOD_COMPATIBILITY.md'
+SERVE_GOALS = 'docs/serve-master-goals-v2.json'
+
+
+def check_client_links(root, head, paths):
+    """An older delivery may still exist, so link existence alone is insufficient."""
+    if SDK_GUIDE not in paths and SERVE_GOALS not in paths:
+        return
+    from tools.ci.client_handoff import FOLLOWUP, PACKAGE, PROJECT_TITLE
+
+    current = read_blobs(root, head, {SERVE_GOALS, SDK_GUIDE})
+    queue = json.loads(current.get(SERVE_GOALS, '{}')).get('execution_queue', {})
+    lines = list(prose_lines(current.get(SDK_GUIDE, '')))
+    for key, package in (('chat_responses_client_handoff', PACKAGE),
+                         (FOLLOWUP.key, FOLLOWUP.package), (PROJECT_TITLE.key, PROJECT_TITLE.package)):
+        rows = [line.rstrip().removesuffix('|').rsplit('|', 2) for line in lines
+                if line.startswith(f'| `{package}` |')]
+        if key not in queue:
+            if rows:
+                raise ValueError(f'{SDK_GUIDE}: unregistered client package {package}')
+            continue
+        row = queue[key]
+        guide = 'docs/' + row['reader_delivery']
+        readback = posixpath.join(posixpath.dirname(guide), 'readback.json')
+        if (row['package'] != package or len(rows) != 1 or len(rows[0]) != 3
+                or parse(SDK_GUIDE, rows[0][-2])[0] != {(guide, '')}
+                or parse(SDK_GUIDE, rows[0][-1])[0] != {(readback, '')}):
+            raise ValueError(f'{SDK_GUIDE}: update the delivery and readback links for {package} to {guide}')
+
+
 def check(root, paths, base, head):
+    check_client_links(root, head, paths)
     docs = {p for p in paths if p.endswith('.md')}
     if not docs:
         return
