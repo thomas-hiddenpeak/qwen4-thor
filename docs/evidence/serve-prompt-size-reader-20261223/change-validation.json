@@ -39,15 +39,15 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "1b96e420c001cd31904945d7818f4def094439e9f5c36450b462d5e4d58de58d",
-    "tools/serve_responses/stream_client.py": "b5f9571d3f8d51eff7f68d2c5db573074a2a725c6adaa952cf211d1694fa1396",
-    "tools/serve_responses/test_stream_client.mjs": "e2f4bec5e853d540f6aaa9a9463962dae5ee0eb141c7b61b52f7f4bb7b2c5e5d",
-    "tools/serve_responses/test_stream_client.py": "481c5f4c32be01d2ce90c92d2b37e397ade94f5c952a5e93104d2794766af1df"
+    "tools/serve_responses/stream_client.mjs": "364845b2ba8ddf6883f3b1a973248a8512d389d1ffea795306eea4d928df6bfc",
+    "tools/serve_responses/stream_client.py": "143b2474dd2a09000846cabc1566ef163cdbb0c4f0ab9ccebd777345cd955adb",
+    "tools/serve_responses/test_stream_client.mjs": "2b0961d9fbcaff08d3a7fe0996a42fe76d5e1f4d741de001138f861bb454f1dd",
+    "tools/serve_responses/test_stream_client.py": "073354c00be7f806569c21dc20a1a2030d3ba47b7e094d9d6ac30af7a3e206c1"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-size-reader-20261223/README.md": "bfb0b432b4ca1d61b66876d882c271319418b43d3e789d70593d8d6c89665b6e",
-    "docs/evidence/serve-prompt-size-reader-20261223/readback.json": "c6b054264ff5585ab92eb96c6f2f85904e48240df5e05befc37f2c023bf8ac4c",
-    "docs/evidence/serve-prompt-size-reader-20261223/verify.py": "7af1233b2cd8c369903715fe40f6829234432257f6c4298cdf2f761809586f8d"
+    "docs/evidence/serve-prompt-size-reader-20261223/README.md": "339595bf01247cf07c4cec1322b88d65b6235047bcf992a0682db297dcb3617f",
+    "docs/evidence/serve-prompt-size-reader-20261223/readback.json": "50c8a8e4c47151a07cedbf9e32d078a1f6d0e6325f523c17a8e75aa49bf2e11e",
+    "docs/evidence/serve-prompt-size-reader-20261223/verify.py": "8050e1edfb27e6790ddab877eb8f7b3baaf59eb5693a0cd54897f81fabff1c2e"
   },
   "verify": "docs/evidence/serve-prompt-size-reader-20261223/verify.py"
 }
