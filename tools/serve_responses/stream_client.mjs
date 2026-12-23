@@ -5378,22 +5378,31 @@ function clientMatches(options, name) {
   return matches;
 }
 
-function registeredClientSelection(choice, clients, id, {registration = false, known = true} = {}) {
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client selection',id); };
+function registeredSelectors(choice, id) {
+  // The public grammar applies to both registration and live overrides.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection',id); };
   if (typeof choice === 'string') {
     if (!['none','auto','required'].includes(choice)) invalid();
-    return;
+    return [];
   }
-  const allowed = choice?.type === 'allowed_tools';
-  const selectors = allowed ? choice.tools : [choice];
-  if (!Array.isArray(selectors)) return;
+  let selectors = [choice];
+  if (choice?.type === 'allowed_tools') {
+    selectors = choice.tools;
+    if (!keys(choice,['type','mode','tools']) || !['auto','required'].includes(choice.mode) ||
+        !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
+  }
+  const kinds = ['function','custom','mcp','file_search',...webSearchTypes,...directSelections];
+  for (const item of selectors) if (!kinds.includes(item?.type)) invalid();
+  return selectors;
+}
+
+function registeredClientSelection(selectors, clients, id, {registration = false, known = true} = {}) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client selection',id); };
   const selected = new Set();
   for (const selector of selectors) {
     if (!['function','custom'].includes(selector?.type)) continue;
     const {name,type} = selector;
-    if (!toolName(name) || Object.keys(selector).some(k => !['type','name'].includes(k)) ||
-        (allowed && (Object.keys(choice).some(k => !['type','mode','tools'].includes(k)) ||
-         !['auto','required'].includes(choice.mode) || selectors.length > 128))) invalid();
+    if (!toolName(name) || !keys(selector,['type','name'])) invalid();
     if (!known) continue;
     const options = [...clients.values()].filter(row => row.type === type);
     // ToolSelection picks the name before checking caller permissions.
@@ -5555,10 +5564,7 @@ function historyHas(predicate, rows, request, history) {
     .some(group => Array.isArray(group) && group.some(predicate));
 }
 
-function registeredHostedSelection(choice, files, web, actions, known, id) {
-  const allowed = choice?.type === 'allowed_tools';
-  const selectors = allowed ? choice.tools : [choice];
-  if (!Array.isArray(selectors)) return;
+function registeredHostedSelection(selectors, files, web, actions, known, id) {
   let expanded = selectors.length;
   for (const selector of selectors) {
     const kind = selector?.type;
@@ -5572,9 +5578,7 @@ function registeredHostedSelection(choice, files, web, actions, known, id) {
       }
     }
     expanded += count - 1;
-    if (!keys(selector,['type']) ||
-        (allowed && (!keys(choice,['type','mode','tools']) || !['auto','required'].includes(choice.mode) ||
-          selectors.length > 128)) || (known && (!count || expanded > 128))) {
+    if (!keys(selector,['type']) || (known && (!count || expanded > 128))) {
       throw new ResponseStreamProtocolError('Invalid hosted selection',id);
     }
   }
@@ -5621,20 +5625,18 @@ function effectiveHostedTools(request, defaults, history, rows, posted, id) {
   const known = (request.tools !== undefined || defaults?.tools !== undefined) &&
     request.agent == null && request.session == null &&
     ((request.conversation == null && request.previous_response_id == null) || history?.inherited != null) &&
-    !rows.some(opaqueTools);
+    !rows.some(opaqueTools) &&
+    (history?.sealed_prefix != null || !rows.some(t => t?.type === 'reasoning' && t.encrypted_content));
   const choice = request.tool_choice === undefined ? defaults?.tool_choice : request.tool_choice;
-  registeredHostedSelection(choice,files,web,actions,known,id);
-  registeredClientSelection(choice,clients,id,{known});
+  const selectors = registeredSelectors(choice === undefined ? 'auto' : choice,id);
+  registeredHostedSelection(selectors,files,web,actions,known,id);
+  registeredClientSelection(selectors,clients,id,{known});
 }
 
 function registeredTail(sources, request, history, id, multiAgent, materialize, discovery, defaults) {
   // Resolve the combined history privately. The tool-only follow-up must
   // settle its own template without borrowing submitted tool results.
   const named = historyHas(agentHistoryRow,sources,request,history);
-  if (!discovery) {
-    effectiveHostedTools(request,defaults,history,[],[],id);
-    if (!named) return [];
-  }
   if (discovery) checkPromptSearches(sources,id);
   const invalid = () => { throw new ResponseStreamProtocolError(
     named ? 'Invalid registered agent history' : 'Invalid registered tool search history',id); };
@@ -5646,8 +5648,10 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   if (discovery) {
     checkPromptSearches(timeline,id,posted);
     checkCatalogCapacity(request.tools === undefined ? defaults?.tools : request.tools,timeline,id);
-    effectiveHostedTools(request,defaults,history,timeline,posted,id);
   }
+  // Opaque references and seals can also occur without visible discovery rows.
+  effectiveHostedTools(request,defaults,history,timeline,posted,id);
+  if (!discovery && !named) return [];
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
   for (const [index,row] of timeline.entries()) {
@@ -6297,18 +6301,9 @@ export function validateRegisteredPublicCatalog(definition, id) {
     } catch { invalid(); }
   }
   const choice = Object.hasOwn(settings,'tool_choice') ? settings.tool_choice : 'auto';
-  let selectors = [choice];
-  if (choice?.type === 'allowed_tools') {
-    selectors = choice.tools;
-    if (Object.keys(choice).some(k => !['type','mode','tools'].includes(k)) ||
-        !['auto','required'].includes(choice.mode) ||
-        !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
-  }
-  // Reject unknown selectors and explicit nulls even if the live request replaces them.
-  const kinds = ['function','custom','mcp','file_search',...webSearchTypes,...directSelections];
-  if (typeof choice !== 'string' && selectors.some(t => !kinds.includes(t?.type))) invalid();
-  registeredHostedSelection(choice,files,web,actions,true,id);
-  registeredClientSelection(choice,clients,id,{registration:true});
+  const selectors = registeredSelectors(choice,id);
+  registeredHostedSelection(selectors,files,web,actions,true,id);
+  registeredClientSelection(selectors,clients,id,{registration:true});
   for (const selector of selectors) {
     if (selector?.type !== 'mcp') continue;
     const {server_label:label,name} = selector;
@@ -9396,7 +9391,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         // Even a message-only template may have a live search override.
-        effectiveHostedTools(request,catalog[0],toolHistory,[],[],responseId);
+        registeredTail(catalog[1],request,toolHistory,responseId,multiAgent,false,false,catalog[0]);
       }
       Object.assign(saved,catalog[0],{input:catalog[1]});
     }

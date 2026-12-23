@@ -2613,6 +2613,45 @@ class PromptBindingTests(unittest.TestCase):
         request['tools'][-1] = pick
         self.assertIs(read_response_resource(reply, **args), reply)
 
+        class NoNetwork:
+            @staticmethod
+            def with_options(**kwargs):
+                raise RuntimeError('SDK lookup')
+        reply['id'] = 'resp_docs'
+        for bad in (dict(type='unknown'), dict(choice, tools=[]), dict(choice, tools=[pick, None]),
+                    dict(choice, mode='bad'), None):
+            request['tool_choice'] = reply['tool_choice'] = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(NoNetwork(), response_id=reply['id'], **args)
+        request['tool_choice'] = reply['tool_choice'] = choice
+        request['tools'] = reply['tools'] = []
+        msg = dict(type='message', id='a', role='user', content='go')
+        add = dict(type='additional_tools', id='a', role='developer',
+                   tools=[dict(pick, parameters=None, strict=None)])
+        for item in (dict(type='item_reference', id='a'),
+                     dict(type='compaction', id='s', encrypted_content='q4tc1:s:q4t1:opaque'),
+                     dict(type='reasoning', id='z', summary=[], encrypted_content='q4t1:opaque')):
+            request['input'] = [item]
+            for original in (None, msg, add):
+                if original is None:
+                    history = None
+                elif 'encrypted_content' in item:
+                    history = dict(sealed_prefix=dict(encrypted_content=item['encrypted_content'], items=[original]))
+                else:
+                    history = dict(referenced_items=[original])
+                args['tool_history'] = history
+                if original is msg:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(reply, **args)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        retrieve_stored_response(NoNetwork(), response_id=reply['id'], **args)
+                else:
+                    self.assertIs(read_response_resource(reply, **args), reply)
+                    with self.assertRaisesRegex(RuntimeError, '^SDK lookup$'):
+                        retrieve_stored_response(NoNetwork(), response_id=reply['id'], **args)
+
     def test_registered_client_activation(self):
         ref = dict(id='p', version='1')
         pick = dict(type='custom', name='title')

@@ -9435,7 +9435,7 @@ test('registered client names', () => {
   }
 });
 
-test('registered client live selection', () => {
+test('registered client live selection', async () => {
   const ref = {id:'p',version:'1'};
   const pick = {type:'function',name:'title'}, named = {...pick,name:'docs.title'};
   const space = {type:'namespace',name:'docs',description:'Records',tools:[pick]};
@@ -9457,6 +9457,37 @@ test('registered client live selection', () => {
   assert.throws(read,ResponseStreamProtocolError);
   request.tools[2] = pick;
   assert.equal(read(),reply);
+  const stopped = new Error('SDK lookup');
+  const sdk = new Proxy({}, {get() {throw stopped;}});
+  reply.id = 'resp_docs';
+  const lookup = toolHistory => retrieveStoredResponse(sdk,request,{responseId:reply.id,promptVersion,toolHistory});
+  for (const bad of [{type:'unknown'},{...choice,tools:[]},{...choice,tools:[pick,null]},
+                     {...choice,mode:'bad'},null]) {
+    request.tool_choice = reply.tool_choice = bad;
+    assert.throws(read,ResponseStreamProtocolError);
+    await assert.rejects(lookup(),ResponseStreamProtocolError);
+  }
+  request.tool_choice = reply.tool_choice = choice;
+  request.tools = reply.tools = [];
+  const msg = {type:'message',id:'a',role:'user',content:'go'};
+  const add = {type:'additional_tools',id:'a',role:'developer',tools:[{...pick,parameters:null,strict:null}]};
+  for (const item of [{type:'item_reference',id:'a'},
+    {type:'compaction',id:'s',encrypted_content:'q4tc1:s:q4t1:opaque'},
+    {type:'reasoning',id:'z',summary:[],encrypted_content:'q4t1:opaque'}]) {
+    request.input = [item];
+    for (const original of [null,msg,add]) {
+      const toolHistory = !original ? undefined : item.encrypted_content ?
+        {sealed_prefix:{encrypted_content:item.encrypted_content,items:[original]}} : {referenced_items:[original]};
+      const check = () => readResponseResource(reply,{request,promptVersion,toolHistory});
+      if (original === msg) {
+        assert.throws(check,ResponseStreamProtocolError);
+        await assert.rejects(lookup(toolHistory),ResponseStreamProtocolError);
+      } else {
+        assert.equal(check(),reply);
+        await assert.rejects(lookup(toolHistory),err => err === stopped);
+      }
+    }
+  }
 });
 
 test('registered client activation', () => {

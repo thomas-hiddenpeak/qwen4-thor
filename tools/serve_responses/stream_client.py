@@ -6409,25 +6409,35 @@ def _client_matches(options, name):
             [key for key in options if key[0] == name])
 
 
-def _registered_client_selection(choice, clients, rid, *, registration=False, known=True):
-    invalid = ResponseStreamProtocolError('Invalid registered client selection', rid)
+def _registered_selectors(choice, rid):
+    """Use the same public selector grammar before and after live overrides."""
+    invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     if isinstance(choice, str):
         if choice not in ('none', 'auto', 'required'):
             raise invalid
-        return
-    allowed = _field(choice, 'type') == 'allowed_tools'
-    selectors = _field(choice, 'tools') if allowed else [choice]
-    if not isinstance(selectors, (list, tuple)):
-        return
+        return ()
+    selectors = [choice]
+    if _field(choice, 'type') == 'allowed_tools':
+        selectors = _field(choice, 'tools')
+        if (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
+                or choice.get('mode') not in ('auto', 'required')
+                or not isinstance(selectors, (list, tuple)) or not 1 <= len(selectors) <= 128):
+            raise invalid
+    kinds = ('function', 'custom', 'mcp', 'file_search', *_WEB_SEARCH_TYPES, *_DIRECT_SELECTIONS)
+    if any(_field(t, 'type') not in kinds for t in selectors):
+        raise invalid
+    return selectors
+
+
+def _registered_client_selection(selectors, clients, rid, *, registration=False, known=True):
+    invalid = ResponseStreamProtocolError('Invalid registered client selection', rid)
     selected = set()
     for selector in selectors:
         kind = _field(selector, 'type')
         if kind not in ('function', 'custom'):
             continue
         name = _field(selector, 'name')
-        if (not isinstance(selector, dict) or selector.keys() != {'type', 'name'} or not _tool_name(name)
-                or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
-                                or choice['mode'] not in ('auto', 'required') or len(selectors) > 128)):
+        if not isinstance(selector, dict) or selector.keys() != {'type', 'name'} or not _tool_name(name):
             raise invalid
         if not known:
             continue
@@ -6636,12 +6646,8 @@ def _history_has(predicate, rows, request, history):
         if isinstance(group, (list, tuple)) for t in group)
 
 
-def _registered_hosted_selection(choice, files, web, actions, known, rid):
+def _registered_hosted_selection(selectors, files, web, actions, known, rid):
     """Expand allowed_tools after replacements, including hosted searches and direct action slots."""
-    allowed = _field(choice, 'type') == 'allowed_tools'
-    selectors = _field(choice, 'tools') if allowed else [choice]
-    if not isinstance(selectors, (list, tuple)):
-        return
     expanded = len(selectors)
     for selector in selectors:
         kind = _field(selector, 'type')
@@ -6655,10 +6661,7 @@ def _registered_hosted_selection(choice, files, web, actions, known, rid):
         else:
             continue
         expanded += count - 1
-        if (selector != {'type': kind}
-                or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
-                                or choice['mode'] not in ('required', 'auto') or len(selectors) > 128)
-                or known and (not count or expanded > 128)):
+        if selector != {'type': kind} or known and (not count or expanded > 128):
             raise ResponseStreamProtocolError('Invalid hosted selection', rid)
 
 
@@ -6702,20 +6705,19 @@ def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
         request.get(k) is not None for k in ('agent', 'session'))
     if request.get('conversation') is not None or request.get('previous_response_id') is not None:
         known = known and _field(history, 'inherited') is not None
-    if any(_opaque_tools(t, i) for i, t in enumerate(rows)):
+    if (any(_opaque_tools(t, i) for i, t in enumerate(rows)) or
+            _field(history, 'sealed_prefix') is None and any(
+                _field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content') for t in rows)):
         known = False
-    choice = request.get('tool_choice', defaults.get('tool_choice'))
-    _registered_hosted_selection(choice, files, web, actions, known, rid)
-    _registered_client_selection(choice, clients, rid, known=known)
+    choice = request.get('tool_choice', defaults.get('tool_choice', 'auto'))
+    selectors = _registered_selectors(choice, rid)
+    _registered_hosted_selection(selectors, files, web, actions, known, rid)
+    _registered_client_selection(selectors, clients, rid, known=known)
 
 
 def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults):
     """Check the combined relationship graph. Only the private batch check sees the tail."""
     named = _history_has(_agent_history_row, sources, request, history)
-    if not discovery:
-        _effective_hosted_tools(request, defaults, history, (), (), rid)
-        if not named:
-            return ()
     if discovery:
         _check_prompt_searches(sources, rid)
     invalid = ResponseStreamProtocolError('Invalid registered agent history' if named else
@@ -6733,7 +6735,11 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     if discovery:
         _check_prompt_searches(timeline, rid, posted)
         _check_catalog_capacity(request.get('tools', defaults.get('tools')), timeline, rid)
-        _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
+    # Even a message-only template may have an opaque live reference or
+    # sealed prefix. Use the same resolved order as the dispatch catalog.
+    _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
+    if not discovery and not named:
+        return ()
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()
     for index, row in enumerate(timeline):
@@ -7506,21 +7512,9 @@ def _registered_public_catalog(definition, rid):
                 raise invalid
         except (ValueError, TypeError, RecursionError):
             raise invalid from None
-    choice = settings.get('tool_choice', 'auto')
-    selectors = [choice]
-    if _field(choice, 'type') == 'allowed_tools':
-        selectors = _field(choice, 'tools')
-        if (not isinstance(choice, dict) or choice.keys() - {'type', 'mode', 'tools'}
-                or choice.get('mode') not in ('auto', 'required')
-                or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
-            raise invalid
-    # The live choice can replace the original, never legalize an
-    # unrecognized selector or an explicit null at registration.
-    kinds = ('function', 'custom', 'mcp', 'file_search', *_WEB_SEARCH_TYPES, *_DIRECT_SELECTIONS)
-    if not isinstance(choice, str) and any(_field(t, 'type') not in kinds for t in selectors):
-        raise invalid
-    _registered_hosted_selection(choice, files, web, actions, True, rid)
-    _registered_client_selection(choice, clients, rid, registration=True)
+    selectors = _registered_selectors(settings.get('tool_choice', 'auto'), rid)
+    _registered_hosted_selection(selectors, files, web, actions, True, rid)
+    _registered_client_selection(selectors, clients, rid, registration=True)
     for selector in selectors:
         if _field(selector, 'type') != 'mcp':
             continue
@@ -10868,7 +10862,8 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             else:
                 # A message-only template can still replace tools or narrow
                 # the effective selection. Check before issuing GET or replay.
-                _effective_hosted_tools(original, defaults, tool_history, (), (), response_id)
+                _registered_tail(prefix, original, tool_history, response_id, multi_agent,
+                                 False, False, defaults)
             saved.update(defaults, input=prefix)
         definition = dict(request=deepcopy(saved))
         if 'variables' in prompt_version['definition']:
