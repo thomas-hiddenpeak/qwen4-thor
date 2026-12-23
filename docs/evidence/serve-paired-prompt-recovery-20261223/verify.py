@@ -298,7 +298,19 @@ def tools(files, pair, trace):
 
 def compact(files, pair, original):
     for name in ('compact-01', 'compact-02'):
-        _, samples = monitor(files, name, False)
+        pids, samples = monitor(files, name, False)
+        plan = json.loads(files[name + '/plan.json'])
+        assert plan['packages'] == pair and plan['registered'] == 794
+        assert plan['issued_sha256'] == sha(ISSUED.read_bytes())
+        assert plan['protected'] == json.loads(files['compact-03/plan.json'])['protected']
+        for key, pin in plan['drivers'].items():
+            assert pin == sha(files[key])
+        if name == 'compact-01':
+            # The process exited before allocation. No compute PID was sampled.
+            assert not pids
+        else:
+            assert pids == {json.loads(files[f'{name}/{i}-{role}/execution.json'])['pid']
+                            for i, role in enumerate(ORDER[:2])}
         print(name, 'COMMAND_FAILED,', samples, 'NVML')
     early = 'compact-01/0-primary/'
     stopped = json.loads(files[early + 'execution.json'])
