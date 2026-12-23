@@ -10111,6 +10111,23 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
                 response_tool_outputs(reply, values, **options)
 
+    async def test_replay_rejects_invalid_explicit_id_before_sdk_access(self):
+        from unittest.mock import Mock
+        receipt = dict(responses=dict(creation_receipt=ReceiptLookupTests.receipt))
+        for beta in (False, True):
+            for stream in (False, True):
+                for bad in ('', 'resp_', 'resp_bad/id', 'resp_id\n', 'resp_' + 'a' * 124, False, 0, []):
+                    options = dict(key='k', capabilities=receipt, response_id=bad, beta=beta)
+                    client, body = Mock(), dict(input='go', stream=stream)
+                    with self.subTest(beta=beta, stream=stream, bad=bad):
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'stored response ID') as err:
+                            recover_stored_response(client, body, **options)
+                        self.assertIsNone(err.exception.response_id)
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'stored response ID') as err:
+                            await recover_stored_response_async(client, body, **options)
+                        self.assertIsNone(err.exception.response_id)
+                        self.assertFalse(client.mock_calls)
+
     async def test_check_lookup_target_before_get_or_key_replay(self):
         from unittest.mock import Mock
         receipt = dict(responses=dict(creation_receipt=ReceiptLookupTests.receipt))

@@ -3,10 +3,10 @@
   "scope": "Check supplied local evidence before Responses GET and replay-only requests. Compare valid and conflicting inputs with preserved cursor positions.",
   "inputs": {
     "docs/evidence/serve-followup-program-20261223/source.json.gz": "1e37aa1583a092a2188f0165903065850fc0207702bcb16cadf22a1f7fe2496b",
-    "tools/serve_responses/stream_client.mjs": "45bab150cb4d2a756fe2b09503653f6f1644954dc840d7745f7edbe76620e157",
-    "tools/serve_responses/stream_client.py": "bb9d94feec71ae376e3ac0cf43c01da2030b96c878cfb9db26c3137a9d41bed8",
-    "tools/serve_responses/test_stream_client.mjs": "0661ff1abcf47b567efec20d0b481aa3455dcf645b3ab07d537896c4df6078d2",
-    "tools/serve_responses/test_stream_client.py": "633d6004c950f421ef1d1c9ffca556187d32f9cf792c8a946c4376c317897cab"
+    "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
+    "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+    "tools/serve_responses/test_stream_client.mjs": "9aabf6c7fb80fc6bc9a24080d9a43f6595d4c851e42a143ea1de0efd3a489aa4",
+    "tools/serve_responses/test_stream_client.py": "e02f96e3c6388a3c68569db0188822e29fbbe58a122ef007b29910aa0e9faa69"
   },
   "artifacts": {
     "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",

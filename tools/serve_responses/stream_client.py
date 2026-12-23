@@ -10803,7 +10803,14 @@ def _stored_request(request, response_id):
     return deepcopy(dict(request))
 
 
+def _require_stored_id(response_id):
+    if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
+        raise ResponseStreamProtocolError('Expected a stored response ID', None)
+
+
 def _recovery_options(request, key, capabilities, multi_agent, response_id):
+    if response_id is not None:
+        _require_stored_id(response_id)
     receipt = _field(_field(capabilities, 'responses'), 'creation_receipt')
     if (_field(receipt, 'header') != 'Idempotency-Key'
             or _field(receipt, 'requires_store') is not True
@@ -12932,8 +12939,7 @@ async def recover_stored_write_async(client, target, request, *, key, capabiliti
 
 def _known_response(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None, prompt_version=None,
                     *, cursor=None):
-    if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
-        raise ResponseStreamProtocolError('Expected a stored response ID', None)
+    _require_stored_id(response_id)
     if type(multi_agent) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
     original = _stored_request(request, response_id)

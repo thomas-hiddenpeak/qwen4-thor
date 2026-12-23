@@ -9949,9 +9949,16 @@ function checkLookupTarget(checks, cursor, context = checks.request) {
   if (toolHistory != null || mcpApprovalRequests != null) localResponseCalls(checks);
 }
 
+function requireStoredId(responseId) {
+  if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
+    throw new ResponseStreamProtocolError('Expected a stored response ID');
+  }
+}
+
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta,
   responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal } = {}) {
+  if (responseId != null) requireStoredId(responseId);
   const receipt = capabilities?.responses?.creation_receipt;
   if (receipt?.header !== 'Idempotency-Key' || receipt.requires_store !== true ||
       receipt.lookup_field !== 'q4t_replay_only' || receipt.lookup_value !== true ||
@@ -11432,9 +11439,7 @@ export async function recoverStoredWrite(client, target, request,
 
 function knownResponse(client, request, { responseId, multiAgent = false,
   toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal }, cursor) {
-  if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
-    throw new ResponseStreamProtocolError('Expected a stored response ID');
-  }
+  requireStoredId(responseId);
   if (typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }

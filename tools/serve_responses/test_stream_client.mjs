@@ -6616,6 +6616,20 @@ test('check programs that finished in the original dispatch against history', ()
   }
 });
 
+test('replay rejects invalid explicit ID before SDK access', async () => {
+  const client = {get responses() { assert.fail('unexpected responses call'); },
+    get beta() { assert.fail('unexpected beta call'); }};
+  for (const beta of [false, true]) {
+    for (const stream of [false, true]) {
+      for (const responseId of ['', 'resp_', 'resp_bad/id', 'resp_id\n', 'resp_'+'a'.repeat(124), false, 0, []]) {
+        await assert.rejects(recoverStoredResponse(client, {input:'go', stream}, {...lookup, beta, responseId}),
+          e => e instanceof ResponseStreamProtocolError && /stored response ID/.test(e.message) &&
+            e.response_id == null);
+      }
+    }
+  }
+});
+
 test('check lookup target before GET or key replay', async () => {
   for (const beta of [false, true]) {
     for (const mode of ['get', 'known', 'unknown']) {
