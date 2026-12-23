@@ -74,7 +74,7 @@ target_compile_options(q4t_asr_feature_tests PRIVATE -Wall -Wextra -Werror)
 # Optional local tokenizer qualification; ICU is not required by public CI.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
-  pkg_check_modules(ASR_ICU QUIET icu-uc icu-i18n)
+  pkg_check_modules(ASR_ICU QUIET icu-uc)
 endif()
 if(ASR_ICU_FOUND)
   add_executable(q4t_aligner_postprocess_tests EXCLUDE_FROM_ALL
@@ -95,6 +95,25 @@ if(ASR_ICU_FOUND)
     ../../include ${ASR_ICU_INCLUDE_DIRS})
   target_link_libraries(q4t_asr_tokenizer_tests PRIVATE ${ASR_ICU_LINK_LIBRARIES})
   target_compile_options(q4t_asr_tokenizer_tests PRIVATE -Wall -Wextra -Werror)
+  add_executable(q4t_pretokenizer_parity EXCLUDE_FROM_ALL
+    ../pretokenizer_parity.cpp ../../src/text/tokenizer.cpp ../../src/io/json.cpp)
+  target_include_directories(q4t_pretokenizer_parity PRIVATE
+    ../../include ${ASR_ICU_INCLUDE_DIRS})
+  target_link_libraries(q4t_pretokenizer_parity PRIVATE ${ASR_ICU_LINK_LIBRARIES})
+  target_compile_options(q4t_pretokenizer_parity PRIVATE -Wall -Wextra -Werror)
+endif()
+
+# Developer-only comparison with the retired implementation. No production
+# target or normal host qualification requires the ICU regex library.
+option(Q4T_TEST_ICU_REGEX "Build the optional tokenizer reference" OFF)
+if(Q4T_TEST_ICU_REGEX)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(REFERENCE_ICU REQUIRED IMPORTED_TARGET icu-i18n)
+  add_executable(q4t_pretokenizer_reference EXCLUDE_FROM_ALL
+    ../pretokenizer_reference_test.cpp)
+  target_include_directories(q4t_pretokenizer_reference PRIVATE ../../include)
+  target_link_libraries(q4t_pretokenizer_reference PRIVATE PkgConfig::REFERENCE_ICU)
+  target_compile_options(q4t_pretokenizer_reference PRIVATE -Wall -Wextra -Werror)
 endif()
 
 add_executable(q4t_client_policy_check

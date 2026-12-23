@@ -3,8 +3,8 @@
 // Decodes the exact tokenizer.json shipped with the target model
 // (Qwen3.8-Flash-Next / qwen4_exp): a BPE model with a GPT-2 byte-level
 // pre-tokenizer (Regex Split + ByteLevel) and an NFC normalizer. Encoding
-// applies NFC normalization, splits on the Unicode pre-tokenize regex (via
-// ICU 74), maps each piece through the GPT-2 byte alphabet, and runs ranked
+// applies NFC normalization, scans the pinned Unicode split pattern in C++,
+// maps each piece through the GPT-2 byte alphabet, and runs ranked
 // BPE merges. Decoding reverses the byte-level mapping.
 //
 // The loader is fail-closed: it rejects schema drift (wrong vocab/merge
@@ -67,8 +67,8 @@ struct EncodeOptions {
 
 // GPT-2 style Byte-Level BPE tokenizer loaded from tokenizer.json.
 //
-// Decode reads immutable tables. Encode reuses the ICU regex handle and must
-// be serialized by the caller; const this does not make that handle immutable.
+// Token tables are immutable. The split cursor is local to each Encode call.
+// Callers own their output buffers, cancellation callback and counters.
 class Tokenizer {
  public:
   // Pinned invariants of the target model's tokenizer.json. The loader fails

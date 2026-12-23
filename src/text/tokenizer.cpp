@@ -22,16 +22,14 @@
 #include <utility>
 #include <vector>
 
-#include <unicode/normlzr.h>
 #include <unicode/bytestream.h>
 #include <unicode/edits.h>
 #include <unicode/normalizer2.h>
-#include <unicode/parseerr.h>
-#include <unicode/uregex.h>
 #include <unicode/unistr.h>
 #include <unicode/utypes.h>
 
 #include "q4t/io/json.h"
+#include "q4t/text/pretokenizer.h"
 
 namespace q4t {
 namespace text {
@@ -137,13 +135,6 @@ struct TokenizerData {
   std::unordered_map<std::uint64_t, MergeRule> merges;
   std::vector<AddedToken> added_tokens;
   std::unordered_map<std::uint32_t, std::size_t> added_by_id;
-  URegularExpression* regex = nullptr;
-
-  ~TokenizerData() {
-    if (regex != nullptr) {
-      uregex_close(regex);
-    }
-  }
 };
 
 std::uint64_t PairKey(std::uint32_t left, std::uint32_t right) noexcept {
@@ -554,25 +545,6 @@ bool ParseAddedTokens(const io::Json& root, TokenizerData& data,
   return true;
 }
 
-bool CompileRegex(TokenizerData& data, std::string* err) {
-  UErrorCode status = U_ZERO_ERROR;
-  // Convert the UTF-8 pattern to UTF-16. uregex_open copies the pattern
-  // contents, so the temporary UnicodeString may be destroyed afterwards.
-  const icu::UnicodeString pattern = icu::UnicodeString::fromUTF8(
-      icu::StringPiece(ProfileRegex(data.profile).data(),
-                       static_cast<int32_t>(ProfileRegex(data.profile).size())));
-  UParseError pe;
-  data.regex =
-      uregex_open(pattern.getBuffer(), pattern.length(), 0, &pe, &status);
-  if (U_FAILURE(status) || data.regex == nullptr) {
-    *err = std::string("could not compile tokenizer regex: ") +
-           u_errorName(status);
-    data.regex = nullptr;
-    return false;
-  }
-  return true;
-}
-
 struct BpeNode {
   std::uint32_t token_id = 0;
   std::size_t previous = std::numeric_limits<std::size_t>::max();
@@ -713,17 +685,7 @@ bool EncodeNormalSegment(const TokenizerData& data, std::string_view segment,
            u_errorName(status);
     return false;
   }
-  // Point the compiled regex at the normalized subject text. The buffer must
-  // remain valid (unmodified) for the duration of matching.
-  uregex_setText(data.regex, normalized.getBuffer(), normalized.length(),
-                 &status);
-  if (U_FAILURE(status)) {
-    *err = std::string("could not set tokenizer regex text: ") +
-           u_errorName(status);
-    return false;
-  }
   std::string piece;
-  std::int32_t previous_end = 0;
   auto encode_span = [&](std::int32_t start, std::int32_t end) -> bool {
     const icu::UnicodeString sub =
         normalized.tempSubStringBetween(start, end);
@@ -735,35 +697,9 @@ bool EncodeNormalSegment(const TokenizerData& data, std::string_view segment,
     }
     return EncodeBpePiece(data, piece, output, err, options);
   };
-  UErrorCode mstatus = U_ZERO_ERROR;
-  bool found = uregex_find(data.regex, -1, &mstatus);
-  while (found && !U_FAILURE(mstatus)) {
-    if (EncodingCancelled(options, err)) return false;
-    const std::int32_t start = uregex_start(data.regex, 0, &mstatus);
-    const std::int32_t end = uregex_end(data.regex, 0, &mstatus);
-    if (U_FAILURE(mstatus) || start < previous_end || end <= start) {
-      *err = "tokenizer regex returned invalid match offsets";
-      return false;
-    }
-    if (start > previous_end && !encode_span(previous_end, start)) {
-      return false;
-    }
-    if (!encode_span(start, end)) {
-      return false;
-    }
-    previous_end = end;
-    found = uregex_findNext(data.regex, &mstatus);
-  }
-  if (U_FAILURE(mstatus)) {
-    *err = std::string("tokenizer regex matching failed: ") +
-           u_errorName(mstatus);
-    return false;
-  }
-  if (previous_end < normalized.length() &&
-      !encode_span(previous_end, normalized.length())) {
-    return false;
-  }
-  return true;
+  return detail::SplitNormalized(
+      normalized, data.profile == TokenizerProfile::kQwen4Exp, encode_span,
+      [&] { return EncodingCancelled(options, err); });
 }
 
 // Encode the full text, matching added/special tokens as whole substrings
@@ -880,9 +816,6 @@ Status Tokenizer::LoadDocument(const io::Json& root,
   }
   if (!ParseAddedTokens(root, impl->data, &err)) {
     return Status::Fail("tokenizer added_tokens error: " + err);
-  }
-  if (!CompileRegex(impl->data, &err)) {
-    return Status::Fail(err);
   }
   *out = std::unique_ptr<Tokenizer>(new Tokenizer(std::move(impl)));
   return Status();

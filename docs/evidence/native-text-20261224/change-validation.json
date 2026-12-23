@@ -1,0 +1,34 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "e3ee525519b80ea28cbb15b87fda38cff4aa243cdde20d52e11412295d8be344",
+    "cmake/ChatProtocolIdentity.cmake": "3bf367ac9496ba3895bf38ca89735b6507ec61185cc311885c2e1f91e7e14dad",
+    "cmake/ModelAssetTests.cmake": "a50ef12e8813e3f88e17cf3ed5c545080be7be23dbebb48ba8a2cc1c160ce4ac",
+    "cmake/NativeLinkAudit.cmake": "0853b3e13bde899eff723b65f4c0793f4422d8a1b333f7c2d17d2f582355c159",
+    "cmake/NativeTtsTests.cmake": "bd3343bbac3e0a2075b104e29d5c06cce181e4e5b3591bb609d6d8fa008ed508",
+    "docs/serve-input-semantics-v1.json": "79a6bb94e0afa58c97581da9edcf6ea2f45cf803fe997e204ae117f080f62469",
+    "include/q4t/server/chat_server.h": "de9b2d73b6ed23f2a85ee348a0cb3dd2f0f13314bbac749b2746a0f95294b9a6",
+    "include/q4t/text/pretokenizer.h": "efd6c4af94359d583d3bf584841c6bb66b0ed954662309aff6fb4bd7b9c84e38",
+    "include/q4t/text/tokenizer.h": "3fb38e87de8065cf67fd50faa2a2cd895e8d72c9ec95522b906d84f719dead4e",
+    "src/text/tokenizer.cpp": "539a663e3b846650f0d23118930dfa980ac2aca4578e6b2a2493a6979f862b2a",
+    "tests/host/CMakeLists.txt": "8650f7a0acc862b65891fc6952c1a9718fd23c5ed9788646131407ef7dc8e3ba",
+    "tests/pretokenizer_parity.cpp": "d150e25709fd5660f995b3fc205bba14eb3479578d15e5ac7047d8838a3f8d21",
+    "tests/pretokenizer_reference_test.cpp": "83b6a28b7aa017af0b653bbc5e1ec38a5b411fce86612bcb1cab4ed7b91c22c7",
+    "tools/native_asr/CMakeLists.txt": "8d22e3c05b2912d296c6ac17068b691c2db5ed1e5860503632d27b69a8233dd4",
+    "tools/native_tts/CMakeLists.txt": "71a3854737e42cf1b00a963583ba3918ad5651400b1c3bcf2920c5363e9ce044",
+    "tools/serve_audit/inventory.json": "52f932c2b539bdcbcea6ebe038893252203b0f6a1b4217654f4c9de84bdf7d48",
+    "tools/serve_protocol/build_contract.py": "61f3169dad534b0b207d368e4ee87edc1482c397694136f661fc212dae114508"
+  },
+  "artifacts": {
+    "docs/evidence/native-text-20261224/business.json": "b1f43f48b4a1fd666258b6120459206f2ff36e568dfc467063dad2b67350151b",
+    "docs/evidence/native-text-20261224/checks.json": "b01787fd6501fde6e8841d33e3fca8b6b582c18959dc2db9745c90179552824f",
+    "docs/evidence/native-text-20261224/lease.json": "9e0471d597cfe0298dc6c4b5fe39d31cd38b33a141743dcf2c25646f04c26399",
+    "docs/evidence/native-text-20261224/synthetic.json": "38ceb60790cc0b21a00fb00cbee9b4f862a17f2a49be902783a915c3cb937a6a",
+    "docs/evidence/native-text-20261224/verify.py": "61b1bbe423a5a6e3295384a6d71aa2602b16ee65d1980b8c4efd72beaaf42aa3"
+  },
+  "verify": "docs/evidence/native-text-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-text-20261224/lease.json"
+  }
+}
