@@ -1,0 +1,22 @@
+{
+  "status": "COMMAND_FAILED",
+  "command": [
+    "python3",
+    "-IB",
+    ".q4t-work/serve-agent-custom-route-20261223/device.py",
+    "/home/rm01/models/dev/qwen4-thor",
+    ".q4t-work/serve-agent-custom-route-20261223/live"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 1,
+  "external_lease": false,
+  "finished": {
+    "utc": "2026-12-23T07:33:11.551480+00:00",
+    "monotonic": 6201274.068356755,
+    "pid": 853049
+  }
+}

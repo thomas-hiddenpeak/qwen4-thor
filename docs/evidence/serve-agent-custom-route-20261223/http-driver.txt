@@ -1,0 +1,17 @@
+ready 853167
+reserved-function 400 tools
+no-beta 400 multi_agent
+regular 200 completed
+allowed 200 completed
+direct 200 response.completed
+stored 200 completed
+resume 200 response.completed
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-custom-route-20261223/device.py", line 238, in <module>
+    run(repo, stage, Path(sys.argv[1]).resolve()/'build', Path(sys.argv[2]).resolve())
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-custom-route-20261223/device.py", line 102, in run
+    business(work, proc, port, result)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-custom-route-20261223/device.py", line 199, in business
+    assert cursor.sequence_number == after
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
