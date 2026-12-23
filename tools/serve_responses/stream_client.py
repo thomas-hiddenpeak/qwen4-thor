@@ -6264,6 +6264,7 @@ def _check_discovery_names(tools, rid):
     """A single historical catalog cannot override itself, even in progress."""
     slots, namespaces, labels = set(), set(), set()
     invalid = ResponseStreamProtocolError('Invalid or duplicate search declaration', rid)
+    search = False
     for kind, name, space, *_ in _tool_rows(tools, rid):
         if kind == 'mcp':
             if not _short_text(name, 256) or name in labels:
@@ -6274,6 +6275,10 @@ def _check_discovery_names(tools, rid):
                 raise invalid
             slots.add((name, space))
     for tool in tools:
+        if _field(tool, 'type') == 'tool_search':
+            if search or tool.get('execution', 'server') not in ('client', 'server'):
+                raise invalid
+            search = True
         if _field(tool, 'type') == 'namespace':
             name = _field(tool, 'name')
             if not _tool_name(name) or name in namespaces:
@@ -6292,7 +6297,9 @@ def _check_prompt_searches(rows, rid, posted=None):
         key = _field(row, 'id' if _mcp_has_result(row) else 'call_id')
         if kind in ('tool_search_output', 'additional_tools'):
             _check_discovery_names(_field(row, 'tools'), rid)
-        if kind not in _SEARCH_TYPES:
+        if kind == 'additional_tools' and _field(row, 'role') != 'developer':
+            raise invalid
+        if kind not in (*_SEARCH_TYPES, 'additional_tools'):
             if isinstance(key, str):
                 others.add(key)
             continue
@@ -6305,10 +6312,11 @@ def _check_prompt_searches(rows, rid, posted=None):
         if not local:
             if view.get('id') is None:
                 view['id'] = 'shape_only'
-            if view.get('status') is None:
-                view['status'] = 'completed'
-            view.setdefault('execution', 'client')
-            view.setdefault('call_id', None)
+            if kind in _SEARCH_TYPES:
+                if view.get('status') is None:
+                    view['status'] = 'completed'
+                view.setdefault('execution', 'client')
+                view.setdefault('call_id', None)
         elif index < offset and 'execution' not in view and _short_text(key, 256):
             # Legacy inherited histories can omit client execution. An
             # item_reference still requires the complete saved original.
@@ -6317,6 +6325,8 @@ def _check_prompt_searches(rows, rid, posted=None):
         if (not _application_id(view.get('id')) or not _write_projection(view, ())
                 or not _write_reference(view, ()) or local and not _write_value_matches(view, row)):
             raise invalid
+        if kind == 'additional_tools':
+            continue
         searches.observe(view)
         if kind == 'tool_search_call' and view['status'] == 'completed' and view['execution'] == 'client':
             owners.add(key)
@@ -6342,7 +6352,7 @@ def _agent_history_row(row):
 
 
 def _search_history_row(row):
-    return _field(row, 'type') in _SEARCH_TYPES
+    return _field(row, 'type') in (*_SEARCH_TYPES, 'additional_tools')
 
 
 def _history_has(predicate, rows, request, history):
@@ -6704,6 +6714,9 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     # ResponsesInput keeps one batch across all three segments. Only the
     # registered rows are projected, so submitted inputs stay in their own slots.
     waiting = set()
+    # A discovery can close alongside ordinary calls. Keep their original
+    # targets after the first return so neither ID nor result can be reused.
+    siblings = {}
     agent_waits = {}
     searches = 0
     returning = steering = automatic = False
@@ -6732,6 +6745,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             if not _application_id(identity) or identity in seen:
                 raise invalid
             seen.add(identity)
+        if discovery and child and isinstance(key, str) and key in siblings:
+            raise invalid
         if active and (not inherited or searches):
             if kind in ('message', None):
                 parts = row.get('content')
@@ -6788,6 +6803,24 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         elif kind in (*_REGISTERED_CALLS, *_REGISTERED_ACTIONS) and not child:
             if not _short_text(key, 256):
                 raise invalid
+            if discovery:
+                if call:
+                    if key in siblings:
+                        raise invalid
+                    if kind in _CALL_TYPES:
+                        _call_item(dict(row, id=row.get('id') or 'shape_only'), rid)
+                    siblings[key] = row
+                else:
+                    target = siblings.get(key)
+                    if not target or kind != target['type'] + '_output':
+                        raise invalid
+                    if kind in _REGISTERED_CALLS:
+                        if (row.get('caller') not in (None, {'type': 'direct'})
+                                or not isinstance(row.get('output'), (str, list))
+                                or any(row.get(k) is not None and row[k] != (target.get(k) or '')
+                                       for k in ('name', 'namespace'))):
+                            raise invalid
+                    siblings[key] = None
             if call:
                 if _call_async(row, rid) is not True:
                     waiting.add(key)

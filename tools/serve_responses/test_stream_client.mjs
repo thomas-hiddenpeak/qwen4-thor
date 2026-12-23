@@ -9314,6 +9314,26 @@ test('registered search catalog boundaries', async () => {
   }
   request.input = [sibling,found];
   assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+  const empty = {...found,tools:[]}, config = {type:'tool_search'};
+  const update = {type:'additional_tools',role:'developer',tools:[tool]};
+  for (const tail of [[empty,update],[sibling,found,{...complete,name:'old'}],
+    [{...sibling,namespace:'books'},found,{...complete,namespace:'books'}]]) {
+    request.input = tail;
+    assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  }
+  for (const tail of [[empty,{...update,role:'user'}],[empty,{...update,role:'system'}],
+    [empty,{...update,role:null}],[empty,{...update,unknown:1}],
+    [{...found,tools:[tool,config,config]}],[{...found,tools:[tool,{...config,execution:null}]}],
+    [sibling,found,{...complete,type:'custom_tool_call_output'}],
+    [sibling,found,complete,complete],[sibling,found,{...complete,name:'other'}],
+    [sibling,found,{...complete,namespace:'books'}],[sibling,found,{...complete,output:null}],
+    [sibling,found,complete,sibling,complete],[complete,found],
+    [{...sibling,async:true},found,complete,complete]]) {
+    request.input = tail;
+    assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
+    await assert.rejects(cancelBackgroundResponse(client,request,
+      {responseId:reply.id,promptVersion,toolHistory}),ResponseStreamProtocolError);
+  }
   request.input = [{...found,tools:[tool,group]}];
   assert.deepEqual(responseClientCalls(saved,params),reply.output);
   for (const tools of [[tool,custom],[tool,tool],[{...group,tools:[tool,custom]}],

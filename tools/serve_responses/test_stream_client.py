@@ -2454,6 +2454,27 @@ class PromptBindingTests(unittest.TestCase):
         request['input'] = [sibling, found]
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(saved, **params)
+        empty = dict(found, tools=[])
+        config = dict(type='tool_search')
+        update = dict(type='additional_tools', role='developer', tools=[tool])
+        for tail in ([empty, update], [sibling, found, dict(complete, name='old')],
+                     [dict(sibling, namespace='books'), found, dict(complete, namespace='books')]):
+            request['input'] = tail
+            self.assertEqual(response_client_calls(saved, **params), reply['output'])
+        for tail in ([empty, dict(update, role='user')], [empty, dict(update, role='system')],
+                     [empty, dict(update, role=None)], [empty, dict(update, unknown=1)],
+                     [dict(found, tools=[tool, config, config])], [dict(found, tools=[tool, dict(config, execution=None)])],
+                     [sibling, found, dict(complete, type='custom_tool_call_output')],
+                     [sibling, found, complete, complete], [sibling, found, dict(complete, name='other')],
+                     [sibling, found, dict(complete, namespace='books')], [sibling, found, dict(complete, output=None)],
+                     [sibling, found, complete, sibling, complete], [complete, found],
+                     [dict(sibling, **{'async': True}), found, complete, complete]):
+            request['input'] = tail
+            with self.subTest(tail=tail), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **params)
+            with self.subTest(cancel=tail), self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(client, request, response_id=reply['id'], prompt_version=version,
+                                           tool_history=history)
         request['input'] = [dict(found, tools=[tool, group])]
         self.assertEqual(response_client_calls(saved, **params), reply['output'])
         for tools in ([tool, custom], [tool, tool], [dict(group, tools=[tool, custom])],

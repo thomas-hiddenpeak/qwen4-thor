@@ -21,7 +21,39 @@ def packed(name):
     return json.loads(gzip.decompress((HERE/(name+'.json.gz')).read_bytes()))
 
 
+def verify_previous_searches():
+    # The older fixture inserted a developer message while synchronous
+    # calls were pending. Preserve that observation independently.
+    suite = runpy.run_path(str(HERE.parent/'serve-prompt-search-20261223'/'verify.py'))
+    original = suite['fixtures']['cases']()
+    stops = json.loads((HERE/'preflight.json').read_bytes())
+    assert len(original) == 92
+    allowed, pending = {}, set()
+    for name,row in original.items():
+        prompt = row['fv']['definition']['request']['input']
+        page = [item for p in row['pages'] for item in p['data']][len(row['before']['items'])]
+        assert page['role'] == prompt[0]['role'] == 'developer'
+        page['role'] = prompt[0]['role'] = 'user'
+        if len(prompt) == 1:
+            allowed[name] = row
+        else:
+            assert [x.get('type') for x in prompt[1:]] == ['tool_search_call','tool_search_output']
+            pending.add(name)
+    for version in ('baseline','candidate'):
+        for prefix,keys in [('old',set(original)), ('tail',pending)]:
+            failures = stops[prefix+'-'+version]
+            assert set(failures) == keys and all(v and v!='ok' for v in failures.values())
+    assert len(allowed)==77 and len(pending)==15
+    check = suite['check']
+    check.__globals__['HERE'] = HERE
+    counts,_ = check(allowed,'expanded')
+    assert counts['ok']==1400 and counts['invalid']==1680
+    assert sha256((HERE/'expanded.json.gz').read_bytes()).hexdigest()==(
+        '3deb37e30bdb664d84247f475639fe1b31325067f166e47564719311e573b5d0')
+
+
 def verify():
+    verify_previous_searches()
     prior = fixtures['cases'](extended=False)
     old = packed('before')
     assert len(prior) == 6 and old['samples'] == sha256(canonical(prior)).hexdigest()

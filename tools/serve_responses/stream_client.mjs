@@ -5250,6 +5250,7 @@ class Catalog {
 function checkDiscoveryNames(tools, id) {
   // A single historical catalog cannot override itself, even in progress.
   const slots = new Set(), namespaces = new Set(), labels = new Set();
+  let search = false;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid or duplicate search declaration',id); };
   for (const row of toolRows(tools,id)) {
     if (row.type === 'mcp') {
@@ -5262,6 +5263,10 @@ function checkDiscoveryNames(tools, id) {
     }
   }
   for (const tool of tools) {
+    if (tool?.type === 'tool_search') {
+      if (search || (Object.hasOwn(tool,'execution') && !['client','server'].includes(tool.execution))) invalid();
+      search = true;
+    }
     if (tool?.type === 'namespace') {
       if (!toolName(tool.name) || namespaces.has(tool.name)) invalid();
       namespaces.add(tool.name);
@@ -5278,7 +5283,8 @@ function checkPromptSearches(rows, id, posted) {
   for (const [index,row] of rows.entries()) {
     const key = mcpHasResult(row) ? row.id : row?.call_id;
     if (row?.type === 'tool_search_output' || row?.type === 'additional_tools') checkDiscoveryNames(row.tools,id);
-    if (!searchTypes.includes(row?.type)) {
+    if (row?.type === 'additional_tools' && row.role !== 'developer') invalid();
+    if (!searchTypes.includes(row?.type) && row?.type !== 'additional_tools') {
       if (typeof key === 'string') others.add(key);
       continue;
     }
@@ -5288,12 +5294,13 @@ function checkPromptSearches(rows, id, posted) {
     // still require the complete saved original.
     const original = index < offset && !Object.hasOwn(row,'execution') && shortText(key,256) ?
       {...row,execution:'client'} : row;
-    const view = local ? {...original} :
+    const view = local ? {...original} : row.type === 'additional_tools' ? {...row,id:row.id ?? 'shape_only'} :
       {execution:'client',call_id:null,...row,id:row.id ?? 'shape_only',status:row.status ?? 'completed'};
     const includes = new Set();
     if (Object.hasOwn(view,'created_by') || !applicationId(view.id) || !storedToolJson(row,local) ||
         !writeProjection(view,includes) || !writeReference(view,includes) ||
         (local && !isDeepStrictEqual(view,original))) invalid();
+    if (row.type === 'additional_tools') continue;
     searches.observe(view);
     if (row.type === 'tool_search_call' && view.status === 'completed' && view.execution === 'client')
       owners.add(key);
@@ -5320,7 +5327,7 @@ const registeredAgent = ['multi_agent_call','multi_agent_call_output'];
 const agentHistoryRow = row => registeredAgent.includes(row?.type) ||
   (row?.type === 'message' && Object.hasOwn(row,'agent'));
 
-const searchHistoryRow = row => searchTypes.includes(row?.type);
+const searchHistoryRow = row => searchTypes.includes(row?.type) || row?.type === 'additional_tools';
 
 function historyHas(predicate, rows, request, history) {
   return [rows,request?.input,history?.referenced_items,history?.inherited?.items,history?.sealed_prefix?.items]
@@ -5599,6 +5606,8 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
   // One pending batch spans all three segments. Only the registered rows
   // are projected, so submitted inputs stay in their own slots.
   const waiting = new Set(), agentWaits = new Map();
+  // Keep spent IDs reserved even after the first sibling result.
+  const siblings = new Map();
   let returning = false, steering = false, searches = 0, automatic = false;
   function observe(row, inherited = false) {
     const kind = row?.type;
@@ -5620,6 +5629,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       if (!applicationId(row.id) || seen.has(row.id)) invalid();
       seen.add(row.id);
     }
+    if (discovery && child && siblings.has(key)) invalid();
     if (active && (!inherited || searches)) {
       if (kind === 'message' || kind == null) {
         if (row.role === 'user' && !Object.hasOwn(row,'agent')) steering = true;
@@ -5666,6 +5676,21 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       if (!returning) automatic = steering = false;
     } else if ((registeredCalls.includes(kind) || registeredActions.includes(kind)) && !child) {
       if (!shortText(key,256)) invalid();
+      if (discovery) {
+        if (call) {
+          if (siblings.has(key)) invalid();
+          if (callTypes.includes(kind)) callItem({...row,id:row.id ?? 'shape_only'},id);
+          siblings.set(key,row);
+        } else {
+          const target = siblings.get(key);
+          if (!target || kind !== target.type+'_output') invalid();
+          if (registeredCalls.includes(kind) &&
+              ((row.caller != null && (row.caller.type !== 'direct' || !keys(row.caller,['type']))) ||
+               (typeof row.output !== 'string' && !Array.isArray(row.output)) ||
+               ['name','namespace'].some(k => row[k] != null && row[k] !== (target[k] ?? '')))) invalid();
+          siblings.set(key,null);
+        }
+      }
       if (call) {
         if (row.async !== true) waiting.add(key);
       } else {
