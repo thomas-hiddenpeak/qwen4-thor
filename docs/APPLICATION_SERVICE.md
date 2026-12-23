@@ -372,7 +372,9 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 
 [操作声明与程序入口](SDK_METHOD_COMPATIBILITY.md#核对注册提示中的操作声明和程序入口)支持 shell、本地 shell、补丁、两种电脑操作声明和程序调用。保留原始顺序、环境和调用权限。查回只核对既有记录。
 
-[十六文件包](evidence/serve-prompt-action-tools-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
+[函数与自定义工具](SDK_METHOD_COMPATIBILITY.md#核对注册提示中的工具名称和选择)在实时覆盖前核对原始名称和直接调用权限。不同命名空间出现同名工具时可用 `docs.title` 指定目标，保留原命名空间说明和激活历史。
+
+[十六文件包](evidence/serve-prompt-catalog-tools-title-20261223/README.md)可在应用端完成检查。核对[注册程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)时，保留子调用的父程序和每个条目原有的参与者。注册提示中[已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)只作历史核对，不重新执行。应用须[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)，保留原始提案、决定和可信文档快照。
 
 普通和 beta 的[工具续答核对](SDK_METHOD_COMPATIBILITY.md#从续答输入页确认实际回填)沿用原项目的默认请求头。
 遇到共享传输变更或断线，丢弃本次未核完的页，恢复原项目和传输配置后从头只读核对。
