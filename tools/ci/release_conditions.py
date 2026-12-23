@@ -1,9 +1,12 @@
 """Match prebuilt deployment requirements to both package proofs without changing the queue.
 
-This checks provenance only. The per-release verifiers still own the business
-assertions, and installed packages must be checked against the device.
+Check provenance before business runs. For releases requiring the Files
+handoff, also verify the pinned three-run trace at issuance. Per-release
+checks still own actual process, storage, lease and device verification.
 """
 import argparse
+import base64
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -111,7 +114,81 @@ def check_members(registration, packages, sources, proofs, revision):
                     raise ValueError(f'Unrecorded {role} {field} change: {member}')
 
 
-def match(conditions, previous, registration, *, issued=None, root=ROOT):
+# This receipt identifies the first queue that requires the v2 business trace.
+# It remains a source pin. A separate, per-release digest binds the actual runs.
+FILE_REHEARSAL = 'docs/evidence/serve-file-cancel-handoff-20261223/change-validation.json'
+FILE_RECORD = 'file-handoff.json'
+FILE_FIELDS = ('role', 'status', 'starts', 'model_exit', 'ports_free', 'registered_unchanged',
+               'manifest', 'engine', 'protocol', 'ingress', 'capabilities', 'http_calls')
+FILE_STAGE_FIELDS = ('format', 'run_id', 'index', 'receipts', 'requests')
+FILE_LIMIT = 8 * 1024**2
+
+
+def encode_file_handoff(packages, executions, capability_wires):
+    """Return the checked subset of three runs. The release driver pins these bytes."""
+    from tools.serve_audit import file_receipt_handoff as files
+
+    files.review_pair(packages, executions, capability_wires)
+    selected = []
+    for boot in executions:
+        row = {key: boot[key] for key in FILE_FIELDS}
+        stage = boot['business']['file_receipts']
+        row['business'] = dict(file_receipts={key: stage[key] for key in FILE_STAGE_FIELDS})
+        selected.append(row)
+    record = dict(format=files.FORMAT, executions=selected,
+                  capabilities_base64=[base64.b64encode(wire).decode('ascii') for wire in capability_wires])
+    raw = json.dumps(record, allow_nan=False, sort_keys=True, separators=(',', ':')).encode()
+    if len(raw) > FILE_LIMIT:
+        raise ValueError('File handoff record exceeds the size limit')
+    return raw
+
+
+def file_handoff(registration, packages, pin):
+    """Hash and check the same bytes, including the exact live capability replies."""
+    from tools.serve_audit import file_receipt_handoff as files
+    from tools.serve_ops.identity import bounded_file
+
+    expected = digest(pin)
+    raw = bounded_file(registration / FILE_RECORD, FILE_LIMIT)
+    if sha256(raw).hexdigest() != expected:
+        raise ValueError('File handoff differs from the qualification digest')
+    record = decode_metadata(raw.decode('utf-8'))
+    if (not isinstance(record, dict) or set(record) != {'format', 'executions', 'capabilities_base64'}
+            or record['format'] != files.FORMAT or not isinstance(record['executions'], list)
+            or not isinstance(record['capabilities_base64'], list)):
+        raise ValueError('Invalid file handoff record')
+    wires = [base64.b64decode(wire, validate=True) for wire in record['capabilities_base64']]
+    runs = record['executions']
+    for run in runs:
+        if (set(run) != {*FILE_FIELDS, 'business'} or set(run['business']) != {'file_receipts'}
+                or set(run['business']['file_receipts']) != set(FILE_STAGE_FIELDS)):
+            raise ValueError('Unexpected file handoff fields')
+    files.review_pair(packages, runs, wires)
+    return dict(status='verified', sha256=expected, format=files.FORMAT,
+                requests=[len(run['business']['file_receipts']['requests']) for run in runs])
+
+
+def match_file_handoff(report, conditions, packages, registration, pins, issued, pin):
+    fields = [row['pair_handoff_rehearsal'] for row in conditions if 'pair_handoff_rehearsal' in row]
+    qualification = issued['qualification'] if issued is not None else {}
+    if not fields and FILE_REHEARSAL not in pins:
+        if pin is not None or 'file_handoff_sha256' in qualification:
+            raise ValueError('Unexpected file handoff without the matching deployment condition')
+        return
+    if fields != [FILE_REHEARSAL.removeprefix('docs/')] or FILE_REHEARSAL not in report['source_receipts']:
+        raise ValueError('Missing or ambiguous file handoff condition')
+    if issued is not None:
+        saved = qualification.get('file_handoff_sha256')
+        if saved is None or pin is not None and pin != saved:
+            raise ValueError('Missing or inconsistent issued file handoff digest')
+        pin = saved
+    # Sealed package comparison can run before any business traffic. Never
+    # discover or trust a sidecar merely because the file already exists.
+    report['file_handoff'] = (dict(status='pending') if pin is None else
+                              file_handoff(registration, packages, pin))
+
+
+def match(conditions, previous, registration, *, issued=None, root=ROOT, file_handoff_sha256=None):
     """Use exact source receipt sets, independent of ordering and human-readable names."""
     prior = publication(previous)
     revision = previous['publication']['publication_revision']
@@ -173,6 +250,7 @@ def match(conditions, previous, registration, *, issued=None, root=ROOT):
                 or issued['inherited_sdk_and_host_sources'] != file_digest(source_file)):
             raise ValueError('Publication does not bind the supplied package and source records')
         result['issued_revision'] = pub['publication_revision']
+    match_file_handoff(result, conditions, packages, registration, pins, issued, file_handoff_sha256)
     return result
 
 
@@ -192,6 +270,7 @@ def main():
     parser.add_argument('--registration', type=Path, required=True, help='Candidate registration folder')
     parser.add_argument('--conditions', type=Path, help='Frozen list instead of the active queue')
     parser.add_argument('--issued', type=Path, help='Also match this publication receipt')
+    parser.add_argument('--file-handoff-sha256', help='Check the pinned file-handoff.json before issuance')
     args = parser.parse_args()
     try:
         previous = read(args.previous)
@@ -199,8 +278,13 @@ def main():
             conditions = read(args.conditions)
         else:
             conditions = active_conditions(ROOT, previous)
-        report = match(conditions, previous, args.registration,
-                       issued=read(args.issued) if args.issued else None)
+        issued = None
+        if args.issued is not None:
+            issued = read(args.issued)
+            if not isinstance(issued, dict):
+                raise ValueError('Expected an issued receipt object')
+        report = match(conditions, previous, args.registration, issued=issued,
+                       file_handoff_sha256=args.file_handoff_sha256)
     except (ValueError, RuntimeError, OSError, KeyError, TypeError, AttributeError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2, ensure_ascii=False))
