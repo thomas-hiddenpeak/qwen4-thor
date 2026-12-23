@@ -6341,7 +6341,8 @@ def _check_discovery_names(tools, rid):
     slots, namespaces, labels = set(), set(), set()
     invalid = ResponseStreamProtocolError('Invalid or duplicate search declaration', rid)
     search = False
-    for kind, name, space, *_ in _tool_rows(tools, rid):
+    rows = _tool_rows(tools, rid)
+    for kind, name, space, *_ in rows:
         if kind == 'mcp':
             if not _short_text(name, 256) or name in labels:
                 raise invalid
@@ -6360,6 +6361,88 @@ def _check_discovery_names(tools, rid):
             if not _tool_name(name) or name in namespaces:
                 raise invalid
             namespaces.add(name)
+    return rows
+
+
+def _registered_clients(tools, rid, *, initial):
+    """Validate one declaration group before applying any later replacements."""
+    named = [t for t in tools if _field(t, 'type') in ('namespace', 'function', 'custom')]
+    if not named:
+        return {}
+    rows = _check_discovery_names(named, rid)
+    invalid = ResponseStreamProtocolError('Invalid registered client declaration', rid)
+    if len(rows) > 128:
+        raise invalid
+    for group in named:
+        children = [group]
+        if _field(group, 'type') == 'namespace':
+            if (not isinstance(group, dict) or group.keys() != {'type', 'name', 'description', 'tools'}
+                    or not isinstance(group['description'], str)):
+                raise invalid
+            children = group['tools']
+        for child in children:
+            if not isinstance(child, dict):
+                raise invalid
+            # Top-level custom declarations allow explicit nulls which the
+            # stored additional_tools schema does not represent.
+            # A stored top-level function projects missing keys to null.
+            # Leave the original and its cursor fingerprint untouched.
+            shape = dict(parameters=None, strict=None) | child if child['type'] == 'function' else child
+            if initial and child['type'] == 'custom':
+                shape = {k: v for k, v in child.items() if v is not None or k not in ('description', 'format')}
+            view = dict(type='additional_tools', id='shape_only', role='developer', tools=[shape])
+            if not _write_reference(view, ()):
+                raise invalid
+            if child['type'] == 'function':
+                _argument_binding(child, rid)
+    # SameSlot replaces a function with a custom tool of the same name,
+    # without erasing other namespace children. Initial deferred entries
+    # only become active through an actual history update.
+    return {(name, space): (kind, direct) for kind, name, space, direct, _, _, deferred in rows
+            if not (initial and deferred)}
+
+
+def _client_matches(options, name):
+    """ToolSelection tries global, then qualified, then bare names."""
+    return ([key for key in options if key == (name, None)] or
+            [key for key in options if key[1] and key[1] + '.' + key[0] == name] or
+            [key for key in options if key[0] == name])
+
+
+def _registered_client_selection(choice, clients, rid, *, registration=False, known=True):
+    invalid = ResponseStreamProtocolError('Invalid registered client selection', rid)
+    if isinstance(choice, str):
+        if choice not in ('none', 'auto', 'required'):
+            raise invalid
+        return
+    allowed = _field(choice, 'type') == 'allowed_tools'
+    selectors = _field(choice, 'tools') if allowed else [choice]
+    if not isinstance(selectors, (list, tuple)):
+        return
+    selected = set()
+    for selector in selectors:
+        kind = _field(selector, 'type')
+        if kind not in ('function', 'custom'):
+            continue
+        name = _field(selector, 'name')
+        if (not isinstance(selector, dict) or selector.keys() != {'type', 'name'} or not _tool_name(name)
+                or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
+                                or choice['mode'] not in ('auto', 'required') or len(selectors) > 128)):
+            raise invalid
+        if not known:
+            continue
+        options = [key for key, (family, _) in clients.items() if family == kind]
+        # Match ToolSelection before checking who may call the winner.
+        matches = _client_matches(options, name)
+        if not matches:
+            # Registration normalizes the choice but does not compile the
+            # live output constraint. A later request can supply this name.
+            if not registration or name.startswith(('q4t_ns_', 'q4t_builtin_')):
+                raise invalid
+            continue
+        if len(matches) != 1 or not clients[matches[0]][1] or not registration and matches[0] in selected:
+            raise invalid
+        selected.add(matches[0])
 
 
 def _check_catalog_capacity(tools, rows, rid):
@@ -6585,6 +6668,7 @@ def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
     if not isinstance(initial, (tuple, list)):
         raise ResponseStreamProtocolError('Invalid registered tools', rid)
     actions = _registered_direct_slots(initial, rid, public='tools' not in request)
+    clients = _registered_clients(initial, rid, initial=True)
     files = 0
     web = dict.fromkeys(_WEB_SEARCH_TYPES, 0)
     for tool in initial:
@@ -6601,8 +6685,10 @@ def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
             continue
         local = i < offset or _item_reference(posted[i - offset])
         slot = _registered_direct_slots(row['tools'], rid, public=local)
-        if slot and (kind == 'additional_tools' or _field(row, 'status') in (None, 'completed')):
+        additions = _registered_clients(row['tools'], rid, initial=False)
+        if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
             actions = _check_direct_slots(actions | slot, rid)
+            clients.update(additions)
         for tool in row['tools']:
             if _field(tool, 'type') == 'file_search':
                 _registered_file_search(tool, rid, False, local=local)
@@ -6620,6 +6706,7 @@ def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
         known = False
     choice = request.get('tool_choice', defaults.get('tool_choice'))
     _registered_hosted_selection(choice, files, web, actions, known, rid)
+    _registered_client_selection(choice, clients, rid, known=known)
 
 
 def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults):
@@ -7319,6 +7406,11 @@ def _registered_web_search(tool, rid, top):
 
 
 def _registered_public_tools(tools, rid, *, top=False, local=False):
+    actions, _ = _registered_public_group(tools, rid, top=top, local=local)
+    return actions
+
+
+def _registered_public_group(tools, rid, *, top=False, local=False):
     """Check public registration originals before applying live overrides."""
     invalid = ResponseStreamProtocolError('Invalid registered tool declaration', rid)
     if not isinstance(tools, list) or len(tools) > 128:
@@ -7360,7 +7452,7 @@ def _registered_public_tools(tools, rid, *, top=False, local=False):
             _web_host(authority[0] + '/', rid)
         _tool_rows([tool], rid)
         _McpPolicy(tool, rid)
-    return _registered_direct_slots(tools, rid, public=True)
+    return _registered_direct_slots(tools, rid, public=True), _registered_clients(tools, rid, initial=top)
 
 
 def _registered_public_catalog(definition, rid):
@@ -7368,7 +7460,7 @@ def _registered_public_catalog(definition, rid):
     settings = definition['request']
     invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
-    actions = _registered_public_tools(tools, rid, top=True)
+    actions, clients = _registered_public_group(tools, rid, top=True)
     rows = settings.get('input')
     if isinstance(rows, list) and len(rows) > 512:
         raise invalid
@@ -7379,8 +7471,7 @@ def _registered_public_catalog(definition, rid):
     # SameSlot replaces one exact type. Public choice expands to the whole
     # family, including the dated alias, only after those replacements.
     web = {kind: sum(_field(t, 'type') == kind for t in tools) for kind in _WEB_SEARCH_TYPES}
-    present = (bool(actions) or bool(files) or any(web.values())
-               or any(_field(t, 'type') == 'mcp' for t in tools))
+    present = bool(tools)
     if isinstance(rows, list):
         for row in rows:
             kind = _field(row, 'type')
@@ -7388,11 +7479,12 @@ def _registered_public_catalog(definition, rid):
                 continue
             # At registration item references have not been resolved.
             group = _field(row, 'tools')
-            slot = _registered_public_tools(group, rid)
-            if slot:
+            slot, additions = _registered_public_group(group, rid)
+            if slot or additions:
                 present = True
                 if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                     actions = _check_direct_slots(actions | slot, rid)
+                    clients.update(additions)
             for tool in group:
                 family = _field(tool, 'type')
                 if family in _WEB_SEARCH_TYPES:
@@ -7414,7 +7506,7 @@ def _registered_public_catalog(definition, rid):
                 raise invalid
         except (ValueError, TypeError, RecursionError):
             raise invalid from None
-    choice = settings.get('tool_choice')
+    choice = settings.get('tool_choice', 'auto')
     selectors = [choice]
     if _field(choice, 'type') == 'allowed_tools':
         selectors = _field(choice, 'tools')
@@ -7422,7 +7514,13 @@ def _registered_public_catalog(definition, rid):
                 or choice.get('mode') not in ('auto', 'required')
                 or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
             raise invalid
+    # The live choice can replace the original, never legalize an
+    # unrecognized selector or an explicit null at registration.
+    kinds = ('function', 'custom', 'mcp', 'file_search', *_WEB_SEARCH_TYPES, *_DIRECT_SELECTIONS)
+    if not isinstance(choice, str) and any(_field(t, 'type') not in kinds for t in selectors):
+        raise invalid
     _registered_hosted_selection(choice, files, web, actions, True, rid)
+    _registered_client_selection(choice, clients, rid, registration=True)
     for selector in selectors:
         if _field(selector, 'type') != 'mcp':
             continue
@@ -7571,12 +7669,8 @@ def _call_selection(catalog, choice):
         # global match or resolve an ambiguous unqualified name.
         if not catalog.client_catalog_complete and candidate not in members:
             members.append(candidate)
-        for matches in ([(n, ns) for n, ns in members if ns is None and n == target],
-                        [(n, ns) for n, ns in members if ns and ns + '.' + n == target],
-                        [(n, ns) for n, ns in members if n == target]):
-            if matches:
-                return (family, *matches[0]) if len(matches) == 1 else None
-        return None
+        matches = _client_matches(members, target)
+        return (family, *matches[0]) if len(matches) == 1 else None
 
     def permits(identity, parents):
         kind, _, _, name, space, asynchronous, owner, parent = identity

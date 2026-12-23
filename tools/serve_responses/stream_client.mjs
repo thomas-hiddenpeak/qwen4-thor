@@ -5317,7 +5317,8 @@ function checkDiscoveryNames(tools, id) {
   const slots = new Set(), namespaces = new Set(), labels = new Set();
   let search = false;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid or duplicate search declaration',id); };
-  for (const row of toolRows(tools,id)) {
+  const rows = toolRows(tools,id);
+  for (const row of rows) {
     if (row.type === 'mcp') {
       if (!shortText(row.name,256) || labels.has(row.name)) invalid();
       labels.add(row.name);
@@ -5336,6 +5337,74 @@ function checkDiscoveryNames(tools, id) {
       if (!toolName(tool.name) || namespaces.has(tool.name)) invalid();
       namespaces.add(tool.name);
     }
+  }
+  return rows;
+}
+
+function registeredClients(tools, id, initial) {
+  const named = tools.filter(t => ['namespace','function','custom'].includes(t?.type));
+  if (!named.length) return new Map();
+  const rows = checkDiscoveryNames(named,id);
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client declaration',id); };
+  if (rows.length > 128) invalid();
+  for (const group of named) {
+    let children = [group];
+    if (group.type === 'namespace') {
+      if (Object.keys(group).some(k => !['type','name','description','tools'].includes(k)) ||
+          typeof group.description !== 'string') invalid();
+      children = group.tools;
+    }
+    for (const child of children) {
+      // Top-level custom declarations allow nulls omitted in the stored item schema.
+      // Project absent function fields without changing the original or cursor.
+      let shape = child.type === 'function' ? {parameters:null,strict:null,...child} : child;
+      if (initial && child.type === 'custom') {
+        shape = {...child};
+        for (const k of ['description','format']) if (shape[k] === null) delete shape[k];
+      }
+      if (!writeReference({type:'additional_tools',id:'shape_only',role:'developer',tools:[shape]},[])) invalid();
+      if (child.type === 'function') argumentBinding(child,id);
+    }
+  }
+  // SameSlot uses the public name inside the namespace across both families.
+  return new Map(rows.filter(row => !initial || !row.deferred).map(row => [slot(row),row]));
+}
+
+function clientMatches(options, name) {
+  // ToolSelection tries global, then qualified, then bare names.
+  let matches = options.filter(row => row.namespace == null && row.name === name);
+  if (!matches.length) matches = options.filter(row => row.namespace && row.namespace + '.' + row.name === name);
+  if (!matches.length) matches = options.filter(row => row.name === name);
+  return matches;
+}
+
+function registeredClientSelection(choice, clients, id, {registration = false, known = true} = {}) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client selection',id); };
+  if (typeof choice === 'string') {
+    if (!['none','auto','required'].includes(choice)) invalid();
+    return;
+  }
+  const allowed = choice?.type === 'allowed_tools';
+  const selectors = allowed ? choice.tools : [choice];
+  if (!Array.isArray(selectors)) return;
+  const selected = new Set();
+  for (const selector of selectors) {
+    if (!['function','custom'].includes(selector?.type)) continue;
+    const {name,type} = selector;
+    if (!toolName(name) || Object.keys(selector).some(k => !['type','name'].includes(k)) ||
+        (allowed && (Object.keys(choice).some(k => !['type','mode','tools'].includes(k)) ||
+         !['auto','required'].includes(choice.mode) || selectors.length > 128))) invalid();
+    if (!known) continue;
+    const options = [...clients.values()].filter(row => row.type === type);
+    // ToolSelection picks the name before checking caller permissions.
+    const matches = clientMatches(options,name);
+    if (!matches.length) {
+      // Registration normalizes choices before the live request can add definitions.
+      if (!registration || /^(q4t_ns_|q4t_builtin_)/.test(name)) invalid();
+      continue;
+    }
+    if (matches.length !== 1 || !matches[0].direct || (!registration && selected.has(slot(matches[0])))) invalid();
+    selected.add(slot(matches[0]));
   }
 }
 
@@ -5516,6 +5585,7 @@ function effectiveHostedTools(request, defaults, history, rows, posted, id) {
   const initial = (request.tools === undefined ? defaults?.tools : request.tools) ?? [];
   if (!Array.isArray(initial)) throw new ResponseStreamProtocolError('Invalid registered tools',id);
   const actions = registeredDirectSlots(initial,id,request.tools === undefined);
+  const clients = registeredClients(initial,id,true);
   let files = 0;
   const web = new Map(webSearchTypes.map(k => [k,0]));
   for (const tool of initial) {
@@ -5533,7 +5603,11 @@ function effectiveHostedTools(request, defaults, history, rows, posted, id) {
     const local = i < offset || itemReference(posted[i - offset]);
     const active = row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed';
     const slot = registeredDirectSlots(row.tools,id,local);
-    if (active) checkDirectSlots(Object.assign(actions,slot),id);
+    const additions = registeredClients(row.tools,id,false);
+    if (active) {
+      checkDirectSlots(Object.assign(actions,slot),id);
+      for (const [key,t] of additions) clients.set(key,t);
+    }
     for (const tool of row.tools) {
       if (tool?.type === 'file_search') {
         registeredFileSearch(tool,id,false,local);
@@ -5550,6 +5624,7 @@ function effectiveHostedTools(request, defaults, history, rows, posted, id) {
     !rows.some(opaqueTools);
   const choice = request.tool_choice === undefined ? defaults?.tool_choice : request.tool_choice;
   registeredHostedSelection(choice,files,web,actions,known,id);
+  registeredClientSelection(choice,clients,id,{known});
 }
 
 function registeredTail(sources, request, history, id, multiAgent, materialize, discovery, defaults) {
@@ -6125,6 +6200,10 @@ export function registeredSearchType(type) {
 // Internal to the response and follow-up readers. Validate registration
 // originals even when a live request supplies a replacement tools array.
 export function validateRegisteredPublicTools(tools, id, top = false, local = false) {
+  return registeredPublicGroup(tools,id,top,local).actions;
+}
+
+function registeredPublicGroup(tools, id, top = false, local = false) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool declaration', id); };
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   const labels = new Set();
@@ -6160,7 +6239,7 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
     toolRows([tool],id);
     new McpPolicy(tool,id);
   }
-  return registeredDirectSlots(tools,id,true);
+  return {actions:registeredDirectSlots(tools,id,true), clients:registeredClients(tools,id,top)};
 }
 
 // Resolve the public MCP, search and action choices visible at registration, before overrides.
@@ -6169,14 +6248,14 @@ export function validateRegisteredPublicCatalog(definition, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection', id); };
   const {request:settings} = definition;
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  const actions = validateRegisteredPublicTools(tools,id,true);
+  const {actions,clients} = registeredPublicGroup(tools,id,true);
   if (Array.isArray(settings.input) && settings.input.length > 512) invalid();
   checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
   const active = new Map();
   let files = tools.filter(t => t?.type === 'file_search').length;
   // Replace by exact type. Expand choices by family, including dated aliases.
   const web = new Map(webSearchTypes.map(k => [k,tools.filter(t => t?.type === k).length]));
-  let present = Object.keys(actions).length > 0 || files > 0 || [...web.values()].some(Boolean);
+  let present = tools.length > 0;
   for (const tool of tools) {
     if (tool?.type !== 'mcp') continue;
     present = true;
@@ -6185,11 +6264,12 @@ export function validateRegisteredPublicCatalog(definition, id) {
   if (Array.isArray(settings.input)) {
     for (const row of settings.input) {
       if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
-      const slot = validateRegisteredPublicTools(row.tools,id);
-      if (Object.keys(slot).length) {
+      const {actions:slot,clients:additions} = registeredPublicGroup(row.tools,id);
+      if (Object.keys(slot).length || additions.size) {
         present = true;
         if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
           checkDirectSlots(Object.assign(actions,slot),id);
+          for (const [key,t] of additions) clients.set(key,t);
         }
       }
       for (const tool of row.tools) {
@@ -6216,7 +6296,7 @@ export function validateRegisteredPublicCatalog(definition, id) {
       if (new TextEncoder().encode(JSON.stringify(definition)).length > 256 * 1024) invalid();
     } catch { invalid(); }
   }
-  const choice = settings.tool_choice;
+  const choice = Object.hasOwn(settings,'tool_choice') ? settings.tool_choice : 'auto';
   let selectors = [choice];
   if (choice?.type === 'allowed_tools') {
     selectors = choice.tools;
@@ -6224,7 +6304,11 @@ export function validateRegisteredPublicCatalog(definition, id) {
         !['auto','required'].includes(choice.mode) ||
         !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
   }
+  // Reject unknown selectors and explicit nulls even if the live request replaces them.
+  const kinds = ['function','custom','mcp','file_search',...webSearchTypes,...directSelections];
+  if (typeof choice !== 'string' && selectors.some(t => !kinds.includes(t?.type))) invalid();
   registeredHostedSelection(choice,files,web,actions,true,id);
+  registeredClientSelection(choice,clients,id,{registration:true});
   for (const selector of selectors) {
     if (selector?.type !== 'mcp') continue;
     const {server_label:label,name} = selector;
@@ -6353,13 +6437,8 @@ function callSelection(catalog, choice) {
   function resolve([type, target], candidate) {
     const members = catalog.active.filter(t => t.type === type && catalog.loaded.has(slot(t)));
     if (!catalog.clientCatalogComplete && !catalog.loaded.has(slot(candidate))) members.push(candidate);
-    // Use the server's global, qualified and unique bare name order.
-    for (const match of [t => t.namespace == null && t.name === target,
-      t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
-      const found = members.filter(match);
-      if (found.length) return found.length === 1 ? found[0] : null;
-    }
-    return null;
+    const matches = clientMatches(members,target);
+    return matches.length === 1 ? matches[0] : null;
   }
   function permits([kind, , , name, namespace, asynchronous, owner, parent], parents) {
     const family = kind === 'function_call' ? 'function' : 'custom';
