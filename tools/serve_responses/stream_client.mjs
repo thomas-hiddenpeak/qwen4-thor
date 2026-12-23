@@ -627,77 +627,165 @@ function checkSelection(resource, id, policy, native) {
 
 function registeredOptions(request, version, id) {
   if (version == null) return {};
-  const {request:source,variables:types} = version.definition;
-  const invalid = new ResponseStreamProtocolError('Invalid registered generation settings', id);
+  const [,source] = renderRegisteredTemplate(request,version.definition,id,true);
   const settings = {};
   for (const key of registeredKeys) if (source[key] !== undefined) settings[key] = source[key];
   // Registration validates the template before any explicit replacement.
   inferenceSettings(settings, id);
   reviewPolicy(settings, id);
   registeredSelection(settings, id);
-  const variables = request.prompt.variables ?? {};
-  if (types !== undefined) {
-    if (!object(types) || Object.keys(types).length !== Object.keys(variables).length) throw invalid;
-    for (const [name,kind] of Object.entries(types)) {
-      if (!Object.hasOwn(variables,name)) throw invalid;
-      const value = variables[name];
-      if (kind === 'string' ? typeof value !== 'string' :
-          !['input_text','input_file','input_image'].includes(kind) || value?.type !== kind) throw invalid;
-    }
+  if (Object.hasOwn(version.definition,'variables')) {
     // A partial record cannot prove omission. Never guess the deployed model or quota.
     for (const key of ['instructions','top_p','temperature','reasoning','truncation']) {
       if (settings[key] === undefined) settings[key] = null;
     }
   }
-  if (settings.instructions != null) {
-    settings.instructions = renderInstructions(settings.instructions, types, variables, invalid,
-      request.instructions === undefined);
-  }
   for (const key of registeredKeys) if (request[key] !== undefined) delete settings[key];
   return settings;
 }
 
-function renderInstructions(text, types, variables, invalid, active) {
-  // PromptRegistry renders once. Braces introduced by a variable are literal.
-  const parts = [];
-  // Expansion counts serialized parts. Only the final instruction has a character limit.
-  const sizes = new Map();
-  let remainingBytes = 192 << 20, remainingChars = 16 << 20;
-  function append(value, name) {
-    if (typeof value !== 'string' || parts.length >= 1024) throw invalid;
-    let size = sizes.get(name);
-    if (!size) {
-      if (/[\uD800-\uDFFF]/u.test(value)) throw invalid;
-      const bytes = Buffer.byteLength(JSON.stringify({type:'input_text',text:value}));
-      size = {bytes,chars:active ? codePoints(value) : 0};
-      if (name !== undefined) sizes.set(name,size);
+// Shared with the input-page verifier. Only scan the template, never values,
+// resolved references, previous generated text or historical tool payloads.
+export function renderRegisteredTemplate(request, definition, id, partial = false) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered prompt template', id); };
+  const settings = {...definition.request};
+  const legacy = partial && !Object.hasOwn(definition,'variables');
+  const types = legacy ? {} : definition.variables, variables = legacy ? {} : (request.prompt.variables ?? {});
+  if (!object(types) || !object(variables) || Object.keys(types).length > 64 ||
+      Object.keys(types).length !== Object.keys(variables).length) invalid();
+
+  function size(value) {
+    try {
+      return Buffer.byteLength(JSON.stringify(value, (_, field) => {
+        if (typeof field === 'string' && /[\uD800-\uDFFF]/u.test(field)) invalid();
+        return field;
+      }));
+    } catch { invalid(); }
+  }
+
+  function checkPart(part) {
+    if (!conversationShape({role:'user',content:[part]},appendMessageShape) ||
+        (['input_image','input_file'].includes(part.type) && !referenceMedia(part,false))) invalid();
+  }
+
+  for (const [name,kind] of Object.entries(types)) {
+    if (!Object.hasOwn(variables,name) || !shortText(name,64) || /[\x00-\x20\x7f{}]/.test(name)) invalid();
+    const value = variables[name];
+    if (kind === 'string') {
+      if (typeof value !== 'string') invalid();
+    } else {
+      if (!['input_text','input_image','input_file'].includes(kind) || value?.type !== kind) invalid();
+      checkPart(value);
     }
-    remainingBytes -= size.bytes;
-    remainingChars -= size.chars;
-    if (remainingBytes < 0 || remainingChars < 0) throw invalid;
-    parts.push(value);
   }
-  let start = 0;
-  while (start < text.length) {
-    const opening = text.indexOf('{{',start);
-    if (opening < 0) { append(text.slice(start)); break; }
-    if (opening > start) append(text.slice(start,opening));
-    const closing = text.indexOf('}}',opening + 2);
-    if (closing < 0 || !types) throw invalid;
-    let left = opening + 2, right = closing;
-    while (left < right && text[left] === ' ') left++;
-    while (right > left && text[right - 1] === ' ') right--;
-    const name = text.slice(left,right);
-    if (!Object.hasOwn(types,name) || !Object.hasOwn(variables,name)) throw invalid;
-    let value = variables[name];
-    if (types[name] === 'input_text') {
-      if (value?.type !== 'input_text' || Object.keys(value).some(k => !['type','text'].includes(k))) throw invalid;
-      value = value.text;
-    } else if (types[name] !== 'string') throw invalid;
-    append(value,name);
-    start = closing + 2;
+  if (size(variables) > (96 << 20)) invalid();
+
+  // Charge each occurrence but serialize each bound value only once per
+  // budget. The final expanded request also includes the enclosing fields.
+  const bound = 192 << 20, used = new Map();
+  let remaining = bound;
+  function expand(text) {
+    if (typeof text !== 'string') invalid();
+    const parts = [];
+    function append(value, name) {
+      let entry = used.get(name);
+      if (!entry) {
+        const part = typeof value === 'string' ? {type:'input_text',text:value} : value;
+        entry = {part,width:size(part)};
+        if (name !== undefined) used.set(name,entry);
+      }
+      remaining -= entry.width;
+      if (remaining < 0 || parts.length >= 1024) invalid();
+      parts.push(entry);
+    }
+    let start = 0;
+    while (start < text.length) {
+      const opening = text.indexOf('{{',start);
+      if (opening < 0) { append(text.slice(start)); break; }
+      if (opening > start) append(text.slice(start,opening));
+      const closing = text.indexOf('}}',opening+2);
+      if (closing < 0) invalid();
+      let left = opening+2, right = closing;
+      while (left < right && text[left] === ' ') ++left;
+      while (right > left && text[right-1] === ' ') --right;
+      const name = text.slice(left,right);
+      if (!Object.hasOwn(types,name)) invalid();
+      append(variables[name],name);
+      start = closing+2;
+    }
+    if (!parts.length) append('');
+    return parts;
   }
-  return active ? parts.join('') : null;
+
+  const skeleton = {...settings};
+  let extra = 0;
+  if (settings.instructions != null) {
+    const rendered = expand(settings.instructions), overhead = size({type:'input_text',text:''});
+    skeleton.instructions = '';
+    let chars = 0;
+    for (const entry of rendered) {
+      const {part,width} = entry;
+      if (part.type !== 'input_text' || Object.hasOwn(part,'prompt_cache_breakpoint')) invalid();
+      extra += width - overhead;
+      if (request.instructions === undefined) {
+        chars += entry.chars ??= codePoints(part.text);
+        if (chars > (16 << 20)) invalid();
+      }
+    }
+    if (request.instructions === undefined) settings.instructions = rendered.map(e => e.part.text).join('');
+  }
+  const items = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
+  if (settings.input != null) skeleton.input = [];
+  if (!Array.isArray(items) || items.length > 512) invalid();
+  const prefix = [];
+  for (const row of items) {
+    if (!object(row)) invalid();
+    if (prefix.length) extra++; // comma
+    if (itemReference(row) || registeredLiteral(row.type) || row.type === 'additional_tools') {
+      if (itemReference(row) && (!applicationId(row.id) || Object.keys(row).some(k => !['id','type'].includes(k)))) invalid();
+      if (row.type === 'additional_tools' && (row.role !== 'developer' ||
+          Object.keys(row).some(k => !['type','id','role','tools'].includes(k)))) invalid();
+      extra += size(row);
+      prefix.push(row);
+      continue;
+    }
+    const content = typeof row.content === 'string' ? [{type:'input_text',text:row.content}] : row.content;
+    if ((row.type !== undefined && row.type !== 'message') || !Array.isArray(content)) invalid();
+    const parts = [];
+    extra += size({...row,content:[]});
+    for (const part of content) {
+      if (!object(part)) invalid();
+      let expanded;
+      if (part.type === 'input_text') {
+        checkPart(part); // Extra fields must not disappear during substitution.
+        expanded = expand(part.text);
+        if (Object.hasOwn(part,'prompt_cache_breakpoint')) {
+          const {part:last,width} = expanded.at(-1), boundary = part.prompt_cache_breakpoint;
+          if (Object.hasOwn(last,'prompt_cache_breakpoint')) {
+            if (!isDeepStrictEqual(last.prompt_cache_breakpoint,boundary)) invalid();
+          } else {
+            expanded[expanded.length-1] = {part:{...last,prompt_cache_breakpoint:boundary},
+              width:width+size({prompt_cache_breakpoint:boundary})-1};
+          }
+        }
+      } else {
+        if (['input_image','input_file'].includes(part.type)) checkPart(part);
+        expanded = [{part,width:size(part)}];
+      }
+      if (parts.length + expanded.length > 1024) invalid();
+      for (const entry of expanded) {
+        extra += entry.width + (parts.length ? 1 : 0);
+        parts.push(entry.part);
+      }
+    }
+    const message = {...row,content:parts};
+    const shape = agentHistoryRow(row) ? compactAgentShapes.message : appendMessageShape;
+    if (!conversationShape(message,shape) || (row.role !== 'assistant' && row.phase != null)) invalid();
+    if (row.role === 'assistant') compactAnnotations(parts,id);
+    prefix.push(message);
+  }
+  if (used.size !== Object.keys(types).length || extra + size(skeleton) > bound) invalid();
+  return [prefix,settings];
 }
 
 function withPromptText(request, version) {
@@ -738,6 +826,8 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const complete = stored || fresh || legacyQueue != null || promptVersion != null ||
     (request.model != null && creationSource(request));
   const profile = promptScores(request, promptVersion, id);
+  // The local catalog belongs in the checkpoint, never in the submitted JSON.
+  const catalog = promptCatalog(promptVersion, id);
   let effective = withPromptText(request,promptVersion);
   if (promptVersion?.definition.request.text !== undefined) {
     checkPromptText(promptVersion.definition.request.text,id,effective !== request);
@@ -747,8 +837,6 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   if (effective !== request && Object.keys(effective.text).length) inherited.text = effective.text;
   const pinProfile = Object.keys(inherited).length ? [...profile,inherited] : profile;
   if (pinProfile !== profile) effective = {...effective,...inherited};
-  // The local catalog belongs in the checkpoint, never in the submitted JSON.
-  const catalog = promptCatalog(promptVersion, id);
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(effective, id) };
@@ -6332,6 +6420,17 @@ export function validateRegisteredPublicCatalog(definition, id) {
     throw new ResponseStreamProtocolError('Registered prompt definition exceeds 256 KiB', id);
   }
   const {request:settings} = definition;
+  const fields = new Set([...registeredKeys,'input','text','tools','tool_choice','parallel_tool_calls',
+    'max_tool_calls','top_logprobs','include']);
+  if (Object.keys(definition).some(k => !['api','request','variables'].includes(k)) ||
+      Object.keys(settings).some(k => !fields.has(k))) {
+    throw new ResponseStreamProtocolError('Invalid registered prompt definition fields', id);
+  }
+  // A live replacement cannot repair invalid selectors or limits at registration.
+  toolSettings(settings,id,true);
+  if (scoreOptions(settings,id)[1].some(k => !retrievalFields.has(k))) {
+    throw new ResponseStreamProtocolError('Invalid registered prompt selectors', id);
+  }
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
   const history = Array.isArray(settings.input) ? settings.input : [];
   if (history.length > 512) invalid();
@@ -6405,7 +6504,8 @@ function promptCatalog(version, id) {
     }
     search = true;
   }
-  const rows = typeof settings.input === 'string' ? [] : (settings.input ?? []);
+  // Include the template's user message in the cursor even for an empty string.
+  const rows = typeof settings.input === 'string' ? [{role:'user',content:settings.input}] : (settings.input ?? []);
   if (!Array.isArray(rows) || rows.length > 512) {
     throw new ResponseStreamProtocolError('Invalid registered prompt input', id);
   }

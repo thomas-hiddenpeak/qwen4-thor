@@ -11176,7 +11176,7 @@ test('registered generation binds cursor before lookup', async () => {
   const original = structuredClone(promptVersion);
   const client = {responses:{retrieve:() => assert.fail('unexpected transport')}};
   for (const change of [{max_output_tokens:193},{temperature:1},{model:'other'},
-    {instructions:'other'},{top_p:.5},{reasoning:{effort:'max'}},{truncation:'auto'}]) {
+    {instructions:'other'},{top_p:.5},{reasoning:{effort:'max'}},{truncation:'auto'},{input:'other'}]) {
     const edited = structuredClone(promptVersion);
     Object.assign(edited.definition.request,change);
     const restored = ResponseStreamCursor.fromCheckpoint(token,{responseId:reply.id,...auth});
@@ -11186,6 +11186,86 @@ test('registered generation binds cursor before lookup', async () => {
   assert.equal(await readResponseTerminal(frames.slice(3),{request,cursor,promptVersion}),reply);
   assert.deepEqual(promptVersion,original);
   assert.equal(Object.hasOwn(request,'model'),false);
+});
+
+test('registered generation template binding', async () => {
+  const prompt = {id:'p',version:'1'};
+  const request = {prompt,input:'ok',tools:[],background:true,instructions:null};
+  const reply = {prompt,id:'resp_docs',object:'response',status:'completed',background:true,
+    tools:[],instructions:null,output:[]};
+  const promptVersion = {id:'p',version:'1',object:'prompt.version'};
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  async function check(definition, ok = false, variables = {}) {
+    prompt.variables = variables;
+    promptVersion.definition = definition;
+    const before = structuredClone([request,reply,promptVersion]);
+    const read = () => readResponseResource(reply,{request,promptVersion});
+    if (ok) assert.equal(read(),reply);
+    else {
+      assert.throws(read,ResponseStreamProtocolError,JSON.stringify(definition).slice(0,160));
+      for (const method of [retrieveStoredResponse,cancelBackgroundResponse]) {
+        await assert.rejects(method(client,request,{responseId:reply.id,promptVersion}),ResponseStreamProtocolError);
+      }
+    }
+    assert.deepEqual([request,reply,promptVersion],before);
+  }
+
+  for (const source of [{request:{},variables:{},extra:1},{request:{},variables:null},
+    {api:null,request:{},variables:{}}]) await check(source);
+  for (const settings of [{stream:false},{store:null},{previous_response_id:'r'},
+    {input:'{{bad}}'},{instructions:'{{bad}}'},{input:'{{bad'}]) await check({request:settings,variables:{}});
+  await check({request:{input:null,instructions:null},variables:{}},true);
+  await check({request:{top_logprobs:0}},true,{x:'historical'});
+  const part = {type:'input_text',text:'{{a}}'}, boundary = {mode:'explicit',ttl:'30m'};
+  const values = {a:{...part,text:'{{literal}}'},b:'你好',image:{type:'input_image',detail:'auto',file_id:'file_123'},
+    file:{type:'input_file',file_id:'file_456'}};
+  const kinds = {a:'input_text',b:'string',image:'input_image',file:'input_file'};
+  const row = {role:'user',content:[{...part,prompt_cache_breakpoint:boundary},{...part,text:'{{ b }}{{image}}{{file}}'}]};
+  const source = {request:{input:[row],instructions:'{{ b }}'},variables:kinds};
+  await check(source,true,values);
+  for (const [key,change] of [['image',{image_url:'https://example.org/a'}],['file',{file_id:null}],
+    ['a',{extra:null}],['a',{prompt_cache_breakpoint:{...boundary,ttl:'12h'}}]]) {
+    await check(source,false,{...values,[key]:{...values[key],...change}});
+  }
+  await check({...source,request:{...source.request,instructions:'{{image}}'}},false,values);
+  await check({...source,request:{input:'{{ a }}{{ b }}{{image}}'}},false,values);
+  await check({request:{input:'{{\tb}}'},variables:{b:'string'}},false,{b:'ok'});
+  await check({request:{input:'{{b}}'.repeat(1024)},variables:{b:'string'}},true,{b:''});
+  await check({request:{input:'{{b}}'.repeat(1025)},variables:{b:'string'}},false,{b:''});
+  const out = {type:'output_text',text:'你{{literal}}',annotations:[]};
+  const assistant = {id:'msg_1',type:'message',status:'completed',role:'assistant',content:[out]};
+  await check({request:{input:[assistant]},variables:{}},true);
+  await check({request:{input:[assistant]},variables:{literal:'string'}},false,{literal:'unscanned'});
+  const link = {type:'url_citation',title:'',url:'https://example.org',start_index:0.0,end_index:1.0};
+  const path = {type:'file_path',file_id:'file_1',index:1.0};
+  for (const [annotation,valid] of [[path,true],[link,true],[{...path,index:true},false],
+    [{...path,index:0.5},false],[{...link,start_index:1.0},false],[{...link,end_index:2.0},false]]) {
+    const item = {...assistant,content:[{...out,text:'你',annotations:[annotation]}]};
+    await check({request:{input:[item]},variables:{}},valid);
+  }
+  const ref = {type:'file_path',file_id:'file_1',index:out.text.length+1};
+  for (const invalid of [{role:'user',phase:'final_answer',content:'text'},{role:'assistant',content:null},
+    {role:'system',type:null,content:'x'},{role:'tool',content:'x'},
+    {role:'user',content:[{...part,text:'x',extra:1}]},{role:'user',content:[{...part,text:'x',prompt_cache_breakpoint:null}]},
+    {...assistant,content:[out,{...part,text:'x'}]},{...assistant,content:[{...out,annotations:[ref]}]}]) {
+    await check({request:{input:[invalid]},variables:{}});
+  }
+});
+
+test('registered generation override checks original limits', () => {
+  const prompt = {id:'p',version:'1'};
+  const request = {prompt,input:'ok',tools:[],top_logprobs:null,include:null,parallel_tool_calls:true,max_tool_calls:null};
+  const reply = {prompt,id:'resp_docs',object:'response',status:'completed',tools:[],output:[],
+    top_logprobs:0,parallel_tool_calls:true,max_tool_calls:null};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{}}};
+  for (const [name,bad,good] of [['include',['unregistered'],['web_search_call.results']],
+    ['top_logprobs',21,20],['parallel_tool_calls',1,false],['max_tool_calls',0,2147483647]]) {
+    const settings = promptVersion.definition.request = {[name]:good};
+    const read = () => readResponseResource(reply,{request,promptVersion});
+    assert.equal(read(),reply);
+    settings[name] = bad;
+    assert.throws(read,ResponseStreamProtocolError,name);
+  }
 });
 
 test('registered generation definition bytes', async () => {

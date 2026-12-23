@@ -1092,90 +1092,204 @@ def _registered_options(request, version, rid):
     if version is None:
         return {}
     definition = version['definition']
-    source = definition['request']
-    invalid = ResponseStreamProtocolError('Invalid registered generation settings', rid)
-    settings = {key: source[key] for key in _REGISTERED_OPTIONS if key in source}
+    _, rendered = _render_registered_template(request, definition, rid, partial=True)
+    settings = {key: rendered[key] for key in _REGISTERED_OPTIONS if key in rendered}
     # Registration validates the template before any explicit replacement.
     _inference_settings(settings, rid)
     _review_policy(settings, rid)
     _registered_selection(settings, rid)
-    types = definition.get('variables')
-    variables = _field(request['prompt'], 'variables') or {}
     if 'variables' in definition:
-        if not isinstance(types, Mapping) or types.keys() != variables.keys():
-            raise invalid
-        for name, kind in types.items():
-            value = variables[name]
-            if not (kind == 'string' and isinstance(value, str)
-                    or kind in ('input_text', 'input_file', 'input_image') and _field(value, 'type') == kind):
-                raise invalid
         # Only a complete definition proves omission. The selected deployment
         # still determines its own model and client-specific output budget.
         for name in ('instructions', 'top_p', 'temperature', 'reasoning', 'truncation'):
             settings.setdefault(name, None)
-    value = settings.get('instructions')
-    if value is not None:
-        settings['instructions'] = _render_instructions(
-            value, types, variables, invalid, active='instructions' not in request)
     return {key: value for key, value in settings.items() if key not in request}
 
 
-def _render_instructions(text, types, variables, invalid, *, active):
-    # PromptRegistry renders once. Braces introduced by a variable are literal.
-    parts = []
-    # Render counts serialized input_text parts before top-level replacement.
-    # Only the final instruction string has the character limit.
-    remaining_bytes, remaining_chars = 192 << 20, 16 << 20
-    sizes = {}
+def _render_registered_template(request, definition, rid, *, partial=False):
+    """Render a private comparison copy. Resolved items and values stay literal."""
+    invalid = ResponseStreamProtocolError('Invalid registered prompt template', rid)
+    settings = dict(definition['request'])
+    types = definition.get('variables')
+    supplied = _field(request['prompt'], 'variables')
+    if partial and 'variables' not in definition:
+        # A historical record cannot prove which variables were declared.
+        types, supplied = {}, {}
+    if supplied is None:
+        supplied = {}
+    if (not isinstance(types, Mapping) or not isinstance(supplied, Mapping)
+            or types.keys() != supplied.keys() or len(types) > 64):
+        raise invalid
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(',', ':'))
 
-    def append(value, name=None):
-        nonlocal remaining_bytes, remaining_chars
-        if not isinstance(value, str) or len(parts) >= 1024:
-            raise invalid
-        remaining_chars -= len(value)
-        if active and remaining_chars < 0:
-            raise invalid
-        if name is not None and name in sizes:
-            size = sizes[name]
-        else:
-            try:
-                part = dict(type='input_text', text=value)
-                size = len(json.dumps(part, ensure_ascii=False, separators=(',', ':')).encode())
-            except UnicodeError:
-                raise invalid from None
-            if name is not None:
-                sizes[name] = size
-        remaining_bytes -= size
-        if remaining_bytes < 0:
-            raise invalid
-        parts.append(value)
+    def size(value):
+        try:
+            return sum(len(chunk.encode()) for chunk in _history_json(value, encoder))
+        except (TypeError, ValueError, RecursionError, OverflowError):
+            raise invalid from None
 
-    start = 0
-    while start < len(text):
-        opening = text.find('{{', start)
-        if opening < 0:
-            append(text[start:])
-            break
-        if opening > start:
-            append(text[start:opening])
-        closing = text.find('}}', opening + 2)
-        if closing < 0 or types is None:
+    def check_part(part):
+        if not _conversation_shape(dict(role='user', content=[part]), _APPEND_MESSAGE_SHAPE):
             raise invalid
-        name = text[opening + 2:closing].strip(' ')
-        if name not in variables:
+        if part['type'] in ('input_image', 'input_file') and not _reference_media(part, False):
             raise invalid
-        value = variables[name]
-        kind = types.get(name)
-        if kind == 'input_text':
-            item = _supplied_fields(value, invalid.response_id, 'prompt input_text')
-            if item.get('type') != kind or item.keys() - {'type', 'text'}:
+
+    variables = {}
+    for name, kind in types.items():
+        value = supplied[name]
+        if kind == 'string':
+            if not isinstance(value, str):
                 raise invalid
-            value = item.get('text')
-        elif kind != 'string':
+        else:
+            if kind not in ('input_text', 'input_image', 'input_file'):
+                raise invalid
+            value = dict(_supplied_fields(value, rid, 'prompt variable'))
+            if value.get('type') != kind:
+                raise invalid
+            check_part(value)
+        variables[name] = value
+    if size(variables) > 96 << 20:
+        raise invalid
+
+    # Charge each occurrence, serializing a repeated media value only once.
+    # Check both the renderer's parts budget and the final expanded request.
+    bound = 192 << 20
+    remaining = bound
+    used = {}
+
+    def expand(text):
+        if not isinstance(text, str):
             raise invalid
-        append(value, name)
-        start = closing + 2
-    return ''.join(parts) if active else None
+        parts = []
+
+        def append(value, name=None):
+            nonlocal remaining
+            if name is not None and name in used:
+                entry = used[name]
+            else:
+                part = dict(type='input_text', text=value) if isinstance(value, str) else value
+                entry = part, size(part)
+                if name is not None:
+                    used[name] = entry
+            remaining -= entry[1]
+            if remaining < 0 or len(parts) >= 1024:
+                raise invalid
+            parts.append(entry)
+
+        start = 0
+        while start < len(text):
+            opening = text.find('{{', start)
+            if opening < 0:
+                append(text[start:])
+                break
+            if opening > start:
+                append(text[start:opening])
+            closing = text.find('}}', opening + 2)
+            if closing < 0:
+                raise invalid
+            name = text[opening+2:closing].strip(' ')
+            if name not in variables:
+                raise invalid
+            append(variables[name], name)
+            start = closing + 2
+        if not parts:
+            append('')
+        return parts
+
+    # Count unchanged fields and delimiters once. Avoid constructing large
+    # strings which the submitted request replaces, even with explicit null.
+    skeleton = dict(settings)
+    extra = 0
+    instructions = settings.get('instructions')
+    if instructions is not None:
+        rendered = expand(instructions)
+        overhead = size(dict(type='input_text', text=''))
+        skeleton['instructions'] = ''
+        for part, width in rendered:
+            if part['type'] != 'input_text' or 'prompt_cache_breakpoint' in part:
+                raise invalid
+            extra += width - overhead
+        if 'instructions' not in request:
+            if sum(len(part['text']) for part, _ in rendered) > 16 << 20:
+                raise invalid
+            settings['instructions'] = ''.join(part['text'] for part, _ in rendered)
+
+    items = settings.get('input')
+    if isinstance(items, str):
+        items = [dict(role='user', content=items)]
+    if items is None:
+        items = []
+    else:
+        skeleton['input'] = []
+    if not isinstance(items, list) or len(items) > 512:
+        raise invalid
+    result = []
+    for row in items:
+        extra += int(bool(result))  # comma
+        if not isinstance(row, dict):
+            raise invalid
+        if _item_reference(row) or row.get('type') in _REGISTERED_LITERALS or row.get('type') == 'additional_tools':
+            # These items are validated by the catalog and history readers.
+            if _item_reference(row) and (row.keys() - {'id', 'type'} or not _application_id(row.get('id'))):
+                raise invalid
+            if row.get('type') == 'additional_tools' and (
+                    row.get('role') != 'developer' or row.keys() - {'type', 'id', 'role', 'tools'}):
+                raise invalid
+            extra += size(row)
+            result.append(row)
+            continue
+        content = row.get('content')
+        if isinstance(content, str):
+            content = [dict(type='input_text', text=content)]
+        if row.get('type', 'message') != 'message' or not isinstance(content, list):
+            raise invalid
+        parts = []
+        extra += size(dict(row, content=[]))
+        for part in content:
+            if not isinstance(part, dict):
+                raise invalid
+            if part.get('type') == 'input_text':
+                check_part(part)  # No extra fields may disappear during substitution.
+                expanded = expand(part['text'])
+                if 'prompt_cache_breakpoint' in part:
+                    boundary = part['prompt_cache_breakpoint']
+                    last, width = expanded[-1]
+                    if 'prompt_cache_breakpoint' in last:
+                        if last['prompt_cache_breakpoint'] != boundary:
+                            raise invalid
+                    else:
+                        width += size(dict(prompt_cache_breakpoint=boundary)) - 1
+                        expanded[-1] = dict(last, prompt_cache_breakpoint=boundary), width
+            else:
+                if part.get('type') in ('input_image', 'input_file'):
+                    check_part(part)
+                expanded = [(part, size(part))]
+            if len(parts) + len(expanded) > 1024:
+                raise invalid
+            for value, width in expanded:
+                extra += width + int(bool(parts))
+                parts.append(value)
+        message = dict(row, content=parts)
+        shape = _COMPACT_AGENT_SHAPES['message'] if _agent_history_row(row) else _APPEND_MESSAGE_SHAPE
+        if (not _conversation_shape(message, shape)
+                or row.get('role') != 'assistant' and row.get('phase') is not None):
+            raise invalid
+        # The input union has checked identities and nonnegative integral
+        # offsets (including 1.0). Only their relation to the text remains.
+        # Event sequence numbers have a different, stricter wire contract.
+        for part in parts:
+            if part['type'] == 'output_text':
+                length = len(part['text'])
+                for ref in part['annotations']:
+                    if 'index' in ref:
+                        if ref['index'] > length:
+                            raise invalid
+                    elif not ref['start_index'] < ref['end_index'] <= length:
+                        raise invalid
+        result.append(message)
+    if used.keys() != types.keys() or extra + size(skeleton) > bound:
+        raise invalid
+    return result, settings
 
 
 def _with_prompt_text(request, version):
@@ -1228,6 +1342,9 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     complete = (stored or fresh or legacy_queue is not None or prompt_version is not None
                 or (request.get('model') is not None and _creation_source(request)))
     profile = _prompt_scores(request, prompt_version, response_id)
+    # Bind the local catalog separately from the original submitted JSON.
+    # Keep the original signature for partial, score-only version records.
+    catalog = _prompt_catalog(prompt_version, response_id)
     effective = _with_prompt_text(request, prompt_version)
     if prompt_version is not None and 'text' in prompt_version['definition']['request']:
         _check_prompt_text(prompt_version['definition']['request']['text'], response_id,
@@ -1238,9 +1355,6 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     if effective is not request and effective['text']:
         inherited['text'] = effective['text']
     pin_profile = (*profile, inherited) if inherited else profile
-    # Bind the local catalog separately from the original submitted JSON.
-    # Keep the original signature for partial, score-only version records.
-    catalog = _prompt_catalog(prompt_version, response_id)
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
     request = {**effective, **inherited} if inherited else effective
@@ -7543,6 +7657,14 @@ def _registered_public_catalog(definition, rid):
     if remaining < 0:
         raise ResponseStreamProtocolError('Registered prompt definition exceeds 256 KiB', rid)
     settings = definition['request']
+    fields = {*_REGISTERED_OPTIONS, 'input', 'text', 'tools', 'tool_choice', 'parallel_tool_calls',
+              'max_tool_calls', 'top_logprobs', 'include'}
+    if definition.keys() - {'api', 'request', 'variables'} or settings.keys() - fields:
+        raise ResponseStreamProtocolError('Invalid registered prompt definition fields', rid)
+    # Live overrides cannot repair invalid original limits or include selectors.
+    _tool_settings(settings, rid, stored=True)
+    if not _RETRIEVAL_FIELDS.issuperset(_score_options(settings, rid)[1]):
+        raise ResponseStreamProtocolError('Invalid registered prompt selectors', rid)
     invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
     rows = settings.get('input')
@@ -7619,7 +7741,10 @@ def _prompt_catalog(version, rid):
             raise ResponseStreamProtocolError('Invalid registered search configuration', rid)
         search = True
     rows = settings.get('input')
-    if rows is None or isinstance(rows, str):
+    if isinstance(rows, str):
+        # PromptRegistry prepends a user message even for an empty string.
+        rows = [dict(role='user', content=rows)]
+    if rows is None:
         rows = []
     if not isinstance(rows, list) or len(rows) > 512:
         raise ResponseStreamProtocolError('Invalid registered prompt input', rid)

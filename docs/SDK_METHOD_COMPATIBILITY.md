@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-size-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-bindings-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -922,6 +922,24 @@ proof = {
 
 [恢复与反例](evidence/serve-prompt-catalog-tools-20261223/README.md)涵盖标准与 beta 查回。
 
+### 核对模板绑定和消息原件
+
+客户端查回前先核对每轮原有的 `prompt.version.definition`，随后才应用本次请求的覆盖值。
+保存登记原件的 `api`（省略时为 Responses）、`request` 和 `variables`。
+`store`、`stream`、`previous_response_id` 等本次提交选项只能留在原请求中。
+即使本次覆盖了 `include`、`top_logprobs`、`parallel_tool_calls` 或 `max_tool_calls`，登记值也要合法。
+
+* 完整登记的变量表与请求中的变量一一对应。变量只在指令、消息字符串和 `input_text.text` 中按 `{{ name }}` 展开一次。
+  历史引用按原文字符位置核对，接受 `1.0` 这样的整值，拒绝分数、布尔和越界。
+  字符串和文本可用于指令。图片、文件和缓存分界只用于消息。替换进来的花括号、助手输出、工具参数、历史结果和解析出的引用保留原文。
+* 登记输入最多 512 条，单条展开后最多 1,024 个部件。变量的紧凑 JSON 最多 96 MiB。
+  登记模板的展开部件和展开后的配置各有 192 MiB 上限。实际请求与模板合并后还须通过服务端的总量核对。
+  不会下载媒体、读取文件内容或执行历史调用。缓存分界落在最后一个替换部件上，同位置的声明必须一致。
+* 字符串形式的模板输入也绑定到新断点，包括空串。旧断点保留签发包与独立原件。遇到冲突时，按已知响应 ID 用原始材料从头核对，勿重做工具。
+  早期只记录评分等选项的材料只能核实已保留的字段，不能证明省略的工具或变量声明。两轮续答仍需完整登记。
+
+[模板、查回与恢复对照](evidence/serve-prompt-bindings-20261223/README.md) · [核对客户端实物](#核对应用目录)
+
 ### 核对注册提示的大小
 
 保留每一轮独立的 `prompt.version`。注册时只计量它的 `definition`，每份最多 262,144 字节。
@@ -964,7 +982,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `67b50612c51d`](evidence/serve-prompt-size-reader-20261223/README.md)、[续答包 `6c1906f5a532`](evidence/serve-prompt-size-package-20261223/README.md)和[项目标题包 `b27eb34b964b`](evidence/serve-prompt-size-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `1975c90d6d61`](evidence/serve-prompt-bindings-reader-20261223/README.md)、[续答包 `c5a82f69ef59`](evidence/serve-prompt-bindings-package-20261223/README.md)和[项目标题包 `507e37110ef3`](evidence/serve-prompt-bindings-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -2859,9 +2877,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-prompt-size-reader-20261223/README.md) | [八文件摘要](evidence/serve-prompt-size-reader-20261223/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-prompt-size-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-prompt-size-package-20261223/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-prompt-size-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-prompt-size-title-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-prompt-bindings-reader-20261223/README.md) | [八文件摘要](evidence/serve-prompt-bindings-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-prompt-bindings-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-prompt-bindings-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-prompt-bindings-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-prompt-bindings-title-20261223/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
