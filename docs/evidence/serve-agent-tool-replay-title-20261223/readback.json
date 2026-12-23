@@ -6,8 +6,8 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "f83b25e63d850da2a9940e6e63fb953d41b3ae73d4ca3900b815591248a3af57",
-    "tools/serve_responses/stream_client.py": "2b69ea2a5ff71773b8e4fc3277e0273f48af63480b61f5e6bc5cd431a261498f",
+    "tools/serve_responses/stream_client.mjs": "5da09b1fb59701f51ee47fe431960d2bb31c45c536ca467f71a70c1bdbb41f95",
+    "tools/serve_responses/stream_client.py": "eb20ce6e623fcdd37fd393b271192b728523e45c34dc4a708c208a22cf5baaeb",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
     "tools/serve_responses/tool_input_recovery.mjs": "c86ff3968853490b610c9bdda3439b4e5401b2738475bc1186f15d76017e3906",
     "tools/serve_responses/tool_input_recovery.py": "3d86ff046ef85528e872e6600f8d952fec3af8aa0b4b7666ea610ae5f9446419",
@@ -17,15 +17,15 @@
     "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
     "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6"
   },
-  "final_archive_sha256": "cabfa15f4b228d04ef97e038913d486bdb01532fc6ba664f2f3ffb87b7e3001f",
+  "final_archive_sha256": "b660923f8a7cdeec5c1f264d459e3995c1e58fb869ce20d69942d7ef2aaaa1d4",
   "previous_archive_sha256": "64376d7f48422519f4525b66439123c40d1cbee0d97aabd12cd6a4f8a82621d3",
   "changed": [
     "tools/serve_responses/stream_client.mjs",
     "tools/serve_responses/stream_client.py"
   ],
-  "source_commit": "bc95268c6fd979e06867a993e37498414de2ab5e",
+  "source_commit": "156504f7ae546e1aa05ef030f36220ff7fdfdd6c",
   "compared_archives": {
-    "standalone": "c00c3d7932571de1dad49daa25c93632f962c5612067a9b6f169d6d245f7b2c1",
-    "followup": "c7a58701d275583394284118aef6365fc0057a00c37f7f6f4c3d4c7cf7cd0089"
+    "standalone": "940fe6b3259c568bccc0420c6de51462e73595a9cc866416077afaad81685ee7",
+    "followup": "157adbcd503864d52d61483ce7c5944b5a683c7fd312fd96f40d6099df57bb31"
   }
 }

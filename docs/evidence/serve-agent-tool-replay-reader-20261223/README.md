@@ -2,14 +2,14 @@
 
 [核对应用工具归属](../../SDK_METHOD_COMPATIBILITY.md#核对工具调用归属) · [六版 SDK 对照](../serve-agent-tool-replay-20261223/README.md) · [文件清单](readback.json)
 
-来源提交 `bc95268c6fd979e06867a993e37498414de2ab5e`。归档 SHA-256 为 `c00c3d7932571de1dad49daa25c93632f962c5612067a9b6f169d6d245f7b2c1`。
+来源提交 `156504f7ae546e1aa05ef030f36220ff7fdfdd6c`。归档 SHA-256 为 `940fe6b3259c568bccc0420c6de51462e73595a9cc866416077afaad81685ee7`。
 相对[前版](../serve-tool-choice-recovery-reader-20261223/README.md)，仅 Python 和 Node 两个共享读取器改变。保留原目录及原断点，勿混用不同版本的文件。
 
 在含本登记的可信检出执行以下步骤。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/c00c3d7932571de1dad49daa25c93632f962c5612067a9b6f169d6d245f7b2c1/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/940fe6b3259c568bccc0420c6de51462e73595a9cc866416077afaad81685ee7/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-agent-tool-replay-reader-20261223/verify.py
 ```
 

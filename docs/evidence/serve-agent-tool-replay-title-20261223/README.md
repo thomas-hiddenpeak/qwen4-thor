@@ -2,14 +2,14 @@
 
 [核对应用工具归属](../../SDK_METHOD_COMPATIBILITY.md#核对工具调用归属) · [六版 SDK 对照](../serve-agent-tool-replay-20261223/README.md) · [文件清单](readback.json)
 
-来源提交 `bc95268c6fd979e06867a993e37498414de2ab5e`。归档 SHA-256 为 `cabfa15f4b228d04ef97e038913d486bdb01532fc6ba664f2f3ffb87b7e3001f`。
+来源提交 `156504f7ae546e1aa05ef030f36220ff7fdfdd6c`。归档 SHA-256 为 `b660923f8a7cdeec5c1f264d459e3995c1e58fb869ce20d69942d7ef2aaaa1d4`。
 相对[前版](../serve-tool-choice-recovery-title-20261223/README.md)，仅 Python 和 Node 两个共享读取器改变。保留原目录及原断点，勿混用不同版本的文件。
 
 在含本登记的可信检出执行以下步骤。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/cabfa15f4b228d04ef97e038913d486bdb01532fc6ba664f2f3ffb87b7e3001f/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/b660923f8a7cdeec5c1f264d459e3995c1e58fb869ce20d69942d7ef2aaaa1d4/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-agent-tool-replay-title-20261223/verify.py
 ```
 
