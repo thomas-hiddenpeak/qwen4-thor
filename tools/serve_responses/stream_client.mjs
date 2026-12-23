@@ -3001,9 +3001,8 @@ const defaultKeys = new Set([
   'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'enum', 'const',
 ]);
 
-function canInferDefaults(schema, root) {
-  // Without an effective declaration, infer only for recognized generation
-  // schemas. On fallback the original submitted constraints remain in force.
+function schemaKeywords(schema, result = false) {
+  // Tool results permit untyped nodes. Generation requires a type or constraint.
   if (Object.keys(schema).some(k => !defaultKeys.has(k))) return false;
   if (Object.hasOwn(schema, 'type')) {
     const types = Array.isArray(schema.type) ? schema.type : [schema.type];
@@ -3011,24 +3010,17 @@ function canInferDefaults(schema, root) {
         types.some(t => !['object', 'array', 'integer', 'number', 'string', 'boolean', 'null'].includes(t))) {
       return false;
     }
-  } else if (!['$ref', 'anyOf', 'enum', 'const'].some(k => Object.hasOwn(schema, k))) return false;
+  } else if (!result && !['$ref', 'anyOf', 'enum', 'const'].some(k => Object.hasOwn(schema, k))) return false;
   if (Object.hasOwn(schema, 'format') &&
       !['date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname']
         .includes(schema.format)) return false;
-  if (Object.hasOwn(schema, '$ref')) {
-    try {
-      if (!object(schemaRef(root, schema.$ref, () => { throw new TypeError(); }))) return false;
-    } catch (error) {
-      if (error instanceof TypeError) return false;
-      throw error;
-    }
-  }
+  // Resolve references only after collecting every schema node.
   return true;
 }
 
 function searchDefaults(schema, depth = 0, root = null, echo = null, nodes = null) {
   if (depth > 64 || !object(schema)) return false;
-  if (root && !canInferDefaults(schema, root)) return false;
+  if (root && !schemaKeywords(schema)) return false;
   nodes?.add(schema);
   const kind = schema.type;
   if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
@@ -3067,13 +3059,19 @@ const peerFields = [
 ];
 const numericFields = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'];
 
-function peerKeywords(node, types, id) {
+function peerKeywords(node, types, id, result) {
   const has = k => Object.hasOwn(node, k);
   // Untyped unions and references can carry unnormalized object keywords.
-  if (has('additionalProperties') && node.additionalProperties !== false) return false;
+  if (has('additionalProperties') && node.additionalProperties !== false &&
+      (!result || (node.additionalProperties !== true && !object(node.additionalProperties)))) return false;
   if (has('required') && (!Array.isArray(node.required) ||
       !node.required.every(key => typeof key === 'string') ||
       new Set(node.required).size !== node.required.length)) return false;
+  if (!result && (has('properties') || (types.includes('object') && !has('anyOf') && !has('$ref')))) {
+    const properties = node.properties ?? {}, required = node.required ?? [];
+    if (node.additionalProperties !== false || required.length !== Object.keys(properties).length ||
+        required.some(name => !Object.hasOwn(properties,name))) return false;
+  }
   if (['title', 'description', '$comment', '$schema', 'pattern'].some(
     k => has(k) && typeof node[k] !== 'string')) return false;
   if (has('examples') && !Array.isArray(node.examples)) return false;
@@ -3103,7 +3101,7 @@ function peerKeywords(node, types, id) {
   return true;
 }
 
-function generationDefaults(root, nodes, id) {
+function validSchemaGraph(root, nodes, id, result = false) {
   // Unused definitions still participate. A pointer into an annotation
   // cannot make the other functions strict.
   const targets = new Map();
@@ -3121,9 +3119,9 @@ function generationDefaults(root, nodes, id) {
       targets.set(node, target);
     }
     const types = Array.isArray(node.type) ? node.type : has('type') ? [node.type] : [];
-    if (types.includes('array') && !['items', 'anyOf', '$ref'].some(has)) return false;
+    if (!result && types.includes('array') && !['items', 'anyOf', '$ref'].some(has)) return false;
     if (has('anyOf') && !node.anyOf.length) return false;
-    if (!peerKeywords(node, types, id)) return false;
+    if (!peerKeywords(node, types, id, result)) return false;
     props += Object.keys(node.properties ?? {}).length;
     enums += node.enum?.length ?? 0;
     for (const field of ['properties', '$defs']) {
@@ -3139,11 +3137,12 @@ function generationDefaults(root, nodes, id) {
   }
   let effective = root;
   for (let i = 0; i < 64 && targets.has(effective); i++) effective = targets.get(effective);
-  if (effective.type !== 'object' || Object.hasOwn(effective, 'anyOf') || targets.has(effective)) return false;
+  if (targets.has(effective) ||
+      (!result && (effective.type !== 'object' || Object.hasOwn(effective,'anyOf')))) return false;
   const active = new Set(), seen = new Map();
   function visit(node, depth) {
     if (active.has(node)) return true;
-    if (depth > 10 || active.size >= 64) return false;
+    if (depth > (result ? 64 : 10) || active.size >= 64) return false;
     if (seen.get(node) >= depth) return true;
     seen.set(node, depth);
     active.add(node);
@@ -3151,10 +3150,48 @@ function generationDefaults(root, nodes, id) {
     if (node.anyOf && !node.anyOf.every(n => visit(n, depth))) return false;
     if (node.properties && !Object.values(node.properties).every(n => visit(n, depth + 1))) return false;
     if (node.items && !visit(node.items, depth + 1)) return false;
+    if (object(node.additionalProperties) && !visit(node.additionalProperties,depth+1)) return false;
     active.delete(node);
     return true;
   }
   return visit(root, 0);
+}
+
+function declarationSchema(value, id, result) {
+  // Use a wire copy. Never add defaults to an explicitly submitted contract.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool schema',id); };
+  let root;
+  try {
+    root = JSON.parse(JSON.stringify(value, (_,v) => {
+      if (typeof v === 'number' && !Number.isFinite(v)) invalid();
+      return v;
+    }));
+  } catch { invalid(); }
+  const nodes = new Set();
+  function collect(node, depth = 0) {
+    if (depth > 64 || nodes.size >= 20000) invalid();
+    // Boolean subschemas need distinct identities for reference validation.
+    // Only this graph copy uses placeholders. Value checks use the original.
+    if (result && typeof node === 'boolean') node = {};
+    if (!object(node) || !schemaKeywords(node,result)) invalid();
+    nodes.add(node);
+    for (const key of ['properties','$defs']) {
+      if (!Object.hasOwn(node,key)) continue;
+      const members = node[key];
+      if (!object(members)) invalid();
+      for (const name of Object.keys(members)) members[name] = collect(members[name],depth+1);
+    }
+    if (Object.hasOwn(node,'anyOf')) {
+      if (!Array.isArray(node.anyOf) || !node.anyOf.length) invalid();
+      node.anyOf = node.anyOf.map(child => collect(child,depth+1));
+    }
+    if (Object.hasOwn(node,'items')) node.items = collect(node.items,depth+1);
+    if (result && object(node.additionalProperties)) collect(node.additionalProperties,depth+1);
+    return node;
+  }
+  if (!object(root)) invalid();
+  collect(root);
+  if (!validSchemaGraph(root,nodes,id,result)) invalid();
 }
 
 function argumentBinding(tool, id) {
@@ -3178,7 +3215,7 @@ function argumentBinding(tool, id) {
   if (tool.strict == null) {
     const normalized = structuredClone(params), nodes = new Set();
     if ((normalized.type === 'object' || Object.hasOwn(normalized, '$ref')) &&
-        searchDefaults(normalized, 0, params, null, nodes) && generationDefaults(normalized, nodes, id)) {
+        searchDefaults(normalized, 0, params, null, nodes) && validSchemaGraph(normalized, nodes, id)) {
       return { schema: normalized, advisory: false, strict: true };
     }
   }
@@ -5341,10 +5378,17 @@ function checkDiscoveryNames(tools, id) {
   return rows;
 }
 
-function registeredClients(tools, id, initial) {
+function registeredClients(tools, id, initial, history = []) {
   const named = tools.filter(t => ['namespace','function','custom'].includes(t?.type));
-  if (!named.length) return new Map();
   const rows = checkDiscoveryNames(named,id);
+  // Discovery validates all parameters, including advisory declarations.
+  let discovery = !initial || rows.some(t => t.deferred) || history.some(searchHistoryRow);
+  for (const tool of tools) {
+    if (tool?.type === 'tool_search') {
+      discovery = true;
+      if (tool.parameters != null) declarationSchema(tool.parameters,id,true);
+    } else if (tool?.defer_loading === true) discovery = true;
+  }
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client declaration',id); };
   if (rows.length > 128) invalid();
   for (const group of named) {
@@ -5363,7 +5407,14 @@ function registeredClients(tools, id, initial) {
         for (const k of ['description','format']) if (shape[k] === null) delete shape[k];
       }
       if (!writeReference({type:'additional_tools',id:'shape_only',role:'developer',tools:[shape]},[])) invalid();
-      if (child.type === 'function') argumentBinding(child,id);
+      if (child.type === 'function') {
+        const params = child.parameters;
+        if (params != null) {
+          if (!object(params) || (Object.hasOwn(params,'properties') && !object(params.properties))) invalid();
+          if (child.strict === true || discovery) declarationSchema(params,id,child.strict !== true);
+        }
+        if (child.output_schema != null) declarationSchema(child.output_schema,id,true);
+      }
     }
   }
   // SameSlot uses the public name inside the namespace across both families.
@@ -5589,7 +5640,7 @@ function effectiveHostedTools(request, defaults, history, rows, posted, id) {
   const initial = (request.tools === undefined ? defaults?.tools : request.tools) ?? [];
   if (!Array.isArray(initial)) throw new ResponseStreamProtocolError('Invalid registered tools',id);
   const actions = registeredDirectSlots(initial,id,request.tools === undefined);
-  const clients = registeredClients(initial,id,true);
+  const clients = registeredClients(initial,id,true,rows);
   let files = 0;
   const web = new Map(webSearchTypes.map(k => [k,0]));
   for (const tool of initial) {
@@ -6207,7 +6258,7 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
   return registeredPublicGroup(tools,id,top,local).actions;
 }
 
-function registeredPublicGroup(tools, id, top = false, local = false) {
+function registeredPublicGroup(tools, id, top = false, local = false, history = []) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool declaration', id); };
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   const labels = new Set();
@@ -6243,7 +6294,7 @@ function registeredPublicGroup(tools, id, top = false, local = false) {
     toolRows([tool],id);
     new McpPolicy(tool,id);
   }
-  return {actions:registeredDirectSlots(tools,id,true), clients:registeredClients(tools,id,top)};
+  return {actions:registeredDirectSlots(tools,id,true), clients:registeredClients(tools,id,top,history)};
 }
 
 // Resolve the public MCP, search and action choices visible at registration, before overrides.
@@ -6252,9 +6303,10 @@ export function validateRegisteredPublicCatalog(definition, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection', id); };
   const {request:settings} = definition;
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  const {actions,clients} = registeredPublicGroup(tools,id,true);
-  if (Array.isArray(settings.input) && settings.input.length > 512) invalid();
-  checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
+  const history = Array.isArray(settings.input) ? settings.input : [];
+  if (history.length > 512) invalid();
+  const {actions,clients} = registeredPublicGroup(tools,id,true,false,history);
+  checkCatalogCapacity(tools,history,id);
   const active = new Map();
   let files = tools.filter(t => t?.type === 'file_search').length;
   // Replace by exact type. Expand choices by family, including dated aliases.

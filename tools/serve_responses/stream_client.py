@@ -3689,9 +3689,8 @@ _DEFAULT_KEYS = frozenset((
     'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'enum', 'const'))
 
 
-def _can_infer_defaults(schema, root):
-    # With no effective server declaration we can only infer defaults for
-    # recognizable generation schemas. Preserve submitted constraints on fallback.
+def _schema_keywords(schema, *, result=False):
+    # Tool results permit untyped nodes. Generation requires a type or a constraint.
     if not _DEFAULT_KEYS.issuperset(schema):
         return False
     if 'type' in schema:
@@ -3701,17 +3700,12 @@ def _can_infer_defaults(schema, root):
                                        'boolean', 'null') for t in types)
                 or len(types) != len(set(types))):
             return False
-    elif not any(k in schema for k in ('$ref', 'anyOf', 'enum', 'const')):
+    elif not result and not any(k in schema for k in ('$ref', 'anyOf', 'enum', 'const')):
         return False
     if 'format' in schema and schema['format'] not in (
             'date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname'):
         return False
-    if '$ref' in schema:
-        try:
-            if not isinstance(_schema_ref(root, schema['$ref']), Mapping):
-                return False
-        except (ValueError, IndexError, KeyError, TypeError):
-            return False
+    # References resolve only after every schema node has been collected.
     return True
 
 
@@ -3719,7 +3713,7 @@ def _search_defaults(schema, depth=0, root=None, *, echo=None, nodes=None):
     """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
     if depth > 64 or not isinstance(schema, dict):
         return False
-    if root is not None and not _can_infer_defaults(schema, root):
+    if root is not None and not _schema_keywords(schema):
         return False
     if nodes is not None:
         nodes[id(schema)] = schema
@@ -3769,7 +3763,7 @@ _PEER_FIELDS = (
 _NUMERIC_FIELDS = {'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf'}
 
 
-def _peer_keywords(node, kinds, rid):
+def _peer_keywords(node, kinds, rid, *, result):
     # Invalid annotations, bounds or enum values also cause a fallback.
     # Union and reference nodes can carry object keywords without a
     # type or properties. StrictDefaults leaves those keywords untouched.
@@ -3797,12 +3791,19 @@ def _peer_keywords(node, kinds, rid):
             return type(value), value
         raise ResponseStreamProtocolError('Invalid enum', rid)
 
-    if node.get('additionalProperties', False) is not False:
+    additional = node.get('additionalProperties', False)
+    if result:
+        if not isinstance(additional, (dict, bool)):
+            return False
+    elif additional is not False:
         return False
     required = node.get('required', ())
     if (not isinstance(required, (list, tuple)) or not all(isinstance(k, str) for k in required)
             or len(set(required)) != len(required)):
         return False
+    if not result and ('properties' in node or 'object' in kinds and not node.keys() & {'anyOf', '$ref'}):
+        if node.get('additionalProperties') is not False or set(required) != node.get('properties', {}).keys():
+            return False
     if any(not isinstance(node[k], str) for k in
            node.keys() & {'title', 'description', '$comment', '$schema', 'pattern'}):
         return False
@@ -3841,8 +3842,8 @@ def _peer_keywords(node, kinds, rid):
     return True
 
 
-def _generation_defaults(root, nodes, rid):
-    """Distinguish an inferred strict peer from an advisory fallback."""
+def _valid_schema_graph(root, nodes, rid, *, result=False):
+    """Check local references, dialect and bounds after collecting all declarations."""
     # Even unused definitions participate in schema validation. Only actual
     # schema nodes can be referenced, never objects inside annotations.
     targets = {}
@@ -3859,11 +3860,11 @@ def _generation_defaults(root, nodes, rid):
         kinds = node.get('type', ())
         if isinstance(kinds, str):
             kinds = (kinds,)
-        if 'array' in kinds and not node.keys() & {'items', 'anyOf', '$ref'}:
+        if not result and 'array' in kinds and not node.keys() & {'items', 'anyOf', '$ref'}:
             return False
         if 'anyOf' in node and not node['anyOf']:
             return False
-        if not _peer_keywords(node, kinds, rid):
+        if not _peer_keywords(node, kinds, rid, result=result):
             return False
         props += len(node.get('properties', {}))
         enums += len(node.get('enum', ()))
@@ -3888,7 +3889,7 @@ def _generation_defaults(root, nodes, rid):
         if id(effective) not in targets:
             break
         effective = targets[id(effective)]
-    if effective.get('type') != 'object' or 'anyOf' in effective or '$ref' in effective:
+    if '$ref' in effective or not result and (effective.get('type') != 'object' or 'anyOf' in effective):
         return False
     active, seen = set(), {}
 
@@ -3896,7 +3897,7 @@ def _generation_defaults(root, nodes, rid):
         key = id(node)
         if key in active:
             return True
-        if depth > 10 or len(active) >= 64:
+        if depth > (64 if result else 10) or len(active) >= 64:
             return False
         if seen.get(key, -1) >= depth:
             return True
@@ -3910,10 +3911,50 @@ def _generation_defaults(root, nodes, rid):
             return False
         if 'items' in node and not visit(node['items'], depth + 1):
             return False
+        if isinstance(node.get('additionalProperties'), dict) and not visit(node['additionalProperties'], depth + 1):
+            return False
         active.remove(key)
         return True
 
     return visit(root, 0)
+
+
+def _declaration_schema(value, rid, *, result):
+    """Validate declarations on a wire copy, without synthesizing required fields."""
+    invalid = ResponseStreamProtocolError('Invalid registered tool schema', rid)
+    root = _schema_numbers(value, rid)
+    nodes = {}
+
+    def collect(node, depth=0):
+        if depth > 64 or len(nodes) >= 20000:
+            raise invalid
+        # A boolean subschema occupies its own graph location. Give it a
+        # distinct identity so a reference to an unrelated true annotation
+        # cannot resolve through a shared scalar. Never use this copy for values.
+        if result and type(node) is bool:
+            node = {}
+        if not isinstance(node, dict) or not _schema_keywords(node, result=result):
+            raise invalid
+        nodes[id(node)] = node
+        for field in ('properties', '$defs'):
+            members = node.get(field, {})
+            if not isinstance(members, dict):
+                raise invalid
+            for key, child in members.items():
+                members[key] = collect(child, depth+1)
+        if 'anyOf' in node:
+            if not isinstance(node['anyOf'], list) or not node['anyOf']:
+                raise invalid
+            node['anyOf'] = [collect(child, depth+1) for child in node['anyOf']]
+        if 'items' in node:
+            node['items'] = collect(node['items'], depth+1)
+        if result and isinstance(node.get('additionalProperties'), dict):
+            collect(node['additionalProperties'], depth+1)
+        return node
+
+    collect(root)
+    if not isinstance(root, dict) or not _valid_schema_graph(root, nodes, rid, result=result):
+        raise invalid
 
 
 def _argument_binding(tool, rid):
@@ -3934,7 +3975,7 @@ def _argument_binding(tool, rid):
         nodes = {}
         if ((normalized.get('type') == 'object' or '$ref' in normalized) and
                 _search_defaults(normalized, root=params, nodes=nodes) and
-                _generation_defaults(normalized, nodes, rid)):
+                _valid_schema_graph(normalized, nodes, rid)):
             return _ArgumentBinding(normalized, False, output, True)
     # A failed inference keeps the existing local checks for this function,
     # but cannot make other declarations strict.
@@ -6364,12 +6405,20 @@ def _check_discovery_names(tools, rid):
     return rows
 
 
-def _registered_clients(tools, rid, *, initial):
+def _registered_clients(tools, rid, *, initial, history=()):
     """Validate one declaration group before applying any later replacements."""
     named = [t for t in tools if _field(t, 'type') in ('namespace', 'function', 'custom')]
-    if not named:
-        return {}
     rows = _check_discovery_names(named, rid)
+    # HasResponsesToolDiscovery validates all parameter definitions, even
+    # advisory or superseded ones. Ordinary non-strict tools stay advisory.
+    discovery = (not initial or any(row[-1] for row in rows) or any(_search_history_row(t) for t in history))
+    for tool in tools:
+        if _field(tool, 'type') == 'tool_search':
+            discovery = True
+            if _field(tool, 'parameters') is not None:
+                _declaration_schema(tool['parameters'], rid, result=True)
+        elif _field(tool, 'defer_loading') is True:
+            discovery = True
     invalid = ResponseStreamProtocolError('Invalid registered client declaration', rid)
     if len(rows) > 128:
         raise invalid
@@ -6394,7 +6443,14 @@ def _registered_clients(tools, rid, *, initial):
             if not _write_reference(view, ()):
                 raise invalid
             if child['type'] == 'function':
-                _argument_binding(child, rid)
+                params = child.get('parameters')
+                if params is not None:
+                    if not isinstance(params, dict) or not isinstance(params.get('properties', {}), dict):
+                        raise invalid
+                    if child.get('strict') is True or discovery:
+                        _declaration_schema(params, rid, result=child.get('strict') is not True)
+                if child.get('output_schema') is not None:
+                    _declaration_schema(child['output_schema'], rid, result=True)
     # SameSlot replaces a function with a custom tool of the same name,
     # without erasing other namespace children. Initial deferred entries
     # only become active through an actual history update.
@@ -6671,7 +6727,7 @@ def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
     if not isinstance(initial, (tuple, list)):
         raise ResponseStreamProtocolError('Invalid registered tools', rid)
     actions = _registered_direct_slots(initial, rid, public='tools' not in request)
-    clients = _registered_clients(initial, rid, initial=True)
+    clients = _registered_clients(initial, rid, initial=True, history=rows)
     files = 0
     web = dict.fromkeys(_WEB_SEARCH_TYPES, 0)
     for tool in initial:
@@ -7416,7 +7472,7 @@ def _registered_public_tools(tools, rid, *, top=False, local=False):
     return actions
 
 
-def _registered_public_group(tools, rid, *, top=False, local=False):
+def _registered_public_group(tools, rid, *, top=False, local=False, history=()):
     """Check public registration originals before applying live overrides."""
     invalid = ResponseStreamProtocolError('Invalid registered tool declaration', rid)
     if not isinstance(tools, list) or len(tools) > 128:
@@ -7458,7 +7514,8 @@ def _registered_public_group(tools, rid, *, top=False, local=False):
             _web_host(authority[0] + '/', rid)
         _tool_rows([tool], rid)
         _McpPolicy(tool, rid)
-    return _registered_direct_slots(tools, rid, public=True), _registered_clients(tools, rid, initial=top)
+    return (_registered_direct_slots(tools, rid, public=True),
+            _registered_clients(tools, rid, initial=top, history=history))
 
 
 def _registered_public_catalog(definition, rid):
@@ -7466,11 +7523,12 @@ def _registered_public_catalog(definition, rid):
     settings = definition['request']
     invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
-    actions, clients = _registered_public_group(tools, rid, top=True)
     rows = settings.get('input')
     if isinstance(rows, list) and len(rows) > 512:
         raise invalid
-    _check_catalog_capacity(tools, rows if isinstance(rows, list) else (), rid)
+    history = rows if isinstance(rows, list) else ()
+    actions, clients = _registered_public_group(tools, rid, top=True, history=history)
+    _check_catalog_capacity(tools, history, rid)
     active = {t['server_label']: t for t in tools
               if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
     files = sum(_field(t, 'type') == 'file_search' for t in tools)

@@ -2558,6 +2558,82 @@ class PromptBindingTests(unittest.TestCase):
             items.append(dict(type='additional_tools', id='prior', role='developer', tools=[base]))
             self.assertIs(read_response_resource(reply, **args), reply)
 
+    def test_registered_schema_result_binding(self):
+        ref = dict(id='p', version='1')
+        schema = dict(type='object', properties={'id':False, 'name':True},
+                      additionalProperties=dict(type='integer'))
+        fn = dict(type='function', name='title', strict=False, parameters={}, output_schema=schema)
+        settings = dict(tools=[fn])
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=dict(input='go', prompt=ref), response_id='r', prompt_version=version)
+        call = dict(type='function_call', id='f', call_id='one', name='title', arguments='{}')
+        reply = dict(id='r', object='response', status='completed', prompt=ref,
+                     tools=[fn], tool_choice='auto', output=[call])
+        before = deepcopy(version)
+        good = ' {"name":"docs","revision":42} '
+        self.assertEqual(response_tool_outputs(reply, dict(one=good), **args)[0]['output'], good)
+        for bad in ('{"id":1}', '{"revision":"bad"}'):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Tool result'):
+                response_tool_outputs(reply, dict(one=bad), **args)
+        self.assertEqual(version, before)
+
+    def test_registered_schema_dialects(self):
+        ref = dict(id='p', version='1')
+        settings = {}
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=settings))
+        req = dict(input='go', prompt=ref, tools=[], tool_choice='auto')
+        reply = dict(id='resp_docs', object='response', status='completed', prompt=ref,
+                     tools=[], tool_choice='auto', output=[])
+        args = dict(request=req, prompt_version=version)
+        fn = dict(type='function', name='title')
+        obj = dict(type='object', additionalProperties=False)
+        number = dict(type='number', minimum=-1)
+        open_map = dict(type='object', additionalProperties=number)
+        for schema in ({}, open_map, dict(anyOf=[False,True]), dict(enum=[1,True,'1']),
+                       {'$ref':'#/properties/a~1b','properties':{'a/b':False}},
+                       {'$defs':{'unused':{}},'items':{'$ref':'#'}}, dict(type='array')):
+            settings.update(tools=[dict(fn, output_schema=schema)])
+            self.assertIs(read_response_resource(reply, **args), reply)
+            settings.update(tools=[dict(fn, strict=True, parameters=schema)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+        for schema in (dict(type=['integer','integer']), dict(multipleOf=0), dict(enum=[1,1.0]),
+                       dict(type='array', minLength=1), dict(unknown=True), dict(required=['id','id']),
+                       {'$ref':'#/additionalProperties','additionalProperties':True},
+                       {'$defs':{'unused':dict(type='unknown')}}, dict(anyOf=[])):
+            settings.update(tools=[dict(fn, output_schema=schema)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(None, response_id=reply['id'], **args)
+        settings.update(tools=[dict(fn, strict=True, parameters=dict(obj, properties={'n':number}, required=['n']))])
+        self.assertIs(read_response_resource(reply, **args), reply)
+
+    def test_registered_schema_discovery(self):
+        ref = dict(id='p', version='1')
+        settings = {}
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=settings))
+        request = dict(input='go', prompt=ref, tools=[], tool_choice='auto')
+        reply = dict(id='r', object='response', status='completed', prompt=ref,
+                     tools=[], tool_choice='auto', output=[])
+        args = dict(request=request, prompt_version=version)
+        fn = dict(type='function', name='title', parameters={'$ref':'#/missing'})
+        fresh = dict(fn, parameters=None, strict=None)
+        for tool in (fn, dict(fn, strict=False)):
+            settings.update(tools=[tool])
+            self.assertIs(read_response_resource(reply, **args), reply)
+            settings['input'] = [dict(type='additional_tools', id='a', role='developer', tools=[fresh])]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+            settings.pop('input')
+            settings['tools'].append(dict(type='custom', name='other', defer_loading=True))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, **args)
+        settings.clear()
+        request['tools'] = reply['tools'] = [dict(fn, parameters=dict(type='object', properties=[]))]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(reply, **args)
+
     def test_registered_client_names(self):
         ref = dict(id='p', version='1')
         request = dict(input='go', prompt=ref, tools=[], tool_choice='auto')
