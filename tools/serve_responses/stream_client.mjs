@@ -4195,6 +4195,8 @@ class McpPolicy {
     this.allowed = mcpFilter(tool.allowed_tools, id, true);
     const callers = tool.allowed_callers ?? ['direct'];
     this.direct = callers.includes('direct');
+    const names = Array.isArray(tool.allowed_tools) ? tool.allowed_tools : tool.allowed_tools?.tool_names;
+    this.selectable = this.direct && (names == null || names.length > 0);
     this.programmatic = callers.includes('programmatic');
     const mode = tool.require_approval;
     if (mode === 'never') this.never = mcpFilter(null, id);
@@ -5067,6 +5069,8 @@ class Catalog {
     this.hasInput = input != null;
     this.parallel = request.parallel_tool_calls !== false;
     this.forceFirst = request.tool_choice === 'required';
+    this.requireDispatch = this.forceFirst || (request.tool_choice?.type != null &&
+      (request.tool_choice.type !== 'allowed_tools' || request.tool_choice.mode === 'required'));
     this.constrained = !this.parallel || request.tool_choice?.type != null ||
       ['json_object', 'json_schema'].includes(request.text?.format?.type);
     // A managed session or a prompt can supply its own configuration.
@@ -5738,7 +5742,7 @@ function clientMatches(options, name) {
 
 function registeredSelectors(choice, id) {
   // The public grammar applies to both registration and live overrides.
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection',id); };
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid tool choice selector',id); };
   if (typeof choice === 'string') {
     if (!['none','auto','required'].includes(choice)) invalid();
     return [];
@@ -5755,7 +5759,7 @@ function registeredSelectors(choice, id) {
 }
 
 function registeredClientSelection(selectors, clients, id, {registration = false, known = true} = {}) {
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered client selection',id); };
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid client tool choice selector',id); };
   const selected = new Set();
   for (const selector of selectors) {
     if (!['function','custom'].includes(selector?.type)) continue;
@@ -6781,11 +6785,63 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   const count = Array.isArray(registered) && registered.length ? registered.length :
     object(promptVersion?.definition.variables) ? 0 : null;
   const catalog = new Catalog(source ?? {},id,mcpApprovalRequests,toolHistory,outputs,count);
+  if (request && Object.hasOwn(request,'tool_choice')) checkOriginalChoice(catalog,choice,id);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   const { permits, named, required } = callSelection(catalog, choice);
   return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, projection });
 }
+
+function checkOriginalChoice(catalog, choice, id) {
+  // Resolve the original selection before discovery changes the directory.
+  const selectors = registeredSelectors(choice,id);
+  const known = catalog.clientCatalogComplete && catalog.knownPrefix && catalog.hasInput;
+  if (!selectors.length) {
+    if (known && choice === 'required' && !catalog.appendAgentTools &&
+        !catalog.program && !catalog.execution && !catalog.fileLimits.length && !catalog.webLimits.length &&
+        ![...catalog.actions.values()].some(owners => owners.includes('direct')) &&
+        !catalog.active.some(row => ['function','custom'].includes(row.type) && row.direct) &&
+        ![...catalog.loadedMcp].some(label => catalog.mcp.get(label).selectable))
+      throw new ResponseStreamProtocolError('Required tool choice has no callable tool',id);
+    return;
+  }
+  const clients = new Map(catalog.active.filter(row => ['function','custom'].includes(row.type))
+    .map(row => [slot(row),row]));
+  const actions = Object.fromEntries([...catalog.actions].map(([k,owners]) => [k,owners.includes('direct')]));
+  actions.programmatic_tool_calling = catalog.program;
+  const web = new Map([...webSearchTypes].map(k => [k,0]));
+  for (const row of catalog.webLimits) {
+    const kind = row.preview ? 'web_search_preview' : 'web_search';
+    web.set(kind,web.get(kind)+1);
+  }
+  registeredClientSelection(selectors,clients,id,{known});
+  registeredHostedSelection(selectors,catalog.fileLimits.length,web,actions,known,id);
+  const selected = new Set(), servers = new Map();
+  for (const item of selectors) {
+    let kind = item.type;
+    if (kind === 'mcp') {
+      const label = item.server_label, name = item.name ?? null;
+      const fields = Object.hasOwn(item,'name') ? ['type','server_label','name'] : ['type','server_label'];
+      if (!keys(item,fields) || !shortText(label,256) || (name !== null && !shortText(name,256)))
+        throw new ResponseStreamProtocolError('Invalid MCP selector',id);
+      const seen = servers.get(label) ?? new Set();
+      if (seen.has(null) || seen.has(name) || (name === null && seen.size))
+        throw new ResponseStreamProtocolError('Duplicate MCP selector',id);
+      servers.set(label,seen.add(name));
+      if (known) {
+        const policy = catalog.mcp.get(label);
+        if (!catalog.loadedMcp.has(label) || !policy?.selectable || (name !== null && !policy.allowed(name,null)))
+          throw new ResponseStreamProtocolError('MCP selector conflicts with request',id);
+      }
+      continue;
+    }
+    if (web.has(kind)) kind = kind.startsWith('web_search_preview') ? 'web_search_preview' : 'web_search';
+    const key = JSON.stringify([kind,item.name]);
+    if (selected.has(key)) throw new ResponseStreamProtocolError('Duplicate tool selector',id);
+    selected.add(key);
+  }
+}
+
 
 function callSelection(catalog, choice) {
   let selectors = null;
@@ -6793,7 +6849,7 @@ function callSelection(catalog, choice) {
   const directTypes = local ? [...directTools, 'shell'] : directTools;
   const named = directTypes.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
-  const directOnly = catalog.directOnly && (!catalog.shellEnv || local);
+  const directOnly = catalog.directOnly && !catalog.appendAgentTools && (!catalog.shellEnv || local);
   let required = named || (choice === 'required' && catalog.closed && directOnly);
   if (choice === 'none') selectors = [];
   else if (choice?.type === 'allowed_tools') {
@@ -6804,6 +6860,8 @@ function callSelection(catalog, choice) {
     selectors = [choice];
   }
   if (selectors) {
+    // PlanGeneration appends agent operations only for auto or required.
+    catalog.agentEnabled = false;
     catalog.mcpChoices = selectors.filter(t => t?.type === 'mcp').map(t => [t.server_label, t.name]);
   }
   selectors = selectors?.map(item => [item?.type, item?.name]);
@@ -6866,7 +6924,8 @@ class Calls {
     this.suffix = suffix;
     this.single = single;
     this.required = required;
-    this.requiredAny = false;
+    // A missing directory cannot waive a requirement to make a call this turn.
+    this.requiredAny = catalog.requireDispatch;
     this.prewarm = prewarm;
     this.legacyFailure = false;
     this.rows = new Map();
@@ -7529,7 +7588,7 @@ class Calls {
     }
     if (this.requiredAny && !this.prewarm && !refused(resource.output) &&
         !resource.output.some(item => dispatchTypes.includes(item?.type) && item.type !== 'mcp_list_tools')) {
-      throw new ResponseStreamProtocolError('Required prompt tool call missing', id);
+      throw new ResponseStreamProtocolError('Required tool call missing', id);
     }
   }
 }
@@ -9774,11 +9833,14 @@ export function snapshotToolHistory(history, responseId) {
   }
 }
 
-export function checkAgentTools(request,id,history,approvals,version) {
-  if (request.multi_agent?.enabled !== true) return false;
+export function checkOriginalTools(request,id,history,approvals,version) {
+  if (request.multi_agent?.enabled !== true && (version != null || !Object.hasOwn(request,'tool_choice'))) return false;
   callsFor(request,false,id,approvals,history,undefined,version);
   return true;
 }
+
+// Retain the exported name used by earlier follow-up clients.
+export {checkOriginalTools as checkAgentTools};
 
 function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent, cursor) {
   if (cursor != null || legacyQueue != null || promptVersion != null) {
@@ -9798,11 +9860,11 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     if (historyHas(agentHistoryRow,[],null,toolHistory)) resolveRegisteredCalls([],request,toolHistory,responseId);
     else toolInputs(request,toolHistory,responseId);
   }
-  const enabled = checkAgentTools(request,responseId,toolHistory,mcpApprovalRequests,promptVersion);
+  const checked = checkOriginalTools(request,responseId,toolHistory,mcpApprovalRequests,promptVersion);
   if (promptVersion != null) {
     // Snapshot the registered definition without expanding defaults. A
     // synthesized field could push a valid definition over the byte limit.
-    if (catalog && !enabled) {
+    if (catalog && !checked) {
       // A missing original must stop lookup and cancellation before SDK I/O.
       if (agents || historyHas(searchHistoryRow,catalog[1],request,toolHistory) ||
           catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {

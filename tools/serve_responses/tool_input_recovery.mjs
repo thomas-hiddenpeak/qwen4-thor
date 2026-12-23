@@ -1,7 +1,7 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  agentConfiguration, checkAgentTools, mcpPageItem, originalResult, persistedInputs, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
+  agentConfiguration, checkOriginalTools, mcpPageItem, originalResult, persistedInputs, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
   renderRegisteredTemplate, registeredSearchType, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
   snapshotToolHistory, verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
@@ -410,7 +410,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   history.referenced_items = [...originals,...stored.filter(row => idsNeeded.has(row.id))];
   const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),
     ...(followupPromptVersion != null ? {promptVersion:followupPromptVersion} : {})};
-  checkAgentTools(body,known,history,mcpApprovalRequests,followupPromptVersion);
+  checkOriginalTools(body,known,history,mcpApprovalRequests,followupPromptVersion);
   if (bindingsOnly) return bindings;
   const cursor = resume && ResponseStreamCursor.fromCheckpoint(resume.checkpoint,
     {key:resume.key,scope:resume.scope,responseId:known});

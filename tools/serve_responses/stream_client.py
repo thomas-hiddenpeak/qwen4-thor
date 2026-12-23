@@ -5176,9 +5176,12 @@ class _McpPolicy:
         self.target = _mcp_target_pin(tool, rid, False)
         self.rules = _tool_digest([_field(tool, k) for k in
                                    ('allowed_tools', 'allowed_callers', 'require_approval')], rid)
-        self.allowed = _mcp_filter(_field(tool, 'allowed_tools'), rid, allow_list=True)
+        allowed = _field(tool, 'allowed_tools')
+        self.allowed = _mcp_filter(allowed, rid, allow_list=True)
+        names = allowed if isinstance(allowed, (list, tuple)) else _field(allowed, 'tool_names')
         callers = _field(tool, 'allowed_callers') or ('direct',)
         self.direct = 'direct' in callers
+        self.selectable = self.direct and (names is None or bool(names))
         self.programmatic = 'programmatic' in callers
         mode = _field(tool, 'require_approval')
         self.always = self.never = None
@@ -6131,6 +6134,8 @@ class _Catalog:
         self.parallel = request.get('parallel_tool_calls') is not False
         choice = request.get('tool_choice')
         self.force_first = choice == 'required'
+        self.require_dispatch = (self.force_first or (_field(choice, 'type') is not None and (
+            _field(choice, 'type') != 'allowed_tools' or _field(choice, 'mode') == 'required')))
         self.constrained = (not self.parallel or _field(choice, 'type') is not None or
                             _field(_field(request.get('text'), 'format'), 'type')
                             in ('json_object', 'json_schema'))
@@ -6837,7 +6842,7 @@ def _client_matches(options, name):
 
 def _registered_selectors(choice, rid):
     """Use the same public selector grammar before and after live overrides."""
-    invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
+    invalid = ResponseStreamProtocolError('Invalid tool choice selector', rid)
     if isinstance(choice, str):
         if choice not in ('none', 'auto', 'required'):
             raise invalid
@@ -6856,7 +6861,7 @@ def _registered_selectors(choice, rid):
 
 
 def _registered_client_selection(selectors, clients, rid, *, registration=False, known=True):
-    invalid = ResponseStreamProtocolError('Invalid registered client selection', rid)
+    invalid = ResponseStreamProtocolError('Invalid client tool choice selector', rid)
     selected = set()
     for selector in selectors:
         kind = _field(selector, 'type')
@@ -8075,10 +8080,63 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     if count is None and isinstance(_field(_field(prompt_version, 'definition'), 'variables'), Mapping):
         count = 0
     catalog = _Catalog(source, response_id, mcp_approval_requests, tool_history, outputs, count)
+    if 'tool_choice' in request:
+        _check_original_choice(catalog, choice, response_id)
     plain = plain and not catalog.approvals.decisions
     permits, named, required = _call_selection(catalog, choice)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,
                   prewarm=prewarm, plain=plain, projection=projection)
+
+
+def _check_original_choice(catalog, choice, rid):
+    """Resolve the submitted selector before the first event can change the directory."""
+    selectors = _registered_selectors(choice, rid)
+    known = catalog.client_catalog_complete and catalog.known_prefix and catalog.has_input
+    if not selectors:
+        # Hosted agent operations and server search may satisfy required.
+        if (known and choice == 'required' and not catalog.append_agent_tools
+                and not (catalog.program or catalog.execution or catalog.file_limits or catalog.web_limits
+                         or any('direct' in owners for owners in catalog.actions.values())
+                         or any(r[0] in ('function', 'custom') and r[3] for r in catalog.active)
+                         or any(catalog.mcp[label].selectable for label in catalog.loaded_mcp))):
+            raise ResponseStreamProtocolError('Required tool choice has no callable tool', rid)
+        return
+    clients = {(name, space): (family, direct) for family, name, space, direct, *_ in catalog.active
+               if family in ('function', 'custom')}
+    actions = {k: 'direct' in owners for k, owners in catalog.actions.items()}
+    actions['programmatic_tool_calling'] = bool(catalog.program)
+    preview = sum(row[0] for row in catalog.web_limits)
+    web = {'web_search': len(catalog.web_limits) - preview, 'web_search_preview': preview}
+    _registered_client_selection(selectors, clients, rid, known=known)
+    _registered_hosted_selection(selectors, len(catalog.file_limits), web, actions, known, rid)
+    # Different spellings can select the same callable. A whole-server
+    # selector includes every named selector on that MCP server.
+    selected, servers = set(), {}
+    for item in selectors:
+        if not isinstance(item, dict):
+            raise ResponseStreamProtocolError('Invalid tool selector', rid)
+        kind = item['type']
+        if kind == 'mcp':
+            label, name = item.get('server_label'), item.get('name')
+            if (item.keys() - {'type', 'server_label', 'name'}
+                    or not _short_text(label, 256) or name is not None and not _short_text(name, 256)):
+                raise ResponseStreamProtocolError('Invalid MCP selector', rid)
+            seen = servers.setdefault(label, set())
+            if None in seen or name in seen or name is None and seen:
+                raise ResponseStreamProtocolError('Duplicate MCP selector', rid)
+            seen.add(name)
+            if known:
+                policy = catalog.mcp.get(label)
+                if (label not in catalog.loaded_mcp or not policy or not policy.selectable
+                        or name is not None and not policy.allowed(name, None)):
+                    raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
+            continue
+        if kind in _WEB_SEARCH_TYPES:
+            kind = 'web_search_preview' if kind.startswith('web_search_preview') else 'web_search'
+        key = kind, item.get('name')
+        if key in selected:
+            raise ResponseStreamProtocolError('Duplicate tool selector', rid)
+        selected.add(key)
 
 
 def _call_selection(catalog, choice):
@@ -8087,7 +8145,7 @@ def _call_selection(catalog, choice):
     direct_types = (*_DIRECT_TOOLS, 'shell') if local else _DIRECT_TOOLS
     named = _field(choice, 'type') in direct_types
     # A hosted action or program can satisfy required without a direct call.
-    direct_only = catalog.direct_only and (catalog.shell_env is None or local)
+    direct_only = catalog.direct_only and not catalog.append_agent_tools and (catalog.shell_env is None or local)
     required = named or (choice == 'required' and catalog.closed and direct_only)
     if choice == 'none':
         selectors = ()
@@ -8100,6 +8158,8 @@ def _call_selection(catalog, choice):
         # A forced hosted tool is also an allowlist for new direct calls.
         selectors = [choice]
     if selectors is not None:
+        # PlanGeneration appends agent operations only for auto or required.
+        catalog.agent_enabled = False
         catalog.mcp_choices = tuple((_field(t, 'server_label'), _field(t, 'name'))
                                     for t in selectors if _field(t, 'type') == 'mcp')
         selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
@@ -8178,7 +8238,8 @@ class _Calls:
         self.suffix = suffix
         self.single = single
         self.required = required
-        self.required_any = False
+        # Missing history can hide a name, not the current turn's obligation.
+        self.required_any = catalog.require_dispatch
         self.prewarm = prewarm
         self.legacy_failure = False
         self.rows = {}
@@ -8825,7 +8886,7 @@ class _Calls:
         if (self.required_any and not self.prewarm and not _refused(output)
                 and not any(_field(item, 'type') in _DISPATCH_TYPES
                             and _field(item, 'type') != 'mcp_list_tools' for item in output)):
-            raise ResponseStreamProtocolError('Required prompt tool call missing', response_id)
+            raise ResponseStreamProtocolError('Required tool call missing', response_id)
 
 
 def _schema_ref(root, ref):
@@ -11317,6 +11378,15 @@ def _response_api(client, response_id, beta, options, original=None, *, writing=
     return lookup.responses
 
 
+def _check_original_tools(request, rid, history, approvals, version):
+    if (_field(request.get('multi_agent'), 'enabled') is not True
+            and (version is not None or 'tool_choice' not in request)):
+        return False
+    _calls_for(request, response_id=rid, tool_history=history,
+               mcp_approval_requests=approvals, prompt_version=version)
+    return True
+
+
 def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=None, prompt_version=None,
                    multi_agent=False, *, cursor=None):
     """Freeze local evidence before either an SDK request or event iteration."""
@@ -11340,14 +11410,11 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             _registered_calls([], original, tool_history, response_id)
         else:
             _tool_inputs(original, tool_history, response_id)
-    enabled = _field(original.get('multi_agent'), 'enabled') is True
-    if enabled:
-        _calls_for(original, response_id=response_id, tool_history=tool_history,
-                   mcp_approval_requests=approvals, prompt_version=prompt_version)
+    checked = _check_original_tools(original, response_id, tool_history, approvals, prompt_version)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.
-        if catalog is not None and not enabled:
+        if catalog is not None and not checked:
             defaults, prefix = catalog
             if (agents or _history_has(_search_history_row, prefix, original, tool_history)
                     or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY
