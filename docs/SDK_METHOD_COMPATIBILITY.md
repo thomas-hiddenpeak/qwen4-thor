@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-retained-messages-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-agent-configuration-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -922,6 +922,24 @@ proof = {
 
 [恢复与反例](evidence/serve-prompt-catalog-tools-20261223/README.md)涵盖标准与 beta 查回。
 
+### 核对多代理配置和原查回选择
+
+按 ID 查回、原键只读查回、取消或续读时，请保留原请求和当时的命名选择。
+Python 使用 `multi_agent=True`，Node 使用 `multiAgent: true` 发送 `OpenAI-Beta: responses_multi_agent=v1`。
+另一个选项 `beta=true` 控制查询参数，两种选择可以同时使用。
+
+| 提交时的请求体 | 查回时的处理 |
+|---|---|
+| 省略 `multi_agent` | 保留提交时使用的选择。有多代理历史时仍需命名选择。仅凭省略无法判断原请求头 |
+| `multi_agent: null` 或 `{"enabled":false}` | 仍需命名选择。保留原值，不能删除字段 |
+| `{"enabled":true}` | 需要命名选择。可指定非负整数 `max_concurrent_subagents`，包括零。禁用时指定也须合法 |
+
+工具续答的父轮由应用在本地提供。父轮与续答的配置均会检查，查回使用续答自己的选择。
+缺失命名选择或配置无效时，请核实本地记录后再查回。不要切换选择试发、重做工具或重提原请求。
+原生响应可省略此项。若返回了配置，按原请求核对，不能从回包取得新权限。
+
+[六版 SDK 对照](evidence/serve-agent-configuration-20261223/README.md) · [核对应用目录](#核对应用目录)
+
 ### 核对独立保留的历史消息
 
 使用 `tool_history`（Node 用 `toolHistory`）时，保存消息的类型、ID、角色、状态、原部件和阶段。不要自行补字段。
@@ -1020,7 +1038,7 @@ Python 和 Node 在交付工具结果、查回、取消和续读前检查这些�
 
 ### 核对程序和多代理历史
 
-[单轮包 `33b98f4b6a46`](evidence/serve-retained-messages-reader-20261223/README.md)、[续答包 `1fb4b44f4a13`](evidence/serve-retained-messages-package-20261223/README.md)和[项目标题包 `bbf85c8f8836`](evidence/serve-retained-messages-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `cdef59d843bf`](evidence/serve-agent-configuration-reader-20261223/README.md)、[续答包 `010c88e2dd9d`](evidence/serve-agent-configuration-package-20261223/README.md)和[项目标题包 `ad2dc4d0f9c8`](evidence/serve-agent-configuration-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -2915,9 +2933,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-retained-messages-reader-20261223/README.md) | [八文件摘要](evidence/serve-retained-messages-reader-20261223/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-retained-messages-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-retained-messages-package-20261223/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-retained-messages-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-retained-messages-title-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-agent-configuration-reader-20261223/README.md) | [八文件摘要](evidence/serve-agent-configuration-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-agent-configuration-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-agent-configuration-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-agent-configuration-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-agent-configuration-title-20261223/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
