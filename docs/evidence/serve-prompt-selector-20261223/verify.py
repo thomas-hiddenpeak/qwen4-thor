@@ -28,7 +28,8 @@ def check_gateways():
     assert proxy["before"] == "dc751f3af2a7c78f0d21e4cd9b645de0820d31859a62cc851d8309ad8fd9529e"
     assert proxy["nginx"] == "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace"
     assert proxy["after"] == sha((ROOT / "tools/serve_gateway/gateway.py").read_bytes())
-    for name in ("before-lease", "after-lease", "lease", "initial-lease"):
+    for name in ("before-lease", "after-lease", "lease", "initial-lease",
+                 "discovery-lease", "headers-lease"):
         record = read(name + ".json")
         session = record["nvml_session"]
         assert record["compute_backend"] == "nvml" and session["status"] == "OK"
@@ -37,6 +38,12 @@ def check_gateways():
             assert record["status"] == "COMMAND_FAILED" and record["child_returncode"] != 0
         else:
             assert record["status"] == "COMPLETED" and record["child_returncode"] == 0
+    for tag, count in (("discovery", 24), ("headers", 14)):
+        log = raw(tag + ".log.gz").decode()
+        assert f"Ran {count} tests" in log and log.rstrip().endswith("\nOK")
+    portable = raw("portable.log.gz").decode()
+    assert "test_prompt_selection_in_both_renderers" in portable
+    assert "Ran 25 tests" in portable and portable.rstrip().endswith("OK (skipped=24)")
     for kind in ("native", "nginx"):
         before = raw("before-" + kind + ".txt.gz").decode()
         failures = [s for s in before.splitlines() if s.startswith("FAIL: ")]

@@ -418,6 +418,23 @@ class Stack:
             forwarded_count=len(self.forwarded), cpu_fixture=True), indent=2)+'\n')
 
 
+class PromptMapTests(unittest.TestCase):
+    def test_prompt_selection_in_both_renderers(self):
+        from tools.serve_gateway import gateway
+        from tools.serve_recovery import gateway_config
+        folder = ROOT / 'build' / 'prompt-map'
+        value = config(folder)
+        managed = gateway_config.render(value, folder, 18184, 'b' * 64)
+        standalone = gateway.render(value['policy'], folder)
+        for text in (managed, standalone):
+            self.assertIn('map $request_method $q4t_prompt_beta {\n'
+                          '    default "";\n'
+                          '    POST $q4t_multi_agent;\n  }', text)
+            self.assertEqual(text.count('~^/v1/prompts(/|$) $q4t_prompt_beta;'), 1)
+            self.assertIn('~^/v1/responses(/|$) $q4t_multi_agent;', text)
+            self.assertIn('proxy_set_header OpenAI-Beta $q4t_responses_beta;', text)
+
+
 class NginxTests(unittest.TestCase):
     def test_vector_batch_presentation_preserves_client_and_version(self):
         self.ready()
@@ -587,6 +604,11 @@ class NginxTests(unittest.TestCase):
         cls.libc.prctl(36, cls.old.value, 0, 0, 0)
 
     def setUp(self):
+        global NGINX
+        if NGINX is None:
+            # Discovery has no --nginx argument. Use the verified CI fixture.
+            from tools.serve_gateway.test_gateway import optional_nginx_binary
+            NGINX = optional_nginx_binary()
         self.stack = Stack(self.output)
 
     def tearDown(self):
