@@ -176,7 +176,9 @@ state=.q4t-work/local-service
 ### 管理已登记的服务
 
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
-请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`。不要对登记状态使用本机入口，
+请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。
+默认 Guardian 会在打开文件前拒绝旧版 `--config` 参数，托管版拒绝原生工作进程命令。
+各构建分别使用自己的程序和状态。不要对登记状态使用本机入口，
 也不要单独替换已验收组合里的程序。按[入口配置](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
 选择原生 TLS、鉴权与可选前置，先核对[运维和回退条件](docs/SERVE_OPERATIONS.md)。
 

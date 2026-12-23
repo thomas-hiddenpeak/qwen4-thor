@@ -82,6 +82,13 @@ Status JournalClient::Start(const std::string& python,
       timeout_ns == 0 || service_id.size() != 36) {
     return Status::Fail("invalid journal startup");
   }
+#ifdef Q4T_NATIVE_SERVICE
+  if (!native_core || domain != JournalDomain::kCore || !python.empty() ||
+      !script.empty())
+    return Freeze("native Guardian requires the internal core journal");
+#else
+  if (native_core) return Freeze("packaged Guardian requires its own journal");
+#endif
   state_ = JournalState::kStarting;
   domain_ = domain;
   service_id_ = service_id;
@@ -100,28 +107,18 @@ Status JournalClient::Start(const std::string& python,
   ProcessRecord self;
   auto status = ReadProcess(getpid(), &self);
   if (!status.ok()) return Freeze(status.message());
-  std::vector<std::string> argv{python,
-                                      "-I",
-                                      "-B",
-                                      script,
-                                      "--fd",
-                                      std::to_string(child_socket.Get()),
-                                      "--parent-pid",
-                                      std::to_string(self.identity.pid),
-                                      "--parent-start",
-                                      std::to_string(self.identity.start_ticks),
-                                      "--directory",
-                                      directory,
-                                      "--service-id",
-                                      service_id};
-  if (native_core) {
-    if (domain != JournalDomain::kCore || !python.empty() || !script.empty())
-      return Freeze("invalid native journal configuration");
-    argv = {"/proc/self/exe", "--native-journal",
-            std::to_string(child_socket.Get()),
-            std::to_string(self.identity.pid),
-            std::to_string(self.identity.start_ticks), directory, service_id};
-  }
+#ifdef Q4T_NATIVE_SERVICE
+  const std::vector<std::string> argv{
+      "/proc/self/exe", "--native-journal", std::to_string(child_socket.Get()),
+      std::to_string(self.identity.pid),
+      std::to_string(self.identity.start_ticks), directory, service_id};
+#else
+  const std::vector<std::string> argv{
+      python, "-I", "-B", script, "--fd", std::to_string(child_socket.Get()),
+      "--parent-pid", std::to_string(self.identity.pid), "--parent-start",
+      std::to_string(self.identity.start_ticks), "--directory", directory,
+      "--service-id", service_id};
+#endif
   OwnedFd memory_peer;
   std::vector<int> pass{child_socket.Get()};
   std::vector<std::string> env;

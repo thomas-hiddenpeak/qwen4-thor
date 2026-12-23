@@ -1,0 +1,36 @@
+{
+  "before": {
+    "sha256": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
+    "--activate": {
+      "code": 1,
+      "error": "Guardian startup failed: cannot open startup file"
+    },
+    "--resume": {
+      "code": 1,
+      "error": "Guardian startup failed: cannot open startup file"
+    }
+  },
+  "native": {
+    "sha256": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d",
+    "--activate": {
+      "code": 2,
+      "error": "Start the native Guardian through q4t service."
+    },
+    "--resume": {
+      "code": 2,
+      "error": "Start the native Guardian through q4t service."
+    }
+  },
+  "legacy": {
+    "sha256": "39c5084dde76258142fc3f455799ce9fa780afb3e376425b65872dbc43f9703c",
+    "--activate": {
+      "code": 1,
+      "error": "Guardian startup failed: cannot open startup file"
+    },
+    "--resume": {
+      "code": 1,
+      "error": "Guardian startup failed: cannot open startup file"
+    },
+    "native_entry_exit": 2
+  }
+}

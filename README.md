@@ -206,7 +206,10 @@ for investigation if a stop is unconfirmed or a grant remains active.
 
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate
-build directory with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. Never point the local
+build directory with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. This builds the matching
+packaged Guardian. The default Guardian rejects legacy `--config` arguments
+before opening a file. The packaged Guardian rejects native worker commands.
+Keep each build with its own state and executables. Never point the local
 profile at registered state or replace one executable in a qualified pair.
 The [gateway guide](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
 covers native TLS, authentication, and optional reverse proxies. Review [operations and rollback](docs/SERVE_OPERATIONS.md)

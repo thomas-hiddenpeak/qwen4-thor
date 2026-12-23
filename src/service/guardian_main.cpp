@@ -116,6 +116,7 @@ bool GatewayReason(const std::string& reason) {
                                       "gateway_recovering"};
   return std::find(reasons.begin(), reasons.end(), reason) != reasons.end();
 }
+#ifndef Q4T_NATIVE_SERVICE
 std::string ReadFile(const std::string& path, bool private_file) {
   s::OwnedFd fd(open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
   Require(fd.Get() >= 0, "cannot open startup file");
@@ -133,6 +134,7 @@ std::string ReadFile(const std::string& path, bool private_file) {
           "startup file is empty, oversized or unavailable");
   return std::string(bytes.data(), count);
 }
+#endif
 // Seqpacket preserves each bounded command. No caller can stall this loop by
 // withholding a body or by refusing to read a response.
 bool Send(int fd, const Json& message) {
@@ -205,8 +207,7 @@ Config NativeConfig(char** argv) {
           "invalid native custody");
   return config;
 }
-#endif
-
+#else
 Config ReadConfig(const std::string& path) {
   Json value;
   Require(w::Parse(ReadFile(path, true), &value).ok(),
@@ -349,6 +350,7 @@ Config ReadConfig(const std::string& path) {
   config.startup_ns = static_cast<int64_t>(timeout) * 1'000'000;
   return config;
 }
+#endif
 
 enum class Purpose {
   kNone,
@@ -2258,9 +2260,8 @@ class Guardian {
 }  // namespace
 
 int main(int argc, char** argv) {
-  bool native = false;
-#ifdef Q4T_NATIVE_SERVICE
   try {
+#ifdef Q4T_NATIVE_SERVICE
     if (argc >= 2 && std::string(argv[1]) == "--native-model")
       return s::native::RunModel(argc, argv);
     if (argc >= 2 && std::string(argv[1]) == "--native-journal")
@@ -2269,25 +2270,23 @@ int main(int argc, char** argv) {
       return s::native::RunController(argv[2]);
     if (argc == 2 && std::string(argv[1]) == "--native-observe")
       return s::native::ObserveDevice();
-    native = argc == 8 && std::string(argv[1]) == "--native-service";
-  } catch (const std::exception& error) {
-    std::fprintf(stderr, "Native worker stopped. %s\n", error.what());
-    return 1;
-  }
+    if (argc != 8 || std::string(argv[1]) != "--native-service") {
+      std::fprintf(stderr, "Start the native Guardian through q4t service.\n");
+      return 2;
+    }
+    auto config = NativeConfig(argv);
+    const bool activate = true;
+#else
+    if (argc != 4 || std::string(argv[1]) != "--config" ||
+        (std::string(argv[3]) != "--activate" &&
+         std::string(argv[3]) != "--resume")) {
+      std::fprintf(stderr,
+                   "Usage: q4t-guardian --config FILE --activate|--resume\n");
+      return 2;
+    }
+    auto config = ReadConfig(argv[2]);
+    const bool activate = std::string(argv[3]) == "--activate";
 #endif
-  if (!native && (argc != 4 || std::string(argv[1]) != "--config" ||
-      (std::string(argv[3]) != "--activate" &&
-       std::string(argv[3]) != "--resume"))) {
-    std::fprintf(stderr,
-                 "Usage: q4t-guardian --config FILE --activate|--resume\n");
-    return 2;
-  }
-  try {
-    auto config =
-#ifdef Q4T_NATIVE_SERVICE
-        native ? NativeConfig(argv) :
-#endif
-        ReadConfig(argv[2]);
     struct sigaction action {};
     action.sa_handler = SignalHandler;
     sigemptyset(&action.sa_mask);
@@ -2298,8 +2297,7 @@ int main(int argc, char** argv) {
     if (config.outer_instance_fd >= 0)
       Require(sigaction(SIGUSR1, &action, nullptr) == 0,
               "outer ownership observation unavailable");
-    Guardian guardian(std::move(config),
-                      native || std::string(argv[3]) == "--activate");
+    Guardian guardian(std::move(config), activate);
     guardian.Initialize();
     for (;;) {
       try {

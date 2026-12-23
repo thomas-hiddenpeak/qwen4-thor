@@ -13,10 +13,11 @@ add_library(q4t_device_filter STATIC
 target_link_libraries(q4t_device_filter PUBLIC q4t_guardian_process)
 target_compile_options(q4t_device_filter PRIVATE -Wall -Wextra -Werror)
 
-add_library(q4t_guardian_journal STATIC
+set(q4t_journal_sources
   ${CMAKE_CURRENT_LIST_DIR}/../src/service/guardian_journal.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/service/guardian_wire.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/io/json.cpp)
+add_library(q4t_guardian_journal STATIC ${q4t_journal_sources})
 target_link_libraries(q4t_guardian_journal PUBLIC q4t_guardian_process)
 target_compile_options(q4t_guardian_journal PRIVATE -Wall -Wextra -Werror)
 
@@ -53,7 +54,14 @@ if(NOT DEFINED Q4T_BUILD_TESTS OR Q4T_BUILD_TESTS)
     -Wall -Wextra -Werror)
   add_executable(q4t_guardian_journal_tests
     ${CMAKE_CURRENT_LIST_DIR}/../tests/guardian_journal_test.cpp)
-  target_link_libraries(q4t_guardian_journal_tests PRIVATE q4t_guardian_journal)
+  if(Q4T_ENABLE_LEGACY_SERVICE)
+    target_link_libraries(q4t_guardian_journal_tests PRIVATE q4t_guardian_journal)
+  else()
+    # This test explicitly exercises the packaged journal and version worker.
+    # Keep its separate dispatcher out of the default production library.
+    target_sources(q4t_guardian_journal_tests PRIVATE ${q4t_journal_sources})
+    target_link_libraries(q4t_guardian_journal_tests PRIVATE q4t_guardian_process)
+  endif()
   target_compile_options(q4t_guardian_journal_tests PRIVATE
     -Wall -Wextra -Werror)
 endif()

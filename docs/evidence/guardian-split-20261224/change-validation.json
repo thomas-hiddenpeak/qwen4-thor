@@ -1,0 +1,27 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/GuardianProcess.cmake": "d946f3e12b30db4fae3d7849466a550b1fc28b146442cafd577a10b7fe0ea19a",
+    "cmake/ServiceCLI.cmake": "3c22288564dae755f3c4b25c9c06318a777531e31aa62c1e22dd5aa4692c9e1b",
+    "src/service/guardian_journal.cpp": "aae225fb6eff969316d4023cd5b1e5e0929b1379c58545d615e544eff7230d46",
+    "src/service/guardian_main.cpp": "e293e404cbdbbe823f93f429653c464367d01283d7f9c02d70325ff57273c1c0",
+    "tests/guardian_journal_test.cpp": "0a7fb2de90d34271a446634196592a4a3cfd9bdb9479822c1978477e55bc9cc5",
+    "tests/host/CMakeLists.txt": "df8a6a6e6c7339c3ae90a56d2eff130a0744ab3ae8105aa65cb0478e991e694b",
+    "tests/native_service_host/contracts.cpp": "eabcd256f8cfb6453f7308c6b689d2e4e275ba20ff15173b3ed5ebbc0ce5cc0d",
+    "tools/serve_audit/inventory.json": "83f15f93976a5c942908c388e51f212c5e3dc8e034cfcb75584ca68697e1606d"
+  },
+  "artifacts": {
+    "docs/evidence/guardian-split-20261224/boundary.json": "653c5bf8ebf87fb896f5799344c26903ece0643af0fee482004af48a4e0fd66c",
+    "docs/evidence/guardian-split-20261224/business.json": "74aa0ede4d13df880b6c54a0c385a3d2974801b0baa98cbb55c4597d535eaeb1",
+    "docs/evidence/guardian-split-20261224/checks.json": "b86b050ce0fd244b7cce5d91996899172f970dc3b50a1a9c43472a2136b1b280",
+    "docs/evidence/guardian-split-20261224/initial.json": "ab7a62c5ad31c6407b97f280ff5e84e2a4903b7508e1ab460c48a9b3f14904ff",
+    "docs/evidence/guardian-split-20261224/lease.json": "9e0471d597cfe0298dc6c4b5fe39d31cd38b33a141743dcf2c25646f04c26399",
+    "docs/evidence/guardian-split-20261224/synthetic.json": "a353d848d7e86df7e801d06895d71cbdb15908786906dae933032809a7b55f8a",
+    "docs/evidence/guardian-split-20261224/verify.py": "16c6e516d178af56467856f7ab50c6de3b395badc1034722d25d2c3f57ca06c9"
+  },
+  "verify": "docs/evidence/guardian-split-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/guardian-split-20261224/lease.json"
+  }
+}

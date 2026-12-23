@@ -1,0 +1,60 @@
+{
+  "native": [
+    "budgets, generation, clock and durable intent",
+    "packaged config and external journal refused",
+    "interrupted, stale and recovery-blocked execution permits",
+    "foreground signal and daemon cancellation cleanup",
+    "live lease replacement quarantine",
+    "bounded immediate model exit",
+    "bounded loading timeout",
+    "lease, lock, cold refusal and startup stop",
+    "daemon, single instance and telemetry loss",
+    "recovery, quarantine and clean stop",
+    "corrupt state and symlink refused",
+    "positive device failure",
+    "running device fault cleanup without replacement"
+  ],
+  "legacy_journal": [
+    "packaged_journal_refuses_native_worker",
+    "guardian_wire_preserves_64_bit_ledger_integer_without_rounding",
+    "guardian_wire_rejects_duplicates_and_nonintegral_revisions",
+    "guardian_journal_real_worker_handshake_transaction_and_cleanup",
+    "guardian_journal_allows_one_pending_transaction_and_receipt",
+    "guardian_journal_timeout_freezes_without_blocking_or_spawning_worker",
+    "guardian_stop_rejects_late_real_durable_authorization",
+    "guardian_dead_journal_discards_unconsumed_launch_permission",
+    "guardian_version_worker_real_channel_and_fixture_fault_transaction",
+    "guardian_version_prepare_has_a_separate_bounded_deadline",
+    "guardian_version_timeout_does_not_freeze_core_authority_channel",
+    "guardian_version_worker_cannot_execute_core_desired_or_grant_commands",
+    "guardian_version_domain_rejects_core_snapshot_as_selection"
+  ],
+  "compatibility": [
+    "test_source_tampering_refuses_before_import_and_ignores_pythonpath (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_source_tampering_refuses_before_import_and_ignores_pythonpath) ... ok",
+    "test_interpreter_identity_change_refuses_native_dispatch (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_interpreter_identity_change_refuses_native_dispatch) ... ok",
+    "test_no_tools_is_explicit_error_without_model_or_fallback_command (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_no_tools_is_explicit_error_without_model_or_fallback_command) ... ok",
+    "test_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals (tools.serve_recovery.test_lifecycle.NativeEntryTests.test_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals) ... ok",
+    "test_foreground_control_stop_and_lease_release (tools.serve_recovery.test_runtime.RuntimeTests.test_foreground_control_stop_and_lease_release) ... ok",
+    "Ran 5 tests in 0.634s",
+    "OK"
+  ],
+  "test_projects": [
+    "6: 13 tests, 13 passed, 0 failed, 0 skipped",
+    "13 tests, 13 passed, 0 failed, 0 skipped"
+  ],
+  "engine_sha256": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+  "guardian_sha256": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d",
+  "guardian": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "legacy_build": false,
+  "interpreter_trap_hits": 0,
+  "registered": {
+    "revision": 796,
+    "unchanged": true,
+    "desired": "STOPPED"
+  }
+}
