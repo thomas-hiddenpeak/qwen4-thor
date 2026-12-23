@@ -1,0 +1,34 @@
+{
+  "manifest": "c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268",
+  "profile": "q4t-release-declarations-v3",
+  "schemas": {
+    "schemas/application.json": "460cf36b0fcd14edfa47fb75982371f1d894c809a725db65cd4759983404d08d",
+    "schemas/completion_request.json": "77004e13c00a0bbf6c3c4cd6e620a74546e842ab8e10a1e5c0c14c6a05b5ba97",
+    "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+    "schemas/config.json": "6a6a75327fb68f8762a1da4de76679fb193a7dc3dbfe7ebe89e7863b2bf48a62",
+    "schemas/message.json": "458cc23628ea2856215f7db25ba8de306383469e7ed785424298745b70e4b8b6",
+    "schemas/openapi.json": "15595d863f2a46a9171918c5755d7a21f9cee17fd1aa2f3d4bf1bcbe9ce30b61",
+    "schemas/preflight.json": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+    "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+    "schemas/response.json": "b5cd760d10e3b25f001ce30a4bbaf1bf14ba9caf3f5ebf44571b6a6d1fbda753",
+    "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+    "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+  },
+  "distribution": {
+    "role": "primary",
+    "predecessor": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "source_commit": "05fd88857849fa86b3e0f56bd4503f89148baa07",
+    "members": 208,
+    "client_commit": "24ea9c8730b377148b335648ff0955c7d75b58e9",
+    "live_workers": {
+      "engine": "1e2a1560457aa736641f1cf24c31d01cffab11ae2f91f99cbde31ae3777e2df3",
+      "files": {
+        "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+        "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+        "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+      },
+      "record_sha256": "c7107cdee716d60f11fcb331cc9642ba68675980be5c315822cbb16b29c2ef94"
+    },
+    "plan_sha256": "a9da67446eb6206eb326263f0a90f3a9893e58fc136d73b3ee54aa283fd9b0fd"
+  }
+}

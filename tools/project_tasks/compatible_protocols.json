@@ -495,6 +495,72 @@
       "release": "pair-reserve-main-9a8a826ec",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04"
+    },
+    {
+      "archive_sha256": "a6135b449f65a499c81fd8e86f99d4d8546cc236547698795fef6c837c1d6465",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-registered-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-484fb8f47",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf"
+    },
+    {
+      "archive_sha256": "a6135b449f65a499c81fd8e86f99d4d8546cc236547698795fef6c837c1d6465",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-registered-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-f76e41158",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "f76e411581281d050899a099379d5ed128a8ad2fa9a4c206fe4d2c40b0dcc588"
+    },
+    {
+      "archive_sha256": "a6135b449f65a499c81fd8e86f99d4d8546cc236547698795fef6c837c1d6465",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-registered-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-484fb8f47",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf"
+    },
+    {
+      "archive_sha256": "a6135b449f65a499c81fd8e86f99d4d8546cc236547698795fef6c837c1d6465",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-registered-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-f76e41158",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "f76e411581281d050899a099379d5ed128a8ad2fa9a4c206fe4d2c40b0dcc588"
+    },
+    {
+      "archive_sha256": "a6135b449f65a499c81fd8e86f99d4d8546cc236547698795fef6c837c1d6465",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-registered-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-f76e41158",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "f76e411581281d050899a099379d5ed128a8ad2fa9a4c206fe4d2c40b0dcc588"
+    },
+    {
+      "archive_sha256": "a6135b449f65a499c81fd8e86f99d4d8546cc236547698795fef6c837c1d6465",
+      "basis": "Only the pinned read-only Chat project query with a saved tool result. Rechecked 130 protocol input changes including Chat history, retry guards, request projection and tool handling. Preserve the original result, model, endpoint, credentials, template, budgets and client identity. No permission to retry unknown work or migrate a different task.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-registered-continuity-20261223/records.tar.gz",
+      "from_protocol_sha256": "f76e411581281d050899a099379d5ed128a8ad2fa9a4c206fe4d2c40b0dcc588",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-484fb8f47",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "484fb8f47b494394c11753487dcc45b881ccf16655121ac2d8f31162f288d9cf"
     }
   ]
 }
