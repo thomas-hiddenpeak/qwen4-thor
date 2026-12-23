@@ -21,7 +21,8 @@ AUDIO_EXTENSION_FORMAT = 'q4t-profile-migration-permit-v5'
 TTS_CAPACITY_FORMAT = 'q4t-profile-migration-permit-v6'
 VOICE_FORMAT = 'q4t-profile-migration-permit-v7'
 RESPONSE_OUTPUT_TYPES = frozenset(('message', 'reasoning', 'function_call',
-    'custom_tool_call', 'local_shell_call', 'apply_patch_call', 'shell_call', 'shell_call_output', 'compaction', 'file_search_call', 'web_search_call', 'tool_search_call',
+    'custom_tool_call', 'local_shell_call', 'computer_call', 'apply_patch_call',
+    'shell_call', 'shell_call_output', 'compaction', 'file_search_call', 'web_search_call', 'tool_search_call',
     'tool_search_output', 'program', 'program_output', 'mcp_list_tools',
     'mcp_approval_request', 'mcp_call', 'code_interpreter_call'))
 MCP_PROVIDER_IDS = frozenset(('connector_dropbox', 'connector_gmail',
@@ -479,6 +480,8 @@ def semantic_capabilities(value):
     realtime_prompt_capabilities(result)
     responses = result.get('responses')
     program_capabilities(responses)
+    if type(responses) is dict and 'computer' in responses:
+        ledger.require('output_items' in responses, 'missing computer output types')
     agents = responses.get('multi_agent') if type(responses) is dict else None
     if type(agents) is dict and 'output_items' in agents:
         from tools.serve_recovery import profile_live_reuse as live
@@ -490,6 +493,11 @@ def semantic_capabilities(value):
         ledger.require(type(items) is list and all(type(x) is str for x in items)
             and len(set(items)) == len(items) and
             set(items) <= RESPONSE_OUTPUT_TYPES, 'invalid response output capabilities')
+        if 'computer_call' in items or 'computer' in responses:
+            from tools.serve_recovery import profile_live_reuse as live
+            ledger.require('computer_call' in items and
+                           package.same_json(responses.get('computer'), live.COMPUTER_CAPABILITY),
+                           'invalid client computer capability')
         if 'code_interpreter_call' in items:
             from tools.serve_recovery import profile_live_reuse as live
             ledger.require(package.same_json(result.get('hosted_python'), live.CODE_CAPABILITY),

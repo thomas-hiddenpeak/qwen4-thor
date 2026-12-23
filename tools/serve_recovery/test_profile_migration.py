@@ -28,6 +28,58 @@ def bind_records(registry, records):
     return evidence
 
 
+class ClientRecoveryHistoryTests(unittest.TestCase):
+    def setUp(self):
+        from tools.serve_recovery import profile_live_reuse as live
+        self.project = live.client_recovery_capabilities
+        self.prior = {name: {'retained': [True, 2]} for name in (
+            'chatkit', 'files', 'uploads', 'conversations', 'stored_chat', 'vector_stores',
+            'responses', 'template', 'other')}
+        self.prior['responses']['output_items'] = ['local_shell_call', 'apply_patch_call']
+        self.prior['template']['renderer_source_sha256'] = (
+            'd79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d')
+
+    def test_reconstruction_leaves_original_and_unrelated_fields_intact(self):
+        prior = copy.deepcopy(self.prior)
+        current = self.project(self.prior)
+        self.assertEqual(self.prior, prior)
+        self.assertEqual(self.project(current, reverse=True), prior)
+        self.assertEqual(current['responses']['output_items'],
+                         ['local_shell_call', 'computer_call', 'apply_patch_call'])
+        self.assertIs(current['chatkit']['session_status']['client_secret'], False)
+        self.assertFalse(current['stored_chat']['history']['sse_header_confirms_commit'])
+        for key in current.keys() - prior.keys():
+            with self.subTest(key=key), self.assertRaises(ledger.LedgerError):
+                self.project(dict(prior, **{key: current[key]}))
+            missing = current.copy()
+            del missing[key]
+            with self.subTest(key=key), self.assertRaises(ledger.LedgerError):
+                self.project(missing, reverse=True)
+        with self.assertRaises(ledger.LedgerError):
+            self.project(dict(prior, files=current['files']))
+        current['other'] = {'new': 1}
+        self.assertNotEqual(self.project(current, reverse=True), prior)
+
+    def test_reconstruction_rejects_changed_types_receipts_and_history(self):
+        for mutate in (
+                lambda c: c['file_resource_retry'].update(file_delete=1),
+                lambda c: c['agent_session_write_retry'].update(events='repeat'),
+                lambda c: c['application_write_retry']['methods'].append('GET'),
+                lambda c: c['chatkit']['session_status'].update(client_secret=0),
+                lambda c: c['stored_chat']['history'].update(legacy_tagged=True),
+                lambda c: c['vector_stores']['write_retry'].update(search=True),
+                lambda c: c['uploads']['creation_receipt'].update(retention_seconds=86400.0),
+                lambda c: c['files']['creation_receipt'].update(match='body'),
+                lambda c: c.pop('conversations'),
+                lambda c: c['responses']['output_items'].reverse(),
+                lambda c: c['responses']['computer'].update(automatic_execution=0),
+                lambda c: c['template'].update(renderer_source_sha256='0' * 64)):
+            current = self.project(self.prior)
+            mutate(current)
+            with self.subTest(mutate=mutate), self.assertRaises(ledger.LedgerError):
+                self.project(current, reverse=True)
+
+
 class StoredWriteHistoryTests(unittest.TestCase):
     def setUp(self):
         from tools.serve_recovery import profile_live_reuse as live
@@ -711,6 +763,65 @@ class MigrationTests(unittest.TestCase):
     def extended_permit(self, new, evidence, **kwargs):
         return migration.permit(self.old, new, self.first, evidence,
             self.config, self.config, **kwargs)
+
+    def computer_extension(self):
+        before = {n: copy.deepcopy(row['record']) for n, row in self.first.items()}
+        for row in before.values():
+            row['capabilities'].setdefault('responses', {})['output_items'] = [
+                'message', 'function_call', 'custom_tool_call']
+        self.first = bind_records(self.old, before)
+        after = copy.deepcopy(before)
+        for row in after.values():
+            response = row['capabilities']['responses']
+            response['output_items'].append('computer_call')
+            response['computer'] = dict(executor='client', automatic_execution=False,
+                                        variants=['computer', 'computer_use_preview'],
+                                        result_item='computer_call_output')
+        return after
+
+    def test_computer_extension_requires_explicit_upgrade_and_equal_recovery(self):
+        after = self.computer_extension()
+        evidence = bind_records(self.new, after)
+        original = copy.deepcopy((self.first, evidence))
+        for flags in ({}, dict(automatic=True, allow_capability_extension=True)):
+            with self.assertRaisesRegex(ValueError, 'application capabilities'):
+                self.extended_permit(self.new, evidence, **flags)
+        grant = self.extended_permit(self.new, evidence, allow_capability_extension=True)
+        self.assertEqual(grant['format'], migration.EXTENSION_FORMAT)
+        self.assertEqual((self.first, evidence), original)
+        for flags in (dict(allow_capability_extension=True), dict(automatic=True)):
+            with self.assertRaisesRegex(ValueError, 'application capabilities'):
+                migration.permit(self.new, self.old, evidence, self.first,
+                                 self.config, self.config, **flags)
+        same = copy.deepcopy(after)
+        for row in same.values():
+            row['capabilities']['responses']['output_items'].reverse()
+        previous = bind_records(self.old, same)
+        self.assertTrue(migration.permit(self.old, self.new, previous, evidence,
+                                         self.config, self.config, automatic=True)['automatic'])
+
+    def test_computer_output_and_client_declaration_are_indivisible(self):
+        caps = self.computer_extension()['primary']['capabilities']
+        migration.semantic_capabilities(caps)
+        for mutate in (
+                lambda r: r.pop('computer'),
+                lambda r: r.pop('output_items'),
+                lambda r: r['output_items'].remove('computer_call'),
+                lambda r: r['output_items'].append('computer_call'),
+                lambda r: r.update(computer=None),
+                lambda r: r['computer'].update(executor='server'),
+                lambda r: r['computer'].update(automatic_execution=True),
+                lambda r: r['computer'].update(automatic_execution=0),
+                lambda r: r['computer'].pop('automatic_execution'),
+                lambda r: r['computer'].update(result_item='function_call_output'),
+                lambda r: r['computer'].update(variants=['computer']),
+                lambda r: r['computer'].update(variants=['computer', 'computer']),
+                lambda r: r['computer'].update(variants=['computer_use_preview', 'computer']),
+                lambda r: r['computer'].update(hosted=True)):
+            invalid = copy.deepcopy(caps)
+            mutate(invalid['responses'])
+            with self.subTest(mutate=mutate), self.assertRaises(ledger.LedgerError):
+                migration.semantic_capabilities(invalid)
 
     def search_extension(self):
         previous = {n:copy.deepcopy(row['record']) for n,row in self.first.items()}

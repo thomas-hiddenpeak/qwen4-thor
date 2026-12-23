@@ -4,7 +4,7 @@
 
 rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 `126c029f02a1`。两包支持[部分写入结果查回](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)、程序工具调用方约束和新版挂起状态。文件、上传会话和分片创建结果的按键查回仍待发行。已有 v2 状态时只能在这对包之间回退，不能降回 rev792。 [设备回执](evidence/serve-combined-delivery-20261217/issued.json) · [登记复核](evidence/serve-combined-delivery-20261217/registration/README.md) · [六向接续](evidence/serve-combined-continuity-20261217/README.md)
 
-主备包的七个 Chat 和 Responses 客户端文件与独立包 `4a8a30dfd0f3` 一致。服务源码取自 `9d895dd79`，管理程序固定在 `389545e93`。下一次综合发行未排期。
+主备包的七个 Chat 和 Responses 客户端文件与独立包 `4a8a30dfd0f3` 一致。服务源码取自 `9d895dd79`，管理程序固定在 `389545e93`。综合发行候选在验，设备切换时间未定。
 
 本机已登记 **默认 rev794**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev794 发行回执](evidence/serve-combined-delivery-20261217/issued.json)
 
@@ -43,8 +43,9 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
+* [主备原生候选](evidence/serve-native-continuity-20261223/README.md)保留回退包专有的 Evals 实现。两个角色的常规、轻量配置都已通过 TLS 项目工具验收。下一步核对签封双包、跨包写入查回与任务续答。设备仍用 rev794。
 * [已存 Chat 的单页读取](SDK_METHOD_COMPATIBILITY.md#读取已存-chat-的单页消息)已在仓库的 Python 同步和异步助手中固定本次历史和游标。rev794 仍需唯一完成 ID。
-* [新制包的客户端清单](DELIVERY_QUEUE_2026-12-12.md#冻结新制包的客户端清单)已在 rev794 主备输入上核对。两边各需新增 5 件，核对时按角色检查能力选择及文件。签封与实际随包业务待 L3。下一步核对两份原生源码能否接续。
+* [新制包的客户端清单](DELIVERY_QUEUE_2026-12-12.md#冻结新制包的客户端清单)已在 rev794 主备输入上核对。两边各需新增 5 件，核对时按角色检查能力选择及文件。签封与实际随包业务待 L3。
 * [文件回执交接](evidence/serve-file-cancel-handoff-20261223/README.md)已用同一版原生测试程序完成三轮预演。两个方向均查回丢失确认的上传取消，另一租户只收到标准的未知结果错误。[发行核对](DELIVERY_QUEUE_2026-12-12.md#绑定文件交接业务记录)区分来源已核对和交接记录已验证。显式空回执将阻止核对通过。主备包实测仍待 L3，rev794 继续禁用文件创建查回。
 * [多代理登记](evidence/serve-prompt-agent-20261223/README.md)已通过候选服务验收并纳入[主备包复核](evidence/serve-agent-deployment-20261223/README.md)，rev794 仍用原件引用。交接版本 2 检查 L2 事项的编号和交付渠道。独立客户端可核对[分段代理历史](evidence/serve-split-agent-20261223/README.md)、[分段搜索](evidence/serve-split-search-20261223/README.md)、[登记工具、操作声明与审批](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)及[工具名称与选择](evidence/serve-prompt-catalog-tools-20261223/README.md)。实时选择区分未知前缀与已核实的空目录。已核对布尔搜索、约束检查顺序、子树容量边界及[函数结果与严格参数](evidence/serve-prompt-function-schema-20261223/README.md)。
 * 项目工具可按三种独立包的登记[核对应用目录与源码](SDK_METHOD_COMPATIBILITY.md#核对应用目录)。[注册提示](SDK_METHOD_COMPATIBILITY.md#核对模板绑定和消息原件)核对大小、变量和选项。[本次提交](SDK_METHOD_COMPATIBILITY.md#核对实际提交的消息)与[独立历史](SDK_METHOD_COMPATIBILITY.md#核对独立保留的历史消息)分开核对。无模板时也核对等待目标、压缩条目 ID、概率范围及历史容器。[多代理配置与原选择](SDK_METHOD_COMPATIBILITY.md#核对多代理配置和原查回选择)覆盖查回、取消、续读和工具续答。Python 也核对 SDK 额外字段中的回显。续答分开核对[封存前文与公开页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)，允许后续推理使用独立密文。启用多代理时核对[托管操作重名与可见容量](SDK_METHOD_COMPATIBILITY.md#核对代理操作与工具重名)。[同名自定义工具](evidence/serve-agent-custom-route-20261223/README.md)已在候选服务验证续读与回填，rev794 上新工具仍须避开重名。三个独立包中的 Python 和 Node 读取器在交付前[核对工具调用归属与异步标志](SDK_METHOD_COMPATIBILITY.md#核对工具调用归属)，中断后只收到终态也核对归属。普通请求和续答先核对[工具选择与有效目录](SDK_METHOD_COMPATIBILITY.md#核对原请求的工具选择)，允许合法托管回执满足 `required`。

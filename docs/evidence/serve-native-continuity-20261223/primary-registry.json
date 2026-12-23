@@ -1,0 +1,40 @@
+{
+  "role": "primary",
+  "parent": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+  "accepted": {
+    "explicit_upgrade": {
+      "sha256": "3ebbada8f9a23c9fbd9be27d1ad69150ddeba539775010ef0a1166b1bad44c2e",
+      "from_registry": "8b3a4cc195577603d661a3f8b78a3c9469eaf7ec44b830d0d23c23562681431c",
+      "to_registry": "72fafb22562db19827994a9688aa3413d4bc02a653120ec1163b40b2c74e2f6c",
+      "from_identity": "6b6ae89878aaecc7eadda36ed4c5a1c8f507f2623a3208a5c1db0883194f81b8",
+      "to_identity": "5c5ee45d49bde6deae643bf12733749c5048ba3d6b79a275ce11c0af5f9735f4",
+      "automatic": false,
+      "format": "q4t-profile-migration-permit-v7"
+    },
+    "automatic_peer": {
+      "sha256": "a8f19068b03244e3045dc0b0aef617d8bad34bdf0226d7d0da1113536d9ca44e",
+      "from_registry": "72fafb22562db19827994a9688aa3413d4bc02a653120ec1163b40b2c74e2f6c",
+      "to_registry": "344adc3b944cd37cd6cf3c474012911c7b991b936581d162ecb8f9ef4dde6c4a",
+      "from_identity": "5c5ee45d49bde6deae643bf12733749c5048ba3d6b79a275ce11c0af5f9735f4",
+      "to_identity": "599c71cd5ea8f23680a145a263069a382a927086ee8a4b28b0ce0f22d7fcc611",
+      "automatic": true,
+      "format": "q4t-profile-migration-permit-v1"
+    },
+    "explicit_peer": {
+      "sha256": "b1dd61314517617e2ceb3cdbe1b2c0f18d4c1fd59ab04b042bed5fb231ed744b",
+      "from_registry": "72fafb22562db19827994a9688aa3413d4bc02a653120ec1163b40b2c74e2f6c",
+      "to_registry": "344adc3b944cd37cd6cf3c474012911c7b991b936581d162ecb8f9ef4dde6c4a",
+      "from_identity": "5c5ee45d49bde6deae643bf12733749c5048ba3d6b79a275ce11c0af5f9735f4",
+      "to_identity": "599c71cd5ea8f23680a145a263069a382a927086ee8a4b28b0ce0f22d7fcc611",
+      "automatic": false,
+      "format": "q4t-profile-migration-permit-v1"
+    }
+  },
+  "rejected": {
+    "automatic_upgrade": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "implicit_upgrade": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "explicit_downgrade": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "automatic_downgrade": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+  },
+  "model_starts": 0
+}

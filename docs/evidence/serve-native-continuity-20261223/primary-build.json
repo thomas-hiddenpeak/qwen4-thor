@@ -1,0 +1,48 @@
+{
+  "export": {
+    "source_commit": "b86e6fcf43095c07fb1d10b97a624777b1165522",
+    "role": "primary",
+    "parent": "d1fbccc5a46afa9df6ede2f116a17525a2f7d337",
+    "files": 5959,
+    "sha256": "f69173816d6d3c295fcaf6296ebf9a8b19e48b7381e73317d222f12fa82c882b",
+    "exported_files": 5959
+  },
+  "production": {
+    "role": "primary",
+    "source": "b86e6fcf43095c07fb1d10b97a624777b1165522",
+    "inventory": "42adecf14129e93a2cc67f59646d1aaff4c53d74202184055a954ddfeb75b3d0",
+    "graphs": {
+      "q4t": "2beee9256ef12d421517816d04e2026e87387418bfd552f766b26ec77f98b006",
+      "q4t_ingress": "d6372ee9c8aa6f7b789d469a564b998d8bb10e5e48bc17974ea6d7d6ab8a62a8",
+      "q4t_live_sip": "d37b242ee67f0c2c51d446e77ffb8e6cd199d88d631bb1147de0923d03305fed",
+      "q4t_live_webrtc": "814835e9f15d1a458282154fb62bdd1a8d6588503dd0fa8e3efee713f217001d",
+      "q4t_sip_media": "d8aa8f920a50b4a0c949970f48a205cf6644079a31598bdf57354f908e8ea522",
+      "q4t_guardian": "e788550857d242f82ed99e92742cbb9d7bc891a84fd38174b432639b71a5e7f5",
+      "q4t_device_control": "89e2f3763420fb8987fc74d687703af70b591ab85c3fec19da31eabe48c0ebc9",
+      "q4t_cuda_probe": "9ef599a493096f98a640daebac345abb33ca32fc542221e04552396581ff6dfd"
+    },
+    "programs": {
+      "q4t": "1e2a1560457aa736641f1cf24c31d01cffab11ae2f91f99cbde31ae3777e2df3",
+      "q4t-ingress": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-guardian": "0fd6a0d22ba1d4869cf76ecd0c5fbeb77ed419ed438635b85ade0daa4ac21807",
+      "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+      "q4t-cuda-probe": "cbd5bce2c09a77c17541f52d56883901ed7c797da00e9c882c9b5dc9c2fc7135"
+    },
+    "build_log": "production-1798020819601788540.log",
+    "build_log_sha256": "f02dd8de77eb377d38d48c1c6968b24bc96aff737566da67cc79a5686d459046",
+    "seconds": 234.34742784500122
+  },
+  "graphs": {
+    "q4t": "2beee9256ef12d421517816d04e2026e87387418bfd552f766b26ec77f98b006",
+    "q4t_ingress": "d6372ee9c8aa6f7b789d469a564b998d8bb10e5e48bc17974ea6d7d6ab8a62a8",
+    "q4t_live_sip": "d37b242ee67f0c2c51d446e77ffb8e6cd199d88d631bb1147de0923d03305fed",
+    "q4t_live_webrtc": "814835e9f15d1a458282154fb62bdd1a8d6588503dd0fa8e3efee713f217001d",
+    "q4t_sip_media": "d8aa8f920a50b4a0c949970f48a205cf6644079a31598bdf57354f908e8ea522",
+    "q4t_guardian": "e788550857d242f82ed99e92742cbb9d7bc891a84fd38174b432639b71a5e7f5",
+    "q4t_device_control": "89e2f3763420fb8987fc74d687703af70b591ab85c3fec19da31eabe48c0ebc9",
+    "q4t_cuda_probe": "9ef599a493096f98a640daebac345abb33ca32fc542221e04552396581ff6dfd"
+  }
+}
