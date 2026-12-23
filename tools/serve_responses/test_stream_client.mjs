@@ -9410,6 +9410,134 @@ test('registered interpreter complete history', () => {
   }
 });
 
+test('registered schema result binding', () => {
+  const ref = {id:'p',version:'1'};
+  const schema = {type:'object',properties:{id:false,name:true},additionalProperties:{type:'integer'}};
+  const fn = {type:'function',name:'title',strict:false,parameters:{},output_schema:schema};
+  const settings = {tools:[fn]};
+  const promptVersion = {...ref,object:'prompt.version',definition:{variables:{},request:settings}};
+  const args = {request:{input:'go',prompt:ref},responseId:'r',promptVersion};
+  const call = {type:'function_call',id:'f',call_id:'one',name:'title',arguments:'{}'};
+  const reply = {id:'r',object:'response',status:'completed',prompt:ref,tools:[fn],tool_choice:'auto',output:[call]};
+  const before = structuredClone(promptVersion);
+  const build = value => responseToolOutputs(reply,new Map([['one',value]]),args);
+  const good = ' {"name":"docs","revision":42} ';
+  assert.equal(build(good)[0].output,good);
+  for (const bad of ['{"id":1}', '{"revision":"bad"}']) assert.throws(() => build(bad), /Tool result/);
+  assert.deepEqual(promptVersion,before);
+});
+
+test('registered schema dialects', async () => {
+  const ref = {id:'p',version:'1'}, settings = {};
+  const promptVersion = {...ref,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {input:'go',prompt:ref,tools:[],tool_choice:'auto'};
+  const reply = {id:'resp_docs',object:'response',status:'completed',prompt:ref,tools:[],tool_choice:'auto',output:[]};
+  const read = () => readResponseResource(reply,{request,promptVersion});
+  const fn = {type:'function',name:'title'};
+  const number = {type:'number',minimum:-1};
+  const open = {type:'object',additionalProperties:number};
+  for (const schema of [{},open,{anyOf:[false,true]},{enum:[1,true,'1']},
+      {$ref:'#/properties/a~1b',properties:{'a/b':false}},
+      {$defs:{unused:{}},items:{$ref:'#'}},{type:'array'}]) {
+    settings.tools = [{...fn,output_schema:schema}];
+    assert.equal(read(),reply);
+    settings.tools = [{...fn,strict:true,parameters:schema}];
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  for (const schema of [{type:['integer','integer']},{multipleOf:0},{enum:[1,1.0]},
+      {type:'array',minLength:1},{unknown:true},{required:['id','id']},
+      {$ref:'#/additionalProperties',additionalProperties:true},
+      {$defs:{unused:{type:'unknown'}}},{anyOf:[]}]) {
+    settings.tools = [{...fn,output_schema:schema}];
+    assert.throws(read,ResponseStreamProtocolError);
+    await assert.rejects(retrieveStoredResponse(null,request,{responseId:reply.id,promptVersion}),
+        ResponseStreamProtocolError);
+  }
+  settings.tools = [{...fn,strict:true,parameters:{type:'object',additionalProperties:false,
+    properties:{n:number},required:['n']}}];
+  assert.equal(read(),reply);
+  // Collect precedes Definition, and bounds precede the array items check.
+  const over = 2**31, limit = {type:'array',maxItems:over-1}, large = {type:'array',maxItems:over};
+  const child = {type:'string',maxLength:over};
+  for (const [schema,pass] of [
+    [{type:'object',properties:{x:limit}},true],
+    [{type:'object',properties:{x:large}},false],
+    [{type:'object',properties:{x:child},$defs:{dead:{anyOf:[]}}},true],
+    [{type:'object',properties:{x:{type:'array',extra:true,maxItems:over}}},true],
+    [{type:'object',properties:{x:{...large,extra:true}}},false],
+  ]) {
+    for (const option of [{},{strict:null}]) {
+      settings.tools = [{...fn,parameters:schema,...option}];
+      if (pass) assert.equal(read(),reply);
+      else assert.throws(read,/capacity/);
+    }
+  }
+
+  // Root + child + 19,998 branches exactly fill the graph. Properties
+  // and $defs precede a malformed anyOf, while items follows it.
+  const full = {anyOf:Array.from({length:19998},()=>({}))}, tooMany = {anyOf:[...full.anyOf,{}]};
+  const base = {type:'object',anyOf:[]};
+  for (const [schema,pass] of [
+    [{...base,properties:{x:full}},true],
+    [{...base,properties:{x:tooMany}},false],
+    [{...base,$defs:{x:tooMany}},false],
+    [{...base,items:tooMany},true],
+    [{...base,properties:{x:tooMany},items:{type:'object',additionalProperties:true}},true],
+  ]) {
+    settings.tools = [{...fn,parameters:schema}];
+    if (pass) assert.equal(read(),reply);
+    else assert.throws(read,/capacity/);
+  }
+});
+
+test('registered schema discovery', () => {
+  const ref = {id:'p',version:'1'}, settings = {};
+  const promptVersion = {...ref,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {input:'go',prompt:ref,tools:[],tool_choice:'auto'};
+  const reply = {id:'r',object:'response',status:'completed',prompt:ref,tools:[],tool_choice:'auto',output:[]};
+  const read = () => readResponseResource(reply,{request,promptVersion});
+  const fn = {type:'function',name:'title',parameters:{$ref:'#/missing'}};
+  const fresh = {...fn,parameters:null,strict:null};
+  for (const tool of [fn,{...fn,strict:false}]) {
+    settings.tools = [tool];
+    assert.equal(read(),reply);
+    settings.input = [{type:'additional_tools',id:'a',role:'developer',tools:[fresh]}];
+    assert.throws(read,ResponseStreamProtocolError);
+    delete settings.input;
+    settings.tools.push({type:'custom',name:'other',defer_loading:true});
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  delete settings.tools;
+  request.tools = reply.tools = [{...fn,parameters:{type:'object',properties:[]}}];
+  assert.throws(read,ResponseStreamProtocolError);
+  request.tools = reply.tools = [];
+  for (const field of ['parameters','output_schema']) {
+    for (const flag of [true,false]) {
+      settings.tools = [{type:'function',name:'title',[field]:flag}];
+      assert.throws(read,ResponseStreamProtocolError);
+    }
+  }
+  for (const count of [63,64]) {
+    const defs = {};
+    for (let i=0; i<count-1; i++) defs[i] = {$ref:'#/$defs/'+(i+1)};
+    defs[count-1] = {type:'object'};
+    settings.tools = [{...fn,parameters:{$ref:'#/$defs/0',$defs:defs}}];
+    if (count === 63) assert.equal(read(),reply);
+    else assert.throws(read,/capacity/);
+  }
+  delete request.tools;
+  const call = {type:'tool_search_call',id:'q',call_id:'look',status:'completed',
+    execution:'client',arguments:{query:'docs'}};
+  for (const flag of [true,false]) {
+    settings.tools = reply.tools = [{type:'tool_search',execution:'client',parameters:flag}];
+    reply.output = [];
+    assert.equal(read(),reply);
+    reply.output = [call];
+    if (flag) assert.equal(read(),reply);
+    else assert.throws(read,/Search arguments/);
+  }
+});
+
 test('registered client names', () => {
   const ref = {id:'p',version:'1'};
   const request = {input:'go',prompt:ref,tools:[],tool_choice:'auto'};

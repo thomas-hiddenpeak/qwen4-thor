@@ -106,7 +106,7 @@ def _registered_tools(tools, invalid, *, allow_search=False, local=False):
             if (tool.keys() - {'type', 'execution', 'description', 'parameters'}
                     or tool.get('execution', 'server') not in ('server', 'client')
                     or (tool.get('description') is not None and not isinstance(tool['description'], str))
-                    or (tool.get('parameters') is not None and not isinstance(tool['parameters'], dict))):
+                    or (tool.get('parameters') is not None and not isinstance(tool['parameters'], (dict, bool)))):
                 raise invalid
             allow_search = False
             continue

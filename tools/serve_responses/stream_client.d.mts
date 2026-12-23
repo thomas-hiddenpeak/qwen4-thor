@@ -184,6 +184,8 @@ export interface ResponseReadOptions {
    * program entry point in their original slots. Keep program workspaces separate.
    * Retain public function and custom names, namespace descriptions and
    * tool_choice separately from live overrides and later discoveries.
+   * Keep output_schema and strict parameters verbatim, including local refs.
+   * Discovery also validates advisory schemas before any replacement.
    * Credentials belong to the live request. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions

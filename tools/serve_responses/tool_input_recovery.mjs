@@ -83,7 +83,8 @@ function registeredTools(tools, invalid, id, allowSearch=false, local=false) {
       if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
           (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
           (tool.description != null && typeof tool.description !== 'string') ||
-          (tool.parameters != null && (typeof tool.parameters !== 'object' || Array.isArray(tool.parameters)))) invalid();
+          (tool.parameters != null && typeof tool.parameters !== 'boolean' &&
+            (typeof tool.parameters !== 'object' || Array.isArray(tool.parameters)))) invalid();
       allowSearch = false;
       continue;
     }
