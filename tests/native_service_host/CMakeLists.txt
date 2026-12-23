@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.25)
+project(native_service_contracts LANGUAGES CXX)
+set(Q4T_BUILD_TESTS OFF)
+include(../../cmake/ServiceCLI.cmake)
+# Only this isolated host project links the fake observer. Its "model" is
+# the same CPU test executable. No process can load NVML, CUDA or real weights.
+get_target_property(sources q4t_guardian SOURCES)
+list(FILTER sources EXCLUDE REGEX "/native_observer.cpp$")
+set_property(TARGET q4t_guardian PROPERTY SOURCES "${sources}")
+target_sources(q4t_guardian PRIVATE observer.cpp)
+target_include_directories(q4t_guardian PRIVATE ../../src/service)
+add_executable(native_contracts contracts.cpp)
+target_link_libraries(native_contracts PRIVATE q4t_service_cli)
+target_include_directories(native_contracts PRIVATE ../../src/service)
+target_compile_options(native_contracts PRIVATE -Wall -Wextra -Werror)
+enable_testing()
+add_test(NAME native_service_contracts COMMAND native_contracts)
+set_tests_properties(native_service_contracts PROPERTIES TIMEOUT 100)

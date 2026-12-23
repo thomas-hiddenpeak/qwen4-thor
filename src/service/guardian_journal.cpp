@@ -77,7 +77,7 @@ Status JournalClient::Start(const std::string& python,
                             const std::string& directory,
                             const std::string& service_id, int64_t now_ns,
                             int64_t timeout_ns, JournalDomain domain,
-                            bool observe_memory) {
+                            bool observe_memory, bool native_core) {
   if (state_ != JournalState::kNew || !ValidTime(now_ns, timeout_ns) ||
       timeout_ns == 0 || service_id.size() != 36) {
     return Status::Fail("invalid journal startup");
@@ -100,7 +100,7 @@ Status JournalClient::Start(const std::string& python,
   ProcessRecord self;
   auto status = ReadProcess(getpid(), &self);
   if (!status.ok()) return Freeze(status.message());
-  const std::vector<std::string> argv{python,
+  std::vector<std::string> argv{python,
                                       "-I",
                                       "-B",
                                       script,
@@ -114,6 +114,14 @@ Status JournalClient::Start(const std::string& python,
                                       directory,
                                       "--service-id",
                                       service_id};
+  if (native_core) {
+    if (domain != JournalDomain::kCore || !python.empty() || !script.empty())
+      return Freeze("invalid native journal configuration");
+    argv = {"/proc/self/exe", "--native-journal",
+            std::to_string(child_socket.Get()),
+            std::to_string(self.identity.pid),
+            std::to_string(self.identity.start_ticks), directory, service_id};
+  }
   OwnedFd memory_peer;
   std::vector<int> pass{child_socket.Get()};
   std::vector<std::string> env;

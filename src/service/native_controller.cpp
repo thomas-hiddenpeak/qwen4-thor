@@ -1,0 +1,324 @@
+#include "native_state.h"
+
+#include <arpa/inet.h>
+#include <poll.h>
+#include <signal.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+#include <array>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace q4t::service::native {
+namespace {
+namespace fs = std::filesystem;
+using w::Boolean;
+using w::Object;
+using w::String;
+using w::Unsigned;
+constexpr uint64_t kSecond = 1'000'000'000;
+
+std::string Required(const char* key) {
+  const auto* value = std::getenv(key);
+  Check(value && *value, "missing native control environment");
+  return value;
+}
+
+class Channel {
+ public:
+  explicit Channel(const Settings& settings) : id_(settings.id) {
+    Check(id_ == Required("Q4T_SERVICE_ID"), "controller identity mismatch");
+    CheckPeer(
+        fd_,
+        {static_cast<pid_t>(Number(Required("Q4T_GUARDIAN_PID"), INT32_MAX)),
+         Number(Required("Q4T_GUARDIAN_START"), INT64_MAX)});
+    Event("ready");
+  }
+  void Event(const std::string& event, const Json& value = {}) {
+    auto frame = Object({{"version", Unsigned(1)},
+                         {"service_id", String(id_)},
+                         {"generation", Unsigned(generation_)},
+                         {"sequence", Unsigned(++sequence_)},
+                         {"event", String(event)}});
+    if (!value.IsNull()) frame.object.emplace_back(event, value);
+    Send(fd_, frame);
+  }
+  void Health(const char* phase, int visibility, const char* reason) {
+    Event("health",
+          Object({{"phase", String(phase)},
+                  {"observation",
+                   String(visibility == kUnknown       ? "UNKNOWN"
+                          : visibility == kDeviceFault ? "DEVICE_FAILURE"
+                                                       : "AVAILABLE")},
+                  {"reason", String(reason)}}));
+  }
+  Json Transaction(const char* operation, const Json& args) {
+    Event("transaction",
+          Object({{"operation", String(operation)}, {"args", args}}));
+    auto reply = Receive(fd_, 9000);
+    Check(Integer(reply, "version") == 1 && Text(reply, "service_id") == id_ &&
+              Integer(reply, "generation") == generation_ &&
+              Integer(reply, "reply_to") == sequence_ && reply.Find("result") &&
+              reply.Find("result")->IsObject(),
+          "invalid transaction reply");
+    if (!reply.GetBool("ok")) return Json{};
+    return *reply.Find("result");
+  }
+
+ private:
+  const std::string id_;
+  const int fd_ = Number(Required("Q4T_CONTROL_FD"), 1'000'000);
+  const uint64_t generation_ =
+      Number(Required("Q4T_CONTROLLER_GENERATION"), INT64_MAX);
+  uint64_t sequence_ = 0;
+};
+
+// At most one outstanding worker. A hung driver call cannot stall heartbeats
+// or authorize a new grant. Never spawn replacements while cleanup is unknown.
+class Observer {
+ public:
+  int Query(int lease, const std::string& path) {
+    const bool fresh = job_.pidfd.Get() < 0;
+    if (fresh) {
+      if (!SpawnProcess({"/proc/self/exe", "--native-observe"},
+                        {"Q4T_LEASE_FD=" + std::to_string(lease),
+                         "Q4T_LEASE_PATH=" + path},
+                        {lease}, &job_)
+               .ok())
+        return kUnknown;
+    }
+    pollfd pfd{job_.pidfd.Get(), POLLIN, 0};
+    if (poll(&pfd, 1, 1500) != 1) {
+      SignalProcess(job_.pidfd.Get(), SIGKILL);
+      return kUnknown;
+    }
+    bool done = false;
+    int code = 0;
+    if (!ReapProcess(job_.pidfd.Get(), &done, &code).ok() || !done)
+      return kUnknown;
+    job_ = ChildProcess{};
+    if (code == kDeviceFault) return kDeviceFault;
+    // Never turn a late result from a killed/timed-out worker into a grant.
+    return fresh && (code == kIdle || code == kBusy) ? code : kUnknown;
+  }
+
+ private:
+  ChildProcess job_;
+};
+
+// Require the listening socket to be owned by the exact child. No unrelated
+// server on the same port can satisfy the startup handshake.
+bool Listener(pid_t pid, uint64_t port) {
+  std::ifstream tcp("/proc/net/tcp");
+  std::string line;
+  char address[32];
+  std::snprintf(address, sizeof(address), "0100007F:%04X",
+                static_cast<unsigned>(port));
+  std::string inode;
+  while (std::getline(tcp, line)) {
+    std::istringstream row(line);
+    std::array<std::string, 10> columns;
+    for (auto& part : columns) row >> part;
+    if (!row.fail() && columns[1] == address && columns[3] == "0A") {
+      if (!inode.empty()) return false;
+      inode = columns[9];
+    }
+  }
+  if (inode.empty()) return false;
+  std::error_code error;
+  fs::directory_iterator it("/proc/" + std::to_string(pid) + "/fd", error), end;
+  for (; !error && it != end; it.increment(error)) {
+    std::error_code ec;
+    if (fs::read_symlink(it->path(), ec) == "socket:[" + inode + "]")
+      return true;
+  }
+  return false;
+}
+enum class Readiness { kUnknown, kReady, kClosed, kUnhealthy };
+Readiness Ready(pid_t pid, uint64_t port) {
+  if (!Listener(pid, port)) return Readiness::kUnknown;
+  OwnedFd fd(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
+  sockaddr_in addr{};
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(port);
+  addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  if (fd.Get() < 0 || (connect(fd.Get(), reinterpret_cast<sockaddr*>(&addr),
+                               sizeof(addr)) != 0 &&
+                       errno != EINPROGRESS))
+    return Readiness::kUnknown;
+  pollfd pfd{fd.Get(), POLLOUT, 0};
+  constexpr std::string_view get =
+      "GET /readyz HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+  if (poll(&pfd, 1, 200) != 1 ||
+      send(fd.Get(), get.data(), get.size(), MSG_NOSIGNAL) !=
+          static_cast<ssize_t>(get.size()))
+    return Readiness::kUnknown;
+  pfd.events = POLLIN;
+  std::string response;
+  const auto deadline = Now() + 500'000'000;
+  while (Now() < deadline && response.size() < 8192 &&
+         poll(&pfd, 1, 100) == 1) {
+    char buf[2048];
+    const auto n = recv(fd.Get(), buf, sizeof(buf), 0);
+    if (n <= 0) break;
+    response.append(buf, n);
+    const auto split = response.find("\r\n\r\n");
+    Json body;
+    if (split == std::string::npos ||
+        !w::Parse(response.substr(split + 4), &body).ok())
+      continue;
+    if (response.starts_with("HTTP/1.1 200 ") && body.GetBool("ready") &&
+        body.GetBool("live") && body.GetString("status") == "ready")
+      return Readiness::kReady;
+    if (response.starts_with("HTTP/1.1 503 ") && !body.GetBool("ready", true))
+      return body.GetString("status") == "unhealthy" ? Readiness::kUnhealthy
+                                                     : Readiness::kClosed;
+    break;
+  }
+  return Readiness::kUnknown;
+}
+
+[[noreturn]] void Quarantine(Channel& channel, const char* reason) {
+  channel.Transaction("quarantine", Object({{"reason", String(reason)}}));
+  for (;;) {
+    channel.Health(
+        "QUARANTINED",
+        std::string_view(reason) == "device_failure" ? kDeviceFault : kUnknown,
+        reason);
+    sleep(1);
+  }
+}
+}  // namespace
+
+int RunController(const std::string& directory) {
+  auto settings = Load(directory);
+  Channel channel(settings);
+  const int lease = Number(Required("Q4T_LEASE_FD"), 1'000'000);
+  Check(Required("Q4T_LEASE_PATH") == settings.lease, "lease path changed");
+  Observer observer;
+  const auto boot = SystemId("boot_id");
+  for (;;) {
+    try {
+      settings.Verify();
+    } catch (const std::exception&) {
+      Quarantine(channel, "identity_invalid");
+    }
+    Check(CheckInheritedLease(lease, settings.lease).ok(), "GPU custody lost");
+    int visibility = observer.Query(lease, settings.lease);
+    if (visibility == kDeviceFault) Quarantine(channel, "device_failure");
+    if (visibility != kIdle) {
+      channel.Health("WAIT_DEPENDENCY", visibility,
+                     visibility == kBusy ? "device_busy" : "nvml_unavailable");
+      sleep(3);
+      continue;
+    }
+    auto proof = Object({{"cleanup_complete", Boolean(true)},
+                         {"resources_safe", Boolean(true)},
+                         {"identity_valid", Boolean(true)},
+                         {"lease_continuous", Boolean(true)},
+                         {"device_usable", Boolean(true)}});
+    auto result = channel.Transaction(
+        "authorize", Object({{"role", String("model")}, {"proof", proof}}));
+    if (!result.GetBool("allowed")) {
+      const auto delay = result.Has("retry_after_ns")
+                             ? Integer(result, "retry_after_ns")
+                             : 3 * kSecond;
+      const auto end = Now() + std::min(delay, 24 * 3600 * kSecond);
+      do {
+        channel.Health("WAIT_DEPENDENCY", visibility, "waiting_for_grant");
+        sleep(1);
+      } while (Now() < end);
+      continue;
+    }
+    Check(result.Has("grant"), "missing model grant");
+    const auto& grant = *result.Find("grant");
+    const auto ticket = Text(grant, "ticket");
+    const auto generation = Integer(grant, "generation");
+    ChildProcess model;
+    Check(SpawnProcess(
+              {settings.engine, "serve", "--model-dir", settings.model,
+               "--host", "127.0.0.1", "--port", std::to_string(settings.port),
+               "--max-seq", "1", "--max-len", "8192", "--max-prefill", "2048"},
+              {"PATH=/nonexistent", "LANG=C.UTF-8", "HOME=" + directory},
+              {lease}, &model)
+              .ok(),
+          "model spawn failed");
+    const auto owner =
+        Object({{"pid", Unsigned(model.identity.pid)},
+                {"start_ticks", Unsigned(model.identity.start_ticks)},
+                {"boot_id", String(boot)}});
+    auto record = [&](const char* op) {
+      const bool launch = std::string_view(op) == "spawned";
+      const auto reply =
+          channel.Transaction(op, Object({{"role", String("model")},
+                                          {"ticket", String(ticket)},
+                                          {launch ? "owner" : "verified",
+                                           launch ? owner : Boolean(true)}}));
+      Check(reply.GetBool("recorded"), "registration refused");
+    };
+    record("spawned");
+    bool ready = false;
+    uint64_t observe_at = Now() + 10 * kSecond;
+    for (;;) {
+      bool done = false;
+      int code = 0;
+      Check(ReapProcess(model.pidfd.Get(), &done, &code).ok(),
+            "model exit unknown");
+      if (done) {
+        auto fault = channel.Transaction(
+            "fault", Object({{"generation", Unsigned(generation)},
+                             {"fingerprint",
+                              String(Digest("exit-" + std::to_string(code)))},
+                             {"unknown", Boolean(true)}}));
+        Check(fault.Has("quarantine"), "model fault not committed");
+        record("retired");
+        if (!fault.Find("quarantine")->IsNull()) {
+          for (;;) {
+            channel.Health("QUARANTINED", visibility, "repeated_model_fault");
+            sleep(1);
+          }
+        }
+        break;
+      }
+      if (Now() >= observe_at) {
+        visibility = observer.Query(lease, settings.lease);
+        observe_at = Now() + (visibility == kUnknown ? 30 : 10) * kSecond;
+        if (visibility == kDeviceFault) {
+          // Commit the protection before leaving. The existing Guardian
+          // then drains, escalates and reaps the entire controller subtree.
+          channel.Transaction("quarantine",
+                              Object({{"reason", String("device_failure")}}));
+          return 1;
+        }
+      }
+      const auto health = Ready(model.identity.pid, settings.port);
+      if (health == Readiness::kUnhealthy) {
+        channel.Transaction(
+            "quarantine",
+            Object({{"reason", String("reconciliation_required")}}));
+        return 1;
+      }
+      const bool open = health == Readiness::kReady;
+      if (!ready && open) {
+        record("ready");
+        ready = true;
+      } else if (ready) {
+        channel.Event("admission",
+                      Object({{"model_generation", Unsigned(generation)},
+                              {"opened", Boolean(open)}}));
+      }
+      channel.Health(open    ? "READY"
+                     : ready ? "WAIT_DEPENDENCY"
+                             : "STARTING",
+                     visibility,
+                     visibility == kUnknown ? "nvml_unavailable"
+                     : open                 ? "none"
+                                            : "readiness_pending");
+      usleep(ready ? 1'000'000 : 300'000);
+    }
+  }
+}
+}  // namespace q4t::service::native

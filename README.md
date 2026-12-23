@@ -5,8 +5,9 @@
 Qwen4-Thor is a native C++23 inference engine and application server for
 [Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
 on NVIDIA Jetson AGX Thor (Blackwell, SM110a). Both host and device code use C++23 with CUDA 13.3.
-Use `q4t serve` to run inference directly. Use `q4t service` to manage a packaged deployment
-with a native HTTP gateway, process supervision, and rollback.
+Use `q4t serve` for direct inference. Current source builds also provide a C++
+`q4t service` command for supervised local inference. Registered deployments have
+their own service manager, HTTP gateway and rollback procedures.
 
 [Build](#build) · [Run the server](#run-the-server) · [Managed deployments](#managed-deployments) ·
 [Installed version](docs/STATUS.md#当前实际默认) · [API compatibility](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
@@ -15,7 +16,8 @@ with a native HTTP gateway, process supervision, and rollback.
 **[Download the Thor preview](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/q4t-serve-rev796-preview.1)** ·
 [Checksums and quick start](docs/releases/serve-rev796-preview.1.md).
 The Linux aarch64 binary runs `q4t serve` directly. Supply the model separately.
-Managed deployments require a separate service package and its pinned Python interpreter.
+The preview predates the local service manager. Registered packages through rev796
+require their pinned Python interpreter.
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
@@ -31,7 +33,8 @@ How much I/O overlaps with previously submitted GPU work depends on scheduling.
 |---|---|---|
 | Inference engine | Text generation, image and video understanding, tool calls, structured output | `serve` listens on `127.0.0.1:8000` by default. Visual input requires `--allow-media`. |
 | Application APIs | Chat, Responses, files and retrieval, Batch, Assistants, Agents, and real-time sessions | The [OpenAPI bundle](docs/serve-openapi-bundle-v1.json) describes the API surface. Check [tested SDK combinations](docs/SDK_METHOD_COMPATIBILITY.md). Audio, retrieval, and external tools have separate configuration requirements. |
-| Managed service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The control plane requires Python. nginx and systemd are optional. |
+| Local service from source | C++ startup, supervision and durable stop on a trusted host | Loopback only. Keep `q4t-guardian` alongside `q4t`. |
+| Registered service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The control plane requires Python. nginx and systemd are optional. |
 
 The model configuration allows 262,144 tokens. The example below uses a single sequence
 with a 208,896-token limit. For deployment, check the [selected package](docs/STATUS.md#当前实际默认)
@@ -98,6 +101,12 @@ the creation receipt. Avoid resubmitting a generation while its outcome is unkno
 <a id="构建"></a>
 ## Build
 
+The default `q4t` target builds both executables without invoking the Python service
+builder. Use a native CMake executable if your distribution's launcher uses Python.
+The [standalone development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)
+provide GDN and MRoPE references, prefill estimates and a local Chat workload.
+Building or running the engine never fetches that repository.
+
 The examples use `.q4t-work/dev-build`. On a deployed device, `build/q4t` may be a
 symbolic link managed by the release transaction. Keep development builds separate.
 For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the entire stage.
@@ -156,7 +165,39 @@ Review the [scope and isolation requirements](docs/SERVE_USAGE.md#跨会话公�
 <a id="原生服务入口与可选前置"></a>
 ## Managed deployments
 
-Use `q4t service` for managed deployments. The [gateway guide](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
+### Supervise a local server from source
+
+Use a **trusted single-user host**. Any local client can reach the unauthenticated
+loopback listener. Keep both executables and the model at their original paths.
+Set `MODEL_DIR` to the read-only model directory and `GPU_LOCK` to the existing
+regular lock file shared by **all** GPU users on this device. Never create a
+per-service substitute. Use a new private state path. Run `init` only once.
+
+```bash
+q4t=.q4t-work/dev-build/q4t
+state=.q4t-work/local-service
+"$q4t" service init --state "$state" --model-dir "$MODEL_DIR" --port 8000 --lease "$GPU_LOCK"
+"$q4t" service check --state "$state"
+"$q4t" service start --state "$state"
+"$q4t" service status --state "$state"
+"$q4t" service stop --state "$state"
+```
+
+Use `run` in place of `start` for foreground operation. Development tests must
+hold the [shared lease](AGENTS.md#硬性约定) with `--inherit-lease` across the
+whole test including shutdown. The local profile uses one sequence, a 2,048-token
+prefill limit and an 8,192-token context. Cold start needs an idle NVML observation.
+Once serving, loss of telemetry alone leaves a healthy model running. A second
+unexplained model exit triggers persistent quarantine. Preserve the state directory
+for investigation if a stop is unconfirmed or a grant remains active.
+
+### Operate a registered deployment
+
+Keep the registered executable for gateway policies, TLS, client quotas, upgrades
+and rollback. To reproduce the older Python dispatcher, configure a separate
+build directory with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. Never point the local
+profile at registered state or replace one executable in a qualified pair.
+The [gateway guide](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
 covers native TLS, authentication, and optional reverse proxies. Review [operations and rollback](docs/SERVE_OPERATIONS.md)
 before switching versions.
 

@@ -5,7 +5,8 @@
 在 NVIDIA Jetson AGX Thor (SM110a, Blackwell) 上为
 [Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
 构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎与应用服务。
-可直接运行 `q4t serve`，也可用 `q4t service` 管理带原生入口、进程监护和回退的服务包。
+可直接运行 `q4t serve`。当前源码还提供 C++ 实现的 `q4t service`，用于本机推理与监护。
+登记版另有配套的服务管理程序、HTTP 入口与回退流程。
 
 [构建](#构建) · [直接运行与参数](#使用) · [托管服务](#原生服务入口与可选前置) ·
 [设备登记](docs/STATUS.md#当前实际默认) · [接口矩阵](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
@@ -14,7 +15,7 @@
 **[下载 Thor 预发行版](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/q4t-serve-rev796-preview.1)** ·
 [校验和快速上手（英文）](docs/releases/serve-rev796-preview.1.md)。
 Linux aarch64 二进制可直接运行 `q4t serve`，模型需另行准备。
-托管部署需要单独的服务包及其绑定的 Python 解释器。
+此预发行版早于本机管理入口。到 rev796 为止，已登记服务包仍需要绑定的 Python 解释器。
 
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
 n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
@@ -28,7 +29,8 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 |---|---|---|
 | 原生引擎 | 文本生成、图像与视频理解、工具调用、结构化输出 | `serve` 默认只监听 127.0.0.1:8000，视觉输入需 `--allow-media` |
 | 应用接口 | Chat、Responses、文件与检索、Batch、Assistants、Agents、实时会话等 | [发行 OpenAPI](docs/serve-openapi-bundle-v1.json)列出接口声明。[SDK 记录](docs/SDK_METHOD_COMPATIBILITY.md)列出实测组合。音频、检索和外部工具各有配置条件 |
-| 托管服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。控制面需要 Python，nginx 与 systemd 可选 |
+| 源码版本机服务 | C++ 启动、进程监护、持久停止 | 仅可信主机回环访问。`q4t-guardian` 与 `q4t` 放在同一目录 |
+| 已登记服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。控制面需要 Python，nginx 与 systemd 可选 |
 
 模型上限、开发测试容量和设备配置分别记录。模型配置上限为 262144 token，
 下文的 208896 是单流测试配置。部署时以[实际选中的服务包](docs/STATUS.md#当前实际默认)
@@ -84,6 +86,11 @@ python3 -IB tools/ci/client_handoff.py --check "$package"
 
 ## 构建
 
+默认 `q4t` 目标构建两个可执行程序，不执行 Python 管理脚本生成器。如果发行版的
+CMake 启动器依赖 Python，可直接使用原生 CMake 程序。
+[独立开发工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)提供
+GDN、MRoPE 参考实现、预填充估算和本机 Chat 负载工具。引擎构建和运行均不会拉取该仓库。
+
 下面的开发构建及直接运行示例使用 `.q4t-work/dev-build`。在已部署设备上，
 `build/q4t` 可能链接到正在管理的版本，不能用开发构建覆盖。开发验证按
 [设备互斥约定](AGENTS.md#硬性约定)让整个阶段持有同一租约。
@@ -134,7 +141,34 @@ Chat 内容块断点的字段和 TTL 见[提示缓存示例](docs/SERVE_API_GUID
 
 ## 原生服务入口与可选前置
 
-托管服务使用 `q4t service`。按[入口配置](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
+### 从源码运行本机监护服务
+
+仅在**可信单用户主机**使用。回环端口没有鉴权，本机其他客户也能访问。保持两个可执行文件
+和模型的原路径。`MODEL_DIR` 指向只读模型目录，`GPU_LOCK` 指向整台设备上所有 GPU
+使用方共享的已有普通锁文件，不要给各服务分别设锁。选择一个新建的私有状态目录，
+`init` 只执行一次。
+
+```bash
+q4t=.q4t-work/dev-build/q4t
+state=.q4t-work/local-service
+"$q4t" service init --state "$state" --model-dir "$MODEL_DIR" --port 8000 --lease "$GPU_LOCK"
+"$q4t" service check --state "$state"
+"$q4t" service start --state "$state"
+"$q4t" service status --state "$state"
+"$q4t" service stop --state "$state"
+```
+
+前台运行时将 `start` 换成 `run`。开发验证按[互斥规则](AGENTS.md#硬性约定)，
+使用 `--inherit-lease` 让整个测试到停机为止共用一把锁。本机配置固定单序列，
+预填充上限 2,048、上下文上限 8,192。冷启动需要 NVML 确认设备空闲。
+运行中单独失去监控不会重启健康模型。第二次原因不明的模型退出会进入持久隔离。
+有未结清的启动授权或停止未确认时，保留状态目录供排查。
+
+### 管理已登记的服务
+
+入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
+请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`。不要对登记状态使用本机入口，
+也不要单独替换已验收组合里的程序。按[入口配置](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
 选择原生 TLS、鉴权与可选前置，先核对[运维和回退条件](docs/SERVE_OPERATIONS.md)。
 
 ### 核对实际执行的服务管理代码

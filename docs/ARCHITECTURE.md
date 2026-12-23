@@ -9,8 +9,9 @@
 
 - [命令入口](../src/main.cpp)将 `generate`、`serve`、`service` 分开派发。
   `generate` 使用独立单序列路径。`serve` 直接启动模型服务，默认加载 MTP
-  k=3，`--no-mtp` 可关闭。[服务管理](../src/service/service_cli.cpp)核验
-  包清单和解释器，调用控制面管理部署及恢复。另有探测、策略检查和诊断命令。
+  k=3，`--no-mtp` 可关闭。默认[本机管理入口](../src/service/native_cli.cpp)
+  管理独立的回环服务。[登记版管理程序](../src/service/service_cli.cpp)
+  核验包清单和解释器，调用控制面管理部署及恢复。另有探测、策略检查和诊断命令。
   性能验收使用[真实 HTTP E2E](EVALUATION.md)。
 - [HTTP 分发](../src/server/chat_http.cpp)连接生成请求和应用资源。
   [对象存储](../src/server/object_store.cpp)保存按客户隔离的持久记录，
@@ -239,8 +240,14 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 和 ICU。构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
 [文档处理](../cmake/NativeDocuments.cmake)的头文件及系统库检查。
 [开发构建](../README.md#构建)单独输出，保留发布事务管理的 `build/q4t`。
-直接 `serve` 的核心文本推理无需 Python。托管服务的控制器、日志账本和入口管理
-仍使用 Python，原生入口进程本身是 C++。默认封装无需 nginx。
+直接 `serve` 的核心文本推理和[源码版本机服务](../README.zh-CN.md#从源码运行本机监护服务)
+无需 Python。[构建选择](../cmake/ServiceCLI.cmake)默认链接原生 CLI，联建 Guardian。
+[控制器](../src/service/native_controller.cpp)与[账本进程](../src/service/native_journal.cpp)
+复用同一 Guardian 的进程树回收、内存准入和独占租约。[独立观察进程](../src/service/native_observer.cpp)
+按需加载 NVML。原生状态与登记包状态分开。[登记版](STATUS.md#当前实际默认)的控制器、
+日志账本和入口管理仍使用 Python，入口进程本身是 C++。默认封装无需 nginx。
+当前[迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)
+保留多客户接入、版本切换及回退、应用工作进程与开发工具的迁移要求。
 评估工具也使用Python；共享GPU验证lease及其局限见
 [评估工具说明](../tools/evalscope/README.md)。
 
