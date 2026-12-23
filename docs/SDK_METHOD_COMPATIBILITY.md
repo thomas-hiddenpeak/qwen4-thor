@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-catalog-tools-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-function-schema-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -921,11 +921,31 @@ proof = {
 * 实时选择也须提供已知类型。允许列表不能为空，不能混入空项。
 
 [恢复与反例](evidence/serve-prompt-catalog-tools-20261223/README.md)涵盖标准与 beta 查回。
-[函数结果和严格参数](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1426)的原始定义还需单独核对。
+
+### 核对注册函数的结果与严格参数
+
+资料查询可能在请求中更换工具列表。恢复时保留父轮与续答两个提示版本中未经修改的函数声明，
+包括未被调用的工具、后续被替换的声明和本地引用。读取器先核对原件，再接收已有回填。
+
+| 场景 | 应保留的原件与核对方式 |
+|---|---|
+| 函数结果 `output_schema` | 保留完整定义。允许开放对象、带类型的附加属性和布尔子规则。引用只能指向同一份定义里的有效规则。核对结果值时使用原始规则，原 JSON 字符串保持不变 |
+| 显式 `strict: true` | 参数根须为对象，声明的属性都列入 `required`，对象以 `additionalProperties: false` 闭合。指向对象的本地引用也可使用 |
+| 省略 `strict` 或设为 `null` | 由服务尝试推断严格参数。推断失败可继续采用非严格参数。不要自行补写 `required`，也不要用响应覆盖原定义 |
+| 搜索、延迟声明或追加工具 | 发现流程在激活之前也核对非严格参数定义。后续同名覆盖不能纠正无效的原始声明 |
+
+例如，工具返回的对象允许 `name`，禁止 `id`，其余字段须为整数。
+
+```json
+{"type":"function","name":"title","output_schema":{"type":"object","properties":{"name":true,"id":false},"additionalProperties":{"type":"integer"}}}
+```
+
+`{"name":"docs","revision":42}` 可交付，`{"id":1}` 和 `{"revision":"bad"}` 会被拒绝。
+见[回填和恢复对照](evidence/serve-prompt-function-schema-20261223/README.md)。
 
 ### 核对程序和多代理历史
 
-[单轮包 `d93c9500c970`](evidence/serve-prompt-catalog-tools-reader-20261223/README.md)、[续答包 `0c52f553e18c`](evidence/serve-prompt-catalog-tools-package-20261223/README.md)和[项目标题包 `fe603f0cfebd`](evidence/serve-prompt-catalog-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)和原件引用。
+[单轮包 `fa30ddb2147e`](evidence/serve-prompt-function-schema-reader-20261223/README.md)、[续答包 `69f04e236020`](evidence/serve-prompt-function-schema-package-20261223/README.md)和[项目标题包 `3387e5c8af31`](evidence/serve-prompt-function-schema-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -1137,8 +1157,8 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-catalog-tools-title-20261223/README.md)。
-它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-function-schema-title-20261223/README.md)。
+它在同一个目录中提供两种语言的续答读取器和标题核对示例。切回完整源码时，使用[该包登记](evidence/serve-prompt-function-schema-title-20261223/readback.json)中 `source_commit` 对应的检出。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
 在含交付记录的可信 Git 检出中构建或校验，第二条命令使用收到的实际路径。
@@ -2837,7 +2857,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-prompt-catalog-tools-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-prompt-function-schema-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
