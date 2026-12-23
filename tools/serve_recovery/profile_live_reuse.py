@@ -1572,6 +1572,9 @@ TRANSLATOR_REVIEWED = {
 }
 CODE_RECORD = 'q4t-profile-business-v38'
 CODE_FORMAT = 'q4t-interpreter-workspace-source-v1'
+COMPUTER_CAPABILITY = dict(executor='client', automatic_execution=False,
+                           variants=['computer', 'computer_use_preview'],
+                           result_item='computer_call_output')
 CODE_CAPABILITY = dict(runtime_requirement='system_cpython_3_12', workspace='/mnt/data',
                        skill_mount='/mnt/skills', session_state='files', responses_citations=True,
                        assistant_output_files=True, file_limit=256, file_bytes=8388608,
@@ -2254,6 +2257,42 @@ INTEGRATED_RELEASES = {
         'reviewed': {
             'primary': '3fdfe53cad2d893681ea53a49491ebe58feb439fe8c8e85e5d72eaf8e07643fb',
             'light': '10d9cf7a819edc18ed3756925ac4ccb0370a6e7d7bbb00affefbc7b0fd9c9d25'
+        }
+    },
+    'q4t-profile-business-v228': {
+        'parent': 'q4t-profile-business-v226',
+        'retain_workers': True,
+        'client_recovery': True,
+        'format': 'q4t-client-recovery-fallback-v1',
+        'label': 'ACCEPT_CLIENT_RECOVERY_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'client-recovery-fallback.json',
+        'acceptance': 'f11078d9a656d0dc5583002da1a75691ddf86f5052b2b3ee19995f0bb9002c8e',
+        'ingress': 'ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616',
+        'witnesses': {
+            'primary': '0e48ef3909199d4d3588860bd2c5a08fafe8fb3eee18e08a7b981240f76bf1ec',
+            'light': 'bdb39ef940437c7b599233e47bf45bef75ab222d8b985cb51a0d7a842734e4d0'
+        },
+        'reviewed': {
+            'primary': 'f87078f2da2770e9e8ad19ddbc7873e108bec077a94941a64798ee0927a9ed3f',
+            'light': 'dfc46165fdde05e8f8ebf0e1ce223ea9227bd90deba41427614526c5f6e12410'
+        }
+    },
+    'q4t-profile-business-v229': {
+        'parent': 'q4t-profile-business-v227',
+        'retain_workers': True,
+        'client_recovery': True,
+        'format': 'q4t-client-recovery-primary-v1',
+        'label': 'ACCEPT_CLIENT_RECOVERY_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'client-recovery-primary.json',
+        'acceptance': 'c7e83db16761c9a5cd0d659d168978470f72f90ab40a4cc3fad0bbda2ad94cb2',
+        'ingress': 'ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616',
+        'witnesses': {
+            'primary': '554aa8626bd0f3a15ab52d116befc01f4b2f95541371256e75fb6f6bb005e074',
+            'light': '26f2a1b350ff883604e54979cf95893b7fadf725af6249acfd524f9840b702b9'
+        },
+        'reviewed': {
+            'primary': '7626e7add571e5074f945b5a598eca1ad9ccaad165faa3da87eb569b87f45022',
+            'light': '8b076b109af0303b3f4122baaa437d9e5f4dd0ef620089ecf4b2d0d88668bde8'
         }
     }
 }
@@ -3193,6 +3232,89 @@ def layer_file_inputs(previous):
         'timeline': 'movie', 'background': 'black', 'frozen_conversion': 'q4t.cpu_video_png.v9'}))
 
 
+def client_recovery_capabilities(value, *, reverse=False):
+    """Project the reviewed rev794 receipt, history and client action changes."""
+    unknown = 'stored_write_outcome_unknown'
+    header = 'X-Stainless-Retry-Count'
+    retry = dict(header=header, positive_count=unknown)
+    lookup = dict(header='Idempotency-Key', lookup_query='q4t_replay_only=true',
+                  retention_seconds=86400, missing_receipt=unknown)
+    top = {
+        'agent_session_write_retry': dict(
+            header=header, create='reject', update='reject', events='receipt_only',
+            event_key='Idempotency-Key', cancel='original_target', delete='reject',
+            artifact_delete='reject', missing_receipt=unknown),
+        'agent_workspace_write_retry': dict(
+            header=header, prewarm='receipt_only', prewarm_key='Idempotency-Key',
+            file_create='reject', missing_receipt=unknown),
+        'application_write_retry': dict(
+            header=header, positive_count='reject', code=unknown, methods=['POST', 'DELETE'],
+            resources=['agents', 'automations', 'environment_templates', 'vaults',
+                       'credentials', 'webhook_endpoints', 'prompts', 'assistants',
+                       'threads', 'messages', 'runs'], **{'except': ['run_cancel']}),
+        'file_resource_retry': dict(
+            retry, file_delete=True, skill_writes=True, container_writes=True),
+        'session_resource_retry': dict(
+            retry, chatkit_session_create=True, chatkit_thread_delete=True,
+            response_delete=True, eval_and_run_delete=True, video_character_create=True,
+            voice_and_consent_writes=True, realtime_credentials=True,
+            realtime_trace_delete=True, live_and_realtime_call_controls=True),
+    }
+    sections = {
+        'chatkit': dict(
+            session_status=dict(method='GET', path='/v1/chatkit/sessions/{session_id}/status',
+                                retention_after_expiry_seconds=86400, client_secret=False),
+            write_retry=dict(retry, direct_upload=True, **{'except': [
+                'threads.list', 'threads.get_by_id', 'items.list', 'input.transcribe']})),
+        'conversations': dict(delete_retry=dict(
+            header=header, operations=['delete', 'item_delete'], positive_count_status=409,
+            code=unknown, automatic_retry=False)),
+        'files': dict(creation_receipt=dict(lookup, match='same_client_key_metadata_and_file_bytes')),
+        'uploads': dict(creation_receipt=dict(
+            lookup, operations=['create', 'parts'], replay='current_upload_or_pending_part')),
+        'responses': dict(computer=copy.deepcopy(COMPUTER_CAPABILITY)),
+        'stored_chat': dict(history=dict(
+            header='X-Q4T-Chat-History', query='q4t_history_id', legacy_tagged=False,
+            create=True, keyed_replay=True, sse_header_confirms_commit=False,
+            operations=['retrieve', 'messages', 'metadata_update', 'delete'],
+            mismatch='stored_chat_history_changed', automatic_delete_retry=unknown)),
+        'vector_stores': dict(write_retry=dict(retry, search=False, batch_cancel=False)),
+    }
+
+    def project(previous, fields):
+        ledger.require(type(previous) is dict, 'missing client recovery section')
+        if reverse:
+            ledger.require(all(ledger.canonical(previous.get(key)) == ledger.canonical(expected)
+                               for key, expected in fields.items()),
+                           'missing or changed client recovery declaration')
+            return {key: item for key, item in previous.items() if key not in fields}
+        ledger.require(not fields.keys() & previous.keys(), 'duplicate client recovery declaration')
+        return dict(previous, **fields)
+
+    result = project(value, top)
+    for name, fields in sections.items():
+        result[name] = project(value.get(name), fields)
+    response = result['responses']
+    items = response.get('output_items')
+    ledger.require(type(items) is list and items.count('local_shell_call') == 1 and
+                   items.count('computer_call') == int(reverse), 'invalid computer output types')
+    position = items.index('local_shell_call') + 1
+    if reverse:
+        ledger.require(items.index('computer_call') == position, 'unexpected computer output order')
+        response['output_items'] = items[:position] + items[position + 1:]
+    else:
+        response['output_items'] = items[:position] + ['computer_call'] + items[position:]
+    start = 'd79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d'
+    end = 'b8927edff1eb61c5551b0456528a0f2f7603bbdf3d69a2f95b4f8668876664cb'
+    if reverse:
+        start, end = end, start
+    template = result.get('template')
+    ledger.require(type(template) is dict and template.get('renderer_source_sha256') == start,
+                   'unexpected client recovery renderer')
+    result['template'] = dict(template, renderer_source_sha256=end)
+    return result
+
+
 def stored_write_sections(before, *, reverse=False):
     """Apply or undo exactly the qualified receipt and program declarations."""
     lookup = dict(header='Idempotency-Key', lookup_field='q4t_replay_only',
@@ -4092,7 +4214,10 @@ def format_for(capabilities, evidence=None):
             # Older qualifications compare the entire Evals declaration. Only
             # the release that introduced these fields can undo its additions.
             earlier = capabilities
-            if INTEGRATED_RELEASES.get(record, {}).get('stored_write_receipts'):
+            release = INTEGRATED_RELEASES.get(record, {})
+            if release.get('client_recovery'):
+                earlier = client_recovery_capabilities(capabilities, reverse=True)
+            elif release.get('stored_write_receipts'):
                 earlier = dict(capabilities, **stored_write_sections(capabilities, reverse=True))
             ledger.require(same_role and format_for(earlier, previous) == parent,
                            'business updates need their measured predecessor capacity')
@@ -5055,6 +5180,15 @@ def _reuse_envelope(value, prior, prior_digest):
         previous_format, reviewed, added, receipt = predecessors[value['format']]
         changed = {'protocol_source_sha256'}
         release = INTEGRATED_RELEASES.get(value['format'], {})
+        expected_added = [added] if added else []
+        if release.get('client_recovery'):
+            expected = client_recovery_capabilities(before)
+            expected['protocol_source_sha256'] = new['protocol_sha256']
+            ledger.require(added is None and ledger.canonical(expected) == ledger.canonical(after),
+                           'unreviewed client recovery capability change')
+            expected_added = sorted(expected.keys() - before.keys())
+            changed.update(key for key in before
+                           if ledger.canonical(before[key]) != ledger.canonical(expected[key]))
         if release.get('stored_write_receipts'):
             sections = stored_write_sections(before)
             ledger.require(all(ledger.canonical(after.get(key)) == ledger.canonical(expected)
@@ -5080,7 +5214,7 @@ def _reuse_envelope(value, prior, prior_digest):
             ledger.require(added is None and 'model_aliases' not in before and
                            after.get('model_aliases') == release['model_aliases'] == [],
                            'expected the measured empty model alias declaration')
-            added = 'model_aliases'
+            expected_added = ['model_aliases']
         history_sources = release.get('tool_history_sources')
         if history_sources is not None:
             changed.add('template')
@@ -5386,7 +5520,7 @@ def _reuse_envelope(value, prior, prior_digest):
             required_proofs.add('overlap-health.wire')
         ledger.require(prior['format'] == previous_format and
                        prior_digest == reviewed.get(prior['profile']) and
-                       previous['added'] == ([added] if added else []) and
+                       previous['added'] == expected_added and
                        set(previous['capabilities']) == changed and
                        format_for(after, proofs) == value['format'] and
                        required_proofs == proofs.keys() and

@@ -54,6 +54,8 @@ NVML/日志/指标失能不触发切档，原设备故障保护保持。
 消费、故障和预算。`service status/observe`显示当前恢复等待角色、原因
 和剩余时间。冷启动/资源与宿主组合仍按总计划继续。
 
+[从 rev794 升级的候选管理程序](evidence/serve-native-continuity-20261223/README.md)要求显式确认新增能力。只有同批且通过资格核验的等能力主备包才能自动互换。Responses 的 `computer_call` 交由客户端处理，服务端不会自动执行。不能将新增能力的配置直接降回 rev794。设备仍使用原管理程序，升级前须另验签封包与托管恢复。
+
 ### 核对实际执行的服务管理代码
 
 发行包中的 `bundle/engine/q4t service` 从 `bundle/manifest.json` 验证并加载管理代码。默认程序先查找其实际可执行文件目录下的 `service/manifest.json`。独立管理程序使用相邻的 `service-tools/current/manifest.json`。`--package` 选择操作的目标包，管理代码的来源由调用的可执行文件位置决定。

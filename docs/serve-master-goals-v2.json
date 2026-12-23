@@ -33351,7 +33351,7 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 794,
-      "gate": "Group verified changes only when another installed deployment needs them."
+      "gate": "Issue #1465 is qualifying both candidates from 24ea9c873. Device cutover requires sealed business and migration evidence, managed recovery, phase CI and a stopped handoff."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
