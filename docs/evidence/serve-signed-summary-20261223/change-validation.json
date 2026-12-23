@@ -55,7 +55,7 @@
     "docs/evidence/serve-signed-summary-20261223/lease.json": "4de294e7024b1fd9396e2b4acc662eb1cdcda519d3c7a80b67537b8095521575",
     "docs/evidence/serve-signed-summary-20261223/prompts-01.tar.gz": "4a96ad22be9a12f68e26f8cec6ca902ecb26670302f64c5b8ddd5c3da9b9083e",
     "docs/evidence/serve-signed-summary-20261223/tools-01.tar.gz": "5410f86b14e275472033ea58dd97842008cfaa5e1f7ea5893080b275fde45d3c",
-    "docs/evidence/serve-signed-summary-20261223/verify.py": "aa28c1652ad432e1ecf420c479b24d66cf3663146d077bbdcdf4248a02a48a44"
+    "docs/evidence/serve-signed-summary-20261223/verify.py": "4bf03bbe4ae187748249f3d6fe9fe8d6537530abfae8f3a4a5770d8dc1c30682"
   },
   "verify": "docs/evidence/serve-signed-summary-20261223/verify.py",
   "device": {

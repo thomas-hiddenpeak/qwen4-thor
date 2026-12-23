@@ -115,8 +115,9 @@ def tools(files, pair, trace):
         assert events[-1]['type'] == 'response.completed'
         assert msgs['resume'] == events[observed+1:] and msgs['safe-resume'] == events[safe+1:]
         assert msgs['stored']['output'] == events[-1]['response']['output']
-        opened = records[i+1]['handoff-custom']
-        assert len(opened) == 5 and all(msgs[r['name']] == r['body'] for r in opened)
+        opened = index(records[i+1]['handoff-custom'])
+        assert set(opened) == {'stored', 'history', 'saved-answer', 'resume', 'safe-resume'}
+        assert all(msgs[name] == row['body'] for name, row in opened.items())
     for i in range(2):
         prior, after = records[i:i+2]
         agent = prior['compact']
