@@ -10,6 +10,14 @@ C++ NVFP4 W4A4 与 transformers 参考的差异可能来自激活量化、浮点
 分支的相同输入对照才有意义：例如 T=8 或 256 不覆盖 2048 预算后的稀疏
 选择路径。首个 full-attention 层出现不等于稀疏分支已经被验证。
 
+## 图像与视频预处理夹具
+
+使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/tree/0fab4486801672c7d089206cca36918565099c1a)
+的 CPU 生成说明，在模型目录外新建图像与视频输出目录。运行 `vision_processor` 和
+`video_processor` 测试前，分别把 `Q4T_IMAGE_FIXTURES`、`Q4T_VIDEO_FIXTURES`
+设成这两个目录的绝对路径。未指定时沿用源树 `tools/` 下的已有夹具。
+不下载模型，不随源码提交生成的数据。处理器测试与完整视觉塔验证分别记录。
+
 ## MoE 路由轨迹格式检查
 
 [轨迹工具](../trace/README.md)提供受控HTTP路由采集、来源与完整性检查、
