@@ -149,6 +149,16 @@ q4t::io::Json VersionProof(const std::string& boot, bool fallback = false) {
 }
 }  // namespace
 
+Q4T_TEST(packaged_journal_refuses_native_worker) {
+  s::JournalClient client;
+  const auto result = client.Start("", "", output, kService, Now(),
+                                   3'000'000'000, s::JournalDomain::kCore,
+                                   false, true);
+  Q4T_CHECK(!result.ok() && client.State() == s::JournalState::kFrozen);
+  Q4T_CHECK(result.message() == "packaged Guardian requires its own journal");
+  return true;
+}
+
 Q4T_TEST(guardian_wire_preserves_64_bit_ledger_integer_without_rounding) {
   constexpr uint64_t number = std::numeric_limits<int64_t>::max();
   std::string encoded;

@@ -106,6 +106,9 @@ target_compile_options(q4t_client_policy_check PRIVATE -Wall -Wextra -Werror)
 target_link_libraries(q4t_client_policy_check PRIVATE Threads::Threads)
 
 enable_testing()
+# The packaged recovery contracts below use --config and the pinned journal.
+# The standalone native entry has its own tests/native_service_host fixture.
+set(Q4T_ENABLE_LEGACY_SERVICE ON)
 include(../../cmake/GuardianProcess.cmake)
 include(../../cmake/NativeIngress.cmake)
 include(../../cmake/NativeWebRTC.cmake)

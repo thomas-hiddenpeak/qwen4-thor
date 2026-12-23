@@ -4,21 +4,67 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/file.h>
+#include <sys/inotify.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <cerrno>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 
+#include "q4t/service/guardian_journal.h"
 #include "q4t/service/service_cli.h"
 
 namespace {
 namespace fs = std::filesystem;
 using namespace q4t::service;
 using namespace q4t::service::native;
+
+void RejectPackagedEntry(const fs::path& root) {
+  const auto guardian = root.parent_path() / "q4t-guardian";
+  const auto config = root / "legacy.json";
+  std::ofstream(config) << "{}";
+  OwnedFd notify(inotify_init1(IN_CLOEXEC | IN_NONBLOCK));
+  Check(notify.Get() >= 0 &&
+            inotify_add_watch(notify.Get(), config.c_str(), IN_OPEN) >= 0,
+        "cannot watch legacy config");
+  for (const auto* mode : {"--activate", "--resume"}) {
+    const pid_t child = fork();
+    Check(child >= 0, "entry fork failed");
+    if (child == 0) {
+      execl(guardian.c_str(), guardian.c_str(), "--config", config.c_str(), mode,
+            static_cast<char*>(nullptr));
+      _exit(127);
+    }
+    int status = 0;
+    Check(waitpid(child, &status, 0) == child && WIFEXITED(status) &&
+              WEXITSTATUS(status) == 2,
+          "packaged command accepted");
+  }
+  char events[4096];
+  Check(read(notify.Get(), events, sizeof(events)) == -1 && errno == EAGAIN,
+        "native Guardian opened legacy config");
+  auto reject = [&](const char* interpreter, const char* script,
+                    JournalDomain domain, bool native) {
+    JournalClient client;
+    const auto result =
+        client.Start(interpreter, script, root, SystemId("uuid"), Now(),
+                     1'000'000'000, domain, false, native);
+    Check(!result.ok() && client.State() == JournalState::kFrozen &&
+              result.message() ==
+                  "native Guardian requires the internal core journal",
+          "native journal accepted an incompatible launch");
+  };
+  reject("", "", JournalDomain::kCore, false);
+  reject("", "", JournalDomain::kVersion, true);
+  reject("/unused", "", JournalDomain::kCore, true);
+  reject("", "/unused", JournalDomain::kCore, true);
+  reject("/unused", "/unused", JournalDomain::kCore, false);
+  std::cout << "PASS packaged config and external journal refused\n";
+}
 
 OwnedFd Listen(int port) {
   OwnedFd sock(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0));
@@ -444,6 +490,7 @@ int main(int argc, char** argv) {
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    RejectPackagedEntry(root);
     Fixture(root / "barrier").Barrier();
     Fixture(root / "signal").Interrupted();
     Fixture(root / "lost").ReplacedLease();

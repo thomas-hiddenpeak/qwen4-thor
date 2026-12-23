@@ -1,0 +1,62 @@
+{
+  "binary": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "models",
+      "code": 200,
+      "body_sha256": "da35bad72aed46884e23b70118f00c477215d6547efac5c2e7322bece56dbaf2"
+    },
+    {
+      "name": "chat",
+      "code": 200,
+      "body_sha256": "ea1579fddb92fee5d6bdf67beb6acec5f34a4f6c91c98ffb24ef8c7fa03c4a6b"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "chat": false
+  },
+  "guardian": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d",
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 36.68,
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "chat": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "models": [
+    "qwen3.8-flash-next"
+  ],
+  "chat": "42",
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 38.12,
+  "port_closed": true
+}

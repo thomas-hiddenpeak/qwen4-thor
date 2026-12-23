@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [#1495 监护入口隔离](evidence/guardian-split-20261224/README.md)将旧配置读取和脚本账本命令移出默认 Guardian。五种账本错配分别验证。旧版通过单独的兼容构建保留。首次租约因并行账本用例中止，分开执行后，实机一代模型与一条 Chat 通过。
 * [#1493 原生读盘](evidence/ple-native-20261224/README.md)已移除源码构建的 liburing 依赖。修正等待提前返回后，14 项 CPU 测试和 Thor 单次加载、三条 Chat 补验通过。故障合同已绑定队列实现。旧登记与公开预发行版保留原依赖。
 * [#1491 源码迁移](evidence/native-control-20261224/README.md)已在独立评审修正后复验 C++ 本机服务，并核对[六项独立 Python 工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)。直接构建与本机监护无需管理解释器。本机入口限可信回环。[生产依赖](ARCHITECTURE.md#生产依赖边界)尚未清零，严格直接链接检查仍报 ICU。登记版仍用原控制面，TLS、配额、升级、回退及其余工具迁移继续跟踪。源码操作见[本机服务](../README.zh-CN.md#从源码运行本机监护服务)。
 * [Thor 公开预发行版](releases/serve-rev796-preview.1.md)提供精简源码和独立的 Linux aarch64 直接推理程序。导出提交 `98c5b7df7` 与在机签封双包分别验收。请勿用下载文件替换已登记程序。托管命令仍依赖随包管理代码及固定的 Python 解释器。

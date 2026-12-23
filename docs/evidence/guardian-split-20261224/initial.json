@@ -1,0 +1,32 @@
+{
+  "status": "ENV_ABORT",
+  "reason": "competing workload during lease",
+  "child_returncode": 1,
+  "monitor": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 28,
+    "completed_queries": 28
+  },
+  "conflicts": [
+    "q4t_guardian_journal_tests"
+  ],
+  "business": {
+    "binary": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+    "requests": [],
+    "python_mapped": {},
+    "guardian": "1b5a4b6dfca2dfeb57d76d6d239c51d694361766dd09989cb6760bd0ca41851d",
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "exit_code": 0,
+    "elapsed": 27.17,
+    "port_closed": true
+  }
+}
