@@ -17,10 +17,10 @@ SUITE = HERE.parent/'serve-prompt-bindings-20261223'
 def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     previous = json.loads((HERE.parent/'serve-prompt-size-title-20261223'/'readback.json').read_bytes())
-    assert proof['source_commit'] == 'd5458482fa11c80e9d1b06c4bea3298bfef4ecd4'
+    assert proof['source_commit'] == '580b701db63ce124ef59a2af28274c8c9a1f1bf5'
     assert proof['previous_archive_sha256'] == previous['final_archive_sha256']
     digest = proof['final_archive_sha256']
-    assert digest == 'c67fe01eff24289511083e1b326bc7c9c7afd60da3f6de9026c9a2b4f79c7c9b'
+    assert digest == '507e37110ef3d5a8641b5c80002a8366e22ef8804b453c4e2a686b9f95ac43f6'
     assert f'build/clients/{digest}/{clients.PROJECT_TITLE_PACKAGE}' in (HERE/'README.md').read_text()
     files = proof['files']
     assert len(files) == 16 and set(files) == set(previous['files']) == set(clients.PROJECT_TITLE_FILES)
