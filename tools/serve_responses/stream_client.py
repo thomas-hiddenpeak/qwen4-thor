@@ -3036,6 +3036,7 @@ _ARG_EVENTS = {
 # These IDs and names are reserved by the session, automation and subagent
 # writers. An ordinary client function can legitimately share the same name.
 _MANAGED_PREFIXES = ('agentop_root_', 'agentop_child_', 'agentskill_', 'agentauto_')
+_AGENT_LIFECYCLE = ('multi_agent_close_subagent', 'multi_agent_resume_subagent')
 
 
 def _managed_prefix(item):
@@ -3055,7 +3056,7 @@ def _managed_snapshot(item, prefix, rid):
     elif prefix == 'agentauto_':
         valid = name == 'manage_automation'
     else:
-        valid = name in ('multi_agent_close_subagent', 'multi_agent_resume_subagent')
+        valid = name in _AGENT_LIFECYCLE
     if (not valid or not _short_text(identifier, 256) or identifier == prefix or not _short_text(call, 256)
             or _field(item, 'status') != 'completed' or not isinstance(payload, str)
             or any(_field(item, key) is not None for key in ('caller', 'namespace', 'async', 'async_'))):
@@ -3487,6 +3488,7 @@ def _verify_shell_events(seen, item, digests, begins, ends, rid):
 
 _AGENT_ACTIONS = ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
                   'followup_task', 'interrupt_agent')
+_AGENT_TOOL_NAMES = frozenset('multi_agent_' + name for name in _AGENT_ACTIONS)
 # ResponsesAgentTree can append a slash and a 64-byte leaf per entry.
 _AGENT_PATH_BYTES = len('root') + 512 * 65
 
@@ -6158,6 +6160,11 @@ class _Catalog:
             if self.known_prefix and (inherited or complete):
                 self.pending_programs = _pending_program_children(
                     inputs, response_id, request.get('input'), self.known_results)
+        # PlanGeneration checks function names after applying the complete
+        # history, even for tool_choice=none. Only explicit enablement is proof.
+        self.reserve_agent_names = _field(request.get('multi_agent'), 'enabled') is True
+        self.managed_agent = request.get('session') is not None or request.get('agent') is not None
+        self._check_agent_names(response_id)
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
         self.client_catalog_complete = self.closed or (visible_tools and inherited)
@@ -6632,6 +6639,19 @@ class _Catalog:
                     self.mcp[label] = initial
                     self.history_mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
+            self._check_agent_names(rid)
+
+    def _check_agent_names(self, rid):
+        if not self.reserve_agent_names:
+            return
+        # Namespaced functions are remapped and program-only functions
+        # are removed before ResponsesAgentTree::ActionName runs.
+        for family, name, space, direct, *_ in self.active:
+            if family != 'function' or space is not None or not direct:
+                continue
+            if (name in _AGENT_TOOL_NAMES
+                    or self.managed_agent and name in _AGENT_LIFECYCLE):
+                raise ResponseStreamProtocolError('Conflict with hosted agent tool name', rid)
 
     def program_outputs(self):
         # A program seals the declarations available at its own start.
@@ -11265,10 +11285,14 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             _registered_calls([], original, tool_history, response_id)
         else:
             _tool_inputs(original, tool_history, response_id)
+    enabled = _field(original.get('multi_agent'), 'enabled') is True
+    if enabled:
+        _calls_for(original, response_id=response_id, tool_history=tool_history,
+                   mcp_approval_requests=approvals, prompt_version=prompt_version)
     if prompt_version is not None:
         # Retain the exact definition used for registration. Expanding defaults
         # in the snapshot can push a valid definition over the byte limit.
-        if catalog is not None:
+        if catalog is not None and not enabled:
             defaults, prefix = catalog
             if (agents or _history_has(_search_history_row, prefix, original, tool_history)
                     or any(_item_reference(t) or _projected_result(t) or _field(t, 'type') in _REGISTERED_HISTORY

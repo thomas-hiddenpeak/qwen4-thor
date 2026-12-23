@@ -1494,6 +1494,62 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                         retrieve_stored_response(client, dict(input='Q'), response_id='resp_a')
                     self.assertEqual(defaults, dict(beta='true'))
 
+    async def test_hosted_agent_names_check_the_effective_directory(self):
+        from unittest.mock import Mock
+        client = Mock()
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        response = dict(id='resp_a', object='response', status='completed', background=True, output=[])
+        agent = dict(enabled=True, max_concurrent_subagents=0)
+        for action in ('list_agents', 'spawn_agent', 'wait_agent', 'send_message', 'followup_task', 'interrupt_agent'):
+            name = 'multi_agent_' + action
+            tool = dict(type='function', name=name)
+            request = dict(input='read', tools=[tool], multi_agent=agent, background=True, tool_choice='none')
+            for sync, asynchronous, flags in (
+                    (retrieve_stored_response, retrieve_stored_response_async, dict(response_id='resp_a')),
+                    (cancel_background_response, cancel_background_response_async, dict(response_id='resp_a')),
+                    (recover_stored_response, recover_stored_response_async, lookup)):
+                for beta in (True, False):
+                    opts = dict(multi_agent=True, beta=beta, **flags)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                        sync(client, request, **opts)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                        await asynchronous(client, request, **opts)
+            saved = ResponseStreamCursor('resp_a', 2)
+            stream = dict(request, stream=True)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                resume_stored_response(client, stream, cursor=saved, multi_agent=True)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                await resume_stored_response_async(client, stream, cursor=saved, multi_agent=True)
+            self.assertEqual((saved.sequence_number, saved.terminal), (2, False))
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                read_response_terminal([], request=request, cursor=cursor)
+            self.assertIsNone(cursor.sequence_number)
+            self.assertFalse(cursor.terminal)
+            call = dict(id='f', type='function_call', name=name, call_id='c', arguments='{}')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                response_client_calls(dict(response, output=[call]), request=dict(request, tool_choice='auto'))
+            # A completed later replacement occupies the same public name.
+            replace = dict(type='additional_tools', role='developer', id='old',
+                           tools=[dict(type='custom', name=name)])
+            inherited = dict(conversation='c', items=[replace])
+            resource = dict(response, conversation=dict(id='c'))
+            current = dict(request, conversation='c')
+            self.assertIs(read_response_resource(resource, request=current,
+                                                 tool_history=dict(inherited=inherited)), resource)
+            replace['tools'] = [tool]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                retrieve_stored_response(client, dict(current, tools=[]), tool_history=dict(inherited=inherited),
+                                         multi_agent=True, response_id='resp_a')
+        self.assertEqual(client.mock_calls, [])
+        for name in ('multi_agent_resume_subagent', 'multi_agent_close_subagent'):
+            request = dict(input='read', tools=[dict(type='function', name=name)], multi_agent=agent,
+                           background=True)
+            self.assertIs(read_response_resource(response, request=request), response)
+            for key in ('agent', 'session'):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+                    read_response_resource(response, request=dict(request, **{key:'managed'}))
+
     async def test_agent_configuration_checks_the_operation_before_access(self):
         from unittest.mock import Mock
         client = Mock()
@@ -10550,6 +10606,17 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.lookup = dict(type='function_call', id='fc_a', call_id='c', name='read', arguments='{}')
         self.response = dict(object='response', id='r', status='completed',
                              output=[self.call, self.result, self.lookup])
+
+    def test_hosted_agent_names_check_completed_search(self):
+        name = 'multi_agent_list_agents'
+        self.request.update(multi_agent=dict(enabled=True))
+        self.request['tools'][1]['name'] = self.tool['name'] = self.lookup['name'] = name
+        self.call['arguments']['paths'] = [name]
+        self.assertEqual(response_client_calls(dict(self.response, output=[]), request=self.request), [])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted agent tool'):
+            response_client_calls(self.response, request=self.request)
+        self.request['multi_agent']['enabled'] = False
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.lookup])
 
     def test_client_search_schema_and_execution_echo(self):
         tool = dict(type='tool_search', execution='client', parameters=dict(type='number', minimum=17.0))

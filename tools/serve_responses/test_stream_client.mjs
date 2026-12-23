@@ -1889,6 +1889,47 @@ test('reject operation defaults on normal and beta lookup and cancel', async () 
   }
 });
 
+test('hosted agent names check the effective directory', async () => {
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  const response = {id:'resp_a',object:'response',status:'completed',background:true,output:[]};
+  const multi_agent = {enabled:true,max_concurrent_subagents:0};
+  for (const action of ['list_agents','spawn_agent','wait_agent','send_message','followup_task','interrupt_agent']) {
+    const name = 'multi_agent_' + action;
+    const tool = {type:'function',name};
+    const request = {input:'read',tools:[tool],multi_agent,background:true,tool_choice:'none'};
+    for (const method of [retrieveStoredResponse,cancelBackgroundResponse,recoverStoredResponse]) {
+      const flags = method === recoverStoredResponse ? lookup : {responseId:'resp_a'};
+      for (const beta of [true,false])
+        await assert.rejects(method(client,request,{...flags,beta,multiAgent:true}), /hosted agent tool/);
+    }
+    const saved = new ResponseStreamCursor('resp_a',2);
+    await assert.rejects(resumeStoredResponse(client,{...request,stream:true},{cursor:saved,multiAgent:true}),
+      /hosted agent tool/);
+    assert.deepEqual([saved.sequence_number,saved.terminal],[2,false]);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([], {request,cursor}), /hosted agent tool/);
+    assert.equal(cursor.sequence_number,null);
+    assert.equal(cursor.terminal,false);
+    const call = {id:'f',type:'function_call',name,call_id:'c',arguments:'{}'};
+    assert.throws(() => responseClientCalls({...response,output:[call]},
+      {request:{...request,tool_choice:'auto'}}), /hosted agent tool/);
+    const replace = {type:'additional_tools',role:'developer',id:'old',tools:[{type:'custom',name}]};
+    const toolHistory = {inherited:{conversation:'c',items:[replace]}};
+    const resource = {...response,conversation:{id:'c'}};
+    const current = {...request,conversation:'c'};
+    assert.equal(readResponseResource(resource,{request:current,toolHistory}),resource);
+    replace.tools = [tool];
+    await assert.rejects(retrieveStoredResponse(client,{...current,tools:[]},
+      {toolHistory,multiAgent:true,responseId:'resp_a'}), /hosted agent tool/);
+  }
+  for (const name of ['multi_agent_resume_subagent','multi_agent_close_subagent']) {
+    const request = {input:'read',tools:[{type:'function',name}],multi_agent,background:true};
+    assert.equal(readResponseResource(response,{request}),response);
+    for (const key of ['agent','session'])
+      assert.throws(() => readResponseResource(response,{request:{...request,[key]:'managed'}}), /hosted agent tool/);
+  }
+});
+
 test('agent configuration checks the operation before access', async () => {
   const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
   const ok = [null,{enabled:false},{enabled:true},{enabled:false,max_concurrent_subagents:0},
@@ -7064,6 +7105,18 @@ function discoveryFixture() {
   const response = { object: 'response', id: 'r', status: 'completed', output: [call, result, lookup] };
   return { request, call, result, tool, lookup, response };
 }
+
+test('hosted agent names check completed search', () => {
+  const {request,response,call,tool,lookup} = discoveryFixture();
+  const name = 'multi_agent_list_agents';
+  request.multi_agent = {enabled:true};
+  request.tools[1].name = tool.name = lookup.name = name;
+  call.arguments.paths = [name];
+  assert.deepEqual(responseClientCalls({...response,output:[]},{request}),[]);
+  assert.throws(() => responseClientCalls(response,{request}),/hosted agent tool/);
+  request.multi_agent.enabled = false;
+  assert.deepEqual(responseClientCalls(response,{request}),[lookup]);
+});
 
 test('the client tool search echo binds execution and parameters', () => {
   const tool = { type:'tool_search', execution:'client', parameters:{ type:'number', minimum:17 } };

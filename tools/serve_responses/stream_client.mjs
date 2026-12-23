@@ -2404,6 +2404,8 @@ function managedPrefix(item) {
   }
 }
 
+const agentLifecycle = new Set(['multi_agent_close_subagent', 'multi_agent_resume_subagent']);
+
 function managedSnapshot(item, prefix, id) {
   const { type, name, call_id: call } = item;
   const payload = type === 'function_call' ? item.arguments : item.output;
@@ -2414,7 +2416,7 @@ function managedSnapshot(item, prefix, id) {
   } else if (prefix === 'agentauto_') {
     valid = name === 'manage_automation';
   } else {
-    valid = ['multi_agent_close_subagent', 'multi_agent_resume_subagent'].includes(name);
+    valid = agentLifecycle.has(name);
   }
   if (!valid || !shortText(item.id, 256) || item.id === prefix || !shortText(call, 256) ||
       item.status !== 'completed' || typeof payload !== 'string' ||
@@ -2803,6 +2805,7 @@ function verifyShellEvents(seen, item, digests, begins, ends, id) {
 
 const agentActions = new Set(['list_agents', 'spawn_agent', 'wait_agent', 'send_message',
   'followup_task', 'interrupt_agent']);
+const agentToolNames = new Set(Array.from(agentActions, name => 'multi_agent_' + name));
 // ResponsesAgentTree can append a slash and a 64-byte leaf per entry.
 const agentPathBytes = 'root'.length + 512 * 65;
 
@@ -5092,6 +5095,11 @@ class Catalog {
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
     this.clientCatalogComplete = this.closed || (visibleTools && inherited);
+    // Check the final history even for tool_choice=none. Only explicit
+    // enablement proves that the native planner reserves these names.
+    this.reserveAgentNames = request.multi_agent?.enabled === true;
+    this.managedAgent = request.session != null || request.agent != null;
+    this.checkAgentNames(id);
     if (toolHistory && Object.hasOwn(toolHistory, 'program_dispatches')) {
       const { dispatches, origins } = programDispatches(toolHistory, this, input, id);
       this.dispatches = dispatches;
@@ -5545,6 +5553,16 @@ class Catalog {
         this.historyMcp.set(t.name, initial);
       }
       this.activate(expected.map(([row]) => row), schemas);
+      this.checkAgentNames(id);
+    }
+  }
+  checkAgentNames(id) {
+    if (!this.reserveAgentNames) return;
+    for (const {type,name,namespace,direct} of this.active) {
+      if (type !== 'function' || namespace != null || !direct) continue;
+      if (agentToolNames.has(name) ||
+          (this.managedAgent && agentLifecycle.has(name)))
+        throw new ResponseStreamProtocolError('Conflict with hosted agent tool name',id);
     }
   }
   programOutputs() {
@@ -9705,6 +9723,12 @@ export function snapshotToolHistory(history, responseId) {
   }
 }
 
+export function checkAgentTools(request,id,history,approvals,version) {
+  if (request.multi_agent?.enabled !== true) return false;
+  callsFor(request,false,id,approvals,history,undefined,version);
+  return true;
+}
+
 function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent, cursor) {
   if (cursor != null || legacyQueue != null || promptVersion != null) {
     // Preserve checkpoint mismatch errors before validating the new message body.
@@ -9723,10 +9747,11 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     if (historyHas(agentHistoryRow,[],null,toolHistory)) resolveRegisteredCalls([],request,toolHistory,responseId);
     else toolInputs(request,toolHistory,responseId);
   }
+  const enabled = checkAgentTools(request,responseId,toolHistory,mcpApprovalRequests,promptVersion);
   if (promptVersion != null) {
     // Snapshot the registered definition without expanding defaults. A
     // synthesized field could push a valid definition over the byte limit.
-    if (catalog) {
+    if (catalog && !enabled) {
       // A missing original must stop lookup and cancellation before SDK I/O.
       if (agents || historyHas(searchHistoryRow,catalog[1],request,toolHistory) ||
           catalog[1].some(t => itemReference(t) || projectedResult(t) || registeredHistory.includes(t?.type))) {
