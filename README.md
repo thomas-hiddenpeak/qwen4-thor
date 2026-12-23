@@ -1,0 +1,234 @@
+# Qwen4-Thor
+
+[简体中文](README.zh-CN.md) · [Deployment and acceptance](docs/DELIVERY_QUEUE_2026-12-12.md) · [Documentation](docs/README.md) · [Engineering guidelines](docs/ENGINEERING_GOVERNANCE.md)
+
+Qwen4-Thor is a native C++23 inference engine and application server for
+[Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
+on NVIDIA Jetson AGX Thor (Blackwell, SM110a). Both host and device code use C++23 with CUDA 13.3.
+Use `q4t serve` to run inference directly. Use `q4t service` to manage a packaged deployment
+with a native HTTP gateway, process supervision, and rollback.
+
+[Build](#build) · [Run the server](#run-the-server) · [Managed deployments](#managed-deployments) ·
+[Installed version](docs/STATUS.md#当前实际默认) · [API compatibility](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
+[Client versions](docs/SDK_METHOD_COMPATIBILITY.md) · [Acceptance queue](docs/DELIVERY_QUEUE_2026-12-12.md)
+
+**PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
+using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
+demand avoids pinning the entire 47.68 GiB table in memory. The host waits for reads and
+row reordering to finish before submitting asynchronous GPU transfers. The file cache,
+page pool, pinned staging buffers, and GPU scratch space all consume unified memory.
+How much I/O overlaps with previously submitted GPU work depends on scheduling.
+
+<a id="能力概览"></a>
+## Capabilities
+
+| Entry point | Features | Before use |
+|---|---|---|
+| Inference engine | Text generation, image and video understanding, tool calls, structured output | `serve` listens on `127.0.0.1:8000` by default. Visual input requires `--allow-media`. |
+| Application APIs | Chat, Responses, files and retrieval, Batch, Assistants, Agents, and real-time sessions | The [OpenAPI bundle](docs/serve-openapi-bundle-v1.json) describes the API surface. Check [tested SDK combinations](docs/SDK_METHOD_COMPATIBILITY.md). Audio, retrieval, and external tools have separate configuration requirements. |
+| Managed service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The control plane requires Python. nginx and systemd are optional. |
+
+The model configuration allows 262,144 tokens. The example below uses a single sequence
+with a 208,896-token limit. For deployment, check the [selected package](docs/STATUS.md#当前实际默认)
+and its capacity profile. The [acceptance queue](docs/DELIVERY_QUEUE_2026-12-12.md#当前有限队列)
+tracks media operations awaiting backends, the outstanding service-wide physical memory limit,
+and the pending 24-hour stability run.
+
+<a id="从哪里开始"></a>
+## Getting started
+
+| Task | Resources |
+|---|---|
+| Understand the design | [Model](#model) · [Hardware](#hardware-and-toolchain) · [Architecture](docs/ARCHITECTURE.md) |
+| Connect to a server | [Verify a client](#verify-client-packages-offline) · [API examples](docs/SERVE_API_GUIDE.md) · [Audio and real-time sessions](#native-audio) |
+| Run from source | [Build](#build) · [Run](#run-the-server) · [Runtime options](docs/SERVE_USAGE.md) |
+| Deploy and troubleshoot | [Service management](#managed-deployments) · [Monitoring and recovery](docs/SERVE_OPERATIONS.md) |
+| Contribute | [Project status](docs/STATUS.md) · [Development conventions](AGENTS.md) · [Evaluation](docs/EVALUATION.md) |
+
+<a id="离线核对客户端"></a>
+## Verify client packages offline
+
+From a trusted Git checkout, use Python 3.11 or later and Git to build and verify the
+standalone Python and Node.js client archive. This operation requires no model, GPU,
+or running service.
+
+```sh
+package=$(python3 -IB tools/ci/client_handoff.py --build |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["archive"])') &&
+python3 -IB tools/ci/client_handoff.py --check "$package"
+```
+
+The output identifies the commit, archive path, SHA-256 digest, and `files`. The default
+archive contains eight files. For the [ten-file tool follow-up package](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包),
+add `--tool-followup` to both commands. The tool writes to `build/clients/` and leaves
+the server unchanged. After extraction, or when using source files, [verify the application directory](docs/SDK_METHOD_COMPATIBILITY.md#核对应用目录).
+For installed clients, check [which operations each distribution supports](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端).
+
+Disable automatic SDK retries when creating a stored resource. If the connection drops,
+look up the resource by ID. If the ID never arrived, check whether that version can retrieve
+the creation receipt. Avoid resubmitting a generation while its outcome is unknown.
+
+<a id="目标模型"></a>
+## Model
+
+- `qwen4_exp` has 48 layers, with 36 linear-attention and 12 full-attention layers.
+- Each MoE layer routes to 10 of 512 experts and uses a shared expert. Quantization is NVFP4 W4A4.
+- Grouped-query attention uses 24 query heads, two key/value heads, a head dimension of 256, and interleaved MRoPE.
+- PLE performs 16 deterministic lookups per token. Each FP8 row occupies 160 bytes in a 51.2 GB sidecar file.
+- Multi-token prediction (MTP) uses a single full-attention layer for speculative decoding.
+- A 27-layer vision transformer processes images and video.
+- The model context limit is 262,144 tokens. The largest nominal context in the formal HTTP evaluation matrix is 204,800 tokens.
+
+<a id="硬件目标"></a>
+## Hardware and toolchain
+
+| Component | Target |
+|---|---|
+| GPU | NVIDIA Thor, SM110a, 20 SMs |
+| Memory | Unified LPDDR5X. Linux reports about 122.9 GiB of `MemTotal` on the development system. |
+| CPU | 14 Arm Neoverse V3AE cores |
+| Storage | NVMe SSD |
+| Toolchain | CUDA 13.3, CMake 4.0+ (4.4.3 via pip), g++-14 via apt on aarch64 |
+
+<a id="构建"></a>
+## Build
+
+The examples use `.q4t-work/dev-build`. On a deployed device, `build/q4t` may be a
+symbolic link managed by the release transaction. Keep development builds separate.
+For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the entire stage.
+
+```bash
+# CMake 4.x maps CMAKE_CUDA_STANDARD 23 to nvcc --std=c++23.
+#   pip install --user --break-system-packages cmake==4.4.3
+# Use g++-14 as the nvcc host compiler. GCC 13 silently ignores this C++23 setting.
+#   sudo apt-get install g++-14 pkg-config liburing-dev libicu-dev \
+#     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev zlib1g-dev
+# Custom grammars require rustc >= 1.65 (1.90.0 on the development system). Cargo is optional.
+cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
+  -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
+cmake --build .q4t-work/dev-build --parallel
+
+# Development tests return a nonzero status on SKIP by default. See tools/release for release checks.
+python3 tools/evalscope/gpu_exclusive.py \
+  --output .q4t-work/manual-tests/lease -- \
+  ctest --test-dir .q4t-work/dev-build --output-on-failure
+```
+
+<a id="使用"></a>
+## Run the server
+
+Prepare the [model assets](docs/MODEL.md), check that the device and port are available,
+then start the local text server from the repository root. During development, keep startup,
+requests, and shutdown within the same lease.
+
+```bash
+python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
+  ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
+  --max-seq 1 --max-prefill 8192 --max-len 208896
+```
+
+While that lease is active, run `curl --fail http://127.0.0.1:8000/readyz` in a second
+terminal to check readiness and `curl --fail http://127.0.0.1:8000/v1/models` to list models.
+Stop the process you started when finished.
+
+`serve` loads MTP by default. Chat defaults to temperature 1. Speculative decoding
+requires an [eligible request](docs/SERVE_USAGE.md#使用). Use `--no-mtp` for ordinary
+decoding. See the [standalone draft head guide](docs/SERVE_USAGE.md#独立草稿-head-与启动校验)
+for `--mtp-subset-head DIR` artifacts and rollback.
+
+<a id="完整会话缓存"></a>
+### Full session cache
+
+Set the cache directory and session ID using the [private session configuration](docs/SERVE_USAGE.md#完整会话缓存).
+The [prompt cache examples](docs/SERVE_API_GUIDE.md#chat-提示缓存) explain Chat content-block breakpoints and TTLs.
+
+<a id="跨会话公共prefix共享"></a>
+### Shared prefixes across sessions
+
+Review the [scope and isolation requirements](docs/SERVE_USAGE.md#跨会话公共prefix共享) for public prefix reuse.
+
+<a id="原生服务入口与可选前置"></a>
+## Managed deployments
+
+Use `q4t service` for managed deployments. The [gateway guide](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
+covers native TLS, authentication, and optional reverse proxies. Review [operations and rollback](docs/SERVE_OPERATIONS.md)
+before switching versions.
+
+<a id="核对实际执行的服务管理代码"></a>
+### Verify the running service manager
+
+[Check the manager identity](docs/SERVE_ACCESS.md#核对实际执行的服务管理代码) for both primary and fallback packages.
+
+<a id="托管-shell-读取项目回执"></a>
+### Read project records from a managed shell
+
+See the [restricted project record example](docs/SERVE_ACCESS.md#托管-shell-读取项目回执).
+
+<a id="原生音频"></a>
+## Native audio
+
+The [audio and real-time guide](docs/SERVE_AUDIO.md) lists voice models, consent requirements,
+optional codecs, and supported use cases.
+
+<a id="文档"></a>
+## Documentation
+
+- [AGENTS.md](AGENTS.md) introduces the project and its development conventions.
+- [docs/](docs/README.md) covers status, architecture, milestones, and development logs.
+- [Reference projects](docs/REFERENCE.md) live in the local, read-only `reference/` directory, outside the Git distribution and the build.
+
+<a id="参考项目"></a>
+## Reference projects
+
+| Project | What we studied |
+|---|---|
+| [qwen35-thor](https://github.com/thomas-hiddenpeak/qwen35-thor) | Architecture of a Qwen3.5 engine on the same hardware |
+| [sglang-ssd-stream](https://github.com/garnermccloud/sglang-ssd-stream) | PLE SSD Stream |
+| [vLLM](https://github.com/vllm-project/vllm) | The `qwen4_exp` implementation, including MTP and QSA |
+| [OpenAI tunnel-client](https://github.com/openai/tunnel-client) | The pinned MCP tunnel wire protocol under Apache-2.0. The [native broker and agent](docs/SERVE_MCP_TUNNEL_2026-11-16.md) work independently of this program. |
+| [Qwen3 Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | Dedicated weights and architecture and tokenization contracts under Apache-2.0. The [native backend](docs/SERVE_NATIVE_EMBEDDING_BACKEND_2026-11-11.md) passed targeted application tests. Obtain weights separately. |
+| [thor-probe](https://github.com/thomas-hiddenpeak/thor-probe) | Hardware probing |
+| [thor-bench](https://github.com/thomas-hiddenpeak/thor-bench) | Hardware performance baselines |
+| [KVMem](https://github.com/kvmem/kvmem) | Session identity, state restoration, storage leases, and failure handling for the SSD session cache |
+| [NInfer](https://github.com/Neroued/ninfer) | MTP scheduling, exact metadata, scratch buffer reuse, and the separate draft head. This project uses an explicit 65,536-row BF16 subset. |
+| [Strata](https://github.com/Niko1221/Strata) | Suffix proposals with fixed k=3 here, session boundaries in hybrid models, and slot management |
+| [Megatron-LM / Inference](https://github.com/NVIDIA/Megatron-LM) | MoE diagnostics using fixed expert IDs and current scores, upload ownership, negative numerical controls, and scheduling lifetimes |
+| [ActKV community implementation](https://github.com/melis2023/kvmem-actkv) and [actkv-open (unofficial)](https://github.com/Maurya30/actkv-open) | Research on LRFU, confidence budgets, and KV eviction and movement. Scoring and approximate eviction remain research topics. |
+
+The [five-project review](docs/REFERENCE_LEARNING_CLOSEOUT_2026-10-29.md) records the revisions
+examined, changes adopted, validation limits, and conditions for revisiting deferred work.
+See [reference notes](docs/REFERENCE.md) for the remaining projects.
+
+<a id="许可证"></a>
+## License and third-party notices
+
+The project code uses the MIT license. The terms set by each model publisher apply to its weights.
+
+- The English METEOR metric for Evals uses Princeton WordNet 3.0 synonyms and morphology data
+  and the NLTK 3.9.2 Porter stemmer. Scoring reuses an isolated CPython worker. The lexicon ships
+  with the release. See [WordNet](third_party/licenses/wordnet/README.md) and [NLTK](third_party/licenses/nltk-porter/README.md) for provenance and licenses.
+- Native programmatic tools use the QuickJS core dated 2026-06-04 (MIT, Fabrice Bellard and Charlie Gordon).
+  See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
+  The isolated worker excludes qjs, Node.js, and OS modules. See the [implementation and acceptance plan](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md).
+- The isolated skill importer uses system libarchive and LibYAML 0.2.5 on demand. The build uses the
+  public LibYAML header. A missing parser affects only the current import. See the [LibYAML license](third_party/libyaml/COPYRIGHT).
+- Responses and Conversations item definitions and Realtime message, event, and session schemas derive
+  from the Apache-2.0 OpenAI Node SDK 7.47.0 [type declarations](third_party/licenses/openai-node/README.md).
+  The development extractor pins TypeScript 5.9.3. The runtime does not bundle or run Node.js, TypeScript,
+  or an SDK service. See [current status](docs/STATUS.md) for tested behavior.
+- The native gateway uses the project's POSIX HTTP parser, process management, and JSON components.
+  The optional tunnel header forwarding configuration and process tests draw on the
+  [nginx 1.30.6 header variable implementation](https://github.com/nginx/nginx/blob/release-1.30.6/src/http/ngx_http_variables.c).
+  No nginx code was copied. Default packages omit nginx. You need its executable only for optional
+  nginx interoperability tests or if you explicitly select the legacy nginx gateway.
+  Any future source imports must document their revision, origin, scope, and required copyright notices.
+- Schema v2 format tests use [pinned JSON Schema Test Suite fixtures](tests/fixtures/schema_formats/README.md)
+  under MIT. An isolated worker calls the system [libidn2](https://www.gnu.org/software/libidn/#libidn2)
+  IDNA2008 interface (LGPL-3.0-or-later) for hostname and email validation, without copying the library
+  or launching an external program. If unavailable, only those checks report a dependency error.
+  See the [schema v2 acceptance and release record](docs/SERVE_SCHEMA_V2_2026-11-08.md) and [current status](docs/STATUS.md).
+- The real-time noise suppression module drew on [this SpeexDSP revision](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226).
+  The FFT, spectral estimation, and Wiener filter implementation uses fixed buffers and was developed
+  independently. It neither copies nor links SpeexDSP. The [reference notes](docs/evidence/serve-noise-reference-20261119/README.md)
+  distinguish this module from later speech and API tests.

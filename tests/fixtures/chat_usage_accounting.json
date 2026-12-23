@@ -1,0 +1,31 @@
+{
+  "usage": {
+    "prompt_tokens": 20, "completion_tokens": 14, "total_tokens": 34,
+    "prompt_tokens_details": {"audio_tokens": 2},
+    "completion_tokens_details": {"reasoning_tokens": 3, "audio_tokens": 6},
+    "q4t_audio_preparation": {"input_tokens": 7, "output_tokens": 3, "audio_tokens": 2},
+    "q4t_audio_synthesis": {"input_tokens": 3, "output_tokens": 7},
+    "q4t_thinking_budget": {"limit": 1, "consumed": 1, "forced_closure_tokens": 2}
+  },
+  "invalid_shape": {
+    "null preparation": {"q4t_audio_preparation": null},
+    "missing audio count": {"q4t_audio_preparation": {"input_tokens": 7, "output_tokens": 3}},
+    "boolean output": {"q4t_audio_preparation": {"input_tokens": 7, "output_tokens": true, "audio_tokens": 2}},
+    "empty audio input": {"q4t_audio_preparation": {"input_tokens": 7, "output_tokens": 3, "audio_tokens": 0}},
+    "negative output": {"q4t_audio_preparation": {"input_tokens": 7, "output_tokens": -1, "audio_tokens": 2}},
+    "missing prompt audio detail": {"prompt_tokens_details": {"cached_tokens": 0}},
+    "null budget": {"q4t_thinking_budget": null},
+    "missing closure count": {"q4t_thinking_budget": {"limit": 1, "consumed": 1}},
+    "oversize limit": {"q4t_thinking_budget": {"limit": 2147483648, "consumed": 1, "forced_closure_tokens": 2}},
+    "missing reasoning detail": {"completion_tokens_details": {"audio_tokens": 6}}
+  },
+  "inconsistent_counts": {
+    "audio exceeds preparation input": {"q4t_audio_preparation": {"input_tokens": 1, "output_tokens": 3, "audio_tokens": 2}},
+    "audio differs from prompt detail": {"prompt_tokens_details": {"audio_tokens": 3}},
+    "input exceeds prompt": {"q4t_audio_preparation": {"input_tokens": 21, "output_tokens": 3, "audio_tokens": 2}},
+    "output exceeds completion": {"q4t_audio_preparation": {"input_tokens": 7, "output_tokens": 15, "audio_tokens": 2}},
+    "combined input exceeds prompt": {"q4t_audio_synthesis": {"input_tokens": 14, "output_tokens": 7}},
+    "combined output exceeds completion": {"q4t_audio_synthesis": {"input_tokens": 3, "output_tokens": 12}},
+    "closure count differs from reasoning detail": {"q4t_thinking_budget": {"limit": 1, "consumed": 1, "forced_closure_tokens": 1}}
+  }
+}

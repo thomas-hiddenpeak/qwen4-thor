@@ -1,0 +1,1299 @@
+# 托管服务与外部接入
+
+[项目首页](../README.md) · [文档导航](README.md) · [设备登记](STATUS.md#当前实际默认) · [版本与限制](DELIVERY_QUEUE_2026-12-12.md)
+
+命令从仓库根目录运行。示例涉及本机路径时，先检查对应的模型、密钥或发行包是否可用。
+开发验证由[同一 GPU 租约](../AGENTS.md#硬性约定)覆盖整个阶段。历史回执只证明对应版本与场景。
+
+[入口配置](#原生服务入口与可选前置) · [管理程序身份](#核对实际执行的服务管理代码) ·
+[可选前置](#可选-nginx-前置) · [MCP](#mcp工具与私网接入) · [Webhook](#原生-webhook-订阅) ·
+[网页搜索](#原生网页搜索) · [Shell 回执](#托管-shell-读取项目回执)
+
+## 原生服务入口与可选前置
+
+代理需保留 Responses 的完整查询，尤其是 `beta=true`、`starting_after=0` 和多值 `include[]`，并独立透传幂等键、多代理选择和 SDK 重试计数。不要重定向或自动再发写入。应用可使用[查回与续流助手](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。rev796 两包已带[单次写入及续流所需文件](evidence/serve-tool-registration-20261224/registration/packages.json)。旧包按[客户端选择说明](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)另取。
+
+Responses 客户端和网关不要全局注入 `OpenAI-Beta`。按原请求独立指定多代理头和 beta 查询。
+使用[同版读取器和写入助手](evidence/serve-response-selector-headers-20261221/README.md)在请求发出前检查默认选择。
+
+网关和应用的全局配置中移除 `Idempotency-Key` 与 `X-Stainless-Retry-Count`，包括 SDK 读取的环境默认头。
+把操作键留给一次写入和它的按键查回，保留 SDK 实际生成的重试计数。
+[操作头检查](evidence/serve-sdk-operation-headers-20261221/README.md)仅覆盖相应客户端，代理仍须原样传递这些值。
+
+部署 rev794 时，SDK 写操作可用[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)同时禁用重试和 HTTP 重定向。每个写操作使用新副本，代理也须关闭重发。断线后先核对原操作结果。
+
+[首次搜索向量库](SDK_METHOD_COMPATIBILITY.md#首次搜索向量库)只提交一次，核对终页后再使用片段。
+搜索可更新活动时间并延长保留期，断线后不能据此推断命中或自动重搜。
+
+普通和 beta 路径都可用源码助手[首次删除已存的 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。
+保存原路径和多代理设置。仅在回包明确确认同一个 ID 已删除时才登记成功。断线后 GET 返回 404 也要保留未决状态。
+
+rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。同版原生入口和可选 nginx 配置均已验证。自有入口须透传 `X-Stainless-Retry-Count`、事件的 `Idempotency-Key` 及响应的 `X-Should-Retry`。仅看能力字段 `agent_session_write_retry` 无法排除旧入口漏传。见[入口差异与实测](evidence/serve-agent-session-retry-20261218/README.md)。
+
+rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。启用前检查 `conversations.delete_retry`。外部入口应透传请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。缺失或零计数视为新的删除请求。见[两种断线场景](evidence/serve-conversation-delete-retry-20261218/README.md)。
+
+原生服务现已支持[密钥轮换/撤销、动态客户端限额和重启用量交接](SERVE_ACCESS_CONTROL_2026-11-09.md#操作入口)。
+配置修改区分持久提交与运行中实际生效；辅助文件失能保留已生效策略，
+正常停止可精确交接，未知交接等待完整配额窗口。兼容包切换保留当前
+密钥、限额和用量，迁移后不能恢复旧静态Key包。默认服务保持停止，
+TLS和外部前置按部署需要选择；[实际交付证据](evidence/serve-access-delivery-20261109/README.md)
+与其余未完成总任务分别记录。
+
+受管默认包已支持[实测轻量配置的自动降级与恢复](SERVE_ADAPTIVE_PROFILES_2026-11-11.md)：
+可靠RAM压力下关闭MTP，保持原上下文、媒体、工具、schema和专用嵌入能力；
+恢复需持续余量、冷却及持久预算。`service profiles-status`查询当前选择。
+NVML/日志/指标失能不触发切档，原设备故障保护保持。
+
+受管包已支持[已验旧服务版本的有界自动回退](SERVE_VERSION_RECOVERY_2026-11-11.md)：
+确认的代码致命退出经整树清理、独立设备探测和资格核对后，最多
+回退一次；固定 Guardian 保持原启动预算、客户端用量及停止意图。
+`service version-status`查询当前周期、实际 payload 和已用额度。
+辅助依赖失能不触发版本切换，回退版再失败进入持久保护。可回退发布
+及人工整包回退见[当前交付](evidence/serve-root-delivery-20261116/README.md)。
+人工回退根也保留原生outer及该根最后持久化的恢复周期；往返不重置
+消费、故障和预算。`service status/observe`显示当前恢复等待角色、原因
+和剩余时间。冷启动/资源与宿主组合仍按总计划继续。
+
+[从 rev794 升级到 rev796 的管理程序](evidence/serve-tool-delivery-20261223/README.md)要求显式确认新增能力。修复摘要后的主包使用 v231 记录，回退包使用 v230，不能套用原候选的 v229、v228。只有同批且通过资格核验的等能力主备包才能自动互换。Responses 的 `computer_call` 交由客户端处理，服务端不会自动执行。不能将新增能力的配置直接降回 rev794。[新签封包的双向续答](evidence/serve-signed-summary-20261223/README.md)已核对压缩历史、工具和会话。[rev796 已完成主备登记](evidence/serve-tool-registration-20261224/issued.json)。在设备上确认选择的版本、容量和服务意图后再启动。旧服务保留原数据，未决操作不得依靠切回旧版重试。
+
+### 核对实际执行的服务管理代码
+
+发行包中的 `bundle/engine/q4t service` 从 `bundle/manifest.json` 验证并加载管理代码。默认程序先查找其实际可执行文件目录下的 `service/manifest.json`。独立管理程序使用相邻的 `service-tools/current/manifest.json`。`--package` 选择操作的目标包，管理代码的来源由调用的可执行文件位置决定。
+
+配额策略升级前，可用原主包和回退包的记录复核两份管理程序。将下列变量设为 rev748 与 rev750 的配对目录、待核验的服务包及其发行清单摘要。同一条命令可分别检查主包与回退包。[包身份与实机升级回执](evidence/serve-quota-profile-migration-20261211/installed-managers.json)
+
+```bash
+python3 -IB docs/evidence/serve-quota-profile-migration-20261211/verify.py "$rev748_pair" "$rev750_pair" \
+  --manager-package "$service_package" --manager-sha256 "$manifest_sha256"
+```
+
+默认包已包含[原生保留管理](SERVE_NATIVE_MAINTENANCE_2026-11-17.md)：
+`service maintenance-status --state build/service-native-state`查询发布意图、
+发布目录和版本登记的容量及受保护记录。维护须STOPPED，显式选择1—4项，
+先生成计划，再按计划SHA256归档或恢复；原始包/证据不删除，恢复预算不重置。
+两代已审查历史计划可由新入口原样恢复。[实际交付与回退证据](evidence/serve-native-maintenance-delivery-20261117/README.md)。
+
+新`service prepare`默认选择原生入口，显式提供`--native-ingress`
+所指的`q4t-ingress`及构建来源回执；不探测、复制或启动nginx。
+`--ingress-mode nginx --nginx PATH`仅保留显式旧网关模式。直接运行
+`build/q4t serve`保持原含义，服务封装由Guardian管理入口与模型生命周期。
+默认保持loopback策略；原生TLS/LAN、mTLS/本地CRL、换证和CORS已
+完成针对性验收，按部署配置选择启用。标准API与其他接入缺口继续按
+[当前总计划](SERVE_MASTER_PLAN_2026-11-08.md)实现。当前控制器/
+journal仍使用Python，必要的CUDA、系统与模型依赖不变。
+日志阻塞隔离见[R01交付](SERVE_OBSERVATION_IO_2026-11-08.md)，
+原生入口既有能力见[交付说明](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)。
+
+首次v4接入包、实际模型TLS短验、凭据管理与回退见
+[原生接入交付](SERVE_NATIVE_ACCESS_2026-11-08.md)。
+TLS与认证加密状态使用系统OpenSSL 3，不复制nginx代码，也不随包携带nginx。
+构建默认启用`Q4T_ENABLE_NATIVE_TLS=ON`，需要匹配的OpenSSL 3开发头
+文件及系统运行库；可用`-DQ4T_ENABLE_NATIVE_TLS=OFF`构建明文入口。
+运行时TLS入口按需加载libssl/libcrypto；引擎的加密状态、密钥操作和
+Uploads可选MD5按需加载libcrypto，普通Chat/Responses不依赖其可用性。
+原生文件获取在独立子进程内按需加载同一系统libssl，
+不调用外部下载服务；文件输入已通过针对性CPU和真实PDF/表格/历史业务并交付，
+见[文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
+
+当前发行提供`serve --file-input-policy-file FILE`及纯CPU
+`q4t file-input-policy-check FILE`；文件需当前用户所有、0600或0400，
+最小配置为`{"version":1}`，可覆盖获取策略、各解析域预算及表格准备
+输出上限。`service prepare --file-input-policy FILE`将策略封入发行包，
+`/v1/config`的`file_inputs`报告实际数值与SHA，不泄露私有地址或路径。
+请求不能覆盖部署策略；网络或codec故障只失败依赖该功能的请求。
+完整参数、累计预算与发行回退说明见上述文件输入计划。
+关闭TLS仍需OpenSSL开发头以构建加密状态功能。缺库或坏证书不会
+回退明文、停止或重启健康模型。OpenSSL按其Apache-2.0许可使用，
+项目依据其官方API实现传输与AES-256-GCM，未移植其他服务器源码。
+
+PDF解析通过独立受限进程调用系统
+[Poppler](https://poppler.freedesktop.org/)的`pdfinfo`、`pdftotext`和
+`pdftoppm`，使用标准输入输出提取文字与全部页面图像。q4t不链接或
+随包分发这些GPL工具；本机组件版本24.02.0，许可随系统包保存在
+`/usr/share/doc/poppler-utils/copyright`。只在PDF请求时启动，缺失、
+超时或异常只失败该请求；普通文本服务不依赖它们。需要Linux
+Landlock ABI4及seccomp支持，不能用无隔离执行作为回退。实际PDF文本/页图API与跨版本业务已验，见
+[文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
+
+Office容器底座在独立worker内按需加载系统libarchive 13/libxml2 2，
+构建需`libarchive-dev`与`libxml2-dev`头文件。原生适配采用内存ZIP
+读取及禁用外部实体的XML读取，进入纯内存沙箱后解析；不解压到主机
+目录。系统包分别保留BSD与MIT等原始许可（见其copyright文件），
+q4t没有复制这些库源码或随包分发库。OpenXML/ODF内容和原生RTF解析
+已做针对性CPU验证；RTF代码页仅在解析子进程通过系统libc的iconv
+预加载，实际未使用的代码页缺失不影响其他文档。
+
+原生网页搜索复用同一系统libxml2，在网页解析子进程预加载
+HTML接口后进入现有纯内存seccomp沙箱，再读取网页字节。禁止打开
+文件、建立网络、创建进程及可执行内存；不执行网页脚本，不添加
+外部常驻程序。库不可用只失败相关网页请求。持久索引和 Chat、Responses
+接入已交付，部署需[显式配置网页搜索策略](#原生网页搜索)。
+
+Legacy Office/Apple适配使用隔离子进程中的系统
+[LibreOfficeKit](https://docs.libreoffice.org/libreofficekit.html) C API，
+构建需`libreofficekit-dev`头；不随q4t分发或启动Office常驻服务。
+只有对应文档请求按需加载系统运行库和过滤器，普通文本、原生
+OpenXML/ODF/RTF不依赖它。固定系统路径可通过CMake的
+`Q4T_SYSTEM_LIBREOFFICE_DIRECTORY`指定，默认`/usr/lib/libreoffice/program`。
+缺失/超时仅失败对应请求，禁止以无隔离模式回退。每次转换使用独立
+私有配置，关闭宏、主动内容和链接更新，限制总写入、文件/线程创建、
+时间及地址空间；未确认退出时不复用占槽或清理其目录。
+本机接口版本24.2.7，系统包保留MPL-2.0、Apache-2.0及各过滤器许可
+（见`/usr/share/doc/libreoffice-core/copyright`和对应依赖包）。q4t按
+官方C ABI实现适配，未复制其实现源码。DOC/XLS/PPT、Apple/XLSB
+实际内容及隔离边界已做针对性CPU验证；转换回执保留产品版本、
+BuildId及转换结果SHA，原件SHA单独保持。Google查看链接和快捷方式
+通过同一来源策略获取真实导出，保留原件与跳转来源；公开Sheets样表
+已做实网短验，私有文档仍须具备实际访问权限，不注入用户凭据。
+嵌入文档和统一API消费已接入；各格式组件证据和综合业务分别记录，
+不会将一种格式的业务短验宣称为所有文档内容都已逐一验收。
+Apple/XLSB适配的固定上游测试资料及无照片派生说明见
+[测试来源与MPL许可](../tests/fixtures/file_adapters/README.md)。
+
+WebP静态图片使用隔离子进程按需加载系统libwebpdecoder 3与zlib 1；
+构建需要`libwebp-dev`、`zlib1g-dev`头文件。主进程仅校验容器和预算，
+不链接这两个解码运行库；子进程采用固定系统路径、纯内存沙箱和既有
+超时/取消/退出回收合同。原件、实际RGB PNG、库版本与SHA共同保存，
+历史回放不重新依赖codec。缺库或解码失败只失败对应图片请求。
+按[libwebp官方API](https://developers.google.com/speed/webp/docs/api)与
+[RIFF容器规范](https://developers.google.com/speed/webp/docs/riff_container)
+实现适配，未复制解码器代码；系统libwebp保留BSD及专利许可，zlib保留
+zlib许可（本机`/usr/share/doc/libwebpdecoder3/copyright`和
+`/usr/share/doc/zlib1g/copyright`）。WebP实际流式输入及相邻文件入口已通过
+[针对性业务短验](evidence/serve-prepared-source-business-20261116/README.md)。
+
+HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入，AV1 已验证 WebM 和 MP4。通过 Responses 的 `input_file` 提交文件或文件 ID。能力端点 `/v1/capabilities` 的 `file_inputs.native_video` 列出编译支持，每个请求另行检查本机 GStreamer 软件插件。HEVC 使用 `h265parse` 与 `libde265dec`，AV1 使用 `av1parse` 与 `av1dec`。Thor 上缺失对应插件或 Main Intra 配置无法协商时，该请求返回 503 `file_video_dependency_unavailable`。 [容器与解码对照](evidence/serve-video-software-codecs-20261211/cpu.json) · [原生业务](evidence/serve-video-software-codecs-20261211/device.json)
+
+rev782 两份包可从末帧的可靠时间区间确定已录完的 VP8、VP9 WebM 时长。继续使用 rev780 时，文件需要带封装总时长。缺少可靠末帧结束时间的输入会返回 400。[使用边界和读回](evidence/serve-webm-timeline-20261214/README.md)
+
+rev784 两份包和源码版可把已录完的 MKV 作为 Responses 的 `input_file` 提交。先检查 `file_inputs.native_video.containers` 中有 `mkv`，使用 `video/matroska` 上传文件或传入内联数据。仅含音频的 MKV 和未知 EBML 类型返回 400 `invalid_file_video`。rev782 尚未声明该能力，这两类文件在旧包上可能等到超时。[已验证的编码与输入方式](evidence/serve-matroska-input-20261214/README.md)
+
+原生视频容器准备已交付：独立worker通过
+GStreamer 1.x系统库和固定软件插件解码H.264/VP8/VP9，保留采样帧、
+原始PTS、尺寸及实际库身份。构建头文件为`libgstreamer1.0-dev`和
+`libgstreamer-plugins-base1.0-dev`，运行插件来自系统base/good/bad包；
+不将GStreamer链接为核心启动依赖，也不启动外部解码程序。缺库和
+解码失败只影响相应准备请求，worker复用有界回收与请求槽。
+适配依据[官方API](https://gstreamer.freedesktop.org/documentation/app/appsink.html)，
+未复制codec源码；系统库/插件按各包保留LGPL等许可，OpenH264保留
+BSD许可，以系统`/usr/share/doc/*/copyright`为准。统一文件输入、实际
+帧显示区间快照、MCP/计数/审核及共享预算已接通；原MP4/WebM、VP8 SSE、
+实际工具VP9续答、MCP资源和删除后的冻结回放通过真实模型短验。
+[可回退发行](evidence/serve-video-geometry-delivery-20261116/README.md)
+保留媒体主轻及整树版本恢复；正交旋转/镜像和非方形像素已有原件
+JSON/SSE与恢复后的冻结视频验收。rev244补齐有界缩放、斜切及非直角
+旋转和v4冻结历史。视频文件或帧入口可显式选择`detail=high`，每帧
+至少65536像素，预算不足拒绝；auto/low保持原参考数值。原小尺寸
+默认模式的质量失败仍保留，不能保证所有视频都能正确回答。
+[本次交付](evidence/serve-video-affine-delivery-20261117/README.md)
+覆盖真实JSON/SSE、主轻及保留控制组合；rev254进一步补齐非单位齐次比例与有限透视，
+[原生整数像素变换/v5冻结重放](evidence/serve-video-projective-delivery-20261117/README.md)
+已经实际验证并可回退交付。多轨、裁剪画布和其余格式继续实现。
+详见[原生视频计划](SERVE_NATIVE_VIDEO_INPUT_2026-11-16.md)。
+
+Responses可通过`include:["reasoning.encrypted_content"]`取得本服务
+签发的密文状态，用于无状态续聊或持久会话；绑定客户端、模型和模板。
+原Qwen推理明文投影仍可见，这不等于整段响应或磁盘加密。
+本机服务UID可用`q4t state-keys inspect|initialize|rotate
+--object-store-dir ABS_DIR`管理密钥；轮换要求`--expected-revision N`，
+旧密钥仅通过`--retire KEY_ID`显式退役，无需重启模型。
+详见[加密状态与管理边界](SERVE_RESPONSES_ADVANCED_2026-11-09.md#a073-原生密钥运维接入)。
+
+应用状态的原生留存管理使用 `q4t state-retention inspect
+--object-store-dir ABS_DIR`。自动过期清理保护未结束任务及仍被引用的
+状态；永久孤立条目默认保留，可明确用 `--item-created-before UNIX_SECONDS`
+选择创建时间更早的条目。确认计划后，以相同条件运行 `collect
+--expected-plan SHA256`；每批最多128个同客户端对象，变化返回冲突，
+丢回执时重新inspect，不盲目重试。无需重启模型；`--offline`只用于
+可独占的停服目录。详见[留存治理](SERVE_APPLICATION_RETENTION_2026-11-10.md)。
+
+原生Files提供`POST/GET /v1/files`、`GET/DELETE /v1/files/{id}`和
+`GET /v1/files/{id}/content`，兼容官方SDK multipart上传与原字节下载，
+按客户端隔离并持久保存。单File协议上限512MiB（batch输入200MiB），
+部署文件/普通body与存储限额分别生效；上传不整文件缓存到RAM。
+较大文件需显式配置私有客户端策略v4的`max_file_body_bytes`及原生
+入口策略v5的`file_body_bytes`，未升级配置保持原容量，不隐式扩大。
+Files默认batch留存30天，其余永久，可用`expires_after`明确覆盖。
+用法/安全旧包迁移见[客户端容量](SERVE_ACCESS_CONTROL_2026-11-09.md)，
+[业务及发行证据](evidence/serve-files-delivery-20261110/README.md)。
+Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准File；重复Part保持原字节，取消有独立准入/内存，见[交付证据](evidence/serve-uploads-delivery-20261110/README.md)。默认部署容量保持，较大Part需显式配置。
+模型原生file_id/file_data/file_url内容消费已完成实际PDF/表格和历史
+复用验收，见[交付记录](evidence/serve-file-inputs-delivery-20261110/README.md)。
+
+### 删除后复用已存 Chat 的完成 ID
+
+[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。检查 `/v1/capabilities` 中的 `stored_chat.history.create` 和 `keyed_replay`。保存 `X-Q4T-Chat-History`，从首次读取起传 `q4t_history_id`。SSE 响应头只标识拟保存的记录，收到成功终态和 EOF 或核对查回结果后再使用回答。代理需透传该响应头，跨域时在允许的来源下显式暴露它。使用 rev794 的主备包时，仍须为每轮生成使用唯一完成 ID。
+
+[已存 Chat 存储交接预演](evidence/serve-chat-store-handoff-20261217/README.md)通过 L1。分别链接 rev794 主包、新源码和回退包的原生库，完成升级、回退、再升级共 38 次操作。回退包的普通元数据更新保留了新记录的标识，重新升级后查回历史回执未覆盖该更新。回退包对带条件的读取、更新和删除返回 400，应用不能自动去掉条件重发。rev794 仍不支持历史条件，需保持 ID 唯一。预演期间未改动设备上的两个包。
+
+[已存 Chat 条件读写](evidence/serve-chat-history-guard-20261217/README.md)通过源码 L2。详情、输入分页、元数据写入、回执查回和删除可绑定同一条历史。复用完成 ID 后，5 种过期操作均返回 409。先核对 `/v1/capabilities` 的 `stored_chat.history`。详情 GET 返回 `X-Q4T-Chat-History`，在后续各页、详情、元数据 POST 和 DELETE 的查询串中带上 `q4t_history_id`。代理必须透传条件和响应头。收到 `409 stored_chat_history_changed` 时丢弃部分结果并核实目标，不要去掉条件自动重发。该条件只区分记录，无法识别同一记录的元数据版本。未带条件的首次请求仍按当前 ID 执行。
+
+[已存 Chat 删除重试](evidence/serve-chat-delete-retry-20261217/README.md)通过源码 L2。官方 SDK 在删除确认丢失后自动重试，服务返回 409，保留使用原 ID 重建的记录。外部代理须保留请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。收到 `409 stored_write_outcome_unknown` 后请重新读取并核实业务归属。计数缺失或为零时按新请求处理，不要自动重发 DELETE。回退前排空在途删除，停用 ID 复用。
+
+[新引擎和原生 TLS 入口](evidence/serve-chat-incarnation-20261217/README.md)在读取新记录的消息页时返回 `X-Q4T-Chat-History`，值为 32 个小写十六进制字符。外部代理需要保留该响应头。跨域浏览器如需读取，请将其加入 `exposed_headers`。只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。
+
+元数据更新不改变历史标识。旧记录的未绑定回执及同名重建前的旧键可能返回 `409 stored_write_outcome_unknown`，请核实当前记录。禁止自动换键重发。回退旧服务前请停止复用 ID，结束在途翻页，停用跨版本元数据重试。继续使用 rev794 的两个包时，请为每次生成分配新 ID。
+
+### 余量受限时读取文件列表
+
+旧版 rev794 的 `GET /v1/files` 每次固定预留 32 MiB。采用[新引擎](evidence/serve-file-list-memory-20261217/README.md)后，小页从 64 KiB 起按实际返回的元数据增长。若收到 `503 file_list_memory_exhausted`，保留最后一次成功的 `after` 游标及原筛选条件，减小 `limit` 再读。单条也失败或遇到 `object_reply_memory_exhausted` 时等余量恢复后再请求。总额度不足时仍可在入场时报错。
+
+### 文件和分片丢失响应后的查回
+
+源码 L2 已通过。rev794 不提供这三项回执。使用 rev796 时应成对更新入口和引擎。 升级后先向实际入口请求 `GET /v1/capabilities`，核对 `files.creation_receipt`、`uploads.creation_receipt`，以及 `uploads.creation_receipt.operations` 中的 `create` 和 `parts`。代理需原样保留查询参数、`Idempotency-Key` 和 `X-Stainless-Retry-Count`。任一条件不满足时关闭 SDK 自动重试。不要假定旧请求可以查回。
+
+每个创建操作使用独立的 `Idempotency-Key`，在同一客户端下跨接口唯一。键长 1 至 255 个可见 ASCII 字符，不含逗号或空格。把原请求、操作键和文件来源一起保存。首次提交不带查回参数。若响应丢失，24 小时内用同一客户端和键向**原 POST 路径**重发相同内容，在查询串附加 `?q4t_replay_only=true`。查回也要发送全部字节，仍受原请求大小和速率限制。换 multipart 边界或表单顺序不影响匹配。
+
+| POST 路径 | 必须保留的内容 | 查回结果 |
+|---|---|---|
+| `/v1/files` | 文件名、用途、媒体类型、有效留存期与文件字节 | 原 File。已删除或过期时不会重新创建 |
+| `/v1/uploads` | 原创建 JSON，键顺序可变。也可在原 JSON 加 `q4t_replay_only: true` | 同一 Upload 当前状态，已完成时含原 File 信息 |
+| `/v1/uploads/{upload_id}/parts` | 原 Upload ID 和分片字节。不同位置即便字节相同也要分配不同操作键 | 仅在会话仍为 pending 时返回原 Part。会话有效期一小时 |
+
+**首次创建上传会话**　[写入助手](evidence/serve-upload-session-client-20261221/README.md)要求服务声明上传上限、一小时期限和创建回执。
+先保存操作键、原创建 JSON 和待上传字节。一个逻辑操作只选一个客户端，以下两种写法等价。
+
+```python
+from tools.serve_responses.write_client import create_upload_once
+
+session = create_upload_once(client, original_create_body, key=create_key, capabilities=capabilities)
+upload_id = session["id"]
+```
+
+```js
+import {createUploadOnce} from './tools/serve_responses/write_client.mjs';
+
+const session = await createUploadOnce(client, originalCreateBody, {key: createKey, capabilities});
+const uploadId = session.id;
+```
+
+Python 异步用 `await create_upload_once_async(...)`。仅当使用全新键且拿到匹配的 `pending` 会话时才开始上传分片。
+会话键与每片的键分开保存。相同键有可能对应已经写入部分数据的旧会话。若不确定进度，先按已记录的分片键查回。
+断线后不要再次调用首次创建。创建回包丢失且未知 ID 时显式传 `upload_id=None` 或 `uploadId: null`，否则传已知 ID。
+
+查回上传会话可用[Python 同步、异步和 Node 助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)。
+尚未提交完成或取消时，用[首次发送入口](SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传)核对原上传和文件。
+原始分片顺序和可选校验值由应用保存，确认丢失后不要重发。
+已保存原创建键与 Upload ID 且入口具备创建回执时，可[按原件核验已完成的上传](SDK_METHOD_COMPATIBILITY.md#核验丢失完成响应的上传文件)。
+应用须提供原件摘要。若已知 File ID，下载前还要核对 ID，即使两个文件内容相同。
+用原创建键和原请求，已知上传 ID 时一并核对。只有 `completed` 带文件。上传的一小时期限与文件期限分开计算。
+文件从组装时起算，按 `expires_after` 处理。未指定时仅 Batch 输入默认保留 30 天。查回不保证文件尚可下载。
+
+**新建上传的数字校验**　`bytes` 为 0 到 8 GiB 的整数字节数，Batch 另限 200 MiB。
+`expires_after` 指定 `anchor=created_at` 和 3600 到 2592000 的整秒数。
+[已验源码](evidence/serve-upload-integers-20261220/README.md)接受 `3.0` 和 `3.6e3` 等整值写法，
+对 `3.00000000000000001` 等分数返回 400，错误参数为 `bytes` 或 `expires_after`。
+明确收到这项新建校验错误后可修正并使用原键。响应丢失时先按原请求查回，不能据此改写参数。
+rev794 在提交前须由调用方检查原始数字，支持创建回执的服务也要单独核对数字校验版本。
+
+**文件和分片**　使用[同一提交的源码助手](evidence/serve-multipart-receipt-helpers-20261221/README.md)。首次提交和查回都须传实际入口的能力文档。
+首次提交文件用 `create_file_once` 或 `createFileOnce`，提交分片用 `add_upload_part_once` 或 `addUploadPartOnce`。
+下例仅用于响应丢失后的查回。两种语言的调用都只发送一次。已知原 ID 时另传
+`file_id` 或 `part_id`（Node 为 `fileId` 或 `partId`），助手会校验它。Python 异步方法加 `_async` 并使用 `await`。
+
+```python
+from tools.serve_responses.write_client import recover_file_write
+
+original = dict(data=payload, filename="answer.txt", mime_type="text/plain", purpose="user_data")
+file = recover_file_write(client, original, key=file_key, capabilities=capabilities)
+```
+
+```js
+import {recoverUploadPart} from './tools/serve_responses/write_client.mjs';
+
+const part = await recoverUploadPart(client, partBytes, {
+  uploadId, key: partKey, capabilities,
+});
+```
+
+保存原始 `bytes` 或 `Uint8Array`。文件上限 512 MiB，Batch 文件 200 MiB，分片 64 MiB，按实际服务上限取小值。
+为避免 SDK 改写，文件名不含控制字符、双引号和反斜杠，媒体类型用首尾无空格的可打印 ASCII，Node 还要求小写。
+Node 的文件名只传基本名称。SDK 会去掉目录，因此助手在发送前拒绝含 `/` 的名称。原操作若已带目录，请保留原名并使用能原样传输它的 Python 客户端查回。
+若首次指定了 `expires_after`，查回时保留原对象。回包会核对文件名、用途、长度、期限或分片所属会话。
+媒体类型与内容由服务按键比对，回包不含原字节。需要检查内容时另行下载核对。
+关闭代理重试，确保查询串透传。响应异常时保留未决状态。
+
+带正数 SDK 重试计数的请求只查回执。`504 object_commit_unknown` 表示提交结果未明。`409 stored_write_outcome_unknown` 表示当前没有可用回执，不能由此推断原写入失败。`409 idempotency_key_conflict` 要求核对键、目标和内容。`stored_result_unavailable` 或 `upload_not_pending` 表示原资源不可再取或分片会话已结束。已知 ID 时优先检查原资源，完成与取消仍用原 Upload ID。不要换键盲重发。首次请求没有提供键，或超过回执期后普通重发，均可能产生新资源。
+
+rev796 使用同批回退包。隔离保留在 rev794 的原任务和数据，禁止依赖新能力的客户端在旧包上自动重发。新旧包混用时也应关闭此功能。详见[实测记录](evidence/serve-file-recovery-20261217/README.md)。
+
+### 按原始长度与摘要核对文件
+
+使用[同版源码助手](evidence/serve-file-content-20261221/README.md)，传入原客户的 File ID、预期字节数和可信的 64 位小写十六进制 SHA-256。
+上传前从原文件计算。分片应按最终组装顺序计算。缺少可信摘要时，不能用本次下载算出的值为本次下载背书。
+这一步使用已知 ID 的 GET，不依赖文件或上传会话的创建回执。不要因查不到文件而重新上传。
+
+只需确认内容时用 `verify_file_content` 或 `verifyFileContent`。助手逐块计算，不保留整份文件。
+需要把文件交给后续业务时，改用 `read_verified_file` 或 `readVerifiedFile`，明确给出可接收的最大字节数。
+每个方法独立调用一次 GET。预算只约束返回的文件内容，网络缓冲和 SDK 开销另计。
+以下两例展示两种选择。Python 异步方法加 `_async` 并使用 `await`。
+
+```python
+from tools.serve_responses.write_client import verify_file_content
+
+receipt = verify_file_content(client, file_id, expected_bytes=size, sha256=original_sha256)
+```
+
+```js
+import {readVerifiedFile} from './tools/serve_responses/write_client.mjs';
+
+const bytes = await readVerifiedFile(client, fileId, {
+  expectedBytes: size, sha256: originalSha256, maxBytes: 2 * 1024 * 1024,
+  signal: AbortSignal.timeout(30_000),
+});
+```
+
+示例中的 30 秒是整次读取的示例期限，请按实际文件和网络调整。Node 的 `verifyFileContent` 同样接受 `signal`。
+两版 Node SDK 在收到响应头后仍可能一直等待流结束。需要限制等待时，请显式传入带期限的 `AbortSignal`。
+纯核验返回 `file_id`、`bytes` 和 `sha256`。带内容的读取返回 Python `bytearray` 或 Node `Uint8Array`。
+要求完整的 200、未压缩的 `application/octet-stream`，分段传输须正常结束。两种模式都等待流结束。
+超限、摘要不符、断线、取消或请求错误时，保留原记录，核实客户、文件 ID 和来源。助手不重试，不跟随跳转。
+404 也可能表示当前客户无权读取。回退到旧助手时，由应用核实状态、完整长度和原始摘要后再发布文件。
+
+### Batch 提交、查询与丢失响应恢复
+
+可省略 `metadata`，也可显式传 `null` 或字符串字典。最多 16 对，键最多 64 个 Unicode 码点，
+值最多 512 个。空键和空字符串值有效。创建前保留实际发送的对象，按键查回时不要删除空键、
+改写键名或把省略项补成空值。若旧版预检拒绝空键，请更新[应用合同](evidence/serve-batch-metadata-20261221/README.md)。
+
+原生 Batch 支持创建、查询、列表、取消和 JSONL 结果文件。Chat Completions、Completions、Responses、Moderations 和 Embeddings 可执行，Embeddings 需配置对应后端。图像生成、图像编辑和视频仍需后端。在线与 Batch 分开计算分钟配额。后台 Responses 会等待原任务终态与资源排空，结构化失败与取消保存实际用量，重启不重放已开始且结果不明的行。
+
+[创建回执](evidence/serve-batch-write-recovery-20261217/README.md)要求引擎和接入层均已升级。先从实际服务的 `GET /v1/capabilities` 确认存在 `batches.creation_receipt`，核对键名、查询字段和保留时间。rev792 不提供 Batch 或 Evals 创建回执。旧版配置路径前缀时，也不能假定其他接口的写入键已送达。已知 ID 时优先按 ID 查询，未确认结果前不要重发创建请求。
+
+rev794 可使用[单次查回助手](evidence/serve-sdk-batch-receipts-20261218/README.md)。首次 POST 到 `/v1/batches` 前，保存实际发送的 JSON 和独立操作键。用[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)发送 `Idempotency-Key`，关闭自动重试和重定向。代理也须关闭重发并保留该头和 `X-Stainless-Retry-Count`。
+
+仅在创建回包丢失时，在 24 小时内用同一客户、目标、键和原请求体查回。下面的 `capabilities` 为实际入口返回的完整 JSON。保留 `original` 中字段的省略和显式空值，助手仅添加 `q4t_replay_only: true`。选择一种调用方式即可。
+
+```python
+from tools.serve_responses.write_client import recover_batch_write, recover_batch_write_async
+
+batch = recover_batch_write(client, original, key=key, capabilities=capabilities)
+# 异步可改用以下一行
+# batch = await recover_batch_write_async(async_client, original, key=key, capabilities=capabilities)
+```
+
+```js
+import { recoverBatchWrite } from './tools/serve_responses/write_client.mjs';
+
+const batch = await recoverBatchWrite(client, original, {key, capabilities});
+```
+
+返回当前任务的原始对象。Python 使用 `batch["id"]`，Node 使用 `batch.id`。成功查回后检查 `status`、`errors` 和两类文件。即使 HTTP 成功，任务仍可能失败、取消或只有部分结果。能力不符、原请求不合法或回执冲突会抛出 Python `ValueError` 或 Node `TypeError`。HTTP 与连接错误保留 SDK 异常。不要自动重建任务。
+
+从[同一版源码](evidence/serve-batch-wire-20261220/README.md)获取助手，Node 使用 22 或更新版本。
+查回须收到完整的 200 响应。202、206、长度冲突、重复字段或异常计数都不能确认创建结果。
+保留原键和原任务信息供核对。独立 Chat 和 Responses 客户端包不含此助手。
+
+成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
+
+### 已知 Batch ID 时读取任务和文件信息
+
+已保存任务 ID 时，优先按 ID 查询，不需要创建回执键。使用同一客户、同一入口和首次提交的
+`original`。一次调用只读一次任务。对有结果文件的 `completed`、`cancelled` 或 `expired`，
+再按成功文件、错误文件的顺序各读一次元数据。没有对应 ID 时跳过。不会下载文件内容或自动轮询。
+原请求期限是 3600 至 2592000 之间的整数秒，Python 从 `3600.0` 或 `3.6e3` 读出的整数值也能核对。
+请保留可信的原始请求。已被浮点解码器舍入的数值不能用来证明原始写法。
+
+```python
+from tools.serve_responses.write_client import read_batch_snapshot, read_batch_snapshot_async
+
+view = read_batch_snapshot(client, original, batch_id=saved_id)
+# 异步客户端改用下面一行
+# view = await read_batch_snapshot_async(async_client, original, batch_id=saved_id)
+batch = view["batch"]
+print(batch["status"], [file["id"] for file in view["files"]])
+```
+
+```js
+import { readBatchSnapshot } from './tools/serve_responses/write_client.mjs';
+
+const {batch, files} = await readBatchSnapshot(client, original, {batchId: savedId});
+console.log(batch.status, files.map(file => file.id));
+```
+
+进行中和 `failed` 都保留任务本身并返回空文件列表。先查看 `status` 和 `errors`，
+失败时可能只写出了部分行。任一次读取失败都不会返回部分查询结果。HTTP 和连接错误沿用 SDK 异常，
+回包或绑定冲突抛出 Python `ValueError` 或 Node `TypeError`。保留已知 ID，先核实租户和任务再决定何时重读。
+这些 GET 不会锁定文件，后续下载仍可能过期。取得可信原始字节后按下节完整核对。
+
+### 一次取回 Batch 文件和行索引
+
+使用同版完整源码。读取批次、元数据和两份文件共用[操作开始时的客户端配置](SDK_METHOD_COMPATIBILITY.md#多步核对文件时固定客户端配置)。
+动态凭据须始终对应同一租户。任何一步失败都不能先发布一部分结果，重新读取时保留已知文件摘要。
+
+任务有结果时，用[同版完整源码](evidence/serve-batch-download-20261221/README.md)取回全部下载和索引。
+准备原任务的 `saved_id`、创建正文 `original`、原 JSONL 字节 `inputs` 和提交时保存的 `saved_input_sha256`。
+`max_bytes` 或 `maxBytes` 是两份下载正文合计上限，下例按 16 MiB 示意。输入原件、索引、解析和网络缓冲另计。
+大文件请按[分块索引](#按原输入核对-batch-结果文件)处理。
+
+* 首次接收时，确认使用可信的同一入口、租户和原任务，显式选择 `from_origin`。
+  此时摘要来自实际接收的字节。它能供下次复核，不能独立证明首次来源或识别同形替换。
+* 已保存可信摘要时，传以 File ID 为键的完整映射，不能遗漏失败文件。
+  如首次接收前就要求独立的内容证明，请先从可信渠道取得摘要。原有[文件核验](#按原始长度与摘要核对文件)仍强制要求摘要。
+
+```python
+from tools.serve_responses.batch_results import read_batch_results
+
+result = read_batch_results(
+    client, original, batch_id=saved_id, input_bytes=inputs,
+    input_sha256=saved_input_sha256, max_bytes=16 * 1024 * 1024,
+    file_digests="from_origin")
+saved_digests = {entry["file"]["id"]: entry["sha256"] for entry in result["files"]}
+by_id = {entry["file"]["id"]: entry["chunks"] for entry in result["files"]}
+rows = result["rows"]
+```
+
+异步 Python 改用 `await read_batch_results_async(...)`。Node 可另传 `signal` 取消。
+
+```js
+import {readBatchResults} from './tools/serve_responses/batch_results.mjs';
+
+const result = await readBatchResults(client, original, {
+  batchId: savedId, inputBytes: inputs, inputSha256: savedInputSha256,
+  maxBytes: 16 * 1024 * 1024, fileDigests: 'from_origin',
+});
+const savedDigests = Object.fromEntries(result.files.map(f => [f.file.id, f.sha256]));
+const byId = new Map(result.files.map(f => [f.file.id, f.chunks]));
+const refs = result.rows;
+```
+
+保护好任务、文件、摘要和执行记录。重读时将 `from_origin` 换为 `saved_digests` 或 `savedDigests`，
+成功后 `verification` 为 `pinned`。首读为 `from_origin`。助手读取一次任务和每份文件的元数据，核对总量后
+每份正文最多下载一次。任务未结束、失败或无产物，文件缺失、内容截断或任一索引检查失败时抛出异常。
+保留原任务 ID 查状态。不要自动重交，也不要在摘要不符时改成首次接收。
+有产物的取消和过期任务仍可能包含错误行。Chat 和 Responses 的行已绑定输入，可直接
+[按两段原始字节核对](#核对-batch-的-chat-和-responses-生成行)，无需重建索引。
+
+### 按原输入核对 Batch 结果文件
+
+任务 `completed` 仍可能有失败行，HTTP 200 的 Responses 也可能处于 `cancelled`。
+用同一版[源码助手](evidence/serve-batch-result-index-20261221/README.md)核对文件后按原输入顺序处理。
+该助手不联网。使用同一客户、同一入口获取的原始 Batch 和 File 对象，保留创建时的
+`saved_id`、原请求 `original` 和未转码的输入字节。不要从待核对的结果反推原 ID。
+
+为每个非空的 `output_file_id` 和 `error_file_id` 提供一份下载。
+`downloads` 是由 `{"file": metadata, "chunks": content}` 组成的列表，顺序不限。
+Python 可传字节或逐块提供字节的文件，Node 可传 Uint8Array 或同步、异步字节流。
+原生结果文件的 `expires_at` 与 `created_at` 之差须符合原请求的 `output_expires_after.seconds`，
+默认 30 天。通用 SDK 的 File 类型允许省略到期时间，使用前请确认存在。
+若已独立保存 SHA-256，给每份下载加 `sha256`，输入使用下例的可选参数。摘要均为小写十六进制。
+
+```python
+from tools.serve_responses.batch_results import index_batch_results
+
+rows = index_batch_results(batch, request=original, batch_id=saved_id,
+                           input_bytes=input_bytes, files=downloads,
+                           input_sha256=saved_input_sha256)
+for row in rows:
+    print(row["custom_id"], row["status_code"], row["response_status"], row["error_code"])
+```
+
+```js
+import { indexBatchResults } from './tools/serve_responses/batch_results.mjs';
+
+const rows = await indexBatchResults(batch, {
+  request: original, batchId: savedId, inputBytes, files: downloads, inputSha256: savedInputSha256,
+});
+for (const row of rows) {
+  console.log(row.custom_id, row.status_code, row.response_status, row.error_code);
+}
+```
+
+仅处理有行的 `completed`、`cancelled` 和 `expired` 任务。若任务失败、文件不齐或任一行冲突，
+保留原件，先查原任务，不能使用部分索引或重交任务。无 HTTP 回包的行其 `status_code` 为空。
+用 `file_id` 选文件，从零起算的 `offset` 读取 `bytes` 个字节，按原字节核对行的
+`sha256`，长度和摘要都含行末换行。文件名、长度和 `custom_id` 不能独立证明字节来源。
+生成接口按行核对回显的模型名，向量和审核核对批次规范名。Chat 和 Completions 指定的
+`request_id` 应出现在成功正文的 `id` 中。索引中的 `request_id` 是服务端执行请求的标识。
+最后按对应接口检查正文、拒答、调用参数和工具执行记录，再决定能否交付或执行。
+
+### 核对 Batch 的 Chat 和 Responses 生成行
+
+使用同一提交的完整源码。保留建索引时的可信输入和下载文件。下例的 `inputs` 是原输入文件字节，
+`by_id` 按文件 ID 提供原下载字节。为便于展示，示例用内存切片。大文件请按相同的偏移和长度从文件读取。
+`downloads` 中的字节流必须未消费。旧索引没有绑定输入，需要用原文件重新建索引，无需重交 Batch。
+
+```python
+from tools.serve_responses.batch_results import index_batch_results, read_batch_generation
+
+rows = index_batch_results(batch, request=original, batch_id=saved_id, input_bytes=inputs,
+                           files=downloads, input_sha256=saved_input_sha256, bind_inputs=True)
+for ref in rows:
+    if ref["status_code"] != 200:
+        continue  # 另行处理错误行
+    i, j = ref["input_offset"], ref["offset"]
+    value = read_batch_generation(
+        ref, input_line=inputs[i:i + ref["input_bytes"]],
+        result_line=by_id[ref["file_id"]][j:j + ref["bytes"]])
+    print(ref["custom_id"], value["status"] if ref["endpoint"] == "/v1/responses" else value.id)
+```
+
+```js
+import {indexBatchResults, readBatchGeneration} from './tools/serve_responses/batch_results.mjs';
+
+const refs = await indexBatchResults(batch, {
+  request: original, batchId: savedId, inputBytes: inputs, files: downloads,
+  inputSha256: savedInputSha256, bindInputs: true,
+});
+for (const ref of refs) {
+  if (ref.status_code !== 200) continue;  // 另行处理错误行
+  const value = readBatchGeneration(ref, {
+    inputLine: inputs.subarray(ref.input_offset, ref.input_offset + ref.input_bytes),
+    resultLine: byId.get(ref.file_id).subarray(ref.offset, ref.offset + ref.bytes),
+  });
+  console.log(ref.custom_id, ref.endpoint === '/v1/responses' ? value.status : value.id);
+}
+```
+
+两段原文都包含原有换行。助手先重核长度与摘要，再核对该行请求和生成结果。仅信任应用自己从完整文件生成并保护的索引。
+不要接收下载方随附的引用或摘要作为信任依据。输入中可能有取消凭据，请私下保存。
+数字若超出安全整数范围，或转为双精度后不能按原十进制值往返，读取停止，保留原件供核对。
+
+* Chat 返回单个完成结果或多选择结果。逐个检查 `finish_reason`、`message.refusal` 和工具计划，截断内容不能交给工具。
+* Responses 返回核验后的资源。先检查 `status` 和拒答，再按[工具回填指南](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)处理。
+  需要历史或 MCP 审批时，Python 传 `tool_history`、`mcp_approval_requests`，Node 传 `toolHistory`、`mcpApprovalRequests`。
+  HTTP 200 也可能是取消、失败或未完成。
+* 重读没有执行副作用。应用仍需核对权限、参数和业务执行记录。按任务、行和工具调用标识防止重做。
+  校验失败时保留输入和回包定位，不要重发任务。独立八文件包不含 Batch 助手。
+
+### 核对合成音频与转录结果
+
+需要把合成音频交给转录时，先等合成结果通过检查。下面两种写法任选一种。
+在仓库根目录使用已连接到目标服务的 `client`。示例模型和音色需已在服务端配置。
+每一步单独计量，任一步失败都不能自动从头重跑。
+
+```python
+from tools.serve_audio.client import create_speech, create_transcription
+
+clip = create_speech(client, {
+    "model": "qwen3-tts-12hz-1.7b-customvoice", "voice": "serena",
+    "input": "你好，会议下午三点开始。", "response_format": "wav", "stream_format": "sse", "speed": 1.0,
+})
+result = create_transcription(client, {
+    "model": "qwen3-asr-0.6b", "response_format": "json", "file": ("speech.wav", clip["audio"], "audio/wav"),
+})
+print(result["text"])
+```
+
+```js
+import {createSpeech, createTranscription} from './tools/serve_audio/client.mjs';
+
+const clip = await createSpeech(client, {
+  model: 'qwen3-tts-12hz-1.7b-customvoice', voice: 'serena',
+  input: '你好，会议下午三点开始。', response_format: 'wav', stream_format: 'sse', speed: 1,
+});
+const result = await createTranscription(client, {
+  model: 'qwen3-asr-0.6b', response_format: 'json', file: new File([clip.audio], 'speech.wav', {type: 'audio/wav'}),
+});
+console.log(result.text);
+```
+
+从同一份源码获取 [Python](../tools/serve_audio/client.py) 或 [Node](../tools/serve_audio/client.mjs)
+及同语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留目录结构。
+Node 使用 22 或更新版本，TypeScript 另取[类型声明](../tools/serve_audio/client.d.mts)。
+传入官方 SDK 的请求字段。Python 异步函数在原名后加 `_async` 并使用 `await`。
+翻译用 `create_translation` 或 `createTranslation`，指定服务登记的翻译模型及原音频文件。
+
+| 请求 | 成功后取得的结果 |
+|---|---|
+| 合成 | `audio` 是字节，`usage` 来自 `speech.audio.done`。普通二进制回包没有终态用量，该字段为空 |
+| 转录 | 默认 JSON 返回 `text` 和用量。流式请求返回核对过增量的 `transcript.text.done`，即使请求的格式为 `text`。双人语音按分段 ID 比对，允许时间重叠 |
+| 转录或翻译 | 非流式 `text`、`srt`、`vtt` 返回字符串。静音可得到空文本或无字幕条目的结果。翻译不使用转录流 |
+
+普通转录的 `verbose_json` 默认返回分段。各段用单空格连接须还原正文。只申请词时间戳时不要求分段，
+纯标点可没有词。普通分段、词和字幕各按时间先后排列，字幕结束时间最晚为 600 秒。
+请求 `logprobs` 时，有正文也须有概率记录。`bytes` 的每一项须为 0 至 255 的整数。
+
+助手在内存中汇集完整响应，所需空间随录音和正文增长。按业务限制录音时长、输出大小及同时在途的请求数。
+HTTP、编码、用量或终态异常时，保留原请求及已知结果，停止后续写入。没有按键找回这三类原结果的接口。
+[回放记录](evidence/serve-audio-results-20261221/README.md)列出各格式的检查边界。
+音频格式检查无法证明每个样本都存在，也不能评价听感和识别准确性。
+
+### 核对多条提示的补全结果
+
+在仓库根目录使用已配置的 `client` 和服务登记的 `model`。以下 Python 和 Node 例子任选一个。
+两个提示各取两个结果，`index // 2` 对应原提示的下标。普通 JSON 可去掉 `stream` 和 `stream_options`。
+指定 `best_of` 时，交付数量仍按 `n` 计算，用量包括未入选的候选。
+
+```python
+from tools.serve_completions.client import create_completion
+
+request = dict(model=model, prompt=["项目版本", "验收记录"], n=2,
+               stream=True, stream_options={"include_usage": True})
+result = create_completion(client, request)
+for item in result["choices"]:
+    print(request["prompt"][item["index"] // request["n"]], item["finish_reason"], item["text"])
+print(result["usage"]["total_tokens"])
+```
+
+```js
+import {createCompletion} from './tools/serve_completions/client.mjs';
+
+const request = {model, prompt: ['项目版本', '验收记录'], n: 2,
+  stream: true, stream_options: {include_usage: true}};
+const result = await createCompletion(client, request);
+for (const item of result.choices) {
+  console.log(request.prompt[Math.floor(item.index / request.n)], item.finish_reason, item.text);
+}
+console.log(result.usage.total_tokens);
+```
+
+异步 Python 用 `await create_completion_async(async_client, request)`。从同一提交取
+[Python](../tools/serve_completions/client.py) 或 [Node](../tools/serve_completions/client.mjs)
+和对应语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留原目录。
+TypeScript 另取[类型声明](../tools/serve_completions/client.d.mts)。Node 使用 22 或更新版本。
+
+若原请求提供 `request_id` 和配套的 `cancel_token`，助手要求回包 ID 与原请求一致。取消令牌应保密，不能用作查回键。
+用量按提示下限和全部候选的生成预算核对。未带后缀的 token ID 请求另核对准确的输入数量。
+`echo=true` 时逐条核对字符串提示前缀，零预算时核对全文。非空 token ID 需要模型解码器才能还原原文，助手无法校验其回显。
+助手按 q4t 的 JSON 和 SSE 格式接收整个回包，内存需求随总回包增加。流式请求等到每个选择结束、
+请求的用量到齐、收到独立的 `[DONE]` 事件并读完传输后才返回。需要增量显示时自行保留预览与未决状态。
+`length` 表示到达长度限制，`content_filter` 表示受内容过滤影响。完整的封包仍需按业务检查答案。
+流中没有逐段序号，不能排除中间文本被删除或替换。失败时保留原请求并核实业务状态，服务没有查回本次原结果的接口。
+[六版 SDK 核验](evidence/serve-completions-result-20261221/README.md)只覆盖源码，独立 Chat 和 Responses 包不含这组文件。
+
+### 用 Decisions 复核项目登记记录
+
+先从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check --json`。
+命令成功后，将输出中的 `publication` 对象作为 `publication` 传入下面的示例。
+这份资料反映指定提交的登记状态。实际运行状态另查。使用有权读取这份资料的客户和已核实的模型。
+示例只发登记的版本号与服务意图。版本以项目登记为准，模型选择仅作复核。
+
+```python
+from tools.serve_responses.write_client import create_decision
+
+def check_version(client, model, publication):
+    version = "rev" + str(publication["publication_revision"])
+    data = dict(source="q4t registered publication", default_version=version, desired=publication["desired"])
+    question = dict(type="choice", name="version",
+                    instructions="Select the default version reported in the project record.",
+                    choices=[dict(value=v) for v in ("unknown", version, "rev000")])
+    result = create_decision(client, dict(model=model, questions=[question], input=[
+        dict(role="user", content=[dict(type="input_json", data=data)])]))
+    answer = result["answers"][0]
+    if answer["type"] != "choice" or answer["choice"] != version:
+        raise ValueError("Registration not confirmed")
+    return version
+```
+
+```javascript
+import {createDecision} from './tools/serve_responses/write_client.mjs';
+
+export async function checkVersion(client, model, publication) {
+  const version = 'rev' + publication.publication_revision;
+  const data = {source:'q4t registered publication', default_version:version, desired:publication.desired};
+  const [answer] = (await createDecision(client, {
+    model, input:[{role:'user', content:[{type:'input_json', data}]}],
+    questions:[{type:'choice', name:'version',
+      instructions:'Select the default version reported in the project record.',
+      choices:[version, 'rev000', 'unknown'].map(value => ({value}))}],
+  })).answers;
+  if (answer.type !== 'choice' || answer.choice !== version) throw new Error('Registration not confirmed');
+  return version;
+}
+```
+
+异步 Python 用 `await create_decision_async(client, request)`。[同版助手](SDK_METHOD_COMPATIBILITY.md#单次写入)
+在首次 POST 后核对整个结果。答案按原问题顺序返回，拒答保留 `type="refusal"`，
+不能作为否定结论。布尔值 `true` 与字符串 `"true"` 是两个候选。评分按从零开始的等级下标加权。
+`confidence` 来自完整词表，候选概率只在给定选项间归一化。两者数值可能不同。
+选择题按原顺序核对首个最高概率项。若回包概率并列而答案选了后项，保留原记录并停止确认。
+若原问题名称和选项完全相同，回包无法独立证明其语义归属。多题建议用不同名称。
+
+缺题、名称或类型不符、分布或用量矛盾时整次拒绝。结果与登记不符时保留原问题并人工核对。
+断线没有原结果回执，禁止自动重发。新执行会重新计量。[六版 SDK 对照](evidence/serve-decision-results-20261221/README.md)
+区分历史业务与内存模拟。该助手只适用于直接 `POST /v1/decisions`。
+
+### 批量向量和审核结果
+
+当应用按位置把结果关联到多条输入时，用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)
+一次提交并核对整份 HTTP 200 JSON。传入原始 SDK 客户端、普通 JSON 对象和已经核实的模型 ID。
+下面两次调用彼此独立，按需选用。模型别名见下文。
+
+```python
+from tools.serve_responses.write_client import create_embeddings, create_moderation
+
+vectors = create_embeddings(client, {"model": model, "input": ["a", "b"]})
+reports = create_moderation(client, {"model": model, "input": ["a", "b"]})
+flags = [row["flagged"] for row in reports["results"]]
+```
+
+```javascript
+import {createEmbeddings, createModeration} from './tools/serve_responses/write_client.mjs';
+
+const vectors = await createEmbeddings(client, {model, input: ['a', 'b']});
+const reports = await createModeration(client, {model, input: ['a', 'b']});
+const flags = reports.results.map(row => row.flagged);
+```
+
+异步 Python 分别用 `await create_embeddings_async(...)`、`await create_moderation_async(...)`。
+返回普通字典或对象。使用模型别名时，另传实际返回的规范名，Python 用
+`expected_model=model_id`，Node 用第三个参数 `{expectedModel: modelId}`。审核可省略模型，
+省略时建议给出规范名，便于识别错误服务。向量专用模型只用于向量请求。
+
+* 向量输入 `[1, 2]` 是一条序列，`[[1], [2]]` 是两条。按下标核对项数、维度、编码、
+  有限值、归一化和用量。每条最多 8,192 个输入 token，整批最多 300,000 个。文本只能核对总量的可达范围。
+  主模型默认 2,560 维，可选 `qwen3-embedding-0.6b` 默认 1,024 维。
+  省略编码时按 SDK 习惯请求 base64 并返回数值数组。显式 `base64` 保留字符串，
+  显式 `float` 返回数组并保留负零。结果整批读入内存，调用方按可用空间控制批量。
+* 审核按下节的输入分组核对数量、13 类的适用输入、分数与标记。字符串数组按顺序与结果配对。
+  审核没有逐条 ID。若中间环节对调了相同形状的审核结果或替换了向量内容，仅靠字段无法证明归属。
+* 任一项异常均不交付部分结果。保留错误和原输入，不能把缺失审核视为准许，也不能补空向量。
+  断线后无原结果回执，自动重试、代理重发和跳转都应关闭。重算会另计用量。
+  [对照记录](evidence/serve-batch-results-wire-20261221/README.md)列出六版 SDK 和验证边界。
+
+### 内容审核
+
+`POST /v1/moderations`及官方SDK `moderations.create()`提供原生审核：
+字符串数组逐项返回结果，文本/图像内容数组合并审核，返回本地实际
+模型的完整13类分数、分类和适用输入。每请求1RPM，各分类步骤累计
+计入TPM，失败或取消不发布部分成功。图像使用`--allow-media
+--max-seq 1`配置；当前托管包已启用，文本MTP保持。分数为本地模型估计，
+实际良性/威胁与图像短验见[业务证据](evidence/serve-moderations-business-20261111/README.md)。
+
+### 核对 Responses 初始输入计数
+
+标准`POST /v1/responses/input_tokens`与SDK
+`responses.inputTokens.count()`已通过计数与真实生成usage业务短验。
+它按本模型实际模板、分词和媒体展开计数，可读取当前客户端的历史与
+加密状态，接受空对象。不会生成最终回答或写入会话。
+结果为初始输入，不含额外模型步骤的用量。可用
+`personality:"friendly"|"pragmatic"`选择本模型实际提示风格；原生
+Responses生成也接受此字段，以保持计数与生成同源。
+
+计数时，新表格摘要、音频转写等模型准备步骤可能消耗 RPM 和 TPM。
+计数和生成各自结算。助手只返回初始计数。需要核对准备开销时，在提交前配置
+HTTP 客户端的响应回调，读取同一次请求的 `X-Q4T-Preparation-Input-Tokens`、
+`X-Q4T-Preparation-Output-Tokens` 和 `X-Q4T-Preparation-Model-Steps` 头。
+不要为读取这些头重发请求。见[文件准备与用量](SERVE_FILE_INPUTS_2026-11-10.md#fi03-文件计数语义与实际准备用量实施中2026-11-10)。
+
+预算判断请用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，传入计数接口的请求对象。
+省略 `store`、`max_output_tokens` 等生成专用字段。
+普通路由省略 `beta`，beta 路由传布尔值 `true`。以下为独立调用示例，每次业务只选一个入口。
+
+```python
+from tools.serve_responses.write_client import count_response_input_tokens, count_response_input_tokens_async
+
+tokens = count_response_input_tokens(client, {"input": "hello"})
+# 异步 beta 调用
+# tokens = await count_response_input_tokens_async(async_client, {"input": "hello"}, beta=True)
+```
+
+```javascript
+import {countResponseInputTokens} from './tools/serve_responses/write_client.mjs';
+
+const tokens = await countResponseInputTokens(client, {input: 'hello'}, {beta: true});
+```
+
+仅在收到完整的 HTTP 200 JSON、类型为 `response.input_tokens` 且计数为非负安全整数时返回数字。
+零是有效协议值。断线、错误或回包不完整时保留原错误和请求，不能按零放行。
+[回放](evidence/serve-input-count-wire-20261220/README.md)覆盖状态码、重复字段和舍入风险。
+计数与压缩都没有查回原结果的回执，重算前要确认历史、身份与配额。
+
+### 上下文压缩
+
+上下文压缩可在 Responses 请求指定
+`context_management:[{"type":"compaction","compact_threshold":4096}]`，
+或用末尾 `{"type":"compaction_trigger"}` 显式触发。阈值按实际模板/
+媒体展开 token 计量，省略时取模型上下文的4/5；实际记忆模型步骤共享
+原请求预算、取消和配额，自动记忆最多使用输出上限的一半且不超过512。
+`POST /v1/responses/compact` 使用配置默认输出预算，返回保留用户消息
+及认证密文的下一输入窗口，可将 `output` 原样作为后续 `input`。
+原始持久历史不删除；截断、无法缩短或认证失败均返回具体错误，
+无可压缩项不编造模型用量。入口原生支持这两种模式，无需外部网关。
+
+### 压缩后继续工具回合
+
+用同一客户身份把压缩窗口的 `output` 原样放回下一次 `input`。Python 请从同一提交取
+[压缩读取器](../tools/serve_responses/compact_client.py)、[程序工具类型](../tools/serve_responses/program_client.py)、
+[单次写入助手](../tools/serve_responses/write_client.py)
+和[历史校验模块](../tools/serve_responses/stream_client.py)，保留相对路径。rev794 主备包自带旧版，
+八文件 Chat 和 Responses 独立包仅含其中的 `stream_client.py`。以下示例用于已确认无需再执行工具的历史。
+
+```python
+from tools.serve_responses.compact_client import compact_window, compact_window_async
+from tools.serve_responses.write_client import single_write_client
+
+def continue_from_compact_window(client, model, history, next_question, beta=False):
+    window = compact_window(client, {"model": model, "input": history}, beta=beta)
+    return single_write_client(client).responses.create(
+        model=model,
+        input=[*window.to_dict()["output"], {"role": "user", "content": next_question}],
+    )
+
+async def continue_from_compact_window_async(client, model, history, next_question, beta=False):
+    window = await compact_window_async(client, {"model": model, "input": history}, beta=beta)
+    return await single_write_client(client).responses.create(
+        model=model,
+        input=[*window.to_dict()["output"], {"role": "user", "content": next_question}],
+    )
+```
+
+同步用 `OpenAI`，异步用 `AsyncOpenAI`。两者的 `beta` 都只选择压缩入口。下一轮使用标准 Responses。
+[新请求入口](evidence/serve-python-compact-wire-20261220/README.md)各发送一次压缩请求，
+先核对 HTTP 状态、响应头、编码和重复字段，再核对用量、末尾标记、历史及可回填的值。
+压缩失败时不要发送下一轮。SDK 的 HTTP 异常保留原状态，原文或窗口校验失败会抛出 `ValueError`。
+断线时保留原上下文并核实结果。原始请求和 SDK 客户端可以继续使用，示例不改变其重试策略。
+对已核验的旧存档仍可用 `CompactWindow.model_validate(data, strict=True)` 做类型检查。
+SDK 解码后的对象已丢失响应头和重复字段，不能据此单独决定续接。
+Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可能只有一部分。不要把存档中的 `created_by` 手填到公开输入。
+只有 `id` 的本地命令结果需能唯一对应原调用，回填时保留该写法，不补写 `call_id`。
+[工具历史检查](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
+[自定义工具历史](evidence/serve-compact-retained-20261220/README.md)需要同版新服务和读取器。
+原样回填 `window.to_dict()["output"]`，不要给自定义调用或结果手填 `status`。rev794 请跳过该回合压缩。
+已存的异步调用有可能尚未完成。保留末尾的压缩标记及原调用方，不能根据公开窗口省略状态就判定可执行。
+父响应失败或取消后，可在同一客户下用 `previous_response_id` 引用该响应。
+未单独发布的调用不能提前用 `item_reference` 取回。重新保存后可按原状态核对。
+[候选源码](evidence/serve-compaction-input-ids-20261223/README.md)生成摘要时会省略服务为本轮输入新分配的存储 ID。
+已验证消息、多代理和[普通函数、自定义工具的调用及结果](evidence/serve-compaction-tool-ids-20261223/README.md)。
+条目引用和认证压缩项沿用原身份。
+显式传入的 ID 会保留。继续使用原样返回的窗口和调用标识，勿自行删改 ID。rev794 仍请保留未压缩的多代理历史。
+即使输入合法，摘要未缩短或模型拒绝时也可能返回 502，分别带 `compaction_not_reduced` 或 `compaction_refused`。
+窗口遭拒时保留原始上下文和上次已确认的结果，不执行或补发工具。发生断线时，压缩请求没有按键查回能力，
+见[丢失响应后的选择](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。
+若断线发生在会话追加，按[原操作查回并核对结果归属](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)。
+
+[双版本类型验证](evidence/serve-compact-window-identities-20261127/typed-client.json)
+和[原生 TLS 续答记录](evidence/serve-compact-window-identities-20261127/business.json)。
+
+#### 按原选择器计数和压缩
+
+用无预设 `OpenAI-Beta` 的客户端。按原记录分别选择查询 `?beta=true` 和头
+`OpenAI-Beta: responses_multi_agent=v1`。四种组合都可独立设置。代理署名历史需要多代理头。
+这两个操作均不接受正文中的生成配置 `multi_agent`。保留原历史与身份，不要自动重发失去确认的计算。
+
+如果历史含代理署名、`multi_agent_call` 或 `multi_agent_call_output`，压缩和接续都应使用
+[已修正的服务端](evidence/serve-compaction-agents-20261221/README.md)。rev794 上保留原上下文，
+仅换客户端无法修复服务端拒绝。使用原 ID 接续时仍需多代理头。用户插话若在代理调用与结果之间，
+整个回合会保留在独立窗口。用[同版读取器](SDK_METHOD_COMPATIBILITY.md#代理历史压缩)按原顺序回填，不增删任何字段。
+在原生 `wait_agent` 回合中，子代理可以先于结果回复。保留子消息和同一调用的结果，
+不要把子消息当作结果或追加一条重复指令。
+
+Python 四个助手的关键字参数相同。以下示例只在输入超出预算时提交新的压缩请求。
+仅对已确认无需再执行工具的历史使用。压缩后的实际长度须另行核对。
+
+```python
+from tools.serve_responses.compact_client import compact_window
+from tools.serve_responses.write_client import count_response_input_tokens
+
+def fit_history(client, model, history, budget, *, beta=False, multi_agent=False):
+    body = {"model": model, "input": history}
+    options = {"beta": beta, "multi_agent": multi_agent}
+    tokens = count_response_input_tokens(client, body, **options)
+    if tokens <= budget:
+        return history
+    return compact_window(client, body, **options).to_dict()["output"]
+```
+
+异步客户端改用 `await count_response_input_tokens_async(...)` 和 `await compact_window_async(...)`。
+Node 新请求从同一份完整源码的 `tools/serve_responses/` 取 `compact_client`、`write_client` 和 `stream_client`
+的 `.mjs` 与 `.d.mts` 文件。下面的 `tokens` 始终是原输入计数。报错或断线后由调用者保留未决结果。
+[传输和类型核对](evidence/serve-compute-selectors-20261221/README.md)。
+
+```typescript
+import type OpenAI from 'openai';
+import {compactWindow} from './compact_client.mjs';
+import {countResponseInputTokens} from './write_client.mjs';
+
+export async function checkBudget(client: OpenAI, model: string, input: object[],
+    beta: boolean, multiAgent: boolean, budget: number, signal?: AbortSignal) {
+  const body = {model, input};
+  const options = {beta, multiAgent, signal};
+  const tokens = await countResponseInputTokens(client, body, options);
+  if (tokens <= budget) return {tokens, input};
+  const window = await compactWindow(client, body, options);
+  return {tokens, input: window.output};
+}
+```
+
+#### Node 读取压缩窗口
+
+从[同版独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)取
+`tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
+`.mts` 文件放在一起。另从[源码](SDK_METHOD_COMPATIBILITY.md#单次写入)取 `write_client.mjs` 和
+`write_client.d.mts` 放到该目录。使用无自动重发的传输和已经确认无需执行工具的历史。
+压缩和续答分别创建一次性副本，阻止 SDK 重试、跳转和 401 后的认证重发。
+将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
+示例中的 `beta` 仅作用于压缩。读取器自身不发请求，无法阻止调用方已开启的认证重发。
+
+下例适用于普通历史。若待处理请求已经携带多代理头，改用
+`await readCompactWindow(pending, {multiAgent:true})`，后续请求也需保留同一多代理头。
+核对这类存档时用 `await inspectCompactArchive(savedResponse, {multiAgent:true})`。
+请从原请求记录确定选项，不根据返回内容切换模式重试。
+
+```typescript
+import type OpenAI from 'openai';
+import {readCompactWindow} from './stream_client.mjs';
+import {singleWriteClient} from './write_client.mjs';
+
+export async function continueCompact(client: OpenAI, model: string,
+    history: Parameters<OpenAI['responses']['compact']>[0]['input'], beta = false) {
+  const body = {model, input: history};
+  const once = singleWriteClient(client);
+  const pending = beta
+    ? once.post('/responses/compact?beta=true', {body})
+    : once.responses.compact(body);
+  const window = await readCompactWindow(pending);
+  const ids: string[] = [];
+  for (const item of window.output) {
+    if (item.type === 'message' && item.role === 'user') ids.push(item.id);
+  }
+  const answer = await singleWriteClient(client).post('/responses', {
+    body: {model, input: window.output, store: false},
+  });
+  return {ids, answer};
+}
+```
+
+两版 SDK 的[类型与发送记录](evidence/serve-node-compact-tools-20261220/README.md)覆盖保留的用户 ID、
+带附件的工具结果、程序调用方和搜索结果。读取器核对标记格式，最终由服务核验标记和客户归属。
+[新版读取器](evidence/serve-node-compact-history-20261220/README.md)允许本地命令结果省略 `call_id`，此时 `id` 须唯一对应尚未消费的命令。
+不要把缺省字段填成 `null`。网页记录可仅含观察，读取图片来源时使用 `item.results?.[0]?.source_website_url`，
+先判断 `item.type === 'web_search_call'`。查回会话时仍需原查询的 `include` 选择器。
+只把服务公开的完整窗口按原顺序回填。自定义调用和结果不能携带 `status`。
+遇到这类[存档字段](evidence/serve-compact-replay-20261220/README.md)，新版 `readCompactWindow` 会拒绝续接。回退到 `2529b55afa00` 后应用需自行拒绝。
+只读核对旧存档时，从同一模块导入 `inspectCompactArchive`，将保留原状态码、响应头和正文的未读
+Fetch `Response` 交给 `await inspectCompactArchive(savedResponse)`。它读取副本，原响应仍可读取。
+存档检查无法确认服务端签记与租户归属，不能将结果发回服务，也不要删除字段后重试。
+数字经过 Node 解码再发送时若会改变十进制值，读取器将拒绝该窗口。图像策略可读取 `window.image?.context_compression`。
+收到待定调用时先核实原操作，不要根据历史执行工具。示例返回的 `answer` 尚需按新响应独立校验。
+恢复时需要[跨轮核对工具调用](SDK_METHOD_COMPATIBILITY.md#跨轮核对工具调用)，保留原始请求和已补交结果的调用 ID。
+遇到[结构化回答与同步待办冲突](SDK_METHOD_COMPATIBILITY.md#结构化回答与过程消息)，不要重发或执行工具。
+任一步发生异常都要保留已确认的上下文，核实已发请求的结果后再处理。
+
+Python SDK 2.8.1 也可以用上面的通用 POST 读取压缩窗口。
+读取器会保留历史 MCP 错误的原始表示，包括字符串和结构化对象。
+两种历史格式及文件、图像窗口已在四个 SDK 版本核对。[版本与回放记录](evidence/serve-program-sdk-reader-20261127/packaged-readers.json)
+
+#### 核对随包的 Responses 客户端
+
+服务包在引擎目录的 `clients/tools/serve_responses/` 提供客户端。将 `engine` 指向服务包的
+`engine/`，从已核验的服务清单取 `engine_manifest_sha256`。使用同包命令检查已声明的文件。
+
+```bash
+python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
+  --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
+```
+
+验证成功后，从 `clients/` 下只复制 `verify-clients` 返回的路径，保留相对目录，放入新的空目录。
+逐件核对复制后的 SHA-256 与返回值。旧目录可能有未登记的助手，不能随同分发。
+Python 把新目录加入 `PYTHONPATH`，Node 从对应目录导入模块。各客户端使用自己的 SDK。服务启动不需要这些客户端依赖。
+
+* 新打包器只开流式、未开压缩时，`response_terminal_sdk_readers_version` 为 2。
+  `response_terminal_sdk_readers` 含 `stream_client` 与 `write_client` 的 Python、Node 和声明文件共六件。
+  [丢包后查回](evidence/serve-stream-write-package-20261222/README.md)需要服务支持创建回执，沿用原租户、原键和普通或 beta 选择。
+  回退打包程序时保留随新包签发的核验命令。旧终态清单只有三件，不会在重封装时补入助手。
+* 引擎清单含 `response_sdk_readers_version` 为 2 时，压缩包提供[计数和压缩](#按原选择器计数和压缩)所需的
+  Python、Node 及声明文件。若另有 `response_terminal_sdk_readers`，一起校验及复制。
+  仅启用压缩时也会带上原文读取器和保留历史所需的程序类型。这不会开启流式服务或程序执行。
+* 旧清单仅按实际声明核对。rev794 主备包未带齐新助手，重封装也不会升级客户端。
+  此时请从同一提交取全套文件。八文件独立包仍只负责原有入口。
+* 缺件或哈希不符时停止分发该份客户端，改用已核验的版本。核心模型的运行和核验不依赖客户端文件。
+  [主机与隔离包记录](evidence/serve-compute-package-20261221/README.md)保留旧清单对照。新主备包仍需在综合发行时分别复核。
+
+### Evals 读取与分页
+
+[Evals 读取余量](evidence/serve-eval-view-memory-20261217/README.md)不足时，源码版服务返回 503 和 `eval_read_memory_exhausted`。未收到成功页时请保留上一页的游标，减小 `limit` 后重试。若单项也超出预算，等余量恢复。存储解码压力仍可能单独返回 `object_reply_memory_exhausted`。
+
+从已存 Chat 或 Responses [筛选评测样本](evidence/serve-eval-stored-filters-20261217/README.md)时，时间上下界均包含端点。上限为零时不取样本。rev792 上请先核对时间戳为有符号 64 位整数、上限为同范围非负整数。小数或越界值可能扩大选取范围。当前源码会返回 400 和具体字段。采样参数的等值筛选按存储的十进制值比较。
+
+[Evals 阈值与读取器](evidence/serve-eval-pass-threshold-20261217/README.md)的源码修复保留原始十进制阈值。请用服务返回的逐项通过标志核对行状态。SDK 解析成浮点数后可能已经无法分辨临界值。新版读取器还会校验总数和各项计数，评分中途发生错误时允许部分项目已结算。旧包 rev792 的历史评分需用原始分数和阈值复核。
+
+使用[Evals 独立读取器](evidence/serve-sdk-query-20261222/README.md) `c4fb4dadf32d` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
+
+运行状态接受 `queued`、`in_progress`、`completed`、`failed` 和 `canceled`，逐行状态接受 `pass`、`fail` 和 `error`。若用量、状态或评分校验失败，请保留原响应和上次成功的游标，按原 ID 核实结果，避免重新提交。rev794 随包读取器未包含这些新增检查。
+
+在 Evals 输出中，定义和 Run 都带有 `metadata`，值为字符串映射或
+`null`。成功样本的 `sample.error` 为 `null`。Run 的 `error`、
+`model`、`name`、`per_model_usage` 和 `per_testing_criteria_results`
+也允许为 `null`。
+在新版独立包上，用 `checked_eval_reads(client)` 得到专用于 GET 的严格读取入口。
+它会检查详情、首末页和续页的状态、JSON 原文和请求归属。只关闭原客户端。
+原客户端直接解析仍可校验类型，但无法还原重复字段。
+字段缺失、错误对象缺少 `message` 等情况仍会触发校验错误。
+
+```python
+from tools.serve_responses.eval_client import (
+    EvalDefinition, EvalOutputItem, EvalPage, EvalRun, checked_eval_reads,
+)
+
+reads = checked_eval_reads(client)
+definition = reads.evals.with_raw_response.retrieve(eval_id).parse(to=EvalDefinition)
+runs = reads.evals.runs
+run = runs.with_raw_response.retrieve(run_id, eval_id=eval_id).parse(to=EvalRun)
+raw = runs.output_items.with_raw_response.list(run_id, eval_id=eval_id, limit=20)
+page = raw.parse(to=EvalPage[EvalOutputItem])
+for item in page:  # SDK 根据原过滤条件请求后续各页
+    print(item.id, item.status)
+```
+
+带有 `eval_sdk_readers` 清单的引擎包通过同一条 `verify-clients` 命令
+校验随包声明的文件。新版分页读取器核对首尾 ID、页类型和
+`has_more`。异步 Python 客户端对原请求使用
+`AsyncEvalPage[EvalOutputItem]`，通过 `async for` 继续读页。
+
+新版 Evals 独立包的同键查回在工作负载身份下也只发一次，保留首次 401。
+初次创建可返回 201，按键查回及 GET 应返回 200。异常时保留原键和已确认游标，
+不要再次创建或运行。[Node 22 及以上版本](evidence/serve-eval-wire-20261220/README.md)可直接用新版读取器核验原文。
+
+含 `eval_sdk_readers_version: 2` 的包还提供 Node 读取器。它通过
+官方 SDK 已发请求的 `asResponse()` 检查 Evals 对象类型、可空字段和
+分页游标。读取器把成功回包中的字段错误直接交还调用者。创建、更新、
+取消和读取均可使用 `readEvalResource`。它负责解码已经发送的请求。
+首次取消 Evals 运行时，可直接使用[单次取消助手](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)
+保留原路径末尾的 `/cancel`，并核对父 ID 和状态。两个入口不要重复发送。
+下面的分页调用会保留输出项的查询条件。
+
+```javascript
+import {iterEvalPages, readEvalResource} from './tools/serve_responses/eval_client.mjs';
+
+const run = await readEvalResource('eval.run', client.evals.runs.retrieve(runId, {eval_id: evalId}));
+for await (const page of iterEvalPages('eval.run.output_item', after =>
+  client.evals.runs.outputItems.list(run.id, {eval_id: evalId, limit: 20, after}),
+  {eval_id: evalId, run_id: run.id}
+)) {
+  for (const item of page.data) console.log(item.id, item.status);
+}
+```
+
+rev704 的主包和自动回退包均在 `engine/clients/` 随附这四个文件，可用下方原版清单核对。网关切换后可继续读取原 Run 及其评分。 [实机恢复记录](evidence/serve-eval-label-selection-20261207/eval-label-primary-managed.json) · [六版 SDK 回放](evidence/serve-eval-label-selection-20261207/managed-client-replay.json)
+
+rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配这组客户端。
+复现这批原版客户端时，在对应源码版本的仓库根目录校验四个文件。 [原版客户端文件清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
+
+```bash
+sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha256
+```
+
+当前源码可独立搭配这些服务包。Node 读取器检查定义、运行和评分结果的全部顶层必填字段，并核对评分值、通过标志、样本及 token 用量。错误会带上具体字段，例如 `results[0].score`。 [实机回包回放](evidence/serve-eval-node-required-20261207/checks.json)
+
+当前独立 Python 读取器在收到最后一页后会结束分页。手动调用 `get_next_page()` 会在本地抛出 SDK 的 `RuntimeError`。若服务回传已有的续页游标，手动取页和自动迭代都会抛出 `ValueError`，调用方可保留上一次成功的游标。同步和异步客户端行为一致。 [历史分页回归](evidence/serve-eval-python-cursors-20261207/checks.json)
+
+[新版分页读取器](evidence/serve-eval-page-identity-20261217/README.md)在返回一页之前检查每个 ID、父资源和输出源行。遇到重复行或归属不符时，请保留最后成功处理的游标。倒序、按状态筛选和从同页分别重试均可使用。每次遍历独立记录已读 ID 和行号。进程重建后，如需跨断点去重，调用方还需保留此前已处理的记录。
+
+Node 示例中的第三个参数适用于本次独立包。旧式字符串 `after` 仍可使用。使用自定义 fetch 且响应不含地址时，请显式传入父资源 ID，让客户端从首条记录开始核对。续读可在同一对象中加上 `after`。仅列出运行时传入 `{eval_id: evalId}`。单页 `readEvalPage` 支持相同参数。rev792 随包版请继续用原来的字符串游标，显式归属需要更新独立读取器。
+
+[Evals 写入恢复](evidence/serve-eval-write-recovery-20261217/README.md)需要新版服务和入口。首次调用前从同一服务的 `GET /v1/capabilities` 取得完整 JSON，确认 `evals.write_receipts` 覆盖目标路径。rev792 不提供该保证。创建评测、修改定义和创建运行时，在第一次 POST 前保存原始 JSON、路径和唯一操作键，传入 `Idempotency-Key`。每个新操作独立用键，写入时建议关闭 SDK 自动重试。键使用 1 至 255 个可见 ASCII 字符，排除空格和逗号。
+
+原结果不确定时，使用同一客户、原键和实际发送的 JSON。以下示例只查一次，分别使用 Python 和 Node SDK，`target` 从 `/v1/evals` 开始。
+
+```python
+from tools.serve_responses.eval_client import recover_eval_write
+
+current = recover_eval_write(client, target, original_body, key=key, capabilities=capabilities)
+```
+
+```js
+import {recoverEvalWrite} from './tools/serve_responses/eval_client.mjs';
+
+const current = await recoverEvalWrite(client, target, originalBody, {key, capabilities});
+```
+
+Python 异步客户端用 `await recover_eval_write_async(...)`。这些函数会添加 `q4t_replay_only: true` 并关闭自动重试，返回最新定义或运行。回执保留 24 小时。409 的 `stored_write_outcome_unknown` 要结合列表和业务记录核实，`idempotency_key_conflict` 要核对请求，`stored_result_unavailable` 表示原资源已不可用。不要删除查询标志尝试恢复，也不要将查询失败转成新建。外部代理需保留原键和 `X-Stainless-Retry-Count`。
+
+在对应源码根目录校验四个独立文件。
+
+```bash
+sha256sum -c docs/evidence/serve-eval-write-recovery-20261217/client-files.sha256
+```
+
+使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。
+以下示例使用已启用严格响应校验的 OpenAI 客户端。
+如果项目仍使用 2.8.1 或 2.33.0，可在官方 SDK 的同一次请求上指定
+q4t 的返回类型。3.42.1 和 3.55.1 使用 SDK 自带类型。以下代码读取
+已有响应，并从上一次收到的序号继续消费事件。
+
+```python
+from openai import Stream
+from tools.serve_responses.program_client import ProgramResponse, ProgramStreamEvent
+
+raw = client.responses.with_raw_response.retrieve(response_id)
+response = raw.parse(to=ProgramResponse)
+raw_stream = client.responses.with_raw_response.retrieve(
+    response_id, stream=True, starting_after=last_sequence
+)
+with raw_stream.parse(to=Stream[ProgramStreamEvent]) as events:
+    for event in events:
+        consume(event)
+```
+
+### 可选 nginx 前置
+
+[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。保留请求的重试计数和响应的禁止重试标记，禁用代理自行重发。运行取消和读取保持原处理。旧版 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。
+
+新版模板和原生入口还会转发[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)的重试计数，预热同时保留幂等键。rev794 未登记本组保护。删除 Agent 会话或工件、预热环境和写入工作区时须关闭 SDK 及代理自动重试。
+
+[可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。
+
+部署方可按需在原生入口之前放置 nginx。下面的片段放在 nginx 的
+`http` 块。本机示例将请求转给 18161 端口的 q4t 原生入口；公开监听
+地址、TLS 和来源限制由部署方配置，Host 应与原生 `server_name` 一致。
+长期 Key 和 Realtime 短期凭据均由 q4t 验证。WebSocket 升级时保留
+握手和子协议，普通 HTTP 与 SSE 使用同一入口。
+
+```nginx
+map $http_upgrade $q4t_upgrade {
+    default   "";
+    websocket websocket;
+}
+map $q4t_upgrade $q4t_connection {
+    default   "";
+    websocket upgrade;
+}
+server {
+    listen 127.0.0.1:8080;
+    location / {
+        proxy_pass http://127.0.0.1:18161;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $q4t_upgrade;
+        proxy_set_header Connection $q4t_connection;
+        proxy_buffering off;
+        proxy_request_buffering on;
+        proxy_cache off;
+        proxy_next_upstream off;
+    }
+}
+```
+
+入口支持[已发布API路由](serve-openapi-v1.json)及相应CORS预检，认证后的`/livez`只表示入口存活；`/readyz`与
+业务请求受模型自检、配额隔离和代次绑定约束，转交前的恢复期拒绝返回 503 和 Retry-After。写请求已经转交、上游应答中断时，入口返回 503 和 X-Should-Retry: false。详见[客户端重试合同](SDK_STREAM_COMPATIBILITY.md#推理请求的重试与结果核对)。请求头/体共享10秒绝对接收期限，头64KiB，业务体最多
+96MiB，聚合业务体预留192MiB；32个有界处理槽，数据与控制分别限额。
+客户端`max_body_bytes`与原生入口`body_bytes`可显式设置更低限额；既有
+策略容量不变。文件输入可容纳50000000原字节的base64，模板变量预算
+96MiB，保留原变量的展开结果预算192MiB；模板定义仍为256KiB。
+后台任务累计保留输入默认512MiB，可用`--background-max-input-mib`
+设置1—2048MiB；此为序列化逻辑量，不是进程RSS。持久化原文件、
+提取快照与大inline内容同时计入对象配额，大文件业务须相应配置
+`--object-max-client-mib`与`--object-max-total-mib`，不会绕过存储配额。
+HTTP/1.0/1.1支持Content-Length；HTTP/1.1支持有界chunked请求和
+认证/准入后的`100-continue`，有界持久连接逐请求重新认证。核心默认
+每连接最多100请求、空闲5秒；原生policy v4可配置限额、路径前缀与
+显式可信代理链。SSE具备完整chunk framing，截断关闭；不重放POST/
+工具，不在新模型上续接被中断的流。Python/官方SDK客户端支持
+`https://host/llm/thor/v1`这样的前缀地址，详情和部署例见
+[原生HTTP接入](SERVE_HTTP_TRANSPORT_2026-11-09.md)。
+可选前置普通HTTP与SSE、原生浏览器调用已验；实际TLS已在本机网卡
+地址和自身/32白名单完成模型业务短验，跨主机生产证书/域名按部署配置。
+
+## MCP工具与私网接入
+
+将本轮提交的 `tools` 和已审阅的提案交给[独立读取器](SDK_METHOD_COMPATIBILITY.md#整轮中断后的-mcp-对账)。
+若服务目标、目录或审批策略与原声明冲突，暂停审批与派发，保留已确认的游标并按原 ID 对账。
+延迟加载时保留已完成的搜索结果或追加声明。只有目录条目无法证明服务已生效。
+远端调用可能已经发生，不能仅凭读取失败重新提交。
+
+Responses现已原生执行MCP工具：列表与过滤、默认逐调用审批、审批
+拒绝/续接、原参数和结果schema、JSON/SSE及持久状态。实际资料查询、
+私网agent与未知结果不重放已通过[业务和发行验收](evidence/serve-mcp-delivery-20261116/README.md)。
+数据源失能只影响相应工具，不重启健康模型，也不让核心readiness失败。
+
+Realtime会话也已接通MCP：`session.tools`和`response.tools`使用真实
+目录、参数增量、审批及结果事件；完成历史在恢复后重新认证。审批
+等待中断和结果未知都不会自动重放，工具完成后的回答由客户端显式
+提交`response.create`。私有凭据属于当前连接，不进入公开会话/历史。
+[协议和实际恢复说明](SERVE_REALTIME_MCP_2026-11-20.md)与
+[rev416可回退交付](evidence/serve-realtime-mcp-binding-delivery-20261120/README.md)
+保留原模型质量失败，不能据此宣称完整OpenAI兼容或整模型质量通过。
+
+请求使用`tools:[{"type":"mcp","server_label":"project",
+"server_url":"https://mcp.example.com/mcp"}]`，根据返回的
+`mcp_approval_request`发送绑定其ID的`mcp_approval_response`继续。
+私有凭据通过工具的`authorization`或`headers`提供，续接时重新提供；
+服务不会把它们保存到公开Response。默认出站网络受部署策略约束。
+部署可用`q4t mcp-policy-check FILE`检查私有策略，并通过
+`q4t serve --mcp-policy-file FILE`或`service prepare --mcp-policy FILE`
+显式启用。使用方法与状态合同见[MCP说明](SERVE_MCP_2026-11-15.md)。
+
+私网侧可运行自有`q4t mcp-tunnel-agent check FILE`和
+`q4t mcp-tunnel-agent run FILE`，固定目标、独立控制与工具凭据、
+有界重连/进程恢复。核心不依赖agent存活，不要求nginx或第三方agent。
+[隧道配置](SERVE_MCP_TUNNEL_2026-11-16.md)和
+[公开wire schema](serve-mcp-tunnel-v1.schema.json)描述接入合同。
+具体云提供方原生适配及剩余兼容任务继续按总计划实现。
+
+## 原生 Webhook 订阅
+
+客户端可通过 OpenAI SDK 的 `webhooks` 资源订阅后台 Responses 和 Batch 的终态。
+部署方用 `q4t webhook-policy-check FILE` 检查出站策略，运行时用
+`q4t serve --webhook-policy-file FILE` 或在 `service prepare` 时传入
+`--webhook-policy FILE`。策略文件使用 0600 或 0400 权限，例如：
+
+```json
+{"version":1,"network":{"public_networks":false,"allowed_hosts":["events.example.internal"],"allowed_networks":["10.2.0.0/16"],"ports":[443],"timeout_ms":3000}}
+```
+
+订阅方应验签，按 `webhook-id` 去重，成功接收后返回 2xx。发送器仅用 HTTPS，
+保留已持久化的待投递记录，可在进程恢复后重试。重试窗口取 72 小时与对象保留期的较短者。
+运维可在 `/v1/config` 的 `webhook_delivery` 查看确认、重试与容量丢失计数。
+部署方可以省略出站策略继续提供推理服务。默认发行与候选验收进度见
+[当前状态](STATUS.md)。
+
+## 原生网页搜索
+
+[rev234 交付原生网页搜索](evidence/serve-web-search-delivery-20261117/README.md)。Chat通过
+`web_search_options`在回答前检索，Responses通过`web_search`工具
+执行搜索/读取/查找，并返回来源与实际引用。默认原生后端抓取配置
+网站并保存按客户端隔离的索引，不要求外部搜索守护程序；更广搜索
+数据源仍按[网页搜索计划](SERVE_WEB_SEARCH_2026-11-17.md)
+推进，不能将有限网站索引描述成全网覆盖。
+
+部署方可用`q4t web-policy-check FILE`检查私有策略，通过
+`q4t serve --web-policy-file FILE`或`service prepare --web-policy FILE`
+显式启用。策略包括`version:1`、`seeds`网站URL、授权`scopes`，以及
+可选`fetch`网络策略和抓取/留存限额；文件需本用户所有且0600/0400。
+客户端请求不能修改部署网络权限、凭据或CA。检查结果仅输出摘要、
+数量和限额；发行同时绑定配置语义身份和原始文件字节。搜索未配置
+或失能只影响搜索请求，普通LLM请求不依赖其可用性。
+
+## 托管 shell 读取项目回执
+
+安装可选托管解释器后，部署方可以为指定客户端开放一个只读 HTTPS 文本端点。
+将策略保存为本用户持有、权限 0600 或 0400 的文件。下面的示例允许
+`alpha` 读取内网发行记录，地址、网段及受信 CA 由部署方配置。
+
+```json
+{
+  "version": 1,
+  "endpoint": "https://releases.example.internal/current",
+  "scopes": ["client:alpha"],
+  "fetch": {
+    "ports": [443],
+    "public_networks": false,
+    "allowed_networks": ["10.2.0.0/16"],
+    "ca_file": "/etc/q4t/release-ca.pem",
+    "timeout_ms": 3000
+  }
+}
+```
+
+用 `q4t shell-network-policy-check FILE` 检查文件，再用
+`q4t serve --shell-network-policy-file FILE` 启用。受管封包入口为
+`service prepare --shell-network-policy FILE`。无配置时托管解释器仍可离线执行。
+可用能力见 `GET /v1/capabilities` 的 `responses.shell.hosted.resource_reader`。
+
+部署网络若将供应商域名解析到专用出口地址，`public_networks` 会拒绝保留网段。
+先核实出口归属，再用 `allowed_hosts` 绑定供应商域名、用 `allowed_networks`
+绑定经批准的出口地址（单个 IPv4 用 `/32`），并保留对域名和 CA 的 TLS 校验。
+出口地址发生变化时需要重新核实。公开只读端点可以省略 `domain_secrets`。
+
+Responses 的 `container_auto` 或显式创建的容器可设置
+`network_policy.type=allowlist` 和 `allowed_domains=["releases.example.internal"]`。
+若端点要求凭据，客户端在该请求的 `domain_secrets` 提交域、变量名和实际值；
+模型提示只需使用变量名。以下命令适用于直接调用和程序的 `tools.shell` 子调用。
+
+```sh
+curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.internal/current
+```
+
+读取器校验完整 URI、租户、解析地址和服务证书。每个动作最多 4 次 GET，每份 UTF-8
+正文最多 65,536 字节。可选请求头为域凭据对应的 Bearer，重定向会终止读取。
+越权返回 `shell_network_denied`，策略缺失只影响需要联网的调用。凭据和工作区
+遵循租户边界，取消未提交的动作会丢弃临时文件。设备发行与源码状态见
+[交付队列](DELIVERY_QUEUE_2026-12-12.md)。
+
+供应商拒绝凭据并返回 401 时，托管 shell 在发送响应头前返回
+`502 shell_resource_failed`。源码版附带 `X-Should-Retry: false`，
+收到错误的客户端可在更新凭据后重提。rev770 安装包的客户端若需避免自动重提，
+可按[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)防止重试和跳转。
+[SDK 重试合同](SDK_STREAM_COMPATIBILITY.md#推理请求的重试与结果核对)

@@ -1,0 +1,849 @@
+{
+  "profile": "q4t-input-semantics-v1",
+  "required": true,
+  "structural_schema": "serve-chat-request-v1.schema.json",
+  "offline_probe": "tools/serve_protocol/contract_probe.cpp",
+  "probe_excludes": [
+    "HTTP framing",
+    "tokenization",
+    "token/slot admission",
+    "grammar compilation",
+    "runtime availability",
+    "model execution"
+  ],
+  "runtime_preflight": "POST /v1/chat/preflight",
+  "rules": [
+    {
+      "id": "chat-audio-input",
+      "sources": [
+        "include/q4t/server/chat_audio_inputs.h",
+        "src/server/chat_audio_inputs.cpp",
+        "src/server/chat_audio_execution.cpp",
+        "src/server/file_audio.cpp",
+        "src/server/file_audio_protocol.h",
+        "src/server/file_audio_worker.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/chat_choices.cpp",
+        "src/server/chat_preflight.cpp",
+        "src/server/batch_budget.cpp",
+        "src/server/batch_preparation.cpp",
+        "src/server/asr_service.cpp"
+      ],
+      "contract": "User input_audio requires canonical inline base64 with matching wav/mp3 headers and the configured native ASR backend. For mp3, skip up to 4096 leading ID3v2.2/3/4 envelopes with bounded sizes and matching declared footers before checking the MPEG header. Metadata alone is not a codec. The original source including tags counts toward the byte limit and is retained on storage. Up to8 clips share25MiB source bytes, the configured audio duration and ASR output budget, one request deadline and RPM lease. All real transcripts replace their source parts atomically as source-tagged JSON data frames in original order, preserving neighboring media/files and cache markers. The frame retains the audio modality and part boundary; recognized control-like strings are escaped as data. The main model consumes text transcripts, not acoustic features. Preparation input/output are charged once across choices and reported in q4t_audio_preparation; prompt audio_tokens are actual encoder positions, not duration estimates. JSON/SSE expose the same final-answer protocol; transcript chunks are not leaked as answer deltas. Batch reserves an explicitly inexact input upper bound, executes ASR only after durable start and never replays started work on recovery. Preflight validates sources and files but reports unresolved audio preparation and no exact context/usage claim. Audio-derived web search follows transcription. Chat output uses the configured native speech engine. Assistant audio IDs resolve an unexpired transcript in the requesting client scope before prompt rendering."
+    },
+    {
+      "id": "chat-prompt-cache-controls",
+      "sources": [
+        "include/q4t/server/prompt_cache_policy.h",
+        "src/server/prompt_cache_policy.cpp",
+        "include/q4t/server/chat_plan.h",
+        "src/server/chat_plan.cpp",
+        "src/server/chat_contract.cpp",
+        "src/server/chat_template.cpp",
+        "src/server/chat_prompt.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/chat_storage.cpp",
+        "src/server/media_cache.cpp",
+        "include/q4t/server/session_media.h",
+        "include/q4t/model/vision_positions.h",
+        "src/model/model.cu"
+      ],
+      "contract": "Chat has closed mode/30m request options, exact content breakpoints with inherited or 30m/12h TTL, default implicit mode and a latest-80 unique-boundary lookup. Explicit mode without breakpoints reads/writes nothing. Native prefix scopes cannot mix with standard controls/markers. Final prepared content maps through actual template/token offsets; immutable input history retains markers. Client/key isolation, bounded SSD state and auxiliary-failure miss behavior reuse native cache ownership. Responses retains its separately accepted prewarm/comparison/lookup policy. Media state binds actual source bytes, processor/geometry and complete visual block positions. Target restore retains all effective RoPE rows and their offset; chunked visual prefill uses the full prompt positions and exact feature slice. Append-only later media can reuse an identical completed prefix; changed pixels/frames/parameters inside it cannot. Visual requests never use the text MTP draft. Targeted CPU/business/delivery acceptance is separate."
+    },
+    {
+      "id": "chat-file-inputs",
+      "sources": [
+        "src/server/chat_file_inputs.cpp",
+        "src/server/file_expansion.cpp",
+        "src/server/chat_storage.cpp",
+        "src/server/chat_preflight.cpp",
+        "src/server/chat_generation.cpp"
+      ],
+      "contract": "Chat and preflight validate the complete request before acquiring files. Standard user file parts accept PDF file_id or file_data with optional filename. PDF text and all admitted page images enter the actual template; image URL inputs use common bounded PNG/JPEG/static GIF/WebP acquisition and conversion with auto/low/high/original detail. Generation owns cancellation during preparation. Stored Chat retains original content_parts and private immutable snapshot references bound to completion/message identity; an unknown parent publication keeps absolute holds and is never regenerated. Preflight owns prepared bytes only for that call, reports actual rasterized page/source counts and performs no model execution. Combined media, token, decoder and storage budgets remain enforced; this implementation still requires integrated business/release acceptance."
+    },
+    {
+      "id": "responses-request-fields",
+      "sources": [
+        "src/server/responses_plan.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/responses_tokens.cpp"
+      ],
+      "contract": "Without an Idempotency-Key, a positive X-Stainless-Retry-Count on Responses creation is rejected with 409 response_creation_outcome_unknown before prompt expansion or execution when the validated envelope requests storage (default true), background, a conversation, previous response, prompt, nonempty tools, multi-agent settings or native audio. An original request_id is not the response resource ID. Responses create rejects explicit null for access_programs/input/model/prompt_cache_options/text/tool_choice/tools and reasoning.mode. The deprecated user field accepts a string or null; null uses the same effective options as omission. Input type and original envelope are checked before prompt state lookup, then expanded requests are checked against effective client limits. Count and compact normalize only their separately nullable SDK fields. All seven SDK service-tier values are accepted; execution reports the actual default scheduler tier without claiming hosted pricing, dedicated capacity or latency guarantees."
+    },
+    {
+      "id": "responses-input-tokens",
+      "sources": [
+        "src/server/responses_tokens.cpp",
+        "src/server/chat_input_tokens.cpp",
+        "src/server/responses_plan.cpp",
+        "src/server/chat_plan.cpp",
+        "src/server/media_admission.cpp"
+      ],
+      "contract": "POST /v1/responses/input_tokens uses the actual native template, tokenizer and expanded media count. Omitted/null body, null model and empty input use defaults without a dummy message. Strict count-only fields; previous/conversation/encrypted history resolves in the authenticated client scope without beginning or mutating a response. Input/client/context and data concurrency/deadline limits remain. Text, PDF/image and frozen summaries use shared actual file preparation without final-answer generation. New spreadsheet summaries execute real bounded native model steps under the parent admission/cancellation and one RPM/cumulative actual TPM lease. The standard input_tokens value describes the final initial prompt, excluding preparation model usage; X-Q4T-Preparation-Input-Tokens/Output-Tokens/Model-Steps report that actual auxiliary work even on ordinary error responses. No response is begun or mutated, no tools/final answer are run, and no cache write occurs; private file read leases remain possible. Truncation auto protects the current turn and tool dependencies; count has zero final-answer output budget. Existing immutable summaries are reused exactly; independent fresh inputs remain independent requests. Friendly/pragmatic model-owned personality presets enter actual system guidance, shared with native Responses create; no claim of hosted-model prompt or tokenizer equivalence. File counting uses the shared prepared-input path; remaining endpoint executors/business/release remain linked A09/A10/A11 tasks."
+    },
+    {
+      "id": "stored-chat",
+      "sources": [
+        "src/server/chat_storage.cpp",
+        "src/server/chat_storage_options.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/object_worker.cpp",
+        "include/q4t/server/application_routes.h"
+      ],
+      "contract": "store defaults false; null omits it. Metadata is nullable or up to 16 string pairs with 64/512 Unicode scalar limits, never an auth identity. store=true retains actual completed JSON or SSE choices/logprobs/usage and original input messages after a durable receipt, before final success; receipt loss is queried by original completion ID without replay. Without a key, a positive X-Stainless-Retry-Count on a valid store=true Chat creation returns 409 stored_chat_outcome_unknown before generation. The first outcome remains unknown. Disable automatic creation retries even when a proxy may strip this header. Model/filter metadata/list/messaging CRUD are client scoped; asc default, after cursor, limit1..100. Updates preserve original absolute retention, normally30days. No store means no object I/O. At most4096 stored input messages and32MiB complete response; object size, namespace/global quota and deadline may reject independently. Management has bounded observation admission, separate from generation. Stored message reads type shorthand text and images, expand native video to ordered image parts and preserve adapted input in original_content_parts. Original media/tool fields and cursors are retained. Query fields are closed and metadata uses nested URL keys. Stored Chat creation, keyed replay, detail and message GETs return X-Q4T-Chat-History for versioned records. The creation SSE header identifies the intended record before the durable receipt. Require successful terminal validation or an authenticated lookup. Optional q4t_history_id on detail GET, messages GET, metadata POST and DELETE must match the current history. A mismatch or untagged record returns 409 stored_chat_history_changed. Positive SDK delete retries return 409 stored_write_outcome_unknown before storage."
+    },
+    {
+      "id": "custom-tools",
+      "sources": [
+        "src/server/custom_tools.cpp",
+        "src/server/custom_grammar.cpp",
+        "src/server/custom_regex.cpp",
+        "src/server/regex_syntax/lib.rs",
+        "src/server/chat_response_parser.cpp"
+      ],
+      "contract": "Custom tools retain type=custom and custom.name/input, with raw text payloads. Omitted format is text; grammar format accepts regex/Lark with definition 1..16384 UTF-8 bytes. Named and allowed references match declared type and name; names are unique across function/custom. Each custom request uses the existing bounded grammar worker. Model-only definitions and histories use native function tags with one input parameter containing a JSON string literal; declared names determine the outward custom/function type. Rust regex syntax and Lark lexer expressions are mapped to the JSON-string model payload without weakening Unicode, escapes, anchors or word boundaries. Expansion512KiB, assertion graph4096 nodes; existing worker time/memory limits remain. Incremental UTF-8/escape decoding is independently compared to the final parse. Success terminal and EOF gate client execution; custom validators are registered separately. Identified custom/function history may share one batch with exactly one result per ID."
+    },
+    {
+      "id": "legacy-functions",
+      "sources": [
+        "src/server/legacy_tools.cpp",
+        "src/server/chat_plan.cpp",
+        "src/server/chat_response_parser.cpp"
+      ],
+      "contract": "With non-null functions/function_call, omitted or false parallel_tool_calls selects a single ID-free function_call with matching finish_reason and incremental name/arguments deltas. Explicit true selects tool_calls with IDs and matching finish_reason for every tool turn, including a single named call. Return role=tool by tool_call_id. A named choice still selects exactly one call. Non-null tools/tool_choice conflict with legacy controls. The optional functions[].strict extension uses the same grammar and final schema checks as tools[].function.strict. False, null and omission disable strict mode. Legacy assistant.function_call requires a contiguous role=function result with a matching name. A null result means empty text. Internal association IDs never appear on the legacy wire. Errors refer to original legacy input paths. Null functions/function_call are omission."
+    },
+    {
+      "id": "prediction",
+      "sources": [
+        "src/server/prediction.cpp",
+        "src/server/chat_plan.cpp",
+        "src/server/chat_generation.cpp"
+      ],
+      "contract": "Static string/text parts become target-verified tokens. Prediction never forces the target distribution. Accepted tokens are consumed once; remaining provided tokens count as rejected completion tokens. Effective output/context and client quota include them. n>1/logprobs/positive penalties/tools/max_completion_tokens are incompatible only with a non-null prediction."
+    },
+    {
+      "id": "json-lexical",
+      "sources": [
+        "src/io/json.cpp",
+        "include/q4t/server/request_json.h",
+        "include/q4t/server/request_limits.h"
+      ],
+      "contract": "UTF-8 JSON; no duplicate keys, NaN/Infinity literals or trailing data; depth64/65536 values. File-bearing Chat/preflight/Responses/Conversations bodies allow96MiB total decoded string bytes; Completions and nested tool-argument/schema JSON parsers retain16MiB. Chat/preflight/schema/history data retain exact decimal lexemes up to16384 characters, including binary64 overflow/underflow. Generation numeric controls separately require finite/range-valid values. Integer fields use exact source lexemes, not rounded binary64 values. Model/config/cancel readers retain their previous limits."
+    },
+    {
+      "id": "transport-body",
+      "sources": [
+        "src/server/http_request.cpp",
+        "src/server/chat_http.cpp",
+        "include/q4t/server/http_request.h",
+        "include/q4t/server/request_limits.h",
+        "include/q4t/server/http_framing.h",
+        "include/q4t/server/http_observation.h",
+        "include/q4t/server/http_connection.h"
+      ],
+      "contract": "HTTP/1.1 Content-Length or chunked decoded bodies; CL/TE mixing and ambiguous framing reject before dispatch. Authenticated/admitted 100-continue only; trailers cannot override routing/framing/credentials. Chunk metadata64KiB, line8KiB, trailers128. Sequential keep-alive at most100 requests/5s idle for the core; every request has fresh identity/admission and its own absolute header+body deadline. Finite JSON uses Content-Length; HTTP/1.1 SSE is chunked with a zero terminal only after successful completion. Truncated streams close and never retry or resume onto a new model generation. HTTP/1.0 and explicit close retain close-delimited stream fallback. Native ingress v4 separately configures bounded HTTP limits, path prefix and explicit proxy trust. Files POST is multipart/form-data with incremental parsing, 512MiB file and 512MiB+65536 wire ceilings; private client v4 max_file_body_bytes and native policy v5 file_body_bytes are explicit separate caps. Older policy versions retain their ordinary body limits. Files and Upload parts have fixed working reservations and separately charged persistent storage quotas, not a full-body buffer. Upload JSON create/complete/cancel and streamed64MiB parts use native client-scoped persistence; public expiry3600s, receipt-only grace86400s, final8GiB/8192parts/16384chunks bounds. Completion verifies actual bytes and optional MD5 before atomic File publication; cancellation has independent32MiB working reservation to remain admissible when data reservations fill. Ordinary aggregate is192MiB. GET file content streams original bytes with Content-Length; interrupted download closes without appending JSON/SSE or retrying. 96MiB ordinary application body ceiling with192MiB aggregate reservation; explicit client and ingress caps may be lower, existing configured caps are unchanged; capacity failure is HTTP503/body_capacity_exhausted/param=body before body read. This is not a RAM measurement. Exact GET metrics/config/capabilities/models share four observation connections, independent of four health/cancel controls and business capacity; observation overflow is HTTP503/observation_capacity_exhausted. Primary unclassified headers share its summed handler limit. Explicit operations-port adds a loopback-only independent eight-handler listener (four observation/four control); it rejects generation, preflight and unknown method/path before body, preserving client authentication and cancel authority. Operations headers share only its own eight slots; no local flood isolation. Operations total overflow is HTTP503/operations_capacity_exhausted. Both listeners close on shutdown or setup failure. Cancel body4096. JSON-generation POST uses application/json UTF-8 with no query strings; management GET supports its declared pagination/filter query and no body; methods exact; framing and header limits apply before parsing. Fixed first receive-failure counters exclude business validation."
+    },
+    {
+      "id": "model-and-credentials",
+      "sources": [
+        "src/server/input_contract.cpp",
+        "src/server/chat_contract.cpp"
+      ],
+      "contract": "If present model equals served identifier. request_id and fresh lowercase64hex cancel_token together; reserved auto prefix forbidden. Active ID registry/cancel authority are runtime checks, not idempotency. Optional immutable gateway policy scopes IDs, cancellation and cache keys by authenticated client. Wire IDs remain unchanged."
+    },
+    {
+      "id": "utf8-byte-length",
+      "sources": [
+        "src/server/input_contract.cpp",
+        "src/server/text_stop.cpp"
+      ],
+      "contract": "x-q4t-max-utf8-bytes counts encoded bytes, not codepoints/UTF-16. Historical names/parameter keys forbid C0, DEL and angle brackets; stop valid UTF-8 1..256 bytes, up to4."
+    },
+    {
+      "id": "message-profile",
+      "sources": [
+        "src/server/chat_template.cpp",
+        "src/server/chat_prompt.cpp"
+      ],
+      "contract": "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked. The x-q4t-assistant-history companion checks reasoning aliases and citation spans against the original Unicode code points, including refusal parts, before trimming."
+    },
+    {
+      "id": "reasoning-aliases",
+      "sources": [
+        "src/server/reasoning_options.cpp",
+        "src/server/moderation.cpp",
+        "src/server/eval_trajectory.cpp",
+        "src/server/eval_stored_inputs.cpp",
+        "src/server/eval_sampling.cpp"
+      ],
+      "contract": "Only an assistant message can carry reasoning aliases. Two strings must agree byte-for-byte. A null alias defers to the other string in the template, moderation records and Evals replay. Equal nonempty aliases contribute once. Frozen Chat files retain their original message binding. A retry retains the saved sampling request. Hidden output preserves computation and usage."
+    },
+    {
+      "id": "historical-arguments",
+      "sources": [
+        "src/server/chat_tool_history.cpp",
+        "src/server/chat_template.cpp"
+      ],
+      "contract": "Identified API history and deprecated function_call preserve argument strings, including rejected input. Decodable objects use the native mapping when it preserves parameter types. Identified flat-XML history whose parameter types would collapse uses the JSON-quoted original arguments. Other strings are carried verbatim in a JSON-quoted assistant history record associated with the tool result. Unidentified native forms still require a mapping. Argument keys are JSON data, not function identifiers. Exact decimals, arbitrary keys and null/string identity survive rendering, with JSON wrapper and escaped markers when native XML is ambiguous. No silent parameter dropping."
+    },
+    {
+      "id": "historical-batches",
+      "sources": [
+        "src/server/chat_tool_history.cpp",
+        "src/server/legacy_tools.cpp"
+      ],
+      "contract": "In Chat, any ID in a batch requires valid unique IDs on all function and custom calls. Exactly one result per ID must follow in a contiguous group, in any order. IDs may repeat in later batches. Unlabelled native calls allow multiple unlabelled results. A legacy function_call requires an immediate function result with the same name. The x-q4t-tool-results companion checks these associations across messages."
+    },
+    {
+      "id": "tool-definitions",
+      "sources": [
+        "src/server/input_contract.cpp",
+        "src/server/output_constraints.cpp"
+      ],
+      "contract": "Function names unique. allowed_tools references declared unique names, filters template and grammar, and is checked again on actual output; required needs a nonempty subset, auto may be empty. Incremental tool fragments are provisional until successful whole-response terminal and EOF. Auto/raw parameter schemas advisory, but parameters/properties must be objects. A named choice must exist when compiling tool arguments; none mode removes tools and intentionally does not compile their argument schemas."
+    },
+    {
+      "id": "constraint-combinations",
+      "sources": [
+        "src/server/output_constraints.cpp",
+        "src/server/text_stop.cpp"
+      ],
+      "contract": "JSON output/none/required/named/strict tools/nonparallel nonempty tools activate constraints. Parsed messages required; text state caches use completed target-only snapshots with layout checking, request-local grammar/sampler and successful-response publication. Cache startup configuration must be enabled. Stop combinations validate complete visible JSON/tool values and their exact worker receipts before success; a discarded trailing receipt suffix is not published. Stop-enabled private requests retain a complete prompt snapshot, never an invisible computed output tail. JSON response_format and modern/legacy tools choose a JSON-content or tool-only branch; required/named force tools. Tool declarations max128 with safe names in constrained mode. Compiled description <=2MiB; resource rejection is distinct from invalid syntax. Incremental content/tool/reasoning deltas remain provisional until successful terminal and EOF."
+    },
+    {
+      "id": "schema-v2",
+      "sources": [
+        "src/server/output_schema.cpp",
+        "src/server/schema_graph.cpp",
+        "src/server/schema_grammar.cpp",
+        "src/server/schema_token_guard.cpp",
+        "src/server/schema_receipt.cpp",
+        "src/server/schema_string.cpp"
+      ],
+      "contract": "Messages expose the response schema and annotations as exact delimiter-safe system format data; shared preflight and cache prefix include those tokens. Raw prompt stays caller-owned. Official structured-output graph: local refs/defs/recursion/anyOf; root resolves to object and excludes root anyOf; closed objects and all properties required when strict. 5000 total properties/10 nesting levels/1000 enum values/120000 constrained characters, with15000 for string enums over250 members. Exact decimal enum/const, numeric bounds and multipleOf; Unicode lengths, arrays, patterns and9 formats. Additional bounded graph/grammar/worker resources fail explicitly. Native-format checks run only in the isolated worker; parent binds schema/tool/value receipts before successful terminal. Simple unambiguous trained XML is retained; rich tool arguments are one JSON object parameter with refs relocated only in model definitions. Published structural schema requires native semantic validation for refs, aggregate limits, exact relationships and strict requirements."
+    },
+    {
+      "id": "response-parser-prefix",
+      "sources": [
+        "src/server/chat_response_parser.cpp",
+        "src/server/thinking_budget.cpp"
+      ],
+      "contract": "Production parser and thinking budget initialization must accept native generation prefix. Real thinking closure token preparation remains execution-time validation."
+    },
+    {
+      "id": "model-refusal",
+      "sources": [
+        "include/q4t/server/refusal_frame.h",
+        "src/server/chat_template.cpp",
+        "src/server/chat_response_parser.cpp",
+        "src/server/schema_token_guard.cpp",
+        "src/server/schema_receipt.cpp",
+        "src/server/token_logprobs.cpp",
+        "src/server/responses_output.cpp"
+      ],
+      "contract": "Parsed messages use the qwen3.8-openai-v4 template and a model-generated explicit refusal frame. Only the initial final-answer prefix recognizes it; ordinary strings, reasoning and tool arguments retain data semantics. Complete nonempty refusal has its own schema-worker receipt domain; missing or wrong receipts cannot bypass schema/tool validation. No keyword inference or moderation substitution. Chat JSON/SSE expose refusal and actual refusal token probabilities; Responses emits refusal parts and delta/done events with stable indices. Truncation/cancellation/error never becomes successful completion. Raw parse_response=false retains its caller-owned protocol."
+    },
+    {
+      "id": "sampling-and-choices",
+      "sources": [
+        "src/server/sampling.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/token_logprobs.cpp",
+        "src/server/chat_choices.cpp"
+      ],
+      "contract": "Default/null temperature=1; temperature0 is explicit greedy. Per-choice RNG from exact signed64 seed, top_p nucleus, generated-history penalties and token bias are applied to actual target logits after candidate masks. Non-greedy/logprob requests bypass greedy MTP/packed argmax. Token bias IDs must be distinct numerically and in the served vocabulary. Logprobs describe raw finite vocabulary distribution before masks/penalties; selected outside raw top20 is -9999. Hidden-only tokens excluded, boundary-crossing tokens retain actual bytes/probability once. Choices share one request/cancel/admission and prompt charge; output quota/usage sum across choices. JSON response<=32MiB; pending/collected probability storage each<=16MiB."
+    },
+    {
+      "id": "chat-model-discovery",
+      "sources": [
+        "include/q4t/server/model_catalog.h",
+        "src/server/model_catalog.cpp",
+        "src/server/chat_capabilities.cpp",
+        "src/server/chat_metrics.cpp",
+        "src/server/chat_plan.cpp"
+      ],
+      "contract": "Capabilities identify the served Chat model and up to 32 exact UTF-8 aliases. An absent alias list in earlier replies confirms only the canonical name. Other models listed for embedding, ASR or speech are separate. Preflight retains the canonical name and echoes a validated alias as requested_model. Chat completions retain the requested name."
+    },
+    {
+      "id": "configured-capabilities",
+      "sources": [
+        "src/server/chat_plan.cpp"
+      ],
+      "contract": "Structured backend must actually be built; state caches require their effective enabled configuration. Probe flags describe hypothetical config; they do not prove a running backend or cache."
+    },
+    {
+      "id": "token-and-slot-budget",
+      "sources": [
+        "src/server/chat_plan.cpp",
+        "include/q4t/server/prefix_cache_policy.h"
+      ],
+      "contract": "Production tokenizer and max_len determine input/output allowance. Uniform clips output, explicit capacity fits full capped budget; prefix seed must match configured checkpoint and fit prompt. Optional preflight preview has conservative encoded8MiB bound."
+    },
+    {
+      "id": "startup-memory-admission",
+      "sources": [
+        "include/q4t/server/startup_admission.h",
+        "src/server/server_options.cpp",
+        "src/server/chat_server.cpp",
+        "src/server/chat_plan.cpp"
+      ],
+      "contract": "Fresh global MemAvailable checks before metadata, before either model allocation path, and before readiness. Default2048MiB headroom; preallocation also requires the existing allocation peak estimate. Missing/inconsistent observation, missing estimate or overflow stops startup. Zero or --no-budget explicitly bypasses this guard; request memory admission remains independent. Effective configuration exposes all three snapshots. No reservation, silent capacity retry or physical RAM hard-limit guarantee."
+    },
+    {
+      "id": "cuda-allocation-quota",
+      "sources": [
+        "include/q4t/runtime/allocation_quota.h",
+        "include/q4t/runtime/cuda_allocation_quota.h",
+        "src/runtime/cuda_allocation_quota.cpp",
+        "src/runtime/cuda_quota_backend.h",
+        "include/q4t/server/cuda_quota_policy.h",
+        "include/q4t/server/cuda_quota_metrics.h",
+        "include/q4t/runtime/reservation_owner.h",
+        "include/q4t/runtime/startup_reservation.h",
+        "src/runtime/startup_reservation.cpp",
+        "cmake/CudaCleanupBoundary.cmake"
+      ],
+      "contract": "Eager startup reservations reject a plan larger than the verified MPS client ceiling or the resolved q4t allocation quota before the first allocation. Production-linked CUDA requested-byte quota covers device, managed, both pinned APIs and async allocations, including startup physical reservations and process caches. Default auto resolves mem_fraction times MemTotal; zero explicitly disables, independently of no-budget. Fixed tables reject before backend. Take does not double charge; async free remains pending until a successful matching-generation stream or device synchronization. Event and stream destruction are not completion credit. Direct recoverable serve buffers report cuda_allocation_quota_exhausted; partial model execution failures keep existing stop policy. Configure once per process. External DSOs, host heap, file cache, driver and retained CUDA pools are excluded: not a physical RAM limit."
+    },
+    {
+      "id": "cuda-async-pool",
+      "sources": [
+        "src/runtime/cuda_allocation_quota.cpp",
+        "src/server/chat_server.cpp",
+        "src/server/chat_plan.cpp",
+        "tools/serve_service/capacity.py",
+        "tools/serve_ops/contracts.py"
+      ],
+      "contract": "An explicit cuda-async-pool-limit-mib creates a private CUDA pool for q4t-linked cudaMallocAsync. Startup verifies the exact maximum, and captured or foreign-device allocations are refused. Zero preserves the device allocator. The device default and external libraries keep their own allocation policies. Managed primary and light profiles bind the same maximum."
+    },
+    {
+      "id": "device-memory-failure",
+      "sources": [
+        "include/q4t/server/device_memory.h",
+        "src/server/cuda_memory_backend.h",
+        "src/server/chat_device_memory.cpp",
+        "src/server/chat_server.cpp",
+        "src/server/chat_generation.cpp"
+      ],
+      "contract": "Serve-owned text and scheduler buffers distinguish proven capacity exhaustion from other device failures. Only a known OOM indicator may be consumed: optional buffers fall back, required request buffers return device_memory_exhausted (JSON503 or SSE error). Other device or any release failure closes readiness and stops serve with nonzero exit. Release ownership is consumed once and checked before successful terminal/cache publication. Untyped MTP preparation failure drains and stops. Media and model-internal allocations/releases are not fully covered. This is not physical RAM reservation or a hard limit."
+    },
+    {
+      "id": "backend-cleanup",
+      "sources": [
+        "include/q4t/runtime/cleanup_policy.h",
+        "src/runtime/startup_reservation.cpp",
+        "cmake/CudaCleanupBoundary.cmake",
+        "src/model/model.cu",
+        "src/model/model_owner.cpp",
+        "src/mtp/mtp.cu",
+        "src/server/chat_server.cpp"
+      ],
+      "contract": "Production q4t links checked direct CUDA free/freeAsync/freeHost/eventDestroy/streamDestroy/streamSynchronize/deviceSynchronize/eventSynchronize calls. Unknown cleanup/completion fails closed with immediate exit1, no destructor retry and no guaranteed HTTP error. Only the explicit serving cudaFree owner may receive errors to stop/drain and publish its existing error protocol. External shared-library internals and other executables are outside this link boundary. Successful async free/destroy does not prove completion or physical reclaim. Requested MTP load failure stops either startup path; --no-mtp remains explicit opt-out. Model load completion is checked before source release; failed MTP load drains before loader destruction. No model arithmetic change or complete media allocation guarantee."
+    },
+    {
+      "id": "media-admission-v2",
+      "sources": [
+        "include/q4t/vision/media_plan.h",
+        "src/vision/media_plan.cpp",
+        "include/q4t/vision/processor.h",
+        "src/vision/processor.cpp",
+        "src/vision/vision.cu",
+        "include/q4t/server/media_admission.h",
+        "src/server/media_admission.cpp",
+        "src/server/chat_contract.cpp",
+        "src/server/chat_prompt.cpp",
+        "src/server/chat_input.cpp",
+        "src/server/chat_generation.cpp",
+        "include/q4t/model/vision_positions.h",
+        "include/q4t/vision/configuration.h"
+      ],
+      "contract": "Direct Chat accepts image_url and video_frames only in user messages. Single images allow auto, low, high or original detail. Videos allow auto, low or high detail. Individual frames allow only auto detail and inline PNG, JPEG or static GIF as canonical padded Base64 or a matching data URI. If supplied, video_timestamps must be within [0,86400] seconds before rounding, with one value per frame, strictly increasing as doubles and no underflow to zero. All item/frame source and geometry limits precede decoding. Video prompt has averaged pair timestamps and one t=1 block per temporal group. Nearest-even geometry matches the fixed reference; odd frames repeat the last frame. Shared host plan expands tokens before preflight/slot/output/client/TPM budgeting; processor reuses the geometry and verifies decoded size. Decoder owned C allocations including prefixes have a 256MiB quota, nonthrowing callbacks and cleanup before quota400 or actual bad_alloc503. Cancellation checks item/frame boundaries and before GPU, not preemption of a C decode/kernel. Attention limit is queried from current device default minus static shared and function dynamic maximum; unknown fails requested media startup. Policy values are exposed in configuration/discovery. These logical limits do not bound allocator internal realloc peaks or reserve whole-server physical RAM. GPU/HTTP acceptance is separate."
+    },
+    {
+      "id": "runtime-memory-admission",
+      "sources": [
+        "src/runtime/system_memory.cpp",
+        "src/server/memory_admission.cpp",
+        "src/server/chat_memory.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/chat_admission.cpp"
+      ],
+      "contract": "Configurable Linux-wide MemAvailable gate, independent of startup allocation estimates; default2048MiB floor, 512MiB recovery margin, 250ms cached observation with fresh preparation and slot handoff. Missing/invalid samples reject new chat/preflight work, including queued requests; readiness closes, liveness/control remain available and active generations continue. No byte reservation, CUDA allocation or whole-server/cgroup hard-limit guarantee."
+    },
+    {
+      "id": "runtime-admission",
+      "sources": [
+        "src/server/chat_generation.cpp",
+        "src/server/chat_preflight.cpp",
+        "src/server/chat_admission.cpp",
+        "include/q4t/server/request_admission.h",
+        "include/q4t/server/sequence_admission.h",
+        "src/server/server_options.cpp"
+      ],
+      "contract": "Availability/registry/cache lease/GPU health/deadline/cancellation/grammar compilation are not established by schema or offline probe. Chat/preflight share a configured inflight bound through output cleanup; only generation enters the separately bounded capacity-FIFO slot queue after preparation. Queue fullness can reject independently of whole-server RAM and connection/body limits. Preflight does not reserve slots or guarantee execution or answer quality."
+    },
+    {
+      "id": "owned-mps-health",
+      "sources": [
+        "include/q4t/server/owned_mps_client.h",
+        "src/server/chat_health.cpp",
+        "src/server/chat_server.cpp",
+        "src/server/chat_metrics.cpp"
+      ],
+      "contract": "A private MPS client receives the bound execution server's live kernel pidfd before loading weights. Its exit closes readiness and rejects new model work with gpu_unhealthy. The administrative endpoint and NVML are not required for this health check."
+    },
+    {
+      "id": "permanent-model-health",
+      "sources": [
+        "include/q4t/runtime/model_health.h",
+        "include/q4t/server/service_health.h",
+        "src/ple/page_reader.cpp",
+        "src/ple/ple_embedding.cpp",
+        "src/server/chat_health.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/chat_metrics.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/chat_preflight.cpp",
+        "src/server/chat_admission.cpp",
+        "src/server/chat_scheduler.cpp"
+      ],
+      "contract": "Permanent PLE read and existing upload failures latch on the dependency instance. Healthy CUDA alone cannot keep readiness open. Ready/health endpoints return503 and q4t_ready=0 while liveness remains independent; pure reader faults do not change gpu_healthy. New Chat/preflight, slot handoff and execution check the same state. Model faults use model_unhealthy; an already-started stream uses the existing single error terminal when writable. Successful short-read retries, memory recovery and NVML observations cannot clear a permanent fault. No automatic dependency reload or request replay. Existing fatal CUDA completion/cleanup can exit1 before HTTP reporting; that boundary is unchanged."
+    },
+    {
+      "id": "native-optional-cache-isolation",
+      "sources": [
+        "include/q4t/server/cache_io.h",
+        "include/q4t/server/cache_health.h",
+        "src/server/cache_io.cpp",
+        "src/server/cache_protocol.h",
+        "src/server/cache_worker.cpp",
+        "src/server/grammar_process.cpp",
+        "src/server/session_cache.cpp",
+        "src/server/chat_preflight.cpp",
+        "src/server/chat_server.cpp"
+      ],
+      "contract": "Private and prefix snapshots use independent exec-only filesystem workers, not an external gateway. The model owns tensor copies and byte checksums; workers inherit no model/GPU lease descriptors. Each file IPC operation waits at most two seconds and checks cancellation; normal multiblock transfers still obey the request deadline. A missing receipt invalidates that cache generation; no write, request or model work is replayed. One controller and worker per domain retain capacity through unconfirmed cleanup; replacement requires actual reap and at most three starts per minute. Optional cache unavailability does not close core readiness or restart a healthy model. Session leases remain held, partial restores require model-state reset, and only successful completion publishes snapshots. Disk charges include actual allocated blocks. Config cache_io reports availability, recovery and observed RSS without directory/session data; three bounded 8MiB payload buffers plus at most4096 initialization bytes are unified RAM, not a whole-process cap or CPU offload."
+    },
+    {
+      "id": "native-completions-and-models",
+      "sources": [
+        "include/q4t/server/model_catalog.h",
+        "src/server/model_catalog.cpp",
+        "include/q4t/server/completion_plan.h",
+        "src/server/completion_plan.cpp",
+        "include/q4t/server/completion_response.h",
+        "src/server/completion_response.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/token_logprobs.cpp",
+        "src/server/sampling.cpp",
+        "include/q4t/text/tokenizer.h",
+        "src/text/tokenizer.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/chat_metrics.cpp",
+        "src/server/client_request.cpp",
+        "src/service/ingress_main.cpp"
+      ],
+      "contract": "Raw Completions execute strings, homogeneous prompt batches, exact token IDs and token batches. Empty/null document uses one actual endoftext seed. Default/null max_tokens16, zero allowed. n/best_of independent candidates share one request/cancel/quota; at most128 batch candidates. best_of>=n and selection cannot stream; rank by full actual mean generated-token logprob including EOS, stable candidate-order ties; all work charged. No Chat template or reasoning/tool stripping. Echo preserves original string with NFC source offsets or repaired decoded IDs; prompt probabilities are teacher-forced from real target logits in bounded16-row readbacks, first unconditional token null. Sampled probability is full raw distribution, independent of Chat's top20 sentinel. Suffix uses actual model FIM tokens, preserving raw prefix IDs. JSON/SSE text_completion carries parallel probability arrays and Unicode character offsets; successful final usage/DONE only after all choices and cleanup. Optional stream obfuscation defaults on. Models register stable process-lifetime created and explicit aliases; no per-query timestamp. GET detail percent-decodes once; unknown404; loaded base model DELETE403 and never modifies read-only assets. Alias lookup shared by Chat/preflight/Completions; served name/aliases configurable, no external gateway required."
+    },
+    {
+      "id": "stored-write-receipts",
+      "sources": [
+        "include/q4t/server/stored_write.h",
+        "src/server/stored_write.cpp",
+        "src/server/chat_storage.cpp",
+        "src/server/conversation_api.cpp",
+        "src/server/conversation_state.cpp",
+        "src/server/object_retention.cpp",
+        "src/server/chat_capabilities.cpp",
+        "src/server/responses_api.cpp",
+        "src/server/responses_state.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/http_request.cpp"
+      ],
+      "contract": "Stored Chat creation and metadata, conversation create, update and append, and POST /v1/responses with storage enabled support 24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true requires the original key, target and body. A missing or expired receipt cannot authorize a new write in lookup-only mode or on marked SDK retries. Chat creation requires store=true. It claims one execution before file or model work. Lookup requires the same private operation ID on the completed resource. Missing, pending, deleted and replaced answers remain unknown. A match returns the current JSON or reconstructs Chat SSE from that answer. For Responses the key requires store=true (default), binds the multi-agent selector, and commits with the initial queued or in_progress state. A match reads the original resource or event stream in its current state without submitting another generation. A different request conflicts. Receipts do not pin resources or items. A valid conversation or conversation item DELETE with positive X-Stainless-Retry-Count returns 409 stored_write_outcome_unknown with X-Should-Retry false before storage access. Check current membership and revision before deciding whether to issue a new delete. An absent or zero count is a new intent."
+    },
+    {
+      "id": "native-responses-conversations",
+      "sources": [
+        "src/server/responses_plan.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/responses_api.cpp",
+        "src/server/responses_state.cpp",
+        "src/server/responses_jobs.cpp",
+        "src/server/responses_owner.cpp",
+        "src/server/responses_output.cpp",
+        "src/server/conversation_api.cpp",
+        "src/server/conversation_state.cpp",
+        "src/server/object_store.cpp",
+        "include/q4t/server/tool_result_contracts.h",
+        "src/server/tool_result_contracts.cpp",
+        "src/server/tool_result_schema.cpp",
+        "src/server/application_query.cpp",
+        "include/q4t/server/application_routes.h",
+        "src/server/chat_responses.cpp"
+      ],
+      "contract": "Responses share native model execution and preserve item identities, actual token usage/probabilities and original sequenced events; no Chat DONE. Store defaults true, previous instructions do not carry forward, client-scoped history and conversation commits use isolated bounded object I/O and atomic revision-checked transactions. Background owns its admission permit and original deadline independently of subscribers. Serialized retained input is charged once per live job; default512MiB aggregate, configured by --background-max-input-mib from1 to2048MiB, separate from HTTP and persistent storage quotas; this is not a process RSS bound; cancel is idempotent empty POST returning200, with independent bounded cancellation capacity. Temporary background records cover execution then600 seconds. Recovery proves old execution owner death using boot/PID birth/namespace identity: queued may resume original ID, started fails with saved partial output and is never replayed. Storage/monitor failure cannot restart the model or close healthy core readiness. Conversations support CRUD, item append/list/retrieve/delete and include projection. Create and append validate new tool declarations and matched results before committing any items or receipt. String results use the invocation's output_schema. Content arrays and isolated results without a matching call retain their own item contracts. References report only the submitted item index. Application queries use closed per-route fields with exact integers, true/false booleans and include arrays; other routes keep prior query rejection. State APIs, shape validation and capability declarations do not complete pending compaction/summary/encryption/file/tool executors."
+    },
+    {
+      "id": "native-application-retention",
+      "sources": [
+        "include/q4t/server/object_retention.h",
+        "src/server/object_retention.cpp",
+        "src/server/object_worker.cpp",
+        "src/server/object_store.cpp",
+        "src/server/state_key_admin.cpp",
+        "src/server/state_retention_cli.cpp"
+      ],
+      "contract": "Expiry collection preserves queued/in_progress tasks until recovery has durably recorded a terminal state, and follows typed same-owner references from retained roots. Expired unrooted cycles can be collected; unknown lifecycle/shape preserves that owner's records and is reported. No references are extracted from user text or tool arguments. Permanent conversations/prompts retain explicit-delete semantics; permanent orphan items require an explicit creation-time cutoff, not an inferred orphan age. Native same-UID state-retention inspect/collect uses the existing bounded isolated store/admin channel. Inspect does not apply proposed cleanup; collect rechecks the exact SHA256 plan and returns409 on state/eligibility change. At most128 selected objects from one owner per atomic journal transaction; inspect again for further batches. Planner bounds100000 nodes,64MiB metadata estimate and2M references; resource failure retains data and does not deny otherwise usable CRUD. Lost mutation receipt is commit_unknown with no replay; reinspection/recovery uses the existing journal. Offline access requires exclusive store ownership. No business payload/key bytes in receipts; maintenance errors cannot restart a model or close healthy core readiness."
+    },
+    {
+      "id": "native-application-startup",
+      "sources": [
+        "include/q4t/server/application_owner.h",
+        "src/server/application_owner.cpp",
+        "include/q4t/server/chat_server.h",
+        "src/server/chat_server.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/chat_preflight.cpp",
+        "src/server/responses_jobs.cpp",
+        "src/server/batch_jobs.cpp"
+      ],
+      "contract": "Initial Responses and Batch owner construction and the initial Responses recovery scanner retry independently: at least250ms after a failure and at most3failed attempts per rolling60s window. Only initial failures retry; a published owner is never replaced, including failed/stuck owners holding tasks. Acquire/release publication keeps borrowed owners valid until requests and tasks drain. Partial thread construction is stopped/joined before retry. Stop intent prevents future attempts and stops an in-flight newly created owner at publication; signal handling remains lock-free atomic only. Native config reports startup state, attempts/failures/recoveries, retry delay and bounded failure classification. Startup failure never changes healthy model readiness or restarts inference. Existing original queued/started task recovery semantics remain unchanged; actual business/release evidence is separate from this declaration."
+    },
+    {
+      "id": "native-batches",
+      "sources": [
+        "include/q4t/server/batch_api.h",
+        "src/server/batch_api.cpp",
+        "src/server/batch_input.cpp",
+        "src/server/batch_state.cpp",
+        "src/server/batch_results.cpp",
+        "src/server/batch_jobs.cpp",
+        "src/server/batch_finalization.cpp",
+        "include/q4t/server/batch_finalization.h",
+        "src/server/batch_usage.cpp",
+        "include/q4t/server/batch_usage.h",
+        "include/q4t/server/actual_usage.h",
+        "src/server/chat_generation.cpp",
+        "src/server/chat_model_step.cpp",
+        "src/server/responses_output.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/http_response.cpp",
+        "src/server/batch_response_link.cpp",
+        "include/q4t/server/batch_response_link.h",
+        "src/server/responses_execution_inputs.cpp",
+        "src/server/responses_state.cpp",
+        "src/server/object_retention.cpp",
+        "src/server/batch_budget.cpp",
+        "src/server/batch_preparation.cpp",
+        "src/server/batch_validation.cpp",
+        "src/server/batch_execution.cpp",
+        "src/server/responses_jobs.cpp",
+        "src/server/client_policy.cpp",
+        "src/server/client_rate_state.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/chat_server.cpp",
+        "src/server/object_store_options.cpp",
+        "src/server/server_options.cpp",
+        "include/q4t/server/server_options.h",
+        "include/q4t/server/application_routes.h",
+        "src/service/ingress_main.cpp"
+      ],
+      "contract": "Native create/retrieve/list/cancel with authenticated scope and original 24h window. Frozen JSONL accepts at most50000 rows/200000000 bytes. Queue input tokens are atomic per canonical model and client/model; legacy frozen input is recounted without replay. Separate Batch minute pools precharge all native steps before a durable row start; temporary shortage yields without data/result leases, impossible whole-window budgets are finite failures. Queued background Responses transfer the same precharge; recovery preserves original identity/deadline and reacquires current-policy data/rate admission. Actual finite result usage commits atomically with its row and count; cached/reasoning details remain actual. Missing, malformed or overflowed usage is unknown and never a fabricated zero. Original legacy results are recounted before any new row/finalization, with no model replay. Batch Chat observes unbounded reasoning without forcing tokens. Background rows atomically reserve the original Response binding with their start ticket and wait fairly for its terminal plus executor cleanup; cancellation reaches that owner, and process recovery never resubmits the row. Active parent references protect the Response from TTL collection and explicit deletion until the result is copied. Native drained failures/cancellation capture committed input before sequence reset and accepted output including reasoning/cache details, merge internal preparation and preserve choice/step counting; reservations are never usage. Responses failure/cancel resources and SSE terminal carry known observations; private Batch row capture commits with original result/count and supports restart recount without changing standard HTTP error bodies. Live checkpoints never claim complete usage; unsaved work after actual process death remains unknown. Actual model business/release acceptance remains required. Started work or unknown starts never replay. Deterministic output byte/chunk exhaustion records a private bounded aggregation failure and rebuilds only complete-row result prefixes without model replay; partial Files and failed terminal commit atomically. Queue admission releases at terminal, while original result pages remain referenced only through output expiry. Temporary storage quota or unknown receipts retain their existing reconciliation semantics. CLI worker/job/result/input budgets and auxiliary health are native; failure never restarts a healthy model. Available model endpoints and still-required backends are separately reported, and actual business/release evidence is independent of these structural declarations."
+    },
+    {
+      "id": "chat-input-output-moderation",
+      "sources": [
+        "include/q4t/server/chat_moderation.h",
+        "src/server/chat_moderation.cpp",
+        "include/q4t/server/moderation_options.h",
+        "src/server/moderation.cpp",
+        "src/server/chat_contract.cpp",
+        "src/server/chat_plan.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/batch_budget.cpp",
+        "src/server/chat_model_step.h",
+        "src/server/chat_storage.cpp",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs"
+      ],
+      "contract": "Chat moderation selects the served model or a configured alias with independent input/output score or block policy; null disables it. Actual expanded messages and aggregate content from all generated choices are classified in two bounded native steps with 512 output tokens each. Reports use standard moderation_results wrappers or explicit errors and separate actual classifier usage. Block holds original SSE pieces within 32MiB and publishes/stores only reviewed output; a flagged result removes every choice body, call and probability and ends content_filter. Score retains explicit classifier errors, never zero-filled safety. One external RPM/cancel/admission owner covers both steps and primary work; actual cumulative input/output is charged, Batch precharges the dynamic input ceiling and 1024 auxiliary output. A serial classifier borrows the original grammar admission only after the primary decoder/slot is released. The Q4T Python and Node clients require the requested review and separate classifier usage. One empty-choices review chunk follows all candidates and can carry or precede final usage. Block decisions must agree with every choice before a caller receives an answer or tool plan. Saved tool requests retain the same checks. Local 13-category scores at threshold0.5 are not cloud calibration; other actual backends remain required work."
+    },
+    {
+      "id": "native-standalone-moderations",
+      "sources": [
+        "include/q4t/server/moderations_plan.h",
+        "src/server/moderations_plan.cpp",
+        "include/q4t/server/moderations_execution.h",
+        "src/server/moderations_execution.cpp",
+        "src/server/moderation.cpp",
+        "src/server/chat_moderations.cpp",
+        "src/server/chat_model_step.cpp",
+        "src/server/model_preparation.cpp",
+        "src/server/batch_preparation.cpp",
+        "src/server/batch_budget.cpp",
+        "src/server/chat_http.cpp",
+        "src/server/chat_responses.cpp"
+      ],
+      "contract": "Native moderation runs actual structured classification with the served model or configured alias; omitted model selects the served checkpoint, returned model is canonical. One string or a flat text/image content group yields one result; string arrays yield ordered individual results. Bounds32text inputs/256content parts/1MiB aggregate text; each classifier has512output tokens and real13category scores, local threshold0.5 without cloud calibration. One external admission/cancel owner and RPM span all steps, cumulative input/output use the same client quota; Batch precharges its independent pool with exact native templates and all classifier output before starting its original row. Missing, invalid, incomplete or cancelled scores return a finite error and no partial success/zero-filled safe result. Device/grammar resources drain before the terminal, actual work survives errors and private Batch capture; standard public response contains only id/model/results. Other model families remain required work; schema validity or capabilities do not claim business acceptance."
+    },
+    {
+      "id": "native-final-hidden-embeddings",
+      "sources": [
+        "include/q4t/server/embeddings_plan.h",
+        "src/server/embeddings_plan.cpp",
+        "include/q4t/server/embeddings_execution.h",
+        "src/server/embeddings_execution.cpp",
+        "include/q4t/server/embedding_metadata.h",
+        "src/server/embedding_metadata.cpp",
+        "include/q4t/model/model_head.h",
+        "src/model/model_head.cu",
+        "include/q4t/io/json.h",
+        "src/io/json.cpp",
+        "src/server/chat_embeddings.cpp",
+        "src/server/finite_response.cpp",
+        "src/server/batch_budget.cpp",
+        "src/server/batch_preparation.cpp",
+        "src/server/batch_validation.cpp",
+        "src/server/batch_input.cpp",
+        "src/server/batch_results.cpp",
+        "src/server/batch_usage.cpp",
+        "src/server/batch_execution.cpp",
+        "src/server/chat_responses.cpp",
+        "src/server/chat_http.cpp"
+      ],
+      "contract": "Native LAST final-mixer hidden states, default2560 dimensions and L2 normalization. Requested dimensions select a prefix then normalize, without a retrieval-training or Matryoshka quality claim. Required served model and raw input support string/string-array/token-array/token-matrix, no ChatML or truncation; limits2048 inputs,8192/model-context tokens per input,300000 cumulative plus client input policy. Float JSON round-trips FP32; base64 is little-endian IEEE754 FP32, supporting the SDK default decoder. One RPM and committed input work, no generated output; cancellation/error drain the real slot/device owners and preserve partial actual usage. Dedicated400000-node input budget and validated metadata projections handle finite large vectors without a giant output DOM or changing ordinary Chat limits. Native Batch original-request binding, input count, precharge, result/usage/recovery use the same endpoint contract. No partial success, zero placeholders, synthesized model floats or silent invalid norm. Actual CPU/model/SDK acceptance and delivery remain separate evidence."
+    },
+    {
+      "id": "chat-style-and-stream-padding",
+      "sources": [
+        "include/q4t/server/generation_style.h",
+        "src/server/chat_contract.cpp",
+        "src/server/chat_template.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/http_response.cpp",
+        "src/server/responses_plan.cpp"
+      ],
+      "contract": "Chat reasoning_effort accepts none/minimal/low/medium/high/xhigh/max and null; omitted/null default medium. Nested template presence takes precedence, including null. none selects the native closed-thinking prefix; explicit enable_thinking=false also disables thinking. Effort and verbosity low/medium/high/null use native instructions, not numerical compute guarantees. Style guidance does not insert source messages or change their source coordinates. Chat stream_options object requires stream=true; include_obfuscation is boolean and defaults true. Role/content/reasoning/tool/choice-finish deltas receive random transport padding; usage-only terminal, DONE, errors and heartbeats keep their own shape. Opt-out does not change content or usage."
+    },
+    {
+      "id": "attribution-tier-and-reasoning-defaults",
+      "sources": [
+        "src/server/input_contract.cpp",
+        "src/server/chat_contract.cpp",
+        "src/server/chat_choices.cpp",
+        "src/server/http_response.cpp",
+        "src/server/chat_generation.cpp",
+        "src/server/chat_storage.cpp",
+        "include/q4t/server/request_diagnostics.h",
+        "include/q4t/server/responses_plan.h",
+        "src/server/responses_plan.cpp",
+        "src/server/responses_execution.cpp"
+      ],
+      "contract": "Chat and Responses safety_identifier is nullable text with at most 128 Unicode characters. It does not grant authority or select a quota/cache scope, and never enters model prompts. Existing diagnostics and stored Chat private attribution retain a client-scoped SHA256 digest, not raw caller text. Chat service_tier accepts the frozen enum/null; omitted/null requests auto. The native pool actually uses default and reports default in JSON, all SSE chunks and storage, without advertising requested fast/priority treatment. Responses omitted/null effort defaults to medium for new work. Queued recovery binds the originally accepted effective effort from the snapshot and events, rejects missing/invalid/conflicting identities, and preserves the original request and journal; no automatic replay of started work. Legacy queued attribution up to the prior 4096-character limit is retained only when the original request, snapshot and both queued events agree; new work keeps the 128-character bound."
+    }
+  ],
+  "sources_sha256": {
+    "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
+    "include/q4t/io/json.h": "65d9c93b44b2b53d70eac642d60819aae7f29c1c893ac08ca2fad49e51e53072",
+    "include/q4t/model/model_head.h": "a6ac6f7e3b90d5ed8d43075322b1bb4ec2cd927fa44da62397f9f6fcc1fa9733",
+    "include/q4t/model/vision_positions.h": "69e1f066a2c09a9e4f789bbfc0cfa2ea47b05a222d1eb26c8b1745684340d427",
+    "include/q4t/runtime/allocation_quota.h": "f3707f500c3dc5492bcd56e434c52e98b64cdfb83113139d32161ee3ddbb381c",
+    "include/q4t/runtime/cleanup_policy.h": "41acdb66d9bf371534a0b110efc5ab73d233be2c5930dafdec130485a17f3ee7",
+    "include/q4t/runtime/cuda_allocation_quota.h": "6a510cf29c3c282a09eb49002e4d90069f75c19566eaf3bad3cc22e2126d6c14",
+    "include/q4t/runtime/model_health.h": "19e05818f3a4462fe5c81e6098549205ce156f03c7aeaa89e593fb319670f26a",
+    "include/q4t/runtime/reservation_owner.h": "57996990c18a46a6b4071d01e873f887499c8a225e01de4578f4139efae6b4d9",
+    "include/q4t/runtime/startup_reservation.h": "a59f663ff3708da6639668dc575ebeefefd5bd4a4e48dc7b8180b48b6e883187",
+    "include/q4t/server/actual_usage.h": "8eb8a2ca44a418184b1d6248e9859cd9962b127a23305fa19544771d1be6a61b",
+    "include/q4t/server/application_owner.h": "722cb383b3cbe48525c7444d852cac99d508679e7099ca9236aab50e8a38f87b",
+    "include/q4t/server/application_routes.h": "5966d86e756daa9e650764a6e022c6aab39da53af0f7f59e9d8dd0c95d1a2430",
+    "include/q4t/server/batch_api.h": "8489ff887f37ce73f6b498830250220ecf2367a203a19c7cdf230328c3e85353",
+    "include/q4t/server/batch_finalization.h": "b06c2f9bd96a165d7506bcd4ce283eed88c9f94d381e2c93460abbd0e827bfa8",
+    "include/q4t/server/batch_response_link.h": "99e71ab67560a90f8b2d75e414cc4aec9f066720b97364c110a66be84bf58ec6",
+    "include/q4t/server/batch_usage.h": "b19a03b8f2a5fe597983c954348992214668d26e2bc4aa052859958ff9dc9fe4",
+    "include/q4t/server/cache_health.h": "3b43f963c6621361a93feaf3575cdf5f157a3ff426d13aa03b5bf81a005766d3",
+    "include/q4t/server/cache_io.h": "8974bc25da0a18ab8485118bf250ae3f18965e708e63d74ca335a296e1c6ee20",
+    "include/q4t/server/chat_audio_inputs.h": "de99227926103b0825c3874ee7900424d4c64ba909d93215062623aa437cf89e",
+    "include/q4t/server/chat_moderation.h": "8fa5bfef3abccfc9cde2e621e7323eae8522650a964a225188e39213b4763d14",
+    "include/q4t/server/chat_plan.h": "eb4abce9996b4855c6b5ec2f2a9698ea0a295024029f41943588d536d37dbb04",
+    "include/q4t/server/chat_server.h": "93939e9e183de61c0c0328cce2108c49faff99141e80e4d154b97f4c708b2704",
+    "include/q4t/server/completion_plan.h": "3974785c56eb107ef29c4904f7d04476080c1d11315f8d621b7ea49a8856d896",
+    "include/q4t/server/completion_response.h": "4728686120ce9577aa66f60460982212d0450c429eb27d0e2ecdfa9e2b355f98",
+    "include/q4t/server/cuda_quota_metrics.h": "ebf7d87993dd7aaca790f182094546c88e47874d221f5cecd5ef9b51c068dd39",
+    "include/q4t/server/cuda_quota_policy.h": "e4143f1ec2f099edd81796bfca6db5cf916d547456af96c370d43991e176e297",
+    "include/q4t/server/device_memory.h": "1099e20d3b205d3ae03daba0308be7221f5097c78a2fd58c8ca16298277dfc4c",
+    "include/q4t/server/embedding_metadata.h": "e7038bd0374ff7fad77438b318cad440666a3d929172309b31bafe29fb28f9c7",
+    "include/q4t/server/embeddings_execution.h": "0d7ed7709aacde156f590a913d2b0cc7245c09318c9af4705ec6f88cfc7a49e3",
+    "include/q4t/server/embeddings_plan.h": "c29801b6005ec838b3f39fd52d6701e285f7a1923f791f4d4479a71334961ebe",
+    "include/q4t/server/generation_style.h": "fd9285b66088c67005249059b023b30e9bc3bcf2f35e49b6a689df3fb7593845",
+    "include/q4t/server/http_connection.h": "26d41a08fc09e25e8711631b6db001ac67e3b9925e647d39b340d7b3535dac5a",
+    "include/q4t/server/http_framing.h": "e1bd3e89b156b3a6e2c5eb09e932c0734e862666138676e295c9fbac91a4d7d0",
+    "include/q4t/server/http_observation.h": "603f10404ef826dab21b6eb451723413b7794a5772c6215178552eef3b381072",
+    "include/q4t/server/http_request.h": "1321630b154f6af5b8ee6d2c07593b1f8044ec34fc2b39384b0d198af82c5bce",
+    "include/q4t/server/media_admission.h": "08fdd3453746652ab6c270ecf0a0a16bdfc7dc37232bc14037fddebbd8e255aa",
+    "include/q4t/server/model_catalog.h": "5b03cf1e4f617caf4622135b6b3beafad5b11e1bc9abd18ed92dd0d62a4cb8aa",
+    "include/q4t/server/moderation_options.h": "8b7f7950f2aafbc9650e337316e2fb483ff5d130aa8f26bc577b02994a3aaf2b",
+    "include/q4t/server/moderations_execution.h": "85014d7bd65cb4710e3cf755f7297e0f4e65bddf595445bb9a16a0600d1f1088",
+    "include/q4t/server/moderations_plan.h": "f33b9685f35057d70b7b969db80d951a894bd687b3d306aa0b74e4637fbe2140",
+    "include/q4t/server/object_retention.h": "f5dd11a1415b894c8d0b0cd1b38bd04267a932662b7f05a7f84a50ae3061efe5",
+    "include/q4t/server/owned_mps_client.h": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc",
+    "include/q4t/server/prefix_cache_policy.h": "91ef4f963c51a8098f1e333a74ac3cc56c046cf87f987b0e026a1e27d4c304c4",
+    "include/q4t/server/prompt_cache_policy.h": "b6a175587473df0e8c6e67fdd1bbec1de748c88e7fdddf49ee1d1677548a5215",
+    "include/q4t/server/refusal_frame.h": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c",
+    "include/q4t/server/request_admission.h": "e0b802ab08dd1857cb26b5323e35538bfd0f778add9298da6a972ebdc9fb8f64",
+    "include/q4t/server/request_diagnostics.h": "a5dcc79f556c929f0659b74ed6de342dd19a363f12a59f6c3e42ffd90e04c5ae",
+    "include/q4t/server/request_json.h": "db921e7c75126b370d7dcde14ee6ed8108f5eb89618289b2564e4062783e3e3b",
+    "include/q4t/server/request_limits.h": "b844bb3f98754f74e22ec74f5e1c5f78662e6f170eaa679fb567767fca01eadb",
+    "include/q4t/server/responses_plan.h": "644e0bff526f3874ac8ab5167c71f1f5459b012439bc8479ee08dc0ca2af6c01",
+    "include/q4t/server/sequence_admission.h": "ed25a8d14d1b09c9bc2d1f4a50b1ed31796c6024c0442e5777db7b2e44337d91",
+    "include/q4t/server/server_options.h": "cf26dd2ff3d9cef047bea6a3d9d5b1b75414bfcad55cc14f21221e72b0cffac3",
+    "include/q4t/server/service_health.h": "6b95516f0c81386c469360e106b1abe544080c74f439a9525a0910c556f3490f",
+    "include/q4t/server/session_media.h": "7973093f19264f1860def6b2dc3259b451c242d721cc30ff0eca353f8b46a379",
+    "include/q4t/server/startup_admission.h": "8e0f2c482642e3ba226b5b8af6619258e3f7c6a5a1911bd3813916b7769a9f7e",
+    "include/q4t/server/stored_write.h": "8573b7b0ada9e982301520ccadf3cd2564b770c445d8723e70dfc9ac7bd5e39e",
+    "include/q4t/server/tool_result_contracts.h": "e52281880d4a2bf6e88df2a944b4977e75b020ea790da8e6210a87dbdb0a939b",
+    "include/q4t/text/tokenizer.h": "7bb4d249805ab904fb5b8717b983d2dd939cf5421a72e9fa67953bd4ebd59f50",
+    "include/q4t/vision/configuration.h": "50f4ab0cacc680c48d87450c168cb6d1a5ac57f51cfaff14963c97b2db1e72a9",
+    "include/q4t/vision/media_plan.h": "f808faab7c44f85656ab6ace27499ad9658764d3bd37f8e8529869fb47dc129c",
+    "include/q4t/vision/processor.h": "a133fcbd0339cb26733f420dce2bfdb60d5a578d544120bb3f08dc9a4cffd50f",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "src/model/model.cu": "9cfc328c2ed41e651d40d8a834f359d639fa5bcfa2c3392dde6c9f57925ad03f",
+    "src/model/model_head.cu": "a14d811cff1ef692f6179be723779ea8b06525e4c160beafc7c3d3e337377f83",
+    "src/model/model_owner.cpp": "cc3a998e52d4cca44bd695f40e1bf01f4ee2d75ce9f0c437d07757582d60e2bf",
+    "src/mtp/mtp.cu": "c2e6bb780cc42c80c649dc0e4fa18b6b7e714da17c6baaf46a97938099d07184",
+    "src/ple/page_reader.cpp": "73745f84d482fb5ddbc341a570fa5148eb2ea1a037db79ea1e1d11eaef582f4d",
+    "src/ple/ple_embedding.cpp": "5f2a8584698642f55d0b2931aa6f44fdf0571d49e0f9b8cf22a345ac6fd5f400",
+    "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
+    "src/runtime/cuda_quota_backend.h": "ed5a378f24a18d4fbd91ee6a4473e5c14a93f10a9a221bf4a1e2c581ccf7e9ca",
+    "src/runtime/startup_reservation.cpp": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad",
+    "src/runtime/system_memory.cpp": "d1168560cf5cb975e12eead31daa8c65e66440fccbd08d6851cef2955eea6281",
+    "src/server/application_owner.cpp": "15796bb55a96ae0f74e7b271d21f3e734e5d251903fd00d5f3155294ba8cfdf1",
+    "src/server/application_query.cpp": "e89038b005b5a975a042ab8c20a202f61ab4769fe2342a5feefff7c423784187",
+    "src/server/asr_service.cpp": "76bf9ae9a3d7dd491290385ef23d8468f0650beedad58bf2a3de030853162320",
+    "src/server/batch_api.cpp": "e04e9f1e0d8a76cc92e72a7e56521da58a40fd6d71e84d321be37f13d0eeece7",
+    "src/server/batch_budget.cpp": "68c310947ab72b5fdc16911541cbe6c8608328b2bd135bfd44a418e60e170a03",
+    "src/server/batch_execution.cpp": "744e13d3a0dc927127aee7855f1103e78db50960785658791518c6a6834478e5",
+    "src/server/batch_finalization.cpp": "979212557f90a6be6dcacd54ca55ceba9de08ac593e3703d5523cfe41b8619e0",
+    "src/server/batch_input.cpp": "864016daff9660b08618e580acdbf8dc0500685ed286047e0e9693d3e525c85f",
+    "src/server/batch_jobs.cpp": "837e1caf0807fc16db53697296cd58978306a766200d3041664548f1485342b8",
+    "src/server/batch_preparation.cpp": "906959424b2796119d80f92e621a577080a2235112c0a0a7548be5fc7433aaaf",
+    "src/server/batch_response_link.cpp": "c2d65ad35c20f7ed2ee20eaf35b431d2c6c7899f4ac9bc819cf52981d99d50e2",
+    "src/server/batch_results.cpp": "7ac113fcf394916447371e339f4176b856acacdfd3d303569a055deffc90c1b7",
+    "src/server/batch_state.cpp": "824be75ccc7cdbfebb6d100acf603f304a1cf1c1e2d1476847e82232acdf2361",
+    "src/server/batch_usage.cpp": "abf218b785045fe0116bc88ba22fd21087db0989b7a4b50011b1d35d5abbebca",
+    "src/server/batch_validation.cpp": "3aca42959f673168432a4e97588bd1a9b83a2aa672b67fde834e961a43867d62",
+    "src/server/cache_io.cpp": "96d9d7315eb8a7a90905d718528fd624aa5caec3a9830568afaddacbb9e19fa9",
+    "src/server/cache_protocol.h": "656ec7f5dcca374f441d2374196bbe9785fa6114daedeabdecc2e213e1fe8ab2",
+    "src/server/cache_worker.cpp": "17f69350f9b85048ea23bc497a1a99caa1760244de6da14cb9295a2c97155706",
+    "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",
+    "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
+    "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
+    "src/server/chat_capabilities.cpp": "ebac05966321dc160b5b506c5c6c6125cbfd2c20461442c6f3ba5f29a3d51980",
+    "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
+    "src/server/chat_contract.cpp": "36b20e468d6d78a257ccc27b730f795f5a3f1e969ba889ade1ebfb2fcae2a293",
+    "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
+    "src/server/chat_embeddings.cpp": "2210c8e0d5429bf2ff0a8ca05bacc425af220a13ac61c383bf0f86fcc9630a69",
+    "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
+    "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
+    "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
+    "src/server/chat_http.cpp": "eacc07c0d1b67493b773521b08ffde976fea4492999dafd26443d2093926ed0b",
+    "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
+    "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
+    "src/server/chat_memory.cpp": "e96bf490b378a6e405379d8cc4a4a5c899ce224a52782eb797237c3e64262801",
+    "src/server/chat_metrics.cpp": "4430e73cb281ffc43c6ee81de2d49fc56f92fe97eac517dc5909ee1107a8557b",
+    "src/server/chat_model_step.cpp": "39d19e2f698fdb489a7e392d7629c47e032b065f946905c0f7e64844295187ee",
+    "src/server/chat_model_step.h": "ac49dc34aaa4b886847b5a833012443173ba819d16ee57d0d50eab7af6131199",
+    "src/server/chat_moderation.cpp": "0c7dc6c4ac42b1bd8bd904056344f58418a60e0e5879b20255ecad208d7ac5a5",
+    "src/server/chat_moderations.cpp": "8f8b89dbfa7503b618e96083e2a6867a6a53c057360ea04030dc46d10da3c455",
+    "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
+    "src/server/chat_preflight.cpp": "65bb78fa0344a5ed769ff797214b78d5845a61423e79141ec1e13c82594e3165",
+    "src/server/chat_prompt.cpp": "f53a4a076c8397f199f314f0cb6e301333376b05d4804f1a45c58c9edaf3538b",
+    "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
+    "src/server/chat_responses.cpp": "908dfe71b0de7c29a8051085f97f5cd8f95154bc91208edcda066a1020b88887",
+    "src/server/chat_scheduler.cpp": "0bae3c58c3471ca267196db1e93a475c2e78ba0a0a8a6c57ab4d5e9f4ae96bd4",
+    "src/server/chat_server.cpp": "2029035fd98d9d17dd6df4e3a31b120e9694d6cde2cb805cbfb7b2e59032d554",
+    "src/server/chat_storage.cpp": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569",
+    "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
+    "src/server/chat_template.cpp": "b8927edff1eb61c5551b0456528a0f2f7603bbdf3d69a2f95b4f8668876664cb",
+    "src/server/chat_tool_history.cpp": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
+    "src/server/client_rate_state.cpp": "6cc9a359c870bb3d774a5468c4844589e606618d4f57952be3e53f0d6ad98fe8",
+    "src/server/client_request.cpp": "3c1a726875365fef1617f82600bd6ea8b405b3c05b965e9334c5ea743e2fe4b4",
+    "src/server/completion_plan.cpp": "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3",
+    "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
+    "src/server/conversation_api.cpp": "aacf4fc1f06b4ceb84f8decb18df5e2587a406ec6b6b1e12facc11ed1942b7c9",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
+    "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
+    "src/server/custom_regex.cpp": "eb8ab53b44dbb9ec2011676a854a18e38244975e76955b74a441829bdd67031a",
+    "src/server/custom_tools.cpp": "3e45f9a496439ec1e0d86739acb9c5d01eb6e2c321a96d924cf755b99bc12abd",
+    "src/server/embedding_metadata.cpp": "ace571f57dcd0b2cc2389ae37f1582eda93835d5dac30881453b9a00932f0490",
+    "src/server/embeddings_execution.cpp": "2f79fcedf3c4486fff96837ba528a55cd575ee8a898e011f214dd36c800a9fd6",
+    "src/server/embeddings_plan.cpp": "04d1723b63377850f176c878842b93f2e268eefc36ecb9abcb23280c8deff4cd",
+    "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
+    "src/server/eval_stored_inputs.cpp": "082843d86f9cde8fab35569198180b8c93adb23f3bdd72385197057e76152e63",
+    "src/server/eval_trajectory.cpp": "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c",
+    "src/server/file_audio.cpp": "69e365874fb1750cf970cd04c70da8493c14becdc7aec8823c0d92124ccd35e9",
+    "src/server/file_audio_protocol.h": "f6779390c66f75d9b10df9958231bf3b9a5381a50ea50a8b3b2d5a0c06a3ef5c",
+    "src/server/file_audio_worker.cpp": "dc1d64c9e56ccd463d3b21aa9ea3ca287cc220d0ebd21427022b5f171ff7d3ec",
+    "src/server/file_expansion.cpp": "b63d85844549bf13386283f7a2fdd87dc7fddfb7edc991156cdc5a47ee0f38e4",
+    "src/server/finite_response.cpp": "ce920a476844972506719d688078a3256512024619611d9175cf8b3be38ca7bc",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/http_request.cpp": "b1d3af2530fbf0e34dfe149a6d23564f3c81f0be20d6590535e553f133056a0e",
+    "src/server/http_response.cpp": "4127d6c7a819cb4778cf344bc475441759b519ce95f35bbed49d9416a1151d42",
+    "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
+    "src/server/media_admission.cpp": "9bd2c492a604cd227dd58257399b5cfe97272e85b5df0c654286252ed69f74ba",
+    "src/server/media_cache.cpp": "ad3e2fae8415b04cd2cc233b7aaa61626704433c440675d478e7f69c14253a28",
+    "src/server/memory_admission.cpp": "d22dcd71a1a8b634af7d419d50dbaf03628dfcf1dee0bc9d82b4cabf7e9aad7a",
+    "src/server/model_catalog.cpp": "79a0f192eec0e28ff5e9c6613f98101896562eb18cf7df1689feb35ad3191589",
+    "src/server/model_preparation.cpp": "90122d767af8dcdaf1709aaa44891b90696df73e03b3c9586fea0d4cf34a0b6e",
+    "src/server/moderation.cpp": "93c98dd25fdaf4ebd783fabc65eaa25186318c23438018fb6ead3291ae051423",
+    "src/server/moderations_execution.cpp": "d06279668f68239ce7dfffbe4f160dbbdbc685a58baefa767016124b0c7034c6",
+    "src/server/moderations_plan.cpp": "d61981830fdc2b75a9af372a32be3f875893317e64c13ec3aec70cb8186723ab",
+    "src/server/object_retention.cpp": "d80dfbe3d567ecbbaba06b758155f53636030ff4022c1fff3a19e428df2fa997",
+    "src/server/object_store.cpp": "ca2553c80093f76b66df75ee50f0bac5a526ee05c82bf5cffcf639895e85a245",
+    "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+    "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
+    "src/server/prediction.cpp": "7e8ccdf7c44dd5c8245230577d42eb7d4cd17c6e2efcf5534a02e6744815733f",
+    "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
+    "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef",
+    "src/server/regex_syntax/lib.rs": "538729c7a0f1ac6c1772e54db6ac33d08502b9e26a45cd11a1dab53eb16eb91f",
+    "src/server/responses_api.cpp": "96974efb09ffb97425b9d9bad270caae69c8e31c6f8db1bb653a860962951636",
+    "src/server/responses_execution.cpp": "4e5ff44c20abb77b3be1b67c2ee370174fc55bcbe01c1bc1fc7a768457e23d88",
+    "src/server/responses_execution_inputs.cpp": "35ddbce3ccf18f70cf99e6883d3f6d9365c81f5225bf5d9723b3aad33252c1f2",
+    "src/server/responses_jobs.cpp": "5f9d103dda2e411ec6b0904c1f46f24353b16c3e1b4270e71ca738186fd003b0",
+    "src/server/responses_output.cpp": "5cf340b98de5db231fc3b0d2c845c43d266dfd7d2eade7423d14cd45327ffb2a",
+    "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",
+    "src/server/responses_plan.cpp": "b4bcf08366e8d3c817cade5decee20201fe522179795b258c16fc195dd9fc16a",
+    "src/server/responses_state.cpp": "8b3d209e147c034acc960b4a338bf24ad6cb777031c0e009c830619bbe64ecbf",
+    "src/server/responses_tokens.cpp": "1e928c87897a591f85046f812bd18abd44badfeb9fd4b227f6e4c26bfc8ed8af",
+    "src/server/sampling.cpp": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
+    "src/server/schema_grammar.cpp": "075d6a282f2fc1cda861e3a0de4de132455af3efa9ed30b67b0ad9a5caf56cf2",
+    "src/server/schema_graph.cpp": "2f05428a190011fe020ee4d38a0918c9b49e4c13bdd312e4210858e1ae3c3bc0",
+    "src/server/schema_receipt.cpp": "14d9eaffc89238dcc7f46b7a237ceb342b65d9d98a74403d940f8c6694d521d8",
+    "src/server/schema_string.cpp": "25c30718abc2336fc4a5aa4e32949f8580690c53742b08bb86fb807a20be2ee7",
+    "src/server/schema_token_guard.cpp": "a08e932fe0d67acc7d18427b15f15a5417bddc10295ced2a3a3f92d385295e2f",
+    "src/server/server_options.cpp": "e4659d36b883fe9a0d3d532727880df6f4fdd990574adef81973bae9181b52a2",
+    "src/server/session_cache.cpp": "9d3d8b0b612fccd2b3e2bf418a3672b4c90736592da7cfc082d80d33b08d9e06",
+    "src/server/state_key_admin.cpp": "1dce98f5ddcc5d20bf28da3b072b920297042b940f3871f87c6ba09f97b0f4e8",
+    "src/server/state_retention_cli.cpp": "ba09eff3bb06975049ade23c6f86652fd60c8e0738ffb9f2884714214334c2a3",
+    "src/server/stored_write.cpp": "8ae1cf27f9aa7075c8fc64fb9b77268c0e0ea635e2b7e6dc70e42a4d2ad55f35",
+    "src/server/text_stop.cpp": "bcfff59a107286c5ca3328c6f523f576f57df75d0e608c3c60afc537ec100978",
+    "src/server/thinking_budget.cpp": "05410d285b3cd6bbdb1d5e19282655f89b5d17a3205a35529e99ec2ec1f60962",
+    "src/server/token_logprobs.cpp": "9f9dfa9d1bf9e29b1e971461ba0cd000a7f6eea8cc5d25799f3bfb1e91581f32",
+    "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee",
+    "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
+    "src/service/ingress_main.cpp": "f7efe803993572c96dd76977abe68b90b914863549d75eeb82ffcaf15db92bde",
+    "src/text/tokenizer.cpp": "15159b888fa4d593c1bdce4e402c3c1f88bb0acacfa089a92c25057b1d5dc541",
+    "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
+    "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
+    "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+    "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
+  }
+}

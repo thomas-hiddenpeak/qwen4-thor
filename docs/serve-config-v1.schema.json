@@ -1,0 +1,5193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Q4T private extension, not an OpenAI or vLLM endpoint compatibility claim.",
+  "type": "object",
+  "additionalProperties": false,
+  "dependentRequired": {
+    "owned_cuda_mps_limit_mib": ["require_cuda_mps"],
+    "owned_cuda_mps_next_client_limit_mib": ["owned_cuda_mps_limit_mib"]
+  },
+  "properties": {
+    "object": {
+      "const": "q4t.serve.config"
+    },
+    "profile": {
+      "const": "q4t-config-v1"
+    },
+    "protocol_source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "model": {
+      "type": "string"
+    },
+    "max_context_tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ]
+    },
+    "max_sequences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ]
+    },
+    "prefill_chunk_tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ]
+    },
+    "default_output_tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ]
+    },
+    "request_deadline_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ]
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capacities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "policy": {
+          "enum": [
+            "uniform_context_clip",
+            "explicit_full_budget"
+          ]
+        },
+        "availability_endpoint": {
+          "const": "/metrics"
+        },
+        "reservation": {
+          "const": false
+        }
+      },
+      "required": [
+        "capacities",
+        "policy",
+        "availability_endpoint",
+        "reservation"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mtp_requested": {
+          "type": "boolean"
+        },
+        "mtp_enabled": {
+          "type": "boolean"
+        },
+        "mtp_k": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "media_enabled": {
+          "type": "boolean"
+        },
+        "structured_backend": {
+          "type": "boolean"
+        },
+        "session_cache": {
+          "type": "boolean"
+        },
+        "prefix_cache": {
+          "type": "boolean"
+        },
+        "prefix_checkpoints": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "memory_budget_enabled": {
+          "type": "boolean"
+        },
+        "whole_server_ram_limit": {
+          "const": false
+        },
+        "media_limits": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "const": "q4t-media-admission-v1"
+                },
+                "experimental": {
+                  "const": true
+                },
+                "roles": {
+                  "const": [
+                    "user"
+                  ]
+                },
+                "formats": {
+                  "const": [
+                    "png",
+                    "jpeg"
+                  ]
+                },
+                "data_url_mime": {
+                  "const": [
+                    "image/png",
+                    "image/jpeg"
+                  ]
+                },
+                "raw_base64": {
+                  "const": true
+                },
+                "base64": {
+                  "const": "canonical_standard_padded"
+                },
+                "image_detail": {
+                  "const": [
+                    "auto"
+                  ]
+                },
+                "remote_urls": {
+                  "const": false
+                },
+                "max_items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_frames_per_item": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_encoded_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_edge": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_pixels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_decoded_rgb_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_patches": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_workspace_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "decoder_owned_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "attention_shared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "unknown_device_limit": {
+                  "const": "reject"
+                },
+                "whole_server_ram_limit": {
+                  "const": false
+                },
+                "cancellation": {
+                  "const": "item_frame_and_before_gpu_not_preemptive"
+                }
+              },
+              "required": [
+                "profile",
+                "experimental",
+                "roles",
+                "formats",
+                "data_url_mime",
+                "raw_base64",
+                "base64",
+                "image_detail",
+                "remote_urls",
+                "max_items",
+                "max_frames_per_item",
+                "max_encoded_bytes",
+                "max_source_edge",
+                "max_source_pixels",
+                "max_decoded_rgb_bytes",
+                "max_patches",
+                "max_workspace_bytes",
+                "decoder_owned_bytes",
+                "attention_shared_bytes",
+                "unknown_device_limit",
+                "whole_server_ram_limit",
+                "cancellation"
+              ],
+              "description": "Optional for historical v1 records; emitted by the media admission implementation. Logical source/decoder/workspace limits do not reserve physical RAM."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "const": "q4t-media-admission-v2"
+                },
+                "experimental": {
+                  "const": true
+                },
+                "roles": {
+                  "const": [
+                    "user"
+                  ]
+                },
+                "formats": {
+                  "const": [
+                    "png",
+                    "jpeg"
+                  ]
+                },
+                "data_url_mime": {
+                  "const": [
+                    "image/png",
+                    "image/jpeg"
+                  ]
+                },
+                "raw_base64": {
+                  "const": true
+                },
+                "base64": {
+                  "const": "canonical_standard_padded"
+                },
+                "image_detail": {
+                  "const": [
+                    "auto"
+                  ]
+                },
+                "remote_urls": {
+                  "const": false
+                },
+                "max_items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_frames_per_item": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_encoded_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_edge": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_pixels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_decoded_rgb_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_patches": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_workspace_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "decoder_owned_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "attention_shared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "unknown_device_limit": {
+                  "const": "reject"
+                },
+                "whole_server_ram_limit": {
+                  "const": false
+                },
+                "cancellation": {
+                  "const": "item_frame_and_before_gpu_not_preemptive"
+                },
+                "video_time_field": {
+                  "const": "video_timestamps"
+                },
+                "video_time_unit": {
+                  "const": "seconds"
+                },
+                "video_time_default": {
+                  "const": "frame_index/24"
+                },
+                "max_timestamp_seconds": {
+                  "const": 86400
+                },
+                "temporal_group_frames": {
+                  "const": 2
+                },
+                "timestamp_rounding_decimal_places": {
+                  "const": 1
+                },
+                "video_prompt": {
+                  "const": "timestamp_then_one_boundary_per_temporal_group"
+                },
+                "mtp": {
+                  "const": false
+                },
+                "state_cache": {
+                  "const": false
+                },
+                "chunked_prefill": {
+                  "const": false
+                },
+                "max_execution_slots": {
+                  "const": 1
+                },
+                "client_governance": {
+                  "const": true
+                }
+              },
+              "required": [
+                "profile",
+                "experimental",
+                "roles",
+                "formats",
+                "data_url_mime",
+                "raw_base64",
+                "base64",
+                "image_detail",
+                "remote_urls",
+                "max_items",
+                "max_frames_per_item",
+                "max_encoded_bytes",
+                "max_source_edge",
+                "max_source_pixels",
+                "max_decoded_rgb_bytes",
+                "max_patches",
+                "max_workspace_bytes",
+                "decoder_owned_bytes",
+                "attention_shared_bytes",
+                "unknown_device_limit",
+                "whole_server_ram_limit",
+                "cancellation",
+                "video_time_field",
+                "video_time_unit",
+                "video_time_default",
+                "max_timestamp_seconds",
+                "temporal_group_frames",
+                "timestamp_rounding_decimal_places",
+                "video_prompt",
+                "mtp",
+                "state_cache",
+                "chunked_prefill",
+                "max_execution_slots",
+                "client_governance"
+              ],
+              "description": "Native media v2 includes temporal grouping and actual execution constraints."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "const": "q4t-media-admission-v3"
+                },
+                "experimental": {
+                  "const": true
+                },
+                "roles": {
+                  "const": [
+                    "user"
+                  ]
+                },
+                "formats": {
+                  "const": [
+                    "png",
+                    "jpeg",
+                    "gif"
+                  ]
+                },
+                "data_url_mime": {
+                  "const": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif"
+                  ]
+                },
+                "raw_base64": {
+                  "const": true
+                },
+                "base64": {
+                  "const": "canonical_standard_padded"
+                },
+                "image_detail": {
+                  "const": [
+                    "auto",
+                    "low",
+                    "high",
+                    "original"
+                  ]
+                },
+                "remote_urls": {
+                  "const": false
+                },
+                "max_items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_frames_per_item": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_encoded_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_edge": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_pixels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_decoded_rgb_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_patches": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_workspace_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "decoder_owned_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "attention_shared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "unknown_device_limit": {
+                  "const": "reject"
+                },
+                "whole_server_ram_limit": {
+                  "const": false
+                },
+                "cancellation": {
+                  "const": "item_frame_and_before_gpu_not_preemptive"
+                },
+                "video_time_field": {
+                  "const": "video_timestamps"
+                },
+                "video_time_unit": {
+                  "const": "seconds"
+                },
+                "video_time_default": {
+                  "const": "frame_index/24"
+                },
+                "max_timestamp_seconds": {
+                  "const": 86400
+                },
+                "temporal_group_frames": {
+                  "const": 2
+                },
+                "timestamp_rounding_decimal_places": {
+                  "const": 1
+                },
+                "video_prompt": {
+                  "const": "timestamp_then_one_boundary_per_temporal_group"
+                },
+                "mtp": {
+                  "const": false
+                },
+                "state_cache": {
+                  "const": false
+                },
+                "chunked_prefill": {
+                  "const": false
+                },
+                "max_execution_slots": {
+                  "const": 1
+                },
+                "client_governance": {
+                  "const": true
+                },
+                "animated_images": {
+                  "const": false
+                },
+                "detail_policy": {
+                  "const": {
+                    "auto": "qwen_reference_smart_resize",
+                    "low": {
+                      "longest_edge": 512,
+                      "max_pixels": 262144
+                    },
+                    "high": {
+                      "longest_edge": 2048,
+                      "max_pixels": 4194304
+                    },
+                    "original": "preserve_pixels_pad_right_bottom_edge",
+                    "configured_pixel_limit_applies": true
+                  }
+                }
+              },
+              "required": [
+                "profile",
+                "experimental",
+                "roles",
+                "formats",
+                "data_url_mime",
+                "raw_base64",
+                "base64",
+                "image_detail",
+                "remote_urls",
+                "max_items",
+                "max_frames_per_item",
+                "max_encoded_bytes",
+                "max_source_edge",
+                "max_source_pixels",
+                "max_decoded_rgb_bytes",
+                "max_patches",
+                "max_workspace_bytes",
+                "decoder_owned_bytes",
+                "attention_shared_bytes",
+                "unknown_device_limit",
+                "whole_server_ram_limit",
+                "cancellation",
+                "video_time_field",
+                "video_time_unit",
+                "video_time_default",
+                "max_timestamp_seconds",
+                "temporal_group_frames",
+                "timestamp_rounding_decimal_places",
+                "video_prompt",
+                "mtp",
+                "state_cache",
+                "chunked_prefill",
+                "max_execution_slots",
+                "client_governance",
+                "animated_images",
+                "detail_policy"
+              ],
+              "description": "Native media v3: static GIF and per-image detail/resize policy; historical versions retain their exact schemas."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "const": "q4t-media-admission-v3"
+                },
+                "experimental": {
+                  "const": true
+                },
+                "roles": {
+                  "const": [
+                    "user"
+                  ]
+                },
+                "formats": {
+                  "const": [
+                    "png",
+                    "jpeg",
+                    "gif"
+                  ]
+                },
+                "data_url_mime": {
+                  "const": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif"
+                  ]
+                },
+                "raw_base64": {
+                  "const": true
+                },
+                "base64": {
+                  "const": "canonical_standard_padded"
+                },
+                "image_detail": {
+                  "const": [
+                    "auto",
+                    "low",
+                    "high",
+                    "original"
+                  ]
+                },
+                "remote_urls": {
+                  "const": false
+                },
+                "max_items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_frames_per_item": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_encoded_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_edge": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_pixels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_decoded_rgb_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_patches": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_workspace_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "decoder_owned_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "attention_shared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "unknown_device_limit": {
+                  "const": "reject"
+                },
+                "whole_server_ram_limit": {
+                  "const": false
+                },
+                "cancellation": {
+                  "const": "item_frame_and_before_gpu_not_preemptive"
+                },
+                "video_time_field": {
+                  "const": "video_timestamps"
+                },
+                "video_time_unit": {
+                  "const": "seconds"
+                },
+                "video_time_default": {
+                  "const": "frame_index/24"
+                },
+                "max_timestamp_seconds": {
+                  "const": 86400
+                },
+                "temporal_group_frames": {
+                  "const": 2
+                },
+                "timestamp_rounding_decimal_places": {
+                  "const": 1
+                },
+                "video_prompt": {
+                  "const": "timestamp_then_one_boundary_per_temporal_group"
+                },
+                "mtp": {
+                  "const": false
+                },
+                "state_cache": {
+                  "const": true
+                },
+                "chunked_prefill": {
+                  "const": true
+                },
+                "max_execution_slots": {
+                  "const": 1
+                },
+                "client_governance": {
+                  "const": true
+                },
+                "animated_images": {
+                  "const": false
+                },
+                "detail_policy": {
+                  "const": {
+                    "auto": "qwen_reference_smart_resize",
+                    "low": {
+                      "longest_edge": 512,
+                      "max_pixels": 262144
+                    },
+                    "high": {
+                      "longest_edge": 2048,
+                      "max_pixels": 4194304
+                    },
+                    "original": "preserve_pixels_pad_right_bottom_edge",
+                    "configured_pixel_limit_applies": true
+                  }
+                },
+                "cache_identity": {
+                  "const": "source_bytes_processor_geometry_and_position"
+                },
+                "cache_boundaries": {
+                  "const": "complete_visual_blocks"
+                },
+                "cache_layout": {
+                  "const": "target_with_three_axis_rope_and_delta"
+                }
+              },
+              "required": [
+                "profile",
+                "experimental",
+                "roles",
+                "formats",
+                "data_url_mime",
+                "raw_base64",
+                "base64",
+                "image_detail",
+                "remote_urls",
+                "max_items",
+                "max_frames_per_item",
+                "max_encoded_bytes",
+                "max_source_edge",
+                "max_source_pixels",
+                "max_decoded_rgb_bytes",
+                "max_patches",
+                "max_workspace_bytes",
+                "decoder_owned_bytes",
+                "attention_shared_bytes",
+                "unknown_device_limit",
+                "whole_server_ram_limit",
+                "cancellation",
+                "video_time_field",
+                "video_time_unit",
+                "video_time_default",
+                "max_timestamp_seconds",
+                "temporal_group_frames",
+                "timestamp_rounding_decimal_places",
+                "video_prompt",
+                "mtp",
+                "state_cache",
+                "chunked_prefill",
+                "max_execution_slots",
+                "client_governance",
+                "animated_images",
+                "detail_policy",
+                "cache_identity",
+                "cache_boundaries",
+                "cache_layout"
+              ],
+              "description": "Current native media v3 retains visual state and exact processor/geometry/position identity; preceding v3 records retain their historical schema."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "const": "q4t-media-admission-v3"
+                },
+                "experimental": {
+                  "const": true
+                },
+                "roles": {
+                  "const": [
+                    "user"
+                  ]
+                },
+                "formats": {
+                  "const": [
+                    "png",
+                    "jpeg",
+                    "gif"
+                  ]
+                },
+                "data_url_mime": {
+                  "const": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif"
+                  ]
+                },
+                "raw_base64": {
+                  "const": true
+                },
+                "base64": {
+                  "const": "canonical_standard_padded"
+                },
+                "image_detail": {
+                  "const": [
+                    "auto",
+                    "low",
+                    "high",
+                    "original"
+                  ]
+                },
+                "remote_urls": {
+                  "const": false
+                },
+                "max_items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_frames_per_item": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_encoded_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_edge": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_source_pixels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_decoded_rgb_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_patches": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_workspace_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "decoder_owned_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "attention_shared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "unknown_device_limit": {
+                  "const": "reject"
+                },
+                "whole_server_ram_limit": {
+                  "const": false
+                },
+                "cancellation": {
+                  "const": "item_frame_and_before_gpu_not_preemptive"
+                },
+                "video_time_field": {
+                  "const": "video_timestamps"
+                },
+                "video_time_unit": {
+                  "const": "seconds"
+                },
+                "video_time_default": {
+                  "const": "frame_index/24"
+                },
+                "max_timestamp_seconds": {
+                  "const": 86400
+                },
+                "temporal_group_frames": {
+                  "const": 2
+                },
+                "timestamp_rounding_decimal_places": {
+                  "const": 1
+                },
+                "video_prompt": {
+                  "const": "timestamp_then_one_boundary_per_temporal_group"
+                },
+                "mtp": {
+                  "const": false
+                },
+                "state_cache": {
+                  "const": true
+                },
+                "chunked_prefill": {
+                  "const": true
+                },
+                "max_execution_slots": {
+                  "const": 1
+                },
+                "client_governance": {
+                  "const": true
+                },
+                "animated_images": {
+                  "const": false
+                },
+                "detail_policy": {
+                  "const": {
+                    "auto": "qwen_reference_smart_resize",
+                    "low": {
+                      "longest_edge": 512,
+                      "max_pixels": 262144
+                    },
+                    "high": {
+                      "longest_edge": 2048,
+                      "max_pixels": 4194304
+                    },
+                    "original": "preserve_pixels_pad_right_bottom_edge",
+                    "configured_pixel_limit_applies": true
+                  }
+                },
+                "cache_identity": {
+                  "const": "source_bytes_processor_geometry_and_position"
+                },
+                "cache_boundaries": {
+                  "const": "complete_visual_blocks"
+                },
+                "cache_layout": {
+                  "const": "target_with_three_axis_rope_and_delta"
+                },
+                "video_detail": {
+                  "const": [
+                    "auto",
+                    "low",
+                    "high"
+                  ]
+                },
+                "video_high_min_frame_pixels": {
+                  "const": 65536
+                }
+              },
+              "required": [
+                "profile",
+                "experimental",
+                "roles",
+                "formats",
+                "data_url_mime",
+                "raw_base64",
+                "base64",
+                "image_detail",
+                "remote_urls",
+                "max_items",
+                "max_frames_per_item",
+                "max_encoded_bytes",
+                "max_source_edge",
+                "max_source_pixels",
+                "max_decoded_rgb_bytes",
+                "max_patches",
+                "max_workspace_bytes",
+                "decoder_owned_bytes",
+                "attention_shared_bytes",
+                "unknown_device_limit",
+                "whole_server_ram_limit",
+                "cancellation",
+                "video_time_field",
+                "video_time_unit",
+                "video_time_default",
+                "max_timestamp_seconds",
+                "temporal_group_frames",
+                "timestamp_rounding_decimal_places",
+                "video_prompt",
+                "mtp",
+                "state_cache",
+                "chunked_prefill",
+                "max_execution_slots",
+                "client_governance",
+                "animated_images",
+                "detail_policy",
+                "cache_identity",
+                "cache_boundaries",
+                "cache_layout",
+                "video_detail",
+                "video_high_min_frame_pixels"
+              ],
+              "description": "Current native media v3 retains visual state and exact processor/geometry/position identity; preceding v3 records retain their historical schema."
+            }
+          ]
+        }
+      },
+      "required": [
+        "mtp_requested",
+        "mtp_enabled",
+        "mtp_k",
+        "media_enabled",
+        "structured_backend",
+        "session_cache",
+        "prefix_cache",
+        "prefix_checkpoints",
+        "memory_budget_enabled",
+        "whole_server_ram_limit"
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text_requests": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preflight_shares_text_admission": {
+          "const": true
+        },
+        "business_connections": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "control_connections": {
+          "const": 4
+        },
+        "observation_connections": {
+          "const": 4
+        },
+        "connection_handlers": {
+          "type": "integer",
+          "minimum": 9
+        },
+        "unclassified_shares_total": {
+          "type": "boolean"
+        },
+        "body_bytes": {
+          "enum": [
+            16777216,
+            100663296
+          ]
+        },
+        "aggregate_body_bytes": {
+          "enum": [
+            50331648,
+            201326592
+          ]
+        },
+        "tokenizer_input_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tokenizer_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preflight_response_bytes": {
+          "const": 8388608
+        },
+        "queued_requests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_policy": {
+          "enum": [
+            "capacity_fifo_best_fit",
+            "client_round_robin_best_fit"
+          ]
+        },
+        "queue_order": {
+          "const": "slot_admission_arrival"
+        },
+        "queue_excludes_preparation": {
+          "const": true
+        },
+        "public_connection_handlers": {
+          "type": "integer",
+          "minimum": 9
+        },
+        "operations_connection_handlers": {
+          "enum": [
+            0,
+            8
+          ]
+        },
+        "background_input_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 2147483648
+        },
+        "batch_workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "batch_max_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "batch_max_client_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "batch_result_bytes": {
+          "type": "integer",
+          "minimum": 100663296,
+          "maximum": 1073741824
+        },
+        "batch_model_queue_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "batch_client_model_queue_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "tunnel_poll_connections": {
+          "enum": [
+            0,
+            4
+          ]
+        },
+        "tunnel_response_connections": {
+          "enum": [
+            0,
+            4
+          ]
+        },
+        "tunnel_body_bytes": {
+          "const": 17825792
+        }
+      },
+      "required": [
+        "text_requests",
+        "preflight_shares_text_admission",
+        "business_connections",
+        "control_connections",
+        "observation_connections",
+        "connection_handlers",
+        "unclassified_shares_total",
+        "body_bytes",
+        "aggregate_body_bytes",
+        "tokenizer_input_bytes",
+        "tokenizer_tokens",
+        "preflight_response_bytes",
+        "queued_requests",
+        "queue_policy",
+        "queue_order",
+        "queue_excludes_preparation"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "body_bytes": {
+              "const": 16777216
+            },
+            "aggregate_body_bytes": {
+              "const": 50331648
+            }
+          }
+        },
+        {
+          "properties": {
+            "body_bytes": {
+              "const": 100663296
+            },
+            "aggregate_body_bytes": {
+              "const": 201326592
+            }
+          }
+        }
+      ]
+    },
+    "configuration_mutable": {
+      "const": false
+    },
+    "paths_redacted": {
+      "const": true
+    },
+    "max_inflight_requests": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ],
+      "description": "Requested auto sentinel 0; effective value derived after startup budget. Request count, not RAM or connection reservation."
+    },
+    "max_queued_requests": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "effective": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "enum": [
+            "cli",
+            "server_options",
+            "builtin_default"
+          ]
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested",
+        "effective",
+        "source",
+        "resolution"
+      ],
+      "description": "Requested auto sentinel -1; effective value derived after startup budget. Request count, not RAM or connection reservation."
+    },
+    "memory_admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "source": {
+          "const": "linux_global_mem_available"
+        },
+        "min_available_mib": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "effective": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source": {
+              "enum": [
+                "cli",
+                "server_options",
+                "builtin_default"
+              ]
+            },
+            "resolution": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "requested",
+            "effective",
+            "source",
+            "resolution"
+          ]
+        },
+        "recovery_margin_mib": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "effective": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source": {
+              "enum": [
+                "cli",
+                "server_options",
+                "builtin_default"
+              ]
+            },
+            "resolution": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "requested",
+            "effective",
+            "source",
+            "resolution"
+          ]
+        },
+        "recovery_threshold_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2097152
+        },
+        "sample_max_age_ms": {
+          "const": 250
+        },
+        "failure_policy": {
+          "const": "reject_new_work"
+        },
+        "active_generation": {
+          "const": "continue"
+        },
+        "hard_limit": {
+          "const": false
+        }
+      },
+      "required": [
+        "enabled",
+        "source",
+        "min_available_mib",
+        "recovery_margin_mib",
+        "recovery_threshold_mib",
+        "sample_max_age_ms",
+        "failure_policy",
+        "active_generation",
+        "hard_limit"
+      ]
+    },
+    "startup_memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "headroom_mib": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requested": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1048576
+            },
+            "effective": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1048576
+            },
+            "source": {
+              "enum": [
+                "cli",
+                "server_options",
+                "builtin_default"
+              ]
+            },
+            "resolution": {
+              "enum": [
+                "zero_disables",
+                "budget_disabled"
+              ]
+            }
+          },
+          "required": [
+            "requested",
+            "effective",
+            "source",
+            "resolution"
+          ]
+        },
+        "source": {
+          "const": "linux_global_mem_available"
+        },
+        "estimate": {
+          "const": "allocation_budget_peak"
+        },
+        "failure_policy": {
+          "const": "stop_startup"
+        },
+        "snapshot_is_reservation": {
+          "const": false
+        },
+        "hard_limit": {
+          "const": false
+        },
+        "checks": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "before_metadata": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "not_observed",
+                        "budget_disabled",
+                        "disabled",
+                        "startup_memory_estimate_unavailable",
+                        "startup_memory_required_overflow",
+                        "startup_memory_observation_unavailable",
+                        "startup_memory_insufficient",
+                        "admitted"
+                      ]
+                    },
+                    "estimate_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "headroom_bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "required_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "observed_total_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "observed_available_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "estimate_bytes",
+                    "headroom_bytes",
+                    "required_bytes",
+                    "observed_total_bytes",
+                    "observed_available_bytes"
+                  ]
+                },
+                "before_allocations": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "not_observed",
+                        "budget_disabled",
+                        "disabled",
+                        "startup_memory_estimate_unavailable",
+                        "startup_memory_required_overflow",
+                        "startup_memory_observation_unavailable",
+                        "startup_memory_insufficient",
+                        "admitted"
+                      ]
+                    },
+                    "estimate_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "headroom_bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "required_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "observed_total_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "observed_available_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "estimate_bytes",
+                    "headroom_bytes",
+                    "required_bytes",
+                    "observed_total_bytes",
+                    "observed_available_bytes"
+                  ]
+                },
+                "before_ready": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "not_observed",
+                        "budget_disabled",
+                        "disabled",
+                        "startup_memory_estimate_unavailable",
+                        "startup_memory_required_overflow",
+                        "startup_memory_observation_unavailable",
+                        "startup_memory_insufficient",
+                        "admitted"
+                      ]
+                    },
+                    "estimate_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "headroom_bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "required_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "observed_total_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "observed_available_bytes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "estimate_bytes",
+                    "headroom_bytes",
+                    "required_bytes",
+                    "observed_total_bytes",
+                    "observed_available_bytes"
+                  ]
+                }
+              },
+              "required": [
+                "before_metadata",
+                "before_allocations",
+                "before_ready"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "enabled",
+        "headroom_mib",
+        "source",
+        "estimate",
+        "failure_policy",
+        "snapshot_is_reservation",
+        "hard_limit",
+        "checks"
+      ]
+    },
+    "owned_cuda_mps_next_client_limit_mib": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1048576,
+      "description": "MPS device memory ceiling in MiB for each subsequently connected client process. Additional contexts in an already connected process share its original ceiling. Verified on the active and future private server before weights load. Cannot exceed the initial model client limit."
+    },
+    "owned_cuda_mps_limit_mib": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1048576,
+      "description": "Effective per-client CUDA device memory limit verified with the private MPS server before model loading, in MiB."
+    },
+    "require_cuda_mps": {
+      "type": "boolean",
+      "const": true,
+      "description": "The process required and verified an active CUDA MPS connection at startup."
+    },
+    "cuda_async_pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-linked-cuda-async-pool-v1"
+        },
+        "requested_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "effective_limit_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "multipleOf": 1048576
+        },
+        "source": {
+          "enum": ["builtin_default", "server_options", "cli"]
+        },
+        "whole_server_ram_limit": {
+          "const": false
+        }
+      },
+      "required": ["profile", "requested_mib", "effective_limit_bytes", "source", "whole_server_ram_limit"],
+      "if": {"properties": {"requested_mib": {"const": 0}}},
+      "then": {"properties": {"effective_limit_bytes": {"const": 0}}},
+      "else": {"properties": {"effective_limit_bytes": {"minimum": 1048576}}}
+    },
+    "cuda_allocation_quota": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "const": "q4t-linked-cuda-quota-v1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "requested_mib": {
+          "oneOf": [
+            {
+              "const": "auto"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1048576
+            }
+          ]
+        },
+        "effective_limit_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "enum": [
+            "builtin_default",
+            "server_options",
+            "cli"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "mem_fraction_times_mem_total",
+            "explicitly_disabled",
+            "requested_mib"
+          ]
+        },
+        "scope": {
+          "const": "process_requested_cuda_bytes"
+        },
+        "allocation_entries": {
+          "const": 16384
+        },
+        "stream_entries": {
+          "const": 256
+        },
+        "no_budget_bypasses_quota": {
+          "const": false
+        },
+        "external_library_calls_covered": {
+          "const": false
+        },
+        "physical_ram_limit": {
+          "const": false
+        },
+        "reconfiguration": {
+          "const": "new_process"
+        },
+        "async_credit": {
+          "const": "successful_sync"
+        },
+        "excluded": {
+          "const": [
+            "host_heap",
+            "file_cache",
+            "driver",
+            "external_library_allocations",
+            "cuda_pool_retained"
+          ]
+        }
+      },
+      "required": [
+        "profile",
+        "enabled",
+        "requested_mib",
+        "effective_limit_bytes",
+        "source",
+        "resolution",
+        "scope",
+        "allocation_entries",
+        "stream_entries",
+        "no_budget_bypasses_quota",
+        "external_library_calls_covered",
+        "physical_ram_limit",
+        "reconfiguration",
+        "async_credit",
+        "excluded"
+      ],
+      "additionalProperties": false
+    },
+    "client_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-gateway-clients-v1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{64})?$"
+        },
+        "clients": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "namespace": {
+          "const": "client_id"
+        },
+        "credential_values_redacted": {
+          "const": true
+        },
+        "mutable": {
+          "type": "boolean"
+        },
+        "per_client_ram_limit": {
+          "const": false
+        },
+        "snapshot": {
+          "const": "startup"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "profile",
+        "enabled",
+        "sha256",
+        "clients",
+        "namespace",
+        "credential_values_redacted",
+        "mutable",
+        "per_client_ram_limit"
+      ],
+      "description": "Immutable startup binding. The v3 snapshot is not the currently applied policy; see current_client_policy.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mutable": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "snapshot",
+              "revision",
+              "content_sha256"
+            ],
+            "properties": {
+              "enabled": {
+                "const": true
+              },
+              "clients": {
+                "minimum": 1
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "snapshot"
+                  ]
+                },
+                {
+                  "required": [
+                    "revision"
+                  ]
+                },
+                {
+                  "required": [
+                    "content_sha256"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "observability_version": {
+      "const": 5
+    },
+    "listeners": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "public": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          },
+          "required": [
+            "host",
+            "port"
+          ]
+        },
+        "operations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host": {
+              "const": "127.0.0.1"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "source": {
+              "enum": [
+                "cli",
+                "builtin_default",
+                "server_options"
+              ]
+            },
+            "unclassified_shares_operations_total": {
+              "const": true
+            }
+          },
+          "required": [
+            "host",
+            "port",
+            "enabled",
+            "source",
+            "unclassified_shares_operations_total"
+          ]
+        }
+      },
+      "required": [
+        "public",
+        "operations"
+      ]
+    },
+    "client_governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-client-governance-v1"
+        },
+        "policy_version": {
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "fair_queue": {
+          "type": "boolean"
+        },
+        "window_seconds": {
+          "const": 60
+        },
+        "window": {
+          "const": "fixed_monotonic"
+        },
+        "zero_disables": {
+          "const": true
+        },
+        "scope": {
+          "const": "single_process"
+        },
+        "restart": {
+          "const": "reset"
+        },
+        "preflight_charged": {
+          "const": false
+        },
+        "managed_handoff": {
+          "const": "v3_plus_sealed_same_boot_restore"
+        },
+        "reservation": {
+          "const": "prompt_plus_available_output"
+        },
+        "settlement": {
+          "const": "logical_tokens_in_completion_window"
+        },
+        "pending_survives_window": {
+          "const": true
+        },
+        "fairness_scope": {
+          "const": "prepared_slot_admission"
+        },
+        "preemption": {
+          "const": false
+        },
+        "latency_guarantee": {
+          "const": false
+        }
+      },
+      "required": [
+        "profile",
+        "policy_version",
+        "fair_queue",
+        "window_seconds",
+        "window",
+        "zero_disables",
+        "scope",
+        "restart",
+        "preflight_charged",
+        "reservation",
+        "settlement",
+        "pending_survives_window",
+        "fairness_scope",
+        "preemption",
+        "latency_guarantee"
+      ]
+    },
+    "model_aliases": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "completions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-completions-v1"
+        },
+        "default_output_tokens": {
+          "const": 16
+        },
+        "max_batch_candidates": {
+          "const": 128
+        }
+      },
+      "required": [
+        "profile",
+        "default_output_tokens",
+        "max_batch_candidates"
+      ]
+    },
+    "application_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-objects-v1"
+        },
+        "directory_source": {
+          "enum": [
+            "environment",
+            "explicit"
+          ]
+        },
+        "directory_redacted": {
+          "const": true
+        },
+        "isolated_io": {
+          "const": true
+        },
+        "max_object_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "max_client_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "max_total_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "max_client_objects": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "max_total_objects": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "io_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "live_recordings": {
+          "type": "boolean",
+          "description": "Deployment permission for opt-in, client-owned Live recording."
+        }
+      },
+      "required": [
+        "profile",
+        "directory_source",
+        "directory_redacted",
+        "isolated_io",
+        "max_object_mib",
+        "max_client_mib",
+        "max_total_mib",
+        "max_client_objects",
+        "max_total_objects",
+        "io_timeout_ms",
+        "core_readiness_dependency"
+      ],
+      "description": "Present when the native application object store is implemented; absent in historical config-v1 records."
+    },
+    "application_state_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workers_started": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workers_reaped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controller_starts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controller_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controller_recoveries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "key_admin_ready": {
+          "type": "boolean"
+        },
+        "key_admin_readiness_dependency": {
+          "const": false
+        },
+        "auxiliary_cleanup_failures": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "state",
+        "pending",
+        "workers_started",
+        "workers_reaped"
+      ],
+      "dependentRequired": {
+        "key_admin_ready": [
+          "key_admin_readiness_dependency"
+        ],
+        "key_admin_readiness_dependency": [
+          "key_admin_ready"
+        ]
+      }
+    },
+    "responses_background": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "unavailable",
+            "failed",
+            "stopping",
+            "ready"
+          ]
+        },
+        "readiness_dependency": {
+          "const": false
+        },
+        "owned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queued": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uncertain": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interrupted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_configured": {
+          "type": "boolean"
+        },
+        "recovery_scanned": {
+          "type": "boolean"
+        },
+        "rate_waiting": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_deferrals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "automation_errors": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Errors observed by the session automation dispatcher since startup."
+        }
+      },
+      "required": [
+        "state",
+        "readiness_dependency",
+        "owned",
+        "queued",
+        "running",
+        "uncertain",
+        "input_bytes",
+        "recovery_pending",
+        "recovered",
+        "interrupted",
+        "recovery_errors",
+        "recovery_configured",
+        "recovery_scanned"
+      ],
+      "additionalProperties": false,
+      "description": "Present when native background Responses is implemented; current runtime recovery state, independent of model readiness."
+    },
+    "responses_reconciliation": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "unavailable",
+            "failed",
+            "stopping",
+            "ready"
+          ]
+        },
+        "readiness_dependency": {
+          "const": false
+        },
+        "owned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reconciled": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "state",
+        "readiness_dependency",
+        "owned",
+        "active",
+        "pending",
+        "reconciled",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
+    "cache_io": {
+      "type": "object",
+      "description": "Native optional cache worker observations. Omitted in historical config-v1 records; all buffers and worker memory use unified RAM. Buffer cap excludes process/library metadata overhead. Observed RSS is the last reported maximum, zero is unknown when worker_rss_known is false.",
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "configured": {
+              "type": "boolean"
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "state": {
+              "enum": [
+                "disabled",
+                "starting",
+                "ready",
+                "unavailable",
+                "cleanup_pending",
+                "backoff",
+                "controller_backoff",
+                "stopped",
+                "invalid_configuration",
+                "controller_owned"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_started": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_reaped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "controller_failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "worker_rss_observed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_active": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "worker_rss_known": {
+              "type": "boolean"
+            },
+            "io_timeout_ms": {
+              "const": 2000
+            },
+            "restart_limit": {
+              "const": 3
+            },
+            "restart_window_ms": {
+              "const": 60000
+            },
+            "block_bytes": {
+              "const": 8388608
+            },
+            "buffer_payload_limit_bytes": {
+              "const": 25169920
+            },
+            "buffer_limit_excludes_process_overhead": {
+              "const": true
+            }
+          },
+          "required": [
+            "configured",
+            "available",
+            "state",
+            "readiness_dependency",
+            "generation",
+            "workers_started",
+            "workers_reaped",
+            "controller_failures",
+            "worker_rss_observed_bytes",
+            "workers_active",
+            "worker_rss_known",
+            "io_timeout_ms",
+            "restart_limit",
+            "restart_window_ms",
+            "block_bytes",
+            "buffer_payload_limit_bytes",
+            "buffer_limit_excludes_process_overhead"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "configured": {
+                    "const": true
+                  },
+                  "state": {
+                    "const": "ready"
+                  },
+                  "generation": {
+                    "minimum": 1
+                  },
+                  "workers_active": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "worker_rss_known": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "worker_rss_observed_bytes": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "prefix": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "configured": {
+              "type": "boolean"
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "state": {
+              "enum": [
+                "disabled",
+                "starting",
+                "ready",
+                "unavailable",
+                "cleanup_pending",
+                "backoff",
+                "controller_backoff",
+                "stopped",
+                "invalid_configuration",
+                "controller_owned"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_started": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_reaped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "controller_failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "worker_rss_observed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_active": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "worker_rss_known": {
+              "type": "boolean"
+            },
+            "io_timeout_ms": {
+              "const": 2000
+            },
+            "restart_limit": {
+              "const": 3
+            },
+            "restart_window_ms": {
+              "const": 60000
+            },
+            "block_bytes": {
+              "const": 8388608
+            },
+            "buffer_payload_limit_bytes": {
+              "const": 25169920
+            },
+            "buffer_limit_excludes_process_overhead": {
+              "const": true
+            }
+          },
+          "required": [
+            "configured",
+            "available",
+            "state",
+            "readiness_dependency",
+            "generation",
+            "workers_started",
+            "workers_reaped",
+            "controller_failures",
+            "worker_rss_observed_bytes",
+            "workers_active",
+            "worker_rss_known",
+            "io_timeout_ms",
+            "restart_limit",
+            "restart_window_ms",
+            "block_bytes",
+            "buffer_payload_limit_bytes",
+            "buffer_limit_excludes_process_overhead"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "configured": {
+                    "const": true
+                  },
+                  "state": {
+                    "const": "ready"
+                  },
+                  "generation": {
+                    "minimum": 1
+                  },
+                  "workers_active": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "worker_rss_known": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "worker_rss_observed_bytes": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "session",
+        "prefix"
+      ]
+    },
+    "current_client_policy": {
+      "description": "Current atomic model policy, distinct from the startup binding; publisher loss does not erase an installed policy. No credential values are exposed.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-native-client-policy-v1"
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "mutable": {
+          "type": "boolean"
+        },
+        "publisher_alive": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "content_sha256": {
+          "type": "string"
+        },
+        "global_inflight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "global_queued": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "credential_values_redacted": {
+          "const": true
+        },
+        "clients": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          }
+        }
+      },
+      "required": [
+        "profile",
+        "configured",
+        "mutable",
+        "publisher_alive",
+        "revision",
+        "sha256",
+        "content_sha256",
+        "global_inflight",
+        "global_queued",
+        "credential_values_redacted",
+        "clients"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "configured": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "clients": {
+                "minItems": 1
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "content_sha256": {
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "clients": {
+                "maxItems": 0
+              },
+              "sha256": {
+                "const": ""
+              },
+              "content_sha256": {
+                "const": ""
+              },
+              "mutable": {
+                "const": false
+              },
+              "revision": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "batches": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "unavailable",
+            "failed",
+            "stopping",
+            "ready"
+          ]
+        },
+        "readiness_dependency": {
+          "const": false
+        },
+        "recovery_scanned": {
+          "type": "boolean"
+        },
+        "owned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reserved_result_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_waiting": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_deferrals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interrupted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_pending": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "state",
+        "readiness_dependency",
+        "recovery_scanned",
+        "owned",
+        "active",
+        "reserved_result_bytes",
+        "rate_waiting",
+        "rate_deferrals",
+        "turns",
+        "errors",
+        "recovered",
+        "interrupted",
+        "recovery_errors",
+        "recovery_pending"
+      ],
+      "additionalProperties": false
+    },
+    "file_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000000
+        },
+        "max_files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "max_rendered_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        },
+        "max_retained_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "hold_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "summary_output_tokens": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 65536
+        },
+        "total_summary_output_tokens": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 65536
+        },
+        "extraction_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_text_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16777216
+            },
+            "max_cell_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4194304
+            },
+            "max_columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "max_cells": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "max_sheets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "max_nested_documents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "max_embedded_documents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            }
+          },
+          "required": [
+            "max_text_bytes",
+            "max_cell_bytes",
+            "max_columns",
+            "max_cells",
+            "max_sheets",
+            "max_nested_documents",
+            "max_embedded_documents",
+            "timeout_ms"
+          ]
+        },
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 536870912
+            },
+            "max_entry_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 67108864
+            },
+            "max_entries": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "max_xml_nodes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000000
+            },
+            "max_xml_depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "max_bytes",
+            "max_entry_bytes",
+            "max_entries",
+            "max_xml_nodes",
+            "max_xml_depth"
+          ]
+        },
+        "pdf": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_pages": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "max_pixels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 268435456
+            },
+            "max_image_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 268435456
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            }
+          },
+          "required": [
+            "max_pages",
+            "max_pixels",
+            "max_image_bytes",
+            "timeout_ms"
+          ]
+        },
+        "legacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_converted_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50000000
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            }
+          },
+          "required": [
+            "max_converted_bytes",
+            "timeout_ms"
+          ]
+        },
+        "legacy_io": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "write_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1073741824
+            },
+            "file_creations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65536
+            },
+            "thread_creations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 256
+            },
+            "notifications": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000000
+            }
+          },
+          "required": [
+            "write_bytes",
+            "file_creations",
+            "thread_creations",
+            "notifications"
+          ]
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50000000
+            },
+            "max_pixels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 268435456
+            },
+            "max_edge": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "max_conversion_bytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 268435456
+            },
+            "codec_timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30000
+            }
+          },
+          "required": [
+            "max_bytes",
+            "max_pixels",
+            "max_edge",
+            "max_conversion_bytes",
+            "codec_timeout_ms"
+          ]
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 536870912
+            },
+            "max_metadata_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 33554432
+            },
+            "max_parts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            }
+          },
+          "required": [
+            "max_bytes",
+            "max_metadata_bytes",
+            "max_parts"
+          ]
+        },
+        "fetch": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "public_networks": {
+              "type": "boolean"
+            },
+            "allow_http": {
+              "type": "boolean"
+            },
+            "allowed_networks_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            "allowed_hosts_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            "ports": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "custom_ca": {
+              "type": "boolean"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30000
+            },
+            "max_redirects": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "public_networks",
+            "allow_http",
+            "allowed_networks_count",
+            "allowed_hosts_count",
+            "ports",
+            "custom_ca",
+            "timeout_ms",
+            "max_redirects"
+          ]
+        },
+        "profile": {
+          "const": "q4t-file-input-policy-v1"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "request_override": {
+          "const": false
+        },
+        "model_media_items": {
+          "const": 8
+        },
+        "spreadsheet_rows": {
+          "const": 1000
+        },
+        "retained_budget_is_rss_limit": {
+          "const": false
+        },
+        "body_storage_context_admission_separate": {
+          "const": true
+        },
+        "video": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_source_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50000000
+            },
+            "max_frame_pixels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 33554432
+            },
+            "max_decoded_pixels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967296
+            },
+            "max_output_bytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 134217728
+            },
+            "max_duration_ns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600000000000
+            },
+            "max_edge": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8192
+            },
+            "max_scanned_frames": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 18000
+            },
+            "sample_frames": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 16
+            },
+            "max_thread_creations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30000
+            }
+          },
+          "required": [
+            "max_source_bytes",
+            "max_frame_pixels",
+            "max_decoded_pixels",
+            "max_output_bytes",
+            "max_duration_ns",
+            "max_edge",
+            "max_scanned_frames",
+            "sample_frames",
+            "max_thread_creations",
+            "timeout_ms"
+          ]
+        }
+      },
+      "required": [
+        "max_source_bytes",
+        "max_files",
+        "max_rendered_bytes",
+        "max_retained_bytes",
+        "hold_seconds",
+        "summary_output_tokens",
+        "total_summary_output_tokens",
+        "extraction_timeout_ms",
+        "document",
+        "package",
+        "pdf",
+        "legacy",
+        "legacy_io",
+        "image",
+        "storage",
+        "fetch",
+        "profile",
+        "sha256",
+        "configured",
+        "request_override",
+        "model_media_items",
+        "spreadsheet_rows",
+        "retained_budget_is_rss_limit",
+        "body_storage_context_admission_separate"
+      ]
+    },
+    "application_startup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "responses": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "uninitialized",
+                "starting",
+                "backoff",
+                "ready",
+                "stopping"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry_after_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_failure": {
+              "enum": [
+                "none",
+                "host_memory",
+                "thread_or_system",
+                "initialization_exception"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "readiness_dependency",
+            "attempts",
+            "failures",
+            "recoveries",
+            "retry_after_ms",
+            "last_failure"
+          ]
+        },
+        "batches": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "uninitialized",
+                "starting",
+                "backoff",
+                "ready",
+                "stopping"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry_after_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_failure": {
+              "enum": [
+                "none",
+                "host_memory",
+                "thread_or_system",
+                "initialization_exception"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "readiness_dependency",
+            "attempts",
+            "failures",
+            "recoveries",
+            "retry_after_ms",
+            "last_failure"
+          ]
+        },
+        "response_scanner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "uninitialized",
+                "starting",
+                "backoff",
+                "ready",
+                "stopping"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry_after_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_failure": {
+              "enum": [
+                "none",
+                "host_memory",
+                "thread_or_system",
+                "initialization_exception"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "readiness_dependency",
+            "attempts",
+            "failures",
+            "recoveries",
+            "retry_after_ms",
+            "last_failure"
+          ]
+        },
+        "vector_ingestion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "uninitialized",
+                "starting",
+                "backoff",
+                "ready",
+                "stopping"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry_after_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_failure": {
+              "enum": [
+                "none",
+                "host_memory",
+                "thread_or_system",
+                "initialization_exception"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "readiness_dependency",
+            "attempts",
+            "failures",
+            "recoveries",
+            "retry_after_ms",
+            "last_failure"
+          ]
+        },
+        "tracing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "uninitialized",
+                "starting",
+                "backoff",
+                "ready",
+                "stopping"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry_after_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_failure": {
+              "enum": [
+                "none",
+                "host_memory",
+                "thread_or_system",
+                "initialization_exception"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "readiness_dependency",
+            "attempts",
+            "failures",
+            "recoveries",
+            "retry_after_ms",
+            "last_failure"
+          ]
+        },
+        "automation_dispatcher": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "uninitialized",
+                "starting",
+                "backoff",
+                "ready",
+                "stopping"
+              ]
+            },
+            "readiness_dependency": {
+              "const": false
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retry_after_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_failure": {
+              "enum": [
+                "none",
+                "host_memory",
+                "thread_or_system",
+                "initialization_exception"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "readiness_dependency",
+            "attempts",
+            "failures",
+            "recoveries",
+            "retry_after_ms",
+            "last_failure"
+          ]
+        },
+        "eval_dispatcher": {
+          "$ref": "#/properties/application_startup/properties/automation_dispatcher"
+        },
+        "webhook_dispatcher": {
+          "$ref": "#/properties/application_startup/properties/automation_dispatcher"
+        },
+        "environment_preparer": {
+          "$ref": "#/properties/application_startup/properties/automation_dispatcher"
+        }
+      },
+      "required": [
+        "responses",
+        "batches",
+        "response_scanner"
+      ],
+      "description": "Present in native application initialization recovery builds; omitted by historical config-v1 producers."
+    },
+    "native_embedding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-native-embedding-v1"
+        },
+        "available": {
+          "const": true
+        },
+        "model": {
+          "const": "qwen3-embedding-0.6b"
+        },
+        "revision": {
+          "const": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+        },
+        "weight_sha256": {
+          "const": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+        },
+        "weight_file_bytes": {
+          "const": 1191586416
+        },
+        "executor": {
+          "const": "native_qwen3_dense_bf16"
+        },
+        "dimensions": {
+          "const": 1024
+        },
+        "dimension_min": {
+          "const": 32
+        },
+        "dimension_selection": {
+          "const": "prefix_then_l2"
+        },
+        "input_tokens_max": {
+          "const": 8192
+        },
+        "token_vocab": {
+          "const": 151669
+        },
+        "text_postprocessor": {
+          "const": "append_eos_151643"
+        },
+        "raw_tokens_append_eos": {
+          "const": false
+        },
+        "query_instruction": {
+          "const": "caller_supplied"
+        },
+        "lazy_assets": {
+          "const": true
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model_restart_on_failure": {
+          "const": false
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "profile",
+        "available",
+        "model",
+        "revision",
+        "weight_sha256",
+        "weight_file_bytes",
+        "executor",
+        "dimensions",
+        "dimension_min",
+        "dimension_selection",
+        "input_tokens_max",
+        "token_vocab",
+        "text_postprocessor",
+        "raw_tokens_append_eos",
+        "query_instruction",
+        "lazy_assets",
+        "core_readiness_dependency",
+        "model_restart_on_failure",
+        "enabled"
+      ],
+      "description": "Optional fixed native model declaration; historical config-v1 producers omit this property. Enabled describes configuration, not current backend health."
+    },
+    "native_embedding_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "embedding_assets_invalid",
+            "embedding_assets_timeout",
+            "embedding_worker_unavailable",
+            "embedding_resource_exhausted",
+            "gpu_unhealthy",
+            "embedding_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "const": "qwen3-embedding-0.6b"
+        },
+        "device_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms"
+      ],
+      "description": "Independent backend observation. Missing or invalid assets never request a primary model restart; genuine CUDA faults still invoke global device protection."
+    },
+    "vector_ingestion": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "unavailable",
+            "failed",
+            "stopping",
+            "ready"
+          ]
+        },
+        "readiness_dependency": {
+          "const": false
+        },
+        "recovery_scanned": {
+          "type": "boolean"
+        },
+        "owned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_waiting": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_deferrals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_pending": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "state",
+        "readiness_dependency",
+        "recovery_scanned",
+        "owned",
+        "active",
+        "rate_waiting",
+        "rate_deferrals",
+        "turns",
+        "errors",
+        "recovered",
+        "recovery_errors",
+        "recovery_pending"
+      ],
+      "additionalProperties": false,
+      "description": "Native vector ingestion job health; auxiliary failure does not affect core readiness. Historical config-v1 producers omit this property."
+    },
+    "mcp_deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-mcp-deployment-policy-v1"
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "native_tunnel_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "native_provider_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "request_override": {
+          "const": false
+        },
+        "redirects": {
+          "const": false
+        }
+      },
+      "required": [
+        "profile",
+        "configured",
+        "sha256",
+        "target_count",
+        "native_tunnel_count",
+        "native_provider_count",
+        "request_override",
+        "redirects"
+      ]
+    },
+    "web_deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "const": "q4t-web-deployment-policy-v1"
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backend": {
+          "enum": [
+            "native_configured_sites",
+            "mwmbl_v2",
+            "mediawiki_opensearch",
+            "mediawiki_search"
+          ]
+        },
+        "seed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_pages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "max_download_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 52428800
+        },
+        "request_override": {
+          "const": false
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model_restart_on_error": {
+          "const": false
+        }
+      },
+      "required": [
+        "profile",
+        "configured",
+        "sha256",
+        "backend",
+        "seed_count",
+        "scope_count",
+        "max_pages",
+        "max_download_bytes",
+        "request_override",
+        "core_readiness_dependency",
+        "model_restart_on_error"
+      ]
+    },
+    "native_asr_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "asr_assets_invalid",
+            "asr_assets_timeout",
+            "asr_worker_unavailable",
+            "asr_resource_exhausted",
+            "gpu_unhealthy",
+            "asr_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "const": "qwen3-asr-0.6b"
+        },
+        "device_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        },
+        "compute_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_cleanup_pending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms",
+        "compute_failures",
+        "asset_cleanup_pending"
+      ],
+      "description": "Independent backend observation. Missing or invalid assets never request a primary model restart; genuine CUDA faults still invoke global device protection."
+    },
+    "native_asr_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_audio_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "max_context_tokens": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 8192
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "workspace_mib": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        }
+      },
+      "required": [
+        "max_audio_seconds",
+        "max_context_tokens",
+        "max_output_tokens",
+        "workspace_mib"
+      ]
+    },
+    "native_alignment_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "alignment_assets_invalid",
+            "alignment_assets_timeout",
+            "alignment_worker_unavailable",
+            "alignment_resource_exhausted",
+            "gpu_unhealthy",
+            "alignment_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "const": "qwen3-forced-aligner-0.6b"
+        },
+        "device_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        },
+        "compute_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_cleanup_pending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms",
+        "compute_failures",
+        "asset_cleanup_pending"
+      ],
+      "description": "Independent backend observation. Missing or invalid assets never request a primary model restart; genuine CUDA faults still invoke global device protection."
+    },
+    "native_vad_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "vad_assets_invalid",
+            "vad_assets_timeout",
+            "vad_worker_unavailable",
+            "vad_resource_exhausted",
+            "vad_state_invalid",
+            "vad_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "const": "silero-vad-16k"
+        },
+        "device_bytes": {
+          "const": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        },
+        "compute_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_cleanup_pending": {
+          "type": "boolean"
+        },
+        "host_weight_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms",
+        "compute_failures",
+        "asset_cleanup_pending",
+        "host_weight_bytes"
+      ],
+      "description": "Independent native CPU VAD backend. Assets or compute faults never change core readiness or automatically restart the model."
+    },
+    "native_alignment_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_audio_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "max_context_tokens": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 8192
+        },
+        "workspace_mib": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "max_words": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        }
+      },
+      "required": [
+        "max_audio_seconds",
+        "max_context_tokens",
+        "max_words",
+        "workspace_mib"
+      ]
+    },
+    "native_vad_max_chunks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "native_speaker_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "speaker_assets_invalid",
+            "speaker_assets_timeout",
+            "speaker_worker_unavailable",
+            "speaker_resource_exhausted",
+            "gpu_unhealthy",
+            "speaker_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "const": "speechbrain-ecapa-voxceleb"
+        },
+        "device_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        },
+        "compute_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_cleanup_pending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms",
+        "compute_failures",
+        "asset_cleanup_pending"
+      ],
+      "description": "Independent backend observation. Missing or invalid assets never request a primary model restart; genuine CUDA faults still invoke global device protection."
+    },
+    "native_speaker_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 30000
+        },
+        "step_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 30000
+        },
+        "max_windows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "max_speakers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "workspace_mib": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "window_ms",
+        "step_ms",
+        "max_windows",
+        "max_speakers",
+        "workspace_mib"
+      ]
+    },
+    "native_separator_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "separator_assets_invalid",
+            "separator_assets_timeout",
+            "separator_worker_unavailable",
+            "separator_resource_exhausted",
+            "gpu_unhealthy",
+            "separator_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "const": "speechbrain-sepformer-wsj02mix"
+        },
+        "device_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        },
+        "compute_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_cleanup_pending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms",
+        "compute_failures",
+        "asset_cleanup_pending"
+      ],
+      "description": "Independent backend observation. Missing or invalid assets never request a primary model restart; genuine CUDA faults still invoke global device protection."
+    },
+    "native_separator_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_audio_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "workspace_mib": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 2048
+        }
+      },
+      "required": [
+        "max_audio_seconds",
+        "workspace_mib"
+      ]
+    },
+    "native_tts_health": {
+      "$ref": "#/$defs/tts_health",
+      "properties": {
+        "model": {
+          "const": "qwen3-tts-12hz-1.7b-customvoice"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "native_tts_base_health": {
+      "$ref": "#/$defs/tts_health",
+      "properties": {
+        "model": {
+          "const": "qwen3-tts-12hz-1.7b-base"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "native_tts_design_health": {
+      "$ref": "#/$defs/tts_health",
+      "properties": {
+        "model": {
+          "const": "qwen3-tts-12hz-1.7b-voicedesign"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "native_voice_health": {
+      "$ref": "#/$defs/tts_health",
+      "properties": {
+        "model": {
+          "const": "qwen3-tts-12hz-1.7b-base-reference"
+        },
+        "reference_encoder": {
+          "const": true
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": [
+        "reference_encoder"
+      ]
+    },
+    "native_tts_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_text_tokens": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32768
+        },
+        "max_prefill_tokens": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 32766
+        },
+        "max_frames": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4096
+        },
+        "workspace_mib": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 16384
+        },
+        "max_output_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      },
+      "required": [
+        "max_text_tokens",
+        "max_prefill_tokens",
+        "max_frames",
+        "workspace_mib",
+        "max_output_mib"
+      ]
+    },
+    "realtime_trace_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "readiness_dependency": {
+          "const": false
+        },
+        "model_restart_dependency": {
+          "const": false
+        },
+        "snapshot_available": {
+          "type": "boolean"
+        },
+        "exporter_running": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pending": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "queued_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "producers": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "accepted_snapshots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "confirmed_writes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped_snapshots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controller_failures": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "controller_recoveries": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "durability": {
+          "const": "confirmed_snapshots_only"
+        }
+      },
+      "required": [
+        "configured",
+        "readiness_dependency",
+        "model_restart_dependency",
+        "snapshot_available",
+        "exporter_running",
+        "pending",
+        "queued_bytes",
+        "producers",
+        "accepted_snapshots",
+        "confirmed_writes",
+        "dropped_snapshots",
+        "failures",
+        "controller_failures",
+        "controller_recoveries",
+        "durability"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "snapshot_available": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exporter_running": {
+                "type": "boolean"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "queued_bytes": {
+                "type": "integer"
+              },
+              "producers": {
+                "type": "integer"
+              },
+              "controller_failures": {
+                "type": "integer"
+              },
+              "controller_recoveries": {
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "exporter_running": {
+                "type": "null"
+              },
+              "pending": {
+                "type": "null"
+              },
+              "queued_bytes": {
+                "type": "null"
+              },
+              "producers": {
+                "type": "null"
+              },
+              "controller_failures": {
+                "type": "null"
+              },
+              "controller_recoveries": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configured": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "worker_losses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "activation_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "webhooks_delivered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transfers_answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transfers_failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transfers_unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "webhook_failures": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "configured",
+        "ready",
+        "activation_failures",
+        "webhooks_delivered",
+        "transfers_answered",
+        "transfers_failed",
+        "transfers_unknown",
+        "webhook_failures"
+      ]
+    },
+    "live_worker_profile": {
+      "const": "q4t-live-workers-v1"
+    },
+    "evaluation_run_errors": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Errors observed by the evaluation dispatcher since startup."
+    },
+    "webhook_delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "acknowledged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacity_deferrals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacity_losses": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "acknowledged",
+        "retries",
+        "errors",
+        "capacity_deferrals",
+        "capacity_losses"
+      ]
+    },
+    "environment_preparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "completed_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retryable_errors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "completed_attempts",
+        "retryable_errors"
+      ]
+    }
+  },
+  "required": [
+    "object",
+    "profile",
+    "protocol_source_sha256",
+    "model",
+    "max_context_tokens",
+    "max_sequences",
+    "prefill_chunk_tokens",
+    "default_output_tokens",
+    "request_deadline_ms",
+    "slots",
+    "runtime",
+    "limits",
+    "configuration_mutable",
+    "paths_redacted",
+    "max_inflight_requests",
+    "max_queued_requests",
+    "memory_admission",
+    "startup_memory",
+    "cuda_allocation_quota",
+    "model_aliases",
+    "completions"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "observability_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "listeners"
+        ],
+        "properties": {
+          "limits": {
+            "required": [
+              "public_connection_handlers",
+              "operations_connection_handlers"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "limits": {
+            "properties": {
+              "unclassified_shares_total": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "client_governance"
+        ],
+        "properties": {
+          "client_governance": {
+            "required": [
+              "policy_version"
+            ],
+            "properties": {
+              "policy_version": {
+                "const": 3
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "client_policy",
+          "current_client_policy"
+        ],
+        "properties": {
+          "client_policy": {
+            "properties": {
+              "mutable": {
+                "const": true
+              }
+            }
+          },
+          "current_client_policy": {
+            "properties": {
+              "mutable": {
+                "const": true
+              },
+              "configured": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "native_asr_health"
+            ]
+          },
+          {
+            "required": [
+              "native_asr_limits"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "native_asr_health",
+          "native_asr_limits"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "native_alignment_health"
+            ]
+          },
+          {
+            "required": [
+              "native_alignment_limits"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "native_alignment_health",
+          "native_alignment_limits",
+          "native_asr_health",
+          "native_asr_limits"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "native_vad_health"
+            ]
+          },
+          {
+            "required": [
+              "native_vad_max_chunks"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "native_vad_health",
+          "native_vad_max_chunks",
+          "native_asr_health",
+          "native_asr_limits"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "native_speaker_health"
+            ]
+          },
+          {
+            "required": [
+              "native_speaker_limits"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "native_speaker_health",
+          "native_speaker_limits",
+          "native_asr_health",
+          "native_asr_limits",
+          "native_alignment_health",
+          "native_alignment_limits",
+          "native_vad_health",
+          "native_vad_max_chunks"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "native_separator_health"
+            ]
+          },
+          {
+            "required": [
+              "native_separator_limits"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "native_separator_health",
+          "native_separator_limits",
+          "native_speaker_health",
+          "native_speaker_limits",
+          "native_asr_health",
+          "native_asr_limits",
+          "native_alignment_health",
+          "native_alignment_limits",
+          "native_vad_health",
+          "native_vad_max_chunks"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "tts_health": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "configured",
+            "loading",
+            "metadata_ready",
+            "ready",
+            "degraded"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "none",
+            "tts_assets_invalid",
+            "tts_assets_timeout",
+            "tts_worker_unavailable",
+            "tts_resource_exhausted",
+            "gpu_unhealthy",
+            "tts_compute_failed"
+          ]
+        },
+        "core_readiness_dependency": {
+          "const": false
+        },
+        "model": {
+          "type": "string"
+        },
+        "device_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery": {
+          "const": "request_driven"
+        },
+        "retry_delay_ms": {
+          "const": 5000
+        },
+        "compute_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_cleanup_pending": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "core_readiness_dependency",
+        "model",
+        "device_bytes",
+        "load_attempts",
+        "load_failures",
+        "recovery",
+        "retry_delay_ms",
+        "compute_failures",
+        "asset_cleanup_pending"
+      ]
+    }
+  }
+}

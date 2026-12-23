@@ -1,0 +1,6 @@
+#pragma once
+
+namespace q4t::server::detail {
+inline constexpr char kShellRuntimeDigest[] = "@Q4T_SHELL_RUNTIME_DIGEST@";
+inline constexpr char kShellBridge[] = R"q4tsh(@Q4T_SHELL_BRIDGE@)q4tsh";
+}  // namespace q4t::server::detail

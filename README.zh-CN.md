@@ -1,0 +1,215 @@
+# Qwen4-Thor
+
+[English](README.md) · [部署和验收范围](docs/DELIVERY_QUEUE_2026-12-12.md) · [文档导航](docs/README.md) · [工程治理](docs/ENGINEERING_GOVERNANCE.md)
+
+在 NVIDIA Jetson AGX Thor (SM110a, Blackwell) 上为
+[Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
+构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎与应用服务。
+可直接运行 `q4t serve`，也可用 `q4t service` 管理带原生入口、进程监护和回退的服务包。
+
+[构建](#构建) · [直接运行与参数](#使用) · [托管服务](#原生服务入口与可选前置) ·
+[设备登记](docs/STATUS.md#当前实际默认) · [接口矩阵](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
+[客户端版本](docs/SDK_METHOD_COMPATIBILITY.md) · [待办与验收](docs/DELIVERY_QUEUE_2026-12-12.md)
+
+**PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
+n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
+约 47.68 GiB 的整表。主机等待读取和行重排完成后，再异步上传到 GPU。
+文件页缓存、页池、pinned staging 和 GPU scratch 都占统一RAM；
+读取是否被已提交GPU工作掩盖取决于实际调度，不保证固定重叠比例。
+
+## 能力概览
+
+| 入口 | 能做什么 | 使用前核对 |
+|---|---|---|
+| 原生引擎 | 文本生成、图像与视频理解、工具调用、结构化输出 | `serve` 默认只监听 127.0.0.1:8000，视觉输入需 `--allow-media` |
+| 应用接口 | Chat、Responses、文件与检索、Batch、Assistants、Agents、实时会话等 | [发行 OpenAPI](docs/serve-openapi-bundle-v1.json)列出接口声明。[SDK 记录](docs/SDK_METHOD_COMPATIBILITY.md)列出实测组合。音频、检索和外部工具各有配置条件 |
+| 托管服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。控制面需要 Python，nginx 与 systemd 可选 |
+
+模型上限、开发测试容量和设备配置分别记录。模型配置上限为 262144 token，
+下文的 208896 是单流测试配置。部署时以[实际选中的服务包](docs/STATUS.md#当前实际默认)
+和容量配置为准。
+[已验范围与保留限制](docs/DELIVERY_QUEUE_2026-12-12.md#当前有限队列)包括尚缺后端的媒体方法、
+整服务物理内存上限和待实跑的 24 小时长稳。
+
+## 从哪里开始
+
+| 目标 | 操作与验收 |
+|---|---|
+| 了解项目 | [模型结构](#目标模型) · [硬件与工具链](#硬件目标) · [架构](docs/ARCHITECTURE.md) |
+| 接入已有服务 | [选择客户端](#离线核对客户端) · [API 示例](docs/SERVE_API_GUIDE.md) · [音频与实时会话](#原生音频) |
+| 从源码运行 | [构建](#构建) · [使用](#使用) · [运行参数](docs/SERVE_USAGE.md) |
+| 部署和故障处理 | [管理程序与入口](#原生服务入口与可选前置) · [监控与恢复](docs/SERVE_OPERATIONS.md) |
+| 继续开发 | [当前状态](docs/STATUS.md) · [开发约定](AGENTS.md) · [评估](docs/EVALUATION.md) |
+
+## 离线核对客户端
+
+在可信的 Git 检出中，用 Python 3.11 或更新版和 Git 生成独立 Python、Node 客户端包并核对。
+这一步无需模型、GPU 或运行中的服务。
+
+```sh
+package=$(python3 -IB tools/ci/client_handoff.py --build |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["archive"])') &&
+python3 -IB tools/ci/client_handoff.py --check "$package"
+```
+
+成功时输出提交、归档路径、SHA-256 和 `files`。默认包有 8 个文件。核对工具续答还可用 [10 文件独立包](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包)，在构建和校验两步都追加 `--tool-followup`。输出在 `build/clients/`，
+不会切换服务端。解压后或改用源码时，按所选包[核对应用目录](docs/SDK_METHOD_COMPATIBILITY.md#核对应用目录)。需要使用已安装版本时，先按[随包与独立客户端差异](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+确认调用场景。创建需要保存的请求时关闭 SDK 自动重试。断线后优先按已取得的资源 ID 查询。
+未收到 ID 时，先查所用版本是否支持创建回执，结果未知时避免重复生成。
+
+## 目标模型
+
+- 架构: `qwen4_exp` (48 层: 36 linear_attention + 12 full_attention)
+- MoE: 512 专家/层, top-10 路由 + shared expert, NVFP4 W4A4 量化
+- 注意力: GQA 24Q/2KV, head_dim 256, MRoPE (interleaved)
+- PLE: 每 token 16 次确定性查找, FP8 行 160 字节, 51.2 GB sidecar
+- MTP: 1 层 full_attention 推测解码
+- 视觉: 27 层 ViT (图像/视频输入)
+- 模型配置最大上下文: 262144 token；当前正式 HTTP 矩阵最大名义档为 204800
+
+## 硬件目标
+
+| 项 | 值 |
+|---|---|
+| GPU | NVIDIA Thor, SM110a, 20 SM |
+| 内存 | LPDDR5X 统一内存，本机 Linux 报告的 MemTotal 约 122.9 GiB |
+| CPU | 14 核 ARM Neoverse V3AE |
+| 存储 | NVMe SSD |
+| 工具链 | CUDA 13.3, CMake 4.0+ (pip 装 4.4.3), g++-14 (apt) (aarch64) |
+
+## 构建
+
+下面的开发构建及直接运行示例使用 `.q4t-work/dev-build`。在已部署设备上，
+`build/q4t` 可能链接到正在管理的版本，不能用开发构建覆盖。开发验证按
+[设备互斥约定](AGENTS.md#硬性约定)让整个阶段持有同一租约。
+
+```bash
+# 要求: CMake >= 4.0 (CMAKE_CUDA_STANDARD 23 仅在 4.x 映射 nvcc --std=c++23)
+#   pip install --user --break-system-packages cmake==4.4.3
+# 要求: g++-14 (nvcc 的 --std=c++23 需 host 编译器支持, GCC 13 会静默忽略)
+#   sudo apt-get install g++-14 pkg-config liburing-dev libicu-dev \
+#     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev zlib1g-dev
+# custom grammar构建另需rustc >= 1.65（本机使用固定1.90.0）；不要求cargo
+cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
+  -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
+cmake --build .q4t-work/dev-build --parallel
+
+# 开发测试（默认SKIP也非零退出；发布范围与入口见tools/release）
+python3 tools/evalscope/gpu_exclusive.py \
+  --output .q4t-work/manual-tests/lease -- \
+  ctest --test-dir .q4t-work/dev-build --output-on-failure
+```
+
+## 使用
+
+从仓库根目录启动本机文本服务。示例使用开发构建，需先备妥[模型资产](docs/MODEL.md)。
+请先确认设备和端口可用。开发时在租约内完成启动、请求与停止。
+
+```bash
+python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
+  ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
+  --max-seq 1 --max-prefill 8192 --max-len 208896
+```
+
+在同一验证阶段，从另一终端用 `curl --fail http://127.0.0.1:8000/readyz` 检查就绪，
+用 `curl --fail http://127.0.0.1:8000/v1/models` 查询模型。完成后停止本次启动的进程。
+`serve` 默认加载 MTP，Chat 默认温度为 1。使用推测解码需满足
+[请求条件](docs/SERVE_USAGE.md#使用)。普通解码加 `--no-mtp`。
+`--mtp-subset-head DIR` 的产物与回退见[独立草稿 head](docs/SERVE_USAGE.md#独立草稿-head-与启动校验)。
+
+### 完整会话缓存
+
+按[私有会话配置](docs/SERVE_USAGE.md#完整会话缓存)设置缓存目录与会话 ID。
+Chat 内容块断点的字段和 TTL 见[提示缓存示例](docs/SERVE_API_GUIDE.md#chat-提示缓存)。
+
+### 跨会话公共prefix共享
+
+见[公共前缀的作用域与隔离](docs/SERVE_USAGE.md#跨会话公共prefix共享)。
+
+## 原生服务入口与可选前置
+
+托管服务使用 `q4t service`。按[入口配置](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
+选择原生 TLS、鉴权与可选前置，先核对[运维和回退条件](docs/SERVE_OPERATIONS.md)。
+
+### 核对实际执行的服务管理代码
+
+按[管理程序身份核验](docs/SERVE_ACCESS.md#核对实际执行的服务管理代码)检查主包与回退包。
+
+### 托管 shell 读取项目回执
+
+使用[受限的项目回执读取示例](docs/SERVE_ACCESS.md#托管-shell-读取项目回执)。
+
+## 原生音频
+
+[音频与实时指南](docs/SERVE_AUDIO.md)说明所需的语音模型、授权、可选编解码组件和使用范围。
+
+## 文档
+
+- [AGENTS.md](AGENTS.md) — 开发入口, 面向 agent 的项目导航
+- [docs/](docs/README.md) — 开发记录文档体系 (状态、架构、阶段计划、日志)
+- [参考项目说明](docs/REFERENCE.md) — 本机 `reference/` 只读，不随 Git 分发，不参与构建
+
+## 参考项目
+
+| 项目 | 用途 |
+|---|---|
+| [qwen35-thor](https://github.com/thomas-hiddenpeak/qwen35-thor) | 同硬件 Qwen3.5 推理引擎, 架构模式参考 |
+| [sglang-ssd-stream](https://github.com/garnermccloud/sglang-ssd-stream) | PLE SSD Stream 机制参考 |
+| [vllm](https://github.com/vllm-project/vllm) | qwen4_exp 完整实现, MTP/QSA 权威参考 |
+| [OpenAI tunnel-client](https://github.com/openai/tunnel-client) | Apache-2.0；参考固定版本的MCP隧道wire合同，原生broker/agent已交付，不引入其程序作为核心依赖，见[接入说明](docs/SERVE_MCP_TUNNEL_2026-11-16.md) |
+| [Qwen3 Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | Apache-2.0专用嵌入权重及架构/分词合同；原生后端已完成针对性业务短验，权重不随代码仓库分发，见[实现与验收](docs/SERVE_NATIVE_EMBEDDING_BACKEND_2026-11-11.md) |
+| [thor-probe](https://github.com/thomas-hiddenpeak/thor-probe) | 硬件探测方法 |
+| [thor-bench](https://github.com/thomas-hiddenpeak/thor-bench) | 硬件性能基线 |
+| [KVMem](https://github.com/kvmem/kvmem) | 会话身份、完整状态保存/恢复、存储租约与失败处理；借鉴到 SSD 会话缓存 |
+| [NInfer](https://github.com/Neroued/ninfer) | MTP 执行组织、精确元数据与 scratch 复用、独立草稿 head；本项目采用显式 65536 行 BF16 子集 |
+| [Strata](https://github.com/Niko1221/Strata) | suffix proposal（本项目固定 k3）、混合模型会话边界与槽位管理思路 |
+| [Megatron-LM / Inference](https://github.com/NVIDIA/Megatron-LM) | MoE 固定 IDs/当前分数诊断、上传源所有权、数值负控与调度生命周期 |
+| [ActKV 社区实现](https://github.com/melis2023/kvmem-actkv)、[actkv-open（非官方）](https://github.com/Maurya30/actkv-open) | LRFU、置信度预算与 KV 淘汰/搬移的源码研究；评分及近似淘汰未移植 |
+
+本轮五个参考项目的学习已收尾；研究不等于整套移植或运行时依赖。
+实际审阅版本、已吸收能力、验收边界与暂缓项重启条件见
+[阶段收尾](docs/REFERENCE_LEARNING_CLOSEOUT_2026-10-29.md)，其他参考见
+[参考项目说明](docs/REFERENCE.md)。
+
+## 许可证
+
+Evals 的英文 METEOR 指标使用 Princeton WordNet 3.0 同义词与词形数据，以及 NLTK 3.9.2 的 Porter 词干算法。评分复用隔离的 CPython 工作进程，词库随发行提供。[WordNet 来源与许可](third_party/licenses/wordnet/README.md) · [NLTK 来源与许可](third_party/licenses/nltk-porter/README.md)
+
+MIT (项目代码)。模型权重遵循其发布方条款。
+
+原生程序调用使用QuickJS 2026-06-04核心（MIT，Fabrice Bellard /
+Charlie Gordon）；保留[来源和逐文件身份](third_party/quickjs/SOURCE.json)及
+[原始许可](third_party/licenses/quickjs/LICENSE)。只在隔离worker内运行，
+不携带qjs/Node或OS模块；实现与验收见[实施计划](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md)。
+
+技能包导入的独立工作进程按需使用系统 libarchive 和 LibYAML 0.2.5。项目保留 LibYAML 的公开头文件用于构建；解析器不可用时，仅本次技能包导入返回错误。[LibYAML 许可](third_party/libyaml/COPYRIGHT)
+
+Responses/Conversations的item与Realtime消息/事件/会话形状合同派生自OpenAI Node
+SDK 7.47.0类型声明，遵循Apache-2.0，保留[原始许可与来源说明](third_party/licenses/openai-node/README.md)。
+提取器使用固定TypeScript5.9.3，仅为开发工具；发行程序不携带或
+运行Node、TypeScript或SDK服务。类型合同不代表对应业务接口已交付，
+实际能力仍以[当前状态](docs/STATUS.md)与针对性验收为准。
+
+本次原生服务入口复用q4t自有POSIX HTTP解析器及进程/JSON组件，未移植
+nginx源码。可选隧道头转发参考了
+[nginx 1.30.6头变量合并实现](https://github.com/nginx/nginx/blob/release-1.30.6/src/http/ngx_http_variables.c)，
+据此编写独立配置与真实进程测试，没有复制其实现代码。
+nginx仅用于可选前置互操作测试及显式旧网关模式；默认新包
+不携带它。后续若引入第三方源码，将列明固定版本、来源、使用范围并
+保留其许可要求的版权声明。
+
+schema v2的格式回归使用
+[JSON-Schema-Test-Suite固定测试数据](tests/fixtures/schema_formats/README.md)，
+保留原始MIT许可。隔离worker按需调用系统
+[libidn2](https://www.gnu.org/software/libidn/#libidn2)的IDNA2008接口
+（LGPL-3.0-or-later库接口），不复制库或启动外部程序。该格式能力
+仅用于hostname/email，缺失时局部报依赖不可用，不停止健康模型。
+[schema v2](docs/SERVE_SCHEMA_V2_2026-11-08.md) 已有针对性业务验收与发行记录。
+实际交付及剩余组合任务见[当前状态](docs/STATUS.md)。
+
+实时噪声抑制基础模块的频域处理方向参考
+[SpeexDSP固定源码](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226)，
+q4t独立实现固定缓冲FFT/谱估计/Wiener处理，未复制或链接该项目。
+[参考记录与使用边界](docs/evidence/serve-noise-reference-20261119/README.md)
+区分基础模块与后续真实语音/接口验收，不增加运行依赖。

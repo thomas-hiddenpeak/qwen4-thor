@@ -1,0 +1,46 @@
+{
+  "upstream_commit": "90521ae048d957909000eae53d30220b3c876c01",
+  "upstream_version": "3.6.4",
+  "esbuild_version": "0.25.12",
+  "typescript_version": "5.9.3",
+  "typescript_sha256": "3ae902c92cc44dace175c0e69e13a4b0899f6983c6121d76b9ab8dd5795e7675",
+  "packages": {
+    "re2js": {
+      "package.json": "ce366d4615f41aa5617df5731dc4a5172b52f9ce495d6f9f66d38caa9ad14562",
+      "build/index.js": "364ae3d3d6bee0521a3d37f613dd760d329e5a815581dc1ea6338dfed7d0f06f",
+      "LICENSE": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e"
+    },
+    "sprintf-js": {
+      "package.json": "c97349295cae4e40a6f16a26096330997257c00be67bd8fd0ac3391719e4ee5f",
+      "src/sprintf.js": "95add43f116385be221745307fae02d06751b01d4f939df1debb17dbe2ebf4eb",
+      "LICENSE": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+      "CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0"
+    }
+  },
+  "commands": [
+    "basename",
+    "cat",
+    "cut",
+    "dirname",
+    "echo",
+    "false",
+    "grep",
+    "head",
+    "ls",
+    "mkdir",
+    "mv",
+    "printf",
+    "pwd",
+    "rm",
+    "sed",
+    "sleep",
+    "sort",
+    "tail",
+    "tee",
+    "tr",
+    "true",
+    "uniq",
+    "wc"
+  ],
+  "runtime_sha256": "af5f29dc5b8dac8e835e901a010d345b1731502f0018125616a373984c9d7485"
+}

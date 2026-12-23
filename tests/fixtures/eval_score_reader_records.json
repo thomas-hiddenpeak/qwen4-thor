@@ -1,0 +1,680 @@
+{
+  "source_receipt": "docs/evidence/serve-eval-score-range-20261207/upgrade.json",
+  "source_lease_sha256": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+  "runs": [
+    {
+      "id": "evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb",
+      "object": "eval.run",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "status": "completed",
+      "name": null,
+      "model": null,
+      "created_at": 1796600190,
+      "report_url": "/v1/evals/eval_8cf62169489469a805b37a275cafe6a1/runs/evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb/report",
+      "result_counts": {
+        "total": 4,
+        "errored": 0,
+        "passed": 2,
+        "failed": 2
+      },
+      "metadata": {},
+      "data_source": {
+        "type": "jsonl",
+        "source": {
+          "type": "file_content",
+          "content": [
+            {
+              "item": {
+                "revision": "700",
+                "index": 0
+              },
+              "sample": {
+                "output_text": "700"
+              }
+            },
+            {
+              "item": {
+                "revision": "700",
+                "index": 1
+              },
+              "sample": {
+                "output_text": "698"
+              }
+            },
+            {
+              "item": {
+                "revision": "700",
+                "index": 2
+              },
+              "sample": {
+                "output_text": "700"
+              }
+            },
+            {
+              "item": {
+                "revision": "700",
+                "index": 3
+              },
+              "sample": {
+                "output_text": "698"
+              }
+            }
+          ]
+        }
+      },
+      "per_model_usage": [
+        {
+          "model_name": "qwen3.8-flash-next",
+          "invocation_count": 8,
+          "prompt_tokens": 2496,
+          "completion_tokens": 122,
+          "total_tokens": 2618,
+          "cached_tokens": 0
+        }
+      ],
+      "per_testing_criteria_results": [
+        {
+          "testing_criteria": "Unit scale",
+          "passed": 2,
+          "failed": 2
+        },
+        {
+          "testing_criteria": "Signed scale",
+          "passed": 2,
+          "failed": 2
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "evalrun_a0c80779aaaaec2c95d2220e8b7d49ad",
+      "object": "eval.run",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "status": "completed",
+      "name": null,
+      "model": null,
+      "created_at": 1796600243,
+      "report_url": "/v1/evals/eval_8cf62169489469a805b37a275cafe6a1/runs/evalrun_a0c80779aaaaec2c95d2220e8b7d49ad/report",
+      "result_counts": {
+        "total": 3,
+        "errored": 0,
+        "passed": 1,
+        "failed": 2
+      },
+      "metadata": {},
+      "data_source": {
+        "type": "jsonl",
+        "source": {
+          "type": "file_content",
+          "content": [
+            {
+              "item": {
+                "revision": "700",
+                "index": 0
+              },
+              "sample": {
+                "output_text": "698"
+              }
+            },
+            {
+              "item": {
+                "revision": "700",
+                "index": 1
+              },
+              "sample": {
+                "output_text": "700"
+              }
+            },
+            {
+              "item": {
+                "revision": "700",
+                "index": 2
+              },
+              "sample": {
+                "output_text": "698"
+              }
+            }
+          ]
+        }
+      },
+      "per_model_usage": [
+        {
+          "model_name": "qwen3.8-flash-next",
+          "invocation_count": 6,
+          "prompt_tokens": 1872,
+          "completion_tokens": 90,
+          "total_tokens": 1962,
+          "cached_tokens": 0
+        }
+      ],
+      "per_testing_criteria_results": [
+        {
+          "testing_criteria": "Unit scale",
+          "passed": 1,
+          "failed": 2
+        },
+        {
+          "testing_criteria": "Signed scale",
+          "passed": 1,
+          "failed": 2
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "evalrun_df86f7ac7db16bd89c13f823cb73b926",
+      "object": "eval.run",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "status": "completed",
+      "name": null,
+      "model": null,
+      "created_at": 1796600323,
+      "report_url": "/v1/evals/eval_8cf62169489469a805b37a275cafe6a1/runs/evalrun_df86f7ac7db16bd89c13f823cb73b926/report",
+      "result_counts": {
+        "total": 1,
+        "errored": 0,
+        "passed": 1,
+        "failed": 0
+      },
+      "metadata": {},
+      "data_source": {
+        "type": "jsonl",
+        "source": {
+          "type": "file_content",
+          "content": [
+            {
+              "item": {
+                "revision": "700",
+                "index": 0
+              },
+              "sample": {
+                "output_text": "700"
+              }
+            }
+          ]
+        }
+      },
+      "per_model_usage": [
+        {
+          "model_name": "qwen3.8-flash-next",
+          "invocation_count": 2,
+          "prompt_tokens": 624,
+          "completion_tokens": 32,
+          "total_tokens": 656,
+          "cached_tokens": 0
+        }
+      ],
+      "per_testing_criteria_results": [
+        {
+          "testing_criteria": "Unit scale",
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "testing_criteria": "Signed scale",
+          "passed": 1,
+          "failed": 0
+        }
+      ],
+      "error": null
+    }
+  ],
+  "output_items": [
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_73f512e3f9a1ae58c619e8706eb63b63",
+      "run_id": "evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600196,
+      "datasource_item_id": 0,
+      "datasource_item": {
+        "revision": "700",
+        "index": 0
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "700"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 1,
+          "passed": true,
+          "sample": {
+            "result": 1,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": 2.5,
+          "passed": true,
+          "sample": {
+            "result": 2.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_ad84633e3ec3a810a7cda8c7f53622ae",
+      "run_id": "evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600232,
+      "datasource_item_id": 1,
+      "datasource_item": {
+        "revision": "700",
+        "index": 1
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "698"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 0,
+          "passed": false,
+          "sample": {
+            "result": 0,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": -1.5,
+          "passed": false,
+          "sample": {
+            "result": -1.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "fail"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_662a496cdad80465393954bec612becd",
+      "run_id": "evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600237,
+      "datasource_item_id": 2,
+      "datasource_item": {
+        "revision": "700",
+        "index": 2
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "700"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 1,
+          "passed": true,
+          "sample": {
+            "result": 1,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": 2.5,
+          "passed": true,
+          "sample": {
+            "result": 2.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_60083ed313b15ca8be15d7f213444104",
+      "run_id": "evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600243,
+      "datasource_item_id": 3,
+      "datasource_item": {
+        "revision": "700",
+        "index": 3
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "698"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 0,
+          "passed": false,
+          "sample": {
+            "result": 0,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": -1.5,
+          "passed": false,
+          "sample": {
+            "result": -1.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "fail"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_6aa8d150d8bb9ecfdd284f18d267be34",
+      "run_id": "evalrun_a0c80779aaaaec2c95d2220e8b7d49ad",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600249,
+      "datasource_item_id": 0,
+      "datasource_item": {
+        "revision": "700",
+        "index": 0
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "698"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 0,
+          "passed": false,
+          "sample": {
+            "result": 0,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": -1.5,
+          "passed": false,
+          "sample": {
+            "result": -1.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "fail"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_c150b2445b547a728140e2721ae09a6b",
+      "run_id": "evalrun_a0c80779aaaaec2c95d2220e8b7d49ad",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600284,
+      "datasource_item_id": 1,
+      "datasource_item": {
+        "revision": "700",
+        "index": 1
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "700"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 1,
+          "passed": true,
+          "sample": {
+            "result": 1,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": 2.5,
+          "passed": true,
+          "sample": {
+            "result": 2.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_fd06befe036c4ba2bc4f08a8509597ee",
+      "run_id": "evalrun_a0c80779aaaaec2c95d2220e8b7d49ad",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600290,
+      "datasource_item_id": 2,
+      "datasource_item": {
+        "revision": "700",
+        "index": 2
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "698"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 0,
+          "passed": false,
+          "sample": {
+            "result": 0,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": -1.5,
+          "passed": false,
+          "sample": {
+            "result": -1.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "fail"
+    },
+    {
+      "object": "eval.run.output_item",
+      "id": "outputitem_31fdc1ebc0af0ce15151a92236530764",
+      "run_id": "evalrun_df86f7ac7db16bd89c13f823cb73b926",
+      "eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+      "created_at": 1796600329,
+      "datasource_item_id": 0,
+      "datasource_item": {
+        "revision": "700",
+        "index": 0
+      },
+      "sample": {
+        "input": [],
+        "output": [
+          {
+            "role": "assistant",
+            "content": "700"
+          }
+        ],
+        "finish_reason": "",
+        "model": "",
+        "temperature": 0,
+        "top_p": 0,
+        "max_completion_tokens": 0,
+        "seed": 0,
+        "error": null,
+        "usage": {
+          "total_tokens": 0,
+          "completion_tokens": 0,
+          "prompt_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "results": [
+        {
+          "type": "score_model",
+          "name": "Unit scale",
+          "score": 1,
+          "passed": true,
+          "sample": {
+            "result": 1,
+            "steps": []
+          }
+        },
+        {
+          "type": "score_model",
+          "name": "Signed scale",
+          "score": 2.5,
+          "passed": true,
+          "sample": {
+            "result": 2.5,
+            "steps": []
+          }
+        }
+      ],
+      "status": "pass"
+    }
+  ]
+}

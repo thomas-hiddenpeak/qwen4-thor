@@ -1,0 +1,598 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Q4T private extension, not an OpenAI or vLLM endpoint compatibility claim.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request": {
+          "type": "object",
+          "description": "Chat input contract; optional visual inputs require the explicit media profile."
+        },
+        "include_prompt": {
+          "type": "boolean"
+        },
+        "include_token_ids": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "const": "q4t.chat.preflight"
+        },
+        "profile": {
+          "const": "q4t-preflight-v1"
+        },
+        "model": {
+          "type": "string"
+        },
+        "protocol_source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_context_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prefill_chunk_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prefill_chunks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "max_tokens",
+                "max_completion_tokens",
+                "server_default"
+              ]
+            },
+            "requested_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "capped_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "available_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "counts_reasoning_and_forced_tokens": {
+              "const": true
+            },
+            "choices": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            },
+            "total_available_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "prediction_tokens": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "source",
+            "requested_tokens",
+            "capped_tokens",
+            "available_tokens",
+            "counts_reasoning_and_forced_tokens"
+          ]
+        },
+        "admission": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "policy": {
+              "enum": [
+                "explicit_full_budget",
+                "uniform_context_clip"
+              ]
+            },
+            "required_capacity": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eligible_slots": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "slot_reserved": {
+              "const": false
+            },
+            "availability_checked": {
+              "const": false
+            }
+          },
+          "required": [
+            "policy",
+            "required_capacity",
+            "eligible_slots",
+            "slot_reserved",
+            "availability_checked"
+          ]
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "const": true
+            },
+            "template": {
+              "const": true
+            },
+            "tokenizer": {
+              "const": true
+            },
+            "budget": {
+              "const": true
+            },
+            "structured_requested": {
+              "type": "boolean"
+            },
+            "grammar_compiled": {
+              "const": false
+            },
+            "cache_accessed": {
+              "const": false
+            },
+            "request_registered": {
+              "const": false
+            },
+            "gpu_executed": {
+              "const": false
+            }
+          },
+          "required": [
+            "input",
+            "template",
+            "tokenizer",
+            "budget",
+            "structured_requested",
+            "grammar_compiled",
+            "cache_accessed",
+            "request_registered",
+            "gpu_executed"
+          ]
+        },
+        "execution_guaranteed": {
+          "const": false
+        },
+        "unvalidated": {
+          "const": [
+            "runtime_health",
+            "admission_and_deadline",
+            "request_id_and_session_leases",
+            "grammar_compilation",
+            "thinking_boundary_tokens",
+            "cache_hits",
+            "generation_and_output_validation"
+          ]
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "token_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "client_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_prompt_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "requests_per_minute": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tokens_per_minute": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "rate_quota_reserved": {
+              "const": false
+            }
+          },
+          "required": [
+            "max_prompt_tokens",
+            "max_output_tokens"
+          ]
+        },
+        "media": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "visual_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "headers_and_geometry_checked": {
+              "const": true
+            },
+            "pixels_decoded": {
+              "const": false
+            },
+            "prompt_preview": {
+              "const": "one_placeholder_per_temporal_group"
+            },
+            "token_ids": {
+              "const": "expanded_for_inference"
+            },
+            "execution_and_quality_validated": {
+              "const": false
+            }
+          },
+          "required": [
+            "items",
+            "visual_tokens",
+            "headers_and_geometry_checked",
+            "pixels_decoded",
+            "prompt_preview",
+            "token_ids",
+            "execution_and_quality_validated"
+          ]
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "temperature",
+            "top_p",
+            "path",
+            "seed",
+            "logprobs"
+          ],
+          "properties": {
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "top_p": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "path": {
+              "enum": [
+                "greedy_mtp_or_scheduler",
+                "target_logits_host_sampler",
+                "target_prediction_verify"
+              ]
+            },
+            "seed": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "logprobs": {
+              "type": "boolean"
+            }
+          }
+        },
+        "requested_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Requested alias when it differs from the served model."
+        },
+        "moderation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "steps_max": {
+              "const": 2
+            },
+            "auxiliary_output_tokens": {
+              "const": 1024
+            },
+            "input_tokens": {
+              "const": "additional_actual_classifier_prompts"
+            },
+            "scores_executed": {
+              "const": false
+            }
+          },
+          "required": [
+            "model",
+            "steps_max",
+            "auxiliary_output_tokens",
+            "input_tokens",
+            "scores_executed"
+          ]
+        },
+        "file_preparation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pdf_pages_rasterized": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "images": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "snapshots_persisted": {
+              "const": false
+            },
+            "model_steps": {
+              "const": 0
+            }
+          },
+          "required": [
+            "source_bytes",
+            "text_bytes",
+            "files",
+            "pdf_pages_rasterized",
+            "images",
+            "snapshots_persisted",
+            "model_steps"
+          ]
+        }
+      },
+      "required": [
+        "object",
+        "profile",
+        "model",
+        "protocol_source_sha256",
+        "prompt_tokens",
+        "prompt_bytes",
+        "max_context_tokens",
+        "prefill_chunk_tokens",
+        "prefill_chunks",
+        "output",
+        "admission",
+        "checks",
+        "execution_guaranteed",
+        "unvalidated"
+      ]
+    },
+    "audioPreparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "const": "q4t.preflight"
+        },
+        "profile": {
+          "const": "q4t-preflight-v1"
+        },
+        "status": {
+          "const": "requires_audio_preparation"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tokens": {
+              "type": "null"
+            },
+            "mode": {
+              "const": "context_upper_bound"
+            },
+            "capacity": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "tokens",
+            "mode",
+            "capacity"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reserved_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "auxiliary_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "preparation_tokens": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "reserved_tokens",
+            "auxiliary_tokens",
+            "preparation_tokens"
+          ]
+        },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "transcribed": {
+              "const": false
+            }
+          },
+          "required": [
+            "parts",
+            "transcribed"
+          ]
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "const": true
+            },
+            "file_inputs": {
+              "const": true
+            },
+            "container_headers": {
+              "const": true
+            },
+            "audio_decoded": {
+              "const": false
+            },
+            "media": {
+              "const": false
+            },
+            "web_search": {
+              "const": false
+            },
+            "template": {
+              "const": false
+            },
+            "tokenizer": {
+              "const": false
+            },
+            "budget": {
+              "const": false
+            },
+            "request_registered": {
+              "const": false
+            },
+            "gpu_executed": {
+              "const": false
+            }
+          },
+          "required": [
+            "input",
+            "file_inputs",
+            "container_headers",
+            "audio_decoded",
+            "media",
+            "web_search",
+            "template",
+            "tokenizer",
+            "budget",
+            "request_registered",
+            "gpu_executed"
+          ]
+        },
+        "execution_guaranteed": {
+          "const": false
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protocol_source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requested_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Requested alias when it differs from the served model."
+        }
+      },
+      "required": [
+        "object",
+        "profile",
+        "status",
+        "input",
+        "output",
+        "audio",
+        "checks",
+        "execution_guaranteed"
+      ],
+      "dependentRequired": {
+        "model": [
+          "protocol_source_sha256"
+        ],
+        "protocol_source_sha256": [
+          "model"
+        ],
+        "requested_model": [
+          "model",
+          "protocol_source_sha256"
+        ]
+      },
+      "description": "Conservative capacity before ASR. No prompt or token preview exists yet. Earlier releases omit both model and protocol identity."
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/response"
+    },
+    {
+      "$ref": "#/$defs/audioPreparation"
+    }
+  ]
+}

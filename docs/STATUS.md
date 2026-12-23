@@ -1,0 +1,50 @@
+# 当前状态（2026-12-24）
+
+## 当前实际默认
+
+本机已登记 **默认 rev796**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev796 发行回执](evidence/serve-tool-registration-20261224/issued.json)
+
+| 已登记产物 | SHA-256 |
+|---|---|
+| 主服务包清单 | `a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2` |
+| 回退服务包清单 | `2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a` |
+| 默认引擎 | `fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74` |
+
+发行包为范围内 231 个方法中的 219 个声明了预期成功状态。其中 217 个完全一致，两项 Evals 按键查回还可返回 200。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
+
+## 全部任务进展与剩余缺口
+
+详细内容与原始证据以[任务表](serve-master-goals-v2.json)为准。
+
+| 范围 | 当前状态 |
+|---|---|
+| G00 | 用户范围决定已落实；完整推理/应用服务必做，平台管理API不纳入 |
+| A02—A06 | 消息模板语义、采样、工具控制、结构化输出及 Completions/Models 已交付 |
+| A08 | Chat/Responses 持久对象和会话已交付，Agent 等应用资源仍在推进 |
+| A01/A07/A09—A12 | 已有大量实际业务交付；剩余字段/媒体/内建后端、Live及完整客户端组合继续 |
+| N01—N07 | 原生接入、TLS/CORS/Key/配额、HTTP、运维和发行已交付；nginx/systemd为可选集成 |
+| R01 | 诊断日志读端退出、停读、写入失败与描述符耗尽已隔离；rev592 完成同一模型 Chat、主轻容量及托管恢复短验。 |
+| R02—R06/R10 | 既有降级、自监护与恢复流程已交付，新增能力的恢复组合继续。 |
+| R07—R09 | 冷准入、物理DRAM边界及压力/宿主组合仍需完成；未获维护交接不干预其他服务 |
+| Q01 | 项目资料查询真实闭环已交付，新增后端/客户端/故障组合继续 |
+| Q02/Q03 | 已登记的发行和回退包见上表。Q03 记录对应的长稳计划和运行状态。 |
+
+辅助依赖失能不能连带停止健康核心业务；监控恢复不自动重启模型，
+真正设备故障仍保留保护。真实云账户验证依赖部署方配置，不能把
+本地合同测试写成真实账户验收。长稳工具/交接仍属本任务，实际长跑
+由用户开展。
+
+## 接续与本轮选择
+
+* [本机主备登记](evidence/serve-tool-registration-20261224/registration/README.md)已完成。受控内网可用原生 TLS、独立密钥、工具回填与写入查回。已登记仍为停止状态。切换前先核对[运行条件与回退](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)。
+* **如何选客户端**　两个角色各带 18 个客户端文件。独立包 `0d81da1c825a` 的七份代码与类型文件均一致。工具续答和项目标题仍取各自的[完整独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。写入结果未知时保留原请求，按[操作类型](SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)查明。
+* [本轮部署核对](evidence/serve-tool-registration-20261224/registration/condition-match.json)覆盖全部 37 项条件、36 个来源 Issue。[两份原生源码](evidence/serve-tool-delivery-20261223/programs.json)沿各自的父链导出。此前的拒答、首次 CI 失败、内存准入拒绝和[浏览器默认采样未完成](evidence/serve-signed-service-20261224/README.md)继续保留。监督器首次超时 [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) 尚未定位。
+* [当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)保留 13 项总任务。本阶段在 #1465 实际交接后结束。后续变更先核对[主线与在机差异](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。用户安排[24 小时长稳](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)前须实时检查余量。现有检查耗时不计入长稳，R07 暂缓。
+
+## 查找交付差异与历史
+
+[英文首页](../README.md) · [简体中文首页](../README.zh-CN.md) · [双语维护要求](DOCUMENTATION.md#先判断哪项事实变了) · [原生入口和可选 nginx 的依赖](../README.md#license-and-third-party-notices)
+
+[登记前进展](HISTORY_STATUS_2026-12-24.md) · [逐项验收与旧版限制](HISTORY_DELIVERY_QUEUE_2026-12-24.md)
+
+[项目资料查询与回归选择](HISTORY_STATUS_2026-12-20_PROJECT.md) · [上一轮接续记录](HISTORY_STATUS_2026-12-20.md) · [交付和验收快照](HISTORY_DELIVERY_QUEUE_2026-12-20.md) · [更早状态](HISTORY_STATUS_2026-12-19.md) · [日志](log/README.md)
