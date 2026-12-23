@@ -1419,7 +1419,8 @@ Keep the full parent response and the original request. An open program
 retains its dispatch across the ID lookup, replay-only lookup and stream
 resume. Supply the parent's original registered version when applicable.
 For later calls, include `program_dispatches` in the parent's history.
-Each record can carry its own `prompt_version`. A local binding can contain
+Each record can carry its own `prompt_version` and `mcp_approval_requests`.
+Keep original proposals separate from later approvals. A local binding can contain
 private request data. Keep it out of HTTP bodies and logs.
 See [program continuations](../../docs/SDK_METHOD_COMPATIBILITY.md#在续答中保留程序派发原件).
 

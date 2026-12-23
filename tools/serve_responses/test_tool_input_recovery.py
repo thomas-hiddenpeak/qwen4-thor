@@ -494,6 +494,51 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             helper.tool_followup_bindings(*self.args[1:], **opts)
 
+    def test_program_dispatch_keeps_its_own_registered_approval(self):
+        from copy import deepcopy
+        opts = dict(self.opts, limit=10)
+        del opts['followup_id']
+        proposal = dict(type='mcp_approval_request', id='ask', name='read',
+                        server_label='project', arguments='{"line":1}')
+        decision = dict(type='mcp_approval_response', id='decision', request_id='ask',
+                        approval_request_id='ask', approve=True)
+        receipt = dict(proposal, type='mcp_call', id='m', status='completed',
+                       approval_request_id='ask', output='read')
+        program = dict(type='program', id='p', call_id='owner', fingerprint='proof', code='read()')
+        request = opts['request']
+        request['prompt'] = dict(id='reg')
+        request['tools'][0]['allowed_callers'] = ['programmatic']
+        request['tools'].extend([dict(type='programmatic_tool_calling'),
+                                 dict(type='mcp', server_label='project', server_url='https://example.org')])
+        self.parent['tools'] = deepcopy(request['tools'])
+        self.parent['prompt'] = dict(id='reg', version='1')
+        definition = dict(variables={}, request=dict(input=[proposal, decision]))
+        opts['parent_prompt_version'] = dict(id='reg', version='1', object='prompt.version', definition=definition)
+        opts['parent_mcp_approval_requests'] = [deepcopy(proposal)]
+        self.parent['output'][0]['caller'] = self.out['caller'] = dict(type='program', caller_id='owner')
+        self.out['call_id'] = 'one'
+        self.parent['output'][:0] = [receipt, program]
+        self.before[:] = deepcopy([proposal, decision, self.before[0], *self.parent['output']])
+        issued = dict(self.parent['output'][-1], id='again', call_id='two')
+        follow = dict(self.reply, object='response', output=[issued])
+        bound = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertIsNone(bound['mcp_approval_requests'])
+        opts['parent_mcp_approval_requests'][0]['arguments'] = '{}'
+
+        def read():
+            return helper.responses.response_client_calls(follow, request=self.body, **bound)
+        self.assertEqual(read(), [issued])
+        record, = bound['tool_history']['program_dispatches']
+        self.assertEqual(record['mcp_approval_requests'], [proposal])
+        for other in ([], None, [dict(proposal, arguments='{}')], [dict(proposal, id='other')]):
+            record['mcp_approval_requests'] = other
+            with self.assertRaises(ResponseStreamProtocolError):
+                read()
+        del record['mcp_approval_requests']
+        bound['mcp_approval_requests'] = [proposal]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read()
+
     def test_program_dispatch_expires_only_with_its_last_sibling(self):
         from copy import deepcopy
         opts = dict(self.opts, limit=10)

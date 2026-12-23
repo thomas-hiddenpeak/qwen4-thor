@@ -238,7 +238,7 @@ function confirmedInputs(batches, parent, original, before, fixed, invalid) {
   return {confirmedCallIds,entries};
 }
 
-function carryPrograms(history, request, parent, prior, version, invalid) {
+function carryPrograms(history, request, parent, prior, version, proposals, invalid) {
   // The checked prefix decides when the last sibling in a record ends.
   const ended = new Set(history.inherited.items.filter(row => row.type === 'program_output')
     .map(row => row.call_id));
@@ -251,6 +251,7 @@ function carryPrograms(history, request, parent, prior, version, invalid) {
     if (!Array.isArray(tools) || !Array.isArray(parent.tools)) invalid();
     const record = {request, response_id:parent.id, response:structuredClone(parent)};
     if (version != null) record.prompt_version = version;
+    if (proposals != null) record.mcp_approval_requests = proposals;
     const {program_dispatches, ...context} = prior ?? {};
     if (Object.keys(context).length) record.tool_history = context;
     records.push(record);
@@ -435,7 +436,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   }
   if (originals.some(row => idsNeeded.has(row.id))) invalid();
   history.referenced_items = [...originals,...stored.filter(row => idsNeeded.has(row.id))];
-  carryPrograms(history, posted, originalParent, toolHistory, parentPromptVersion, invalid);
+  carryPrograms(history, posted, originalParent, toolHistory, parentPromptVersion, parentMcpApprovalRequests, invalid);
   const bindings = {toolHistory:history,...(mcpApprovalRequests ? {mcpApprovalRequests} : {}),
     ...(followupPromptVersion != null ? {promptVersion:followupPromptVersion} : {})};
   checkOriginalTools(body,known,history,mcpApprovalRequests,followupPromptVersion);

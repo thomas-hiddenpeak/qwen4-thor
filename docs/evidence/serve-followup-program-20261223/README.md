@@ -23,5 +23,7 @@
 首次改动要求原始请求显式提供工具，导致合法的注册默认声明被拒绝。保留的 `registered` 组覆盖这项回归。绑定独立模板版本后重新比对。两端单元另验分批追加、异步回填、新旧程序同轮接续、上次省略的调用 ID、多个程序结束和模板替换。
 
 在本提交执行 `python3 -IB docs/evidence/serve-followup-program-20261223/verify.py` 复核留存记录。
+[首轮独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1454#pullrequestreview-6476039281)发现父轮模板生效的审批与新程序同时出现时，下一次读取会丢失原提案。
+该组合在两端单元中先复现，再验证有效原件和提案缺失、错配、跨轮反例。上面的 900 个 SDK 组合不包含该项。
 [声明样例](options.mts)与此前的[程序](../serve-program-dispatch-20261222/options.mts)、[断点](../serve-followup-resume-20261223/contract.mts)样例均通过 TypeScript 5.9.3 严格检查。
 八文件包另有 [Python](reader.py) 和 [Node](reader.mjs) 各 12 个读取检查，使用调用方提供的原件。工具续答助手只在十、十六文件包和源码中。

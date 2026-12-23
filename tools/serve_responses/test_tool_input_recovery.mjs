@@ -443,6 +443,46 @@ test('program dispatch keeps the original implicit result and flat history', asy
   await assert.rejects(bind(),ResponseStreamProtocolError);
 });
 
+test('program dispatch keeps its own registered approval', async () => {
+  const {responseClientCalls} = await import('./stream_client.mjs');
+  const {options,parent,body} = setup();
+  delete options.followupId;
+  options.limit = 10;
+  const proposal = {type:'mcp_approval_request',id:'ask',name:'read',server_label:'project',arguments:'{"line":1}'};
+  const decision = {type:'mcp_approval_response',id:'decision',request_id:'ask',approval_request_id:'ask',approve:true};
+  const receipt = {...proposal,type:'mcp_call',id:'m',status:'completed',approval_request_id:'ask',output:'read'};
+  const program = {type:'program',id:'p',call_id:'owner',fingerprint:'proof',code:'read()'};
+  options.request.prompt = {id:'reg'};
+  options.request.tools[0].allowed_callers = ['programmatic'];
+  options.request.tools.push({type:'programmatic_tool_calling'},
+    {type:'mcp',server_label:'project',server_url:'https://example.org'});
+  parent.tools = structuredClone(options.request.tools);
+  parent.prompt = {id:'reg',version:'1'};
+  const definition = {variables:{},request:{input:[proposal,decision]}};
+  options.parentPromptVersion = {id:'reg',version:'1',object:'prompt.version',definition};
+  options.parentMcpApprovalRequests = [{...proposal}];
+  parent.output[0].caller = body.input[0].caller = {type:'program',caller_id:'owner'};
+  body.input[0].call_id = 'one';
+  parent.output.unshift(receipt,program);
+  options.before.items = structuredClone([proposal,decision,options.before.items[0],...parent.output]);
+  const issued = {...parent.output.at(-1),id:'again',call_id:'two'};
+  const follow = {id:'resp_b',object:'response',status:'completed',conversation:{id:'c'},output:[issued]};
+  const bound = await toolFollowupBindings(parent,new Map([['one','794']]),body,options);
+  assert.equal(bound.mcpApprovalRequests,undefined);
+  options.parentMcpApprovalRequests[0].arguments = '{}';
+  const read = () => responseClientCalls(follow,{request:body,...bound});
+  assert.deepEqual(read(),[issued]);
+  const [record] = bound.toolHistory.program_dispatches;
+  assert.deepEqual(record.mcp_approval_requests,[proposal]);
+  for (const other of [[], null, [{...proposal,arguments:'{}'}], [{...proposal,id:'other'}]]) {
+    record.mcp_approval_requests = other;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  delete record.mcp_approval_requests;
+  bound.mcpApprovalRequests = [proposal];
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
 test('program dispatch expires only with its last sibling', async () => {
   const {options,parent,body} = setup();
   delete options.followupId;

@@ -4956,15 +4956,17 @@ function programDispatches(history, catalog, input, id) {
   for (let i = 0; i < proofs.length; i++) {
     require(Object.hasOwn(proofs, i));
     const proof = proofs[i];
-    const optional = ['tool_history','prompt_version'];
+    const optional = ['tool_history','prompt_version','mcp_approval_requests'];
     require(object(proof) && keys(proof, ['request','response_id','response',
       ...optional.filter(key => Object.hasOwn(proof, key))]));
-    const { request, response_id:original, response:reply, tool_history:source, prompt_version:version } = proof;
+    const { request, response_id:original, response:reply, tool_history:source,
+      prompt_version:version, mcp_approval_requests:approvals } = proof;
     // Only local history may carry exact numeric tokens from a page.
     try {
       require(Object.getPrototypeOf(proof) === Object.prototype && storedToolJson(request) &&
         storedToolJson(reply) && (!Object.hasOwn(proof, 'tool_history') || storedToolJson(source, true)) &&
-        (!Object.hasOwn(proof, 'prompt_version') || (object(version) && storedToolJson(version))));
+        (!Object.hasOwn(proof, 'prompt_version') || (object(version) && storedToolJson(version))) &&
+        (!Object.hasOwn(proof, 'mcp_approval_requests') || (Array.isArray(approvals) && storedToolJson(approvals, true))));
     } catch { require(false); }
     require(applicationId(original) && original !== id && !seen.has(original) &&
       object(request) && object(reply) && reply.object === 'response' && reply.id === original &&
@@ -4978,8 +4980,8 @@ function programDispatches(history, catalog, input, id) {
     // not assemble old results or take a declaration from the echo.
     const captured = new Map();
     try {
-      readResource(reply, { request, responseId:original, toolHistory:source, promptVersion:version },
-        false, null, null, captured);
+      readResource(reply, { request, responseId:original, toolHistory:source, promptVersion:version,
+        mcpApprovalRequests:approvals }, false, null, null, captured);
     } catch (error) {
       if (!(error instanceof ResponseStreamProtocolError)) throw error;
       // A bad local original must never redirect recovery to that ID.

@@ -139,7 +139,7 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
     return prefix, settings
 
 
-def _carry_programs(history, request, parent, prior, version, invalid):
+def _carry_programs(history, request, parent, prior, version, proposals, invalid):
     # The parent's calls and the entire public prefix are already checked.
     # Keep every sibling in an original until its last program ends.
     ended = {row.get('call_id') for row in history['inherited']['items']
@@ -161,6 +161,8 @@ def _carry_programs(history, request, parent, prior, version, invalid):
         record = dict(request=request, response_id=parent['id'], response=parent)
         if version is not None:
             record['prompt_version'] = version
+        if proposals is not None:
+            record['mcp_approval_requests'] = proposals
         context = {k: v for k, v in prior.items() if k != 'program_dispatches'}
         if context:
             record['tool_history'] = context
@@ -289,7 +291,7 @@ class _Followup:
         self.limit = limit
         self.ids, self.outputs = [], []
         self._check_prefix(confirmed_appends, prior)
-        _carry_programs(self.history, request, parent, tool_history, version, self.error)
+        _carry_programs(self.history, request, parent, tool_history, version, parent_proposals, self.error)
         responses._check_original_tools(self.body, self.rid, self.history, self.proposals, self.prompt_version)
 
     def _confirmed(self, batches):

@@ -222,6 +222,8 @@ export interface ResponseReadOptions {
       response: object;
       /** Original registered version, separate from the continuation's prompt. */
       prompt_version?: NonNullable<ResponseReadOptions['promptVersion']>;
+      /** Only proposals independently kept for this original dispatch. */
+      mcp_approval_requests?: NonNullable<ResponseReadOptions['mcpApprovalRequests']>;
       tool_history?: Omit<NonNullable<ResponseReadOptions['toolHistory']>, 'program_dispatches'>;
     }[];
     /** Complete resolved items before this request, including program dispatches,

@@ -6005,13 +6005,17 @@ def _program_dispatches(history, catalog, inputs, rid):
     bound, seen = {}, set()
     for proof in proofs:
         required = {'request', 'response_id', 'response'}
-        require(isinstance(proof, dict) and required <= proof.keys() <= required | {'tool_history', 'prompt_version'})
+        optional = {'tool_history', 'prompt_version', 'mcp_approval_requests'}
+        require(isinstance(proof, dict) and required <= proof.keys() <= required | optional)
         request, original, reply = proof['request'], proof['response_id'], proof['response']
         source, version = proof.get('tool_history'), proof.get('prompt_version')
+        approvals = proof.get('mcp_approval_requests')
         # Only local history may carry exact numeric tokens from a page.
         try:
             require(_stored_tool_json(request) and _stored_tool_json(reply)
-                    and _stored_tool_json(source, local=True) and _stored_tool_json(version))
+                    and _stored_tool_json(source, local=True) and _stored_tool_json(version)
+                    and ('mcp_approval_requests' not in proof or
+                         isinstance(approvals, (list, tuple)) and _stored_tool_json(approvals, local=True)))
         except RecursionError:
             require(False)
         require(_application_id(original) and original != rid and original not in seen
@@ -6030,7 +6034,7 @@ def _program_dispatches(history, catalog, inputs, rid):
         # not assemble old results or take a declaration from the echo.
         captured = {}
         try:
-            _read_resource(reply, request, original, None, None, source, structured_text=False,
+            _read_resource(reply, request, original, None, approvals, source, structured_text=False,
                            prompt_version=version, capture_programs=captured)
         except ResponseStreamProtocolError:
             # A bad local original must never redirect recovery to that ID.
