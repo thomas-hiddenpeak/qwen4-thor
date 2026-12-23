@@ -39,18 +39,18 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "33201024a7c6f3f196c6a318580a68c7122a37f1c7245eb61d638aac36eb8fbe",
-    "tools/serve_responses/stream_client.mjs": "c829ed2059efa04edf9745867d224a681ae677e87f06cee4745e50adbfbeebf7",
-    "tools/serve_responses/stream_client.py": "c4d649b02cff487a317e1075782ab34f963644af5d81dea590d49e3f07c9a3ed",
-    "tools/serve_responses/test_stream_client.mjs": "7e74ef912d95c8c68a7883768e96dfedfc8b3625c80ee009d0d80c495c3e898d",
-    "tools/serve_responses/test_stream_client.py": "cf449e0b6fe4e2af62c90e5bf43ae7aa86d717919ff34a47583647ddb8c68088",
+    "tools/serve_responses/stream_client.mjs": "d505a4ed107b2fea8e5cf983f4170d01acb6ba58c46a08763755e860db490920",
+    "tools/serve_responses/stream_client.py": "9143f009673f512dc560c13f4d4b8ec021466c63ad25a1905915f8b975f8286e",
+    "tools/serve_responses/test_stream_client.mjs": "47f6857b297ddcba6ef9784145ffe6eb11c7b3164684b490b502228de477a4bf",
+    "tools/serve_responses/test_stream_client.py": "7ab6a74d1a70c71d1411f5a4930c43902de91d9e7eeec161cdbd1536cdc2345c",
     "tools/serve_responses/tool_input_recovery.d.mts": "b989d336dc206c9350cbbe9a312f6b592d1c9cffca106070637e16c946d3d218",
     "tools/serve_responses/tool_input_recovery.mjs": "c5276dacb0354b00aa3ec0ca57b00084a21daac507a2239d27a28c7f8ac3d946",
     "tools/serve_responses/tool_input_recovery.py": "67a33acb0d5cce145904b800b53a938aff4b667df766cefdf5d90774be8646fa"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-mcp-tools-reader-20261223/README.md": "7c030671cbc4f84c081962fcd9957b56d7763c469e3b3a22b9665ea21c73c3e0",
-    "docs/evidence/serve-prompt-mcp-tools-reader-20261223/readback.json": "c7dcf77910391c20b99d465a8030a25cc2b1f1d07a5b129096fcd86f975bedef",
-    "docs/evidence/serve-prompt-mcp-tools-reader-20261223/verify.py": "ac452c7004678cc30349e03f00d2e761656960b4495b368b3c6a7dc2a437e042"
+    "docs/evidence/serve-prompt-mcp-tools-reader-20261223/README.md": "b9aa1c04afc22fbf8da8534d57fac240450d4c749efd1fdc587bb682281611e0",
+    "docs/evidence/serve-prompt-mcp-tools-reader-20261223/readback.json": "1689adc02b5613ef8f75ddb08f7f1d7a2b79949c23e4421059a3de3eb8c0b602",
+    "docs/evidence/serve-prompt-mcp-tools-reader-20261223/verify.py": "de719f2fa6b2c0eecff37254b5756c77c276385800953e3a12c3ab313ae7305b"
   },
   "verify": "docs/evidence/serve-prompt-mcp-tools-reader-20261223/verify.py"
 }
