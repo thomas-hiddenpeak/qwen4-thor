@@ -5800,7 +5800,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       row = registeredHistoryItem(row,id);
     if (kind === 'additional_tools' || kind === 'tool_search_output') {
       if (checkTools) checkTools(row.tools);
-      else validateRegisteredMcpTools(row.tools,id);
+      else validateRegisteredPublicTools(row.tools,id);
     }
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
@@ -5897,14 +5897,36 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
 }
 
 
+// Check a retained file_search without accessing a vector store.
+function registeredFileSearch(tool, id, top) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered file search declaration', id); };
+  // Only top-level REST comparisons can omit eq. Preserve the exact
+  // input-item shape and the caller's original registration.
+  const shape = top && object(tool.filters) && !Object.hasOwn(tool.filters,'type') ?
+    {...tool,filters:{...tool.filters,type:'eq'}} : tool;
+  const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[shape]};
+  if (!storedToolJson(tool) || !writeReference(view,[])) invalid();
+  const stores = tool.vector_store_ids;
+  if (stores.length > 16 || new Set(stores).size !== stores.length ||
+      stores.some(k => !applicationId(k) || !k.startsWith('vs_'))) invalid();
+  fileLimit(tool,id,true);
+  const hybrid = tool.ranking_options?.hybrid_search;
+  if (hybrid && (hybrid.embedding_weight < 0 || hybrid.text_weight < 0 ||
+      !(hybrid.embedding_weight || hybrid.text_weight))) invalid();
+}
+
 // Internal to the response and follow-up readers. Validate registration
 // originals even when a live request supplies a replacement tools array.
-export function validateRegisteredMcpTools(tools, id) {
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered MCP declaration', id); };
+export function validateRegisteredPublicTools(tools, id, top = false) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool declaration', id); };
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   const labels = new Set();
   for (const tool of tools) {
-    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp')) invalid();
+    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => ['mcp','file_search'].includes(t?.type))) invalid();
+    if (tool?.type === 'file_search') {
+      registeredFileSearch(tool,id,top);
+      continue;
+    }
     if (tool?.type !== 'mcp') continue;
     // Unlike a redacted live request, the retained declaration needs one
     // endpoint and no credentials. Do not normalize the saved identity.
@@ -5929,17 +5951,18 @@ export function validateRegisteredMcpTools(tools, id) {
   }
 }
 
-// Resolve the public MCP choices visible at registration, before overrides.
+// Resolve the public MCP and file search choices visible at registration, before overrides.
 // References can add declarations at invocation, never retroactively.
-export function validateRegisteredMcpCatalog(definition, id) {
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered MCP selection', id); };
+export function validateRegisteredPublicCatalog(definition, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection', id); };
   const {request:settings} = definition;
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  validateRegisteredMcpTools(tools,id);
+  validateRegisteredPublicTools(tools,id,true);
   if (Array.isArray(settings.input) && settings.input.length > 512) invalid();
   checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
   const active = new Map();
-  let present = false;
+  let files = tools.filter(t => t?.type === 'file_search').length;
+  let present = files > 0;
   for (const tool of tools) {
     if (tool?.type !== 'mcp') continue;
     present = true;
@@ -5948,8 +5971,12 @@ export function validateRegisteredMcpCatalog(definition, id) {
   if (Array.isArray(settings.input)) {
     for (const row of settings.input) {
       if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
-      validateRegisteredMcpTools(row.tools,id);
+      validateRegisteredPublicTools(row.tools,id);
       for (const tool of row.tools) {
+        if (tool?.type === 'file_search') {
+          present = true;
+          if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') files ||= 1;
+        }
         if (tool?.type !== 'mcp') continue;
         present = true;
         if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
@@ -5971,7 +5998,14 @@ export function validateRegisteredMcpCatalog(definition, id) {
         !['auto','required'].includes(choice.mode) ||
         !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
   }
+  let expanded = 0;
   for (const selector of selectors) {
+    expanded += selector?.type === 'file_search' ? files : 1;
+    if (expanded > 128) invalid();
+    if (selector?.type === 'file_search') {
+      if (!files || !keys(selector,['type'])) invalid();
+      continue;
+    }
     if (selector?.type !== 'mcp') continue;
     const {server_label:label,name} = selector;
     if (Object.keys(selector).some(k => !['type','server_label','name'].includes(k)) ||
@@ -5988,7 +6022,7 @@ function promptCatalog(version, id) {
   // Check the registered definition itself. Even an identical echo cannot
   // make a duplicate or malformed search configuration valid.
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  validateRegisteredMcpCatalog(version.definition,id);
+  validateRegisteredPublicCatalog(version.definition,id);
   let search = false;
   for (const tool of tools) {
     if (tool?.type !== 'tool_search') continue;

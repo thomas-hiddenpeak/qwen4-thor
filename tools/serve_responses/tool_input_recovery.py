@@ -96,11 +96,11 @@ def _reader(client):
 def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
     """Only independently retained declarations, never a response echo."""
     if not nested:
-        responses._registered_mcp_tools(tools, invalid.response_id)
+        responses._registered_public_tools(tools, invalid.response_id, top=allow_search)
     elif not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     for tool in tools:
-        if not nested and isinstance(tool, dict) and tool.get('type') == 'mcp':
+        if not nested and isinstance(tool, dict) and tool.get('type') in ('mcp', 'file_search'):
             continue
         if allow_search and isinstance(tool, dict) and tool.get('type') == 'tool_search':
             if (tool.keys() - {'type', 'execution', 'description', 'parameters'}
@@ -138,7 +138,7 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
         raise invalid
     responses._prompt_scores(request, version, invalid.response_id)
     settings = definition['request'].copy()
-    responses._registered_mcp_catalog(definition, invalid.response_id)
+    responses._registered_public_catalog(definition, invalid.response_id)
     # Only fields allowed in a Responses template can become parent defaults.
     if settings.keys() - {'model', 'instructions', 'input', 'reasoning', 'text', 'tools',
                           'tool_choice', 'parallel_tool_calls', 'temperature', 'top_p', 'top_logprobs',

@@ -173,6 +173,8 @@ export interface ResponseReadOptions {
   /** Trusted registry version for generation settings, text, moderation, prewarm and tool history.
    * Preserve moderation, cache key and retention, compaction, access selection, probabilities,
    * declarations and searches. Keep one target and the public policy per MCP label.
+   * Keep each file_search store list, filter, result limit and ranking setting.
+   * Search hits cannot establish the originating store or grant access.
    * Credentials belong to the live request. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions

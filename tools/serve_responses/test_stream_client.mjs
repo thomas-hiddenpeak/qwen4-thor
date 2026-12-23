@@ -9291,6 +9291,51 @@ test('registered search inherited activation order', () => {
   }
 });
 
+test('registered file search declaration boundaries', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const settings = replayGeneration();
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const choice = {type:'file_search'}, base = {...choice,vector_store_ids:['vs_docs']};
+  const options = {ranker:'default-2024-11-15',score_threshold:1,hybrid_search:{embedding_weight:0,text_weight:1}};
+  const stores = [...Array.from({length:15},(_,i) => 'vs_'+i),'vs_'+'x'.repeat(125)];
+  for (const tool of [base,{...base,filters:null,vector_store_ids:[]},
+    {...base,filters:{key:'approved',value:true}},
+    {...base,vector_store_ids:stores,max_num_results:50,ranking_options:options}]) {
+    Object.assign(settings,{tools:[tool],tool_choice:choice});
+    const original = structuredClone(settings);
+    assert.deepEqual(read(),reply.output);
+    assert.deepEqual(settings,original);
+  }
+  for (const tool of [choice,{...base,vector_store_ids:null},{...base,vector_store_ids:['vs_a','vs_a']},
+    {...base,vector_store_ids:[...stores,'vs_next']},{...base,vector_store_ids:['vs_'+'x'.repeat(126)]},
+    {...base,vector_store_ids:['vs_bad/path']},{...base,vector_store_ids:['wrong']},
+    {...base,max_num_results:0},{...base,max_num_results:51},{...base,max_num_results:1.5},
+    {...base,max_num_results:true},{...base,defer_loading:false},{...base,owner:'other'},
+    {...base,filters:{type:'in',key:'a',value:[true]}},{...base,filters:{type:'ne',key:'a',value:null}},
+    {...base,ranking_options:null},{...base,ranking_options:{ranker:'none'}},
+    {...base,ranking_options:{score_threshold:null}},{...base,ranking_options:{score_threshold:1.1}},
+    {...base,ranking_options:{hybrid_search:{text_weight:1}}},
+    {...base,ranking_options:{hybrid_search:{text_weight:0,embedding_weight:0}}},
+    {...base,ranking_options:{hybrid_search:{text_weight:-1,embedding_weight:1}}}]) {
+    settings.tools = [tool];
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  // The original selector must stand on its own even under a live override.
+  const allow = {type:'allowed_tools',mode:'auto',tools:[choice]};
+  for (const [tools,tool_choice] of [[[],choice],[[base],{...choice,name:'other'}],
+    [[base],{...allow,tools:[{...choice,filters:null}]}],
+    [[{type:'namespace',name:'books',description:'docs',tools:[base]}],choice],
+    [Array(128).fill(base),{...allow,tools:[choice,choice]}]]) {
+    Object.assign(settings,{tools,tool_choice});
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  Object.assign(settings,{tools:Array(128).fill(base),tool_choice:allow});
+  assert.deepEqual(read(),reply.output);
+});
+
 test('registered MCP declaration boundaries', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

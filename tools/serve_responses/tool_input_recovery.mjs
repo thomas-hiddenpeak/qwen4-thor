@@ -2,7 +2,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  registeredLiteral, reviewFollowupDecisions, validateRegisteredMcpCatalog, validateRegisteredMcpTools,
+  registeredLiteral, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
   verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
@@ -74,10 +74,10 @@ function inputRow(source, saved) {
 }
 
 function registeredTools(tools, invalid, id, nested=false, allowSearch=false) {
-  if (!nested) validateRegisteredMcpTools(tools,id);
+  if (!nested) validateRegisteredPublicTools(tools,id,allowSearch);
   else if (!Array.isArray(tools) || tools.length > 128) invalid();
   for (const tool of tools) {
-    if (!nested && tool?.type === 'mcp') continue;
+    if (!nested && ['mcp','file_search'].includes(tool?.type)) continue;
     if (allowSearch && tool?.type === 'tool_search') {
       if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
           (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
@@ -196,7 +196,7 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   });
   if (used.size !== Object.keys(types).length) invalid();
   // Apply identical follow-up restrictions after resolving references.
-  validateRegisteredMcpCatalog(definition,id);
+  validateRegisteredPublicCatalog(definition,id);
   const checkTools = tools => registeredTools(tools,invalid,id);
   return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings.tools}),settings];
 }

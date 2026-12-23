@@ -2429,6 +2429,55 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **params)
 
+    def test_registered_file_search_declaration_boundaries(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        base = dict(type='file_search', vector_store_ids=['vs_docs'])
+        choice = dict(type='file_search')
+        options = dict(ranker='default-2024-11-15', score_threshold=1,
+                       hybrid_search=dict(embedding_weight=0, text_weight=1))
+        stores = [f'vs_{i}' for i in range(15)] + ['vs_' + 'x'*125]
+        for tool in (base, dict(base, filters=None, vector_store_ids=[]),
+                     dict(base, filters=dict(key='approved', value=True)),
+                     dict(base, vector_store_ids=stores, max_num_results=50, ranking_options=options)):
+            settings.update(tools=[tool], tool_choice=choice)
+            original = deepcopy(settings)
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+            self.assertEqual(settings, original)
+        for tool in (choice, dict(base, vector_store_ids=None), dict(base, vector_store_ids=['vs_a','vs_a']),
+                     dict(base, vector_store_ids=stores+['vs_next']), dict(base, vector_store_ids=['vs_'+ 'x'*126]),
+                     dict(base, vector_store_ids=['vs_bad/path']), dict(base, vector_store_ids=['wrong']),
+                     dict(base, max_num_results=0), dict(base, max_num_results=51),
+                     dict(base, max_num_results=1.5), dict(base, max_num_results=True),
+                     dict(base, defer_loading=False), dict(base, owner='other'),
+                     dict(base, filters=dict(type='in', key='a', value=[True])),
+                     dict(base, filters=dict(type='ne', key='a', value=None)),
+                     dict(base, ranking_options=None), dict(base, ranking_options=dict(ranker='none')),
+                     dict(base, ranking_options=dict(score_threshold=None)),
+                     dict(base, ranking_options=dict(score_threshold=1.1)),
+                     dict(base, ranking_options=dict(hybrid_search=dict(text_weight=1))),
+                     dict(base, ranking_options=dict(hybrid_search=dict(text_weight=0, embedding_weight=0))),
+                     dict(base, ranking_options=dict(hybrid_search=dict(text_weight=-1, embedding_weight=1)))):
+            settings.update(tools=[tool])
+            with self.subTest(tool=tool), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        # A live override cannot repair an invalid registered allowlist.
+        allow = dict(type='allowed_tools', mode='auto', tools=[choice])
+        for declarations, selected in (([], choice), ([base], dict(choice, name='other')),
+                                       ([base], dict(allow, tools=[dict(choice, filters=None)])),
+                                       ([dict(type='namespace', name='books', description='docs', tools=[base])], choice),
+                                       ([base]*128, dict(allow, tools=[choice, choice]))):
+            settings.update(tools=declarations, tool_choice=selected)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings.update(tools=[base]*128, tool_choice=allow)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+
     def test_registered_mcp_declaration_boundaries(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')

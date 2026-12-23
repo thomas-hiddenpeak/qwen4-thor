@@ -6953,7 +6953,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             if check_tools:
                 check_tools(row.get('tools'))
             else:
-                _registered_mcp_tools(row.get('tools'), rid)
+                _registered_public_tools(row.get('tools'), rid)
         item_id = _field(row, 'id')
         if item_id is not None:
             if not _application_id(item_id) or item_id in ids:
@@ -7056,16 +7056,46 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
     return projected
 
 
-def _registered_mcp_tools(tools, rid):
+def _registered_file_search(tool, rid, top):
+    """Validate a retained file_search without accessing a vector store."""
+    invalid = ResponseStreamProtocolError('Invalid registered file search declaration', rid)
+    # Top-level REST filters default to eq. A stored input item still
+    # needs its exact item shape. Do not change the retained declaration.
+    predicate = _field(tool, 'filters')
+    shape = tool
+    if top and isinstance(predicate, dict) and 'type' not in predicate:
+        shape = dict(tool, filters=dict(predicate, type='eq'))
+    view = dict(type='additional_tools', id='shape_only', role='developer', tools=[shape])
+    if not isinstance(tool, dict) or not _stored_tool_json(tool) or not _write_reference(view, ()):
+        raise invalid
+    stores = tool['vector_store_ids']
+    if (len(stores) > 16 or len(set(stores)) != len(stores)
+            or any(not _application_id(k) or not k.startswith('vs_') for k in stores)):
+        raise invalid
+    _file_limit(tool, rid, wire=True)
+    hybrid = tool.get('ranking_options', {}).get('hybrid_search')
+    if hybrid is not None:
+        weights = (hybrid['embedding_weight'], hybrid['text_weight'])
+        try:
+            if any(v < 0 or not math.isfinite(v) for v in weights) or not any(weights):
+                raise invalid
+        except OverflowError:
+            raise invalid from None
+
+
+def _registered_public_tools(tools, rid, *, top=False):
     """Check public registration originals before applying live overrides."""
-    invalid = ResponseStreamProtocolError('Invalid registered MCP declaration', rid)
+    invalid = ResponseStreamProtocolError('Invalid registered tool declaration', rid)
     if not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     labels = set()
     for tool in tools:
         if _field(tool, 'type') == 'namespace' and isinstance(_field(tool, 'tools'), list):
-            if any(_field(t, 'type') == 'mcp' for t in tool['tools']):
+            if any(_field(t, 'type') in ('mcp','file_search') for t in tool['tools']):
                 raise invalid
+        if _field(tool, 'type') == 'file_search':
+            _registered_file_search(tool, rid, top)
+            continue
         if _field(tool, 'type') != 'mcp':
             continue
         # PlanResponsesMcpDefinition also validates directories which never
@@ -7094,19 +7124,20 @@ def _registered_mcp_tools(tools, rid):
         _McpPolicy(tool, rid)
 
 
-def _registered_mcp_catalog(definition, rid):
+def _registered_public_catalog(definition, rid):
     """Resolve the public selectors visible at registration, before overrides."""
     settings = definition['request']
-    invalid = ResponseStreamProtocolError('Invalid registered MCP selection', rid)
+    invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
-    _registered_mcp_tools(tools, rid)
+    _registered_public_tools(tools, rid, top=True)
     rows = settings.get('input')
     if isinstance(rows, list) and len(rows) > 512:
         raise invalid
     _check_catalog_capacity(tools, rows if isinstance(rows, list) else (), rid)
     active = {t['server_label']: t for t in tools
               if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
-    present = any(_field(t, 'type') == 'mcp' for t in tools)
+    files = sum(_field(t, 'type') == 'file_search' for t in tools)
+    present = bool(files) or any(_field(t, 'type') == 'mcp' for t in tools)
     if isinstance(rows, list):
         for row in rows:
             kind = _field(row, 'type')
@@ -7114,8 +7145,12 @@ def _registered_mcp_catalog(definition, rid):
                 continue
             # At registration item references have not been resolved.
             group = _field(row, 'tools')
-            _registered_mcp_tools(group, rid)
+            _registered_public_tools(group, rid)
             for tool in group:
+                if _field(tool, 'type') == 'file_search':
+                    present = True
+                    if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                        files = files or 1
                 if _field(tool, 'type') == 'mcp':
                     present = True
                     if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
@@ -7135,7 +7170,15 @@ def _registered_mcp_catalog(definition, rid):
                 or choice.get('mode') not in ('auto', 'required')
                 or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
             raise invalid
+    expanded = 0
     for selector in selectors:
+        expanded += files if _field(selector, 'type') == 'file_search' else 1
+        if expanded > 128:
+            raise invalid
+        if _field(selector, 'type') == 'file_search':
+            if not files or selector != {'type': 'file_search'}:
+                raise invalid
+            continue
         if _field(selector, 'type') != 'mcp':
             continue
         label, name = _field(selector, 'server_label'), _field(selector, 'name')
@@ -7158,7 +7201,7 @@ def _prompt_catalog(version, rid):
     # Registration checks the original configuration even if the request
     # overrides it. A matching response echo cannot repair a damaged record.
     tools = settings.get('tools', [])
-    _registered_mcp_catalog(version['definition'], rid)
+    _registered_public_catalog(version['definition'], rid)
     search = False
     for tool in tools:
         if _field(tool, 'type') != 'tool_search':
