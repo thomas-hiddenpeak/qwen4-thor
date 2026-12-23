@@ -2629,6 +2629,35 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(saved, **args)
 
+    def test_registered_interpreter_container_lifetime(self):
+        prompt = dict(id='p', version='1')
+        program = dict(type='programmatic_tool_calling')
+        auto = dict(type='code_interpreter', container=dict(type='auto'), allowed_callers=['direct','programmatic'])
+        fixed = dict(auto, container='cntr_fixed')
+        tools = [program, fixed]
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        direct = dict(type='code_interpreter_call', id='ci_a', status='completed', code='pass',
+                      container_id='cntr_a', outputs=None)
+        child = dict(direct, id='ci_p_'+'a'*56, container_id='cntr_child')
+        old = dict(direct, id='ci_from_input', container_id='cntr_fixed')
+        settings = dict(tools=tools, input=[old, dict(type='additional_tools', role='developer', tools=[auto])])
+        version = dict(prompt, object='prompt.version', definition=dict(variables={}, request=settings))
+        request = dict(prompt=prompt, input='go', tool_choice='auto', max_tool_calls=4)
+        reply = dict(id='r', object='response', status='cancelled', prompt=prompt, tools=tools,
+                     tool_choice='auto', max_tool_calls=4, output=[direct, run, child])
+        args = dict(request=request, prompt_version=version)
+        self.assertIs(read_response_resource(reply, **args), reply)
+        reply.update(status='completed', output=[direct, dict(direct, id='ci_b')])
+        self.assertIs(read_response_resource(reply, **args), reply)
+        reply['output'][1]['container_id'] = 'cntr_b'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'container'):
+            read_response_resource(reply, **args)
+        reply['output'] = reply['output'][1:]
+        self.assertIs(read_response_resource(reply, **args), reply)
+        settings['input'].pop()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'container'):
+            read_response_resource(reply, **args)
+
     def test_registered_file_search_effective_catalog(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')

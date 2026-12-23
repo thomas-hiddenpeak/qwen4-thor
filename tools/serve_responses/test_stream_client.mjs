@@ -9477,6 +9477,32 @@ test('registered interpreter public snapshot', () => {
   assert.throws(read,ResponseStreamProtocolError);
 });
 
+test('registered interpreter container lifetime', () => {
+  const prompt = {id:'p',version:'1'}, program = {type:'programmatic_tool_calling'};
+  const auto = {type:'code_interpreter',container:{type:'auto'},allowed_callers:['direct','programmatic']};
+  const fixed = {...auto,container:'cntr_fixed'}, tools = [program,fixed];
+  const run = {type:'program',id:'p',call_id:'run',code:'run()',fingerprint:'seal'};
+  const direct = {type:'code_interpreter_call',id:'ci_a',status:'completed',code:'pass',
+    container_id:'cntr_a',outputs:null};
+  const child = {...direct,id:'ci_p_'+'a'.repeat(56),container_id:'cntr_child'};
+  const old = {...direct,id:'ci_from_input',container_id:'cntr_fixed'};
+  const settings = {tools,input:[old,{type:'additional_tools',role:'developer',tools:[auto]}]};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const request = {prompt,input:'go',tool_choice:'auto',max_tool_calls:4};
+  const reply = {id:'r',object:'response',status:'cancelled',prompt,tools,tool_choice:'auto',
+    max_tool_calls:4,output:[direct,run,child]};
+  const read = () => readResponseResource(reply,{request,promptVersion});
+  assert.equal(read(),reply);
+  Object.assign(reply,{status:'completed',output:[direct,{...direct,id:'ci_b'}]});
+  assert.equal(read(),reply);
+  reply.output[1].container_id = 'cntr_b';
+  assert.throws(read,/container/);
+  reply.output = reply.output.slice(1);
+  assert.equal(read(),reply);
+  settings.input.pop();
+  assert.throws(read,/container/);
+});
+
 test('registered file search effective catalog', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

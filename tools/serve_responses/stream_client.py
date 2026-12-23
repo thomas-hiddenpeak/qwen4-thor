@@ -5731,6 +5731,8 @@ class _Catalog:
         self.prior_web = isinstance(inputs, (tuple, list)) and any(
             _field(item, 'type') in ('web_search_call', 'item_reference') for item in inputs)
         self.containers = {}
+        self.registered_context = registered is not None
+        self.interpreter_container = None
         self.actions = {}
         self.computer = None
         self.mcp = {}
@@ -5922,6 +5924,8 @@ class _Catalog:
                 owner = _field(tool, 'container')
                 # A history update can replace a fixed binding with auto.
                 self.containers['code_interpreter_call'] = owner if isinstance(owner, str) else None
+                # History is bound before this turn's direct invocations.
+                self.interpreter_container = None
             elif kind == 'shell':
                 env = _field(tool, 'environment')
                 local = _field(env, 'type') == 'local'
@@ -6058,6 +6062,16 @@ class _Catalog:
 
     def verify_container(self, item, kind, rid):
         owner = self.containers.get(kind)
+        if kind == 'code_interpreter_call' and self.registered_context and kind in self.containers:
+            identifier = _field(item, 'container_id')
+            if not _application_id(identifier) or not identifier.startswith('cntr_'):
+                raise ResponseStreamProtocolError('Invalid interpreter container', rid)
+            # Direct auto calls share the runtime binding for this turn.
+            # Program children use a separate container lifecycle.
+            if owner is None and not re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
+                if self.interpreter_container is None:
+                    self.interpreter_container = identifier
+                owner = self.interpreter_container
         if owner is None:
             return
         if kind == 'shell_call':

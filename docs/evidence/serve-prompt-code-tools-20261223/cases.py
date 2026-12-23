@@ -6,7 +6,7 @@ import runpy
 BASE = Path(__file__).resolve().parents[1]/'serve-verified-project-title-20261223'
 
 
-SUCCESS = {'success','hidden','auto','memory','direct','failed','callers','override','followup','allowed','null-callers'}
+SUCCESS = {'success','hidden','auto','memory','direct','failed','callers','override','followup','allowed','null-callers','same-auto'}
 
 
 def cases(*, extended=True):
@@ -21,7 +21,8 @@ def cases(*, extended=True):
                 rules += ['auto','memory','direct','failed','callers','container','missing','owner','extra','wrong',
                           'empty','memory-limit','missing-outputs','unrequested','twice','unknown-output','no-review',
                           'duplicates','empty-allow','only-program','rogue-field','invalid-policy',
-                          'null-callers','long-id','extra-output','large-code','owner-echo']
+                          'null-callers','long-id','extra-output','large-code','owner-echo',
+                          'bad-auto','long-auto','other-auto','same-auto','switch-auto']
                 if split != 'reference':
                     rules += ['allowed','bad-choice','irrelevant']
                 if split == 'parent':
@@ -88,7 +89,7 @@ def cases(*, extended=True):
                     parent['tools'][-1]['container'] = 'cntr_other'
                 if rule == 'no-review':
                     del src['review']
-                if rule == 'auto':
+                if rule == 'auto' or rule.endswith('-auto'):
                     tool['container'] = dict(type='auto',file_ids=['file_model'],memory_limit='4g',
                                              network_policy=dict(type='disabled'))
                 if rule == 'memory':
@@ -125,6 +126,12 @@ def cases(*, extended=True):
                     tool['allowed_callers'] = ['direct','direct']
                 if rule == 'owner':
                     call['container_id'] = 'cntr_other'
+                if rule == 'bad-auto':
+                    call['container_id'] = 'cntr_bad/path'
+                if rule == 'long-auto':
+                    call['container_id'] = 'cntr_' + 'x'*124
+                if rule == 'other-auto':
+                    call['container_id'] = 'file_model'
                 if rule == 'failed':
                     call.update(status='failed',code="raise ValueError('x')",outputs=[dict(type='logs',logs='ValueError: x')])
                 if rule == 'empty':
@@ -167,6 +174,14 @@ def cases(*, extended=True):
                 parent['output'].insert(1,call)
                 stored = dict(call,outputs=None)
                 before.insert(5,stored)
+                if rule in ('same-auto','switch-auto'):
+                    same = rule == 'same-auto'
+                    second = dict(call,id='ci_second',container_id='cntr_docs' if same else 'cntr_other')
+                    parent['output'].insert(2,second)
+                    before.insert(6,dict(second,outputs=None))
+                    parent['max_tool_calls'] = request['max_tool_calls'] = 4
+                    s['budget'] += 1
+                    s['calls'] += 1
                 items = deepcopy(before)+[row for page in s['pages'] for row in page['data']][8:]
                 if rule in ('output-page','code-page','owner-page'):
                     if rule == 'output-page':

@@ -50,8 +50,20 @@ def verify():
                 returned = key.split('/')[-1] in ('allowed','irrelevant')
                 assert accepted is returned and answer == (row['expected'] if returned else 'invalid')
                 assert len(requests) == (row['calls'] if returned else 0)
+    review = packed('auto-review')
+    autos = {k:v for k,v in cases.items() if k.endswith('-auto')}
+    assert len(autos) == 30 and review['samples'] == sha256(canonical(autos)).hexdigest()
+    assert set(review['results'])==set(VERSIONS)
+    for variant,logs in review['results'].items():
+        modes=['node'] if variant.startswith('node-') else ['sync','async_']
+        assert logs['version']==variant.split('-')[1] and set(logs)=={'version',*modes}
+        for mode in modes:
+            assert set(logs[mode])=={flag+'/'+key for flag in ('00','01','10','11') for key in autos}
+            for key,(answer,accepted,requests) in logs[mode].items():
+                row = autos[key[3:]]
+                assert accepted is True and answer == row['expected'] and len(requests)==row['calls']
     data = packed('final')
-    assert len(cases)==266 and sha256(canonical(cases)).hexdigest()==data['samples']
+    assert len(cases)==296 and sha256(canonical(cases)).hexdigest()==data['samples']
     assert set(data['results'])==set(VERSIONS)
     counts=Counter()
     for variant,logs in data['results'].items():
@@ -92,7 +104,7 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts==dict(answer=2480,page=1680,echo=80,preflight=6400,GET=22920,POST=1720)
+    assert counts==dict(answer=2720,page=1680,echo=80,preflight=7360,GET=24720,POST=1840)
     print('SDK replay',dict(counts))
     return [(cases,data)]
 

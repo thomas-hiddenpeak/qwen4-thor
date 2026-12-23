@@ -4732,6 +4732,8 @@ class Catalog {
     this.priorWeb = Array.isArray(input) && input.some(
       item => ['web_search_call', 'item_reference'].includes(item?.type));
     this.containers = new Map();
+    this.registeredContext = registered != null;
+    this.interpreterContainer = null;
     this.actions = new Map();
     this.computer = null;
     this.mcp = new Map();
@@ -4906,6 +4908,8 @@ class Catalog {
       if (tool?.type === 'code_interpreter') {
         // A history update can replace a fixed binding with auto.
         this.containers.set('code_interpreter_call', typeof tool.container === 'string' ? tool.container : null);
+        // History is bound before this turn's direct invocations.
+        this.interpreterContainer = null;
       } else if (tool?.type === 'shell') {
         const container = tool.environment?.type === 'container_reference' ? tool.environment.container_id : null;
         this.shellEnv = { local: tool.environment?.type === 'local', container };
@@ -5042,7 +5046,17 @@ class Catalog {
     return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
   verifyContainer(item, id) {
-    const owner = this.containers.get(item.type);
+    let owner = this.containers.get(item.type);
+    if (item.type === 'code_interpreter_call' && this.registeredContext && this.containers.has(item.type)) {
+      if (!applicationId(item.container_id) || !item.container_id.startsWith('cntr_'))
+        throw new ResponseStreamProtocolError('Invalid interpreter container',id);
+      // Direct auto calls share one binding for this turn. Program
+      // children have a separate container lifecycle.
+      if (owner == null && !/^ci_p_[0-9a-f]{56}$/.test(item.id)) {
+        this.interpreterContainer ??= item.container_id;
+        owner = this.interpreterContainer;
+      }
+    }
     if (owner == null) return;
     if (item.type === 'shell_call') {
       if (item.caller?.type === 'program') return;
