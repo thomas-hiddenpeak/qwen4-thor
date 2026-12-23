@@ -164,11 +164,18 @@ function toolPin(request, id, history, proposals, profile) {
   return toolDigest(values, id);
 }
 
-function indexedDeclarations(tools, id) {
-  // Native bindings use the outer index and echo the original declaration.
-  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) ||
-    webSearchTypes.includes(tool?.type) || computerTools.includes(tool?.type)
-    ? [[i, toolDigest(tool, id)]] : []);
+function indexedDeclarations(tools, id, request = false) {
+  // Native bindings publish their original index and public declaration.
+  return tools.flatMap((tool, i) => {
+    if (tool?.type === 'code_interpreter' && request) {
+      const view = structuredClone(tool);
+      writePublicTools([view]);
+      return [[i, toolDigest(view, id)]];
+    }
+    return ['file_search','tool_search','code_interpreter'].includes(tool?.type) ||
+      webSearchTypes.includes(tool?.type) || computerTools.includes(tool?.type)
+      ? [[i, toolDigest(tool, id)]] : [];
+  });
 }
 
 function toolCallLimit({max_tool_calls: limit}, id) {
@@ -227,7 +234,7 @@ function toolPolicy(original, id, cursor, history, proposals, stored, profile, c
   }
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
-  const searches = clientTools ? indexedDeclarations(request.tools, id) : [];
+  const searches = clientTools ? indexedDeclarations(request.tools, id, true) : [];
   return { ...settings, pin, clientTools, searches };
 }
 
@@ -317,7 +324,7 @@ function checkToolPolicy(resource, id, policy) {
     const returned = [];
     toolRows(resource.tools, id, { clientTools: returned, echo: true });
     if (!isDeepStrictEqual(indexedDeclarations(resource.tools, id), searches)) {
-      throw new ResponseStreamProtocolError('Response search declaration or computer tool differs from request', id);
+      throw new ResponseStreamProtocolError('Response search declaration, interpreter or computer tool differs from request', id);
     }
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
@@ -2698,6 +2705,8 @@ function hostedInput(item, id) {
     text = item.arguments;
   } else if (item.type === 'code_interpreter_call') {
     text = item.code;
+    if (['completed','failed'].includes(item.status) && !shortText(text,65536))
+      throw new ResponseStreamProtocolError('Invalid interpreter code',id);
     if (text == null && item.status === 'in_progress') return '';
   } else if (item.type === 'multi_agent_call_output') {
     return createHash('sha256').update(agentResult(item, id)).digest('hex');
@@ -5027,7 +5036,8 @@ class Catalog {
     const family = computer ?? type.slice(0, -'_call'.length);
     if (parent == null && this.actionChoices && !this.actionChoices.includes(family)) return false;
     const owners = this.actions.get(family);
-    if ((computer || parent != null) && this.clientCatalogComplete && !owners) return false;
+    if ((computer || parent != null || (family === 'code_interpreter' && this.knownPrefix)) &&
+        this.clientCatalogComplete && !owners) return false;
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
@@ -5439,16 +5449,16 @@ function historyHas(predicate, rows, request, history) {
     .some(group => Array.isArray(group) && group.some(predicate));
 }
 
-function registeredSearchSelection(choice, files, web, known, id) {
+function registeredHostedSelection(choice, files, web, actions, known, id) {
   const allowed = choice?.type === 'allowed_tools';
   const selectors = allowed ? choice.tools : [choice];
   if (!Array.isArray(selectors)) return;
   let expanded = selectors.length;
   for (const selector of selectors) {
     const kind = selector?.type;
-    if (!registeredSearchType(kind)) continue;
-    let count = files;
-    if (kind !== 'file_search') {
+    if (!registeredSearchType(kind) && !directSelections.includes(kind)) continue;
+    let count = directSelections.includes(kind) ? Number(!!actions[kind]) : files;
+    if (web.has(kind)) {
       const preview = kind.startsWith('web_search_preview');
       count = 0;
       for (const [key,n] of web) {
@@ -5459,15 +5469,16 @@ function registeredSearchSelection(choice, files, web, known, id) {
     if (!keys(selector,['type']) ||
         (allowed && (!keys(choice,['type','mode','tools']) || !['auto','required'].includes(choice.mode) ||
           selectors.length > 128)) || (known && (!count || expanded > 128))) {
-      throw new ResponseStreamProtocolError('Invalid search selection',id);
+      throw new ResponseStreamProtocolError('Invalid hosted selection',id);
     }
   }
 }
 
 // Validate live overrides without treating a private MCP request as public.
-function effectiveSearch(request, defaults, history, rows, posted, id) {
+function effectiveHostedTools(request, defaults, history, rows, posted, id) {
   const initial = (request.tools === undefined ? defaults?.tools : request.tools) ?? [];
   if (!Array.isArray(initial)) throw new ResponseStreamProtocolError('Invalid registered tools',id);
+  const actions = registeredDirectSlots(initial,id,request.tools === undefined);
   let files = 0;
   const web = new Map(webSearchTypes.map(k => [k,0]));
   for (const tool of initial) {
@@ -5483,8 +5494,10 @@ function effectiveSearch(request, defaults, history, rows, posted, id) {
   for (const [i,row] of rows.entries()) {
     if (row?.type !== 'tool_search_output' && row?.type !== 'additional_tools') continue;
     const local = i < offset || itemReference(posted[i - offset]);
+    const active = row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed';
+    const slot = registeredDirectSlots(row.tools,id,local);
+    if (active) Object.assign(actions,slot);
     for (const tool of row.tools) {
-      const active = row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed';
       if (tool?.type === 'file_search') {
         registeredFileSearch(tool,id,false,local);
         if (active) files ||= 1;
@@ -5499,7 +5512,7 @@ function effectiveSearch(request, defaults, history, rows, posted, id) {
     ((request.conversation == null && request.previous_response_id == null) || history?.inherited != null) &&
     !rows.some(opaqueTools);
   const choice = request.tool_choice === undefined ? defaults?.tool_choice : request.tool_choice;
-  registeredSearchSelection(choice,files,web,known,id);
+  registeredHostedSelection(choice,files,web,actions,known,id);
 }
 
 function registeredTail(sources, request, history, id, multiAgent, materialize, discovery, defaults) {
@@ -5507,7 +5520,7 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   // settle its own template without borrowing submitted tool results.
   const named = historyHas(agentHistoryRow,sources,request,history);
   if (!discovery) {
-    effectiveSearch(request,defaults,history,[],[],id);
+    effectiveHostedTools(request,defaults,history,[],[],id);
     if (!named) return [];
   }
   if (discovery) checkPromptSearches(sources,id);
@@ -5521,7 +5534,7 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   if (discovery) {
     checkPromptSearches(timeline,id,posted);
     checkCatalogCapacity(request.tools === undefined ? defaults?.tools : request.tools,timeline,id);
-    effectiveSearch(request,defaults,history,timeline,posted,id);
+    effectiveHostedTools(request,defaults,history,timeline,posted,id);
   }
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
@@ -6011,6 +6024,36 @@ function registeredFileSearch(tool, id, top, local = false) {
       !(hybrid.embedding_weight || hybrid.text_weight))) invalid();
 }
 
+const directSelections = ['code_interpreter','local_shell','shell','apply_patch',
+  'programmatic_tool_calling',...computerTools];
+
+// Only types present in the new group replace a prior direct-call slot.
+function registeredDirectSlots(tools, id, isPublic) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered action declaration',id); };
+  const slots = {};
+  for (const tool of tools) {
+    const kind = tool?.type;
+    if (!directSelections.includes(kind)) continue;
+    if (!object(tool) || Object.hasOwn(slots,kind)) invalid();
+    const {container,allowed_callers:callers} = tool;
+    if (callers != null && (!Array.isArray(callers) || !callers.length ||
+        callers.some(v => !['direct','programmatic'].includes(v)) || new Set(callers).size !== callers.length)) invalid();
+    if (kind === 'programmatic_tool_calling') {
+      slots[kind] = tool.enabled !== false;
+      continue;
+    }
+    slots[kind] = callers == null || callers.includes('direct');
+    if (kind !== 'code_interpreter') continue;
+    const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[tool]};
+    if (!storedToolJson(tool) || !writeReference(view,[])) invalid();
+    if (typeof container === 'string' && (!applicationId(container) || !container.startsWith('cntr_'))) invalid();
+    const policy = container?.network_policy;
+    if (policy?.domain_secrets?.length && (isPublic ||
+        policy.domain_secrets.some(g => !g.domain || !policy.allowed_domains.includes(g.domain)))) invalid();
+  }
+  return slots;
+}
+
 function registeredWebSearch(tool, id, top) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered web search declaration',id); };
   if (!storedToolJson(tool)) invalid();
@@ -6038,7 +6081,7 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
   if (!Array.isArray(tools) || tools.length > 128) invalid();
   const labels = new Set();
   for (const tool of tools) {
-    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp' || registeredSearchType(t?.type))) invalid();
+    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp' || t?.type === 'code_interpreter' || registeredSearchType(t?.type))) invalid();
     if (tool?.type === 'file_search') {
       registeredFileSearch(tool,id,top,local);
       continue;
@@ -6069,22 +6112,23 @@ export function validateRegisteredPublicTools(tools, id, top = false, local = fa
     toolRows([tool],id);
     new McpPolicy(tool,id);
   }
+  return registeredDirectSlots(tools,id,true);
 }
 
-// Resolve the public MCP and hosted search choices visible at registration, before overrides.
+// Resolve the public MCP, search and action choices visible at registration, before overrides.
 // References can add declarations at invocation, never retroactively.
 export function validateRegisteredPublicCatalog(definition, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool selection', id); };
   const {request:settings} = definition;
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  validateRegisteredPublicTools(tools,id,true);
+  const actions = validateRegisteredPublicTools(tools,id,true);
   if (Array.isArray(settings.input) && settings.input.length > 512) invalid();
   checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
   const active = new Map();
   let files = tools.filter(t => t?.type === 'file_search').length;
   // Replace by exact type. Expand choices by family, including dated aliases.
   const web = new Map(webSearchTypes.map(k => [k,tools.filter(t => t?.type === k).length]));
-  let present = files > 0 || [...web.values()].some(Boolean);
+  let present = Object.keys(actions).length > 0 || files > 0 || [...web.values()].some(Boolean);
   for (const tool of tools) {
     if (tool?.type !== 'mcp') continue;
     present = true;
@@ -6093,7 +6137,11 @@ export function validateRegisteredPublicCatalog(definition, id) {
   if (Array.isArray(settings.input)) {
     for (const row of settings.input) {
       if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
-      validateRegisteredPublicTools(row.tools,id);
+      const slot = validateRegisteredPublicTools(row.tools,id);
+      if (Object.keys(slot).length) {
+        present = true;
+        if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') Object.assign(actions,slot);
+      }
       for (const tool of row.tools) {
         if (web.has(tool?.type)) {
           present = true;
@@ -6126,7 +6174,7 @@ export function validateRegisteredPublicCatalog(definition, id) {
         !['auto','required'].includes(choice.mode) ||
         !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
   }
-  registeredSearchSelection(choice,files,web,true,id);
+  registeredHostedSelection(choice,files,web,actions,true,id);
   for (const selector of selectors) {
     if (selector?.type !== 'mcp') continue;
     const {server_label:label,name} = selector;
@@ -9213,7 +9261,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
         callsFor(request,false,responseId,mcpApprovalRequests,toolHistory,undefined,promptVersion);
       } else {
         // Even a message-only template may have a live search override.
-        effectiveSearch(request,catalog[0],toolHistory,[],[],responseId);
+        effectiveHostedTools(request,catalog[0],toolHistory,[],[],responseId);
       }
       Object.assign(saved,catalog[0],{input:catalog[1]});
     }

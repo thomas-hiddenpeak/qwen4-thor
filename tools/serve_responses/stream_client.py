@@ -252,8 +252,8 @@ def _tool_pin(request, rid, history, proposals, prompt_scores):
     return _tool_digest(values, rid, chunks=_pin_json if history is not None else None)
 
 
-def _indexed_declarations(tools, rid):
-    # Search and computer declarations keep their initial slot. The projection keeps
+def _indexed_declarations(tools, rid, *, request=False):
+    # Search, interpreter and computer declarations keep their initial slot. The projection keeps
     # the original declaration, including omitted vs explicit null options.
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
         raise ResponseStreamProtocolError('Invalid search declaration list', rid)
@@ -289,8 +289,16 @@ def _indexed_declarations(tools, rid):
         return {k: supplied(v) for k, v in fields.items()}
 
     try:
-        return tuple((i, _tool_digest(supplied(tool), rid)) for i, tool in enumerate(tools)
-                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES, *_COMPUTER_TOOLS))
+        slots = []
+        for i, tool in enumerate(tools):
+            kind = _field(tool, 'type')
+            if kind not in ('tool_search', 'file_search', 'code_interpreter', *_WEB_SEARCH_TYPES, *_COMPUTER_TOOLS):
+                continue
+            public = supplied(tool)
+            if request and kind == 'code_interpreter':
+                _write_public_tools([public])
+            slots.append((i, _tool_digest(public, rid)))
+        return tuple(slots)
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
@@ -584,7 +592,7 @@ def _check_wire_searches(resource, rid, searches):
         return
     if searches is not None and 'tools' in resource:
         if _indexed_declarations(resource['tools'], rid) != searches:
-            raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
+            raise ResponseStreamProtocolError('Response search declaration, interpreter or computer tool differs from request', rid)
     if isinstance(resource.get('output'), list):
         for item in resource['output']:
             _check_search_numbers(item, rid)
@@ -648,7 +656,7 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
     if isinstance(request.get('tools'), (list, tuple)):
         client_tools = []
         _tool_rows(request['tools'], rid, client_tools=client_tools)
-        searches = _indexed_declarations(request['tools'], rid)
+        searches = _indexed_declarations(request['tools'], rid, request=True)
     return dict(settings, pin=pin, client_tools=client_tools, searches=searches)
 
 
@@ -731,7 +739,7 @@ def _check_client_tool_echo(resource, rid, client_tools, searches, native):
         tools = _field(resource, 'tools')
         _tool_rows(tools, rid, client_tools=returned, echo=True)
         if _indexed_declarations(tools, rid) != searches:
-            raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
+            raise ResponseStreamProtocolError('Response search declaration, interpreter or computer tool differs from request', rid)
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
@@ -3362,6 +3370,8 @@ def _hosted_input(item, kind, rid):
         text = _field(item, 'arguments')
     elif kind == 'code_interpreter_call':
         text = _field(item, 'code')
+        if _field(item, 'status') in ('completed', 'failed') and not _short_text(text, 65536):
+            raise ResponseStreamProtocolError('Invalid interpreter code', rid)
         if text is None and _field(item, 'status') == 'in_progress':
             return ''
     elif kind == 'multi_agent_call_output':
@@ -6039,7 +6049,8 @@ class _Catalog:
         if parent is None and self.action_choices is not None and family not in self.action_choices:
             return False
         owners = self.actions.get(family)
-        if (computer or parent is not None) and self.client_catalog_complete and not owners:
+        bound = computer or parent is not None or (family == 'code_interpreter' and self.known_prefix)
+        if bound and self.client_catalog_complete and not owners:
             return False
         if owners is None:
             return not self.closed
@@ -6503,8 +6514,8 @@ def _history_has(predicate, rows, request, history):
         if isinstance(group, (list, tuple)) for t in group)
 
 
-def _registered_search_selection(choice, files, web, known, rid):
-    """Expand allowed_tools after replacements, counting both hosted search families together."""
+def _registered_hosted_selection(choice, files, web, actions, known, rid):
+    """Expand allowed_tools after replacements, including hosted searches and direct action slots."""
     allowed = _field(choice, 'type') == 'allowed_tools'
     selectors = _field(choice, 'tools') if allowed else [choice]
     if not isinstance(selectors, (list, tuple)):
@@ -6512,7 +6523,9 @@ def _registered_search_selection(choice, files, web, known, rid):
     expanded = len(selectors)
     for selector in selectors:
         kind = _field(selector, 'type')
-        if kind == 'file_search':
+        if kind in _DIRECT_SELECTIONS:
+            count = int(actions.get(kind, False))
+        elif kind == 'file_search':
             count = files
         elif kind in _WEB_SEARCH_TYPES:
             preview = kind.startswith('web_search_preview')
@@ -6524,14 +6537,15 @@ def _registered_search_selection(choice, files, web, known, rid):
                 or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
                                 or choice['mode'] not in ('required', 'auto') or len(selectors) > 128)
                 or known and (not count or expanded > 128)):
-            raise ResponseStreamProtocolError('Invalid search selection', rid)
+            raise ResponseStreamProtocolError('Invalid hosted selection', rid)
 
 
-def _effective_search(request, defaults, history, rows, posted, rid):
+def _effective_hosted_tools(request, defaults, history, rows, posted, rid):
     """Check a live override without treating a private MCP request as public."""
     initial = request.get('tools', defaults.get('tools')) or ()
     if not isinstance(initial, (tuple, list)):
         raise ResponseStreamProtocolError('Invalid registered tools', rid)
+    actions = _registered_direct_slots(initial, rid, public='tools' not in request)
     files = 0
     web = dict.fromkeys(_WEB_SEARCH_TYPES, 0)
     for tool in initial:
@@ -6547,6 +6561,9 @@ def _effective_search(request, defaults, history, rows, posted, rid):
         if kind not in ('additional_tools', 'tool_search_output'):
             continue
         local = i < offset or _item_reference(posted[i - offset])
+        slot = _registered_direct_slots(row['tools'], rid, public=local)
+        if slot and (kind == 'additional_tools' or _field(row, 'status') in (None, 'completed')):
+            actions.update(slot)
         for tool in row['tools']:
             if _field(tool, 'type') == 'file_search':
                 _registered_file_search(tool, rid, False, local=local)
@@ -6563,14 +6580,14 @@ def _effective_search(request, defaults, history, rows, posted, rid):
     if any(_opaque_tools(t, i) for i, t in enumerate(rows)):
         known = False
     choice = request.get('tool_choice', defaults.get('tool_choice'))
-    _registered_search_selection(choice, files, web, known, rid)
+    _registered_hosted_selection(choice, files, web, actions, known, rid)
 
 
 def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults):
     """Check the combined relationship graph. Only the private batch check sees the tail."""
     named = _history_has(_agent_history_row, sources, request, history)
     if not discovery:
-        _effective_search(request, defaults, history, (), (), rid)
+        _effective_hosted_tools(request, defaults, history, (), (), rid)
         if not named:
             return ()
     if discovery:
@@ -6590,7 +6607,7 @@ def _registered_tail(sources, request, history, rid, multi_agent, materialize, d
     if discovery:
         _check_prompt_searches(timeline, rid, posted)
         _check_catalog_capacity(request.get('tools', defaults.get('tools')), timeline, rid)
-        _effective_search(request, defaults, history, timeline, posted, rid)
+        _effective_hosted_tools(request, defaults, history, timeline, posted, rid)
     offset = len(timeline) - len(posted)
     agents, other, ids = {}, set(), set()
     for index, row in enumerate(timeline):
@@ -7192,6 +7209,44 @@ def _registered_file_search(tool, rid, top, *, local=False):
             raise invalid from None
 
 
+_DIRECT_SELECTIONS = ('code_interpreter', 'local_shell', 'shell', 'apply_patch',
+                      'programmatic_tool_calling', *_COMPUTER_TOOLS)
+
+
+def _registered_direct_slots(tools, rid, *, public):
+    """Record explicit direct-call slots. Later groups replace only the types they contain."""
+    slots = {}
+    invalid = ResponseStreamProtocolError('Invalid registered action declaration', rid)
+    for tool in tools:
+        kind = _field(tool, 'type')
+        if kind not in _DIRECT_SELECTIONS:
+            continue
+        if not isinstance(tool, dict) or kind in slots:
+            raise invalid
+        callers = tool.get('allowed_callers')
+        if callers is not None and (not isinstance(callers, list) or not callers
+                                    or any(v not in ('direct', 'programmatic') for v in callers)
+                                    or len(set(callers)) != len(callers)):
+            raise invalid
+        if kind == 'programmatic_tool_calling':
+            slots[kind] = tool.get('enabled') is not False
+            continue
+        slots[kind] = callers is None or 'direct' in callers
+        if kind != 'code_interpreter':
+            continue
+        view = dict(type='additional_tools', id='shape_only', role='developer', tools=[tool])
+        if not _stored_tool_json(tool) or not _write_reference(view, ()):
+            raise invalid
+        owner = tool['container']
+        if isinstance(owner, str) and (not _application_id(owner) or not owner.startswith('cntr_')):
+            raise invalid
+        policy = _field(owner, 'network_policy')
+        grants = _field(policy, 'domain_secrets')
+        if grants and (public or any(not g['domain'] or g['domain'] not in policy['allowed_domains'] for g in grants)):
+            raise invalid
+    return slots
+
+
 def _registered_web_search(tool, rid, top):
     """Check the original web declaration without opening any source."""
     invalid = ResponseStreamProtocolError('Invalid registered web search declaration', rid)
@@ -7219,7 +7274,7 @@ def _registered_public_tools(tools, rid, *, top=False, local=False):
     labels = set()
     for tool in tools:
         if _field(tool, 'type') == 'namespace' and isinstance(_field(tool, 'tools'), list):
-            if any(_field(t, 'type') in ('mcp', 'file_search', *_WEB_SEARCH_TYPES) for t in tool['tools']):
+            if any(_field(t, 'type') in ('mcp', 'file_search', 'code_interpreter', *_WEB_SEARCH_TYPES) for t in tool['tools']):
                 raise invalid
         if _field(tool, 'type') == 'file_search':
             _registered_file_search(tool, rid, top, local=local)
@@ -7253,6 +7308,7 @@ def _registered_public_tools(tools, rid, *, top=False, local=False):
             _web_host(authority[0] + '/', rid)
         _tool_rows([tool], rid)
         _McpPolicy(tool, rid)
+    return _registered_direct_slots(tools, rid, public=True)
 
 
 def _registered_public_catalog(definition, rid):
@@ -7260,7 +7316,7 @@ def _registered_public_catalog(definition, rid):
     settings = definition['request']
     invalid = ResponseStreamProtocolError('Invalid registered tool selection', rid)
     tools = settings.get('tools', [])
-    _registered_public_tools(tools, rid, top=True)
+    actions = _registered_public_tools(tools, rid, top=True)
     rows = settings.get('input')
     if isinstance(rows, list) and len(rows) > 512:
         raise invalid
@@ -7271,7 +7327,8 @@ def _registered_public_catalog(definition, rid):
     # SameSlot replaces one exact type. Public choice expands to the whole
     # family, including the dated alias, only after those replacements.
     web = {kind: sum(_field(t, 'type') == kind for t in tools) for kind in _WEB_SEARCH_TYPES}
-    present = bool(files) or any(web.values()) or any(_field(t, 'type') == 'mcp' for t in tools)
+    present = (bool(actions) or bool(files) or any(web.values())
+               or any(_field(t, 'type') == 'mcp' for t in tools))
     if isinstance(rows, list):
         for row in rows:
             kind = _field(row, 'type')
@@ -7279,7 +7336,11 @@ def _registered_public_catalog(definition, rid):
                 continue
             # At registration item references have not been resolved.
             group = _field(row, 'tools')
-            _registered_public_tools(group, rid)
+            slot = _registered_public_tools(group, rid)
+            if slot:
+                present = True
+                if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                    actions.update(slot)
             for tool in group:
                 family = _field(tool, 'type')
                 if family in _WEB_SEARCH_TYPES:
@@ -7309,7 +7370,7 @@ def _registered_public_catalog(definition, rid):
                 or choice.get('mode') not in ('auto', 'required')
                 or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
             raise invalid
-    _registered_search_selection(choice, files, web, True, rid)
+    _registered_hosted_selection(choice, files, web, actions, True, rid)
     for selector in selectors:
         if _field(selector, 'type') != 'mcp':
             continue
@@ -10578,7 +10639,7 @@ def _requested_searches(original, rid):
     # The project lookup transport also uses these guards for endpoint
     # preflight and function-only queries without a search request.
     tools = _field(original, 'tools')
-    return _indexed_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
+    return _indexed_declarations(tools, rid, request=True) if isinstance(tools, (list, tuple)) else None
 
 
 def _explicit_response_headers(client):
@@ -10653,7 +10714,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
             else:
                 # A message-only template can still replace tools or narrow
                 # the effective selection. Check before issuing GET or replay.
-                _effective_search(original, defaults, tool_history, (), (), response_id)
+                _effective_hosted_tools(original, defaults, tool_history, (), (), response_id)
             saved.update(defaults, input=prefix)
         definition = dict(request=deepcopy(saved))
         if 'variables' in prompt_version['definition']:

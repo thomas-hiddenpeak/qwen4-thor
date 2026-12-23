@@ -178,6 +178,8 @@ export interface ResponseReadOptions {
    * Preserve each web_search variant and its domain, location and image settings.
    * A preview declaration always uses live access at execution, even if its
    * REST declaration explicitly supplied external_web_access=false.
+   * Keep the code_interpreter container, caller policy and output selection.
+   * Retain null memory limits exactly. Only the executing service applies defaults.
    * Credentials belong to the live request. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions
