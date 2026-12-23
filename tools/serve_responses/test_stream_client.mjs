@@ -1889,6 +1889,44 @@ test('reject operation defaults on normal and beta lookup and cancel', async () 
   }
 });
 
+test('original tool choice blocks all IO', async () => {
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  const fn = {type:'function',name:'read'};
+  const docs = {type:'namespace',name:'docs',tools:[fn],description:'Docs'};
+  const server = {type:'mcp',server_label:'docs',allowed_tools:['title']};
+  const request = {input:'read',tools:[docs,server],background:true};
+  const group = {type:'allowed_tools',mode:'auto',tools:[fn]};
+  const mcp = {type:'mcp',server_label:'docs'}, title = {...mcp,name:'title'};
+  const web = {type:'web_search'};
+  for (const tool_choice of [null,'sometimes',{},{...group,tools:[]},{...group,mode:'bad'},
+    {...group,extra:null},{...group,tools:[fn,{...fn,name:'docs.read'}]},{...group,tools:[fn,group]},
+    {...fn,description:null},{...fn,name:'wrong'},{...fn,type:'custom'},{...group,tools:[mcp,title]},
+    {...mcp,name:'private'},{...mcp,server_label:'other'},{...title,extra:0},{type:'shell'},web]) {
+    const body = {...request,tool_choice};
+    for (const method of [retrieveStoredResponse,cancelBackgroundResponse,recoverStoredResponse]) {
+      const flags = method === recoverStoredResponse ? lookup : {responseId:'resp_a'};
+      await assert.rejects(method(client,body,flags),ResponseStreamProtocolError);
+    }
+    const saved = new ResponseStreamCursor('resp_a',2);
+    await assert.rejects(resumeStoredResponse(client,{...body,stream:true},{cursor:saved}),ResponseStreamProtocolError);
+    assert.deepEqual([saved.sequence_number,saved.terminal],[2,false]);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([null],{request:body,cursor}),ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number,null);
+  }
+  const response = {id:'resp_a',object:'response',status:'completed',background:true,output:[]};
+  for (const tool_choice of [group,{...group,tools:[{...fn,name:'docs.read'},title]},
+    {...group,tools:[{...mcp,name:null}]}])
+    assert.equal(readResponseResource(response,{request:{...request,tool_choice}}),response);
+  const previous_response_id = 'resp_p';
+  const inherited = {...request,previous_response_id,tool_choice:{...group,tools:[web]}};
+  const prior = {...response,previous_response_id}, toolHistory = {inherited:{previous_response_id,items:[]}};
+  assert.equal(readResponseResource(prior,{request:inherited}),prior);
+  assert.throws(() => readResponseResource(prior,{request:inherited,toolHistory}),ResponseStreamProtocolError);
+  toolHistory.inherited.items.push({type:'additional_tools',id:'d',role:'developer',tools:[web]});
+  assert.equal(readResponseResource(prior,{request:inherited,toolHistory}),prior);
+});
+
 test('hosted agent names check the effective directory', async () => {
   const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
   const response = {id:'resp_a',object:'response',status:'completed',background:true,output:[]};
@@ -8391,6 +8429,8 @@ test('forced program does not open direct dispatch after resume', () => {
   request.input = [parent];
   assert.throws(() => read(end, direct), /conflicts/);
   request.tool_choice = { type: 'allowed_tools', mode: 'auto', tools: [choice, tool] };
+  assert.throws(() => read(end,direct), /tool choice selector/);
+  request.tool_choice.tools[1] = {type:'function',name:'read'};
   assert.equal(read(end, direct), response);
   request.tool_choice = 'none';
   assert.equal(read(child), response);
@@ -13515,6 +13555,25 @@ function delegatedFixture() {
   }
   return { target, done, child, pair, read };
 }
+
+test('original tool choice required accepts agent receipts', () => {
+  const {pair} = delegatedFixture();
+  const request = {input:'delegate',multi_agent:{enabled:true},tool_choice:'required'};
+  const end = {object:'response',id:'r',status:'completed',output:pair('list_agents',{},{agents:[]})};
+  assert.equal(readResponseResource(end,{request}),end);
+  assert.throws(() => readResponseResource({...end,output:[]},{request}),/Required/);
+  request.tools = [{type:'function',name:'other'}];
+  assert.equal(readResponseResource(end,{request}),end);
+  request.tool_choice = {type:'allowed_tools',mode:'auto',tools:request.tools};
+  assert.throws(() => readResponseResource(end,{request}),ResponseStreamProtocolError);
+  const web = {type:'web_search'};
+  for (const tool_choice of ['required',web,{type:'allowed_tools',mode:'required',tools:[web]}]) {
+    const opts = {request:{input:'go',tools:[web],tool_choice}};
+    assert.throws(() => readResponseResource({...end,output:[]},opts),/Required/);
+    const refusal = {...end,output:[{type:'message',role:'assistant',content:[{type:'refusal',refusal:'No'}]}]};
+    assert.equal(readResponseResource(refusal,opts),refusal);
+  }
+});
 
 test('agent receipts check wire fields and reusable IDs', () => {
   const { pair, read } = delegatedFixture();

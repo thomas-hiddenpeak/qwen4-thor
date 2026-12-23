@@ -453,9 +453,7 @@ class _Followup:
             raise self.error
         submitted = [r for r in saved if r['id'] in references]
         self.history['referenced_items'] = self.prompt_items + submitted
-        if responses._field(self.body.get('multi_agent'), 'enabled') is True:
-            responses._calls_for(self.body, response_id=self.rid, tool_history=self.history,
-                                 mcp_approval_requests=self.proposals, prompt_version=self.prompt_version)
+        responses._check_original_tools(self.body, self.rid, self.history, self.proposals, self.prompt_version)
 
     @staticmethod
     def _valid_id(rid):

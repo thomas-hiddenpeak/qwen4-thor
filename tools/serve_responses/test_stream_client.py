@@ -1494,6 +1494,58 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                         retrieve_stored_response(client, dict(input='Q'), response_id='resp_a')
                     self.assertEqual(defaults, dict(beta='true'))
 
+    async def test_original_tool_choice_blocks_all_io(self):
+        from unittest.mock import Mock
+        client = Mock()
+        fn = dict(type='function', name='read')
+        docs = dict(type='namespace', name='docs', tools=[fn], description='Docs')
+        server = dict(type='mcp', server_label='docs', allowed_tools=['title'])
+        request = dict(input='read', tools=[docs, server], background=True)
+        group = dict(type='allowed_tools', mode='auto', tools=[fn])
+        mcp = dict(type='mcp', server_label='docs')
+        title = dict(mcp, name='title')
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        web = dict(type='web_search')
+        for choice in (None, 'sometimes', {}, dict(group, tools=[]), dict(group, mode='bad'),
+                       dict(group, extra=None), dict(group, tools=[fn, dict(fn, name='docs.read')]),
+                       dict(group, tools=[fn, group]), dict(fn, description=None), dict(fn, name='wrong'),
+                       dict(fn, type='custom'), dict(group, tools=[mcp, title]), dict(mcp, name='private'),
+                       dict(mcp, server_label='other'), dict(title, extra=0), dict(type='shell'), web):
+            body = dict(request, tool_choice=choice)
+            for sync, asynchronous, flags in (
+                    (retrieve_stored_response, retrieve_stored_response_async, dict(response_id='resp_a')),
+                    (cancel_background_response, cancel_background_response_async, dict(response_id='resp_a')),
+                    (recover_stored_response, recover_stored_response_async, lookup)):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    sync(client, body, **flags)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await asynchronous(client, body, **flags)
+            saved = ResponseStreamCursor('resp_a', 2)
+            for method in (resume_stored_response, resume_stored_response_async):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    value = method(client, dict(body, stream=True), cursor=saved)
+                    if method is resume_stored_response_async:
+                        await value
+            self.assertEqual((saved.sequence_number, saved.terminal), (2, False))
+            cursor = ResponseStreamCursor()
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(iter([None]), request=body, cursor=cursor)
+            self.assertIsNone(cursor.sequence_number)
+        self.assertEqual(client.mock_calls, [])
+        response = dict(id='resp_a', object='response', status='completed', background=True, output=[])
+        for choice in (group, dict(group, tools=[dict(fn, name='docs.read'), title]),
+                       dict(group, tools=[dict(mcp, name=None)])):
+            self.assertIs(read_response_resource(response, request=dict(request, tool_choice=choice)), response)
+        # Absent history cannot prove that the submitted selector is unknown.
+        inherited = dict(request, previous_response_id='resp_p', tool_choice=dict(group, tools=[web]))
+        prior = dict(response, previous_response_id='resp_p')
+        self.assertIs(read_response_resource(prior, request=inherited), prior)
+        history = dict(inherited=dict(previous_response_id='resp_p', items=[]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(prior, request=inherited, tool_history=history)
+        history['inherited']['items'].append(dict(id='d', role='developer', type='additional_tools', tools=[web]))
+        self.assertIs(read_response_resource(prior, request=inherited, tool_history=history), prior)
+
     async def test_hosted_agent_names_check_the_effective_directory(self):
         from unittest.mock import Mock
         client = Mock()
@@ -12044,6 +12096,9 @@ class HostedCallTests(unittest.TestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts'):
             self.read(end, direct)
         self.request['tool_choice'] = dict(type='allowed_tools', mode='auto', tools=[choice, tool])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool choice selector'):
+            self.read(end, direct)
+        self.request['tool_choice']['tools'][1] = dict(type='function', name='read')
         self.assertIs(self.read(end, direct), self.response)
         self.request['tool_choice'] = 'none'
         self.assertIs(self.read(child), self.response)
@@ -14498,6 +14553,23 @@ class DelegatedResultTests(unittest.TestCase):
     def read(self, *items):
         end = dict(object='response', id='r', status='completed', output=list(items))
         self.assertIs(read_response_resource(end, request=self.request), end)
+
+    def test_original_tool_choice_required_accepts_agent_receipts(self):
+        self.request = dict(self.request, tool_choice='required')
+        self.read(*self.pair('list_agents', {}, dict(agents=[])))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required'):
+            self.read()
+        self.request['tools'] = [dict(type='function', name='other')]
+        self.read(*self.pair('list_agents', {}, dict(agents=[])))
+        self.request['tool_choice'] = dict(type='allowed_tools', mode='auto', tools=self.request['tools'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(*self.pair('list_agents', {}, dict(agents=[])))
+        web = dict(type='web_search')
+        for choice in ('required', web, dict(type='allowed_tools', mode='required', tools=[web])):
+            self.request = dict(input='go', tools=[web], tool_choice=choice)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required'):
+                self.read()
+            self.read(dict(type='message', role='assistant', content=[dict(type='refusal', refusal='No')]))
 
     def test_agent_receipts_check_wire_fields_and_reusable_ids(self):
         call, result = self.pair('list_agents', {}, dict(agents=[]))
