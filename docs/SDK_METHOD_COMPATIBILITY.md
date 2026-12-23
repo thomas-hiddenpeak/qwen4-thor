@@ -788,6 +788,8 @@ proof = {
   不同目录中的同名声明按生效顺序核对，已被替换的模板默认名单不再参与审批。
   登记原件和展开引用后的历史都须满足上限。启用目录最多 128 次，生效工具最多 128 个。
   顶层搜索配置计入生效工具，展开命名空间检查声明总数时单独处理。
+  初始搜索省略 `execution` 时按 `server` 计入生效目录。未完成搜索只检查本组声明，不启用工具。
+  规划前先分离实时凭据，原始模板大小仍按独立保存的版本核对。
   每组工具和生效目录各不得超过 2 MiB。追加目录和已完成搜索结果累计最多 8 MiB。
   同标签替换占一次启用，累计字节仍包括旧值。顶层延迟声明须先启用，已有会话不能替代这一步。
   沿用旧目录时仍须遵守本次明确要求的审批，旧目录可能有更严格的要求。
@@ -800,7 +802,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `0f0e3fb108b7`](evidence/serve-prompt-mcp-tools-reader-20261223/README.md)、[续答包 `bf5724c2cd72`](evidence/serve-prompt-mcp-tools-package-20261223/README.md)和[项目标题包 `193afe297437`](evidence/serve-prompt-mcp-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)和原件引用。
+[单轮包 `51d10a738185`](evidence/serve-prompt-mcp-tools-reader-20261223/README.md)、[续答包 `db468e9e9c10`](evidence/serve-prompt-mcp-tools-package-20261223/README.md)和[项目标题包 `017c15ddae7e`](evidence/serve-prompt-mcp-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 

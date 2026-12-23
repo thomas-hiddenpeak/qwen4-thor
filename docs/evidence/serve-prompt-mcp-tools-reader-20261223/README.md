@@ -6,11 +6,11 @@
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/0f0e3fb108b74189865104c4c51b7bffe6bf2aba430f0060b7b5847a1976867f/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/51d10a738185110a160be9ede859aefcab8d14c45c13afd2d2a9348c56f48a4c/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-prompt-mcp-tools-reader-20261223/verify.py
 ```
 
-SHA-256 为 `0f0e3fb108b74189865104c4c51b7bffe6bf2aba430f0060b7b5847a1976867f`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
+SHA-256 为 `51d10a738185110a160be9ede859aefcab8d14c45c13afd2d2a9348c56f48a4c`。独立目录复核在项目独占租约内给最后一条命令追加归档路径。
 相对[前包](../serve-split-search-reader-20261223/README.md)更新 Responses 读取器和类型说明。
 Python 56 项、Node 55 项覆盖注册 MCP 目录、分段工具搜索、原机记录、多代理专有项和引用、MCP 审批与客户端动作历史、注册模板、断点、取消与工具声明。Chat 文件未变。服务源码已支持新入口，设备登记保持原样。
 
