@@ -22,7 +22,8 @@ def cases(*, extended=True):
                           'missing','bad-store','duplicate','oversize','ranker','cutoff','hybrid','defer',
                           'filter','no-review','no-store','nullable']
                 if split == 'parent':
-                    rules += ['echo','override','override-invalid','choice','bad-choice','followup','bad-followup','implicit','allow','bad-allow']
+                    rules += ['echo','override','override-invalid','choice','bad-choice','followup','bad-followup','implicit','allow','bad-allow','live-duplicate','live-zero','live-choice',
+                              'live-removed','live-followup','live-extra']
                 if split == 'additional':
                     rules += ['stale','role','choice']
                 if split == 'reference':
@@ -134,6 +135,32 @@ def cases(*, extended=True):
                     request['include'] = []
                 if rule in ('hidden','absent'):
                     file['results'] = None
+                if rule.startswith('live-'):
+                    request['tools'] = deepcopy(parent['tools'])
+                    override = request['tools'][-1]
+                    if rule == 'live-duplicate':
+                        override['vector_store_ids'] *= 2
+                    if rule == 'live-zero':
+                        override['ranking_options']['hybrid_search'] = dict(text_weight=0,embedding_weight=0)
+                    if rule == 'live-choice':
+                        request['tool_choice'] = dict(type='allowed_tools',mode='auto',tools=[
+                            dict(type='file_search',filters=None),dict(type='function',name=parent['tools'][1]['name']),
+                            dict(type='mcp',server_label='project')])
+                        parent['tool_choice'] = deepcopy(request['tool_choice'])
+                    if rule == 'live-removed':
+                        del request['tools'][-1]
+                        pv['tool_choice'] = dict(type='allowed_tools',mode='auto',tools=[
+                            dict(type='file_search'),dict(type='function',name=parent['tools'][1]['name'])])
+                        del request['tool_choice']
+                        parent['tool_choice'] = deepcopy(pv['tool_choice'])
+                    if rule == 'live-followup':
+                        bad = dict(tool,vector_store_ids=['vs_docs','vs_docs'])
+                        s['body']['tools'].append(bad)
+                        s['reply']['tools'].append(deepcopy(bad))
+                    if rule == 'live-extra':
+                        request['input'] = [dict(type='additional_tools',role='developer',
+                            tools=[dict(tool,vector_store_ids=['vs_docs','vs_docs'])]),request['input']]
+                    parent['tools'] = deepcopy(request['tools'])
                 parent['output'].insert(1, file)
                 before.insert(5,dict(file,results=None))
                 items = deepcopy(before)+[row for page in s['pages'] for row in page['data']][8:]

@@ -17,6 +17,36 @@ function setup() {
     body,{...options,...extra})};
 }
 
+test('recovery keeps exact file search input page', async () => {
+  const {readResponseInputPage} = await import('./write_client.mjs');
+  const {parent,body,options} = setup(), {followupId,...proof} = options;
+  const tool = {type:'file_search',vector_store_ids:['vs_docs'],ranking_options:{score_threshold:'bound'},
+    filters:{type:'gte',key:'x',value:'bound'}};
+  const item = {type:'additional_tools',role:'developer',id:'a',tools:[tool]};
+  const limit = '0.70000000000000001';
+  const raw = JSON.stringify({object:'list',data:[item],first_id:'a',last_id:'a',has_more:false})
+    .replaceAll('"bound"',limit);
+  const url = 'https://q4t.invalid/v1';
+  const client = {withOptions:() => ({baseURL:url,buildURL:path => url+path,request() {},
+    get:() => ({asResponse:async () => new Response(raw,{headers:{'content-type':'application/json'}})})})};
+  const original = (await readResponseInputPage(client,'resp_x',{exactFileSearch:true})).data[0];
+  assert.equal(original.tools[0].ranking_options.score_threshold.rawJSON,limit);
+  proof.request.prompt = {id:'p'};
+  parent.prompt = {id:'p',version:'1'};
+  proof.parentPromptVersion = {...parent.prompt,object:'prompt.version',
+    definition:{variables:{},request:{input:[{type:'item_reference',id:'a'}]}}};
+  proof.toolHistory.referenced_items = [original];
+  proof.before.items.unshift(original);
+  const read = () => toolFollowupBindings(parent,new Map([['one','794']]),body,proof);
+  const bindings = await read();
+  assert.deepEqual(bindings.toolHistory.inherited.items[0],original);
+  const retained = original.tools[0];
+  for (const score_threshold of [0.7,JSON.rawJSON('0.70000000000000002')]) {
+    proof.before.items[0] = {...original,tools:[{...retained,ranking_options:{score_threshold}}]};
+    await assert.rejects(read(),ResponseStreamProtocolError);
+  }
+});
+
 test('expand the private parent prefix once and compare it to the earlier snapshot', async () => {
   const {parent,body,options} = setup(), {followupId,...proof} = options;
   const values = new Map([['one','794']]);

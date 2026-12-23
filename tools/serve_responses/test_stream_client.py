@@ -2429,6 +2429,49 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **params)
 
+    def test_registered_file_search_effective_catalog(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        base = dict(type='file_search', vector_store_ids=['vs_docs'])
+        select = dict(type='file_search')
+        direct = dict(type='function', name=reply['tools'][0]['name'])
+        allow = dict(type='allowed_tools', mode='auto', tools=[select, direct])
+        settings = self.replay_settings(tools=[base, *reply['tools']], tool_choice=allow)
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        request['tool_choice'] = 'auto'
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        del request['tool_choice']
+        saved['tool_choice'] = allow
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        request['tool_choice'] = saved['tool_choice'] = 'auto'
+        request['input'] = [dict(type='additional_tools', role='developer',
+                                 tools=[dict(base, vector_store_ids=['vs_a','vs_a'])])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+
+    def test_registered_file_search_complete_history(self):
+        base = dict(type='file_search', vector_store_ids=['vs_docs'])
+        call = dict(id='fs', type='file_search_call', status='completed', queries=['x'], results=None)
+        for selector in ({'conversation':'conv_docs'}, {'previous_response_id':'previous'}):
+            ref = dict(id='p', version='1')
+            request = dict(selector, input='lookup', prompt=ref, tools=[], tool_choice='auto')
+            reply = dict(selector, id='r', object='response', status='completed', tools=[], output=[call],
+                         prompt=ref, tool_choice='auto')
+            if 'conversation' in selector:
+                reply['conversation'] = dict(id='conv_docs')
+            version = dict(ref, object='prompt.version', definition=dict(variables={}, request=dict(tools=[base])))
+            args = dict(request=request, prompt_version=version)
+            self.assertIs(read_response_resource(reply, **args), reply)
+            items = []
+            args['tool_history'] = dict(inherited=dict(selector, items=items))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared file search'):
+                read_response_resource(reply, **args)
+            items.append(dict(type='additional_tools', id='prior', role='developer', tools=[base]))
+            self.assertIs(read_response_resource(reply, **args), reply)
+
     def test_registered_file_search_declaration_boundaries(self):
         reply = self.frames()[-1]['response']
         saved = dict(reply, tool_choice='auto')

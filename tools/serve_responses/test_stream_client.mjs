@@ -9291,6 +9291,44 @@ test('registered search inherited activation order', () => {
   }
 });
 
+test('registered file search effective catalog', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const base = {type:'file_search',vector_store_ids:['vs_docs']};
+  const direct = {type:'function',name:reply.tools[0].name};
+  const allow = {type:'allowed_tools',mode:'auto',tools:[{type:'file_search'},direct]};
+  const settings = {...replayGeneration(),tools:[base,...reply.tools],tool_choice:allow};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  assert.deepEqual(read(),reply.output);
+  delete request.tool_choice;
+  saved.tool_choice = allow;
+  assert.throws(read,ResponseStreamProtocolError);
+  request.tool_choice = saved.tool_choice = 'auto';
+  request.input = [{type:'additional_tools',role:'developer',tools:[{...base,vector_store_ids:['vs_a','vs_a']}]}];
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
+test('registered file search complete history', () => {
+  const base = {type:'file_search',vector_store_ids:['vs_docs']};
+  const call = {id:'fs',type:'file_search_call',status:'completed',queries:['x'],results:null};
+  for (const selector of [{conversation:'conv_docs'},{previous_response_id:'previous'}]) {
+    const prompt = {id:'p',version:'1'};
+    const request = {...selector,input:'lookup',prompt,tools:[],tool_choice:'auto'};
+    const reply = {...selector,id:'r',object:'response',status:'completed',prompt,tools:[],tool_choice:'auto',output:[call]};
+    if (selector.conversation) reply.conversation = {id:'conv_docs'};
+    const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{tools:[base]}}};
+    const opts = {request,promptVersion};
+    assert.equal(readResponseResource(reply,opts),reply);
+    const items = [];
+    opts.toolHistory = {inherited:{...selector,items}};
+    assert.throws(() => readResponseResource(reply,opts),/Undeclared file search/);
+    items.push({type:'additional_tools',id:'prior',role:'developer',tools:[base]});
+    assert.equal(readResponseResource(reply,opts),reply);
+  }
+});
+
 test('registered file search declaration boundaries', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};

@@ -35,8 +35,23 @@ def verify():
                                   for flag in ('00', '01', '10', '11') for name in prior}
     print('Old reader rejected 240 valid file search histories before I/O')
     cases = fixtures['cases']()
+    review = packed('first-review')
+    sample = {k:v for k,v in cases.items() if '/live-' in k}
+    assert len(sample) == 12 and review['samples'] == sha256(canonical(sample)).hexdigest()
+    assert set(review['results'])==set(VERSIONS)
+    for variant,logs in review['results'].items():
+        assert logs['version']==variant.split('-')[1]
+        modes=['node'] if variant.startswith('node-') else ['sync','async_']
+        assert set(logs)=={'version',*modes}
+        for mode in modes:
+            assert set(logs[mode]) == {flag+'/'+name for flag in ('00','01','10','11') for name in sample}
+            for key,(answer,accepted,requests) in logs[mode].items():
+                row = sample[key[3:]]
+                wrong = key.split('/')[-1] not in ('live-extra','live-removed')
+                assert accepted is wrong and answer==(row['expected'] if wrong else 'invalid')
+                assert len(requests)==(row['calls'] if wrong else 0)
     data = packed('final')
-    assert len(cases)==197 and sha256(canonical(cases)).hexdigest()==data['samples']
+    assert len(cases)==209 and sha256(canonical(cases)).hexdigest()==data['samples']
     assert set(data['results'])==set(VERSIONS)
     counts=Counter()
     for variant,logs in data['results'].items():
@@ -77,7 +92,7 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts==dict(answer=1920,page=1320,echo=80,preflight=4560,GET=17960,POST=1320)
+    assert counts==dict(answer=1920,page=1320,echo=80,preflight=5040,GET=17960,POST=1320)
     print('SDK replay',dict(counts))
     return [(cases,data)]
 

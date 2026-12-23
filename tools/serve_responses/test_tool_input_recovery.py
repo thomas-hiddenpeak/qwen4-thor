@@ -26,6 +26,33 @@ class FollowupTests(unittest.IsolatedAsyncioTestCase):
         self.client = SimpleNamespace(api_key='fixture', with_options=lambda **_: SimpleNamespace(api_key='fixture'))
         self.args = self.client, self.parent, dict(one='794'), self.body
 
+    def test_recovery_keeps_exact_file_search_input_page(self):
+        import json
+        limit = '0.70000000000000001'
+        tool = dict(type='file_search', vector_store_ids=['vs_docs'],
+                    ranking_options=dict(score_threshold='bound'), filters=dict(type='gte', key='x', value='bound'))
+        item = dict(id='a', type='additional_tools', role='developer', tools=[tool])
+        page = dict(object='list', data=[item], first_id='a', last_id='a', has_more=False)
+        wire = json.dumps(page).replace('"bound"', limit).encode()
+        raw = SimpleNamespace(http_response=SimpleNamespace(status_code=200, content=wire,
+                               headers={'content-type':'application/json'}))
+        original = helper.pages._input_page(raw, set(), 20, frozenset(), helper.pages._INPUT_FIELDS)['data'][0]
+        self.assertEqual(original['tools'][0]['ranking_options']['score_threshold'], Decimal(limit))
+        opts = {k:v for k,v in self.opts.items() if k != 'followup_id'}
+        opts['request']['prompt'] = dict(id='p')
+        self.parent['prompt'] = dict(id='p', version='1')
+        opts['parent_prompt_version'] = dict(self.parent['prompt'], object='prompt.version',
+            definition=dict(variables={}, request=dict(input=[dict(type='item_reference', id='a')])))
+        opts['tool_history']['referenced_items'] = [original]
+        self.before.insert(0, original)
+        bindings = helper.tool_followup_bindings(*self.args[1:], **opts)
+        self.assertEqual(bindings['tool_history']['inherited']['items'][0], original)
+        for threshold in (Decimal('0.7'), Decimal('0.70000000000000002')):
+            altered = dict(original['tools'][0], ranking_options=dict(score_threshold=threshold))
+            self.before[0] = dict(original, tools=[altered])
+            with self.assertRaises(ResponseStreamProtocolError):
+                helper.tool_followup_bindings(*self.args[1:], **opts)
+
     def test_parent_template_prefix_is_local_and_single_pass(self):
         opts = {k: v for k, v in self.opts.items() if k != 'followup_id'}
         opts['request']['prompt'] = dict(id='p', variables=dict(word='{{another}}'))

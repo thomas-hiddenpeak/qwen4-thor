@@ -3,7 +3,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
   registeredLiteral, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
-  verifyFollowupSubmission,
+  snapshotToolHistory, verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -33,7 +33,7 @@ function publicTools(tools, top = true) {
 function inputRow(source, saved) {
   // CanonicalItem followed by ProjectStoredItem(kInputList), including
   // custom status fields which a conversation item page can omit.
-  const row = structuredClone(source);
+  const row = snapshotToolHistory(source);
   const kind = row.type ??= 'message';
   row.id = saved.id;
   if (['message','function_call','function_call_output','custom_tool_call','custom_tool_call_output',
@@ -73,8 +73,8 @@ function inputRow(source, saved) {
   return row;
 }
 
-function registeredTools(tools, invalid, id, nested=false, allowSearch=false) {
-  if (!nested) validateRegisteredPublicTools(tools,id,allowSearch);
+function registeredTools(tools, invalid, id, nested=false, allowSearch=false, local=false) {
+  if (!nested) validateRegisteredPublicTools(tools,id,allowSearch,local);
   else if (!Array.isArray(tools) || tools.length > 128) invalid();
   for (const tool of tools) {
     if (!nested && ['mcp','file_search'].includes(tool?.type)) continue;
@@ -197,8 +197,8 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   if (used.size !== Object.keys(types).length) invalid();
   // Apply identical follow-up restrictions after resolving references.
   validateRegisteredPublicCatalog(definition,id);
-  const checkTools = tools => registeredTools(tools,invalid,id);
-  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings.tools}),settings];
+  const checkTools = (tools,local) => registeredTools(tools,invalid,id,false,false,local);
+  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings}),settings];
 }
 
 function reader(client) {
@@ -354,7 +354,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const {request:posted,responseId,followupId:known,before,submissionTargets:proof,toolHistory,mcpDecisions,
     confirmedAppends,parentPromptVersion,parentMcpApprovalRequests,followupPromptVersion,followupPromptItems,
     beta=false,multiAgent=false,
-    limit=100,maxPages=41,...extra} = structuredClone(options);
+    limit=100,maxPages=41,...extra} = snapshotToolHistory(options);
   let request = posted;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified response tool input',known); };
   const validId = id => itemId(id) && id.startsWith('resp_') && id.length > 5 &&
@@ -484,7 +484,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const cursor = resume && ResponseStreamCursor.fromCheckpoint(resume.checkpoint,
     {key:resume.key,scope:resume.scope,responseId:known});
   const scoped = reader(client);
-  const checks = {beta,multiAgent,...structuredClone(bindings)};
+  const checks = {beta,multiAgent,...snapshotToolHistory(bindings,known)};
   // The replay marker must accompany the exact original operation. The
   // resolved comparison copy is only for a GET with a previously known ID.
   let reply;
@@ -529,7 +529,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   while (ids.length < count) {
     let page;
     try {
-      page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta,multiAgent});
+      page = await readResponseInputPage(scoped,followupId,{processedIds:[...ids],order:'asc',limit,beta,multiAgent,exactFileSearch:true});
     } catch (error) {
       if (!(error instanceof InputPageError)) throw error;
       throw new ResponseStreamProtocolError('Unverified response tool input',followupId);

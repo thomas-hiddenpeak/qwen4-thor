@@ -93,10 +93,10 @@ def _reader(client):
     return scoped
 
 
-def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
+def _registered_tools(tools, invalid, *, nested=False, allow_search=False, local=False):
     """Only independently retained declarations, never a response echo."""
     if not nested:
-        responses._registered_public_tools(tools, invalid.response_id, top=allow_search)
+        responses._registered_public_tools(tools, invalid.response_id, top=allow_search, local=local)
     elif not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     for tool in tools:
@@ -258,8 +258,8 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
         raise invalid
     # Apply identical follow-up restrictions after resolving references.
     prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
-                                         multi_agent=multi_agent, defaults=settings.get('tools', ()),
-                                         check_tools=lambda tools: _registered_tools(tools, invalid))
+                                         multi_agent=multi_agent, defaults=settings,
+                                         check_tools=lambda tools, local: _registered_tools(tools, invalid, local=local))
     return prefix, settings
 
 
