@@ -44546,7 +44546,8 @@
       "scope": "Both candidate engines with normal and light settings. Four real launches, 52 HTTPS requests and 14 model calls in one successful lease. First lease failed when the fallback launch lacked available memory. The service admission policy is unchanged.",
       "sealed_pair": "evidence/serve-tool-summary-continuity-20261223/packages.json",
       "task_continuity": "evidence/serve-tool-summary-continuity-20261223/change-validation.json",
-      "remaining": "Verify deployed tool history, all pending conditions, managed rollback, phase evidence and device handoff."
+      "signed_history": "evidence/serve-signed-summary-20261223/change-validation.json",
+      "remaining": "Finish deployment conditions, managed rollback, phase evidence and device handoff."
     },
     "responses_compaction_tool_ids_20261223": {
       "state": "source_verified_pending_integrated_release",
@@ -44560,7 +44561,8 @@
       "profile": "light",
       "engine": "e9a1a724190cb5186ada147448b458f660e0fce353ef0798b80151a75b0e802d",
       "scope": "55 focused cases and six paired summary inputs. One lease and 19 HTTPS calls for function and custom tool compaction, stored and direct continuation, prefix and selector errors and explicit refusal controls.",
-      "remaining": "Check both sealed packages with #1465, including retained files and cross-package continuation."
+      "signed_history": "evidence/serve-signed-summary-20261223/change-validation.json",
+      "remaining": "Publish and verify the two qualified engines under #1465."
     },
     "responses_compaction_assigned_ids_20261223": {
       "state": "source_verified_pending_integrated_release",
@@ -44574,7 +44576,8 @@
       "profile": "light",
       "engine": "49bc1e07fa7f0834b543e80580bbd10f38c888ace26ec5c79934cebea6c056e5",
       "scope": "54 focused tests. Alternating explicit histories on the signed engine reproduced 502/200/200/502. First source launch stopped on shell resource mismatch. Final source launch passed 17 HTTPS calls covering direct and automatic agent compaction, lookup and replay, explicit refusal, tampered prefix and missing selector.",
-      "remaining": "Verify both signed candidates under #1465. The phase for e762acb predates the fix."
+      "signed_history": "evidence/serve-signed-summary-20261223/change-validation.json",
+      "remaining": "Check the current phase and installed packages under #1465 before closing #1476."
     },
     "responses_agent_compaction": {
       "state": "source_verified_pending_integrated_release",
