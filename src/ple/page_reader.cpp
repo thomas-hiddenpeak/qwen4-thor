@@ -15,9 +15,7 @@
 #include <cstring>
 #include <string>
 
-#ifdef Q4T_HAS_LIBURING
-#include <liburing.h>
-#endif
+#include "linux_read_ring.h"
 
 namespace q4t {
 namespace ple {
@@ -46,15 +44,11 @@ struct PlePageReader::Impl {
 
   uint8_t* pool = nullptr;
   size_t pool_len = 0;
-  bool registered_buffers = false;
   runtime::ModelHealth health;
   std::string broken_reason;
   mutable int fault_inject_reads = 0;  // test-only (Q4T_PLE_FAULT_INJECT)
 
-#ifdef Q4T_HAS_LIBURING
-  mutable io_uring ring;
-  bool ring_initialized = false;
-#endif
+  internal::LinuxReadRing<> ring;
 
   mutable std::vector<Piece> pieces;
   mutable std::vector<PageGroup> groups;
@@ -72,14 +66,7 @@ PlePageReader::PlePageReader(Impl* impl) : impl_(impl) {}
 
 PlePageReader::~PlePageReader() {
   if (!impl_) return;
-  if (impl_->registered_buffers) {
-#ifdef Q4T_HAS_LIBURING
-    io_uring_unregister_buffers(&impl_->ring);
-#endif
-  }
-#ifdef Q4T_HAS_LIBURING
-  if (impl_->ring_initialized) io_uring_queue_exit(&impl_->ring);
-#endif
+  impl_->ring.Close();
   if (impl_->pool) {
     munmap(impl_->pool, impl_->pool_len);
     impl_->pool = nullptr;
@@ -133,34 +120,13 @@ Status PlePageReader::Create(const std::string& path, size_t row_bytes,
   impl->pool = static_cast<uint8_t*>(raw);
   impl->pool_len = pool_len;
 
-#ifdef Q4T_HAS_LIBURING
-  if (io_uring_queue_init(kDefaultQueueDepth, &impl->ring, 0) != 0) {
+  const Status opened = impl->ring.Open(impl->pool, pool_len);
+  if (!opened.ok()) {
     munmap(raw, pool_len);
     close(impl->fd);
     delete impl;
-    return Status::Fail("io_uring_queue_init failed");
+    return opened;
   }
-  impl->ring_initialized = true;
-
-  // Register the page pool as a single fixed buffer (index 0). On failure
-  // (ENOMEM/EPERM/EAGAIN) fall back to plain reads.
-  struct iovec iov;
-  iov.iov_base = impl->pool;
-  iov.iov_len = pool_len;
-  int rc = io_uring_register_buffers(&impl->ring, &iov, 1);
-  if (rc == 0) {
-    impl->registered_buffers = true;
-  } else if (rc != -ENOMEM && rc != -EPERM && rc != -EAGAIN) {
-    io_uring_queue_exit(&impl->ring);
-    impl->ring_initialized = false;
-    munmap(raw, pool_len);
-    close(impl->fd);
-    delete impl;
-    return Status::Fail("io_uring_register buffers failed");
-  }
-#else
-  return Status::Fail("built without liburing; PLE reader unavailable");
-#endif
 
   *out = new PlePageReader(impl);
   return Status();
@@ -269,7 +235,6 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
       result.peak_queue_depth = std::max(result.peak_queue_depth, wave_len);
       ++result.read_batches;
 
-#ifdef Q4T_HAS_LIBURING
       const uint64_t io_started = NowNs();
       // Per-page bytes read so far in this wave, for short-read fill +
       // transient-error retry (ds4-style "exact recovery"). A page's valid byte
@@ -279,6 +244,7 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
       // length on the first attempt (the normal path) this reduces to a single
       // submit+reap, so successful reads are byte-identical to before.
       uint32_t page_done[kDefaultQueueDepth] = {0};
+      internal::Read reads[kDefaultQueueDepth];
       auto valid_bytes = [&](size_t slot) -> uint32_t {
         const uint64_t page_start = impl->groups[slot].page_id * kPageSize;
         return static_cast<uint32_t>(
@@ -292,40 +258,25 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
           if (have >= want) continue;
           uint8_t* dst = impl->pool + (slot - batch_start) * kPageSize + have;
           const uint64_t offset = impl->groups[slot].page_id * kPageSize + have;
-          io_uring_sqe* sqe = io_uring_get_sqe(&impl->ring);
-          if (!sqe)
-            return impl->FailRead("io_uring submission queue is full");
-          if (impl->registered_buffers) {
-            io_uring_prep_read_fixed(sqe, impl->fd, dst, want - have, offset, 0);
-          } else {
-            io_uring_prep_read(sqe, impl->fd, dst, want - have, offset);
-          }
-          sqe->user_data = slot;
-          ++inflight;
+          reads[inflight++] = {dst, offset, want - have,
+                               static_cast<uint32_t>(slot - wave_start), 0};
         }
-        if (inflight == 0) break;  // every page has its full valid length
+        if (inflight == 0) break;
         if (attempt > kMaxReadRetries) {
           return impl->FailRead("PLE page read unfinished after retries");
         }
-        if (io_uring_submit_and_wait(&impl->ring, inflight) < 0) {
-          return impl->FailRead("io_uring_submit_and_wait failed");
-        }
-        for (unsigned reaped = 0; reaped < inflight; ++reaped) {
-          io_uring_cqe* cqe = nullptr;
-          if (io_uring_peek_cqe(&impl->ring, &cqe) != 0) break;
-          const size_t slot = static_cast<size_t>(cqe->user_data);
-          const int res = cqe->res;
-          io_uring_cqe_seen(&impl->ring, cqe);
-          if (slot < wave_start || slot >= wave_end) {
-            return impl->FailRead("io_uring returned an unknown page slot");
-          }
+        auto batch = std::span(reads, inflight);
+        const Status status = impl->ring.Run(impl->fd, batch);
+        if (!status.ok()) return impl->FailRead(status.message());
+        for (const auto& read : batch) {
+          const int res = read.result;
           if (res > 0 && impl->fault_inject_reads > 0) {
             // Fake a short read (advance 1 byte) so the next attempt re-reads
             // [have, want): exercises both the retry loop and the offset fill.
             --impl->fault_inject_reads;
-            page_done[slot - wave_start] += 1;
+            page_done[read.page] += 1;
           } else if (res > 0) {
-            page_done[slot - wave_start] += static_cast<uint32_t>(res);
+            page_done[read.page] += static_cast<uint32_t>(res);
           } else if (res == -EAGAIN || res == -EINTR || res == -EBUSY ||
                      res == -ECANCELED) {
             // Transient: leave page_done unchanged so this page is re-read.
@@ -341,9 +292,6 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
       // Full valid bytes have been reaped, including any short-read retries.
       // Submission, a failed wave or merely leaving scope is not completion.
       progress.Completed();
-#else
-      return Status::Fail("built without liburing");
-#endif
     }
 
     const uint64_t scatter_started = NowNs();

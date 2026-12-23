@@ -1,0 +1,86 @@
+{
+  "binary": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "models",
+      "code": 200,
+      "body_sha256": "9cf293925eeaa1458055cfb0088b72615de7709e609afdd231ea4ab2ee6d63c7"
+    },
+    {
+      "name": "chat",
+      "code": 200,
+      "body_sha256": "62ce9e16e421192c037eefebfd69714dfa9b8b4756bcb0bb608e21ffce87ab11"
+    },
+    {
+      "name": "tool",
+      "code": 200,
+      "body_sha256": "1575514469d1b914bc537df060a27e2b19678040ca04c13030c0fee78a5e00c6"
+    },
+    {
+      "name": "followup",
+      "code": 200,
+      "body_sha256": "33b147def2bc09d8bb27bf03daeec7d1560630cd231107c299e8db9993143de0"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "chat": false,
+    "followup": false
+  },
+  "guardian": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 34.62,
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "chat": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "followup": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "models": [
+    "qwen3.8-flash-next"
+  ],
+  "chat": "42",
+  "tool": {
+    "name": "lookup",
+    "arguments": "{\"code\":\"THOR\"}"
+  },
+  "followup": "7319",
+  "finish": [
+    "stop"
+  ],
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 38.96,
+  "port_closed": true
+}

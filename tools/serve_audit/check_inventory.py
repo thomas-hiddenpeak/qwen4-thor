@@ -671,6 +671,7 @@ def reviewed_sources(root):
                        root / "include/q4t/ple/page_reader.h",
                        root / "include/q4t/ple/ple_embedding.h",
                        root / "src/ple/page_reader.cpp",
+                       root / "src/ple/linux_read_ring.h",
                        root / "src/ple/ple_embedding.cpp",
                        root / "include/q4t/vision/vision.h",
                        root / "include/q4t/vision/processor.h",

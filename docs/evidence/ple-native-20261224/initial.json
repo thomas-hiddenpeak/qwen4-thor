@@ -1,0 +1,156 @@
+{
+  "checks": {
+    "host": [
+      "ple_health_eof_is_sticky_after_file_repair",
+      "ple_health_recovered_short_read_does_not_poison_model",
+      "ple_health_retry_exhaustion_is_permanent",
+      "ple_health_request_size_error_and_padding_are_not_permanent",
+      "ple_health_incomplete_backing_table_is_permanent",
+      "ple_health_embedding_propagates_reader_failure_before_upload",
+      "ple_health_upload_completion_failure_remains_unusable",
+      "ple_progress_reaped_wave_counts_but_failure_does_not",
+      "ple_progress_prior_request_upload_does_not_count_for_new_owner",
+      "ple_ring_registered_pool_and_bounds",
+      "ple_ring_plain_reads_partial_submit_and_cleanup",
+      "ple_ring_validate_out_of_order_wrapped_completions",
+      "ple_ring_gather_multiple_batches_exact_tail_and_duplicates"
+    ],
+    "host_total": "13 tests, 13 passed, 0 failed, 0 skipped",
+    "engine_sha256": "34988fcee53c017b3a927a47cfe6d75f3ae50b2986b62900fd037dfb4d009da6",
+    "guardian_sha256": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
+    "engine": [
+      "libcudart.so.13",
+      "libicui18n.so.74",
+      "libicuuc.so.74",
+      "libcublasLt.so.13",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "guardian": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "host_needed": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "legacy_build": false,
+    "interpreter_trap_hits": 0,
+    "previous_engine_sha256": "54eec2a952cf485fe71dd6fc72905abca887afa025a69fcfb614a846289f0192",
+    "rejected": "Unexpected direct dependency in engine liburing.so.2",
+    "strict": "Unresolved direct engine dependencies libicui18n.so.74;libicuuc.so.74",
+    "registered": {
+      "revision": 796,
+      "unchanged": true,
+      "desired": "STOPPED"
+    }
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 41,
+      "completed_queries": 41
+    }
+  },
+  "business": {
+    "binary": "34988fcee53c017b3a927a47cfe6d75f3ae50b2986b62900fd037dfb4d009da6",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "models",
+        "code": 200,
+        "body_sha256": "33db6b178ad9b6f1389ca1518929282abb501d6c99411fa14b7f3e2da901412a"
+      },
+      {
+        "name": "chat",
+        "code": 200,
+        "body_sha256": "5c05aec48ff1f492c4a15d7650a66d57da67563ab689d1af2320ab7775aefed2"
+      },
+      {
+        "name": "tool",
+        "code": 200,
+        "body_sha256": "f452c391eb4cb8380bbd25a16705d02fee2ae3a6a38b537ce76196567cf0259a"
+      },
+      {
+        "name": "followup",
+        "code": 200,
+        "body_sha256": "66a8c924f57af27c88ea15010db545b18b405412edf4e7cfdf0c9c57b30a90a8"
+      }
+    ],
+    "python_mapped": {
+      "ready": false,
+      "chat": false,
+      "followup": false
+    },
+    "guardian": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
+    "native_roles": [
+      "guardian",
+      "journal",
+      "controller",
+      "model"
+    ],
+    "duplicate_refused": true,
+    "ready_seconds": 34.6,
+    "ple": {
+      "ready": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "chat": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "followup": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "models": [
+      "qwen3.8-flash-next"
+    ],
+    "chat": "42",
+    "tool": {
+      "name": "lookup",
+      "arguments": "{\"code\":\"THOR\"}"
+    },
+    "followup": "7319",
+    "finish": [
+      "stop"
+    ],
+    "passed": true,
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "elapsed": 39.03,
+    "port_closed": true
+  },
+  "commit": "ab5319c05072dd0e3ff342203d02ef128d511290"
+}

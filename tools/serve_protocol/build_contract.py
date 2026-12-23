@@ -769,6 +769,7 @@ def semantics():
          "A private MPS client receives the bound execution server's live kernel pidfd before loading weights. Its exit closes readiness and rejects new model work with gpu_unhealthy. The administrative endpoint and NVML are not required for this health check."),
         ("permanent-model-health", ["include/q4t/runtime/model_health.h",
              "include/q4t/server/service_health.h", "src/ple/page_reader.cpp",
+             "src/ple/linux_read_ring.h",
              "src/ple/ple_embedding.cpp", "src/server/chat_health.cpp",
              "src/server/chat_http.cpp", "src/server/chat_metrics.cpp",
              "src/server/chat_generation.cpp", "src/server/chat_preflight.cpp",

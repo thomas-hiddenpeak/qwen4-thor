@@ -72,7 +72,7 @@ def main():
                '-I' + str(ROOT / 'include'), str(out / 'comparison.cu'),
                '-Xlinker=--start-group']
     command += [str(ROOT / f'build/libq4t_{name}.a') for name in LIBS]
-    command += ['-Xlinker=--end-group', '-lcublasLt', '-luring', '-licui18n',
+    command += ['-Xlinker=--end-group', '-lcublasLt', '-licui18n',
                 '-licuuc', '-licudata', '-ldl', '-lpthread', '-lrt',
                 '-o', str(out / 'comparison')]
     (out / 'manifest.json').write_text(json.dumps({

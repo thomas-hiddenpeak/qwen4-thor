@@ -1,0 +1,64 @@
+{
+  "host": [
+    "ple_health_eof_is_sticky_after_file_repair",
+    "ple_health_recovered_short_read_does_not_poison_model",
+    "ple_health_retry_exhaustion_is_permanent",
+    "ple_health_request_size_error_and_padding_are_not_permanent",
+    "ple_health_incomplete_backing_table_is_permanent",
+    "ple_health_embedding_propagates_reader_failure_before_upload",
+    "ple_health_upload_completion_failure_remains_unusable",
+    "ple_progress_reaped_wave_counts_but_failure_does_not",
+    "ple_progress_prior_request_upload_does_not_count_for_new_owner",
+    "ple_ring_registered_pool_and_bounds",
+    "ple_ring_plain_reads_partial_submit_and_cleanup",
+    "ple_ring_validate_out_of_order_wrapped_completions",
+    "ple_ring_gather_multiple_batches_exact_tail_and_duplicates",
+    "ple_ring_partial_wakes_wait_for_the_whole_wave"
+  ],
+  "host_total": "14 tests, 14 passed, 0 failed, 0 skipped",
+  "engine_sha256": "848f00fcb685762939118f162b1ee9073315b4fd9189bed789a8ff1c23a20e6f",
+  "guardian_sha256": "81af8baed1a4229a9c7dff92ff64c3e09a576ca97332027affe30a74d5cabaef",
+  "engine": [
+    "libcudart.so.13",
+    "libicui18n.so.74",
+    "libicuuc.so.74",
+    "libcublasLt.so.13",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "guardian": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "host_needed": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "legacy_build": false,
+  "interpreter_trap_hits": 0,
+  "previous_engine_sha256": "54eec2a952cf485fe71dd6fc72905abca887afa025a69fcfb614a846289f0192",
+  "rejected": "Unexpected direct dependency in engine liburing.so.2",
+  "strict": "Unresolved direct engine dependencies libicui18n.so.74;libicuuc.so.74",
+  "registered": {
+    "revision": 796,
+    "unchanged": true,
+    "desired": "STOPPED"
+  },
+  "sanitized_total": "14 tests, 14 passed, 0 failed, 0 skipped",
+  "sanitized_needed": [
+    "libasan.so.8",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libubsan.so.1",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ]
+}

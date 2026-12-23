@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "cbe8330b5dc165407fbf8df53adafe9be90e826add41a859f1b5d080248b5f48",
+    "cmake/NativeLinkAudit.cmake": "5b2ec149ba93b3f056206b0188aea478446358cbba05c502ba0b79ade2a37763",
+    "docs/serve-input-semantics-v1.json": "4c853f4291136b8d55c76ed673b344d30785c477b9459f7365c8547fb4ddbe73",
+    "include/q4t/ple/page_reader.h": "463ea261e3a2f160b003b7be3dfe469da6bbc865a2a64ade0caa0592b13b1e8f",
+    "src/ple/linux_read_ring.h": "c9684151bbc0dff2137ab0904a2ee4588363060c72a4a047b93e89621d9ea72b",
+    "src/ple/page_reader.cpp": "18f2a95bc6fa511f3ab68ca2bf068360128dadbafe7de7df72d3b9e57edeb5e7",
+    "tests/ple_health_host/CMakeLists.txt": "aaaa8bb456a39ee2d0591a974376aec53991181783580f1cb349dc3ec52f0547",
+    "tests/ple_health_host/ple_health_test.cpp": "30a9a97af1601b097e9ee2cda351d8c172fac96e57a6bfd799be7c7c02a4ef99",
+    "tools/serve_audit/check_inventory.py": "ee693af37b9bf39dd9abea8bc153b640fdd50b8d5f7cb4f8bb54cae4ae742e13",
+    "tools/serve_audit/inventory.json": "0226b047c7535037a7c4e807bb3bbf67af38495a5d6e5df89c10ac104b20ab5b",
+    "tools/serve_protocol/build_contract.py": "9bec5d95e21242a1eee00f187aab1b72c4c158dcb95a3f96508ab0255e25db37",
+    "tools/verify/chunk_handoff/run.py": "e5e82db56035a341a3ab27715caddcb9a8b5501bdddf87d1fd1237fe529017d3",
+    "tools/verify/compare_decoder_resource.py": "94bcae3bf95a8a32b63ab64c381667191934e90bd2c25c3f58936328392781ce",
+    "tools/verify/compare_decoder_workspace.py": "f7049c8aeaf772bb838f072c1296ac26ac012916a3a2539e84ad82d730e83f51",
+    "tools/verify/compare_grframe.py": "ac57fd3c58aabd5db03f78a8e588fdc66110f91fd2e51d658a8dd03a017ee81c",
+    "tools/verify/compare_grframe_gate.py": "0c238c53ed4ca6156cae1e0b3e3ed2095a1c7fbbc2caea5c0f411d33d1ca55b9",
+    "tools/verify/compare_grframe_gate_layout.py": "7ecbbcdac2d9f3bb9761c5fbd70cca0311e09035ed85bce91e1d33baf9e5dee4",
+    "tools/verify/compare_grread_layout.py": "32c16e34731d8970f86679e0b23d7e065ad9fc88cd629e33492c658615ff227b",
+    "tools/verify/compare_grread_pair.py": "31cdf8b248bce50dc4c863671eafbaf6ab71cc91856745db3f11aa2ea2149934",
+    "tools/verify/compare_grread_scratch.py": "490254cf758512131dbb332cb429234ba83d94cbfa7f4e3bc1dd79dc567d4e67",
+    "tools/verify/compare_grwrite_read.py": "aa9af86047650bc61c79f8087f499cd009ef64672e7855c27806ab834e65b014",
+    "tools/verify/compare_grwrite_read_layout.py": "bb5587c3fc4ef199e741bed00c64f41cf2057534a0b4e274117524c7c7e972eb",
+    "tools/verify/compare_normed_moe_alias.py": "5857eb1af131e940d64ea85019c95c1217084fb17a48a8c23dba36fb3baaebe9",
+    "tools/verify/model_owner/run.py": "b2f3ac46ae642fb65aed992286fa26d769fa00b86a7beedbbb6b0fcd63de6650",
+    "tools/verify/sequence_contract/run.py": "460aaab4b5688f0c13749e7a66d81bcdfea287b76d89598b860104f6f508ca28",
+    "tools/verify/verify_prefill_batch_rows.py": "f96146fdc563532fa1865a4d6ea95dbd57686d31b3760dba28dd01de51739a3b",
+    "tools/verify/verify_prefill_chunks.py": "6303a9a832014ae00103307d143e3ac2dda412076561e87d7beedb0a8b04459d",
+    "tools/verify/verify_prefill_last_row.py": "cca397c331f9e9cca94233d48783063ca746237e98d56b00b4a5f336fb217f55",
+    "tools/verify/verify_serve_logits_text.py": "5167fe919b1b631965dcfdddf7901bf9ebff1b0090985854127e651e4ee004ac",
+    "tools/verify/verify_serve_logits_vision.py": "5bf6f2ee33fbcb9542961ad0da32c06224238f1226d9e2526922ee81a24d6226",
+    "tools/verify/verify_vision_attention.py": "1c95cee393bf958b87f73d8be8f3c2218208e1515ae48d56b8bdd5df101ad287",
+    "tools/verify/verify_vision_tower.py": "a4883f6bc9626617abf697cff24fa1aae89132292ebb8ed6aa2d6b6c213ca754"
+  },
+  "artifacts": {
+    "docs/evidence/ple-native-20261224/business.json": "f89c70a8050e429a56e0d713a3cf0f3a22048e1c4d6361a0f24aa5451022378a",
+    "docs/evidence/ple-native-20261224/checks.json": "0435813da791c88305bb056ff3de6ea2a70364777b6d3bd05a5433b9e30e2b2e",
+    "docs/evidence/ple-native-20261224/initial.json": "0f5d7bc3bc43f2433087e2a05f29139df75480eec7478aedd9cd3ed2aa523196",
+    "docs/evidence/ple-native-20261224/lease.json": "152ff9bf96bad4d69af55ebccdaa461a057c17f9f1e17fdee74cc8d683b736d9",
+    "docs/evidence/ple-native-20261224/synthetic.json": "6bcac814b6c0e5300afe26b2f325bb71e43eb86b1d4fbbf6ea61fe965ea2d23c",
+    "docs/evidence/ple-native-20261224/verify.py": "dff7ecc434325adb70211890bfd33039ee15c1ac09c2cc353e3a4f5bfe50b5a0"
+  },
+  "verify": "docs/evidence/ple-native-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/ple-native-20261224/lease.json"
+  }
+}
