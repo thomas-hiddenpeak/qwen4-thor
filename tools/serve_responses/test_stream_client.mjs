@@ -9428,6 +9428,31 @@ test('registered MCP reference byte limits', () => {
   assert.deepEqual(check(Array(8).fill(first)),reply.output);
   const more = [...first.slice(0,-1),{...first.at(-1),server_description:first.at(-1).server_description+'a'}];
   assert.throws(() => check([...Array(7).fill(first),more]),/capacity/);
+
+  // Only the initial active search gets an implicit execution field.
+  const search = {type:'tool_search'};
+  for (const initial of [true,false]) {
+    saved.tools = request.tools = initial ? [...reply.tools,search] : reply.tools;
+    const prefix = initial ? first : [search,...first];
+    const actual = initial ? {...search,execution:'server'} : search;
+    second.at(-1).server_description = 'a'.repeat(65536);
+    trim(second,[...reply.tools,actual,...tools],2 << 20);
+    assert.deepEqual(check([prefix,second]),reply.output);
+    second.at(-1).server_description += 'a';
+    assert.throws(() => check([prefix,second]),/capacity/);
+    assert.deepEqual(search,{type:'tool_search'});
+  }
+
+  // The group budget uses the public copy after credential capture.
+  const deferred = tools.map(t => ({...t,defer_loading:true,server_description:'a'.repeat(65536)}));
+  saved.tools = [...reply.tools,...deferred];
+  trim(deferred,saved.tools,2 << 20);
+  request.tools = structuredClone(saved.tools);
+  request.tools[1].headers = {};
+  assert.deepEqual(check([[{type:'custom',name:'helper'}]]),reply.output);
+  assert.deepEqual(request.tools[1].headers,{});
+  for (const catalog of [saved.tools,request.tools]) catalog.at(-1).server_description += 'a';
+  assert.throws(() => check([[{type:'custom',name:'helper'}]]),/capacity/);
 });
 
 test('registered MCP activation limits', () => {
@@ -9500,6 +9525,13 @@ test('registered search catalog boundaries', async () => {
   assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
   const empty = {...found,tools:[]}, config = {type:'tool_search'};
   const update = {type:'additional_tools',role:'developer',tools:[tool]};
+  // Incomplete results still undergo declaration planning.
+  const children = Array.from({length:128},(_,i) => ({type:'custom',name:'f'+i}));
+  const partial = {...found,status:'incomplete',tools:[{...group,tools:children.slice(0,127)},mcp]};
+  request.input = [partial,update];
+  assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  partial.tools[0].tools = children;
+  assert.throws(() => responseClientCalls(saved,params),/capacity/);
   for (const tail of [[empty,update],[sibling,found,{...complete,name:'old'}],
     [{...sibling,namespace:'books'},found,{...complete,namespace:'books'}]]) {
     request.input = tail;

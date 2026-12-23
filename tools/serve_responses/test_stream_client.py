@@ -2633,6 +2633,36 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
             check([first]*7 + [more])
 
+        # Only the initial active search gains an implicit execution field.
+        # Keep both the submitted catalog and returned echo untouched.
+        search = dict(type='tool_search')
+        for initial in (True, False):
+            head = reply['tools'] + ([search] if initial else [])
+            saved['tools'] = request['tools'] = head
+            prefix = first if initial else [search, *first]
+            actual = dict(search, execution='server') if initial else search
+            second[-1]['server_description'] = 'a'*65536
+            trim(second, reply['tools'] + [actual] + tools, 2 << 20)
+            self.assertEqual(check([prefix, second]), reply['output'])
+            second[-1]['server_description'] += 'a'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                check([prefix, second])
+            self.assertEqual(search, dict(type='tool_search'))
+
+        # Live credentials are removed before the group budget. Retain the
+        # public original and leave its placeholder in the actual request.
+        deferred = [dict(t, defer_loading=True, server_description='a'*65536) for t in tools]
+        saved['tools'] = reply['tools'] + deferred
+        trim(deferred, saved['tools'], 2 << 20)
+        request['tools'] = deepcopy(saved['tools'])
+        request['tools'][1]['headers'] = {}
+        self.assertEqual(check([[dict(type='custom', name='helper')]]), reply['output'])
+        self.assertEqual(request['tools'][1]['headers'], {})
+        for catalog in (saved['tools'], request['tools']):
+            catalog[-1]['server_description'] += 'a'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            check([[dict(type='custom', name='helper')]])
+
     def test_registered_search_catalog_boundaries(self):
         from unittest.mock import Mock
         reply = self.frames()[-1]['response']
@@ -2661,6 +2691,14 @@ class PromptBindingTests(unittest.TestCase):
         empty = dict(found, tools=[])
         config = dict(type='tool_search')
         update = dict(type='additional_tools', role='developer', tools=[tool])
+        # Incomplete results never activate but still undergo catalog planning.
+        children = [dict(type='custom', name=f'f{i}') for i in range(128)]
+        partial = dict(found, status='incomplete', tools=[dict(group, tools=children[:127]), mcp])
+        request['input'] = [partial, update]
+        self.assertEqual(response_client_calls(saved, **params), reply['output'])
+        partial['tools'][0]['tools'] = children
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            response_client_calls(saved, **params)
         for tail in ([empty, update], [sibling, found, dict(complete, name='old')],
                      [dict(sibling, namespace='books'), found, dict(complete, namespace='books')]):
             request['input'] = tail

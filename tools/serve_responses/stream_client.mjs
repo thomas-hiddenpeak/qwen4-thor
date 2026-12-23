@@ -5290,10 +5290,6 @@ function checkCatalogCapacity(tools, rows, id) {
   }
   function publicWidth(tool) {
     if (!object(tool)) invalid();
-    if (tool.type === 'mcp') {
-      const {headers,authorization,...visible} = tool;
-      return width(visible);
-    }
     if (tool.type === 'function') {
       const {schema,strict} = argumentBinding(tool,id);
       return width({...tool,parameters:schema,strict});
@@ -5301,8 +5297,15 @@ function checkCatalogCapacity(tools, rows, id) {
     return width(tool);
   }
   function add(group, initial, complete = true) {
-    if (!Array.isArray(group) || group.length > 128 || width(group) > 2 * 1024 * 1024) invalid();
-    if (!complete) return;
+    if (!Array.isArray(group) || group.length > 128) invalid();
+    // CaptureMcpCredentials precedes invocation planning. The original
+    // registration still has its own byte limit before projection.
+    group = group.map(tool => {
+      if (tool?.type !== 'mcp') return tool;
+      const {headers,authorization,...visible} = tool;
+      return visible;
+    });
+    if (width(group) > 2 * 1024 * 1024) invalid();
     let declared = 0, payload = group.length ? 1 : 2;
     for (const tool of group) {
       const namespace = tool?.type === 'namespace';
@@ -5317,7 +5320,10 @@ function checkCatalogCapacity(tools, rows, id) {
         const kind = child?.type;
         // Search is separate during declaration expansion but still active.
         if ((namespace || kind !== 'tool_search') && ++declared > 128) invalid();
-        const amount = 1 + publicWidth(child);
+        if (!complete) continue;
+        // The implicit search execution applies only to the initial slot.
+        const planned = initial && kind === 'tool_search' ? {execution:'server',...child} : child;
+        const amount = 1 + publicWidth(planned);
         payload += amount;
         if (initial && child?.defer_loading === true) continue;
         const slot = ['function','custom'].includes(kind) ? ['named',space,child.name] :
@@ -5330,7 +5336,7 @@ function checkCatalogCapacity(tools, rows, id) {
         if (slots.size > 128) invalid();
       }
     }
-    if (!initial) {
+    if (complete && !initial) {
       loaded += payload;
       let total = 1;
       for (const size of headers.values()) total += size;

@@ -6307,20 +6307,21 @@ def _check_catalog_capacity(tools, rows, rid):
     def public_width(tool):
         if not isinstance(tool, Mapping):
             raise invalid
-        if tool.get('type') == 'mcp':
-            tool = {k: v for k, v in tool.items() if k not in ('headers', 'authorization')}
-        elif tool.get('type') == 'function':
+        if tool.get('type') == 'function':
             binding = _argument_binding(tool, rid)
             tool = dict(tool, parameters=binding.schema, strict=binding.strict)
         return width(tool)
 
     def add(group, *, initial=False, complete=True):
         nonlocal loaded, activations
-        if (not isinstance(group, (list, tuple)) or len(group) > 128
-                or width(group) > 2 << 20):
+        if not isinstance(group, (list, tuple)) or len(group) > 128:
             raise invalid
-        if not complete:
-            return
+        # CaptureMcpCredentials precedes invocation planning. Registration
+        # still checks the unmodified definition against its separate cap.
+        group = [{k: v for k, v in t.items() if k not in ('headers', 'authorization')}
+                 if isinstance(t, Mapping) and t.get('type') == 'mcp' else t for t in group]
+        if width(group) > 2 << 20:
+            raise invalid
         declared = 0
         payload = 1 if group else 2
         for tool in group:
@@ -6342,6 +6343,12 @@ def _check_catalog_capacity(tools, rows, rid):
                     declared += 1
                     if declared > 128:
                         raise invalid
+                if not complete:
+                    continue
+                # Only the initial active search gains a default. An
+                # explicit activation uses the original definition.
+                if initial and kind == 'tool_search' and 'execution' not in child:
+                    child = dict(child, execution='server')
                 amount = 1 + public_width(child)
                 payload += amount
                 if initial and _field(child, 'defer_loading') is True:
@@ -6363,7 +6370,7 @@ def _check_catalog_capacity(tools, rows, rid):
                 slots[key] = amount
                 if len(slots) > 128:
                     raise invalid
-        if not initial:
+        if complete and not initial:
             activations += 1
             loaded += payload
             if (activations > 128 or loaded > 8 << 20
