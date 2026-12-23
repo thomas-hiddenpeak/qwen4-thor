@@ -11507,16 +11507,17 @@ def _lookup_progress(checks):
         raise
 
 
-def _check_stream_target(checks, cursor=None, context=None):
+def _check_lookup_target(checks, cursor=None, context=None):
     rid = checks['response_id']
-    if rid is None or not checks['request'].get('stream'):
-        return
-    _check_response_origin(rid, context if context is not None else checks['request'], rid,
-                           identity=cursor._progress_identity if cursor is not None else None)
-    # A known ID also has to be distinct from every retained dispatch.
+    if rid is not None:
+        _check_response_origin(rid, context if context is not None else checks['request'], rid,
+                               identity=cursor._progress_identity if cursor is not None else None)
+    # Even a first lookup by key can validate the supplied originals.
+    # Only comparison with an unknown ID must wait for the reply.
     if checks['tool_history'] is not None or checks['mcp_approval_requests'] is not None:
         _local_response_calls(checks['request'], rid, checks['tool_history'],
-                              checks['mcp_approval_requests'], checks['prompt_version'])
+                              checks['mcp_approval_requests'], checks['prompt_version'],
+                              checks.get('retrieval_include'))
 
 
 def _lookup_json(reply, checks):
@@ -11536,7 +11537,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version, multi_agent)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
-    _check_stream_target(checks)
+    _check_lookup_target(checks)
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         with reply as events, _lookup_progress(checks):
@@ -11554,7 +11555,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version, multi_agent)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
-    _check_stream_target(checks)
+    _check_lookup_target(checks)
     reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
@@ -12956,6 +12957,8 @@ def _retrieval(request, response_id, multi_agent, include, tool_history, approva
     if selectors:
         options['include'] = list(selectors)
     checks['retrieval_include'] = selectors
+    if cursor is None:
+        _check_lookup_target(checks)
     return options, checks
 
 
@@ -12996,7 +12999,7 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
     context = _request_context(checks['request'], rid, cursor, checks['tool_history'],
                                checks['mcp_approval_requests'], legacy_queue=checks['legacy_queue'],
                                prompt_version=checks['prompt_version'])
-    _check_stream_target(checks, cursor, context)
+    _check_lookup_target(checks, cursor, context)
     options['stream'] = True
     if cursor.sequence_number is not None:
         options['starting_after'] = cursor.sequence_number

@@ -2274,6 +2274,16 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 | 断点前的工具先后不明，需要独立复核 | `replay_stored_response` | `replayStoredResponse` |
 | 已确认后台 ID，需要尝试一次取消 | `cancel_background_response` | `cancelBackgroundResponse` |
 
+#### 查回前核对本地原件
+
+按 ID 读取或用原创建键查回时，请带上原请求、已确认的响应 ID（如有）和独立保留的工具历史、审批提案及模板版本。用创建时的普通或 beta 入口。不要把本地原件写入请求体。
+
+* 已知 ID 不能等于 `previous_response_id` 或任一已提供的程序派发 ID。即使没有指定工具选择，读取器也会在发送前核对原始程序、登记版本与回填结果。当前工具声明不能替代原始声明。
+* 尚不知道 ID 时也先核对本地材料。只有收到回复才能发现的 ID 冲突只查询一次。协议异常不提供新的可用 ID，不能据此取消任务或回填工具。
+* 若本地材料有误，从可信账本找回原件。不要换键重建、覆盖旧断点或删去证据重试。回退到上一版时，由应用在发送前完成这些核对。
+
+[六版 SDK 的请求次数和断点对照](evidence/serve-response-local-target-20261223/README.md)涵盖普通 JSON 读取、原键查回、流式续读和取消。
+
 #### 流式断点的任务归属
 
 使用[独立包 `a7579b919d5d`](evidence/serve-stream-origin-20261222/README.md)恢复 Responses 流时，请保留原请求、已核实的响应 ID、原始工具派发和最后的可信游标。普通和 beta 入口相同。

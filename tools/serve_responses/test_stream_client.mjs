@@ -6614,6 +6614,39 @@ test('check programs that finished in the original dispatch against history', ()
   }
 });
 
+test('check lookup target before GET or key replay', async () => {
+  for (const beta of [false, true]) {
+    for (const mode of ['get', 'known', 'unknown']) {
+      for (const change of ['previous', 'origin', 'proof', 'result', 'approval']) {
+        if (mode === 'unknown' && ['previous', 'origin'].includes(change)) continue;
+        const {options:{request, toolHistory}} = dispatchCase();
+        const params = {responseId:mode === 'unknown' ? undefined : 'resp_current', beta, toolHistory};
+        request.store = true;
+        const [proof] = toolHistory.program_dispatches;
+        proof.response_id = proof.response.id = 'resp_original';
+        if (change === 'previous')
+          request.previous_response_id = toolHistory.inherited.previous_response_id = params.responseId;
+        if (change === 'origin') params.responseId = 'resp_original';
+        if (change === 'proof') proof.response_id = 'other';
+        if (change === 'result') request.input[0].output = '1';
+        if (change === 'approval') {
+          delete params.toolHistory;
+          params.mcpApprovalRequests = [{type:'mcp_approval_request', id:'a', server_label:'docs',
+            name:'read', arguments:'{}'}];
+        }
+        const call = mode === 'get' ? retrieveStoredResponse : recoverStoredResponse;
+        if (mode !== 'get') Object.assign(params, lookup);
+        const frozen = structuredClone({request, params});
+        const client = { get responses() { assert.fail('unexpected responses call'); },
+          get beta() { assert.fail('unexpected beta call'); } };
+        await assert.rejects(call(client, request, params),
+          e => e instanceof ResponseStreamProtocolError && (e.response_id ?? undefined) === params.responseId);
+        assert.deepEqual({request, params}, frozen);
+      }
+    }
+  }
+});
+
 test('cancel resolves supplied history before selecting the SDK endpoint', async () => {
   for (const beta of [false, true]) {
     for (const edit of ['parent', 'result', 'proof', 'reference', 'approval', 'schema', 'mode']) {

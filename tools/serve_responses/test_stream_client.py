@@ -10110,6 +10110,48 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program dispatch'):
                 response_tool_outputs(reply, values, **options)
 
+    async def test_check_lookup_target_before_get_or_key_replay(self):
+        from unittest.mock import Mock
+        receipt = dict(responses=dict(creation_receipt=ReceiptLookupTests.receipt))
+        for beta in (False, True):
+            for mode in ('get', 'known', 'unknown'):
+                for change in ('previous', 'origin', 'proof', 'result', 'approval'):
+                    if mode == 'unknown' and change in ('previous', 'origin'):
+                        continue  # These comparisons require an ID from the reply.
+                    _, options = self.dispatch_case()
+                    request, history = options['request'], options['tool_history']
+                    request.update(store=True)
+                    proof, = history['program_dispatches']
+                    proof['response_id'] = proof['response']['id'] = 'resp_original'
+                    rid = 'resp_current' if mode != 'unknown' else None
+                    if change == 'previous':
+                        request['previous_response_id'] = history['inherited']['previous_response_id'] = rid
+                    if change == 'origin':
+                        rid = 'resp_original'
+                    if change == 'proof':
+                        proof['response_id'] = 'other'
+                    if change == 'result':
+                        request['input'][0]['output'] = '1'
+                    if change == 'approval':
+                        options.pop('tool_history')
+                        options['mcp_approval_requests'] = [dict(type='mcp_approval_request', id='a',
+                            server_label='docs', name='read', arguments='{}')]
+                    options.update(response_id=rid, beta=beta)
+                    sync, run = retrieve_stored_response, retrieve_stored_response_async
+                    if mode != 'get':
+                        options.update(key='original', capabilities=receipt)
+                        sync, run = recover_stored_response, recover_stored_response_async
+                    frozen, client = deepcopy(options), Mock()
+                    with self.subTest(beta=beta, mode=mode, change=change):
+                        with self.assertRaises(ResponseStreamProtocolError) as err:
+                            sync(client, **options)
+                        self.assertEqual(err.exception.response_id, rid)
+                        with self.assertRaises(ResponseStreamProtocolError) as err:
+                            await run(client, **options)
+                        self.assertEqual(err.exception.response_id, rid)
+                        self.assertFalse(client.mock_calls)
+                        self.assertEqual(options, frozen)
+
     async def test_cancel_resolves_supplied_history_before_any_sdk_access(self):
         from unittest.mock import Mock
         for beta in (False, True):
