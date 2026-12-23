@@ -1,7 +1,7 @@
 /** Reconcile a Responses follow-up by ID, stream checkpoint or replay-only key. */
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-  mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
+  agentConfiguration, mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
   renderRegisteredTemplate, registeredSearchType, reviewFollowupDecisions, validateRegisteredPublicCatalog, validateRegisteredPublicTools,
   snapshotToolHistory, verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
@@ -289,6 +289,8 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       [parent,request,submitted].some(source => owner(source) !== before.conversation) ||
       (typeof submitted.conversation === 'object' && Object.keys(submitted.conversation).length !== 1)) invalid();
   const body = structuredClone(submitted);
+  // Only the submitted operation is looked up. Its parent is local evidence.
+  if (agentConfiguration(body.multi_agent,known) !== undefined && !multiAgent) invalid();
   const originals = followupPromptItems ?? [];
   if (!Array.isArray(originals) || originals.length > 512 || (originals.length && !followupPromptVersion)) invalid();
   const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,

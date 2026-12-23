@@ -165,6 +165,9 @@ class _Followup:
         # Typed variables in expanded messages must never refer back to the
         # caller's mutable request after a transport callback or await.
         self.body = responses._stored_request(submitted, self.rid)
+        # Only the submitted operation is looked up. Its parent is local evidence.
+        if 'multi_agent' in self.body and not multi_agent:
+            raise self.error
         self.prompt_version = deepcopy(followup_prompt_version)
         if followup_prompt_items is not None and (
                 not isinstance(followup_prompt_items, list) or len(followup_prompt_items) > 512):

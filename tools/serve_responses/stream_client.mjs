@@ -185,6 +185,18 @@ function toolCallLimit({max_tool_calls: limit}, id) {
   return limit;
 }
 
+// Shared with the local tool-followup binding check, before any SDK request.
+export function agentConfiguration(value, id) {
+  if (value == null) return value;
+  // The scheduler caps its effective limit without changing the submitted value.
+  if (!object(value) || !Object.hasOwn(value,'enabled') || typeof value.enabled !== 'boolean' ||
+      Object.keys(value).some(k => !['enabled','max_concurrent_subagents'].includes(k)) ||
+      (Object.hasOwn(value,'max_concurrent_subagents') &&
+        (!Number.isInteger(value.max_concurrent_subagents) || value.max_concurrent_subagents < 0)))
+    throw new ResponseStreamProtocolError('Invalid multi-agent configuration',id);
+  return {...value};
+}
+
 function toolSettings(request, id, stored = false) {
   // Partial readers do not have the full request. A registered prompt
   // can supply omitted settings even on a complete stored lookup.
@@ -207,7 +219,8 @@ function toolSettings(request, id, stored = false) {
   // for these explicit choices. Keep the original shape pinned on resume.
   const projected = ['local_shell', 'web_search', 'web_search_2025_08_26'].includes(choice?.type)
     ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
-  return {choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
+  return {agent:agentConfiguration(request.multi_agent,id),
+    choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
     promptTools: request.prompt == null ? null : {},
     inheritText: request.text === undefined,
     mayPrewarm: request.prompt_cache_options === undefined,
@@ -238,10 +251,20 @@ function toolPolicy(original, id, cursor, history, proposals, stored, profile, c
   return { ...settings, pin, clientTools, searches };
 }
 
+function checkAgentEcho(resource, id, expected, stored) {
+  // Native responses omit this option. An explicit echo cannot change it.
+  if (resource.multi_agent !== undefined) {
+    const echoed = agentConfiguration(resource.multi_agent,id);
+    if ((stored || expected !== undefined) && !sameDeclaration(echoed,expected))
+      throw new ResponseStreamProtocolError('Response multi-agent configuration differs from request',id);
+  }
+}
+
 function checkToolSettings(resource, id, policy) {
   const {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog,
     inheritText, projectedLimits = stored, localBudget = false} = policy;
   const native = Object.hasOwn(resource, 'created_at');
+  checkAgentEcho(resource,id,policy.agent,stored);
   const resolved = checkSelection(resource, id, policy, native);
   // Discovery and additional_tools do not rewrite the initial definitions.
   if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
@@ -9201,6 +9224,7 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
   }
   field(response?.text?.format, 'schema');
   field(response, 'max_tool_calls');
+  if (!writeReceipt) field(response, 'multi_agent');
   if (Array.isArray(response?.tools)) inspect(response.tools);
   if (Array.isArray(response?.output)) response.output.forEach(results);
   if (Array.isArray(response?.data)) {
@@ -9655,8 +9679,8 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
   // The named selector is independent of beta=true and of prompt use.
   const catalog = promptCatalog(promptVersion,responseId);
   const agents = historyHas(agentHistoryRow,catalog?.[1],request,toolHistory);
-  if (!multiAgent && agents)
-    throw new ResponseStreamProtocolError('Named multi-agent history requires its original selector',responseId);
+  if (!multiAgent && (request.multi_agent !== undefined || agents))
+    throw new ResponseStreamProtocolError('Named multi-agent history or configuration requires its original selector',responseId);
   // Malformed containers can hide every row. A registered prefix must
   // resolve its originals together with the tail below.
   if (!catalog && toolHistory != null) {
@@ -11326,6 +11350,7 @@ export async function replayStoredResponse(client, request, params = {}) {
   if (observed != null) {
     const id = cursor.response_id;
     checkOperation(observed, operationSettings(request ?? {}, id, true), id, true);
+    checkAgentEcho(observed,id,request?.multi_agent,true);
   }
   return resumeStoredResponse(client, request, { ...options, cursor: fresh });
 }

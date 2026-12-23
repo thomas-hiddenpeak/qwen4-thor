@@ -17,6 +17,25 @@ function setup() {
     body,{...options,...extra})};
 }
 
+test('agent configuration binds only the submitted lookup', async () => {
+  const {parent,body,options} = setup();
+  delete options.followupId;
+  const results = new Map([['one','794']]);
+  for (const multi_agent of [null,{enabled:false},{enabled:true,max_concurrent_subagents:0}]) {
+    const prior = {...options,request:{...options.request,multi_agent}};
+    const expected = await toolFollowupBindings(parent,results,body,prior);
+    const submitted = {...body,multi_agent};
+    await assert.rejects(toolFollowupBindings(parent,results,submitted,options),ResponseStreamProtocolError);
+    assert.deepEqual(await toolFollowupBindings(parent,results,submitted,{...options,multiAgent:true}),expected);
+  }
+  for (const key of ['parent','child']) {
+    const request = {...options.request}, submitted = {...body};
+    (key === 'child' ? submitted : request).multi_agent = {enabled:false,max_concurrent_subagents:0.5};
+    await assert.rejects(toolFollowupBindings(parent,results,submitted,{...options,request,multiAgent:true}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('recovery keeps exact file search input page', async () => {
   const {readResponseInputPage} = await import('./write_client.mjs');
   const {parent,body,options} = setup(), {followupId,...proof} = options;
