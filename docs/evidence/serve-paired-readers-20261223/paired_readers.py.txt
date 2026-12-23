@@ -1,0 +1,101 @@
+"""Read the exact packaged clients. Every SDK responder is in memory."""
+import sys,os,json,runpy,hashlib,subprocess,tempfile,shutil,gzip,importlib.util
+from pathlib import Path
+here=Path(__file__).resolve().parent
+host=Path.cwd()
+dev=here.parents[1]
+sys.path.insert(0,str(host))
+from tools.evalscope.gpu_exclusive import common_lock
+from tools.serve_recovery.child import verify_lease
+from tools.serve_service import package
+from tools.serve_audit.refresh_release_handoff import verify_registration
+fd=int(os.environ['Q4T_MANAGED_LEASE_FD'])
+verify_lease(fd,common_lock())
+out=here/sys.argv[1]
+E=host/'docs/evidence'
+old=E/'serve-combined-delivery-20261217/issued.json'
+roles=package.read(here/'packages.json')
+decl=E/'serve-compute-selectors-20261221'
+phase=E/'serve-structured-phase-20261219'
+write=E/'serve-stream-write-package-20261222'
+plan=package.read(dev/'build/stored-tool-wire/sdk-plan.json')
+sdk=plan['sdks']
+tsc=host/'.q4t-work/serve-responses-20261108/schema-tool/node_modules/typescript/bin/tsc'
+assert tsc.is_file() and Path(shutil.which('node')).resolve()==Path(plan['node']).resolve()
+published=package.read(old)['publication']
+verify_registration(host/'build',published,stopped_handoff=True)
+def writeout(n,x):
+    raw=gzip.compress(json.dumps(x,sort_keys=True,separators=(',',':')).encode(),mtime=0)
+    with (out/n).open('xb') as f:f.write(raw)
+    return hashlib.sha256(raw).hexdigest()
+def readgz(p):
+    with gzip.open(p) as f:return json.load(f)
+tags=list(sdk)
+orig=runpy.run_path(str(decl/'replay.py'))
+assert set(tags)==set(orig['TAGS'])
+source=runpy.run_path(str(phase/'verify.py'))
+cases=source['fixtures']()
+reference=readgz(phase/'observation.json.gz')['new']
+assert len(cases)==127 and set(reference)==set(sdk)
+mocks=runpy.run_path(str(write.parent/'serve-response-control-targets-20261218/cases.py'))['fixtures']()
+mocks['rows']=[r for r in mocks['rows'] if r['name'] in ('recover','stream')]
+both=runpy.run_path(str(write/'device.py'))['run_clients']
+check=runpy.run_path(str(write/'verify.py'))['check_requests']
+records={}
+for role,q in roles.items():
+    core=Path(q['package'])/'engine'
+    clients=core/'clients'
+    directory=clients/'tools/serve_responses'
+    receipt=package.read(here/('cli-'+role+'.json'))
+    assert receipt==q['client_files']==package.verify_response_readers(core,q['engine_manifest_sha256'])
+    assert len(receipt)==18 and all(package.sha(clients/n)==pin for n,pin in receipt.items())
+    observations=records[role]=dict(manifest=q['manifest_sha256'],engine=q['engine_manifest_sha256'],files=receipt)
+    with tempfile.TemporaryDirectory(dir=out) as temp:
+        stage=Path(temp)/'parent'/'inner'/'probes'
+        stage.mkdir(parents=True)
+        for name in ('probe.py','probe.mjs'):shutil.copyfile(decl/name,stage/name)
+        orig['collect'].__globals__['HERE']=stage
+        values=orig['collect'](sdk,directory)
+        size=orig['check'](values)
+        assert size==2520 and values==readgz(decl/'observed.json.gz')
+        observations['compact']=dict(cases=size,wire=writeout(role+'-compute.json.gz',values))
+        print(role,'compute',size,flush=True)
+        types={}
+        for tag in ('node-6.34.0','node-7.47.0'):
+            project=Path(temp)/tag
+            (project/'node_modules').mkdir(parents=True)
+            (project/'node_modules/openai').symlink_to(sdk[tag])
+            for name in ('write_client.d.mts','compact_client.d.mts','stream_client.d.mts'):
+                shutil.copyfile(directory/name,project/name)
+            shutil.copyfile(decl/'types.mts', project/'types.mts')
+            subprocess.run(['node',tsc,'--strict','--target','es2022','--module','nodenext','--noEmit','types.mts'],cwd=project,check=True,timeout=60)
+            types[tag]='pass'
+        observations['types']=types
+    observed=both(clients,sdk,mocks,False)
+    assert observed==readgz(write/'new.json.gz')['first']['results']
+    total=0
+    for row in observed.values():
+        for name,items in row.items():
+            if name=='version':continue
+            check(items,{q['name']:q for q in mocks['rows']})
+            total+=len(items)
+    assert total==40
+    observations['lookup']=dict(cases=total,wire=writeout(role+'-single-write.json.gz',observed))
+    print(role,'lookup',total,flush=True)
+    results={};count=0
+    for tag in sdk:
+        cmd=([sdk[tag],'-IB',phase/'read.py',clients] if tag.startswith('python-') else
+              ['node',phase/'read.mjs',clients,sdk[tag]])
+        value=json.loads(subprocess.check_output(cmd,input=json.dumps(cases).encode(),cwd=directory,timeout=65))
+        assert value.pop('tag')==tag
+        assert value==reference[tag],(role,tag,[(mode,key) for mode,v in value.items() for key,r in v.items() if r!=reference[tag][mode][key]][:6])
+        results[tag]=value
+        count+=sum(len(rows) for rows in value.values())
+    assert count==1270
+    observations['phase']=dict(cases=count,wire=writeout(role+'-phase.json.gz',results))
+    print(role,'phase',count,flush=True)
+    assert all(package.sha(clients/n)==pin for n,pin in receipt.items())
+    assert package.sha(core/'manifest.json')==q['engine_manifest_sha256']
+verify_registration(host/'build',published,stopped_handoff=True)
+verify_lease(fd,common_lock())
+with (out/'observations.json').open('x') as f:json.dump(dict(roles=records,driver=package.sha(Path(__file__)),node=subprocess.check_output(['node','-v'],text=True).strip(),compiler=package.sha(tsc),sdk=tags,starts=0),f,indent=2)
