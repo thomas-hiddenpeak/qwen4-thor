@@ -39,15 +39,15 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "174357a429f3dfce8c964c3076aae89ae4d0979cc54e55d7fdc9e6f6d830403e",
-    "tools/serve_responses/stream_client.py": "acf2ec46ddabbabf3f6b3a43e150599b3c3c3c38d749a9e7f1dcc4229fcb8e88",
-    "tools/serve_responses/test_stream_client.mjs": "734448391a0121c825e52035417da5698a3a9365ea8d947f8e7668455ab5785c",
-    "tools/serve_responses/test_stream_client.py": "431da58988b29c2c9a535968f4633d1b1cd8f94a2833eb172f330d086d05c5de"
+    "tools/serve_responses/stream_client.mjs": "81f385b9c6955cb599794506d2b617916f4a7790a3950fcb7f82d06cf644b755",
+    "tools/serve_responses/stream_client.py": "fbdbdb50df76016996d82211e2a0e93bb2f9f4c409ac421d9f93eadd3f656a56",
+    "tools/serve_responses/test_stream_client.mjs": "f67f34c21a92b1c4ac7f1e123cd7e4de412c344e911601fc406356a225d2f3bf",
+    "tools/serve_responses/test_stream_client.py": "72d012e554b41dffe9c85c7d2e1bdf0733f305b40d3210db9a0e6927b3f8187c"
   },
   "artifacts": {
-    "docs/evidence/serve-retained-messages-reader-20261223/README.md": "85ae54d627f9ef25369adb3d3fdce2eec6e31abe9e7a1519934606fa69fed35b",
-    "docs/evidence/serve-retained-messages-reader-20261223/readback.json": "017b9623e090742571413f9f9a32e96d21afcde55842783acdd692045eb0b95c",
-    "docs/evidence/serve-retained-messages-reader-20261223/verify.py": "864ad16394d3f130c99de31214dfb412ac8a0992c38f11b1e1d20ccc01702346"
+    "docs/evidence/serve-retained-messages-reader-20261223/README.md": "c458b0f2cec243dde7167f214157ade60d7fd13fef51f40dcfecc55ed5aa75ed",
+    "docs/evidence/serve-retained-messages-reader-20261223/readback.json": "c8834266788dcdc12a064e89afb4fced8457756e34884ec55997a9ec033b070c",
+    "docs/evidence/serve-retained-messages-reader-20261223/verify.py": "e6b3e3c184b66378e858746b4313b4f17388562d052f6bbae909563e687e556e"
   },
   "verify": "docs/evidence/serve-retained-messages-reader-20261223/verify.py"
 }
