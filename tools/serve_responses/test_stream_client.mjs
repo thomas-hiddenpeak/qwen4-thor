@@ -1927,6 +1927,35 @@ test('original tool choice blocks all IO', async () => {
   assert.equal(readResponseResource(prior,{request:inherited,toolHistory}),prior);
 });
 
+test('original tool choice at MCP bounds and missing history', async () => {
+  const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
+  const server = {type:'mcp',server_label:'docs',server_url:'https://example.test/mcp'};
+  const mcp = {type:'mcp',server_label:'docs'}, group = {type:'allowed_tools',mode:'auto',tools:[mcp]};
+  const body = {input:'go',tools:[server],background:true};
+  const cases = [], previous_response_id = 'resp_p', limit = 'é'.repeat(128);
+  for (const allowed_tools of [[],{tool_names:[]}]) for (const tool_choice of [mcp,group,'required'])
+    cases.push({...body,tools:[{...server,allowed_tools}],tool_choice});
+  for (const edit of [{name:limit+'x'},{server_label:limit+'x'}])
+    cases.push({...body,previous_response_id,tool_choice:{...mcp,...edit}});
+  for (const invalid of cases) {
+    for (const method of [retrieveStoredResponse,cancelBackgroundResponse])
+      await assert.rejects(method(client,invalid,{responseId:'resp_a'}),ResponseStreamProtocolError);
+  }
+  const reply = {id:'resp_a',object:'response',background:true,status:'completed',output:[]};
+  const valid = {...body,tools:[{...server,server_label:limit}],
+    tool_choice:{...group,tools:[{...mcp,server_label:limit,name:limit}]}};
+  assert.equal(readResponseResource(reply,{request:valid}),reply);
+  const web = {type:'web_search'}, prior = {...reply,previous_response_id};
+  for (const tool_choice of ['required',web,{...group,mode:'required',tools:[web]}]) {
+    const request = {...body,tools:[web],previous_response_id,tool_choice};
+    assert.throws(() => readResponseResource(prior,{request}),/Required/);
+    const interrupted = {...prior,status:'incomplete'};
+    assert.equal(readResponseResource(interrupted,{request}),interrupted);
+    const warm = {...request,prompt_cache_options:{prewarm:true}};
+    assert.equal(readResponseResource(prior,{request:warm}),prior);
+  }
+});
+
 test('hosted agent names check the effective directory', async () => {
   const client = new Proxy({}, {get() { assert.fail('unexpected SDK access'); }});
   const response = {id:'resp_a',object:'response',status:'completed',background:true,output:[]};

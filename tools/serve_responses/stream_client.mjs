@@ -4195,6 +4195,8 @@ class McpPolicy {
     this.allowed = mcpFilter(tool.allowed_tools, id, true);
     const callers = tool.allowed_callers ?? ['direct'];
     this.direct = callers.includes('direct');
+    const names = Array.isArray(tool.allowed_tools) ? tool.allowed_tools : tool.allowed_tools?.tool_names;
+    this.selectable = this.direct && (names == null || names.length > 0);
     this.programmatic = callers.includes('programmatic');
     const mode = tool.require_approval;
     if (mode === 'never') this.never = mcpFilter(null, id);
@@ -6799,7 +6801,7 @@ function checkOriginalChoice(catalog, choice, id) {
         !catalog.program && !catalog.execution && !catalog.fileLimits.length && !catalog.webLimits.length &&
         ![...catalog.actions.values()].some(owners => owners.includes('direct')) &&
         !catalog.active.some(row => ['function','custom'].includes(row.type) && row.direct) &&
-        ![...catalog.loadedMcp].some(label => catalog.mcp.get(label).direct))
+        ![...catalog.loadedMcp].some(label => catalog.mcp.get(label).selectable))
       throw new ResponseStreamProtocolError('Required tool choice has no callable tool',id);
     return;
   }
@@ -6819,8 +6821,8 @@ function checkOriginalChoice(catalog, choice, id) {
     let kind = item.type;
     if (kind === 'mcp') {
       const label = item.server_label, name = item.name ?? null;
-      if (!keys(item,Object.hasOwn(item,'name') ? ['type','server_label','name'] : ['type','server_label']) || typeof label !== 'string' || !label ||
-          (name !== null && (typeof name !== 'string' || !name)))
+      const fields = Object.hasOwn(item,'name') ? ['type','server_label','name'] : ['type','server_label'];
+      if (!keys(item,fields) || !shortText(label,256) || (name !== null && !shortText(name,256)))
         throw new ResponseStreamProtocolError('Invalid MCP selector',id);
       const seen = servers.get(label) ?? new Set();
       if (seen.has(null) || seen.has(name) || (name === null && seen.size))
@@ -6828,7 +6830,7 @@ function checkOriginalChoice(catalog, choice, id) {
       servers.set(label,seen.add(name));
       if (known) {
         const policy = catalog.mcp.get(label);
-        if (!catalog.loadedMcp.has(label) || !policy?.direct || (name !== null && !policy.allowed(name,null)))
+        if (!catalog.loadedMcp.has(label) || !policy?.selectable || (name !== null && !policy.allowed(name,null)))
           throw new ResponseStreamProtocolError('MCP selector conflicts with request',id);
       }
       continue;
@@ -6922,9 +6924,8 @@ class Calls {
     this.suffix = suffix;
     this.single = single;
     this.required = required;
-    this.requiredAny = catalog.requireDispatch &&
-      ((catalog.hasInput && catalog.knownPrefix && catalog.clientCatalogComplete) ||
-       (catalog.forceFirst && catalog.appendAgentTools));
+    // A missing directory cannot waive a requirement to make a call this turn.
+    this.requiredAny = catalog.requireDispatch;
     this.prewarm = prewarm;
     this.legacyFailure = false;
     this.rows = new Map();

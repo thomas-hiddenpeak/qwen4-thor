@@ -5176,9 +5176,12 @@ class _McpPolicy:
         self.target = _mcp_target_pin(tool, rid, False)
         self.rules = _tool_digest([_field(tool, k) for k in
                                    ('allowed_tools', 'allowed_callers', 'require_approval')], rid)
-        self.allowed = _mcp_filter(_field(tool, 'allowed_tools'), rid, allow_list=True)
+        allowed = _field(tool, 'allowed_tools')
+        self.allowed = _mcp_filter(allowed, rid, allow_list=True)
+        names = allowed if isinstance(allowed, (list, tuple)) else _field(allowed, 'tool_names')
         callers = _field(tool, 'allowed_callers') or ('direct',)
         self.direct = 'direct' in callers
+        self.selectable = self.direct and (names is None or bool(names))
         self.programmatic = 'programmatic' in callers
         mode = _field(tool, 'require_approval')
         self.always = self.never = None
@@ -8095,7 +8098,7 @@ def _check_original_choice(catalog, choice, rid):
                 and not (catalog.program or catalog.execution or catalog.file_limits or catalog.web_limits
                          or any('direct' in owners for owners in catalog.actions.values())
                          or any(r[0] in ('function', 'custom') and r[3] for r in catalog.active)
-                         or any(catalog.mcp[label].direct for label in catalog.loaded_mcp))):
+                         or any(catalog.mcp[label].selectable for label in catalog.loaded_mcp))):
             raise ResponseStreamProtocolError('Required tool choice has no callable tool', rid)
         return
     clients = {(name, space): (family, direct) for family, name, space, direct, *_ in catalog.active
@@ -8116,8 +8119,7 @@ def _check_original_choice(catalog, choice, rid):
         if kind == 'mcp':
             label, name = item.get('server_label'), item.get('name')
             if (item.keys() - {'type', 'server_label', 'name'}
-                    or not isinstance(label, str) or not label
-                    or name is not None and (not isinstance(name, str) or not name)):
+                    or not _short_text(label, 256) or name is not None and not _short_text(name, 256)):
                 raise ResponseStreamProtocolError('Invalid MCP selector', rid)
             seen = servers.setdefault(label, set())
             if None in seen or name in seen or name is None and seen:
@@ -8125,7 +8127,7 @@ def _check_original_choice(catalog, choice, rid):
             seen.add(name)
             if known:
                 policy = catalog.mcp.get(label)
-                if (label not in catalog.loaded_mcp or not policy or not policy.direct
+                if (label not in catalog.loaded_mcp or not policy or not policy.selectable
                         or name is not None and not policy.allowed(name, None)):
                     raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
             continue
@@ -8236,9 +8238,8 @@ class _Calls:
         self.suffix = suffix
         self.single = single
         self.required = required
-        self.required_any = catalog.require_dispatch and (
-            catalog.has_input and catalog.known_prefix and catalog.client_catalog_complete
-            or catalog.force_first and catalog.append_agent_tools)
+        # Missing history can hide a name, not the current turn's obligation.
+        self.required_any = catalog.require_dispatch
         self.prewarm = prewarm
         self.legacy_failure = False
         self.rows = {}

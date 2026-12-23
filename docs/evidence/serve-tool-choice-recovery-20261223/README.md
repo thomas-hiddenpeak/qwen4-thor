@@ -13,6 +13,7 @@
 覆盖同名歧义、别名重复、程序专用声明、延迟加载、MCP 服务器与具体名称重合、参数越界和服务内搜索等。
 对照依据为 `responses_input.cpp`、`responses_mcp_binding.cpp`、`responses_program_plan.cpp`、`responses_web_search.cpp` 和 `output_constraints.cpp`。私有 MCP 目录的实际可用性仍由服务判断。
 
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1447#pullrequestreview-6474972713)后两端另查 MCP 整组选择、空公开名单、256 与 257 字节的名称和标签。没有继承目录时，成功完成仍须满足本轮明确的必选要求。
 两端单元另查取消、续读、已有进度、缺少前文与补齐历史、无调用的终态、拒答及合法托管回执。
 旧程序测试把含 `allowed_callers` 的完整声明作为选择项，保留该输入作反例并用合法选择继续验证应用调用。
 首次回归发现 Python 未声明程序时对空值做整数转换，已改为按是否启用判断。

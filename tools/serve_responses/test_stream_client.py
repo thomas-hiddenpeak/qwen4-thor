@@ -1546,6 +1546,39 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         history['inherited']['items'].append(dict(id='d', role='developer', type='additional_tools', tools=[web]))
         self.assertIs(read_response_resource(prior, request=inherited, tool_history=history), prior)
 
+    async def test_original_tool_choice_at_mcp_bounds_and_missing_history(self):
+        from unittest.mock import Mock
+        server = dict(type='mcp', server_label='docs', server_url='https://example.test/mcp')
+        mcp = dict(type='mcp', server_label='docs')
+        group = dict(type='allowed_tools', mode='auto', tools=[mcp])
+        client = Mock()
+        body = dict(input='go', tools=[server], background=True)
+        cases = [dict(body, tools=[dict(server, allowed_tools=empty)], tool_choice=choice)
+                 for empty in ([], dict(tool_names=[])) for choice in (mcp, group, 'required')]
+        limit = 'é' * 128
+        for edit in (dict(name=limit+'x'), dict(server_label=limit+'x')):
+            cases.append(dict(body, previous_response_id='resp_p', tool_choice=dict(mcp, **edit)))
+        for invalid in cases:
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(client, invalid, response_id='resp_a')
+            with self.assertRaises(ResponseStreamProtocolError):
+                await cancel_background_response_async(client, invalid, response_id='resp_a')
+        self.assertEqual(client.mock_calls, [])
+        reply = dict(id='resp_a', object='response', background=True, status='completed', output=[])
+        valid = dict(body, tools=[dict(server, server_label=limit)],
+                     tool_choice=dict(group, tools=[dict(mcp, server_label=limit, name=limit)]))
+        self.assertIs(read_response_resource(reply, request=valid), reply)
+        web = dict(type='web_search')
+        prior = dict(reply, previous_response_id='resp_p')
+        for choice in ('required', web, dict(group, mode='required', tools=[web])):
+            original = dict(body, tools=[web], previous_response_id='resp_p', tool_choice=choice)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required'):
+                read_response_resource(prior, request=original)
+            interrupted = dict(prior, status='incomplete')
+            self.assertIs(read_response_resource(interrupted, request=original), interrupted)
+            warm = dict(original, prompt_cache_options=dict(prewarm=True))
+            self.assertIs(read_response_resource(prior, request=warm), prior)
+
     async def test_hosted_agent_names_check_the_effective_directory(self):
         from unittest.mock import Mock
         client = Mock()
