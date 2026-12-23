@@ -1,0 +1,38 @@
+[
+  {
+    "role": "primary",
+    "profile": "primary",
+    "manifest": "c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268",
+    "sha256": "7626e7add571e5074f945b5a598eca1ad9ccaad165faa3da87eb569b87f45022",
+    "observed": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+    "previous": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+    "unmeasured": "rejected"
+  },
+  {
+    "role": "primary",
+    "profile": "light",
+    "manifest": "c60d3d4769bd1fffae9aba5f905f092ccc9f0cfa406437e7949aad9b8d9d4268",
+    "sha256": "8b076b109af0303b3f4122baaa437d9e5f4dd0ef620089ecf4b2d0d88668bde8",
+    "observed": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+    "previous": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+    "unmeasured": "rejected"
+  },
+  {
+    "role": "fallback",
+    "profile": "primary",
+    "manifest": "fd4e63d57cfa64cb64c292da7e3014b23c4ca2cc09faf0b0af4f90b719dd8a51",
+    "sha256": "f87078f2da2770e9e8ad19ddbc7873e108bec077a94941a64798ee0927a9ed3f",
+    "observed": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+    "previous": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+    "unmeasured": "rejected"
+  },
+  {
+    "role": "fallback",
+    "profile": "light",
+    "manifest": "fd4e63d57cfa64cb64c292da7e3014b23c4ca2cc09faf0b0af4f90b719dd8a51",
+    "sha256": "dfc46165fdde05e8f8ebf0e1ce223ea9227bd90deba41427614526c5f6e12410",
+    "observed": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+    "previous": "ac926b25f551e7958a48b56a71c885e8cb5d3e59aaed8a0b215b208ce1aea616",
+    "unmeasured": "rejected"
+  }
+]

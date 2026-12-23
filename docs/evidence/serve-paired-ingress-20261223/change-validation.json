@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "scope": "Bind only the four tested capacity files to the selected prompt ingress after full TLS profile checks",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-paired-ingress-20261223/lease.json"
+  },
+  "verify": "docs/evidence/serve-paired-ingress-20261223/verify.py",
+  "inputs": {
+    "docs/MODEL.md": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-native-continuity-20261223/capacity.wire.tar.gz": "4af227e6e7138bf742e54af55f56a18e1fa7a2c79a7d50751810bc1dbf60af24",
+    "docs/evidence/serve-native-continuity-20261223/programs.json": "308677c0432c63630679ab1e700a43275da0627daa0e05e8943a2bd3cc251b2f",
+    "docs/evidence/serve-native-continuity-20261223/verify.py": "5323374803d01cbef785f75e02c2ce9ee8a46e4ad5d5ed74bbd57663941daae6",
+    "docs/evidence/serve-prompt-selector-20261223/build.json": "3d98e8fadaa02ff4ff3c922fa4260c51eff82b5472bb55e6be604d6fa712978b",
+    "docs/evidence/serve-prompt-selector-20261223/result.json": "c0276bd8531378c6fb1f91d49d413835ab8f2737b2b71f9312d9df1445a9fa96",
+    "docs/evidence/serve-reader-provider-release-20261215/capacity_actor.py": "8a3a83be296b77e47632365f79f2dff6dee03d402599f7ee0c739a1bc751ccdc",
+    "docs/evidence/serve-registered-continuity-20261223/packages.json": "e68a48a135328782f19f657bc8bf9c58bc74fa28534f088e226452d30627c794",
+    "docs/evidence/serve-responses-group-20261215/delegated.py": "c81e7cd8b75e1413be68b7fb0698a04b12629e1e84b68276e093554464177ad9",
+    "src/service/ingress_main.cpp": "f7efe803993572c96dd76977abe68b90b914863549d75eeb82ffcaf15db92bde",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_recovery/profile_bundle.py": "2b1bc8cc77f596d0927068e4568f3dcfe2e0dc34ee3a4b4c956d54063d8f9cc0",
+    "tools/serve_recovery/profile_live_reuse.py": "c9c2185c023d7164cfbeca0f429809264e76d1dceed7f096c0d2b9bb51ecd399",
+    "tools/serve_recovery/test_profile_integration.py": "137892890d2a4f24ca5e27ec779741d7623d156db62665659843e450cc5d479a",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.py": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-paired-ingress-20261223/binding.json": "15bcde98dadd1fedaa7a9b04ee35547b70b2b858bbaaef97e1e02bc618f711ea",
+    "docs/evidence/serve-paired-ingress-20261223/capacity.py.gz": "de0b9328a5fe6bdb44aac48de4d97c3ed080fffa97ad80c379034ed601dada99",
+    "docs/evidence/serve-paired-ingress-20261223/capacity.wire.tar.gz": "c254982890b77aa35dc0232b4b04d0cd7aeaa8e86ac24adb72f6f79a9684681b",
+    "docs/evidence/serve-paired-ingress-20261223/check_records.py.gz": "76d6272d3228381a5d2c39910f370f6bf1e13650d547e68af8395d72d8c8ad27",
+    "docs/evidence/serve-paired-ingress-20261223/fallback-citations.json.gz": "40c6a99022c17f6c35c28592cc5ca26390a330d56f3c32c3805d295331790d83",
+    "docs/evidence/serve-paired-ingress-20261223/lease.json": "e09d073b66ecbeb9d6c102fbc01d506baa64e0f6baa0b275ecfacc047e28c241",
+    "docs/evidence/serve-paired-ingress-20261223/primary-citations.json.gz": "f0ab126389c079f8fd9bff59dd328f8e88424fb667a31fd8eb25e43bf04394a5",
+    "docs/evidence/serve-paired-ingress-20261223/refusal.txt": "40a207e5814d650dde07351d9395af539c8f6b0228081d952c20c6edd8fb7eb1",
+    "docs/evidence/serve-paired-ingress-20261223/unit.log": "fb184ea57734512b1f088f9181209901b9cd46df3eb7eaa2500ea9e48dde20b5",
+    "docs/evidence/serve-paired-ingress-20261223/verify.py": "f7669755fb4cd4ba761d1724b7263a5262acaddb92e40e41378b10a793766e59"
+  }
+}

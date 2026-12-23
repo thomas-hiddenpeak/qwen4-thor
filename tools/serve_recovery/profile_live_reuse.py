@@ -3121,6 +3121,22 @@ REFRESHED_INGRESS_RECORDS = {
         'a2705073e91a2ba9c217f67369c14145a301c1e21e5a68f04df73691fe695d6e',
         '82f4f873f3f90db5d7853e4bfb8c1c3eaf9e987a28bb7ff98c01b4eecb68592d',
     }),
+    # The prompt selector refresh ran both engines at both capacities.
+    # See docs/evidence/serve-paired-ingress-20261223/README.md.
+    (
+        'c7e83db16761c9a5cd0d659d168978470f72f90ab40a4cc3fad0bbda2ad94cb2',
+        '597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439',
+    ): frozenset({
+        '7626e7add571e5074f945b5a598eca1ad9ccaad165faa3da87eb569b87f45022',
+        '8b076b109af0303b3f4122baaa437d9e5f4dd0ef620089ecf4b2d0d88668bde8',
+    }),
+    (
+        'f11078d9a656d0dc5583002da1a75691ddf86f5052b2b3ee19995f0bb9002c8e',
+        '597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439',
+    ): frozenset({
+        'f87078f2da2770e9e8ad19ddbc7873e108bec077a94941a64798ee0927a9ed3f',
+        'dfc46165fdde05e8f8ebf0e1ce223ea9227bd90deba41427614526c5f6e12410',
+    }),
 }
 
 
