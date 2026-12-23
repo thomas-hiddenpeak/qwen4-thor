@@ -775,7 +775,7 @@ proof = {
 ### 核对注册提示中的 MCP 目录
 
 当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
-可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-bindings-reader-20261223/README.md)也会核对声明。
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-submitted-messages-reader-20261223/README.md)也会核对声明。
 
 * 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
   一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
@@ -922,6 +922,23 @@ proof = {
 
 [恢复与反例](evidence/serve-prompt-catalog-tools-20261223/README.md)涵盖标准与 beta 查回。
 
+### 核对实际提交的消息
+
+从本次提交保留原始 `input`，不要从 Responses 输入页反推消息。页面可能已经补入 ID 和状态，或隐藏了图片 URL。
+查回、取消、续读及交付工具调用前，两个读取器都会核对实际提交的消息。
+即使父轮使用了注册提示，本次追加的消息里写的 `{{name}}` 仍然是普通文本。
+
+* 普通请求省略 `input`、传字符串或条目数组。显式 `null` 会被拒绝。使用注册提示时，追加输入为 `null` 表示没有追加条目。
+  正文必须是字符串或相应的部件数组。只有助手可以有非空的 `phase`。
+  消息 ID、状态和类型不能用 `null` 代替省略。保留带 ID 的完整消息时也保留角色、类型、状态和原部件。
+* 图片明确提供 `detail`，从 `image_url`、`file_id` 选一个真实来源。文件从 `file_data`、`file_url`、`file_id` 选一个。
+  仅核对原文与来源字段，实际下载和解码由服务处理。历史助手的输出文本、拒答与输入部件不能在同一消息内混用。
+* 断点续读先核对已绑定的原请求。冲突时保留原件与签发包，切勿为重试改写历史或重复执行工具。
+  此处检查本次直接提交的消息。单独提供的引用与继承材料见[本地历史](#核实两轮注册提示)，
+  [旧格式与投影的进一步核对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1436)仍在进行。
+
+[真实请求及 SDK 回放](evidence/serve-submitted-messages-20261223/README.md) · [核对应用目录](#核对应用目录)
+
 ### 核对模板绑定和消息原件
 
 客户端查回前先核对每轮原有的 `prompt.version.definition`，随后才应用本次请求的覆盖值。
@@ -982,7 +999,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `1975c90d6d61`](evidence/serve-prompt-bindings-reader-20261223/README.md)、[续答包 `c5a82f69ef59`](evidence/serve-prompt-bindings-package-20261223/README.md)和[项目标题包 `507e37110ef3`](evidence/serve-prompt-bindings-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `9781facbec2a`](evidence/serve-submitted-messages-reader-20261223/README.md)、[续答包 `fd4c47155176`](evidence/serve-submitted-messages-package-20261223/README.md)和[项目标题包 `cc42927522a6`](evidence/serve-submitted-messages-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -2877,9 +2894,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-prompt-bindings-reader-20261223/README.md) | [八文件摘要](evidence/serve-prompt-bindings-reader-20261223/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-prompt-bindings-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-prompt-bindings-package-20261223/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-prompt-bindings-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-prompt-bindings-title-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-submitted-messages-reader-20261223/README.md) | [八文件摘要](evidence/serve-submitted-messages-reader-20261223/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-submitted-messages-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-submitted-messages-package-20261223/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-submitted-messages-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-submitted-messages-title-20261223/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
