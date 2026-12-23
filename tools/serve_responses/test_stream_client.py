@@ -2429,6 +2429,240 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **params)
 
+    def test_registered_mcp_declaration_boundaries(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        base = dict(type='mcp', server_label='records')
+        server = dict(base, server_url='HTTPS://[::1]:443/query?arg=1#part', server_description='',
+                      require_approval={'always': {'read_only': True}, 'never': {'tool_names': ['find']}},
+                      allowed_callers=['direct', 'programmatic'])
+        # An explicit live override must not bypass validation of the original.
+        for tool in (server, dict(base, connector_id='connector_gmail', allowed_tools=None),
+                     dict(base, tunnel_id='local', allowed_callers=None, require_approval=None)):
+            settings['tools'] = [tool]
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for tool in (base, dict(server, tunnel_id='second'), dict(base, connector_id='unknown'),
+                     dict(base, tunnel_id='界'*86), dict(server, server_label='界'*86),
+                     dict(server, authorization='hidden'), dict(server, headers={'x-test':'hidden'}), dict(server, unknown=1),
+                     dict(server, allowed_tools=['a']*257), dict(server, allowed_tools={'read_only': None}),
+                     dict(server, require_approval={'always': {'tool_names': ['']}}),
+                     dict(server, allowed_callers=[]), dict(server, server_description='界'*21846),
+                     dict(server, defer_loading=None), dict(server, server_url='https://example.invalid:65536'),
+                     dict(server, server_url='https://invalid host'), dict(server, server_url='https://bad@host'),
+                     dict(server, server_url='ftp://example.invalid'), dict(server, server_url='https://[12]'),
+                     dict(server, server_url='https://example.invalid/' + 'a'*8192)):
+            for directories in (dict(tools=[tool]), dict(input=[dict(type='additional_tools',
+                                                                     role='developer', tools=[tool])])):
+                with self.subTest(keys=list(tool), placement=list(directories)):
+                    version['definition']['request'] = self.replay_settings(**directories)
+                    with self.assertRaises(ResponseStreamProtocolError) as error:
+                        response_client_calls(saved, **args)
+                    self.assertNotIn('hidden', str(error.exception))
+        for tools in ([server, server], [dict(type='namespace', name='books', tools=[server])]):
+            version['definition']['request'] = self.replay_settings(tools=tools)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+
+    def test_registered_mcp_original_selector_and_definition_budget(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        server = dict(type='mcp', server_label='records', tunnel_id='local', allowed_tools={'tool_names':['find']})
+        select = dict(type='mcp', server_label='records', name='find')
+        settings['tools'] = [dict(server, authorization='', headers=None)]
+        settings['tool_choice'] = dict(select, name=None)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        allow = dict(type='allowed_tools', mode='auto', tools=[select])
+        for choice in (dict(select, name='other'), dict(select, name=''), dict(select, extra=True),
+                       dict(select, server_label='absent'), dict(allow, mode='bad'), dict(allow, extra=True),
+                       dict(allow, tools=[dict(select, name='other')])):
+            settings['tool_choice'] = choice
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings['tool_choice'] = allow
+        for tools in ([dict(server, defer_loading=True)], [dict(server, allowed_callers=['programmatic'])],
+                      [dict(server, server_label=label, server_description='a'*65536)
+                       for label in ('records','b','c','d')]):
+            settings['tools'] = tools
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings['tools'] = [dict(server, allowed_tools=[])]
+        settings['input'] = [dict(type='additional_tools', role='developer', tools=[server])]
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+
+    def test_registered_mcp_fresh_directory_on_an_inherited_turn(self):
+        server = dict(type='mcp', server_label='project', tunnel_id='local')
+        listing = dict(id='list', type='mcp_list_tools', server_label='project',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        call = dict(id='call', type='mcp_call', name='read', server_label='project',
+                    arguments='{}', status='completed', output='record')
+        for selector in ({'conversation':'conv_docs'}, {'previous_response_id':'previous'}):
+            request = dict(selector, input='lookup', tools=[server])
+            reply = dict(selector, id='r', object='response', status='completed', output=[listing,call])
+            if 'conversation' in selector:
+                reply['conversation'] = dict(id='conv_docs')
+            args = dict(request=request, tool_history=dict(inherited=dict(selector, items=[])))
+            server['require_approval'] = 'never'
+            self.assertIs(read_response_resource(reply, **args), reply)
+            server['require_approval'] = 'always'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
+                read_response_resource(reply, **args)
+            server['require_approval'] = 'never'
+            for items in ([call], [listing, call]):
+                reply['output'] = items
+                server['defer_loading'] = True
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared MCP'):
+                    read_response_resource(reply, **args)
+                del server['defer_loading']
+            reply['output'] = [call]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unlisted MCP'):
+                read_response_resource(reply, **args)
+            # The declared target is available after explicit activation.
+            server['defer_loading'] = True
+            request['input'] = [dict(type='additional_tools', role='developer',
+                                     tools=[dict(server, defer_loading=False)])]
+            reply['output'] = [listing, call]
+            self.assertIs(read_response_resource(reply, **args), reply)
+            del server['defer_loading']
+            request['input'] = 'lookup'
+            args['tool_history']['inherited']['items'] = [listing]
+            reply['output'] = [call]
+            self.assertIs(read_response_resource(reply, **args), reply)
+            server['require_approval'] = 'always'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
+                read_response_resource(reply, **args)
+            # A stricter sealed policy can require approval even under 'never'.
+            server['require_approval'] = 'never'
+            reply['output'] = [dict(type='mcp_approval_request', name='read', arguments='{}',
+                                    id='proposal', server_label='project')]
+            self.assertIs(read_response_resource(reply, **args), reply)
+
+    def test_registered_mcp_activation_limits(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        tools = [dict(type='mcp', server_label=str(i), tunnel_id='local') for i in range(129)]
+
+        def add(group):
+            return dict(type='additional_tools', role='developer', tools=group)
+
+        # The live function occupies one slot, each replacement still consumes
+        # an activation. The registration defaults are checked independently.
+        for rows in ([add(tools[:1])]*128, [add(tools[:65]), add(tools[65:127])]):
+            settings['input'] = rows
+            self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for rows in ([add(tools[:1])]*129, [add(tools[:65]), add(tools[65:])],
+                     [add(tools[:65]), add(tools[65:128])]):
+            settings['input'] = rows
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        # Top-level search occupies an active slot but is removed before
+        # the independent 128-callable declaration check.
+        namespace = dict(type='namespace', name='ns', description='ok',
+                         tools=[dict(type='function', name=f'f{i}') for i in range(127)])
+        settings.update(input=[], tools=[dict(type='tool_search'), namespace, dict(tools[0], defer_loading=True)])
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for deferred in (False, True):
+            namespace['tools'].append(dict(type='function', name='overflow', defer_loading=deferred))
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+            namespace['tools'].pop()
+        settings['tools'][-1]['defer_loading'] = False
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        settings['tools'] = tools[:128]
+        settings['input'] = [add(tools[-1:])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+        settings['tools'] = []
+        settings['input'] = [dict(id='first'), dict(id='last')]
+        originals = [dict(add(tools[:65]), id='first'), dict(add(tools[65:127]), id='last')]
+        args['tool_history'] = dict(referenced_items=originals)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        originals[1]['tools'].append(tools[127])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
+
+    def test_registered_mcp_reference_byte_limits(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        settings = self.replay_settings(tools=[])
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+
+        def check(groups):
+            rows = [dict(id=f'set_{i}', type='additional_tools', role='developer', tools=group)
+                    for i, group in enumerate(groups)]
+            settings['input'] = [dict(id=row['id']) for row in rows]
+            return response_client_calls(saved, request=request, prompt_version=version,
+                                         tool_history=dict(referenced_items=rows))
+
+        tools = [dict(type='mcp', server_label=f's{i}', tunnel_id='local', server_description='界a'*16384)
+                 for i in range(32)]
+        first, second = tools[:16], tools[16:]
+        self.assertEqual(check([first, second[:-1]]), reply['output'])
+        self.assertEqual(check([first]*7), reply['output'])
+        for groups in ([tools], [first, second], [first]*8):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                check(groups)
+
+        def trim(group, catalog, target):
+            size = len(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode())
+            assert 0 < size - target < 65536
+            group[-1]['server_description'] = 'a'*(65536 - (size - target))
+
+        trim(second, reply['tools'] + tools, 2 << 20)
+        self.assertEqual(check([first, second]), reply['output'])
+        second[-1]['server_description'] += 'a'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            check([first, second])
+        trim(first, first, 1 << 20)
+        self.assertEqual(check([first]*8), reply['output'])
+        more = first[:-1] + [dict(first[-1], server_description=first[-1]['server_description'] + 'a')]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            check([first]*7 + [more])
+
+        # Only the initial active search gains an implicit execution field.
+        # Keep both the submitted catalog and returned echo untouched.
+        search = dict(type='tool_search')
+        for initial in (True, False):
+            head = reply['tools'] + ([search] if initial else [])
+            saved['tools'] = request['tools'] = head
+            prefix = first if initial else [search, *first]
+            actual = dict(search, execution='server') if initial else search
+            second[-1]['server_description'] = 'a'*65536
+            trim(second, reply['tools'] + [actual] + tools, 2 << 20)
+            self.assertEqual(check([prefix, second]), reply['output'])
+            second[-1]['server_description'] += 'a'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                check([prefix, second])
+            self.assertEqual(search, dict(type='tool_search'))
+
+        # Live credentials are removed before the group budget. Retain the
+        # public original and leave its placeholder in the actual request.
+        deferred = [dict(t, defer_loading=True, server_description='a'*65536) for t in tools]
+        saved['tools'] = reply['tools'] + deferred
+        trim(deferred, saved['tools'], 2 << 20)
+        request['tools'] = deepcopy(saved['tools'])
+        request['tools'][1]['headers'] = {}
+        self.assertEqual(check([[dict(type='custom', name='helper')]]), reply['output'])
+        self.assertEqual(request['tools'][1]['headers'], {})
+        for catalog in (saved['tools'], request['tools']):
+            catalog[-1]['server_description'] += 'a'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            check([[dict(type='custom', name='helper')]])
+
     def test_registered_search_catalog_boundaries(self):
         from unittest.mock import Mock
         reply = self.frames()[-1]['response']
@@ -2457,6 +2691,14 @@ class PromptBindingTests(unittest.TestCase):
         empty = dict(found, tools=[])
         config = dict(type='tool_search')
         update = dict(type='additional_tools', role='developer', tools=[tool])
+        # Incomplete results never activate but still undergo catalog planning.
+        children = [dict(type='custom', name=f'f{i}') for i in range(128)]
+        partial = dict(found, status='incomplete', tools=[dict(group, tools=children[:127]), mcp])
+        request['input'] = [partial, update]
+        self.assertEqual(response_client_calls(saved, **params), reply['output'])
+        partial['tools'][0]['tools'] = children
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            response_client_calls(saved, **params)
         for tail in ([empty, update], [sibling, found, dict(complete, name='old')],
                      [dict(sibling, namespace='books'), found, dict(complete, namespace='books')]):
             request['input'] = tail

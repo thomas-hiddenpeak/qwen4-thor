@@ -172,7 +172,8 @@ export class ResponseStreamCursor {
 export interface ResponseReadOptions {
   /** Trusted registry version for generation settings, text, moderation, prewarm and tool history.
    * Preserve moderation, cache key and retention, compaction, access selection, probabilities,
-   * declarations and searches. The local record cannot grant access.
+   * declarations and searches. Keep one target and the public policy per MCP label.
+   * Credentials belong to the live request. The local record cannot grant access.
    * Keep original variable types and request order, including reasoning, compaction,
    * file and web search, code interpreter and paired historical client actions
    * (computer, patch, shell and local shell). Keep program fingerprints, child callers and results.

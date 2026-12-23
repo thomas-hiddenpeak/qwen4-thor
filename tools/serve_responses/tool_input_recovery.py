@@ -94,10 +94,14 @@ def _reader(client):
 
 
 def _registered_tools(tools, invalid, *, nested=False, allow_search=False):
-    """Only independently retained client declarations, never a response echo."""
-    if not isinstance(tools, list) or len(tools) > 128:
+    """Only independently retained declarations, never a response echo."""
+    if not nested:
+        responses._registered_mcp_tools(tools, invalid.response_id)
+    elif not isinstance(tools, list) or len(tools) > 128:
         raise invalid
     for tool in tools:
+        if not nested and isinstance(tool, dict) and tool.get('type') == 'mcp':
+            continue
         if allow_search and isinstance(tool, dict) and tool.get('type') == 'tool_search':
             if (tool.keys() - {'type', 'execution', 'description', 'parameters'}
                     or tool.get('execution', 'server') not in ('server', 'client')
@@ -134,6 +138,7 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
         raise invalid
     responses._prompt_scores(request, version, invalid.response_id)
     settings = definition['request'].copy()
+    responses._registered_mcp_catalog(definition, invalid.response_id)
     # Only fields allowed in a Responses template can become parent defaults.
     if settings.keys() - {'model', 'instructions', 'input', 'reasoning', 'text', 'tools',
                           'tool_choice', 'parallel_tool_calls', 'temperature', 'top_p', 'top_logprobs',
@@ -253,7 +258,8 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
         raise invalid
     # Apply identical follow-up restrictions after resolving references.
     prefix = responses._registered_calls(result, request, history, invalid.response_id, materialize=materialize,
-                                         multi_agent=multi_agent, check_tools=lambda tools: _registered_tools(tools, invalid))
+                                         multi_agent=multi_agent, defaults=settings.get('tools', ()),
+                                         check_tools=lambda tools: _registered_tools(tools, invalid))
     return prefix, settings
 
 
@@ -293,6 +299,7 @@ class _Followup:
             dict(inherited=before, referenced_items=self.prompt_items), multi_agent, materialize=True)
         if 'tools' in followup_defaults and 'tools' not in self.body:
             _registered_tools(followup_defaults['tools'], self.error, allow_search=True)
+        self.registration = dict(defaults=followup_defaults, template=self.template)
         self.count = len(before['items']) + len(self.template) + len(self.body['input'])
         if self.count > min(4096, limit * max_pages):
             raise self.error
@@ -422,8 +429,12 @@ class _Followup:
         # each decision to its independently reviewed proposal and exact slot.
         pending = {}
         if self.decisions is not None:
-            reviewed = responses.response_mcp_decisions(self.parent, self.decisions, **self.options)
+            targets = {}
+            reviewed = responses._reviewed_decisions(
+                self.parent, self.decisions, self.options['request'], self.options['response_id'], None,
+                self.options['mcp_approval_requests'], self.options['tool_history'], approval_targets=targets)
             self.proposals = reviewed['mcp_approval_requests']
+            responses._check_approval_targets(self.body, self.proposals, targets, self.rid, **self.registration)
             pending = {r['approval_request_id']: r for r in reviewed['input']}
         positions = []
         for index, row in enumerate(self.body['input']):
@@ -462,8 +473,8 @@ class _Followup:
         else:
             if 'stored_items' in self.proof:
                 raise self.error
-            responses.verified_response_tool_submission(
-                self.parent, self.results, self.body, **self.options, mcp_decisions=self.decisions,
+            responses._verify_followup_submission(
+                self.parent, self.results, self.body, **self.options, **self.registration, mcp_decisions=self.decisions,
                 confirmed_call_ids=self.confirmed)
             rows = []
         keys = self.proof.get('call_ids')
@@ -628,8 +639,8 @@ class _Followup:
             raise self.error
         if page['has_more']:
             return False
-        responses.verified_response_tool_submission(
-            self.parent, self.results, self.body, **self.options,
+        responses._verify_followup_submission(
+            self.parent, self.results, self.body, **self.options, **self.registration,
             mcp_decisions=self.decisions, confirmed_call_ids=self.confirmed,
             submission_targets=dict(self.proof, resolved_items=self.outputs) if self.outputs else None)
         return True

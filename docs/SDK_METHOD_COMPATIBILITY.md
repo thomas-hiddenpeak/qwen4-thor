@@ -678,7 +678,7 @@ const answer = await readToolFollowup(client, parent, results, submitted, {...sa
   完成结果里的客户端工具只影响后续调用。旧结果仍按原调用的参数与结果格式核实。
 * 断点绑定查询和结果。变更、缺失或错页时用原件核对已知响应 ID，保留签发包，不重做工具。
   回退 `602b8c89c7de` 或 `a18ea7c067f1` 时，含模板搜索的任务保留新版。
-  [托管目录与权限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1412)仍需独立核实，保留原审批。
+  遇到 MCP 时还需[保管公开声明和审批](#核对注册提示中的-mcp-目录)。
   [回放和范围](evidence/serve-prompt-search-20261223/README.md)
 
 [当前三包](#核对程序和多代理历史)还可核对[分段搜索](evidence/serve-split-search-20261223/README.md)。
@@ -746,7 +746,7 @@ proof = {
   校验期间内存中会保留模板有序条目和原件，妥善保护它们。检查点绑定原件，不能从检查点还原原文。
 * 按模板位置核对消息、开发者声明、配对搜索、已结算直接调用和结果。已存消息中的 `{{}}` 保持原文。
   Python 直接保留输入页的精确小数。不要转为浮点数再核对或签发游标。
-  续答模板中的追加工具声明和搜索结果只按客户端工具目录核实，托管目录需另行核实。
+  追加声明和已完成的搜索结果还可包含[公开 MCP 目录](#核对注册提示中的-mcp-目录)。保留原有顺序。
   引用自定义调用及结果需保留输入页中的 `status: "completed"`，与直接提交的原输入分开。
 * 引用调用时须保留当时已经核实的调用和结果原件。读取器不靠新目录还原旧的私有合同。
   模板直接写出调用、仅引用结果时，仍按调用位置的可见合同检查结果。未完成、程序或跨来源调用另行核实。
@@ -772,9 +772,37 @@ proof = {
 3. 原件缺失或发生冲突时保留原请求、版本及断点，停止自动交付。退回 `4d54cf9f3d9f` 和 `0c51d2889ef9`
    时，此类任务保留新版。旧断点不兼容时按已知响应 ID 在新版重新核对。[验证记录](evidence/serve-result-originals-20261223/README.md)
 
+### 核对注册提示中的 MCP 目录
+
+当项目查询同时需要调用客户端函数和审核 MCP 提案时，[当前续答包与项目标题包](#核对程序和多代理历史)
+可以从两轮[独立保管的版本](#核实两轮注册提示)读取公开声明。[单轮读取器](evidence/serve-prompt-mcp-tools-reader-20261223/README.md)也会核对声明。
+
+* 在模板的 `tools`、开发者 `additional_tools` 或已完成的 `tool_search_output` 中保留 `server_label`、
+  一个服务目标和原始策略。目标在 `server_url`、`connector_id`、`tunnel_id` 中三选一。
+  例如 `{"type":"mcp","server_label":"project","server_url":"https://project.invalid/mcp","allowed_tools":["read_project_record"]}`。
+  示例域名仅用于说明字段。
+* 不在注册版本保存 `headers` 或 `authorization`。实时请求需要凭据时由应用在该请求中提供完整 `tools`。
+  显式数组包括空数组会替换模板顶层声明。仍须保留当时的完整公开版本。原件中的空串 `authorization`、
+  空对象或 `null` 的 `headers` 可原样保留。公开响应和已存输入页不应出现这些字段。
+  登记时先核对原选择器与当时已生效的声明，引用和实时覆盖不能补足缺失项。
+  不同目录中的同名声明按生效顺序核对，已被替换的模板默认名单不再参与审批。
+  登记原件和展开引用后的历史都须满足上限。启用目录最多 128 次，生效工具最多 128 个。
+  顶层搜索配置计入生效工具，展开命名空间检查声明总数时单独处理。
+  初始搜索省略 `execution` 时按 `server` 计入生效目录。未完成搜索只检查本组声明，不启用工具。
+  规划前先分离实时凭据，原始模板大小仍按独立保存的版本核对。
+  每组工具和生效目录各不得超过 2 MiB。追加目录和已完成搜索结果累计最多 8 MiB。
+  同标签替换占一次启用，累计字节仍包括旧值。顶层延迟声明须先启用，已有会话不能替代这一步。
+  沿用旧目录时仍须遵守本次明确要求的审批，旧目录可能有更严格的要求。
+* [提案、明确的决定和执行记录](#区分注册提示中的历史与本轮审批)各自保管。恢复时对照原目标、允许列表、调用者和输入页，
+  不从回显取得权限。首次批准若须凭据，应用要随该次实时请求重新提供。查回时不推断凭据是否可用。
+  按键查回仍用原提交，不展开模板，不重新发起外部调用。
+* [验证范围与反例](evidence/serve-prompt-mcp-tools-20261223/README.md)采用模拟传输。
+  退回上一组三包时，含注册目录的在途任务保留新版、断点签发包与原件。
+  设备 rev794 上的审批与同步函数回填仍按[原有版本边界](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)分轮安排。
+
 ### 核对程序和多代理历史
 
-[单轮包 `a542a618761c`](evidence/serve-split-search-reader-20261223/README.md)、[续答包 `f9445e6fde07`](evidence/serve-split-search-package-20261223/README.md)和[项目标题包 `a4ed0b908cb8`](evidence/serve-split-search-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索和原件引用。
+[单轮包 `51d10a738185`](evidence/serve-prompt-mcp-tools-reader-20261223/README.md)、[续答包 `db468e9e9c10`](evidence/serve-prompt-mcp-tools-package-20261223/README.md)和[项目标题包 `017c15ddae7e`](evidence/serve-prompt-mcp-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
@@ -986,7 +1014,7 @@ Python 异步使用 `read_response_terminal_async` 和 `resume_tool_followup_asy
 ### 核对工具续答里的项目标题
 
 当项目 MCP 的唯一审批允许 `project` 上的 `read_project_record` 读取 `docs/MODEL.md` 前三行，
-且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-split-search-title-20261223/README.md)。
+且回答约定为 `title` 与 `citation` 时，可用[十六文件包](evidence/serve-prompt-mcp-tools-title-20261223/README.md)。
 它在同一个目录中提供两种语言的续答读取器和标题核对示例。可回退到[同版完整源码](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/5dc052a97c8b9cd8bb1950e584bd2063e5958441)。
 普通八文件包、十文件续答包和 rev794 随包客户端未附带标题示例。
 
@@ -2686,7 +2714,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --build
 python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-responses-tool-followup.tar.gz
 ```
 
-[当前清单与回退](evidence/serve-split-search-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
+[当前清单与回退](evidence/serve-prompt-mcp-tools-package-20261223/README.md)共 10 个文件。需要一并核对[项目标题与引用](#核对工具续答里的项目标题)时选择十六文件包。
 退回 `9591ab110a2c` 时可继续无模板任务，核对[两轮注册提示](#核实两轮注册提示)请保留新版。
 退回 `6577fea7b4db` 时按已知 ID 重新核对输入，不支持组合续读或显式多代理选择。相关在途任务保留新版读取器。
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。

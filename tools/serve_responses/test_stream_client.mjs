@@ -9291,6 +9291,215 @@ test('registered search inherited activation order', () => {
   }
 });
 
+test('registered MCP declaration boundaries', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools};
+  const definition = {variables:{},request:replayGeneration()};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const base = {type:'mcp',server_label:'records'};
+  const server = {...base,server_url:'HTTPS://[::1]:443/query?arg=1#part',server_description:'',
+    require_approval:{always:{read_only:true},never:{tool_names:['find']}},
+    allowed_callers:['direct','programmatic']};
+  for (const tool of [server,{...base,connector_id:'connector_gmail',allowed_tools:null},
+    {...base,tunnel_id:'local',allowed_callers:null,require_approval:null}]) {
+    definition.request = {...replayGeneration(),tools:[tool]};
+    assert.deepEqual(read(),reply.output);
+  }
+  for (const tool of [base,{...server,tunnel_id:'second'},{...base,connector_id:'unknown'},
+    {...base,tunnel_id:'界'.repeat(86)},{...server,server_label:'界'.repeat(86)},
+    {...server,authorization:'hidden'},{...server,headers:{'x-test':'hidden'}},{...server,unknown:1},
+    {...server,allowed_tools:Array(257).fill('a')},{...server,allowed_tools:{read_only:null}},
+    {...server,require_approval:{always:{tool_names:['']}}},{...server,allowed_callers:[]},
+    {...server,server_description:'界'.repeat(21846)},{...server,defer_loading:null},
+    {...server,server_url:'https://example.invalid:65536'},{...server,server_url:'https://invalid host'},
+    {...server,server_url:'https://bad@host'},{...server,server_url:'ftp://example.invalid'},
+    {...server,server_url:'https://[12]'},{...server,server_url:'https://example.invalid/'+'a'.repeat(8192)}]) {
+    for (const group of [{tools:[tool]},{input:[{type:'additional_tools',role:'developer',tools:[tool]}]}]) {
+      definition.request = {...replayGeneration(),...group};
+      assert.throws(read, e => e instanceof ResponseStreamProtocolError && !e.message.includes('hidden'));
+    }
+  }
+  for (const tools of [[server,server],[{type:'namespace',name:'books',tools:[server]}]]) {
+    definition.request = {...replayGeneration(),tools};
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+});
+
+test('registered MCP original selector and definition budget', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const settings = replayGeneration();
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const server = {type:'mcp',server_label:'records',tunnel_id:'local',allowed_tools:{tool_names:['find']}};
+  const select = {type:'mcp',server_label:'records',name:'find'};
+  settings.tools = [{...server,authorization:'',headers:null}];
+  settings.tool_choice = {...select,name:null};
+  assert.deepEqual(read(),reply.output);
+  const allow = {type:'allowed_tools',mode:'auto',tools:[select]};
+  for (const choice of [{...select,name:'other'},{...select,name:''},{...select,extra:true},
+    {...select,server_label:'absent'},{...allow,mode:'bad'},{...allow,extra:true},
+    {...allow,tools:[{...select,name:'other'}]}]) {
+    settings.tool_choice = choice;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  settings.tool_choice = allow;
+  for (const tools of [[{...server,defer_loading:true}],[{...server,allowed_callers:['programmatic']}],
+    ['records','b','c','d'].map(server_label => ({...server,server_label,server_description:'a'.repeat(65536)}))]) {
+    settings.tools = tools;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  settings.tools = [{...server,allowed_tools:[]}];
+  settings.input = [{type:'additional_tools',role:'developer',tools:[server]}];
+  assert.deepEqual(read(),reply.output);
+});
+
+test('registered MCP fresh directory on an inherited turn', () => {
+  const server = {type:'mcp',server_label:'project',tunnel_id:'local'};
+  const listing = {id:'list',type:'mcp_list_tools',server_label:'project',
+    tools:[{name:'read',input_schema:{type:'object'}}]};
+  const call = {id:'call',type:'mcp_call',name:'read',server_label:'project',
+    arguments:'{}',status:'completed',output:'record'};
+  for (const selector of [{conversation:'conv_docs'},{previous_response_id:'previous'}]) {
+    const request = {...selector,input:'lookup',tools:[server]};
+    const reply = {...selector,id:'r',object:'response',status:'completed',output:[listing,call]};
+    if (selector.conversation) reply.conversation = {id:'conv_docs'};
+    const read = () => readResponseResource(reply,{request,toolHistory:{inherited:{...selector,items:[]}}});
+    server.require_approval = 'never';
+    assert.equal(read(),reply);
+    server.require_approval = 'always';
+    assert.throws(read,/approval mode/);
+    server.require_approval = 'never';
+    for (const output of [[call],[listing,call]]) {
+      reply.output = output;
+      server.defer_loading = true;
+      assert.throws(read,/Undeclared MCP/);
+      delete server.defer_loading;
+    }
+    reply.output = [call];
+    assert.throws(read,/Unlisted MCP/);
+    server.defer_loading = true;
+    request.input = [{type:'additional_tools',role:'developer',tools:[{...server,defer_loading:false}]}];
+    reply.output = [listing,call];
+    assert.equal(read(),reply);
+    delete server.defer_loading;
+    request.input = 'lookup';
+    reply.output = [call];
+    const prior = () => readResponseResource(reply,{request,toolHistory:{inherited:{...selector,items:[listing]}}});
+    assert.equal(prior(),reply);
+    server.require_approval = 'always';
+    assert.throws(prior,/approval mode/);
+    server.require_approval = 'never';
+    reply.output = [{type:'mcp_approval_request',name:'read',arguments:'{}',id:'proposal',server_label:'project'}];
+    assert.equal(prior(),reply);
+  }
+});
+
+test('registered MCP reference byte limits', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools};
+  const settings = {...replayGeneration(),tools:[]};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  function check(groups) {
+    const rows = groups.map((tools,i) => ({id:'set_'+i,type:'additional_tools',role:'developer',tools}));
+    settings.input = rows.map(({id}) => ({id}));
+    return responseClientCalls(saved,{request,promptVersion,toolHistory:{referenced_items:rows}});
+  }
+  const tools = Array.from({length:32},(_,i) => ({type:'mcp',server_label:'s'+i,
+    tunnel_id:'local',server_description:'界a'.repeat(16384)}));
+  const first = tools.slice(0,16), second = tools.slice(16);
+  assert.deepEqual(check([first,second.slice(0,-1)]),reply.output);
+  assert.deepEqual(check(Array(7).fill(first)),reply.output);
+  for (const groups of [[tools],[first,second],Array(8).fill(first)]) assert.throws(() => check(groups),/capacity/);
+  function trim(group,catalog,target) {
+    const extra = Buffer.byteLength(JSON.stringify(catalog)) - target;
+    assert.ok(extra > 0 && extra < 65536);
+    group.at(-1).server_description = 'a'.repeat(65536 - extra);
+  }
+  trim(second,[...reply.tools,...tools],2 << 20);
+  assert.deepEqual(check([first,second]),reply.output);
+  second.at(-1).server_description += 'a';
+  assert.throws(() => check([first,second]),/capacity/);
+  trim(first,first,1 << 20);
+  assert.deepEqual(check(Array(8).fill(first)),reply.output);
+  const more = [...first.slice(0,-1),{...first.at(-1),server_description:first.at(-1).server_description+'a'}];
+  assert.throws(() => check([...Array(7).fill(first),more]),/capacity/);
+
+  // Only the initial active search gets an implicit execution field.
+  const search = {type:'tool_search'};
+  for (const initial of [true,false]) {
+    saved.tools = request.tools = initial ? [...reply.tools,search] : reply.tools;
+    const prefix = initial ? first : [search,...first];
+    const actual = initial ? {...search,execution:'server'} : search;
+    second.at(-1).server_description = 'a'.repeat(65536);
+    trim(second,[...reply.tools,actual,...tools],2 << 20);
+    assert.deepEqual(check([prefix,second]),reply.output);
+    second.at(-1).server_description += 'a';
+    assert.throws(() => check([prefix,second]),/capacity/);
+    assert.deepEqual(search,{type:'tool_search'});
+  }
+
+  // The group budget uses the public copy after credential capture.
+  const deferred = tools.map(t => ({...t,defer_loading:true,server_description:'a'.repeat(65536)}));
+  saved.tools = [...reply.tools,...deferred];
+  trim(deferred,saved.tools,2 << 20);
+  request.tools = structuredClone(saved.tools);
+  request.tools[1].headers = {};
+  assert.deepEqual(check([[{type:'custom',name:'helper'}]]),reply.output);
+  assert.deepEqual(request.tools[1].headers,{});
+  for (const catalog of [saved.tools,request.tools]) catalog.at(-1).server_description += 'a';
+  assert.throws(() => check([[{type:'custom',name:'helper'}]]),/capacity/);
+});
+
+test('registered MCP activation limits', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools};
+  const settings = replayGeneration();
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const args = {request,promptVersion};
+  const read = () => responseClientCalls(saved,args);
+  const tools = Array.from({length:129},(_,i) => ({type:'mcp',server_label:String(i),tunnel_id:'local'}));
+  const add = tools => ({type:'additional_tools',role:'developer',tools});
+  const repeated = n => Array.from({length:n},() => add(tools.slice(0,1)));
+  const groups = end => [add(tools.slice(0,65)),add(tools.slice(65,end))];
+  for (const rows of [repeated(128),groups(127)]) {
+    settings.input = rows;
+    assert.deepEqual(read(),reply.output);
+  }
+  for (const rows of [repeated(129),groups(129),groups(128)]) {
+    settings.input = rows;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  // Search counts toward active slots but not expanded declarations.
+  const namespace = {type:'namespace',name:'ns',description:'ok',tools:
+    Array.from({length:127},(_,i) => ({type:'function',name:'f'+i}))};
+  settings.input = [];
+  settings.tools = [{type:'tool_search'},namespace,{...tools[0],defer_loading:true}];
+  assert.deepEqual(read(),reply.output);
+  for (const defer_loading of [false,true]) {
+    namespace.tools.push({type:'function',name:'overflow',defer_loading});
+    assert.throws(read,ResponseStreamProtocolError);
+    namespace.tools.pop();
+  }
+  settings.tools[2].defer_loading = false;
+  assert.throws(read,ResponseStreamProtocolError);
+  settings.tools = tools.slice(0,128);
+  settings.input = [add(tools.slice(-1))];
+  assert.throws(read,ResponseStreamProtocolError);
+  settings.tools = [];
+  settings.input = [{id:'first'},{id:'last'}];
+  const originals = groups(127).map((row,i) => ({...row,...settings.input[i]}));
+  args.toolHistory = {referenced_items:originals};
+  assert.deepEqual(read(),reply.output);
+  originals[1].tools.push(tools[127]);
+  assert.throws(read,ResponseStreamProtocolError);
+});
+
 test('registered search catalog boundaries', async () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto',tools:[]};
@@ -9316,6 +9525,13 @@ test('registered search catalog boundaries', async () => {
   assert.throws(() => responseClientCalls(saved,params),ResponseStreamProtocolError);
   const empty = {...found,tools:[]}, config = {type:'tool_search'};
   const update = {type:'additional_tools',role:'developer',tools:[tool]};
+  // Incomplete results still undergo declaration planning.
+  const children = Array.from({length:128},(_,i) => ({type:'custom',name:'f'+i}));
+  const partial = {...found,status:'incomplete',tools:[{...group,tools:children.slice(0,127)},mcp]};
+  request.input = [partial,update];
+  assert.deepEqual(responseClientCalls(saved,params),reply.output);
+  partial.tools[0].tools = children;
+  assert.throws(() => responseClientCalls(saved,params),/capacity/);
   for (const tail of [[empty,update],[sibling,found,{...complete,name:'old'}],
     [{...sibling,namespace:'books'},found,{...complete,namespace:'books'}]]) {
     request.input = tail;

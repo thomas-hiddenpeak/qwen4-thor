@@ -2,7 +2,8 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  registeredLiteral, responseMcpDecisions,
+  registeredLiteral, reviewFollowupDecisions, validateRegisteredMcpCatalog, validateRegisteredMcpTools,
+  verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -72,9 +73,11 @@ function inputRow(source, saved) {
   return row;
 }
 
-function registeredTools(tools, invalid, nested=false, allowSearch=false) {
-  if (!Array.isArray(tools) || tools.length > 128) invalid();
+function registeredTools(tools, invalid, id, nested=false, allowSearch=false) {
+  if (!nested) validateRegisteredMcpTools(tools,id);
+  else if (!Array.isArray(tools) || tools.length > 128) invalid();
   for (const tool of tools) {
+    if (!nested && tool?.type === 'mcp') continue;
     if (allowSearch && tool?.type === 'tool_search') {
       if (Object.keys(tool).some(k => !['type','execution','description','parameters'].includes(k)) ||
           (Object.hasOwn(tool,'execution') && !['server','client'].includes(tool.execution)) ||
@@ -85,7 +88,7 @@ function registeredTools(tools, invalid, nested=false, allowSearch=false) {
     }
     if (typeof tool?.name !== 'string' || tool.name.length === 0 || Buffer.byteLength(tool.name) > 256 ||
         /[\uD800-\uDFFF]/u.test(tool.name) || Object.hasOwn(tool,'authorization') || Object.hasOwn(tool,'headers')) invalid();
-    if (!nested && tool.type === 'namespace') registeredTools(tool.tools,invalid,true);
+    if (!nested && tool.type === 'namespace') registeredTools(tool.tools,invalid,id,true);
     else if (!['function','custom'].includes(tool.type)) invalid();
   }
 }
@@ -193,8 +196,9 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   });
   if (used.size !== Object.keys(types).length) invalid();
   // Apply identical follow-up restrictions after resolving references.
-  const checkTools = tools => registeredTools(tools,invalid);
-  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent}),settings];
+  validateRegisteredMcpCatalog(definition,id);
+  const checkTools = tools => registeredTools(tools,invalid,id);
+  return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent,defaults:settings.tools}),settings];
 }
 
 function reader(client) {
@@ -272,9 +276,9 @@ function bindParentTargets(request, history, prefix, invalid) {
   }
 }
 
-function resultPositions(parent, body, original, decisions, invalid) {
+function resultPositions(parent, body, original, decisions, invalid, registration) {
   // Decisions occupy real input slots, but do not consume tool call IDs.
-  const reviewed = decisions == null ? null : responseMcpDecisions(parent,decisions,original);
+  const reviewed = decisions == null ? null : reviewFollowupDecisions(parent,decisions,original,body,registration);
   const pending = new Map((reviewed?.input ?? []).map(row => [row.approval_request_id,row]));
   const positions = [], approvals = new Map();
   for (const [i,item] of body.input.entries()) {
@@ -377,7 +381,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   const [template,followupDefaults] = promptPrefix(body,followupPromptVersion,invalid,
     {inherited:before,referenced_items:originals},known,multiAgent,true);
   if (Object.hasOwn(followupDefaults,'tools') && body.tools === undefined) {
-    registeredTools(followupDefaults.tools,invalid,false,true);
+    registeredTools(followupDefaults.tools,invalid,known,false,true);
   }
   const count = before.items.length + template.length + body.input.length;
   if (count > Math.min(4096,limit*maxPages)) invalid();
@@ -393,7 +397,7 @@ async function followup(client, parent, results, submitted, options, {recovery,r
       mcpApprovalRequests:parentMcpApprovalRequests});
     if (parent.prompt?.version !== parentPromptVersion.version) invalid();
     // [] replaces all defaults. The catalog applies additions at their slots.
-    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,false,true);
+    if (Object.hasOwn(defaults,'tools') && request.tools === undefined) registeredTools(defaults.tools,invalid,responseId,false,true);
     for (const key of Object.keys(defaults)) if (request[key] === undefined) request[key] = defaults[key];
     request.input = [...prefix,...supplied];
     delete request.prompt;
@@ -401,14 +405,15 @@ async function followup(client, parent, results, submitted, options, {recovery,r
   }
   const original = {request,responseId,toolHistory,mcpApprovalRequests:parentMcpApprovalRequests};
   bindParentTargets(request,toolHistory,before.items,invalid);
-  const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid);
+  const registration = {defaults:followupDefaults,template};
+  const {positions,approvals,mcpApprovalRequests} = resultPositions(parent,body,original,mcpDecisions,invalid,registration);
   const {confirmedCallIds,entries} = confirmedInputs(confirmedAppends,parent,original,before,fixed,invalid);
   let rows = [];
   if (positions.length) {
     rows = responseToolOutputs(parent,results,{...original,confirmedCallIds});
   } else {
     if (Object.hasOwn(proof,'stored_items')) invalid();
-    verifiedResponseToolSubmission(parent,results,body,{...original,mcpDecisions,confirmedCallIds});
+    verifyFollowupSubmission(parent,results,body,{...original,mcpDecisions,confirmedCallIds},registration);
   }
   if (!Array.isArray(proof.call_ids) || Object.keys(proof).some(k => !['call_ids','stored_items'].includes(k))) invalid();
   const targets = new Set(proof.call_ids);
@@ -548,9 +553,9 @@ async function followup(client, parent, results, submitted, options, {recovery,r
     }
     if (page.has_more !== (ids.length < count)) invalid();
   }
-  verifiedResponseToolSubmission(parent,results,body,{
+  verifyFollowupSubmission(parent,results,body,{
     ...original,mcpDecisions,confirmedCallIds,
     submissionTargets:resolved.length ? {...proof,resolved_items:resolved} : undefined
-  });
+  },registration);
   return reply;
 }

@@ -4765,7 +4765,9 @@ class Catalog {
       this.origins = origins;
     }
     // Sealed programs can continue without redeclaring their MCP servers.
-    this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
+    const noProgram = ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
+    this.mcpVisible = this.closed && noProgram;
+    this.boundMcpCatalog = this.clientCatalogComplete && this.knownPrefix && noProgram;
   }
   localResultTarget(item, id) {
     const targets = this.priorOwners.localTargets;
@@ -4916,7 +4918,9 @@ class Catalog {
   verifyMcp(snapshot, directories, parents, id, partial = false) {
     const [identity, data] = snapshot.payload;
     const [label, name, approval] = identity;
-    if (this.mcpVisible && !this.loadedMcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
+    // Only a saved approval outcome can rely on a sealed private binding.
+    const checkActive = this.mcpVisible || (this.boundMcpCatalog && approval == null);
+    if (checkActive && !this.loadedMcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
     let policy = this.mcp.get(label);
     if (snapshot.type === 'mcp_list_tools') {
       for (const [tool, hint] of data[1]) {
@@ -4943,7 +4947,7 @@ class Catalog {
       }
     }
     if (policy && !policy.allowed(name, null)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
-    const complete = this.mcpVisible && this.hasInput;
+    const complete = checkActive && this.hasInput;
     if (snapshot.type === 'mcp_approval_request' && this.approvals.decisions.has(snapshot.id)) {
       throw new ResponseStreamProtocolError('Repeated MCP approval request', id);
     }
@@ -4968,7 +4972,7 @@ class Catalog {
       this.approvalTargets.set(snapshot.id, {original:policy, direct, program, hint, history:this.historyMcp});
     }
     if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
-    if (!this.mcpVisible) {
+    if (!checkActive) {
       // Prior approval results returned above. Hidden history cannot
       // turn an explicitly direct-only target into a program child.
       const visible = this.loadedMcp.has(label) ? policy : null;
@@ -5274,6 +5278,80 @@ function checkDiscoveryNames(tools, id) {
   }
 }
 
+function checkCatalogCapacity(tools, rows, id) {
+  // Mirror PlanResponsesToolCatalog and ResolveResponsesToolHistory.
+  const invalid = () => { throw new ResponseStreamProtocolError('Registered tool catalog exceeds capacity',id); };
+  const slots = new Map(), headers = new Map();
+  let loaded = 0, activations = 0;
+  function width(value) {
+    try {
+      return Buffer.byteLength(JSON.stringify(value));
+    } catch { invalid(); }
+  }
+  function publicWidth(tool) {
+    if (!object(tool)) invalid();
+    if (tool.type === 'function') {
+      const {schema,strict} = argumentBinding(tool,id);
+      return width({...tool,parameters:schema,strict});
+    }
+    return width(tool);
+  }
+  function add(group, initial, complete = true) {
+    if (!Array.isArray(group) || group.length > 128) invalid();
+    // CaptureMcpCredentials precedes invocation planning. The original
+    // registration still has its own byte limit before projection.
+    group = group.map(tool => {
+      if (tool?.type !== 'mcp') return tool;
+      const {headers,authorization,...visible} = tool;
+      return visible;
+    });
+    if (width(group) > 2 * 1024 * 1024) invalid();
+    let declared = 0, payload = group.length ? 1 : 2;
+    for (const tool of group) {
+      const namespace = tool?.type === 'namespace';
+      const space = namespace ? tool.name : null;
+      const children = namespace ? tool.tools : [tool];
+      if (!Array.isArray(children) || (namespace && typeof space !== 'string')) invalid();
+      // The empty namespace header includes brackets. The outer element
+      // separator pays for the first child of its nested array.
+      const header = namespace ? width({...tool,tools:[]}) : 0;
+      payload += header;
+      for (const child of children) {
+        const kind = child?.type;
+        // Search is separate during declaration expansion but still active.
+        if ((namespace || kind !== 'tool_search') && ++declared > 128) invalid();
+        if (!complete) continue;
+        // The implicit search execution applies only to the initial slot.
+        const planned = initial && kind === 'tool_search' ? {execution:'server',...child} : child;
+        const amount = 1 + publicWidth(planned);
+        payload += amount;
+        if (initial && child?.defer_loading === true) continue;
+        const slot = ['function','custom'].includes(kind) ? ['named',space,child.name] :
+          kind === 'mcp' ? ['mcp',child.server_label] : [kind];
+        if (slot.some(k => k != null && typeof k !== 'string')) invalid();
+        if (namespace) headers.set(space,header);
+        // Updates replace only the first matching initial slot.
+        const key = JSON.stringify(slot);
+        slots.set(initial && slots.has(key) ? slots.size : key,amount);
+        if (slots.size > 128) invalid();
+      }
+    }
+    if (complete && !initial) {
+      loaded += payload;
+      let total = 1;
+      for (const size of headers.values()) total += size;
+      for (const size of slots.values()) total += size;
+      if (++activations > 128 || loaded > 8 * 1024 * 1024 || total > 2 * 1024 * 1024) invalid();
+    }
+  }
+  add(tools ?? [], true);
+  for (const row of rows) {
+    if (row?.type === 'additional_tools' || row?.type === 'tool_search_output') {
+      add(row.tools,false,row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed');
+    }
+  }
+}
+
 function checkPromptSearches(rows, id, posted) {
   // Registration sees literals. Invocation sees the resolved timeline.
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered tool search history', id); };
@@ -5334,7 +5412,7 @@ function historyHas(predicate, rows, request, history) {
     .some(group => Array.isArray(group) && group.some(predicate));
 }
 
-function registeredTail(sources, request, history, id, multiAgent, materialize, discovery) {
+function registeredTail(sources, request, history, id, multiAgent, materialize, discovery, defaults) {
   // Resolve the combined history privately. The tool-only follow-up must
   // settle its own template without borrowing submitted tool results.
   const named = historyHas(agentHistoryRow,sources,request,history);
@@ -5347,7 +5425,10 @@ function registeredTail(sources, request, history, id, multiAgent, materialize, 
   if ((named && multiAgent === false) || !Array.isArray(suffix) || sources.length + suffix.length > 4096) invalid();
   const posted = [...sources,...suffix];
   const timeline = toolInputs({...request,input:posted},history,id);
-  if (discovery) checkPromptSearches(timeline,id,posted);
+  if (discovery) {
+    checkPromptSearches(timeline,id,posted);
+    checkCatalogCapacity(request.tools === undefined ? defaults : request.tools,timeline,id);
+  }
   const offset = timeline.length - posted.length;
   const agents = new Map(), other = new Set(), ids = new Set();
   for (const [index,row] of timeline.entries()) {
@@ -5589,10 +5670,10 @@ function registeredRows(rows, request, history, id, exact) {
 
 // Internal shared projection for the single reader and the follow-up page
 // reader. The pinned definition and the original write are never modified.
-export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools, multiAgent}={}) {
+export function resolveRegisteredCalls(sources, request, history, id, {materialize=false, outputs, checkTools, multiAgent, defaults}={}) {
   let rows = registeredRows(sources,request,history,id,materialize);
   const discovery = historyHas(searchHistoryRow,sources,request,history);
-  const tail = registeredTail(sources,request,history,id,multiAgent,materialize,discovery);
+  const tail = registeredTail(sources,request,history,id,multiAgent,materialize,discovery,defaults);
   if (!rows.length && !tail.length && !discovery) return rows;
   const invalid = () => { throw new ResponseStreamProtocolError('Unverified registered client call history', id); };
   const inherited = history?.inherited?.items ?? [], prefix = history?.sealed_prefix?.items ?? [];
@@ -5717,7 +5798,10 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     const kind = row?.type;
     if (registeredHistory.includes(kind) && !registeredActions.includes(kind) && !registeredMcpTypes.includes(kind))
       row = registeredHistoryItem(row,id);
-    if (kind === 'additional_tools' || kind === 'tool_search_output') checkTools?.(row.tools);
+    if (kind === 'additional_tools' || kind === 'tool_search_output') {
+      if (checkTools) checkTools(row.tools);
+      else validateRegisteredMcpTools(row.tools,id);
+    }
     if (row?.id != null) {
       if (!applicationId(row.id) || ids.has(row.id)) invalid();
       ids.add(row.id);
@@ -5813,6 +5897,90 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
 }
 
 
+// Internal to the response and follow-up readers. Validate registration
+// originals even when a live request supplies a replacement tools array.
+export function validateRegisteredMcpTools(tools, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered MCP declaration', id); };
+  if (!Array.isArray(tools) || tools.length > 128) invalid();
+  const labels = new Set();
+  for (const tool of tools) {
+    if (tool?.type === 'namespace' && Array.isArray(tool.tools) && tool.tools.some(t => t?.type === 'mcp')) invalid();
+    if (tool?.type !== 'mcp') continue;
+    // Unlike a redacted live request, the retained declaration needs one
+    // endpoint and no credentials. Do not normalize the saved identity.
+    const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[tool]};
+    if (!storedToolJson(tool) || !writeReference(view,[]) || !shortText(tool.server_label,256) ||
+        labels.has(tool.server_label) || mcpTargetPin(tool,id,false) == null ||
+        (Object.hasOwn(tool,'authorization') && tool.authorization !== '') ||
+        (tool.headers != null && Object.keys(tool.headers).length) ||
+        new TextEncoder().encode(tool.server_description ?? '').length > 65536 ||
+        new TextEncoder().encode(JSON.stringify(tool)).length > (1 << 20)) invalid();
+    labels.add(tool.server_label);
+    if (Object.hasOwn(tool,'tunnel_id') && !shortText(tool.tunnel_id,256)) invalid();
+    if (Object.hasOwn(tool,'server_url')) {
+      const url = tool.server_url;
+      if (url.length > 8192 || /[^\x21-\x7e]|\\/.test(url)) invalid();
+      const authority = /^https?:\/\/[^/?#]+/.exec(url.toLowerCase());
+      if (!authority) invalid();
+      webHost(authority[0] + '/', id);
+    }
+    toolRows([tool],id);
+    new McpPolicy(tool,id);
+  }
+}
+
+// Resolve the public MCP choices visible at registration, before overrides.
+// References can add declarations at invocation, never retroactively.
+export function validateRegisteredMcpCatalog(definition, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered MCP selection', id); };
+  const {request:settings} = definition;
+  const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
+  validateRegisteredMcpTools(tools,id);
+  if (Array.isArray(settings.input) && settings.input.length > 512) invalid();
+  checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
+  const active = new Map();
+  let present = false;
+  for (const tool of tools) {
+    if (tool?.type !== 'mcp') continue;
+    present = true;
+    if (!tool.defer_loading) active.set(tool.server_label,tool);
+  }
+  if (Array.isArray(settings.input)) {
+    for (const row of settings.input) {
+      if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
+      validateRegisteredMcpTools(row.tools,id);
+      for (const tool of row.tools) {
+        if (tool?.type !== 'mcp') continue;
+        present = true;
+        if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
+          active.set(tool.server_label,tool);
+        }
+      }
+    }
+  }
+  if (present) {
+    try {
+      if (new TextEncoder().encode(JSON.stringify(definition)).length > 256 * 1024) invalid();
+    } catch { invalid(); }
+  }
+  const choice = settings.tool_choice;
+  let selectors = [choice];
+  if (choice?.type === 'allowed_tools') {
+    selectors = choice.tools;
+    if (Object.keys(choice).some(k => !['type','mode','tools'].includes(k)) ||
+        !['auto','required'].includes(choice.mode) ||
+        !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
+  }
+  for (const selector of selectors) {
+    if (selector?.type !== 'mcp') continue;
+    const {server_label:label,name} = selector;
+    if (Object.keys(selector).some(k => !['type','server_label','name'].includes(k)) ||
+        !active.has(label) || (name != null && !nonempty(name))) invalid();
+    const policy = new McpPolicy(active.get(label),id);
+    if (!policy.direct || (name != null && !policy.allowed(name,null))) invalid();
+  }
+}
+
 function promptCatalog(version, id) {
   if (version == null) return null;
   const settings = version.definition?.request;
@@ -5820,9 +5988,7 @@ function promptCatalog(version, id) {
   // Check the registered definition itself. Even an identical echo cannot
   // make a duplicate or malformed search configuration valid.
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  if (!Array.isArray(tools) || tools.length > 128) {
-    throw new ResponseStreamProtocolError('Invalid registered tools', id);
-  }
+  validateRegisteredMcpCatalog(version.definition,id);
   let search = false;
   for (const tool of tools) {
     if (tool?.type !== 'tool_search') continue;
@@ -5868,7 +6034,7 @@ function registeredRequest(request, id, toolHistory, promptVersion, outputs) {
   const registered = promptCatalog(promptVersion,id);
   request = withPromptText(request,promptVersion);
   if (registered) {
-    const prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id,{outputs});
+    const prefix = resolveRegisteredCalls(registered[1],request,toolHistory,id,{outputs,defaults:registered[0].tools});
     request = withRegisteredDefaults(request, registered);
     // Partial records can constrain choice without proving a full catalog.
     if (Object.hasOwn(registered[0],'tools')) delete request.prompt;
@@ -7425,11 +7591,19 @@ function boundResults(resource, results, confirmedCallIds, bindings, id,
   return items;
 }
 
-function checkApprovalTargets(body, proposals, targets, id) {
+// The original body still determines receipt and checkpoint identity.
+export function reviewFollowupDecisions(parent, decisions, options, body, registration) {
+  const targets = new Map();
+  const batch = reviewedDecisions(parent,decisions,options,undefined,targets);
+  checkApprovalTargets(body,batch.mcpApprovalRequests,targets,options.responseId,registration);
+  return batch;
+}
+
+function checkApprovalTargets(body, proposals, targets, id, {defaults={}, template=[]} = {}) {
   const invalid = () => {
     throw new ResponseStreamProtocolError('Approval submission differs from the reviewed target', id);
   };
-  const {tools = [], max_tool_calls:limit} = body;
+  const {tools = [], max_tool_calls:limit} = {...defaults,...body};
   if (limit != null && (!Number.isInteger(limit) || limit < proposals.length || limit > 2147483647)) invalid();
   toolRows(tools, id);
   const declarations = new Map();
@@ -7441,6 +7615,15 @@ function checkApprovalTargets(body, proposals, targets, id) {
     declarations.set(label, new McpPolicy(tool, id));
     if (tool.defer_loading) deferred.add(label);
   }
+  const activated = new Map();
+  for (const row of template) {
+    if (row.type === 'additional_tools' ||
+        (row.type === 'tool_search_output' && (row.status ?? 'completed') === 'completed')) {
+      for (const tool of row.tools) {
+        if (tool.type === 'mcp') activated.set(tool.server_label, new McpPolicy(tool,id));
+      }
+    }
+  }
   for (const proposal of proposals) {
     const label = proposal.server_label;
     const {original, direct, program, hint, history} = targets.get(proposal.id);
@@ -7448,12 +7631,13 @@ function checkApprovalTargets(body, proposals, targets, id) {
     // Native history activations override eager declarations. Only a
     // sealed program can continue without a visible active definition.
     const posted = declarations.get(label);
-    const current = history.get(label) ?? (deferred.has(label) ? undefined : posted);
+    const current = activated.get(label) ?? history.get(label) ?? (deferred.has(label) ? undefined : posted);
     if (!current && !direct && !posted) continue;
     if (!current || original?.target == null) invalid();
     // A reused directory may hide the hint. Cover all original possibilities.
     const hints = hint == null ? [true, false] : [hint];
-    for (const policy of [current, posted]) {
+    // A superseded default is not a second explicit grant.
+    for (const policy of [current, Object.hasOwn(body,'tools') ? posted : undefined]) {
       if (policy && (policy.target !== original.target ||
           (direct && !policy.direct) || (program && !policy.programmatic) ||
           hints.some(h => original.allowed(proposal.name, h) && !policy.allowed(proposal.name, h)))) invalid();
@@ -7623,6 +7807,10 @@ function submissionRows(rows, targets, resource, request, history, bindings, con
 /** Verify a saved tool-only write locally. Return a private copy in the
  * original submission order, which is part of the server's receipt key. */
 export function verifiedResponseToolSubmission(resource, results, submitted, options) {
+  return verifyFollowupSubmission(resource, results, submitted, options);
+}
+
+export function verifyFollowupSubmission(resource, results, submitted, options, registration) {
   const { request, responseId: id, conversationId, confirmedCallIds = [], mcpDecisions } = options ?? {};
   const invalid = () => { throw new ResponseStreamProtocolError('Tool submission differs from the original calls', id); };
   let body;
@@ -7640,7 +7828,7 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     bindings = new Map();
     const targets = new Map();
     const batch = reviewedDecisions(resource, mcpDecisions, options, bindings, targets);
-    checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id);
+    checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id, registration);
     for (const item of batch.input) approvals.set(item.approval_request_id, item);
   }
   const outputs = boundResults(resource, results, confirmedCallIds, bindings, id,
