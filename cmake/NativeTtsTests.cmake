@@ -42,7 +42,7 @@ target_compile_options(q4t_tts_contract_tests PRIVATE -Wall -Wextra -Werror)
 # Actual tokenizer assets are supplied explicitly for local qualification.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
-  pkg_check_modules(TTS_ICU QUIET icu-uc icu-i18n)
+  pkg_check_modules(TTS_ICU QUIET icu-uc)
 endif()
 if(TTS_ICU_FOUND)
   # Consent comparison reuses the inference tokenizer's ICU dependency.

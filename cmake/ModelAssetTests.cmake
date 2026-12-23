@@ -1,7 +1,7 @@
 # Optional local qualification with real pinned metadata, never public CI.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
-  pkg_check_modules(MODEL_ASSET_ICU QUIET IMPORTED_TARGET icu-uc icu-i18n)
+  pkg_check_modules(MODEL_ASSET_ICU QUIET IMPORTED_TARGET icu-uc)
 endif()
 if(MODEL_ASSET_ICU_FOUND)
   set(model_asset_root "${CMAKE_CURRENT_LIST_DIR}/..")

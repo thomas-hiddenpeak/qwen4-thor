@@ -1,0 +1,179 @@
+{
+  "base": "60a9cb90f319fb217904b7f88c99069a3a3ab3db",
+  "compare": [
+    {
+      "marks": 1,
+      "inputs": 7684,
+      "spans": 6792278,
+      "scalars": 1112064
+    },
+    {
+      "marks": 0,
+      "inputs": 7684,
+      "spans": 6814052,
+      "scalars": 1112064
+    }
+  ],
+  "streams": {
+    "old": {
+      "count": 3000,
+      "sha256": "5b1d09ba610fe76ae9c0aae59c7e32ba182c1d622fdd90888f54e037dbaa59bd"
+    },
+    "new": {
+      "count": 3000,
+      "sha256": "5b1d09ba610fe76ae9c0aae59c7e32ba182c1d622fdd90888f54e037dbaa59bd"
+    },
+    "target": {
+      "count": 3000,
+      "sha256": "5b1d09ba610fe76ae9c0aae59c7e32ba182c1d622fdd90888f54e037dbaa59bd"
+    }
+  },
+  "echo": {
+    "ids": [
+      933,
+      198,
+      55,
+      220,
+      99986,
+      353,
+      2688,
+      256,
+      220,
+      17,
+      18,
+      55468,
+      317,
+      197,
+      220,
+      172,
+      238,
+      238,
+      222
+    ],
+    "source_byte_offsets": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      12,
+      14,
+      16,
+      18,
+      19,
+      20,
+      21,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ]
+  },
+  "host": [
+    "tokenizer_completion_echo_maps_nfc_to_original_characters",
+    "tokenizer_streaming_utf8_response",
+    "tokenizer_load_real",
+    "tokenizer_special_search_work_is_bounded",
+    "tokenizer_cancel_clears_partial_ids_and_reuses_regex",
+    "tokenizer_golden_encode",
+    "tokenizer_roundtrip_real",
+    "tokenizer_special_tokens",
+    "asr_tokenizer_literal_context_cannot_introduce_template_markers",
+    "asr_tokenizer_matches_official_ids_decode_and_no_implicit_eos",
+    "asr_tokenizer_distinguishes_audio_markers_and_model_padding_rows",
+    "asr_tokenizer_rejects_changed_specials_and_preserves_previous_owner",
+    "asr_tokenizer_rejects_corrupt_vocabulary_merges_and_limits",
+    "asr_tokenizer_encoding_budget_cancel_and_reuse",
+    "asr_tokenizer_profile_keeps_main_model_vocabulary_and_golden_ids",
+    "embedding_tokenizer_matches_reference_ids_with_trained_eos",
+    "embedding_tokenizer_profile_does_not_relax_qwen4_default",
+    "embedding_tokenizer_eos_budget_and_cancellation_are_atomic",
+    "embedding_tokenizer_rejects_wrong_eos_and_fractional_ids",
+    "embedding_architecture_rejects_wrong_compute_contract",
+    "embedding_tensor_contract_pins_actual_names_shapes_and_bytes",
+    "embedding_weight_layout_rejects_payload_and_extent_corruption",
+    "embedding_workspace_is_bounded_for_short_and_maximum_inputs",
+    "aligner_tokenizer_matches_official_timestamp_prompts",
+    "aligner_tokenizer_rejects_timestamp_metadata_and_family_drift",
+    "aligner_tokenizer_literal_text_cannot_inject_time_slots",
+    "aligner_tokenizer_budget_failure_preserves_owner_and_clears_cancel",
+    "aligner_words_match_reference_cleaning_and_original_byte_ranges",
+    "aligner_native_japanese_korean_words_keep_real_source_spans",
+    "aligner_words_reject_invalid_utf8_and_budgets_atomically",
+    "aligner_words_cancel_without_output_and_clean_injected_markers",
+    "aligner_timestamp_repair_matches_reference_anchors_and_anomalies",
+    "aligner_actual_predictions_keep_raw_values_and_report_repairs",
+    "aligner_timestamp_range_and_audio_duration_fail_atomically",
+    "aligner_timestamp_cancel_and_storage_limits_preserve_owner",
+    "voice_consent_matches_case_spacing_and_punctuation_only",
+    "voice_consent_preserves_negation_order_and_additional_speech",
+    "voice_consent_canonical_unicode_case_keeps_diacritics",
+    "voice_consent_combining_vowels_and_digits_are_not_discarded",
+    "voice_consent_confusable_letters_do_not_gain_permission",
+    "voice_consent_hidden_control_and_malformed_utf8_fail_atomically",
+    "voice_consent_empty_oversized_and_invalid_expected_fail_atomically",
+    "voice_consent_word_substitution_and_truncation_are_mismatches",
+    "tts_tokenizer_matches_official_profile_without_implicit_tokens",
+    "tts_tokenizer_does_not_accept_asr_or_changed_audio_padding",
+    "tts_tokenizer_literal_inputs_cancel_and_budgets"
+  ],
+  "initial_missing_header": "archive.h",
+  "initial_missing_assets": [
+    "[FAIL] asr_tokenizer_literal_context_cannot_introduce_template_markers: Q4T_ASR_ASSETS is required",
+    "[FAIL] asr_tokenizer_matches_official_ids_decode_and_no_implicit_eos: Q4T_ASR_ASSETS is required",
+    "[FAIL] asr_tokenizer_distinguishes_audio_markers_and_model_padding_rows: Q4T_ASR_ASSETS is required",
+    "[FAIL] asr_tokenizer_rejects_changed_specials_and_preserves_previous_owner: Q4T_ASR_ASSETS is required",
+    "[FAIL] asr_tokenizer_rejects_corrupt_vocabulary_merges_and_limits: Q4T_ASR_ASSETS is required",
+    "[FAIL] asr_tokenizer_encoding_budget_cancel_and_reuse: Q4T_ASR_ASSETS is required",
+    "[FAIL] aligner_tokenizer_matches_official_timestamp_prompts: Q4T_ALIGNER_ASSETS is required",
+    "[FAIL] aligner_tokenizer_rejects_timestamp_metadata_and_family_drift: Q4T_ALIGNER_ASSETS is required",
+    "[FAIL] aligner_tokenizer_literal_text_cannot_inject_time_slots: Q4T_ALIGNER_ASSETS is required",
+    "[FAIL] aligner_tokenizer_budget_failure_preserves_owner_and_clears_cancel: Q4T_ALIGNER_ASSETS is required"
+  ],
+  "vocabularies": [
+    "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c",
+    "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "3ab80063f8511deb9566e6ad438d17b7a6277fcffd52d92854112f19d36bd81c",
+    "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670"
+  ],
+  "candidate": "cf1b32d17dbfedbb586484f1c9aec851c6ac69dd80504c3367e67c2741c2ee8b",
+  "guardian": "58ec0bce82d184a3296f532aeca5a21eaf75903799ff8b8e5ec970b5e0ddee02",
+  "prior": "5ffd0a461e3b95462e11b536bcbbe3c180f36e8d6a53af45e5b5768222b35a26",
+  "needed": [
+    "libcudart.so.13",
+    "libicuuc.so.74",
+    "libcublasLt.so.13",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "prior_needed": [
+    "libcudart.so.13",
+    "libicui18n.so.74",
+    "libicuuc.so.74",
+    "libcublasLt.so.13",
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "strict": "Unresolved direct engine dependencies libicuuc.so.74",
+  "old_failure": "Unexpected direct dependency in engine libicui18n.so.74",
+  "registered": {
+    "revision": 796,
+    "unchanged": true,
+    "desired": "STOPPED",
+    "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74"
+  }
+}

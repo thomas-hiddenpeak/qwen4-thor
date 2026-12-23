@@ -111,8 +111,11 @@ Building or running the engine never fetches that repository.
 The production goal is zero external dependencies beyond the OS, C++ runtime and
 required CUDA interfaces. The [dependency inventory](docs/ARCHITECTURE.md#生产依赖边界)
 lists the remaining gaps. The default build rejects new direct ELF dependencies.
-The stricter `q4t_strict_direct_links` target also rejects the remaining ICU
-libraries. PLE now uses the Linux `io_uring` interface directly. It needs the
+The [native tokenizer scanner](docs/evidence/native-text-20261224/README.md)
+implements both pinned split patterns. The default link check rejects
+`libicui18n`. The stricter `q4t_strict_direct_links` target still rejects
+`libicuuc`, used for normalization, Unicode properties and word boundaries.
+PLE uses the Linux `io_uring` interface directly. It needs the
 kernel headers at build time and permission to create a ring at runtime.
 The [Thor check](docs/evidence/ple-native-20261224/README.md) covers builds
 from current source. Older packages retain their original dependencies.

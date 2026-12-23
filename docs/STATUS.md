@@ -36,10 +36,11 @@
 
 ## 接续与本轮选择
 
+* [#1499 原生预分词](evidence/native-text-20261224/README.md)移除引擎对 `libicui18n` 的链接。两套规则逐段对照、3,000 组词表结果、46 项主机测试和 Thor Chat、原文回显通过。严格直接链接检查仍检出 `libicuuc`。继续保留登记版。
 * [#1497 本机成对升级与回退](evidence/managed-native-20261224/README.md)两代程序各完成一条 Chat，切换保留账本，回退恢复上版配置。评审后修正非法目录名与多配置摘要，复验 14 组 CPU 合同和实物离线切换。仅适用于原生本机入口。正式登记仍为 rev796，发行双包与多客户控制面迁移继续由 #1491 跟踪。
 * [#1495 监护入口隔离](evidence/guardian-split-20261224/README.md)将旧配置读取和脚本账本命令移出默认 Guardian。五种账本错配分别验证。旧版通过单独的兼容构建保留。首次租约因并行账本用例中止，分开执行后，实机一代模型与一条 Chat 通过。
 * [#1493 原生读盘](evidence/ple-native-20261224/README.md)已移除源码构建的 liburing 依赖。修正等待提前返回后，14 项 CPU 测试和 Thor 单次加载、三条 Chat 补验通过。故障合同已绑定队列实现。旧登记与公开预发行版保留原依赖。
-* [#1491 源码迁移](evidence/native-control-20261224/README.md)已在独立评审修正后复验 C++ 本机服务，并核对[六项独立 Python 工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)。直接构建与本机监护无需管理解释器。本机入口限可信回环。[生产依赖](ARCHITECTURE.md#生产依赖边界)尚未清零，严格直接链接检查仍报 ICU。登记版仍用原控制面，TLS、配额、发行事务、故障回退及其余工具迁移继续跟踪。源码操作见[本机服务](../README.zh-CN.md#从源码运行本机监护服务)。
+* [#1491 源码迁移](evidence/native-control-20261224/README.md)已在独立评审修正后复验 C++ 本机服务，并核对[六项独立 Python 工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)。直接构建与本机监护无需管理解释器。本机入口限可信回环。[生产依赖](ARCHITECTURE.md#生产依赖边界)尚未清零。登记版仍用原控制面，TLS、配额、发行事务、故障回退及其余工具迁移继续跟踪。源码操作见[本机服务](../README.zh-CN.md#从源码运行本机监护服务)。
 * [Thor 公开预发行版](releases/serve-rev796-preview.1.md)提供精简源码和独立的 Linux aarch64 直接推理程序。导出提交 `98c5b7df7` 与在机签封双包分别验收。请勿用下载文件替换已登记程序。托管命令仍依赖随包管理代码及固定的 Python 解释器。
 * [本机主备登记](evidence/serve-tool-registration-20261224/registration/README.md)已完成。受控内网可用原生 TLS、独立密钥、工具回填与写入查回。已登记仍为停止状态。切换前先核对[运行条件与回退](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)。
 * **如何选客户端**　两个角色各带 18 个客户端文件。独立包 `0d81da1c825a` 的七份代码与类型文件均一致。工具续答和项目标题仍取各自的[完整独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。写入结果未知时保留原请求，按[操作类型](SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)查明。

@@ -1,0 +1,114 @@
+{
+  "binary": "cf1b32d17dbfedbb586484f1c9aec851c6ac69dd80504c3367e67c2741c2ee8b",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "models",
+      "code": 200,
+      "body_sha256": "064ab4c071d77f3b1df7117bfa3685fc5fb10313c9c74fa59ad09a7d0e905f04"
+    },
+    {
+      "name": "chat",
+      "code": 200,
+      "body_sha256": "e1106458fc687299f17464001df3e4a1a5ad8bd690ff1ff9b4959fe145aa8fe3"
+    },
+    {
+      "name": "echo",
+      "code": 200,
+      "body_sha256": "96ab643885b54ab180fe4198915872cf8d546ca38562062a0d70dcc67df19ddc"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "chat": false,
+    "echo": false
+  },
+  "guardian": "58ec0bce82d184a3296f532aeca5a21eaf75903799ff8b8e5ec970b5e0ddee02",
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 35.81,
+  "icui18n_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "chat": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "echo": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "chat": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "echo": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "models": [
+    "qwen3.8-flash-next"
+  ],
+  "chat": "42",
+  "echo_offsets": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    11,
+    13,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    22,
+    22,
+    22,
+    22
+  ],
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 38.03,
+  "port_closed": true
+}

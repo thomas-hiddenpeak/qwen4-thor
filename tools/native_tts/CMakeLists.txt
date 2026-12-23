@@ -9,7 +9,7 @@ set(CMAKE_CUDA_ARCHITECTURES 110a)
 find_package(CUDAToolkit REQUIRED)
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
+pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc)
 get_filename_component(Q4T_ROOT "../.." ABSOLUTE)
 add_library(q4t_tts_replay_core STATIC
   ${Q4T_ROOT}/src/audio/tts_config.cpp

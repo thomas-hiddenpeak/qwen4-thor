@@ -97,11 +97,11 @@ target_include_directories(q4t_io PUBLIC include)
 target_link_libraries(q4t_io PUBLIC CUDA::cudart)
 
 # ---------------------------------------------------------------------------
-# ICU (tokenizer NFC normalization + Unicode pre-tokenize regex)
+# ICU common library (normalization, character properties and word breaks)
 # ---------------------------------------------------------------------------
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
-  pkg_check_modules(ICU QUIET icu-uc icu-i18n)
+  pkg_check_modules(ICU QUIET icu-uc)
 endif()
 if(ICU_FOUND)
   set(Q4T_HAS_ICU 1)
@@ -112,7 +112,7 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
-# q4t_text — GPT-2 Byte-Level BPE tokenizer (ICU 74 for NFC + \p{L} regex)
+# q4t_text — GPT-2 Byte-Level BPE tokenizer (ICU 74 for NFC and properties)
 # ---------------------------------------------------------------------------
 if(Q4T_HAS_ICU)
   add_library(q4t_text STATIC src/text/tokenizer.cpp

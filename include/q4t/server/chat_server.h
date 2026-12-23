@@ -723,9 +723,8 @@ class ChatServer {
   // Batched prefill writes B selected rows; single/inline/vision/MTP main
   // prefill and fallback decode write one row. Full trunk output is separate.
   uint16_t* d_prefill_logits_ = nullptr;
-  // The tokenizer's ICU 74 regex engine is NOT thread-safe (concurrent Encode
-  // trips U_INTERNAL_PROGRAM_ERROR), so all Encode/Decode calls are serialized
-  // behind tok_mu_ even though the rest of the tokenizer is immutable.
+  // Preserve the service's existing serialization of tokenizer work and
+  // transient memory. The native split cursor itself is per call.
   std::mutex tok_mu_;
   std::vector<bool> seq_free_;  // [max_seq]; true = available
   int max_seq_ = 8;
