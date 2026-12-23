@@ -9398,6 +9398,38 @@ test('registered MCP fresh directory on an inherited turn', () => {
   }
 });
 
+test('registered MCP reference byte limits', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools};
+  const settings = {...replayGeneration(),tools:[]};
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  function check(groups) {
+    const rows = groups.map((tools,i) => ({id:'set_'+i,type:'additional_tools',role:'developer',tools}));
+    settings.input = rows.map(({id}) => ({id}));
+    return responseClientCalls(saved,{request,promptVersion,toolHistory:{referenced_items:rows}});
+  }
+  const tools = Array.from({length:32},(_,i) => ({type:'mcp',server_label:'s'+i,
+    tunnel_id:'local',server_description:'界a'.repeat(16384)}));
+  const first = tools.slice(0,16), second = tools.slice(16);
+  assert.deepEqual(check([first,second.slice(0,-1)]),reply.output);
+  assert.deepEqual(check(Array(7).fill(first)),reply.output);
+  for (const groups of [[tools],[first,second],Array(8).fill(first)]) assert.throws(() => check(groups),/capacity/);
+  function trim(group,catalog,target) {
+    const extra = Buffer.byteLength(JSON.stringify(catalog)) - target;
+    assert.ok(extra > 0 && extra < 65536);
+    group.at(-1).server_description = 'a'.repeat(65536 - extra);
+  }
+  trim(second,[...reply.tools,...tools],2 << 20);
+  assert.deepEqual(check([first,second]),reply.output);
+  second.at(-1).server_description += 'a';
+  assert.throws(() => check([first,second]),/capacity/);
+  trim(first,first,1 << 20);
+  assert.deepEqual(check(Array(8).fill(first)),reply.output);
+  const more = [...first.slice(0,-1),{...first.at(-1),server_description:first.at(-1).server_description+'a'}];
+  assert.throws(() => check([...Array(7).fill(first),more]),/capacity/);
+});
+
 test('registered MCP activation limits', () => {
   const reply = promptFrames().at(-1).response;
   const saved = {...reply,tool_choice:'auto'};
@@ -9418,6 +9450,19 @@ test('registered MCP activation limits', () => {
     settings.input = rows;
     assert.throws(read,ResponseStreamProtocolError);
   }
+  // Search counts toward active slots but not expanded declarations.
+  const namespace = {type:'namespace',name:'ns',description:'ok',tools:
+    Array.from({length:127},(_,i) => ({type:'function',name:'f'+i}))};
+  settings.input = [];
+  settings.tools = [{type:'tool_search'},namespace,{...tools[0],defer_loading:true}];
+  assert.deepEqual(read(),reply.output);
+  for (const defer_loading of [false,true]) {
+    namespace.tools.push({type:'function',name:'overflow',defer_loading});
+    assert.throws(read,ResponseStreamProtocolError);
+    namespace.tools.pop();
+  }
+  settings.tools[2].defer_loading = false;
+  assert.throws(read,ResponseStreamProtocolError);
   settings.tools = tools.slice(0,128);
   settings.input = [add(tools.slice(-1))];
   assert.throws(read,ResponseStreamProtocolError);

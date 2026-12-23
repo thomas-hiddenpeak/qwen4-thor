@@ -5279,38 +5279,69 @@ function checkDiscoveryNames(tools, id) {
 }
 
 function checkCatalogCapacity(tools, rows, id) {
-  // Match ResolveResponsesToolHistory. Namespaced functions share slots
-  // with their custom replacements. Count each eager built-in initially.
+  // Mirror PlanResponsesToolCatalog and ResolveResponsesToolHistory.
   const invalid = () => { throw new ResponseStreamProtocolError('Registered tool catalog exceeds capacity',id); };
-  const slots = new Set();
-  let active = 0, activations = 0;
-  function add(group, initial) {
-    if (!Array.isArray(group) || group.length > 128) invalid();
-    let declared = 0;
+  const slots = new Map(), headers = new Map();
+  let loaded = 0, activations = 0;
+  function width(value) {
+    try {
+      return Buffer.byteLength(JSON.stringify(value));
+    } catch { invalid(); }
+  }
+  function publicWidth(tool) {
+    if (!object(tool)) invalid();
+    if (tool.type === 'mcp') {
+      const {headers,authorization,...visible} = tool;
+      return width(visible);
+    }
+    if (tool.type === 'function') {
+      const {schema,strict} = argumentBinding(tool,id);
+      return width({...tool,parameters:schema,strict});
+    }
+    return width(tool);
+  }
+  function add(group, initial, complete = true) {
+    if (!Array.isArray(group) || group.length > 128 || width(group) > 2 * 1024 * 1024) invalid();
+    if (!complete) return;
+    let declared = 0, payload = group.length ? 1 : 2;
     for (const tool of group) {
       const namespace = tool?.type === 'namespace';
       const space = namespace ? tool.name : null;
       const children = namespace ? tool.tools : [tool];
       if (!Array.isArray(children) || (namespace && typeof space !== 'string')) invalid();
+      // The empty namespace header includes brackets. The outer element
+      // separator pays for the first child of its nested array.
+      const header = namespace ? width({...tool,tools:[]}) : 0;
+      payload += header;
       for (const child of children) {
-        if (++declared > 128) invalid();
-        if (initial && child?.defer_loading === true) continue;
         const kind = child?.type;
+        // Search is separate during declaration expansion but still active.
+        if ((namespace || kind !== 'tool_search') && ++declared > 128) invalid();
+        const amount = 1 + publicWidth(child);
+        payload += amount;
+        if (initial && child?.defer_loading === true) continue;
         const slot = ['function','custom'].includes(kind) ? ['named',space,child.name] :
           kind === 'mcp' ? ['mcp',child.server_label] : [kind];
         if (slot.some(k => k != null && typeof k !== 'string')) invalid();
+        if (namespace) headers.set(space,header);
+        // Updates replace only the first matching initial slot.
         const key = JSON.stringify(slot);
-        if ((initial || !slots.has(key)) && ++active > 128) invalid();
-        slots.add(key);
+        slots.set(initial && slots.has(key) ? slots.size : key,amount);
+        if (slots.size > 128) invalid();
       }
+    }
+    if (!initial) {
+      loaded += payload;
+      let total = 1;
+      for (const size of headers.values()) total += size;
+      for (const size of slots.values()) total += size;
+      if (++activations > 128 || loaded > 8 * 1024 * 1024 || total > 2 * 1024 * 1024) invalid();
     }
   }
   add(tools ?? [], true);
   for (const row of rows) {
-    if (row?.type === 'additional_tools' ||
-        (row?.type === 'tool_search_output' && (row.status ?? 'completed') === 'completed')) {
-      if (++activations > 128) invalid();
-      add(row.tools, false);
+    if (row?.type === 'additional_tools' || row?.type === 'tool_search_output') {
+      add(row.tools,false,row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed');
     }
   }
 }
@@ -5899,6 +5930,7 @@ export function validateRegisteredMcpCatalog(definition, id) {
   const {request:settings} = definition;
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
   validateRegisteredMcpTools(tools,id);
+  if (Array.isArray(settings.input) && settings.input.length > 512) invalid();
   checkCatalogCapacity(tools,Array.isArray(settings.input) ? settings.input : [],id);
   const active = new Map();
   let present = false;
@@ -5908,7 +5940,6 @@ export function validateRegisteredMcpCatalog(definition, id) {
     if (!tool.defer_loading) active.set(tool.server_label,tool);
   }
   if (Array.isArray(settings.input)) {
-    if (settings.input.length > 512) invalid();
     for (const row of settings.input) {
       if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
       validateRegisteredMcpTools(row.tools,id);

@@ -6292,29 +6292,60 @@ def _check_discovery_names(tools, rid):
 
 
 def _check_catalog_capacity(tools, rows, rid):
-    """Count active callables and activations like ResolveResponsesToolHistory."""
+    """Mirror PlanResponsesToolCatalog and ResolveResponsesToolHistory."""
     invalid = ResponseStreamProtocolError('Registered tool catalog exceeds capacity', rid)
-    slots = set()
-    active = activations = 0
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+    slots, headers = {}, {}
+    loaded = activations = 0
 
-    def add(group, initial):
-        nonlocal active
-        if not isinstance(group, (list, tuple)) or len(group) > 128:
+    def width(value):
+        try:
+            return sum(len(chunk.encode()) for chunk in _history_json(value, encoder))
+        except (TypeError, ValueError, RecursionError, OverflowError):
+            raise invalid from None
+
+    def public_width(tool):
+        if not isinstance(tool, Mapping):
             raise invalid
+        if tool.get('type') == 'mcp':
+            tool = {k: v for k, v in tool.items() if k not in ('headers', 'authorization')}
+        elif tool.get('type') == 'function':
+            binding = _argument_binding(tool, rid)
+            tool = dict(tool, parameters=binding.schema, strict=binding.strict)
+        return width(tool)
+
+    def add(group, *, initial=False, complete=True):
+        nonlocal loaded, activations
+        if (not isinstance(group, (list, tuple)) or len(group) > 128
+                or width(group) > 2 << 20):
+            raise invalid
+        if not complete:
+            return
         declared = 0
+        payload = 1 if group else 2
         for tool in group:
             namespace = _field(tool, 'type') == 'namespace'
             space = _field(tool, 'name') if namespace else None
             children = _field(tool, 'tools') if namespace else (tool,)
             if not isinstance(children, (list, tuple)) or namespace and not isinstance(space, str):
                 raise invalid
+            # A namespace wraps a nested array. Its empty header includes
+            # both brackets. The outer separator pays for the first child.
+            if namespace:
+                header = width(dict(tool, tools=[]))
+                payload += header
             for child in children:
-                declared += 1
-                if declared > 128:
-                    raise invalid
+                kind = _field(child, 'type')
+                # A top-level search is removed before expanding callables.
+                # It still consumes one active slot in the resolved catalog.
+                if namespace or kind != 'tool_search':
+                    declared += 1
+                    if declared > 128:
+                        raise invalid
+                amount = 1 + public_width(child)
+                payload += amount
                 if initial and _field(child, 'defer_loading') is True:
                     continue
-                kind = _field(child, 'type')
                 if kind in ('function', 'custom'):
                     key = ('named', space, _field(child, 'name'))
                 elif kind == 'mcp':
@@ -6323,23 +6354,28 @@ def _check_catalog_capacity(tools, rows, rid):
                     key = (kind,)
                 if any(k is not None and not isinstance(k, str) for k in key):
                     raise invalid
-                # Distinct initial built-ins may have the same type. A later
-                # declaration replaces the first matching slot, never all.
-                if initial or key not in slots:
-                    active += 1
-                    if active > 128:
-                        raise invalid
-                slots.add(key)
+                if namespace:
+                    headers[space] = header
+                # Initial repeated built-ins occupy distinct slots. Later
+                # updates replace only the first matching slot.
+                if initial and key in slots:
+                    key = (*key, len(slots))
+                slots[key] = amount
+                if len(slots) > 128:
+                    raise invalid
+        if not initial:
+            activations += 1
+            loaded += payload
+            if (activations > 128 or loaded > 8 << 20
+                    or 1 + sum(headers.values()) + sum(slots.values()) > 2 << 20):
+                raise invalid
 
-    add(tools if tools is not None else (), True)
+    add(tools if tools is not None else (), initial=True)
     for row in rows:
         kind = _field(row, 'type')
-        if (kind == 'additional_tools' or kind == 'tool_search_output'
-                and _field(row, 'status') in (None, 'completed')):
-            activations += 1
-            if activations > 128:
-                raise invalid
-            add(_field(row, 'tools'), False)
+        if kind in ('additional_tools', 'tool_search_output'):
+            add(_field(row, 'tools'), complete=(kind == 'additional_tools' or
+                                               _field(row, 'status') in (None, 'completed')))
 
 
 def _check_prompt_searches(rows, rid, posted=None):
@@ -7058,13 +7094,13 @@ def _registered_mcp_catalog(definition, rid):
     tools = settings.get('tools', [])
     _registered_mcp_tools(tools, rid)
     rows = settings.get('input')
+    if isinstance(rows, list) and len(rows) > 512:
+        raise invalid
     _check_catalog_capacity(tools, rows if isinstance(rows, list) else (), rid)
     active = {t['server_label']: t for t in tools
               if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
     present = any(_field(t, 'type') == 'mcp' for t in tools)
     if isinstance(rows, list):
-        if len(rows) > 512:
-            raise invalid
         for row in rows:
             kind = _field(row, 'type')
             if kind not in ('additional_tools', 'tool_search_output'):

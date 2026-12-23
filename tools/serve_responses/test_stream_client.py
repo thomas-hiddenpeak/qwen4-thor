@@ -2567,6 +2567,20 @@ class PromptBindingTests(unittest.TestCase):
             settings['input'] = rows
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **args)
+        # Top-level search occupies an active slot but is removed before
+        # the independent 128-callable declaration check.
+        namespace = dict(type='namespace', name='ns', description='ok',
+                         tools=[dict(type='function', name=f'f{i}') for i in range(127)])
+        settings.update(input=[], tools=[dict(type='tool_search'), namespace, dict(tools[0], defer_loading=True)])
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        for deferred in (False, True):
+            namespace['tools'].append(dict(type='function', name='overflow', defer_loading=deferred))
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+            namespace['tools'].pop()
+        settings['tools'][-1]['defer_loading'] = False
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, **args)
         settings['tools'] = tools[:128]
         settings['input'] = [add(tools[-1:])]
         with self.assertRaises(ResponseStreamProtocolError):
@@ -2579,6 +2593,45 @@ class PromptBindingTests(unittest.TestCase):
         originals[1]['tools'].append(tools[127])
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(saved, **args)
+
+    def test_registered_mcp_reference_byte_limits(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True, tools=reply['tools'])
+        settings = self.replay_settings(tools=[])
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+
+        def check(groups):
+            rows = [dict(id=f'set_{i}', type='additional_tools', role='developer', tools=group)
+                    for i, group in enumerate(groups)]
+            settings['input'] = [dict(id=row['id']) for row in rows]
+            return response_client_calls(saved, request=request, prompt_version=version,
+                                         tool_history=dict(referenced_items=rows))
+
+        tools = [dict(type='mcp', server_label=f's{i}', tunnel_id='local', server_description='界a'*16384)
+                 for i in range(32)]
+        first, second = tools[:16], tools[16:]
+        self.assertEqual(check([first, second[:-1]]), reply['output'])
+        self.assertEqual(check([first]*7), reply['output'])
+        for groups in ([tools], [first, second], [first]*8):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+                check(groups)
+
+        def trim(group, catalog, target):
+            size = len(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).encode())
+            assert 0 < size - target < 65536
+            group[-1]['server_description'] = 'a'*(65536 - (size - target))
+
+        trim(second, reply['tools'] + tools, 2 << 20)
+        self.assertEqual(check([first, second]), reply['output'])
+        second[-1]['server_description'] += 'a'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            check([first, second])
+        trim(first, first, 1 << 20)
+        self.assertEqual(check([first]*8), reply['output'])
+        more = first[:-1] + [dict(first[-1], server_description=first[-1]['server_description'] + 'a')]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'capacity'):
+            check([first]*7 + [more])
 
     def test_registered_search_catalog_boundaries(self):
         from unittest.mock import Mock
