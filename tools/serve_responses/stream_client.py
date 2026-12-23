@@ -4290,7 +4290,8 @@ def _web_receipt(item, rid, catalog, projection):
     def invalid():
         raise ResponseStreamProtocolError('Invalid web search receipt', rid)
 
-    if not catalog.web_limits and catalog.closed and catalog.has_input:
+    if (not catalog.web_limits and catalog.has_input and catalog.client_catalog_complete
+            and catalog.known_prefix):
         raise ResponseStreamProtocolError('Undeclared web search', rid)
     action = _supplied_fields(_field(item, 'action'), rid, 'web action')
     kind, status = action.get('type'), _field(item, 'status')
@@ -4482,7 +4483,7 @@ def _tool_projection(retrieval_include, probabilities):
     return frozenset(selectors or ())
 
 
-def _file_filter(value, rid, *, wire=False):
+def _file_filter(value, rid, *, wire=False, local=False):
     """Freeze the native vector predicate. An absent key never matches."""
     if value is None:
         return lambda attrs: True
@@ -4536,9 +4537,10 @@ def _file_filter(value, rid, *, wire=False):
                     remaining -= cost
                 if isinstance(v, str):
                     remaining -= len(v.encode())
-                elif wire and type(v) in (int, float):
-                    # Charge the SDK spelling, before converting floats to Decimal.
-                    size = len(json.dumps(v))
+                elif (wire or local) and type(v) in (int, float, Decimal):
+                    # Charge submitted SDK numbers and retained operands, never
+                    # the rounded float of a recovered input-page decimal.
+                    size = len(str(v)) if type(v) is Decimal else len(json.dumps(v))
                     if size > 16384:
                         invalid()
                     remaining -= size
@@ -4575,7 +4577,7 @@ def _file_filter(value, rid, *, wire=False):
     return compile_filter(value, 0)
 
 
-def _file_limit(tool, rid, *, wire=False):
+def _file_limit(tool, rid, *, wire=False, local=False):
     limit = _field(tool, 'max_num_results')
     threshold = _field(_field(tool, 'ranking_options'), 'score_threshold')
     limit = 10 if limit is None else limit
@@ -4591,7 +4593,7 @@ def _file_limit(tool, rid, *, wire=False):
     stores = _field(tool, 'vector_store_ids')
     if isinstance(stores, (list, tuple)) and not stores:
         limit = 0
-    return limit, threshold, _file_filter(_field(tool, 'filters'), rid, wire=wire)
+    return limit, threshold, _file_filter(_field(tool, 'filters'), rid, wire=wire, local=local)
 
 
 def _vector_queries(value):
@@ -6483,20 +6485,28 @@ def _history_has(predicate, rows, request, history):
         if isinstance(group, (list, tuple)) for t in group)
 
 
-def _registered_file_selection(choice, count, known, rid):
-    """Bind file-only selectors before and after tools/choice overrides."""
+def _registered_search_selection(choice, files, web, known, rid):
+    """Expand allowed_tools after replacements, counting both hosted search families together."""
     allowed = _field(choice, 'type') == 'allowed_tools'
     selectors = _field(choice, 'tools') if allowed else [choice]
     if not isinstance(selectors, (list, tuple)):
         return
-    files = [s for s in selectors if _field(s, 'type') == 'file_search']
-    if not files:
-        return
-    if (any(s != {'type': 'file_search'} for s in files)
-            or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
-                            or choice['mode'] not in ('required', 'auto') or len(selectors) > 128)
-            or known and (not count or len(selectors) + (count - 1)*len(files) > 128)):
-        raise ResponseStreamProtocolError('Invalid file search selection', rid)
+    expanded = len(selectors)
+    for selector in selectors:
+        kind = _field(selector, 'type')
+        if kind == 'file_search':
+            count = files
+        elif kind in _WEB_SEARCH_TYPES:
+            preview = kind.startswith('web_search_preview')
+            count = sum(n for k, n in web.items() if k.startswith('web_search_preview') == preview)
+        else:
+            continue
+        expanded += count - 1
+        if (selector != {'type': kind}
+                or allowed and (not isinstance(choice, dict) or choice.keys() != {'type', 'mode', 'tools'}
+                                or choice['mode'] not in ('required', 'auto') or len(selectors) > 128)
+                or known and (not count or expanded > 128)):
+            raise ResponseStreamProtocolError('Invalid search selection', rid)
 
 
 def _effective_search(request, defaults, history, rows, posted, rid):
@@ -6505,10 +6515,14 @@ def _effective_search(request, defaults, history, rows, posted, rid):
     if not isinstance(initial, (tuple, list)):
         raise ResponseStreamProtocolError('Invalid registered tools', rid)
     files = 0
+    web = dict.fromkeys(_WEB_SEARCH_TYPES, 0)
     for tool in initial:
         if _field(tool, 'type') == 'file_search':
             _registered_file_search(tool, rid, True)
             files += 1
+        elif _field(tool, 'type') in _WEB_SEARCH_TYPES:
+            _registered_web_search(tool, rid, True)
+            web[tool['type']] += 1
     offset = len(rows) - len(posted)
     for i, row in enumerate(rows):
         kind = _field(row, 'type')
@@ -6520,13 +6534,18 @@ def _effective_search(request, defaults, history, rows, posted, rid):
                 _registered_file_search(tool, rid, False, local=local)
                 if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
                     files = files or 1
+            elif _field(tool, 'type') in _WEB_SEARCH_TYPES:
+                _registered_web_search(tool, rid, False)
+                if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                    web[tool['type']] = web[tool['type']] or 1
     known = ('tools' in request or 'tools' in defaults) and not any(
         request.get(k) is not None for k in ('agent', 'session'))
     if request.get('conversation') is not None or request.get('previous_response_id') is not None:
         known = known and _field(history, 'inherited') is not None
     if any(_opaque_tools(t, i) for i, t in enumerate(rows)):
         known = False
-    _registered_file_selection(request.get('tool_choice', defaults.get('tool_choice')), files, known, rid)
+    choice = request.get('tool_choice', defaults.get('tool_choice'))
+    _registered_search_selection(choice, files, web, known, rid)
 
 
 def _registered_tail(sources, request, history, rid, multi_agent, materialize, discovery, defaults):
@@ -7144,7 +7163,7 @@ def _registered_file_search(tool, rid, top, *, local=False):
     if (len(stores) > 16 or len(set(stores)) != len(stores)
             or any(not _application_id(k) or not k.startswith('vs_') for k in stores)):
         raise invalid
-    _file_limit(tool, rid, wire=not local)
+    _file_limit(tool, rid, wire=not local, local=local)
     hybrid = tool.get('ranking_options', {}).get('hybrid_search')
     if hybrid is not None:
         weights = (hybrid['embedding_weight'], hybrid['text_weight'])
@@ -7155,6 +7174,25 @@ def _registered_file_search(tool, rid, top, *, local=False):
             raise invalid from None
 
 
+def _registered_web_search(tool, rid, top):
+    """Check the original web declaration without opening any source."""
+    invalid = ResponseStreamProtocolError('Invalid registered web search declaration', rid)
+    if not isinstance(tool, dict) or not _stored_tool_json(tool):
+        raise invalid
+    shape = tool
+    # The legacy preview REST endpoint accepts this boolean but always uses
+    # live access. It is not a field of the stored preview item schema.
+    if top and tool['type'].startswith('web_search_preview') and 'external_web_access' in tool:
+        if type(tool['external_web_access']) is not bool:
+            raise invalid
+        shape = dict(tool)
+        del shape['external_web_access']
+    view = dict(type='additional_tools', id='shape_only', role='developer', tools=[shape])
+    if not _write_reference(view, ()):
+        raise invalid
+    _web_limit(tool, rid)
+
+
 def _registered_public_tools(tools, rid, *, top=False, local=False):
     """Check public registration originals before applying live overrides."""
     invalid = ResponseStreamProtocolError('Invalid registered tool declaration', rid)
@@ -7163,10 +7201,13 @@ def _registered_public_tools(tools, rid, *, top=False, local=False):
     labels = set()
     for tool in tools:
         if _field(tool, 'type') == 'namespace' and isinstance(_field(tool, 'tools'), list):
-            if any(_field(t, 'type') in ('mcp','file_search') for t in tool['tools']):
+            if any(_field(t, 'type') in ('mcp', 'file_search', *_WEB_SEARCH_TYPES) for t in tool['tools']):
                 raise invalid
         if _field(tool, 'type') == 'file_search':
             _registered_file_search(tool, rid, top, local=local)
+            continue
+        if _field(tool, 'type') in _WEB_SEARCH_TYPES:
+            _registered_web_search(tool, rid, top)
             continue
         if _field(tool, 'type') != 'mcp':
             continue
@@ -7209,7 +7250,10 @@ def _registered_public_catalog(definition, rid):
     active = {t['server_label']: t for t in tools
               if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
     files = sum(_field(t, 'type') == 'file_search' for t in tools)
-    present = bool(files) or any(_field(t, 'type') == 'mcp' for t in tools)
+    # SameSlot replaces one exact type. Public choice expands to the whole
+    # family, including the dated alias, only after those replacements.
+    web = {kind: sum(_field(t, 'type') == kind for t in tools) for kind in _WEB_SEARCH_TYPES}
+    present = bool(files) or any(web.values()) or any(_field(t, 'type') == 'mcp' for t in tools)
     if isinstance(rows, list):
         for row in rows:
             kind = _field(row, 'type')
@@ -7219,6 +7263,11 @@ def _registered_public_catalog(definition, rid):
             group = _field(row, 'tools')
             _registered_public_tools(group, rid)
             for tool in group:
+                family = _field(tool, 'type')
+                if family in _WEB_SEARCH_TYPES:
+                    present = True
+                    if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                        web[family] = web[family] or 1
                 if _field(tool, 'type') == 'file_search':
                     present = True
                     if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
@@ -7242,7 +7291,7 @@ def _registered_public_catalog(definition, rid):
                 or choice.get('mode') not in ('auto', 'required')
                 or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
             raise invalid
-    _registered_file_selection(choice, files, True, rid)
+    _registered_search_selection(choice, files, web, True, rid)
     for selector in selectors:
         if _field(selector, 'type') != 'mcp':
             continue
@@ -10583,6 +10632,10 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
                 # before the SDK can send it, including an ID-less replay.
                 _calls_for(original, response_id=response_id, tool_history=tool_history,
                            mcp_approval_requests=approvals, prompt_version=prompt_version)
+            else:
+                # A message-only template can still replace tools or narrow
+                # the effective selection. Check before issuing GET or replay.
+                _effective_search(original, defaults, tool_history, (), (), response_id)
             saved.update(defaults, input=prefix)
         definition = dict(request=deepcopy(saved))
         if 'variables' in prompt_version['definition']:
