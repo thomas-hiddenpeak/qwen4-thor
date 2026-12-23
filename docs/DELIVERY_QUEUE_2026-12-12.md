@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 同名工具的客户端续读 | A07、A12、Q01。复用[候选实机记录](evidence/serve-agent-custom-route-20261223/README.md)，核对 Python 和 Node 读取器在调用头和参数中断时的断点、类型冲突与一次回填。复用已覆盖组合，保留旧包和原始凭据 | L1，先用约 1 小时核查剩余组合，确有缺口再按风险验收 |
+| 程序子调用和部分结果的恢复 | A07、A12、Q01。沿用已核对的直接工具回执，检查程序父标识、中断、异步结果及工具回填的交集。先查重和复现，保留原调用和签发包 | L1，约 1 小时排查已有证据与缺口。涉及状态或服务时按 L2 单独验证 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -97,7 +97,7 @@
 
 **核对无工具原件**　[客户端](SDK_METHOD_COMPATIBILITY.md#核对注册提示的大小)对每一轮模板分别核对 256 KiB。回退到 `c614bd220` 的三个前包可能漏查无工具的超限原件，涉及此类记录时保留新版并按原 ID 核对。
 
-**核对文档标题**　[十六文件包 `64376d7f4842`](evidence/serve-tool-choice-recovery-title-20261223/README.md)含工具续答、标题和引用核对。按[应用步骤](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)保留原审批与独立文档快照。注册版还需[读取器返回的证明](evidence/serve-verified-project-title-20261223/README.md)。可退回同版完整源码。原八文件、十文件包及设备 rev794 未附带标题示例。
+**核对文档标题**　[十六文件包 `1564a2bb04cb`](evidence/serve-agent-tool-replay-title-20261223/README.md)含工具续答、标题和引用核对。按[应用步骤](SDK_METHOD_COMPATIBILITY.md#核对工具续答里的项目标题)保留原审批与独立文档快照。注册版还需[读取器返回的证明](evidence/serve-verified-project-title-20261223/README.md)。可退回同版完整源码。原八文件、十文件包及设备 rev794 未附带标题示例。
 
 **保留工具结果简写**　[八文件包 `02a4152a79d1`](evidence/serve-chat-result-parts-20261222/README.md)在显式开启时接受省略类型的原生文本段。退回 `4397d63ba34b` 后新回填使用显式类型，已提交的原文保持不变。
 
@@ -107,7 +107,7 @@
 
 **核实同一项目的输入**　[续答读取](evidence/serve-followup-project-20261222/README.md)的首个请求与后续各页保留原项目默认头。共享传输变化或断线时不交付，恢复后沿用原键或已知 ID 从头核对。
 
-**应用侧核对工具续答**　查回和取消前核对[原请求的工具选择](SDK_METHOD_COMPATIBILITY.md#核对原请求的工具选择)。多代理启用时核对[托管操作重名](SDK_METHOD_COMPATIBILITY.md#核对代理操作与工具重名)。[封存前文与公开输入页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)分开保存。查回含多代理配置的请求时保留[原选择](SDK_METHOD_COMPATIBILITY.md#核对多代理配置和原查回选择)。[十文件包 `e88d2cf9f37b`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)、[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)、[核对已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)、[推理与压缩历史](SDK_METHOD_COMPATIBILITY.md#保留注册提示中的推理与压缩历史)、[缓存、压缩与访问设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的缓存压缩与访问设置)、[审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)、[生成设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)、[继承格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)、[已有结果的目标](evidence/serve-result-originals-20261223/README.md)、[模板条目引用](evidence/serve-prompt-references-20261223/README.md)、[已结算调用](evidence/serve-prompt-results-20261223/README.md)、[搜索历史](evidence/serve-prompt-search-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `8bf34b3bb44e`](evidence/serve-tool-choice-recovery-reader-20261223/README.md)可核对单轮。回退到 `ec3619f0c2be` 的三个独立包时，需核对[注册函数约束](evidence/serve-prompt-function-schema-20261223/README.md)的任务保留新版和原件。无仓库应用先在可信检出验包再取文件。
+**应用侧核对工具续答**　[普通工具调用归属](SDK_METHOD_COMPATIBILITY.md#核对工具调用归属)在交付和续读时复核。查回和取消前核对[原请求的工具选择](SDK_METHOD_COMPATIBILITY.md#核对原请求的工具选择)。多代理启用时核对[托管操作重名](SDK_METHOD_COMPATIBILITY.md#核对代理操作与工具重名)。[封存前文与公开输入页](SDK_METHOD_COMPATIBILITY.md#区分封存前文和公开输入页)分开保存。查回含多代理配置的请求时保留[原选择](SDK_METHOD_COMPATIBILITY.md#核对多代理配置和原查回选择)。[十文件包 `af882f5505ed`](SDK_METHOD_COMPATIBILITY.md#工具续答独立包)可[核对程序和多代理历史](SDK_METHOD_COMPATIBILITY.md#核对程序和多代理历史)、[区分历史与本轮 MCP 审批](SDK_METHOD_COMPATIBILITY.md#区分注册提示中的历史与本轮审批)、[核对已结算的客户端动作](SDK_METHOD_COMPATIBILITY.md#读取注册提示中已结算的客户端动作)、[推理与压缩历史](SDK_METHOD_COMPATIBILITY.md#保留注册提示中的推理与压缩历史)、[缓存、压缩与访问设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的缓存压缩与访问设置)、[审核与预热](SDK_METHOD_COMPATIBILITY.md#核对注册提示的审核与预热)、[生成设置](SDK_METHOD_COMPATIBILITY.md#核对注册提示的生成设置)、[继承格式](SDK_METHOD_COMPATIBILITY.md#核对继承的输出格式)、[已有结果的目标](evidence/serve-result-originals-20261223/README.md)、[模板条目引用](evidence/serve-prompt-references-20261223/README.md)、[已结算调用](evidence/serve-prompt-results-20261223/README.md)、[搜索历史](evidence/serve-prompt-search-20261223/README.md)、[两轮版本](evidence/serve-followup-prompt-20261223/README.md)和[断点后的全部输入](evidence/serve-followup-resume-20261223/README.md)。[八文件包 `8bf8288a869e`](evidence/serve-agent-tool-replay-reader-20261223/README.md)可核对单轮。回退到 `ec3619f0c2be` 的三个独立包时，需核对[注册函数约束](evidence/serve-prompt-function-schema-20261223/README.md)的任务保留新版和原件。无仓库应用先在可信检出验包再取文件。
 
 **续答首次回执丢失**　[按原键核对](evidence/serve-tool-key-inputs-20261222/README.md)可用工具续答包或同版源码。八文件包 `4397d63ba34b` 改进程序子调用的读取，退回 `2bba9d471dc3` 遇到隐式子调用时保留新版。应用须独立核实实际输入后再交付。
 

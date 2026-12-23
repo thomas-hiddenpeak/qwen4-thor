@@ -2440,20 +2440,75 @@ function managedCharge(prefix, text, id) {
 // Match the native ValidInputName contract for resubmitted tool history.
 const toolName = value => shortText(value, 256) && !/[\x00-\x1f\x7f<>]/u.test(value);
 
+function checkCallOrigin(value, id) {
+  if (['agent', 'action', 'role'].some(key => Object.hasOwn(value, key))) {
+    throw new ResponseStreamProtocolError('Unexpected owner on a client tool call', id);
+  }
+}
+
+function callOwner(caller, id) {
+  if (caller == null || (caller.type === 'direct' && keys(caller, ['type']))) return ['direct', null];
+  if (caller.type === 'program' && keys(caller, ['type', 'caller_id']) && shortText(caller.caller_id, 256)) {
+    return ['program', caller.caller_id];
+  }
+  throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
+}
+
+function callEventIdentity(row, event, id) {
+  // Resume can begin at an argument. Later omissions cannot erase an echo.
+  checkCallOrigin(event, id);
+  const echo = row.echo ??= new Map();
+  for (const [index, key] of [[1, 'item_id'], [2, 'call_id'], [3, 'name'], [4, 'namespace']]) {
+    if (!Object.hasOwn(event, key)) continue;
+    const value = event[key];
+    const valid = index < 3 ? shortText(value, 256) : toolName(value) || (key === 'namespace' && value === null);
+    if (!valid || (echo.has(index) && echo.get(index) !== value)) {
+      throw new ResponseStreamProtocolError('Conflicting tool event identity', id);
+    }
+    echo.set(index, value);
+  }
+  if (Object.hasOwn(event, 'async_')) {
+    throw new ResponseStreamProtocolError('Ambiguous tool async flag', id);
+  }
+  if (Object.hasOwn(event, 'async')) {
+    if (typeof event.async !== 'boolean' || (echo.has(5) && echo.get(5) !== event.async)) {
+      throw new ResponseStreamProtocolError('Conflicting tool event async flag', id);
+    }
+    echo.set(5, event.async);
+  }
+  if (Object.hasOwn(event, 'caller')) {
+    const caller = callOwner(event.caller, id);
+    for (const [i, value] of caller.entries()) {
+      if (echo.has(6+i) && echo.get(6+i) !== value) {
+        throw new ResponseStreamProtocolError('Conflicting tool event caller', id);
+      }
+      echo.set(6+i, value);
+    }
+  }
+  const current = row.start ?? row.done?.identity;
+  if (current && !matchesCallEcho(row, current)) {
+    throw new ResponseStreamProtocolError('Conflicting tool event identity', id);
+  }
+}
+
+function matchesCallEcho(row, identity) {
+  for (const [index, value] of row.echo ?? []) {
+    if (identity[index] !== value) return false;
+  }
+  return true;
+}
+
 function callItem(item, id) {
+  checkCallOrigin(item, id);
   const { type, call_id, name, namespace, caller, status } = item;
-  const owner = caller == null ? 'direct' : caller.type;
-  const parent = caller?.caller_id ?? null;
+  const [owner, parent] = callOwner(caller, id);
   const data = type === 'function_call' ? item.arguments : item.input;
   if (!shortText(item.id, 256) || !shortText(call_id, 256) || !toolName(name) || typeof data !== 'string' ||
       (Object.hasOwn(item, 'status') && !['in_progress', 'completed', 'incomplete'].includes(status)) ||
       Object.hasOwn(item, type === 'function_call' ? 'input' : 'arguments') ||
       (namespace != null && !toolName(namespace)) || Object.hasOwn(item, 'async_') ||
       (Object.hasOwn(item, 'async') && typeof item.async !== 'boolean') ||
-      !['direct', 'program'].includes(owner) ||
-      (owner === 'program' && ((status != null && status !== 'completed') ||
-        !keys(caller, ['type', 'caller_id']) || !shortText(parent, 256))) ||
-      (owner === 'direct' && caller != null && !keys(caller, ['type']))) {
+      (owner === 'program' && status != null && status !== 'completed')) {
     throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
   }
   return { identity: [type, item.id, call_id, name, namespace ?? null, item.async ?? false, owner, parent],
@@ -7040,15 +7095,7 @@ class Calls {
       const field = tool === 'function_call' ? 'arguments' : 'input';
       data = action === 'delta' ? event.delta : event[field];
       if (typeof data !== 'string') throw new ResponseStreamProtocolError('Invalid tool argument data', id);
-      // A suffix may start at a named delta. Keep that name even if later
-      // events omit it, as older streams do.
-      if (Object.hasOwn(event, 'name')) {
-        if (!toolName(event.name) || (row.name != null && row.name !== event.name) ||
-            (row.start && row.start[3] !== event.name)) {
-          throw new ResponseStreamProtocolError('Conflicting tool argument name', id);
-        }
-        row.name = event.name;
-      }
+      callEventIdentity(row, event, id);
       if (action === 'done') row.end = data;
       else {
         if (data && row.programInput !== undefined) {
@@ -7072,6 +7119,7 @@ class Calls {
         }
         row.done = item;
       }
+      callEventIdentity(row, event, id);
     }
     if (/[\uD800-\uDFFF]/u.test(data)) throw new ResponseStreamProtocolError('Invalid tool text', id);
     this.size += Buffer.byteLength(data) + 1;
@@ -7086,7 +7134,7 @@ class Calls {
     if ((row.start && !sameFields(row.start, identity)) ||
         (row.done && (!sameFields(row.done.identity, identity) || row.done.data !== data)) ||
         (row.argument && !sameFields(row.argument, identity.slice(0, 2))) ||
-        (row.name != null && row.name !== identity[3]) || (row.end != null && row.end !== data)) {
+        !matchesCallEcho(row, identity) || (row.end != null && row.end !== data)) {
       throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
     }
     // A program child has no incremental argument, even on a suffix.
@@ -7362,6 +7410,8 @@ class Calls {
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       // An interrupted call is diagnostic, but its visible parent must
       // still be live. Client results arrive on the next request.
+      // A diagnostic lookup or suffix may have no prior item events.
+      if (interrupted && callTypes.includes(item?.type)) checkCallOrigin(item, id);
       if (programTypes.includes(item?.type)) observed(item.call_id, index);
       if ([...callTypes, 'apply_patch_call', 'shell_call', 'shell_call_output'].includes(item?.type) &&
           item.caller?.type === 'program') {

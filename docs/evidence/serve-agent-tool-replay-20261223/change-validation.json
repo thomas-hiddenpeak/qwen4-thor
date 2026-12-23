@@ -1,0 +1,25 @@
+{
+  "level": 1,
+  "scope": "Validate ordinary tool ownership and echoed identity on stored JSON and streaming resume. Reuse the recorded Thor transcript without new execution.",
+  "inputs": {
+    "docs/evidence/serve-agent-custom-route-20261223/first.json.gz": "f22f6a272b8abd6dfe9b84b8233a41f94bcd21c6e19b8772e33870deced9988b",
+    "docs/evidence/serve-agent-custom-route-20261223/restart.json.gz": "53f1b3374be0c1aa2a1b57a8548b731728698e5235e4232b7517cf71a07f026e",
+    "src/server/responses_agent_execution.cpp": "a73fe2bfa1f5741c1af79e9fab87f869eb14efebab97af1ded0f001e7adc9316",
+    "src/server/responses_output.cpp": "5cf340b98de5db231fc3b0d2c845c43d266dfd7d2eade7423d14cd45327ffb2a",
+    "tools/examples/test_response_project_receipt.py": "6676146fc7b43b4c17ea344abecca85f5151811318e8b37e51ebc7c7539c0735",
+    "tools/serve_responses/stream_client.mjs": "cdb3c568d0b119c456fafc7ecf768db4deb84dfa118ad976d1c27d7d586f949b",
+    "tools/serve_responses/stream_client.py": "61b787c7ba577c73e3f714321ecd06ff91a64b75d53a44766644581945195b51",
+    "tools/serve_responses/test_stream_client.mjs": "0def79e270b5374019f7ac7bb96b5731a3eda8636f04b3c802fc58d64957a62b",
+    "tools/serve_responses/test_stream_client.py": "d1a52f28a16068cb25612337e408c34859a87c627b840cf13e7bc85991b5ea37"
+  },
+  "artifacts": {
+    "docs/evidence/serve-agent-tool-replay-20261223/after.json.gz": "ef021cd7975a9c5ab9b127b5ae4e90ef69a0a194b2a41f265a267c518b2fae2c",
+    "docs/evidence/serve-agent-tool-replay-20261223/before.json.gz": "77aa4d2a199b628122324cc3f39cc3d0b498523213c9216eae3c72a9868d3d90",
+    "docs/evidence/serve-agent-tool-replay-20261223/cases.py": "66ddb3eec6b5dc905e7252db7fe34ce6fd2600dae4950a727f00a20835e6d402",
+    "docs/evidence/serve-agent-tool-replay-20261223/client.mjs": "765d1e3283def066d9f9ee2f4f74d8ed1fc66d6cfebff8ab725ae13e847c5a72",
+    "docs/evidence/serve-agent-tool-replay-20261223/client.py": "919e07c5b6af791585afb92ca76e5a43a4b7b21598e63e9155c0b3769e86b797",
+    "docs/evidence/serve-agent-tool-replay-20261223/trace.py": "e568477896780f74c3d6869525da03f920b935744e54f6d1287d975d032c120d",
+    "docs/evidence/serve-agent-tool-replay-20261223/verify.py": "5761a823eabf07ea742579b4d8c98f6fd5222e3a44797571bd92d8b9e4feeb69"
+  },
+  "verify": "docs/evidence/serve-agent-tool-replay-20261223/verify.py"
+}

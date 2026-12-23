@@ -1,0 +1,32 @@
+{
+  "level": 1,
+  "scope": "Pin the standalone client and replay the stored tool transcript in isolation.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-agent-custom-route-20261223/first.json.gz": "f22f6a272b8abd6dfe9b84b8233a41f94bcd21c6e19b8772e33870deced9988b",
+    "docs/evidence/serve-agent-custom-route-20261223/restart.json.gz": "53f1b3374be0c1aa2a1b57a8548b731728698e5235e4232b7517cf71a07f026e",
+    "docs/evidence/serve-agent-tool-replay-20261223/after.json.gz": "ef021cd7975a9c5ab9b127b5ae4e90ef69a0a194b2a41f265a267c518b2fae2c",
+    "docs/evidence/serve-agent-tool-replay-20261223/before.json.gz": "77aa4d2a199b628122324cc3f39cc3d0b498523213c9216eae3c72a9868d3d90",
+    "docs/evidence/serve-agent-tool-replay-20261223/cases.py": "66ddb3eec6b5dc905e7252db7fe34ce6fd2600dae4950a727f00a20835e6d402",
+    "docs/evidence/serve-agent-tool-replay-20261223/change-validation.json": "2cd8f6be57b8b7c93ffb5e33dcd4b8d5435d92d8e6f879f01cdd24d897ca6f72",
+    "docs/evidence/serve-agent-tool-replay-20261223/client.mjs": "765d1e3283def066d9f9ee2f4f74d8ed1fc66d6cfebff8ab725ae13e847c5a72",
+    "docs/evidence/serve-agent-tool-replay-20261223/client.py": "919e07c5b6af791585afb92ca76e5a43a4b7b21598e63e9155c0b3769e86b797",
+    "docs/evidence/serve-agent-tool-replay-20261223/trace.py": "e568477896780f74c3d6869525da03f920b935744e54f6d1287d975d032c120d",
+    "docs/evidence/serve-agent-tool-replay-20261223/verify.py": "5761a823eabf07ea742579b4d8c98f6fd5222e3a44797571bd92d8b9e4feeb69",
+    "docs/evidence/serve-tool-choice-recovery-reader-20261223/readback.json": "cc7d0edef364e1883bcde2c38c83db0b53bc2cbe060c202b7a641217fb0b6a85",
+    "tools/ci/client_handoff.py": "e6b0dd93ee551c0928fdb5d01729c8983c663c28e34ae39695cf8c946455d190",
+    "tools/examples/chat_client.py": "7733f4a8b3f8787ac0dcf4f1c553fe9abe72abdc569bb59c8d1a7d1e086cb389",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
+    "tools/serve_responses/stream_client.mjs": "cdb3c568d0b119c456fafc7ecf768db4deb84dfa118ad976d1c27d7d586f949b",
+    "tools/serve_responses/stream_client.py": "61b787c7ba577c73e3f714321ecd06ff91a64b75d53a44766644581945195b51"
+  },
+  "artifacts": {
+    "docs/evidence/serve-agent-tool-replay-reader-20261223/README.md": "c31f93a7a21cdce0f773540f449cd4caf6c411f866d6274063cb3015e8b6c3b0",
+    "docs/evidence/serve-agent-tool-replay-reader-20261223/readback.json": "3164e4011668878b846957fc246a49d0c1f77217159b0238cd6cd30aa29c5464",
+    "docs/evidence/serve-agent-tool-replay-reader-20261223/verify.py": "9806e5f38ae37901fa9e3a7a9018ccfac7d553b4ec3a2445fed26f5b5d28eb45"
+  },
+  "verify": "docs/evidence/serve-agent-tool-replay-reader-20261223/verify.py"
+}

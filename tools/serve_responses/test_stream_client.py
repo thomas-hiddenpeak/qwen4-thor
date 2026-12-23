@@ -8426,6 +8426,50 @@ class ResponseCallTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events[:2], request=request, retrieve_stored=lambda _: events[-1]['response'])
 
+    def test_client_tool_ownership_survives_partial_replay(self):
+        echo = dict(item_id='fc_a', name='lookup', call_id='call_a', namespace=None,
+                    caller=dict(type='direct'), **{'async':False})
+        for slot in (1, 2, 3, 4):
+            events = list(self.events)
+            events[slot] = dict(events[slot], **echo, vendor_extension=True)
+            self.assertIs(read_response_terminal(events, request=self.request), self.response)
+            for update in (dict(call_id='different'), dict(namespace='other'), dict(item_id='other'),
+                           dict(caller=dict(type='program', caller_id='run')), dict(caller=dict(type='direct', x=1)),
+                           {'async':True}, {'async':0}, {'async':None}, dict(async_=False),
+                           dict(agent=dict(agent_name='root/other')), dict(agent=None),
+                           dict(action='list_agents'), dict(role='assistant')):
+                events[slot] = dict(self.events[slot], **update)
+                for after in ((None, 1) if slot > 1 else (None,)):
+                    cursor = ResponseStreamCursor('resp_a', after)
+                    with self.subTest(slot=slot, after=after, update=update), self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(events[2:] if after else events, request=self.request, cursor=cursor)
+                    self.assertFalse(cursor.terminal)
+                    self.assertEqual(cursor.sequence_number, after or 0)
+        first, end = self.events[2:4]
+        for key, value in (('call_id', 'wrong'), ('namespace', 'other'), ('async', True)):
+            changed = [dict(first, **{key:value}), dict(end, **{key:echo[key]})]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(changed + self.events[4:], cursor=ResponseStreamCursor('resp_a', 1),
+                                       request=self.request)
+        for item in (self.events[1]['item'], self.events[4]['item'], self.call, self.request['tools'][0]):
+            item['async'] = True
+        self.events[2]['async'] = True
+        self.assertIs(read_response_terminal(self.events, request=self.request), self.response)
+        # An SDK may synthesize an absent optional field, or retain an
+        # actual extension separately from the declared fields.
+        projected = SimpleNamespace(**self.call, model_fields_set=set(self.call), agent=None, model_extra={})
+        saved = dict(self.response, output=[projected])
+        self.assertEqual(response_client_calls(saved, request=self.request), [projected])
+        projected.model_extra['agent'] = dict(agent_name='root/other')
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(saved, request=self.request)
+        nested = dict(self.call, model_extra=dict(agent='extension'))
+        self.assertEqual(response_client_calls(dict(saved, output=[nested]), request=self.request), [nested])
+        event = SimpleNamespace(**first, model_fields_set=set(first), model_extra=dict(call_id='wrong'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([event, *self.events[3:]], request=self.request,
+                                   cursor=ResponseStreamCursor('resp_a', 1))
+
     def test_argument_events_bind_each_explicit_name(self):
         for slot in (2, 3):
             for name in (None, '', False, ' lookup', 'search'):
@@ -8529,6 +8573,34 @@ class ResponseCallTests(unittest.TestCase):
     def test_call_resume_from_progress_needs_full_output(self):
         request = dict(self.request, stream=True, text=dict(format=dict(type='json_object')))
         check_progress_resume(self, self.events, request)
+
+    def test_interrupted_client_tool_ownership_without_item_events(self):
+        for family in ('function', 'custom'):
+            request = dict(tools=[dict(type=family, name='lookup')])
+            item = dict(self.call, arguments='{"p":', status='incomplete')
+            if family == 'custom':
+                item.update(type='custom_tool_call', input=item.pop('arguments'))
+            for state in ('failed', 'incomplete', 'cancelled'):
+                def read(reply, cursor):
+                    frames = [] if state == 'cancelled' else [
+                        dict(self.events[-1], type='response.' + state, response=reply)]
+                    return read_response_terminal(frames, request=request, cursor=cursor,
+                                                  retrieve_stored=lambda _: reply)
+                good = dict(self.response, status=state, output=[item])
+                self.assertEqual(response_client_calls(good, request=request), [])
+                for change in (dict(agent=dict(agent_name='root/other')), dict(action=None), dict(role='assistant')):
+                    bad = dict(good, output=[dict(item, **change)])
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(bad, request=request)
+                    cursor = ResponseStreamCursor('resp_a', 4)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read(bad, cursor)
+                    self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 4))
+                cursor = ResponseStreamCursor('resp_a', 4)
+                self.assertIs(read(good, cursor), good)
+                # Stored cancellation does not invent an SSE sequence.
+                expected = (False, 4) if state == 'cancelled' else (True, 5)
+                self.assertEqual((cursor.terminal, cursor.sequence_number), expected)
 
     def test_later_failure_cannot_rewrite_an_observed_call(self):
         for state in ('failed', 'incomplete'):

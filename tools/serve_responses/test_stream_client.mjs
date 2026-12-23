@@ -4217,6 +4217,41 @@ test('direct and program calls have distinct start conditions', async () => {
   }), ResponseStreamProtocolError);
 });
 
+test('client tool ownership survives partial replay', async () => {
+  const { request, response, events } = callFixture();
+  const echo = {item_id:'fc_a', name:'lookup', call_id:'call_a', namespace:null, async:false, caller:{type:'direct'}};
+  for (const slot of [1, 2, 3, 4]) {
+    const frames = [...events];
+    frames[slot] = {...events[slot], ...echo, vendor_extension:true};
+    assert.equal(await readResponseTerminal(frames, {request}), response);
+    for (const change of [{call_id:'different'}, {namespace:'other'}, {item_id:'other'},
+      {caller:{type:'program', caller_id:'run'}}, {caller:{type:'direct', x:1}}, {agent:null},
+      {async:true}, {async:0}, {async:null}, {async_:false},
+      {agent:{agent_name:'root/other'}}, {action:'list_agents'}, {role:'assistant'}]) {
+      frames[slot] = {...events[slot], ...change};
+      for (const after of slot > 1 ? [null, 1] : [null]) {
+        const cursor = new ResponseStreamCursor('resp_a', after);
+        await assert.rejects(readResponseTerminal(after ? frames.slice(2) : frames,
+          {request, cursor}), ResponseStreamProtocolError);
+        assert.equal(cursor.terminal, false);
+        assert.equal(cursor.sequence_number, after ?? 0);
+      }
+    }
+  }
+  for (const [key, value] of [['call_id','wrong'], ['namespace','other'], ['async',true]]) {
+    const changed = [{...events[2], [key]:value}, {...events[3], [key]:echo[key]}];
+    await assert.rejects(readResponseTerminal([...changed, ...events.slice(4)],
+      {request, cursor:new ResponseStreamCursor('resp_a', 1)}), ResponseStreamProtocolError);
+  }
+  for (const item of [events[1].item, events[4].item, response.output[0], request.tools[0]]) item.async = true;
+  events[2].async = true;
+  assert.equal(await readResponseTerminal(events, {request}), response);
+  const stored = {...response, output:[{...response.output[0], agent:{agent_name:'root/other'}}]};
+  assert.throws(() => responseClientCalls(stored, {request}), ResponseStreamProtocolError);
+  const item = {...response.output[0], model_extra:{agent:'extension'}};
+  assert.deepEqual(responseClientCalls({...response, output:[item]}, {request}), [item]);
+});
+
 test('argument events bind each explicit name even on a suffix', async () => {
   const {request, events, response} = callFixture();
   for (const slot of [2, 3]) {
@@ -4317,6 +4352,36 @@ test('new actions cannot reuse visible call IDs, even across a gap or a local re
     {...result,call_id:'fresh'}]}}),[call]);
   const interrupted = {...response,status:'cancelled'};
   assert.deepEqual(responseClientCalls(interrupted,{request:{...request,input:[prior]}}),[]);
+});
+
+test('interrupted client tool ownership without item events', async () => {
+  const {call, response, events} = callFixture();
+  for (const type of ['function', 'custom']) {
+    const request = {tools:[{type, name:'lookup'}]};
+    const item = {...call, arguments:'{"p":', status:'incomplete'};
+    if (type === 'custom') {
+      item.type = 'custom_tool_call';
+      item.input = item.arguments;
+      delete item.arguments;
+    }
+    for (const status of ['failed', 'incomplete', 'cancelled']) {
+      const good = {...response, status, output:[item]};
+      assert.deepEqual(responseClientCalls(good, {request}), []);
+      const read = (reply, cursor) => readResponseTerminal(status === 'cancelled' ? [] :
+        [{...events.at(-1), type:'response.' + status, response:reply}],
+        {request, cursor, retrieveStored:() => reply});
+      for (const change of [{agent:{agent_name:'root/other'}}, {action:null}, {role:'assistant'}]) {
+        const bad = {...good, output:[{...item, ...change}]};
+        assert.throws(() => readResponseResource(bad, {request}), ResponseStreamProtocolError);
+        const cursor = new ResponseStreamCursor('resp_a', 4);
+        await assert.rejects(read(bad, cursor), ResponseStreamProtocolError);
+        assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, 4]);
+      }
+      const cursor = new ResponseStreamCursor('resp_a', 4);
+      assert.equal(await read(good, cursor), good);
+      assert.deepEqual([cursor.terminal, cursor.sequence_number], status === 'cancelled' ? [false, 4] : [true, 5]);
+    }
+  }
 });
 
 test('a later failure cannot rewrite an observed call', async () => {
