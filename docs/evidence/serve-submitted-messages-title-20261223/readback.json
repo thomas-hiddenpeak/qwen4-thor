@@ -6,8 +6,8 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
-    "tools/serve_responses/stream_client.mjs": "0ef7f50c24b58b123f2344e08c0ccfbf401ddbf7a82c4d122828400194c70910",
-    "tools/serve_responses/stream_client.py": "8f7f5a7f74ed92b880b17922ead0d7f6e306f4ea7d21d9dcdba14011c3687f04",
+    "tools/serve_responses/stream_client.mjs": "346f89c48283c17f4c41fed7bd89eade076c24e5528d41508a7920a7079108fa",
+    "tools/serve_responses/stream_client.py": "9428d66d0f5a29c2c5322faee25da1ab73bfdc193f224924e259729685224a42",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
     "tools/serve_responses/tool_input_recovery.mjs": "3cf60064a7381c70e76b0403a401abab805e6e006fa42e89ed7d3f5eec445bbe",
     "tools/serve_responses/tool_input_recovery.py": "ab7893e0da059a30341631bf15c85153ed072d0df44c6b1fb26a37f1c9d9e7c2",
@@ -17,15 +17,15 @@
     "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
     "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6"
   },
-  "final_archive_sha256": "cc42927522a65bdd7a8dcac15c8c36c30addfedb1bc6e0153ee804c0f003b665",
+  "final_archive_sha256": "1bd30a0f2383c2fab91383bc6610e4a2344b1d8122b98d122fa812cf14650f61",
   "compared_archives": {
-    "standalone": "9781facbec2a6eddb5c24c5a8d3421be660a6b5468ad1eb1969a543d49950fcc",
-    "followup": "fd4c47155176b414c294333df4c1a5847fa1d6baf2abc987111fd4f28a2873ed"
+    "standalone": "a4b32df8994ed1409ef5b57765606b94b8c9134f787dacac2c0d04c2356d2bb7",
+    "followup": "e0f30c189abdecc2a9f96e28e83176b17bd417576d9407a2f3c3aa85e5da71b3"
   },
   "previous_archive_sha256": "507e37110ef3d5a8641b5c80002a8366e22ef8804b453c4e2a686b9f95ac43f6",
   "changed": [
     "tools/serve_responses/stream_client.mjs",
     "tools/serve_responses/stream_client.py"
   ],
-  "source_commit": "d8beff906d7e65c0aaadfe1e603152fe81cd53f7"
+  "source_commit": "1189a3b189c971b4a33b6a5505f8f9212c2fcf52"
 }

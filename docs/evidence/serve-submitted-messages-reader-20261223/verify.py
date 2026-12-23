@@ -18,7 +18,7 @@ def verify():
     proof = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((HERE.parent/'serve-prompt-bindings-reader-20261223'/'readback.json').read_bytes())
     assert proof['previous_archive_sha256'] == old['final_archive_sha256']
-    assert proof['final_archive_sha256'] == '9781facbec2a6eddb5c24c5a8d3421be660a6b5468ad1eb1969a543d49950fcc'
+    assert proof['final_archive_sha256'] == 'a4b32df8994ed1409ef5b57765606b94b8c9134f787dacac2c0d04c2356d2bb7'
     digest = proof['final_archive_sha256']
     guide = (HERE / 'README.md').read_text()
     assert f'build/clients/{digest}/{clients.PACKAGE}' in guide and f'`{digest}`' in guide
@@ -61,6 +61,7 @@ def replay(path):
                  'registered_agent_shared_ids_and_inherited_waits',
                  'registered_agent_local_shell_result_alias',
                  'submitted_message_sources',
+                 'submitted_message_selector',
                  'submitted_message_tool_and_resume',
                  'registered_generation_template_binding',
                  'registered_generation_override_checks_original_limits',
@@ -146,8 +147,8 @@ def replay(path):
         results = subprocess.check_output(['node','--test','--test-reporter=tap','--test-name-pattern='+pattern,
                                            'tools/serve_responses/test_stream_client.mjs'],
                                           cwd=root, timeout=60, text=True)
-        assert '# pass 83' in results.splitlines()
-        print('84 Python and 83 Node checks passed in the isolated reader')
+        assert '# pass 84' in results.splitlines()
+        print('85 Python and 84 Node checks passed in the isolated reader')
 
 
 if __name__ == '__main__':
