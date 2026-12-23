@@ -447,8 +447,8 @@ python3 -IB tools/ci/release_preflight.py plan-distribution \
   --live-worker-record docs/evidence/serve-live-worker-memory-20261214/workers.json
 ~~~
 
-* `--fresh-clients` 生成 v4。省略 `--client-commit` 时取服务提交。对两个角色分别保留 `previous_clients`，新文件在 `changes` 中的旧摘要为 `null`，目标摘要在 `files`。如改变客户端功能选择，须另审该变化，不能直接沿用此计划。
-* 冻结计划原文为 `registration/distribution-plan.json`。将审核的 SHA-256 同时用于两次 `verify-seal --plan-sha256` 及 `source-reuse.json` 的 `distribution_plan_sha256`。每份引擎的 `client_distribution_source_commit` 必须匹配客户端提交。来源的 `client_sources` 和分组证明的 `clients` 也要覆盖新增文件。正式回执继续绑定 `source-reuse.json`。
+* `--fresh-clients` 生成 v4。省略 `--client-commit` 时取服务提交。分别在 `client_selection` 中记录影响文件选择的开关，在 `previous_clients` 中记录角色原清单。签封后即使文件名相同，也须核对开关。新文件在 `changes` 中的旧摘要为 `null`，目标摘要在 `files`。如改变客户端功能选择，须另审该变化，不能直接沿用此计划。
+* 冻结计划原文为 `registration/distribution-plan.json`。将审核的 SHA-256 同时用于两次 `verify-seal --plan-sha256` 及 `source-reuse.json` 的 `distribution_plan_sha256`。每份引擎的 `client_distribution_source_commit` 必须匹配客户端提交。来源的 `client_sources` 和分组证明的 `clients` 须覆盖两包新增或变动的并集。主备各自核对所选文件。仅主包启用压缩时，备包无须安装主包独有文件。正式回执继续绑定 `source-reuse.json`。
 * 在此示例中两包各 208 条路径，22 条新增或变化，含 16 个客户端文件。计划只核对交付内容。实际签封、随包导入与业务、容量和迁移仍待 L3。回退至 `3cd5cf86d` 的工具只核对 v1 至 v3。保留新版工具验证 v4，勿删项或降级清单。
 
 ### 绑定文件交接业务记录

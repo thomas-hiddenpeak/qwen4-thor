@@ -713,6 +713,77 @@ class ReleasePreflightTest(unittest.TestCase):
             with self.assertRaises((OSError, RuntimeError)):
                 preflight.verify_seal(root, pin, self.docs, distribution=plan, role=role)
 
+    def test_fresh_inventory_keeps_features_even_if_reader_paths_do_not_change(self):
+        head = self.fresh_fixture()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo, fresh_clients=True)
+        self.reseal('primary', client_commit=head)
+        self.client_fixture('primary', fresh=True)
+        pkg = preflight.package
+        root = self.root / 'primary'
+        engine = root / 'engine'
+        service = pkg.read(root / 'manifest.json')
+        core = pkg.read(engine / 'manifest.json')
+        release = pkg.read(engine / 'q4t.release.json')
+        readers = preflight.fresh_client_paths(release)
+        responses = release['chat_protocol']['responses']
+        for mode in ('programmatic_tools', 'stream'):
+            if mode == 'stream':
+                responses['programmatic_tools']['enabled'] = True
+                responses['stream'] = False
+                core['response_sdk_readers'].update(core.pop('response_terminal_sdk_readers'))
+            else:
+                responses['programmatic_tools']['enabled'] = False
+            self.assertEqual(preflight.fresh_client_paths(release), readers)
+            core['files']['q4t.release.json'] = self.write(engine / 'q4t.release.json', release)
+            service['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
+            pin = self.write(root / 'manifest.json', service)
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'client selection'):
+                preflight.verify_seal(root, pin, self.docs, distribution=plan, role='primary')
+
+    def test_role_specific_seals_and_proofs_agree_on_the_same_plan(self):
+        from tools.ci import release_conditions
+
+        head = self.fresh_fixture()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo, fresh_clients=True)
+        source = dict(distribution_plan_sha256=self.write(self.root/'distribution-plan.json', plan),
+                      client_sources={}, service_sources={self.module: preflight.package.sha(self.repo/self.module)})
+        packages = {}
+        for role in self.packages:
+            self.reseal(role, client_commit=head)
+            pin = self.client_fixture(role, fresh=True)
+            root = self.root / role
+            preflight.verify_seal(root, pin, self.docs, distribution=plan, role=role)
+            engine = preflight.package.read(root / 'manifest.json')['engine_manifest_sha256']
+            files = preflight.package.verify_response_readers(root / 'engine', engine)
+            packages[role] = dict(parent=self.registration[role], manager=head, client_source=head,
+                                  client_files=files, service_sources=source['service_sources'])
+            source['client_sources'].update(files)
+        proofs = [dict(key='clients', clients=sorted(source['client_sources']), service=[self.module])]
+
+        def check():
+            release_conditions.check_members(self.root, packages, source, proofs, plan['publication_revision'])
+
+        check()
+        only_primary = 'tools/serve_responses/compact_client.mjs'
+        self.assertNotIn(only_primary, packages['fallback']['client_files'])
+        for role in packages:
+            writer = preflight.package.RESPONSE_WRITE_READERS[0]
+            readers = packages[role]['client_files']
+            pin = readers.pop(writer)
+            with self.assertRaisesRegex(ValueError, 'Incomplete client distribution'):
+                check()
+            readers[writer] = pin
+        source['client_sources']['tools/unused.py'] = 'c'*64
+        proofs[0]['clients'].append('tools/unused.py')
+        with self.assertRaisesRegex(ValueError, 'not selected'):
+            check()
+        del source['client_sources']['tools/unused.py']
+        proofs[0]['clients'].pop()
+        del source['client_sources'][only_primary]
+        proofs[0]['clients'].remove(only_primary)
+        with self.assertRaisesRegex(ValueError, 'Unrecorded primary client_files'):
+            check()
+
     def test_fresh_inventory_requires_approved_packager_and_full_client_source(self):
         head = self.fresh_fixture()
         args = self.registration, self.packages, head, self.repo

@@ -242,6 +242,8 @@ class ConditionTests(unittest.TestCase):
         self.split_distribution()
         self.plan['format'] = audit.FRESH_DISTRIBUTION
         for row in self.plan['roles'].values():
+            row['client_selection'] = dict(compaction=False, programmatic_tools=True, stream=False,
+                                           chat_stream=False, chat_usage=False, evals=False)
             row['previous_clients'] = {'engine/clients/tools/other.py': sha('unchanged')}
             row['changes']['engine/clients/tools/sdk.py'] = None
         self.sources['distribution_plan_sha256'] = sha(json.dumps(self.plan))

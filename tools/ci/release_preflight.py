@@ -551,6 +551,18 @@ CLIENT_ROOT = 'engine/clients/'
 FRESH_DISTRIBUTION = 'q4t-incremental-distribution-v4'
 
 
+def client_selection(metadata):
+    """Pin feature choices even when two modes require the same client files."""
+    chat = metadata.get('chat_protocol', {}).get('chat')
+    responses = package.response_reader_paths(metadata)
+    return dict(compaction=package.RESPONSE_READERS['compaction'] in responses,
+                programmatic_tools=package.RESPONSE_READERS['programmatic_tools'] in responses,
+                stream=bool(package.response_terminal_paths(metadata)),
+                chat_stream=isinstance(chat, dict) and chat.get('stream') is True,
+                chat_usage=isinstance(chat, dict) and chat.get('stream_include_usage') is True,
+                evals=bool(package.eval_reader_paths(metadata)))
+
+
 def fresh_client_paths(metadata):
     """Use the new-build reader versions for the registered capabilities."""
     compact = package.RESPONSE_READERS['compaction'] in package.response_reader_paths(metadata)
@@ -566,10 +578,14 @@ def check_client_changes(plan):
     """New readers must appear in the changed set, even with no previous digest."""
     fresh = plan['format'] == FRESH_DISTRIBUTION
     for row in plan['roles'].values():
-        if ('previous_clients' in row) != fresh:
+        if ('previous_clients' in row) != fresh or ('client_selection' in row) != fresh:
             raise ValueError('Unexpected client inventory version')
         if not fresh:
             continue
+        selection = row['client_selection']
+        if (not isinstance(selection, dict) or selection.keys() != client_selection({}).keys()
+                or not all(isinstance(flag, bool) for flag in selection.values())):
+            raise ValueError('Invalid client selection')
         previous = row['previous_clients']
         current = {p: pin for p, pin in row['files'].items() if p.startswith(CLIENT_ROOT)}
         changes = {p: pin for p, pin in row['changes'].items() if p.startswith(CLIENT_ROOT)}
@@ -607,7 +623,7 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *,
             existing = {p: pin for p, pin in files.items() if p.startswith(CLIENT_ROOT)}
             if not existing.keys() <= selected:
                 raise ValueError(f'Fresh inventory would drop a registered {role} client')
-            roles[role]['previous_clients'] = existing
+            roles[role].update(previous_clients=existing, client_selection=client_selection(metadata))
             for name in selected - existing.keys():
                 files[name] = None
     if roles['primary']['release'] == roles['fallback']['release']:
@@ -657,13 +673,15 @@ def verify_distribution(bundle, service, plan, role):
                 metadata.get('client_distribution_source_commit') != client or
                 not any(p.startswith('engine/clients/') for p in actual)):
             raise ValueError('Packaged clients differ from reviewed client commit')
-    if version == FRESH_DISTRIBUTION:
-        readers = {name for name in actual if name.startswith(CLIENT_ROOT)}
-        if readers != fresh_client_paths(metadata):
-            raise ValueError('Sealed package lacks the fresh client inventory')
     if release != row['release']:
         if metadata.get('inherited_release', {}).get('sha256') != row['release']:
             raise ValueError(f'Engine release does not descend from registered {role}')
+    if version == FRESH_DISTRIBUTION:
+        if client_selection(metadata) != row['client_selection']:
+            raise ValueError('Sealed client selection differs from the registered role')
+        readers = {name for name in actual if name.startswith(CLIENT_ROOT)}
+        if readers != fresh_client_paths(metadata):
+            raise ValueError('Sealed package lacks the fresh client inventory')
     expected = row['files']
     mismatches = sorted(name for name in actual.keys() | expected.keys()
                         if name not in expected or name not in actual or actual[name] != expected[name])

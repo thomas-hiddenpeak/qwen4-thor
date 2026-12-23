@@ -109,12 +109,22 @@ def check_members(registration, packages, sources, proofs, revision):
             covered.update(paths)
         if covered != expected.keys():
             raise ValueError(f'Package proofs do not cover the exact {scope} set')
+        # v4 freezes a separate reader inventory per role. Proofs name their
+        # union. Each sealed package still has to match its exact inventory.
+        per_role = plan['format'] == FRESH_DISTRIBUTION and claim == 'clients'
+        if per_role:
+            union = {p[len(prefix):] for role in ROLES for p in plan['roles'][role]['files']
+                     if p.startswith(prefix)}
+            if not expected.keys() <= union:
+                raise ValueError('Client proof names a file not selected by either role')
         for role, row in packages.items():
             planned = plan['roles'][role]
             actual = row.get(field, {})
             if not isinstance(actual, dict):
                 raise ValueError(f'Invalid {role} {field} record')
             for path, value in expected.items():
+                if per_role and prefix + path not in planned['files']:
+                    continue
                 if actual.get(path) != digest(value):
                     raise ValueError(f'{role} {field} differs from source: {path}')
                 if planned['files'].get(prefix + path) != value:
