@@ -1,0 +1,45 @@
+{
+  "level": 2,
+  "scope": "Check signed replacement pair and actual bidirectional TLS prompt, session, MCP, custom and compacted history recovery including rejected and incomplete trials",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-paired-prompt-recovery-20261223/lease.json"
+  },
+  "verify": "docs/evidence/serve-paired-prompt-recovery-20261223/verify.py",
+  "inputs": {
+    "docs/MODEL.md": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+    "docs/evidence/serve-agent-custom-route-20261223/device.py": "2bb4d9dc75456b828eeaa2602c4887b3502a82871af0aa53828128f70db35222",
+    "docs/evidence/serve-agent-custom-route-20261223/restart.py": "86b83c7c2988b01ca32c4cb25f2c7e8e4634f609ee448035679cf502cbc1c446",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-compact-retained-20261220/business.py": "62a2e3fc083e6579c8982f824909107ad3afcef68b8f79815281ad006aa3b928",
+    "docs/evidence/serve-compact-retained-20261220/https.json.gz": "ebb03a13c0d54c6faeb82fefdf632efd7d2806360229f7a6f7688e5f0e59849b",
+    "docs/evidence/serve-compaction-agents-20261221/device.py": "3fa0011bac2b5a1bbe94c8b1e8c9827f17d811d5ff8019845ec691064b24f0b1",
+    "docs/evidence/serve-mcp-mixed-resume-20261221/device.py": "e53e458f3884690a1a63f411a03f6604326214d3996808b6e14392b18154477a",
+    "docs/evidence/serve-paired-ingress-20261223/binding.json": "15bcde98dadd1fedaa7a9b04ee35547b70b2b858bbaaef97e1e02bc618f711ea",
+    "docs/evidence/serve-paired-ingress-20261223/change-validation.json": "f1936ab78594bac998356bf0a938b753adc506bef341cd439d0bfcbf990bb92a",
+    "docs/evidence/serve-registered-continuity-20261223/distribution-fallback.json": "e703b5f1458225b1a34b723da854652b28bdc9ff0513fe28e5c85b525ceeb0a7",
+    "docs/evidence/serve-registered-continuity-20261223/distribution-plan.json": "a9da67446eb6206eb326263f0a90f3a9893e58fc136d73b3ee54aa283fd9b0fd",
+    "docs/evidence/serve-registered-continuity-20261223/distribution-primary.json": "cd1b3bb95de9db356c0186442db5c3917343c1891ac1c7a1ca90fa203452d9e6",
+    "docs/evidence/serve-registered-continuity-20261223/packages.json": "e68a48a135328782f19f657bc8bf9c58bc74fa28534f088e226452d30627c794",
+    "src/server/chatkit_sessions.cpp": "43591f34e60c9f95a92f34a611941b5e75d8370bc5ce793186a3b3c65a4eadcc",
+    "src/server/object_store.cpp": "ca2553c80093f76b66df75ee50f0bac5a526ee05c82bf5cffcf639895e85a245",
+    "src/server/responses_compaction.cpp": "d4411e3bd1609a618ca05066d9a37d37d6c3866f9c613b71fdc0bca03117c3a2",
+    "src/server/responses_execution_compaction.cpp": "4f83744a9bf3b2f9a044e066ada14c2796802d930d0f82d827c421c1b70400e2",
+    "src/server/responses_state.cpp": "8b3d209e147c034acc960b4a338bf24ad6cb777031c0e009c830619bbe64ecbf",
+    "tools/ci/release_preflight.py": "2191f36aa551e7f4faf065f35520776b21cd993b5e14698b99c71a50a9d964f6",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/serve_recovery/binding.py": "8dd7c9045b2ee14ac16157a28e99521f60dbf3719d52cead0295270cc8b5ade2",
+    "tools/serve_recovery/profile_live_reuse.py": "c9c2185c023d7164cfbeca0f429809264e76d1dceed7f096c0d2b9bb51ecd399",
+    "tools/serve_responses/mcp_acceptance.py": "83b545b9060399200af09cdb15e836a9bfc9e28a6953fca92b98b30a1f536eae",
+    "tools/serve_responses/mcp_business_peer.py": "6c0425d74541c8cc41b38337373c340ee77eb7645268308c264551827a3c8d98"
+  },
+  "artifacts": {
+    "docs/evidence/serve-paired-prompt-recovery-20261223/lease.json": "9c057c7fe44a7766a93fdc87ac1392dbed0703c917f984b417fc2568e9ea0dea",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/packages.json": "23ce924ca2c9dc108c66cd8c30973fd735b814386cf56253dd5e7850dab03069",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/prompts.tar.gz": "530c1f5016bf20e505959dc6f53cc447cf1dc904d6cd09c692ed54dbd588ee63",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/signed.tar.gz": "a0f72cf8a48e3f05d20335ab4e353a5f4fe9e19288b3f6afd9f4ea4795f220cb",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/tools.tar.gz": "3559de50b36483f7c76da1e669218ed705ec6fb8733ce18fed4446528493bb20",
+    "docs/evidence/serve-paired-prompt-recovery-20261223/verify.py": "ceba8d804a8a703025d12a4d529c297080854294c08a4f457b95f0ff0f5eb97c"
+  }
+}
