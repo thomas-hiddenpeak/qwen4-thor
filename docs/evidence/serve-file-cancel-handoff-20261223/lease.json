@@ -1,0 +1,228 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "python3",
+    "-IB",
+    "docs/evidence/serve-file-cancel-handoff-20261223/driver.py",
+    "$REGISTERED_BUILD",
+    ".q4t-work/serve-upload-cancel-lookup-20261219",
+    ".q4t-work/serve-file-cancel-handoff-20261223/run"
+  ],
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 912177,
+      "request_id": "dcea8c27b679a147421f0751c12e8e79",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.001540440134704113
+    },
+    "worker_pid": 912177,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 6,
+    "completed_queries": 6
+  },
+  "finished": {
+    "utc": "2026-12-23T09:18:34.858059+00:00",
+    "monotonic": 6207597.374935896,
+    "pid": 912175
+  },
+  "queries": [
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 912177,
+      "request_id": "f9713871c24c1e62e5afc7abb32c6aae",
+      "api_calls": [
+        "import_pynvml",
+        "init",
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "seconds": 0.05401935148984194
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 912177,
+      "request_id": "ba8e2c42b2481c02f17bf9ba00ee90a1",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "seconds": 0.00011093448847532272
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 912177,
+      "request_id": "c4d2470da4cd9b28f5c1332735334bc4",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "seconds": 0.000173850916326046
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 912177,
+      "request_id": "b2809fedf38e5455aa7007c7b25380e1",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "seconds": 0.0002720905467867851
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 912177,
+      "request_id": "97632df2916a42d3d9bed4b87cd01d13",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "seconds": 0.00028981268405914307
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 912177,
+      "request_id": "b08ee1dfd41702d09f55ddc79c1efad2",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "seconds": 0.0002624969929456711
+    }
+  ],
+  "events": [
+    {
+      "utc": "2026-12-23T09:18:30.640720+00:00",
+      "monotonic": 6207593.157599335,
+      "pid": 912175,
+      "event": "lease_acquired"
+    },
+    {
+      "utc": "2026-12-23T09:18:30.640766+00:00",
+      "monotonic": 6207593.157643093,
+      "pid": 912175,
+      "event": "cleanup_capabilities",
+      "pidfd": true
+    },
+    {
+      "utc": "2026-12-23T09:18:30.711947+00:00",
+      "monotonic": 6207593.228835348,
+      "pid": 912175,
+      "event": "preflight",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:30.712456+00:00",
+      "monotonic": 6207593.229337204,
+      "pid": 912175,
+      "event": "child_started",
+      "child_pid": 912179
+    },
+    {
+      "utc": "2026-12-23T09:18:30.727762+00:00",
+      "monotonic": 6207593.244645816,
+      "pid": 912175,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:31.744685+00:00",
+      "monotonic": 6207594.261572044,
+      "pid": 912175,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:32.762829+00:00",
+      "monotonic": 6207595.279717372,
+      "pid": 912175,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:33.780117+00:00",
+      "monotonic": 6207596.297004366,
+      "pid": 912175,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:34.796859+00:00",
+      "monotonic": 6207597.313745688,
+      "pid": 912175,
+      "event": "monitor",
+      "conflicts": [],
+      "retired_owned_contexts": [],
+      "unreadable_processes": 0
+    },
+    {
+      "utc": "2026-12-23T09:18:34.858025+00:00",
+      "monotonic": 6207597.374903499,
+      "pid": 912175,
+      "event": "lease_released",
+      "status": "COMPLETED"
+    }
+  ]
+}
