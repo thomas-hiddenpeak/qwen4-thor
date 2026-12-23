@@ -887,12 +887,15 @@ proof = {
 ```
 
 同一轮直接调用自动分配的 shell 容器时，后续调用必须复用同一 `cntr_` 标识符。
-程序子调用的工作区另行核对。[项目资料查询的查回示例](evidence/serve-prompt-action-tools-20261223/README.md)只读历史，
+新程序的自动工作区按程序条目标识符核对。固定容器沿用声明中的标识符，不从本轮自动设置推断旧程序的配置。
+本地环境的直接 shell 调用须遵守 `parallel_tool_calls` 与 `tool_choice`。禁止并行时最多一次，
+指定本地 shell 时须有对应的直接调用。程序子调用与托管步骤不占用这一次直接调用。
+[项目资料查询的查回示例](evidence/serve-prompt-action-tools-20261223/README.md)只读历史，
 不执行历史命令、补丁、程序或设备动作。回退时用签发该断点的包恢复。
 
 ### 核对程序和多代理历史
 
-[单轮包 `462d19bb67a4`](evidence/serve-prompt-action-tools-reader-20261223/README.md)、[续答包 `023657be2e85`](evidence/serve-prompt-action-tools-package-20261223/README.md)和[项目标题包 `b51dae042a93`](evidence/serve-prompt-action-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)和原件引用。
+[单轮包 `8b2e18336818`](evidence/serve-prompt-action-tools-reader-20261223/README.md)、[续答包 `562412de53db`](evidence/serve-prompt-action-tools-package-20261223/README.md)和[项目标题包 `e2bcf13514c2`](evidence/serve-prompt-action-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 
