@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 写入恢复的发行证据 | A12、Q02、Q03。已补[上传取消双向查回](evidence/serve-file-cancel-handoff-20261223/README.md)。核对候选发行时如何把主备清单、进程记录和业务交接结果对应起来，防止只核对来源就视为业务已验。保留 rev794 与原账本 | L1 排查和反例约 1 小时。实际主备切换集中到 L3 |
+| 已存 Chat 的同名重建 | A01、A12、Q01、Q02。沿用[已存历史标识](evidence/serve-chat-incarnation-20261217/README.md)检查原键查回、条件读取和删除后重建是否始终对应原历史。保留操作原件和当前设备，不能向新记录重发旧写入 | L1 查证和复现约 1 小时。若影响持久状态，单列 L2。随包切换集中到 L3 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条时限路径](evidence/serve-orphan-boundaries-20261222/README.md)可区分，首次原因未定。实际再现时保留断言、时间线及任务链接，按阶段定位。回退保留原有断言与失败记录 | 下次出现现场时 L1 定位，预留 30 分钟。运行时修复另做 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -419,6 +419,28 @@ python3 -IB tools/ci/release_capacity.py \
 各组以完整的来源回执集合匹配，可共享个别依赖。重复覆盖、遗漏、摘要改变、主备角色或协议错配都会报错。
 同目录的 distribution-plan.json 提供两包文件的预期摘要。组内客户端和管理文件的路径并集须对应 source-reuse.json 的两类清单。核对工具同时检查每个包的文件摘要和计划内的已变路径。此步可在签封后立即执行，优先发现漏装或沿用旧版的文件。
 工具不更改队列。仍需逐项核对实际业务结果、登记和在机身份。
+
+### 绑定文件交接业务记录
+
+需要[新版 Files 交接](evidence/serve-file-cancel-handoff-20261223/README.md)时，来源核对结果包含 `file_handoff`。签封后可以先执行来源检查。没有独立指定业务摘要时状态为 `pending`，即使同目录已有文件也不采信。其他历史发行沿用原结果。
+
+由当次发行驱动将核实的两份包清单、按主备主顺序保存的三份启动记录及对应能力响应原始字节传入下列函数。用隔离测试身份，保留原始记录。只提取文件交接所需字段，勿附加客户凭据和无关业务数据。
+
+```python
+from hashlib import sha256
+from tools.ci.release_conditions import FILE_RECORD, encode_file_handoff
+
+payload = encode_file_handoff(packages, executions, capability_wires)
+with (registration / FILE_RECORD).open("xb") as out:
+    out.write(payload)
+qualification["file_handoff_sha256"] = sha256(payload).hexdigest()
+```
+
+* 登记前在来源核对命令追加 `--file-handoff-sha256` 和本次资格记录保存的摘要。核对工具读取 `registration/file-handoff.json` 的同一份字节，重放两次取消查回、分片关闭和另一租户的拒绝，核实三次实际能力与角色。通过后状态为 `verified`，请求数依次为 6、21、19。
+* 登记后追加 `--issued` 和本次发行回执。发行回执的 `qualification.file_handoff_sha256` 必须存在。命令行摘要不能代替回执绑定。记录缺失或不一致时保留现场和上次登记。
+* 业务记录上限 8 MiB。此检查只验证所给记录的内容和归属。发行驱动仍须验证真实进程、同一测试存储、租约、完整请求计量及实际设备。回退旧工具时单独运行新版 `review_pair`，独立核对资格摘要及登记关联。
+
+#### 复核旧版发行
 
 登记后再加上本次发行回执。若队列已更新，使用冻结的原始清单。以下命令复核 rev788 的 2 组、7 份来源回执，无需 GPU。
 

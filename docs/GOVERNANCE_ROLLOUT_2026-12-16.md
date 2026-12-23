@@ -90,6 +90,7 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
 * 新增 `source_verified_pending_integrated_release` 记录时，在适用的部署条件的 `source_cases` 中
   用 Issue 编号指向同一份 `evidence/` 下的 L2 回执。每项只归一组，共用回执的 Issue 逐项列出。
   交接、来源清单和[默认双包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)一起检查映射及回执正文的级别。
+  启用新版文件交接时，[业务记录](DELIVERY_QUEUE_2026-12-12.md#绑定文件交接业务记录)须与资格摘要对应。来源报告中的 `pending` 仍待验。
   比对时把工作区固定在同一提交。带 `source_condition_version` 的队列使用这项检查，历史快照保留原范围。
   刷新同版摘要保留源码状态。版本或任一包改变时需重新核对，刷新不会自动确认安装。
 * 服务端行为或随包入口发生变化时，独立工作记录之外还要核对部署条件。

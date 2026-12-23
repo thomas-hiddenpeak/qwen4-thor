@@ -1,4 +1,5 @@
 import copy
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -50,14 +51,148 @@ class ConditionTests(unittest.TestCase):
         self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
         self.plan = None
 
-    def check(self, *, issued=False):
+    def check(self, *, issued=False, pin=None):
         for name, obj in (('conditions', self.proofs), ('packages', self.packages),
                           ('source-reuse', self.sources)):
             (self.root / (name + '.json')).write_text(json.dumps(obj))
         if self.plan is not None:
             (self.root / 'distribution-plan.json').write_text(json.dumps(self.plan))
         return audit.match(self.queue, self.prior, self.root,
-                           issued=self.issued if issued else None, root=self.root)
+                           issued=self.issued if issued else None, root=self.root, file_handoff_sha256=pin)
+
+    def file_case(self):
+        """Attach a real rehearsal to otherwise synthetic release metadata."""
+        from tools.serve_audit.test_file_receipt_handoff import synthetic_bindings
+        stage = 'evidence/serve-file-cancel-handoff-20261223'
+        receipt = stage + '/change-validation.json'
+        root = Path(__file__).resolve().parents[2]
+        path = self.root/'docs'/receipt
+        path.parent.mkdir(parents=True)
+        path.write_bytes((root/'docs'/receipt).read_bytes())
+        self.pins['docs/'+receipt] = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.queue[0]['pair_handoff_rehearsal'] = receipt
+        self.proofs[1]['receipts'].append('docs/'+receipt)
+        self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
+        records = json.loads(gzip.decompress((root/'docs'/stage/'observations.json.gz').read_bytes()))
+        _, executions, wires = synthetic_bindings(records['stages'])
+        for boot in executions:
+            package = self.packages[boot['role']]
+            package['ingress_sha256'] = boot['ingress']
+            boot.update(manifest=package['manifest_sha256'], engine=package['binary'], protocol=package['protocol'])
+        self.issued['qualification']['packages_sha256'] = sha(json.dumps(self.packages))
+        return executions, wires
+
+    def test_missing_file_proof_blocks_issuance_even_if_all_source_pins_match(self):
+        self.file_case()
+        with self.assertRaisesRegex(ValueError, 'handoff'):
+            self.check(issued=True)
+
+    def save_file_case(self, runs, wires):
+        raw = audit.encode_file_handoff(self.packages, runs, wires)
+        (self.root/audit.FILE_RECORD).write_bytes(raw)
+        pin = hashlib.sha256(raw).hexdigest()
+        self.issued['qualification']['file_handoff_sha256'] = pin
+        return pin
+
+    def test_early_file_check_has_no_false_success_and_uses_a_separate_pin(self):
+        runs, wires = self.file_case()
+        self.assertEqual(self.check()['file_handoff'], {'status':'pending'})
+        runs[0]['business']['other'] = 'not part of file verification'
+        runs[0]['business']['file_receipts']['diagnostics'] = 'not part of file verification'
+        pin = self.save_file_case(runs, wires)
+        self.assertNotIn(b'not part of file verification', (self.root/audit.FILE_RECORD).read_bytes())
+        self.assertEqual(self.check()['file_handoff'], {'status':'pending'})
+        wanted = dict(status='verified', sha256=pin, format='q4t-file-handoff-v2', requests=[6,21,19])
+        self.assertEqual(self.check(pin=pin)['file_handoff'], wanted)
+        self.assertEqual(self.check(issued=True)['file_handoff'], wanted)
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
+            self.check(issued=True, pin='f'*64)
+        del self.issued['qualification']['file_handoff_sha256']
+        with self.assertRaisesRegex(ValueError, 'issued file handoff'):
+            self.check(issued=True, pin=pin)
+
+    def test_handoff_requires_exact_run_order_roles_and_capabilities_after_repin(self):
+        runs, wires = self.file_case()
+        pin = self.save_file_case(runs, wires)
+        path = self.root/audit.FILE_RECORD
+        original = json.loads(path.read_bytes())
+        for edit in ('legacy', 'order', 'wrong_manifest', 'capability', 'prior', 'tenant', 'query',
+                     'cancelled', 'read', 'unclean', 'missing_call', 'bad_wire', 'unexpected'):
+            value = copy.deepcopy(original)
+            boots = value['executions']
+            actions = boots[1]['business']['file_receipts']['requests']
+            if edit == 'legacy':
+                del boots[1]['business']['file_receipts']['format']
+            if edit == 'order':
+                boots.reverse()
+            if edit == 'wrong_manifest':
+                boots[1]['manifest'] = boots[0]['manifest']
+            if edit == 'capability':
+                value['capabilities_base64'][0] = 'e30='
+            if edit == 'prior':
+                boots[1]['engine'] = self.old['engine']
+            if edit == 'tenant':
+                actions[17]['request']['tenant'] = 'alpha'
+            if edit == 'query':
+                actions[15]['request']['path'] = '/v1/uploads'
+            if edit == 'cancelled':
+                actions[15]['body'] = boots[0]['business']['file_receipts']['requests'][3]['body']
+            if edit == 'read':
+                actions[-1]['body'] = ''
+            if edit == 'unclean':
+                boots[2]['ports_free'] = False
+            if edit == 'missing_call':
+                actions.pop(16)
+            if edit == 'bad_wire':
+                value['capabilities_base64'][2] += '?'
+            if edit == 'unexpected':
+                boots[1]['business']['other'] = {}
+            path.write_text(json.dumps(value))
+            with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, 'digest'):
+                self.check(pin=pin)
+            self.issued['qualification']['file_handoff_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                self.check(issued=True)
+
+    def test_handoff_cannot_be_downgraded_to_a_source_only_condition(self):
+        runs, wires = self.file_case()
+        self.save_file_case(runs, wires)
+        field = self.queue[0].pop('pair_handoff_rehearsal')
+        self.queue[0]['nested'].append(field)
+        with self.assertRaisesRegex(ValueError, 'handoff condition'):
+            self.check(issued=True)
+        self.queue[0]['nested'].remove(field)
+        self.proofs[1]['receipts'].remove('docs/'+field)
+        with self.assertRaisesRegex(ValueError, 'handoff condition'):
+            self.check(issued=True)
+
+    def test_unrelated_release_must_not_claim_a_file_handoff(self):
+        with self.assertRaisesRegex(ValueError, 'Unexpected file handoff'):
+            self.check(pin='a'*64)
+        self.issued['qualification']['file_handoff_sha256'] = 'b'*64
+        with self.assertRaisesRegex(ValueError, 'Unexpected file handoff'):
+            self.check(issued=True)
+
+    def test_missing_aliased_oversize_and_ambiguous_handoff(self):
+        runs, wires = self.file_case()
+        self.save_file_case(runs, wires)
+        location = self.root/audit.FILE_RECORD
+        path = self.root/'moved.json'
+        location.rename(path)
+        with self.assertRaises(OSError):
+            self.check(issued=True)
+        location.symlink_to(path)
+        with self.assertRaises(OSError):
+            self.check(issued=True)
+        location.unlink()
+        location.write_bytes(b'{"format":"ignored",' + path.read_bytes()[1:])
+        self.issued['qualification']['file_handoff_sha256'] = hashlib.sha256(location.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(RuntimeError, 'duplicate metadata key'):
+            self.check(issued=True)
+        with location.open('wb') as output:
+            output.truncate(audit.FILE_LIMIT + 1)
+        with self.assertRaisesRegex(ValueError, 'size_limit'):
+            self.check(issued=True)
 
     def scope_files(self):
         client = 'tools/sdk.py'
