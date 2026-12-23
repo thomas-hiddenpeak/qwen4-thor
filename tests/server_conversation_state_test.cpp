@@ -526,16 +526,31 @@ Q4T_TEST(conversation_state_resolves_all_declared_input_variants) {
       Set(&items.array[0], "encrypted_content",
           String("q4tc1:item_compaction_fixture:q4t1:shape-only"));
     }
+    if (input.GetString("type") == "computer_call_output") {
+      // The SDK allows a projected screenshot without its source. Submitting
+      // it as new input requires a URL or file ID.
+      const auto missing = responses.ResolveItems(items, Access());
+      Q4T_CHECK(missing.http_status == 400 &&
+                missing.code == "invalid_request" &&
+                missing.value.GetString("param") == "input[0].output");
+      auto screenshot = *input.Find("output");
+      Set(&screenshot, "image_url",
+          String("data:image/png;base64,"
+                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nG"
+                 "NgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"));
+      Set(&items.array[0], "output", std::move(screenshot));
+    }
     auto canonical = responses.ResolveItems(items, Access());
     Q4T_CHECK(Ok(canonical) && canonical.value.array.size() == 1);
-    // An explicit legacy shell result or Python call with projected logs
-    // resolves its stored identity in the caller's scope.
+    // Explicit computer actions and projected results resolve their stored
+    // identities in the caller's scope.
     const auto type = input.GetString("type");
     const auto* outputs = input.Find("outputs");
-    const bool lookup = !input.GetString("id").empty() &&
-                        (type == "local_shell_call_output" ||
-                         (type == "code_interpreter_call" &&
-                          (!outputs || outputs->IsNull())));
+    const bool lookup =
+        !input.GetString("id").empty() &&
+        (type == "computer_call" || type == "local_shell_call_output" ||
+         (type == "function_call_output" && !input.Has("call_id")) ||
+         (type == "code_interpreter_call" && (!outputs || outputs->IsNull())));
     Q4T_CHECK(objects.Health().workers_started == (lookup ? 1u : 0u));
     ++resolved;
     const auto& item = canonical.value.array.front();

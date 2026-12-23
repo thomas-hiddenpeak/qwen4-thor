@@ -482,6 +482,18 @@ Q4T_TEST(object_application_all_kinds_restore_without_private_manifest) {
     Q4T_CHECK(objects.Execute(request, Access().deadline).http_status == 404);
     request.scope = Access().scope;
     request.operation = ObjectOperation::kErase;
+    if (kind == ObjectKind::kChat) {
+      // Reusing the write payload is an invalid Chat history condition.
+      const auto invalid = objects.Execute(request, Access().deadline);
+      Q4T_CHECK(invalid.http_status == 400 &&
+                invalid.code == "invalid_object_request");
+      request.operation = ObjectOperation::kGet;
+      read = objects.Execute(request, Access().deadline);
+      Q4T_CHECK(Ok(read) &&
+                OutputJson(*read.value.Find("data")) == OutputJson(data));
+      request.operation = ObjectOperation::kErase;
+    }
+    request.data = {};
     Q4T_CHECK(Ok(objects.Execute(request, Access().deadline)));
   }
   Q4T_CHECK(Count(objects) == 0);
