@@ -8706,6 +8706,10 @@ class _Calls:
             # An interrupted call is diagnostic, but its visible parent
             # must still be live. Client results arrive on the next request.
             kind = _field(item, 'type')
+            if interrupted and kind in _CALL_TYPES:
+                # A lookup or terminal-only suffix can lack the entire
+                # interval. Its partial payload need not be parseable.
+                _check_call_origin(item, response_id)
             if kind in _PROGRAM_TYPES and isinstance(_field(item, 'call_id'), str):
                 observed(_field(item, 'call_id'), index)
             if kind in (*_CALL_TYPES, 'apply_patch_call', 'shell_call', 'shell_call_output'):

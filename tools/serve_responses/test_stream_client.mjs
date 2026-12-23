@@ -4354,6 +4354,36 @@ test('new actions cannot reuse visible call IDs, even across a gap or a local re
   assert.deepEqual(responseClientCalls(interrupted,{request:{...request,input:[prior]}}),[]);
 });
 
+test('interrupted client tool ownership without item events', async () => {
+  const {call, response, events} = callFixture();
+  for (const type of ['function', 'custom']) {
+    const request = {tools:[{type, name:'lookup'}]};
+    const item = {...call, arguments:'{"p":', status:'incomplete'};
+    if (type === 'custom') {
+      item.type = 'custom_tool_call';
+      item.input = item.arguments;
+      delete item.arguments;
+    }
+    for (const status of ['failed', 'incomplete', 'cancelled']) {
+      const good = {...response, status, output:[item]};
+      assert.deepEqual(responseClientCalls(good, {request}), []);
+      const read = (reply, cursor) => readResponseTerminal(status === 'cancelled' ? [] :
+        [{...events.at(-1), type:'response.' + status, response:reply}],
+        {request, cursor, retrieveStored:() => reply});
+      for (const change of [{agent:{agent_name:'root/other'}}, {action:null}, {role:'assistant'}]) {
+        const bad = {...good, output:[{...item, ...change}]};
+        assert.throws(() => readResponseResource(bad, {request}), ResponseStreamProtocolError);
+        const cursor = new ResponseStreamCursor('resp_a', 4);
+        await assert.rejects(read(bad, cursor), ResponseStreamProtocolError);
+        assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, 4]);
+      }
+      const cursor = new ResponseStreamCursor('resp_a', 4);
+      assert.equal(await read(good, cursor), good);
+      assert.deepEqual([cursor.terminal, cursor.sequence_number], status === 'cancelled' ? [false, 4] : [true, 5]);
+    }
+  }
+});
+
 test('a later failure cannot rewrite an observed call', async () => {
   const { request, call, response, events } = callFixture();
   const frames = events.slice(0, -1);

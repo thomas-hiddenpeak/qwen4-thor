@@ -7410,6 +7410,8 @@ class Calls {
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       // An interrupted call is diagnostic, but its visible parent must
       // still be live. Client results arrive on the next request.
+      // A diagnostic lookup or suffix may have no prior item events.
+      if (interrupted && callTypes.includes(item?.type)) checkCallOrigin(item, id);
       if (programTypes.includes(item?.type)) observed(item.call_id, index);
       if ([...callTypes, 'apply_patch_call', 'shell_call', 'shell_call_output'].includes(item?.type) &&
           item.caller?.type === 'program') {

@@ -8574,6 +8574,34 @@ class ResponseCallTests(unittest.TestCase):
         request = dict(self.request, stream=True, text=dict(format=dict(type='json_object')))
         check_progress_resume(self, self.events, request)
 
+    def test_interrupted_client_tool_ownership_without_item_events(self):
+        for family in ('function', 'custom'):
+            request = dict(tools=[dict(type=family, name='lookup')])
+            item = dict(self.call, arguments='{"p":', status='incomplete')
+            if family == 'custom':
+                item.update(type='custom_tool_call', input=item.pop('arguments'))
+            for state in ('failed', 'incomplete', 'cancelled'):
+                def read(reply, cursor):
+                    frames = [] if state == 'cancelled' else [
+                        dict(self.events[-1], type='response.' + state, response=reply)]
+                    return read_response_terminal(frames, request=request, cursor=cursor,
+                                                  retrieve_stored=lambda _: reply)
+                good = dict(self.response, status=state, output=[item])
+                self.assertEqual(response_client_calls(good, request=request), [])
+                for change in (dict(agent=dict(agent_name='root/other')), dict(action=None), dict(role='assistant')):
+                    bad = dict(good, output=[dict(item, **change)])
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(bad, request=request)
+                    cursor = ResponseStreamCursor('resp_a', 4)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read(bad, cursor)
+                    self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 4))
+                cursor = ResponseStreamCursor('resp_a', 4)
+                self.assertIs(read(good, cursor), good)
+                # Stored cancellation does not invent an SSE sequence.
+                expected = (False, 4) if state == 'cancelled' else (True, 5)
+                self.assertEqual((cursor.terminal, cursor.sequence_number), expected)
+
     def test_later_failure_cannot_rewrite_an_observed_call(self):
         for state in ('failed', 'incomplete'):
             final = dict(self.response, status=state)
