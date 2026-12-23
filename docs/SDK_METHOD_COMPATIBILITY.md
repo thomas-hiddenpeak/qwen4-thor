@@ -937,6 +937,7 @@ Python 使用 `multi_agent=True`，Node 使用 `multiAgent: true` 发送 `OpenAI
 工具续答的父轮由应用在本地提供。父轮与续答的配置均会检查，查回使用续答自己的选择。
 缺失命名选择或配置无效时，请核实本地记录后再查回。不要切换选择试发、重做工具或重提原请求。
 原生响应可省略此项。若返回了配置，按原请求核对，不能从回包取得新权限。
+Python 会读取 SDK 对象保留的额外字段。原始 JSON 中同名的 `model_extra` 键不代表 SDK 附加数据。
 
 [六版 SDK 对照](evidence/serve-agent-configuration-20261223/README.md) · [核对应用目录](#核对应用目录)
 
@@ -1038,7 +1039,7 @@ Python 和 Node 在交付工具结果、查回、取消和续读前检查这些�
 
 ### 核对程序和多代理历史
 
-[单轮包 `cdef59d843bf`](evidence/serve-agent-configuration-reader-20261223/README.md)、[续答包 `010c88e2dd9d`](evidence/serve-agent-configuration-package-20261223/README.md)和[项目标题包 `ad2dc4d0f9c8`](evidence/serve-agent-configuration-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
+[单轮包 `0ee739c2969f`](evidence/serve-agent-configuration-reader-20261223/README.md)、[续答包 `2917e30b731b`](evidence/serve-agent-configuration-package-20261223/README.md)和[项目标题包 `a9cb95a0dff6`](evidence/serve-agent-configuration-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)、[操作声明和程序入口](#核对注册提示中的操作声明和程序入口)、[工具名称和选择](#核对注册提示中的工具名称和选择)、[函数约束](#核对注册函数的结果与严格参数)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 

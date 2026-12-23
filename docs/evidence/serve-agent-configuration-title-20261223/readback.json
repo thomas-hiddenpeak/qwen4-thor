@@ -7,7 +7,7 @@
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
     "tools/serve_responses/stream_client.mjs": "1c29190562a14ce7a5bde217e08387d8761897c119939a3fc2f4464a13f8c442",
-    "tools/serve_responses/stream_client.py": "20318e0043aa7808fa080f10413a0578b1dc7d25ff43a755873249c4eaefcdb5",
+    "tools/serve_responses/stream_client.py": "e14937380e48fe0137007aefc5288702c54e88f055e2e7bb555ae4c31a82a3b9",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
     "tools/serve_responses/tool_input_recovery.mjs": "123aa24a759683ab1cb773c34af99e75c9ba5baa7505bd65012d2f01c2326521",
     "tools/serve_responses/tool_input_recovery.py": "550a720dd42faadc803ac137913cdca366181d5e45f4bd8330f34ec0736fd62a",
@@ -17,10 +17,10 @@
     "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
     "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6"
   },
-  "final_archive_sha256": "ad2dc4d0f9c850493ce59aaa0f44e7fd08ce575e56133b8941054497e3e73fb2",
+  "final_archive_sha256": "a9cb95a0dff62b05ce63f385e4aabefd81eff45e8336e9ba3edee9129939ba9c",
   "compared_archives": {
-    "standalone": "cdef59d843bf0ee4ff1efabca56f475d8c7bfb24a085a534e3c92a8c01127ad2",
-    "followup": "010c88e2dd9d3754ace1a3bc952349b37187d9fdea8a7f955b352f8d63809a7f"
+    "standalone": "0ee739c2969f7dbc52f6f9de379b9b1ac3aa4de557df31bb11eda1e2a8700d20",
+    "followup": "2917e30b731b7c80751627e7f743659e4c09ed08d1c793db05d37b9df58bdf2a"
   },
   "previous_archive_sha256": "bbf85c8f883640b768c5e2808129b2d41bbd18c50c81d1fae6fcee5c6e119477",
   "changed": [
@@ -29,5 +29,5 @@
     "tools/serve_responses/tool_input_recovery.mjs",
     "tools/serve_responses/tool_input_recovery.py"
   ],
-  "source_commit": "08d0602dd6e772412e193d97891aa19ee9eeb3ae"
+  "source_commit": "d44730730208fab3edda5a380c524ba349d4ae75"
 }

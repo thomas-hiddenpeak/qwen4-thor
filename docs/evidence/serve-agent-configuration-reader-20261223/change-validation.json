@@ -40,18 +40,18 @@
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7405ff2525fec3aa6fd21bd25eb1e147934724189bb61801cb4dedd8a5ac5b1c",
     "tools/serve_responses/stream_client.mjs": "1c29190562a14ce7a5bde217e08387d8761897c119939a3fc2f4464a13f8c442",
-    "tools/serve_responses/stream_client.py": "20318e0043aa7808fa080f10413a0578b1dc7d25ff43a755873249c4eaefcdb5",
+    "tools/serve_responses/stream_client.py": "e14937380e48fe0137007aefc5288702c54e88f055e2e7bb555ae4c31a82a3b9",
     "tools/serve_responses/test_stream_client.mjs": "aa93ad34f6df844cb5e1ffede64c8b4238fefe03a7d2aec54ebe3413d5745925",
-    "tools/serve_responses/test_stream_client.py": "932e35e233b8a65d0107a81e23676a394fed1272bb2787eea184004219352ad1",
+    "tools/serve_responses/test_stream_client.py": "6deb354343fea0cf79302419c6a0d70702ff6eff28d03a20f4d4995afae1be4f",
     "tools/serve_responses/test_tool_input_recovery.mjs": "3daf40dc41c03d2d71218b9c146bebfea768eb639be953d974bb1d34c47daab3",
     "tools/serve_responses/test_tool_input_recovery.py": "8895c1fd75c0c4fee8831ec4c46be0904171ce4f92df332603994e7996a80501",
     "tools/serve_responses/tool_input_recovery.mjs": "123aa24a759683ab1cb773c34af99e75c9ba5baa7505bd65012d2f01c2326521",
     "tools/serve_responses/tool_input_recovery.py": "550a720dd42faadc803ac137913cdca366181d5e45f4bd8330f34ec0736fd62a"
   },
   "artifacts": {
-    "docs/evidence/serve-agent-configuration-reader-20261223/README.md": "b20b29c3a5135cb2870b816bb86be91846a3ec07d88a0774141dcc351975620a",
-    "docs/evidence/serve-agent-configuration-reader-20261223/readback.json": "de287a88e060eaa855a5259de580a64906534f1892f64884e547a8e5210588c9",
-    "docs/evidence/serve-agent-configuration-reader-20261223/verify.py": "5c5728af6d72682b83c34a5770db8473574970647522f71b6df5859ef67e575f"
+    "docs/evidence/serve-agent-configuration-reader-20261223/README.md": "eb83ec99445b3ed196dd1f13e5f3e52bed2fcb44cc3ca71e53264b750f9587f2",
+    "docs/evidence/serve-agent-configuration-reader-20261223/readback.json": "fbf66c18252c21ad46efff915ac3a8c8aec9803559bc52aea25cea227197b6e8",
+    "docs/evidence/serve-agent-configuration-reader-20261223/verify.py": "f16fe336bd8da903024ac963b107a8db4658c2f9226c0e6619af65e648ca8920"
   },
   "verify": "docs/evidence/serve-agent-configuration-reader-20261223/verify.py"
 }
