@@ -5761,7 +5761,9 @@ class _Catalog:
         if tool_history is not None and 'program_dispatches' in tool_history:
             self.dispatches, self.origins = _program_dispatches(tool_history, self, inputs, response_id)
         # Sealed programs can continue without redeclaring their MCP servers.
-        self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
+        no_program = not (self.prior_programs - self.ended_programs)
+        self.mcp_visible = self.closed and no_program
+        self.fresh_mcp_visible = self.client_catalog_complete and self.known_prefix and no_program
 
     def _local_result_target(self, item, rid):
         identifier, key = _field(item, 'id'), _field(item, 'call_id')
@@ -5976,7 +5978,11 @@ class _Catalog:
             self.approval_targets[identifier] = (policy, direct, program, hint, self.history_mcp)
         if policy and not policy.allowed(name, hint):
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
-        if not self.mcp_visible:
+        # A bound history plus a new listing proves the direct policy of
+        # this call without proving every private catalog from prior turns.
+        fresh_policy = (self.fresh_mcp_visible and label in self.loaded_mcp
+                        and entry is not None and entry is not self.prior_directories.get(label))
+        if not (self.mcp_visible or fresh_policy):
             # A hidden turn cannot turn an explicitly direct-only target
             # into a program child. Prior approval results returned above.
             visible = policy if label in self.loaded_mcp else None
@@ -6973,7 +6979,8 @@ def _registered_mcp_tools(tools, rid):
         view = dict(type='additional_tools', id='shape_only', role='developer', tools=[tool])
         if (not isinstance(tool, dict) or not _stored_tool_json(tool)
                 or not _write_reference(view, ()) or not _short_text(tool.get('server_label'), 256)
-                or tool['server_label'] in labels or _mcp_target_pin(tool, rid, True) is None
+                or tool['server_label'] in labels or _mcp_target_pin(tool, rid, False) is None
+                or tool.get('authorization', '') != '' or tool.get('headers') not in (None, {})
                 or len(tool.get('server_description', '').encode()) > 65536
                 or len(json.dumps(tool, ensure_ascii=False, separators=(',', ':')).encode()) > 1 << 20):
             raise invalid
@@ -6993,6 +7000,59 @@ def _registered_mcp_tools(tools, rid):
         _McpPolicy(tool, rid)
 
 
+def _registered_mcp_catalog(definition, rid):
+    """Resolve the public selectors visible at registration, before overrides."""
+    settings = definition['request']
+    invalid = ResponseStreamProtocolError('Invalid registered MCP selection', rid)
+    tools = settings.get('tools', [])
+    _registered_mcp_tools(tools, rid)
+    active = {t['server_label']: t for t in tools
+              if _field(t, 'type') == 'mcp' and not t.get('defer_loading')}
+    present = any(_field(t, 'type') == 'mcp' for t in tools)
+    rows = settings.get('input')
+    if isinstance(rows, list):
+        if len(rows) > 512:
+            raise invalid
+        for row in rows:
+            kind = _field(row, 'type')
+            if kind not in ('additional_tools', 'tool_search_output'):
+                continue
+            # At registration item references have not been resolved.
+            group = _field(row, 'tools')
+            _registered_mcp_tools(group, rid)
+            for tool in group:
+                if _field(tool, 'type') == 'mcp':
+                    present = True
+                    if kind == 'additional_tools' or _field(row, 'status') in (None, 'completed'):
+                        active[tool['server_label']] = tool
+    if present:
+        encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+        try:
+            if sum(len(s.encode()) for s in _history_json(definition, encoder)) > 256 * 1024:
+                raise invalid
+        except (ValueError, TypeError, RecursionError):
+            raise invalid from None
+    choice = settings.get('tool_choice')
+    selectors = [choice]
+    if _field(choice, 'type') == 'allowed_tools':
+        selectors = _field(choice, 'tools')
+        if (not isinstance(choice, dict) or choice.keys() - {'type', 'mode', 'tools'}
+                or choice.get('mode') not in ('auto', 'required')
+                or not isinstance(selectors, list) or not 1 <= len(selectors) <= 128):
+            raise invalid
+    for selector in selectors:
+        if _field(selector, 'type') != 'mcp':
+            continue
+        label, name = _field(selector, 'server_label'), _field(selector, 'name')
+        if (not isinstance(selector, dict) or selector.keys() - {'type', 'server_label', 'name'}
+                or not isinstance(label, str) or label not in active
+                or name is not None and (not isinstance(name, str) or not name)):
+            raise invalid
+        policy = _McpPolicy(active[label], rid)
+        if not policy.direct or name is not None and not policy.allowed(name, None):
+            raise invalid
+
+
 def _prompt_catalog(version, rid):
     """Only independently retained declarations. Never read response.tools."""
     if version is None:
@@ -7003,7 +7063,7 @@ def _prompt_catalog(version, rid):
     # Registration checks the original configuration even if the request
     # overrides it. A matching response echo cannot repair a damaged record.
     tools = settings.get('tools', [])
-    _registered_mcp_tools(tools, rid)
+    _registered_mcp_catalog(version['definition'], rid)
     search = False
     for tool in tools:
         if _field(tool, 'type') != 'tool_search':
@@ -8870,7 +8930,8 @@ def _check_approval_targets(body, proposals, targets, rid, *, defaults=None, tem
         # A reused directory may hide the hint. Require every possible
         # original value to remain allowed until the caller supplies it.
         hints = (hint,) if hint is not None else (True, False)
-        for policy in (current, posted):
+        # A superseded default is not a second explicit grant.
+        for policy in (current, posted if 'tools' in body else None):
             if policy is not None and (policy.target != original.target
                     or direct and not policy.direct or program and not policy.programmatic
                     or any(original.allowed(name, h) and not policy.allowed(name, h) for h in hints)):

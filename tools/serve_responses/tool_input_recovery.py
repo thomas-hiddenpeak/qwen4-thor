@@ -138,8 +138,7 @@ def _prompt_prefix(request, version, invalid, history, multi_agent, *, materiali
         raise invalid
     responses._prompt_scores(request, version, invalid.response_id)
     settings = definition['request'].copy()
-    if 'tools' in settings and 'tools' in request:
-        responses._registered_mcp_tools(settings['tools'], invalid.response_id)
+    responses._registered_mcp_catalog(definition, invalid.response_id)
     # Only fields allowed in a Responses template can become parent defaults.
     if settings.keys() - {'model', 'instructions', 'input', 'reasoning', 'text', 'tools',
                           'tool_choice', 'parallel_tool_calls', 'temperature', 'top_p', 'top_logprobs',

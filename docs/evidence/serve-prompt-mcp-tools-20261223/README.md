@@ -16,12 +16,24 @@
 不连接外部服务器，不重放工具，不加载模型，设备仍用 rev794。
 
 - [前版](before.json.gz)取自 `e37a8dfaef17f61c37995ad54710d4ad527a2f7e`。八种有效组合的 320 次调用均在发送前被拒。
-- [本版](final.json.gz)的 148 组共 5,920 次。480 次交付原文档标题及引文，960 次在被改动的目录或审批页拒绝，4,480 次在发送前拒绝。
+- [本版](final.json.gz)的 182 组共 7,280 次。1,360 次交付原文档标题及引文，960 次在被改动的目录或审批页拒绝，4,960 次在发送前拒绝。
   反例包括目标改变或缺失、允许列表和调用者不符、混入凭据字段、覆盖损坏的原件、错用旧目录、未完成的搜索和决定不符。
-  共 7,200 次 GET、480 次仅查回 POST。每次核对请求路径、查询参数和选择头。
-- 本机定向回归 Python 226 项、Node 237 项。另复核[分段搜索](../serve-split-search-20261223/README.md)3,960 次。
+  共 12,840 次 GET、920 次仅查回 POST。每次核对请求路径、查询参数和选择头。
+- 本机定向回归 Python 228 项、Node 239 项。另复核[分段搜索](../serve-split-search-20261223/README.md)3,960 次。
   首次夹具误把 SSE 字符串当成 JSON 对象，改从提交原件提取公开字段。前一组回归所需的稀疏检出文件已从原提交补全。
 - 运行 `python3 -IB docs/evidence/serve-prompt-mcp-tools-20261223/verify.py` 核对用例摘要和结果。
   在项目独占租约内追加 [SDK 路径表](../serve-prompt-references-20261223/README.md)可重新回放。
 
 [单轮包](../serve-prompt-mcp-tools-reader-20261223/README.md) · [续答包](../serve-prompt-mcp-tools-package-20261223/README.md) · [含项目查询的独立包](../serve-prompt-mcp-tools-title-20261223/README.md)
+
+## 首轮复查与修正
+
+[首轮提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/ca25c62f02ca2de6f808f56e81bef618346daf78)的后续模板样本曾保留父轮非空凭据，
+却模拟了无凭据的首次批准成功。[原生首次批准](../../../src/server/responses_mcp_execution.cpp)会要求重新提交凭据。
+那一轮的统计不再作为验收依据。现有公开样本双轮均无需凭据，实时覆盖样本另用脱敏标记核实原始正文。
+旧读取器的对照也已用新输入重新采集。
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1416#pullrequestreview-6471201767)后用正确场景采集了[修复前对照](first-review.json.gz)。
+六版 SDK 的 20 组共 800 次中，有 240 次误拒和 160 次错误交付。覆盖原始选择器冲突、空占位、已替换的默认名单和
+有完整空会话快照时的新审批。修复后还检查双端超限定义、无审批的直接调用、只提交审批的后续模板及不可带私有字段的历史原件。
+服务端仍负责判定是否需要重新提供真实凭据。客户端不会由历史推导可用的凭据或替代服务端做首次批准。

@@ -4765,7 +4765,9 @@ class Catalog {
       this.origins = origins;
     }
     // Sealed programs can continue without redeclaring their MCP servers.
-    this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
+    const noProgram = ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
+    this.mcpVisible = this.closed && noProgram;
+    this.freshMcpVisible = this.clientCatalogComplete && this.knownPrefix && noProgram;
   }
   localResultTarget(item, id) {
     const targets = this.priorOwners.localTargets;
@@ -4968,7 +4970,10 @@ class Catalog {
       this.approvalTargets.set(snapshot.id, {original:policy, direct, program, hint, history:this.historyMcp});
     }
     if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
-    if (!this.mcpVisible) {
+    // A bound history plus a fresh listing proves this direct policy.
+    const freshPolicy = this.freshMcpVisible && this.loadedMcp.has(label) &&
+      entry && entry !== this.priorDirectories.get(label);
+    if (!this.mcpVisible && !freshPolicy) {
       // Prior approval results returned above. Hidden history cannot
       // turn an explicitly direct-only target into a program child.
       const visible = this.loadedMcp.has(label) ? policy : null;
@@ -5829,7 +5834,9 @@ export function validateRegisteredMcpTools(tools, id) {
     // endpoint and no credentials. Do not normalize the saved identity.
     const view = {type:'additional_tools',id:'shape_only',role:'developer',tools:[tool]};
     if (!storedToolJson(tool) || !writeReference(view,[]) || !shortText(tool.server_label,256) ||
-        labels.has(tool.server_label) || mcpTargetPin(tool,id,true) == null ||
+        labels.has(tool.server_label) || mcpTargetPin(tool,id,false) == null ||
+        (Object.hasOwn(tool,'authorization') && tool.authorization !== '') ||
+        (tool.headers != null && Object.keys(tool.headers).length) ||
         new TextEncoder().encode(tool.server_description ?? '').length > 65536 ||
         new TextEncoder().encode(JSON.stringify(tool)).length > (1 << 20)) invalid();
     labels.add(tool.server_label);
@@ -5846,6 +5853,57 @@ export function validateRegisteredMcpTools(tools, id) {
   }
 }
 
+// Resolve the public MCP choices visible at registration, before overrides.
+// References can add declarations at invocation, never retroactively.
+export function validateRegisteredMcpCatalog(definition, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid registered MCP selection', id); };
+  const {request:settings} = definition;
+  const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
+  validateRegisteredMcpTools(tools,id);
+  const active = new Map();
+  let present = false;
+  for (const tool of tools) {
+    if (tool?.type !== 'mcp') continue;
+    present = true;
+    if (!tool.defer_loading) active.set(tool.server_label,tool);
+  }
+  if (Array.isArray(settings.input)) {
+    if (settings.input.length > 512) invalid();
+    for (const row of settings.input) {
+      if (row?.type !== 'additional_tools' && row?.type !== 'tool_search_output') continue;
+      validateRegisteredMcpTools(row.tools,id);
+      for (const tool of row.tools) {
+        if (tool?.type !== 'mcp') continue;
+        present = true;
+        if (row.type === 'additional_tools' || (row.status ?? 'completed') === 'completed') {
+          active.set(tool.server_label,tool);
+        }
+      }
+    }
+  }
+  if (present) {
+    try {
+      if (new TextEncoder().encode(JSON.stringify(definition)).length > 256 * 1024) invalid();
+    } catch { invalid(); }
+  }
+  const choice = settings.tool_choice;
+  let selectors = [choice];
+  if (choice?.type === 'allowed_tools') {
+    selectors = choice.tools;
+    if (Object.keys(choice).some(k => !['type','mode','tools'].includes(k)) ||
+        !['auto','required'].includes(choice.mode) ||
+        !Array.isArray(selectors) || !selectors.length || selectors.length > 128) invalid();
+  }
+  for (const selector of selectors) {
+    if (selector?.type !== 'mcp') continue;
+    const {server_label:label,name} = selector;
+    if (Object.keys(selector).some(k => !['type','server_label','name'].includes(k)) ||
+        !active.has(label) || (name != null && !nonempty(name))) invalid();
+    const policy = new McpPolicy(active.get(label),id);
+    if (!policy.direct || (name != null && !policy.allowed(name,null))) invalid();
+  }
+}
+
 function promptCatalog(version, id) {
   if (version == null) return null;
   const settings = version.definition?.request;
@@ -5853,7 +5911,7 @@ function promptCatalog(version, id) {
   // Check the registered definition itself. Even an identical echo cannot
   // make a duplicate or malformed search configuration valid.
   const tools = Object.hasOwn(settings,'tools') ? settings.tools : [];
-  validateRegisteredMcpTools(tools,id);
+  validateRegisteredMcpCatalog(version.definition,id);
   let search = false;
   for (const tool of tools) {
     if (tool?.type !== 'tool_search') continue;
@@ -7501,7 +7559,8 @@ function checkApprovalTargets(body, proposals, targets, id, {defaults={}, templa
     if (!current || original?.target == null) invalid();
     // A reused directory may hide the hint. Cover all original possibilities.
     const hints = hint == null ? [true, false] : [hint];
-    for (const policy of [current, posted]) {
+    // A superseded default is not a second explicit grant.
+    for (const policy of [current, Object.hasOwn(body,'tools') ? posted : undefined]) {
       if (policy && (policy.target !== original.target ||
           (direct && !policy.direct) || (program && !policy.programmatic) ||
           hints.some(h => original.allowed(proposal.name, h) && !policy.allowed(proposal.name, h)))) invalid();

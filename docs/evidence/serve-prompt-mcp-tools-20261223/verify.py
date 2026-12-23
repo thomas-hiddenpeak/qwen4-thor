@@ -35,8 +35,25 @@ def verify():
                                   for flag in ('00', '01', '10', '11') for name in prior}
     print('Old reader rejected 320 valid public MCP histories before I/O')
     cases = fixtures['cases']()
+    # The first review caught both incorrect acceptance and false refusals.
+    # Retain those results separately from the corrected before/after run.
+    trial = packed('first-review')
+    subset = {k:v for k,v in cases.items() if k.startswith('get/') and
+              k.split('/')[-1] in (fixtures['SUCCESS'] | {'choice','wrong-choice','session-never','activation-denied'})}
+    assert len(subset) == 20 and trial['samples'] == sha256(canonical(subset)).hexdigest()
+    assert set(trial['results']) == set(VERSIONS)
+    for version, runs in trial['results'].items():
+        for mode in (['node'] if version.startswith('node-') else ['sync','async_']):
+            assert len(runs[mode]) == 4*len(subset)
+            for key,(answer,accepted,requests) in runs[mode].items():
+                _,split,rule=key[3:].split('/')
+                sample=subset[key[3:]]
+                wrong=rule in ('choice','wrong-choice','session-never','empty','empty-null','shadow')
+                expected=(sample['outcome']=='ok') != wrong
+                assert accepted is expected and answer==(sample['expected'] if expected else 'invalid')
+                assert len(requests)==(sample['calls'] if expected else 0)
     data = packed('final')
-    assert len(cases)==148 and sha256(canonical(cases)).hexdigest()==data['samples']
+    assert len(cases)==182 and sha256(canonical(cases)).hexdigest()==data['samples']
     assert set(data['results'])==set(VERSIONS)
     counts=Counter()
     for variant,logs in data['results'].items():
@@ -49,7 +66,7 @@ def verify():
                 _,split,rule=key.split('/')
                 assert split in ('parent','followup','additional','reference')
                 for flags in ('00','01','10','11'):
-                    ok=rule=='success'
+                    ok=rule in fixtures['SUCCESS']
                     conflict=rule.endswith('page')
                     expected=sample['calls'] if ok else sample['failure_at'] if conflict else 0
                     answer,accepted,requests=logs[mode][flags+'/'+key]
@@ -75,7 +92,7 @@ def verify():
                         assert method==('POST' if replay else 'GET')
                         assert path==uri.path and sorted(parse_qsl(uri.query,keep_blank_values=True))==sorted(query.items())
                         counts[method]+=1
-    assert counts==dict(answer=480,page=960,preflight=4480,GET=7200,POST=480)
+    assert counts==dict(answer=1360,page=960,preflight=4960,GET=12840,POST=920)
     print('SDK replay',dict(counts))
     return [(cases,data)]
 

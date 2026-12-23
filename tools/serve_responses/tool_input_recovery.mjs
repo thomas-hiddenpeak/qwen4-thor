@@ -2,7 +2,8 @@
 import {isDeepStrictEqual} from 'node:util';
 import {ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
   mcpPageItem, originalResult, readResponseResource, recoverStoredResponse, resolveRegisteredCalls, resumeStoredResponse,
-  registeredLiteral, reviewFollowupDecisions, validateRegisteredMcpTools, verifyFollowupSubmission,
+  registeredLiteral, reviewFollowupDecisions, validateRegisteredMcpCatalog, validateRegisteredMcpTools,
+  verifyFollowupSubmission,
   responseToolOutputs, retrieveStoredResponse, verifiedResponseToolSubmission} from './stream_client.mjs';
 import {InputPageError, pinOperationDefaults, readResponseInputPage} from './write_client.mjs';
 
@@ -195,7 +196,7 @@ function promptPrefix(request, version, invalid, history, id, multiAgent, materi
   });
   if (used.size !== Object.keys(types).length) invalid();
   // Apply identical follow-up restrictions after resolving references.
-  if (Object.hasOwn(settings,'tools') && request.tools !== undefined) validateRegisteredMcpTools(settings.tools,id);
+  validateRegisteredMcpCatalog(definition,id);
   const checkTools = tools => registeredTools(tools,invalid,id);
   return [resolveRegisteredCalls(prefix,request,history,id,{materialize,checkTools,multiAgent}),settings];
 }

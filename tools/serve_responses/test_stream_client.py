@@ -2447,7 +2447,7 @@ class PromptBindingTests(unittest.TestCase):
             self.assertEqual(response_client_calls(saved, **args), reply['output'])
         for tool in (base, dict(server, tunnel_id='second'), dict(base, connector_id='unknown'),
                      dict(base, tunnel_id='界'*86), dict(server, server_label='界'*86),
-                     dict(server, authorization='hidden'), dict(server, headers=None), dict(server, unknown=1),
+                     dict(server, authorization='hidden'), dict(server, headers={'x-test':'hidden'}), dict(server, unknown=1),
                      dict(server, allowed_tools=['a']*257), dict(server, allowed_tools={'read_only': None}),
                      dict(server, require_approval={'always': {'tool_names': ['']}}),
                      dict(server, allowed_callers=[]), dict(server, server_description='界'*21846),
@@ -2466,6 +2466,55 @@ class PromptBindingTests(unittest.TestCase):
             version['definition']['request'] = self.replay_settings(tools=tools)
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(saved, **args)
+
+    def test_registered_mcp_original_selector_and_definition_budget(self):
+        reply = self.frames()[-1]['response']
+        saved = dict(reply, tool_choice='auto')
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True, background=True,
+                       tools=reply['tools'], tool_choice='auto')
+        settings = self.replay_settings()
+        version = dict(saved['prompt'], object='prompt.version', definition=dict(variables={}, request=settings))
+        args = dict(request=request, prompt_version=version)
+        server = dict(type='mcp', server_label='records', tunnel_id='local', allowed_tools={'tool_names':['find']})
+        select = dict(type='mcp', server_label='records', name='find')
+        settings['tools'] = [dict(server, authorization='', headers=None)]
+        settings['tool_choice'] = dict(select, name=None)
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+        allow = dict(type='allowed_tools', mode='auto', tools=[select])
+        for choice in (dict(select, name='other'), dict(select, name=''), dict(select, extra=True),
+                       dict(select, server_label='absent'), dict(allow, mode='bad'), dict(allow, extra=True),
+                       dict(allow, tools=[dict(select, name='other')])):
+            settings['tool_choice'] = choice
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings['tool_choice'] = allow
+        for tools in ([dict(server, defer_loading=True)], [dict(server, allowed_callers=['programmatic'])],
+                      [dict(server, server_label=label, server_description='a'*65536)
+                       for label in ('records','b','c','d')]):
+            settings['tools'] = tools
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(saved, **args)
+        settings['tools'] = [dict(server, allowed_tools=[])]
+        settings['input'] = [dict(type='additional_tools', role='developer', tools=[server])]
+        self.assertEqual(response_client_calls(saved, **args), reply['output'])
+
+    def test_registered_mcp_fresh_directory_on_an_inherited_turn(self):
+        server = dict(type='mcp', server_label='project', tunnel_id='local')
+        listing = dict(id='list', type='mcp_list_tools', server_label='project',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        call = dict(id='call', type='mcp_call', name='read', server_label='project',
+                    arguments='{}', status='completed', output='record')
+        for selector in ({'conversation':'conv_docs'}, {'previous_response_id':'previous'}):
+            request = dict(selector, input='lookup', tools=[server])
+            reply = dict(selector, id='r', object='response', status='completed', output=[listing,call])
+            if 'conversation' in selector:
+                reply['conversation'] = dict(id='conv_docs')
+            args = dict(request=request, tool_history=dict(inherited=dict(selector, items=[])))
+            server['require_approval'] = 'never'
+            self.assertIs(read_response_resource(reply, **args), reply)
+            server['require_approval'] = 'always'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
+                read_response_resource(reply, **args)
 
     def test_registered_search_catalog_boundaries(self):
         from unittest.mock import Mock

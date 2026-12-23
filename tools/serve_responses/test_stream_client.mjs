@@ -9309,7 +9309,7 @@ test('registered MCP declaration boundaries', () => {
   }
   for (const tool of [base,{...server,tunnel_id:'second'},{...base,connector_id:'unknown'},
     {...base,tunnel_id:'界'.repeat(86)},{...server,server_label:'界'.repeat(86)},
-    {...server,authorization:'hidden'},{...server,headers:null},{...server,unknown:1},
+    {...server,authorization:'hidden'},{...server,headers:{'x-test':'hidden'}},{...server,unknown:1},
     {...server,allowed_tools:Array(257).fill('a')},{...server,allowed_tools:{read_only:null}},
     {...server,require_approval:{always:{tool_names:['']}}},{...server,allowed_callers:[]},
     {...server,server_description:'界'.repeat(21846)},{...server,defer_loading:null},
@@ -9324,6 +9324,54 @@ test('registered MCP declaration boundaries', () => {
   for (const tools of [[server,server],[{type:'namespace',name:'books',tools:[server]}]]) {
     definition.request = {...replayGeneration(),tools};
     assert.throws(read,ResponseStreamProtocolError);
+  }
+});
+
+test('registered MCP original selector and definition budget', () => {
+  const reply = promptFrames().at(-1).response;
+  const saved = {...reply,tool_choice:'auto'};
+  const request = {prompt:{id:reply.prompt.id},stream:true,background:true,tools:reply.tools,tool_choice:'auto'};
+  const settings = replayGeneration();
+  const promptVersion = {...saved.prompt,object:'prompt.version',definition:{variables:{},request:settings}};
+  const read = () => responseClientCalls(saved,{request,promptVersion});
+  const server = {type:'mcp',server_label:'records',tunnel_id:'local',allowed_tools:{tool_names:['find']}};
+  const select = {type:'mcp',server_label:'records',name:'find'};
+  settings.tools = [{...server,authorization:'',headers:null}];
+  settings.tool_choice = {...select,name:null};
+  assert.deepEqual(read(),reply.output);
+  const allow = {type:'allowed_tools',mode:'auto',tools:[select]};
+  for (const choice of [{...select,name:'other'},{...select,name:''},{...select,extra:true},
+    {...select,server_label:'absent'},{...allow,mode:'bad'},{...allow,extra:true},
+    {...allow,tools:[{...select,name:'other'}]}]) {
+    settings.tool_choice = choice;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  settings.tool_choice = allow;
+  for (const tools of [[{...server,defer_loading:true}],[{...server,allowed_callers:['programmatic']}],
+    ['records','b','c','d'].map(server_label => ({...server,server_label,server_description:'a'.repeat(65536)}))]) {
+    settings.tools = tools;
+    assert.throws(read,ResponseStreamProtocolError);
+  }
+  settings.tools = [{...server,allowed_tools:[]}];
+  settings.input = [{type:'additional_tools',role:'developer',tools:[server]}];
+  assert.deepEqual(read(),reply.output);
+});
+
+test('registered MCP fresh directory on an inherited turn', () => {
+  const server = {type:'mcp',server_label:'project',tunnel_id:'local'};
+  const listing = {id:'list',type:'mcp_list_tools',server_label:'project',
+    tools:[{name:'read',input_schema:{type:'object'}}]};
+  const call = {id:'call',type:'mcp_call',name:'read',server_label:'project',
+    arguments:'{}',status:'completed',output:'record'};
+  for (const selector of [{conversation:'conv_docs'},{previous_response_id:'previous'}]) {
+    const request = {...selector,input:'lookup',tools:[server]};
+    const reply = {...selector,id:'r',object:'response',status:'completed',output:[listing,call]};
+    if (selector.conversation) reply.conversation = {id:'conv_docs'};
+    const read = () => readResponseResource(reply,{request,toolHistory:{inherited:{...selector,items:[]}}});
+    server.require_approval = 'never';
+    assert.equal(read(),reply);
+    server.require_approval = 'always';
+    assert.throws(read,/approval mode/);
   }
 });
 
