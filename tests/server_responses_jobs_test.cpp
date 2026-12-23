@@ -46,6 +46,7 @@ using namespace std::chrono_literals;
 // enough room for that prompt while the blocker still forces a minute wait.
 constexpr uint64_t kBatchFixtureTokens = 1024;
 constexpr uint64_t kBatchHeldTokens = 1000;
+constexpr uint32_t kRecoveryOutputTokens = 64;
 Json Parse(std::string text) {
   Json value;
   if (!q4t::io::ParseJson(text, &value, true))
@@ -90,7 +91,8 @@ struct Fixture {
       entries += std::string("{\"id\":\"") + id +
                  R"(","max_inflight":8,"max_control_inflight":2,)"
                  R"("max_body_bytes":16384,"max_prompt_tokens":512,)"
-                 R"("max_output_tokens":64})";
+                 R"("max_output_tokens":)" +
+                 std::to_string(kRecoveryOutputTokens) + "}";
     }
     const auto raw = R"({"version":1,"gateway_token":")" + token +
                      R"(","clients":[)" + entries + "]}";
@@ -177,12 +179,19 @@ void EditRecord(ObjectStore& objects, const std::string& id,
 }
 std::string Interrupted(ObjectStore& objects, bool started = false,
                         std::string scope = "client:alpha", bool dead = true,
-                        bool expired = false, bool batch = false) {
+                        bool expired = false, bool batch = false,
+                        uint32_t output_limit = kRecoveryOutputTokens) {
+  // Freeze the original client's effective default before the writer exits.
+  ClientLimits limits{.id = scope.substr(scope.find(':') + 1),
+                      .max_prompt_tokens = 512,
+                      .max_output_tokens = output_limit};
+  auto config = Config();
+  config.client_limits = &limits;
   ResponsesExecution run(objects);
   auto request = Parse(
       R"({"input":"private original input","background":true,"reasoning":{"effort":"none"}})");
   if (batch) Set(&request, "max_output_tokens", Parse("32"));
-  if (!run.Prepare(request, Config(), {scope, Clock::now() + 5s, {}},
+  if (!run.Prepare(request, config, {scope, Clock::now() + 5s, {}},
                    std::time(nullptr), true)
            .ok())
     throw std::runtime_error("recovery preparation");
@@ -2737,6 +2746,8 @@ Q4T_TEST(
   Q4T_CHECK(Ok(complete));
   const auto* data = complete.value.Find("data");
   Q4T_CHECK(data->Find("response")->GetString("status") == "completed");
+  Q4T_CHECK(data->Find("response")->GetInt("max_output_tokens") ==
+            kRecoveryOutputTokens);
   Q4T_CHECK(data->Find("continuation")->GetInt("execution_deadline_at") ==
             deadline);
   Q4T_CHECK(OutputJson(*data->Find("history")).find("private original input") !=
@@ -2792,12 +2803,19 @@ Q4T_TEST(responses_recovery_revoked_expired_and_spoofed_scope_never_execute) {
     Set(Field(&data, "continuation"), "scope", Parse("\"client:alpha\""));
   });
   const auto revoked_valid = Interrupted(objects, false, "client:removed");
+  // This writer originally admitted 128. Recovery now allows only 64.
+  const auto tightened =
+      Interrupted(objects, false, "client:alpha", true, false, false, 128);
   std::atomic<int> executed{0};
   ResponsesJobs jobs(objects, {}, [&](auto&) { ++executed; });
   jobs.StartRecovery(f.clients, Config());
   Q4T_CHECK(Wait([&] { return jobs.Health().recovery_scanned; }));
-  Q4T_CHECK(executed == 0 && jobs.Health().interrupted == 2 &&
+  Q4T_CHECK(executed == 0 && jobs.Health().interrupted == 3 &&
             jobs.Health().recovery_pending == 1);
+  const auto rejected = ResponsesState(objects).Retrieve(tightened, Access());
+  Q4T_CHECK(Ok(rejected) && rejected.value.GetString("status") == "failed" &&
+            rejected.value.Find("error")->GetString("code") ==
+                "background_restore_rejected");
   Q4T_CHECK(ResponsesState(objects)
                 .Retrieve(revoked_valid, Access("removed"))
                 .value.Find("error")

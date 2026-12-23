@@ -290,7 +290,9 @@ Q4T_TEST(access_program_queued_restore_revalidates_policy_and_grant) {
   Q4T_CHECK(different.RestoreQueued(run.Id(), config, Access()).code ==
             "response_access_program_changed");
   config.access_program_policy = Policy();
-  config.client_limits = &kOther;
+  auto ungranted = limits;
+  ungranted.id = kOther.id;
+  config.client_limits = &ungranted;
   ResponsesExecution denied(store);
   Q4T_CHECK(denied.RestoreQueued(run.Id(), config, Access()).code ==
             "access_program_not_enabled");

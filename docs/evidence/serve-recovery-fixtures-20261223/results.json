@@ -1,0 +1,68 @@
+{
+  "failed_phase": 51312399678,
+  "phase_failures": [
+    "access_program_queued_restore_revalidates_policy_and_grant",
+    "conversation_state_resolves_all_declared_input_variants",
+    "object_application_all_kinds_restore_without_private_manifest",
+    "responses_application_scanner_retry_uses_same_owner_and_original_id",
+    "responses_recovery_capacity_defers_then_resumes_without_new_deadline",
+    "responses_recovery_resumes_queued_identity_and_fails_started_without_replay",
+    "responses_recovery_shared_pressure_preserves_record_and_deadline",
+    "responses_recovery_storage_failure_retries_without_starting_execution"
+  ],
+  "BEFORE": {
+    "binary": "e771c41a79f66e6e2fe3c1440f951d59bbad40ad13d017785ebbbdd18a79b3b0",
+    "tests": {
+      "tests/server_application_payload_test.cpp": "4a081c6770e0ec953498938b37111a0f050e95848760627ab1ff8e50f5e4c093",
+      "tests/server_access_program_test.cpp": "453caa403d773c78daaa481823de1880f5643e61082e7147ff019d1cf60b8fde",
+      "tests/server_responses_jobs_test.cpp": "f986de77626a4125c1046c570e8eced7e765805ec70fc7ecdfd902e3a5693ad9",
+      "tests/server_conversation_state_test.cpp": "6e78f00c351165e39aee9a310ae7c22d8eec1a574120b93d475cc38914cf4cbf"
+    },
+    "stdout_stderr": "invalid_object_request: Invalid history condition\n  CHECK failed: Ok(objects.Execute(request, Access().deadline)) (line 485)\n[FAIL] object_application_all_kinds_restore_without_private_manifest\n  CHECK failed: denied.RestoreQueued(run.Id(), config, Access()).code == \"access_program_not_enabled\" (line 295)\n[FAIL] access_program_queued_restore_revalidates_policy_and_grant\n  CHECK failed: Wait([&] { return jobs.Health().recovered == 1 && jobs.Health().interrupted == 1 && jobs.Health().owned == 0; }) (line 2731)\n[FAIL] responses_recovery_resumes_queued_identity_and_fails_started_without_replay\n  CHECK failed: Wait([&] { const auto health = jobs.Health(); return health.recovery_scanned && executed == 1 && health.owned == 1 && health.recovery_pending == 1; }) (line 2831)\n[FAIL] responses_recovery_capacity_defers_then_resumes_without_new_deadline\n  CHECK failed: Wait([&] { return jobs.Health().recovered == 1 && jobs.Health().owned == 0; }) (line 2868)\n[FAIL] responses_recovery_storage_failure_retries_without_starting_execution\n  CHECK failed: Wait([&] { const auto health = jobs.Health(); return health.recovery_scanned && health.recovery_pending == 1 && health.input_memory_rejections > 0; }) (line 3319)\n[FAIL] responses_recovery_shared_pressure_preserves_record_and_deadline\n  CHECK failed: !scanner.Try(start) && !owner.Health().recovery_configured && !owner.Health().stopping && scanner.Health().failures == 1 (line 4334)\n[FAIL] responses_application_scanner_retry_uses_same_owner_and_original_id\n  CHECK failed: objects.Health().workers_started == (lookup ? 1u : 0u) (line 539)\n[FAIL] conversation_state_resolves_all_declared_input_variants\n8 tests, 0 passed, 8 failed, 0 skipped\n",
+    "exit": 1
+  },
+  "BEFORE_SCANNER": {
+    "binary": "7e05e3fad8851c3fb3603d1223affeb1483478e280aa17dbf8fef8145813f7ac",
+    "tests": {
+      "tests/server_application_payload_test.cpp": "4a081c6770e0ec953498938b37111a0f050e95848760627ab1ff8e50f5e4c093",
+      "tests/server_access_program_test.cpp": "453caa403d773c78daaa481823de1880f5643e61082e7147ff019d1cf60b8fde",
+      "tests/server_responses_jobs_test.cpp": "f986de77626a4125c1046c570e8eced7e765805ec70fc7ecdfd902e3a5693ad9",
+      "tests/server_conversation_state_test.cpp": "6e78f00c351165e39aee9a310ae7c22d8eec1a574120b93d475cc38914cf4cbf"
+    },
+    "stdout_stderr": "  CHECK failed: Wait([&] { const auto health = owner.Health(); return health.recovered == 1 && health.interrupted == 1 && health.owned == 0; }) (line 4344)\n[FAIL] responses_application_scanner_retry_uses_same_owner_and_original_id\n1 tests, 0 passed, 1 failed, 0 skipped\n",
+    "exit": 1
+  },
+  "AFTER": {
+    "binary": "d86caa038393bac01f38f3450d621bd552eb483cf8ca80f1812980ad61ced45e",
+    "tests": {
+      "tests/server_application_payload_test.cpp": "c3cc9cd918ba5fb950385c806cb4b6014890a68f8b82f22a4ba5d0639c675481",
+      "tests/server_access_program_test.cpp": "3a5f86880e764c83da6f9fa1b4f837d350f16cad2314ef38c64f394afcdf13b0",
+      "tests/server_responses_jobs_test.cpp": "5868dff35e2ada7013a725eb5e6c0bcc2c749afad28966f76a7c5b9c6007fd6d",
+      "tests/server_conversation_state_test.cpp": "07cd2b0e599f7c3ce7264312304840f977649939e97ba0c65ebc8b6b8c338b1c"
+    },
+    "stdout_stderr": "[PASS] object_application_all_kinds_restore_without_private_manifest\n[PASS] object_application_update_reuses_content_and_preserves_real_nulls\n[PASS] access_program_queued_restore_revalidates_policy_and_grant\n[PASS] responses_queued_output_limit_checks_request_snapshot_and_events\n[PASS] responses_recovery_scan_redacts_payload_and_survives_cursor_deletion\n[PASS] responses_recovery_resumes_queued_identity_and_fails_started_without_replay\n[PASS] responses_recovery_preserves_live_and_unknown_owners_without_blocking_jobs\n[PASS] responses_recovery_revoked_expired_and_spoofed_scope_never_execute\n[PASS] responses_recovery_capacity_defers_then_resumes_without_new_deadline\n[PASS] responses_recovery_storage_failure_retries_without_starting_execution\n[PASS] responses_jobs_checkpoint_cancel_rejects_stale_and_foreign_writes\n[PASS] responses_jobs_checkpoint_cancel_recovers_a_lost_commit_receipt\n[PASS] responses_jobs_deferred_cancel_binds_revision_and_committed_prefix\n[PASS] responses_jobs_recovered_chatkit_tree_counts_without_thread_write\n[PASS] responses_recovery_shared_pressure_preserves_record_and_deadline\n[PASS] responses_batch_recovery_real_exit_waits_and_yields_to_online\n[PASS] responses_batch_recovery_minute_wait_cancel_and_original_deadline\n[PASS] responses_batch_recovery_refreshes_policy_and_replans_original_input\n[PASS] responses_batch_recovery_wait_reacquires_data_without_spending_rpm\n[PASS] responses_batch_recovery_unknown_start_refunds_and_never_replays\n[PASS] responses_batch_recovery_missing_admission_waits_and_shutdown_drains\n[PASS] responses_batch_recovery_impossible_window_fails_without_waiting\n[PASS] responses_batch_recovery_invalid_owner_or_budget_never_starts\n[PASS] responses_application_scanner_retry_uses_same_owner_and_original_id\ninvalid_request: Image requires exactly one URL or file ID\n  CHECK failed: Ok(canonical) && canonical.value.array.size() == 1 (line 530)\n[FAIL] conversation_state_resolves_all_declared_input_variants\n[PASS] conversation_state_resolves_python_logs_only_for_the_item_owner\n[PASS] conversation_state_optional_reference_discriminator_and_scope\n27 tests, 26 passed, 1 failed, 0 skipped\n",
+    "exit": 1
+  },
+  "MEDIA": {
+    "binary": "d3b68b7f59518be12077eb3b69dd964d91161c02bb923cf71ad4a923c21aaf13",
+    "tests": {
+      "tests/server_application_payload_test.cpp": "c3cc9cd918ba5fb950385c806cb4b6014890a68f8b82f22a4ba5d0639c675481",
+      "tests/server_access_program_test.cpp": "3a5f86880e764c83da6f9fa1b4f837d350f16cad2314ef38c64f394afcdf13b0",
+      "tests/server_responses_jobs_test.cpp": "5868dff35e2ada7013a725eb5e6c0bcc2c749afad28966f76a7c5b9c6007fd6d",
+      "tests/server_conversation_state_test.cpp": "f906c86366d83f92f7ce7794f9bc60c1923d450c31f7dfd7f8b63ca69cee7e8b"
+    },
+    "stdout_stderr": "[PASS] conversation_state_resolves_all_declared_input_variants\n[PASS] conversation_state_screenshot_absence_and_include_contract\n2 tests, 2 passed, 0 failed, 0 skipped\n",
+    "exit": 0
+  },
+  "BOUND": {
+    "binary": "d3b68b7f59518be12077eb3b69dd964d91161c02bb923cf71ad4a923c21aaf13",
+    "tests": {
+      "tests/server_application_payload_test.cpp": "c3cc9cd918ba5fb950385c806cb4b6014890a68f8b82f22a4ba5d0639c675481",
+      "tests/server_access_program_test.cpp": "3a5f86880e764c83da6f9fa1b4f837d350f16cad2314ef38c64f394afcdf13b0",
+      "tests/server_responses_jobs_test.cpp": "5868dff35e2ada7013a725eb5e6c0bcc2c749afad28966f76a7c5b9c6007fd6d",
+      "tests/server_conversation_state_test.cpp": "f906c86366d83f92f7ce7794f9bc60c1923d450c31f7dfd7f8b63ca69cee7e8b"
+    },
+    "stdout_stderr": "[PASS] conversation_state_resolves_python_logs_only_for_the_item_owner\n[PASS] conversation_state_optional_reference_discriminator_and_scope\n2 tests, 2 passed, 0 failed, 0 skipped\n",
+    "exit": 0
+  }
+}

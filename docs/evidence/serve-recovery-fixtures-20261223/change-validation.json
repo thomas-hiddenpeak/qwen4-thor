@@ -1,0 +1,17 @@
+{
+  "level": 1,
+  "scope": "Eight phase failures and related queued recovery, Chat erase, Conversation and grant contracts on Thor CPU",
+  "verify": "docs/evidence/serve-recovery-fixtures-20261223/verify.py",
+  "inputs": {
+    "tests/fixtures/responses_items/sdk_vectors.json": "901074871eeb9c2a02d75499b1ede05a1a3f31fc3f33ad83dbe00af7e0b091d2",
+    "tests/server_access_program_test.cpp": "3a5f86880e764c83da6f9fa1b4f837d350f16cad2314ef38c64f394afcdf13b0",
+    "tests/server_application_payload_test.cpp": "c3cc9cd918ba5fb950385c806cb4b6014890a68f8b82f22a4ba5d0639c675481",
+    "tests/server_conversation_state_test.cpp": "f906c86366d83f92f7ce7794f9bc60c1923d450c31f7dfd7f8b63ca69cee7e8b",
+    "tests/server_responses_jobs_test.cpp": "5868dff35e2ada7013a725eb5e6c0bcc2c749afad28966f76a7c5b9c6007fd6d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-recovery-fixtures-20261223/verify.py": "593d68de8bd4957e3f888b8b507be044d3687198f96898699c482cde5073d150",
+    "docs/evidence/serve-recovery-fixtures-20261223/results.json": "d2a20c6975cf2bdcff73cd055ccd5d776b65331ea94f3b2d67a5895e44c16eed",
+    "docs/evidence/serve-recovery-fixtures-20261223/required.txt": "8a46baed00b882122a3949b31ab3c53c87c4cfa975aa3f36fea0a9766d78eb19"
+  }
+}
