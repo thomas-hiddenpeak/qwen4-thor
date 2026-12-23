@@ -858,6 +858,8 @@ proof = {
 
 * 使用固定容器时保留原 `cntr_` 标识符，回显和调用都要与当时生效的声明一致。
   自动配置中的 `memory_limit: null` 原样保留。只有执行端在绑定容器时应用默认值。
+  登记自动容器时，同一轮的直接调用须复用同一有效 `cntr_` 标识符。下一轮可以重新分配。
+  程序的解释器子调用可使用独立的自动容器，不会覆盖本轮直接调用的绑定。
   公开登记、历史及回显中不要保存执行凭据。
 * 省略或显式留空 `allowed_callers` 时默认允许直接调用。仅允许 `programmatic` 的解释器不能接受直接选择。
   同时核对登记和实时选择。实时覆盖不会使错误的登记变为有效。
@@ -867,7 +869,7 @@ proof = {
 
 ### 核对程序和多代理历史
 
-[单轮包 `db7e631e7278`](evidence/serve-prompt-code-tools-reader-20261223/README.md)、[续答包 `d1e22ef3c41c`](evidence/serve-prompt-code-tools-package-20261223/README.md)和[项目标题包 `975ae3e53af5`](evidence/serve-prompt-code-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)和原件引用。
+[单轮包 `0c166fce10fb`](evidence/serve-prompt-code-tools-reader-20261223/README.md)、[续答包 `c1d2def78f80`](evidence/serve-prompt-code-tools-package-20261223/README.md)和[项目标题包 `15505c90b50a`](evidence/serve-prompt-code-tools-title-20261223/README.md)都可核对程序、分段的多代理历史、工具搜索、[MCP 目录](#核对注册提示中的-mcp-目录)、[文件检索](#核对注册提示中的文件检索)、[网页搜索](#核对注册提示中的网页搜索)、[代码解释器](#核对注册提示中的代码解释器)和原件引用。
 例如，资料查询由程序调用函数读取文档时，续读要保留原程序、当时的函数调用、返回结果和程序输出。
 读取器只交付这一轮的结果。核对过程不会执行模板中的程序。
 

@@ -44960,7 +44960,7 @@
     },
     "registered_code_interpreter_20261223": {
       "level": 1,
-      "source_commit": "fb15d28ba46e793519173faeb7a0d2237dfaa87f",
+      "source_commit": "ea4612968bba6f09563f0fdb11f976d9edfe4c3e",
       "installed": false,
       "issue": 1419,
       "evidence": "evidence/serve-prompt-code-tools-20261223/README.md",
@@ -44971,15 +44971,15 @@
         "responses_multi_agent=v1"
       ],
       "reader": "registered_code_interpreter",
-      "mock_cases": 10640
+      "mock_cases": 11840
     },
     "project_title_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
       "reader_delivery": "evidence/serve-prompt-code-tools-title-20261223/README.md",
       "package": "q4t-responses-project-title.tar.gz",
-      "sha256": "975ae3e53af507139c179351ca5ba3ec60db561d3c6f8c7e929dabd3abc70da7",
-      "source_commit": "fb15d28ba46e793519173faeb7a0d2237dfaa87f",
+      "sha256": "15505c90b50a979b681d735e63d0bc6d31cf6666a87f31ff371d20ec7a5710ee",
+      "source_commit": "ea4612968bba6f09563f0fdb11f976d9edfe4c3e",
       "sdk_versions": 6,
       "model_starts": 0,
       "installed": false
@@ -44989,8 +44989,8 @@
       "level": 1,
       "reader_delivery": "evidence/serve-prompt-code-tools-package-20261223/README.md",
       "package": "q4t-responses-tool-followup.tar.gz",
-      "sha256": "d1e22ef3c41cdc793ca6a2a807bd0d11d8b9705b2b7d6e9f13192ba7f54eba23",
-      "source_commit": "fb15d28ba46e793519173faeb7a0d2237dfaa87f",
+      "sha256": "c1d2def78f8008accb9ceae86ed202133dc7015ed9b96bd9a316a432c39f56dc",
+      "source_commit": "ea4612968bba6f09563f0fdb11f976d9edfe4c3e",
       "sdk_versions": 6,
       "model_starts": 0,
       "installed": false
@@ -45002,7 +45002,7 @@
       "prior_reader_delivery": "evidence/serve-prompt-web-tools-reader-20261223/README.md",
       "prior_sha256": "26dcc92f99602131ed15baa42ebaf7789330a1df874226bb751107bc4ca2e697",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "db7e631e72788e7ea7b6fd9fdbbb6c7eda53e5733e91316791027203b889aeb8",
+      "sha256": "0c166fce10fb1093f9d8cae16171948588afa24fa90c1b4ee5664ea111064bc5",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,
