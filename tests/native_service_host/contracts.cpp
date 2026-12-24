@@ -1,4 +1,5 @@
 #include "native_access.h"
+#include "native_limits.h"
 #include "native_state.h"
 #include "native_usage.h"
 #include "q4t/server/client_policy_admin.h"
@@ -275,7 +276,16 @@ int FakeModel(int argc, char** argv) {
           "fixture policy");
     if (clients.Version() >= 3) {
       admin = server::StartClientPolicyAdmin(
-          clients, 6, 3, [](auto, auto) { return q4t::Status::Fail("fixed"); },
+          clients, 6, 3,
+          [&](auto next, auto expected) {
+            auto result = clients.Publish(std::move(next), expected, 6, 3);
+            if (result.ok() && fs::remove(model / "delay-reply")) {
+              std::ofstream(model / "published") << "installed";
+              // Longer than the observer timeout, inside the stop grace.
+              usleep(600'000);
+            }
+            return result;
+          },
           startup);
       Check(admin && startup.restore_required &&
                 std::getenv("Q4T_NATIVE_USAGE_HANDOFF"),
@@ -667,9 +677,193 @@ class Fixture {
                {"--proposal", root_ / name, "--wait-seconds", "3"});
   }
 
+  void LostLimitsReply() {
+    fs::permissions(root_, fs::perms::owner_all);
+    const auto s = Load(path_);
+    const auto input = root_ / "input";
+    const auto proposal = root_ / "delayed";
+    std::ofstream(input) << Encode(
+        w::Object({{"version", w::Unsigned(1)},
+                   {"clients", *Parse(Policy(3)).Find("clients")}}));
+    fs::permissions(input, fs::perms::owner_read | fs::perms::owner_write);
+    ProposeLimits(s, input, proposal, SystemId("uuid"));
+    Run("start");
+    Until([](const Json& r) { return r.GetBool("business_ready"); });
+    std::ofstream(root_ / "delay-reply") << "once";
+    ApplyLimits(s, proposal);
+    const auto published = root_ / "published";
+    for (int i = 0; i < 500 && !fs::exists(published); ++i) usleep(10'000);
+    Check(fs::exists(published), "no delayed publication");
+    usleep(260'000);
+    Run("stop");
+    const auto plan =
+        PlanUsage(s, Meter(ReadLimits(s)), 2, SystemId("boot_id"), Now());
+    q4t::server::ClientRateState snapshot;
+    Check(plan.exact &&
+              q4t::server::ParseClientRateState(plan.payload, &snapshot).ok() &&
+              snapshot.policy_revision == 6 && snapshot.clients.size() == 3 &&
+              snapshot.clients.at(0).usage.requests == 1 &&
+              snapshot.clients.at(0).batch_usage.requests == 1,
+          "lost seal after delayed publication reply");
+    std::cout << "PASS planned stop seals a published but unanswered update\n";
+  }
+  void LimitsContract() {
+    fs::permissions(root_, fs::perms::owner_all);
+    const auto s = Load(path_);
+    const auto file = path_ / "native-limits.json";
+    const auto saved = root_ / "saved";
+    Check(s.managed_limits && !Run("limits-status").GetBool("live_applied"),
+          "limits bootstrap");
+    fs::rename(file, saved);
+    Run("limits-status", false);
+    Run("check", false);
+    Run("start", false);
+    fs::rename(saved, file);
+    const auto input = root_ / "input";
+    auto rows = [](int n) { return *Parse(Policy(n)).Find("clients"); };
+    auto propose = [&](const char* name, const Json& clients, int version,
+                       bool ok = true) {
+      std::ofstream(input) << Encode(
+          w::Object({{"version", w::Unsigned(1)},
+                     {"clients", clients},
+                     {"policy_version", w::Unsigned(version)}}));
+      fs::permissions(input, fs::perms::owner_read | fs::perms::owner_write);
+      return Run("limits-propose", ok,
+                 {"--limits", input, "--proposal", root_ / name});
+    };
+    auto apply = [&](const char* name, bool ok = true) {
+      return Run("limits-apply", ok,
+                 {"--proposal", root_ / name, "--wait-seconds", "5"});
+    };
+    auto set = [](Json& clients, const char* key, uint64_t n) {
+      for (auto& row : clients.array)
+        for (auto& [name, value] : row.object)
+          if (name == key) value = w::Unsigned(n);
+    };
+    auto shuffled = rows(2);
+    std::swap(shuffled.array[0], shuffled.array[1]);
+    propose("bad", shuffled, 4, false);
+    propose("bad", rows(1), 4, false);
+    propose("bad", rows(4), 4, false);
+    auto large = rows(2);
+    set(large, "max_inflight", 4);
+    propose("bad", large, 4, false);
+    auto legacy = rows(2);
+    for (auto& row : legacy.array)
+      std::erase_if(row.object, [](const auto& item) {
+        return item.first == "max_file_body_bytes";
+      });
+    propose("bad", legacy, 3, false);
+    auto aligned = rows(2);
+    set(aligned, "max_file_body_bytes", 65536);
+    auto first = propose("aligned", aligned, 4);
+    propose("stale", aligned, 4);
+    {
+      auto lock = Lock(s, "limits.lock");
+      apply("aligned", false);
+    }
+    auto result = apply("aligned");
+    Check(result.GetBool("durable") && !result.GetBool("live_applied") &&
+              !result.GetBool("replayed") &&
+              apply("aligned").GetBool("replayed"),
+          "offline commit receipt");
+    apply("stale", false);
+    const auto id = Text(first, "request_id");
+    auto status = Run("limits-status", true, {"--request-id", id});
+    Check(Integer(*status.Find("receipt"), "revision") == 6 &&
+              Encode(status).find(std::string(64, 'b')) == std::string::npos,
+          "limits receipt");
+    std::cout
+        << "PASS limits ownership, fair capacity, lock, replay and conflict\n";
+    propose("legacy", legacy, 3);
+    apply("legacy");
+    set(legacy, "max_body_bytes", 32768);
+    propose("later", legacy, 3);
+    apply("later");
+    Run("start");
+    const auto started =
+        Until([](const Json& r) { return r.GetBool("business_ready"); });
+    status = Run("limits-status");
+    Check(status.GetBool("live_applied") &&
+              Integer(*status.Find("live"), "revision") == 8 &&
+              Run("usage-status").Find("live")->GetBool("recovered"),
+          "cold policy before usage");
+    std::cout
+        << "PASS approved v4 to v3 path before admission and usage restore\n";
+    fs::rename(file, saved);
+    Run("limits-status", false);
+    Check(Forward('A').ends_with("authorized"), "limits loss stopped model");
+    fs::rename(saved, file);
+    auto added = rows(3);
+    propose("new", added, 4);
+    const auto update = apply("new");
+    Check(update.GetBool("live_applied") && apply("new").GetBool("replayed") &&
+              Integer(*update.Find("live"), "model_pid") ==
+                  Integer(started, "model_pid") &&
+              update.Find("live")->GetArray("clients")->array.size() == 3,
+          "online policy update");
+    std::cout
+        << "PASS online limits, added slot and unavailable store isolation\n";
+    Run("stop");
+    Check(Integer(*Run("usage-status").Find("durable"), "policy_revision") == 9,
+          "wrong usage version");
+    set(added, "requests_per_minute", 3);
+    propose("offline", added, 4);
+    apply("offline");
+    const auto meter = Meter(ReadLimits(s));
+    const auto boot = SystemId("boot_id");
+    const auto record = ReadUsageRecord(s);
+    auto corrupt = record;
+    for (auto& [key, snapshot] : corrupt.object)
+      if (key == "snapshot")
+        for (auto& [field, data] : snapshot.object)
+          if (field == "policy_sha256") data = w::String(std::string(64, 'a'));
+    WriteUsageRecord(s, corrupt);
+    Check(!PlanUsage(s, meter, 2, boot, Now()).exact, "unknown policy trusted");
+    WriteUsageRecord(s, record);
+    Check(PlanUsage(s, meter, 2, boot, Now()).exact, "prior policy lost");
+    Run("start");
+    Check(Run("limits-status").GetBool("live_applied") &&
+              Text(Run("usage-status"), "continuity") == "same_boot_exact",
+          "prior limits handoff");
+    Run("stop");
+    std::cout << "PASS prior receipt handoff and unknown policy fallback\n";
+    // Version 10 is the second generation's usage source. It must match
+    // through receipt 128 and lose exact recovery after eviction.
+    const auto saved_id = Text(ReadPrivate(root_ / "offline"), "request_id");
+    const auto later = root_ / "later-proposal";
+    for (int i = 1; i <= 128; ++i) {
+      ProposeLimits(s, input, later, SystemId("uuid"));
+      ApplyLimits(s, later);
+      fs::remove(later);
+      if (i >= 127) {
+        const auto status = DescribeLimits(s, saved_id);
+        const auto plan = PlanUsage(s, Meter(ReadLimits(s)), 3, boot, Now());
+        Check(status.Has("receipt_known") &&
+                  status.GetBool("receipt_known") == (i == 127) &&
+                  status.Find("receipt")->IsObject() == (i == 127) &&
+                  plan.exact == (i == 127),
+              "prior limit receipt recovery boundary");
+      }
+    }
+    apply("offline", false);
+    std::cout << "PASS limits receipt expiry closes exact recovery at 129\n";
+  }
   void AccessHistory() {
     fs::permissions(root_, fs::perms::owner_all);
+    // Exercise the existing key-only v2 profile with no limits record.
+    auto profile = *Parse(ReadNative()).Find("payload");
+    for (auto& [key, value] : profile.object)
+      if (key == "format") value = w::String("q4t-local-ingress-v2");
+    std::ofstream(path_ / "native.json")
+        << Encode(w::Object({{"payload", profile},
+                             {"sha256", w::String(Digest(Encode(profile)))}}));
+    fs::remove(path_ / "native-limits.json");
+    fs::remove(path_ / "limits.lock");
     const auto state = Load(path_);
+    Check(!state.managed_limits, "v2 implicitly upgraded");
+    Run("check");
+    Run("limits-status", false);
     const auto keys = root_ / "keys";
     const auto proposal = root_ / "proposal";
     const auto first = root_ / "first";
@@ -1561,6 +1755,10 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (ingress) {
+      Fixture(root / "lost-reply", true, true, false, fs::canonical(argv[2]))
+          .LostLimitsReply();
+      Fixture(root / "limits", true, true, false, fs::canonical(argv[2]))
+          .LimitsContract();
       Fixture(root / "history", false, true, false, fs::canonical(argv[2]))
           .AccessHistory();
       Fixture(root / "ingress", false, true, false, fs::canonical(argv[2]))

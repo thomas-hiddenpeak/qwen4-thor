@@ -89,7 +89,8 @@ Ingress Decode(const Settings& s, const std::string& bytes,
   const auto& c = result.config;
   auto policy = BackendPolicy(s);
   Check(s.access_id.empty() ||
-            (s.internal_key_hash == Digest(policy.gateway_token) &&
+            ((!s.managed_limits || policy.version >= 3) &&
+             s.internal_key_hash == Digest(policy.gateway_token) &&
              s.ingress_binary_hash == result.binary_sha256),
         "unexpected access identity");
   Check(c.backend == int(s.port) && c.clients.size() == policy.clients.size(),
@@ -150,7 +151,9 @@ void PinIngress(Settings& s, const std::string& path) {
   s.ingress_sha256 = Digest(bytes);
   s.access_id = SystemId("uuid");
   s.ingress_binary_hash = input.binary_sha256;
-  s.internal_key_hash = Digest(BackendPolicy(s).gateway_token);
+  const auto backend = BackendPolicy(s);
+  s.internal_key_hash = Digest(backend.gateway_token);
+  s.managed_limits = backend.version >= 3;
 }
 
 void VerifyIngress(const Settings& s) {

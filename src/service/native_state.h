@@ -43,6 +43,7 @@ struct Settings {
   std::string policy_path{}, policy_sha256{};
   std::string ingress_path{}, ingress_sha256{};
   uint64_t operations = 0;
+  bool managed_limits = false;
   // Empty for the original fixed-key ingress. New state cannot be read as
   // fixed-key state by a rollback binary after a revocation.
   std::string access_id{}, internal_key_hash{}, ingress_binary_hash{};

@@ -1,6 +1,7 @@
 #include "native_state.h"
 
 #include "native_access.h"
+#include "native_limits.h"
 
 #include <fcntl.h>
 #include <poll.h>
@@ -243,7 +244,8 @@ Settings DecodeClients(const std::string& directory, const Json& cfg) {
 }
 Settings DecodeSettings(const std::string& directory, const Json& cfg) {
   const auto format = cfg.GetString("format");
-  const bool managed = format == "q4t-local-ingress-v2";
+  const bool limits = format == "q4t-local-ingress-v3";
+  const bool managed = limits || format == "q4t-local-ingress-v2";
   if (!managed && format != "q4t-local-ingress-v1")
     return DecodeClients(directory, cfg);
   Check(managed ? w::HasKeys(cfg, {"format", "clients", "path", "sha256",
@@ -253,6 +255,7 @@ Settings DecodeSettings(const std::string& directory, const Json& cfg) {
                                    "operations"}),
         "invalid native ingress state");
   auto s = DecodeClients(directory, *cfg.Find("clients"));
+  s.managed_limits = limits;
   if (managed) {
     s.access_id = Text(cfg, "access_id");
     s.internal_key_hash = Text(cfg, "internal_key_hash");
@@ -300,8 +303,9 @@ Json EncodeSettings(const Settings& s) {
   if (s.ingress_path.empty()) return EncodeClients(s);
   const bool managed = !s.access_id.empty();
   auto value =
-      w::Object({{"format", w::String(managed ? "q4t-local-ingress-v2"
-                                              : "q4t-local-ingress-v1")},
+      w::Object({{"format", w::String(s.managed_limits ? "q4t-local-ingress-v3"
+                                      : managed        ? "q4t-local-ingress-v2"
+                                                : "q4t-local-ingress-v1")},
                  {"clients", EncodeClients(s)},
                  {"path", w::String(s.ingress_path)},
                  {"sha256", w::String(s.ingress_sha256)},
@@ -327,6 +331,7 @@ void CheckPair(const Settings& a, const Settings& b) {
             a.ingress_path == b.ingress_path &&
             a.ingress_sha256 == b.ingress_sha256 &&
             a.access_id == b.access_id &&
+            a.managed_limits == b.managed_limits &&
             a.internal_key_hash == b.internal_key_hash &&
             a.ingress_binary_hash == b.ingress_binary_hash &&
             a.operations == b.operations && a.policy_path == b.policy_path &&
@@ -372,6 +377,7 @@ Json DescribeSelection(const Selection& selection) {
   if (!s.ingress_path.empty()) {
     result.object.emplace_back("ingress_sha256", w::String(s.ingress_sha256));
     result.object.emplace_back("operations_port", w::Unsigned(s.operations));
+    result.object.emplace_back("managed_limits", w::Boolean(s.managed_limits));
     result.object.emplace_back("managed_access",
                                w::Boolean(!s.access_id.empty()));
   }
@@ -466,6 +472,10 @@ Settings Initialize(const std::string& directory, const std::string& model,
   if (!settings.access_id.empty()) {
     Open(directory + "/access.lock", O_RDWR | O_CREAT | O_EXCL);
     InitializeAccess(settings);
+    if (settings.managed_limits) {
+      Open(directory + "/limits.lock", O_RDWR | O_CREAT | O_EXCL);
+      InitializeLimits(settings);
+    }
   }
   Persist(settings, InitialState(settings));
   Write(directory, "native.json", config);
@@ -479,6 +489,10 @@ OwnedFd Lock(const Settings& settings, const char* name, bool shared) {
   Check(flock(fd.Get(), (shared ? LOCK_SH : LOCK_EX) | LOCK_NB) == 0,
         "service busy or transitioning");
   return fd;
+}
+void WriteLimitsRecord(const Settings& s, const Json& value) {
+  Private(s.directory);
+  Write(s.directory, "native-limits.json", Envelope(value));
 }
 void WriteAccessRecord(const Settings& settings, const std::string& data) {
   Private(settings.directory);

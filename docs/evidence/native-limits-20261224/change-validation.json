@@ -1,0 +1,51 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "64e8ff81f7ea644b1ff520ba6dd5cc7da83033e88389fb0f6b24c43305419acc",
+    "docs/serve-input-semantics-v1.json": "03f2726b0914ecb073f9d9bf81364e90c95d3042fc5a5ad9ee926c26a7d18672",
+    "src/service/guardian_main.cpp": "1ab9493ec2001bbe39e0400f42c08a530208b2f04be1a0e2436719fe55b7d1ad",
+    "src/service/ingress_main.cpp": "7bbac7a013bd7ca6d0b43b8193912648fc29a69b4e369597e808f5b30adc1ae3",
+    "src/service/native_access.cpp": "f14b632e2b2ec21ebda0ced85c3ed57b5ff3aa997ccaf3926b1a1618599709f6",
+    "src/service/native_access.h": "4a73a090030002935353e05fd52448ea31bb8af6323a1fa0988564967249089f",
+    "src/service/native_access_reader.cpp": "dc2c908e168b107f7ec381f148d94707037130e31756de1676132187f0e6f7c2",
+    "src/service/native_access_reader.h": "bf6e108b64b4b965abd36cbeec416bf768ab08128a986212108101e5e161b3e7",
+    "src/service/native_cli.cpp": "c3591f10f8559f405350a8912c2ebbc6abea0e5b61bd87d56498fd7388dc1b8a",
+    "src/service/native_controller.cpp": "742fce37238f8b798effe626589af7a321a81029fab2e8f0386ccea258bd4a47",
+    "src/service/native_gateway.cpp": "1871b87eaa0dc7b84141343335d9226cd069d75cf6e4ee272a65fd169ad4adc6",
+    "src/service/native_ingress.cpp": "4dac25b31edd063745a3ed8edb7240e863057913caf522c831279427a0c5f668",
+    "src/service/native_limits.cpp": "19f2e4792e676fc462f12da511cbeb4b7ebf9820bca88ae898db37748c72c388",
+    "src/service/native_limits.h": "6fba94d686235f5cd0741f119d34c2207d42dca46a0f032d53941ecc059773d7",
+    "src/service/native_policy_reader.cpp": "c9bcfc12945642dc8bb5e5d4eaf8fd9a1469b67a89cfad595e643360a6000e93",
+    "src/service/native_policy_reader.h": "5b5e62d3b27b7bcae9836fac1e5dc2e0534c1c133901cd3f983018344a219fc2",
+    "src/service/native_state.cpp": "7c7bf41cba7407d41582e284f75ae892319333173263195b1ede1a562c026240",
+    "src/service/native_state.h": "4bc58a1b67d874da50f09202a90e8d910c21ef470531a20a4e9a55aca0a084ae",
+    "src/service/native_usage.cpp": "db1caa6bcb9e1ddca7f58e3b3ed8c12da6da03d51c92925c386ce83f5da87a36",
+    "src/service/native_usage.h": "28341482f3df815267e87f1d268a2ff0bfb4321b3daab9114f7afff59fe4f8ee",
+    "tests/native_service_host/contracts.cpp": "0cabda8f0a53c1141090e262721a8eac0ebf5f2d2d52c0232680528995f9e5b7",
+    "tools/serve_audit/inventory.json": "db98f75981a4c5d26ec8e08aaeb04faed1f37b81442eb8d0666986e25ca4dca1",
+    "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
+    "src/service/ingress_access_admin.cpp": "80c00ad12e223ab427b4e0b4c6b8c1e912ebd08ca7206201c0b5c5bf08e06917",
+    "tests/ingress_access_test.cpp": "86eecf1e3f15150afb91f1c8b5c503ff56db9602c1652c235699f9e14df09ada",
+    "tools/serve_recovery/access_policy.py": "b0e57efefdd193a60fc50f09f8b5202d2333e73bcde2f8009a2bd3ff8fd79bd0",
+    "src/service/ingress_transport.cpp": "0395c50878d5d91f086b37453d31d5415f466d5101a74e375d3fda99c360bfab",
+    "src/service/ingress_credentials.cpp": "66a013ef60799f7c7d82d568c09e8dce03b7ae670a4bcf1a392b83a91c54f7be",
+    "tools/serve_recovery/test_native_ingress.py": "091bf5b958fbf579cc73c89711b0bf800de46793863c2ca0ca2ea2d045f061f5",
+    "src/server/client_policy_admin.cpp": "94ce7b2cc6d671506eb4a8ffdae2a2797cdf8d2f1443a66eb64201f343a30aa6",
+    "src/server/client_rate_state.cpp": "6cc9a359c870bb3d774a5468c4844589e606618d4f57952be3e53f0d6ad98fe8",
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "tests/native_service_host/CMakeLists.txt": "14c8ef74eaec6a95c2b07f461f342c9be74a060a20e3845c97833e860fd067f9"
+  },
+  "artifacts": {
+    "docs/evidence/native-limits-20261224/README.md": "a4ee50efdb1f77868d67dfaa64e340c5d107c4ef20379442f1296f7736abf800",
+    "docs/evidence/native-limits-20261224/business.json": "fe8bc0aabc587cb6f7ec893b7c69bf7876e265e3aaa9b356077636c766b1ea91",
+    "docs/evidence/native-limits-20261224/checks.json": "b290cd91525032d0b023a4621339a1f1f950af9f933196183a51cf86c2757f06",
+    "docs/evidence/native-limits-20261224/lease.json": "2160bd6ce7b675aa4469af806d67e10fd65ea2c00642693cabbda14a748cd500",
+    "docs/evidence/native-limits-20261224/verify.py": "456364d210171684c126b728d3c3fe2156d248bb98cf6cedb0ab56eb92b2ec3e"
+  },
+  "verify": "docs/evidence/native-limits-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-limits-20261224/lease.json"
+  }
+}

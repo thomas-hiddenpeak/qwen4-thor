@@ -1,0 +1,422 @@
+{
+  "binary": "fcbb122b3478f756dc25358fd05568b265f9bee4c6e6ced7b790a657713ec52c",
+  "requests": [
+    {
+      "name": "ready-1",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-1",
+      "code": 200,
+      "body_sha256": "2b7c786dcb8e07f69c1991e360c825da5891df1bf849ca67f6136ab28a26f5ad"
+    },
+    {
+      "name": "unassigned",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "owner",
+      "code": 200,
+      "body_sha256": "867a8e667a4a0e2b88f33d6f5ec4a85bc9c7a3ff294890651d8d7d79a4bc28ea"
+    },
+    {
+      "name": "initial-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "after-raise",
+      "code": 200,
+      "body_sha256": "0bdccb929b5d3c11e5f4683bc09704e6c85aabdcc14b97e9b4a4a259d792033e"
+    },
+    {
+      "name": "no-reset",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "added",
+      "code": 200,
+      "body_sha256": "6e3d56b097cc4dfa52aa4201cb652643d8119ade6e1e39a19ebc67acf299c110"
+    },
+    {
+      "name": "lower-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "tpm",
+      "code": 429,
+      "body_sha256": "b16f85e985e4f659a1dcff14162ef04974bbc1a820665f0602bf8d79516f847d"
+    },
+    {
+      "name": "ready-2",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-2",
+      "code": 200,
+      "body_sha256": "07b5da4d55d0a3de2bd6a565ad1ea822cb7d164ff64974100d5bbd22d2e1fc0d"
+    },
+    {
+      "name": "restarted-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "independent",
+      "code": 200,
+      "body_sha256": "812914ee57bad145a321243a786a589e6de6c8e3cfd9687099015420bc8e6e1e"
+    },
+    {
+      "name": "added-after",
+      "code": 200,
+      "body_sha256": "fc5aa93f6af60bb7cc377009dee856ec334f93482611699ec3020f0fc7f259d0"
+    },
+    {
+      "name": "added-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    }
+  ],
+  "python_mapped": {
+    "ready1": false,
+    "end1": false,
+    "ready2": false,
+    "end2": false
+  },
+  "guardian": "d6e609d124c8c6932c3c43fc48ec716cb594dfbec8ea5a0e25471ffba72dc665",
+  "pin": "7bcca99248f6ebc6f678a3955a5f1ae5b44b41c3706c9f0bd3bc5409c58a89e6",
+  "customers": [
+    {
+      "id": "alpha",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 1,
+      "tokens_per_minute": 2048
+    },
+    {
+      "id": "bravo",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 8192
+    },
+    {
+      "id": "charlie",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 1
+    }
+  ],
+  "ingress": "0f67c75fb655f95de3803dab95403360f122aa2e3910a63bb6eec96bea2922d8",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 4,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 4,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "generations": [
+    {
+      "ready_seconds": 34.204,
+      "continuity": "conservative_new_window",
+      "initial_limits": 7,
+      "stable_processes": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 2,
+          "tokens": 174,
+          "rpm_rejected": 3,
+          "admitted": 2,
+          "settled_tokens": 174
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        },
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 0,
+          "admitted": 1,
+          "settled_tokens": 87
+        }
+      ],
+      "seal_sha256": "77ce35286acaa22b00ae2b2f8f355d3a7e5a4b222d8b8c26bcedc9716e108c93",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    },
+    {
+      "ready_seconds": 33.827,
+      "continuity": "same_boot_exact",
+      "initial_limits": 9,
+      "stable_processes": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 2,
+        "model": 2,
+        "gateway": 2
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 2,
+          "tokens": 174,
+          "rpm_rejected": 4,
+          "admitted": 2,
+          "settled_tokens": 174
+        },
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 0,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        },
+        {
+          "requests": 2,
+          "tokens": 174,
+          "rpm_rejected": 1,
+          "admitted": 2,
+          "settled_tokens": 174
+        }
+      ],
+      "seal_sha256": "4d2b46e8381af9d85a9b8f0b3eeb401bb58459d803ea5c62e0d12e6f6e10b41e",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    }
+  ],
+  "answers": [
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    }
+  ],
+  "unassigned_rejected": true,
+  "icu_mapped": {
+    "ready1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "end1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "ready2": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "end2": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    }
+  },
+  "tls_openssl": true,
+  "ple": {
+    "ready1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "end1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "ready2": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "end2": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "protocol": "05c478e62575c38cda666c741c8320aafcc0ab4395a61477742e3e7ab5e75aea",
+  "denials": {
+    "unassigned": "gateway_unauthorized",
+    "initial-rpm": "client_rpm_exhausted",
+    "no-reset": "client_rpm_exhausted",
+    "lower-rpm": "client_rpm_exhausted",
+    "tpm": "client_tpm_exhausted",
+    "restarted-rpm": "client_rpm_exhausted",
+    "added-rpm": "client_rpm_exhausted"
+  },
+  "updates": {
+    "increase": {
+      "revision": 8,
+      "confirmed": true,
+      "replayed": true,
+      "clients": 4,
+      "digest": "eb8f0ffd2abc36d62b936c4ca97530817e17fa1a78db58975e338a561acc63a0",
+      "seconds": 2.08
+    },
+    "decrease": {
+      "revision": 9,
+      "confirmed": true,
+      "replayed": true,
+      "clients": 4,
+      "digest": "a68d5aa8eb041124655b4c46dce6fb5bf1e42eedce8a3ca268b21fbdd84230e4",
+      "seconds": 1.744
+    }
+  },
+  "stale_rejected": true,
+  "elapsed_to_denial": 41.311,
+  "elapsed": 78.55,
+  "passed": true,
+  "question": "What is 19 + 23? Return only the number."
+}
