@@ -39,13 +39,13 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "76524ae0545f9afe5f912929f77dfd697700fdf68b6701ed9ad5db1e07258661",
+    "q4t": "8bd888feb3b1caec9153db00b84a7c25a9f95dca81aaf56f2965c4daf93b1095",
     "q4t-guardian": "614f9c3b21cb5003c6be53743976d861428c0f723f406e9af3793bcaed8d5df5",
     "q4t-ingress": "2e3f2fb74b8bb862069881819d9db59b6f6deed608f6ee4a11bb6f51222886ef",
     "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
-    "q4t-resource-enter": "21440a894c70ef8729f24f93d5316143cba45dbf73bb79601a3cf953632717cb"
+    "q4t-resource-enter": "5d9bb25ca8bf1f5ba4e1c3a09d89629f468a04672fc2da42b4ffe42f465c6823"
   },
-  "fixture": "ba4ea48854a4a559ead2a1edb8f6246746d61680f264c04e6999310175ab57a4",
+  "fixture": "2d1fec4deadca0eec89f4b8d9920a8f52ab4cb5d5913a2bb5cd001f1b15a3747",
   "direct": [
     "entry",
     "resource",

@@ -21,22 +21,31 @@ current durable policy and uses a compare-and-swap against the observed
 revision. It checks both the semantic digest and generation-specific
 wire hash before recovering usage. If a reply is lost, a new status
 query can identify the intermediate revision while the next revision
-is pending. Initial readiness also requires a confirmed policy after
-the Guardian window. A later read failure leaves live counters intact.
+is pending. An exact handoff can complete early. Conservative recovery
+requires a read initiated after the Guardian deadline and another matching
+model acknowledgement. A later read failure leaves live counters intact.
 A successor cannot inherit a cached read.
+
+When the model missed a v4 alignment before a v3 downgrade, the coordinator
+can replay the immediate predecessor if both the request fingerprint and
+policy digest match. A file-only alignment can be recovered from the
+committed v3 fields. Additional simultaneous changes require the saved
+masked predecessor policy as a library input. Missing proof keeps the
+model closed. No model validation rule changes. The original manager
+still owns interrupted initial creation without a committed head.
 
 ## Thor L2 records
 
-[Ten isolated installations](cases.json) used the original writer and
+[Fifteen isolated installations](cases.json) used the original writer and
 the actual C++ policy administrator, admission queue, quota accounting
-and journal workers. Thirteen CPU backend children used private sockets
-with no public port. Across 144 original transactions the suite exercised
+and journal workers. Twenty CPU backend children used private sockets
+with no public port. Across 153 original transactions the suite exercised
 a 128-receipt rollover, pending promotion, invalid prefixes, lock and
 reader contention, missing files, a regressed revision, a credential
 mismatch, live quota changes with outstanding work, and a capacity
 conflict during the guard. The 64-client test retained two requests and
 ten settled tokens in each pool after restart. It also retained a newly
-appended client's usage. Both injected reply failures left usage closed
+appended client's usage. All three injected reply failures left usage closed
 until the policy could be verified.
 
 [Read-only inspection](device.json) verified the two-client v3 policy at
@@ -47,11 +56,20 @@ journal and helper also passed. The direct dependency audit ran on the
 five candidate programs. It does not certify dynamic libraries, spawned
 programs, managed launch or a release pair.
 
-Two local harness failures are retained in the record. The previous
+Independent review found a stale final poll and a skipped downgrade
+predecessor. Both failed on the original submission. The updated suite
+checks cached and in-flight reads, lost alignment acknowledgement,
+altered receipts, a saved predecessor and an invalid single-step downgrade.
+
+Local harness failures are also retained in the record. The previous
 ambient checker rejected a maximum policy. Building the current source
 and specifying its path fixed the mismatch. A concurrent relink of a
 running test executable broke its own path lookup. The service suite
-ran again with a frozen executable set and unchanged hashes.
+ran again with a frozen executable set and unchanged hashes. A test list
+line continuation error was fixed before repeating the affected cases.
+Service CLI and unrelated shared-family results refer to the initial PR
+build. The updated build repeated the two managed quota suites, journal
+contracts, direct link audit and device inspection.
 
 ## Reproduction
 

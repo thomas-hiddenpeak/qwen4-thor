@@ -43,6 +43,54 @@ void Match(const Json& status, const GatewayClientPolicy& policy,
           kWait);
 }
 
+bool NeedsAlignment(const GatewayClientPolicy& active,
+                    const GatewayClientPolicy& desired) {
+  if (active.version != 4 || desired.version != 3) return false;
+  for (size_t i = 0; i < active.clients.size(); ++i)
+    if (active.clients[i].max_file_body_bytes !=
+        desired.clients[i].max_body_bytes)
+      return true;
+  return false;
+}
+
+std::string Transport(Json policy, const std::string& token) {
+  for (auto& [name, field] : policy.object)
+    if (name == "gateway_token") field = String(token);
+  auto bytes = Canonical(policy);
+  Check(bytes.size() <= server::kClientPolicyBytes, kWait);
+  return bytes;
+}
+
+// v28 stores receipts, not full historical policies. A file-only alignment
+// can be recovered from the next v3 policy. Never publish a guess. Both the
+// original request fingerprint and the semantic digest must match.
+Json Alignment(const Json& desired, const Json& receipt, Json saved) {
+  const auto revision = Integer(receipt, "revision");
+  Check(revision && revision + 1 == Integer(desired, "revision"), kWait);
+  if (saved.IsNull()) {
+    saved = desired;
+    for (auto& [name, field] : saved.object) {
+      if (name == "version") field = Unsigned(4);
+      if (name == "revision") field = Unsigned(revision);
+      if (name == "clients") {
+        for (auto& row : field.array) {
+          const auto cap = Integer(row, "max_body_bytes");
+          row.object.emplace_back("max_file_body_bytes", Unsigned(cap));
+        }
+      }
+    }
+  }
+  Check(Integer(saved, "version") == 4 &&
+            PolicyDigest(saved) == profiles::Sha(receipt, "policy_sha256") &&
+            Digest(
+                Canonical(Object({{"expected_revision", Unsigned(revision - 1)},
+                                  {"policy", saved}}))) ==
+                profiles::Sha(receipt, "request_sha256"),
+        kWait);
+  CheckTransition(saved, desired);
+  return saved;
+}
+
 void Capacity(const Json& status, const GatewayClientPolicy& policy) {
   const auto inflight = Integer(status, "global_inflight");
   const auto queued = Integer(status, "global_queued");
@@ -64,7 +112,7 @@ Admission::Admission(const std::string& path, const std::string& service,
 
 void Admission::Attach(uint64_t generation, ProcessIdentity owner,
                        const std::string& bootstrap, uint64_t not_before,
-                       uint64_t now) {
+                       uint64_t now, Json alignment) {
   Policy base;
   Check(retired_ && process_.Get() < 0 && reader_.child_ < 0 &&
             !reader_.closed_ && generation > generation_ &&
@@ -75,6 +123,7 @@ void Admission::Attach(uint64_t generation, ProcessIdentity owner,
             base.gateway_token != std::string(64, '0'),
         kWait);
   auto process = PinAdmin(settings_, owner, generation);
+  alignment_ = std::move(alignment);
   bootstrap_ = base;
   active_ = std::move(base);
   reader_.Unpark();
@@ -98,26 +147,36 @@ bool Admission::Current() const {
 }
 
 void Admission::Read(bool allow_start) {
+  if (!admitted_ && !crossed_ && now_ >= gate_) {
+    // Neither a pre-deadline cached policy nor a late completion of a
+    // pre-deadline load can authorize the conservative window reset.
+    crossed_ = true;
+    read_floor_ = reader_.sequence_ + 1;
+    socket_.Reset();
+    observed_at_ = read_at_ = poll_at_ = 0;
+    fresh_ = false;
+  }
   if (reader_.Ready() && now_ >= read_at_) reader_.Drop();
   reader_.Step(now_, allow_start);
-  const auto* snapshot = reader_.Ready();
-  if (!snapshot) {
+  const auto* result = reader_.Ready();
+  if (!result) {
     if (!reader_.waiting_ || now_ >= read_at_ + 2 * kSecond) fresh_ = false;
+    return;
+  }
+  if (reader_.sequence_ < read_floor_) {
+    reader_.Drop();
     return;
   }
   if (now_ < read_at_) return;
   read_at_ = now_ + kSecond;
   fresh_ = false;
-  auto next = Parse(*snapshot);
+  const auto& snapshot = Member(*result, "policy");
+  auto next = Parse(snapshot);
   CheckSlots(bootstrap_, next);
   if (!seen_.clients.empty()) CheckSlots(seen_, next);
   const auto digest = ClientPolicyDigest(next);
   if (desired_digest_ != digest) {
-    Json transport = *snapshot;
-    for (auto& [name, field] : transport.object)
-      if (name == "gateway_token") field = String(bootstrap_.gateway_token);
-    auto bytes = Canonical(transport);
-    Check(bytes.size() <= server::kClientPolicyBytes, kWait);
+    auto bytes = Transport(snapshot, bootstrap_.gateway_token);
     // Revision zero was loaded from the exact bootstrap file (including
     // its final newline). A published revision uses canonical IPC bytes.
     desired_hash_ = next.revision ? Digest(bytes) : bootstrap_.sha256;
@@ -126,6 +185,7 @@ void Admission::Read(bool allow_start) {
     desired_digest_ = digest;
     observed_at_ = poll_at_ = 0;
   }
+  predecessor_ = Member(*result, "previous");
   fresh_ = true;
 }
 
@@ -165,15 +225,27 @@ void Admission::Reply(const Json& reply) {
   }
   Check(!publishing_ && revision < seen_.revision && fresh_, kWait);
   Match(status, active_, active_.sha256);
+  Policy candidate = seen_;
+  auto bytes = desired_bytes_;
+  if (NeedsAlignment(active_, seen_)) {
+    const auto* result = reader_.Ready();
+    Check(result && seen_.revision > revision + 1, kWait);
+    auto aligned =
+        Alignment(Member(*result, "policy"), predecessor_, alignment_);
+    candidate = Parse(aligned);
+    CheckSlots(active_, candidate);
+    Capacity(status, candidate);
+    bytes = Transport(std::move(aligned), bootstrap_.gateway_token);
+  }
   auto peer = OpenAdmin(settings_, owner_, generation_);
   Check(Alive(), kWait);
   Send(peer.Get(), Object({{"op", String("publish")},
                            {"expected_revision", Unsigned(revision)},
-                           {"sha256", String(desired_digest_)},
-                           {"bytes", Unsigned(desired_bytes_.size())}}));
-  pending_ = seen_;
-  pending_.sha256 = desired_hash_;
-  SendAdminBody(peer.Get(), desired_bytes_);
+                           {"sha256", String(ClientPolicyDigest(candidate))},
+                           {"bytes", Unsigned(bytes.size())}}));
+  pending_ = std::move(candidate);
+  pending_.sha256 = Digest(bytes);
+  SendAdminBody(peer.Get(), bytes);
   socket_ = std::move(peer);
   publishing_ = true;
   deadline_ = now_ + 2500'000'000;
@@ -238,6 +310,9 @@ bool Admission::Detach() {
   process_.Reset();
   socket_.Reset();
   bootstrap_ = active_ = pending_ = {};
+  alignment_ = predecessor_ = {};
+  crossed_ = false;
+  read_floor_ = 0;
   desired_bytes_.clear();
   desired_digest_.clear();
   desired_hash_.clear();

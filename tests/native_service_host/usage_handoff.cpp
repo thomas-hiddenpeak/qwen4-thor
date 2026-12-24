@@ -169,9 +169,11 @@ class Fixture {
       if (input.GetBool("wrong_birth")) ++owner.start_ticks;
       const auto now = Now() + offset_;
       if (input.Has("bootstrap")) {
-        limits_.Attach(Integer(input, "generation"), owner,
-                       profiles::Canonical(Member(input, "bootstrap")) + '\n',
-                       now + Integer(input, "delay"), now);
+        limits_.Attach(
+            Integer(input, "generation"), owner,
+            profiles::Canonical(Member(input, "bootstrap")) + '\n',
+            now + Integer(input, "delay"), now,
+            input.Has("alignment") ? Member(input, "alignment") : Json{});
         managed_ = true;
       } else {
         handoff_.Attach(Integer(input, "generation"), owner,

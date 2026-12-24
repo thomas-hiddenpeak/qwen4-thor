@@ -10,9 +10,11 @@ class Admission {
  public:
   Admission(const std::string& path, const std::string& service, int root);
   // After the private self-check, supply the exact ManagedModel::PolicyBytes
-  // used for launch and the unchanged Guardian quota deadline.
+  // used for launch and the unchanged Guardian quota deadline. A saved
+  // masked v4 alignment proposal, if supplied, must match both receipts.
   void Attach(uint64_t generation, ProcessIdentity owner,
-              const std::string& bootstrap, uint64_t not_before, uint64_t now);
+              const std::string& bootstrap, uint64_t not_before, uint64_t now,
+              Json alignment = {});
   void Step(uint64_t now, bool allow_start = true) noexcept;
   bool Ready() const { return admitted_ && usage_.Ready(); }
   bool Exact() const { return admitted_ && usage_.Exact(); }
@@ -35,6 +37,9 @@ class Admission {
   ProcessIdentity owner_;
   OwnedFd process_, socket_;
   Policy bootstrap_, seen_, active_, pending_;
+  Json alignment_, predecessor_;
+  uint64_t read_floor_ = 0;
+  bool crossed_ = false;
   std::string desired_bytes_, desired_digest_, desired_hash_;
   uint64_t generation_ = 0, now_ = 0, gate_ = 0, read_at_ = 0;
   uint64_t poll_at_ = 0, deadline_ = 0, observed_at_ = 0;

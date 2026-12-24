@@ -240,7 +240,8 @@ void Runtime::Poll() {
       return;
     }
     if (domain_ == IoDomain::kLimits) {
-      managed_limits::Parse(policy);
+      Check(w::HasKeys(policy, {"policy", "previous"}), kFault);
+      managed_limits::Parse(Member(policy, "policy"));
       state_ = policy;
       resumed_ = true;
       reason_ = "";

@@ -36,16 +36,20 @@ for value in [*r['programs'].values(), *r['cli'].values(), r['reference'],
               r['checker'], r['fixture']]:
     assert re.fullmatch('[a-f0-9]{64}', value)
 tests = read('cases.json')
-assert tests['counts'] == dict(backends=13, faults=2, fixtures=10, inspections=5,
-                               rejected=13, updates=144)
+assert tests['counts'] == dict(backends=20, faults=3, fixtures=15, inspections=5,
+                               rejected=13, updates=153)
 assert tests['usage'] == read('../native-managed-usage-20261225/cases.json')['counts']
 assert tests['handoff'] == read('../native-usage-handoff-20261225/cases.json')['counts']
-assert len(tests['previous_failures']) == 2
-assert len(tests['groups']) == 10
+assert len(tests['previous_failures']) == 5
+assert len(tests['groups']) == 15
+for suffix in ('cached', 'in flight'):
+    assert any(row.startswith('commit after the last pre-deadline poll') and
+               row.endswith(suffix) for row in tests['groups'])
 for prefix in ('64 clients', 'no premature usage or duplicate publication after policy-lost',
                'no premature usage or duplicate publication after policy-hash',
                'active policy survives', 'parked startup', 'service, credential',
                'excessive aggregate', 'revised limits during the Guardian window',
+               'skipped aligned', 'mixed predecessor', 'unaligned single-step',
                'conflicting prefix', 'original 128-receipt'):
     assert sum(line.startswith(prefix) for line in tests['groups']) == 1
 print('PASS v28 limits, publication, recovery, live updates and offline inspection')

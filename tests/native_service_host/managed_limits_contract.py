@@ -74,10 +74,10 @@ class Limits(Session):
         self.instances[index] = (generation, boot)
         return index
 
-    def bind(self, i, *, delay=0, valid=True):
+    def bind(self, i, *, delay=0, valid=True, alignment=None):
         generation, boot = self.instances[i]
         accepted = self.call('attach', bootstrap=boot, index=i, generation=generation,
-                             delay=delay)
+                             delay=delay, alignment=alignment)
         assert accepted is (True if valid else None)
 
     def wait(self, i, revision):
@@ -258,6 +258,117 @@ def during_guard(c):
     print('PASS revised limits during the Guardian window block stale startup and allow correction')
 
 
+def last_poll(c, in_flight=False):
+    # Complete a successful load inside the last second of the gate, then
+    # commit an incompatible revision before the ordinary refresh is due.
+    i = c.launch(1)
+    c.bind(i, delay=60 * SECOND)
+    c.until(lambda row: row['current'] and c.state()['phase'] == 'active')
+    c.step(59.55)
+    if in_flight:
+        # The I/O helper may have completed its read. Do not collect
+        # the reply until after the deadline.
+        time.sleep(.08)
+    else:
+        for _ in range(20):
+            assert not c.step()['ready']
+            time.sleep(.004)
+        assert c.step()['current']
+    c.update(inflight=256)
+    c.step(.52)
+    for _ in range(20):
+        assert not c.step()['ready'] and not c.model(i)['jobs']
+        time.sleep(.004)
+    assert not c.model(i)['receipt']
+    c.update()
+    assert not c.wait(i, 2)['exact']
+    assert c.model(i)['publications'] == 1
+    print('PASS commit after the last pre-deadline poll cannot release stale quotas',
+          'in flight' if in_flight else 'cached')
+
+
+def delayed(c):
+    last_poll(c, in_flight=True)
+
+
+def align(c, mixed=False):
+    # Both transitions are valid in the original writer. The bootstrap
+    # model did not see the intermediate explicit file capacity change.
+    with quota_store.open_bound(c.binding) as writer:
+        clients = copy.deepcopy(c.initial['clients'])
+        for client in clients:
+            client['max_file_body_bytes'] = client['max_body_bytes']
+        if mixed:
+            clients[0]['requests_per_minute'] = 4
+        first = quota_policy.desired(c.initial, clients)
+        writer.transact(str(uuid.uuid4()), 0, first)
+        STATS['updates'] += 1
+    c.update(version=3)
+    return first
+
+
+def aligned(c):
+    align(c)
+    i = c.launch(1)
+    c.bind(i)
+    assert c.call('fault', mode='policy-lost')
+    assert not c.until(lambda row: row['intercepted'] == 1)['ready']
+    assert c.state()['phase'] == 'empty' and not c.model(i)['jobs']
+    COUNTS['faults'] += 1
+    c.wait(i, 2)
+    assert c.model(i)['publications'] == 2
+    c.seal(i)
+    print('PASS skipped aligned v4 predecessor verified from receipts before v3 downgrade')
+
+
+def evidence(c):
+    first = align(c, mixed=True)
+    wrong = copy.deepcopy(first)
+    wrong['clients'][0]['requests_per_minute'] = 2
+    for generation, supplied in enumerate((None, wrong), 1):
+        i = c.launch(generation)
+        c.bind(i, alignment=supplied)
+        c.hold(i)
+        assert not c.model(i)['publications'] and c.state()['phase'] == 'empty'
+        c.detach()
+    i = c.launch(3)
+    c.bind(i, alignment=first)
+    expected = c.head.read_bytes()
+    for field in ('request_sha256', 'policy_sha256'):
+        damaged = json.loads(expected)
+        damaged['state']['receipts'][-2][field] = 'b' * 64
+        damaged['sha256'] = ledger.digest(damaged['state'])
+        c.head.write_bytes(ledger.canonical(damaged))
+        c.hold(i)
+        assert not c.model(i)['publications'] and c.state()['phase'] == 'empty'
+    c.head.write_bytes(expected)
+    c.wait(i, 2)
+    assert c.model(i)['publications'] == 2
+    print('PASS mixed predecessor requires the exact saved policy and both receipt hashes')
+
+
+def unaligned(c):
+    # A self-consistent envelope cannot authorize an invalid one-step
+    # downgrade. Preserve the committed bytes for investigation.
+    next_policy = c.update(version=3)
+    broken = json.loads(c.head.read_bytes())
+    for row in next_policy['clients']:
+        row['max_body_bytes'] = 65536
+    broken['state']['policy'] = next_policy
+    broken['state']['receipts'][0].update(
+        request_sha256=ledger.digest(dict(expected_revision=0, policy=next_policy)),
+        policy_sha256=quota_policy.digest(next_policy))
+    broken['sha256'] = ledger.digest(broken['state'])
+    raw = ledger.canonical(broken)
+    c.head.write_bytes(raw)
+    i = c.launch(1)
+    c.bind(i)
+    c.hold(i)
+    assert c.head.read_bytes() == raw and not c.model(i)['publications']
+    assert c.state()['phase'] == 'empty'
+    print('PASS unaligned single-step downgrade rejected without a model publication')
+
+
 def pending(c):
     c.update()
     before = c.head.read_bytes()
@@ -330,7 +441,8 @@ if __name__ == '__main__':
         raise RuntimeError('assertions required')
     binary, engine = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
     for scenario in (restart, 'policy-lost', 'policy-hash', outages, exclusive,
-                     identity, capacity, during_guard, pending, integrity):
+                     identity, capacity, during_guard, last_poll, delayed, aligned,
+                     evidence, unaligned, pending, integrity):
         with tempfile.TemporaryDirectory(dir=binary.parent) as directory:
             case = Limits(binary, Path(directory), engine)
             try:

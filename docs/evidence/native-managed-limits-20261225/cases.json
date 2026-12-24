@@ -1,11 +1,11 @@
 {
   "counts": {
-    "backends": 13,
-    "faults": 2,
-    "fixtures": 10,
+    "backends": 20,
+    "faults": 3,
+    "fixtures": 15,
     "inspections": 5,
     "rejected": 13,
-    "updates": 144
+    "updates": 153
   },
   "groups": [
     "64 clients, updates with active leases, exact two-domain recovery and added slots",
@@ -16,6 +16,11 @@
     "service, credential and dead owner checks deny cross-generation recovery",
     "excessive aggregate fair capacity waits for a corrected durable revision",
     "revised limits during the Guardian window block stale startup and allow correction",
+    "commit after the last pre-deadline poll cannot release stale quotas cached",
+    "commit after the last pre-deadline poll cannot release stale quotas in flight",
+    "skipped aligned v4 predecessor verified from receipts before v3 downgrade",
+    "mixed predecessor requires the exact saved policy and both receipt hashes",
+    "unaligned single-step downgrade rejected without a model publication",
     "conflicting prefix refused and authorized pending v4 to v3 promotion matches original",
     "original 128-receipt rollover, semantic hashes and ten independent refusals"
   ],
@@ -33,6 +38,9 @@
   },
   "previous_failures": [
     "maximum policy rejected by ambient previous checker",
-    "service test executable relinked in place during run"
+    "service test executable relinked in place during run",
+    "pre-deadline cached read admitted stale policy",
+    "missed v4 alignment stalled v3 installation",
+    "fixture line continuation corrected before rerun"
   ]
 }
