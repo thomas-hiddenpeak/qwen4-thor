@@ -1,6 +1,7 @@
 // An isolated, single-threaded controller fixture. Opens only ./fixture.
 // All credentials and observed generations are synthetic test inputs.
-#include "native_profile_health.h"
+#include "native_resource_observer.h"
+#include "q4t/runtime/system_memory.h"
 
 #include <unistd.h>
 
@@ -19,7 +20,7 @@ using w::String;
 using w::Unsigned;
 
 Json Tick(Runtime& runtime, std::unique_ptr<Monitor>& monitor,
-          const Json& input) {
+          std::unique_ptr<resources::BoundMonitor>& bound, const Json& input) {
   auto op = Text(input, "op");
   if (op == "children") {
     bool empty = false;
@@ -33,7 +34,19 @@ Json Tick(Runtime& runtime, std::unique_ptr<Monitor>& monitor,
   }
   const auto now = Integer(input, "ns");
   Json applied, preflight;
-  if (op == "observe") {
+  if (op == "bound") {
+    if (!bound)
+      bound = std::make_unique<resources::BoundMonitor>(
+          runtime, Member(input, "binding"));
+    const auto sampled = Now();
+    const auto host = q4t::runtime::ReadSystemMemory();
+    Check(host.valid, "host sample unavailable");
+    auto action =
+        bound->Tick(1, Text(input, "capacity"), true,
+                    Sample{host.total_bytes, host.available_bytes, sampled});
+    Check(action == Action::kHold, "unexpected model switch");
+    if (const auto* value = bound->Snapshot()) applied = *value;
+  } else if (op == "observe") {
     if (!monitor) {
       std::optional<Domain> domain;
       if (!input.GetBool("host_only"))
@@ -73,7 +86,7 @@ Json Tick(Runtime& runtime, std::unique_ptr<Monitor>& monitor,
                         {"target", String(decision.target)},
                         {"reason", String(decision.reason)}});
   } else if (op == "close") {
-    applied = Boolean(runtime.Close());
+    applied = Boolean((!bound || bound->Close()) && runtime.Close());
   } else if (op == "park") {
     applied = Boolean(runtime.Park());
   } else if (op == "unpark") {
@@ -103,6 +116,7 @@ int main() {
   try {
     std::unique_ptr<Runtime> runtime;
     std::unique_ptr<Monitor> monitor;
+    std::unique_ptr<resources::BoundMonitor> bound;
     for (std::string line; std::getline(std::cin, line);) {
       Json input;
       Check(w::Parse(line, &input).ok(), "invalid fixture input");
@@ -116,11 +130,12 @@ int main() {
             Text(input, "boot"));
         std::cout << "true" << std::endl;
       } else {
-        std::cout << Canonical(Tick(*runtime, monitor, input)) << std::endl;
+        std::cout << Canonical(Tick(*runtime, monitor, bound, input))
+                  << std::endl;
       }
     }
     for (int i = 0; runtime && i < 500; ++i) {
-      if (runtime->Close()) return 0;
+      if ((!bound || bound->Close()) && runtime->Close()) return 0;
       usleep(1000);
     }
   } catch (const std::exception& e) {

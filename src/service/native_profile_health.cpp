@@ -33,16 +33,24 @@ Monitor::Monitor(Runtime& runtime, std::optional<Domain> domain)
           kInvalid);
 }
 
-Monitor::Counters Monitor::Read(const Json& row, uint64_t now,
-                                bool light) const {
+void Monitor::CheckSample(const Json& row, uint64_t now,
+                          const std::string& digest) {
+  const auto high = Integer(row, "high_bytes");
+  const auto max = Integer(row, "max_bytes");
+  Check(high && high <= max, kInvalid);
+  Read(row, now, false, Domain{digest, high, max, 0});
+}
+
+Monitor::Counters Monitor::Read(const Json& row, uint64_t now, bool light,
+                                const Domain& domain) {
   Check(
       w::HasKeys(row, {"format", "binding_sha256", "sampled_monotonic_ns",
                        "physical_ram_limit", "physical", "high_bytes",
                        "max_bytes", "memcg", "memory_events", "pids_events"}) &&
           Text(row, "format") == "q4t-native-resource-memory-v1" &&
-          Sha(row, "binding_sha256") == domain_->binding_sha256 &&
-          Integer(row, "high_bytes") == domain_->high_bytes &&
-          Integer(row, "max_bytes") == domain_->max_bytes &&
+          Sha(row, "binding_sha256") == domain.binding_sha256 &&
+          Integer(row, "high_bytes") == domain.high_bytes &&
+          Integer(row, "max_bytes") == domain.max_bytes &&
           Member(row, "physical_ram_limit").IsBool() &&
           !row.GetBool("physical_ram_limit"),
       kInvalid);
@@ -60,7 +68,7 @@ Monitor::Counters Monitor::Read(const Json& row, uint64_t now,
         kInvalid);
   for (auto* group : {&usage, &events, &tasks}) CountersValid(*group);
   const auto count = Integer(usage, "pids.current");
-  Check(!light || (count && count < domain_->max_tasks), kInvalid);
+  Check(!light || (count && count < domain.max_tasks), kInvalid);
   std::optional<uint64_t> group_kill;
   if (events.Has("oom_group_kill"))
     group_kill = Integer(events, "oom_group_kill");
@@ -94,7 +102,7 @@ bool Monitor::ObserveGroup(const Json* row, uint64_t now, bool light) {
   }
   Counters next;
   try {
-    next = Read(*row, now, light);
+    next = Read(*row, now, light, *domain_);
   } catch (...) {
     ResetGroup();
     return false;

@@ -26,6 +26,10 @@ class Monitor {
   // A missing domain explicitly selects host-only operation. A configured
   // domain cannot fall back to host-only on observation loss.
   Monitor(Runtime& runtime, std::optional<Domain> domain);
+  // Validate a collector reply before exposing a snapshot. Live decisions
+  // additionally compare limits with the independently verified domain.
+  static void CheckSample(const Json& row, uint64_t now,
+                          const std::string& digest);
   // Single owner, same steady clock as Runtime. Use on every controller
   // tick for the serving generation, including periods without readiness.
   Action Tick(uint64_t now, const Observation& input) noexcept;
@@ -36,7 +40,8 @@ class Monitor {
     std::optional<uint64_t> group_kill;
     bool operator==(const Counters&) const = default;
   };
-  Counters Read(const Json& row, uint64_t now, bool light) const;
+  static Counters Read(const Json& row, uint64_t now, bool light,
+                       const Domain& domain);
   bool ObserveGroup(const Json* row, uint64_t now, bool light);
   void Reset();
   void ResetGroup();
