@@ -1,0 +1,31 @@
+{
+  "level": 2,
+  "inputs": {
+    "src/service/native_cli.cpp": "c154d743bb1c814698749329eb8e74dc4d122d7d9f9750409f7b523d12bf646a",
+    "src/service/native_state.cpp": "8fc9bcaa9a882fb5867b0e4f2c7359b7479504fd4fd7e45ee8348fa12ca7119d",
+    "src/service/native_state.h": "1e813fd35e57f7ce1c7a628f3693fabc0eb58b7dc673fae67cc5dcf94d73e1e6",
+    "tests/native_service_host/contracts.cpp": "0965a06271f9067392027a6f4ca38d5b740de621b2fdfa3365998b2fa9417e39",
+    "tools/serve_audit/inventory.json": "a9e78a487daf7e88b587c1bec200b3d1d737a9175f90a3daa8f11d02506b5f49",
+    "src/service/guardian_main.cpp": "9739aca8c37004b7f0f8d2cc907bb3bd331310415c23e0c7d95129c34cf2393a",
+    "src/service/guardian_process.cpp": "2a7ed6213ccb91c450365fa25b7d9ba322b07cf7df653e80489c788e32a7925c",
+    "src/service/native_journal.cpp": "4376e7f55f74a8f2e6de4b61c5747a720b73fba477ce689c74540fcb2546fbad",
+    "src/service/native_controller.cpp": "762cfdfe4cef2ccf7272543c0938d4e3627bf84a4d4ae2967c1dcb57dbc2e3fe",
+    "tests/native_service_host/CMakeLists.txt": "73e154c58ff62b99e56c309b4a0ba6684e550390a36e4dcb155f7891208a56b1",
+    "tests/native_service_host/observer.cpp": "e14992678bb683306b9424f3c137d666cf44a0cc75c1ec72aec07573ea23bcd2",
+    "cmake/ServiceCLI.cmake": "ce643a224ecd778f65c4b54bf8919860dff6dbd5d47cd9d09692d90a47b7af98",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "docs/evidence/native-grammar-20261224/startup.json": "5336f8d862cff4bd65ed0dd5be1359de857d46063ff3b88223edac43bdf4e0af"
+  },
+  "artifacts": {
+    "docs/evidence/native-launch-20261224/README.md": "2812ce6f68a92dc6cb9299f412ecbe66f0439e2a4a63bbf18a3a5d6bce4ab067",
+    "docs/evidence/native-launch-20261224/business.json": "0d480635832225fef97886f75c5fa065938d1ab471aff36466a5b0ebd9c6d71f",
+    "docs/evidence/native-launch-20261224/checks.json": "ce3eaaed53a3733305b60125d3bae9499b7ee3aa8d9ad92428a30c597c875aff",
+    "docs/evidence/native-launch-20261224/lease.json": "71cca97417cd9c3c54775c1044dfcbe5b5a03a87f2939d0b2b7a32ce3a1976b8",
+    "docs/evidence/native-launch-20261224/verify.py": "4db95aaca5eef81da5b73a88d2c8ccf0b51f26a2d7eea8b063e61e717211b91a"
+  },
+  "verify": "docs/evidence/native-launch-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-launch-20261224/lease.json"
+  }
+}

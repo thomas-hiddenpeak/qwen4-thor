@@ -107,6 +107,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& application_file = {},
                     const std::string& models_file = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
+enum class InstanceAction { kObserve, kStop, kLaunch, kSwitch };
+OwnedFd LockInstance(const Settings& settings, InstanceAction action);
 Json ReadState(const Settings& settings);
 Json ReadUsageRecord(const Settings& settings);
 void WriteUsageRecord(const Settings& settings, const Json& record);

@@ -1,0 +1,114 @@
+{
+  "base": "135ec42706959716712847745cf619d46c411c38",
+  "binaries": {
+    "q4t": "689f7b8932e97d33ff8d93198a9e19476db52c4e6de3f81c5bea57ad28ce7541",
+    "q4t-guardian": "0ba323b38698ea9cf6b3c8f1e7934e3fb31c58ba1aa054177474393eea06abb7",
+    "q4t-ingress": "390c25fa73058f8a7b60861ba0eddbef0b9ed6cf597c9fc63f0e20ac36f709af"
+  },
+  "strict": [
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed"
+  ],
+  "hosts": {
+    "contracts": [
+      "budgets, generation, clock and durable intent",
+      "packaged config and external journal refused",
+      "native capacity types, bounds, flags and effective fields",
+      "pinned clients, private input, restart and stop",
+      "lost policy quarantined on first controller recovery",
+      "faulted model releases controller without stop escalation",
+      "exact windows, online and batch across three generations",
+      "reboot preserves totals only",
+      "stale, future, changed and damaged usage rejected",
+      "busy seal bounded, successor fenced and stoppable",
+      "v2 conservative window before model exec",
+      "wrong client policy quarantined without restart",
+      "native version switch, pins, stale replay and rollback",
+      "capacity source removal, interrupted response and restart",
+      "clipped capacity quarantined without model replacement",
+      "missing backend rejected before selection",
+      "legacy switch without structured backend",
+      "native version switch, pins, stale replay and rollback",
+      "native version switch, pins, stale replay and rollback",
+      "interrupted, stale and recovery-blocked execution permits",
+      "foreground signal and daemon cancellation cleanup",
+      "live lease replacement quarantine",
+      "bounded immediate model exit",
+      "bounded loading timeout",
+      "startup reservation, reader drain and stop exclusion",
+      "lease, lock, cold refusal and startup stop",
+      "daemon, single instance and telemetry loss",
+      "recovery, quarantine and clean stop",
+      "corrupt state and symlink refused",
+      "positive device failure",
+      "running device fault cleanup without replacement"
+    ],
+    "gateway": [
+      "budgets, generation, clock and durable intent",
+      "missing, aliased, unsafe, mixed and unpinned triplets rejected",
+      "lost gateway rollback restores profile and preserves both revocations and usage",
+      "second managed switch requires gateway and intact rollback target",
+      "pressure keeps ingress closed and alive until operator stop",
+      "planned stop seals a published but unanswered update",
+      "limits ownership, fair capacity, lock, replay and conflict",
+      "approved v4 to v3 path before admission and usage restore",
+      "online limits, added slot and unavailable store isolation",
+      "prior receipt handoff and unknown policy fallback",
+      "limits receipt expiry closes exact recovery at 129",
+      "128 receipt boundary and expired proposal rejection",
+      "paired v2 upgrade and rollback retain both revocations",
+      "fixed-state compatibility and missing or corrupt access fail closed",
+      "full 4096-key history beyond control frame and overflow refusal",
+      "private proposals, owner, revision, lock, idempotency and receipt",
+      "private ingress, remote plaintext, mapping, bearer and executable pins",
+      "real C++ ingress authorization and forwarding",
+      "busy reader preserves active access and converges after release",
+      "overlapping rotation, revocation without backend file and permanent ownership",
+      "gateway replacement preserves healthy model and durable stop"
+    ]
+  },
+  "host_binaries": {
+    "q4t-guardian": "f2b6798115f145b06081e6bac598e9e88ab85779703b68560a463af954ac22a6",
+    "native_contracts": "95a2cd9bd4c8488bbbcb7d6cc9c845fd624c98d90da4fff2391ebcc872c71c22"
+  },
+  "first_attempt": {
+    "contracts": {
+      "passed": [
+        "budgets, generation, clock and durable intent",
+        "packaged config and external journal refused",
+        "native capacity types, bounds, flags and effective fields"
+      ],
+      "last": [
+        "Native service command failed. Guardian terminated unexpectedly, check status",
+        "unexpected CLI exit"
+      ]
+    },
+    "gateway": {
+      "passed": [
+        "budgets, generation, clock and durable intent",
+        "missing, aliased, unsafe, mixed and unpinned triplets rejected"
+      ],
+      "last": [
+        "Native service command failed. Guardian terminated unexpectedly, check status",
+        "unexpected CLI exit"
+      ]
+    }
+  },
+  "source_failure": "5336f8d862cff4bd65ed0dd5be1359de857d46063ff3b88223edac43bdf4e0af",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 249,
+    "native_routes": 412,
+    "reviewed_source_anchors": 1519,
+    "mutation_checks": 42,
+    "errors": []
+  },
+  "interpreter_shim_called": false
+}

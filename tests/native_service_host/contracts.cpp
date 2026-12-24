@@ -2161,10 +2161,24 @@ class Fixture {
     Run("status", false);
     lock.Reset();
     // Foreground wait and an explicit stop may read the same receipt together.
-    auto reader = Lock(Load(path_), "guardian.lock", true);
+    const auto settings = Load(path_);
+    auto reader = LockInstance(settings, InstanceAction::kObserve);
     Run("status");
+    const auto original = Hash(path_ / "native-ledger.json");
+    const auto started_wait = Now();
     Run("start", false);
+    Check(Now() - started_wait >= 250'000'000ULL &&
+              Now() - started_wait < 2'000'000'000ULL &&
+              Hash(path_ / "native-ledger.json") == original,
+          "a stuck reader must have a bounded wait without a grant");
     reader.Reset();
+    {
+      auto stop = LockInstance(settings, InstanceAction::kStop);
+      Run("status");
+      Run("start", false);
+      Check(Hash(path_ / "native-ledger.json") == original,
+            "start overtook offline stop");
+    }
     std::ofstream(root_ / "lease.recovery-required");
     Run("start", false);
     fs::remove(root_ / "lease.recovery-required");
@@ -2173,8 +2187,39 @@ class Fixture {
     Run("start", false);
     lease.Reset();
     std::ofstream(root_ / "visibility") << "unknown";
+    reader = LockInstance(settings, InstanceAction::kObserve);
+    auto writer = Lock(settings, "writer.lock", true);
     auto pending = Spawn("run");
     live_ = true;
+    // Synchronize on the transition itself, not a guessed child delay.
+    struct flock probe {};
+    const auto deadline = Now() + 2'000'000'000ULL;
+    do {
+      probe = {};
+      probe.l_type = F_RDLCK;
+      probe.l_whence = SEEK_SET;
+      probe.l_len = 1;
+      Check(fcntl(reader.Get(), F_OFD_GETLK, &probe) == 0,
+            "cannot observe launch reservation");
+      if (probe.l_type == F_WRLCK) break;
+      usleep(1'000);
+    } while (Now() < deadline);
+    Check(probe.l_type == F_WRLCK, "overlapping observation defeated launch");
+    for (auto op : {InstanceAction::kObserve, InstanceAction::kStop,
+                    InstanceAction::kLaunch, InstanceAction::kSwitch}) {
+      bool refused = false;
+      try {
+        LockInstance(settings, op);
+      } catch (const std::runtime_error& error) {
+        refused = std::string(error.what()) == "service busy or transitioning";
+      }
+      Check(refused, "pending launch lost priority");
+    }
+    Check(Hash(path_ / "native-ledger.json") == original,
+          "launch wrote state before obtaining exclusive ownership");
+    writer.Reset();
+    reader.Reset();
+    std::cout << "PASS startup reservation, reader drain and stop exclusion\n";
     auto waiting = Until([](const Json& r) {
       return r.GetString("state") == "WAIT_DEPENDENCY";
     });
