@@ -26,7 +26,7 @@ namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
-    "FILE [--capacity-config JSON_FILE]\n"
+    "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
     "q4t service upgrade --state DIR --expected-selection ID "
     "--engine-sha256 SHA --guardian-sha256 SHA\n"
@@ -267,14 +267,16 @@ Json Dispatch(int argc, char** argv) {
 #ifndef Q4T_ENABLE_XGRAMMAR
     Check(!custom, "explicit capacity requires a structured engine");
 #endif
-    Check(options.size() == (custom ? 5u : 4u) &&
+    const bool policy = options.contains("--client-policy-file");
+    Check(options.size() == 4u + custom + policy &&
               options.contains("--model-dir") && options.contains("--port") &&
               options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
     return Offline(Initialize(
         directory, options.at("--model-dir"), options.at("--lease"),
         Number(options.at("--port"), 65535), kGuardianSha256,
-        custom ? ReadCapacity(options.at("--capacity-config")) : Json{}));
+        custom ? ReadCapacity(options.at("--capacity-config")) : Json{},
+        policy ? options.at("--client-policy-file") : std::string{}));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";

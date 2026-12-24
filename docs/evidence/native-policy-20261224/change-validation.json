@@ -1,0 +1,35 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "a6937acb16bc61544bc956a4429eea30255110d2353cd312ecccf8883347f142",
+    "docs/serve-input-semantics-v1.json": "3f7208ed5bf6d1bb0b1372a7953667d66289ad069b9d3d3ad7347de11d8793b5",
+    "include/q4t/server/server_options.h": "00ada9ccc388019c74a62ecce41148a422dfc4a5b6d962d8ddc25457dc039b51",
+    "src/main.cpp": "0ef3eee7ce4da9239523827743bee8a3807e36d5f3e941842d82a5fbdeb08c0e",
+    "src/server/chat_server.cpp": "a26939c631aac8dbb4730dd53e150f1a00a1b58b0342442f9fd65ebe5c4862a5",
+    "src/server/server_options.cpp": "561de40e0ea8e08bded500c7d033082128f20efce7702e309f000f215c733d63",
+    "src/service/native_capacity.cpp": "21403faf6476725e041bc39881b3346930bc31c84b161005b25925be712c2c62",
+    "src/service/native_cli.cpp": "dfc75bbf1d9d7d381c6d9f5aabb7f81a0215ce26d798f0a712065746b14d2cc7",
+    "src/service/native_controller.cpp": "3cf3775b41f8da81ccde35d4efb43a2b524f9e90e2440ca40cabe00b315d0b7e",
+    "src/service/native_policy.cpp": "5b3c559a39fe8168dece74396abb61caa6a2f4bb00955e3a27a0c7266504a98d",
+    "src/service/native_state.cpp": "e8f0239806534c8944256816e4b0c09f0943f941bd32a3680e8a4d6efe2ac41b",
+    "src/service/native_state.h": "8edb51aed0dd692637af71c0d21499ea17612f9c079bcd0cc1567cbc3d7afac5",
+    "tests/native_service_host/contracts.cpp": "c2dc240126c433fe1a3965e5655f68ad7a102942d4676401083641f547783356",
+    "tests/server_options_test.cpp": "fe50804504bf8381812702894d0c3985c6ec2b0841558d11ca8395c2340b1d73",
+    "tools/serve_audit/inventory.json": "ca9aa489dcd9cbabd517fca52798e491858eb235df4d2a3e2bf0e66602d863b4",
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
+    "cmake/NativeLinkAudit.cmake": "a221fd5bec53c8c330d68a5e54bcd46935946e670d2a18f52258e766fe91f98e",
+    "tests/native_service_host/CMakeLists.txt": "434956b05d834dc9f0632bd2dc32e8a3d5acef3791959bcd85f29f61bb521800"
+  },
+  "artifacts": {
+    "docs/evidence/native-policy-20261224/README.md": "9ac1bc28ff485f76f56b4c9bc1232ef430119b379ec4d63921300bb518f5f606",
+    "docs/evidence/native-policy-20261224/business.json": "e3fa8daab062ad83e4115d065a4540d5fc062c6862852b02f1068369cca87184",
+    "docs/evidence/native-policy-20261224/checks.json": "c590d4fb3dc4c5c8b3c9d49ff3b1eb392e4cbd173a4c229ad0f4075c51edae5a",
+    "docs/evidence/native-policy-20261224/lease.json": "d2dd5370d7307c5e5834b8371b7e718850ddaa4ff37103fa65056ed246baa7a6",
+    "docs/evidence/native-policy-20261224/verify.py": "01d80c10a8f9624fd587675aa94f2f846160cd173fee91214d4faf791694204a"
+  },
+  "verify": "docs/evidence/native-policy-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-policy-20261224/lease.json"
+  }
+}

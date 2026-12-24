@@ -184,8 +184,8 @@ Review the [scope and isolation requirements](docs/SERVE_USAGE.md#跨会话公�
 
 ### Supervise a local server from source
 
-Use a **trusted single-user host**. Any local client can reach the unauthenticated
-loopback listener. Keep both executables and the model at their original paths.
+Use a **trusted host**. The default loopback listener is unauthenticated.
+Use it only on a single-user host. Keep both executables and the model at their original paths.
 Set `MODEL_DIR` to the read-only model directory and `GPU_LOCK` to the existing
 regular lock file shared by **all** GPU users on this device. Never create a
 per-service substitute. Use a new private state path. Run `init` only once.
@@ -228,6 +228,14 @@ mismatch quarantines the service. Preserve that state and use a new directory
 for corrected settings. Profiles support text v1 and v2, with single-slot
 media available in v2. Private MPS ownership still requires the registered
 manager. See the [capacity contract and checks](docs/evidence/native-capacity-20261224/README.md).
+
+For the private connection from a trusted gateway, add `--client-policy-file FILE`
+to `service init`. Keep this private file at its original path. Each generation
+checks its contents before accepting traffic. The local operations endpoints
+still require a trusted host. Removing the file does not revoke active access.
+Keep gateway credentials private. Use the registered manager for public-facing
+API keys, TLS and usage transfer across restarts. Local rate windows reset on
+restart. See [policy checks and rollback](docs/evidence/native-policy-20261224/README.md).
 
 ### Change a local engine and Guardian together
 

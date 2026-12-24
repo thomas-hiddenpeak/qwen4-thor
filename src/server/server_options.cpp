@@ -129,6 +129,12 @@ Status ValidateServerOptions(const ServerOptions& options) {
     return Status::Fail("live-webrtc-address must be a local unicast IPv4 address");
   if (!options.client_policy_file.empty() && options.host != "127.0.0.1")
     return Status::Fail("client-policy-file requires loopback serving");
+  if (!options.client_policy_sha256.empty() &&
+      (options.client_policy_file.empty() ||
+       options.client_policy_sha256.size() != 64 ||
+       options.client_policy_sha256.find_first_not_of("0123456789abcdef") !=
+           std::string::npos))
+    return Status::Fail("invalid client policy digest or missing file");
   if (options.port < 1 || options.port > 65535)
     return Status::Fail("port must be in [1,65535]");
   if (options.operations_port < 0 || options.operations_port > 65535 ||
@@ -457,6 +463,7 @@ Status ParseServerOptions(std::span<const std::string_view> args,
         key != "--mtp-subset-head" && key != "--seq-capacities" &&
         key != "--session-cache-dir" && key != "--prefix-cache-dir" &&
         key != "--prefix-cache-checkpoints" && key != "--client-policy-file" &&
+        key != "--client-policy-sha256" &&
         key != "--access-program-policy-file" &&
         key != "--webhook-policy-file" && key != "--file-input-policy-file" &&
         key != "--mcp-policy-file" && key != "--sip-trunks-file" &&
@@ -533,6 +540,10 @@ Status ParseServerOptions(std::span<const std::string_view> args,
       parsed.file_input_policy_file = value;
     } else if (key == "--client-policy-file") {
       parsed.client_policy_file = value;
+    } else if (key == "--client-policy-sha256") {
+      if (value.empty() || !parsed.client_policy_sha256.empty())
+        return Status::Fail("expected one client policy digest");
+      parsed.client_policy_sha256 = value;
     } else if (key == "--live-webrtc-address") {
       parsed.live_webrtc_address = value;
     } else if (key == "--host") {

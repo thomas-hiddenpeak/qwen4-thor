@@ -316,6 +316,11 @@ Status ChatServer::Start(const ServerOptions& opts) {
   if (!opts.client_policy_file.empty()) {
     GatewayClientPolicy policy;
     auto status = LoadGatewayClientPolicy(opts.client_policy_file, &policy);
+    // Compare the bytes actually parsed before acquiring a listening socket.
+    // A private file may have been replaced after the supervisor's preflight.
+    if (status && !opts.client_policy_sha256.empty() &&
+        policy.sha256 != opts.client_policy_sha256)
+      return Status::Fail("client policy identity changed");
     if (status) status = clients_.Configure(std::move(policy));
     if (!status) return status;
   }
