@@ -12,38 +12,19 @@
 #include <string>
 #include <vector>
 
+#include "ucd.h"
+
 namespace {
+using namespace q4t::ucd;
 using namespace q4t::text::unicode;
-using Row = std::vector<std::string>;
 using Codes = std::array<uint32_t, 3>;
 using Table = std::map<uint32_t, Codes>;
-uint32_t Hex(const std::string& s) { return std::stoul(s, nullptr, 16); }
 Codes Mapping(std::string s) {
   std::istringstream in(s);
   Codes codes{};
   size_t count = 0;
   while (in >> s) codes.at(count++) = Hex(s);
   return codes;
-}
-void Rows(const std::string& path, auto action) {
-  std::ifstream input(path);
-  std::string line, field;
-  if (!input) throw std::runtime_error("missing Unicode data");
-  while (std::getline(input, line)) {
-    std::istringstream data(line.substr(0, line.find('#')));
-    Row row;
-    while (std::getline(data, field, ';')) {
-      field.erase(0, field.find_first_not_of(" \t"));
-      field.erase(field.find_last_not_of(" \t\r") + 1);
-      row.push_back(field);
-    }
-    if (row.empty() || row.front().empty()) continue;
-    auto dots = row[0].find("..");
-    auto first = Hex(row[0]);
-    auto end = dots == std::string::npos ? first : Hex(row[0].substr(dots + 2));
-    for (auto c = first; c <= end; ++c) action(c, row);
-  }
-  if (!input.eof()) throw std::runtime_error("Unicode input failed");
 }
 void Print(const char* name, const Table& rows) {
   std::cout << "constexpr Mapping " << name << "[] = {\n";

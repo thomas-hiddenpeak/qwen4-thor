@@ -143,6 +143,9 @@ set(protocol_inputs
   include/q4t/audio/aligner_model.h
   include/q4t/audio/aligner_postprocess.h
   src/audio/aligner_postprocess.cpp
+  src/audio/word_break.h
+  src/audio/word_break.cpp
+  src/audio/word_break_data.inc
   include/q4t/audio/asr_model.h
   src/audio/asr_model.cu
   include/q4t/audio/features.h

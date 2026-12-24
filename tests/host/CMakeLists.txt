@@ -77,23 +77,13 @@ add_executable(q4t_unicode_native_tests EXCLUDE_FROM_ALL
 target_include_directories(q4t_unicode_native_tests PRIVATE ../../include)
 target_compile_options(q4t_unicode_native_tests PRIVATE -Wall -Wextra -Werror)
 
-# The optional alignment test still exercises ICU dictionary word breaks.
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-  pkg_check_modules(ASR_ICU QUIET icu-uc)
-endif()
-if(ASR_ICU_FOUND)
-  add_executable(q4t_aligner_postprocess_tests EXCLUDE_FROM_ALL
-    ../test_main.cpp ../aligner_postprocess_test.cpp
-    ../../src/audio/aligner_postprocess.cpp ../../src/text/unicode.cpp
-    ../../src/io/json.cpp)
-  target_include_directories(q4t_aligner_postprocess_tests PRIVATE
-    ../../include ${ASR_ICU_INCLUDE_DIRS})
-  target_link_libraries(q4t_aligner_postprocess_tests PRIVATE
-    ${ASR_ICU_LINK_LIBRARIES})
-  target_compile_options(q4t_aligner_postprocess_tests PRIVATE
-    -Wall -Wextra -Werror)
-endif()
+add_executable(q4t_aligner_postprocess_tests EXCLUDE_FROM_ALL
+  ../test_main.cpp ../aligner_postprocess_test.cpp
+  ../../src/audio/aligner_postprocess.cpp ../../src/audio/word_break.cpp
+  ../../src/text/unicode.cpp ../../src/io/json.cpp)
+target_include_directories(q4t_aligner_postprocess_tests PRIVATE ../../include)
+target_compile_options(q4t_aligner_postprocess_tests PRIVATE
+  -Wall -Wextra -Werror)
 
 add_executable(q4t_asr_tokenizer_tests EXCLUDE_FROM_ALL
   ../test_main.cpp ../asr_tokenizer_test.cpp ../embedding_contract_test.cpp
@@ -112,7 +102,7 @@ target_compile_options(q4t_pretokenizer_parity PRIVATE -Wall -Wextra -Werror)
 
 # Developer-only comparison with the retired implementation. No production
 # target or normal host qualification requires the ICU regex library.
-option(Q4T_TEST_ICU_REGEX "Build the optional tokenizer reference" OFF)
+option(Q4T_TEST_ICU_REGEX "Build optional ICU comparisons" OFF)
 if(Q4T_TEST_ICU_REGEX)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(REFERENCE_ICU REQUIRED IMPORTED_TARGET icu-i18n)
@@ -126,6 +116,12 @@ if(Q4T_TEST_ICU_REGEX)
   target_include_directories(q4t_unicode_reference PRIVATE ../../include)
   target_link_libraries(q4t_unicode_reference PRIVATE PkgConfig::REFERENCE_ICU)
   target_compile_options(q4t_unicode_reference PRIVATE -Wall -Wextra -Werror)
+  add_executable(q4t_alignment_reference EXCLUDE_FROM_ALL
+    ../alignment_reference_test.cpp ../../src/audio/aligner_postprocess.cpp
+    ../../src/audio/word_break.cpp ../../src/text/unicode.cpp)
+  target_include_directories(q4t_alignment_reference PRIVATE ../../include)
+  target_link_libraries(q4t_alignment_reference PRIVATE PkgConfig::REFERENCE_ICU)
+  target_compile_options(q4t_alignment_reference PRIVATE -Wall -Wextra -Werror)
 endif()
 
 add_executable(q4t_client_policy_check

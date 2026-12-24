@@ -22,8 +22,8 @@ struct AlignerWordLimits {
 };
 
 // Retain source byte offsets while cleaning only the alignment model's text.
-// Ordinary languages match the trained space/CJK policy. ja/ko use the linked
-// ICU dictionary word boundaries, an explicit native segmentation policy.
+// Ordinary languages match the trained space/CJK policy. ja/ko use native
+// dictionary boundaries while preserving original source coordinates.
 Status SplitAlignerWords(std::string_view text, std::string_view language,
                          const AlignerWordLimits& limits,
                          std::vector<AlignerWord>* out,

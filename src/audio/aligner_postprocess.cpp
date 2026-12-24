@@ -3,24 +3,18 @@
 // segmentation differences are recorded in third_party/licenses/qwen3-asr.
 #include "q4t/audio/aligner_postprocess.h"
 
-#include <unicode/ubrk.h>
-#include <unicode/utext.h>
-
 #include <algorithm>
 #include <limits>
-#include <memory>
 #include <utility>
 
 #include "q4t/audio/aligner_config.h"
 #include "q4t/text/unicode.h"
+#include "word_break.h"
 
 namespace q4t::audio {
 namespace {
 namespace u = q4t::text::unicode;
-struct Character {
-  uint32_t value;
-  size_t first, end;
-};
+using word_break::Character;
 bool Kept(uint32_t c) {
   return c == '\'' || u::Lookup(c).Has(u::kLetter | u::kNumber);
 }
@@ -75,30 +69,18 @@ Status SplitAlignerWords(std::string_view text, std::string_view language,
   const bool dictionary = language == "ja" || language == "Japanese" ||
                           language == "ko" || language == "Korean";
   if (dictionary && !text.empty()) {
-    const char* locale =
-        language == "ja" || language == "Japanese" ? "ja" : "ko";
-    UErrorCode error = U_ZERO_ERROR;
-    std::unique_ptr<UBreakIterator, decltype(&ubrk_close)> iterator(
-        ubrk_open(UBRK_WORD, locale, nullptr, 0, &error), &ubrk_close);
-    UText source = UTEXT_INITIALIZER;
-    utext_openUTF8(&source, text.data(), text.size(), &error);
-    if (U_SUCCESS(error)) ubrk_setUText(iterator.get(), &source, &error);
-    utext_close(&source);  // Iterator owns a shallow clone; text stays alive.
-    if (U_FAILURE(error) || !iterator)
-      return Status::Fail("native alignment word iterator unavailable");
-    size_t at = 0;
-    (void)ubrk_first(iterator.get());
-    for (int end = ubrk_next(iterator.get()); end != UBRK_DONE;
-         end = ubrk_next(iterator.get())) {
-      if (cancelled && cancelled()) return Cancelled();
-      while (at < characters.size() &&
-             characters[at].end <= static_cast<size_t>(end)) {
-        if (Kept(characters[at].value)) append(characters[at]);
-        ++at;
+    std::vector<uint8_t> before(characters.size());
+    if (!word_break::Boundaries(text, characters, before, cancelled))
+      return Cancelled();
+    for (size_t i = 0; i < characters.size(); ++i) {
+      if (before[i]) {
+        if (cancelled && cancelled()) return Cancelled();
+        flush();
+        if (full) break;
       }
-      flush();
-      if (full) break;
+      if (Kept(characters[i].value)) append(characters[i]);
     }
+    if (!full) flush();
   } else {
     for (const auto& c : characters) {
       if (Space(c.value))

@@ -636,6 +636,7 @@ def reviewed_sources(root):
                    set(root.glob("src/audio/**/*.cpp")) |
                    set(root.glob("src/audio/**/*.cu")) |
                    set(root.glob("src/audio/**/*.h")) |
+                   set(root.glob("src/audio/**/*.inc")) |
                    set(root.glob("include/q4t/audio/**/*.h")) |
                    {p for p in root.glob("tools/serve_recovery/*.py")
                     if not p.name.startswith("test_")} |

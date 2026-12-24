@@ -112,12 +112,12 @@ The production goal is zero external dependencies beyond the OS, C++ runtime and
 required CUDA interfaces. The [dependency inventory](docs/ARCHITECTURE.md#生产依赖边界)
 lists the remaining gaps. The default build rejects new direct ELF dependencies.
 The [native tokenizer scanner](docs/evidence/native-text-20261224/README.md)
-implements both pinned split patterns. The default link check rejects
-`libicui18n`. [Native Unicode processing](docs/evidence/unicode-native-20261224/README.md)
-provides NFC, character properties and case folding without ICU in the
-tokenizer and voice consent checks. The full service still needs `libicuuc`
-for Japanese and Korean word boundaries during audio alignment. The stricter
-`q4t_strict_direct_links` target continues to reject this dependency.
+implements both pinned split patterns. [Native Unicode processing](docs/evidence/unicode-native-20261224/README.md)
+provides NFC, character properties and case folding. [Japanese and Korean
+audio alignment](docs/evidence/native-wordbreak-20261224/README.md) uses
+a built-in word splitter and fixed [dictionary data](third_party/licenses/unicode/word-break/README.md).
+The engine and Guardian pass the direct ELF audit without ICU. Run
+`q4t_strict_direct_links` to repeat it after a build.
 PLE uses the Linux `io_uring` interface directly. It needs the
 kernel headers at build time and permission to create a ring at runtime.
 The [Thor check](docs/evidence/ple-native-20261224/README.md) covers builds
@@ -132,7 +132,7 @@ For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the ent
 # CMake 4.x maps CMAKE_CUDA_STANDARD 23 to nvcc --std=c++23.
 #   pip install --user --break-system-packages cmake==4.4.3
 # Use g++-14 as the nvcc host compiler. GCC 13 silently ignores this C++23 setting.
-#   sudo apt-get install g++-14 pkg-config libicu-dev \
+#   sudo apt-get install g++-14 pkg-config \
 #     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev zlib1g-dev
 # Custom grammars require rustc >= 1.65 (1.90.0 on the development system). Cargo is optional.
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \

@@ -95,10 +95,11 @@ GDN、MRoPE 参考实现、预填充估算、图像与视频预处理夹具生�
 项目要求生产路径在操作系统、C++ 运行时和必需的 CUDA 接口之外实现零外部依赖。
 [依赖清单](docs/ARCHITECTURE.md#生产依赖边界)记录尚未消除的部分。默认构建拒绝新增
 ELF 直接依赖。[原生分词扫描器](docs/evidence/native-text-20261224/README.md)
-实现两套固定切分规则，默认链接检查拒绝 `libicui18n`。
-[原生 Unicode 处理](docs/evidence/unicode-native-20261224/README.md)提供 NFC、
-字符属性和大小写折叠，分词与语音同意文本比较已脱离 ICU。完整服务的日语和韩语
-音频对齐仍用 `libicuuc` 判定词边界，严格目标 `q4t_strict_direct_links` 继续拒绝该依赖。
+实现两套固定切分规则。[原生 Unicode 处理](docs/evidence/unicode-native-20261224/README.md)
+提供 NFC、字符属性和大小写折叠。[日语和韩语音频对齐](docs/evidence/native-wordbreak-20261224/README.md)
+使用内置分词器和固定[词典数据](third_party/licenses/unicode/word-break/README.md)。
+引擎和 Guardian 均已通过直接 ELF 链接检查，无需 ICU。构建后可用
+`q4t_strict_direct_links` 复核。
 PLE 直接使用 Linux `io_uring`，构建时需要内核接口头文件，运行时需要创建队列的权限。
 [Thor 验证](docs/evidence/ple-native-20261224/README.md)适用于当前源码构建。
 旧版程序保留各自原有的依赖。
@@ -112,7 +113,7 @@ PLE 直接使用 Linux `io_uring`，构建时需要内核接口头文件，运�
 # 要求: CMake >= 4.0 (CMAKE_CUDA_STANDARD 23 仅在 4.x 映射 nvcc --std=c++23)
 #   pip install --user --break-system-packages cmake==4.4.3
 # 要求: g++-14 (nvcc 的 --std=c++23 需 host 编译器支持, GCC 13 会静默忽略)
-#   sudo apt-get install g++-14 pkg-config libicu-dev \
+#   sudo apt-get install g++-14 pkg-config \
 #     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev zlib1g-dev
 # custom grammar构建另需rustc >= 1.65（本机使用固定1.90.0）；不要求cargo
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \

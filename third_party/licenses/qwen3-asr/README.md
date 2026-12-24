@@ -46,6 +46,8 @@ longest-nondecreasing-subsequence timestamp repair from
 Copyright 2026 The Qwen team, Alibaba Group and the HuggingFace Inc. team.
 Changes: C++ implementation, explicit bounds/cancellation and atomic output,
 original UTF-8 spans, raw/repaired/clipped accounting and duration checks.
-Japanese/Korean segmentation uses the already-linked ICU word iterator instead
-of Nagisa/SoyNLP; equivalence and real-language accuracy are not asserted.
+Japanese and Korean use native word boundaries with
+[fixed Unicode dictionary data](../unicode/word-break/README.md).
+The comparison covers the former device iterator. Equivalence to
+Nagisa/SoyNLP and human timing accuracy have not been established.
 No Python segmentation package or reference inference runtime is shipped.
