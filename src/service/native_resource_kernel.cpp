@@ -34,6 +34,20 @@ std::string Name(const Json& value) {
   return "q4t-resource-" + domain;
 }
 
+Json KernelRecord(const Json& authority, const Json& boot, const Json& root,
+                  const Json& children, const Json& spaces) {
+  return Object({{"format", String("q4t-resource-kernel-v2")},
+                 {"service_id", Member(authority, "service_id")},
+                 {"domain_id", Member(authority, "domain_id")},
+                 {"runtime_uid", Member(authority, "runtime_uid")},
+                 {"boot_id", boot},
+                 {"root", String(std::string(kBase) + "/" + Name(authority))},
+                 {"root_identity", root},
+                 {"children", children},
+                 {"namespaces", spaces},
+                 {"policy", Member(authority, "policy")}});
+}
+
 Json Namespaces(const std::string& pid) {
   auto result = Object({});
   for (auto name : {"user", "cgroup"}) {
@@ -201,6 +215,16 @@ bool Present(const Json& authority) {
   return Exists(base.Get(), Name(authority));
 }
 
+Json LargestRecord(const Json& authority) {
+  // Used only for sizing. Every accepted identity has at most 19 digits.
+  Json pair;
+  pair.type = Json::Type::kArray;
+  pair.array = {Unsigned(INT64_MAX), Unsigned(INT64_MAX)};
+  return KernelRecord(authority, Member(authority, "domain_id"), pair,
+                      Object({{"outer", pair}, {"service", pair}}),
+                      Object({{"user", pair}, {"cgroup", pair}}));
+}
+
 Json Create(const Json& authority) {
   auto base = Base();
   // The host administrator must already have enabled these controllers.
@@ -241,16 +265,8 @@ Json Create(const Json& authority) {
       Delegate(leaf, "cgroup.kill", uid);
     }
   }
-  auto record = Object({{"format", String("q4t-resource-kernel-v2")},
-                        {"service_id", Member(authority, "service_id")},
-                        {"domain_id", Member(authority, "domain_id")},
-                        {"runtime_uid", Unsigned(uid)},
-                        {"boot_id", String(SystemId("boot_id"))},
-                        {"root", String(std::string(kBase) + "/" + name)},
-                        {"root_identity", Identity(Stat(fd))},
-                        {"children", std::move(children)},
-                        {"namespaces", Namespaces("self")},
-                        {"policy", policy}});
+  auto record = KernelRecord(authority, String(SystemId("boot_id")),
+                             Identity(Stat(fd)), children, Namespaces("self"));
   const auto proof = KernelStatus(record);
   Check(proof.GetBool("outer_empty") && proof.GetBool("service_empty"), kBusy);
   return record;

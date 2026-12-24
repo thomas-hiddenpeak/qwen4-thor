@@ -5,7 +5,7 @@
     "q4t": "9fd9d3de4741fdb239a7dc33bc989d39eaee5230ac48ae7c73341fc625fe2be1",
     "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
     "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d",
-    "q4t-resource-control": "b21d73ffe1186f6809438edb78e4f214499ef0f607fbec1a10ce1882835c5bca"
+    "q4t-resource-control": "22df9c91cc48c32cfd0fc1e4f43004865748fe553f662808419080b47cb2bbf3"
   },
   "needed": [
     "libstdc++.so.6",
@@ -28,9 +28,12 @@
     "test_empty_bootstrap_prefix",
     "test_interrupted_kernel_creation",
     "test_interruption_before_opening_private_temporary",
+    "test_invalid_path_encoding",
     "test_legacy_to_native_with_lost_publication",
     "test_native_to_legacy_and_back",
     "test_no_reconstruction_or_ambiguous_authority",
+    "test_non_ascii_directory",
+    "test_oversized_escaped_binding",
     "test_private_write_interruption",
     "test_recover_renewal_after_checkpoint",
     "test_removal_checkpoint_and_substitution",
@@ -42,7 +45,9 @@
     "test_private_write_interruption",
     "test_simulated_boot_renewal",
     "test_empty_bootstrap_prefix",
-    "test_interruption_before_opening_private_temporary"
+    "test_interruption_before_opening_private_temporary",
+    "test_oversized_escaped_binding",
+    "test_invalid_path_encoding"
   ],
   "device": [
     "installed v2 binding, two empty leaves and exact limits",

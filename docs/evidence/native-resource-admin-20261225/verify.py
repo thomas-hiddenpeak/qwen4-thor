@@ -24,7 +24,8 @@ assert set(r['needed']) == {'libstdc++.so.6', 'libgcc_s.so.1', 'libc.so.6',
 assert set(r['early_failures']) == {'test_native_to_legacy_and_back',
     'test_active_removal_does_not_signal', 'test_private_write_interruption',
     'test_simulated_boot_renewal', 'test_empty_bootstrap_prefix',
-    'test_interruption_before_opening_private_temporary'}
-assert set(r['early_failures']) <= set(r['admin']) and len(set(r['admin'])) == 11
+    'test_interruption_before_opening_private_temporary',
+    'test_oversized_escaped_binding', 'test_invalid_path_encoding'}
+assert set(r['early_failures']) <= set(r['admin']) and len(set(r['admin'])) == 14
 assert r['device'] == prior['device'] and r['contracts'] == prior['contracts']
 print('PASS independent resource administration, removal, continuity and direct imports')

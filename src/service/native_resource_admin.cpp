@@ -82,6 +82,20 @@ Json Public(const Json& authority) {
   return result;
 }
 
+void Preflight(const Json& value, const std::string& path) {
+  // Check argv bytes before passing the path to the canonical ledger encoder.
+  Json parsed;
+  Check(path.size() <= 4096 && w::Parse(Encode(String(path)), &parsed).ok() &&
+            parsed.IsString() && parsed.str == path,
+        kUnsafe);
+  auto visible = Public(value);
+  Put(visible, "record", LargestRecord(value));
+  Put(visible, "revision", Unsigned(INT64_MAX));
+  Put(visible, "phase", String("ready"));
+  Put(visible, "admission_enabled", Boolean(true));
+  Validate(Object({{"directory", parsed}, {"publication", visible}}));
+}
+
 void ValidateAuthority(const Json& value, const std::string& path,
                        const std::string& service) {
   const auto phase = Text(value, "phase");
@@ -107,6 +121,7 @@ void ValidateAuthority(const Json& value, const std::string& path,
   const auto revision = Integer(value, "revision");
   if (phase == "prepared") {
     Check(record.IsNull() && !revision && !previous, kInvalid);
+    Preflight(value, path);
     return;
   }
   Check(phase == "ready" || renewing || phase == "revoking" ||
@@ -337,8 +352,12 @@ class Installation {
       Publish(value);
       return Public(value);
     }
-    if (phase == "ready" ||
-        Text(Member(value, "renewal"), "target_boot") != boot) {
+    Preflight(value, path_);
+    const bool checkpoint = phase == "ready" || Text(Member(value, "renewal"),
+                                                     "target_boot") != boot;
+    Check(Integer(value, "revision") <= uint64_t(INT64_MAX) - 1 - checkpoint,
+          kInvalid);
+    if (checkpoint) {
       Check(Text(prior, "boot_id") != boot && !Present(value),
             "renewal needs a new boot and absent old domain");
       Put(value, "renewal",

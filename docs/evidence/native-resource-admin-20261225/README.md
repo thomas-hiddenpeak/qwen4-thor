@@ -11,19 +11,28 @@ the child with an unusable PATH. Python is used by the test driver.
 
 ## Results
 
-Eleven cases passed on new CPU domains. Both directions of record exchange,
+Fourteen cases passed on new CPU domains. Both directions of record exchange,
 configuration drift, authorization, live members, removal and interrupted
 transitions used the existing v2 reader. The initial failures in
 [device.json](device.json) cover an empty controller list returned as zero
 bytes, partial first write and interruptions before that write. Explicit
 init now resumes only the exact unpublished directory prefix. Unexpected
-contents and missing published authority are rejected. An active child
+contents and missing published authority are rejected. The review also identified a path that can fit in argv but exceed the
+8192-byte binding after Unicode escaping. The initial two failing path
+fixtures left empty domains. Both were matched to this run and removed.
+The fixture now tracks changed paths for cleanup. The program checks UTF-8
+and the largest possible record before first publication and kernel work.
+Malformed and oversized inputs leave no installation. A normal Chinese
+directory works. Renewal also checks space for both revision increments
+before a new checkpoint.
+
+An active child
 survived withdrawal. The fixture stopped its own child and verified both
 leaves empty before removal. The original reader accepted the retained
 private history. No fixture hierarchy remained.
 
 Eight observation checks, eight comparisons and 84 denials passed. The last
-bootstrap correction changed only the administrator binary. The hashes of
+preflight correction changed only the administrator binary. The hashes of
 all three other programs matched the observation run. No reboot took place.
 Only an isolated fixture used a synthetic prior boot ID. No GPU access,
 model launch, global controller configuration or registration change.

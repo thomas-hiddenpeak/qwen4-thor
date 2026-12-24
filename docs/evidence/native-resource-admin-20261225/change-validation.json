@@ -6,11 +6,11 @@
     "cmake/ServiceCLI.cmake": "2957e8accf8ce4ba9be05887cdaa2f80488d2c5a2998e4cac0aed5d5678b8ec4",
     "src/service/native_resource.cpp": "58e65363218d6b2ff2cea1fe9f6d454fa2c1590dde0f4936b453ea61309ab0f3",
     "src/service/native_resource.h": "27a9cdbd91bf3f017f3c9b83ebba8e8b1dafb16b433e2b68c6367a9a8637b8d9",
-    "src/service/native_resource_admin.cpp": "8e7d9a95ccab5f06f79bb31c3f807149073a92d42215b56ca8aad45aa721589b",
-    "src/service/native_resource_admin.h": "83893bf4888a55fff47ad5d1967639022c18bbad0691b429f62cf544264e6a70",
-    "src/service/native_resource_kernel.cpp": "3e14914331c0b02d5cdd79dbd4dad13781c6266bcc5946c3b0277b647511b7c1",
-    "tests/native_service_host/resource_admin_device.py": "afa08b4056672e0ff215878e21d97be3a4eab0e307b8fd84e1f2a6982b5ab00c",
-    "tools/serve_audit/inventory.json": "e8143041380269d05a7a3f279930c9b1a6f56800c9331cc6c5b9508e7e3a8f35",
+    "src/service/native_resource_admin.cpp": "56db337c610c41bb23393a2f623a93b9a453699b6053ff791bc7e55b693d2092",
+    "src/service/native_resource_admin.h": "bf40932969737bc71a329aa96e07b05632d3a03166883ffaaa661b74bdf2e311",
+    "src/service/native_resource_kernel.cpp": "a9f7a58322493a1e28c0f7ba6d06f2a91ae47d7ef7fcd4b9adfdd01899706b47",
+    "tests/native_service_host/resource_admin_device.py": "dbfd0eeb5ad367e46a3f0213b8aa60c18a39f7cd1e2bbb52fd232c50a0765944",
+    "tools/serve_audit/inventory.json": "bb3b0eda410737a2848c5680336085142752d82659200c67bb003fc3f6998f17",
     "tools/serve_recovery/test_resource_install.py": "24b47b417f0a5a3ecb29bdfbc28a9c05ff6e7dcca57af92a17ed71473bb6499d",
     "tools/serve_recovery/test_resource_renew.py": "fab76d227096f867e1652703190dcfb5213403e3b431582db8aa8f47c9c9f7df",
     "tools/serve_recovery/device_domain.py": "bf40665b8dbe76cc430b1273019fb4f1fc486728dc8b38065d187001cb14c77c",
@@ -65,9 +65,9 @@
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   },
   "artifacts": {
-    "docs/evidence/native-resource-admin-20261225/README.md": "d629e804253dcd17f5938c31dad089016bbc2c9c556487f6a32689c2f1567e80",
-    "docs/evidence/native-resource-admin-20261225/device.json": "8f75fb8700200a469f4aa3b4d1635c204d1afcac885a17319e6d5d8ad3edb712",
-    "docs/evidence/native-resource-admin-20261225/verify.py": "610112bb26130d75fa057cc06ac13718c30e7ad0ae1c8d682ec4dcfb3a76a0f4"
+    "docs/evidence/native-resource-admin-20261225/README.md": "c2150df2e941cb19cf52c995a15929c6a0a1ca5d5fe4b0fb74bb2aa6571bfc3d",
+    "docs/evidence/native-resource-admin-20261225/device.json": "8629fd2b4127ccbf24f0f0183215cc4bfd7ac26fab307978b14711a1272f447b",
+    "docs/evidence/native-resource-admin-20261225/verify.py": "050f67fe27d4fbd63e78d1a54ba7e190b262e72d0484939aad60592259c32ad6"
   },
   "verify": "docs/evidence/native-resource-admin-20261225/verify.py",
   "device": {

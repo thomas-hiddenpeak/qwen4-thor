@@ -17,10 +17,14 @@ from tools.serve_recovery import store, test_resource_install
 class RoundTrip(test_resource_install.InstallationFixture):
     def setUp(self):
         super().setUp()
+        self.set_directory(self.directory)
+        self.addCleanup(self.remember)
+
+    def set_directory(self, directory):
+        self.directory = directory
         self.records = self.directory/'admin'
         self.private = self.records/old.PRIVATE
         self.public = self.directory/old.PUBLIC
-        self.addCleanup(self.remember)
 
     def remember(self):
         # The existing fixture also handles interrupted setup before ready.
@@ -141,6 +145,30 @@ class RoundTrip(test_resource_install.InstallationFixture):
         self.assertEqual(old.finish(self.directory), restored)
         self.remove()
 
+    def denied_path(self, directory):
+        self.set_directory(directory)
+        self.directory.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.call('init', fail=True)
+        finally:
+            self.remember()
+        self.assertFalse(self.directory.exists())
+        self.assertFalse(self.roots)
+
+    def test_oversized_escaped_binding(self):
+        path = self.parent.joinpath(*(['é'*120]*12))/'installation'
+        self.assertLess(len(os.fsencode(path)), 4096)
+        self.assertGreater(len(json.dumps(str(path))), 8192)
+        self.denied_path(path)
+
+    def test_invalid_path_encoding(self):
+        self.denied_path(self.parent/os.fsdecode(b'bad-\xc3'))
+
+    def test_non_ascii_directory(self):
+        self.set_directory(self.parent/'资源组')
+        self.assertEqual(self.call('init'), self.initialize())
+        self.remove()
+
     def test_empty_bootstrap_prefix(self):
         self.directory.mkdir(mode=0o755)
         self.directory.chmod(0o755)
@@ -204,6 +232,11 @@ class RoundTrip(test_resource_install.InstallationFixture):
         # The host is not rebooted. Only this removed fixture has a
         # synthetic previous boot identity.
         value['record']['boot_id'] = str(uuid.uuid4())
+        old.commit(self.directory, dict(value, revision=2**63-2))
+        checkpoint = self.private.read_bytes()
+        self.call('renew', fail=True)
+        self.assertEqual(self.private.read_bytes(), checkpoint)
+        self.assertFalse(root.exists())
         old.commit(self.directory, value)
         self.assertEqual(self.call('status'), old.status(self.directory))
         root.mkdir()

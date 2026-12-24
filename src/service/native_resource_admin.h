@@ -11,6 +11,8 @@ struct stat Stat(int fd);
 Json Identity(const struct stat& info);
 void ExactContents(int fd, std::initializer_list<std::string_view> allowed,
                    bool directories_only = false);
+// A shape for checking the canonical bound before touching the kernel.
+Json LargestRecord(const Json& authority);
 Json Create(const Json& authority);
 bool Present(const Json& authority);
 void RemoveEmpty(const Json& authority);
