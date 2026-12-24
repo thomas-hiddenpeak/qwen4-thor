@@ -45,7 +45,9 @@ struct stat Private(int fd, bool dir = false) {
 bool Same(const struct stat& a, const struct stat& b) {
   return a.st_dev == b.st_dev && a.st_ino == b.st_ino;
 }
-OwnedFd Root(const std::string& path) {
+}  // namespace
+
+OwnedFd StateRoot(const std::string& path) {
   const std::filesystem::path p(path);
   Check(p.is_absolute() && path.size() <= 4096 &&
             path.find('\0') == std::string::npos && !p.filename().empty() &&
@@ -63,6 +65,7 @@ OwnedFd Root(const std::string& path) {
   return result;
 }
 
+namespace {
 std::string Bytes(int fd, struct stat& info) {
   info = Private(fd);
   Check(info.st_size >= 0 && info.st_size <= kLimit, kInvalid);
@@ -114,7 +117,7 @@ class Locked {
          int pinned_root)
       : path_(path),
         id_(id),
-        root_(Root(path)),
+        root_(StateRoot(path)),
         dir_(root_.Get()),
         lock_(openat(dir_, kLock, O_RDONLY | kFlags)) {
     if (pinned_root >= 0)
@@ -203,7 +206,7 @@ class Locked {
           kChanged);
   }
   void Bound() const {
-    const auto dir = Root(path_);
+    const auto dir = StateRoot(path_);
     Check(Same(Private(dir.Get(), true), Private(dir_, true)) &&
               SameFile(marker_, Private(lock_.Get())),
           kChanged);

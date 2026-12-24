@@ -26,15 +26,20 @@ after receipt eviction and cooldown expiration allowed charge four. No process
 was started. The private writer now requires the original expected revision
 under lock. Repeating the old request leaves all three charges unchanged.
 
-The final outer driver includes 447 positive comparisons and 69 rejections.
+The final outer driver includes 448 positive comparisons and 69 rejections.
 It compares complete state and receipts, checks retained protection, recovers
 a pre-rename file left by the older writer and rejects changed records.
 Synthetic boot IDs cover interrupted cleanup and resource lineage. No actual
-power cut or host reboot. The earlier five host groups and regressions for
-profile selection, runtime, resource and core journals preceded the final
-revision guard, which only affects the new private outer commit path.
-The outer driver, production build, direct ELF checks and CLI checks ran
-again after the fix.
+power cut or host reboot. The five standalone host groups preceded the outer writer
+revision guard and path fix. Regressions for profile selection, runtime,
+resource and core journals, the outer driver, production build, direct ELF
+checks and CLI checks ran again after the fix.
+
+Independent review identified a traversal-only parent directory. As a
+non-root service account with a 0100 parent, the earlier program read
+the core and failed joint inspection. Both checks and a private write
+passed after sharing the core path traversal code. Run the reproduction
+under an ordinary, unprivileged account.
 
 ```sh
 out=.q4t-work/outer-test

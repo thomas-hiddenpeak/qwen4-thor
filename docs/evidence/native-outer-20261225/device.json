@@ -50,11 +50,11 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "6d7536edcd8e581a9decc356abd766879c2027af54505f83ad648ddaab1bbd4f",
-    "q4t-guardian": "e2c724218be651065d6eda8a9b6af340a6d992e7abc4e7bf1398df044ded4758",
+    "q4t": "ea4e82c63ff84c5437c65fc162e052de39c1d6c915222fdddc63f8415e8bbf6e",
+    "q4t-guardian": "aec145b4d7e1bc54c5b2a02e8f8dad67ce77f42ecc9128b2b600c540b2287dee",
     "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a",
     "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
-    "q4t-resource-enter": "a871ef0e116f4878f8fc28041ee47b2c0c2b00b8d9300bdc6eaf2d33a737d339"
+    "q4t-resource-enter": "53fed180915b07d2bfde51612dfc30aee82c516fe691f03ccccae5702988566e"
   },
   "host": [
     "native_object_contracts",
@@ -64,11 +64,12 @@
     "native_service_contracts"
   ],
   "counts": [
-    447,
+    448,
     69
   ],
   "outer": [
     "outer policy equivalence, admission bounds and altered transitions",
+    "traversal-only parent, original reader, combined check and commit",
     "stale decision refused beyond both history windows",
     "mixed managers, busy core, locked intent, spent charges and 128 receipts",
     "old pending commit, altered receipt and price, no redelivery",
@@ -144,5 +145,14 @@
   "resource": [
     9,
     91
-  ]
+  ],
+  "ancestor": {
+    "mode": "0100",
+    "unprivileged": true,
+    "prior_core": true,
+    "prior_joint": false,
+    "final_core": true,
+    "final_joint": true,
+    "commit": true
+  }
 }

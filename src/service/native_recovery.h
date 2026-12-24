@@ -7,6 +7,7 @@
 #include "native_selection.h"
 
 namespace q4t::service::native::recovery {
+OwnedFd StateRoot(const std::string& path);
 void Validate(const Json& state, const std::string& service);
 Json Transition(Json state, const Json& request, const profiles::Stamp& stamp);
 Json Inspect(const std::string& path, const std::string& service,

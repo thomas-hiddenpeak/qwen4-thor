@@ -22,12 +22,15 @@ assert set(r['programs']) == set(prior['programs'])
 assert all(re.fullmatch('[a-f0-9]{64}', v) for v in r['programs'].values())
 assert set(r['direct_elf_checks']) == set(prior['direct_elf_checks'])
 assert r['core'] == prior['counts'] and set(r['host']) == set(prior['host'])
-assert r['counts'] == [447, 69] and len(set(r['reference'])) == 20
+assert r['counts'] == [448, 69] and len(set(r['reference'])) == 20
 assert r['resource'] == [9, 91] and r['selection'] == [482, 175]
 assert len(set(r['profile_runtime'])) == 7
 assert r['first_link'] == 'duplicate resource reader in observer test'
 assert r['first_stale'] == dict(allowed=True, serial=4, model_starts=0)
+assert r['ancestor'] == dict(mode='0100', unprivileged=True, prior_core=True,
+    prior_joint=False, final_core=True, final_joint=True, commit=True)
 assert set(r['outer']) >= {
+    'traversal-only parent, original reader, combined check and commit',
     'stale decision refused beyond both history windows',
     'same-writer v2 check, earlier joint inspection grants no rights',
     'old pending commit, altered receipt and price, no redelivery',

@@ -25,6 +25,9 @@ struct Family {
   const char* binding;
   const char* format;
   bool outer;
+  OwnedFd Open(const std::string& path) const {
+    return outer ? recovery::StateRoot(path) : Directory(path);
+  }
 };
 constexpr Family kProfiles{"profile-selection.json", "profile-selection",
                            "q4t-profile-selection-binding-v1",
@@ -163,7 +166,7 @@ class Store {
   Store(const Binding& binding, bool writer, const Family& family = kProfiles)
       : binding_(binding),
         family_(family),
-        root_(Directory(binding.directory)),
+        root_(family_.Open(binding.directory)),
         dir_(openat(root_.Get(), family_.directory, kRead | O_DIRECTORY)),
         lock_(openat(dir_.Get(), kWriter, kRead)) {
     Check(AccessUuid(binding.service_id), kInvalid);
@@ -280,7 +283,7 @@ class Store {
           kChanged);
   }
   void CheckBound() const {
-    const auto root = Directory(binding_.directory);
+    const auto root = family_.Open(binding_.directory);
     OwnedFd dir(openat(root.Get(), family_.directory, kRead | O_DIRECTORY));
     Check(SameNode(Private(root.Get(), true), Private(root_.Get(), true)) &&
               SameNode(Private(dir.Get(), true), Private(dir_.Get(), true)) &&

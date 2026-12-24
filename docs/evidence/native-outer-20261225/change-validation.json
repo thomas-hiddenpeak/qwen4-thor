@@ -5,13 +5,13 @@
     "src/service/native_cli.cpp": "6a9a3dd27fa0660fa0558fdb65fe4ce99c7c00425bc34671f03f48e8ff2bdd98",
     "src/service/native_outer.cpp": "ef176d27d44f245a14e542e523870f8d26481095a2f4ef6a4804a94356b11ef6",
     "src/service/native_outer.h": "2093fd3e2c5a2a664f49728996025fec374b4c6748d46ae903e59b36bb1257d1",
-    "src/service/native_recovery.h": "81380f8862bf935886986f2279d5bfd9adcfe818cd1d0b449bf684ef2374bddf",
-    "src/service/native_recovery_store.cpp": "bff2b7a63fd892c32ff6da6f92c113f70e44581bca17f3157af45568446f3bf5",
-    "src/service/native_selection_store.cpp": "05c0c5467b2e00038fec9382b455fe28e56aea9f0c980a5df0fc0143e4913ad6",
-    "tests/native_service_host/outer_contract.py": "da76dc67ca99d8265bdbbe5058ad6d46276d026902c57dc848734f45de790662",
+    "src/service/native_recovery.h": "514621b88d08c4ddf623856b85bac0cae04cecd42db0cf50fce226906bfe656c",
+    "src/service/native_recovery_store.cpp": "0790abbc86c1b95136c0bd23b7567f0e9d3900a60ee07eb4d05f6211ebd4a7c2",
+    "src/service/native_selection_store.cpp": "234b0758a106d741eafe6df54ebd874d633493281a7c5694ea15b8bfc2312fa2",
+    "tests/native_service_host/outer_contract.py": "3f331ddefcf6d2aeb5df29cd95b202d2dfac0ccf798ee46a0ea1c33ee954ed10",
     "tests/native_service_host/resource_observer.cpp": "1eeceb65dfd2c9706702a84895f7208fccfa7d625be43d52c18c12fffeb9d228",
-    "tests/native_service_host/selection.cpp": "5920382e3f214024615d031bc28421bfb84720a57c97064d547731ac0e020211",
-    "tools/serve_audit/inventory.json": "a34ade8c23c366cae85c21b68609cffd22cbe9f378d224c409e12a13caf8b575",
+    "tests/native_service_host/selection.cpp": "8eb151c994ab951b4938694cf38743608bc606e0416789a9d38842361159d440",
+    "tools/serve_audit/inventory.json": "2fea0835daff9b9c3fd9b7b6f2c2fc1e0e02b7607329aef0ba74470e0b2a0702",
     "tools/serve_recovery/outer_manager.py": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae",
     "tools/serve_recovery/outer_policy.py": "7d2218d0b0d5f6d16a1f95f18ee9b81d45a2e057f8d8646ce3bb75b628d6fffd",
     "tools/serve_recovery/outer_store.py": "cb62fc68bd0942f532b25b8e5937ca18f5b30d2ed56d709d9bb3754a8e59c39b",
@@ -54,9 +54,9 @@
     "tests/native_service_host/observer.cpp": "c6b8257870f350d3c78194e641e24e71318cad237c161a4381f0aabc1dfb16ba"
   },
   "artifacts": {
-    "docs/evidence/native-outer-20261225/README.md": "32a420f95adc45c37524bc59d0edf3c44fee8133365369d6a68dc09d3a37be35",
-    "docs/evidence/native-outer-20261225/device.json": "16b5187b7dbc1d9ef75af6f4d32c03361ac1d1cc34ed22dd480c94ba89596ca6",
-    "docs/evidence/native-outer-20261225/verify.py": "dbd59749506f72064442643b0e053e8078ba6ff5b61efe85dcc62994cf994714"
+    "docs/evidence/native-outer-20261225/README.md": "cf9b0f2b5f28a8f1b26411c1d0a188b33c5e2eae6b820b6726b5e10c3280d6f7",
+    "docs/evidence/native-outer-20261225/device.json": "581d6edc6200b6f830d59048cfe48e287b30fce286b644d3e5cde2cad9980cbe",
+    "docs/evidence/native-outer-20261225/verify.py": "d1c2b3e3b038b077532b3da4b1d9d5406678524976dadfb9619470c20536d414"
   },
   "verify": "docs/evidence/native-outer-20261225/verify.py",
   "device": {

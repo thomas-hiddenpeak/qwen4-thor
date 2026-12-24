@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "native_outer.h"
+#include "native_recovery.h"
 #include "native_resource.h"
 #include "native_selection.h"
 
@@ -37,7 +38,7 @@ Json Evaluate(const Json& request) {
     if (op == "outer-change")
       return outer::Change(Member(request, "value"), action, args, now);
     Check(op == "outer-commit", "unknown outer fixture operation");
-    auto root = Directory(path);
+    auto root = recovery::StateRoot(path);
     return outer::Commit(path, id, root.Get(), Integer(request, "revision"),
                          Text(request, "id"), action, args, now);
   }

@@ -346,6 +346,25 @@ def reboot(c, root, bound):
     print('PASS simulated reboot checkpoints, partial retirement, binding', bound)
 
 
+def traverse(c, root):
+    if os.geteuid() == 0:
+        raise RuntimeError('Run this permission check as a regular service account')
+    b = initialize(root)
+    try:
+        root.parent.chmod(0o100)
+        assert not os.access(root.parent, os.R_OK)
+        with outer_store.open_bound(b) as old:
+            expected = old.head['state']['policy']
+        summary = c.call('outer-inspect')
+        assert summary.get('desired') == 'STOPPED', summary
+        assert summary['outer']['revision'] == expected['revision']
+        commit(c, root, 'configure', dict(enabled=True))
+        assert c.call('outer-inspect')['outer']['enabled']
+    finally:
+        root.parent.chmod(0o700)
+    print('PASS traversal-only parent, original reader, combined check and commit')
+
+
 class Bound(Compare):
     def __init__(self, process, directory):
         super().__init__(process)
@@ -359,7 +378,7 @@ class Bound(Compare):
 
 
 def main(exe, work):
-    for index, check in enumerate((histories, interruption, fence,
+    for index, check in enumerate((traverse, histories, interruption, fence,
             lambda c, r: reboot(c, r, False), lambda c, r: reboot(c, r, True))):
         with tempfile.TemporaryDirectory(dir=work) as tmp:
             with subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
