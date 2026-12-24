@@ -25,7 +25,7 @@ target_include_directories(native_contracts PRIVATE ../../src/service)
 target_compile_options(native_contracts PRIVATE -Wall -Wextra -Werror)
 enable_testing()
 add_test(NAME native_memory_contracts COMMAND native_contracts --test-memory)
-set_tests_properties(native_memory_contracts PROPERTIES TIMEOUT 50)
+set_tests_properties(native_memory_contracts PROPERTIES TIMEOUT 118)
 add_test(NAME native_service_contracts COMMAND native_contracts)
 set_tests_properties(native_service_contracts PROPERTIES TIMEOUT 140)
 set(Q4T_TEST_INGRESS "" CACHE FILEPATH

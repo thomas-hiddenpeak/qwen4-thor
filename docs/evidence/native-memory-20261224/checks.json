@@ -62,6 +62,7 @@
   ],
   "memory": [
     "PASS budgets, generation, clock and durable intent",
+    "PASS v2 post-window low and unknown wait on one grant before exec",
     "PASS missing sample and 4 GiB launch boundary before spending a grant",
     "PASS critical equality, interrupted lows and missing telemetry retain generation",
     "PASS confirmed critical pressure drains once and recovers through normal budgets",

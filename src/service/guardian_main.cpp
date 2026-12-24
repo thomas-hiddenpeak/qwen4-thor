@@ -1409,6 +1409,17 @@ class Guardian {
     const auto& request = *model_request_;
     const auto& args = request.args;
     const auto& operation = request.operation;
+#ifdef Q4T_NATIVE_SERVICE
+    if (operation == "launch_memory") {
+      Require(w::HasKeys(args, {"ticket", "generation"}) &&
+                  !model_ticket_.empty() &&
+                  Text(args, "ticket") == model_ticket_ &&
+                  Integer(args, "generation") == model_generation_ &&
+                  !model_registered_ && model_.pidfd.Get() < 0,
+              "invalid launch memory check");
+      return;
+    }
+#endif
     if (operation == "authorize" || operation == "probe") {
       Require(
           w::HasKeys(args, {"role", "proof"}) && Text(args, "role") == "model",
@@ -1554,6 +1565,22 @@ class Guardian {
     try {
       ValidateModelRequest(now);
       const auto& operation = model_request_->operation;
+#ifdef Q4T_NATIVE_SERVICE
+      if (operation == "launch_memory") {
+        // The grant may predate a full quota window. Require a new
+        // observation without issuing, consuming or refunding another grant.
+        auto& since = model_request_->memory_since;
+        if (since == 0) since = now;
+        const auto safe = journal_.MemorySafe(ModelMemoryFloor(), since, now);
+        if (!safe && now - since < 500'000'000) return;
+        const bool allowed =
+            safe.value_or(false) && !stopping_ && !stop_signal &&
+            !gate_.Frozen() && !quarantined_ && ModelTreeEmpty() &&
+            s::CheckInheritedLease(lease_.Get(), config_.lease_path).ok();
+        ReplyModel(true, w::Object({{"allowed", w::Boolean(allowed)}}));
+        return;
+      }
+#endif
       if (operation == "authorize" || operation == "probe") {
         if (versions_ && !versions_->CanLaunch()) {
           ReplyModel(false, "version_payload_not_prepared");

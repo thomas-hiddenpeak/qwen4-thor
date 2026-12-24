@@ -209,7 +209,9 @@ unexplained model exit triggers persistent quarantine. Preserve the state direct
 for investigation if a stop is unconfirmed or a grant remains active.
 
 The native supervisor requires a fresh observation of at least 4 GiB of
-available host memory before granting a new model launch. Check
+available host memory before granting a new model launch. It verifies
+headroom again before spawning, including after any quota delay. A low
+or missing reading holds the existing grant without another debit. Check
 `model_launch_memory` in `service status`. During operation,
 `guardian_memory` tracks a 1 GiB critical floor. Two seconds of continuous
 readings below that floor trigger cleanup of the owned controller and model.

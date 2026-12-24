@@ -23,6 +23,7 @@ def main():
     assert 'PASS pressure keeps ingress closed and alive until operator stop' in checks['gateway']
     assert checks['memory'] == [
         'PASS budgets, generation, clock and durable intent',
+        'PASS v2 post-window low and unknown wait on one grant before exec',
         'PASS missing sample and 4 GiB launch boundary before spending a grant',
         'PASS critical equality, interrupted lows and missing telemetry retain generation',
         'PASS confirmed critical pressure drains once and recovers through normal budgets',
@@ -37,8 +38,17 @@ def main():
     assert registered['revision'] == 796
     assert registered['sha256'] == (
         'fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74')
-    lease(read('lease.json'))
-    row = read('business.json')
+    for prefix in ('initial-', ''):
+        lease(read(prefix + 'lease.json'))
+        business(read(prefix + 'business.json'))
+    initial = read('initial-business.json')
+    final = read('business.json')
+    for name in ('binary', 'guardian'):
+        assert initial[name] != final[name]
+    assert initial['ingress'] == final['ingress']
+
+
+def business(row):
     assert row['passed'] and row['tls_openssl']
     for name in ('binary', 'guardian', 'ingress', 'protocol', 'pin'):
         assert len(bytes.fromhex(row[name])) == 32

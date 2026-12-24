@@ -1,5 +1,5 @@
 {
-  "binary": "b4117a79dcaf928ee57a23084dafff2692a4a4f410cc3cecf7cd55f9c30f9dc0",
+  "binary": "8fe10945f8a3bd731e9868e8666ee7fce50aeb9c05b9a635fd6449b09a42d177",
   "requests": [
     {
       "name": "ready-1",
@@ -9,12 +9,12 @@
     {
       "name": "config-1",
       "code": 200,
-      "body_sha256": "8fc8f0af58a2f5b8b6bf9c91177812b6e4e3da06ccedab9d12622fd1e43fe11f"
+      "body_sha256": "340c35388024489de212a09ffbc0cc0b4dbe7130727d9d287313ea04d85d4559"
     },
     {
       "name": "owner",
       "code": 200,
-      "body_sha256": "217b8ca02b5e0e84099ede1768352577e11267dffb3762743fe9f39f3975c1c3"
+      "body_sha256": "c2a78328722c078fc8d438c8f63fc574ab27ed96ec8d73769c7cf8af679c0523"
     },
     {
       "name": "owner-rpm",
@@ -24,15 +24,15 @@
     {
       "name": "independent",
       "code": 200,
-      "body_sha256": "3e01b364bbf518dbe5dcfb1267aab63fe0aa6df7b0caa439d182516ce61bf6a1"
+      "body_sha256": "5ea0f63cf34e61311a8d8e7d079807c1e2d2e472ba738f9ca7d75ddd1fcad0e1"
     }
   ],
   "python_mapped": {
     "ready1": false,
     "end1": false
   },
-  "guardian": "e8017c601e14a54eca0963b615ef3284ed15bb84da408877fccbc311cdb91f9d",
-  "pin": "3a68555faef12f4dd4768b556f6f747d469b9f002b2df556fc5f23013ec334fa",
+  "guardian": "f245294eecfa5b96ddb538e9977e311ae020732bf522ddad1aa5a806c62bd5d5",
+  "pin": "fa83b94727dcc28b232baada9393b419bce8bc33ebe2a3aad7096eea39387098",
   "customers": [
     {
       "id": "alpha",
@@ -109,7 +109,7 @@
   "config_removed": true,
   "generations": [
     {
-      "ready_seconds": 34.006,
+      "ready_seconds": 35.252,
       "continuity": "conservative_new_window",
       "initial_limits": 7,
       "stable_processes": true,
@@ -148,7 +148,7 @@
           "settled_tokens": 0
         }
       ],
-      "seal_sha256": "7674c729aef5004baa0fed99685b3a13e00836fe41e96a4b593465d55f68ddf2",
+      "seal_sha256": "56a68d0d5054619e121bdf9f05c842149ea4f02faf18e7fe667968beeb3dad69",
       "managed_handoff": "v3_plus_sealed_same_boot_restore",
       "quota": {
         "charged_bytes": 0,
@@ -232,7 +232,7 @@
   "denials": {
     "owner-rpm": "client_rpm_exhausted"
   },
-  "elapsed": 37.14,
+  "elapsed": 38.46,
   "passed": true,
   "question": "What is 19 + 23? Return only the number."
 }

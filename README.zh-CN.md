@@ -179,6 +179,8 @@ state=.q4t-work/local-service
 有未结清的启动授权或停止未确认时，保留状态目录供排查。
 
 本机原生监护在授权新模型前要求新读数显示主机可用内存至少 4 GiB。
+配额等待结束后，创建模型进程前还会复核余量。读数不足或缺失时保留原授权等待，
+不会多扣一次重启预算。
 用 `service status` 的 `model_launch_memory` 查看。运行时 `guardian_memory`
 采用 1 GiB 临界值。连续 2 秒低于该值时回收所属控制器和模型。
 网关可继续运行并拒绝请求，恢复仍受重启预算限制。`last_pressure_generation`

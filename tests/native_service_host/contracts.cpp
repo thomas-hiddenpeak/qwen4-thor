@@ -1287,7 +1287,7 @@ class Fixture {
     unknown(PlanUsage(settings, policy, 4, boot, Now()));
     std::cout << "PASS stale, future, changed and damaged usage rejected\n";
   }
-  void Unsealed(bool legacy = false) {
+  void Unsealed(bool legacy = false, bool delayed = false) {
     if (!legacy) std::ofstream(root_ / "busy-rate");
     Run("start");
     const auto stop = Now();
@@ -1308,6 +1308,43 @@ class Fixture {
               Integer(waiting, "quota_wait_ms") > 50000 &&
               fs::file_size(root_ / "queried") == 6,
           "short quota gate or accepted traffic");
+    if (delayed) {
+      auto pending = [&](const char* status, int timeout) {
+        const auto observed = Until(
+            [&](const Json& row) {
+              Check(!row.GetBool("business_ready") &&
+                        Integer(row, "model_generation") == 2 &&
+                        row.Find("model_pid")->IsNull() &&
+                        fs::file_size(root_ / "executed") == 6,
+                    "stale pre-quota memory check permitted launch");
+              return row.Has("controller_health") &&
+                     row.Find("controller_health")->GetString("reason") ==
+                         "launch_memory" &&
+                     row.GetString("model_launch_memory") == status;
+            },
+            timeout);
+        Check(Integer(observed, "quota_wait_ms") == 0, "v2 early retry");
+      };
+      Memory("tight");
+      usleep(58'000'000);
+      pending("LOW", 10);
+      Memory("unknown");
+      usleep(2'000'000);
+      pending("UNKNOWN", 5);
+      Memory("ok");
+      const auto ready =
+          Until([](const Json& r) { return r.GetBool("business_ready"); });
+      Check(Integer(ready, "model_generation") == 2 &&
+                Integer(ready, "controller_generation") ==
+                    Integer(waiting, "controller_generation") &&
+                fs::file_size(root_ / "executed") == 12,
+            "extra grant or replacement while waiting");
+      Run("stop");
+      Wait(pid, true);
+      std::cout << "PASS v2 post-window low and unknown wait on one grant "
+                   "before exec\n";
+      return;
+    }
     Run("stop");
     Wait(pid, true);
     if (legacy) {
@@ -2047,6 +2084,7 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (memory) {
+      Fixture(root / "legacy-wait", false, true, true).Unsealed(true, true);
       Fixture(root / "memory").MemoryAdmission();
       Fixture(root / "stalled").StalledSampler();
       while (waitpid(-1, nullptr, WNOHANG) > 0) {
