@@ -1,0 +1,63 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "9fd9d3de4741fdb239a7dc33bc989d39eaee5230ac48ae7c73341fc625fe2be1",
+    "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
+    "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d",
+    "q4t-resource-control": "b21d73ffe1186f6809438edb78e4f214499ef0f607fbec1a10ce1882835c5bca"
+  },
+  "needed": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "launcher_loader_imports": [],
+  "pre_audit_rejected": true,
+  "direct_elf_checks": 4,
+  "model_starts": 0,
+  "registration_changed": false,
+  "host_reboot": false,
+  "previous_boot_fixture": "synthetic",
+  "kernel": "cgroup-v2",
+  "installation": "disposable",
+  "test_cli_search_path": "/nonexistent",
+  "admin": [
+    "test_active_removal_does_not_signal",
+    "test_empty_bootstrap_prefix",
+    "test_interrupted_kernel_creation",
+    "test_interruption_before_opening_private_temporary",
+    "test_legacy_to_native_with_lost_publication",
+    "test_native_to_legacy_and_back",
+    "test_no_reconstruction_or_ambiguous_authority",
+    "test_private_write_interruption",
+    "test_recover_renewal_after_checkpoint",
+    "test_removal_checkpoint_and_substitution",
+    "test_simulated_boot_renewal"
+  ],
+  "early_failures": [
+    "test_active_removal_does_not_signal",
+    "test_native_to_legacy_and_back",
+    "test_private_write_interruption",
+    "test_simulated_boot_renewal",
+    "test_empty_bootstrap_prefix",
+    "test_interruption_before_opening_private_temporary"
+  ],
+  "device": [
+    "installed v2 binding, two empty leaves and exact limits",
+    "outside sample, arguments, service identity and in-group digest rejected",
+    "service membership, native sample, independent host RAM and legacy reader",
+    "traversal without listing, blocked and writable parents rejected",
+    "two bound observations, unchanged profile journal and child reap",
+    "changed limit, delegated mode and publication mode rejected",
+    "both leaves empty, owned hierarchy removed and history retained",
+    "revoked installation no longer accepted"
+  ],
+  "contracts": [
+    "native binding digest, boundary limits and all missing fields",
+    "installation, authority, namespace, policy, identity and path drift",
+    "event and task counters, duplicate, truncation and overflow refusal",
+    "comparisons 8 rejections 84"
+  ]
+}
