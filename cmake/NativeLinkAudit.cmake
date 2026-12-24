@@ -1,6 +1,6 @@
 # Inspect the ELF we ship using the native toolchain. DT_NEEDED does not cover
 # static archives, dlopen or exec. Track those independently in the audit.
-if(NOT PROFILE MATCHES "^(guardian|ingress|engine)$" OR NOT EXISTS "${BINARY}")
+if(NOT PROFILE MATCHES "^(guardian|ingress|resource|engine)$" OR NOT EXISTS "${BINARY}")
   message(FATAL_ERROR "Native link audit needs a known profile and binary")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -E env LC_ALL=C
@@ -26,4 +26,12 @@ foreach(line IN LISTS lines)
   endif()
   message(FATAL_ERROR "Unexpected direct dependency in ${PROFILE} ${name}")
 endforeach()
+if(PROFILE STREQUAL "resource")
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E env LC_ALL=C
+    "${READELF}" --dyn-syms --wide "${BINARY}"
+    OUTPUT_VARIABLE symbols COMMAND_ERROR_IS_FATAL ANY)
+  if(symbols MATCHES "UND +(fork|vfork|clone|clone3|posix_spawnp?|exec[a-z]+|fexecve|system|popen|dlopen|dlmopen)(@|[ \n])")
+    message(FATAL_ERROR "Resource administrator imports a launcher or loader")
+  endif()
+endif()
 message(STATUS "Native ${PROFILE} direct ELF dependency check passed")

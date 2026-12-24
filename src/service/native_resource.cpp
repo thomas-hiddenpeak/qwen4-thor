@@ -375,6 +375,15 @@ Json Counters(std::string_view bytes) {
   return result;
 }
 
+Json KernelStatus(const Json& record) {
+  Scope scope(record);
+  scope.CheckDomain(false);
+  auto result = Object({{"outer_empty", Boolean(scope.Empty(false))},
+                        {"service_empty", Boolean(scope.Empty(true))}});
+  scope.CheckDomain(false);
+  return result;
+}
+
 Json Inspect(const std::string& directory, const std::string& service_id,
              const std::string& expected_sha256) {
   const bool sample = !expected_sha256.empty();

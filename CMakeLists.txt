@@ -865,6 +865,9 @@ q4t_link_structured_output(q4t)
 if(NOT Q4T_ENABLE_LEGACY_SERVICE)
   q4t_check_native_links(q4t engine)
   add_custom_target(q4t_strict_direct_links
+    COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t_resource_control>"
+      "-DREADELF=${CMAKE_READELF}" -DPROFILE=resource
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
     COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t_guardian>"
       "-DREADELF=${CMAKE_READELF}" -DPROFILE=guardian
       -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
@@ -874,7 +877,7 @@ if(NOT Q4T_ENABLE_LEGACY_SERVICE)
     COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t>"
       "-DREADELF=${CMAKE_READELF}" -DPROFILE=engine
       -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
-    DEPENDS q4t q4t_guardian q4t_ingress VERBATIM)
+    DEPENDS q4t q4t_guardian q4t_ingress q4t_resource_control VERBATIM)
 endif()
 target_include_directories(q4t PRIVATE include)
 target_link_libraries(q4t PRIVATE q4t_model q4t_text q4t_ple q4t_quant

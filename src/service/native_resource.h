@@ -8,6 +8,8 @@ namespace q4t::service::native::resources {
 // Validate a public binding's structure. Actual use requires Inspect.
 profiles::Domain Validate(const Json& binding);
 Json Counters(std::string_view bytes);
+// Recheck the kernel objects of an already validated installation record.
+Json KernelStatus(const Json& record);
 
 // Only call in an isolated process. An empty expected digest requests an
 // inspection. A nonempty digest requests a bound sample from inside service.

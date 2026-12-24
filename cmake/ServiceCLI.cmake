@@ -126,6 +126,27 @@ else()
       VERBATIM)
   endfunction()
   q4t_check_native_links(q4t_guardian guardian)
+  add_executable(q4t_resource_control
+    "${q4t_service_root}/src/service/native_resource_admin.cpp"
+    "${q4t_service_root}/src/service/native_resource_kernel.cpp"
+    "${q4t_service_root}/src/service/native_resource.cpp"
+    "${q4t_service_root}/src/service/native_access.cpp"
+    "${q4t_service_root}/src/service/native_state.cpp"
+    "${q4t_service_root}/src/service/native_profiles.cpp"
+    "${q4t_service_root}/src/service/native_assets.cpp"
+    "${q4t_service_root}/src/service/guardian_process.cpp"
+    "${q4t_service_root}/src/service/guardian_wire.cpp"
+    "${q4t_service_root}/src/io/json.cpp"
+    "${q4t_service_root}/src/trace/sha256.cpp")
+  set_target_properties(q4t_resource_control PROPERTIES OUTPUT_NAME q4t-resource-control)
+  # Keep only the record, descriptor and kernel readers used by this
+  # privileged program. Omit model, process-launch and gateway paths.
+  target_include_directories(q4t_resource_control PRIVATE "${q4t_service_root}/include")
+  target_compile_features(q4t_resource_control PRIVATE cxx_std_23)
+  target_compile_options(q4t_resource_control PRIVATE -Wall -Wextra -Werror
+    -ffunction-sections -fdata-sections)
+  target_link_options(q4t_resource_control PRIVATE -Wl,--gc-sections)
+  q4t_check_native_links(q4t_resource_control resource)
   if(TARGET q4t_ingress)
     q4t_check_native_links(q4t_ingress ingress)
   endif()

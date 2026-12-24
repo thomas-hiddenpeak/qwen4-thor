@@ -275,6 +275,11 @@ deployment, since core readiness does not verify every model. See
  "native_embedding":{"directory":"/opt/q4t/models/qwen3-embedding-0.6b"}}
 ```
 
+Administrators can build the separate `q4t_resource_control` target for
+[independent cgroup v2 installations](docs/SERVE_ACCESS.md#独立资源组管理).
+Use a trusted root-controlled path. Process entry and device authorization
+remain separate operations.
+
 To select object storage at initialization, add
 `--application-state-config FILE` to `service init`. The manager reads the file
 once. An empty directory in the example selects `$state/application-objects`.

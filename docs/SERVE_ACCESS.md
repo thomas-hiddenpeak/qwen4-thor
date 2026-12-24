@@ -216,6 +216,48 @@
 命令会拒绝读取。核验前即固定状态目录身份。核验时替换为同名的另一个有效目录也会失败，见[替换与恢复检查](evidence/native-profile-io-20261225/README.md)。应由原登记版本按恢复流程处置，保留原文件，不能自行重建。
 该入口只持共享锁，不执行切换、写入或启动。见[新旧版交叉核验](evidence/native-selection-20261224/README.md)。
 
+## 独立资源组管理
+
+源码构建可以单独生成 C++ 程序 `q4t-resource-control`。仅用于尚未关联
+设备权限的 cgroup v2 资源组。已关联设备的安装仍由配套管理器负责。
+程序不接受 PID、不启动模型、不发送信号，也不授权使用 GPU。
+内存控制器的限制不能当作 Thor 物理内存上限。
+
+```sh
+cmake --build .q4t-work/dev-build --target q4t_resource_control
+.q4t-work/dev-build/q4t-resource-control --help
+```
+
+由管理员核对程序和来源，在受保护的位置部署，勿设置 setuid。以下命令由
+root 直接执行。`control` 指向管理员核验过的程序，`resource_dir` 是新安装
+的 UTF-8 绝对路径。完整绑定转义后须能在 8192 字节内表示，预留内核
+标识和版本号宽度。父目录归 root 所有且其他用户和组不可写。宿主根控制组须已
+启用 memory 与 pids。用已核准的服务 UUID、非零运行用户与组及服务预算。
+高水位和上限均按 MiB 计，要求 32 ≤ 高水位 ≤ 上限 ≤ 131072，任务数
+8 至 4096。外层监护组固定为 384 / 512 MiB 和 64 个任务。两组都禁用
+交换并启用组内 OOM 处理。
+
+```sh
+"$control" init --directory "$resource_dir" --service-id "$registered_service_id" \
+  --runtime-uid "$runtime_uid" --runtime-gid "$runtime_gid" \
+  --memory-high-mib "$high_mib" --memory-max-mib "$max_mib" --tasks-max "$tasks"
+"$control" status --directory "$resource_dir" --service-id "$registered_service_id"
+```
+
+其余操作用相同的目录和服务 UUID 替换上例中的 `status`。核对私有记录、
+公开记录及下节运行用户的核验结果。只有 `ready` 且内核核验通过时才具备
+资源组条件。运行进程进入仍须单独授权。
+
+* 首次私有记录落盘之前中断，按原参数重试 `init`。有私有记录后用
+  `init-resume` 续建或修复公开副本。已发布的私有记录丢失时停止操作。
+* 主机真正重启且旧组已消失后，用 `renew` 更新内核身份。同次启动内
+  资源组丢失需调查，不能原地重建。
+* 退役时用 `remove` 先撤销新准入。仍有进程时命令失败，已有进程继续运行。
+  由服务所有者正常停机，再重试 `remove`。确认两组均空且身份匹配后才删除，
+  原安装记录保留。新安装使用新的目录。
+
+见[实机互读及中断恢复记录](evidence/native-resource-admin-20261225/README.md)。
+
 ## 源码版资源组核验
 
 已有 v2 资源组安装时，使用安装记录指定的运行用户和组核对公开记录。
@@ -249,8 +291,7 @@ root 所有，其他用户和组不得有写权限。
 额外轮询清理最多 200 毫秒。调度延迟可能增加实际耗时。内核读取仍未
 退出时占位不会释放。遇到占用或超时请稍后再查，不要自行清理其他进程。
 当前入口只读，尚未接入生产控制器自动轮询。见[有界采集](evidence/native-sampling-20261225/README.md)。
-原有安装、进入、
-撤销仍使用原版本管理流程。见[设备核对记录](evidence/native-resource-20261225/README.md)。
+关联设备的安装与进程进入仍使用配套管理流程。见[设备核对记录](evidence/native-resource-20261225/README.md)。
 
 ## 源码版模型配置
 
