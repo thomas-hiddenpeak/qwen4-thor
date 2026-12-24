@@ -234,6 +234,8 @@ int WorkerMain(int argc, char** argv) {
     Reply(WorkerCode::kDependency);
   } catch (const InvalidRegex&) {
     Reply(WorkerCode::kInvalidRegex);
+  } catch (const InvalidLark&) {
+    Reply(WorkerCode::kInvalidLark);
   } catch (const EmptyResponseSchema&) {
     Reply(WorkerCode::kEmptyResponse);
   } catch (const std::exception&) {

@@ -2,16 +2,24 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
+#include <set>
 #include <stdexcept>
 
+#include "../custom_regex.h"
+#include "q4t/io/json.h"
 #include "q4t/text/unicode.h"
 
 namespace q4t::server::grammar {
 namespace {
 using View = std::string_view;
 using E = Expression;
+class SyntaxError final : public std::runtime_error {
+ public:
+  SyntaxError() : std::runtime_error("invalid output grammar") {}
+};
 void Check(bool ok) {
-  if (!ok) throw std::runtime_error("invalid output grammar");
+  if (!ok) throw SyntaxError();
 }
 void Limit(bool ok) {
   if (!ok) throw std::length_error("output grammar syntax budget exceeded");
@@ -20,7 +28,7 @@ bool Digit(char c) { return c >= '0' && c <= '9'; }
 bool Upper(char c) { return c >= 'A' && c <= 'Z'; }
 bool Name(char c) { return Upper(c) || (c >= 'a' && c <= 'z') || c == '_'; }
 bool Terminal(View name) {
-  while (name.starts_with('_')) name.remove_prefix(1);
+  if (name.starts_with('_')) name.remove_prefix(1);
   return !name.empty() && Upper(name.front());
 }
 
@@ -37,16 +45,32 @@ class Reader {
       if (data_.empty()) break;
       if (lark_ && Eat("%import")) {
         Import();
+      } else if (lark_ && Eat("%grammar_options")) {
+        Options();
       } else if (lark_ && Eat("%ignore")) {
         lexical_ = true;
         ignored.push_back(Choice(0));
       } else {
-        if (lark_ && !Eat("!")) Eat("?");
-        auto name = Identifier();
+        auto name = Symbol();
         lexical_ = lark_ && Terminal(name);
+        bool typed_lexeme = false;
         Space();
+        int suffix = -1;
+        if (lark_ && Eat("[")) {
+          Check(!lexical_);
+          suffix = Attributes(&typed_lexeme);
+          if (lexical_ && !typed_lexeme) lexemes_.insert(name);
+          Space();
+        }
         Check(Eat(lark_ ? ":" : "::="));
-        Define(name, Choice(0));
+        int body = Choice(0);
+        // A temperature annotation selects one terminal body in this
+        // dialect. Its trailing skip is part of the rule itself.
+        if (typed_lexeme)
+          body = syntax_.Group(E::kSequence, {body, ignore_});
+        else if (suffix >= 0)
+          body = syntax_.Group(E::kSequence, {body, suffix});
+        Define(name, body);
       }
       Space();
       Check(data_.empty() || Eat("\n"));
@@ -65,6 +89,20 @@ class Reader {
     syntax_.root = root->second;
     for (const auto& node : syntax_.nodes)
       if (node.kind == E::kCall) Check(definitions.contains(node.text));
+    // A forward reference may name a rule with a stop/suffix. Such a rule
+    // consumes one lexeme, so the skip follows the entire matched value.
+    for (int id : lexical_references_)
+      Check(imported_.contains(syntax_.nodes[id].text));
+    for (int id : references_) {
+      auto name = syntax_.nodes[id].text;
+      if (!lexemes_.contains(name)) continue;
+      int call = syntax_.Call(name);
+      E sequence(E::kSequence);
+      sequence.children = {call, ignore_};
+      syntax_.nodes[id] = std::move(sequence);
+    }
+    if (initial_skip_)
+      syntax_.root = syntax_.Group(E::kSequence, {ignore_, syntax_.root});
     return std::move(syntax_);
   }
 
@@ -97,6 +135,14 @@ class Reader {
     auto result = std::string(data_.substr(0, n));
     data_.remove_prefix(n);
     return result;
+  }
+  bool Prefixed() const {
+    return lark_ && data_.size() > 1 && (Peek() == '!' || Peek() == '?') &&
+           Name(data_[1]);
+  }
+  std::string Symbol() {
+    if (Prefixed()) data_.remove_prefix(1);
+    return Identifier();
   }
   int Number() {
     Space();
@@ -202,10 +248,14 @@ class Reader {
         id = syntax_.Literal(std::move(literal));
       }
     } else {
-      auto identifier = Identifier();
+      auto identifier = Symbol();
       bool terminal = Terminal(identifier);
       id = syntax_.Call(std::move(identifier));
-      if (!terminal) return id;
+      if (!terminal) {
+        if (lark_ && !lexical_) references_.push_back(id);
+        if (lark_ && lexical_) lexical_references_.push_back(id);
+        return id;
+      }
     }
     if (lark_ && !lexical_) return syntax_.Group(E::kSequence, {id, ignore_});
     return id;
@@ -215,14 +265,16 @@ class Reader {
     Space();
     if (Eat("*")) return syntax_.Repeat(id, 0, -1);
     if (Eat("+")) return syntax_.Repeat(id, 1, -1);
-    if (Eat("?")) return syntax_.Repeat(id, 0, 1);
+    if (!Prefixed() && Eat("?")) return syntax_.Repeat(id, 0, 1);
     if (lark_ && Eat("~")) {
       int minimum = Number();
       int maximum = Eat("..") ? Number() : minimum;
       return syntax_.Repeat(id, minimum, maximum);
     }
-    if (!lark_ && Eat("{")) {
-      int minimum = Number(), maximum = minimum;
+    if (Eat("{")) {
+      Space();
+      int minimum = lark_ && Peek() == ',' ? 0 : Number();
+      int maximum = minimum;
       if (Eat(",")) {
         Space();
         maximum = Peek() == '}' ? -1 : Number();
@@ -259,12 +311,86 @@ class Reader {
     return syntax_.Group(E::kChoice, std::move(alternatives));
   }
   void Import();
+  void Options();
+  int Attributes(bool* typed_lexeme);
   View data_;
   bool lark_;
   bool lexical_ = false;
+  bool initial_skip_ = false;
+  std::set<std::string> lexemes_, imported_;
+  std::vector<int> references_, lexical_references_;
   int ignore_ = -1;
   Syntax syntax_;
 };
+
+void Reader::Options() {
+  Space();
+  Check(Peek() == '{');
+  auto end = data_.find('}');
+  Check(end != View::npos);
+  io::Json options;
+  Check(io::ParseJson(std::string(data_.substr(0, end + 1)), &options, true)
+            .ok() &&
+        options.IsObject());
+  data_.remove_prefix(end + 1);
+  for (auto& [key, value] : options.object) {
+    Check(value.IsBool());
+    if (key == "allow_initial_skip")
+      initial_skip_ |= value.boolean;
+    else
+      Check((key == "no_forcing" || key == "allow_invalid_utf8") &&
+            !value.boolean);
+  }
+}
+
+// The custom tool interface exposes the recognized string. Capture names,
+// temperature and annotations were syntax-checked by the prior parser but
+// never changed sampling or the worker's own token and memory limits.
+int Reader::Attributes(bool* typed_lexeme) {
+  std::set<std::string> seen;
+  int suffix = -1;
+  Space();
+  while (!Eat("]")) {
+    auto key = Identifier();
+    Check(seen.insert(key).second);
+    Space();
+    if (key == "lazy") {
+      lexical_ = true;
+    } else if (key == "capture" && Peek() != '=') {
+      // Use the rule name.
+    } else {
+      Check(Eat("="));
+      Space();
+      if (key == "max_tokens" || key == "max_chars") {
+        int value = Number();
+        if (key == "max_tokens") Check(value > 0 && value <= 1000000);
+      } else if (key == "temperature") {
+        lexical_ = *typed_lexeme = true;
+        double value = 0;
+        auto [end, error] =
+            std::from_chars(data_.data(), data_.data() + data_.size(), value);
+        Check(error == std::errc{} && std::isfinite(value) && value >= 0);
+        data_.remove_prefix(end - data_.data());
+      } else if (key == "capture" || key == "stop_capture") {
+        Check(!Quoted().empty());
+      } else {
+        Check((key == "stop" || key == "suffix") && suffix < 0);
+        auto value = Quoted();
+        Check(!value.empty());
+        suffix = syntax_.Literal(std::move(value));
+        lexical_ = true;
+      }
+    }
+    Space();
+    if (!Eat(",")) {
+      Check(Eat("]"));
+      break;
+    }
+    Space();
+  }
+  Check(!seen.contains("stop_capture") || suffix >= 0);
+  return suffix;
+}
 
 // Standalone definitions keep an imported lexer terminal independent of all
 // user-defined names. Whitespace insertion applies to uses, never its body.
@@ -303,16 +429,20 @@ std::string Common(View name) {
   if (name == "CPP_COMMENT") return R"("//" [^\n]*)";
   if (name == "C_COMMENT") return R"("/*" [^*]* "*"+ ([^*/] [^*]* "*"+)* "/")";
   if (name == "SQL_COMMENT") return R"("--" [^\n]*)";
-  throw std::runtime_error("unknown common terminal");
+  throw SyntaxError();
 }
 void Reader::Import() {
   Space();
-  Check(Eat("common."));
+  Check(Eat("common"));
+  Space();
   bool group = Eat("(");
+  Check(group || Eat("."));
   do {
     auto name = Identifier();
     Space();
     auto alias = !group && Eat("->") ? Identifier() : name;
+    imported_.insert(alias);
+    lexemes_.insert(alias);
     auto source = Common(name);
     auto remaining = data_;
     data_ = source;
@@ -359,5 +489,13 @@ int Syntax::Repeat(int element, int minimum, int maximum) {
   return Add(std::move(node));
 }
 Syntax ParseEbnf(View text) { return Reader(text, false).Read(); }
-Syntax ParseLark(View text) { return Reader(text, true).Read(); }
+Syntax ParseLark(View text) {
+  // Only client syntax gets a compile error. A malformed generated EBNF
+  // program, exhausted limits or a broken worker must retain its own status.
+  try {
+    return Reader(text, true).Read();
+  } catch (const SyntaxError&) {
+    throw InvalidLark();
+  }
+}
 }  // namespace q4t::server::grammar

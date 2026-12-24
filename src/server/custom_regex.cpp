@@ -11,7 +11,7 @@
 namespace q4t::server {
 namespace {
 void Require(bool condition) {
-  if (!condition) throw std::runtime_error("invalid custom Lark source");
+  if (!condition) throw InvalidLark();
 }
 bool Letter(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
 int Hex(char c) {

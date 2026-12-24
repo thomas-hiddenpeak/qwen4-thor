@@ -21,7 +21,7 @@ worker, semantic filters, receipts, cancellation, 10 s compilation,
 ## Scoped L2 checks
 
 * [Build and CPU results](checks.json) include strict direct links for
-  all three programs and 197 distinct host tests, six with the actual
+  all three programs and 201 distinct host tests, six with the actual
   tokenizer. Both the fresh configuration and incremental Thor build
   have 1,463 commands with no external grammar sources or archive.
   The incremental cache still has inert directory entries from the old
@@ -51,7 +51,7 @@ worker, semantic filters, receipts, cancellation, 10 s compilation,
   accepts both tokens followed by EOS. The native mask allows the exact
   derivation. A separate predicate, negative examples and a committed
   split-token test check the language independently.
-* [Thor HTTP observations](business.json) and [lease](lease.json)
+* [First Thor HTTP observations and lease](first.json)
   cover a native isolated service with an empty program search path.
   The client received a regex tool request and streamed a Lark request
   through a single terminal event. It read the first 16 lines of
@@ -60,6 +60,26 @@ worker, semantic filters, receipts, cancellation, 10 s compilation,
   A named function returned the path and count. Two Chinese schemas,
   invalid patterns, a capacity failure, ordinary Chat and cleanup ran
   within the same generation. All 49 monitoring samples completed.
+
+* Independent review found grouped common imports, rule prefixes and
+  whitespace after lowercase aliases that changed acceptance. The
+  [extended comparison](dialect.json) covers 143 distinct Lark grammars.
+  Both builds compile the same 110, reject the other 33 and agree on
+  36 texts for every compiled grammar. The first candidate differed on
+  71 grammars. Tests also exercise terminal attributes, initial skip,
+  bounded repeats and a tagged worker response for invalid Lark syntax.
+* The [first follow-up](failed.json) streamed the expected result, then
+  returned 502 for a bad import. The worker now distinguishes client
+  syntax from invalid generated EBNF and resource exhaustion. A fresh
+  launch was [refused before any controller or model ran](startup.json)
+  during a simultaneous status query. The service stayed stopped at
+  revision zero. [Issue #1542](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1542)
+  tracks the startup race. Waiting for the initial ledger update before
+  polling allowed a scoped rerun with the unchanged final executable.
+  [HTTP](business.json) and [lease](lease.json) record the same Lark
+  SSE and invalid import request bytes, a redacted 400, Chat 42 and
+  confirmed cleanup. All 40 monitoring samples completed. The earlier
+  suite covers unchanged behaviors with its own recorded binary.
 
 The comparison covers the runner's generated formats and the cases
 listed here. It does not certify every upstream grammar extension or

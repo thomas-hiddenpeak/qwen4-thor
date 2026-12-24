@@ -15,7 +15,8 @@ enum class WorkerCode : uint32_t {
   kInternal,
   kDependency,
   kEmptyResponse,
-  kInvalidRegex
+  kInvalidRegex,
+  kInvalidLark
 };
 struct GrammarReply {
   uint32_t magic = kGrammarWireMagic;

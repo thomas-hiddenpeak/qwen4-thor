@@ -1,0 +1,12 @@
+{
+  "plans": 143,
+  "valid": 110,
+  "texts": 36,
+  "previous_mismatches": 71,
+  "current_mismatches": 0,
+  "hashes": {
+    "previous": "838f265bc1bb0210c5930f3c7862e0b29761fb5fed7419d6b42584a890c2ad69",
+    "compare-g2": "7b5fc919fab9e2595cf46a9d7041b8c0a6272d3e9447f6cadde16de210ad71e6",
+    "compare-g4": "838f265bc1bb0210c5930f3c7862e0b29761fb5fed7419d6b42584a890c2ad69"
+  }
+}

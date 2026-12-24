@@ -482,3 +482,71 @@ Q4T_TEST(custom_grammar_invalid_and_resource_errors_do_not_weaken) {
   return true;
 }
 #endif
+
+#ifdef Q4T_ENABLE_XGRAMMAR
+Q4T_TEST(custom_grammar_lark_worker_distinguishes_invalid_client_syntax) {
+  for (const char* source : {"start: WORD\n%import common (WORD, INVALID)",
+                             "start: missing", "start: \"unfinished",
+                             "start: (\"x\"", "start: \"x\"{3,1}"}) {
+    std::unique_ptr<StructuredDecoder> decoder;
+    GrammarFailure failure = GrammarFailure::kNone;
+    auto status = StructuredDecoder::Create(Plan(Request("lark", source)),
+                                             Vocabulary(), 257, {0}, &decoder,
+                                             {}, &failure);
+    Q4T_CHECK(!status && !decoder && failure == GrammarFailure::kInvalidLark);
+    Q4T_CHECK(status.message() == "invalid Lark grammar in output constraint");
+  }
+  auto create = [](const auto& plan) {
+    std::unique_ptr<StructuredDecoder> decoder;
+    GrammarFailure failure = GrammarFailure::kNone;
+    auto status = StructuredDecoder::Create(plan, Vocabulary(), 257, {0},
+                                             &decoder, {}, &failure);
+    return status || decoder ? GrammarFailure::kNone : failure;
+  };
+  auto plan = Plan(Request("lark", "start: \"x\"{17000000}"));
+  Q4T_CHECK(create(plan) == GrammarFailure::kResource);
+  plan.structural_tag =
+      R"({"type":"grammar","syntax":"ebnf","grammar":"root ::= missing"})";
+  Q4T_CHECK(create(plan) == GrammarFailure::kWorker);
+  return true;
+}
+
+Q4T_TEST(custom_grammar_lark_group_imports_and_aliased_terminal_skips) {
+  for (auto path : {"common (WORD, INT)", "common(WORD, INT)"}) {
+    auto text = std::string("start: WORD INT\n%import ") + path +
+                "\n%ignore \" \"";
+    Q4T_CHECK(Language("lark", text, {"abc3", "abc 3"}, {"abc", "3abc"}));
+  }
+  Q4T_CHECK(Language("lark",
+                     "start: word \"!\"\n%import common.WORD -> word\n"
+                     "%ignore \" \"",
+                     {"Y !", "aa !", "a!"}, {"a a!", " a!", "a"}));
+  Q4T_CHECK(Language("lark",
+                     "start: A\nA: word \"!\"\n%import common.WORD -> word\n"
+                     "%ignore \" \"",
+                     {"a!", "a! "}, {"a !", "a"}));
+  return true;
+}
+
+Q4T_TEST(custom_grammar_lark_reference_prefixes_and_repeat_forms) {
+  Q4T_CHECK(Language("lark", "start: !A ?name\nA: \"a\"\nname: \"b\"",
+                     {"ab"}, {"a", "b", ""}));
+  Q4T_CHECK(Language("lark", "start: \"a\"? name\nname: \"b\"",
+                     {"ab", "b"}, {"a", "bb"}));
+  Q4T_CHECK(Language("lark", "start: \"a\"{2,3} \"b\"{,1} \"c\"{1,}",
+                     {"aac", "aaabcc"}, {"ac", "aaa", "aabbc", "aaaac"}));
+  return true;
+}
+
+Q4T_TEST(custom_grammar_lark_lexeme_boundaries_and_initial_skip) {
+  Q4T_CHECK(Language("lark",
+                     "start: word \"b\"\nword [suffix=\"!\"]: \"a\"+\n"
+                     "%ignore \" \"\n%grammar_options {\"allow_initial_skip\":true}",
+                     {"a!b", " a! b", "aa! b "},
+                     {"ab", "a !b", "a a! b"}));
+  Q4T_CHECK(Language("lark",
+                     "start [max_tokens=8, stop=\"b\", capture]: \"a\"+",
+                     {"ab", "aaab"}, {"a", "b", "abb"}));
+  return true;
+}
+#endif

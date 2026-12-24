@@ -1,5 +1,5 @@
 {
-  "binary": "e6f0340658c9577f2df1dac380d2de9fcabe8fe113dacd4ab3d681dcbe0165c8",
+  "binary": "17d4684a82a302db4ccace892f61bd740a16cbef97e14f9e1ecafd80639767f5",
   "requests": [
     {
       "name": "ready",
@@ -9,89 +9,35 @@
     {
       "name": "config",
       "code": 200,
-      "body_sha256": "5e51d89695cb09a9f8fa6f1f77ca3996f1813f53d0bcc91444eca10b7a842002"
+      "body_sha256": "58c39aff823fb98bf6b1aef48164ce6e09d6d46da7e525d6b65547da5c724014"
     },
     {
       "name": "caps",
       "code": 200,
-      "body_sha256": "a4b57be36b64b2f075c96fe68bbbb2cd9cc608ad730a7853d5ee9173c6f363c1"
-    },
-    {
-      "name": "regex",
-      "code": 200,
-      "body_sha256": "b4dc8396b68e59502275f77fca94317616ac96437241a6a73a12cdf815f41542",
-      "request_sha256": "c3d28749ce1f37925939cd0d341b5b0ac109d65e12f17498cb8f93e1c7b936a8"
+      "body_sha256": "c499e2b2f85ed5a012ecd92000a1916dac4b5c59415b1accc07dd2f2d7b99eac"
     },
     {
       "name": "lark",
       "code": 200,
-      "body_sha256": "9a8d7252aee9cf7d934776759edea4eb5ef8cef30bf898aeda2368baf4b36d5a",
-      "request_sha256": "1d182ea9743cb493a5a3f873c2cceda168e6022e4831267089f49d67124427a1"
+      "body_sha256": "33bd52e1e42c0170e2bb8b5c61d2eb5faab72c5b058bae4705ffba40bbfd1bc9",
+      "request_sha256": "860abd0573c96e08addd6c458eec8f48b37a75cdfff61bbae50fc63a06177d72"
     },
     {
-      "name": "schema",
-      "code": 200,
-      "body_sha256": "e65d43037fb10a7d73c677b0a8117781133be40328d8c08c0644902217d23a31",
-      "request_sha256": "9c44be41c0a28f09b015bd50845f3e8a5e9ca685a82b638de0403df7f3112d62"
-    },
-    {
-      "name": "counted",
-      "code": 200,
-      "body_sha256": "c01ed2c810fb70639077c501f2b05430dc9292e68181d719c811e4b429b5cc4a",
-      "request_sha256": "94e38918eb354437ad3179e21b6293339a0e5158fa3aaa05a2f50ee520e8af5d"
-    },
-    {
-      "name": "invalid",
+      "name": "invalid_import",
       "code": 400,
-      "body_sha256": "421ea0ce07f593e179231641843b4afa04957a595f7217bacd6061401149809c",
+      "body_sha256": "572e4b6a00db49076f011cee3ba8eefd018a27d55364945d9d84856591a5ba93",
       "error": {
-        "message": "invalid regular expression in output constraint",
+        "message": "invalid Lark grammar in output constraint",
         "type": "invalid_request_error",
         "code": "constraint_compile_failed",
         "param": null
       },
-      "request_sha256": "0f34df096ee744a1d63fb9923f48889bc605ef7b8007d761047ee27a4bd3c5d8"
-    },
-    {
-      "name": "tool_invalid",
-      "code": 400,
-      "body_sha256": "421ea0ce07f593e179231641843b4afa04957a595f7217bacd6061401149809c",
-      "error": {
-        "message": "invalid regular expression in output constraint",
-        "type": "invalid_request_error",
-        "code": "constraint_compile_failed",
-        "param": null
-      },
-      "request_sha256": "39ac6d399b3cc24818f4617115b4a39ce2e83b214a51e0ce2340c28a9ff6f5da"
-    },
-    {
-      "name": "tool_bound",
-      "code": 503,
-      "body_sha256": "78bf72142b0cca7733fb4fa0a09e2af0914ff230144f890b8f873894d9331232",
-      "error": {
-        "message": "grammar worker resource limit exceeded",
-        "type": "service_unavailable_error",
-        "code": "constraint_resource_exhausted",
-        "param": null
-      },
-      "request_sha256": "dbbf5896e2c1ce829c959585a68f15eb99bccd13e5be1a38602ead33ba4db04d"
-    },
-    {
-      "name": "from_tool",
-      "code": 200,
-      "body_sha256": "df30350d398a4670fd90cae86cf734e014720d22db1ac03ca3c121d95a1b2c23",
-      "request_sha256": "0efcf1971ef01e1794e879e8d7dae16043714a2991450c2a2d37cca1220b1a17"
-    },
-    {
-      "name": "named",
-      "code": 200,
-      "body_sha256": "3c54f91c50868086a2f3e21e67de8c97ee81b99e19d325a18e171650fc24ccdb",
-      "request_sha256": "1f1e8eee9f5eb7f4798edf6cb1282a6fc28519c36fbb6c3fc0ff8d3222598673"
+      "request_sha256": "9ca7374f0cdbff321ac60b6f8e998628edbce554d15e7738a7cb3525b07a187e"
     },
     {
       "name": "plain",
       "code": 200,
-      "body_sha256": "cd7f6f5831e2d47cc7f7c4ad84df97d53dc0c5dcd832ac6e94d6391a9833be1b",
+      "body_sha256": "f1f0c8b921face8a616c494c4b5d01297474e2928621d634cc326f397933c637",
       "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
     }
   ],
@@ -145,7 +91,7 @@
     "model"
   ],
   "duplicate_refused": true,
-  "ready_seconds": 33.53,
+  "ready_seconds": 33.52,
   "icu_mapped": {
     "ready": {
       "guardian": false,
@@ -201,31 +147,9 @@
     "backend_revision": "q4t-grammar-v1",
     "available": true
   },
-  "regex": "READ docs/MODEL.md 1 16",
   "stream_done": true,
   "lark": "READ docs/MODEL.md 1 16",
-  "answer": {
-    "value": "中国",
-    "amount": 1.25
-  },
-  "counted": {
-    "value": "中国",
-    "amount": 1.25
-  },
-  "error_code": "constraint_compile_failed",
-  "negative": {
-    "schema": "constraint_compile_failed",
-    "tool_invalid": "constraint_compile_failed",
-    "tool_bound": "constraint_resource_exhausted"
-  },
-  "read_sha256": "56621cd6c72882f5fbfad6b90efec3b2e832edfdc1ea09934125381d0bcdf3fd",
-  "from_tool": {
-    "model_id": "qwen4_exp"
-  },
-  "named": {
-    "path": "docs/MODEL.md",
-    "count": 16
-  },
+  "invalid_import": "constraint_compile_failed",
   "plain": "42",
   "passed": true,
   "state": "STOPPED",
@@ -238,7 +162,7 @@
   },
   "roles_exited": true,
   "exit_code": 0,
-  "elapsed": 47.56,
+  "elapsed": 37.95,
   "port_closed": true,
   "finalized": {
     "schema": 1,
@@ -270,7 +194,7 @@
     "live_bytes": 0,
     "pending_bytes": 0,
     "unknown_bytes": 0,
-    "peak_bytes": 86364225300,
+    "peak_bytes": 86364363540,
     "entries": 0,
     "poisoned": false,
     "byte_rejections": 0,

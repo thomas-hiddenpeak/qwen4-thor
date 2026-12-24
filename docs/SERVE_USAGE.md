@@ -30,7 +30,9 @@ Lark 词法规则与 JSON Schema 字符串约束由[项目 C++](../src/server/re
 源码版已修正 Unicode 取反类的边界错误。如果分别列出 U+D7FF 和 U+E000
 并取反，两者都会被排除。旧版可能错误地接受这两个字符。
 扩展模式的行尾注释不会吞掉 Schema 搜索包装。
-隔离编译工作器发现无效客户端正则时，Chat 在生成前返回
+Lark 支持按组导入常用词法规则（如 %import common (WORD, INT)）、别名及
+规则前缀。使用 %ignore 时，跳过空白的位置以整段词法单元的边界为准。
+隔离编译工作器发现无效客户端正则或 Lark 语法（包括未知导入）时，Chat 在生成前返回
 `400 constraint_compile_failed`，不回显表达式。资源上限仍为
 `503 constraint_resource_exhausted`，工作器内部故障为 `502 constraint_worker_failed`。
 旧登记包的行为以对应版本为准。发行时保留

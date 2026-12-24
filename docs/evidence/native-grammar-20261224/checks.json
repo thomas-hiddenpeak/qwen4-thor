@@ -1,7 +1,7 @@
 {
   "base": "fc29295bb998b390a9134cf24a22c89c6e85531b",
   "binaries": {
-    "q4t": "e6f0340658c9577f2df1dac380d2de9fcabe8fe113dacd4ab3d681dcbe0165c8",
+    "q4t": "17d4684a82a302db4ccace892f61bd740a16cbef97e14f9e1ecafd80639767f5",
     "q4t-guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
     "q4t-ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78"
   },
@@ -31,8 +31,12 @@
     "chat_capabilities_transport_observation_contract",
     "chat_capabilities_vector_management_and_execution_configuration",
     "custom_grammar_invalid_and_resource_errors_do_not_weaken",
+    "custom_grammar_lark_group_imports_and_aliased_terminal_skips",
+    "custom_grammar_lark_lexeme_boundaries_and_initial_skip",
     "custom_grammar_lark_literal_cannot_alias_internal_placeholder",
+    "custom_grammar_lark_reference_prefixes_and_repeat_forms",
     "custom_grammar_lark_regex_imports_recursion_and_lexeme_boundaries",
+    "custom_grammar_lark_worker_distinguishes_invalid_client_syntax",
     "custom_grammar_native_mixed_accepts_both_orders",
     "custom_grammar_regex_anchors_and_unicode_word_boundaries",
     "custom_grammar_regex_rust_unicode_flags_groups_and_encoding",
@@ -262,7 +266,7 @@
     "errors": []
   },
   "python_or_rust_shim_called": false,
-  "native_symbols": 68,
+  "native_symbols": 78,
   "external_grammar_symbols": false,
   "clean": {
     "commands": 1463,
