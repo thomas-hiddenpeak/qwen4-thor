@@ -110,12 +110,15 @@ void CheckFirst(const Json& s) {
 
 class Locked {
  public:
-  Locked(const std::string& path, const std::string& id, bool writer)
+  Locked(const std::string& path, const std::string& id, bool writer,
+         int pinned_root)
       : path_(path),
         id_(id),
         root_(Root(path)),
         dir_(root_.Get()),
         lock_(openat(dir_, kLock, O_RDONLY | kFlags)) {
+    if (pinned_root >= 0)
+      Check(Same(Private(dir_, true), Private(pinned_root, true)), kChanged);
     Private(lock_.Get());
     Check(AccessUuid(id) &&
               flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,
@@ -157,6 +160,11 @@ class Locked {
 
   const Json& Snapshot() const { return State(head_); }
   bool Fenced() const { return head_.Has("service_contract"); }
+  const Json& ManagedSnapshot() const {
+    Current();
+    Check(!frozen_ && Fenced(), "managed recovery requires service contract v2");
+    return Snapshot();
+  }
 
   Json Transact(const Json& request, const profiles::Stamp& stamp) {
     Check(!frozen_, "managed writer frozen");
@@ -274,19 +282,24 @@ class Locked {
 
 class Writer::Store : public Locked {
  public:
-  Store(const std::string& path, const std::string& id)
-      : Locked(path, id, true) {}
+  Store(const std::string& path, const std::string& id, int pinned_root)
+      : Locked(path, id, true, pinned_root) {}
 };
-Writer::Writer(const std::string& path, const std::string& service)
-    : store_(std::make_unique<Store>(path, service)) {}
+Writer::Writer(const std::string& path, const std::string& service,
+               int pinned_root)
+    : store_(std::make_unique<Store>(path, service, pinned_root)) {}
 Writer::~Writer() = default;
 const Json& Writer::Snapshot() const { return store_->Snapshot(); }
+const Json& Writer::ManagedSnapshot() const {
+  return store_->ManagedSnapshot();
+}
 Json Writer::Transact(const Json& request, const profiles::Stamp& stamp) {
   return store_->Transact(request, stamp);
 }
 
-Json Inspect(const std::string& path, const std::string& service) {
-  Locked store(path, service, false);
+Json Inspect(const std::string& path, const std::string& service,
+             int pinned_root) {
+  Locked store(path, service, false, pinned_root);
   const auto& s = store.Snapshot();
   auto roles = Object({});
   for (auto key : {"controller", "model", "gateway"}) {

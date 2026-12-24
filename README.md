@@ -281,6 +281,9 @@ to inspect restart history and quarantine. It keeps the registered manager
 in control. Keep the existing directory and use its matching recovery
 procedure if the check reports an interrupted transaction.
 
+For installations with outer supervision, add `--outer required` to check
+both journals. An enabled supervisor can coexist with a stopped core.
+
 Administrators can build the separate `q4t_resource_control` target for
 [independent cgroup v2 installations](docs/SERVE_ACCESS.md#独立资源组管理).
 New local instances can [pin a resource group](docs/SERVE_ACCESS.md#绑定资源组并启动)

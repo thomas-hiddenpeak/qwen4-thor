@@ -235,6 +235,21 @@
 [私有写端](evidence/native-managed-ledger-20261225/README.md)已在隔离副本验证。
 此命令仅持共享锁，不接管登记服务，不能用来启动、退役或解除隔离。
 
+已有完整外层监护登记时，可以同时要求核对两份账本。仍使用停机交接窗口，
+不需要设备权限。
+
+```sh
+"$q4t" service verify-recovery --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --outer required
+```
+
+`outer.enabled` 表示外层监护已启用。即使为真，核心 `desired` 仍可为
+`STOPPED`。核对命令本身不会启动任何进程或授权使用设备。
+`charged_total` 为累计计次，`recent_starts` 为账本上次提交时保留的记录数。
+`protected` 和 `unresolved_attempt` 分别表示保护已锁定和启动记录尚未清理。
+缺少完整初始化、核心 v2 格式标志或记录互斥锁时，联合核验失败。
+不能降为单查核心后宣称外层已通过。见[外层恢复记录](evidence/native-outer-20261225/README.md)。
+
 ## 独立资源组管理
 
 源码构建可以单独生成 C++ 程序 `q4t-resource-control`。仅用于尚未关联

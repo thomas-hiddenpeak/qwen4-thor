@@ -9,13 +9,17 @@
 namespace q4t::service::native::recovery {
 void Validate(const Json& state, const std::string& service);
 Json Transition(Json state, const Json& request, const profiles::Stamp& stamp);
-Json Inspect(const std::string& path, const std::string& service);
+Json Inspect(const std::string& path, const std::string& service,
+             int pinned_root = -1);
 
 class Writer {
  public:
-  Writer(const std::string& path, const std::string& service);
+  Writer(const std::string& path, const std::string& service,
+         int pinned_root = -1);
   ~Writer();
   const Json& Snapshot() const;
+  // Revalidate the locked identity and the v2 fence on the same writer.
+  const Json& ManagedSnapshot() const;
   Json Transact(const Json& request, const profiles::Stamp& stamp);
 
  private:

@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <iostream>
 
+#include "native_outer.h"
 #include "native_resource.h"
 #include "native_selection.h"
 
@@ -20,6 +21,26 @@ Json Result(const Decision& d) {
 }
 Json Evaluate(const Json& request) {
   const auto op = Text(request, "op");
+  if (op.starts_with("outer-")) {
+    constexpr auto id = "00000000-0000-0000-0000-000000000001";
+    const auto path = (std::filesystem::current_path() / "fixture").string();
+    if (op == "outer-inspect") return outer::Inspect(path, id);
+    if (op == "outer-transition") {
+      outer::CheckTransition(Member(request, "previous"),
+                             Member(request, "candidate"));
+      return Boolean(true);
+    }
+    const Stamp now{Text(request, "boot"), Integer(request, "ns")};
+    if (op == "outer-initial") return outer::Initial(id, now);
+    const auto& args = Member(request, "args");
+    const auto action = Text(request, "operation");
+    if (op == "outer-change")
+      return outer::Change(Member(request, "value"), action, args, now);
+    Check(op == "outer-commit", "unknown outer fixture operation");
+    auto root = Directory(path);
+    return outer::Commit(path, id, root.Get(), Integer(request, "revision"),
+                         Text(request, "id"), action, args, now);
+  }
   if (op == "read" || op == "write") {
     Binding b{(std::filesystem::current_path() / "fixture").string(),
               "00000000-0000-0000-0000-000000000001",

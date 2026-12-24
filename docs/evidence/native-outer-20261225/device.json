@@ -1,0 +1,148 @@
+{
+  "registered": {
+    "policy": "q4t-recovery-v1",
+    "revision": 0,
+    "service_contract_v2": true,
+    "desired": "STOPPED",
+    "quarantine": null,
+    "failures_retained": 0,
+    "roles": {
+      "controller": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      },
+      "model": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      },
+      "gateway": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      }
+    },
+    "outer": {
+      "format": "q4t-outer-recovery-v1",
+      "enabled": true,
+      "protected": false,
+      "charged_total": 0,
+      "recent_starts": 0,
+      "unresolved_attempt": false,
+      "model_actions": false,
+      "device_authorized": false,
+      "initialization_complete": true,
+      "automatic_start": false,
+      "revision": 1
+    }
+  },
+  "unchanged_files": 7,
+  "cli_checks": [
+    "joint",
+    "core only",
+    "foreign service",
+    "duplicate",
+    "unknown mode",
+    "relative",
+    "alias"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "6d7536edcd8e581a9decc356abd766879c2027af54505f83ad648ddaab1bbd4f",
+    "q4t-guardian": "e2c724218be651065d6eda8a9b6af340a6d992e7abc4e7bf1398df044ded4758",
+    "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a",
+    "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
+    "q4t-resource-enter": "a871ef0e116f4878f8fc28041ee47b2c0c2b00b8d9300bdc6eaf2d33a737d339"
+  },
+  "host": [
+    "native_object_contracts",
+    "native_model_contracts",
+    "native_resource_observer_contracts",
+    "native_memory_contracts",
+    "native_service_contracts"
+  ],
+  "counts": [
+    447,
+    69
+  ],
+  "outer": [
+    "outer policy equivalence, admission bounds and altered transitions",
+    "stale decision refused beyond both history windows",
+    "mixed managers, busy core, locked intent, spent charges and 128 receipts",
+    "old pending commit, altered receipt and price, no redelivery",
+    "unpublished initialization, changed identity, busy or lost history",
+    "same-writer v2 check, earlier joint inspection grants no rights",
+    "simulated reboot checkpoints, partial retirement, binding False",
+    "simulated reboot checkpoints, partial retirement, binding True"
+  ],
+  "reference": [
+    "test_acknowledgement_keeps_charges_and_requires_stopped_disabled",
+    "test_disabled_and_stopped_intent_never_charge_or_mutate_core",
+    "test_owner_is_bound_once_to_original_boot_and_ticket",
+    "test_protection_and_incomplete_runtime_proofs_never_start",
+    "test_reboot_does_not_earn_cooldown_or_allow_counter_tampering",
+    "test_request_binds_original_core_without_resetting_its_budget",
+    "test_three_starts_latch_protection_across_boot_and_expiry",
+    "test_unreconciled_or_lost_dispatch_requires_actual_retirement",
+    "test_missing_or_corrupt_state_cannot_recreate_budget",
+    "test_pending_rename_spends_attempt_and_never_redispatches",
+    "test_postrename_fsync_poison_preserves_original_pending_attempt",
+    "test_writer_conflict_and_foreign_service_never_change_journal",
+    "test_another_boot_continues_the_exact_existing_cleanup_checkpoint",
+    "test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets",
+    "test_current_boot_slots_are_not_retired_as_old_processes",
+    "test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget",
+    "test_original_boot_slots_retire_without_clearing_stop_faults_or_charges",
+    "test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop",
+    "test_same_boot_cannot_be_substituted_for_actual_tree_proof",
+    "test_unrecorded_birth_after_clock_advance_requires_another_actual_proof"
+  ],
+  "first_link": "duplicate resource reader in observer test",
+  "first_stale": {
+    "allowed": true,
+    "serial": 4,
+    "model_starts": 0
+  },
+  "test_cli_search_path": "/nonexistent",
+  "registration_changed": false,
+  "registered_version": 796,
+  "model_starts": 0,
+  "boot_fixture": "synthetic",
+  "direct_elf_checks": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "core": {
+    "apply": 7,
+    "close": 12,
+    "inspect": 5,
+    "open": 13,
+    "reference_scenarios": 25,
+    "rejected": 167,
+    "transition": 339,
+    "validate": 1,
+    "worker": 2
+  },
+  "profile_runtime": [
+    "lost reply, exact replay, resume, cooldown and only a new matching generation",
+    "stopped helper, 100 responsive polls, two-second deadline and rolling start budget",
+    "legacy claim, busy store, invalid or missing head and valid directory substitution",
+    "changed memory, durable downgrade, post-reap sample and changed generation",
+    "measured floor interrupts promotion, retains charged intent and resumes light",
+    "lost resume receipt requires a second durable resume by the replacement",
+    "same worker retries a blocked confirmation without granting downtime credit"
+  ],
+  "selection": [
+    482,
+    175
+  ],
+  "resource": [
+    9,
+    91
+  ]
+}

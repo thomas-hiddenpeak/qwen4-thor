@@ -232,6 +232,9 @@ state=.q4t-work/local-service
 检查重启记录和隔离状态。仍由登记版管理器控制服务。如果发现未完成的事务，
 保留原目录并按登记版恢复流程处理。
 
+已配置外层监护的安装可加 `--outer required` 联合检查两份账本。
+启用外层监护后，核心仍可保持停机。
+
 管理员可以单独构建 `q4t_resource_control` 目标，用于
 [独立 cgroup v2 安装](docs/SERVE_ACCESS.md#独立资源组管理)。
 新建本机服务可[绑定资源组](docs/SERVE_ACCESS.md#绑定资源组并启动)，
