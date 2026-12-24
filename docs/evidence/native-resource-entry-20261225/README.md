@@ -35,8 +35,17 @@ physical DRAM usage on Thor.
 * Two fresh state directories can share an installation UUID. The CPU
   regression reproduced a stop sent to the other directory. The final CLI
   and Guardian also bind control to the state directory, instance lock
-  identity and original binding. The CPU regression and final device
-  check refused status and stop from the second state.
+  identity and original binding. The CPU regression and
+  [third run](attempt-3.json) refused status and stop from the second state.
+* Independent review found a race between issuing a permit and executing
+  the model. Temporarily hiding the publication at the final admission
+  barrier reproduced an unknown fault for generation one. The CPU fixture
+  now verifies that the unexecuted grant stays spent, the slot retires
+  without a new failure and the controller waits. On restoration, that same
+  controller used generation two for the only model execution. The final
+  change reran the affected host service test, both control regressions,
+  entry, administration, observation and the real foreground workload.
+  The timing hook is linked only into the CPU fixture.
 * The final [foreground service](business.json) ran under one
   [exclusive lease](lease.json). One model generation answered a greedy
   Chat request for 19 + 23 before and after withdrawal. The four observed
@@ -46,7 +55,7 @@ physical DRAM usage on Thor.
   were observed. Withdrawal blocked new entry. Normal stop released the
   port and all roles. Empty leaves were removed and history retained.
 
-Three bounded runs in total. No performance conclusion, full capacity
+Four bounded runs in total. No performance conclusion, full capacity
 matrix, power cycle, soak or production registration. The foreground
 business check used the native loopback backend without an ingress.
 

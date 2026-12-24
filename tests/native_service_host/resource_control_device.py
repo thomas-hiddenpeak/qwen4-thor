@@ -14,6 +14,12 @@ from tools.serve_recovery import ledger, resource_kernel as kernel, test_resourc
 
 class Control(test_resource_install.InstallationFixture):
     def test_distinct_states_with_same_installation(self):
+        self.exercise(False)
+
+    def test_final_admission_loss(self):
+        self.exercise(True)
+
+    def exercise(self, late):
         self.selected = kernel.policy(192, 256, 48)
         pub = self.initialize()
         digest = ledger.digest(dict(directory=str(self.directory), publication=pub))
@@ -51,6 +57,9 @@ class Control(test_resource_install.InstallationFixture):
             invoke(state, 'init', ['--lease', str(lease), '--model-dir', str(model),
                                    '--port', str(port), '--resource-directory', str(self.directory),
                                    '--service-id', self.sid, '--resource-binding-sha256', digest])
+        block = owner/'hold-entry'
+        if late:
+            block.touch()
         # Only the CPU fixture runs here. Its executable also handles "serve".
         with kernel.Scope(pub['record']) as scope:
             fd = scope.join_descriptor('outer')
@@ -66,6 +75,8 @@ class Control(test_resource_install.InstallationFixture):
         finally:
             os.close(fd)
         try:
+            if late:
+                self.admission_loss(owner, work, block, invoke)
             end = time.monotonic()+12
             while time.monotonic() < end:
                 if process.poll() is not None:
@@ -75,6 +86,11 @@ class Control(test_resource_install.InstallationFixture):
                 time.sleep(.08)
             else:
                 self.fail('CPU service did not become ready')
+            if late:
+                recovered = invoke(owner, 'status')
+                self.assertEqual(recovered['controller_generation'], 1)
+                self.assertEqual(recovered['model_generation'], 2)
+                self.assertEqual((work/'executed').read_text().splitlines(), ['start'])
             invoke(other, 'stop', refused=True)
             invoke(other, 'status', refused=True)
             self.assertTrue(invoke(owner, 'status')['business_ready'])
@@ -84,6 +100,40 @@ class Control(test_resource_install.InstallationFixture):
                 process.wait(timeout=10)
         self.assertEqual(process.returncode, 0)
         self.assertTrue(invoke(other, 'status')['stop_durable'])
+
+    def admission_loss(self, owner, work, block, invoke):
+        def current():
+            return json.loads((owner/'native-ledger.json').read_bytes())['payload']
+
+        end = time.monotonic()+10
+        while time.monotonic() < end and not (owner/'entry-waiting').exists():
+            time.sleep(.01)
+        self.assertTrue((owner/'entry-waiting').exists())
+        before = current()
+        self.assertEqual(before['active']['model']['phase'], 'spawned')
+        published = self.directory/'resource.json'
+        hidden = self.directory/'withheld'
+        published.rename(hidden)
+        try:
+            block.unlink()
+            end = time.monotonic()+6
+            while time.monotonic() < end:
+                value = current()
+                self.assertEqual(value['last_failure'], before['last_failure'])
+                if value['active']['model'] is None:
+                    status = invoke(owner, 'status')
+                    health = status.get('controller_health') or {}
+                    if health.get('reason') == 'resource_admission':
+                        self.assertEqual(status['state'], 'WAIT_DEPENDENCY')
+                        break
+                time.sleep(.02)
+            else:
+                self.fail('admission wait did not retire the grant')
+            self.assertFalse((work/'executed').exists())
+            self.assertEqual(value['generations']['model'], 1)
+            self.assertIsNone(value['quarantine'])
+        finally:
+            hidden.rename(published)
 
 
 if __name__ == '__main__':

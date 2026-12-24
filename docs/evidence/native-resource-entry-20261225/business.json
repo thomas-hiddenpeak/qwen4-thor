@@ -1,16 +1,16 @@
 {
   "programs": {
-    "q4t": "5e726fb26bea94695a60503536fd70e298315a46a6ebc3fafb6789813676791a",
+    "q4t": "d1d3dc866335c9ce64b78434cfa5f205cad67455f0e63bbc623dc032edf198aa",
     "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
-    "q4t-resource-enter": "cc6818a48a198a9aa2be25fa82310a07aeb6c17b5aeb5d006dc15def5da36e5d",
-    "q4t-guardian": "236b69d115084202179c887cb3f38a75d2ef3fb9599fd80989889144b0bf8d3c",
+    "q4t-resource-enter": "1bc562a23056b0135b6e58108638363488083953724178a9b7b03c95cd482e4b",
+    "q4t-guardian": "8676709f3ec5e44492e45be5eeec4198bf6a53990a3be01a4ec4e00385eeb1b0",
     "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a"
   },
   "requests": [
     {
       "label": "initial",
       "status": 200,
-      "sha256": "c66347dd472cd67b54bbe84ed6e54280f192819b2eb11a304ce07119c5cf1a7e",
+      "sha256": "fad3e70b4d80eef0a8896c326a1b61e8d8f2f70f641addf7eef0cc8b324c7f30",
       "text": "42",
       "finish": "stop",
       "tokens": 3
@@ -18,7 +18,7 @@
     {
       "label": "withdrawn",
       "status": 200,
-      "sha256": "050e1481252baef2b13c2719583c4539eb7c24c6e708eb00f0ae7e7874405bd4",
+      "sha256": "77edaaf00030c47779a5edc79038e71034366476c21ebfcf9c253878f32ec965",
       "text": "42",
       "finish": "stop",
       "tokens": 3
@@ -77,7 +77,7 @@
     "swap_max_bytes": 0
   },
   "unbound_denied": true,
-  "ready_seconds": 34.026,
+  "ready_seconds": 35.001,
   "foreign_control_denied": true,
   "revocation_rejects_entry": true,
   "stop": {
@@ -94,6 +94,6 @@
   "roles_exited": true,
   "port_closed": true,
   "empty_removed": true,
-  "elapsed_seconds": 37.232,
+  "elapsed_seconds": 38.273,
   "passed": true
 }

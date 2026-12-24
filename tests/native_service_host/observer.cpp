@@ -28,6 +28,18 @@ runtime::SystemMemory FixtureMemory(const std::string& directory) {
                                     " kB\n");
 }
 
+// Give the device fixture a bounded window after permit validation and
+// before the model barrier rechecks the resource. Never in the real build.
+void FixtureBeforeEntry(const std::string& directory) {
+  const auto root = std::filesystem::path(directory);
+  const auto block = root / "hold-entry";
+  if (!std::filesystem::exists(block)) return;
+  std::ofstream(root / "entry-waiting") << "permit";
+  for (int count = 0; count < 1000 && std::filesystem::exists(block); ++count)
+    usleep(1000);
+  Check(!std::filesystem::exists(block), "fixture did not release model");
+}
+
 int ObserveDevice() {
   auto path = std::filesystem::path(std::getenv("Q4T_LEASE_PATH"));
   std::string mode;

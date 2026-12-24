@@ -1,6 +1,7 @@
 #include "native_state.h"
 #include "native_ingress.h"
 #include "native_resource.h"
+#include "native_access.h"
 #include "native_usage.h"
 #include "native_limits.h"
 #include "native_policy_reader.h"
@@ -323,6 +324,7 @@ int RunModel(int argc, char** argv) {
   std::string admission;
   if (!settings.resource.IsNull()) {
     admission = Text(permit, "resource_sha256");
+    Check(AccessHash(admission), "invalid resource permit");
     std::erase_if(permit.object, [](const auto& item) {
       return item.first == "resource_sha256";
     });
@@ -384,7 +386,20 @@ int RunModel(int argc, char** argv) {
     Send(fd, Object({{"recovery_pending", Boolean(true)}}));
     return 1;
   }
-  resources::Admission(settings, admission);
+#ifdef Q4T_NATIVE_HOST_FIXTURE
+  if (!admission.empty()) {
+    extern void FixtureBeforeEntry(const std::string&);
+    FixtureBeforeEntry(settings.directory);
+  }
+#endif
+  try {
+    resources::Admission(settings, admission);
+  } catch (const std::exception&) {
+    // No model has executed. Keep this grant spent and have the owner
+    // retire it before checking the dependency again.
+    Send(fd, Object({{"recovery_pending", Boolean(true)}}));
+    return 1;
+  }
   execve(settings.engine.c_str(), pointers.data(), env.data());
   return 1;
 }

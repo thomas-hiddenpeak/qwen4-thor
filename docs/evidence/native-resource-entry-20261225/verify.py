@@ -46,14 +46,16 @@ checks = read("checks.json")
 prior = read("../native-resource-admin-20261225/device.json")
 assert checks["admin"] == prior["admin"] and checks["device"] == prior["device"]
 assert len(set(checks["entry"])) == 7
-assert checks["owner"] == ["test_distinct_states_with_same_installation"]
+assert checks["owner"] == ["test_distinct_states_with_same_installation",
+                           "test_final_admission_loss"]
+assert checks["first_late_loss_last_failure"] == 1 and checks["host_service_reran"]
 assert set(checks["host"]) == {f"native_{v}_contracts" for v in
                                ("model", "object", "memory", "service", "resource_observer")}
 assert checks["contracts"][-1] == "comparisons 9 rejections 91"
 assert checks["first_owner_refusal_failed"] and checks["first_stop_assertion_failed"]
 assert checks["registered_revision"] == 796 and checks["registered_state"] == "STOPPED"
 assert not checks["registration_changed"] and not checks["automatic_start"]
-assert checks["model_starts"] == 3
+assert checks["model_starts"] == 4
 assert set(checks["direct_checks"]) == {"entry", "guardian", "engine", "resource", "ingress"}
 assert checks["launcher_imports"] == ["fexecve"]
 for name in ("q4t-resource-control", "q4t-resource-enter"):
@@ -62,6 +64,9 @@ first, retry = read("attempt-1.json"), read("attempt-2.json")
 validate(first["lease"], first["http"], False)
 validate(retry["lease"], retry["http"], True)
 assert first["http"]["programs"] == retry["http"]["programs"]
+third = read("attempt-3.json")
+validate(third["lease"], third["http"], True)
+assert third["http"]["foreign_control_denied"]
 business = read("business.json")
 validate(read("lease.json"), business, True)
 assert business["foreign_control_denied"]

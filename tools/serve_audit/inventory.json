@@ -5277,7 +5277,7 @@
     "src/service/native_assets.cpp": "beef26b2169ba220adbf59cc7ebd2db8a501f77ce68cc39477ebc02ec8646170",
     "src/service/native_capacity.cpp": "6c7f96d7237728073b26bc226293981dd454b89a94e9c8cdc193fc4b59ef8ebc",
     "src/service/native_cli.cpp": "9a6981b97df17176df34f2260fe95c2510c6a6067b6f1f9bbede5790c56e2095",
-    "src/service/native_controller.cpp": "c4d3adbb2044755019bd6935cf1775e07ae3c24af66491e63153b6c5dbd66678",
+    "src/service/native_controller.cpp": "1bc90b8dd3cb2923348d6124a0ca417b0c14487656325b6cdb4c8ac7c3fc4727",
     "src/service/native_gateway.cpp": "1871b87eaa0dc7b84141343335d9226cd069d75cf6e4ee272a65fd169ad4adc6",
     "src/service/native_gateway.h": "aff8c5912a0c1afce9cc0198634e41ddb2d9eabe62b76ae95c8f5891e4f512f3",
     "src/service/native_ingress.cpp": "526d35a247aa31a0397fb363faee909ea1614ac3657576b11f01e0ca481ffff0",
