@@ -1,6 +1,6 @@
 {
   "revision": 796,
-  "files": 32,
+  "files": 33,
   "unchanged": true,
   "operation": "managed-status",
   "result": {
@@ -13,21 +13,21 @@
     "cleanup_confirmed": true,
     "reconciliation_required": false,
     "revision": 0,
+    "quarantined": false,
     "outer_revision": 1,
     "charged_total": 0,
-    "protected": false,
-    "quarantined": false
+    "protected": false
   },
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "f55fefa446bb5a2a9d79d9fd77495e6988fea216da9c0151817c120fd078b8b0",
+    "q4t": "51be2c8e36730055ab05ac4a3a5c24667a95b10eec1592eaae3ae77521b3ab87",
     "q4t-guardian": "b93568c71a6817114d57ff2dd71cb8edff3256dac7c3604216a45d324d341202",
     "q4t-ingress": "e4c2654b8424dbed793b1880f86ae3aacc5c467c8eea84f2a837f986ee616863",
     "q4t-resource-control": "619baeecdeaa4eb726a906bd7d9aa0731369cc8dda73e59e156835b9b9e187b9",
-    "q4t-resource-enter": "756c00651a95171c2610388b87627f4c602758237584d2ae6197d11b5a1f100d"
+    "q4t-resource-enter": "e232f1b9b5291af595c87dd169a69839a9ee65749c697c80c3ac239563374115"
   },
-  "fixture": "57b15f292857ab3dada71b35ccdeabc892dc3ba70aef49eb6e0e1406fc3a01d1",
+  "fixture": "d414dd65ea868c278f62858f709d91e0aa41970a605b1a1bbd3bf4e8e45854ac",
   "direct": [
     "entry",
     "resource",

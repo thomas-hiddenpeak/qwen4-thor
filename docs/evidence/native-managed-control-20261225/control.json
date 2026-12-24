@@ -1,10 +1,10 @@
 {
   "counts": {
-    "calls": 54,
-    "confirmed": 7,
-    "fixtures": 14,
-    "refusals": 33,
-    "stops": 32
+    "calls": 76,
+    "confirmed": 9,
+    "fixtures": 17,
+    "refusals": 47,
+    "stops": 41
   },
   "groups": [
     "idle and running intent, stable registration, idempotent stop",
@@ -13,15 +13,22 @@
     "absent v2 fence cannot promote a pending write",
     "invalid selection, unexpected arguments, busy locks and changed evidence",
     "live original outer server and stop handler between roots",
-    "live compatibility Guardian, CPU model and gateway, confirmed exit",
+    "direct v2 stop without outer initialization, partial history refused",
+    "live compatibility Guardian, CPU model and gateway, outer initialized False",
+    "live compatibility Guardian, CPU model and gateway, outer initialized True",
     "original outer owner with a live Guardian, charge preserved and tree drained",
+    "cached online stop report cannot prove a durable stop",
     "malformed status and lost stop replies on both sides of durable commit"
   ],
   "fixture_limitation": "two synthetic manifests require a fixture reader during Python retirement",
+  "review_before_fix": {
+    "direct": "unknown",
+    "reported": "accepted as durable"
+  },
   "before_fix": {
     "outer_retirement": "deployment writer busy",
     "legacy_pending": "promoted before v2 check"
   },
-  "entry_pin": "f55fefa446bb5a2a9d79d9fd77495e6988fea216da9c0151817c120fd078b8b0",
+  "entry_pin": "51be2c8e36730055ab05ac4a3a5c24667a95b10eec1592eaae3ae77521b3ab87",
   "guardian_pin": "b93568c71a6817114d57ff2dd71cb8edff3256dac7c3604216a45d324d341202"
 }

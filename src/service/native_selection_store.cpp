@@ -441,13 +441,39 @@ namespace q4t::service::native::outer {
 using profiles::Member;
 using profiles::PolicyOf;
 
+bool Installed(int pinned_root) {
+  constexpr auto invalid = "incomplete outer initialization";
+  auto present = [&](const char* name, bool directory = false) {
+    struct stat st {};
+    if (fstatat(pinned_root, name, &st, AT_SYMLINK_NOFOLLOW) == 0) {
+      Check(directory ? S_ISDIR(st.st_mode) : S_ISREG(st.st_mode), invalid);
+      return true;
+    }
+    Check(errno == ENOENT, invalid);
+    return false;
+  };
+  const bool installed = present("outer-initialization.json");
+  Check(!present("outer-initialization.pending") &&
+            !present("outer-recovery.json.pending") &&
+            present("outer-recovery.json") == installed &&
+            present("outer-recovery", true) == installed &&
+            (installed || (!present("outer-runtime.lock") &&
+                           !present("outer-management.lock"))),
+        invalid);
+  return installed;
+}
+
 void StopOffline(const std::string& path, const std::string& service,
-                 int pinned_root, int instance, const deployment::View& view) {
+                 int pinned_root, int instance, const deployment::View& view,
+                 bool installed) {
   const profiles::Binding binding{path, service, {}, pinned_root};
-  profiles::Store outer(binding, false, profiles::kOuter);
+  std::unique_ptr<profiles::Store> outer;
+  if (installed)
+    outer = std::make_unique<profiles::Store>(binding, false, profiles::kOuter);
   auto verify = [&] {
     view.Verify();
-    outer.Head();
+    Check(Installed(pinned_root) == installed, "outer initialization changed");
+    if (outer) outer->Head();
     Check(pinned_root >= 0 &&
               CheckInheritedLease(instance, path + "/guardian.lock").ok(),
           "managed instance changed");

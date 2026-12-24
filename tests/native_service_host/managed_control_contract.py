@@ -52,14 +52,20 @@ def invoke(root, desc, op='status', *, result=0, extra=()):
 
 
 @contextmanager
-def installed(running=True):
+def installed(running=True, outer=True):
     with tempfile.TemporaryDirectory(dir=BASE) as tmp:
         root = Path(tmp)/'fixture'
-        binding = initialize(root)
+        if outer:
+            binding = initialize(root)
+        else:
+            with store.Store(root, SERVICE, initialize=True, clock=lambda: START) as writer:
+                writer.require_service_contract()
+            binding = access_store.binding(root, SERVICE)
         for lock in ('deployment.lock', 'guardian.lock'):
             (root/lock).touch(mode=0o600)
         desc, target, _ = setup(root, binding)
-        outer_store.commit_once(binding, 'configure', dict(enabled=True), clock=lambda: START)
+        if outer:
+            outer_store.commit_once(binding, 'configure', dict(enabled=True), clock=lambda: START)
         if running:
             with store.Store(root, SERVICE, clock=lambda: START) as writer:
                 transact(writer, 'desired', state='RUNNING')
@@ -172,7 +178,33 @@ def refusals():
     print('PASS invalid selection, unexpected arguments, busy locks and changed evidence')
 
 
-def guardian():
+def direct():
+    with installed(outer=False) as (root, _, desc, _):
+        before = (root/store.STATE).read_bytes()
+        status = invoke(root, desc)
+        assert status['state'] == 'INACTIVE' and 'outer_revision' not in status
+        for name in ('outer-initialization.json', 'outer-initialization.pending',
+                     'outer-recovery.json', 'outer-recovery.json.pending',
+                     'outer-recovery', 'outer-runtime.lock', 'outer-management.lock'):
+            path = root/name
+            if name == 'outer-recovery':
+                path.mkdir(mode=0o700)
+            else:
+                path.touch(mode=0o600)
+            invoke(root, desc, result=1)
+            invoke(root, desc, 'stop', result=1)
+            assert (root/store.STATE).read_bytes() == before
+            if path.is_dir():
+                path.rmdir()
+            else:
+                path.unlink()
+        stopped = invoke(root, desc, 'stop')
+        assert invoke(root, desc) == stopped
+        assert not list(root.glob('outer-*'))
+    print('PASS direct v2 stop without outer initialization, partial history refused')
+
+
+def guardian(outer):
     service = Service(BASE, models=True, gateway=True,
                       recovery_fixture=lambda writer: writer.require_service_contract())
     COUNTS['fixtures'] += 1
@@ -180,10 +212,11 @@ def guardian():
         live = service.wait(lambda row: row['business_ready'])
         root, sid = service.directory, service.service_id
         binding = access_store.binding(root, sid)
-        initial = policy.initial(sid, store.stamp())
-        outer_store.initialize_bound(binding, initial)
-        outer_manager.write_intent(root, dict(format=outer_manager.FORMAT, binding=binding,
-                                    initial=initial, phase='complete'))
+        if outer:
+            initial = policy.initial(sid, store.stamp())
+            outer_store.initialize_bound(binding, initial)
+            outer_manager.write_intent(root, dict(format=outer_manager.FORMAT, binding=binding,
+                                        initial=initial, phase='complete'))
         (root/'deployment.lock').touch(mode=0o600)
         desc, _, _ = setup(root, binding)
         status = invoke(root, desc)
@@ -194,9 +227,10 @@ def guardian():
         service.assert_lease_free()
         assert not any(service.persistent()['active'].values())
         assert invoke(root, desc)['state'] == 'STOPPED'
+        assert (root/'outer-recovery').exists() == outer
     finally:
         service.close()
-    print('PASS live compatibility Guardian, CPU model and gateway, confirmed exit')
+    print('PASS live compatibility Guardian, CPU model and gateway, outer initialized', outer)
 
 
 def attached(runtime):
@@ -267,6 +301,9 @@ def communication(runtime, mode):
 
     def handler(op):
         requests.append(op)
+        if mode == 'self_report':
+            return dict(runtime.client(op), state='STOPPED', stop_durable=True,
+                        cleanup_confirmed=True)
         if mode == 'malformed':
             return dict(outer_supervised=True)
         if op == 'stop':
@@ -333,7 +370,7 @@ def waiting():
 
 
 def supervised():
-    for mode in ('attached', 'malformed', 'lost_before', 'lost_after'):
+    for mode in ('attached', 'self_report', 'malformed', 'lost_before', 'lost_after'):
         with installed() as (root, binding, desc, _):
             cmd = [sys.executable, '-IB', __file__, '--owner', str(root), mode]
             with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as proc:
@@ -345,20 +382,26 @@ def supervised():
                     invoke(root, desc, 'stop')
                 else:
                     try:
-                        invoke(root, desc, 'stop', result=1)
+                        if mode == 'self_report':
+                            row = invoke(root, desc)
+                            assert row['state'] == 'DRAINING' and not row['stop_durable'], row
+                            assert row['reported_stop_durable'] and not row['cleanup_confirmed']
+                        else:
+                            invoke(root, desc, 'stop', result=1)
                         assert proc.poll() is None
                     finally:
                         (root/'done').touch()
                 assert proc.wait(timeout=3) == 0
             if mode != 'attached':
                 ops = json.loads((root/'ops').read_text())
-                assert ops == (['status'] if mode == 'malformed' else ['status', 'stop']), ops
+                assert ops == (['status'] if mode in ('self_report', 'malformed') else ['status', 'stop']), ops
             policy = read_outer(binding)
             assert policy['total'] == int(mode == 'attached') and policy['pending'] is None
             stopped = mode in ('attached', 'lost_after')
             assert read_core(root, SERVICE)['desired'] == ('STOPPED' if stopped else 'RUNNING')
             assert invoke(root, desc)['stop_durable'] == stopped
     print('PASS original outer owner with a live Guardian, charge preserved and tree drained')
+    print('PASS cached online stop report cannot prove a durable stop')
     print('PASS malformed status and lost stop replies on both sides of durable commit')
 
 
@@ -372,6 +415,8 @@ if __name__ == '__main__':
         interrupted()
         refusals()
         waiting()
-        guardian()
+        direct()
+        guardian(False)
+        guardian(True)
         supervised()
         print('PASS counts', json.dumps(COUNTS, sort_keys=True))

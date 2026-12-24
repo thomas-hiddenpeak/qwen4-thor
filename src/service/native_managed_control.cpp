@@ -130,6 +130,7 @@ class Client {
         instance_(root_.Get(), "guardian.lock"),
         outer_(!runtime_.Acquire()),
         live_(outer_ || !instance_.Acquire()),
+        installed_(outer::Installed(root_.Get())),
         view_(path, root_.Get(), id, package, approved,
               deployment::Mode::kPublished,
               live_ ? deployment::Hold::kLiveControl : deployment::Hold::kAll) {
@@ -158,6 +159,7 @@ class Client {
  private:
   void Verify() const {
     view_.Verify();
+    Check(outer::Installed(root_.Get()) == installed_, kChanged);
     runtime_.Verify();
     instance_.Verify();
   }
@@ -212,7 +214,7 @@ class Client {
   const std::string path_, id_;
   OwnedFd root_;
   InstanceLock runtime_, instance_;
-  const bool outer_, live_;
+  const bool outer_, live_, installed_;
   deployment::View view_;
   ProcessIdentity identity_;
   OwnedFd peer_;
@@ -257,30 +259,38 @@ Json Client::Live(const Json& reply) const {
       instance_.RequirePeer(root.identity.pid);
     }
   }
-  return Object({{"state", String(state)},
-                 {"owner", String(outer_ ? "outer" : "guardian")},
-                 {"owner_pid", Unsigned(identity_.pid)},
-                 {"live_control", Boolean(true)},
-                 {"business_ready", Boolean(ready)},
-                 {"stop_requested", Boolean(stopping)},
-                 {"stop_durable", Boolean(Flag(reply, "stop_durable"))},
-                 {"cleanup_confirmed", Boolean(false)}});
+  // The supervisor can cache the last Guardian reply. Only the idle
+  // path verifies the journal independently under the instance lock.
+  if (state == "STOPPED") state = "DRAINING";
+  return Object(
+      {{"state", String(state)},
+       {"owner", String(outer_ ? "outer" : "guardian")},
+       {"owner_pid", Unsigned(identity_.pid)},
+       {"live_control", Boolean(true)},
+       {"business_ready", Boolean(ready)},
+       {"stop_requested", Boolean(stopping)},
+       {"reported_stop_durable", Boolean(Flag(reply, "stop_durable"))},
+       {"stop_durable", Boolean(false)},
+       {"cleanup_confirmed", Boolean(false)}});
 }
 
 Json Client::Offline(bool stop) const {
   Verify();
   if (stop) {
-    outer::StopOffline(path_, id_, root_.Get(), instance_.Fd(), view_);
+    outer::StopOffline(path_, id_, root_.Get(), instance_.Fd(), view_,
+                       installed_);
   }
-  const auto snapshot = outer::Inspect(path_, id_, root_.Get());
-  const auto& policy = Member(snapshot, "outer");
+  const auto snapshot = installed_ ? outer::Inspect(path_, id_, root_.Get())
+                                   : recovery::Inspect(path_, id_, root_.Get());
+  Check(Flag(snapshot, "service_contract_v2"), kChanged);
+  const auto* policy = snapshot.Find("outer");
   const auto& roles = Member(snapshot, "roles");
   const bool stopped = Text(snapshot, "desired") == "STOPPED";
-  bool cleanup = !Flag(policy, "unresolved_attempt");
+  bool cleanup = !policy || !Flag(*policy, "unresolved_attempt");
   for (auto role : {"model", "controller", "gateway"})
     cleanup &= !Flag(Member(roles, role), "active");
   Verify();
-  return Object(
+  auto result = Object(
       {{"state", String(!stopped  ? "INACTIVE"
                         : cleanup ? "STOPPED"
                                   : "DRAINING")},
@@ -292,10 +302,14 @@ Json Client::Offline(bool stop) const {
        {"cleanup_confirmed", Boolean(cleanup && stopped)},
        {"reconciliation_required", Boolean(!cleanup)},
        {"revision", Member(snapshot, "revision")},
-       {"outer_revision", Member(policy, "revision")},
-       {"charged_total", Member(policy, "charged_total")},
-       {"protected", Member(policy, "protected")},
        {"quarantined", Boolean(!Member(snapshot, "quarantine").IsNull())}});
+  if (policy) {
+    result.object.emplace_back("outer_revision", Member(*policy, "revision"));
+    result.object.emplace_back("charged_total",
+                               Member(*policy, "charged_total"));
+    result.object.emplace_back("protected", Member(*policy, "protected"));
+  }
+  return result;
 }
 }  // namespace
 

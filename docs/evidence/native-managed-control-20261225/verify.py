@@ -18,7 +18,7 @@ control = read(d/'control.json')
 assert current['arch'] == 'aarch64' and 'Thor' in current['model']
 assert not current['registration_changed'] and not current['model_starts']
 assert current['operation'] == 'managed-status' and current['revision'] == 796
-assert current['files'] == 32 and current['unchanged']
+assert current['files'] == 33 and current['unchanged']
 assert current['result'] == dict(
     state='STOPPED', desired='STOPPED', owner='none', live_control=False,
     business_ready=False, stop_durable=True, cleanup_confirmed=True,
@@ -37,7 +37,8 @@ for exe in ('q4t-ingress', 'q4t-resource-control'):
     assert current['programs'][exe] == prior['programs'][exe]
 assert control['entry_pin'] == current['programs']['q4t']
 assert control['guardian_pin'] == current['programs']['q4t-guardian']
-assert control['counts'] == dict(calls=54, confirmed=7, fixtures=14, refusals=33, stops=32)
+assert control['counts'] == dict(calls=76, confirmed=9, fixtures=17, refusals=47, stops=41)
+assert control['review_before_fix'] == dict(direct='unknown', reported='accepted as durable')
 assert control['before_fix'] == dict(outer_retirement='deployment writer busy',
                                      legacy_pending='promoted before v2 check')
 assert set(control['groups']) == {
@@ -47,7 +48,10 @@ assert set(control['groups']) == {
     'absent v2 fence cannot promote a pending write',
     'invalid selection, unexpected arguments, busy locks and changed evidence',
     'live original outer server and stop handler between roots',
-    'live compatibility Guardian, CPU model and gateway, confirmed exit',
+    'direct v2 stop without outer initialization, partial history refused',
+    'live compatibility Guardian, CPU model and gateway, outer initialized False',
+    'live compatibility Guardian, CPU model and gateway, outer initialized True',
+    'cached online stop report cannot prove a durable stop',
     'original outer owner with a live Guardian, charge preserved and tree drained',
     'malformed status and lost stop replies on both sides of durable commit'}
 print('PASS managed C++ client, isolated stop and read-only installed status')

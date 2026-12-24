@@ -10,7 +10,7 @@ directory and service ID. See the [operator guide](../../SERVE_ACCESS.md#原生�
 The [Thor receipt](device.json) binds the programs, compatibility Guardian
 and prior regressions. A read-only query against the actual rev796 installation
 confirmed STOPPED, no live owner, zero pending attempts and zero active grants.
-The 32 checked files and links retained their identities and contents. Only
+The 33 checked files and links retained their identities and contents. Only
 the disposable registrations below received stop requests.
 
 The [command results](control.json) cover direct Guardian control, an outer
@@ -28,7 +28,7 @@ checks each listed file. The actual client and original publication, decision,
 process and journal checks run unmodified. This is a CPU control test.
 Production package qualification and a live rev796 stop were outside it.
 
-Two implementation failures were reproduced and fixed.
+Four implementation failures were reproduced and fixed.
 
 * The old runtime reads its deployment history with an exclusive inner
   lock at retirement. A client holding a shared inner lock across stop
@@ -38,6 +38,13 @@ Two implementation failures were reproduced and fixed.
 * An unfenced ledger with a pending transaction could advance before the
   service contract check rejected the request. The operator writer now
   checks the existing v2 head before resolving any pending transaction.
+* Review found that the idle path assumed an initialized outer journal.
+  A direct installation now works with just the original fenced ledger.
+  Partial outer initialization still fails. Direct Guardian tests now cover
+  installations both with and without an initialized outer journal.
+* An online peer with real lock ownership reported a durable stop while the
+  original ledger was RUNNING. Its claim is now separate from confirmation.
+  The actual device check includes the original outer initialization file.
 
 ## Reproduce
 

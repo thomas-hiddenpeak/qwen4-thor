@@ -19,9 +19,12 @@ void CheckTransition(const Json& previous, const Json& next);
 // core snapshot or replay an old dispatch receipt.
 Json Inspect(const std::string& path, const std::string& service,
              int pinned_root = -1);
+// Absence requires an original direct installation with no outer history.
+bool Installed(int pinned_root);
 // The idle operator must hold the original instance and publication.
 void StopOffline(const std::string& path, const std::string& service,
-                 int pinned_root, int instance, const deployment::View& view);
+                 int pinned_root, int instance, const deployment::View& view,
+                 bool installed);
 Json Commit(const std::string& path, const std::string& service,
             int pinned_root, uint64_t expected_revision,
             const std::string& transaction, const std::string& operation,

@@ -4,15 +4,15 @@
     "cmake/ServiceCLI.cmake": "9e460328f1e7022651ff8a2bfbb8c183c7973f4349dca117939a5b3a19ec7f23",
     "src/service/native_cli.cpp": "f5a0232142ceb52f8ef5b8255aa5eaccb917caea87eb191e1ba6c78b3d81e20c",
     "src/service/native_deployment.h": "f7a2455c68188c9f5b893d2a0417f5c05681557492b673299548bfeeb7c8ce88",
-    "src/service/native_managed_control.cpp": "6a3888f5f7cf4dc5d7d9eefa9af20ae58ef0493b924231d026caa740ad54b0aa",
+    "src/service/native_managed_control.cpp": "bbb892937e17965a54f24f4de8420cc3ab4e72f723ae755ace971ba32f5b1492",
     "src/service/native_managed_control.h": "d09a53848390838b9581a604597f5fcd18e3779c853f2559b3b2af3cd9ad848c",
-    "src/service/native_outer.h": "76e7f50980b25bae7b14de252582130f9f49bb0d254bdc860b43cf3f8c9745c4",
+    "src/service/native_outer.h": "0766ea77c2fefbff9807628f5d14b003611056252a4993bf9c3dee561e324260",
     "src/service/native_recovery.h": "b026c0914ff6ae8acf99701b6c9ef65061ff4724931b60d8c7da44fc6ecf0d77",
     "src/service/native_recovery_store.cpp": "9ed9f01004f642bb236b88397f34ff22f9c017a959d5029585a708b2a72d1571",
-    "src/service/native_selection_store.cpp": "485eee5b958ee49aeff53bf9a8d1e26bca410088dbf7fd40a66149cdb2109d55",
+    "src/service/native_selection_store.cpp": "461c7edde3442b0eb53738dacf53183be1d9edaa10564e6b1898e89f9da08775",
     "tests/native_service_host/deployment_contract.py": "9d10e428df7673940459f4305cadd1a12d0392c2a48a411b6f0088b0246c6843",
-    "tests/native_service_host/managed_control_contract.py": "75bcf95916f7e5954073491cdc99a3313d1ae4dbcf0e6fd4e379213220c17b3d",
-    "tools/serve_audit/inventory.json": "e643626ca6916755b21d1b35abc5133c70f491b0544b716c2d96f04bd91cacd5",
+    "tests/native_service_host/managed_control_contract.py": "c9b52c82790d283c355d7c8cee8f3a84f0bbcc1c7b416757534ef2538ce73609",
+    "tools/serve_audit/inventory.json": "ab07dacb1df064df154e1a15d3f6acb542c2fda1f90b6687941c807bbfcd5df4",
     "src/service/native_custody.cpp": "eff9823bd6465a32204590de1e46a4b5207b994b36ba93d7f9d381cf28add526",
     "src/service/native_state.cpp": "6f1320f4d9f98f0fffb5440c419dcfcdd1dd355eff9e19046e8c7b107222a156",
     "tools/serve_recovery/outer_control.py": "b490729dac4c8e2cfe05505a04ef3002a3c6b5ce720391c3843abeca1f9cf94d",
@@ -90,10 +90,10 @@
     "tests/native_service_host/observer.cpp": "c6b8257870f350d3c78194e641e24e71318cad237c161a4381f0aabc1dfb16ba"
   },
   "artifacts": {
-    "docs/evidence/native-managed-control-20261225/README.md": "94d2c868a6fc6701b15d2c9fbf0375a1a1c975d42e937fe78f44b2785d029413",
-    "docs/evidence/native-managed-control-20261225/control.json": "d14ff73c94cd8c178fe7f201ed4def6311099dff72df14842764122b6d593644",
-    "docs/evidence/native-managed-control-20261225/device.json": "8d5296cc3624e352ccfcfbf65c1fcc8a6d89654bfcd671ca4af5d652c52af120",
-    "docs/evidence/native-managed-control-20261225/verify.py": "10540aecfe2ab651f2fc5ee8c3682c4b13751ad100faf5926ef303c29a83340e"
+    "docs/evidence/native-managed-control-20261225/README.md": "f9ee9a5faf4db21cea3075bf206e8fb53c125b698e323fb935e4e4b36dbc16b2",
+    "docs/evidence/native-managed-control-20261225/control.json": "774faa343f8207077ddaded917708dd81509219fb1be036b4cc0d398602973d1",
+    "docs/evidence/native-managed-control-20261225/device.json": "62f6acc9fec2dd7f23e830122422ec586d817b5076316fe51a11f96225e101a5",
+    "docs/evidence/native-managed-control-20261225/verify.py": "e3579d30d79d1a75396b28e5371c492ff69da381a47fc848264b5125b8c0233a"
   },
   "verify": "docs/evidence/native-managed-control-20261225/verify.py",
   "device": {
