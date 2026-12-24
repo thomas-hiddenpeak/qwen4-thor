@@ -444,6 +444,42 @@ class Fixture {
     std::cout
         << "PASS capacity source removal, interrupted response and restart\n";
   }
+  void CheckBackend(bool custom) {
+    const auto bin = fs::canonical("/proc/self/exe").parent_path();
+    const auto alternate = root_ / "unstructured";
+    fs::create_directory(alternate);
+    const auto engine = alternate / "q4t";
+    const auto guardian = alternate / "q4t-guardian";
+    fs::copy_file(bin / "unstructured_cli", engine);
+    fs::copy_file(bin / "q4t-guardian", guardian);
+    program_ = engine;
+    const auto original = path_;
+    path_ = root_ / "new";
+    if (custom) std::ofstream(root_ / "limits.json") << kCapacity;
+    Run("init", !custom, init_);
+    Check(fs::exists(path_) == !custom, "wrong init with missing backend");
+    path_ = original;
+    const auto id = Text(Run("version-status"), "selection");
+    const auto config = Hash(path_ / "native.json");
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    auto result = Run("upgrade", !custom,
+                      {"--expected-selection", id, "--engine-sha256",
+                       Hash(engine), "--guardian-sha256", Hash(guardian)});
+    if (custom) {
+      Run("start", false);
+      Run("stop");
+      Check(Text(Run("version-status"), "selection") == id,
+            "incompatible engine selected");
+    } else {
+      Run("rollback", true,
+          {"--expected-selection", Text(result, "selection")});
+    }
+    Check(Hash(path_ / "native.json") == config &&
+              Hash(path_ / "native-ledger.json") == ledger,
+          "backend preflight changed configuration or ledger");
+    std::cout << (custom ? "PASS missing backend rejected before selection\n"
+                         : "PASS legacy switch without structured backend\n");
+  }
   void SwitchPair() {
     const fs::path old = fs::canonical("/proc/self/exe");
     const auto alternate = root_ / "candidate";
@@ -800,6 +836,8 @@ int main(int argc, char** argv) {
     CapacityContracts();
     Fixture(root / "capacity", true).Capacity(false);
     Fixture(root / "clipped", true).Capacity(true);
+    Fixture(root / "no-backend", true).CheckBackend(true);
+    Fixture(root / "no-backend-legacy").CheckBackend(false);
     Fixture(root / "capacity-versions", true).SwitchPair();
     Fixture(root / "versions").SwitchPair();
     Fixture(root / "barrier").Barrier();

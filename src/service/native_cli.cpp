@@ -167,6 +167,10 @@ Json Launch(const Settings& observed, bool daemon) {
   const auto settings = Load(observed.directory);
   Check(settings.id == observed.id && settings.guardian_hash == kGuardianSha256,
         "use the selected native release");
+#ifndef Q4T_ENABLE_XGRAMMAR
+  Check(settings.capacity.IsNull(),
+        "explicit capacity requires a structured engine");
+#endif
   {
     auto writer = Lock(settings, "writer.lock");
     auto state = ReadState(settings);
@@ -260,6 +264,9 @@ Json Dispatch(int argc, char** argv) {
       fs::absolute(options.at("--state")).lexically_normal().string();
   if (op == "init") {
     const bool custom = options.contains("--capacity-config");
+#ifndef Q4T_ENABLE_XGRAMMAR
+    Check(!custom, "explicit capacity requires a structured engine");
+#endif
     Check(options.size() == (custom ? 5u : 4u) &&
               options.contains("--model-dir") && options.contains("--port") &&
               options.contains("--lease"),
@@ -280,6 +287,17 @@ Json Dispatch(int argc, char** argv) {
     if (!rollback)
       Check(options.at("--guardian-sha256") == kGuardianSha256,
             "native Guardian does not match this engine");
+#ifndef Q4T_ENABLE_XGRAMMAR
+    if (!rollback) {
+      // Bind this preflight to the selection checked again under both locks.
+      // A doomed upgrade must never persist a quarantine across rollback.
+      const auto current = ReadSelection(directory);
+      Check(current.id == options.at("--expected-selection"),
+            "stale native selection, read version-status");
+      Check(current.active.capacity.IsNull(),
+            "explicit capacity requires a structured engine");
+    }
+#endif
     return DescribeSelection(SwitchSelection(
         directory, options.at("--expected-selection"),
         rollback ? "" : options.at("--engine-sha256"),

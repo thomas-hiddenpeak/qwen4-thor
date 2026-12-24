@@ -7,6 +7,10 @@
     "unchanged": true
   },
   "no_build_python": true,
+  "pre_review_pair": [
+    "7c895544e4c01af9c43c3c9980f6e54b25599d3c05ee595805eb8be19bf4340c",
+    "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b"
+  ],
   "offline": {
     "valid": [
       {
@@ -127,7 +131,6 @@
   "initial_mismatch": "state timeout",
   "first_rollback_assertion": "assert end==orig and digest()==before",
   "strict": [
-    "-- Native guardian direct ELF dependency check passed",
     "-- Native engine direct ELF dependency check passed",
     "-- Native guardian direct ELF dependency check passed",
     "-- Native engine direct ELF dependency check passed"
@@ -138,6 +141,8 @@
     "PASS native capacity types, bounds, flags and effective fields",
     "PASS capacity source removal, interrupted response and restart",
     "PASS clipped capacity quarantined without model replacement",
+    "PASS missing backend rejected before selection",
+    "PASS legacy switch without structured backend",
     "PASS native version switch, pins, stale replay and rollback",
     "PASS native version switch, pins, stale replay and rollback",
     "PASS interrupted, stale and recovery-blocked execution permits",

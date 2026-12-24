@@ -220,8 +220,10 @@ the following profile was tested on Thor with the structured backend enabled.
 ```
 
 `service version-status --state "$state"` shows the resolved settings. The file
-is read once. Each model generation must match the stored limits and have a
-structured backend before the controller reports business readiness. An actual
+is read once. Builds without a structured backend reject explicit profiles
+before initialization, upgrade or startup. Each model generation must match
+the stored limits and have a structured backend before the controller
+reports business readiness. An actual
 mismatch quarantines the service. Preserve that state and use a new directory
 for corrected settings. Profiles support text v1 and v2, with single-slot
 media available in v2. Private MPS ownership still requires the registered

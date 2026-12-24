@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 project(native_service_contracts LANGUAGES CXX)
 set(Q4T_BUILD_TESTS OFF)
+# FakeModel reports a structured backend. Also compile the CLI without it.
+set(Q4T_ENABLE_XGRAMMAR ON)
 include(../../cmake/ServiceCLI.cmake)
 # Only this isolated host project links the fake observer. Its "model" is
 # the same CPU test executable. No process can load NVML, CUDA or real weights.
@@ -10,7 +12,13 @@ set_property(TARGET q4t_guardian PROPERTY SOURCES "${sources}")
 target_sources(q4t_guardian PRIVATE observer.cpp)
 target_include_directories(q4t_guardian PRIVATE ../../src/service)
 target_compile_definitions(q4t_guardian PRIVATE Q4T_NATIVE_HOST_FIXTURE=1)
+add_executable(unstructured_cli unstructured.cpp ../../src/service/native_cli.cpp)
+target_link_libraries(unstructured_cli PRIVATE q4t_native_state)
+target_include_directories(unstructured_cli PRIVATE "${pin_dir}")
+target_compile_options(unstructured_cli PRIVATE -Wall -Wextra -Werror)
+add_dependencies(unstructured_cli q4t_guardian)
 add_executable(native_contracts contracts.cpp ../../src/service/native_controller.cpp)
+add_dependencies(native_contracts unstructured_cli)
 target_link_libraries(native_contracts PRIVATE q4t_service_cli)
 target_include_directories(native_contracts PRIVATE ../../src/service)
 target_compile_options(native_contracts PRIVATE -Wall -Wextra -Werror)

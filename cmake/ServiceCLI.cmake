@@ -49,6 +49,10 @@ else()
   endif()
   add_library(q4t_service_cli STATIC
     "${q4t_service_root}/src/service/native_cli.cpp")
+  # Match q4t_link_structured_output without linking the backend to the CLI.
+  if(Q4T_ENABLE_XGRAMMAR)
+    target_compile_definitions(q4t_service_cli PRIVATE Q4T_ENABLE_XGRAMMAR=1)
+  endif()
   target_link_libraries(q4t_service_cli PUBLIC q4t_native_state)
   function(q4t_check_native_links target profile)
     set(audit "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/NativeLinkAudit.cmake")

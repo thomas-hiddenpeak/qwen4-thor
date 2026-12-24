@@ -1,22 +1,24 @@
 {
   "level": 2,
   "inputs": {
-    "cmake/ServiceCLI.cmake": "eb988fb0091e1a9bf4ffbdee51e54ab68dea37a77c50ea3841d4f977bcbe72d9",
+    "cmake/ServiceCLI.cmake": "e18bceaa156dddb0890e9e6f7f74176848fccf8e08ff523988bc0e4910c7fb9c",
     "src/service/guardian_main.cpp": "5fc53a19bd6a44c0d6cbf1b5015293e1537e4491cc70d1c60eb173d97dce5081",
     "src/service/native_capacity.cpp": "4dd31123df40b505a8f8d800b87a962de48f5e9c2b60e47a2148ffa803d8fa17",
-    "src/service/native_cli.cpp": "f1cc6d312b7d9ec5e953761e7f402b02c854ed935c5d08c57afc0b100f89c55e",
+    "src/service/native_cli.cpp": "8a2b1a00d88382b18f710dc1a36b71a0d10b6bb92987330f90f851b8410c6a5b",
     "src/service/native_controller.cpp": "027898ed73ffa8d4eb8bd2f0b3760312327cf29e36eec2546aa0253136094524",
     "src/service/native_ledger.cpp": "0da98e07610b08320646c6f571580f834fe2d3a22305904d152e128d4ba206f7",
     "src/service/native_state.cpp": "6753a006739d3165ec669167014c916286dba97d49e91117d139cfb33383089c",
     "src/service/native_state.h": "3af4c06142aaefe309e56973cca18b68291a770895d878a9a3c17e3918d25c8d",
-    "tests/native_service_host/contracts.cpp": "6b34502bec0d349a4a220b52800eb3c7f28f46bfa6a0568c79a93ddb63fc4e0a",
-    "tools/serve_audit/inventory.json": "c7d3057f6c63bd16124ca72b8132a3ef8de9cfb40e285f37be137ae01387b73e"
+    "tests/native_service_host/CMakeLists.txt": "434956b05d834dc9f0632bd2dc32e8a3d5acef3791959bcd85f29f61bb521800",
+    "tests/native_service_host/contracts.cpp": "d4f658c93b462bdb40bd6c942c66ef8485a0736de9cc4a898160ecfbdca903e9",
+    "tests/native_service_host/unstructured.cpp": "c7e886987e0107a0c492c8dc435ad2d947dd811cdac27ac8db33f58b44f41f14",
+    "tools/serve_audit/inventory.json": "a59ef5c386a99f80cc372160aaac76bee5b624ca9e79c7be0c9bee7168f48e26"
   },
   "artifacts": {
     "docs/evidence/native-capacity-20261224/business.json": "7ec929657b9640cc50a3e8c093cfdb2e34b0fa2044d9d49070ca1ed8aed522c9",
-    "docs/evidence/native-capacity-20261224/checks.json": "0f3734c82bcccd90ea1f48b667ec6f5c099e8ef6c911f48e0a6c0721bf5a38eb",
+    "docs/evidence/native-capacity-20261224/checks.json": "f274003b2f8c1a6ba0f3df84a0639ee47dab39a35894b119edce7f31ab0bda5c",
     "docs/evidence/native-capacity-20261224/lease.json": "11c3781b9950785491bfb4fcca90353955a4aa99e0c9827dec3887606b0d6ec9",
-    "docs/evidence/native-capacity-20261224/verify.py": "458050eddad70424dcfd3602423f7150740bfe0b8119f686a80c5c1dcb16101f"
+    "docs/evidence/native-capacity-20261224/verify.py": "25391cca25ca53ece7f081dcc801a5d82e573c3c768ab94c38cbd5011de0c512"
   },
   "verify": "docs/evidence/native-capacity-20261224/verify.py",
   "device": {

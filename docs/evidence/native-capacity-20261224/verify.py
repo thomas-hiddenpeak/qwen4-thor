@@ -20,7 +20,10 @@ def check_host(run):
     assert set(receipt['strict']) == {
         f'-- Native {role} direct ELF dependency check passed' for role in ('guardian', 'engine')}
     lines = receipt['host']
-    assert len(lines) == 18 and all(line.startswith('PASS ') for line in lines)
+    assert receipt['pre_review_pair'] == [run['binary'], run['guardian']]
+    assert 'PASS missing backend rejected before selection' in lines
+    assert 'PASS legacy switch without structured backend' in lines
+    assert len(lines) == 20 and all(line.startswith('PASS ') for line in lines)
     assert lines.count('PASS native version switch, pins, stale replay and rollback') == 2
     assert 'PASS clipped capacity quarantined without model replacement' in lines
     assert 'PASS capacity source removal, interrupted response and restart' in lines
