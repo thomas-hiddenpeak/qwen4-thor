@@ -132,6 +132,10 @@ bool Listener(pid_t pid, uint64_t port) {
   }
   return false;
 }
+OwnedFd OpenIngressExecutable(const Ingress& input) {
+  return OpenBinary(input);
+}
+
 Ingress LoadIngress(const Settings& s, ProcessIdentity parent,
                     uint64_t generation) {
   const auto bytes = PrivateInput(s.ingress_path);

@@ -1,0 +1,85 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "81640b1ad262cc75ffc2d5f52c17c52d5c37ff2cd4c71a75c43d978dadc39353",
+    "q4t-guardian": "b8c383b353b2d64966bf196ea3246ad4ab030f66475ab2a45dbac898432caaf8",
+    "q4t-ingress": "e922ea6f780ab4ea1a6c01324561760320660a3ef4d4f5b5399d87f820020c8f",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "1e3aec5f3e2d2da7bb5de2582c18dcedc08e3b8994543ee52648bd86eca1ac4a"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "cli": {
+    "native_contracts": "918c41a7087cd32b5e04e68096968538f44ba4bbc949e0a6e7d8fab6c0e0d950",
+    "unstructured_cli": "1db2ec6f2e8e7a553cac1bb7eea248fe53960f5d3d6a50a0a540e1e885ee9361",
+    "q4t-guardian": "4f30ccbd68bd75800a9e376dc2229a56bf4665602cfec9bbbaf83eb4f4c4c7ea",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "managed_access_contracts": "45d5cc475b582aaa1b017cb2806413b44cd42af10c825a0ebd82f718a6b9965d",
+    "managed_gateway_plan": "c881fdd33ab346836cad301775c5a243301f9aab357e143384eef04ea5dfc9de"
+  },
+  "compat": "0ee2fd59eb294898a7953f1be443586203d0d86ca06526696623701ce75d6deb",
+  "original_tests": 21,
+  "native_admission": 4,
+  "host_contracts": 2,
+  "model_starts": 0,
+  "registration_changed": false,
+  "test_path": "/nonexistent",
+  "registered_controller_switched": false,
+  "plan": {
+    "package": 28,
+    "run": 4,
+    "policy": 2,
+    "clients": 2,
+    "tls": false,
+    "matched": [
+      "policy",
+      "access",
+      "backend",
+      "primary",
+      "light"
+    ]
+  }
+}

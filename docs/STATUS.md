@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [#1592 原生托管网关进程](evidence/native-gateway-role-20261225/README.md)已编入源码版 Guardian。兼容版 Guardian 在隔离目录拉起两代原生网关，进程退出后已撤销密钥仍被拒绝，同一 CPU 后端继续服务。登记版私有配置的五项投影一致。实际启动器、模型监管、设备授权与发行切换仍待接入，TLS 仍使用 OpenSSL。
 * [#1590 托管密钥与网关](evidence/native-managed-access-20261225/README.md)新增源码命令 `service verify-access`。C++ 管理库连接真实网关，12 组隔离场景覆盖轮换、撤销、跨过截止时间的延迟回执和进程替换。登记服务仍为 STOPPED。尚需把网关与真实模型准入、启动和恢复编入同一生产控制流程。
 * [#1588 托管限额与用量恢复](evidence/native-managed-limits-20261225/README.md)新增源码命令 `service verify-limits`。登记版 v3 策略修订 2 与原写端一致。原生管理库已验证首次准入、截止后重新读取和降版后再次调额与跨代恢复。在线更新保留计数。生产接管仍需网关授权、模型启动与托管发行切换。
 * [#1586 模型侧用量交接](evidence/native-usage-handoff-20261225/README.md)在原生管理库中接通 C++ 用量账本与模型管理通道。20 个隔离 CPU 进程验证扣账、排空、封存、拒绝错误对端后同代恢复及异常回执。生产托管启动、动态限额与网关准入尚未切换。

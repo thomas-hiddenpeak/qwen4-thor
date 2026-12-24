@@ -117,6 +117,10 @@ else()
   target_sources(q4t_guardian PRIVATE
     "${q4t_service_root}/src/service/native_observer.cpp"
     "${q4t_service_root}/src/service/native_controller.cpp"
+    "${q4t_service_root}/src/service/native_gateway_spec.cpp"
+    "${q4t_service_root}/src/service/native_gateway_binding.cpp"
+    "${q4t_service_root}/src/service/native_gateway_probe.cpp"
+    "${q4t_service_root}/src/service/native_gateway_role.cpp"
     "${q4t_service_root}/src/service/native_journal.cpp"
     "${q4t_service_root}/src/runtime/system_memory.cpp")
   target_link_libraries(q4t_guardian PRIVATE q4t_native_state ${CMAKE_DL_LIBS})

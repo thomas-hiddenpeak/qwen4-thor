@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "actors": 22,
+    "gateways": 9,
+    "groups": 8,
+    "http": 54,
+    "models": 10,
+    "rejected": 13
+  },
+  "access": {
+    "fixtures": 12,
+    "gateways": 13,
+    "http": 55,
+    "inspections": 5,
+    "rejected": 13,
+    "writes": 148
+  },
+  "groups": [
+    "dynamic actor, data and control, private token and client identity",
+    "per-request Guardian authority, stop, quarantine, quota, degraded, outage and stale ownership",
+    "initial quota observation, outage, added client, unchanged prefix and slot conflict",
+    "primary to light to primary, process death, changed token, stale generation and listener loss",
+    "health, protocol, operations port, capacity, policy, duplicate length and generation change mid-probe",
+    "refused private inputs, wrong peer, owner, executable, endpoints, client, profile and receipt",
+    "verified TLS handshake, in-place certificate reload and independent access revocation",
+    "orderly retirement, gateway replacement, durable revocation and attributed child exit"
+  ],
+  "guardian": {
+    "gateway_generations": 2,
+    "cpu_models": 1,
+    "http": 5,
+    "same_controller": true,
+    "stopped": true,
+    "lease_free": true,
+    "real_model": false,
+    "private_cpu_lease": true
+  },
+  "previous_failures": [
+    "fixed editing typo in poll call before build",
+    "fixture worker name collided with its path field",
+    "fixture depended on unavailable kernel children file",
+    "a conflicting added slot closed an unaffected client"
+  ]
+}
