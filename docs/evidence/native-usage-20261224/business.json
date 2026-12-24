@@ -294,5 +294,6 @@
   "elapsed": 71.79,
   "protocol": "05c478e62575c38cda666c741c8320aafcc0ab4395a61477742e3e7ab5e75aea",
   "passed": true,
-  "question": "What is 19 + 23? Return only the number."
+  "question": "What is 19 + 23? Return only the number.",
+  "shared_server_library": "632dce807a0cd8e5da7f5740d4109f8a43218058280426394f1e2afa3f494cdd"
 }

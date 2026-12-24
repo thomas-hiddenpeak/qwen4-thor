@@ -21,12 +21,12 @@
     "cmake/NativeLinkAudit.cmake": "a221fd5bec53c8c330d68a5e54bcd46935946e670d2a18f52258e766fe91f98e"
   },
   "artifacts": {
-    "docs/evidence/native-usage-20261224/README.md": "f6c72e075ae40564f34c55e8673598c816c8223b99c2fc5696111d98a174c9d3",
-    "docs/evidence/native-usage-20261224/business.json": "acc89c2c1c05f4e9f918f71a6d1175c67e014afdb460acbd268d7090d2a62359",
+    "docs/evidence/native-usage-20261224/README.md": "daa674fd3ad0d0c78243f3b691df5e0e899bf50f2c0a868e55346ca9612299b8",
+    "docs/evidence/native-usage-20261224/business.json": "28284d4df75430861c0e7db01798a2efb147dd0eaea61894f11068c0f140bc26",
     "docs/evidence/native-usage-20261224/checks.json": "17d660aff87cbaef529bbc9f97b1362425765a65b2b1e650f755a52b79afb316",
     "docs/evidence/native-usage-20261224/lease.json": "92071533aaf9c4bc87f042ceb97b370ef124ade9c34d7a966abd5eff492b3a83",
     "docs/evidence/native-usage-20261224/recovery.json": "4db58c916c29fd57422c4d20a0a5e5ea6c06a8002e526f2dfc41ecd56547020a",
-    "docs/evidence/native-usage-20261224/verify.py": "3214e9579e9213bbe2b3f87f7979129583445f35982c4ce5d7dea0142ea8d545"
+    "docs/evidence/native-usage-20261224/verify.py": "77d05903ea5c95d684bd3ff0ab1b1ebaa2f88b266f2957f052661f96405f9c1b"
   },
   "verify": "docs/evidence/native-usage-20261224/verify.py",
   "device": {

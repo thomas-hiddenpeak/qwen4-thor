@@ -79,7 +79,8 @@ def main():
     assert final['passed'] and final['policy_removed'] and final['no_seal']
     assert final['controller_exit_injected'] and 0 < final['isolated_in'] < 35
     assert final['protocol'] == row['protocol']
-    assert len(final['shared_server_library']) == 64
+    assert final['shared_server_library'] == row['shared_server_library']
+    assert len(bytes.fromhex(row['shared_server_library'])) == 32
     assert final['binary'] != row['binary'] and final['guardian'] != row['guardian']
     assert final['answers'] == row['answers'][:1]
     assert final['question'] == row['question']
