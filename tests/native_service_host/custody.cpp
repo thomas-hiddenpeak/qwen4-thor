@@ -136,7 +136,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     }
     return read.Verify();
   }
-  if (op == "start" || op == "existing") {
+  if (op == "start" || op == "existing" || op == "acquire") {
     if (op == "existing") {
       const auto child = fork();
       Check(child >= 0, "fork contender");
@@ -164,6 +164,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
           !input.Has("registered")   ? deployment::Mode::kOriginal
           : input.GetBool("private") ? deployment::Mode::kDeploymentOnly
                                      : deployment::Mode::kPublished);
+    if (op == "acquire") return Boolean(true);
     fail_outer = input.GetInt("fail");
     fail_pin = input.GetBool("fail_pin");
     const auto why = tree->Start(Integer(input, "revision"));
@@ -189,7 +190,11 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     return op == "done" ? Boolean(true) : Receive(tree->Channel(), 1000);
   }
   if (op == "stop") {
-    tree->RequestStop();
+    fail_core = input.GetInt("fail");
+    return Boolean(tree->RequestStop());
+  }
+  if (op == "rearm") {
+    tree->Rearm(Integer(input, "revision"));
     return Boolean(true);
   }
   if (op == "exit") return Boolean(tree->Exited());
