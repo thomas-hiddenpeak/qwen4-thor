@@ -28,13 +28,22 @@ def put(path, data, mode=0o600):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def journals(binding, cls, initial, target, request):
+def journals(binding, cls, initial, target, request, earlier=False):
     access_store.initialize_bound(binding, initial, cls)
     with access_store.open_bound(binding, cls) as db:
         policy = cls.contract
+        offset = 0
+        if earlier:
+            old = dict(initial['current'], version=2, deployment_revision=1,
+                       deployment_id=uid(4))
+            first = dp.prepare(initial, old, uid(4), [])
+            db.transact(journal.transaction_id(uid(4), 'prepare'), 0, first)
+            initial = dp.finish(first)
+            db.transact(journal.transaction_id(uid(4), 'finish'), 1, initial)
+            offset = 2
         step = policy.prepare(initial, target, request, [] if policy is dp else False)
-        db.transact(journal.transaction_id(request, 'prepare'), 0, step)
-        db.transact(journal.transaction_id(request, 'finish'), 1, policy.finish(step))
+        db.transact(journal.transaction_id(request, 'prepare'), offset, step)
+        db.transact(journal.transaction_id(request, 'finish'), offset+1, policy.finish(step))
 
 
 def setup(root, binding, fault=None):
@@ -57,9 +66,9 @@ def setup(root, binding, fault=None):
     request = uid(5)
     previous = dict(version=1, service_id=SERVICE, package=str(package), manifest_sha256='5'*64)
     desc = dict(previous, version=2, manifest_sha256=digest,
-                deployment_revision=1, deployment_id=request)
+                deployment_revision=change('earlier', 1, 2), deployment_id=request)
     deployment.write_descriptor(root, desc)
-    journals(binding, deployment.Store, dp.initial(previous), desc, request)
+    journals(binding, deployment.Store, dp.initial(previous), desc, request, fault == 'earlier')
     verdict = 'ACCEPT_REGRESSION'
     decision = dict(status=change('status', 'PASS_REGRESSION', 'FAILED'),
                     acceptance=change('acceptance', verdict, 'ACCEPT_OTHER'),
@@ -99,7 +108,8 @@ def setup(root, binding, fault=None):
     for name in files.ALIASES:
         (default/name).symlink_to(files.DIRECTORY+'/current/'+name)
     expected = dict(format='q4t-selected-deployment-v1', phase='stable',
-                    deployment_revision=1, deployment_journal_revision=2,
+                    deployment_revision=desc['deployment_revision'],
+                    deployment_journal_revision=change('earlier', 2, 4),
                     publication_revision=2, engine_sha256=engine_sha,
                     generation_sha256=selected['generation_sha256'],
                     model_actions=False, launch_authorized=False)
@@ -240,7 +250,77 @@ def supervisor():
     print('PASS bad decisions cannot charge, running child remains healthy, cleanup needs valid binding')
 
 
+def common_tail():
+    with fixture() as (c, root, binding):
+        desc, target, expected = setup(root, binding, 'earlier')
+        digest = desc['manifest_sha256']
+        c.same(expected, 'deployment', manifest=digest)
+        mistakes = []
+        for family in ('service-deployment', 'service-publication'):
+            path = root/family/'policy.json'
+            for field in ('package', 'manifest_sha256', 'prepare_id', 'finish_id'):
+                envelope = json.loads(path.read_bytes())
+                state = envelope['state']
+                policy = state['policy']
+                if field.endswith('_id'):
+                    index = -2 if field == 'prepare_id' else -1
+                    state['receipts'][index]['id'] = uid(779)
+                else:
+                    row = policy['history'][-1]
+                    if family == 'service-publication':
+                        row = row['previous']
+                    row[field] = str(root/'other') if field == 'package' else '9'*64
+                    state['receipts'][-1].update(policy_sha256=ledger.digest(policy),
+                        request_sha256=ledger.digest(dict(
+                            expected_revision=policy['revision'] - 1, policy=policy)))
+                envelope['sha256'] = ledger.digest(state)
+                cls = deployment.Store if family == 'service-deployment' else publication.Store
+                cls.validate_state(state)
+                with replaced(path, envelope):
+                    result = c.call('deployment', manifest=digest)
+                    if set(result) != {'error'}:
+                        mistakes.append([family, field])
+                        continue
+                    c.denials += 1
+                    c.reject('start', registered=desc, revision=1, mode='normal')
+                    assert not read_outer(binding)['total']
+        assert not mistakes, mistakes
+    print('PASS common history and both transaction IDs despite earlier private switches')
+
+
+def private_switch():
+    with fixture() as (c, root, binding):
+        (root/'publication.lock').touch(mode=0o600)
+        previous = deployment.read_descriptor(root)
+        current = dict(previous, version=2, deployment_revision=1,
+                       deployment_id=uid(7), manifest_sha256='e'*64)
+        journals(binding, deployment.Store, dp.initial(previous), current, uid(7))
+        deployment.write_descriptor(root, current)
+        deployment.ready(root, current)
+        c.reject('deployment', manifest=current['manifest_sha256'])
+        c.reject('start', registered=current, revision=1, mode='normal')
+        c.same(True, 'release')
+        for name in ('service-publication.json', 'service-publication',
+                     'service-publication-intents', 'service-publication.json.pending'):
+            path = root/name
+            path.touch(mode=0o600)
+            c.reject('start', registered=current, revision=1, mode='normal', private=True)
+            path.unlink()
+        assert not read_outer(binding)['total']
+        active = c.call('start', registered=current, revision=1, mode='normal', private=True)
+        assert 'ready' in active and active['recorded'], active
+        COUNTS['starts'] += 1
+        before = read_core(root, SERVICE)
+        finish(c)
+        drain(c)
+        retire(c)
+        preserved(root, binding, before)
+    print('PASS explicit private v2 selection with no publication, no downgrade on partial history')
+
+
 if __name__ == '__main__':
+    common_tail()
+    private_switch()
     installed()
     retained()
     supervisor()

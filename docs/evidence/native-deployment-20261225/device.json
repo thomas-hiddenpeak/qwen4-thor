@@ -30,13 +30,13 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "fe076f33ef9be98e4c01a050fb729fba70b99c78899f55cbc5a8e7ad76943b7c",
+    "q4t": "dc0c84765f8de74d1afdd2f02eb96981d77a14f67b8311eeb5301c8ecf8d18f2",
     "q4t-guardian": "cb220941a31a13e6f00e7f873892801953368b3606eca8b46c0376a2d50f1f2c",
     "q4t-ingress": "e4c2654b8424dbed793b1880f86ae3aacc5c467c8eea84f2a837f986ee616863",
     "q4t-resource-control": "619baeecdeaa4eb726a906bd7d9aa0731369cc8dda73e59e156835b9b9e187b9",
-    "q4t-resource-enter": "1cf2f4222ef9c181cd5bdf42bae6668e9f453d9ed4cddf80a51ec523beb2c524"
+    "q4t-resource-enter": "0dffd0e33a4a03ffa1b98fe86d7bf9415400138d1796b9fe6473907fabfffa17"
   },
-  "fixture": "64302e741a78eb373438c174db7da9b65638e0c64a7e34378e0a4572913a24c0",
+  "fixture": "aed87506ea2816ccd5c3ad0686b37a3472fa0ee61c365ae2511a2626104f1387",
   "direct": [
     "entry",
     "resource",
@@ -54,12 +54,14 @@
     "native_service_contracts"
   ],
   "counts": {
-    "comparisons": 15,
-    "fixtures": 12,
-    "rejections": 64,
-    "starts": 1
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
   },
   "groups": [
+    "common history and both transaction IDs despite earlier private switches",
+    "explicit private v2 selection with no publication, no downgrade on partial history",
     "locks, pending writes, missing markers, aliases, file hashes, inventory and history",
     "same-content replacement of an open registration or selected file refused",
     "bad decisions cannot charge, running child remains healthy, cleanup needs valid binding"
@@ -122,5 +124,42 @@
     "altered_request_digest": "accepted",
     "traversal_only_parent": "rejected"
   },
-  "test_path": "/nonexistent"
+  "test_path": "/nonexistent",
+  "review_before_fix": {
+    "differences_accepted": [
+      [
+        "service-deployment",
+        "package"
+      ],
+      [
+        "service-deployment",
+        "manifest_sha256"
+      ],
+      [
+        "service-deployment",
+        "prepare_id"
+      ],
+      [
+        "service-deployment",
+        "finish_id"
+      ],
+      [
+        "service-publication",
+        "package"
+      ],
+      [
+        "service-publication",
+        "manifest_sha256"
+      ],
+      [
+        "service-publication",
+        "prepare_id"
+      ],
+      [
+        "service-publication",
+        "finish_id"
+      ]
+    ],
+    "private_switch": "rejected"
+  }
 }

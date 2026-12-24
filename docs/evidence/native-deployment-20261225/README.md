@@ -34,6 +34,22 @@ meet the original permission checks. The corrected fixture also checks
 a running CPU child through alias replacement and recovery. No package
 program is executed by inspection.
 
+## Independent review
+
+After rehashing individual journals the first reader accepted eight
+single-sided substitutions of the previous package, manifest digest,
+prepare or finish identifier. It also rejected a valid v2 installation
+that had switched packages before adopting default publication. The
+reader now compares the overlapping history and receipt suffixes. The
+older deployment-only prefix remains valid. All 16 retained switch
+records and 128 transaction IDs agreed on the installed device.
+
+The internal owner has separate modes for the original v1 state, a
+private v2 deployment and the published default. A private deployment
+requires explicit selection by trusted code and the absence of all
+publication records. No failed check can select a different mode.
+The public flag always requires a completed publication.
+
 ## Reproduction
 
 Use an ordinary account and a private work directory on Thor. The test

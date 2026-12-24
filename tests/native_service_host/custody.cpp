@@ -127,7 +127,8 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
   if (op == "deployment") {
     auto dir = recovery::StateRoot(Directory());
     deployment::View read(Directory(), dir.Get(), kId, Directory() + "/package",
-                          Text(input, "manifest"), true);
+                          Text(input, "manifest"),
+                          deployment::Mode::kPublished);
     if (input.GetBool("hold")) {
       std::cout << "true" << std::endl;
       std::string command;
@@ -159,7 +160,10 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     if (!tree)
       tree = std::make_unique<outer::Tree>(
           Directory(),
-          input.Has("registered") ? Member(input, "registered") : Descriptor());
+          input.Has("registered") ? Member(input, "registered") : Descriptor(),
+          !input.Has("registered")   ? deployment::Mode::kOriginal
+          : input.GetBool("private") ? deployment::Mode::kDeploymentOnly
+                                     : deployment::Mode::kPublished);
     fail_outer = input.GetInt("fail");
     fail_pin = input.GetBool("fail_pin");
     const auto why = tree->Start(Integer(input, "revision"));

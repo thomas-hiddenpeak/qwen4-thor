@@ -22,14 +22,19 @@ assert set(r['programs']) == set(prior['programs'])
 assert all(re.fullmatch('[0-9a-f]{64}', sha) for sha in [*r['programs'].values(), r['fixture']])
 assert set(r['host']) == set(prior['host']) and r['custody'] == prior['counts']
 assert r['outer'] == prior['outer'] and r['selection'] == [482, 175]
-assert r['counts'] == dict(fixtures=12, comparisons=15, rejections=64, starts=1)
+assert r['counts'] == dict(fixtures=14, comparisons=19, rejections=87, starts=2)
 assert len(set(r['reference'])) == 38
 assert r['pre_fix'] == dict(altered_request_digest='accepted',traversal_only_parent='rejected')
 assert set(r['cases']) == {'installed primary', 'prior selection mode', 'duplicate',
     'fallback independently qualified', 'fallback not selected', 'unapproved hash',
     'retained independently qualified', 'retained not selected', 'unbound',
     'wrong mode', 'foreign service'}
+assert r['review_before_fix'] == dict(private_switch='rejected',
+    differences_accepted=[[family, key] for family in ('service-deployment', 'service-publication')
+        for key in ('package', 'manifest_sha256', 'prepare_id', 'finish_id')])
 assert set(r['groups']) == {
+    'common history and both transaction IDs despite earlier private switches',
+    'explicit private v2 selection with no publication, no downgrade on partial history',
     'locks, pending writes, missing markers, aliases, file hashes, inventory and history',
     'same-content replacement of an open registration or selected file refused',
     'bad decisions cannot charge, running child remains healthy, cleanup needs valid binding'}

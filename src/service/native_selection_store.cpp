@@ -556,6 +556,36 @@ using w::Object;
 using w::String;
 constexpr auto kSelection = "managed registration changed or incomplete";
 
+// A service can have older, private deployment history. From its first
+// publication onward both writers use the same request and transaction IDs.
+// Compare from newest to oldest, without equating their revision numbers.
+void Agree(const Json& deployment, const Json& publication) {
+  const auto& d = PolicyOf(deployment);
+  const auto& p = PolicyOf(publication);
+  const auto& old = Member(d, "history").array;
+  const auto& history = Member(p, "history").array;
+  const auto& switches = profiles::Receipts(deployment).array;
+  const auto& commits = profiles::Receipts(publication).array;
+  Check(Integer(d, "revision") >= Integer(p, "revision") &&
+            old.size() >= history.size() && switches.size() >= commits.size(),
+        kSelection);
+  const Json* selected = &Member(d, "current");
+  auto prior = old.rbegin();
+  for (auto it = history.rbegin(); it != history.rend(); ++it, ++prior) {
+    Check(Text(*selected, "deployment_id") == Text(*it, "request_id"),
+          kSelection);
+    for (auto key : {"package", "manifest_sha256"}) {
+      Check(Text(*selected, key) == Text(Member(*it, "selected"), key) &&
+                Text(*prior, key) == Text(Member(*it, "previous"), key),
+            kSelection);
+    }
+    selected = &*prior;
+  }
+  auto row = switches.rbegin();
+  for (auto it = commits.rbegin(); it != commits.rend(); ++it, ++row)
+    Check(Text(*it, "id") == Text(*row, "id"), kSelection);
+}
+
 bool Present(int root, const char* name) {
   struct stat st {};
   if (!fstatat(root, name, &st, AT_SYMLINK_NOFOLLOW)) return true;
@@ -574,7 +604,7 @@ OwnedFd Shared(int root, const char* name) {
 class View::Impl {
  public:
   Impl(const std::string& path, int pin, const std::string& service,
-       const std::string& package, const std::string& approved, bool require)
+       const std::string& package, const std::string& approved, Mode mode)
       : binding_{path, service, {}, pin},
         root_(recovery::StateRoot(path)),
         lock_(Shared(root_.Get(), "deployment.lock")) {
@@ -584,24 +614,29 @@ class View::Impl {
     Check(Text(descriptor, "package") == package &&
               Text(descriptor, "manifest_sha256") == approved,
           kSelection);
-    if (!require && Integer(descriptor, "version") == 1 && !Registered()) {
+    if (mode == Mode::kOriginal) {
+      Check(Integer(descriptor, "version") == 1, kSelection);
       Verify();
       return;
     }
+    Check(Integer(descriptor, "version") == 2, kSelection);
     publication_lock_ = Shared(root_.Get(), "publication.lock");
-    publication_ =
-        std::make_unique<Store>(binding_, false, profiles::kPublication);
+    if (mode == Mode::kPublished)
+      publication_ =
+          std::make_unique<Store>(binding_, false, profiles::kPublication);
     deployment_ =
         std::make_unique<Store>(binding_, false, profiles::kDeployment);
     const auto& deployed = PolicyOf(deployment_->Head());
+    Check(Canonical(Member(deployed, "current")) == Canonical(descriptor),
+          kSelection);
+    if (mode == Mode::kDeploymentOnly) {
+      Verify();
+      return;
+    }
+    Check(publication_ != nullptr, kSelection);
+    Agree(deployment_->Head(), publication_->Head());
     const auto& published = PolicyOf(publication_->Head());
     const auto& selected = Member(published, "current");
-    Check(Canonical(Member(deployed, "current")) == Canonical(descriptor) &&
-              Text(selected, "package") == package &&
-              Text(selected, "manifest_sha256") == approved &&
-              Text(Member(published, "history").array.back(), "request_id") ==
-                  Text(descriptor, "deployment_id"),
-          kSelection);
     generation_ =
         std::make_unique<Generation>(path, root_.Get(), descriptor, published);
     report_ = Object(
@@ -633,27 +668,27 @@ class View::Impl {
     for (auto name : {"service.switch", "service-deployment.json.pending",
                       "service-publication.json.pending"})
       Check(!Present(dir, name), kSelection);
-    if (!generation_) {
-      Check(!Registered(), kSelection);
+    if (deployment_) {
+      profiles::CheckName(dir, "publication.lock",
+                          profiles::Private(publication_lock_.Get(), false));
+      deployment_->Head();
+    } else {
+      Check(!Present(dir, "service-deployment.json") &&
+                !Present(dir, "service-deployment"),
+            kSelection);
+    }
+    if (!publication_) {
+      for (auto name : {"service-publication.json", "service-publication",
+                        "service-publication-intents"})
+        Check(!Present(dir, name), kSelection);
       return {};
     }
-    profiles::CheckName(dir, "publication.lock",
-                        profiles::Private(publication_lock_.Get(), false));
     publication_->Head();
-    deployment_->Head();
     generation_->Verify();
     return report_;
   }
 
  private:
-  bool Registered() const {
-    for (auto name : {"service-deployment.json", "service-deployment",
-                      "service-publication.json", "service-publication",
-                      "service-publication-intents"})
-      if (Present(root_.Get(), name)) return true;
-    return false;
-  }
-
   profiles::Binding binding_;
   OwnedFd root_, lock_, publication_lock_;
   struct stat descriptor_ {};
@@ -663,10 +698,9 @@ class View::Impl {
 };
 
 View::View(const std::string& path, int root, const std::string& service,
-           const std::string& package, const std::string& approved,
-           bool require)
+           const std::string& package, const std::string& approved, Mode mode)
     : impl_(std::make_unique<Impl>(path, root, service, package, approved,
-                                   require)) {}
+                                   mode)) {}
 View::~View() = default;
 Json View::Verify() const { return impl_->Verify(); }
 }  // namespace q4t::service::native::deployment

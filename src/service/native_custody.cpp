@@ -150,13 +150,14 @@ void NoRegression(const Json& core, const Json& attempt) {
 
 class Tree::Owner {
  public:
-  Owner(const std::string& path, const Json& descriptor)
+  Owner(const std::string& path, const Json& descriptor, deployment::Mode mode)
       : path_(path),
         service_(Text(descriptor, "service_id")),
         descriptor_(Canonical(descriptor)),
         package_(Text(descriptor, "package")),
         manifest_(Text(descriptor, "manifest_sha256")),
         boot_(SystemId("boot_id")),
+        mode_(mode),
         parent_(Self()),
         directory_(recovery::StateRoot(path)),
         deployment_(LockAt(directory_.Get(), "deployment.lock", true)),
@@ -227,7 +228,7 @@ class Tree::Owner {
     BoundState();
     Check(!submitted_ && Empty(), kOwner);
     deployment::View view(path_, directory_.Get(), service_, package_,
-                          manifest_, false);
+                          manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
     Check(Integer(tx.Outer(), "revision") == expected, kHistory);
     const auto args = Object({{"core", tx.Core()},
@@ -398,7 +399,7 @@ class Tree::Owner {
               ((exited_ && drained_) || root_.identity.pid < 0),
           kCleanup);
     deployment::View view(path_, directory_.Get(), service_, package_,
-                          manifest_, false);
+                          manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
     Continuous(tx.Outer());
     const auto before = tx.Core();
@@ -442,6 +443,7 @@ class Tree::Owner {
   }
 
   const std::string path_, service_, descriptor_, package_, manifest_, boot_;
+  const deployment::Mode mode_;
   const ProcessIdentity parent_;
   OwnedFd directory_, deployment_, instance_, outer_, channel_;
   Anchor writer_;
@@ -456,8 +458,9 @@ class Tree::Owner {
   std::set<std::tuple<pid_t, uint64_t, int>> sent_;
 };
 
-Tree::Tree(const std::string& path, const Json& descriptor)
-    : owner_(std::make_unique<Owner>(path, descriptor)) {}
+Tree::Tree(const std::string& path, const Json& descriptor,
+           deployment::Mode mode)
+    : owner_(std::make_unique<Owner>(path, descriptor, mode)) {}
 Tree::~Tree() = default;
 std::string Tree::Start(uint64_t expected) { return owner_->Start(expected); }
 int Tree::Channel() const { return owner_->channel_.Get(); }

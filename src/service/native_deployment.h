@@ -13,11 +13,14 @@ void Stable(const Json& policy, const std::string& service, bool publication);
 // The caller pins the service root. Locks, marker identities and generation
 // checks stay live until the end of the operation. No long-lived reader in
 // the running controller.
+// Selected by trusted configuration. Never infer a private deployment
+// from missing, incomplete or unreadable publication files.
+enum class Mode { kPublished, kDeploymentOnly, kOriginal };
+
 class View {
  public:
   View(const std::string& path, int pinned_root, const std::string& service,
-       const std::string& package, const std::string& approved,
-       bool require_publication);
+       const std::string& package, const std::string& approved, Mode mode);
   ~View();
   Json Verify() const;
 

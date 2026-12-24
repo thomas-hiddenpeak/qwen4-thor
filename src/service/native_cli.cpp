@@ -517,7 +517,7 @@ Json Dispatch(int argc, char** argv) {
       view = std::make_unique<deployment::View>(
           options.at("--selection-state"), pinned.Get(),
           options.at("--service-id"), options.at("--package"),
-          options.at("--manifest-sha256"), true);
+          options.at("--manifest-sha256"), deployment::Mode::kPublished);
     auto verified =
         VerifyProfiles(options.at("--package"), options.at("--manifest-sha256"),
                        options.at("--model-dir"));
