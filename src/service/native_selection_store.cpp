@@ -12,6 +12,7 @@
 #include "native_custody_store.h"
 #include "native_deployment.h"
 #include "native_outer.h"
+#include "native_managed_usage.h"
 #include "native_recovery.h"
 
 namespace q4t::service::native::profiles {
@@ -22,13 +23,14 @@ using w::String;
 using w::Unsigned;
 // These journals use the same private envelope and 128-receipt history.
 // Choose the family in code, never from a file or a caller-supplied path.
-enum class Journal { kSelection, kOuter, kDeployment, kPublication };
+enum class Journal { kSelection, kUsage, kOuter, kDeployment, kPublication };
 struct Family {
   const char* marker;
   const char* directory;
   const char* binding;
   const char* format;
   Journal kind;
+  bool Usage() const { return kind == Journal::kUsage; }
   bool Outer() const { return kind == Journal::kOuter; }
   bool Installed() const {
     return kind == Journal::kDeployment || kind == Journal::kPublication;
@@ -42,6 +44,9 @@ constexpr Family kProfiles{"profile-selection.json", "profile-selection",
                            "q4t-profile-selection-binding-v1",
                            "q4t-profile-selection-store-v1",
                            Journal::kSelection};
+constexpr Family kUsage{"client-usage.json", "client-usage",
+                        "q4t-client-usage-binding-v1",
+                        "q4t-client-usage-store-v1", Journal::kUsage};
 constexpr Family kOuter{"outer-recovery.json", "outer-recovery",
                         "q4t-outer-recovery-binding-v1",
                         "q4t-outer-recovery-store-v1", Journal::kOuter};
@@ -90,6 +95,7 @@ Json Read(int parent, const char* name, bool sync = false,
   OwnedFd fd(openat(parent, name, kRead));
   const auto st = Private(fd.Get(), false);
   const auto limit = std::string_view(name) == kProfiles.marker ||
+                             std::string_view(name) == kUsage.marker ||
                              std::string_view(name) == kOuter.marker ||
                              std::string_view(name) == kDeployment.marker ||
                              std::string_view(name) == kPublication.marker
@@ -154,7 +160,11 @@ void ValidateReceipts(const Json& head) {
 Json Next(const Family& family, const Json& head, const std::string& id,
           const Json& candidate) {
   const auto& policy = PolicyOf(head);
-  if (family.Outer())
+  if (family.Usage()) {
+    managed_usage::CheckTransition(policy, candidate);
+    // The original Store.transact also accepts caller-supplied UUIDs.
+    // Preserve their exact bytes, history and request fingerprints.
+  } else if (family.Outer())
     outer::CheckTransition(policy, candidate);
   else
     CheckTransition(policy, candidate);
@@ -247,7 +257,9 @@ class Store {
     Check(AccessUuid(id), kInvalid);
     // An authorized upgrade retains receipts from the previous pair.
     // An exact replay only reads the already verified current state.
-    if (family_.Outer())
+    if (family_.Usage())
+      managed_usage::Validate(candidate);
+    else if (family_.Outer())
       outer::Validate(candidate, binding_.service_id);
     else
       ValidatePolicy(candidate);
@@ -260,7 +272,8 @@ class Store {
       CheckCurrent();
       return;
     }
-    if (!family_.Outer()) CheckBindings(candidate, binding_.profiles);
+    if (family_.kind == Journal::kSelection)
+      CheckBindings(candidate, binding_.profiles);
     Check(revision == Integer(PolicyOf(head_), "revision"),
           "recovery revision conflict");
     auto next = Next(family_, head_, id, candidate);
@@ -351,6 +364,8 @@ class Store {
     if (family_.Installed()) {
       deployment::Stable(PolicyOf(head), binding_.service_id,
                          family_.kind == Journal::kPublication);
+    } else if (family_.Usage()) {
+      managed_usage::Validate(PolicyOf(head));
     } else if (family_.Outer()) {
       outer::Validate(PolicyOf(head), binding_.service_id);
       if (!Integer(PolicyOf(head), "revision"))
@@ -363,6 +378,21 @@ class Store {
     else
       Sha(head, "previous_sha256");
     ValidateReceipts(head);
+    if (family_.Usage()) {
+      const auto& policy = PolicyOf(head);
+      const auto revision = Integer(policy, "revision");
+      const auto& receipts = Receipts(head).array;
+      Check(receipts.size() == std::min<uint64_t>(revision, kReceipts),
+            kInvalid);
+      uint64_t next = revision - receipts.size();
+      for (const auto& row : receipts)
+        Check(Integer(row, "revision") == ++next, kInvalid);
+      if (revision) {
+        const auto& last = receipts.back();
+        Check(Sha(last, "request_sha256") == Fingerprint(revision - 1, policy),
+              kInvalid);
+      }
+    }
     if (family_.Installed()) {
       // Both managed switches use one prepare and one finish. Validate
       // the retained suffix, including the last request against the policy
@@ -436,6 +466,41 @@ Json Execute(const Binding& binding, const Json& request) {
   return PolicyOf(store.Head());
 }
 }  // namespace q4t::service::native::profiles
+
+namespace q4t::service::native::managed_usage {
+Json Inspect(const std::string& path, const std::string& service) {
+  using namespace profiles;
+  Binding binding{path, service, {}};
+  Store store(binding, false, kUsage);
+  const auto& value = PolicyOf(store.Head());
+  return Object({{"format", String("q4t-managed-usage-v1")},
+                 {"revision", Member(value, "revision")},
+                 {"generation", Member(value, "generation")},
+                 {"phase", Member(value, "phase")},
+                 {"sha256", String(Digest(Canonical(value)))},
+                 {"sealed", Boolean(Text(value, "phase") == "sealed")},
+                 {"model_actions", Boolean(false)}});
+}
+
+Json Execute(const profiles::Binding& binding, const Json& request,
+             uint64_t now) {
+  using namespace profiles;
+  Check(binding.pinned_root >= 0, "missing usage root");
+  Store store(binding, true, kUsage);
+  const auto& previous = PolicyOf(store.Head());
+  auto candidate = managed_usage::Next(previous, request, now);
+  const auto revision = Integer(previous, "revision");
+  if (revision != Integer(candidate, "revision")) {
+    const auto id = Receipt(binding.service_id, candidate);
+    store.Commit(Object({{"request_id", String(id)},
+                         {"expected_revision", Unsigned(revision)},
+                         {"candidate", std::move(candidate)}}));
+  }
+  const auto& state = PolicyOf(store.Head());
+  if (Text(request, "op") != "load") CheckResult(request, state);
+  return state;
+}
+}  // namespace q4t::service::native::managed_usage
 
 namespace q4t::service::native::outer {
 using profiles::Member;

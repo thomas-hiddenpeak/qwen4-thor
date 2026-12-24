@@ -6,6 +6,9 @@
 
 #include "native_selection.h"
 
+namespace q4t::service::native::managed_usage {
+class Runtime;
+}
 namespace q4t::service::native::profiles {
 class Runtime {
  public:
@@ -36,6 +39,12 @@ class Runtime {
 
  private:
   friend class Monitor;
+  friend class managed_usage::Runtime;
+  // Both families share child custody, bounded retries and message framing.
+  // A private usage session cannot execute a profile transaction.
+  enum class IoDomain { kProfiles, kUsage };
+  Runtime(Binding binding, std::string boot, IoDomain domain);
+  const IoDomain domain_;
   uint64_t resume_sequence_ = 0;
   using Time = uint64_t;
   void Queue(Json candidate, std::string id, bool resume);

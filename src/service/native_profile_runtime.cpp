@@ -16,6 +16,7 @@
 #include <stdexcept>
 
 #include "native_access.h"
+#include "native_managed_usage.h"
 
 namespace q4t::service::native::profiles {
 namespace {
@@ -41,12 +42,12 @@ std::string Id() {
   return id;
 }
 
-OwnedFd Claim(const std::string& service) {
+OwnedFd Claim(const std::string& service, bool usage) {
   // Same address as the installed profile helper. Both processes keep
   // this description until the child has actually left the kernel.
   OwnedFd fd(socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0));
-  const auto name =
-      "q4t-profiles-io-" + std::to_string(geteuid()) + "-" + service;
+  const auto name = (usage ? "q4t-usage-io-" : "q4t-profiles-io-") +
+                    std::to_string(geteuid()) + "-" + service;
   sockaddr_un address{};
   address.sun_family = AF_UNIX;
   Check(fd.Get() >= 0 && name.size() < sizeof(address.sun_path), kFault);
@@ -61,7 +62,7 @@ OwnedFd Claim(const std::string& service) {
 
 // A private fork in the single-threaded owner avoids a public writer command.
 // No inherited model sockets, journal grants, GPU leases or stdio survive.
-int Worker(const Binding& binding, int fd, int claim, pid_t owner) {
+int Worker(const Binding& binding, int fd, int claim, pid_t owner, bool usage) {
   if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != owner ||
       prctl(PR_SET_DUMPABLE, 0) || prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0))
     return 1;
@@ -82,7 +83,8 @@ int Worker(const Binding& binding, int fd, int claim, pid_t owner) {
     previous = sequence;
     Json result;
     try {
-      result = Execute(binding, request);
+      result = usage ? managed_usage::Execute(binding, request, Now())
+                     : Execute(binding, request);
     } catch (const std::exception&) {
       // The parent must retry the same transaction after an uncertain write.
       // An invalid or busy journal never causes a competing helper launch.
@@ -100,7 +102,10 @@ bool Fresh(Sample sample, uint64_t now) {
 }  // namespace
 
 Runtime::Runtime(Binding binding, std::string boot)
-    : binding_(std::move(binding)),
+    : Runtime(std::move(binding), std::move(boot), IoDomain::kProfiles) {}
+Runtime::Runtime(Binding binding, std::string boot, IoDomain domain)
+    : domain_(domain),
+      binding_(std::move(binding)),
       boot_(std::move(boot)),
       root_(fcntl(binding_.pinned_root, F_DUPFD_CLOEXEC, 3)) {
   Check(
@@ -124,7 +129,8 @@ void Runtime::Start() {
   Check(sigaction(SIGCHLD, nullptr, &action) == 0 &&
             action.sa_handler == SIG_DFL && !(action.sa_flags & SA_NOCLDWAIT),
         kFault);
-  auto claim = Claim(binding_.service_id);
+  const bool usage = domain_ == IoDomain::kUsage;
+  auto claim = Claim(binding_.service_id, usage);
   if (claim.Get() < 0) {
     reason_ = "profile_reader_busy";
     retry_ = now_ + kSecond;
@@ -138,7 +144,7 @@ void Runtime::Start() {
   const pid_t pid = fork();
   if (pid == 0) {
     try {
-      _exit(Worker(binding_, worker.Get(), claim.Get(), owner));
+      _exit(Worker(binding_, worker.Get(), claim.Get(), owner, usage));
     } catch (...) {
       _exit(1);
     }
@@ -221,6 +227,15 @@ void Runtime::Poll() {
       reason_ = kFault;
       return;
     }
+    if (domain_ == IoDomain::kUsage) {
+      // Keep the exact command until a matching durable reply. Replaying
+      // it after worker loss cannot advance to another generation.
+      managed_usage::CheckResult(transaction_, policy);
+      state_ = policy;
+      resumed_ = true;
+      reason_ = "";
+      return;
+    }
     CheckBindings(policy, binding_.profiles);
     if (!transaction_.IsNull())
       Check(Canonical(Member(transaction_, "candidate")) == Canonical(policy),
@@ -241,7 +256,8 @@ void Runtime::Poll() {
       return;
     }
   }
-  if (resumed_ && transaction_.IsNull()) return;
+  if (resumed_ && (transaction_.IsNull() || domain_ == IoDomain::kUsage))
+    return;
   if (now_ < retry_) return;
   Check(sequence_ < INT64_MAX, kFault);
   auto request =
@@ -272,7 +288,9 @@ void Runtime::Step(uint64_t now, bool allow_start) noexcept {
 
 const Json* Runtime::Ready() const {
   return !closed_ && !parked_ && resumed_ && !waiting_ && !stopping_ &&
-                 child_ > 0 && transaction_.IsNull() && !*reason_
+                 child_ > 0 &&
+                 (transaction_.IsNull() || domain_ == IoDomain::kUsage) &&
+                 !*reason_
              ? &state_
              : nullptr;
 }
