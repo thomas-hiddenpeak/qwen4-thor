@@ -348,8 +348,8 @@ Charlie Gordon）；保留[来源和逐文件身份](third_party/quickjs/SOURCE.
 
 隔离的技能工作进程使用[项目 C++](docs/evidence/native-skill-20261224/README.md)
 读取 SKILL.md 头部。[ZIP 处理](docs/evidence/native-zip-20261224/README.md)
-内置存储、DEFLATE、BZip2、LZMA、Zstandard 和常规 XZ 读端。PPMd、
-随机化 BZip2 和额外的 XZ 过滤器仍需 libarchive 13。已登记的 rev796
+内置存储、DEFLATE、BZip2、LZMA、Zstandard、XZ 和 PPMd 读端。
+[旧 ZIP 编码](docs/evidence/native-codecs-20261224/README.md)由同一隔离进程处理，无需 libarchive。已登记的 rev796
 使用 libarchive 处理全部 ZIP，清单解析仍使用 LibYAML 0.2.5，保留[历史许可](third_party/licenses/libyaml/COPYRIGHT)。
 
 Responses/Conversations的item与Realtime消息/事件/会话形状合同派生自OpenAI Node

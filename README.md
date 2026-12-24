@@ -416,8 +416,9 @@ The project code uses the MIT license. The terms set by each model publisher app
 - The isolated skill worker reads SKILL.md front matter in
   [project C++](docs/evidence/native-skill-20261224/README.md).
   [ZIP processing](docs/evidence/native-zip-20261224/README.md) uses built-in
-  readers for stored entries, DEFLATE, BZip2, LZMA, Zstandard and ordinary XZ.
-  PPMd, randomized BZip2 and additional XZ filters still need libarchive 13.
+  readers for stored entries, DEFLATE, BZip2, LZMA, Zstandard, XZ and PPMd.
+  [Legacy ZIP codecs](docs/evidence/native-codecs-20261224/README.md) run
+  in the same isolated worker without libarchive.
   Installed rev796 uses libarchive for all ZIPs and LibYAML 0.2.5 for manifests.
   See the [historical license](third_party/licenses/libyaml/COPYRIGHT).
 - Responses and Conversations item definitions and Realtime message, event, and session schemas derive

@@ -4,7 +4,6 @@
 #include <chrono>
 #include <cstring>
 
-#include "file_zip.h"
 #include "object_protocol.h"
 #include "q4t/server/file_document_worker.h"
 #include "skill_bundle.h"
@@ -89,7 +88,7 @@ bool WriteFiles(const Transfer& transfer,
 }
 ObjectReply RunSkillWorker(SkillPackage& input, bool unpack,
                            const BinaryAccess& access, SkillPackage* output,
-                           GrammarControl& control, bool legacy) {
+                           GrammarControl& control) {
   const bool zip = !input.archive.empty();
   std::unique_ptr<detail::GrammarProcess> process;
   GrammarFailure cause;
@@ -106,7 +105,7 @@ ObjectReply RunSkillWorker(SkillPackage& input, bool unpack,
                          {"files", Layout(input.files)},
                          {"unpack", Boolean(unpack)}});
   Json wire;
-  uint8_t zip_input = legacy ? 2 : static_cast<uint8_t>(zip);
+  uint8_t zip_input = static_cast<uint8_t>(zip);
   if (!transfer(&zip_input, sizeof(zip_input), true) ||
       !Metadata(transfer, true, 0, &request) ||
       (zip && !transfer(input.archive.data(), input.archive.size(), true)) ||
@@ -145,7 +144,6 @@ ObjectReply ProcessSkillPackage(SkillPackage input, bool unpack,
                                 SkillPackage* output) {
   if (!output || access.scope.empty())
     return Error(503, "object_scope_unavailable", "Skill owner required");
-  const bool zip = !input.archive.empty();
   if (input.archive.empty() == input.files.empty())
     return Error(400, "invalid_skill_bundle",
                  "Supply one ZIP or a skill directory");
@@ -160,13 +158,7 @@ ObjectReply ProcessSkillPackage(SkillPackage input, bool unpack,
   control.cancelled = access.cancelled;
   control.compile_deadline =
       std::min(access.deadline, Clock::now() + std::chrono::seconds(15));
-  auto reply = RunSkillWorker(input, unpack, access, output, control, false);
-  if (!zip || reply.code != file_detail::kLegacyZipRequired) return reply;
-  if (access.cancelled && access.cancelled())
-    return Failure(GrammarFailure::kCancelled);
-  if (Clock::now() >= control.compile_deadline)
-    return Failure(GrammarFailure::kTimeout);
-  return RunSkillWorker(input, unpack, access, output, control, true);
+  return RunSkillWorker(input, unpack, access, output, control);
 }
 
 int MaybeRunSkillWorker(int argc, char** argv) {
@@ -175,9 +167,9 @@ int MaybeRunSkillWorker(int argc, char** argv) {
   const Transfer transfer = detail::WorkerTransfer;
   try {
     uint8_t zip_input = 0;
-    if (!transfer(&zip_input, sizeof(zip_input), false) || zip_input > 2)
+    if (!transfer(&zip_input, sizeof(zip_input), false) || zip_input > 1)
       return 3;
-    auto reply = LoadSkillRuntime(zip_input == 2);
+    auto reply = LoadSkillRuntime();
     if (!detail::EnterNativeDocumentSandbox()) return 2;
     Json request;
     if (!Metadata(transfer, false, 0, &request)) return 3;

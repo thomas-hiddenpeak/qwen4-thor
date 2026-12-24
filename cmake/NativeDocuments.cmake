@@ -7,8 +7,6 @@ find_path(Q4T_LIBREOFFICE_INCLUDE_DIR LibreOfficeKit/LibreOfficeKit.h REQUIRED)
 # Do not make an absent legacy codec prevent core server configuration/startup.
 set(Q4T_SYSTEM_LIBREOFFICE_DIRECTORY "/usr/lib/libreoffice/program" CACHE PATH
     "System LibreOfficeKit installation (legacy document worker only)")
-# Only the isolated second pass for legacy ZIP methods needs this codec.
-set(Q4T_SYSTEM_ARCHIVE_LIBRARY "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libarchive.so.13")
 find_file(Q4T_SYSTEM_XML_LIBRARY libxml2.so.2
   PATHS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
         /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib64 /usr/lib /lib64 /lib
@@ -37,7 +35,6 @@ function(q4t_link_native_documents target)
     ${Q4T_LIBREOFFICE_INCLUDE_DIR} ${Q4T_WEBP_INCLUDE_DIR})
   target_compile_definitions(${target} PRIVATE
     Q4T_SYSTEM_WEBP_LIBRARY="${Q4T_SYSTEM_WEBP_LIBRARY}"
-    Q4T_SYSTEM_ARCHIVE_LIBRARY="${Q4T_SYSTEM_ARCHIVE_LIBRARY}"
     Q4T_SYSTEM_XML_LIBRARY="${Q4T_SYSTEM_XML_LIBRARY}"
     Q4T_SYSTEM_LIBREOFFICE_DIRECTORY="${Q4T_SYSTEM_LIBREOFFICE_DIRECTORY}"
     Q4T_SYSTEM_LIBREOFFICE_LIBRARY="${Q4T_SYSTEM_LIBREOFFICE_DIRECTORY}/libmergedlo.so")

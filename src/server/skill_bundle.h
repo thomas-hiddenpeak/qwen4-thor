@@ -16,7 +16,7 @@ struct Bundle {
 
 // Child-only API. The caller enters the native document sandbox after loading
 // the required codecs and before reading any customer-provided payload.
-ObjectReply LoadSkillRuntime(bool legacy);
+ObjectReply LoadSkillRuntime();
 ObjectReply ReadSkillArchive(std::string archive, const BinaryAccess& access,
                              Bundle* output);
 ObjectReply MakeSkillArchive(file_detail::Package files,
