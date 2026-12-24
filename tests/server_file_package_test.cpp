@@ -1,5 +1,6 @@
 #include "../src/server/file_package.h"
 #include "../src/server/file_zip.h"
+#include "../src/server/markup_text.h"
 #include "q4t/io/base64.h"
 #include "q4t/io/inflate.h"
 #include "q4t/io/zip_decode.h"
@@ -135,6 +136,44 @@ bool Check(std::string_view mode, const Inputs& inputs) {
     }
     return true;
   }
+  if (mode == "encoding") {
+    std::string text;
+    auto capture = [&](const XmlNode& node) {
+      text += node.value;
+      return ObjectReply{};
+    };
+    Q4T_CHECK(VisitXml("<?xml version='1.0' encoding='GBK'?>"
+                       "<r>\xb4\xba\xbd\xda</r>",
+                       {}, Access(), capture)
+                  .ok() &&
+              text == "春节");
+    for (bool big : {true, false}) {
+      for (int width : {2, 4}) {
+        const auto name = std::string(width == 2 ? "UTF-16" : "UTF-32");
+        const auto exact = name + (big ? "BE" : "LE");
+        for (const auto& label : {name, exact, name + (big ? "LE" : "BE"),
+                                  std::string("bogus"), std::string("utf-8")}) {
+          std::string input;
+          auto put = [&](unsigned c) {
+            for (int i = 0; i < width; ++i)
+              input += char(c >> (8 * (big ? width - 1 - i : i)));
+          };
+          put(0xfeff);
+          for (char c :
+               "<?xml version='1.0' encoding='" + label + "'?><r>ok</r>")
+            put(c);
+          text.clear();
+          auto reply = VisitXml(input, {}, Access(), capture);
+          if (label == exact || label == name) {
+            Q4T_CHECK(reply.ok() && text == "ok");
+          } else {
+            Q4T_CHECK(reply.http_status == 400 && text.empty());
+          }
+        }
+      }
+    }
+    return true;
+  }
   if (mode == "xml_scope") {
     std::vector<XmlNode> events;
     auto record = [&](const auto& node) {
@@ -244,6 +283,7 @@ int PackageFixture(int argc, char** argv) {
     inputs[path.path().filename().string()] =
         std::string(std::istreambuf_iterator<char>(file), {});
   }
+  markup::PrepareEncoding({});
   if (dup2(3, 1) != 1 || dup2(3, 2) != 2 ||
       !detail::EnterNativeDocumentSandbox())
     return 2;
@@ -629,4 +669,8 @@ Q4T_TEST(file_package_xml_namespace_rebinding_end_events_and_cdata) {
 }
 Q4T_TEST(file_package_xml_strict_controls_and_decoded_byte_budget) {
   return Run("xml_controls");
+}
+
+Q4T_TEST(file_package_xml_legacy_and_wide_encoding_declarations) {
+  return Run("encoding");
 }

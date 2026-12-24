@@ -564,3 +564,31 @@ Q4T_TEST(web_page_html_recovers_implicit_ends_and_filters_links) {
             page.images.size() == 1 && page.images[0].caption == "A & B");
   return true;
 }
+
+Q4T_TEST(web_page_meta_legacy_encodings_inside_sandbox) {
+  WebPage page;
+  auto input = Html(
+      "<head><!--<meta charset=ascii>--><style>p{color:red}</style>"
+      "<script>'<meta charset=utf-8>'</SCRIPT>"
+      "<meta charset=GBK></head><body><p>\xb4\xba\xbd\xda</p></body>");
+  input.mime_type = "text/html";
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.text == "春节");
+  input.bytes =
+      "<meta http-equiv='Content-Type' content='text/html; charset=Shift_JIS'>"
+      "<body>\x93\x8c\x8b\x9e</body>";
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.text == "東京");
+  input.bytes = "<meta charset=unknown><p>\xff</p>";
+  auto error = Decode(input, &page);
+  Q4T_CHECK(error.http_status == 422 && error.code == "web_page_invalid");
+  return true;
+}
+
+Q4T_TEST(web_page_multiple_implied_ends_reset_hidden_state) {
+  for (auto source : {"<ul><li hidden><p>first<li>second</ul>",
+                      "<dl><dt hidden><p>first<dd>second</dl>",
+                      "<table><tr hidden><td>first<tr><td>second</table>"}) {
+    WebPage page;
+    Q4T_CHECK(Ok(Decode(Html(source), &page)) && page.text == "second");
+  }
+  return true;
+}

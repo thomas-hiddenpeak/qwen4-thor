@@ -205,6 +205,27 @@ std::string Charset(std::string_view mime) {
     return "invalid-encoding";
   return std::string(value);
 }
+void Skip(View& data, View token) {
+  auto end = data.find(token);
+  data.remove_prefix(end == View::npos ? data.size() : end + token.size());
+}
+bool SkipRaw(View& input, View tag, bool* text = nullptr) {
+  for (;;) {
+    auto next = input.find("</");
+    if (text && next) *text = true;
+    if (next == View::npos) {
+      input = {};
+      return false;
+    }
+    input.remove_prefix(next + 2);
+    auto end = input.substr(0, tag.size());
+    if (input.size() > tag.size() && markup::Lower(end) == tag &&
+        (Space(input[tag.size()]) || input[tag.size()] == '>')) {
+      Skip(input, ">");
+      return true;
+    }
+  }
+}
 // Read the early character-set declaration only from actual meta elements.
 std::string MetaEncoding(View bytes) {
   View data = bytes.substr(0, 4096);
@@ -226,9 +247,9 @@ std::string MetaEncoding(View bytes) {
       if (markup::Lower(tag.Attribute("http-equiv")) == "content-type")
         return Charset(tag.Attribute("content"));
     }
-    if (In(tag.name,
-           {"script", "style", "body", "template", "iframe", "textarea"}))
-      break;
+    if (In(tag.name, {"script", "style", "title"}) && !tag.empty)
+      SkipRaw(data, tag.name);
+    if (In(tag.name, {"body", "template", "iframe", "textarea"})) break;
   }
   return {};
 }
@@ -279,7 +300,12 @@ class PageReader {
         auto tag = ReadTag(input);
         auto raw = In(tag.name, {"script", "style"});
         Open(tag);
-        if (raw && !tag.empty) SkipRaw(input, tag.name);
+        if (raw && !tag.empty) {
+          bool text = false;
+          bool closed = SkipRaw(input, tag.name, &text);
+          if (text) Count();
+          if (closed) Close(tag.name);
+        }
       } else
         Text("<");
     }
@@ -289,32 +315,6 @@ class PageReader {
   }
 
  private:
-  static void Skip(View& data, View token) {
-    auto end = data.find(token);
-    data.remove_prefix(end == View::npos ? data.size() : end + token.size());
-  }
-  void SkipRaw(View& input, View tag) {
-    bool counted = false;
-    for (;;) {
-      auto next = input.find("</");
-      if (next && !counted) {
-        Count();
-        counted = true;
-      }
-      if (next == View::npos) {
-        input = {};
-        return;
-      }
-      input.remove_prefix(next + 2);
-      auto end = input.substr(0, tag.size());
-      if (input.size() > tag.size() && markup::Lower(end) == tag &&
-          (Space(input[tag.size()]) || input[tag.size()] == '>')) {
-        Skip(input, ">");
-        Close(tag);
-        return;
-      }
-    }
-  }
   void Count() {
     Within(++nodes_ <= limits_.max_nodes && path_.size() < limits_.max_depth);
   }
@@ -391,13 +391,15 @@ class PageReader {
     if (!path_.empty() && path_.back().name == "html" && name != "body" &&
         name != "head")
       Push(InHead(name) ? "head" : "body", false);
-    if (!path_.empty()) {
+    while (!path_.empty()) {
       const auto& last = path_.back().name;
       if ((last == "p" && Block(name) && name != "br") ||
           (last == name && In(name, {"li", "a", "tr", "option", "head"})) ||
           (In(last, {"dt", "dd"}) && In(name, {"dt", "dd"})) ||
           (In(last, {"td", "th"}) && In(name, {"td", "th", "tr"})))
         Pop();
+      else
+        break;
     }
     Push(name, tag.Hidden());
     if (!path_.back().hidden) Metadata(tag);

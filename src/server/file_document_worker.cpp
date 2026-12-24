@@ -8,6 +8,7 @@
 
 #include "file_office.h"
 #include "file_rtf.h"
+#include "markup_text.h"
 #include "object_protocol.h"
 
 namespace q4t::server {
@@ -366,6 +367,7 @@ int MaybeRunFileDocumentWorker(int argc, char** argv) {
       // one. Missing RTF codecs must not reject an XLSX/ODF or Unicode-only
       // RTF that never uses them. DecodeRtfBytes reports the specific failure.
       file_detail::LoadRtfRuntime();
+    if (format == FileDocumentFormat::kOfficeZip) markup::PrepareEncoding({});
     // Only bounded trusted control metadata has been read. Decode source
     // bytes after capabilities are removed, including on codec-load failure.
     if (!detail::EnterNativeDocumentSandbox()) return 2;

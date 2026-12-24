@@ -14,6 +14,8 @@ cancellation and rejects DTDs and custom entity references. The implementation
 uses the [XML character and name rules](https://www.w3.org/TR/xml/) and
 [XML namespaces](https://www.w3.org/TR/xml-names/). The previous reader's
 empty element event pair and namespace attribute ordering are preserved.
+XML line-end normalization applies to CDATA too. CRLF there now produces
+a single LF, unlike the previous worker.
 
 The HTML worker extracts the title, visible text, base, links and images.
 It keeps the observed URL and input digest. Its name table covers the
@@ -24,14 +26,15 @@ resources. Error recovery for arbitrary malformed pages can differ.
 
 UTF-8, XML wide-character input, Latin-1 and Windows-1252 use project
 code. Other legacy encodings can use libc iconv, including operating
-system conversion modules. Only the explicit HTTP charset can be prepared
-before sandbox entry. Markup cannot request a less restrictive sandbox.
+system conversion modules. The worker prepares an explicit HTTP charset or a bounded set
+of converters before sandbox entry. An unavailable declared encoding
+fails decoding. Markup cannot open additional converters.
 Availability of every historical charset is outside this comparison.
 
 ## Targeted L2 observations
 
 * [Build and host checks](checks.json) cover all three direct link checks,
-  the production command scan, parser symbol absence and 89 tests. These
+  the production command scan, parser symbol absence and 92 tests. These
   include real document and web workers, cancellation and cleanup,
   source provenance over loopback HTTP, a sandbox check and budget failures.
 * [Comparisons](comparison.json) use the previous main binary's parser
@@ -44,10 +47,22 @@ Availability of every historical charset is outside this comparison.
   references, 1,800 mixed documents, 410 implicit element cases, eight
   declared charsets and missing charset examples. The new reader processes
   had no libxml2 mapping.
-* [One Thor lease](lease.json) and [HTTP observations](business.json)
+* [Review regressions](review.json) preserve all 98 mismatches on the
+  first revision and zero after repair across 112 comparisons. These
+  include twelve legacy labels, page declarations after script, style
+  and comments, and hidden list or table elements. The additional 20
+  wide XML checks record the previous, initial and revised statuses.
+  The revised parser accepts matching UTF-16 and UTF-32 declarations
+  and rejects conflicting or unknown names. The previous parser rejected
+  UTF-32 and accepted some conflicting UTF-8 declarations. One new host
+  assertion initially expected 400 for an undecodable page. The existing
+  page contract uses 422 and the test now also checks the error code.
+* [First revision](initial.json) used a UTF-8 slide and rejected a DTD.
+  [Revised Thor lease](lease.json) and [HTTP observations](business.json)
   cover a Files upload of the slide fixture with a numeric character reference
   inside its inventory number. The value was absent from the question.
-  An inline PPTX with an added DTD was rejected. The stored bytes survived
+  The revised slide contains a GBK label.
+  An inline PPTX declaring the opposite UTF-16 byte order was rejected. The stored bytes survived
   intact. Responses read the uploaded file ID and returned 7319 through a
   strict integer schema. Deletion, subsequent 404, ordinary Chat 42, slot
   settlement and lease release passed. The registered engine, state and

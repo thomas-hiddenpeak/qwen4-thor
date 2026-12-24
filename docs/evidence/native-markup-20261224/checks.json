@@ -1,7 +1,7 @@
 {
   "base": "d9d2ba8938c6eb5667119d6a06fa6cba58ec44d2",
   "binaries": {
-    "q4t": "01b631699b7c001adf4592b4e42d5847907503cb03eb89b6c4f41c7149922f83",
+    "q4t": "a91031cdc4350abdaa8e43a145d868e3d9833621b0906f050f04ea445a06889b",
     "q4t-guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
     "q4t-ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78"
   },
@@ -59,6 +59,7 @@
     "file_package_xz_x86_overlapping_displacements_then_delta",
     "file_package_xml_namespace_rebinding_end_events_and_cdata",
     "file_package_xml_strict_controls_and_decoded_byte_budget",
+    "file_package_xml_legacy_and_wide_encoding_declarations",
     "file_rtf_unicode_scoped_fallback_surrogates_and_alternate_text",
     "file_rtf_font_codepage_and_multibyte_hex_are_not_replaced",
     "file_rtf_ignored_objects_fields_and_deleted_text_cannot_leak",
@@ -100,9 +101,11 @@
     "web_search_bad_snapshot_and_working_limits_never_publish_partial_hits",
     "web_search_cancel_expiry_and_empty_results_remain_distinct",
     "web_page_native_charsets_and_hidden_metadata",
-    "web_page_html_recovers_implicit_ends_and_filters_links"
+    "web_page_html_recovers_implicit_ends_and_filters_links",
+    "web_page_meta_legacy_encodings_inside_sandbox",
+    "web_page_multiple_implied_ends_reset_hidden_state"
   ],
-  "summary": "89 tests, 89 passed, 0 failed, 0 skipped",
+  "summary": "92 tests, 92 passed, 0 failed, 0 skipped",
   "commands": 1485,
   "absent": [
     "libxml2.so",

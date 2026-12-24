@@ -165,7 +165,14 @@ std::string Prepare(View source) {
   Accept(header, "\xef\xbb\xbf");
   auto label = Declaration(header);
   std::string decoded;
-  Require(markup::Decode(source, label, true, &decoded));
+  View wide;
+  Require(markup::Decode(source, label, true, &decoded, &wide));
+  if (!wide.empty()) {
+    View prolog = decoded;
+    auto declared = markup::Lower(Declaration(prolog));
+    Require(declared.empty() || declared == wide ||
+            declared == wide.substr(0, wide.size() - 2));
+  }
   size_t at = 0, end = 0;
   while (at < decoded.size()) {
     uint32_t c;

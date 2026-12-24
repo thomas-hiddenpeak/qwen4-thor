@@ -35,8 +35,8 @@ def business(row):
 
 
 checks = read("checks.json")
-assert len(set(checks["host"])) == 89
-assert checks["summary"] == "89 tests, 89 passed, 0 failed, 0 skipped"
+assert len(set(checks["host"])) == 92
+assert checks["summary"] == "92 tests, 92 passed, 0 failed, 0 skipped"
 assert {"file_package_xml_preserves_expanded_names_unicode_and_whitespace",
         "file_package_xml_rejects_dtd_and_external_internal_entities",
         "file_package_xml_namespace_rebinding_end_events_and_cdata",
@@ -46,6 +46,9 @@ assert {"file_package_xml_preserves_expanded_names_unicode_and_whitespace",
         "file_office_nested_content_and_independent_capacity_budgets",
         "web_page_actual_sandbox_denies_host_io_process_and_executable_memory",
         "web_page_native_charsets_and_hidden_metadata",
+        "file_package_xml_legacy_and_wide_encoding_declarations",
+        "web_page_meta_legacy_encodings_inside_sandbox",
+        "web_page_multiple_implied_ends_reset_hidden_state",
         "web_page_html_recovers_implicit_ends_and_filters_links",
         "web_page_actual_http_body_drives_provenance_and_parser"
         } <= set(checks["host"])
@@ -81,4 +84,24 @@ for i in (3, 5):
 assert result["from_id"] and result["deleted"] and result["completed"]
 assert result["answer"] == {"value": 7319}
 assert result["passed"] and result["plain"] == "42"
+first = read("initial.json")
+lease(first["lease"])
+assert business(first["business"]) == business(result)
+assert first["business"]["answer"] == result["answer"]
+assert first["business"]["source"] != result["source"]
+assert first["business"]["binary"] != result["binary"]
+review = read("review.json")
+for version in ("initial", "revised"):
+    groups = review[version]
+    assert {k: v["cases"] for k, v in groups.items()} == {
+        "bare": 24, "style": 24, "script": 24, "comment": 24,
+        "xml_label": 12, "hidden": 4}
+    assert sum(v["mismatches"] for v in groups.values()) == (
+        98 if version == "initial" else 0)
+    assert all(len(bytes.fromhex(v["sha256"])) == 32 for v in groups.values())
+assert len({v["sha256"] for v in review["wide"]}) == 20
+for sample in review["wide"]:
+    name = sample["encoding"]
+    valid = sample["declared"] in {name, name[:-2]}
+    assert sample["status"][1:] == [200, 200 if valid else 400]
 print("Verified native XML and HTML processing, worker and Thor observations")

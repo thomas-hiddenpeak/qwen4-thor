@@ -4,7 +4,7 @@
 #include <array>
 #include <cerrno>
 #include <charconv>
-#include <utility>
+#include <map>
 #include "q4t/text/unicode.h"
 
 namespace q4t::server::markup {
@@ -104,14 +104,14 @@ bool Native(View l) {
 // character conversion uses the operating system's POSIX iconv interface.
 class Converter {
  public:
-  void Set(const std::string& name) {
-    Close();
-    name_ = name;
-    if (!Native(name)) descriptor_ = iconv_open("UTF-8", name.c_str());
+  explicit Converter(const std::string& name)
+      : descriptor_(iconv_open("UTF-8", name.c_str())) {}
+  Converter(const Converter&) = delete;
+  Converter& operator=(const Converter&) = delete;
+  ~Converter() {
+    if (descriptor_ != Missing()) iconv_close(descriptor_);
   }
-  ~Converter() { Close(); }
-  bool Convert(const std::string& label, View data, std::string* out) {
-    if (label != name_) Set(label);
+  bool Convert(View data, std::string* out) {
     if (descriptor_ == Missing()) return false;
     iconv(descriptor_, nullptr, nullptr, nullptr, nullptr);
     char* src = const_cast<char*>(data.data());
@@ -132,14 +132,9 @@ class Converter {
 
  private:
   static iconv_t Missing() { return reinterpret_cast<iconv_t>(-1); }
-  void Close() {
-    if (descriptor_ != Missing())
-      iconv_close(std::exchange(descriptor_, Missing()));
-  }
-  iconv_t descriptor_ = Missing();
-  std::string name_;
+  iconv_t descriptor_;
 };
-thread_local Converter converter;
+thread_local std::map<std::string, Converter> converters;
 bool Wide(View input, unsigned width, bool big, std::string* out) {
   if (input.size() % width) return false;
   auto unit = [&]() {
@@ -195,11 +190,39 @@ bool Reference(View name, bool xml, uint32_t* code) {
   *code = it->code;
   return true;
 }
-void PrepareEncoding(View charset) { converter.Set(Label(charset)); }
-bool Decode(View bytes, View charset, bool xml, std::string* out) {
+void PrepareEncoding(View charset) {
+  converters.clear();
+  auto prepare = [](const std::string& label) {
+    if (!Native(label)) converters.try_emplace(label, label);
+  };
+  if (!charset.empty()) {
+    prepare(Label(charset));
+    return;
+  }
+  // Page meta and Office XML declarations are available only after sandbox
+  // entry. Do not open converters or load modules on the decoding path.
+  for (const auto* label :
+       {"gbk",        "gb2312",      "gb18030", "euc-cn", "big5",
+        "big5-hkscs", "shift-jis",   "sjis",    "euc-jp", "iso-2022-jp",
+        "euc-kr",     "iso-2022-kr", "koi8-r",  "koi8-u", "cp932",
+        "cp936",      "cp949",       "cp950",   "cp874",  "windows-874",
+        "macintosh",  "ibm866",      "tis-620"})
+    prepare(label);
+  for (int i = 0; i <= 8; ++i) {
+    prepare("cp125" + std::to_string(i));
+    prepare("windows-125" + std::to_string(i));
+  }
+  for (int i = 2; i <= 16; ++i) {
+    prepare("iso-8859-" + std::to_string(i));
+    prepare("iso8859-" + std::to_string(i));
+  }
+}
+bool Decode(View bytes, View charset, bool xml, std::string* out,
+            View* wide_encoding) {
+  if (wide_encoding) *wide_encoding = {};
   out->clear();
   auto label = Label(charset);
-  if (xml && !charset.empty() && label.empty()) return false;
+  if (!charset.empty() && label.empty()) return false;
   if (bytes.starts_with("\xef\xbb\xbf")) {
     if (xml && !label.empty() && label != "utf-8" && label != "utf8")
       return false;
@@ -207,19 +230,26 @@ bool Decode(View bytes, View charset, bool xml, std::string* out) {
     bytes.remove_prefix(3);
   }
   if (xml && bytes.size() >= 4) {
+    auto decode_wide = [&](View input, unsigned width, bool big) {
+      if (wide_encoding)
+        *wide_encoding = width == 4 ? (big ? "utf-32be" : "utf-32le")
+                                    : (big ? "utf-16be" : "utf-16le");
+      return Wide(input, width, big, out);
+    };
     if (bytes.starts_with(View("\xff\xfe\0\0", 4)))
-      return Wide(bytes.substr(4), 4, false, out);
+      return decode_wide(bytes.substr(4), 4, false);
     if (bytes.starts_with(View("\0\0\xfe\xff", 4)))
-      return Wide(bytes.substr(4), 4, true, out);
+      return decode_wide(bytes.substr(4), 4, true);
     if (bytes.starts_with("\xfe\xff"))
-      return Wide(bytes.substr(2), 2, true, out);
+      return decode_wide(bytes.substr(2), 2, true);
     if (bytes.starts_with("\xff\xfe"))
-      return Wide(bytes.substr(2), 2, false, out);
-    if (bytes.starts_with(View("\0\0\0<", 4))) return Wide(bytes, 4, true, out);
+      return decode_wide(bytes.substr(2), 2, false);
+    if (bytes.starts_with(View("\0\0\0<", 4)))
+      return decode_wide(bytes, 4, true);
     if (bytes.starts_with(View("<\0\0\0", 4)))
-      return Wide(bytes, 4, false, out);
-    if (bytes.starts_with(View("<\0", 2))) return Wide(bytes, 2, false, out);
-    if (bytes.starts_with(View("\0<", 2))) return Wide(bytes, 2, true, out);
+      return decode_wide(bytes, 4, false);
+    if (bytes.starts_with(View("<\0", 2))) return decode_wide(bytes, 2, false);
+    if (bytes.starts_with(View("\0<", 2))) return decode_wide(bytes, 2, true);
   }
   if (label.starts_with("utf-16") || label.starts_with("utf-32")) return false;
   if (label == "ascii" || label == "us-ascii") {
@@ -228,9 +258,8 @@ bool Decode(View bytes, View charset, bool xml, std::string* out) {
     label = "utf-8";
   }
   if (!Native(label)) {
-    if (converter.Convert(label, bytes, out)) return true;
-    if (xml || !out->empty()) return false;
-    label.clear();
+    auto it = converters.find(label);
+    return it != converters.end() && it->second.Convert(bytes, out);
   }
   if (label.empty() || label == "utf-8" || label == "utf8") {
     size_t i = 0;
