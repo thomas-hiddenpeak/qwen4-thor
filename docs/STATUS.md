@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1548 应用加密与校验](evidence/native-crypto-20261224/README.md)在源码版移除应用层 libcrypto 加载。302 项应用、21 组网关和 261 组合成对照通过。Thor 单代复验加密续问、密文篡改拒绝、WebSocket、分块上传和 Chat。登记 rev796 保持 STOPPED。TLS、HTTPS 文件获取与 SIP 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、托管迁移和发行资格仍待完成。
+* [#1548 应用加密与校验](evidence/native-crypto-20261224/README.md)在源码版移除应用层 libcrypto 加载。302 项应用、21 组网关和 261 组合成对照通过，公开程序复现相同结果。Thor 单代复验加密续问、密文篡改拒绝、WebSocket、分块上传和 Chat。登记 rev796 保持 STOPPED。TLS、HTTPS 文件获取与 SIP 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、托管迁移和发行资格仍待完成。
 
 * [#1546 主模型身份](evidence/native-assets-20261224/README.md)为新建本机实例固定两组摘要。11 份元数据内容与 223 项文件身份均与登记版主、轻档相符。33 组生命周期、21 组网关及 Thor 单代 Chat 通过。复审后拒绝存储与模型目录重叠，补验 18 组。旧状态沿用原校验，新建受监护网关须匹配构建。登记保持 rev796、STOPPED。后续继续托管降级恢复、发行迁移和[生产依赖替换](ARCHITECTURE.md#生产依赖边界)。
 

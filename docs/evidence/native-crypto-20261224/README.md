@@ -45,6 +45,12 @@ C++ and the ASan/UBSan build. Both programs opened the same bytes and
 rejected modified tags. The comparison exercises the stored primitives.
 The live test used new isolated storage. No registered keys were read.
 
+The original local driver is identified by `inputs.interop.cpp` in the host
+results. The public copy adds a comment, formatting and a compile-time guard
+against disabled assertions. The `public_replay` entry records its source
+and binary hashes. Rebuilding that copy on Thor produced 261 rows identical
+byte for byte to the original reference output.
+
 Run the following from the project root. Check the 261 lines and compare
 the file hash with `comparison.reference` in the host results. Repeat with
 `-DQ4T_TEST_PORTABLE_AES` to force the portable implementation.

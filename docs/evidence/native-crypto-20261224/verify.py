@@ -1,4 +1,5 @@
 """Check sanitized records for the application crypto migration."""
+import hashlib
 import json
 from pathlib import Path
 
@@ -21,6 +22,10 @@ assert c["rows"] == 261 and set(c["comparison"]) == {
     "reference", "old", "armc1", "portablec1", "asan"}
 assert set(c["comparison"].values()) == {
     "c7fd352ec474a34d4f4403ada6142b96cc1c5d74d915712598e01bba833456b2"}
+replay = c["public_replay"]
+assert replay["source"] == hashlib.sha256((root / "interop.cpp").read_bytes()).hexdigest()
+assert replay["source"] != c["inputs"]["interop.cpp"]
+assert replay["rows"] == c["rows"] and replay["result"] == c["comparison"]["reference"]
 assert set(c["isolated"]) == {"q4t-ingress", "q4t_service_cli_fixture"}
 assert c["registered"] == dict(revision=796, automatic_start=False,
                                state="STOPPED", desired="STOPPED", unchanged=True)

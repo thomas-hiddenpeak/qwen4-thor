@@ -375,5 +375,11 @@
     "desired": "STOPPED",
     "state": "STOPPED",
     "unchanged": true
+  },
+  "public_replay": {
+    "source": "a42c4f25f176d2a8dc405a5051f45f008f01f983cce9c4842e324fa1763ae3aa",
+    "binary": "29dbcb8540d9342c9819d46a8d1abe65d4932856735063c9e6f2cf5ba6ddddb9",
+    "rows": 261,
+    "result": "c7fd352ec474a34d4f4403ada6142b96cc1c5d74d915712598e01bba833456b2"
   }
 }
