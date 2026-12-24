@@ -55,11 +55,11 @@ if(Q4T_ENABLE_XGRAMMAR)
   endfunction()
   q4t_populate_xgrammar()
   add_library(q4t_regex STATIC
-    src/server/regex_syntax/decimal.cpp
-    src/server/regex_syntax/grammar.cpp
-    src/server/regex_syntax/graph.cpp
-    src/server/regex_syntax/parser.cpp
-    src/server/regex_syntax/unicode.cpp)
+    "${CMAKE_CURRENT_LIST_DIR}/../src/server/regex_syntax/decimal.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/server/regex_syntax/grammar.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/server/regex_syntax/graph.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/server/regex_syntax/parser.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/server/regex_syntax/unicode.cpp")
   target_compile_features(q4t_regex PRIVATE cxx_std_23)
   target_compile_options(q4t_regex PRIVATE -Wall -Wextra)
   set_target_properties(q4t_regex PROPERTIES POSITION_INDEPENDENT_CODE ON)

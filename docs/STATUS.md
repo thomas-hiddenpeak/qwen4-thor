@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1531 原生正则](evidence/native-regex-20261224/README.md)已移除结构化构建中的 Rust 工具链和静态库。146 项宿主测试和 141,094 次对照通过。Thor 复验 JSON 与 SSE 工具调用、中文 Schema、无效正则 400、资源超限 503 和同代 Chat。登记仍为 rev796、STOPPED。XGrammar 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、私有 MPS 和登记迁移仍阻塞正式发行。
+* [#1531 原生正则](evidence/native-regex-20261224/README.md)已移除结构化构建中的 Rust 工具链和静态库。149 项宿主测试通过。171,776 次对照中有 92 次来自旧版错误接受了已排除字符，独立集合运算复核 2,904 次均正确。Thor 复验 JSON 与 SSE 工具调用、中文 Schema、无效正则 400、资源超限 503 和同代 Chat。登记仍为 rev796、STOPPED。XGrammar 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、私有 MPS 和登记迁移仍阻塞正式发行。
 * [#1529 原生模型配置](evidence/native-models-20261224/README.md)对齐登记主包九项辅助模型配置，导入时复用引擎的资源规划，拒绝预算不足的工作区和无法传给命令行的名称。Thor 验证了向量、转录与对齐、合成、别名 Chat、缺失资产隔离和启动内存不足退避。私有 MPS、旧登记迁移、完整回退和剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)仍阻塞纯 C++ 正式发行。
 * [#1527 原生对象存储配置](evidence/native-objects-20261224/README.md)接入目录、限额和逐代核对。Thor 同版两份安装间切换和回退后可按原客户查回，另一客户两代均为 404。未迁移已登记的数据。rev796 仍为 STOPPED。16 KiB 导入和拒绝反例已复核。待接入 [#1529 辅助模型](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1529)等其余部署设置，处理[生产依赖](ARCHITECTURE.md#生产依赖边界)和正式发行。
 * [#1525 原生内存保护](evidence/native-memory-20261224/README.md)将读数与持久事务隔离。授权及配额等待后创建进程前分别核对 4 GiB，持续 2 秒低于 1 GiB 时走原回收预算。失读保留健康模型。主机覆盖一分钟等待、压力和卡读，修复前后各一代 Thor HTTPS 通过。rev796 保持 STOPPED。物理硬上限、托管配置、登记迁移及[外部依赖](ARCHITECTURE.md#生产依赖边界)仍待解决。

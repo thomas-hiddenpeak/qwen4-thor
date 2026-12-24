@@ -1,0 +1,261 @@
+{
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 45,
+      "completed_queries": 45
+    }
+  },
+  "observation": {
+    "binary": "946d82dac246936b7444404ef8afa7119b7d8534daaa8fa3c7ebb0ffebd42fcb",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "config",
+        "code": 200,
+        "body_sha256": "51850ea6e0cafd4b3b72fd70e2d88c9f6be281d4208cbac5288fc6b7cd4e4f24"
+      },
+      {
+        "name": "regex",
+        "code": 200,
+        "body_sha256": "ce13312c99a2b01244e5fddca299f1157ad5d83c4416352e3eb34e2051300267",
+        "request_sha256": "c3d28749ce1f37925939cd0d341b5b0ac109d65e12f17498cb8f93e1c7b936a8"
+      },
+      {
+        "name": "lark",
+        "code": 200,
+        "body_sha256": "973625665b122bc814473410d7c9e0fdeae54bb5e161e8e7fb4267c1893ec18d",
+        "request_sha256": "1d182ea9743cb493a5a3f873c2cceda168e6022e4831267089f49d67124427a1"
+      },
+      {
+        "name": "schema",
+        "code": 200,
+        "body_sha256": "5ac7a358b7eb117d55a0fe11d0b8830809ef884af24989ba627596a91d63284f",
+        "request_sha256": "9c44be41c0a28f09b015bd50845f3e8a5e9ca685a82b638de0403df7f3112d62"
+      },
+      {
+        "name": "invalid",
+        "code": 400,
+        "body_sha256": "421ea0ce07f593e179231641843b4afa04957a595f7217bacd6061401149809c",
+        "error": {
+          "message": "invalid regular expression in output constraint",
+          "type": "invalid_request_error",
+          "code": "constraint_compile_failed",
+          "param": null
+        },
+        "request_sha256": "0f34df096ee744a1d63fb9923f48889bc605ef7b8007d761047ee27a4bd3c5d8"
+      },
+      {
+        "name": "tool_invalid",
+        "code": 400,
+        "body_sha256": "421ea0ce07f593e179231641843b4afa04957a595f7217bacd6061401149809c",
+        "error": {
+          "message": "invalid regular expression in output constraint",
+          "type": "invalid_request_error",
+          "code": "constraint_compile_failed",
+          "param": null
+        },
+        "request_sha256": "39ac6d399b3cc24818f4617115b4a39ce2e83b214a51e0ce2340c28a9ff6f5da"
+      },
+      {
+        "name": "tool_bound",
+        "code": 503,
+        "body_sha256": "78bf72142b0cca7733fb4fa0a09e2af0914ff230144f890b8f873894d9331232",
+        "error": {
+          "message": "grammar worker resource limit exceeded",
+          "type": "service_unavailable_error",
+          "code": "constraint_resource_exhausted",
+          "param": null
+        },
+        "request_sha256": "dbbf5896e2c1ce829c959585a68f15eb99bccd13e5be1a38602ead33ba4db04d"
+      },
+      {
+        "name": "plain",
+        "code": 200,
+        "body_sha256": "b2cbbd8cf4433f6cf554bdd5048971f2d790158e3be31ef086617d29c72540c1",
+        "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
+      }
+    ],
+    "python_mapped": {
+      "ready": false,
+      "after": false
+    },
+    "guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+    "profile": {
+      "version": 2,
+      "max_seq": 2,
+      "max_len": 12288,
+      "max_prefill": 1536,
+      "max_tokens": 96,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 3,
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "startup_memory_headroom_mib": 3072,
+      "request_deadline_ms": 90000,
+      "mtp_enabled": true,
+      "mtp_k": 3,
+      "allow_media": false,
+      "cuda_allocation_limit_mib": "auto",
+      "cuda_async_pool_limit_mib": 0
+    },
+    "normalized": {
+      "version": 2,
+      "max_seq": 2,
+      "max_len": 12288,
+      "max_prefill": 1536,
+      "max_tokens": 96,
+      "mtp_k": 3,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 3,
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "startup_memory_headroom_mib": 3072,
+      "request_deadline_ms": 90000,
+      "cuda_async_pool_limit_mib": 0,
+      "mtp_enabled": true,
+      "allow_media": false,
+      "require_cuda_mps": false,
+      "cuda_allocation_limit_mib": "auto"
+    },
+    "config_removed": true,
+    "native_roles": [
+      "guardian",
+      "journal",
+      "controller",
+      "model"
+    ],
+    "duplicate_refused": true,
+    "ready_seconds": 33.53,
+    "icu_mapped": {
+      "ready": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false
+      },
+      "after": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false
+      }
+    },
+    "ple": {
+      "ready": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "after": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "observed": {
+      "max_sequences": 2,
+      "max_context_tokens": 12288,
+      "prefill_chunk_tokens": 1536,
+      "default_output_tokens": 96,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 3,
+      "request_deadline_ms": 90000,
+      "mtp_enabled": true,
+      "mtp_k": 3,
+      "structured_backend": true,
+      "media_enabled": false,
+      "memory_budget_enabled": true,
+      "slots": [
+        12288,
+        12288
+      ],
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "recovery": 1792,
+      "startup_memory_headroom_mib": 3072,
+      "cuda_allocation_limit_mib": "auto",
+      "cuda_async_pool_limit_mib": 0
+    },
+    "regex": "READ docs/MODEL.md 1 16",
+    "stream_done": true,
+    "lark": "READ docs/MODEL.md 1 16",
+    "answer": {
+      "value": "中国",
+      "amount": 1.25
+    },
+    "error_code": "constraint_compile_failed",
+    "negative": {
+      "schema": "constraint_compile_failed",
+      "tool_invalid": "constraint_compile_failed",
+      "tool_bound": "constraint_resource_exhausted"
+    },
+    "plain": "42",
+    "passed": true,
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "elapsed": 42.91,
+    "port_closed": true,
+    "finalized": {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1606,
+      "device_bytes": 86184682988,
+      "allocated": 1606,
+      "consumed": 1606,
+      "freed": 1606,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "d02043c2897e95e7109d2fb447db282d2c8f1425112a135255574ffe0c7bb801"
+    },
+    "server_destroyed": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 86364225300,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    }
+  }
+}

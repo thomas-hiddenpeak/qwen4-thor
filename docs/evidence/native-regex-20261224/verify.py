@@ -19,7 +19,7 @@ def lease(row, failed=False):
     assert monitor["queries"] == monitor["completed_queries"] > 0
 
 
-def business(row, failed=False):
+def business(row, failed=False, counted=False):
     assert row["observed"]["structured_backend"] is True
     assert row["regex"] == row["lark"] == "READ docs/MODEL.md 1 16"
     assert row["stream_done"] and row["answer"] == {"value": "中国", "amount": 1.25}
@@ -42,18 +42,21 @@ def business(row, failed=False):
         assert cases[5:] == [("invalid", 502)] and not row.get("passed")
         assert row["requests"][5]["error"]["code"] == "constraint_worker_failed"
         return
+    if counted:
+        assert cases.pop(5) == ("counted", 200)
+        assert row["counted"] == row["answer"]
     assert cases[5:] == [("invalid", 400), ("tool_invalid", 400),
                          ("tool_bound", 503), ("plain", 200)]
-    for item in row["requests"][5:7]:
+    for item in row["requests"][-4:-2]:
         assert item["error"]["code"] == "constraint_compile_failed"
         assert item["error"]["message"] == "invalid regular expression in output constraint"
-    assert row["requests"][7]["error"]["code"] == "constraint_resource_exhausted"
+    assert row["requests"][-2]["error"]["code"] == "constraint_resource_exhausted"
     assert row["passed"] and row["plain"] == "42"
 
 
 checks = read("checks.json")
-assert len(set(checks["host"])) == 146
-assert checks["summary"] == "146 tests, 146 passed, 0 failed, 0 skipped"
+assert len(set(checks["host"])) == 149
+assert checks["summary"] == "149 tests, 149 passed, 0 failed, 0 skipped"
 assert {"custom_grammar_worker_rejects_client_regex_only_at_compile",
         "schema_worker_invalid_regex_is_not_internal_or_empty_schema",
         "schema_language_native_regex_depth_work_and_byte_limits"} <= set(checks["host"])
@@ -78,9 +81,25 @@ lease(first["lease"], True)
 business(first["observation"], True)
 lease(read("lease.json"))
 final = read("business.json")
-business(final)
-for before, after in zip(first["observation"]["requests"][2:], final["requests"][2:6], strict=True):
+business(final, counted=True)
+for before, after in zip(first["observation"]["requests"][2:], final["requests"][2:5] + final["requests"][6:7], strict=True):
     assert before["request_sha256"] == after["request_sha256"]
 assert final["binary"] == checks["binaries"]["q4t"] != first["observation"]["binary"]
 assert final["guardian"] == checks["binaries"]["q4t-guardian"]
+assert checks["standalone"] == checks["regex_objects"]
+assert {"schema_language_native_regex_counted_suffix_and_scalar_cuts",
+        "schema_language_negation_never_restores_excluded_scalars",
+        "schema_string_search_terminates_only_actual_line_comments"} <= set(checks["host"])
+review = diff["review"]
+assert review["counts"] == {"match": 22830, "match0": 22830,
+                             "custom": 3926, "custom0": 3926,
+                             "schema": 3926, "schema0": 3926}
+assert review["delta"] == {"matchresult": 46, "customresult": 23, "schemaresult": 23}
+assert review["set_languages"] == 726 and review["set_tests"] == 2904
+assert review["set_failures"] == 0 and len(set(review["affected"])) == 23
+assert all(pattern.startswith("[^") for pattern in review["affected"])
+intermediate = read("intermediate.json")
+lease(intermediate["lease"])
+business(intermediate["observation"])
+assert intermediate["observation"]["binary"] != final["binary"]
 print("PASS native regex, worker classification, focused HTTP and cleanup")

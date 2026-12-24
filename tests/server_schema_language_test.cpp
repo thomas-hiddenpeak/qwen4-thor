@@ -299,3 +299,39 @@ Q4T_TEST(schema_language_native_regex_depth_work_and_byte_limits) {
   }
   return true;
 }
+
+Q4T_TEST(schema_language_native_regex_counted_suffix_and_scalar_cuts) {
+  for (const auto& pattern : {"(?x:a{2} ?)", "(?x:a{2} #note\n ?)"}) {
+    size_t work = 10000;
+    Q4T_CHECK(SchemaRegexMatches(pattern, "aa", &work));
+    Q4T_CHECK(!SchemaRegexMatches(pattern, "", &work));
+    Q4T_CHECK(CustomRegexEbnf(pattern) == CustomRegexEbnf("a{2}"));
+  }
+  size_t work = 10000;
+  Q4T_CHECK(SchemaRegexMatches("(?x:a+ ?)", "", &work));
+  for (const std::string op : {"--", "~~"}) {
+    const auto prefix = R"([\x{D7FF}-\x{E000})" + op;
+    Q4T_CHECK(CustomRegexEbnf(prefix + R"(\x{D7FF}])") ==
+              CustomRegexEbnf(R"(\x{E000})"));
+    Q4T_CHECK(CustomRegexEbnf(prefix + R"(\x{E000}])") ==
+              CustomRegexEbnf(R"(\x{D7FF})"));
+    Q4T_CHECK(CustomRegexEbnf(prefix + R"([\x{D7FF}\x{E000}]])") ==
+              CustomRegexEbnf("[a--a]"));
+  }
+  return true;
+}
+
+Q4T_TEST(schema_language_negation_never_restores_excluded_scalars) {
+  const std::string lower = "\xed\x9f\xbf", upper = "\xee\x80\x80";
+  size_t work = 10000;
+  for (const auto& pattern : {R"([^\x{D7FF}\x{E000}])",
+                              R"([^\x{D7FF}-\x{E000}])"}) {
+    Q4T_CHECK(!SchemaRegexMatches(pattern, lower, &work));
+    Q4T_CHECK(!SchemaRegexMatches(pattern, upper, &work));
+    Q4T_CHECK(SchemaRegexMatches(pattern, "\xed\x9f\xbe", &work));
+    Q4T_CHECK(SchemaRegexMatches(pattern, "\xee\x80\x81", &work));
+    Q4T_CHECK(CustomRegexEbnf(pattern) ==
+              CustomRegexEbnf(R"([^\x{D7FF}-\x{E000}])"));
+  }
+  return true;
+}

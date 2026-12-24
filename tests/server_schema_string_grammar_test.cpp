@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <tuple>
 
 #include <xgrammar/compiler.h>
 #include <xgrammar/matcher.h>
@@ -184,6 +185,37 @@ Q4T_TEST(schema_string_syntax_large_lower_and_interval_bounds) {
           matcher.AcceptToken(0) && matcher.IsTerminated();
       Q4T_CHECK(accepted ==
                 (count >= minimum && (maximum < 0 || count <= maximum)));
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(schema_string_search_terminates_only_actual_line_comments) {
+  xgrammar::TokenizerInfo tokenizer(Vocabulary(), xgrammar::VocabType::RAW, 257,
+                                    std::vector<int32_t>{0}, false);
+  xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
+  for (const auto& [pattern, good, bad] :
+       std::vector<std::tuple<std::string, std::string, std::string>>{
+           {"(?x)a{2} ? #note #中文", "baab", "b"},
+           {"(?x)a #", "ba", "b"},
+           {"(?x)a #line\nb", "abc", "a"},
+           {R"((?x)\#)", "a#", "a"},
+           {"a#note", "a#note", "a"},
+           {"(?x:a)(?-x:#)", "a#", "a"},
+           {"[a#]", "#", "b"}}) {
+    const auto schema = Parse(R"({"type":"string","pattern":)" +
+                              EncodeCustomInput(pattern) + "}");
+    const auto syntax = CompileSchemaStringSyntax({&schema});
+    const auto grammar =
+        compiler.CompileGrammar(xgrammar::Grammar::FromEBNF(syntax));
+    for (const auto& sample : {good, bad}) {
+      xgrammar::GrammarMatcher matcher(grammar);
+      bool compiled = matcher.AcceptString(EncodeCustomInput(sample)) &&
+                      matcher.AcceptToken(0) && matcher.IsTerminated();
+      size_t work = 100000;
+      bool accepted = false;
+      Q4T_CHECK(CheckSchemaString(schema, sample, &work, &accepted));
+      Q4T_CHECK(accepted == (sample == good) && compiled == accepted);
     }
   }
   return true;

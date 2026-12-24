@@ -89,6 +89,10 @@ std::string RegexLiteral(std::string_view value) {
 }  // namespace
 
 #ifndef Q4T_ENABLE_XGRAMMAR
+std::string SchemaSearchPattern(std::string_view) {
+  throw std::runtime_error("schema grammar backend is not built");
+}
+
 std::string CustomRegexEbnf(std::string_view pattern) {
   (void)pattern;
   throw std::runtime_error("custom grammar backend is not built");

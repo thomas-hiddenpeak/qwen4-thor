@@ -22,7 +22,10 @@ Lark 词法规则与 JSON Schema 字符串约束由[项目 C++](../src/server/re
 处理，使用随源提供的 Unicode 16.0 数据。构建、启动和恢复均无需 Rust
 或数据生成工具。原有 Rust 正则方言保留。为兼容 0.8.8，
 `\p{gc!=L}` 与 `\p{gc=L}` 行为相同，请使用 `\P{gc=L}` 表达取反。
-孤立编译工作器发现无效客户端正则时，Chat 在生成前返回
+源码版已修正 Unicode 取反类的边界错误。如果分别列出 U+D7FF 和 U+E000
+并取反，两者都会被排除。旧版可能错误地接受这两个字符。
+扩展模式的行尾注释不会吞掉 Schema 搜索包装。
+隔离编译工作器发现无效客户端正则时，Chat 在生成前返回
 `400 constraint_compile_failed`，不回显表达式。资源上限仍为
 `503 constraint_resource_exhausted`，工作器内部故障为 `502 constraint_worker_failed`。
 旧登记包的行为以对应版本为准。发行时保留

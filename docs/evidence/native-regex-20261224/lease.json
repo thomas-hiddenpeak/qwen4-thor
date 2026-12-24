@@ -9,7 +9,7 @@
     "status": "OK",
     "worker_returncode": 0,
     "worker_reaped": true,
-    "queries": 45,
-    "completed_queries": 45
+    "queries": 47,
+    "completed_queries": 47
   }
 }

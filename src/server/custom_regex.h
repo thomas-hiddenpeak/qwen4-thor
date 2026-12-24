@@ -14,6 +14,7 @@ class InvalidRegex final : public std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 void ValidateSchemaPattern(std::string_view pattern);
+std::string SchemaSearchPattern(std::string_view pattern);
 
 // Worker-only helpers. Exceptions retain the existing invalid/resource split.
 std::string CustomRegexEbnf(std::string_view pattern);

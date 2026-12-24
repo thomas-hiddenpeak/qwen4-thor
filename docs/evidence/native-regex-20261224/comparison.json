@@ -36,5 +36,50 @@
     "(?x)( ?:a)",
     "(?x)( ?P<a>abc)"
   ],
-  "mismatches": 0
+  "mismatches": 0,
+  "review": {
+    "counts": {
+      "match": 22830,
+      "match0": 22830,
+      "custom": 3926,
+      "custom0": 3926,
+      "schema": 3926,
+      "schema0": 3926
+    },
+    "reference_cases_sha256": "e16e47dcd1827d3bf7212e6f7f5b1742b8f13b8fde75fcd3109f6fcceddf936a",
+    "delta": {
+      "matchresult": 46,
+      "customresult": 23,
+      "schemaresult": 23
+    },
+    "affected": [
+      "[^\\x{d7fe}~~[\\x{d7ff}\\x{e000}]]",
+      "[^\\x{d7fe}-\\x{d7ff}~~[\\x{e000}]]",
+      "[^\\x{d7fe}-\\x{d7ff}~~[\\x{e000}-\\x{e001}]]",
+      "[^\\x{d7fe}-\\x{e000}&&[\\x{d7ff}\\x{e000}]]",
+      "[^\\x{d7fe}-\\x{e001}&&[\\x{d7ff}\\x{e000}]]",
+      "[^\\x{d7ff}~~[\\x{e000}]]",
+      "[^\\x{d7ff}~~[\\x{e000}-\\x{e001}]]",
+      "[^\\x{d7ff}-\\x{e000}&&[\\x{d7ff}\\x{e000}]]",
+      "[^\\x{d7ff}-\\x{e001}&&[\\x{d7ff}\\x{e000}]]",
+      "[^\\x{e000}~~[\\x{d7fe}-\\x{d7ff}]]",
+      "[^\\x{e000}~~[\\x{d7ff}]]",
+      "[^\\x{e000}-\\x{e001}~~[\\x{d7fe}-\\x{d7ff}]]",
+      "[^\\x{e000}-\\x{e001}~~[\\x{d7ff}]]",
+      "[^\\x{e001}~~[\\x{d7ff}\\x{e000}]]",
+      "[^\\x{d7ff}\\x{e000}--[\\x{d7fe}]]",
+      "[^\\x{d7ff}\\x{e000}~~[\\x{d7fe}]]",
+      "[^\\x{d7ff}\\x{e000}&&[\\x{d7fe}-\\x{e000}]]",
+      "[^\\x{d7ff}\\x{e000}&&[\\x{d7fe}-\\x{e001}]]",
+      "[^\\x{d7ff}\\x{e000}&&[\\x{d7ff}-\\x{e000}]]",
+      "[^\\x{d7ff}\\x{e000}&&[\\x{d7ff}-\\x{e001}]]",
+      "[^\\x{d7ff}\\x{e000}--[\\x{e001}]]",
+      "[^\\x{d7ff}\\x{e000}~~[\\x{e001}]]",
+      "[^\\x{d7ff}\\x{e000}&&[\\x{d7ff}\\x{e000}]]"
+    ],
+    "set_languages": 726,
+    "set_tests": 2904,
+    "set_failures": 0,
+    "initial": "Counter({'match': 22830, 'match0': 22830, 'custom': 3926, 'custom0': 3926, 'schema': 3926, 'schema0': 3926}) Counter({'matchwork': 3328, 'customresult': 735, 'schemaresult': 607, 'matchresult': 558}) e16e47dcd1827d3bf7212e6f7f5b1742b8f13b8fde75fcd3109f6fcceddf936a"
+  }
 }

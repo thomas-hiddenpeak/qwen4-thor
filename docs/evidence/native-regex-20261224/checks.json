@@ -1,13 +1,11 @@
 {
   "base": "872a6f0ec7d57fd1ca99398c49981d8bb3160161",
   "binaries": {
-    "q4t": "946d82dac246936b7444404ef8afa7119b7d8534daaa8fa3c7ebb0ffebd42fcb",
+    "q4t": "e5561d5efa9cc8f99daf13123e9e6ef2ef3f8fe7724ab8c0ce1ec5acc3b49a1a",
     "q4t-guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
     "q4t-ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78"
   },
   "strict": [
-    "-- Native guardian direct ELF dependency check passed",
-    "-- Native ingress direct ELF dependency check passed",
     "-- Native engine direct ELF dependency check passed",
     "-- Native guardian direct ELF dependency check passed",
     "-- Native ingress direct ELF dependency check passed",
@@ -81,6 +79,8 @@
     "schema_language_native_regex_unicode_tables_and_class_algebra",
     "schema_language_native_regex_invalid_names_escapes_and_encoding",
     "schema_language_native_regex_depth_work_and_byte_limits",
+    "schema_language_native_regex_counted_suffix_and_scalar_cuts",
+    "schema_language_negation_never_restores_excluded_scalars",
     "schema_prefix_every_byte_utf8_escape_and_nested_values",
     "schema_prefix_invalid_syntax_and_duplicates_are_not_incomplete",
     "schema_prefix_completion_reports_protocol_suffix_and_resource",
@@ -97,6 +97,7 @@
     "schema_string_syntax_counted_length_unicode_and_escape_boundaries",
     "schema_string_syntax_large_length_compact_exact_boundaries",
     "schema_string_syntax_large_lower_and_interval_bounds",
+    "schema_string_search_terminates_only_actual_line_comments",
     "schema_string_format_date_corpus",
     "schema_string_format_datetime_corpus",
     "schema_string_format_time_corpus",
@@ -161,7 +162,7 @@
     "structured_decoder_budget_closure_and_utf8_share_accepted_tokens",
     "structured_decoder_allowed_subset_masks_disallowed_function"
   ],
-  "summary": "146 tests, 146 passed, 0 failed, 0 skipped",
+  "summary": "149 tests, 149 passed, 0 failed, 0 skipped",
   "commands": 1470,
   "legacy_regex_symbols": [],
   "regex_objects": [
@@ -183,5 +184,12 @@
     "errors": []
   },
   "build_tool_matches": [],
-  "python_or_rust_shim_called": false
+  "python_or_rust_shim_called": false,
+  "standalone": [
+    "decimal.cpp.o",
+    "grammar.cpp.o",
+    "graph.cpp.o",
+    "parser.cpp.o",
+    "unicode.cpp.o"
+  ]
 }

@@ -282,7 +282,7 @@ Status CheckSchemaString(const io::Json& schema, std::string_view value,
   if (const auto* pattern = schema.Find("pattern")) {
     if (!pattern->IsString()) return Status::Fail("invalid schema pattern");
     try {
-      if (!SchemaRegexMatches("(?s:.*)(?:" + pattern->str + ")(?s:.*)", value,
+      if (!SchemaRegexMatches(SchemaSearchPattern(pattern->str), value,
                               work_remaining))
         return {};
     } catch (const std::length_error& error) {

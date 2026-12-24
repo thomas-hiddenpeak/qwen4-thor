@@ -74,17 +74,17 @@ Ranges Subtract(const Ranges& a, const Ranges& b) {
     }
     if (lo <= hi) result.emplace_back(lo, hi);
   }
-  return result;
-}
-Ranges Complement(const Ranges& ranges, bool unicode) {
-  // Endpoints must be scalars even when an interval spans the surrogate gap.
-  auto out = Subtract({{0, unicode ? kLast : 255}}, ranges);
-  for (auto& [lo, hi] : out) {
+  // Class differences must skip surrogates at either cut. An interval
+  // spanning the gap can also lose both of its only scalar endpoints.
+  for (auto& [lo, hi] : result) {
     if (lo == 0xd800) lo = 0xe000;
     if (hi == 0xdfff) hi = 0xd7ff;
   }
-  std::erase_if(out, [](Range r) { return r.first > r.second; });
-  return out;
+  std::erase_if(result, [](Range r) { return r.first > r.second; });
+  return result;
+}
+Ranges Complement(const Ranges& ranges, bool unicode) {
+  return Subtract({{0, unicode ? kLast : 255}}, ranges);
 }
 Ranges Fold(Ranges ranges, bool unicode) {
   Ranges extra;

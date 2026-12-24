@@ -2,6 +2,8 @@
 // No locale, host regex engine, backreferences or recursive matching.
 #include "internal.h"
 
+#include "../custom_regex.h"
+
 #include <algorithm>
 #include <limits>
 
@@ -156,6 +158,7 @@ struct SetItem {
 class Parser {
  public:
   Parser(Text source, bool schema) : source_(source), schema_(schema) {}
+  bool TrailingComment() const { return trailing_comment_; }
   Expr Run() {
     auto parsed = Expression(0);
     Require(Peek() == kEof);
@@ -165,6 +168,7 @@ class Parser {
  private:
   Text source_;
   bool schema_;
+  bool trailing_comment_ = false;
   size_t pos_ = 0;
   size_t captures_ = 0;
   std::set<Text> names_;
@@ -190,7 +194,8 @@ class Parser {
         continue;
       }
       if (!Eat('#')) return;
-      while (Peek() != kEof && !Eat('\n')) ++pos_;
+      while (Peek() != kEof && Peek() != '\n') ++pos_;
+      if (!Eat('\n')) trailing_comment_ = true;
     }
   }
   void Depth(size_t n) const {
@@ -524,6 +529,9 @@ Parsed Parser::Repeat(Parsed atom) {
     } else
       rep.maximum = rep.minimum;
     Require(Eat('}') && (!rep.maximum || *rep.maximum >= rep.minimum));
+    // Extended mode skips comments before a counted repetition's lazy
+    // suffix. An uncounted quantifier requires an adjacent suffix.
+    Skip();
   } else {
     auto c = Take();
     if (c == '+')
@@ -578,3 +586,27 @@ Expr Parse(std::u32string_view pattern, bool schema) {
   return Parser(pattern, schema).Run();
 }
 }  // namespace q4t::server::regex
+
+namespace q4t::server {
+std::string SchemaSearchPattern(std::string_view pattern) {
+  // A line comment in extended mode must end before the closing wrapper.
+  // Keep the exact byte budget. Only touch a confirmed trailing comment,
+  // never a literal hash, escaped hash or class member.
+  regex::Bound(pattern.size() <= regex::kPattern);
+  std::string result = "(?s:.*)(?:";
+  const auto hash = pattern.rfind('#');
+  if (hash != pattern.npos && pattern.find('\n', hash) == pattern.npos) {
+    const auto source = regex::Decode(pattern);
+    regex::Parser parser(source, true);
+    (void)parser.Run();
+    if (parser.TrailingComment()) {
+      result += pattern.substr(0, hash);
+      result.append(pattern.size() - hash - 1, ' ');
+      result += '\n';
+      return result + ")(?s:.*)";
+    }
+  }
+  result += pattern;
+  return result + ")(?s:.*)";
+}
+}  // namespace q4t::server

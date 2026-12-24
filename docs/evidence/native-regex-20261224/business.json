@@ -1,5 +1,5 @@
 {
-  "binary": "946d82dac246936b7444404ef8afa7119b7d8534daaa8fa3c7ebb0ffebd42fcb",
+  "binary": "e5561d5efa9cc8f99daf13123e9e6ef2ef3f8fe7724ab8c0ce1ec5acc3b49a1a",
   "requests": [
     {
       "name": "ready",
@@ -9,25 +9,31 @@
     {
       "name": "config",
       "code": 200,
-      "body_sha256": "51850ea6e0cafd4b3b72fd70e2d88c9f6be281d4208cbac5288fc6b7cd4e4f24"
+      "body_sha256": "6bdeedc2b0e0328574760f8191cb6a47a509abfa2d642c6d1ce1b1a2d607d9f5"
     },
     {
       "name": "regex",
       "code": 200,
-      "body_sha256": "ce13312c99a2b01244e5fddca299f1157ad5d83c4416352e3eb34e2051300267",
+      "body_sha256": "5bc4aa54d601ca63653d0923557bf0d54d1a0119b1f75cf17b78d94f322b5759",
       "request_sha256": "c3d28749ce1f37925939cd0d341b5b0ac109d65e12f17498cb8f93e1c7b936a8"
     },
     {
       "name": "lark",
       "code": 200,
-      "body_sha256": "973625665b122bc814473410d7c9e0fdeae54bb5e161e8e7fb4267c1893ec18d",
+      "body_sha256": "a80d987366945f108f5374659cc6a8cbe54fc8353aa1ef2f45452620589d63cb",
       "request_sha256": "1d182ea9743cb493a5a3f873c2cceda168e6022e4831267089f49d67124427a1"
     },
     {
       "name": "schema",
       "code": 200,
-      "body_sha256": "5ac7a358b7eb117d55a0fe11d0b8830809ef884af24989ba627596a91d63284f",
+      "body_sha256": "d8f11f6a997d8ed9d61b74cea13916590959e7aa9b3aac6eb729a35df94c9988",
       "request_sha256": "9c44be41c0a28f09b015bd50845f3e8a5e9ca685a82b638de0403df7f3112d62"
+    },
+    {
+      "name": "counted",
+      "code": 200,
+      "body_sha256": "17c822ec614478da9717e91d8b0d72e44f6f4216c4738e252988620efca973e3",
+      "request_sha256": "94e38918eb354437ad3179e21b6293339a0e5158fa3aaa05a2f50ee520e8af5d"
     },
     {
       "name": "invalid",
@@ -68,7 +74,7 @@
     {
       "name": "plain",
       "code": 200,
-      "body_sha256": "b2cbbd8cf4433f6cf554bdd5048971f2d790158e3be31ef086617d29c72540c1",
+      "body_sha256": "fe86e1160c8f8bdc4caa31d042e0dbb1616640d5c93bfdf250cc06443c554c70",
       "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
     }
   ],
@@ -122,7 +128,7 @@
     "model"
   ],
   "duplicate_refused": true,
-  "ready_seconds": 33.53,
+  "ready_seconds": 34.75,
   "icu_mapped": {
     "ready": {
       "guardian": false,
@@ -180,6 +186,10 @@
     "value": "中国",
     "amount": 1.25
   },
+  "counted": {
+    "value": "中国",
+    "amount": 1.25
+  },
   "error_code": "constraint_compile_failed",
   "negative": {
     "schema": "constraint_compile_failed",
@@ -198,7 +208,7 @@
   },
   "roles_exited": true,
   "exit_code": 0,
-  "elapsed": 42.91,
+  "elapsed": 45.36,
   "port_closed": true,
   "finalized": {
     "schema": 1,
