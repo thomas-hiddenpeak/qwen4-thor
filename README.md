@@ -235,6 +235,11 @@ A null value identifies older local state that only pins `config.json`.
 A failed check blocks new launches. Status and stop remain available.
 [Inventory and rollback](docs/SERVE_ACCESS.md#源码版模型配置)
 
+For a previously approved recovery package, the source build offers a
+[read-only profile check](docs/SERVE_ACCESS.md#源码版恢复资格核验).
+Supply the trusted release digest separately. This check leaves the
+active selection and startup permissions unchanged.
+
 For a different capacity, add `--capacity-config FILE` to the **initial**
 `service init` command. Use a regular JSON file of at most 16 KiB. For example,
 the following profile was tested on Thor with the structured backend enabled.

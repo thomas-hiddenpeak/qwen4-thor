@@ -1,0 +1,134 @@
+{
+  "primary": {
+    "format": "q4t-profile-bindings-v1",
+    "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "engine_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "ingress_sha256": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+    "registry_sha256": "ea83f5983073fbf5aa89b810e364bec7bb03d72208fe31892e79f9d59d1d880b",
+    "capacity_qualification": "4ca7ea011e2416b3cc46d7103696bf7cc8ba2f4f32ec9ce3faec2c7e6e56db87",
+    "decision_sha256": "de28fcacc132187c3951dbdfea670588a01698a7539b10b6eae4840d2092e255",
+    "policy_sha256": "fe797eb412c5684edbacea0ec25b7401b4486e6570577375e78ca05f8f599b9d",
+    "primary": {
+      "record_format": "q4t-profile-business-v231",
+      "live_acceptance_sha256": "f499f7f13b85b0f4b46a9736c601f76a8d93100511c3beda8e5bc3c9613055ff",
+      "qualification": {
+        "profile": "primary",
+        "identity_sha256": "9721e1dddffef2d182001295b86c19e10cac8552d8a70a51e0f8468038695660",
+        "capacity_sha256": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e",
+        "capabilities_sha256": "0bfb45572d1624e5702a8060dc52027d173bc8be1d4b6192c529645ea20cdca4",
+        "startup_required_bytes": 120783008684,
+        "evidence_sha256": "39fbb967079bb4de7502a36e85da8050208d312557949a75c9c85badec703b4f"
+      }
+    },
+    "light": {
+      "record_format": "q4t-profile-business-v231",
+      "live_acceptance_sha256": "f499f7f13b85b0f4b46a9736c601f76a8d93100511c3beda8e5bc3c9613055ff",
+      "qualification": {
+        "profile": "light",
+        "identity_sha256": "9721e1dddffef2d182001295b86c19e10cac8552d8a70a51e0f8468038695660",
+        "capacity_sha256": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839",
+        "capabilities_sha256": "0bfb45572d1624e5702a8060dc52027d173bc8be1d4b6192c529645ea20cdca4",
+        "startup_required_bytes": 114234016052,
+        "evidence_sha256": "18cc4f18e7a67b8496754896313ed472b07065a69fa4f1a7842354c1af4c6288"
+      }
+    },
+    "model_inventory": {
+      "format": "q4t-model-inventory-v1",
+      "model_files": 11,
+      "model_files_sha256": "520ad0b038237513e778fb4af38ead6c6abde9d34614db755f129ea143716ea9",
+      "model_assets": 223,
+      "model_assets_sha256": "677e896a9f4c1dbdc52bf865f1a9b7d834888ba6dd86ffafd4917fd6297af607"
+    },
+    "business_requalified": false,
+    "model_actions": false,
+    "launch_authorized": false
+  },
+  "fallback": {
+    "format": "q4t-profile-bindings-v1",
+    "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+    "engine_sha256": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+    "ingress_sha256": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+    "registry_sha256": "ef916d00a7ab9139c32d86c08dc626638e41a63cf7dc82ee9edbd914c40ed596",
+    "capacity_qualification": "db73ccb8a6e1c3852985e5fb084acb3e8f32195c4b10af4fc0ee48f1e59afc09",
+    "decision_sha256": "5149b7fcead999f980b9a1765884773f40eeae387bdb50b7742e8824e3c5e95c",
+    "policy_sha256": "fe797eb412c5684edbacea0ec25b7401b4486e6570577375e78ca05f8f599b9d",
+    "primary": {
+      "record_format": "q4t-profile-business-v230",
+      "live_acceptance_sha256": "786add00bb4d5b733d7ee64635aff296a46ec324338543da13998687adae3879",
+      "qualification": {
+        "profile": "primary",
+        "identity_sha256": "a0a34df023d203fe0b23baf4dcb0d018d07e8580276c2f596dc8c45005e8e8c8",
+        "capacity_sha256": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e",
+        "capabilities_sha256": "35720d130bb4c923917aeb567111dbd19283dfc01e0d1b56a94039986305b75f",
+        "startup_required_bytes": 120783008684,
+        "evidence_sha256": "d96c1197dd9170e3751bbcf75865b92ef08cbc19cdfecb580867200835403465"
+      }
+    },
+    "light": {
+      "record_format": "q4t-profile-business-v230",
+      "live_acceptance_sha256": "786add00bb4d5b733d7ee64635aff296a46ec324338543da13998687adae3879",
+      "qualification": {
+        "profile": "light",
+        "identity_sha256": "a0a34df023d203fe0b23baf4dcb0d018d07e8580276c2f596dc8c45005e8e8c8",
+        "capacity_sha256": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839",
+        "capabilities_sha256": "35720d130bb4c923917aeb567111dbd19283dfc01e0d1b56a94039986305b75f",
+        "startup_required_bytes": 114234016052,
+        "evidence_sha256": "62a2975df26676aac7b0e627693501895c47e5aa337cd55ae1084f8ece9a0a59"
+      }
+    },
+    "model_inventory": {
+      "format": "q4t-model-inventory-v1",
+      "model_files": 11,
+      "model_files_sha256": "520ad0b038237513e778fb4af38ead6c6abde9d34614db755f129ea143716ea9",
+      "model_assets": 223,
+      "model_assets_sha256": "677e896a9f4c1dbdc52bf865f1a9b7d834888ba6dd86ffafd4917fd6297af607"
+    },
+    "business_requalified": false,
+    "model_actions": false,
+    "launch_authorized": false
+  },
+  "retained": {
+    "format": "q4t-profile-bindings-v1",
+    "manifest_sha256": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "engine_sha256": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+    "ingress_sha256": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+    "registry_sha256": "8b3a4cc195577603d661a3f8b78a3c9469eaf7ec44b830d0d23c23562681431c",
+    "capacity_qualification": "3ce77c8a3508dae0066299052c4e0024f8b194e7a875912b7c746a53a131c257",
+    "decision_sha256": "a50f79d7085ef87df37e4676baa856cca3b63de05df7590a8ccfa1dd73a1f987",
+    "policy_sha256": "fe797eb412c5684edbacea0ec25b7401b4486e6570577375e78ca05f8f599b9d",
+    "primary": {
+      "record_format": "q4t-profile-business-v227",
+      "live_acceptance_sha256": "e177173a3eaca79ce67e3c2bfae502f77a6ce63efecd0ff3866be711da9819c8",
+      "qualification": {
+        "profile": "primary",
+        "identity_sha256": "6b6ae89878aaecc7eadda36ed4c5a1c8f507f2623a3208a5c1db0883194f81b8",
+        "capacity_sha256": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e",
+        "capabilities_sha256": "0bae372af0091cb18cbdcf725559313670db29b860655e7dcc8dada02bdd3efe",
+        "startup_required_bytes": 120783008684,
+        "evidence_sha256": "3fdfe53cad2d893681ea53a49491ebe58feb439fe8c8e85e5d72eaf8e07643fb"
+      }
+    },
+    "light": {
+      "record_format": "q4t-profile-business-v227",
+      "live_acceptance_sha256": "e177173a3eaca79ce67e3c2bfae502f77a6ce63efecd0ff3866be711da9819c8",
+      "qualification": {
+        "profile": "light",
+        "identity_sha256": "6b6ae89878aaecc7eadda36ed4c5a1c8f507f2623a3208a5c1db0883194f81b8",
+        "capacity_sha256": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839",
+        "capabilities_sha256": "0bae372af0091cb18cbdcf725559313670db29b860655e7dcc8dada02bdd3efe",
+        "startup_required_bytes": 114234016052,
+        "evidence_sha256": "10d9cf7a819edc18ed3756925ac4ccb0370a6e7d7bbb00affefbc7b0fd9c9d25"
+      }
+    },
+    "model_inventory": {
+      "format": "q4t-model-inventory-v1",
+      "model_files": 11,
+      "model_files_sha256": "520ad0b038237513e778fb4af38ead6c6abde9d34614db755f129ea143716ea9",
+      "model_assets": 223,
+      "model_assets_sha256": "677e896a9f4c1dbdc52bf865f1a9b7d834888ba6dd86ffafd4917fd6297af607"
+    },
+    "business_requalified": false,
+    "model_actions": false,
+    "launch_authorized": false
+  }
+}

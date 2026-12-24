@@ -76,6 +76,9 @@ bool Listener(pid_t pid, uint64_t port);
 bool MatchesPolicy(const Settings& settings, const Json& config);
 
 Json ReadNativeProfile(const std::string& path);
+std::string QuoteLedgerString(const std::string& name);
+Json VerifyProfiles(const std::string& package, const std::string& expected,
+                    const std::string& model);
 Json ModelInventory(const std::string& root);
 void CheckModelInventory(const Json& value);
 Json NormalizeApplication(const Json& input, const std::string& state);
