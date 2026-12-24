@@ -1,0 +1,39 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "0f7a1ab6b0115f07821c2aaff68a88ca7fe6fb8adf846594fb695386c0b491e0",
+    "src/service/native_application.cpp": "1fe72d3df790fb9ee055aee93a66af517dd84b6762ab1fbb9aa8aa6df13c5fcc",
+    "src/service/native_capacity.cpp": "266e9d2ed5dbb0105e9b80f1f86a787aff730ec736c70271087de802583e881d",
+    "src/service/native_cli.cpp": "a842b80d871d78bff0f6bdc5f92c7ece49883f5ec6575495c77c0da9ff62b6e6",
+    "src/service/native_controller.cpp": "2c507d648da509ee09ea98c2c8e207365abfaff02d68c9bbad0baad7ec875df1",
+    "src/service/native_state.cpp": "cc80ae6915b4a63377347fb2effd13ac28dd6d4aa4b203039fbb6729e1f2218c",
+    "src/service/native_state.h": "559c0dcaa59a72f61f37a34a744ea7e95c912b1ff0dd79fba31a0d1328647f48",
+    "tests/native_service_host/CMakeLists.txt": "478460eadc077eb2da8889b91c1dbc3b6221053fdb2daf63638893b374335f2d",
+    "tests/native_service_host/contracts.cpp": "d7a0cf09b7961ae5a1810e0458666175f84070af9a228f905b9cdeefaecc4487",
+    "tools/serve_audit/inventory.json": "bde30cc6fd3183747991c94083ab3c644cc38ba84b7751042fc7314a7e849b01",
+    "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
+    "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
+    "src/server/object_store.cpp": "ca2553c80093f76b66df75ee50f0bac5a526ee05c82bf5cffcf639895e85a245",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/server_options.cpp": "561de40e0ea8e08bded500c7d033082128f20efce7702e309f000f215c733d63",
+    "src/service/native_ledger.cpp": "f4b5588491c502ac0fdb43315549f11a26d7ae0f6d0a12f7348b51c8fe85c139",
+    "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
+    "tests/server_object_store_test.cpp": "2c7f5a80c0ff5521fc273977b7ba3a9577750251e448251908a1691c4fa8471a",
+    "tests/server_grammar_process_test.cpp": "299d111762407373aefc457b13258561e42db40a6d5e773309136fa9d2d34dfb",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631"
+  },
+  "artifacts": {
+    "docs/evidence/native-objects-20261224/README.md": "355b815b704bb613e5d89a3b52c23dda3a9edf922b9103235fca242f3f786482",
+    "docs/evidence/native-objects-20261224/business.json": "8aa55a92bc1879ba74e9d31746486894d2cf1272b5ee3bb208d642c9fb4b9017",
+    "docs/evidence/native-objects-20261224/checks.json": "7a1638d4dde0e1adcb03ada07ee60557f31d661cef8dfc06d6410d504114c4fc",
+    "docs/evidence/native-objects-20261224/lease.json": "c6ba6affcc417a54b84e694d0bd2925cb12c23112808772b56e5d7132c1766a5",
+    "docs/evidence/native-objects-20261224/verify.py": "fbe506f15ab3c7f8facd0a6076f05336a57a5aa2caedfc3c8f2c62e87c244765"
+  },
+  "verify": "docs/evidence/native-objects-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-objects-20261224/lease.json"
+  }
+}

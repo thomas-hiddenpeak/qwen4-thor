@@ -242,6 +242,20 @@ for corrected settings. Profiles support text v1 and v2, with single-slot
 media available in v2. Private MPS ownership still requires the registered
 manager. See the [capacity contract and checks](docs/evidence/native-capacity-20261224/README.md).
 
+To select object storage at initialization, add
+`--application-state-config FILE` to `service init`. The manager reads the file
+once. An empty directory in the example selects `$state/application-objects`.
+Omitting the option keeps the existing environment-derived path. Use a
+private directory dedicated to this service. Changing directories will not
+move existing data. Preserve the selected path, client identities and limits
+when switching programs. See the [storage and rollback checks](docs/evidence/native-objects-20261224/README.md).
+
+```json
+{"profile":"q4t-objects-v1","directory":"","max_object_mib":16,
+ "max_client_mib":64,"max_total_mib":256,"max_client_objects":1000,
+ "max_total_objects":10000,"io_timeout_ms":2000}
+```
+
 For the private connection from a trusted gateway, add `--client-policy-file FILE`
 to `service init`. Keep this private file at its original path. Each generation
 checks its contents before accepting traffic. The local operations endpoints

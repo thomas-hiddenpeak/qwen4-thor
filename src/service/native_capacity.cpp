@@ -101,20 +101,24 @@ Json NormalizeCapacity(const Json& input) {
   return config;
 }
 
-Json ReadCapacity(const std::string& path) {
+Json ReadNativeProfile(const std::string& path) {
   OwnedFd fd(
       open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC));
   struct stat info {};
   std::array<char, 16385> bytes;
   Check(fd.Get() >= 0 && fstat(fd.Get(), &info) == 0 && S_ISREG(info.st_mode) &&
             info.st_size > 0 && size_t(info.st_size) < bytes.size(),
-        "expected regular capacity file up to 16 KiB");
+        "expected regular profile file up to 16 KiB");
   auto size = read(fd.Get(), bytes.data(), bytes.size());
   Json input;
   Check(size == info.st_size &&
             w::Parse(std::string(bytes.data(), size), &input).ok(),
-        "invalid capacity JSON");
-  return NormalizeCapacity(input);
+        "invalid profile JSON");
+  return input;
+}
+
+Json ReadCapacity(const std::string& path) {
+  return NormalizeCapacity(ReadNativeProfile(path));
 }
 
 std::vector<std::string> ModelArguments(const Settings& s) {
@@ -127,6 +131,7 @@ std::vector<std::string> ModelArguments(const Settings& s) {
   if (!s.policy_path.empty())
     args.insert(args.end(), {"--client-policy-file", s.policy_path,
                              "--client-policy-sha256", s.policy_sha256});
+  AppendApplication(s.application, &args);
   const auto& c = s.capacity;
   if (c.IsNull()) {
     args.insert(args.end(), {"--max-seq", "1", "--max-len", "8192",
