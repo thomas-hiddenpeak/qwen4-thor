@@ -20,11 +20,12 @@ assert re.fullmatch('[a-f0-9]{64}',r['fixture'])
 assert r['core'] == old['core'] and r['custody'] == old['counts']
 assert r['deployment'] == prior['counts']
 assert r['prior_stop'] == 'RUNNING' and r['prior_rewind'] == dict(bootstraps=2, charged=1)
-assert r['counts'] == dict(comparisons=64, fixtures=13, rejections=45, starts=8)
+assert r['counts'] == dict(comparisons=70, fixtures=15, rejections=51, starts=10)
 assert r['cooldown_ns'] >= 30_000_000_000 and len(set(r['reference'])) == 6
 assert set(r['groups']) == {
     'same instance, new tree and ticket, two spent attempts',
     'disabled and protected rollback refused, stop retained on unreadable self',
+    'newer stop or disable retained across mixed journal revisions',
     'rewinding either or both valid journals cannot refund cooldown',
     'stop before dispatch, busy core, lost charge and stop during cooldown',
     'unconfirmed stop, interrupted core rename, quarantine, busy outer journal'}

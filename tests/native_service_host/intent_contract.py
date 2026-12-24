@@ -8,7 +8,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from custody_contract import (COUNTS, PROTECTED, SERVICE, drain, finish, fixture,
                               pending, preserved, read_core, read_outer, retire,
-                              start, store)
+                              start, store, transact)
 from outer_contract import (SECOND, START, ledger, outer_store, request, uid)
 
 
@@ -231,6 +231,31 @@ def unreadable():
         assert read_outer(binding)['total'] == 0
 
 
+def mixed_history(op):
+    with fixture() as (c, root, binding):
+        core = root/store.STATE
+        policy = root/'outer-recovery/policy.json'
+        initial_core, initial_policy = core.read_bytes(), policy.read_bytes()
+        start(c)
+        finish(c)
+        drain(c)
+        retire(c)
+        revision = read_outer(binding)['revision']
+        running, enabled = core.read_bytes(), policy.read_bytes()
+        if op == 'rearm':
+            with store.Store(root, SERVICE) as writer:
+                transact(writer, 'desired', state='STOPPED')
+            policy.write_bytes(initial_policy)
+        else:
+            outer_store.commit_once(binding, 'configure', dict(enabled=False))
+            core.write_bytes(initial_core)
+        c.reject(op, revision=revision)
+        core.write_bytes(running)
+        policy.write_bytes(enabled)
+        c.reject(op, 'outer attempt or core history changed', revision=revision)
+        assert (core.read_bytes(), policy.read_bytes()) == (running, enabled)
+
+
 def rewind():
     with fixture() as (c, root, binding):
         core = root/store.STATE
@@ -261,6 +286,9 @@ if __name__ == '__main__':
     exhausted()
     unreadable()
     print('PASS disabled and protected rollback refused, stop retained on unreadable self')
+    mixed_history('rearm')
+    mixed_history('retire')
+    print('PASS newer stop or disable retained across mixed journal revisions')
     rewind()
     waiting()
     raced()

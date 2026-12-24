@@ -28,6 +28,12 @@ the owner's process metadata originally lost the stop and allowed a launch.
 The in-memory request now survives that failure. All signalling and storage
 still require the original identity check.
 
+Two additional mixed-revision cases failed on follow-up. Upon rearm a
+stale outer policy suppressed observation of a valid core stop. During
+retirement an old core hid a valid disable. Once the two snapshots have
+been read under lock, the owner now remembers each independently after
+checking its own continuity. An invalid observation never permits a write.
+
 ## Thor results
 
 The [receipt](device.json) records a real cooldown above 30 seconds and

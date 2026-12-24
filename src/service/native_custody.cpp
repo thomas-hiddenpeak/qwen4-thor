@@ -263,15 +263,7 @@ class Tree::Owner {
     deployment::View view(path_, directory_.Get(), service_, package_,
                           manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
-    // A stale caller cannot erase a newer stop or disable observed here.
-    // Remember each verified journal even if the other one regressed.
-    try {
-      outer_history_.Observe(tx.Outer());
-    } catch (...) {
-      core_history_.Observe(tx.Core());
-      throw;
-    }
-    core_history_.Observe(tx.Core());
+    Observe(tx);
     Check(Integer(tx.Outer(), "revision") == expected, kHistory);
     const auto args = Object({{"core", tx.Core()},
                               {"ticket", String(SystemId("uuid"))},
@@ -465,6 +457,24 @@ class Tree::Owner {
     Check(Canonical(expected) == Canonical(pending), kHistory);
   }
 
+  // Both snapshots are available under their original locks. A stale
+  // caller or a mismatch on one side must not erase a newer verified
+  // stop or disable on the other. Validate each attempt independently.
+  void Observe(Journals& tx) {
+    auto core = [&] {
+      if (submitted_) NoRegression(tx.Core(), attempt_);
+      core_history_.Observe(tx.Core());
+    };
+    try {
+      if (submitted_) Continuous(tx.Outer());
+      outer_history_.Observe(tx.Outer());
+    } catch (...) {
+      core();
+      throw;
+    }
+    core();
+  }
+
   Json Reconcile() {
     Local();
     BoundState();
@@ -475,11 +485,8 @@ class Tree::Owner {
     deployment::View view(path_, directory_.Get(), service_, package_,
                           manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
-    Continuous(tx.Outer());
+    Observe(tx);
     const auto before = tx.Core();
-    NoRegression(before, attempt_);
-    core_history_.Observe(before);
-    outer_history_.Observe(tx.Outer());
     Check(!stop_requested_ || Text(before, "desired") == "STOPPED", kHistory);
     const bool already = Member(tx.Outer(), "pending").IsNull();
     uint64_t retired = 0;
@@ -509,9 +516,9 @@ class Tree::Owner {
                                {"verified", Boolean(true)}}),
                        Stamp()));
     }
+    outer_history_.Observe(tx.Outer());
     Continuous(tx.Outer());
     view.Verify();
-    outer_history_.Observe(tx.Outer());
     retired_ = true;
     return Object({{"already_retired", Boolean(already)},
                    {"retired", Unsigned(retired)},
@@ -529,12 +536,9 @@ class Tree::Owner {
     deployment::View view(path_, directory_.Get(), service_, package_,
                           manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
+    Observe(tx);
     const auto& policy = tx.Outer();
-    Continuous(policy);
-    outer_history_.Observe(policy);
     const auto& core = tx.Core();
-    NoRegression(core, attempt_);
-    core_history_.Observe(core);
     Check(Integer(policy, "revision") == expected &&
               Member(policy, "pending").IsNull() && policy.GetBool("enabled") &&
               !policy.GetBool("protected"),
