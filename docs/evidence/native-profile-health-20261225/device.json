@@ -1,0 +1,36 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "547e8d8fca11af48b5f6b619fe8a9a9c82d03131223a45ef92e5f02c6a286a28",
+    "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
+    "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d"
+  },
+  "test_program_sha256": "81c95d8cfc905ab1227c9610c337ac595401e8ad95d1dd526f7aac40efae0b59",
+  "direct_elf_checks": 3,
+  "controller_harness": "isolated",
+  "memory_source": "synthetic",
+  "model_starts": 0,
+  "registration_changed": false,
+  "legacy_tests": 19,
+  "runtime": [
+    "lost reply, exact replay, resume, cooldown and only a new matching generation",
+    "stopped helper, 100 responsive polls, two-second deadline and rolling start budget",
+    "legacy claim, busy store, invalid or missing head and valid directory substitution",
+    "changed memory, durable downgrade, post-reap sample and changed generation",
+    "measured floor interrupts promotion, retains charged intent and resumes light",
+    "lost resume receipt requires a second durable resume by the replacement",
+    "same worker retries a blocked confirmation without granting downtime credit"
+  ],
+  "health": [
+    "primary pressure from host, usage or reclaim and qualified confirmation",
+    "promotion requires both post-receipt samples, plus host-only path",
+    "eleven resource interruptions reset recovery without a second charge",
+    "ten wrong-domain, stale and malformed observations fail closed",
+    "replacement light generation earns its own residency and cooldown",
+    "same-process lock failure and a lost receipt erase both clocks",
+    "new task denial during in-flight preparation restarts recovery",
+    "failed allocations alone, stale samples and unknown health keep serving",
+    "matched decisions 1596"
+  ]
+}

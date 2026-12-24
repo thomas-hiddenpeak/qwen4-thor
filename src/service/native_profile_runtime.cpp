@@ -227,7 +227,10 @@ void Runtime::Poll() {
             "profile commit does not match");
     state_ = policy;
     transaction_ = {};
-    if (resuming_) resumed_ = true;
+    if (resuming_) {
+      resumed_ = true;
+      resume_sequence_ = sequence_;
+    }
     resuming_ = false;
     if (!resumed_) {
       // Even an exact replay of another worker's resume cannot earn

@@ -34,6 +34,8 @@ class Runtime {
   bool Close();
 
  private:
+  friend class Monitor;
+  uint64_t resume_sequence_ = 0;
   using Time = uint64_t;
   void Queue(Json candidate, std::string id, bool resume);
   void Start();
