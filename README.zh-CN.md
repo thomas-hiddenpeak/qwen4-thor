@@ -178,6 +178,15 @@ state=.q4t-work/local-service
 运行中单独失去监控不会重启健康模型。第二次原因不明的模型退出会进入持久隔离。
 有未结清的启动授权或停止未确认时，保留状态目录供排查。
 
+本机原生监护在授权新模型前要求新读数显示主机可用内存至少 4 GiB。
+配额等待结束后，创建模型进程前还会复核余量。读数不足或缺失时保留原授权等待，
+不会多扣一次重启预算。
+用 `service status` 的 `model_launch_memory` 查看。运行时 `guardian_memory`
+采用 1 GiB 临界值。连续 2 秒低于该值时回收所属控制器和模型。
+网关可继续运行并拒绝请求，恢复仍受重启预算限制。`last_pressure_generation`
+记录本次监护期间最近一次受影响的模型代号，未触发时为 0。
+[内存压力保护](docs/evidence/native-memory-20261224/README.md)不预留内存，也不提供物理 RAM 硬上限。
+
 若需调整容量，在**首次** `service init` 时增加 `--capacity-config FILE`。
 使用不超过 16 KiB 的普通 JSON 文件。以下配置在启用结构化后端的 Thor 上验证过。
 

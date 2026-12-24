@@ -399,27 +399,38 @@ int RunController(const std::string& directory) {
     const auto generation = Integer(grant, "generation");
     const auto not_before = Integer(result, "quota_not_before_monotonic_ns");
     const auto plan = PlanUsage(settings, usage, generation, boot, Now());
-    // v2 has minute limits but no admin channel to fence early arrivals.
-    // Finish its conservative window before spawning the model.
-    if (!usage.Handoff() && Now() < not_before) {
-      for (;;) {
-        if (!CheckInheritedLease(lease, settings.lease).ok())
-          Quarantine(channel, "identity_invalid");
-        if (Now() < not_before) {
-          channel.Health("WAIT_DEPENDENCY", visibility, "quota_window");
-        } else if (!RecoveryClear(settings.lease)) {
-          channel.Health("WAIT_DEPENDENCY", kUnknown, "gpu_recovery_required");
-        } else {
-          // The cold-start observation preceding a minute-long wait is stale.
-          visibility = observer.Query(lease, settings.lease);
-          if (visibility == kDeviceFault) Quarantine(channel, "device_failure");
-          if (visibility == kIdle) break;
+    // A v2 policy needs its minute window before spawn. Recheck both
+    // observations after waiting, retaining the same durable grant. No
+    // model process or new model fault while headroom cannot be confirmed.
+    bool refresh = false;
+    for (;;) {
+      if (stop_usage) return 0;
+      if (!CheckInheritedLease(lease, settings.lease).ok())
+        Quarantine(channel, "identity_invalid");
+      if (!usage.Handoff() && Now() < not_before) {
+        channel.Health("WAIT_DEPENDENCY", visibility, "quota_window");
+      } else if (!RecoveryClear(settings.lease)) {
+        channel.Health("WAIT_DEPENDENCY", kUnknown, "gpu_recovery_required");
+      } else {
+        if (refresh) visibility = observer.Query(lease, settings.lease);
+        if (visibility == kDeviceFault) Quarantine(channel, "device_failure");
+        if (visibility != kIdle) {
           channel.Health(
               "WAIT_DEPENDENCY", visibility,
               visibility == kBusy ? "device_busy" : "nvml_unavailable");
+        } else {
+          const auto start = Now();
+          const auto check = channel.Transaction(
+              "launch_memory", Object({{"ticket", String(ticket)},
+                                       {"generation", Unsigned(generation)}}));
+          if (check.GetBool("allowed") && Now() - start < kSecond &&
+              RecoveryClear(settings.lease))
+            break;
+          channel.Health("WAIT_DEPENDENCY", visibility, "launch_memory");
         }
-        sleep(1);
       }
+      refresh = true;
+      sleep(1);
     }
     ChildProcess model;
     int pair[2];

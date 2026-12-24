@@ -1,0 +1,238 @@
+{
+  "binary": "b4117a79dcaf928ee57a23084dafff2692a4a4f410cc3cecf7cd55f9c30f9dc0",
+  "requests": [
+    {
+      "name": "ready-1",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-1",
+      "code": 200,
+      "body_sha256": "8fc8f0af58a2f5b8b6bf9c91177812b6e4e3da06ccedab9d12622fd1e43fe11f"
+    },
+    {
+      "name": "owner",
+      "code": 200,
+      "body_sha256": "217b8ca02b5e0e84099ede1768352577e11267dffb3762743fe9f39f3975c1c3"
+    },
+    {
+      "name": "owner-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "independent",
+      "code": 200,
+      "body_sha256": "3e01b364bbf518dbe5dcfb1267aab63fe0aa6df7b0caa439d182516ce61bf6a1"
+    }
+  ],
+  "python_mapped": {
+    "ready1": false,
+    "end1": false
+  },
+  "guardian": "e8017c601e14a54eca0963b615ef3284ed15bb84da408877fccbc311cdb91f9d",
+  "pin": "3a68555faef12f4dd4768b556f6f747d469b9f002b2df556fc5f23013ec334fa",
+  "customers": [
+    {
+      "id": "alpha",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 1,
+      "tokens_per_minute": 2048
+    },
+    {
+      "id": "bravo",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 8192
+    },
+    {
+      "id": "charlie",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 1
+    }
+  ],
+  "ingress": "a7ca32639ce98e9dd56c1ec0cadaee6ed1fd9dd8c47ac15ad08a3238cdaa9d07",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 4,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 4,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "generations": [
+    {
+      "ready_seconds": 34.006,
+      "continuity": "conservative_new_window",
+      "initial_limits": 7,
+      "stable_processes": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 1,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 0,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        }
+      ],
+      "seal_sha256": "7674c729aef5004baa0fed99685b3a13e00836fe41e96a4b593465d55f68ddf2",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    }
+  ],
+  "answers": [
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    }
+  ],
+  "icu_mapped": {
+    "ready1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "end1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    }
+  },
+  "tls_openssl": true,
+  "ple": {
+    "ready1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "end1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "protocol": "05c478e62575c38cda666c741c8320aafcc0ab4395a61477742e3e7ab5e75aea",
+  "observations": {
+    "ready": {
+      "guardian_memory": "OPEN",
+      "model_launch_memory": "OPEN",
+      "last_pressure_generation": 0,
+      "business_ready": true,
+      "journal_threads": 2
+    },
+    "served": {
+      "guardian_memory": "OPEN",
+      "model_launch_memory": "OPEN",
+      "last_pressure_generation": 0,
+      "business_ready": true,
+      "journal_threads": 2
+    }
+  },
+  "denials": {
+    "owner-rpm": "client_rpm_exhausted"
+  },
+  "elapsed": 37.14,
+  "passed": true,
+  "question": "What is 19 + 23? Return only the number."
+}

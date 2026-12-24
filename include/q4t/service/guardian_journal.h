@@ -1,4 +1,4 @@
-// Nonblocking native client for the isolated Python journal worker.
+// Nonblocking client for the isolated journal worker.
 #pragma once
 
 #include <cstdint>
@@ -43,7 +43,9 @@ class JournalClient {
                bool observe_memory = false, bool native_core = false);
   // The independent channel carries observations only. Its loss cannot
   // freeze the role-authority journal. All reads here are nonblocking.
-  void PollMemory();
+  void PollMemory(uint64_t critical_mib = 0);
+  // A positive signal requires an uninterrupted sequence of actual samples.
+  bool CriticalPressure(int64_t now_ns) const;
   std::optional<bool> MemorySafe(uint64_t floor_mib, int64_t since_ns,
                                  int64_t now_ns) const;
   int64_t MemorySampleTime() const { return memory_at_; }
@@ -69,7 +71,7 @@ class JournalClient {
   ChildProcess worker_;
   OwnedFd socket_;
   OwnedFd memory_socket_;
-  int64_t memory_at_ = 0;
+  int64_t memory_at_ = 0, low_since_ = 0;
   int64_t memory_required_after_ = 0;
   uint64_t total_bytes_ = 0;
   uint64_t available_bytes_ = 0;

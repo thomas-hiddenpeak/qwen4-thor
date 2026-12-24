@@ -1287,7 +1287,7 @@ class Fixture {
     unknown(PlanUsage(settings, policy, 4, boot, Now()));
     std::cout << "PASS stale, future, changed and damaged usage rejected\n";
   }
-  void Unsealed(bool legacy = false) {
+  void Unsealed(bool legacy = false, bool delayed = false) {
     if (!legacy) std::ofstream(root_ / "busy-rate");
     Run("start");
     const auto stop = Now();
@@ -1308,6 +1308,43 @@ class Fixture {
               Integer(waiting, "quota_wait_ms") > 50000 &&
               fs::file_size(root_ / "queried") == 6,
           "short quota gate or accepted traffic");
+    if (delayed) {
+      auto pending = [&](const char* status, int timeout) {
+        const auto observed = Until(
+            [&](const Json& row) {
+              Check(!row.GetBool("business_ready") &&
+                        Integer(row, "model_generation") == 2 &&
+                        row.Find("model_pid")->IsNull() &&
+                        fs::file_size(root_ / "executed") == 6,
+                    "stale pre-quota memory check permitted launch");
+              return row.Has("controller_health") &&
+                     row.Find("controller_health")->GetString("reason") ==
+                         "launch_memory" &&
+                     row.GetString("model_launch_memory") == status;
+            },
+            timeout);
+        Check(Integer(observed, "quota_wait_ms") == 0, "v2 early retry");
+      };
+      Memory("tight");
+      usleep(58'000'000);
+      pending("LOW", 10);
+      Memory("unknown");
+      usleep(2'000'000);
+      pending("UNKNOWN", 5);
+      Memory("ok");
+      const auto ready =
+          Until([](const Json& r) { return r.GetBool("business_ready"); });
+      Check(Integer(ready, "model_generation") == 2 &&
+                Integer(ready, "controller_generation") ==
+                    Integer(waiting, "controller_generation") &&
+                fs::file_size(root_ / "executed") == 12,
+            "extra grant or replacement while waiting");
+      Run("stop");
+      Wait(pid, true);
+      std::cout << "PASS v2 post-window low and unknown wait on one grant "
+                   "before exec\n";
+      return;
+    }
     Run("stop");
     Wait(pid, true);
     if (legacy) {
@@ -1737,6 +1774,164 @@ class Fixture {
     Run("start", false);
     std::cout << "PASS corrupt state and symlink refused\n";
   }
+  void Memory(std::string_view mode) {
+    const auto sample = path_ / "fixture-memory";
+    std::ofstream(path_ / "next-memory") << mode;
+    fs::rename(path_ / "next-memory", sample);
+  }
+  void MemoryGateway() {
+    Run("start");
+    auto ready =
+        Until([](const Json& r) { return r.GetBool("business_ready"); });
+    Memory("low");
+    auto low = Until([](const Json& r) {
+      return Integer(r, "last_pressure_generation") == 1 &&
+             !r.GetBool("business_ready") && r.Find("model_pid")->IsNull() &&
+             r.Find("controller_pid")->IsNull();
+    });
+    Check(Integer(low, "gateway_pid") == Integer(ready, "gateway_pid") &&
+              Integer(low, "gateway_generation") == 1 &&
+              Integer(low, "model_generation") == 1 &&
+              !low.GetBool("model_admission_open") &&
+              Forward('A').starts_with("HTTP/1.1 503 "),
+          "pressure recovery replaced gateway or admitted traffic");
+    const auto stop = Run("stop");
+    Check(stop.GetBool("cleanup_confirmed") && stop.GetBool("stop_durable") &&
+              Integer(*stop.Find("generations"), "model") == 1 &&
+              Text(ReadState(Load(path_)), "desired") == "STOPPED",
+          "operator stop missed during memory wait");
+    std::cout
+        << "PASS pressure keeps ingress closed and alive until operator stop\n";
+  }
+  void MemoryAdmission() {
+    Memory("unknown");
+    const auto pid = Spawn("run");
+    live_ = true;
+    Until([](const Json& r) {
+      return r.GetBool("live_control") &&
+             r.GetString("guardian_memory") == "UNKNOWN";
+    });
+    usleep(500'000);
+    Check(Integer(Run("status"), "controller_generation") == 0 &&
+              !fs::exists(root_ / "executed"),
+          "unknown memory admitted model");
+    Memory("tight");
+    Until([](const Json& r) {
+      return r.GetString("guardian_memory") == "OPEN" &&
+             r.GetString("model_launch_memory") == "LOW" &&
+             Integer(r, "controller_generation") == 1;
+    });
+    usleep(1'100'000);
+    Check(Integer(Run("status"), "model_generation") == 0 &&
+              !fs::exists(root_ / "executed"),
+          "insufficient memory grant");
+    Memory("ok");
+    const auto ready =
+        Until([](const Json& r) { return r.GetBool("business_ready"); });
+    Check(Integer(ready, "model_generation") == 1 &&
+              Text(ready, "model_launch_memory") == "OPEN",
+          "headroom recovery");
+    std::cout << "PASS missing sample and 4 GiB launch boundary before "
+                 "spending a grant\n";
+    Memory("critical-edge");
+    auto edge = Until([](const Json& r) {
+      return r.GetString("model_launch_memory") == "LOW";
+    });
+    Check(edge.GetString("guardian_memory") == "OPEN" &&
+              edge.GetBool("business_ready"),
+          "critical floor equality");
+    auto same = [&](const Json& r) {
+      Check(Integer(r, "model_pid") == Integer(ready, "model_pid") &&
+                Integer(r, "controller_pid") ==
+                    Integer(ready, "controller_pid") &&
+                Integer(r, "last_pressure_generation") == 0 &&
+                r.GetBool("business_ready"),
+            "transient readings interrupted service");
+    };
+    auto low = [&] {
+      Memory("low");
+      same(Until([](const Json& r) {
+        return r.GetString("guardian_memory") == "LOW";
+      }));
+      usleep(1'050'000);
+    };
+    low();
+    Memory("unknown");
+    same(Until([](const Json& r) {
+      return r.GetString("guardian_memory") == "UNKNOWN" &&
+             r.GetString("state") == "READY_DEGRADED";
+    }));
+    low();
+    Memory("ok");
+    same(Until([](const Json& r) { return r.GetString("state") == "READY"; }));
+    std::cout << "PASS critical equality, interrupted lows and missing "
+                 "telemetry retain generation\n";
+    const auto begin = Now();
+    Memory("low");
+    auto pressure = Until([](const Json& r) {
+      return Integer(r, "last_pressure_generation") == 1 &&
+             !r.GetBool("business_ready") && r.Find("model_pid")->IsNull();
+    });
+    Check(Now() - begin >= 2'000'000'000ULL &&
+              Integer(pressure, "model_generation") == 1,
+          "premature memory cleanup");
+    Memory("tight");
+    usleep(900'000);
+    Check(Integer(Run("status"), "model_generation") == 1,
+          "restarted below headroom");
+    Memory("ok");
+    auto next =
+        Until([](const Json& r) { return r.GetBool("business_ready"); }, 18);
+    Check(Integer(next, "last_pressure_generation") == 1 &&
+              Integer(next, "model_generation") == 2 &&
+              Integer(next, "controller_generation") == 2 &&
+              Integer(next, "guardian_pid") == Integer(ready, "guardian_pid"),
+          "unbounded memory recovery");
+    const auto stopped = Run("stop");
+    const auto state = ReadState(Load(path_));
+    Check(stopped.GetBool("stop_durable") &&
+              state.Find("quarantine")->IsNull() &&
+              state.Find("attempts")->GetArray("model")->array.size() == 1 &&
+              state.Find("attempts")->GetArray("controller")->array.size() == 1,
+          "memory recovery did not use normal budgets");
+    Wait(pid, true);
+    std::cout << "PASS confirmed critical pressure drains once and recovers "
+                 "through normal budgets\n";
+  }
+  void StalledSampler() {
+    auto started = Run("start");
+    auto stall = [&] {
+      Memory("stall");
+      const auto blocked = Until(
+          [](const Json& r) {
+            return r.GetString("guardian_memory") == "UNKNOWN" &&
+                   r.GetString("state") == "READY_DEGRADED";
+          },
+          5);
+      Check(
+          blocked.GetBool("business_ready") &&
+              Integer(blocked, "model_pid") == Integer(started, "model_pid") &&
+              Integer(blocked, "journal_pid") ==
+                  Integer(started, "journal_pid"),
+          "stalled sampler affected core");
+    };
+    stall();
+    fs::remove(path_ / "fixture-memory");
+    auto ready =
+        Until([](const Json& r) { return r.GetString("state") == "READY"; });
+    Check(Integer(ready, "model_pid") == Integer(started, "model_pid") &&
+              Integer(ready, "last_pressure_generation") == 0,
+          "late sample reused");
+    stall();
+    Check(fs::file_size(path_ / "sampler-stalls") == 2, "duplicate samplers");
+    const auto stopped = Run("stop");
+    Check(stopped.GetBool("stop_durable") &&
+              stopped.GetBool("cleanup_confirmed") &&
+              Text(ReadState(Load(path_)), "desired") == "STOPPED",
+          "blocked memory reader prevented durable stop");
+    std::cout << "PASS stalled reader isolation, bounded recovery and durable "
+                 "stop while blocked\n";
+  }
   void RunningFault() {
     auto started = Run("start");
     std::ofstream(root_ / "visibility") << "lost";
@@ -1879,7 +2074,8 @@ int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "serve")
       return FakeModel(argc, argv);
     const bool ingress = argc == 3 && std::string(argv[1]) == "--test-ingress";
-    Check((argc == 1 || ingress) &&
+    const bool memory = argc == 2 && std::string(argv[1]) == "--test-memory";
+    Check((argc == 1 || ingress || memory) &&
               prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0,
           "test setup failed");
     std::cout << std::unitbuf;
@@ -1887,6 +2083,17 @@ int main(int argc, char** argv) {
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    if (memory) {
+      Fixture(root / "legacy-wait", false, true, true).Unsealed(true, true);
+      Fixture(root / "memory").MemoryAdmission();
+      Fixture(root / "stalled").StalledSampler();
+      while (waitpid(-1, nullptr, WNOHANG) > 0) {
+      }
+      bool empty = false;
+      Check(NoChildren(&empty).ok() && empty, "memory test leaked child");
+      fs::remove_all(root);
+      return 0;
+    }
     if (ingress) {
 #ifdef Q4T_TEST_RELEASE_SET
       // Alias tests must only touch files owned by this fixture. The
@@ -1900,6 +2107,8 @@ int main(int argc, char** argv) {
                                    fs::perms::others_exec);
       Fixture(root / "release", true, true, false, gateway).ReleaseSet(gateway);
 #endif
+      Fixture(root / "pressure", true, true, false, fs::canonical(argv[2]))
+          .MemoryGateway();
       Fixture(root / "lost-reply", true, true, false, fs::canonical(argv[2]))
           .LostLimitsReply();
       Fixture(root / "limits", true, true, false, fs::canonical(argv[2]))

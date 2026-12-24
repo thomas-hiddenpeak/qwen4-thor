@@ -64,7 +64,8 @@ else()
   target_sources(q4t_guardian PRIVATE
     "${q4t_service_root}/src/service/native_observer.cpp"
     "${q4t_service_root}/src/service/native_controller.cpp"
-    "${q4t_service_root}/src/service/native_journal.cpp")
+    "${q4t_service_root}/src/service/native_journal.cpp"
+    "${q4t_service_root}/src/runtime/system_memory.cpp")
   target_link_libraries(q4t_guardian PRIVATE q4t_native_state ${CMAKE_DL_LIBS})
   target_compile_definitions(q4t_guardian PRIVATE Q4T_NATIVE_SERVICE=1)
   target_compile_definitions(q4t_guardian_journal PRIVATE Q4T_NATIVE_SERVICE=1)

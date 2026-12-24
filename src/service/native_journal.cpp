@@ -1,32 +1,78 @@
 #include "native_state.h"
 
 #include <poll.h>
+#include <pthread.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #include <array>
+#include <cerrno>
 #include <cstdlib>
-#include <fstream>
 #include <filesystem>
+#include <memory>
+
+#include "q4t/runtime/system_memory.h"
 
 namespace q4t::service::native {
+#ifdef Q4T_NATIVE_HOST_FIXTURE
+runtime::SystemMemory FixtureMemory(const std::string& directory);
+#endif
 namespace {
-// Keep telemetry best-effort. A full socket cannot block a durable stop.
-void ObserveMemory(int fd) {
-  std::array<uint64_t, 3> frame{Now(), 0, 0};
-  std::ifstream info("/proc/meminfo");
-  std::string key, unit;
-  uint64_t size;
-  while (info >> key >> size >> unit) {
-    if (unit != "kB") return;
-    if (key == "MemTotal:") frame[1] = size * 1024;
-    if (key == "MemAvailable:") {
-      frame[2] = size * 1024;
-      if (frame[1] && frame[2] <= frame[1])
-        send(fd, frame.data(), sizeof(frame), MSG_DONTWAIT | MSG_NOSIGNAL);
-      return;
+// Process-lifetime sampler. It owns no journal state, authority or locks.
+// At most one read is in flight. A blocked kernel read must not delay a
+// durable stop behind a join or accumulate new workers on every timeout.
+struct Sampler {
+  int fd;
+#ifdef Q4T_NATIVE_HOST_FIXTURE
+  std::string directory;
+#endif
+};
+
+void* SampleLoop(void* opaque) {
+  std::unique_ptr<Sampler> job(static_cast<Sampler*>(opaque));
+  for (;;) {
+    const auto start = Now();
+    runtime::SystemMemory info;
+    try {
+#ifdef Q4T_NATIVE_HOST_FIXTURE
+      info = FixtureMemory(job->directory);
+#else
+      info = runtime::ReadSystemMemory();
+#endif
+    } catch (...) {
+      info = {};
     }
+    if (!info.valid || Now() - start > 100'000'000) info = {};
+    const std::array<uint64_t, 3> frame{start, info.total_bytes,
+                                        info.available_bytes};
+    const auto sent =
+        send(job->fd, frame.data(), sizeof(frame), MSG_DONTWAIT | MSG_NOSIGNAL);
+    if (sent < 0 && errno != EAGAIN && errno != EINTR) return nullptr;
+    usleep(100'000);
   }
+}
+
+bool StartSampler(int fd, [[maybe_unused]] const std::string& directory) {
+  std::unique_ptr<Sampler> job;
+  try {
+    job = std::make_unique<Sampler>();
+    job->fd = fd;
+#ifdef Q4T_NATIVE_HOST_FIXTURE
+    job->directory = directory;
+#endif
+  } catch (...) {
+    return false;
+  }
+  pthread_attr_t attr;
+  if (pthread_attr_init(&attr) != 0) return false;
+  pthread_t thread;
+  auto* input = job.release();
+  const bool started =
+      pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) == 0 &&
+      pthread_create(&thread, &attr, SampleLoop, input) == 0;
+  pthread_attr_destroy(&attr);
+  if (!started) delete input;
+  return started;
 }
 }  // namespace
 
@@ -46,6 +92,7 @@ int RunJournal(int argc, char** argv) {
   const int memory =
       observer ? static_cast<int>(Number(observer, 1'000'000)) : -1;
   uint64_t sequence = 0, next = 0;
+  bool started = false;
   auto respond = [&](const char* key, const Json& payload) {
     Send(fd, w::Object({{"version", w::Unsigned(1)},
                         {"sequence", w::Unsigned(sequence)},
@@ -54,13 +101,13 @@ int RunJournal(int argc, char** argv) {
   };
   respond("snapshot", state);
   for (;;) {
-    if (memory >= 0 && Now() >= next) {
-      ObserveMemory(memory);
-      next = Now() + 100'000'000;
+    if (!started && memory >= 0 && Now() >= next) {
+      started = StartSampler(memory, settings.directory);
+      next = Now() + 5'000'000'000;
     }
     pollfd pfd{fd, POLLIN, 0};
     const int status = poll(&pfd, 1, 100);
-    if (status == 0) continue;
+    if (status == 0 || (status < 0 && errno == EINTR)) continue;
     if (status < 0 || (pfd.revents & (POLLERR | POLLHUP | POLLNVAL))) return 0;
     const auto message = Receive(fd, 0);
     Check(w::HasKeys(message, {"version", "sequence", "request"}) &&
