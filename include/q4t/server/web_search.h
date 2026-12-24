@@ -43,7 +43,7 @@ struct WebPage {
   std::vector<WebImage> images;
 };
 bool ValidWebPageLimits(const WebPageLimits& limits);
-// An exec-only child loads the existing system HTML codec. No script, CSS,
+// An isolated child parses HTML in memory. No script, CSS,
 // external entity, network or local file is evaluated by that codec. Metadata
 // is data; links are not followed here. The caller owns network authorization.
 ObjectReply ParseWebPage(const FileInputContent& input, std::string_view url,

@@ -59,10 +59,9 @@ WebPage Page(std::string url, std::string title, std::string text) {
 
 int WebPageSandboxFixture(int argc, char** argv) {
   if (argc < 2 || std::strcmp(argv[1], "--web-page-sandbox-fixture")) return -1;
-  if (!detail::EnterGrammarWorker(argc, argv) ||
-      !web_detail::LoadPageRuntime("text/html; charset=utf-8").ok() ||
-      !detail::EnterNativeDocumentSandbox())
-    return 2;
+  if (!detail::EnterGrammarWorker(argc, argv)) return 2;
+  web_detail::PreparePageCharset("text/html; charset=utf-8");
+  if (!detail::EnterNativeDocumentSandbox()) return 2;
   uint32_t result = 0;
   if (open("/etc/passwd", O_RDONLY | O_CLOEXEC) == -1 && errno == EPERM)
     result |= 1;
@@ -536,5 +535,32 @@ Q4T_TEST(web_search_cancel_expiry_and_empty_results_remain_distinct) {
   access.scope.clear();
   Q4T_CHECK(SearchWebPages(pages, queries, {}, access, 10, &hits).code ==
             "object_scope_unavailable");
+  return true;
+}
+
+Q4T_TEST(web_page_native_charsets_and_hidden_metadata) {
+  auto input = Html(
+      "<head><base href='/docs/'><title>News &euro;</title></head>"
+      "<p>caf\xe9 \x80</p><script>let s=\"</div>\"; <a "
+      "href='/bad'>oops</a></script>"
+      "<div hidden><a href='/private'>private</a></div><a "
+      "href='item'>open</a>");
+  input.mime_type = "text/html; charset=windows-1252";
+  WebPage page;
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.title == "News €" &&
+            page.text == "café € open" &&
+            page.links ==
+                std::vector<std::string>{"https://example.com/docs/item"});
+  return true;
+}
+Q4T_TEST(web_page_html_recovers_implicit_ends_and_filters_links) {
+  auto input = Html(
+      "<title>Guide</title><ul><li>one<li>two</ul>"
+      "<p>start<p>finish<a href='javascript&#58;bad'>.</a>"
+      "<img src='i.png' title='A &amp; B'><img src='i.png' alt='duplicate'>");
+  WebPage page;
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.title == "Guide" &&
+            page.text == "one two start finish." && page.links.empty() &&
+            page.images.size() == 1 && page.images[0].caption == "A & B");
   return true;
 }

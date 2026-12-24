@@ -133,7 +133,7 @@ For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the ent
 #   pip install --user --break-system-packages cmake==4.4.3
 # Use g++-14 as the nvcc host compiler. GCC 13 silently ignores this C++23 setting.
 #   sudo apt-get install g++-14 pkg-config \
-#     libssl-dev libxml2-dev libreofficekit-dev libwebp-dev
+#     libssl-dev libreofficekit-dev libwebp-dev
 # XGrammar still builds from pinned C++ sources. Regex support needs no Rust toolchain.
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
@@ -419,7 +419,10 @@ The project code uses the MIT license. The terms set by each model publisher app
   readers for stored entries, DEFLATE, BZip2, LZMA, Zstandard, XZ and PPMd.
   [Legacy ZIP codecs](docs/evidence/native-codecs-20261224/README.md) run
   in the same isolated worker without libarchive.
-  Installed rev796 uses libarchive for all ZIPs and LibYAML 0.2.5 for manifests.
+  [Office XML and web page HTML](docs/evidence/native-markup-20261224/README.md)
+  are parsed in C++. Some legacy character sets use the operating system's
+  iconv interface. Installed rev796 uses libxml2 for markup, libarchive for
+  all ZIPs and LibYAML 0.2.5 for manifests.
   See the [historical license](third_party/licenses/libyaml/COPYRIGHT).
 - Responses and Conversations item definitions and Realtime message, event, and session schemas derive
   from the Apache-2.0 OpenAI Node SDK 7.47.0 [type declarations](third_party/licenses/openai-node/README.md).

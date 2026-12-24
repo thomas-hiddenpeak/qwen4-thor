@@ -364,21 +364,19 @@ PDF解析通过独立受限进程调用系统
 Landlock ABI4及seccomp支持，不能用无隔离执行作为回退。实际PDF文本/页图API与跨版本业务已验，见
 [文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
 
-Office 与技能包共用[原生 ZIP 读端](evidence/native-zip-20261224/README.md)，
-在纯内存沙箱内核对目录、展开预算与校验和，不解压到主机目录。常规读写
-无需 libarchive 头文件或运行库。PPMd、随机化 BZip2 和额外的 XZ 过滤器
-最多追加一次隔离处理，共用原截止时间，仅该进程按需加载系统 libarchive 13。
-库缺失时对应请求返回 503。Office XML 仍需 libxml2-dev 和系统 libxml2 2，
-解析时禁用外部实体。已登记 rev796 仍通过系统库处理全部 ZIP。
-OpenXML/ODF内容和原生RTF解析
-已做针对性CPU验证；RTF代码页仅在解析子进程通过系统libc的iconv
-预加载，实际未使用的代码页缺失不影响其他文档。
+Office 与技能包共用[原生 ZIP 读端](evidence/native-codecs-20261224/README.md)，
+在纯内存沙箱内核对目录、展开预算与校验和，不解压到主机目录。PPMd、
+随机化 BZip2 和带过滤器的 XZ 均由同一工作进程读取。
+[原生 XML 读端](evidence/native-markup-20261224/README.md)在 Office 进程内
+解析扩展名称，拒绝 DTD、自定义实体与损坏的元素结构。
+已登记的 rev796 仍通过系统 libarchive 和 libxml2 处理对应内容。
 
-原生网页搜索复用同一系统libxml2，在网页解析子进程预加载
-HTML接口后进入现有纯内存seccomp沙箱，再读取网页字节。禁止打开
-文件、建立网络、创建进程及可执行内存；不执行网页脚本，不添加
-外部常驻程序。库不可用只失败相关网页请求。持久索引和 Chat、Responses
-接入已交付，部署需[显式配置网页搜索策略](#原生网页搜索)。
+网页搜索在隔离进程进入纯内存 seccomp 沙箱后才读取和解析页面。
+原生 HTML 读端不访问文件、发起网络请求、执行脚本、创建进程或申请可执行内存。
+搜索接入需[显式配置网页搜索策略](#原生网页搜索)。UTF-8、XML 宽字符编码、
+Latin-1 和 Windows-1252 的处理使用项目代码。其他旧字符集及 RTF 代码页
+仍使用系统 libc 的 iconv，显式网页字符集可在进入沙箱前准备。
+未使用的字符集缺失不影响核心模型。
 
 Legacy Office/Apple适配使用隔离子进程中的系统
 [LibreOfficeKit](https://docs.libreoffice.org/libreofficekit.html) C API，

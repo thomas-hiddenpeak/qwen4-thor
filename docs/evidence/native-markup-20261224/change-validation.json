@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "inputs": {
+    ".github/workflows/host-checks.yml": "2a5a07493d64d683739c2b3c9cc99c38956cb04dbb40a932f0878c1b38917384",
+    "CMakeLists.txt": "79f356f67db907f49a7fee43ac5ee70624a69bb474a858c6a343e2dec6a3cf24",
+    "cmake/ChatProtocolIdentity.cmake": "0f945ec1a49abda4796d7a13b6b6a592d4db650959b677a08935c623beaa74ec",
+    "cmake/HostTestSources.cmake": "60abf9ec36ba12568b4c961c4ab519c5901a0c51864d00e1f394f1315cafed38",
+    "cmake/NativeDocuments.cmake": "80ecb66afeb48c1045c9c05c96f82be1690968987a26a6cee398eae3875148b6",
+    "include/q4t/server/web_search.h": "f64551fb6910af25646450344961caf0a4918b8e2467863bd4f2d84cfc80c8f1",
+    "src/server/file_document_worker.cpp": "fa9169e6f0e618f9b1a0ed63b8a6cb36299a5c08e7af378da20179126f700841",
+    "src/server/file_office.h": "8d551572076004a2be9cd9b0940a92b9313de49ef037f63ea14a32e35e2b6b1b",
+    "src/server/file_package.cpp": "7bd7226ffcd2bb23162c646c5e66c75cf2e8e5892df5e8bb1147884621c874d8",
+    "src/server/file_package.h": "418a91846305679fae49d96e12f4fd13e0eb20413f105e9bc4172be4e0ffad47",
+    "src/server/file_package_runtime.cpp": "deleted",
+    "src/server/file_package_runtime.h": "deleted",
+    "src/server/markup_text.cpp": "f67e6090d9fb478b3c03af4807551f69ded6d082bdbaed9573427b7c031011cc",
+    "src/server/markup_text.h": "81a9067c5a549ff476188833d81ec0422d465950701f7b462e2f083b0079ca84",
+    "src/server/web_page_html.cpp": "a9762648086f8c97ba2a776457e7803af580db4679deeaf632d3d9602d18626e",
+    "src/server/web_page_internal.h": "89548406c431f732347f1a7ee98ff7ed09205b34305840500459766bf24d07e4",
+    "src/server/web_page_worker.cpp": "1242c06874e44dcaac3d49e1907975638005f0e679be90730ab7ab9727e8400f",
+    "tests/server_file_package_test.cpp": "c19ff73a77964818d42f6fe817ac2dc2017dcc96d1d66fa144e46c01911285bc",
+    "tests/server_web_search_test.cpp": "597c96fc4096e6be2b2850b28ed91f9c7cd8f371f3cc8a34f606271a1c443e4c",
+    "tools/serve_audit/inventory.json": "7cf46d4e17d8eff4a64f30d03f5327f41c69e976375ae11cbc3b8990fde2eb7d",
+    "src/server/file_office_xml.cpp": "2a0ea6103939f2448b558e98514d037207d6f6398fcfdaa72a40ee2655a3a8c1",
+    "src/server/file_rtf_encoding.cpp": "403a8739152fbe53094d4d1abe5894d7f6f932d203099c5347e228bd7a0c3c63",
+    "src/text/unicode.cpp": "1aaf58fd90989d9fb708a6e4d15b5c512e28ae6ad241b246573a0a4f2a2eb6ed",
+    "include/q4t/text/unicode.h": "fc51937f4346d997275145a1243db93c8b782dfe52bca12ab2b0b51819580838",
+    "src/server/file_zip.cpp": "36b1ad491818f0be6be3aaec4db91d6732781c3a30d7caa55483a75047ba2dac",
+    "src/server/file_office.cpp": "6f669a4b7d71543cd5db88ad2baf231089084605b45d6a19a614e8b76a959a35",
+    "src/io/deflate.cpp": "f8798d9abba59ce50dc436d3f5ecf153d69598d9d0ff3ce4d0960914cebdc1e7",
+    "include/q4t/io/deflate.h": "924e8c956c0bd3ab340f08e66b559d2dac569d5c5a02b20fca4398cf0730e47c",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_file_office_test.cpp": "4d2c6cf9539abeb54cce07afd0106100abec77eb95865c0ae9b6ab6060dc7527",
+    "tests/server_skill_worker_test.cpp": "37b7aa0f20384502f0364a50aa89e839b2815b61b3fb3c27c052a32df7ec56d4",
+    "tests/server_file_document_worker_test.cpp": "9716d701b790dfe16735d0198b91ed94af6cd946bdce0e6f483e45332c3de90c",
+    "tests/server_file_document_test.cpp": "b5cae5e9d40b8dd252e9eda076fecae0971ff09e297d3abca374cc2d10d80d13",
+    "tests/server_file_rtf_test.cpp": "3a4a2d8202cfe6d56c5f36a1594fae638023f0cd9768ac0dbf1c0503e9e70020",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631"
+  },
+  "artifacts": {
+    "docs/evidence/native-markup-20261224/README.md": "fc18bf48f9ec39f458c448594c5bf24abe0df3436dbd454590ee292e76b5b221",
+    "docs/evidence/native-markup-20261224/business.json": "817881c3a46931f2156c591fb6468e754bab3b27fad7b06c304b46b93461b8d9",
+    "docs/evidence/native-markup-20261224/checks.json": "30aa7d14f9da4c520ada9306bdb3d81a1e8c5122cc09228900af125ed3ae027f",
+    "docs/evidence/native-markup-20261224/comparison.json": "1ad2f1cc54be7e827a7409967bee7404e84403aa697de6700e5e4c9f067ef5bb",
+    "docs/evidence/native-markup-20261224/lease.json": "766bd094c441bd0a2a4071db4649fb0b53add846b301b0001163a5d46018e0f4",
+    "docs/evidence/native-markup-20261224/verify.py": "6bb9eef2f436e90559179e921399d653ab90f4bf93c8723f7e2b5fde5d502151"
+  },
+  "verify": "docs/evidence/native-markup-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-markup-20261224/lease.json"
+  }
+}

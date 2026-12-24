@@ -28,14 +28,13 @@ struct XmlNode {
 };
 bool ValidPackageMemberName(std::string_view name, bool directory);
 bool ValidPackageLimits(const PackageLimits& limits);
-ObjectReply LoadPackageRuntime();
 // Original member names are identifiers in memory, never host paths. Every
 // member's actual bytes/CRC is checked, even when a format ignores its data.
 ObjectReply ReadPackage(std::string_view bytes, const PackageLimits& limits,
                         const BinaryAccess& access, Package* output,
                         std::vector<std::string>* directory_names = nullptr);
 // Expanded names, not lexical prefixes. DTD/entity declarations and references
-// are rejected; predefined XML entities are decoded by the system parser.
+// are rejected; the native reader decodes the five predefined XML entities.
 // Empty elements produce both start and end events. No partial result policy
 // is implied for the visitor: the caller publishes its document only on OK.
 ObjectReply VisitXml(std::string_view bytes, const PackageLimits& limits,

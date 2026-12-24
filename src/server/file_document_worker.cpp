@@ -360,11 +360,8 @@ int MaybeRunFileDocumentWorker(int argc, char** argv) {
       return 3;
     const auto format = static_cast<FileDocumentFormat>(format_value);
     if (!Native(format)) return 3;
-    ObjectReply runtime;
-    if (format == FileDocumentFormat::kOfficeZip)
-      runtime = file_detail::LoadPackageRuntime();
-    if (runtime.ok() && (format == FileDocumentFormat::kRtf ||
-                         format == FileDocumentFormat::kOfficeZip))
+    if (format == FileDocumentFormat::kRtf ||
+        format == FileDocumentFormat::kOfficeZip)
       // Preload available code pages, but only a real conversion may require
       // one. Missing RTF codecs must not reject an XLSX/ODF or Unicode-only
       // RTF that never uses them. DecodeRtfBytes reports the specific failure.
@@ -382,9 +379,7 @@ int MaybeRunFileDocumentWorker(int argc, char** argv) {
           "native-document-worker",
           Clock::now() + std::chrono::milliseconds(limits.timeout_ms),
           {}};
-      if (!runtime.ok())
-        reply = runtime;
-      else if (ClassifyFileDocument(input) != format)
+      if (ClassifyFileDocument(input) != format)
         return 3;
       else if (format == FileDocumentFormat::kOfficeZip)
         reply = file_detail::ParseOfficePackage(input, limits, limits.package,
