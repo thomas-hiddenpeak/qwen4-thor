@@ -1,0 +1,246 @@
+{
+  "binary": "5e3290840bc4ed7f7eb033b95b0436ce65e32f7d5243e2d7314f030713a05402",
+  "requests": [
+    {
+      "name": "ready-1",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-1",
+      "code": 200,
+      "body_sha256": "db7aabb05ba2108b79e26de827010b0c11ec352bdf1c8a5d6a54f7449a5804be"
+    },
+    {
+      "name": "anonymous",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "wrong",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "owner",
+      "code": 200,
+      "body_sha256": "65e67472c73da09fb1efdadb7740bbb6b862fc7b9adbcf65e86ac8150189b4ff"
+    },
+    {
+      "name": "initial-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "restarted-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "independent",
+      "code": 200,
+      "body_sha256": "980941ad9e3cc032138d69c3da06965c0d8331efd58d1c58c9e8379c3f542364"
+    },
+    {
+      "name": "wrong-again",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    }
+  ],
+  "python_mapped": {
+    "ready1": false,
+    "ready2": false
+  },
+  "guardian": "018dedbef04a50457fb792e3e33a10807b52ec358e507fa5f2003867916300df",
+  "pin": "28d3516c04e96bcbf2e22f727e83555c13e34f3f78b0b5997f5dd3d85c7972e4",
+  "customers": [
+    {
+      "id": "alpha",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 1,
+      "tokens_per_minute": 2048
+    },
+    {
+      "id": "bravo",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 8192
+    },
+    {
+      "id": "charlie",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 1
+    }
+  ],
+  "ingress": "a88aa3c14491bf66d1e6f7d44a059b160586740c552847170d41edbdb1c6158a",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "generations": [
+    {
+      "ready_seconds": 34.327,
+      "gateway_recovery_seconds": 5.555,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 2
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 2,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 0,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        }
+      ],
+      "seal_sha256": "99cd873b85bedd3043687b3812c62a414c4a2ada49cfd7775de701a706a9bd74",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    }
+  ],
+  "answers": [
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    }
+  ],
+  "icu_mapped": {
+    "ready1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "ready2": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    }
+  },
+  "tls_openssl": true,
+  "ple": {
+    "ready1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "ready2": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "protocol": "05c478e62575c38cda666c741c8320aafcc0ab4395a61477742e3e7ab5e75aea",
+  "denials": {
+    "anonymous": "gateway_unauthorized",
+    "wrong": "gateway_unauthorized",
+    "initial-rpm": "client_rpm_exhausted",
+    "restarted-rpm": "client_rpm_exhausted",
+    "wrong-again": "gateway_unauthorized"
+  },
+  "same_model_and_controller": true,
+  "elapsed_to_denial": 6.365,
+  "elapsed": 42.62,
+  "passed": true,
+  "question": "What is 19 + 23? Return only the number."
+}

@@ -38,6 +38,8 @@ struct Decision {
   int port = 0;
   std::string token;
   std::string error = "service_binding_unavailable";
+  // Native management can reuse the policy token across model generations.
+  uint64_t generation = 0;
   bool operator==(const Decision&) const = default;
 };
 

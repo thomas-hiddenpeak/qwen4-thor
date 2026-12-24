@@ -195,6 +195,8 @@ Config NativeConfig(char** argv) {
   const auto usage = n::ReadUsagePolicy(settings);
   config.quota_enforced = usage.version >= 2;
   config.usage_handoff = usage.Handoff();
+  if (!settings.ingress_path.empty())
+    config.gateway = {"/proc/self/exe", "--native-ingress", settings.directory};
   config.controller = {"/proc/self/exe", "--native-controller",
                        settings.directory};
   config.lease_fd = n::Number(argv[3], 1'000'000);
@@ -1164,9 +1166,10 @@ class Guardian {
                                        "boot_id", "receipt_sha256"}) &&
                         config_.usage_handoff && !stopping_ && !recovering_ &&
                         model_registered_ && !model_ready_committed_ &&
-                        // Local service pins the policy at exec. Only the
-                        // packaged gateway needs a separate model binding.
-                        (config_.native_instance_fd >= 3 ||
+                        // Only a local service without a managed gateway
+                        // can rely exclusively on the policy pin at exec.
+                        ((config_.native_instance_fd >= 3 &&
+                          config_.gateway.empty()) ||
                          !model_binding_.IsNull()) &&
                         Text(value, "boot_id") == config_.boot_id,
                     "invalid quota recovery context");
@@ -2277,6 +2280,8 @@ int main(int argc, char** argv) {
       return s::native::RunModel(argc, argv);
     if (argc >= 2 && std::string(argv[1]) == "--native-journal")
       return s::native::RunJournal(argc, argv);
+    if (argc == 3 && std::string(argv[1]) == "--native-ingress")
+      return s::native::ExecIngress(argv[2]);
     if (argc == 3 && std::string(argv[1]) == "--native-controller")
       return s::native::RunController(argv[2]);
     if (argc == 2 && std::string(argv[1]) == "--native-observe")

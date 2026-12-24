@@ -41,10 +41,16 @@ struct Settings {
   uint64_t port = 0;
   Json capacity{};  // Null preserves the exact legacy local launch contract.
   std::string policy_path{}, policy_sha256{};
+  std::string ingress_path{}, ingress_sha256{};
+  uint64_t operations = 0;
   void Verify() const;
 };
 
 std::string PolicyIdentity(const Settings& settings);
+void PinIngress(Settings& settings, const std::string& path);
+void VerifyIngress(const Settings& settings);
+int ExecIngress(const std::string& directory);
+bool Listener(pid_t pid, uint64_t port);
 bool MatchesPolicy(const Settings& settings, const Json& config);
 
 Json NormalizeCapacity(const Json& input);
@@ -69,7 +75,8 @@ Settings Load(const std::string& directory);
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
                     const std::string& guardian_sha, const Json& capacity,
-                    const std::string& client_policy = {});
+                    const std::string& client_policy = {},
+                    const std::string& ingress = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 Json ReadState(const Settings& settings);
 Json ReadUsageRecord(const Settings& settings);

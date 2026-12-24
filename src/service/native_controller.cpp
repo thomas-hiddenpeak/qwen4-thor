@@ -1,4 +1,5 @@
 #include "native_state.h"
+#include "native_ingress.h"
 #include "native_usage.h"
 
 #include <arpa/inet.h>
@@ -138,34 +139,6 @@ class Observer {
   ChildProcess job_;
 };
 
-// Require the listening socket to be owned by the exact child. No unrelated
-// server on the same port can satisfy the startup handshake.
-bool Listener(pid_t pid, uint64_t port) {
-  std::ifstream tcp("/proc/net/tcp");
-  std::string line;
-  char address[32];
-  std::snprintf(address, sizeof(address), "0100007F:%04X",
-                static_cast<unsigned>(port));
-  std::string inode;
-  while (std::getline(tcp, line)) {
-    std::istringstream row(line);
-    std::array<std::string, 10> columns;
-    for (auto& part : columns) row >> part;
-    if (!row.fail() && columns[1] == address && columns[3] == "0A") {
-      if (!inode.empty()) return false;
-      inode = columns[9];
-    }
-  }
-  if (inode.empty()) return false;
-  std::error_code error;
-  fs::directory_iterator it("/proc/" + std::to_string(pid) + "/fd", error), end;
-  for (; !error && it != end; it.increment(error)) {
-    std::error_code ec;
-    if (fs::read_symlink(it->path(), ec) == "socket:[" + inode + "]")
-      return true;
-  }
-  return false;
-}
 enum class Readiness {
   kUnknown,
   kReady,
@@ -174,7 +147,8 @@ enum class Readiness {
   kCapacityMismatch,
   kPolicyMismatch
 };
-Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr) {
+Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr,
+                std::string* protocol = nullptr) {
   if (!Listener(pid, port)) return Readiness::kUnknown;
   OwnedFd fd(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
   sockaddr_in addr{};
@@ -242,6 +216,15 @@ Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr) {
       if (!expected->capacity.IsNull() &&
           !MatchesCapacity(expected->capacity, body))
         return Readiness::kCapacityMismatch;
+      if (expected->operations) {
+        if (!protocol || !Listener(pid, expected->port))
+          return Readiness::kUnknown;
+        *protocol = body.GetString("protocol_source_sha256");
+        if (protocol->size() != 64 ||
+            protocol->find_first_not_of("0123456789abcdef") !=
+                std::string::npos)
+          return Readiness::kPolicyMismatch;
+      }
       return Readiness::kReady;
     }
     if (!w::Parse(response.substr(split + 4), &body).ok()) continue;
@@ -531,10 +514,13 @@ int RunController(const std::string& directory) {
         }
         restored = true;
       }
-      auto health = Ready(model.identity.pid, settings.port);
+      const auto port =
+          settings.operations ? settings.operations : settings.port;
+      std::string protocol;
+      auto health = Ready(model.identity.pid, port);
       if (!ready && health == Readiness::kReady &&
           (!settings.capacity.IsNull() || !settings.policy_path.empty())) {
-        health = Ready(model.identity.pid, settings.port, &settings);
+        health = Ready(model.identity.pid, port, &settings, &protocol);
         if (health == Readiness::kCapacityMismatch ||
             health == Readiness::kPolicyMismatch) {
           const char* reason = health == Readiness::kPolicyMismatch
@@ -553,6 +539,21 @@ int RunController(const std::string& directory) {
       }
       const bool open = health == Readiness::kReady;
       if (!ready && open) {
+        if (settings.operations) {
+          Json binding;
+          try {
+            binding = ModelBinding(settings, protocol);
+          } catch (const std::exception&) {
+            channel.Transaction(
+                "quarantine", Object({{"reason", String("identity_invalid")}}));
+            return 1;
+          }
+          const auto reply = channel.Transaction(
+              "bind", Object({{"role", String("model")},
+                              {"ticket", String(ticket)},
+                              {"binding", std::move(binding)}}));
+          Check(reply.GetBool("stored"), "model binding refused");
+        }
         if (usage.Handoff()) planned_stop.Arm();
         if (plan.exact)
           channel.Event(

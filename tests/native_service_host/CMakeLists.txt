@@ -26,3 +26,13 @@ target_compile_options(native_contracts PRIVATE -Wall -Wextra -Werror)
 enable_testing()
 add_test(NAME native_service_contracts COMMAND native_contracts)
 set_tests_properties(native_service_contracts PROPERTIES TIMEOUT 140)
+set(Q4T_TEST_INGRESS "" CACHE FILEPATH
+    "Installed native q4t-ingress used for the supervised gateway test")
+if(Q4T_TEST_INGRESS)
+  if(NOT EXISTS "${Q4T_TEST_INGRESS}" OR IS_DIRECTORY "${Q4T_TEST_INGRESS}")
+    message(FATAL_ERROR "Q4T_TEST_INGRESS must name an installed executable")
+  endif()
+  add_test(NAME native_gateway_contracts
+    COMMAND native_contracts --test-ingress "${Q4T_TEST_INGRESS}")
+  set_tests_properties(native_gateway_contracts PROPERTIES TIMEOUT 50)
+endif()

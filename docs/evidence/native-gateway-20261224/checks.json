@@ -1,0 +1,77 @@
+{
+  "base": "defe1028c415cbedd209970cb54bedd0337764c3",
+  "strict": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed"
+  ],
+  "ingress_needed": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "native": [
+    "PASS budgets, generation, clock and durable intent",
+    "PASS packaged config and external journal refused",
+    "PASS native capacity types, bounds, flags and effective fields",
+    "PASS pinned clients, private input, restart and stop",
+    "PASS lost policy quarantined on first controller recovery",
+    "PASS faulted model releases controller without stop escalation",
+    "PASS exact windows, online and batch across three generations",
+    "PASS reboot preserves totals only",
+    "PASS stale, future, changed and damaged usage rejected",
+    "PASS busy seal bounded, successor fenced and stoppable",
+    "PASS v2 conservative window before model exec",
+    "PASS wrong client policy quarantined without restart",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS capacity source removal, interrupted response and restart",
+    "PASS clipped capacity quarantined without model replacement",
+    "PASS missing backend rejected before selection",
+    "PASS legacy switch without structured backend",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS interrupted, stale and recovery-blocked execution permits",
+    "PASS foreground signal and daemon cancellation cleanup",
+    "PASS live lease replacement quarantine",
+    "PASS bounded immediate model exit",
+    "PASS bounded loading timeout",
+    "PASS lease, lock, cold refusal and startup stop",
+    "PASS daemon, single instance and telemetry loss",
+    "PASS recovery, quarantine and clean stop",
+    "PASS corrupt state and symlink refused",
+    "PASS positive device failure",
+    "PASS running device fault cleanup without replacement"
+  ],
+  "gateway": [
+    "PASS budgets, generation, clock and durable intent",
+    "PASS private ingress, remote plaintext, mapping, bearer and executable pins",
+    "PASS real C++ ingress authorization and forwarding",
+    "PASS gateway replacement preserves healthy model and durable stop"
+  ],
+  "legacy": [
+    "test_completions_preserve_body_and_enforce_native_auth",
+    "test_native_child_exit_stops_owned_worker_without_stopping_backend",
+    "test_responses_sdk_version_reaches_only_compatible_routes",
+    "test_untrusted_forwarded_headers_do_not_change_identity",
+    "test_health_distinguishes_entrypoint_liveness_from_business_readiness"
+  ],
+  "no_tls": "Linking CXX executable q4t-ingress-no-tls",
+  "registration": {
+    "sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "intent": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+    "state": "STOPPED",
+    "revision": 796,
+    "unchanged": true
+  },
+  "rejected": [
+    "Unexpected direct dependency in engine libz.so.1",
+    "Unexpected direct dependency in guardian libz.so.1",
+    "Unexpected direct dependency in ingress libz.so.1",
+    "Unexpected direct dependency in ingress libcudart.so.13"
+  ],
+  "native_gateway_contracts": "PASS"
+}

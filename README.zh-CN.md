@@ -197,7 +197,14 @@ state=.q4t-work/local-service
 如果可信网关需要连接本机后端，在 `service init` 增加 `--client-policy-file FILE`。
 保持私有文件的原路径和内容。每代模型开放业务前复核策略。运维入口仍需可信主机。
 移走文件不会撤销已加载的授权。严禁向客户分发网关内部凭据。
-外部 API Key 和 TLS 仍使用登记版管理。见[策略检查和回退](docs/evidence/native-policy-20261224/README.md)。
+见[策略检查和回退](docs/evidence/native-policy-20261224/README.md)。
+
+如需同时监护网关，构建 `q4t_ingress`，以 0755 权限安装 `q4t-ingress`。
+用新状态目录初始化，在客户策略参数旁增加 `--ingress-config FILE`。
+在私有文件中固定程序绝对路径和 SHA-256。后端和运维端口保持回环，只开放网关监听。
+非回环地址强制 TLS，当前仍会加载 OpenSSL 3。每个客户单独配置 Bearer 密钥。
+详见[配置示例](docs/SERVE_ACCESS.md#源码版固定客户网关)和[恢复记录](docs/evidence/native-gateway-20261224/README.md)。
+在线发布密钥仍需登记版管理。
 
 v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录。
 同次开机的下一代可接续当前分钟窗口。异常停机、主机重启或快照无效时，

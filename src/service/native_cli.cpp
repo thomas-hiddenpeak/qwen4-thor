@@ -26,14 +26,15 @@ namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
-    "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE]\n"
+    "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
+    "[--ingress-config FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
     "q4t service upgrade --state DIR --expected-selection ID "
     "--engine-sha256 SHA --guardian-sha256 SHA\n"
     "q4t service rollback --state DIR --expected-selection ID\n"
     "Run upgrade with the new q4t. Stop before switching. The engine and "
     "Guardian must be installed together in a separate directory.\n"
-    "Native local profile, IPv4 loopback only. Use the same existing GPU lock "
+    "Loopback backend. Remote ingress requires TLS. Use the same GPU lock "
     "for all instances. Keep q4t-guardian next to q4t. Manage registered "
     "packages with their own pinned q4t.\n";
 
@@ -268,7 +269,9 @@ Json Dispatch(int argc, char** argv) {
     Check(!custom, "explicit capacity requires a structured engine");
 #endif
     const bool policy = options.contains("--client-policy-file");
-    Check(options.size() == 4u + custom + policy &&
+    const bool ingress = options.contains("--ingress-config");
+    Check(!ingress || policy, "ingress requires a private client policy");
+    Check(options.size() == 4u + custom + policy + ingress &&
               options.contains("--model-dir") && options.contains("--port") &&
               options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
@@ -276,7 +279,8 @@ Json Dispatch(int argc, char** argv) {
         directory, options.at("--model-dir"), options.at("--lease"),
         Number(options.at("--port"), 65535), kGuardianSha256,
         custom ? ReadCapacity(options.at("--capacity-config")) : Json{},
-        policy ? options.at("--client-policy-file") : std::string{}));
+        policy ? options.at("--client-policy-file") : std::string{},
+        ingress ? options.at("--ingress-config") : std::string{}));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";
