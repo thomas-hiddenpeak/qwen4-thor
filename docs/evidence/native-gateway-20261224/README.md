@@ -7,7 +7,11 @@
 
 ## 复核方法
 
-* [构建与主机检查](checks.json)记录引擎和 Guardian 的直接依赖检查以及网关的直接链接。
+* [构建与主机检查](checks.json)记录引擎、Guardian 和网关的直接依赖检查。
+  正常链接后检查和 `q4t_strict_direct_links` 均通过。三者摘要与实机短验版本相同。
+  用 g++-14 将空 main 加 `-Wl,--no-as-needed -l:libz.so.1` 单独链接，
+  在 `cmake/NativeLinkAudit.cmake` 三种程序规则下均被拒绝。以引擎程序作为入口反例，
+  入口规则拒绝直接加载 CUDA 运行库。
   构建时阻断 PATH 中的 Python 入口。另用测试开启的原生构建链接
   `q4t_ingress_no_tls`。直接链接清单不覆盖延迟加载或静态组件。
 * 在 [Thor 源码构建](../../../README.zh-CN.md#构建)中另建 `q4t_ingress` 目标。
@@ -18,11 +22,12 @@
 
 ```bash
 host=.q4t-work/managed-ingress-host
-cmake -S tests/native_service_host -B "$host" -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Release
+mkdir -p "$host"
+install -m 0755 .q4t-work/dev-build/q4t-ingress "$host/q4t-ingress"
+cmake -S tests/native_service_host -B "$host" -DCMAKE_CXX_COMPILER=g++-14 \
+  -DCMAKE_BUILD_TYPE=Release -DQ4T_TEST_INGRESS="$PWD/$host/q4t-ingress"
 cmake --build "$host" --parallel
 ctest --test-dir "$host" --output-on-failure
-install -m 0755 .q4t-work/dev-build/q4t-ingress "$host/q4t-ingress"
-"$host/native_contracts" --test-ingress "$host/q4t-ingress"
 ```
 
 * [实机记录](business.json)含三程序摘要、容量、策略参数和响应体摘要。

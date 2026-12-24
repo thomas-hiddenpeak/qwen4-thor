@@ -1,7 +1,9 @@
 {
   "level": 2,
   "inputs": {
-    "cmake/ServiceCLI.cmake": "73354c2c5c254eb8b2b7737082084a558bc8afca2b2caf85b1fafd8ea026e617",
+    "CMakeLists.txt": "c7c35a346e777083b2d969d1e88e15db844bdd064fd71e03334356ca40dc9887",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "cmake/ServiceCLI.cmake": "c735925471ea099d77f7c9bd40824b5898a0000793ea4ee35a224245fec9696c",
     "docs/serve-input-semantics-v1.json": "fb42928baee259d6f7bd26799e8866becf1de0346bb83619cb20f756d79ba23b",
     "include/q4t/service/ingress_transport.h": "b95ceeae9e0d934d7836b9d96062391aaf69b8bdcca3d0d299d49b83b7038f12",
     "src/service/guardian_main.cpp": "c836dd50efb0d6e2d69f9b1dde02cd0a21f8cc22fb0ef37f57f6a867761d970a",
@@ -17,8 +19,9 @@
     "src/service/native_ledger.cpp": "f4b5588491c502ac0fdb43315549f11a26d7ae0f6d0a12f7348b51c8fe85c139",
     "src/service/native_state.cpp": "d84de0d6a9ac5e3a56dd6ac30e59f2fc616f4493fa1a19d1a3351e3ce835450d",
     "src/service/native_state.h": "d92571a4af259f1047959a197269cb78f67a9b030fb940b1def26d443a4410b2",
+    "tests/native_service_host/CMakeLists.txt": "14c8ef74eaec6a95c2b07f461f342c9be74a060a20e3845c97833e860fd067f9",
     "tests/native_service_host/contracts.cpp": "89bf2cacd38e863869aecca7d153f7f4f9d961b27a59ad4e37533ffd6ea4b27a",
-    "tools/serve_audit/inventory.json": "4d3b89cfe28f4bc624fa770890b287225f3b93d5be84e8a9debcb43c2c87b681",
+    "tools/serve_audit/inventory.json": "0901b24f6ba7a52d07b1550125ad3abc4f462965c0c5a2cf79806d89a9357ecf",
     "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
     "src/service/ingress_transport.cpp": "0395c50878d5d91f086b37453d31d5415f466d5101a74e375d3fda99c360bfab",
     "src/service/ingress_credentials.cpp": "66a013ef60799f7c7d82d568c09e8dce03b7ae670a4bcf1a392b83a91c54f7be",
@@ -26,16 +29,14 @@
     "src/service/native_usage.cpp": "044c864b198aa31d62612e84a66e666e53f61eddfb1841175c5b8d1699017aaa",
     "src/server/client_policy_admin.cpp": "94ce7b2cc6d671506eb4a8ffdae2a2797cdf8d2f1443a66eb64201f343a30aa6",
     "src/server/client_rate_state.cpp": "6cc9a359c870bb3d774a5468c4844589e606618d4f57952be3e53f0d6ad98fe8",
-    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
-    "cmake/NativeLinkAudit.cmake": "a221fd5bec53c8c330d68a5e54bcd46935946e670d2a18f52258e766fe91f98e",
-    "tests/native_service_host/CMakeLists.txt": "2010a4f74ed7c8a17b1d9c34678fa5110d14bfeeb7b9873ebd7723915cc7e1aa"
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c"
   },
   "artifacts": {
-    "docs/evidence/native-gateway-20261224/README.md": "f6347b68c8a2bcbfbc2f28efe2d84147a31991beea43bf1daf37d544b7278add",
+    "docs/evidence/native-gateway-20261224/README.md": "8f451ccb8da49d989d21f77fc9a00c440b744676e27970b85182ab7eed492485",
     "docs/evidence/native-gateway-20261224/business.json": "4b080e5d17ad88e18e899c87367c2a95a6fd8cd4323970ee95fd610f01747a90",
-    "docs/evidence/native-gateway-20261224/checks.json": "a899fccc1c262d8c3721f8119946e6d075a58e83e0c0bcac0303c885e66084bc",
+    "docs/evidence/native-gateway-20261224/checks.json": "7747f01a65bec938796c7f36108c741592172a2b5cfc3572f30609043033bbb3",
     "docs/evidence/native-gateway-20261224/lease.json": "16018fb43e026b56a51b5093bfc638391fe27ba4c6b324581ec66f996a8cd074",
-    "docs/evidence/native-gateway-20261224/verify.py": "abf80afd3f82fa1120806f858a2e6aa93cc2c60f20832c72d2b8e6f367d57679"
+    "docs/evidence/native-gateway-20261224/verify.py": "e9737d2136c8c8466173d2bf9ed361fd77efcdd6ef4c3a082b16a48d518c71cb"
   },
   "verify": "docs/evidence/native-gateway-20261224/verify.py",
   "device": {

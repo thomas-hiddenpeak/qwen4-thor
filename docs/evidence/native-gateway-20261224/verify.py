@@ -28,8 +28,12 @@ def main():
     assert checks['no_tls'] == 'Linking CXX executable q4t-ingress-no-tls'
     assert set(checks['ingress_needed']) == {
         'libstdc++.so.6', 'libgcc_s.so.1', 'libc.so.6', 'ld-linux-aarch64.so.1'}
-    for name in ('engine', 'guardian'):
-        assert f'-- Native {name} direct ELF dependency check passed' in checks['strict']
+    assert checks['native_gateway_contracts'] == 'PASS'
+    for name in ('engine', 'guardian', 'ingress'):
+        assert checks['strict'].count(
+            f'-- Native {name} direct ELF dependency check passed') == 2
+        assert f'Unexpected direct dependency in {name} libz.so.1' in checks['rejected']
+    assert 'Unexpected direct dependency in ingress libcudart.so.13' in checks['rejected']
     registered = checks['registration']
     assert registered['unchanged'] and registered['state'] == 'STOPPED'
     assert registered['revision'] == 796

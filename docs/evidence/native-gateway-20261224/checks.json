@@ -2,7 +2,11 @@
   "base": "defe1028c415cbedd209970cb54bedd0337764c3",
   "strict": [
     "-- Native engine direct ELF dependency check passed",
-    "-- Native guardian direct ELF dependency check passed"
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed"
   ],
   "ingress_needed": [
     "libstdc++.so.6",
@@ -62,5 +66,12 @@
     "state": "STOPPED",
     "revision": 796,
     "unchanged": true
-  }
+  },
+  "rejected": [
+    "Unexpected direct dependency in engine libz.so.1",
+    "Unexpected direct dependency in guardian libz.so.1",
+    "Unexpected direct dependency in ingress libz.so.1",
+    "Unexpected direct dependency in ingress libcudart.so.13"
+  ],
+  "native_gateway_contracts": "PASS"
 }

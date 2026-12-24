@@ -1,6 +1,6 @@
 # Inspect the ELF we ship using the native toolchain. DT_NEEDED does not cover
 # static archives, dlopen or exec. Track those independently in the audit.
-if(NOT PROFILE MATCHES "^(guardian|engine)$" OR NOT EXISTS "${BINARY}")
+if(NOT PROFILE MATCHES "^(guardian|ingress|engine)$" OR NOT EXISTS "${BINARY}")
   message(FATAL_ERROR "Native link audit needs a known profile and binary")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -E env LC_ALL=C
