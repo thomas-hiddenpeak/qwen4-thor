@@ -1481,10 +1481,14 @@ class Guardian {
     } else if (operation == "quarantine") {
       Require(w::HasKeys(args, {"reason"}), "invalid quarantine request");
       const auto reason = Text(args, "reason");
+#ifdef Q4T_NATIVE_SERVICE
+      Require(s::native::QuarantineReason(reason), "invalid quarantine");
+#else
       Require(reason == "device_failure" || reason == "identity_invalid" ||
                   reason == "cleanup_failed" ||
                   reason == "reconciliation_required",
               "invalid quarantine");
+#endif
       model_ready_ = false;
     } else {
       Require(false, "controller cannot perform this ledger operation");

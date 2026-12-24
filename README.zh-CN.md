@@ -173,10 +173,26 @@ state=.q4t-work/local-service
 ```
 
 前台运行时将 `start` 换成 `run`。开发验证按[互斥规则](AGENTS.md#硬性约定)，
-使用 `--inherit-lease` 让整个测试到停机为止共用一把锁。本机配置固定单序列，
+使用 `--inherit-lease` 让整个测试到停机为止共用一把锁。本机默认单序列，
 预填充上限 2,048、上下文上限 8,192。冷启动需要 NVML 确认设备空闲。
 运行中单独失去监控不会重启健康模型。第二次原因不明的模型退出会进入持久隔离。
 有未结清的启动授权或停止未确认时，保留状态目录供排查。
+
+若需调整容量，在**首次** `service init` 时增加 `--capacity-config FILE`。
+使用不超过 16 KiB 的普通 JSON 文件。以下配置在启用结构化后端的 Thor 上验证过。
+
+```json
+{"version":2,"max_seq":2,"max_len":12288,"max_prefill":1536,"max_tokens":96,
+ "max_inflight_requests":6,"max_queued_requests":3,"request_deadline_ms":90000,
+ "min_available_memory_mib":1536,"memory_recovery_margin_mib":256,
+ "startup_memory_headroom_mib":3072}
+```
+
+用 `service version-status --state "$state"` 查看补齐默认值后的配置。输入文件只读一次。
+未编译结构化后端的构建会在初始化、升级或启动前拒绝显式容量。
+每代模型首次报告业务就绪前，控制器会核对实际容量和结构化后端。确定不符时持久隔离。
+请保留旧状态，用新目录初始化修正后的配置。支持 v1 和 v2 文本配置，v2 可开启单槽媒体。
+私有 MPS 所有权仍由登记版管理。详见[容量合同与验证](docs/evidence/native-capacity-20261224/README.md)。
 
 ### 成对切换本机引擎与 Guardian
 

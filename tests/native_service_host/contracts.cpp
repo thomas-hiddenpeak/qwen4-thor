@@ -10,6 +10,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <filesystem>
 #include <fstream>
@@ -82,11 +83,141 @@ OwnedFd Listen(int port) {
         "fixture bind failure");
   return sock;
 }
+constexpr auto kCapacity = R"({"version":2,"max_len":12288,"max_seq":2,
+  "max_prefill":1536,"max_tokens":96,"mtp_enabled":false,
+  "max_inflight_requests":6,"max_queued_requests":3,
+  "min_available_memory_mib":1536,"memory_recovery_margin_mib":256,
+  "startup_memory_headroom_mib":3072,"request_deadline_ms":90000})";
+constexpr auto kObserved = R"({
+  "max_context_tokens":{"effective":12288},"max_sequences":{"effective":2},
+  "slots":{"capacities":[12288,12288],"policy":"uniform_context_clip"},
+  "prefill_chunk_tokens":{"effective":1536},"default_output_tokens":{"effective":96},
+  "max_inflight_requests":{"effective":6},"max_queued_requests":{"effective":3},
+  "request_deadline_ms":{"effective":90000},
+  "runtime":{"memory_budget_enabled":true,"media_enabled":false,
+             "structured_backend":true,"mtp_enabled":false,"mtp_k":null},
+  "memory_admission":{"enabled":true,"min_available_mib":{"effective":1536},
+    "recovery_margin_mib":{"effective":256},"recovery_threshold_mib":1792},
+  "startup_memory":{"enabled":true,"headroom_mib":{"effective":3072}},
+  "cuda_allocation_quota":{"requested_mib":"auto","enabled":true,
+                           "effective_limit_bytes":123456789},
+  "cuda_async_pool":{"requested_mib":0,"effective_limit_bytes":0}})";
+
+Json Parse(const std::string& text) {
+  Json parsed;
+  Check(w::Parse(text, &parsed).ok(), "invalid fixture");
+  return parsed;
+}
+
+void CapacityContracts() {
+  const auto normalized = NormalizeCapacity(Parse(kCapacity));
+  Check(Encode(NormalizeCapacity(normalized)) == Encode(normalized),
+        "capacity normalization drift");
+  const auto legacy = NormalizeCapacity(Parse(R"({"version":1})"));
+  Check(Integer(legacy, "max_len") == 8192 &&
+            Integer(legacy, "max_prefill") == 2048 &&
+            Integer(legacy, "max_seq") == 1 && legacy.GetBool("mtp_enabled") &&
+            !legacy.Has("allow_media"),
+        "legacy capacity drift");
+  for (const auto* text :
+       {R"({})", R"({"version":false})", R"({"version":2.0})",
+        R"({"version":1,"allow_media":false})",
+        R"({"version":2,"allow_media":true,"max_seq":2})",
+        R"({"version":2,"max_len":1e2})", R"({"version":1,"max_len":0})",
+        R"({"version":2,"max_seq":3,"max_prefill":2})",
+        R"({"version":2,"max_inflight_requests":1})",
+        R"({"version":1,"require_cuda_mps":1})",
+        R"({"version":2,"owned_cuda_mps_limit_mib":1})",
+        R"({"version":2,"owned_cuda_mps_next_client_limit_mib":1})",
+        R"({"version":2,"cuda_allocation_limit_mib":"--no-budget"})",
+        R"({"version":2,"cuda_async_pool_limit_mib":1048577})",
+        R"({"version":2,"request_deadline_ms":999})",
+        R"({"version":2,"mtp_k":17})",
+        R"({"version":2,"max_seq":1,"max_seq":2})",
+        R"({"version":2,"argv":["--no-budget"]})"}) {
+    bool refused = false;
+    try {
+      NormalizeCapacity(Parse(text));
+    } catch (const std::runtime_error&) {
+      refused = true;
+    }
+    Check(refused, "invalid capacity accepted");
+  }
+  const auto observed = Parse(kObserved);
+  Check(MatchesCapacity(normalized, observed), "valid observation refused");
+  for (const auto* slots : {"[12288]", "[12288,8192]", R"([12288,"12288"])"}) {
+    std::string partial = kObserved;
+    partial.replace(partial.find("[12288,12288]"), 13, slots);
+    Check(!MatchesCapacity(normalized, Parse(partial)),
+          "incorrect slot layout accepted");
+  }
+  for (const auto& [key, value] : observed.object) {
+    auto changed = observed;
+    for (auto& [field, obj] : changed.object)
+      if (key == field) obj = Json{};
+    Check(!MatchesCapacity(normalized, changed),
+          "missing capacity field accepted");
+    for (const auto& [nested, v] : value.object) {
+      auto bad = observed;
+      for (auto& [field, obj] : bad.object)
+        if (key == field)
+          for (auto& [n, x] : obj.object)
+            if (n == nested) x = w::String("0");
+      Check(!MatchesCapacity(normalized, bad), "mis-typed capacity accepted");
+    }
+  }
+  auto options = NormalizeCapacity(Parse(R"({"version":2,"allow_media":true,
+    "cuda_allocation_limit_mib":0,"cuda_async_pool_limit_mib":32,
+    "require_cuda_mps":true,"min_available_memory_mib":0})"));
+  Settings settings;
+  settings.capacity = options;
+  const auto args = ModelArguments(settings);
+  for (const auto* arg : {"--allow-media", "--require-cuda-mps", "--mtp",
+                          "--cuda-async-pool-limit-mib"})
+    Check(std::find(args.begin(), args.end(), arg) != args.end(),
+          "omitted capacity flag");
+  std::cout
+      << "PASS native capacity types, bounds, flags and effective fields\n";
+}
+
 int FakeModel(int argc, char** argv) {
-  Check(argc == 14 && std::string(argv[6]) == "--port" &&
+  Check(argc >= 14 && std::string(argv[6]) == "--port" &&
             std::string(argv[5]) == "127.0.0.1",
         "unexpected model command");
   const fs::path model = argv[3];
+  const bool custom = fs::exists(model / "custom");
+  if (custom) {
+    const std::vector<std::string> expected{"--max-seq",
+                                            "2",
+                                            "--max-len",
+                                            "12288",
+                                            "--max-prefill",
+                                            "1536",
+                                            "--max-tokens",
+                                            "96",
+                                            "--mtp-k",
+                                            "3",
+                                            "--max-inflight-requests",
+                                            "6",
+                                            "--max-queued-requests",
+                                            "3",
+                                            "--min-available-memory-mib",
+                                            "1536",
+                                            "--memory-recovery-margin-mib",
+                                            "256",
+                                            "--startup-memory-headroom-mib",
+                                            "3072",
+                                            "--request-deadline-ms",
+                                            "90000",
+                                            "--cuda-async-pool-limit-mib",
+                                            "0",
+                                            "--cuda-allocation-limit-mib",
+                                            "auto",
+                                            "--no-mtp"};
+    Check(std::vector<std::string>(argv + 8, argv + argc) == expected,
+          "capacity args");
+  } else
+    Check(argc == 14, "legacy args changed");
   std::ofstream(model / "executed", std::ios::app) << "start\n";
   if (fs::exists(model / "exit")) return 3;
   if (fs::exists(model / "hang"))
@@ -95,7 +226,26 @@ int FakeModel(int argc, char** argv) {
   for (;;) {
     OwnedFd client(accept(sock.Get(), nullptr, nullptr));
     char input[1024];
-    if (read(client.Get(), input, sizeof(input)) <= 0) continue;
+    auto length = read(client.Get(), input, sizeof(input));
+    if (length <= 0) continue;
+    if (std::string_view(input, length).starts_with("GET /v1/config ")) {
+      Check(custom, "unexpected capacity query");
+      std::ofstream(model / "queried", std::ios::app) << "query\n";
+      if (fs::remove(model / "transient")) {
+        // Complete JSON with a truncated HTTP body is not a valid observation.
+        std::string bad = "HTTP/1.1 200 OK\r\nContent-Length: 32\r\n\r\n{}";
+        send(client.Get(), bad.data(), bad.size(), MSG_NOSIGNAL);
+        continue;
+      }
+      std::string body = kObserved;
+      if (fs::exists(model / "clipped"))
+        body.replace(body.find("12288"), 5, "8192");
+      std::string response =
+          "HTTP/1.1 200 OK\r\nContent-Length: " + std::to_string(body.size()) +
+          "\r\n\r\n" + body;
+      send(client.Get(), response.data(), response.size(), MSG_NOSIGNAL);
+      continue;
+    }
     std::string response =
         "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n"
         "{\"status\":\"ready\",\"live\":true,\"ready\":true}";
@@ -160,7 +310,8 @@ void Ledger() {
 }
 class Fixture {
  public:
-  explicit Fixture(const fs::path& root) : root_(root), path_(root / "state") {
+  explicit Fixture(const fs::path& root, bool capacity = false)
+      : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
     std::ofstream(root_ / "config.json") << "{}";
@@ -171,7 +322,17 @@ class Fixture {
           "no port");
     init_ = {"--model-dir",   root_,    "--lease",
              root_ / "lease", "--port", std::to_string(ntohs(addr.sin_port))};
+    if (capacity) {
+      std::ofstream(root_ / "custom");
+      const auto file = root_ / "limits.json";
+      init_.insert(init_.end(), {"--capacity-config", file});
+      std::ofstream(file) << R"({"version":2,"max_seq":3,"max_prefill":2})";
+      Run("init", false, init_);
+      Check(!fs::exists(path_), "bad profile created state");
+      std::ofstream(file) << kCapacity;
+    }
     Run("init", true, init_);
+    if (capacity) fs::remove(root_ / "limits.json");
   }
   ~Fixture() {
     if (live_) {
@@ -236,6 +397,88 @@ class Fixture {
       if (test(reply)) return reply;
     } while (Now() < end);
     throw std::runtime_error("state timeout");
+  }
+  void Capacity(bool clipped) {
+    const auto expected = Encode(NormalizeCapacity(Parse(kCapacity)));
+    auto check = [&] {
+      auto version = Run("version-status");
+      Check(version.Has("capacity") &&
+                Encode(*version.Find("capacity")) == expected,
+            "capacity lost");
+    };
+    check();
+    std::ofstream(root_ / "transient");
+    if (clipped) {
+      std::ofstream(root_ / "clipped");
+      auto pid = Spawn("run");
+      live_ = true;
+      auto failed = Until([](const Json& r) {
+        Check(!r.GetBool("business_ready"), "clipped model marked ready");
+        return r.GetString("state") == "QUARANTINED" &&
+               r.Find("model_pid")->IsNull();
+      });
+      Check(Integer(failed, "model_generation") == 1 &&
+                Run("stop").GetString("quarantine") == "capacity_mismatch",
+            "wrong capacity did not quarantine");
+      Wait(pid, true);
+      Run("start", false);
+      std::cout
+          << "PASS clipped capacity quarantined without model replacement\n";
+      return;
+    }
+    Check(Run("start").GetBool("business_ready"), "transient did not recover");
+    Check(fs::file_size(root_ / "queried") == 12,
+          "truncated probe was accepted");
+    std::ofstream(root_ / "clipped");
+    usleep(1'300'000);
+    Check(Run("status").GetBool("business_ready") &&
+              fs::file_size(root_ / "queried") == 12,
+          "repeated immutable capacity probe");
+    Run("stop");
+    fs::remove(root_ / "clipped");
+    Check(Run("start").GetBool("business_ready") &&
+              fs::file_size(root_ / "queried") == 18,
+          "restart bypassed capacity check");
+    Run("stop");
+    check();
+    std::cout
+        << "PASS capacity source removal, interrupted response and restart\n";
+  }
+  void CheckBackend(bool custom) {
+    const auto bin = fs::canonical("/proc/self/exe").parent_path();
+    const auto alternate = root_ / "unstructured";
+    fs::create_directory(alternate);
+    const auto engine = alternate / "q4t";
+    const auto guardian = alternate / "q4t-guardian";
+    fs::copy_file(bin / "unstructured_cli", engine);
+    fs::copy_file(bin / "q4t-guardian", guardian);
+    program_ = engine;
+    const auto original = path_;
+    path_ = root_ / "new";
+    if (custom) std::ofstream(root_ / "limits.json") << kCapacity;
+    Run("init", !custom, init_);
+    Check(fs::exists(path_) == !custom, "wrong init with missing backend");
+    path_ = original;
+    const auto id = Text(Run("version-status"), "selection");
+    const auto config = Hash(path_ / "native.json");
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    auto result = Run("upgrade", !custom,
+                      {"--expected-selection", id, "--engine-sha256",
+                       Hash(engine), "--guardian-sha256", Hash(guardian)});
+    if (custom) {
+      Run("start", false);
+      Run("stop");
+      Check(Text(Run("version-status"), "selection") == id,
+            "incompatible engine selected");
+    } else {
+      Run("rollback", true,
+          {"--expected-selection", Text(result, "selection")});
+    }
+    Check(Hash(path_ / "native.json") == config &&
+              Hash(path_ / "native-ledger.json") == ledger,
+          "backend preflight changed configuration or ledger");
+    std::cout << (custom ? "PASS missing backend rejected before selection\n"
+                         : "PASS legacy switch without structured backend\n");
   }
   void SwitchPair() {
     const fs::path old = fs::canonical("/proc/self/exe");
@@ -590,6 +833,12 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     RejectPackagedEntry(root);
+    CapacityContracts();
+    Fixture(root / "capacity", true).Capacity(false);
+    Fixture(root / "clipped", true).Capacity(true);
+    Fixture(root / "no-backend", true).CheckBackend(true);
+    Fixture(root / "no-backend-legacy").CheckBackend(false);
+    Fixture(root / "capacity-versions", true).SwitchPair();
     Fixture(root / "versions").SwitchPair();
     Fixture(root / "barrier").Barrier();
     Fixture(root / "signal").Interrupted();

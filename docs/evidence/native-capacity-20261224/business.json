@@ -1,0 +1,169 @@
+{
+  "binary": "7c895544e4c01af9c43c3c9980f6e54b25599d3c05ee595805eb8be19bf4340c",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config",
+      "code": 200,
+      "body_sha256": "eae2c2eb886945903238b977936cce4d014c88f90f7edc6df188b9e9cccae4c1"
+    },
+    {
+      "name": "first",
+      "code": 200,
+      "body_sha256": "14fb8eaf4a163a5626a910def5695808e11d6ec22e334890e71e032f89bf754c"
+    },
+    {
+      "name": "second",
+      "code": 200,
+      "body_sha256": "d83c66fb9edaf7a96d10d80da6eec3175d2af94e8ec083fcb3d84fec779ab2ae"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "after": false
+  },
+  "guardian": "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 34.79,
+  "icu_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "after": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "after": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "observed": {
+    "max_sequences": 2,
+    "max_context_tokens": 12288,
+    "prefill_chunk_tokens": 1536,
+    "default_output_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "structured_backend": true,
+    "media_enabled": false,
+    "memory_budget_enabled": true,
+    "slots": [
+      12288,
+      12288
+    ],
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "recovery": 1792,
+    "startup_memory_headroom_mib": 3072,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "answers": [
+    {
+      "finish": "stop",
+      "text": "42",
+      "tokens": 3,
+      "input": "What is 19 + 23? Return only the number.",
+      "id_sha256": "f7befd651141036a47c167155a9f04d78322fc7e301d0de3dc8fd325476c5a3c"
+    },
+    {
+      "finish": "stop",
+      "text": "42",
+      "tokens": 3,
+      "input": "What is 35 + 7? Return only the number.",
+      "id_sha256": "928ef0ee15dd852d540a482a49bbd73e029dc391a9139aa2fd4370cef1367686"
+    }
+  ],
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 36.83,
+  "port_closed": true,
+  "reservation": {
+    "status": "PASS",
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606
+  },
+  "quota": {
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0
+  },
+  "policy": "uniform_context_clip",
+  "auto_bytes": 118728574156
+}

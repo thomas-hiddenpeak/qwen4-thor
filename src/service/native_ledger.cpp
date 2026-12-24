@@ -200,10 +200,7 @@ Json Apply(Json& state, const Json& request, uint64_t at,
     auto& quarantine = Field(state, "quarantine");
     if (operation == "quarantine") {
       const auto reason = Text(args, "reason");
-      Check(w::HasKeys(args, {"reason"}) &&
-                (reason == "identity_invalid" || reason == "device_failure" ||
-                 reason == "cleanup_failed" ||
-                 reason == "reconciliation_required"),
+      Check(w::HasKeys(args, {"reason"}) && QuarantineReason(reason),
             "invalid quarantine");
       if (quarantine.IsNull()) quarantine = String(reason);
     } else {

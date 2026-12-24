@@ -1,0 +1,160 @@
+{
+  "source": "f52343d1ef587c345f58c45f0d16e01dda84a435",
+  "registered": {
+    "revision": 796,
+    "desired": "STOPPED",
+    "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "unchanged": true
+  },
+  "no_build_python": true,
+  "pre_review_pair": [
+    "7c895544e4c01af9c43c3c9980f6e54b25599d3c05ee595805eb8be19bf4340c",
+    "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b"
+  ],
+  "offline": {
+    "valid": [
+      {
+        "version": 1
+      },
+      {
+        "version": 2
+      },
+      {
+        "version": 1,
+        "max_seq": 4,
+        "mtp_enabled": false,
+        "cuda_allocation_limit_mib": 0
+      },
+      {
+        "version": 2,
+        "allow_media": true,
+        "mtp_k": 1,
+        "cuda_allocation_limit_mib": 20480,
+        "cuda_async_pool_limit_mib": 512,
+        "require_cuda_mps": true
+      },
+      {
+        "version": 2,
+        "max_inflight_requests": 1,
+        "max_queued_requests": 0,
+        "min_available_memory_mib": 0,
+        "startup_memory_headroom_mib": 0
+      },
+      {
+        "version": 2,
+        "max_seq": 8192,
+        "max_len": 2147483647,
+        "max_prefill": 8192,
+        "max_tokens": 2147483647,
+        "mtp_k": 16,
+        "max_inflight_requests": 4096,
+        "max_queued_requests": 4096,
+        "min_available_memory_mib": 1048576,
+        "memory_recovery_margin_mib": 1048576,
+        "startup_memory_headroom_mib": 1048576,
+        "request_deadline_ms": 10800000
+      }
+    ],
+    "invalid": [
+      {
+        "version": false
+      },
+      {
+        "version": 2,
+        "max_seq": 2,
+        "allow_media": true
+      },
+      {
+        "version": 1,
+        "max_tokens": true
+      },
+      {
+        "version": 2,
+        "max_seq": 3,
+        "max_prefill": 2
+      },
+      {
+        "version": 2,
+        "max_inflight_requests": 1
+      },
+      {
+        "version": 2,
+        "max_prefill": 8193
+      },
+      {
+        "version": 1,
+        "allow_media": false
+      },
+      {
+        "version": 2,
+        "cuda_allocation_limit_mib": -1
+      }
+    ],
+    "real_pairs": {
+      "legacy": {
+        "before": [
+          "587a4cec2e6393ab928de54efa155a0ab2141643be1c24738ad8f6bf4ceeba5b",
+          "90b2b912665f63e583c4e41522a497c287ed289b7fec84e58aa775e5fe317c43"
+        ],
+        "after": [
+          "587a4cec2e6393ab928de54efa155a0ab2141643be1c24738ad8f6bf4ceeba5b",
+          "90b2b912665f63e583c4e41522a497c287ed289b7fec84e58aa775e5fe317c43"
+        ],
+        "prior": "838fb56e9ede88775d5b3c793d9d392411356a63a86196ec98708470804cad1d",
+        "target": "7c895544e4c01af9c43c3c9980f6e54b25599d3c05ee595805eb8be19bf4340c",
+        "guardian": "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b",
+        "selection_rotated": true,
+        "profile_restored": true,
+        "stale_refused": true,
+        "stopped": true
+      },
+      "explicit": {
+        "before": [
+          "50aca3175b44e952d8e23a3c7dca74c34c4cf307829925bae157f7b350bc7d88",
+          "05418dcf50083db874d27f8ffd5de623bc4602404900d18305cceec6fdad07cc"
+        ],
+        "after": [
+          "50aca3175b44e952d8e23a3c7dca74c34c4cf307829925bae157f7b350bc7d88",
+          "05418dcf50083db874d27f8ffd5de623bc4602404900d18305cceec6fdad07cc"
+        ],
+        "prior": "7c895544e4c01af9c43c3c9980f6e54b25599d3c05ee595805eb8be19bf4340c",
+        "target": "7c895544e4c01af9c43c3c9980f6e54b25599d3c05ee595805eb8be19bf4340c",
+        "guardian": "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b",
+        "selection_rotated": true,
+        "profile_restored": true,
+        "stale_refused": true,
+        "stopped": true
+      }
+    },
+    "old_refused_new_format": true
+  },
+  "initial_mismatch": "state timeout",
+  "first_rollback_assertion": "assert end==orig and digest()==before",
+  "strict": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed"
+  ],
+  "host": [
+    "PASS budgets, generation, clock and durable intent",
+    "PASS packaged config and external journal refused",
+    "PASS native capacity types, bounds, flags and effective fields",
+    "PASS capacity source removal, interrupted response and restart",
+    "PASS clipped capacity quarantined without model replacement",
+    "PASS missing backend rejected before selection",
+    "PASS legacy switch without structured backend",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS interrupted, stale and recovery-blocked execution permits",
+    "PASS foreground signal and daemon cancellation cleanup",
+    "PASS live lease replacement quarantine",
+    "PASS bounded immediate model exit",
+    "PASS bounded loading timeout",
+    "PASS lease, lock, cold refusal and startup stop",
+    "PASS daemon, single instance and telemetry loss",
+    "PASS recovery, quarantine and clean stop",
+    "PASS corrupt state and symlink refused",
+    "PASS positive device failure",
+    "PASS running device fault cleanup without replacement"
+  ]
+}

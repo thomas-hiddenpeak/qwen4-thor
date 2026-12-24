@@ -283,10 +283,16 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 [控制器](../src/service/native_controller.cpp)与[账本进程](../src/service/native_journal.cpp)
 复用同一 Guardian 的进程树回收、内存准入和独占租约。[独立观察进程](../src/service/native_observer.cpp)
 按需加载 NVML。原生状态与登记包状态分开。
+[本机容量](../src/service/native_capacity.cpp)由 `service init --capacity-config` 一次性导入。
+显式容量与原配置一起保存在 `q4t-local-capacity-v1` 中。模型启动许可绑定容量摘要。
+控制器核实监听进程和就绪状态后，每代首次接纳前通过 `/v1/config` 核对槽位、
+请求与内存上限、MTP、媒体开关和结构化后端。未收到完整响应时仍受原加载超时约束，
+确认不符时写入 `capacity_mismatch` 并清理进程。已运行的模型不依赖定期读取配置。
+本机监听仍只适合可信单用户，控制器的就绪检查不会阻止其他本地进程直接访问端口。
 [本机切换](../README.zh-CN.md#成对切换本机引擎与-guardian)由新引擎校验编译时固定的 Guardian
 摘要、操作方提供的两个摘要和读取配置时取得的选择标识。独占实例与写入锁后检查持久停止
-及未结授权，将当前与上一版配置一同写入 `q4t-local-v2`。回退恢复单个 `q4t-local-v1`，
-保留账本及隔离状态。两种操作均不启动模型。旧版读取前须先回退。
+及未结授权，将容量一致的当前与上一版配置一同写入 `q4t-local-v2`。回退恢复原单份配置，
+保留账本及隔离状态。两种操作均不启动模型。旧程序仅能在回退到原 `q4t-local-v1` 后读取。
 [登记版](STATUS.md#当前实际默认)的控制器、
 日志账本和入口管理仍使用 Python，入口进程本身是 C++。默认封装无需 nginx。
 当前[迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)

@@ -26,7 +26,7 @@ namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
-    "FILE\n"
+    "FILE [--capacity-config JSON_FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
     "q4t service upgrade --state DIR --expected-selection ID "
     "--engine-sha256 SHA --guardian-sha256 SHA\n"
@@ -167,6 +167,10 @@ Json Launch(const Settings& observed, bool daemon) {
   const auto settings = Load(observed.directory);
   Check(settings.id == observed.id && settings.guardian_hash == kGuardianSha256,
         "use the selected native release");
+#ifndef Q4T_ENABLE_XGRAMMAR
+  Check(settings.capacity.IsNull(),
+        "explicit capacity requires a structured engine");
+#endif
   {
     auto writer = Lock(settings, "writer.lock");
     auto state = ReadState(settings);
@@ -259,12 +263,18 @@ Json Dispatch(int argc, char** argv) {
   const auto directory =
       fs::absolute(options.at("--state")).lexically_normal().string();
   if (op == "init") {
-    Check(options.size() == 4 && options.contains("--model-dir") &&
-              options.contains("--port") && options.contains("--lease"),
+    const bool custom = options.contains("--capacity-config");
+#ifndef Q4T_ENABLE_XGRAMMAR
+    Check(!custom, "explicit capacity requires a structured engine");
+#endif
+    Check(options.size() == (custom ? 5u : 4u) &&
+              options.contains("--model-dir") && options.contains("--port") &&
+              options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
     return Offline(Initialize(
         directory, options.at("--model-dir"), options.at("--lease"),
-        Number(options.at("--port"), 65535), kGuardianSha256));
+        Number(options.at("--port"), 65535), kGuardianSha256,
+        custom ? ReadCapacity(options.at("--capacity-config")) : Json{}));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";
@@ -277,6 +287,17 @@ Json Dispatch(int argc, char** argv) {
     if (!rollback)
       Check(options.at("--guardian-sha256") == kGuardianSha256,
             "native Guardian does not match this engine");
+#ifndef Q4T_ENABLE_XGRAMMAR
+    if (!rollback) {
+      // Bind this preflight to the selection checked again under both locks.
+      // A doomed upgrade must never persist a quarantine across rollback.
+      const auto current = ReadSelection(directory);
+      Check(current.id == options.at("--expected-selection"),
+            "stale native selection, read version-status");
+      Check(current.active.capacity.IsNull(),
+            "explicit capacity requires a structured engine");
+    }
+#endif
     return DescribeSelection(SwitchSelection(
         directory, options.at("--expected-selection"),
         rollback ? "" : options.at("--engine-sha256"),
