@@ -28,12 +28,21 @@ file must not block unrelated inference.
   argument list has no client digest switch. Preflight verifies the expected
   policy digest and any future launcher must check the observed digest
   before exposing traffic. Local launches still pass the digest switch.
-- Two disposable copies also matched both commands, including synthetic
+- Five additional cases on disposable copies matched both commands, including synthetic
   names, recordings, SIP and six optional policy file bindings. The
-  [23 negative cases](commands.json) ran on copies of the primary package.
-  Each positive comparison also exercised a bad per-run digest and a relative
+  [34 negative cases](commands.json) ran on copies of the primary package.
+  Each positive comparison also exercised a mismatched credential and a relative
   state directory on each capacity. The test uses a temporary rotated policy,
   performs no live policy publication and records no argument strings.
+- The registered files use client policy v2. Synthetic v1, v3 and v4
+  variants also exercised both plans. The original PR rejected valid v3/v4
+  and accepted incomplete declarations and an optional request override.
+  Reproduction against the initial candidate confirmed all five problems.
+  The updated plans check the original revision and content digest. They
+  reconstruct the same revision-zero startup bytes as the quota manager,
+  including v4 file limits, and compare the actual per-run file against
+  those bytes. The test sends ephemeral tokens over stdin. Launch plans
+  preserve the 256-argument, 4096-byte argument and 65536-byte total limits.
 - The 11 read-only deployment cases returned the expected results. The
   [device receipt](device.json) records 28 unchanged file and link identities,
   STOPPED rev796, the three local CTest contracts and 76 isolated status and

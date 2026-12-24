@@ -519,6 +519,46 @@ void Programs(Package& package, const Json& files, const Json& engine,
     package.Binary(package.bin.Get(), key,
                    Sha(files, (std::string("bin/") + key).c_str()));
 }
+// Reproduce the startup snapshot used by the existing quota manager.
+// Keep neither the original credential nor any generation credential.
+Json ManagedClients(Package& package, const Json& engine,
+                    std::string& token_hash) {
+  const auto& client = Member(engine, "client_policy");
+  const auto sha = Sha(Member(engine, "files"), "client-policy.json");
+  const auto bytes = package.PolicyFile("client-policy.json", sha);
+  server::GatewayClientPolicy policy;
+  Check(server::ParseGatewayClientPolicy(bytes, &policy).ok() &&
+            Flag(client, "enabled") && Sha(client, "sha256") == sha &&
+            Integer(client, "clients") == policy.clients.size(),
+        "invalid managed client policy");
+  if (policy.version >= 3) {
+    Check(
+        w::HasKeys(client, {"enabled", "clients", "sha256", "mutable",
+                            "snapshot", "revision", "content_sha256"}) &&
+            Flag(client, "mutable") && Text(client, "snapshot") == "startup" &&
+            Integer(client, "revision") == policy.revision &&
+            Sha(client, "content_sha256") == server::ClientPolicyDigest(policy),
+        "invalid revisioned client policy binding");
+  } else {
+    Check(w::HasKeys(client, {"enabled", "clients", "sha256"}),
+          "invalid fixed client policy binding");
+  }
+  token_hash = Digest(policy.gateway_token);
+  Json input;
+  Check(w::Parse(bytes, &input).ok(), "invalid managed client policy");
+  auto clients = Member(input, "clients");
+  if (policy.version == 1) {
+    for (auto& row : clients.array) {
+      row.object.emplace_back("requests_per_minute", Unsigned(0));
+      row.object.emplace_back("tokens_per_minute", Unsigned(0));
+    }
+  }
+  return Object({{"version", Unsigned(std::max(3u, policy.version))},
+                 {"revision", Unsigned(0)},
+                 {"fair_queue", Boolean(policy.fair_queue)},
+                 {"clients", std::move(clients)}});
+}
+
 // These are the only policy switches emitted by the packaged serve command.
 // Both the declaration and the exact payload must agree with the approved
 // engine manifest. Never convert a manifest key directly to an argv flag.
@@ -527,17 +567,6 @@ std::vector<std::string> ManagedOptions(Package& package,
                                         const Json& engine,
                                         const Json& models) {
   const auto& files = Member(engine, "files");
-  const auto& client = Member(engine, "client_policy");
-  const auto client_sha = Sha(files, "client-policy.json");
-  Check(w::HasKeys(client, {"enabled", "clients", "sha256"}) &&
-            Flag(client, "enabled") && Sha(client, "sha256") == client_sha,
-        "managed client policy identity differs");
-  const auto bytes = package.PolicyFile("client-policy.json", client_sha);
-  server::GatewayClientPolicy policy;
-  Check(server::ParseGatewayClientPolicy(bytes, &policy).ok() &&
-            Integer(client, "clients") == policy.clients.size(),
-        "invalid managed client policy");
-
   const auto& workers = Member(Member(engine, "live_workers"), "files");
   // This order is part of the server option protocol, independent of the
   // key order of the JSON object.
@@ -598,7 +627,9 @@ std::vector<std::string> ManagedOptions(Package& package,
                     Text(Member(models, "model_names"), "name"),
             "managed access policy binding differs");
     } else {
-      Check(Flag(*declaration, "configured"), "unconfigured managed policy");
+      Check(Flag(*declaration, "configured") &&
+                !Flag(*declaration, "request_override"),
+            "invalid managed policy scope");
     }
     package.PolicyFile(entry.file, digest);
     args.insert(args.end(), {entry.flag, path + "/engine/" + entry.file});
@@ -699,6 +730,8 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
             Text(inventory, "model_assets_sha256") ==
                 Digest(Canonical(Member(identity, "model_assets"))),
         "main model inventory differs from qualification");
+  std::string token_hash;
+  const auto clients = ManagedClients(package, engine, token_hash);
   const auto options = ManagedOptions(package, path, engine, models);
   ManagedProfiles result;
   auto prepare = [&](const char* role, ManagedModel& plan) {
@@ -721,11 +754,13 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
       plan.application_ = *app;
     }
     plan.options_ = options;
+    plan.policy_ = clients;
+    plan.original_token_hash_ = token_hash;
     // Preflight the original policy. An uninstalled package has no state
     // path yet. The parser-only base below is never retained or opened.
-    plan.Arguments(state.empty() ? "/unbound" : state,
-                   path + "/engine/client-policy.json",
-                   Sha(Member(engine, "files"), "client-policy.json"));
+    plan.Compile(state.empty() ? "/unbound" : state,
+                 path + "/engine/client-policy.json",
+                 Sha(Member(engine, "files"), "client-policy.json"));
   };
   prepare("primary", result.primary);
   prepare("light", result.light);

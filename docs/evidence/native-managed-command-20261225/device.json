@@ -30,13 +30,13 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "2d59eb99ed834f5965c85b13102d3dcc53834a318926bae99fca729a98236d5d",
-    "q4t-guardian": "8c7ecc2a871c03fcd504545efd517ab36804d4560adda2b8f2a9f625c584b864",
-    "q4t-ingress": "5ff6427ee15d422e441e9ca04a499f7129427d2a2d562555feeaf02a3bb32adf",
+    "q4t": "dd06e826bb4af89d5d54b01c3a2102d80dc6e81e555fdcb24cb0d1f757b2ba1a",
+    "q4t-guardian": "614f9c3b21cb5003c6be53743976d861428c0f723f406e9af3793bcaed8d5df5",
+    "q4t-ingress": "2e3f2fb74b8bb862069881819d9db59b6f6deed608f6ee4a11bb6f51222886ef",
     "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
-    "q4t-resource-enter": "66c9b3afe5efde6ea23e6a103bb42633f12f1b6473a5b76915f32034b10201d9"
+    "q4t-resource-enter": "ac21d7e575f8cc3fea6b3eca21b5ca3ab55a1f7fce4be9c559fbaabcac9e9a7c"
   },
-  "fixture": "e0873dd94b6ce20f077f1a5d936731b34c40446847012b636308a3a1e348f993",
+  "fixture": "d366d9baa24a8b41f6ed07ea16f0d1e19c1ef1e19f2a257dd43262a14a29fe01",
   "direct": [
     "entry",
     "resource",
@@ -64,5 +64,12 @@
     "native_object_contracts",
     "native_model_contracts",
     "native_service_contracts"
-  ]
+  ],
+  "before_review_fix": {
+    "v3 startup": "rejected",
+    "v3 incomplete": "accepted",
+    "v4 startup": "rejected",
+    "v4 incomplete": "accepted",
+    "web override": "accepted"
+  }
 }

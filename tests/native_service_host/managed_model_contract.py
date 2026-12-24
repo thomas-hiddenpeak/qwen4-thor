@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.serve_recovery import binding, controller
+from tools.serve_recovery import binding, child, controller, quota_policy
 from tools.serve_gateway import client_policy
 
 
@@ -57,12 +57,15 @@ def run(adapter, exe, source, trusted, base, mutations):
         work = Path(home).resolve()
         state = work / 'fixture-state'
         runtime = work / 'generation.json'
-        rotated = binding.policy_bytes(json.loads(policy), secrets.token_hex(32))
-        runtime.write_bytes(rotated)
-        runtime.chmod(0o600)
         env = dict(PATH='/nonexistent', HOME=home, LC_ALL='C')
 
         def compare(package, pin, row, label):
+            token = secrets.token_hex(32)
+            base_policy = client_policy.read_private(package / 'engine/client-policy.json')
+            base_policy = quota_policy.from_base(json.loads(base_policy))
+            rotated = binding.policy_bytes(base_policy, token)
+            runtime.write_bytes(rotated)
+            runtime.chmod(0o600)
             expected = []
             for role in ('primary', 'light'):
                 config = copy.deepcopy(row)
@@ -71,9 +74,10 @@ def run(adapter, exe, source, trusted, base, mutations):
                     package, config, {'state_directory': str(state)}, runtime)
                 assert args[:2] == [str(package / 'engine/q4t'), 'serve']
                 assert args.count('--mtp' if role == 'primary' else '--no-mtp') == 1
+                child.validate_command(args)
                 expected.append(fingerprint(args))
             proc = subprocess.run(
-                [adapter, package, pin, model, state, runtime, digest(rotated)],
+                [adapter, package, pin, model, state, runtime], input=token.encode(),
                 capture_output=True, timeout=18, env=env)
             assert not proc.returncode and not proc.stderr, (label, proc.returncode)
             assert proc.stdout.splitlines() == [x.encode() for x in expected], label
@@ -137,10 +141,35 @@ def run(adapter, exe, source, trusted, base, mutations):
         link.hardlink_to(client)
         check('linked policy', engine)
         link.unlink()
-        client.write_bytes(rotated)
+        client.write_bytes(runtime.read_bytes())
         check('changed policy', engine)
         client.write_bytes(policy)
         check('intact copy', engine, True)
+        # The manager converts all four accepted input schemas to a v3/v4
+        # revision-zero snapshot before rotating the credential.
+        for version in (1, 3, 4):
+            template = quota_policy.from_base(json.loads(policy))
+            template.update(version=version, revision=17, gateway_token=secrets.token_hex(32))
+            if version == 1:
+                del template['revision'], template['fair_queue']
+                for item in template['clients']:
+                    del item['requests_per_minute'], item['tokens_per_minute']
+            if version == 4:
+                for item in template['clients']:
+                    item['max_file_body_bytes'] = item['max_body_bytes'] + 1024
+            client.write_bytes(encode(template))
+            row = copy.deepcopy(engine)
+            meta = client_policy.binding(client.read_bytes())
+            row['files']['client-policy.json'] = meta['sha256']
+            row['client_policy'] = meta
+            check(f'v{version} startup', row, True)
+            if version >= 3:
+                for field, bad in [('mutable', False), ('snapshot', 'live'), ('revision', 0),
+                                   ('content_sha256', '0' * 64)]:
+                    check(f'v{version} {field}', dict(row, client_policy=dict(meta, **{field: bad})))
+                fixed = {k: meta[k] for k in ('enabled', 'clients', 'sha256')}
+                check(f'v{version} incomplete', dict(row, client_policy=fixed))
+        client.write_bytes(policy)
         for label, key, bad in [
                 ('port', 'port', 0), ('privileged', 'port', 443),
                 ('too large', 'operations_port', 65536),
@@ -190,13 +219,14 @@ def run(adapter, exe, source, trusted, base, mutations):
             if name == 'access-program':
                 meta.update(authority='q4t-local', model='sample')
             else:
-                meta['configured'] = True
+                meta.update(configured=True, request_override=False)
             meta['source_sha256' if name == 'web' else 'sha256'] = digest(raw)
             row[name.replace('-', '_') + '_policy'] = meta
         check('optional flags', row, True)
         check('orphan payload', {k: v for k, v in row.items() if k != 'mcp_policy'})
         check('web pin', dict(row, web_policy=dict(row['web_policy'], source_sha256='4' * 64)))
         check('web scope', dict(row, web_policy=dict(row['web_policy'], configured=False)))
+        check('web override', dict(row, web_policy=dict(row['web_policy'], request_override=True)))
         path.chmod(0o644)
         check('public optional policy', row)
         path.chmod(0o600)

@@ -3,10 +3,30 @@
 #include <filesystem>
 
 #include "native_access.h"
+#include "native_selection.h"
+#include "q4t/server/client_policy.h"
 #include "q4t/server/server_options.h"
 
 namespace q4t::service::native {
+std::string ManagedModel::PolicyBytes(const std::string& token) const {
+  Check(AccessHash(token) && token != std::string(64, '0') &&
+            Digest(token) != original_token_hash_,
+        "expected a fresh managed credential");
+  auto policy = policy_;
+  policy.object.emplace_back("gateway_token", w::String(token));
+  auto bytes = profiles::Canonical(policy) + '\n';
+  Check(bytes.size() <= server::kClientPolicyBytes,
+        "managed client policy too large");
+  return bytes;
+}
+
 std::vector<std::string> ManagedModel::Arguments(
+    const std::string& state, const std::string& client_policy,
+    const std::string& token) const {
+  return Compile(state, client_policy, Digest(PolicyBytes(token)));
+}
+
+std::vector<std::string> ManagedModel::Compile(
     const std::string& state, const std::string& client_policy,
     const std::string& digest) const {
   const std::filesystem::path root(state);
@@ -28,6 +48,15 @@ std::vector<std::string> ManagedModel::Arguments(
 
   auto args = ModelArguments(settings, &legacy_);
   args.insert(args.end(), options_.begin(), options_.end());
+  // Apply the packaged exec barrier budget including argv terminators.
+  Check(args.size() <= 256, "too many managed arguments");
+  size_t bytes = 0;
+  for (const auto& arg : args) {
+    Check(arg.size() <= 4096 && arg.find('\0') == arg.npos,
+          "invalid managed argument");
+    bytes += arg.size() + 1;
+  }
+  Check(bytes <= 65536, "managed argument list too large");
   std::vector<std::string_view> flags(args.begin() + 2, args.end());
   server::ServerOptions parsed;
   Check(server::ParseServerOptions(flags, &parsed).ok(),

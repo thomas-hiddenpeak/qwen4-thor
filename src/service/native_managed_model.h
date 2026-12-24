@@ -8,15 +8,21 @@
 namespace q4t::service::native {
 class ManagedModel {
  public:
-  // Rebind the application directory and generation-specific policy at
-  // the point of use. Neither the model nor the engine is caller supplied.
+  // Only the per-generation credential may replace the sealed identity.
+  // Later live quota revisions travel over the separate admin channel.
+  std::string PolicyBytes(const std::string& token) const;
   std::vector<std::string> Arguments(const std::string& state,
                                      const std::string& client_policy,
-                                     const std::string& digest) const;
+                                     const std::string& token) const;
 
  private:
   friend struct ManagedProfiles;
   ManagedModel() = default;
+  std::vector<std::string> Compile(const std::string& state,
+                                   const std::string& client_policy,
+                                   const std::string& digest) const;
+  Json policy_;
+  std::string original_token_hash_;
   ManagedV28 legacy_{};
   Settings backend_;
   Json application_;

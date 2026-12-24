@@ -33,6 +33,10 @@ for sha in [device['fixture'], *device['programs'].values()]:
     assert re.fullmatch('[a-f0-9]{64}', sha)
 before = {'missing policy', 'port', 'operations_port', 'bad address'}
 assert device['prior'] == dict.fromkeys(before, 'accepted')
+assert device['before_review_fix'] == {
+    'v3 startup': 'rejected', 'v4 startup': 'rejected',
+    'v3 incomplete': 'accepted', 'v4 incomplete': 'accepted',
+    'web override': 'accepted'}
 bindings = read('../native-profiles-20261224/bindings.json')
 results = read('commands.json')
 assert set(results) == set(bindings) == {'primary', 'fallback', 'retained'}
@@ -47,7 +51,13 @@ for name, row in results.items():
             'orphan SIP pin', 'SIP path', 'client count', 'client pin', 'missing payload',
             'orphan payload', 'web pin', 'web scope', 'public optional policy',
             'changed optional policy'}
-        assert len(negatives) == 23
+        expected.update(dict.fromkeys(('v1 startup', 'v3 startup', 'v4 startup'),
+                                      'matched both'))
+        negatives.add('web override')
+        for version in (3, 4):
+            for field in ('mutable', 'snapshot', 'revision', 'content_sha256', 'incomplete'):
+                negatives.add(f'v{version} {field}')
+        assert len(negatives) == 34
         expected.update(dict.fromkeys(negatives, 'rejected'))
     assert row['cases'] == expected
 print('PASS v28 model arguments, private bindings and read-only deployment')
