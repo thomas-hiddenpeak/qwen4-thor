@@ -68,6 +68,18 @@ assert checks["private_checks"] == [
     "PASS detected mutate during metadata read before state publication",
     "PASS previous ingress refused before new state creation",
     "PASS matching ingress accepted, no model launched"]
+fix = checks["path_fix"]
+assert fix["initial_head"] == "6bd3755de672ea19384a2c911c8487b2cf5786a1"
+assert set(fix["strict"]) == set(checks["strict"])
+assert fix["comparison"] == checks["comparison"]
+assert fix["private_checks"] == checks["private_checks"]
+assert fix["inventory"]["inventory_current"] and not fix["inventory"]["errors"]
+assert fix["binaries"]["q4t"] != checks["binaries"]["q4t"]
+assert len(fix["hosts"]["objects"]) == 8 and len(fix["hosts"]["models"]) == 10
+assert "separate model, state, lease and object paths" in fix["hosts"]["objects"]
+assert fix["counterexample"] == [
+    "reproduced initial acceptance then refusal after local object appeared",
+    "fixed refusal without publication or object I/O"]
 lease(read("lease.json"))
 run = read("business.json")
 assert business(run) == [("ready", 200), ("config", 200), ("plain", 200)]

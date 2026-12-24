@@ -53,6 +53,24 @@ All 1,606 startup allocations were released, CUDA accounting drained and
 the monitored lease ended. Run
 `python3 -IB docs/evidence/native-assets-20261224/verify.py` offline.
 
+## Review correction
+
+The first revision allowed an explicit object directory under the main
+model. On a private fixture the CLI initially accepted this and then refused
+the same model after a JSON object appeared. The corrected binary rejects
+overlapping object and model roots before state creation. Path components
+are checked without probing the object store. State and lease files also
+stay outside the main and configured optional models. Deployment must keep
+the underlying mounts separate. Lexical checks cannot detect bind mount
+aliases.
+
+The `path_fix` record identifies the rebuilt binaries, 8 object and 10
+model host groups, the counterexample, the repeated production CLI checks
+and the comparison against both registered qualifications. The earlier
+33 lifecycle groups, 21 gateway groups and actual Chat refer to
+`6bd3755de`. The final path guard ran on Thor with the real model inventory
+and separate paths. It did not require another model load.
+
 ## Rollback
 
 The installed rev796 pair remains stopped with automatic startup disabled.

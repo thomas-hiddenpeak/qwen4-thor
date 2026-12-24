@@ -190,7 +190,7 @@ state=.q4t-work/local-service
 记录本次监护期间最近一次受影响的模型代号，未触发时为 0。
 [内存压力保护](docs/evidence/native-memory-20261224/README.md)不预留内存，也不提供物理 RAM 硬上限。
 
-把状态目录放在主模型目录之外，并保持模型只读。新建本机实例固定顶层 JSON
+模型目录保持只读，与对象存储隔离。状态目录和租约文件放在模型目录之外。新建本机实例固定顶层 JSON
 内容及元数据、分词器、权重、MTP 与 PLE 的文件身份。用
 `service version-status --state "$state"` 查看 `model_inventory`。值为
 `null` 表示旧本机状态，仅固定 `config.json`。核对失败会阻止新启动，

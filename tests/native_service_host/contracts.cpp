@@ -1013,6 +1013,44 @@ class Fixture {
     std::ifstream input(path_ / "native.json");
     return std::string(std::istreambuf_iterator<char>(input), {});
   }
+  void StorageIsolation() {
+    const auto model = root_ / "main-model";
+    const auto input = root_ / "objects.json";
+    const auto profiles = root_ / "profiles.json";
+    const auto aux = root_ / "aux";
+    auto args = init_;
+    path_ = root_ / "new-state";
+    args[3] = model / "config.json";
+    Run("init", false, args);
+    Check(!fs::exists(path_), "lease inside the model accepted");
+    args = init_;
+    args.insert(args.end(), {"--application-state-config", input,
+                             "--model-profile-config", profiles});
+    std::ofstream(profiles)
+        << Encode(w::Object(
+               {{"version", w::Unsigned(1)},
+                {"native_embedding",
+                 w::Object({{"directory", w::String(aux)}})}}));
+    auto configure = [&](const std::string& path) {
+      auto objects = Parse(kObjects);
+      for (auto& [key, value] : objects.object)
+        if (key == "directory") value = w::String(path);
+      std::ofstream(input) << Encode(objects);
+    };
+    for (const auto& path : {model, model / "objects", aux / "store",
+                             root_, fs::path(model.string() + "//data/")}) {
+      configure(path);
+      Run("init", false, args);
+      Check(!fs::exists(path_), "overlapping application storage accepted");
+    }
+    const auto sibling = root_ / "main-model-objects";
+    configure(sibling);
+    Run("init", true, args);
+    Run("check");
+    Check(!fs::exists(sibling) && !fs::exists(aux),
+          "manager touched auxiliary storage");
+    std::cout << "PASS separate model, state, lease and object paths\n";
+  }
   void Inventory() {
     const auto model = root_ / "main-model";
     const auto original = ReadNative();
@@ -2811,6 +2849,7 @@ int main(int argc, char** argv) {
     }
     if (objects) {
       ObjectContracts();
+      Fixture(root / "isolation").StorageIsolation();
       Fixture(root / "objects", false, false, false, {}, true)
           .Application(false);
       Fixture(root / "mismatch", true, false, false, {}, true)

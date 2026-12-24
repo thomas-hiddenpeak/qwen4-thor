@@ -142,5 +142,88 @@
     "PASS detected mutate during metadata read before state publication",
     "PASS previous ingress refused before new state creation",
     "PASS matching ingress accepted, no model launched"
-  ]
+  ],
+  "path_fix": {
+    "initial_head": "6bd3755de672ea19384a2c911c8487b2cf5786a1",
+    "binaries": {
+      "q4t": "57b526c086431e702f7c35ba92943c4bb82970b1eb13b429b964ed570c7c544e",
+      "q4t-guardian": "9bf028942378ff9943089f174390f34f22c8d7fee0bbd12ac3e112824521e1da",
+      "q4t-ingress": "4a9d03e651a3266bc056ac3605ad02f7f15e23f0db21ff63aef33ff921d5987c"
+    },
+    "strict": [
+      "-- Native ingress direct ELF dependency check passed",
+      "-- Native guardian direct ELF dependency check passed",
+      "-- Native engine direct ELF dependency check passed",
+      "-- Native guardian direct ELF dependency check passed",
+      "-- Native ingress direct ELF dependency check passed",
+      "-- Native engine direct ELF dependency check passed"
+    ],
+    "hosts": {
+      "objects": [
+        "budgets, generation, clock and durable intent",
+        "object limits, path, recordings and typed profile validation",
+        "explicit isolated object policy and observed drift",
+        "separate model, state, lease and object paths",
+        "16 KiB valid profile, oversize and symlink refusal",
+        "application profile survives source removal and restart without opening storage",
+        "16 KiB valid profile, oversize and symlink refusal",
+        "application mismatch quarantined before admission"
+      ],
+      "models": [
+        "budgets, generation, clock and durable intent",
+        "seven engine workspace boundaries and CLI names",
+        "complete model pins, dependencies, aliases and typed limits",
+        "nine isolated backends, shared TTS flags and observed drift",
+        "startup memory valid report and budget",
+        "startup memory stale report and budget",
+        "startup memory truncated report and budget",
+        "missing asset and degraded backend keep Chat ready across restart",
+        "16 KiB valid profile, oversize and symlink refusal",
+        "dropped embedding quarantined before serving"
+      ]
+    },
+    "host_binaries": {
+      "q4t-guardian": "e7bc23f364c332fc0e2a3ed085864bef30cce5d7ff6e3db0828c7be4bb184599",
+      "native_contracts": "d438b45b7d4036ad09835c9fd40a2becea9b2a1c7bdfd6dd3e13280caa16c096"
+    },
+    "comparison": [
+      {
+        "name": "registered",
+        "metadata": 11,
+        "assets": 223,
+        "matched": true
+      },
+      {
+        "name": "synthetic",
+        "metadata": 6,
+        "assets": 11,
+        "matched": true
+      }
+    ],
+    "inventory": {
+      "inventory_current": true,
+      "semantics_certified": false,
+      "fields": 53,
+      "completion_fields": 21,
+      "routes": 249,
+      "native_routes": 412,
+      "reviewed_source_anchors": 1529,
+      "mutation_checks": 42,
+      "errors": []
+    },
+    "private_checks": [
+      "PASS old engine init, native check, upgrade, byte-exact rollback and old reader",
+      "PASS old reader rejects new envelope",
+      "PASS each required class missing without state publication",
+      "PASS nonregular and linked inventory rejected before state publication",
+      "PASS detected replace during metadata read before state publication",
+      "PASS detected mutate during metadata read before state publication",
+      "PASS previous ingress refused before new state creation",
+      "PASS matching ingress accepted, no model launched"
+    ],
+    "counterexample": [
+      "reproduced initial acceptance then refusal after local object appeared",
+      "fixed refusal without publication or object I/O"
+    ]
+  }
 }

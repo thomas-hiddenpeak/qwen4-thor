@@ -227,8 +227,8 @@ keeps the launch debit and backs off. A verified refusal can raise
 `model_launch_memory` before retrying. The engine always checks its own
 memory needs, including the configured headroom.
 
-Keep the state directory outside the main model and keep model files
-read-only. New local instances bind the top-level JSON content and the
+Keep model directories read-only and separate from object storage. Place
+the state directory and lease outside them. New local instances bind the top-level JSON content and the
 file identities of metadata, tokenizer, weights, MTP and PLE assets.
 Inspect `model_inventory` with `service version-status --state "$state"`.
 A null value identifies older local state that only pins `config.json`.

@@ -5289,7 +5289,7 @@
     "src/service/native_policy.cpp": "5b3c559a39fe8168dece74396abb61caa6a2f4bb00955e3a27a0c7266504a98d",
     "src/service/native_policy_reader.cpp": "48198527223d4dadd260116dbf28273050c86ebef4d0a56a76596f053a34ab5e",
     "src/service/native_policy_reader.h": "5b5e62d3b27b7bcae9836fac1e5dc2e0534c1c133901cd3f983018344a219fc2",
-    "src/service/native_state.cpp": "86445cb0a85f23fcf5eac078420fd45cb495b3fbb1c672cd54804152e0f03a0e",
+    "src/service/native_state.cpp": "5fc7fedc83a2c21467893fcac5fb7681fe06c3b4fcc9060a3ce1f61c97a0efbb",
     "src/service/native_state.h": "d558513167cf6ea8661e21e8f786fc9ebeabbb384ed24b38d437cb36a2deac0a",
     "src/service/native_usage.cpp": "db1caa6bcb9e1ddca7f58e3b3ed8c12da6da03d51c92925c386ce83f5da87a36",
     "src/service/native_usage.h": "28341482f3df815267e87f1d268a2ff0bfb4321b3daab9114f7afff59fe4f8ee",

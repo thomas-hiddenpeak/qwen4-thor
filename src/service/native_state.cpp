@@ -177,15 +177,40 @@ void Write(const std::string& directory, const char* name,
   }
   Check(fsync(dir.Get()) == 0, "service state commit unknown, inspect state");
 }
+
+// State is canonical and the object worker opens each path component
+// without following links. Never probe auxiliary storage during admission.
+bool Outside(const fs::path& path, const fs::path& root) {
+  const auto relative = path.lexically_normal().lexically_relative(root);
+  return !relative.empty() && *relative.begin() == "..";
+}
+void SeparateStorage(const Settings& s, const fs::path& root) {
+  Check(Outside(s.directory, root) && Outside(s.lease, root),
+        "keep state and lease outside model directories");
+  if (!s.application.IsNull()) {
+    const fs::path objects = Text(s.application, "directory");
+    Check(Outside(objects, root) && Outside(root, objects.lexically_normal()),
+          "keep application storage separate from model directories");
+  }
+}
+void CheckOptionalStorage(const Settings& s, const Json& profile) {
+  if (!profile.IsObject()) return;
+  if (profile.Has("directory"))
+    SeparateStorage(s, fs::path(Text(profile, "directory")).lexically_normal());
+  for (const auto& field : profile.object) CheckOptionalStorage(s, field.second);
+}
 }  // namespace
 
 void Settings::Verify() const {
   Check(PolicyIdentity(*this) == policy_sha256, "native client policy changed");
   if (!ingress_path.empty()) VerifyIngress(*this);
-  if (!inventory.IsNull())
+  if (!inventory.IsNull()) {
+    SeparateStorage(*this, model);
+    CheckOptionalStorage(*this, models);
     Check(fs::canonical(model) == model &&
               Encode(ModelInventory(model)) == Encode(inventory),
           "main model inventory changed");
+  }
   Check(fs::canonical(engine) == engine &&
             fs::canonical(guardian) == guardian &&
             Hash(engine) == engine_hash && Hash(guardian) == guardian_hash &&
@@ -549,9 +574,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
   const auto root = fs::canonical(model);
-  const auto relative = fs::weakly_canonical(directory).lexically_relative(root);
-  Check(!relative.empty() && *relative.begin() == "..",
-        "keep service state outside the model directory");
+  Check(fs::weakly_canonical(directory) == directory,
+        "use a canonical path for the native state directory");
   const auto inventory = ModelInventory(root);
   Settings settings{directory,
                     SystemId("uuid"),
