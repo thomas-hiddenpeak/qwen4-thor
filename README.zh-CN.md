@@ -253,7 +253,9 @@ state=.q4t-work/local-service
 非回环地址强制 TLS，当前仍会加载 OpenSSL 3。每个客户单独配置 Bearer 密钥。
 详见[配置示例](docs/SERVE_ACCESS.md#源码版固定客户网关)和[恢复记录](docs/evidence/native-gateway-20261224/README.md)。
 当前源码以 C++ 完成[应用加密和协议校验](docs/evidence/native-crypto-20261224/README.md)。
-HTTPS 文件下载与 SIP 仍使用 OpenSSL。
+HTTPS 文件下载与 SIP 信令仍使用 OpenSSL。
+[电话媒体进程](docs/evidence/native-srtp-20261225/README.md)现以 C++ 处理 SRTP 和 SRTCP，
+音频仍需 GStreamer。已登记程序保留原有依赖。
 新建网关可以为已有客户[在线轮换或撤销密钥](docs/SERVE_ACCESS.md#源码版在线轮换和撤销)。
 用 `version-status` 核对 `managed_access`。同一状态目录下使用 `access-propose`、
 `access-apply` 和 `access-status`。确认 `live_applied` 后才能认定撤销生效。

@@ -141,12 +141,29 @@ LEGACY_NATIVE_SOURCES = frozenset(('CMakeLists.txt', 'tests/host/CMakeLists.txt'
 
 # Include the ingress target's tenant-ticket verifier and its transitive project
 # headers. Already sealed parents authenticate their original source inventory.
-NATIVE_SOURCES = LEGACY_NATIVE_SOURCES | frozenset({
+TICKET_NATIVE_SOURCES = LEGACY_NATIVE_SOURCES | frozenset({
     'src/service/ingress_realtime.cpp', 'src/server/realtime_client_ticket.cpp',
     'src/server/managed_chatkit_key.cpp', 'src/server/managed_chatkit_key.h',
     *('include/q4t/server/' + name + '.h' for name in
       ('binary_store', 'file_input', 'file_video', 'grammar_process', 'object_store',
        'realtime_client_ticket', 'worker_io_budget')),
+})
+
+
+# Pin the shared block implementation and the remaining project headers
+# observed in the managed ingress dependency graph. A sealed parent retains
+# the exact input set with which its original programs were accepted.
+NATIVE_SOURCES = TICKET_NATIVE_SOURCES | frozenset({
+    'src/server/crypto_blocks.h', 'src/service/ingress_config.h',
+    'include/q4t/audio/aligner_postprocess.h', 'include/q4t/audio/tts_config.h',
+    'include/q4t/runtime/sequence_capacity.h',
+    *('include/q4t/server/' + name + '.h' for name in
+      ('access_program', 'actual_usage', 'aligner_service', 'asr_service',
+       'auxiliary_resources', 'chat_audio_output', 'chat_plan', 'chat_template',
+       'client_policy', 'completion_plan', 'embeddings_plan', 'live_worker',
+       'moderation_options', 'output_constraints', 'prediction', 'prompt_cache_policy',
+       'request_json', 'sampling', 'separator_service', 'server_options',
+       'speaker_service', 'speech_request', 'tts_service')),
 })
 
 
@@ -316,9 +333,11 @@ def prepare(binary, release, model, guardian, cuda_probe, nginx, policy_path,
     native_bytes = ingress.read_file(native_receipt, maximum=2 * 1024**2)
     build = engine.decode_metadata(native_bytes.decode('utf-8'))
     native_sources = NATIVE_SOURCES
-    if (parent_native_sources is not None and
-            parent_native_sources.keys() == LEGACY_NATIVE_SOURCES):
-        native_sources = LEGACY_NATIVE_SOURCES
+    if parent_native_sources is not None:
+        for previous in (LEGACY_NATIVE_SOURCES, TICKET_NATIVE_SOURCES):
+            if parent_native_sources.keys() == previous:
+                native_sources = previous
+                break
     ledger.require(type(build) is dict and type(build.get('version')) is int and build['version'] == 1 and
         type(build.get('source_files')) is dict and
         build['source_files'].keys() == native_sources and

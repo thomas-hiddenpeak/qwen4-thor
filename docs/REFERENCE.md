@@ -12,6 +12,17 @@ KVMem、NInfer、ActKV、Strata、Megatron Inference 的本轮源码研究与适
 > `reference/` 目录存放外部参考项目源码 (只读, 不参与构建,
 > 不修改)。本文说明每个项目取什么、怎么用。
 
+## SIP 媒体保护
+
+[电话媒体进程](../src/service/sip_srtp.cpp)按 [RFC 3711](https://www.rfc-editor.org/rfc/rfc3711.html)
+第 3、4、9 节和附录 A、B.3 实现索引、重放保护、密钥派生和消息认证。
+按 [RFC 4568 第 6.2 节](https://www.rfc-editor.org/rfc/rfc4568.html#section-6.2)
+保留已协商的 AES_CM_128_HMAC_SHA1_80。共享 AES 分组遵循
+[FIPS 197](https://csrc.nist.gov/pubs/fips/197/final)。启动自检使用 RFC 3711
+附录 B.3 和 [RFC 2202 第 3 节](https://www.rfc-editor.org/rfc/rfc2202.html#section-3)
+的公开向量。[开发对照](evidence/native-srtp-20261225/README.md)
+单独链接原系统 libSRTP2，生产媒体程序不引入其代码或头文件。
+
 ## WebP
 
 静态图像的 RIFF 容器、ALPH 和 VP8L 依据 [RFC 9649](https://www.rfc-editor.org/rfc/rfc9649.html)。

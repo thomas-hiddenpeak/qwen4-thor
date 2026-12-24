@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "95d216a370711016be9afe30ff029c32b67f28c4bd7d83304fa09a4c78b137ad",
+    "cmake/NativeSip.cmake": "e67c8fed71a83c3955cbfe2dda8f4ae179ca268b01fab35032658e2b007d0c6f",
+    "src/server/crypto_blocks.h": "7263c6442552a6bb768035e62092b042b9f864e9910fc052b8a74929a697783c",
+    "src/server/native_crypto.cpp": "3ea2041f798ae80f9c1389aa6ca75aabf8439a1f2617b361a59071e55141356c",
+    "src/service/sip_media_main.cpp": "a44aa7e10d59341634ac40c54daf1cfc11fe7492d2c97d22e8fe49b13eb7cb38",
+    "src/service/sip_srtp.cpp": "8e59880556178fc07325b3894752d5d321d1bf4d638dd89d43b13ce2a25db921",
+    "src/service/sip_srtp.h": "0089b8e5ee99f40633c92fae29aac7df3ae834ca49d7f4d5882034a8a2fd2d06",
+    "tools/serve_audit/inventory.json": "e7d5039c39c934349eba3ff0a38879c426b472f70948f85c84d935caba4af146",
+    "tools/serve_live/srtp_interop.cpp": "7efebefa5edc539a624ded17845fd1fa11275a6fbe22b848a81dc76ad60b4461",
+    "tools/serve_live/srtp_vectors.cpp": "20ee4546f1db245540625adc142842046b72f54ec4056e0ac347d84a7f3b70c6",
+    "tools/serve_live/test_sip_dtmf.py": "3f85c23bc65e6948d9df068c01eb8dd963bd0619c883d68bc742f049650e512f",
+    "tools/serve_recovery/bundle.py": "cd993ba46659f82f7c36cf51d726fac74e84c9aceae0345777e83f7248475972",
+    "tools/serve_recovery/test_native_bundle.py": "1711e19d8098c01f4e677822ae098be9635d5d9529ecd303fb5ce51e8e187e30",
+    "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4",
+    "src/service/sip_media_audio.cpp": "ba90170f74827f9d7f702c61e5d04983ff55984c86349e85c7bf66a54b14073d",
+    "src/service/sip_media_dtmf.cpp": "e393ab8b0d05946fe5414636ae07ae451a79a702ee302368fc8c731bbef1dc31",
+    "src/service/sip_media_offer.cpp": "3d3c1da226b0b1bd5ac7ebfcd5a7d172f160cd327ba0448565d2ef95eb5192ab",
+    "src/service/live_rtp_codec.cpp": "ec5de24532dbd22eb3255683f035756fa447feb8e0abb50bbf6ad111d62ae454",
+    "include/q4t/server/native_crypto.h": "926ca89be30024db2bdc816569e5d84c31c72a3f24f36450ba1b034b0a15af0b",
+    "tests/server_native_crypto_test.cpp": "05f81aaedacb9f69cc37aefd60a8c4f51a402853bf23ac50f2a786d18f19f36b",
+    "tests/server_websocket_test.cpp": "60cc67ca9a695e2505b0e994bf410875f4398329134556fddfaa823544357502",
+    "tests/native_service_host/contracts.cpp": "8f6b41079a20fc1fd60611290bccee9bf3b67a1031fc2c02159d054447ff09c4",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "tools/serve_live/package_workers.py": "510d00a1871883e1fec5486bc3baea15ef30e0a665a94a223b125944d5482054"
+  },
+  "artifacts": {
+    "docs/evidence/native-srtp-20261225/README.md": "ee4d29048c4121bf747cb87360acfcdb43f76dace75f7a86fd2c359ee927f378",
+    "docs/evidence/native-srtp-20261225/device.json": "4e1fb7eba7fcdb0f1a0ee6b80aa3532325a1e5897c71f7f9f59dafa84ecee5d3",
+    "docs/evidence/native-srtp-20261225/results.json": "c12b9bf49d2abb88ce86daf2e41149e894856c053151e7f00b51c14e3e2cd8ca",
+    "docs/evidence/native-srtp-20261225/sources.json": "fa00f629b1769fae1804901f20b46f48ea061456c704eebe597fe4d13d88a3c5",
+    "docs/evidence/native-srtp-20261225/verify.py": "1c336209bad00adca63b14f3d78f54a0396c577827d2c3c13c2d7b41016ac4be"
+  },
+  "verify": "docs/evidence/native-srtp-20261225/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-srtp-20261225/device.json"
+  }
+}

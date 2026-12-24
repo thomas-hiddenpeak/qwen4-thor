@@ -5,11 +5,11 @@
 #include "live_worker_limits.h"
 #include "sip_media_audio.h"
 #include "sip_media_offer.h"
+#include "sip_srtp.h"
 #include "q4t/server/sip_call_limits.h"
 
 #include <arpa/inet.h>
 #include <poll.h>
-#include <srtp2/srtp.h>
 #include <sys/eventfd.h>
 #include <sys/prctl.h>
 #include <sys/random.h>
@@ -93,21 +93,6 @@ bool Send(int fd, char type, Bytes data = {}) {
   return sendmsg(fd, &m, MSG_NOSIGNAL | MSG_DONTWAIT) ==
          ssize_t(data.size() + 1);
 }
-struct Crypto {
-  ~Crypto() {
-    if (session) srtp_dealloc(session);
-  }
-  bool Open(bool inbound, SipMediaKey& key) {
-    srtp_policy_t p{};
-    srtp_crypto_policy_set_aes_cm_128_hmac_sha1_80(&p.rtp);
-    srtp_crypto_policy_set_aes_cm_128_hmac_sha1_80(&p.rtcp);
-    p.ssrc.type = inbound ? ssrc_any_inbound : ssrc_any_outbound;
-    p.key = key.data();
-    p.window_size = 128;
-    return srtp_create(&session, &p) == srtp_err_status_ok;
-  }
-  srtp_t session = nullptr;
-};
 int Bind(Fd* fd, Address local, int port) {
   local.Port(port);
   fd->Reset(socket(local.addr.ss_family,
@@ -348,10 +333,7 @@ class Carrier {
       slot = std::ranges::find(peers, std::optional<uint32_t>{});
     if (slot == peers.end()) return true;
     int size = n;
-    const auto status =
-        rtcp ? srtp_unprotect_rtcp(in_.session, wire_.data(), &size)
-             : srtp_unprotect(in_.session, wire_.data(), &size);
-    if (status != srtp_err_status_ok) return true;
+    if (!in_.Process(rtcp, wire_, size)) return true;
     *slot = source;
     if (!rtcp) stream = source;
     if (dtmf) {
@@ -394,10 +376,7 @@ class Carrier {
             memcpy(&stamp, wire_.data() + 4, sizeof(stamp));
             if (last_sent_ != stamp) completed = stamp;
           }
-          const auto status =
-              rtcp ? srtp_protect_rtcp(out_.session, wire_.data(), &n)
-                   : srtp_protect(out_.session, wire_.data(), &n);
-          if (status != srtp_err_status_ok) return false;
+          if (!out_.Process(rtcp, wire_, n)) return false;
           const auto sent = send(rtcp && !offer_.mux ? rtcp_.fd : rtp_.fd,
                                  wire_.data(), n, MSG_NOSIGNAL | MSG_DONTWAIT);
           if (sent != n) return false;
@@ -414,7 +393,7 @@ class Carrier {
   int owner_, port_ = -1, rtcp_port_ = -1;
   Fd rtp_, rtcp_, wake_;
   SipMediaOffer offer_;
-  Crypto in_, out_;
+  SipSrtp in_, out_;
   std::optional<SipMediaAudio> audio_;
   SipDtmfReceiver inbound_dtmf_;
   std::optional<uint32_t> source_, event_source_, last_sent_;
@@ -425,7 +404,7 @@ class Carrier {
   bool active_ = false, draining_ = false;
   Clock::time_point end_{};
   alignas(4)
-      std::array<unsigned char, kDatagram + SRTP_MAX_TRAILER_LEN + 4> wire_{};
+      std::array<unsigned char, kDatagram + SipSrtp::kTrailer> wire_{};
   std::array<unsigned char, kControl> control_{};
 };
 }  // namespace
@@ -444,8 +423,7 @@ int main(int argc, char** argv) {
       type != SOCK_SEQPACKET ||
       getpeername(fd, reinterpret_cast<sockaddr*>(&peer), &len) ||
       peer.ss_family != AF_UNIX || prctl(PR_SET_DUMPABLE, 0) ||
-      !gst_init_check(nullptr, nullptr, nullptr) ||
-      srtp_init() != srtp_err_status_ok)
+      !gst_init_check(nullptr, nullptr, nullptr))
     return 2;
   bool ok = false;
   {
@@ -454,6 +432,5 @@ int main(int argc, char** argv) {
     ok = carrier.Run(argv[2], offer ? nullptr : argv[3], offer || argc == 5);
   }
   q4t::service::Send(fd, ok ? 'X' : 'E');
-  srtp_shutdown();
   return ok ? 0 : 1;
 }

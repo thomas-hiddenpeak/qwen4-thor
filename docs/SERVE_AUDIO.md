@@ -91,7 +91,7 @@ WebRTC、NICE 与对应编解码插件。ICE 默认绑定回环，受控内网�
 应将这项凭据保存在服务端。每个客户端最多两个旁路连接，实例最多四个。旁路断开后浏览器仍可通话。
 [接入、回放及资源实测](evidence/serve-live-sideband-20261123/README.md)。
 
-SIP 来电信令进程 `q4t-live-sip` 使用可选的 Sofia-SIP（LGPL-2.1-or-later）。电话媒体进程 `q4t-sip-media` 使用系统 libSRTP2 和 GStreamer。真实通话已覆盖接听、工具回填、版本播报和挂断。[电话验收](evidence/serve-tool-enum-padding-20261123/README.md)
+SIP 来电信令进程 `q4t-live-sip` 使用可选的 Sofia-SIP（LGPL-2.1-or-later）。[源码版电话媒体进程](evidence/native-srtp-20261225/README.md) `q4t-sip-media` 用项目 C++ 处理 SRTP 和 SRTCP，只接受原有的 `AES_CM_128_HMAC_SHA1_80`。编译目标 `q4t_sip_media` 仍需 GStreamer 开发文件。运行时保留音频、RTP 和电话按键插件。rev796 的电话媒体进程仍需 libSRTP2，WebRTC 也有独立的 SRTP 插件。以下实测对应原发行程序。真实通话已覆盖接听、工具回填、版本播报和挂断。[电话验收](evidence/serve-tool-enum-padding-20261123/README.md)
 
 外呼能力在 `GET /v1/capabilities` 的 `live.sip_outbound` 中声明拨号方式和期限。发起通话时，客户端在 `POST /v1/live/sessions` 的 `transport.trunk` 中提供 `sips:` 中继。来电使用部署时配置的中继文件。振铃最多 180 秒，接通后最多 7200 秒。 [外呼与录音验收](evidence/serve-live-outbound-sip-20261201/connected-audio.json)
 
