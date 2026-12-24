@@ -12,7 +12,13 @@ struct TtsServiceLimits {
   int max_frames = 4096;
   int workspace_mib = 8192;
   int max_output_mib = 64;
-  bool Valid() const;
+  bool Valid() const {
+    return max_text_tokens >= 4 && max_text_tokens <= 32768 &&
+           max_frames >= 2 && max_frames <= 4096 && max_prefill_tokens >= 8 &&
+           max_prefill_tokens <= 32768 - max_frames && workspace_mib >= 128 &&
+           workspace_mib <= 16384 && max_output_mib >= 1 &&
+           max_output_mib <= 128;
+  }
 };
 struct TtsResourcePlan {
   uint64_t generation_bytes = 0;

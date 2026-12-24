@@ -172,6 +172,41 @@
   回退使用能读取 v3 网关状态的配套程序和最新状态。
   详见[限额与重启验收](evidence/native-limits-20261224/README.md)。
 
+## 源码版模型配置
+
+初始化新实例时，按[首页示例](../README.zh-CN.md#从源码运行本机监护服务)
+加上 `--model-profile-config FILE`。使用不超过 16 KiB 的普通 JSON 文件，
+不可为符号链接。状态目录应保持私有，导入后可移走输入文件。省略此项的旧实例
+继续使用原启动参数。该选项与容量、客户策略、网关、应用存储配置可组合。
+
+* `version` 固定为 1。至少填写一项模型设置。`model_names` 包含 Chat 的
+  `name` 和 `aliases` 数组，省略时使用 `qwen3.8-flash-next` 且无别名。
+  名称不能与已启用的公开辅助模型名冲突。
+* 可选的顶层模型为 `native_embedding`、`native_asr`、`native_tts`、
+  `native_tts_base` 和 `native_tts_design`。每项用 `directory` 指向独立
+  的绝对目录，最多 4096 字节，禁止根目录、空分量、末尾斜线、`.` 和 `..`。
+  [模型配置实现](../src/service/native_models.cpp)会补齐固定模型、版本及权重摘要。
+  自带身份时必须完整且与当前程序内置值一致。允许设置限额的模型可以省略整个
+  `limits` 使用默认值。显式指定时必须提供所有字段，可参照
+  [已验配置](evidence/native-models-20261224/business.json)的 `configured.model_profile`
+  并为每个模型补上本机路径。
+* `native_asr` 内可以增加 `alignment`、`vad`、`speaker`、`separator`。
+  说话人模型需要 VAD，以及对齐或 Base 模型。分离还需说话人和对齐模型。
+  三种合成模型共用同一组限额。VoiceDesign 还需要 Base。
+* `service version-status` 返回隐藏目录的 `model_profile`。启动前后分别检查
+  许可摘要及引擎报告的配置。明确不一致时以 `model_profile_mismatch` 隔离。
+  运行中可选模型损坏会影响相关请求。检查运维口 `/v1/config` 的
+  `native_*_health`，用实际请求验证所需模型。目录选择不会复制权重。
+* 选用多个模型会提高冷启动内存估算。未就绪期间遇到引擎明确拒绝时，
+  `service status` 的 `controller_health.reason` 可见
+  `startup_memory_insufficient`。经校验的需求按 MiB 向上取整并提高
+  `model_launch_floor_mib`。若仍不足会报告 `startup_memory_floor`。
+  先释放可安全回收的资源。不要删除账本或绕过预留检查。
+  门槛在当前 Guardian 内有效，重启预算和退避到期时间保存在账本中。
+
+升级及回退需选择能识别 `q4t-local-models-v1` 的配套程序。
+原始配置、模型目录及旧登记数据均应保留。见[验收记录](evidence/native-models-20261224/README.md)。
+
 ## 源码版应用对象存储
 
 对新实例，在 `service init` 添加 `--application-state-config FILE`。

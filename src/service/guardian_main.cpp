@@ -765,7 +765,8 @@ class Guardian {
   }
   uint64_t ModelMemoryFloor() const {
     return config_.native_instance_fd >= 0
-               ? std::max<uint64_t>(4096, config_.memory_floor_mib)
+               ? std::max<uint64_t>(
+                     {4096, config_.memory_floor_mib, startup_floor_mib_})
                : config_.memory_floor_mib;
   }
 
@@ -864,6 +865,7 @@ class Guardian {
          {"guardian_memory",
           w::String(!memory ? "UNKNOWN" : (*memory ? "OPEN" : "LOW"))},
 #ifdef Q4T_NATIVE_SERVICE
+         {"model_launch_floor_mib", w::Unsigned(ModelMemoryFloor())},
          {"model_launch_memory", w::String(!launch_memory   ? "UNKNOWN"
                                            : *launch_memory ? "OPEN"
                                                             : "LOW")},
@@ -1479,7 +1481,14 @@ class Guardian {
           operation == "retired" && args.Find("startup_wait") != nullptr;
       const bool valid_fields =
           startup_wait
-              ? w::HasKeys(args, {"role", "ticket", "verified", "startup_wait"}) &&
+              ? (config_.native_instance_fd >= 0
+                     ? w::HasKeys(args,
+                                  {"role", "ticket", "verified", "startup_wait",
+                                   "startup_floor_mib"}) &&
+                           Integer(args, "startup_floor_mib") <=
+                               (uint64_t{1} << 44)
+                     : w::HasKeys(args, {"role", "ticket", "verified",
+                                         "startup_wait"})) &&
                     Text(args, "startup_wait") == "memory" &&
                     model_registered_ && !model_ready_committed_
               : w::HasKeys(args, {"role", "ticket",
@@ -1600,7 +1609,13 @@ class Guardian {
         const auto safe = journal_.MemorySafe(ModelMemoryFloor(), since, now);
         if (!safe && now - since < 2 * kSecond) return;
         if (!safe.value_or(false)) {
-          ReplyModel(false, "replacement_preflight_incomplete");
+          if (startup_floor_mib_ && safe)
+            ReplyModel(
+                true,
+                w::Object({{"allowed", w::Boolean(false)},
+                           {"reason", w::String("startup_memory_floor")}}));
+          else
+            ReplyModel(false, "replacement_preflight_incomplete");
           return;
         }
       } else if (operation == "retired" && !ModelTreeEmpty()) {
@@ -1675,6 +1690,10 @@ class Guardian {
       model_ready_committed_ = true;
       model_ready_at_ = now;
     } else if (operation == "retired") {
+      if (model_request_->args.Has("startup_floor_mib"))
+        startup_floor_mib_ =
+            std::max(startup_floor_mib_,
+                     Integer(model_request_->args, "startup_floor_mib"));
       RetireModel();
     }
     if (const auto* quarantine = reply.result.Find("quarantine");
@@ -2330,6 +2349,7 @@ class Guardian {
   uint64_t pressure_generation_ = 0;
 #endif
   uint64_t model_generation_ = 0;
+  uint64_t startup_floor_mib_ = 0;
   int64_t model_ready_at_ = 0;
   s::JournalClient journal_;
   s::LaunchGate gate_;

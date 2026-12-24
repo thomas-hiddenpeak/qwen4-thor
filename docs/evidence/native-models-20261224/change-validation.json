@@ -1,0 +1,49 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "de5008c7bee6cf696160539dbde6a0b3f668ddb00e9ab011b57ce3e22bd28668",
+    "include/q4t/server/tts_service.h": "c28ffbf9f8ad78bc5beac9600bff318d23a6bc8868d78bfa04114064c1547b34",
+    "src/server/progress_transport.cpp": "75abe74e9eae8f15badc503356349bea70a8982b5a96f8bafbc561c38996031b",
+    "src/server/tts_service.cpp": "37901d1f53c9a2a9f6252b653536635881f86cd4914255bf0443cf73a5aabd00",
+    "src/service/guardian_main.cpp": "9739aca8c37004b7f0f8d2cc907bb3bd331310415c23e0c7d95129c34cf2393a",
+    "src/service/native_capacity.cpp": "6c7f96d7237728073b26bc226293981dd454b89a94e9c8cdc193fc4b59ef8ebc",
+    "src/service/native_cli.cpp": "aaba3e7fc0f0f6156b89a018a6f464962b763689e7adccc542e55a224eaf1223",
+    "src/service/native_controller.cpp": "762cfdfe4cef2ccf7272543c0938d4e3627bf84a4d4ae2967c1dcb57dbc2e3fe",
+    "src/service/native_ledger.cpp": "4b7a11f7e4009c883b91ce03a97b803b5d07d3c54a8e6a8ec2cbd852383222b0",
+    "src/service/native_models.cpp": "46ca8a8d976ec5d5fd679b6627db2c15a7b205700418c944b36148fc0dc8f237",
+    "src/service/native_state.cpp": "ee66c1a6ca6c4587d24dcf7622206d03f371f65285f271cf3493a833d84c3866",
+    "src/service/native_state.h": "88f1b8e0dfe663de931ba6018aeaeccbbdf6d542d31ba2543b8abcd5db42c355",
+    "tests/native_service_host/CMakeLists.txt": "73e154c58ff62b99e56c309b4a0ba6684e550390a36e4dcb155f7891208a56b1",
+    "tests/native_service_host/contracts.cpp": "786b0722477b02cd0a7670211281521e522ddb778e0bf9a67f178d382ca94f0c",
+    "tests/native_service_host/observer.cpp": "e14992678bb683306b9424f3c137d666cf44a0cc75c1ec72aec07573ea23bcd2",
+    "tools/serve_audit/inventory.json": "740a9c778900906f399e21bbba9d5912eb9ac0a8e5dd32e16968498d8ea23903",
+    "src/main.cpp": "0ef3eee7ce4da9239523827743bee8a3807e36d5f3e941842d82a5fbdeb08c0e",
+    "src/server/chat_server.cpp": "a26939c631aac8dbb4730dd53e150f1a00a1b58b0342442f9fd65ebe5c4862a5",
+    "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
+    "src/service/guardian_process.cpp": "2a7ed6213ccb91c450365fa25b7d9ba322b07cf7df653e80489c788e32a7925c",
+    "src/service/native_journal.cpp": "4376e7f55f74a8f2e6de4b61c5747a720b73fba477ce689c74540fcb2546fbad",
+    "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
+    "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "include/q4t/server/model_catalog.h": "5b03cf1e4f617caf4622135b6b3beafad5b11e1bc9abd18ed92dd0d62a4cb8aa",
+    "include/q4t/model/embedding_config.h": "b486a5753102f490b129b91fc28f91557f6ed5dc3ee8a70ca5d189af149cb73c",
+    "include/q4t/server/tts_assets.h": "2eb64918422e6dd815f7fe5d71829670a1f86c69cc046febd0f95798bdb48654",
+    "include/q4t/server/aligner_assets.h": "173ca8337db687fa2d711789a0277251420498f03069bd917f626dd7f8575b74",
+    "include/q4t/server/embedding_assets.h": "78741b8767a0a534aa0e06d2aa0ff34e49468ce190f02630c9133ecbc3eea509",
+    "docs/evidence/native-wordbreak-20261224/business.json": "4c31ac968c37dc5cf0b624ba71dbdec829934e2c8a625641df86c6dc4e13aa23"
+  },
+  "artifacts": {
+    "docs/evidence/native-models-20261224/README.md": "36cc42bfb5b2c04a3ef64980e8968e675eb88bedfe3001f9bb74df50658d9c51",
+    "docs/evidence/native-models-20261224/business.json": "3c452b0df381e12117a81ff77c9531377f19751fe73ada9158dbe9dcad9675ae",
+    "docs/evidence/native-models-20261224/checks.json": "fea8e40bd62fe2fc3c485a29dd1d120f09eba4d15d0f7856a72134159edb7d2f",
+    "docs/evidence/native-models-20261224/comparison.json": "69c7677c00c51ab7b31ca108bb290cd2c01ffa1195375cf58122d2e389f6ce14",
+    "docs/evidence/native-models-20261224/lease.json": "ba04ad3ac93cd6c3f95b32607c203538f4fa3ca42ae2243c133fc27eb2afc6ee",
+    "docs/evidence/native-models-20261224/pressure.json": "6b4031e576e3ee1d996b4449c0e1689086aa06944565ddbd4c33749d67d0d30b",
+    "docs/evidence/native-models-20261224/verify.py": "cee59fd5f2a8bad6d65faf127a071ce82dd1d9bdfe4b28fb301d9f5166ff2036"
+  },
+  "verify": "docs/evidence/native-models-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-models-20261224/lease.json"
+  }
+}

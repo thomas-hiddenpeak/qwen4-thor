@@ -1,0 +1,94 @@
+{
+  "initial": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 10,
+        "completed_queries": 10
+      }
+    },
+    "binary": "ac5d7698601e49a7cc688aca84d4e091fd7ae3f1076821c3968600138e38fce6",
+    "guardian": "41c4fd4ad80a1383f2bc77820b5839997a5f572131b6acd29ca16c5c038c3f82",
+    "outcome": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 2,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": false,
+      "ports_closed": true,
+      "no_active": true,
+      "last_failure": 1,
+      "quarantine": null,
+      "admission": {
+        "state": "startup_memory_insufficient",
+        "estimate_bytes": 117857582364,
+        "headroom_bytes": 3221225472,
+        "required_bytes": 121078807836,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 116728631296
+      }
+    }
+  },
+  "fixed": {
+    "lease": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 11,
+        "completed_queries": 11
+      }
+    },
+    "binary": "c91f7dd2ad967bc082b191810532f2d35737ea1b82af649af356e273c4bd33c2",
+    "guardian": "6f6f7067df71189b8e4f061fda2b28df833de5950e2255fd9c6325fdf0d9bbd4",
+    "outcome": {
+      "floor_mib": 115470,
+      "reason": "startup_memory_floor",
+      "waiting": 6.14,
+      "admission": {
+        "state": "startup_memory_insufficient",
+        "estimate_bytes": 117857582364,
+        "headroom_bytes": 3221225472,
+        "required_bytes": 121078807836,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 116702265344
+      },
+      "durable_wait": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "no_active": true,
+      "last_failure": null,
+      "quarantine": null
+    }
+  }
+}

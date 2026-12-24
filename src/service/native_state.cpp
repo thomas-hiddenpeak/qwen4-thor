@@ -226,7 +226,7 @@ Settings DecodeCapacity(const std::string& directory, const Json& cfg) {
         "native capacity must be fully resolved");
   return settings;
 }
-Settings DecodeProfile(const std::string& directory, const Json& cfg) {
+Settings DecodeApplication(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-application-v1")
     return DecodeCapacity(directory, cfg);
   Check(w::HasKeys(cfg, {"format", "base", "application"}),
@@ -237,6 +237,17 @@ Settings DecodeProfile(const std::string& directory, const Json& cfg) {
   Check(Encode(saved) == Encode(settings.application),
         "application state must be fully resolved");
   return settings;
+}
+Settings DecodeProfile(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-models-v1")
+    return DecodeApplication(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "base", "models"}), "invalid model profile");
+  auto s = DecodeApplication(directory, *cfg.Find("base"));
+  const auto& profile = *cfg.Find("models");
+  s.models = NormalizeModels(profile);
+  Check(Encode(profile) == Encode(s.models),
+        "model profile not fully resolved");
+  return s;
 }
 Settings DecodeClients(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-clients-v1")
@@ -304,11 +315,17 @@ Json EncodeCapacity(const Settings& s) {
                     {"local", local},
                     {"capacity", s.capacity}});
 }
-Json EncodeProfile(const Settings& s) {
+Json EncodeApplication(const Settings& s) {
   if (s.application.IsNull()) return EncodeCapacity(s);
   return w::Object({{"format", w::String("q4t-local-application-v1")},
                     {"base", EncodeCapacity(s)},
                     {"application", s.application}});
+}
+Json EncodeProfile(const Settings& s) {
+  if (s.models.IsNull()) return EncodeApplication(s);
+  return w::Object({{"format", w::String("q4t-local-models-v1")},
+                    {"base", EncodeApplication(s)},
+                    {"models", s.models}});
 }
 Json EncodeClients(const Settings& s) {
   if (s.policy_path.empty()) return EncodeProfile(s);
@@ -380,6 +397,7 @@ void CheckPair(const Settings& a, const Settings& b) {
           (b.release_ingress_hash.empty() || !a.release_ingress_hash.empty()) &&
           a.operations == b.operations && a.policy_path == b.policy_path &&
           a.policy_sha256 == b.policy_sha256 &&
+          Encode(a.models) == Encode(b.models) &&
           Encode(a.application) == Encode(b.application) &&
           Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
           a.guardian != b.guardian &&
@@ -418,6 +436,8 @@ Json DescribeSelection(const Selection& selection) {
                            {"selection", w::String(selection.id)},
                            {"active", DescribePair(s)},
                            {"previous", previous}});
+  if (!s.models.IsNull())
+    result.object.emplace_back("model_profile", DescribeModels(s.models));
   if (!s.application.IsNull())
     result.object.emplace_back("application_state",
                                DescribeApplication(s.application));
@@ -502,7 +522,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& guardian_sha, const Json& capacity,
                     const std::string& client_policy,
                     const std::string& ingress,
-                    const std::string& application_file) {
+                    const std::string& application_file,
+                    const std::string& models_file) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -518,6 +539,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash(root / "config.json"),
                     port,
                     capacity};
+  if (!models_file.empty())
+    settings.models = NormalizeModels(ReadNativeProfile(models_file));
   if (!application_file.empty())
     settings.application =
         NormalizeApplication(ReadNativeProfile(application_file), directory);

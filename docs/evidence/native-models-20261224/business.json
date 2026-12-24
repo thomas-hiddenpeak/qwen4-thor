@@ -1,0 +1,920 @@
+{
+  "configured": {
+    "binary": "c91f7dd2ad967bc082b191810532f2d35737ea1b82af649af356e273c4bd33c2",
+    "requests": [
+      {
+        "name": "ready-1",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "config-1",
+        "code": 200,
+        "body_sha256": "1eea9252011de349ddbf4f270e2ad03a1e7fb5d645a2f9b4cf52528b5fc4c1c3"
+      },
+      {
+        "name": "tpm",
+        "code": 429,
+        "body_sha256": "b16f85e985e4f659a1dcff14162ef04974bbc1a820665f0602bf8d79516f847d"
+      },
+      {
+        "name": "vector",
+        "code": 200,
+        "body_sha256": "0e54efb9550a7f5d76aaa80bedc6bcbdfc85184cf0a9e8971fbae2d101988a47"
+      },
+      {
+        "name": "transcription",
+        "code": 200,
+        "body_sha256": "1b1d405f10daec578a189f3cdcec45c89dc4c4baa47d2c6be6aa7e176017cc6a"
+      },
+      {
+        "name": "speech",
+        "code": 200,
+        "body_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250"
+      },
+      {
+        "name": "independent",
+        "code": 200,
+        "body_sha256": "3ced44a47ab8b82b5bbaaffe8058a7da0572f220fce36e9afa61ab057af78e42"
+      },
+      {
+        "name": "config-end",
+        "code": 200,
+        "body_sha256": "0402b10a61a6f1b38d6159271b6b177e2a85a97eb35745ef87e347f52765f52e"
+      },
+      {
+        "name": "ready-end",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      }
+    ],
+    "python_mapped": {
+      "ready1": false,
+      "end1": false
+    },
+    "guardian": "6f6f7067df71189b8e4f061fda2b28df833de5950e2255fd9c6325fdf0d9bbd4",
+    "pin": "67b358b4862404975b0eea9306e54237192a083d45c2237cb40c30de31fed29a",
+    "customers": [
+      {
+        "id": "alpha",
+        "max_inflight": 2,
+        "max_control_inflight": 1,
+        "max_prompt_tokens": 8192,
+        "max_output_tokens": 4096,
+        "max_body_bytes": 2097152,
+        "max_file_body_bytes": 2097152,
+        "requests_per_minute": 20,
+        "tokens_per_minute": 524288
+      },
+      {
+        "id": "bravo",
+        "max_inflight": 2,
+        "max_control_inflight": 1,
+        "max_prompt_tokens": 8192,
+        "max_output_tokens": 4096,
+        "max_body_bytes": 2097152,
+        "max_file_body_bytes": 2097152,
+        "requests_per_minute": 20,
+        "tokens_per_minute": 524288
+      },
+      {
+        "id": "charlie",
+        "max_inflight": 2,
+        "max_control_inflight": 1,
+        "max_prompt_tokens": 8192,
+        "max_output_tokens": 4096,
+        "max_body_bytes": 2097152,
+        "max_file_body_bytes": 2097152,
+        "requests_per_minute": 8,
+        "tokens_per_minute": 1
+      }
+    ],
+    "ingress": "d25993def2c9db2fd01385a947b80ac6e95da6a938c2c10e3c1bcd4728821e8b",
+    "missing": false,
+    "profile": {
+      "version": 2,
+      "max_seq": 1,
+      "max_len": 8192,
+      "max_prefill": 2048,
+      "max_tokens": 256,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 4,
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "startup_memory_headroom_mib": 3072,
+      "request_deadline_ms": 90000,
+      "mtp_enabled": true,
+      "mtp_k": 3,
+      "allow_media": false,
+      "cuda_allocation_limit_mib": "auto",
+      "cuda_async_pool_limit_mib": 0
+    },
+    "model_profile": {
+      "version": 1,
+      "model_names": {
+        "name": "qwen3.8-flash-next",
+        "aliases": [
+          "thor-managed"
+        ]
+      },
+      "native_embedding": {
+        "profile": "q4t-native-embedding-v1",
+        "model": "qwen3-embedding-0.6b",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "weight_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+      },
+      "native_asr": {
+        "profile": "q4t-native-asr-v1",
+        "model": "qwen3-asr-0.6b",
+        "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+        "weight_sha256": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea",
+        "limits": {
+          "max_audio_seconds": 30,
+          "max_context_tokens": 4096,
+          "max_output_tokens": 1024,
+          "workspace_mib": 1024
+        },
+        "alignment": {
+          "profile": "q4t-native-aligner-v1",
+          "model": "qwen3-forced-aligner-0.6b",
+          "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+          "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+          "limits": {
+            "max_audio_seconds": 30,
+            "max_context_tokens": 4096,
+            "max_words": 512,
+            "workspace_mib": 1024
+          }
+        },
+        "vad": {
+          "profile": "q4t-native-silero-vad-v1",
+          "model": "silero-vad-16k",
+          "revision": "066409f3d9db45a30d21dfcbf9147826ffdd7052",
+          "weight_sha256": "c59271c284ae9c8335d795d60e0bfdb71aaaceec578d9bd9ffc1b8153c319ea1",
+          "limits": {
+            "max_chunks": 64
+          }
+        },
+        "speaker": {
+          "profile": "q4t-native-ecapa-speaker-v1",
+          "model": "speechbrain-ecapa-voxceleb",
+          "revision": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+          "weight_sha256": "901bb7278ba2f4f43076854e1e2757d7ae8c15f429b16b42e35cd729c75754af",
+          "limits": {
+            "window_ms": 3000,
+            "step_ms": 750,
+            "max_windows": 8,
+            "max_speakers": 16,
+            "workspace_mib": 128
+          }
+        },
+        "separator": {
+          "profile": "q4t-native-sepformer-v1",
+          "model": "speechbrain-sepformer-wsj02mix",
+          "revision": "3a2826343a10e2d2e8a75f79aeab5ff3a2473531",
+          "weight_sha256": "5f5cbbd10eae7be4e56b752cbc0d27f02305dd0e5cdc3d9c115b51881ca52299",
+          "limits": {
+            "max_audio_seconds": 30,
+            "workspace_mib": 2048
+          }
+        }
+      },
+      "native_tts": {
+        "profile": "q4t-native-tts-v1",
+        "model": "qwen3-tts-12hz-1.7b-customvoice",
+        "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "weight_sha256": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+        "codec_weight_sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+        "limits": {
+          "max_text_tokens": 512,
+          "max_prefill_tokens": 512,
+          "max_frames": 200,
+          "workspace_mib": 2048,
+          "max_output_mib": 16
+        }
+      },
+      "native_tts_base": {
+        "profile": "q4t-native-tts-v1",
+        "model": "qwen3-tts-12hz-1.7b-base",
+        "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "weight_sha256": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c",
+        "codec_weight_sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+        "limits": {
+          "max_text_tokens": 512,
+          "max_prefill_tokens": 512,
+          "max_frames": 200,
+          "workspace_mib": 2048,
+          "max_output_mib": 16
+        }
+      },
+      "native_tts_design": {
+        "profile": "q4t-native-tts-v1",
+        "model": "qwen3-tts-12hz-1.7b-voicedesign",
+        "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+        "weight_sha256": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522",
+        "codec_weight_sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+        "limits": {
+          "max_text_tokens": 512,
+          "max_prefill_tokens": 512,
+          "max_frames": 200,
+          "workspace_mib": 2048,
+          "max_output_mib": 16
+        }
+      }
+    },
+    "normalized": {
+      "version": 2,
+      "max_seq": 1,
+      "max_len": 8192,
+      "max_prefill": 2048,
+      "max_tokens": 256,
+      "mtp_k": 3,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 4,
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "startup_memory_headroom_mib": 3072,
+      "request_deadline_ms": 90000,
+      "cuda_async_pool_limit_mib": 0,
+      "mtp_enabled": true,
+      "allow_media": false,
+      "require_cuda_mps": false,
+      "cuda_allocation_limit_mib": "auto"
+    },
+    "config_removed": true,
+    "generations": [
+      {
+        "ready_seconds": 35.302,
+        "continuity": "conservative_new_window",
+        "initial_limits": 7,
+        "stable_processes": true,
+        "state": "STOPPED",
+        "desired": "STOPPED",
+        "stop_durable": true,
+        "cleanup_confirmed": true,
+        "generations": {
+          "controller": 1,
+          "model": 1,
+          "gateway": 1
+        },
+        "exit": 0,
+        "roles_exited": true,
+        "ports_closed": true,
+        "usage": [
+          {
+            "requests": 2,
+            "tokens": 184,
+            "rpm_rejected": 0,
+            "admitted": 2,
+            "settled_tokens": 184
+          },
+          {
+            "requests": 2,
+            "tokens": 855,
+            "rpm_rejected": 0,
+            "admitted": 2,
+            "settled_tokens": 855
+          },
+          {
+            "requests": 0,
+            "tokens": 0,
+            "rpm_rejected": 0,
+            "admitted": 0,
+            "settled_tokens": 0
+          }
+        ],
+        "seal_sha256": "333bd050eb168476a51f42cd2cc800f5aebde0158f2487ccce03e5ff30289036",
+        "no_active": true,
+        "last_failure": null,
+        "quarantine": null,
+        "admission": {
+          "state": "admitted",
+          "estimate_bytes": 117857582364,
+          "headroom_bytes": 3221225472,
+          "required_bytes": 121078807836,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 121143885824
+        },
+        "managed_handoff": "v3_plus_sealed_same_boot_restore",
+        "quota": {
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "entries": 0,
+          "poisoned": false,
+          "contract_failures": 0
+        },
+        "reservation": {
+          "event": "finalized",
+          "status": "PASS",
+          "count": 1606,
+          "allocated": 1606,
+          "consumed": 1606,
+          "freed": 1606
+        }
+      }
+    ],
+    "answers": [
+      {
+        "text": "42",
+        "finish": "stop",
+        "completion_tokens": 3,
+        "prompt_tokens": 84
+      }
+    ],
+    "icu_mapped": {
+      "ready1": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false,
+        "gateway": false
+      },
+      "end1": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false,
+        "gateway": false
+      }
+    },
+    "tls_openssl": true,
+    "ple": {
+      "ready1": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "end1": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "protocol": "0ac9f26ceffe22991cf80dff13b05b0e2162f0f0a8ab3793267fc36616c3f88e",
+    "directories_bound": 9,
+    "before": {
+      "embedding": {
+        "model": "qwen3-embedding-0.6b",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "asr": {
+        "model": "qwen3-asr-0.6b",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "alignment": {
+        "model": "qwen3-forced-aligner-0.6b",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "vad": {
+        "model": "silero-vad-16k",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "speaker": {
+        "model": "speechbrain-ecapa-voxceleb",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "separator": {
+        "model": "speechbrain-sepformer-wsj02mix",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts": {
+        "model": "qwen3-tts-12hz-1.7b-customvoice",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_base": {
+        "model": "qwen3-tts-12hz-1.7b-base",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_design": {
+        "model": "qwen3-tts-12hz-1.7b-voicedesign",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "voice": {
+        "model": "qwen3-tts-12hz-1.7b-base-reference",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      }
+    },
+    "denials": {
+      "tpm": "client_tpm_exhausted"
+    },
+    "embedding": {
+      "dimensions": 32,
+      "norm": 0.9999999863025216
+    },
+    "transcription": {
+      "clip_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "words": 13,
+      "text_matches": true,
+      "timings_match": true
+    },
+    "speech": {
+      "rate": 24000,
+      "width": 2,
+      "channels": 1,
+      "count": 90240,
+      "peak": 25770
+    },
+    "after": {
+      "embedding": {
+        "model": "qwen3-embedding-0.6b",
+        "reason": "none",
+        "state": "metadata_ready",
+        "core_readiness_dependency": false,
+        "load_attempts": 2
+      },
+      "asr": {
+        "model": "qwen3-asr-0.6b",
+        "reason": "none",
+        "state": "metadata_ready",
+        "core_readiness_dependency": false,
+        "load_attempts": 2
+      },
+      "alignment": {
+        "model": "qwen3-forced-aligner-0.6b",
+        "reason": "none",
+        "state": "metadata_ready",
+        "core_readiness_dependency": false,
+        "load_attempts": 2
+      },
+      "vad": {
+        "model": "silero-vad-16k",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "speaker": {
+        "model": "speechbrain-ecapa-voxceleb",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "separator": {
+        "model": "speechbrain-sepformer-wsj02mix",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts": {
+        "model": "qwen3-tts-12hz-1.7b-customvoice",
+        "reason": "none",
+        "state": "ready",
+        "core_readiness_dependency": false,
+        "load_attempts": 2
+      },
+      "tts_base": {
+        "model": "qwen3-tts-12hz-1.7b-base",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_design": {
+        "model": "qwen3-tts-12hz-1.7b-voicedesign",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "voice": {
+        "model": "qwen3-tts-12hz-1.7b-base-reference",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      }
+    },
+    "elapsed": 78.6,
+    "passed": true,
+    "question": "What is 19 + 23? Return only the number.",
+    "chat_model": "thor-managed"
+  },
+  "missing": {
+    "binary": "c91f7dd2ad967bc082b191810532f2d35737ea1b82af649af356e273c4bd33c2",
+    "requests": [
+      {
+        "name": "ready-1",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "config-1",
+        "code": 200,
+        "body_sha256": "fd036826201fdf46df5f9b48480710e44c6538f6c59b380d9bea9b676ea4c69f"
+      },
+      {
+        "name": "missing",
+        "code": 503,
+        "body_sha256": "7337071a6b5670343effce91cdcfd5d33c85276a1af86538379f8370deb063b6"
+      },
+      {
+        "name": "independent",
+        "code": 200,
+        "body_sha256": "ec8769eb362561dc8d19589f2e42b65e8f6c21c40ff67f309e24102bd5179579"
+      },
+      {
+        "name": "config-end",
+        "code": 200,
+        "body_sha256": "2623906293da3b1dae28b5a0544bae00b9fa22bd06a203f45fe415d69bbcdaa8"
+      },
+      {
+        "name": "ready-end",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      }
+    ],
+    "python_mapped": {
+      "ready1": false,
+      "end1": false
+    },
+    "guardian": "6f6f7067df71189b8e4f061fda2b28df833de5950e2255fd9c6325fdf0d9bbd4",
+    "pin": "357bedc4911692702fb3d8d9a7b4d6446a1ccd6886fd1acb6dfc5990afcec5a7",
+    "customers": [
+      {
+        "id": "alpha",
+        "max_inflight": 2,
+        "max_control_inflight": 1,
+        "max_prompt_tokens": 8192,
+        "max_output_tokens": 4096,
+        "max_body_bytes": 2097152,
+        "max_file_body_bytes": 2097152,
+        "requests_per_minute": 20,
+        "tokens_per_minute": 524288
+      },
+      {
+        "id": "bravo",
+        "max_inflight": 2,
+        "max_control_inflight": 1,
+        "max_prompt_tokens": 8192,
+        "max_output_tokens": 4096,
+        "max_body_bytes": 2097152,
+        "max_file_body_bytes": 2097152,
+        "requests_per_minute": 20,
+        "tokens_per_minute": 524288
+      },
+      {
+        "id": "charlie",
+        "max_inflight": 2,
+        "max_control_inflight": 1,
+        "max_prompt_tokens": 8192,
+        "max_output_tokens": 4096,
+        "max_body_bytes": 2097152,
+        "max_file_body_bytes": 2097152,
+        "requests_per_minute": 8,
+        "tokens_per_minute": 1
+      }
+    ],
+    "ingress": "d25993def2c9db2fd01385a947b80ac6e95da6a938c2c10e3c1bcd4728821e8b",
+    "missing": true,
+    "profile": {
+      "version": 2,
+      "max_seq": 1,
+      "max_len": 8192,
+      "max_prefill": 2048,
+      "max_tokens": 256,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 4,
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "startup_memory_headroom_mib": 3072,
+      "request_deadline_ms": 90000,
+      "mtp_enabled": true,
+      "mtp_k": 3,
+      "allow_media": false,
+      "cuda_allocation_limit_mib": "auto",
+      "cuda_async_pool_limit_mib": 0
+    },
+    "model_profile": {
+      "version": 1,
+      "model_names": {
+        "name": "qwen3.8-flash-next",
+        "aliases": [
+          "thor-managed"
+        ]
+      },
+      "native_embedding": {
+        "profile": "q4t-native-embedding-v1",
+        "model": "qwen3-embedding-0.6b",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "weight_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+      }
+    },
+    "normalized": {
+      "version": 2,
+      "max_seq": 1,
+      "max_len": 8192,
+      "max_prefill": 2048,
+      "max_tokens": 256,
+      "mtp_k": 3,
+      "max_inflight_requests": 6,
+      "max_queued_requests": 4,
+      "min_available_memory_mib": 1536,
+      "memory_recovery_margin_mib": 256,
+      "startup_memory_headroom_mib": 3072,
+      "request_deadline_ms": 90000,
+      "cuda_async_pool_limit_mib": 0,
+      "mtp_enabled": true,
+      "allow_media": false,
+      "require_cuda_mps": false,
+      "cuda_allocation_limit_mib": "auto"
+    },
+    "config_removed": true,
+    "generations": [
+      {
+        "ready_seconds": 33.511,
+        "continuity": "conservative_new_window",
+        "initial_limits": 7,
+        "stable_processes": true,
+        "state": "STOPPED",
+        "desired": "STOPPED",
+        "stop_durable": true,
+        "cleanup_confirmed": true,
+        "generations": {
+          "controller": 1,
+          "model": 1,
+          "gateway": 1
+        },
+        "exit": 0,
+        "roles_exited": true,
+        "ports_closed": true,
+        "usage": [
+          {
+            "requests": 0,
+            "tokens": 0,
+            "rpm_rejected": 0,
+            "admitted": 0,
+            "settled_tokens": 0
+          },
+          {
+            "requests": 1,
+            "tokens": 87,
+            "rpm_rejected": 0,
+            "admitted": 1,
+            "settled_tokens": 87
+          },
+          {
+            "requests": 0,
+            "tokens": 0,
+            "rpm_rejected": 0,
+            "admitted": 0,
+            "settled_tokens": 0
+          }
+        ],
+        "seal_sha256": "dd4b70e1c0f37c8b3e8c7e177913854c3840179656163eb29ea49cd92b6474f6",
+        "no_active": true,
+        "last_failure": null,
+        "quarantine": null,
+        "admission": {
+          "state": "admitted",
+          "estimate_bytes": 98865854136,
+          "headroom_bytes": 3221225472,
+          "required_bytes": 102087079608,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 120948219904
+        },
+        "managed_handoff": "v3_plus_sealed_same_boot_restore",
+        "quota": {
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "entries": 0,
+          "poisoned": false,
+          "contract_failures": 0
+        },
+        "reservation": {
+          "event": "finalized",
+          "status": "PASS",
+          "count": 1606,
+          "allocated": 1606,
+          "consumed": 1606,
+          "freed": 1606
+        }
+      }
+    ],
+    "answers": [
+      {
+        "text": "42",
+        "finish": "stop",
+        "completion_tokens": 3,
+        "prompt_tokens": 84
+      }
+    ],
+    "icu_mapped": {
+      "ready1": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false,
+        "gateway": false
+      },
+      "end1": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false,
+        "gateway": false
+      }
+    },
+    "tls_openssl": true,
+    "ple": {
+      "ready1": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      },
+      "end1": {
+        "liburing_mapped": false,
+        "kernel_rings": 1,
+        "sidecar_open": true
+      }
+    },
+    "protocol": "0ac9f26ceffe22991cf80dff13b05b0e2162f0f0a8ab3793267fc36616c3f88e",
+    "directories_bound": 1,
+    "before": {
+      "embedding": {
+        "model": "qwen3-embedding-0.6b",
+        "reason": "none",
+        "state": "configured",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "asr": {
+        "model": "qwen3-asr-0.6b",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "alignment": {
+        "model": "qwen3-forced-aligner-0.6b",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "vad": {
+        "model": "silero-vad-16k",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "speaker": {
+        "model": "speechbrain-ecapa-voxceleb",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "separator": {
+        "model": "speechbrain-sepformer-wsj02mix",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts": {
+        "model": "qwen3-tts-12hz-1.7b-customvoice",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_base": {
+        "model": "qwen3-tts-12hz-1.7b-base",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_design": {
+        "model": "qwen3-tts-12hz-1.7b-voicedesign",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "voice": {
+        "model": "qwen3-tts-12hz-1.7b-base-reference",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      }
+    },
+    "denials": {
+      "missing": "embedding_assets_invalid"
+    },
+    "after": {
+      "embedding": {
+        "model": "qwen3-embedding-0.6b",
+        "reason": "embedding_assets_invalid",
+        "state": "degraded",
+        "core_readiness_dependency": false,
+        "load_attempts": 1
+      },
+      "asr": {
+        "model": "qwen3-asr-0.6b",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "alignment": {
+        "model": "qwen3-forced-aligner-0.6b",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "vad": {
+        "model": "silero-vad-16k",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "speaker": {
+        "model": "speechbrain-ecapa-voxceleb",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "separator": {
+        "model": "speechbrain-sepformer-wsj02mix",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts": {
+        "model": "qwen3-tts-12hz-1.7b-customvoice",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_base": {
+        "model": "qwen3-tts-12hz-1.7b-base",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "tts_design": {
+        "model": "qwen3-tts-12hz-1.7b-voicedesign",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      },
+      "voice": {
+        "model": "qwen3-tts-12hz-1.7b-base-reference",
+        "reason": "none",
+        "state": "disabled",
+        "core_readiness_dependency": false,
+        "load_attempts": 0
+      }
+    },
+    "elapsed": 36.08,
+    "passed": true,
+    "question": "What is 19 + 23? Return only the number.",
+    "chat_model": "thor-managed"
+  }
+}

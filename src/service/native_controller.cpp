@@ -10,6 +10,8 @@
 #include <poll.h>
 #include <signal.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
+#include <sysexits.h>
 #include <unistd.h>
 
 #include <array>
@@ -70,6 +72,7 @@ class Channel {
          Number(Required("Q4T_GUARDIAN_START"), INT64_MAX)});
     Event("ready");
   }
+  uint64_t Generation() const { return generation_; }
   void Event(const std::string& event, const Json& value = {}) {
     auto frame = Object({{"version", Unsigned(1)},
                          {"service_id", String(id_)},
@@ -149,6 +152,7 @@ enum class Readiness {
   kUnhealthy,
   kCapacityMismatch,
   kApplicationMismatch,
+  kModelsMismatch,
   kPolicyMismatch
 };
 Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr,
@@ -217,6 +221,8 @@ Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr,
         return Readiness::kUnknown;
       if (!expected->policy_path.empty() && !MatchesPolicy(*expected, body))
         return Readiness::kPolicyMismatch;
+      if (!expected->models.IsNull() && !MatchesModels(expected->models, body))
+        return Readiness::kModelsMismatch;
       if (!expected->application.IsNull() &&
           !MatchesApplication(expected->application, body))
         return Readiness::kApplicationMismatch;
@@ -246,6 +252,35 @@ Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr,
   return Readiness::kUnknown;
 }
 
+// EX_TEMPFAIL is authoritative for an unready engine. A missing, truncated
+// or stale Q4TMEM01 must never raise the floor or bypass durable backoff.
+uint64_t StartupFloor(int fd, const ProcessIdentity& child, uint64_t controller,
+                      uint64_t generation, std::string_view boot,
+                      std::string_view service) noexcept {
+  std::array<char, 8 + 8 * 8 + 2 * 36> frame{};
+  struct stat ns {};
+  if (recv(fd, frame.data(), frame.size(), MSG_DONTWAIT | MSG_TRUNC) !=
+          static_cast<ssize_t>(frame.size()) ||
+      stat("/proc/self/ns/pid", &ns) != 0)
+    return 0;
+  const std::string_view bytes(frame.data(), frame.size());
+  auto word = [&](size_t index) {
+    uint64_t value = 0;
+    for (size_t i = 0; i < 8; ++i)
+      value |= uint64_t(static_cast<unsigned char>(frame[8 + index * 8 + i]))
+               << (8 * i);
+    return value;
+  };
+  if (bytes.substr(0, 8) != "Q4TMEM01" || word(0) != uint64_t(child.pid) ||
+      word(1) != child.start_ticks || word(2) != ns.st_ino ||
+      word(3) != controller || word(4) != generation ||
+      bytes.substr(72, 36) != boot || bytes.substr(108) != service ||
+      !word(5) || word(6) > word(5) || word(6) >= word(7))
+    return 0;
+  constexpr uint64_t mib = 1024 * 1024;
+  return word(7) / mib + (word(7) % mib != 0);
+}
+
 [[noreturn]] void Quarantine(Channel& channel, const char* reason) {
   channel.Transaction("quarantine", Object({{"reason", String(reason)}}));
   for (;;) {
@@ -270,6 +305,13 @@ int RunModel(int argc, char** argv) {
       Number(argv[6], INT64_MAX)};
   CheckPeer(fd, controller);
   auto permit = Receive(fd, 10'000);
+  if (!settings.models.IsNull()) {
+    Check(Text(permit, "models_sha256") == Digest(Encode(settings.models)),
+          "invalid model profile permit");
+    std::erase_if(permit.object, [](const auto& item) {
+      return item.first == "models_sha256";
+    });
+  }
   if (!settings.application.IsNull()) {
     Check(Text(permit, "application_sha256") ==
               Digest(Encode(settings.application)),
@@ -300,21 +342,27 @@ int RunModel(int argc, char** argv) {
   std::vector<char*> pointers;
   for (auto& arg : args) pointers.push_back(arg.data());
   pointers.push_back(nullptr);
-  std::vector<std::string> environment{"PATH=/nonexistent", "LANG=C.UTF-8",
-                                       "HOME=" + settings.directory};
+  std::vector<std::string> environment{
+      "PATH=/nonexistent",
+      "LANG=C.UTF-8",
+      "HOME=" + settings.directory,
+      "Q4T_MANAGED_STARTUP_STATUS=1",
+      "Q4T_NATIVE_STARTUP_FD=" + std::string(argv[3]),
+      "Q4T_PROGRESS_PARENT_START=" + std::string(argv[6]),
+      "Q4T_CONTROLLER_GENERATION=" + Required("Q4T_CONTROLLER_GENERATION"),
+      "Q4T_SERVICE_ID=" + settings.id,
+      "Q4T_MODEL_GENERATION=" + std::string(argv[8])};
   if (ReadUsagePolicy(settings).Handoff()) {
-    environment.insert(
-        environment.end(),
-        {"Q4T_NATIVE_USAGE_HANDOFF=1", "Q4T_SERVICE_ID=" + settings.id,
-         "Q4T_POLICY_PARENT_PID=" + std::string(argv[5]),
-         "Q4T_POLICY_PARENT_START=" + std::string(argv[6]),
-         "Q4T_MODEL_GENERATION=" + std::string(argv[8])});
+    environment.insert(environment.end(),
+                       {"Q4T_NATIVE_USAGE_HANDOFF=1",
+                        "Q4T_POLICY_PARENT_PID=" + std::string(argv[5]),
+                        "Q4T_POLICY_PARENT_START=" + std::string(argv[6])});
   }
   std::vector<char*> env;
   for (auto& item : environment) env.push_back(item.data());
   env.push_back(nullptr);
   CheckPeer(fd, controller);
-  Check(fcntl(fd, F_SETFD, FD_CLOEXEC) == 0 &&
+  Check(fcntl(fd, F_SETFD, 0) == 0 &&
             CheckInheritedLease(lease, settings.lease).ok(),
         "GPU custody lost");
   if (!RecoveryClear(settings.lease)) {
@@ -400,7 +448,10 @@ int RunController(const std::string& directory) {
                              : 3 * kSecond;
       const auto end = Now() + std::min(delay, 24 * 3600 * kSecond);
       do {
-        channel.Health("WAIT_DEPENDENCY", visibility, "waiting_for_grant");
+        channel.Health("WAIT_DEPENDENCY", visibility,
+                       result.GetString("reason") == "startup_memory_floor"
+                           ? "startup_memory_floor"
+                           : "waiting_for_grant");
         sleep(1);
       } while (Now() < end);
       continue;
@@ -456,7 +507,9 @@ int RunController(const std::string& directory) {
                         std::to_string(self.identity.pid),
                         std::to_string(self.identity.start_ticks), ticket,
                         std::to_string(generation)},
-                       {}, {lease, worker.Get()}, &model)
+                       {"Q4T_CONTROLLER_GENERATION=" +
+                        std::to_string(channel.Generation())},
+                       {lease, worker.Get()}, &model)
               .ok(),
           "model barrier failed");
     worker.Reset();
@@ -477,6 +530,9 @@ int RunController(const std::string& directory) {
     auto launch = Object({{"service_id", String(settings.id)},
                           {"ticket", String(ticket)},
                           {"generation", Unsigned(generation)}});
+    if (!settings.models.IsNull())
+      launch.object.emplace_back("models_sha256",
+                                 String(Digest(Encode(settings.models))));
     if (!settings.application.IsNull())
       launch.object.emplace_back("application_sha256",
                                  String(Digest(Encode(settings.application))));
@@ -512,9 +568,25 @@ int RunController(const std::string& directory) {
       Check(ReapProcess(model.pidfd.Get(), &done, &code).ok(),
             "model exit unknown");
       if (done) {
+        if (!ready && code == EX_TEMPFAIL) {
+          const auto floor =
+              StartupFloor(permit.Get(), model.identity, channel.Generation(),
+                           generation, boot, settings.id);
+          const auto reply = channel.Transaction(
+              "retired", Object({{"role", String("model")},
+                                 {"ticket", String(ticket)},
+                                 {"verified", Boolean(true)},
+                                 {"startup_wait", String("memory")},
+                                 {"startup_floor_mib", Unsigned(floor)}}));
+          Check(reply.GetBool("recorded"), "startup deferral refused");
+          channel.Health("WAIT_DEPENDENCY", visibility,
+                         "startup_memory_insufficient");
+          break;
+        }
         char byte;
         if (!ready &&
             recv(permit.Get(), &byte, 1, MSG_DONTWAIT | MSG_PEEK) > 0 &&
+            byte == '{' &&
             Receive(permit.Get(), 0).GetBool("recovery_pending")) {
           // Already issued grants remain spent. Do not charge an unexecuted
           // model as an unexplained exit or issue another grant while blocked.
@@ -607,16 +679,19 @@ int RunController(const std::string& directory) {
       auto health = Ready(model.identity.pid, port);
       if (!ready && health == Readiness::kReady &&
           (!settings.capacity.IsNull() || !settings.policy_path.empty() ||
-           !settings.application.IsNull())) {
+           !settings.application.IsNull() || !settings.models.IsNull())) {
         health = Ready(model.identity.pid, port, &settings, &protocol);
         if (health == Readiness::kCapacityMismatch ||
+            health == Readiness::kModelsMismatch ||
             health == Readiness::kApplicationMismatch ||
             health == Readiness::kPolicyMismatch) {
-          const char* reason = health == Readiness::kPolicyMismatch
-                                   ? "client_policy_mismatch"
-                               : health == Readiness::kApplicationMismatch
-                                   ? "application_state_mismatch"
-                                   : "capacity_mismatch";
+          const char* reason = "capacity_mismatch";
+          if (health == Readiness::kPolicyMismatch)
+            reason = "client_policy_mismatch";
+          if (health == Readiness::kApplicationMismatch)
+            reason = "application_state_mismatch";
+          if (health == Readiness::kModelsMismatch)
+            reason = "model_profile_mismatch";
           channel.Transaction("quarantine",
                               Object({{"reason", String(reason)}}));
           return 1;

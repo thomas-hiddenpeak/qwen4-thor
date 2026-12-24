@@ -181,6 +181,9 @@ state=.q4t-work/local-service
 本机原生监护在授权新模型前要求新读数显示主机可用内存至少 4 GiB。
 配额等待结束后，创建模型进程前还会复核余量。读数不足或缺失时保留原授权等待，
 不会多扣一次重启预算。
+若引擎因内存不足而拒绝启动，管理器保留已用预算并退避。验证报告后，
+本次监护期间的 `model_launch_floor_mib` 可以提高。重试前请核对内存状态。
+引擎每次都检查自身需求和预留余量。
 用 `service status` 的 `model_launch_memory` 查看。运行时 `guardian_memory`
 采用 1 GiB 临界值。连续 2 秒低于该值时回收所属控制器和模型。
 网关可继续运行并拒绝请求，恢复仍受重启预算限制。`last_pressure_generation`
@@ -202,6 +205,18 @@ state=.q4t-work/local-service
 每代模型首次报告业务就绪前，控制器会核对实际容量和结构化后端。确定不符时持久隔离。
 请保留旧状态，用新目录初始化修正后的配置。支持 v1 和 v2 文本配置，v2 可开启单槽媒体。
 私有 MPS 所有权仍由登记版管理。详见[容量合同与验证](docs/evidence/native-capacity-20261224/README.md)。
+
+初始化时可以用 `--model-profile-config FILE` 指定 Chat 名称、别名和可选模型。
+请把下面的目录替换为已安装的模型路径。管理器只导入一次，使用
+`service version-status` 查看隐藏了目录的 `model_profile`。
+可选模型按需加载。部署前请分别调用所需接口，核心就绪无法保证每个模型可用。
+详见[配置和故障处理](docs/SERVE_ACCESS.md#源码版模型配置)。
+
+```json
+{"version":1,
+ "model_names":{"name":"qwen3.8-flash-next","aliases":["thor-managed"]},
+ "native_embedding":{"directory":"/opt/q4t/models/qwen3-embedding-0.6b"}}
+```
 
 初始化时需要固定应用对象存储，在 `service init` 命令中增加
 `--application-state-config FILE`。配置文件只读一次。示例中的空目录选择

@@ -221,6 +221,12 @@ during this supervisor's lifetime, or zero if none. These checks provide
 [pressure protection](docs/evidence/native-memory-20261224/README.md).
 They do not reserve memory or enforce a physical RAM cap.
 
+If the engine refuses startup for insufficient memory, the supervisor
+keeps the launch debit and backs off. A verified refusal can raise
+`model_launch_floor_mib` for the lifetime of the supervisor. Check
+`model_launch_memory` before retrying. The engine always checks its own
+memory needs, including the configured headroom.
+
 For a different capacity, add `--capacity-config FILE` to the **initial**
 `service init` command. Use a regular JSON file of at most 16 KiB. For example,
 the following profile was tested on Thor with the structured backend enabled.
@@ -241,6 +247,20 @@ mismatch quarantines the service. Preserve that state and use a new directory
 for corrected settings. Profiles support text v1 and v2, with single-slot
 media available in v2. Private MPS ownership still requires the registered
 manager. See the [capacity contract and checks](docs/evidence/native-capacity-20261224/README.md).
+
+To set Chat names, aliases and optional backends, add
+`--model-profile-config FILE` to `service init`. Replace the example path
+with the installed model directory. The manager imports this file once.
+Use `service version-status` to view `model_profile` with paths removed.
+Optional models load on demand. Exercise each required endpoint before
+deployment, since core readiness does not verify every model. See
+[configuration and failure handling](docs/SERVE_ACCESS.md#源码版模型配置).
+
+```json
+{"version":1,
+ "model_names":{"name":"qwen3.8-flash-next","aliases":["thor-managed"]},
+ "native_embedding":{"directory":"/opt/q4t/models/qwen3-embedding-0.6b"}}
+```
 
 To select object storage at initialization, add
 `--application-state-config FILE` to `service init`. The manager reads the file

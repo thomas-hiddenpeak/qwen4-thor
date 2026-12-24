@@ -12,13 +12,6 @@ constexpr uint64_t kMiB = 1ULL << 20;
 constexpr uint64_t kHostMargin = 512 * kMiB;
 }  // namespace
 
-bool TtsServiceLimits::Valid() const {
-  return max_text_tokens >= 4 && max_text_tokens <= 32768 && max_frames >= 2 &&
-         max_frames <= 4096 && max_prefill_tokens >= 8 &&
-         max_prefill_tokens <= 32768 - max_frames && workspace_mib >= 128 &&
-         workspace_mib <= 16384 && max_output_mib >= 1 && max_output_mib <= 128;
-}
-
 Status PlanTtsServiceResources(const TtsServiceLimits& limits,
                                size_t text_tokens, size_t prefill_tokens,
                                size_t max_frames, TtsResourcePlan* out,
