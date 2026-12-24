@@ -10,6 +10,7 @@ struct Ingress {
   std::string binary;
   std::string binary_sha256;
 };
+OwnedFd OpenIngressExecutable(const Ingress& input);
 Ingress LoadIngress(const Settings& settings, ProcessIdentity parent,
                     uint64_t generation);
 Json ModelBinding(const Settings& settings, const std::string& protocol);

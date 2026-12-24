@@ -101,3 +101,9 @@ target_include_directories(managed_access_contracts PRIVATE ../../src/service)
 target_link_libraries(managed_access_contracts PRIVATE q4t_native_state)
 target_compile_options(managed_access_contracts PRIVATE -Wall -Wextra -Werror)
 target_link_options(managed_access_contracts PRIVATE -Wl,--wrap=recvmsg)
+
+add_executable(managed_gateway_plan gateway_plan.cpp
+  ../../src/service/native_gateway_spec.cpp)
+target_include_directories(managed_gateway_plan PRIVATE ../../src/service)
+target_link_libraries(managed_gateway_plan PRIVATE q4t_native_state)
+target_compile_options(managed_gateway_plan PRIVATE -Wall -Wextra -Werror)

@@ -6,6 +6,7 @@
 #include "q4t/service/guardian_wire.h"
 
 #ifdef Q4T_NATIVE_SERVICE
+#include "native_gateway_role.h"
 #include "native_policy_reader.h"
 #include "native_resource.h"
 #include "native_state.h"
@@ -2389,6 +2390,9 @@ class Guardian {
 int main(int argc, char** argv) {
   try {
 #ifdef Q4T_NATIVE_SERVICE
+    if (argc == 6 && std::string(argv[1]) == "--managed-gateway" &&
+        std::string(argv[4]) == "--config")
+      return s::native::gateway::Run(argv[2], argv[3], argv[5]);
     if (argc >= 2 && std::string(argv[1]) == "--native-model")
       return s::native::RunModel(argc, argv);
     if (argc >= 2 && (std::string(argv[1]) == "--native-journal" ||

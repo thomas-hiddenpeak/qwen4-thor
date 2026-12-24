@@ -14,6 +14,7 @@ const Json& Member(const Json& j, const char* key);
 std::string Sha(const Json& j, const char* key);
 std::string Canonical(const Json& value);
 bool Flag(const Json& value, const char* key);
+Json ModelCapacity(Json capacity);
 void VerifyFile(int fd, const struct stat& start, const std::string& sha,
                 size_t limit, std::string* raw);
 void Policy(const Json& configuration);
