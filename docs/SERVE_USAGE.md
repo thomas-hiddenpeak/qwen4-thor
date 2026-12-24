@@ -17,10 +17,15 @@
 [GPU 独占工具](../tools/evalscope/README.md#跨会话-gpu-独占2026-10-16)
 包住整个阶段的驱动程序，覆盖启动、请求和停止。直接运行服务不会启动 Guardian。
 
-构建参数 ON 复现当前默认的工具控制 / 结构化输出能力，并拉取固定
-XGrammar C++ 及 regex-syntax 0.8.8 源码依赖（归档和源码摘要校验）。
-后者由 rustc 静态编译，只在已有隔离工作器内准备 custom regex/Lark；
-不需要部署 Rust 工具链或增加外部服务。许可随包保留于
+源码版选择 ON 时仍需固定的 XGrammar C++ 源码。自定义工具的 regex、
+Lark 词法规则与 JSON Schema 字符串约束由[项目 C++](../src/server/regex_syntax/grammar.cpp)
+处理，使用随源提供的 Unicode 16.0 数据。构建、启动和恢复均无需 Rust
+或数据生成工具。原有 Rust 正则方言保留。为兼容 0.8.8，
+`\p{gc!=L}` 与 `\p{gc=L}` 行为相同，请使用 `\P{gc=L}` 表达取反。
+孤立编译工作器发现无效客户端正则时，Chat 在生成前返回
+`400 constraint_compile_failed`，不回显表达式。资源上限仍为
+`503 constraint_resource_exhausted`，工作器内部故障为 `502 constraint_worker_failed`。
+旧登记包的行为以对应版本为准。发行时保留
 [依赖声明](../third_party/licenses/structured_output/README.md)。
 CMake 选项自身默认 OFF，公共 host 构建不联网；
 OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成。

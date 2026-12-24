@@ -3,6 +3,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <xgrammar/compiler.h>
@@ -217,5 +218,84 @@ Q4T_TEST(schema_language_invalid_and_capacity_errors_are_distinct) {
     capacity = true;
   }
   Q4T_CHECK(invalid && capacity);
+  return true;
+}
+
+Q4T_TEST(schema_language_native_regex_unicode_tables_and_class_algebra) {
+  for (const auto& [pattern, yes, no] :
+       std::vector<std::tuple<std::string, std::string, std::string>>{
+           {R"((?i:[a-z--[aeiou]]))", "K", "A"},
+           {R"((?i:Σ))", "ς", "S"},
+           {R"((?i-u:k))", "K", "K"},
+           {R"(\p{Assigned})", "\xee\x80\x80", "\xcd\xb8"},
+           {R"(\p{Age=1.1})", "a", "😀"},
+           {R"(\p{Script_Extensions=Hira})", "ー", "漢"},
+           {R"(\p{Is_Greek})", "Ω", "O"},
+           {R"([\p{sc=Han}&&\pL])", "字", "。"},
+           {R"([a-c~~b-d])", "d", "b"},
+           {R"((?x)( ?: a ) ( ?P<名字> 字 ))", "a字", "a 字"},
+           {"(?x)( # note\n ?: a )", "a", "b"},
+           {R"((?mR:^ab$\r\n^cd$))", "ab\r\ncd", "ab\ncd"},
+           {R"(\b{start-half}字\b{end-half})", "字", "!"},
+           // 0.8.8 accepts != as a separator. Only uppercase P negates.
+           {R"(\p{gc!=L})", "a", "1"},
+           {R"(\P{gc!=L})", "1", "a"}}) {
+    size_t work = 100000;
+    Q4T_CHECK(SchemaRegexMatches(pattern, yes, &work));
+    Q4T_CHECK(!SchemaRegexMatches(pattern, no, &work));
+  }
+  return true;
+}
+
+Q4T_TEST(schema_language_native_regex_invalid_names_escapes_and_encoding) {
+  for (const auto& pattern : std::vector<std::string>{
+           R"(\p{@word})", R"(\p{is_@digit})", R"(\P{@space})",
+           R"(\p{gc=Any=ASCII})", R"((?-u:\x80))", R"((?-u:[\D&&a]))",
+           R"((?<名>a)(?<名>b))", R"((?i-i:a))", R"((?=a))", R"((a)\1)",
+           R"(\x{d800})", R"(a{4294967296})", "\xc0\x80", "\xed\xa0\x80",
+           "\xf4\x90\x80\x80", "\xe2\x82"}) {
+    bool invalid = false;
+    try {
+      (void)CustomRegexEbnf(pattern);
+    } catch (const std::runtime_error&) {
+      invalid = true;
+    }
+    Q4T_CHECK(invalid);
+  }
+  size_t work = 42;
+  try {
+    (void)SchemaRegexMatches(".", "\xc1\xbf", &work);
+    return false;
+  } catch (const std::runtime_error&) {
+    Q4T_CHECK(work == 42);
+  }
+  return true;
+}
+
+Q4T_TEST(schema_language_native_regex_depth_work_and_byte_limits) {
+  size_t work = 13;
+  Q4T_CHECK(SchemaRegexMatches("^a$", "a", &work));
+  Q4T_CHECK(work == 0);
+  auto nested = [](size_t depth) {
+    return std::string(depth, '(') + "a" + std::string(depth, ')');
+  };
+  Q4T_CHECK(!CustomRegexEbnf(nested(64)).empty());
+  try {
+    (void)CustomRegexEbnf(nested(65));
+    return false;
+  } catch (const std::runtime_error&) {
+  }
+  Q4T_CHECK(!SchemaRegexEbnf({nested(512)}).empty());
+  for (const auto& patterns : std::vector<std::vector<std::string>>{
+           {nested(513)},
+           {std::string(16385, 'a')},
+           {"a{4095}"},
+           std::vector<std::string>(65, "a")}) {
+    try {
+      (void)SchemaRegexEbnf(patterns);
+      return false;
+    } catch (const std::length_error&) {
+    }
+  }
   return true;
 }

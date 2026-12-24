@@ -134,7 +134,7 @@ For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the ent
 # Use g++-14 as the nvcc host compiler. GCC 13 silently ignores this C++23 setting.
 #   sudo apt-get install g++-14 pkg-config \
 #     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev
-# Custom grammars require rustc >= 1.65 (1.90.0 on the development system). Cargo is optional.
+# XGrammar still builds from pinned C++ sources. Regex support needs no Rust toolchain.
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON

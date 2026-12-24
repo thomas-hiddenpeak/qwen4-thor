@@ -735,9 +735,13 @@ def reviewed_sources(root):
                        root / "src/server/contracts/openai_webhook_types_v1.json",
                        root / "cmake/container_types.h.in", root / "cmake/skill_types.h.in",
                        root / "tools/serve_responses/generate_item_types.mjs",
-                       root / "cmake/RustRegex.cmake",
-                       root / "cmake/regex-syntax-0.8.8.sha256",
-                       root / "src/server/regex_syntax/lib.rs"})
+                       root / "src/server/regex_syntax/decimal.cpp",
+                       root / "src/server/regex_syntax/grammar.cpp",
+                       root / "src/server/regex_syntax/graph.cpp",
+                       root / "src/server/regex_syntax/internal.h",
+                       root / "src/server/regex_syntax/parser.cpp",
+                       root / "src/server/regex_syntax/unicode.cpp",
+                       root / "src/server/regex_syntax/unicode.inc"})
 
 
 def check(inventory, actual, root=ROOT):

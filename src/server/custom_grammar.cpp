@@ -403,6 +403,13 @@ void Expand(io::Json* node, int depth) {
         throw std::length_error("schema graph resource limit");
       throw std::runtime_error("invalid schema graph");
     }
+    // Check client syntax before wrapping search expressions or simplifying
+    // enum/optional branches. Keep generated-format failures on the worker
+    // error path. The request handler never parses untrusted regexes.
+    for (const auto* term : graph.Nodes()) {
+      if (const auto* pattern = term->Find("pattern"))
+        ValidateSchemaPattern(pattern->str);
+    }
     if (completion_only) {
       // Its original schema remains mandatory in SchemaTokenGuard. This
       // lexical envelope admits additional keys and optional properties.

@@ -1,0 +1,40 @@
+{
+  "reference": "872a6f0ec7d57fd1ca99398c49981d8bb3160161",
+  "library": "regex-syntax 0.8.8",
+  "generator": "e8f5cd366ecaa038e2e0ef7f569d4b7ac409c4c9",
+  "unicode_sha256": "5b5e0fa5dcc2d7a10f50886af881731446da212e504a5beb3f621c97534fb881",
+  "unicode_queries": [
+    2458,
+    2239,
+    3034,
+    3034,
+    0,
+    0
+  ],
+  "corpus": {
+    "custom": 12153,
+    "custom0": 11305,
+    "match": 25946,
+    "match0": 21382,
+    "schema": 879,
+    "schema0": 734,
+    "custom1": 846,
+    "match1": 3934,
+    "schema1": 106,
+    "schema2": 39,
+    "match2": 630,
+    "custom2": 2
+  },
+  "seed": 10153,
+  "reference_cases_sha256": "649e01f7e4217b1991944ec5e5ebfe1d5e0e3554c0bbca611248b761de4a8c06",
+  "additional": {
+    "custom": 102116,
+    "custom1": 67772,
+    "custom0": 34344
+  },
+  "initial_edge_mismatches": [
+    "(?x)( ?:a)",
+    "(?x)( ?P<a>abc)"
+  ],
+  "mismatches": 0
+}

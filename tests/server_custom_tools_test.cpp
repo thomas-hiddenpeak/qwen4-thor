@@ -434,6 +434,33 @@ Q4T_TEST(custom_grammar_worker_enforces_actual_encoded_token_mask) {
             decoder->Terminated());
   return true;
 }
+Q4T_TEST(custom_grammar_worker_rejects_client_regex_only_at_compile) {
+  for (const auto& [request, expected] :
+       std::vector<std::pair<Json, GrammarFailure>>{
+           {Request("regex", R"(\p{@word})"), GrammarFailure::kInvalidRegex},
+           {Request("lark", R"(start: /(?=x)x/)"),
+            GrammarFailure::kInvalidRegex},
+           {Request("regex", "^x{9000}$"), GrammarFailure::kResource}}) {
+    std::unique_ptr<StructuredDecoder> decoder;
+    GrammarFailure failure = GrammarFailure::kNone;
+    auto status = StructuredDecoder::Create(Plan(request), Vocabulary(), 257,
+                                             {0}, &decoder, {}, &failure);
+    Q4T_CHECK(!status && !decoder && failure == expected);
+    if (expected == GrammarFailure::kInvalidRegex)
+      Q4T_CHECK(status.message() ==
+                "invalid regular expression in output constraint");
+  }
+  // An invalid internal compiler document does not identify a client error.
+  auto plan = Plan(Request("regex", "x"));
+  plan.structural_tag = R"({"type":"invalid-internal-tag"})";
+  std::unique_ptr<StructuredDecoder> decoder;
+  GrammarFailure failure = GrammarFailure::kNone;
+  Q4T_CHECK(!StructuredDecoder::Create(plan, Vocabulary(), 257, {0}, &decoder,
+                                       {}, &failure));
+  Q4T_CHECK(!decoder && failure == GrammarFailure::kWorker);
+  return true;
+}
+
 Q4T_TEST(custom_grammar_invalid_and_resource_errors_do_not_weaken) {
   for (const auto& pattern : {"(?=read)read", "[unclosed", "(?z)read"}) {
     bool rejected = false;

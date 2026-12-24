@@ -8,6 +8,7 @@
 #include <new>
 #include <stdexcept>
 
+#include "custom_regex.h"
 #include "grammar_worker_internal.h"
 #include "q4t/server/structured_admission.h"
 #include "q4t/server/custom_grammar.h"
@@ -245,6 +246,8 @@ int WorkerMain(int argc, char** argv) {
     Reply(WorkerCode::kResource);
   } catch (const SchemaDependencyUnavailable&) {
     Reply(WorkerCode::kDependency);
+  } catch (const InvalidRegex&) {
+    Reply(WorkerCode::kInvalidRegex);
   } catch (const EmptyResponseSchema&) {
     Reply(WorkerCode::kEmptyResponse);
   } catch (const std::exception&) {

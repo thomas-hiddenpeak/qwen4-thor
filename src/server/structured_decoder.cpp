@@ -116,6 +116,12 @@ struct StructuredDecoder::Impl {
       return Status::Fail("invalid grammar worker response");
     }
     if (reply.code != detail::WorkerCode::kOk) {
+      if (reply.code == detail::WorkerCode::kInvalidRegex && !ready &&
+          timing.step == 0 && !reply.flags && !reply.words && !reply.receipts) {
+        failure = GrammarFailure::kInvalidRegex;
+        process->Stop();
+        return Status::Fail("invalid regular expression in output constraint");
+      }
       if (reply.code == detail::WorkerCode::kEmptyResponse && !ready &&
           timing.step == 0) {
         failure = GrammarFailure::kEmptyResponse;
