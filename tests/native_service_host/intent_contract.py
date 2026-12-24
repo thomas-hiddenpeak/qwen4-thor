@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from custody_contract import (COUNTS, PROTECTED, SERVICE, drain, finish, fixture,
                               pending, preserved, read_core, read_outer, retire,
                               start, store)
+from outer_contract import (SECOND, START, ledger, outer_store, request, uid)
 
 
 def check_locks(root):
@@ -173,6 +174,63 @@ def raced():
     print('PASS unconfirmed stop, interrupted core rename, quarantine, busy outer journal')
 
 
+def disabled(retry):
+    with fixture() as (c, root, binding):
+        revision = 1
+        op = 'start'
+        if retry:
+            start(c)
+            finish(c)
+            drain(c)
+            retire(c)
+            revision = read_outer(binding)['revision']
+            op = 'rearm'
+        policy = root/'outer-recovery/policy.json'
+        previous = policy.read_bytes()
+        outer_store.commit_once(binding, 'configure', dict(enabled=False))
+        c.reject(op, revision=revision)
+        policy.write_bytes(previous)
+        c.reject(op, 'outer attempt or core history changed', revision=revision,
+                 mode='normal')
+        assert policy.read_bytes() == previous
+
+
+def exhausted():
+    with fixture() as (c, root, binding):
+        core = read_core(root, SERVICE)
+        for i in range(3):
+            stamp = ledger.Stamp(START.boot_id, START.monotonic_ns+i*30*SECOND)
+            ticket = uid(i+1)
+            row = outer_store.commit_once(binding, 'request',
+                                          dict(request(ticket), core=core),
+                                          clock=lambda: stamp)
+            assert row['state']['pending']
+            outer_store.commit_once(binding, 'retired', dict(ticket=ticket, verified=True),
+                                    clock=lambda: stamp)
+        policy = root/'outer-recovery/policy.json'
+        previous = policy.read_bytes()
+        revision = read_outer(binding)['revision']
+        c.same('start_limit', 'start', revision=revision)
+        assert read_outer(binding)['protected']
+        policy.write_bytes(previous)
+        c.reject('start', 'outer attempt or core history changed', revision=revision)
+        assert policy.read_bytes() == previous
+
+
+def unreadable():
+    with fixture() as (c, root, binding):
+        c.same(True, 'acquire')
+        before = read_core(root, SERVICE)
+        c.same(0, 'hide', self_stat=True)
+        c.reject('stop')
+        assert c.call('hide') > 0
+        assert read_core(root, SERVICE) == before
+        c.same('operator_intent', 'start', revision=1, mode='normal')
+        c.same(True, 'stop')
+        verify_stop(root, before)
+        assert read_outer(binding)['total'] == 0
+
+
 def rewind():
     with fixture() as (c, root, binding):
         core = root/store.STATE
@@ -198,6 +256,11 @@ if __name__ == '__main__':
         restart()
     elif sys.argv.pop() != '--stop-only':
         raise SystemExit('expected binary, temporary directory and optional --stop-only')
+    disabled(False)
+    disabled(True)
+    exhausted()
+    unreadable()
+    print('PASS disabled and protected rollback refused, stop retained on unreadable self')
     rewind()
     waiting()
     raced()

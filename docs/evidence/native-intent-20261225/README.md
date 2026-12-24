@@ -19,6 +19,15 @@ charging once. The owner now retains verified revisions and counters across
 attempts, checking content at equal revisions. This memory belongs to the
 original process. It cannot prove continuity after loss of that process.
 
+Review found two additional failures. A stale caller saw a newer disabled
+policy but the owner then accepted an older enabled file. Replacing the
+journal just after a start limit also allowed another write. Both start
+and rearm now track verified revisions before deciding eligibility. A
+persisted protection also advances the watermark. An injected EACCES on
+the owner's process metadata originally lost the stop and allowed a launch.
+The in-memory request now survives that failure. All signalling and storage
+still require the original identity check.
+
 ## Thor results
 
 The [receipt](device.json) records a real cooldown above 30 seconds and

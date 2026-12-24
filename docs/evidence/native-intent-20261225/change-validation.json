@@ -1,12 +1,12 @@
 {
   "level": 2,
   "inputs": {
-    "src/service/native_custody.cpp": "b8bab96170b8cba6c0adaf50e71c6f2565390d1c35a5174133e31c1f378d6254",
+    "src/service/native_custody.cpp": "7a5ce8dd513568578402c5e25a018972039d6a3333c3fef6ef17aca10d3b3f56",
     "src/service/native_custody.h": "abf66878d10d411d91b495915795e632a9c932f5fc5d1e33437cac25833a3c6e",
-    "tests/native_service_host/custody.cpp": "1bc6ddd09586965c16fc5e67b48212a5a4d0c56e2d39da1cae113538db31e7a3",
+    "tests/native_service_host/custody.cpp": "c5b23a051def95bd5fe6afc9fd73c7b32c690ff83c604c474ea3feb6c70f5bb4",
     "tests/native_service_host/custody_contract.py": "b346d526268a2eb43c232866dce80658b8a9020fa6e7f007b5cafe7b725b4e58",
-    "tests/native_service_host/intent_contract.py": "bc15723ba7b0129d456f6d6a1db09eb6dad75ce21dcff62e249f264ab9699784",
-    "tools/serve_audit/inventory.json": "08a2f37d8c0432f1b539d2609ca7bf06273868b7a1cfc942769394bf6973f922",
+    "tests/native_service_host/intent_contract.py": "196e79d1f261d02187b956ba540cc2faa5047e80f2c808b6f68ad0375affd566",
+    "tools/serve_audit/inventory.json": "76d40cc06f13060985aa376ce5c89ec01b9a5852904eed540bd6247988d7c41e",
     "src/service/native_deployment.cpp": "580e10e2ca2e57acd890d6e157eacd3db897315f8bb19dd7c47c22fd2bcee2d7",
     "src/service/native_deployment.h": "93a12f1f0473137c06afe8854a843bee79919afa1d38de39745d3c5cb8a3a3cb",
     "src/service/native_selection_store.cpp": "a3683a44385614424f5a4cc8b6f6b0e7ac45bce06b2c213bdd0dbbd5ccc54dd6",
@@ -81,9 +81,9 @@
     "tests/native_service_host/observer.cpp": "c6b8257870f350d3c78194e641e24e71318cad237c161a4381f0aabc1dfb16ba"
   },
   "artifacts": {
-    "docs/evidence/native-intent-20261225/README.md": "82208173bb090e104bee2a9f56aa70c6065256009f76a927dcacde6d6d285b38",
-    "docs/evidence/native-intent-20261225/device.json": "d70768e3882587cd768712b7bd7d99c7157844838a604d4bebb15347a0d6e81e",
-    "docs/evidence/native-intent-20261225/verify.py": "da6015e9929aac5b9b0610f59d4e8b3447466770870f86cd21c05ccd3cd88edd"
+    "docs/evidence/native-intent-20261225/README.md": "e6af73265d9021b123d7722f62f831c6f8304222545e4a1034fbbccae99a518c",
+    "docs/evidence/native-intent-20261225/device.json": "0b7f8218f40dcafebc52e61bf536d438fed6c9ffedf1923e1e7fc8bd0a530f39",
+    "docs/evidence/native-intent-20261225/verify.py": "b24316f7c612923f080e694b37b8a3f2d4671b11139893874f1b5530e0315f25"
   },
   "verify": "docs/evidence/native-intent-20261225/verify.py",
   "device": {

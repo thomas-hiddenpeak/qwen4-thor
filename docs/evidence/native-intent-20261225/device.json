@@ -8,7 +8,7 @@
     "q4t-resource-control": "619baeecdeaa4eb726a906bd7d9aa0731369cc8dda73e59e156835b9b9e187b9",
     "q4t-resource-enter": "0dffd0e33a4a03ffa1b98fe86d7bf9415400138d1796b9fe6473907fabfffa17"
   },
-  "fixture": "fda5bda3c338c1775c5e33d82aa2eac2e2a8c5bc22765377f0b06721e0a56500",
+  "fixture": "e76ff6b8c499ffa1b1857b6c98c6c6effe9dafb00d827c5851dea16d56082d55",
   "compat_guardian": "0ee2fd59eb294898a7953f1be443586203d0d86ca06526696623701ce75d6deb",
   "direct": [
     "entry",
@@ -19,20 +19,21 @@
   ],
   "model_starts": 0,
   "registration_changed": false,
-  "cooldown_ns": 30027838969,
+  "cooldown_ns": 30028368136,
   "prior_stop": "RUNNING",
   "prior_rewind": {
     "bootstraps": 2,
     "charged": 1
   },
   "counts": {
-    "comparisons": 56,
-    "fixtures": 9,
-    "rejections": 38,
-    "starts": 7
+    "comparisons": 64,
+    "fixtures": 13,
+    "rejections": 45,
+    "starts": 8
   },
   "groups": [
     "same instance, new tree and ticket, two spent attempts",
+    "disabled and protected rollback refused, stop retained on unreadable self",
     "rewinding either or both valid journals cannot refund cooldown",
     "stop before dispatch, busy core, lost charge and stop during cooldown",
     "unconfirmed stop, interrupted core rename, quarantine, busy outer journal"

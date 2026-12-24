@@ -176,8 +176,9 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
   }
   Check(tree != nullptr, "missing tree");
   if (op == "hide") {
-    unreadable = input.GetBool("parent")
-                     ? "/proc/" + std::to_string(getppid()) + "/stat"
+    const auto pid = input.GetBool("self_stat") ? getpid() : getppid();
+    unreadable = input.GetBool("self_stat") || input.GetBool("parent")
+                     ? "/proc/" + std::to_string(pid) + "/stat"
                      : "";
     return Unsigned(denied);
   }

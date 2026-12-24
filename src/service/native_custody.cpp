@@ -263,9 +263,16 @@ class Tree::Owner {
     deployment::View view(path_, directory_.Get(), service_, package_,
                           manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
-    Check(Integer(tx.Outer(), "revision") == expected, kHistory);
+    // A stale caller cannot erase a newer stop or disable observed here.
+    // Remember each verified journal even if the other one regressed.
+    try {
+      outer_history_.Observe(tx.Outer());
+    } catch (...) {
+      core_history_.Observe(tx.Core());
+      throw;
+    }
     core_history_.Observe(tx.Core());
-    outer_history_.Observe(tx.Outer());
+    Check(Integer(tx.Outer(), "revision") == expected, kHistory);
     const auto args = Object({{"core", tx.Core()},
                               {"ticket", String(SystemId("uuid"))},
                               {"manifest_sha256", String(manifest_)},
@@ -275,8 +282,10 @@ class Tree::Owner {
     const auto request = Change(tx.Outer(), "request", args, Stamp());
     const auto& result = Member(Member(request, "last"), "result");
     if (!result.GetBool("allowed")) {
-      if (request.GetBool("protected") != tx.Outer().GetBool("protected"))
+      if (request.GetBool("protected") != tx.Outer().GetBool("protected")) {
         tx.Update(request);
+        outer_history_.Observe(tx.Outer());
+      }
       return Text(result, "reason");
     }
     int pair[2];
@@ -346,8 +355,8 @@ class Tree::Owner {
     return exited_;
   }
   bool RequestStop() {
-    Local();
     stop_requested_ = true;
+    Local();
     if (root_.identity.pid > 0 && !Exited()) {
       if (!unpinned_ && !stop_sent_) {
         Check(SignalProcess(root_.pidfd.Get(), SIGTERM).ok(), kOwner);
@@ -522,14 +531,14 @@ class Tree::Owner {
     Journals tx(path_, service_, directory_.Get());
     const auto& policy = tx.Outer();
     Continuous(policy);
+    outer_history_.Observe(policy);
+    const auto& core = tx.Core();
+    NoRegression(core, attempt_);
+    core_history_.Observe(core);
     Check(Integer(policy, "revision") == expected &&
               Member(policy, "pending").IsNull() && policy.GetBool("enabled") &&
               !policy.GetBool("protected"),
           kHistory);
-    const auto& core = tx.Core();
-    NoRegression(core, attempt_);
-    core_history_.Observe(core);
-    outer_history_.Observe(policy);
     Check(Text(core, "desired") == "RUNNING" &&
               Member(core, "quarantine").IsNull(),
           kHistory);
