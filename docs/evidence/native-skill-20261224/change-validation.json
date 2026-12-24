@@ -7,12 +7,12 @@
     "cmake/NativeDocuments.cmake": "f35d725018016b96af410e48d0f0fc639178877d2d95e75fa2eb2bb8c18c13a6",
     "src/server/skill_manifest.cpp": "4edb00b2892616594d217bcd777bb2650cb19759d661d3319cc6492374762346",
     "src/server/skill_manifest.h": "e56b064d6e46cdb74b0751808d25c36d029d0c9bbe7a9af6830e780f683b185b",
-    "src/server/skill_yaml.cpp": "65869875cd392c1e830d089bbcb3301e30f7b36ad4c6abd4daef05b6bc65c12d",
+    "src/server/skill_yaml.cpp": "1b9d91ebfcf48d9c598dc1181bc50bff5680091fba396d9ac84e5c38404a6930",
     "src/server/skill_yaml.h": "850f2fd4d09e1939baef8c6374c3f020d4856653cbd64d94a879fc54db1d41a7",
-    "tests/server_skill_worker_test.cpp": "3e3a8c43850e8f43cd79c9034f83e67c0e8f248d24553203bb3e986ffa338d21",
+    "tests/server_skill_worker_test.cpp": "37b7aa0f20384502f0364a50aa89e839b2815b61b3fb3c27c052a32df7ec56d4",
     "third_party/libyaml/COPYRIGHT": "deleted",
     "third_party/libyaml/yaml.h": "deleted",
-    "tools/serve_audit/inventory.json": "6fa90889af44b63b93bb8f437261c217ba1bd7e163322132a40bb83ee2ea116b",
+    "tools/serve_audit/inventory.json": "95bcd1a34092ec3d4f18fef1d6794628536fbc32756337d8ba9b0a9d2a4d5287",
     "src/server/skill_worker.cpp": "6f1ace8f6aaabb9abc3ca056d40d4a9098e323853a695092ed00e46ae6abff29",
     "src/server/skill_bundle.cpp": "784edbe3b34c50458fff35e47315bb810ada6bfff41f8cfac78bccdc184002d0",
     "src/server/skill_upload.cpp": "38cc99c54b3ec6de3ed8d177e563dfac1f9ce794e220adadc11dbdb789f338a7",
@@ -22,14 +22,14 @@
     "third_party/licenses/libyaml/COPYRIGHT": "64609fa7e24f1daa7c78a84e571d5c385350534ead8830158e0744c64f0497b6"
   },
   "artifacts": {
-    "docs/evidence/native-skill-20261224/README.md": "8bb9b902ee78942dbb3db3ceb4ed0f5fcd6270206092a99859ce962e78836910",
+    "docs/evidence/native-skill-20261224/README.md": "1d321f5b92b5eb5f6a053788c190a73c9519e1c41b4fb947acc348c9d80bae39",
     "docs/evidence/native-skill-20261224/business.json": "c04c720760291b2b5547140a2123853f22f73a7b2725bf331306de2540d5fe22",
-    "docs/evidence/native-skill-20261224/checks.json": "cf9b7646759725bbd4fec16c8f3c33d7fa74316f64f258f11b6bce38675b183c",
-    "docs/evidence/native-skill-20261224/comparison.json": "4011d8bb2241400a7a2ce2a9b8d1a5dfa62111f5243935810b0f44904f70ab2b",
+    "docs/evidence/native-skill-20261224/checks.json": "d832cf5966ce2212e71978bf3612dd1aa4fa5aa37c4c11969ccf2378b4834953",
+    "docs/evidence/native-skill-20261224/comparison.json": "3f19c20cc1abde71d740e4574dcba207dd1c38bfcd7c80e8d12a5d45b2fd5e25",
     "docs/evidence/native-skill-20261224/interrupted.json": "1426f7de2323f796b6ca283f207b009db0d489d0591957e40a729f4db1395e72",
     "docs/evidence/native-skill-20261224/lease.json": "71cca97417cd9c3c54775c1044dfcbe5b5a03a87f2939d0b2b7a32ce3a1976b8",
     "docs/evidence/native-skill-20261224/pre_review.json": "765af4041c5ab92bae4dac090ae5223e80374edb9be6ef796a7ac098f197595d",
-    "docs/evidence/native-skill-20261224/verify.py": "115f3a5128f9945895c6836f35b76efe7b52ed1671d97d7b1d7aa11e229eb3bc"
+    "docs/evidence/native-skill-20261224/verify.py": "4bb784b4f4e9cd6caaa246eee2d28965e8c586883916fb6bf6a43bddc73330ae"
   },
   "verify": "docs/evidence/native-skill-20261224/verify.py",
   "device": {

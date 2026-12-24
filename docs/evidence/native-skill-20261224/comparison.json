@@ -127,6 +127,12 @@
       "total": 270,
       "different": 0,
       "digest": "d3489a7fd91796e79ada11269f45e36c1de45a04663d68e3c2eef20f710ab489"
+    },
+    "siblings": {
+      "total": 1152,
+      "prior": 292,
+      "different": 0,
+      "digest": "9ca71206beb849bc911c7c02fd055808a3fe5b481f3cfd4b557f0ab132154a89"
     }
   }
 }

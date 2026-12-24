@@ -63,6 +63,10 @@ assert review["before"]["different"] == 301
 assert review["before"]["total"] == review["after"]["total"] == 1229
 assert review["tabs"]["total"] == 270
 assert review["after"]["different"] == review["tabs"]["different"] == 0
+assert review["siblings"]["total"] == 1152
+assert review["siblings"]["prior"] == 292 and not review["siblings"]["different"]
+assert checks["http_source"] == "b416cfd2bd8a762b04a21244d9d5051669b2a0ee"
+assert checks["binaries"]["q4t"] != checks["http_binaries"]["q4t"]
 initial = read("pre_review.json")
 lease(initial["lease"])
 assert business(initial["observation"])[-1] == ("plain", 200)
@@ -73,8 +77,8 @@ assert business(first["observation"]) == [("ready", 200), ("config", 200)]
 lease(read("lease.json"))
 result = read("business.json")
 assert first["observation"]["binary"] == initial["observation"]["binary"]
-assert result["binary"] == checks["binaries"]["q4t"]
-assert result["guardian"] == checks["binaries"]["q4t-guardian"]
+assert result["binary"] == checks["http_binaries"]["q4t"]
+assert result["guardian"] == checks["http_binaries"]["q4t-guardian"]
 assert business(result) == [
     ("ready", 200), ("config", 200), ("created", 200), ("read", 200),
     ("archive", 200), ("invalid", 400), ("duplicate", 400),

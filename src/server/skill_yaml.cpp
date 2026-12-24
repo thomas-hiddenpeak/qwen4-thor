@@ -104,7 +104,8 @@ class Reader {
   void Directives();
   std::string Tag();
   Properties Prefix(bool flow);
-  Properties NodePrefix(bool flow, bool mapping, size_t parent_line);
+  Properties NodePrefix(bool flow, bool mapping, size_t parent_line,
+                        size_t indent);
   void Bind(const Properties& properties, const Scalar& value);
   void Escape(std::string* out);
   std::string Quote();
@@ -279,7 +280,8 @@ Properties Reader::Prefix(bool flow) {
   }
   return p;
 }
-Properties Reader::NodePrefix(bool flow, bool mapping, size_t parent_line) {
+Properties Reader::NodePrefix(bool flow, bool mapping, size_t parent_line,
+                              size_t indent) {
   Properties result;
   while (Peek() == '!' || Peek() == '&') {
     const auto line = start_, position = pos_;
@@ -298,6 +300,8 @@ Properties Reader::NodePrefix(bool flow, bool mapping, size_t parent_line) {
     if (!next.anchor.empty()) result.anchor = std::move(next.anchor);
     result.tagged |= next.tagged;
     result.string_tag &= next.string_tag;
+    // An empty tagged scalar may precede another tagged key.
+    if (!flow && !mapping && start_ != line && Column() <= indent) break;
   }
   return result;
 }
@@ -518,7 +522,8 @@ void Reader::Pair(bool metadata, bool flow, size_t indent, Properties p,
   };
   Properties value;
   if (!empty()) {
-    value = NodePrefix(flow, !metadata && *key == "metadata", colon_line);
+    value =
+        NodePrefix(flow, !metadata && *key == "metadata", colon_line, indent);
   }
   if (empty()) {
     Require(metadata && value.string_tag);
@@ -572,7 +577,7 @@ SkillFields Reader::Read() {
   if (input_.starts_with("\xef\xbb\xbf")) pos_ = start_ = 3;
   Skip(false);
   Directives();
-  auto properties = NodePrefix(false, true, input_.npos);
+  auto properties = NodePrefix(false, true, input_.npos, 0);
   const bool flow = Peek() == '{';
   Mapping(false, std::move(properties));
   if (flow) EndLine();

@@ -95,6 +95,9 @@ Q4T_TEST(skill_manifest_preserves_text_tags_and_scalar_aliases_in_worker) {
        "  !!str first: one\n  ? |\n    second\n  : two",
        "ok"},
       {"name: release-check\ndescription: ok\n  \t\nlicense: MIT", "ok"},
+      {"name: release-check\ndescription: yes\nmetadata:\n  x: &a\n"
+       "  !!str y: *a\n  z: !!str\n  &b other: *b",
+       "yes"},
       {"name: release-check\ndescription: " + std::string(1024, 'a'),
        std::string(1024, 'a')}};
   for (const auto& [header, description] : accepted) {
