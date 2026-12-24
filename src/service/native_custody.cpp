@@ -146,6 +146,38 @@ void NoRegression(const Json& core, const Json& attempt) {
           kHistory);
   }
 }
+
+// Keep the last verified facts across the idle interval. Restoring even
+// two valid old files must not refund a charge or bypass the cooldown.
+class History {
+ public:
+  void Observe(const Json& value) {
+    const auto revision = Integer(value, "revision");
+    const auto digest = Digest(Canonical(value));
+    Check(revision >= revision_ &&
+              (revision != revision_ || digest_.empty() || digest == digest_),
+          kHistory);
+    if (value.Has("total")) {
+      const auto total = Integer(value, "total");
+      Check(total >= total_, kHistory);
+      total_ = total;
+    } else {
+      const auto& current = Member(value, "generations");
+      if (!generations_.IsNull())
+        for (auto role : {"controller", "model", "gateway"})
+          Check(Integer(current, role) >= Integer(generations_, role),
+                kHistory);
+      generations_ = current;
+    }
+    revision_ = revision;
+    digest_ = digest;
+  }
+
+ private:
+  uint64_t revision_ = 0, total_ = 0;
+  std::string digest_;
+  Json generations_;
+};
 }  // namespace
 
 class Tree::Owner {
@@ -225,11 +257,13 @@ class Tree::Owner {
 
   std::string Start(uint64_t expected) {
     Local();
+    if (stop_requested_) return "operator_intent";
     BoundState();
     Check(!submitted_ && Empty(), kOwner);
     deployment::View view(path_, directory_.Get(), service_, package_,
                           manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
+    Observe(tx);
     Check(Integer(tx.Outer(), "revision") == expected, kHistory);
     const auto args = Object({{"core", tx.Core()},
                               {"ticket", String(SystemId("uuid"))},
@@ -240,8 +274,10 @@ class Tree::Owner {
     const auto request = Change(tx.Outer(), "request", args, Stamp());
     const auto& result = Member(Member(request, "last"), "result");
     if (!result.GetBool("allowed")) {
-      if (request.GetBool("protected") != tx.Outer().GetBool("protected"))
+      if (request.GetBool("protected") != tx.Outer().GetBool("protected")) {
         tx.Update(request);
+        outer_history_.Observe(tx.Outer());
+      }
       return Text(result, "reason");
     }
     int pair[2];
@@ -254,6 +290,7 @@ class Tree::Owner {
     view.Verify();
     submitted_ = true;
     tx.Update(request);
+    outer_history_.Observe(tx.Outer());
     Local();
     view.Verify();
     BoundState();
@@ -281,6 +318,7 @@ class Tree::Owner {
                          {"owner", IdentityOf(root_.identity, boot_)}}),
                  Stamp());
       tx.Update(spawned);
+      outer_history_.Observe(tx.Outer());
       minimum_revision_ = Integer(spawned, "revision");
       recorded_ = true;
     } catch (...) {
@@ -308,11 +346,38 @@ class Tree::Owner {
       Check(ReapProcess(root_.pidfd.Get(), &exited_, &code_).ok(), kCleanup);
     return exited_;
   }
-  void RequestStop() {
-    if (!Exited() && !unpinned_ && !stop_sent_) {
-      Check(SignalProcess(root_.pidfd.Get(), SIGTERM).ok(), kOwner);
-      stop_sent_ = true;
+  bool RequestStop() {
+    stop_requested_ = true;
+    Local();
+    if (root_.identity.pid > 0 && !Exited()) {
+      if (!unpinned_ && !stop_sent_) {
+        Check(SignalProcess(root_.pidfd.Get(), SIGTERM).ok(), kOwner);
+        stop_sent_ = true;
+      }
+      return false;
     }
+    // The Guardian usually persists STOPPED itself. If it died first or
+    // the operator stopped during cooldown, use the same fenced writer.
+    // A busy writer or an unconfirmed rename leaves the latch set. Never
+    // wait on another writer or interpret an exception as a successful stop.
+    BoundState();
+    recovery::Writer writer(path_, service_, directory_.Get());
+    const auto& core = writer.ManagedSnapshot();
+    if (submitted_) NoRegression(core, attempt_);
+    core_history_.Observe(core);
+    BoundState();
+    if (Text(core, "desired") != "STOPPED") {
+      writer.Transact(
+          Object({{"id", String(SystemId("uuid"))},
+                  {"expected_revision", Member(core, "revision")},
+                  {"operation", String("desired")},
+                  {"args", Object({{"state", String("STOPPED")}})}}),
+          Stamp());
+    }
+    BoundState();
+    Check(Text(writer.ManagedSnapshot(), "desired") == "STOPPED", kHistory);
+    core_history_.Observe(writer.ManagedSnapshot());
+    return true;
   }
 
   bool Reap() {
@@ -392,18 +457,37 @@ class Tree::Owner {
     Check(Canonical(expected) == Canonical(pending), kHistory);
   }
 
+  // Record the outer snapshot before opening the core writer. A stale
+  // caller, contention or a mismatch must not erase a verified stop or
+  // disable. Mutations still require both original locks and snapshots.
+  void Observe(Journals& tx) {
+    auto core = [&] {
+      if (submitted_) NoRegression(tx.Core(), attempt_);
+      core_history_.Observe(tx.Core());
+    };
+    try {
+      if (submitted_) Continuous(tx.Outer());
+      outer_history_.Observe(tx.Outer());
+    } catch (...) {
+      core();
+      throw;
+    }
+    core();
+  }
+
   Json Reconcile() {
     Local();
     BoundState();
     Check(submitted_ && Empty() &&
               ((exited_ && drained_) || root_.identity.pid < 0),
           kCleanup);
+    if (stop_requested_) Check(RequestStop(), kHistory);
     deployment::View view(path_, directory_.Get(), service_, package_,
                           manifest_, mode_);
     Journals tx(path_, service_, directory_.Get());
-    Continuous(tx.Outer());
+    Observe(tx);
     const auto before = tx.Core();
-    NoRegression(before, attempt_);
+    Check(!stop_requested_ || Text(before, "desired") == "STOPPED", kHistory);
     const bool already = Member(tx.Outer(), "pending").IsNull();
     uint64_t retired = 0;
     for (auto role : {"model", "controller", "gateway"}) {
@@ -413,6 +497,7 @@ class Tree::Owner {
       Continuous(tx.Outer());
       view.Verify();
       tx.Retire(role, Text(slot, "ticket"));
+      core_history_.Observe(tx.Core());
       ++retired;
     }
     const auto& after = tx.Core();
@@ -431,8 +516,10 @@ class Tree::Owner {
                                {"verified", Boolean(true)}}),
                        Stamp()));
     }
+    outer_history_.Observe(tx.Outer());
     Continuous(tx.Outer());
     view.Verify();
+    retired_ = true;
     return Object({{"already_retired", Boolean(already)},
                    {"retired", Unsigned(retired)},
                    {"adopted", Unsigned(adopted_)},
@@ -440,6 +527,41 @@ class Tree::Owner {
                    {"root_exited", Boolean(exited_)},
                    {"model_actions", Boolean(false)},
                    {"device_authorized", Boolean(false)}});
+  }
+
+  void Rearm(uint64_t expected) {
+    Local();
+    Check(!stop_requested_ && retired_ && Empty(), kCleanup);
+    BoundState();
+    deployment::View view(path_, directory_.Get(), service_, package_,
+                          manifest_, mode_);
+    Journals tx(path_, service_, directory_.Get());
+    Observe(tx);
+    const auto& policy = tx.Outer();
+    const auto& core = tx.Core();
+    Check(Integer(policy, "revision") == expected &&
+              Member(policy, "pending").IsNull() && policy.GetBool("enabled") &&
+              !policy.GetBool("protected"),
+          kHistory);
+    Check(Text(core, "desired") == "RUNNING" &&
+              Member(core, "quarantine").IsNull(),
+          kHistory);
+    for (auto role : {"controller", "model", "gateway"})
+      Check(Member(Member(core, "active"), role).IsNull(), kHistory);
+    auto next = Object({{"supervisor", Member(custody_, "supervisor")},
+                        {"instance_token", Member(custody_, "instance_token")},
+                        {"tree_scope", String(SystemId("uuid"))}});
+    view.Verify();
+    Continuous(tx.Outer());
+    channel_.Reset();
+    root_ = ChildProcess{};
+    custody_ = std::move(next);
+    attempt_ = Json{};
+    submitted_ = recorded_ = exited_ = drained_ = false;
+    retiring_ = retired_ = unpinned_ = false;
+    minimum_revision_ = since_ = term_ = kill_ = adopted_ = 0;
+    sent_.clear();
+    code_ = 0;
   }
 
   const std::string path_, service_, descriptor_, package_, manifest_, boot_;
@@ -450,9 +572,11 @@ class Tree::Owner {
   std::vector<Anchor> anchors_;
   int previous_ = 0, code_ = 0;
   ChildProcess root_;
+  History core_history_, outer_history_;
   Json custody_, attempt_;
   bool submitted_ = false, recorded_ = false, exited_ = false, drained_ = false,
-       stop_sent_ = false, retiring_ = false, unpinned_ = false;
+       stop_sent_ = false, retiring_ = false, unpinned_ = false,
+       stop_requested_ = false, retired_ = false;
   uint64_t minimum_revision_ = 0;
   uint64_t since_ = 0, term_ = 0, kill_ = 0, adopted_ = 0;
   std::set<std::tuple<pid_t, uint64_t, int>> sent_;
@@ -467,7 +591,8 @@ int Tree::Channel() const { return owner_->channel_.Get(); }
 ProcessIdentity Tree::Identity() const { return owner_->root_.identity; }
 bool Tree::Recorded() const { return owner_->recorded_; }
 bool Tree::Exited() { return owner_->Exited(); }
-void Tree::RequestStop() { owner_->RequestStop(); }
+bool Tree::RequestStop() { return owner_->RequestStop(); }
+void Tree::Rearm(uint64_t expected) { owner_->Rearm(expected); }
 bool Tree::Drain(uint64_t term, uint64_t kill) {
   return owner_->Drain(term, kill);
 }

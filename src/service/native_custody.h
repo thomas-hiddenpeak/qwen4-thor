@@ -1,4 +1,4 @@
-// One explicitly owned managed Guardian attempt in a dedicated process.
+// One managed Guardian owner, with at most one outstanding attempt.
 // An in-memory owner cannot be reconstructed from an on-disk witness.
 #pragma once
 
@@ -18,19 +18,25 @@ class Tree {
   Tree(const Tree&) = delete;
   Tree& operator=(const Tree&) = delete;
 
-  // One attempt only. Never dispatch an old receipt or an external command.
+  // One dispatch per attempt. Never reuse a receipt or an external command.
   // The approved runtime sends its private bootstrap on Channel after Start.
   std::string Start(uint64_t expected_revision);
   int Channel() const;
   ProcessIdentity Identity() const;
   bool Recorded() const;
   bool Exited();
-  void RequestStop();
+  // Latch the operator's intent before signalling. True confirms a durable
+  // STOPPED in the original journal. Cleanup is a separate condition.
+  // While the Guardian is alive, continue supervision and retry after exit.
+  bool RequestStop();
   // Call after actual exit. Returns false while children remain. Timeout
   // leaves the owner and the charged attempt intact for continued cleanup.
   bool Drain(uint64_t term_ns = 30'000'000'000,
              uint64_t kill_ns = 5'000'000'000);
   Json Reconcile();
+  // Only after successful reconciliation. Retain both service locks. The
+  // next Start must still pass the full cold-start policy and cooldown.
+  void Rearm(uint64_t expected_revision);
 
  private:
   class Owner;

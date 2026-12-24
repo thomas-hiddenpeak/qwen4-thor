@@ -1,0 +1,101 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "53c12cab43ca2eb1e8dfd0657387fcccc576a01dd33fb0c1261e724ce3b36e0e",
+    "q4t-guardian": "cb220941a31a13e6f00e7f873892801953368b3606eca8b46c0376a2d50f1f2c",
+    "q4t-ingress": "e4c2654b8424dbed793b1880f86ae3aacc5c467c8eea84f2a837f986ee616863",
+    "q4t-resource-control": "619baeecdeaa4eb726a906bd7d9aa0731369cc8dda73e59e156835b9b9e187b9",
+    "q4t-resource-enter": "829f151d288e3cbe6164c8c885daca3d763ec4e1c09a42d85471f1454dcca45c"
+  },
+  "fixture": "3b2740638521e17a028ba186318d6108e4a2275641802d8178286311e101abb4",
+  "compat_guardian": "0ee2fd59eb294898a7953f1be443586203d0d86ca06526696623701ce75d6deb",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "cooldown_ns": 30027443497,
+  "live": {
+    "registration": {
+      "format": "q4t-selected-deployment-v1",
+      "phase": "stable",
+      "deployment_revision": 401,
+      "deployment_journal_revision": 802,
+      "publication_revision": 796,
+      "generation_sha256": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+      "engine_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+      "model_actions": false,
+      "launch_authorized": false
+    },
+    "desired": "STOPPED",
+    "automatic_start": false,
+    "unchanged": 28,
+    "selection_revision": 198,
+    "cases": [
+      "installed primary",
+      "prior selection mode",
+      "unapproved hash",
+      "duplicate",
+      "unbound",
+      "wrong mode",
+      "foreign service"
+    ]
+  },
+  "entry_pin": "53c12cab43ca2eb1e8dfd0657387fcccc576a01dd33fb0c1261e724ce3b36e0e",
+  "prior_stop": "RUNNING",
+  "prior_rewind": {
+    "bootstraps": 2,
+    "charged": 1
+  },
+  "counts": {
+    "comparisons": 76,
+    "fixtures": 18,
+    "rejections": 58,
+    "starts": 12
+  },
+  "groups": [
+    "same instance, new tree and ticket, two spent attempts",
+    "disable retained during core contention, unchanged policy can retry",
+    "disabled and protected rollback refused, stop retained on unreadable self",
+    "newer stop or disable retained across mixed journal revisions",
+    "rewinding either or both valid journals cannot refund cooldown",
+    "stop before dispatch, busy core, lost charge and stop during cooldown",
+    "unconfirmed stop, interrupted core rename, quarantine, busy outer journal"
+  ],
+  "custody": {
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
+  },
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "core": {
+    "apply": 7,
+    "close": 12,
+    "inspect": 5,
+    "open": 13,
+    "reference_scenarios": 25,
+    "rejected": 167,
+    "transition": 339,
+    "validate": 1,
+    "worker": 2
+  },
+  "reference": [
+    "test_stopped_resume_and_disabled_activation_never_create_roles_or_take_gpu",
+    "test_real_dispatch_and_explicit_stop_preserve_outer_charge_and_release_instance",
+    "test_operator_stop_between_roots_prevents_the_next_start",
+    "test_stop_waits_for_durable_intent_even_when_tree_is_already_empty",
+    "test_failed_fork_and_lost_charge_receipt_retire_only_local_unstarted_attempt",
+    "test_actual_root_exit_reaps_old_tree_then_restarts_after_real_cooldown"
+  ]
+}

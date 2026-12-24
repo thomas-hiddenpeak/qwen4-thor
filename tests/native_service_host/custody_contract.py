@@ -69,7 +69,7 @@ def start(c, mode='normal', fail=0):
 
 def finish(c, op='done'):
     if op:
-        c.same(True, op)
+        c.same(op != 'stop', op)
     until(lambda: c.call('exit') is True)
     c.reject('retire')
 
@@ -119,11 +119,12 @@ def ownership():
         c.same(True, 'copied')
         retire(c)
         retire(c, 0, already=True)
+        before['desired'] = 'STOPPED'
         revision = preserved(root, binding, before)
         c.same(True, 'release')
-        c.same('cooldown', 'start', revision=revision)
+        c.same('operator_intent', 'start', revision=revision)
         assert read_outer(binding)['total'] == 1
-    print('PASS dedicated owner, both locks, operator stop, single dispatch, replay, cooldown')
+    print('PASS dedicated owner, both locks, operator stop, single dispatch, replay, stopped resumption')
 
 
 def descendants():
