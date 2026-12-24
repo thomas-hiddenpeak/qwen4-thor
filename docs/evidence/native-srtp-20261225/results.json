@@ -1,0 +1,65 @@
+{
+  "worker": "bafb6c9240aa77597914436dbbd7b5010ab31ba4fd465cf367ad840f6765022a",
+  "peer": [
+    "test_absent_codec_plugins_are_local_media_failure",
+    "test_declines_cleartext_bad_key_and_unapproved_media_address",
+    "test_early_audio_wrong_source_key_and_replayed_packets_remain_silent",
+    "test_final_audio_burst_drains_before_ack",
+    "test_ipv6_static_mapping_and_declined_video_line",
+    "test_opus_with_separate_rtcp",
+    "test_pcma_with_multiplexed_rtcp",
+    "test_pcmu_with_separate_rtcp",
+    "test_remote_sendonly_offer_has_recvonly_answer",
+    "test_direction_limits_apply_to_keys",
+    "test_g711_shared_clock",
+    "test_missing_optional_generator_preserves_voice",
+    "test_opus_and_8khz_events",
+    "test_opus_shared_clock",
+    "test_packed_reports_and_long_event_continuation",
+    "test_partial_keyset_and_voice_only",
+    "test_prefer_common_clock_and_default_dtmf_set",
+    "test_receive_authentication_timestamp_and_repeated_ends"
+  ],
+  "traced": [
+    "test_pcmu_with_separate_rtcp",
+    "test_pcma_with_multiplexed_rtcp",
+    "test_opus_with_separate_rtcp",
+    "test_opus_and_8khz_events"
+  ],
+  "interop": {
+    "arm": "PASS 2596 packets, 46904 checks",
+    "portable": "PASS 2596 packets, 46904 checks",
+    "san": "PASS 2596 packets, 46904 checks"
+  },
+  "development_peer": "7b32efcb7faa36f60d7fa1510bf82d4c34342d2fdb1cf8add71e31b9b5bd5647",
+  "shared": {
+    "reference.out": "c7fd352ec474a34d4f4403ada6142b96cc1c5d74d915712598e01bba833456b2",
+    "old.out": "c7fd352ec474a34d4f4403ada6142b96cc1c5d74d915712598e01bba833456b2",
+    "armsip.out": "c7fd352ec474a34d4f4403ada6142b96cc1c5d74d915712598e01bba833456b2",
+    "portablesip.out": "c7fd352ec474a34d4f4403ada6142b96cc1c5d74d915712598e01bba833456b2"
+  },
+  "application": "302 tests, 302 passed, 0 failed, 0 skipped",
+  "gateway": [
+    "PASS budgets, generation, clock and durable intent",
+    "PASS missing, aliased, unsafe, mixed and unpinned triplets rejected",
+    "PASS lost gateway rollback restores profile and preserves both revocations and usage",
+    "PASS second managed switch requires gateway and intact rollback target",
+    "PASS pressure keeps ingress closed and alive until operator stop",
+    "PASS planned stop seals a published but unanswered update",
+    "PASS limits ownership, fair capacity, lock, replay and conflict",
+    "PASS approved v4 to v3 path before admission and usage restore",
+    "PASS online limits, added slot and unavailable store isolation",
+    "PASS prior receipt handoff and unknown policy fallback",
+    "PASS limits receipt expiry closes exact recovery at 129",
+    "PASS 128 receipt boundary and expired proposal rejection",
+    "PASS paired v2 upgrade and rollback retain both revocations",
+    "PASS fixed-state compatibility and missing or corrupt access fail closed",
+    "PASS full 4096-key history beyond control frame and overflow refusal",
+    "PASS private proposals, owner, revision, lock, idempotency and receipt",
+    "PASS private ingress, remote plaintext, mapping, bearer and executable pins",
+    "PASS real C++ ingress authorization and forwarding",
+    "PASS busy reader preserves active access and converges after release",
+    "PASS overlapping rotation, revocation without backend file and permanent ownership",
+    "PASS gateway replacement preserves healthy model and durable stop"
+  ]
+}

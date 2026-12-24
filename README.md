@@ -308,7 +308,10 @@ loads OpenSSL 3. Use independent Bearer keys for each client. See the
 [configuration example](docs/SERVE_ACCESS.md#源码版固定客户网关) and
 [recovery results](docs/evidence/native-gateway-20261224/README.md).
 [Application encryption and protocol checksums](docs/evidence/native-crypto-20261224/README.md)
-run in C++ in this source tree. HTTPS file downloads and SIP still use OpenSSL.
+run in C++ in this source tree. HTTPS file downloads and SIP signaling still use OpenSSL.
+The [SIP media worker](docs/evidence/native-srtp-20261225/README.md)
+now handles SRTP and SRTCP in C++. It still needs GStreamer for audio.
+The registered binaries retain their original dependencies.
 New gateway states support [live key rotation and revocation](docs/SERVE_ACCESS.md#源码版在线轮换和撤销)
 for existing client IDs. Check `managed_access` in `version-status`. Use
 `access-propose`, `access-apply` and `access-status` with the same private state.

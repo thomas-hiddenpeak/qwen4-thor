@@ -343,6 +343,7 @@ set(protocol_inputs
   src/server/responses_execution_moderation.cpp
   cmake/NativeCrypto.cmake
   include/q4t/server/native_crypto.h
+  src/server/crypto_blocks.h
   src/server/native_crypto.cpp
   include/q4t/server/state_cipher.h
   src/server/state_cipher.cpp

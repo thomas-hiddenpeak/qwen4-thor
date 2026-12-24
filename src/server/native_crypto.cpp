@@ -8,14 +8,7 @@
 #include <cerrno>
 #include <cstring>
 
-#if defined(__aarch64__) && defined(__linux__) && \
-    __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-#include <arm_neon.h>
-#include <asm/hwcap.h>
-#include <sys/auxv.h>
-#define Q4T_AES_ARM 1
-#endif
-
+#include "crypto_blocks.h"
 #include "q4t/io/base64.h"
 #include "q4t/trace/sha256.h"
 
@@ -36,93 +29,11 @@ std::span<const uint8_t> Bytes(std::string_view text) {
   return {reinterpret_cast<const uint8_t*>(text.data()), text.size()};
 }
 
-using Block = std::array<uint8_t, 16>;
-using RoundKeys = std::array<Block, 15>;
-
-// FIPS 197 sections 4 and 5. No tables indexed by key or state bytes.
-// The same fixed-operation SubBytes is used for the AES-256 key schedule
-// on every host and by the block fallback on hosts without Arm AES.
-uint8_t Xtime(uint8_t x) { return (x << 1) ^ (0x1bU & (0U - (x >> 7))); }
-
-uint8_t Multiply(uint8_t x, uint8_t y) {
-  uint8_t product = 0;
-  for (int i = 0; i < 8; ++i) {
-    product ^= x & (0U - (y & 1U));
-    x = Xtime(x);
-    y >>= 1;
-  }
-  return product;
-}
-
-uint8_t Substitute(uint8_t x) {
-  // x^254 in the AES field also maps zero to zero before the affine step.
-  uint8_t inverse = x;
-  for (int i = 0; i < 6; ++i) inverse = Multiply(Multiply(inverse, inverse), x);
-  inverse = Multiply(inverse, inverse);
-  return inverse ^ std::rotl(inverse, 1) ^ std::rotl(inverse, 2) ^
-         std::rotl(inverse, 3) ^ std::rotl(inverse, 4) ^ 0x63;
-}
-
-void Expand(const CryptoKey& key, RoundKeys* keys) {
-  auto& rounds = *keys;
-  std::copy_n(key.begin(), 16, rounds[0].begin());
-  std::copy_n(key.begin() + 16, 16, rounds[1].begin());
-  uint8_t constant = 1;
-  for (size_t i = 2; i < rounds.size(); ++i) {
-    const bool rotate = (i % 2 == 0);
-    for (size_t j = 0; j < 4; ++j) {
-      const uint8_t prev = rounds[i - 1][12 + (j + rotate) % 4];
-      rounds[i][j] = rounds[i - 2][j] ^ Substitute(prev);
-    }
-    if (rotate) {
-      rounds[i][0] ^= constant;
-      constant = Xtime(constant);
-    }
-    for (size_t j = 4; j < 16; ++j)
-      rounds[i][j] = rounds[i - 2][j] ^ rounds[i][j - 4];
-  }
-}
-
-#if defined(Q4T_AES_ARM) && !defined(Q4T_TEST_PORTABLE_AES)
-__attribute__((target("+crypto"), noinline)) Block
-EncryptArm(const RoundKeys& keys, const Block& input) {
-  auto block = vld1q_u8(input.data());
-  for (size_t i = 0; i < 13; ++i)
-    block = vaesmcq_u8(vaeseq_u8(block, vld1q_u8(keys[i].data())));
-  block = vaeseq_u8(block, vld1q_u8(keys[13].data()));
-  Block result;
-  vst1q_u8(result.data(), veorq_u8(block, vld1q_u8(keys[14].data())));
-  return result;
-}
-#endif
-
-Block EncryptPortable(const RoundKeys& keys, const Block& input) {
-  Block state = input, shifted{};
-  for (size_t i = 0; i < 16; ++i) state[i] ^= keys[0][i];
-  for (size_t round = 1; round <= 14; ++round) {
-    for (size_t i = 0; i < 16; ++i)
-      shifted[i] = Substitute(state[(i + 4 * (i % 4)) % 16]);
-    for (size_t i = 0; i < 16; i += 4) {
-      const auto* col = &shifted[i];
-      const uint8_t sum = col[0] ^ col[1] ^ col[2] ^ col[3];
-      for (size_t j = 0; j < 4; ++j) {
-        uint8_t value = col[j];
-        if (round != 14) value ^= sum ^ Xtime(col[j] ^ col[(j + 1) % 4]);
-        state[i + j] = value ^ keys[round][i + j];
-      }
-    }
-  }
-  CryptoWipe(shifted);
-  return state;
-}
-
-using Encrypt = Block (*)(const RoundKeys&, const Block&);
-Encrypt BlockCipher() {
-#if defined(Q4T_AES_ARM) && !defined(Q4T_TEST_PORTABLE_AES)
-  if (getauxval(AT_HWCAP) & HWCAP_AES) return EncryptArm;
-#endif
-  return EncryptPortable;
-}
+using crypto::Block;
+using crypto::Expand;
+using RoundKeys = crypto::RoundKeys<15>;
+using Encrypt = crypto::Encrypt<15>;
+Encrypt BlockCipher() { return crypto::BlockCipher<15>(); }
 
 uint64_t Load64(const uint8_t* bytes) {
   uint64_t value = 0;
@@ -327,7 +238,7 @@ CryptoResult CryptoHmacSha256(std::string_view key, std::string_view message,
 }
 
 // RFC 6455 section 4.2.2. The input to SHA-1 is exactly 60 public bytes.
-// Keep this legacy digest private to the WebSocket handshake.
+// No general SHA-1 digest interface is exposed.
 CryptoResult CryptoWebSocketAccept(std::string_view key, std::string* accept) {
   if (!accept || key.size() != 24 || key.substr(22) != "==")
     return CryptoResult::kInvalid;
@@ -343,33 +254,9 @@ CryptoResult CryptoWebSocketAccept(std::string_view key, std::string* accept) {
   std::copy(guid.begin(), guid.end(), input.begin() + 24);
   input[60] = 0x80;
   Store64(input.data() + 120, 60 * 8);
-  std::array<uint32_t, 5> hash{0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476,
-                               0xc3d2e1f0};
-  constexpr uint32_t constants[]{0x5a827999, 0x6ed9eba1, 0x8f1bbcdc,
-                                 0xca62c1d6};
-  for (int start : {0, 64}) {
-    uint32_t w[80]{};
-    for (int i = 0; i < 64; ++i) w[i / 4] = (w[i / 4] << 8) | input[start + i];
-    for (int i = 16; i < 80; ++i)
-      w[i] = std::rotl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
-    auto [a, b, c, d, e] = hash;
-    for (int i = 0; i < 80; ++i) {
-      uint32_t f = b ^ c ^ d;
-      if (i < 20) f = (b & c) | (~b & d);
-      if (i >= 40 && i < 60) f = (b & c) | (c & d) | (b & d);
-      const auto next = std::rotl(a, 5) + f + e + w[i] + constants[i / 20];
-      e = d;
-      d = c;
-      c = std::rotl(b, 30);
-      b = a;
-      a = next;
-    }
-    hash[0] += a;
-    hash[1] += b;
-    hash[2] += c;
-    hash[3] += d;
-    hash[4] += e;
-  }
+  auto hash = crypto::kSha1Initial;
+  crypto::Sha1Compress(hash, input.data());
+  crypto::Sha1Compress(hash, input.data() + 64);
   std::array<char, 20> digest{};
   for (size_t i = 0; i < digest.size(); ++i)
     digest[i] = static_cast<char>(hash[i / 4] >> (24 - 8 * (i % 4)));

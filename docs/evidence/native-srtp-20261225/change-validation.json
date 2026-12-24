@@ -1,0 +1,37 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "95d216a370711016be9afe30ff029c32b67f28c4bd7d83304fa09a4c78b137ad",
+    "cmake/NativeSip.cmake": "e67c8fed71a83c3955cbfe2dda8f4ae179ca268b01fab35032658e2b007d0c6f",
+    "src/server/crypto_blocks.h": "7263c6442552a6bb768035e62092b042b9f864e9910fc052b8a74929a697783c",
+    "src/server/native_crypto.cpp": "3ea2041f798ae80f9c1389aa6ca75aabf8439a1f2617b361a59071e55141356c",
+    "src/service/sip_media_main.cpp": "a44aa7e10d59341634ac40c54daf1cfc11fe7492d2c97d22e8fe49b13eb7cb38",
+    "src/service/sip_srtp.cpp": "b16b5ac6a61ca930483e951a2de9ed4cef9ce0024e5dbbab4634766288be0737",
+    "src/service/sip_srtp.h": "ec237d38cae6105af62ecbdf9bd5db1a2c1c6bb4891c67220e604315164e6fa2",
+    "tools/serve_audit/inventory.json": "a4e44d7a04a9fd25be257723c252a769347a62def13e126699ca13ea2aeb39ff",
+    "tools/serve_live/srtp_interop.cpp": "29864562148752a12d5accb3b365da4c03131c4a4eca9cc48252a9d32726b82b",
+    "tools/serve_live/test_sip_dtmf.py": "7467cbe515166bc76496e295810ed9be7c9e2ca3a5c6fd46cae67f81636decb9",
+    "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4",
+    "src/service/sip_media_audio.cpp": "ba90170f74827f9d7f702c61e5d04983ff55984c86349e85c7bf66a54b14073d",
+    "src/service/sip_media_dtmf.cpp": "e393ab8b0d05946fe5414636ae07ae451a79a702ee302368fc8c731bbef1dc31",
+    "src/service/sip_media_offer.cpp": "3d3c1da226b0b1bd5ac7ebfcd5a7d172f160cd327ba0448565d2ef95eb5192ab",
+    "src/service/live_rtp_codec.cpp": "ec5de24532dbd22eb3255683f035756fa447feb8e0abb50bbf6ad111d62ae454",
+    "include/q4t/server/native_crypto.h": "926ca89be30024db2bdc816569e5d84c31c72a3f24f36450ba1b034b0a15af0b",
+    "tests/server_native_crypto_test.cpp": "05f81aaedacb9f69cc37aefd60a8c4f51a402853bf23ac50f2a786d18f19f36b",
+    "tests/server_websocket_test.cpp": "60cc67ca9a695e2505b0e994bf410875f4398329134556fddfaa823544357502",
+    "tests/native_service_host/contracts.cpp": "8f6b41079a20fc1fd60611290bccee9bf3b67a1031fc2c02159d054447ff09c4",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "tools/serve_live/package_workers.py": "510d00a1871883e1fec5486bc3baea15ef30e0a665a94a223b125944d5482054"
+  },
+  "artifacts": {
+    "docs/evidence/native-srtp-20261225/README.md": "ddd2f628e7ba88523390ba8eaa91efc433e50c05761fb90d2239832756ada42f",
+    "docs/evidence/native-srtp-20261225/device.json": "cbfe4042f1b64f38a94384cbb661d2c646e815f7b7f8c0fa210ddab3c3cfc729",
+    "docs/evidence/native-srtp-20261225/results.json": "3978d9b05dc3e088e0b912c2f360a5f0e79ad585aaa85c29510e76a686034176",
+    "docs/evidence/native-srtp-20261225/verify.py": "d286cc3da1e8e95648d5b75f0d155b013b8bd8682bc9e52663e7361c83244e2d"
+  },
+  "verify": "docs/evidence/native-srtp-20261225/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-srtp-20261225/device.json"
+  }
+}
