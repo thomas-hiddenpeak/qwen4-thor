@@ -1,15 +1,15 @@
 {
   "level": 2,
   "inputs": {
-    "src/service/native_custody.cpp": "9cca3ff1822b10a6d57618f1cc8d816ffa5733e16e6c1c7916e1d3609c023b78",
+    "src/service/native_custody.cpp": "eff9823bd6465a32204590de1e46a4b5207b994b36ba93d7f9d381cf28add526",
     "src/service/native_custody.h": "abf66878d10d411d91b495915795e632a9c932f5fc5d1e33437cac25833a3c6e",
+    "src/service/native_selection_store.cpp": "f04c5c1d9e224303c4eb4ccb5b0fe5d189e62cf86e13b803ce7b0f6ee84ace0a",
     "tests/native_service_host/custody.cpp": "c5b23a051def95bd5fe6afc9fd73c7b32c690ff83c604c474ea3feb6c70f5bb4",
     "tests/native_service_host/custody_contract.py": "b346d526268a2eb43c232866dce80658b8a9020fa6e7f007b5cafe7b725b4e58",
-    "tests/native_service_host/intent_contract.py": "c850c7c7cbe3ae4e99c8b74a1249b9cabfc57cdcfb56d4eec437c8ce23ddde34",
-    "tools/serve_audit/inventory.json": "09660d302225dcef3a2471c61e6995c8f4073e436bcb98cd90a8a2efefb37654",
+    "tests/native_service_host/intent_contract.py": "045922d216b9b29c72a4743a2f6433fb495c871c11cef4b5871b85990ec100a7",
+    "tools/serve_audit/inventory.json": "293c1da0ba88a3744307c59e1c5c5d34278b44b0075146e2fa69989966b2b33c",
     "src/service/native_deployment.cpp": "580e10e2ca2e57acd890d6e157eacd3db897315f8bb19dd7c47c22fd2bcee2d7",
     "src/service/native_deployment.h": "93a12f1f0473137c06afe8854a843bee79919afa1d38de39745d3c5cb8a3a3cb",
-    "src/service/native_selection_store.cpp": "a3683a44385614424f5a4cc8b6f6b0e7ac45bce06b2c213bdd0dbbd5ccc54dd6",
     "src/service/native_cli.cpp": "c9cc22fb4db11e697a49c8de94462a626238eb16e1d07f7e74dce206907c67c4",
     "tools/serve_recovery/test_outer_runtime.py": "95fcb9a08a5299e4be6cbaf1724e0e3929520a50f85ca9f853a334f1ebfa7333",
     "tools/serve_recovery/outer_runtime.py": "5a9c5f8d30759989adfd0d4957930db67128d190cda76d0710a584a6e90f59e7",
@@ -81,9 +81,9 @@
     "tests/native_service_host/observer.cpp": "c6b8257870f350d3c78194e641e24e71318cad237c161a4381f0aabc1dfb16ba"
   },
   "artifacts": {
-    "docs/evidence/native-intent-20261225/README.md": "b23ef74db97350bfdb4ddfa546ac99b87ec5621f1cec29653641f9adf4e3398e",
-    "docs/evidence/native-intent-20261225/device.json": "03fcc3f8854c137318581f71e8cff0dd95d94f64c310989015a97bb4773d83c7",
-    "docs/evidence/native-intent-20261225/verify.py": "f4acf5e09a2d91d91d8ef882d01fc4ed8fd9c0cb94c2b8d30210ea8df92cbebc"
+    "docs/evidence/native-intent-20261225/README.md": "0c63a2ec95444370fd4ea7b637f01ec2ea8833a805bd3211cf70377aa25a3737",
+    "docs/evidence/native-intent-20261225/device.json": "0facebeef785c2b38c4980552627e413523cdb63eb23d6459a8c10b428e8c855",
+    "docs/evidence/native-intent-20261225/verify.py": "e34ace4fb6531bc070a5941550fd754282f2d0c89d4837033a521a962f4f2b2d"
   },
   "verify": "docs/evidence/native-intent-20261225/verify.py",
   "device": {

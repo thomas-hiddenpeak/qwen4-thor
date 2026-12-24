@@ -174,7 +174,7 @@ def raced():
     print('PASS unconfirmed stop, interrupted core rename, quarantine, busy outer journal')
 
 
-def disabled(retry):
+def disabled(retry, busy=False):
     with fixture() as (c, root, binding):
         revision = 1
         op = 'start'
@@ -188,11 +188,26 @@ def disabled(retry):
         policy = root/'outer-recovery/policy.json'
         previous = policy.read_bytes()
         outer_store.commit_once(binding, 'configure', dict(enabled=False))
-        c.reject(op, revision=revision)
+        with (root/store.LOCK).open('rb') as lock:
+            if busy:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            c.reject(op, revision=revision)
         policy.write_bytes(previous)
         c.reject(op, 'outer attempt or core history changed', revision=revision,
                  mode='normal')
         assert policy.read_bytes() == previous
+
+
+def contention():
+    with fixture() as (c, root, binding):
+        with (root/store.LOCK).open('rb') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            c.reject('start', revision=1)
+        assert read_outer(binding)['total'] == 0
+        start(c)
+        finish(c, 'stop')
+        drain(c)
+        retire(c)
 
 
 def exhausted():
@@ -283,6 +298,10 @@ if __name__ == '__main__':
         raise SystemExit('expected binary, temporary directory and optional --stop-only')
     disabled(False)
     disabled(True)
+    disabled(False, busy=True)
+    disabled(True, busy=True)
+    contention()
+    print('PASS disable retained during core contention, unchanged policy can retry')
     exhausted()
     unreadable()
     print('PASS disabled and protected rollback refused, stop retained on unreadable self')

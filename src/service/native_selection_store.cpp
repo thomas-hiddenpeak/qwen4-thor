@@ -501,22 +501,26 @@ class Tree::Journals::Pair {
  public:
   Pair(const std::string& path, const std::string& id, int pinned)
       : binding{path, id, {}, pinned},
-        outer(binding, true, profiles::kOuter),
-        core(path, id, outer.Root()) {}
+        outer(binding, true, profiles::kOuter) {}
+  // Observe the validated outer policy before competing for the core
+  // writer. A busy second lock must not hide an observed disable.
+  recovery::Writer& Writer() {
+    if (!core)
+      core = std::make_unique<recovery::Writer>(
+          binding.directory, binding.service_id, outer.Root());
+    return *core;
+  }
   profiles::Binding binding;
   profiles::Store outer;
-  recovery::Writer core;
+  std::unique_ptr<recovery::Writer> core;
 };
 
 Tree::Journals::Journals(const std::string& path, const std::string& id,
                          int pinned)
-    : pair_(std::make_unique<Pair>(path, id, pinned)) {
-  Core();
-  Outer();
-}
+    : pair_(std::make_unique<Pair>(path, id, pinned)) {}
 Tree::Journals::~Journals() = default;
 const Json& Tree::Journals::Core() const {
-  return pair_->core.ManagedSnapshot();
+  return pair_->Writer().ManagedSnapshot();
 }
 const Json& Tree::Journals::Outer() const {
   return profiles::PolicyOf(pair_->outer.Head());
@@ -533,7 +537,7 @@ void Tree::Journals::Update(const Json& next) {
 }
 void Tree::Journals::Retire(const char* role, const std::string& ticket) {
   Outer();
-  pair_->core.Transact(
+  pair_->Writer().Transact(
       w::Object({{"id", w::String(SystemId("uuid"))},
                  {"operation", w::String("retired")},
                  {"expected_revision", Member(Core(), "revision")},

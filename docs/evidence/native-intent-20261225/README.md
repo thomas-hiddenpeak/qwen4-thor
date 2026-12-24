@@ -34,6 +34,11 @@ retirement an old core hid a valid disable. Once the two snapshots have
 been read under lock, the owner now remembers each independently after
 checking its own continuity. An invalid observation never permits a write.
 
+Core lock contention also used to hide a validated outer disable during
+initial acquisition. The owner records the policy under its own lock first,
+then acquires the core writer. Both are still required before dispatch and
+retirement. Contention alone leaves valid later retries available.
+
 ## Thor results
 
 The [receipt](device.json) records a real cooldown above 30 seconds and
@@ -52,9 +57,12 @@ python3 -IB tests/native_service_host/deployment_contract.py "$d/custody_contrac
 python3 -IB docs/evidence/native-intent-20261225/verify.py
 ```
 
-Use an ordinary account. Only throwaway state and test children are used.
-The production binaries match the [previous build](../native-deployment-20261225/README.md)
-byte for byte. The managed bootstrap and external command path remain
+Use an ordinary account. All mutations use throwaway state and test children.
+The shared store changed the q4t build and the resource launcher that pins
+it. The other three programs match the [previous build](../native-deployment-20261225/README.md)
+byte for byte. Seven read-only CLI cases confirmed the selected installation
+and unchanged identities for 28 files and links. The managed bootstrap and
+external command path remain
 under [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491).
 This adds no public switch, GPU authorization or release transaction.
 Revert the private component and fixture together. The registered

@@ -457,9 +457,9 @@ class Tree::Owner {
     Check(Canonical(expected) == Canonical(pending), kHistory);
   }
 
-  // Both snapshots are available under their original locks. A stale
-  // caller or a mismatch on one side must not erase a newer verified
-  // stop or disable on the other. Validate each attempt independently.
+  // Record the outer snapshot before opening the core writer. A stale
+  // caller, contention or a mismatch must not erase a verified stop or
+  // disable. Mutations still require both original locks and snapshots.
   void Observe(Journals& tx) {
     auto core = [&] {
       if (submitted_) NoRegression(tx.Core(), attempt_);
