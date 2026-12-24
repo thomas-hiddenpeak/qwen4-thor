@@ -1,0 +1,37 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "1cfb18b387a2f2790dcf3dfd6444eaaea672125f6133702f7cfb9de106c22171",
+    "src/service/native_assets.cpp": "c728f7c4b1fc71cbf8e32b5034b5967f5993b125a01e7a92b2b380783e0cd699",
+    "src/service/native_cli.cpp": "904f9ae6ea52ec62808ec36695abfeceef7c674d608047972acfd34e470e4851",
+    "src/service/native_controller.cpp": "6b7050da83ac7c3a7fe5e0a9334d042d783a26ce87daa815562609a4911f21aa",
+    "src/service/native_ingress.cpp": "526d35a247aa31a0397fb363faee909ea1614ac3657576b11f01e0ca481ffff0",
+    "src/service/native_state.cpp": "5fc7fedc83a2c21467893fcac5fb7681fe06c3b4fcc9060a3ce1f61c97a0efbb",
+    "src/service/native_state.h": "d558513167cf6ea8661e21e8f786fc9ebeabbb384ed24b38d437cb36a2deac0a",
+    "tests/native_service_host/contracts.cpp": "cb764ec50ba85e5d4965508eefe55acd6c15390ba5f6d0cd5f420cefbaf76d03",
+    "tools/serve_audit/inventory.json": "bb1bb8341742d709c90bea8e77ca88cc25c4d4a253da139194c88b2c9bc55922",
+    "src/service/guardian_main.cpp": "9739aca8c37004b7f0f8d2cc907bb3bd331310415c23e0c7d95129c34cf2393a",
+    "src/service/guardian_process.cpp": "2a7ed6213ccb91c450365fa25b7d9ba322b07cf7df653e80489c788e32a7925c",
+    "src/service/native_journal.cpp": "4376e7f55f74a8f2e6de4b61c5747a720b73fba477ce689c74540fcb2546fbad",
+    "tests/native_service_host/CMakeLists.txt": "73e154c58ff62b99e56c309b4a0ba6684e550390a36e4dcb155f7891208a56b1",
+    "tests/native_service_host/observer.cpp": "e14992678bb683306b9424f3c137d666cf44a0cc75c1ec72aec07573ea23bcd2",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",
+    "src/service/native_gateway.cpp": "1871b87eaa0dc7b84141343335d9226cd069d75cf6e4ee272a65fd169ad4adc6",
+    "tools/serve_recovery/bundle.py": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9"
+  },
+  "artifacts": {
+    "docs/evidence/native-assets-20261224/README.md": "d7cc259572b298bf7ed6148b8c9f023f4b455da450aee5e113d5ca670c44cdb3",
+    "docs/evidence/native-assets-20261224/business.json": "c64cddc4e85ef963e9cdef9f0ce0866300d801a63f99fbdc9de4991a6ed0effa",
+    "docs/evidence/native-assets-20261224/checks.json": "72a8e5f7cda3aec584de0b04d66deb787e5599f532bd013e68721d85a37b36b4",
+    "docs/evidence/native-assets-20261224/lease.json": "766bd094c441bd0a2a4071db4649fb0b53add846b301b0001163a5d46018e0f4",
+    "docs/evidence/native-assets-20261224/verify.py": "2598be2789539eee47f46e7af3cab11bdb881a125f8f0e56f91a1528a6debdeb"
+  },
+  "verify": "docs/evidence/native-assets-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-assets-20261224/lease.json"
+  }
+}

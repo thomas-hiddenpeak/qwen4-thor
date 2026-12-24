@@ -472,6 +472,10 @@ Json Dispatch(int argc, char** argv) {
 #endif
     const bool policy = options.contains("--client-policy-file");
     const bool ingress = options.contains("--ingress-config");
+    IngressBuild build;
+#ifdef Q4T_PINNED_INGRESS
+    build = {kIngressSha256, Q4T_PINNED_INGRESS_TLS};
+#endif
     Check(!ingress || policy, "ingress requires a private client policy");
     Check(options.size() ==
                   4u + custom + policy + ingress + application + models &&
@@ -485,7 +489,7 @@ Json Dispatch(int argc, char** argv) {
         policy ? options.at("--client-policy-file") : std::string{},
         ingress ? options.at("--ingress-config") : std::string{},
         application ? options.at("--application-state-config") : std::string{},
-        models ? options.at("--model-profile-config") : std::string{}));
+        models ? options.at("--model-profile-config") : std::string{}, build));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";

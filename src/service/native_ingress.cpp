@@ -163,11 +163,16 @@ void CheckIngressUpgrade(const Settings& current, const Settings& next,
         "install three separate release programs");
 }
 
-void PinIngress(Settings& s, const std::string& path) {
+void PinIngress(Settings& s, const std::string& path, IngressBuild build) {
   s.ingress_path = fs::absolute(path).lexically_normal();
   Check(fs::canonical(path) == s.ingress_path, "invalid ingress path");
   const auto bytes = PrivateInput(s.ingress_path);
   const auto input = Decode(s, bytes, Current(), 1);
+  // An older gateway cannot read the new inventory envelope. A digest
+  // supplied by the config alone cannot establish reader compatibility.
+  Check(!build.sha256.empty() && input.binary_sha256 == build.sha256,
+        "use the native ingress built with this engine");
+  Check(build.tls || !input.config.tls, "gateway requires TLS support");
   s.operations = input.config.operations;
   s.ingress_sha256 = Digest(bytes);
   s.access_id = SystemId("uuid");

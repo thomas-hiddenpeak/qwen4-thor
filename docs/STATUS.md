@@ -36,7 +36,9 @@
 
 ## 接续与本轮选择
 
-* [#1543 原生图像解码](evidence/native-image-20261224/README.md)移除 stb_image。510 份 PNG、JPEG、静态 GIF 的 RGB 和 RGBA 与原版一致。95 项宿主、64 项 PNG 边界、3 项进度、配额及内存故障检查通过。Thor 文档、图表、视频帧和两种颜色答对，损坏 PNG 返回 400，随后同代 Chat 返回 42。复审修正 PNG 尾部填充与透明度，实机补验通过。登记保持 rev796、STOPPED。下一项为 [#1546 模型文件身份](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1546)。正式发行仍需完成[生产依赖替换和托管迁移](ARCHITECTURE.md#生产依赖边界)。
+* [#1546 主模型身份](evidence/native-assets-20261224/README.md)为新建本机实例固定两组摘要。11 份元数据内容与 223 项文件身份均与登记版主、轻档相符。33 组生命周期、21 组网关及 Thor 单代 Chat 通过。复审后拒绝存储与模型目录重叠，补验 18 组。旧状态沿用原校验，新建受监护网关须匹配构建。登记保持 rev796、STOPPED。后续继续托管降级恢复、发行迁移和[生产依赖替换](ARCHITECTURE.md#生产依赖边界)。
+
+* [#1543 原生图像解码](evidence/native-image-20261224/README.md)移除 stb_image。510 份 PNG、JPEG、静态 GIF 的 RGB 和 RGBA 与原版一致。95 项宿主、64 项 PNG 边界、3 项进度、配额及内存故障检查通过。Thor 文档、图表、视频帧和两种颜色答对，损坏 PNG 返回 400，随后同代 Chat 返回 42。复审修正 PNG 尾部填充与透明度，实机补验通过。登记保持 rev796、STOPPED。正式发行仍需完成[生产依赖替换和托管迁移](ARCHITECTURE.md#生产依赖边界)。
 
 * [#1542 启动与状态查询](evidence/native-launch-20261224/README.md)已修复源码版本机启动被短暂读锁拒绝的问题。31 组生命周期和 21 组网关检查通过。Thor 实际重叠约 107 毫秒，单代 Chat 42，停止与资源回收正常。登记版 rev796 保持 STOPPED。
 
