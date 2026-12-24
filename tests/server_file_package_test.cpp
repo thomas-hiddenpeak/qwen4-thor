@@ -327,6 +327,94 @@ Q4T_TEST(file_package_native_compression_methods_check_exact_end_and_cancel) {
   return true;
 }
 
+Q4T_TEST(file_package_zstd_restarts_each_frame_and_bounds_total_bytes) {
+  using namespace q4t::io;
+  // Two independent three-byte raw blocks, and a skippable frame.
+  const std::string frame("\x28\xb5\x2f\xfd\x20\x03\x19\0\0", 9);
+  const std::string skip("\x5f\x2a\x4d\x18\x03\0\0\0xyz", 11);
+  const auto stream = skip + frame + "abc" + skip + frame + "def" + skip;
+  std::string output;
+  Q4T_CHECK(ReadZipZstd(stream, 6, {}, &output) == ZipDecoded::kOk &&
+            output == "abcdef");
+  for (size_t expected : {0, 3, 5, 7}) {
+    Q4T_CHECK(ReadZipZstd(stream, expected, {}, &output) ==
+                  ZipDecoded::kInvalid &&
+              output == "abcdef");
+  }
+  Q4T_CHECK(ReadZipZstd(stream.substr(0, stream.size() - 1), 6, {}, &output) ==
+                ZipDecoded::kInvalid &&
+            output == "abcdef");
+  return true;
+}
+
+Q4T_TEST(file_package_empty_zip64_descriptor_is_never_read_as_zip32) {
+  // A streaming writer can select ZIP64 before knowing a member is empty.
+  for (auto encoded :
+       {"UEsDBC0ACAAAAAAAIQAAAAAA//////////8EABQAZmlsZQEAEAAAAAAAAAAAAAAA"
+        "AAAAAAAAUEsHCAAAAAAAAAAAAAAAAAAAAAAAAAAAUEsBAi0DLQAIAAAAAAAhAAAA"
+        "AAAAAAAAAAAAAAQAAAAAAAAAAAAAAIABAAAAAGZpbGVQSwUGAAAAAAEAAQAyAAAA"
+        "TgAAAAAA",
+        "UEsDBC0ACAAIAAAAIQAAAAAA//////////8EABQAZmlsZQEAEAAAAAAAAAAAAAAA"
+        "AAAAAAAAAwBQSwcIAAAAAAIAAAAAAAAAAAAAAAAAAABQSwECLQMtAAgACAAAACEA"
+        "AAAAAAIAAAAAAAAABAAAAAAAAAAAAAAAgAEAAAAAZmlsZVBLBQYAAAAAAQABADIA"
+        "AABQAAAAAAA="}) {
+    std::string archive;
+    Q4T_CHECK(q4t::io::DecodeBase64(encoded, 1024, &archive));
+    Package data;
+    Q4T_CHECK(ReadPackage(archive, {}, Access(), &data).ok() &&
+              data.size() == 1 && data.front().bytes.empty());
+    const auto offset = archive.find("PK\7\10");
+    Q4T_CHECK(offset != archive.npos && offset + 24 < archive.size());
+    auto broken = archive;
+    broken[offset + 16] ^= 1;
+    Q4T_CHECK(ReadPackage(broken, {}, Access(), &data).http_status == 400 &&
+              data.empty());
+    // Remove only the last eight bytes, preserving the remaining directory.
+    archive.erase(offset + 16, 8);
+    archive[archive.size() - 6] = static_cast<char>(offset + 16);
+    Q4T_CHECK(ReadPackage(archive, {}, Access(), &data).http_status == 400 &&
+              data.empty());
+  }
+  return true;
+}
+
+Q4T_TEST(file_package_unicode_path_uses_local_identity_before_deduplication) {
+  // Each Unicode path field includes the CRC of the original name.
+  auto check = [](std::string_view encoded, std::string_view expected) {
+    std::string archive;
+    if (!q4t::io::DecodeBase64(encoded, 1024, &archive)) return false;
+    Package files;
+    const auto reply = ReadPackage(archive, {}, Access(), &files);
+    if (expected.empty()) return reply.http_status == 400 && files.empty();
+    return reply.ok() && files.size() == 1 && files[0].name == expected;
+  };
+  Q4T_CHECK(
+      check("UEsDBBQAAAAAAAAAIQCnnTBGAwAAAAMAAAAIABAAZG9jL25hbWV1cAwAAR8p6/5k"
+            "b2Mv5paHcTR0UEsBAhQDFAAAAAAAAAAhAKedMEYDAAAAAwAAAAgAAAAAAAAAAAAA"
+            "AKSBAAAAAGRvYy9uYW1lUEsFBgAAAAABAAEANgAAADkAAAAAAA==",
+            "doc/文"));
+  Q4T_CHECK(
+      check("UEsDBBQAAAAAAAAAIQCnnTBGAwAAAAMAAAAIAAAAZG9jL25hbWVxNHRQSwECFAMU"
+            "AAAAAAAAACEAp50wRgMAAAADAAAACAAQAAAAAAAAAAAApIEAAAAAZG9jL25hbWV1"
+            "cAwAAR8p6/5kb2Mv5paHUEsFBgAAAAABAAEARgAAACkAAAAAAA==",
+            "doc/name"));
+  Q4T_CHECK(
+      check("UEsDBBQAAAAAAAAAIQCnnTBGAwAAAAMAAAAIABAAZG9jL25hbWV1cAwAAR8p6/5k"
+            "b2Mv5paHcTR0UEsBAhQDFAAAAAAAAAAhAKedMEYDAAAAAwAAAAgAFQAAAAAAAAAA"
+            "AKSBAAAAAGRvYy9uYW1ldXARAAEfKev+ZG9jL2NvbmZsaWN0UEsFBgAAAAABAAEA"
+            "SwAAADkAAAAAAA==",
+            ""));
+  Q4T_CHECK(
+      check("UEsDBBQAAAAAAAAAIQCnnTBGAwAAAAMAAAAIABAAZG9jL25hbWV1cAwAAR8p6/5k"
+            "b2Mv5paHcTR0UEsDBBQAAAAAAAAAIQCnnTBGAwAAAAMAAAAJABAAZG9jL290aGVy"
+            "dXAMAAG3VZO9ZG9jL+aWh3E0dFBLAQIUAxQAAAAAAAAAIQCnnTBGAwAAAAMAAAAI"
+            "AAAAAAAAAAAAAACkgQAAAABkb2MvbmFtZVBLAQIUAxQAAAAAAAAAIQCnnTBGAwAA"
+            "AAMAAAAJAAAAAAAAAAAAAACkgTkAAABkb2Mvb3RoZXJQSwUGAAAAAAIAAgBtAAAA"
+            "cwAAAAAA",
+            ""));
+  return true;
+}
+
 Q4T_TEST(file_package_legacy_method_uses_separate_bounded_worker) {
   // Existing text.odt fixture, with content.xml compressed using PPMd.
   FileInputContent input;

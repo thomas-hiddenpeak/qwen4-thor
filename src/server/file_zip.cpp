@@ -107,9 +107,10 @@ struct Entry {
   uint32_t crc = 0;
   uint16_t flags = 0, method = 0;
   bool directory = false;
+  bool unicode = false;
 };
 void Extra(View extra, bool central, uint16_t disk, Entry* e) {
-  bool sizes = false, unicode = false;
+  bool sizes = false;
   const bool zip64 =
       e->size == UINT32_MAX || e->compressed == UINT32_MAX ||
       (central && (e->offset == UINT32_MAX || disk == UINT16_MAX));
@@ -133,8 +134,8 @@ void Extra(View extra, bool central, uint16_t disk, Entry* e) {
       if (disk == UINT16_MAX) Check(U32(field, pos) == 0);
     } else if (id == 0x7075 && field.size() >= 5 && field.front() == 1 &&
                U32(field, 1) == io::PngCrc32(e->raw)) {
-      Check(!unicode);
-      unicode = true;
+      Check(!e->unicode);
+      e->unicode = true;
       e->name = field.substr(5);
     } else if (id == 0x756e) {
       const auto type = U16(field, 4) & 0170000;
@@ -170,19 +171,19 @@ Entry Central(View* records) {
   const auto attributes = U32(data, 38);
   const auto type = (os == 3 || os == 19) ? (attributes >> 16) & 0170000 : 0;
   Check(!type || type == 0100000 || type == 0040000);
-  e.directory = type == 0040000 || (attributes & 16) || e.name.ends_with('/');
+  e.directory = type == 0040000 || (attributes & 16) || e.raw.ends_with('/');
   Check((!e.directory || e.size == 0) &&
         ValidPackageMemberName(e.raw, e.directory) &&
         ValidPackageMemberName(e.name, e.directory) &&
-        detail::NormalizeUtf8(e.name) == e.name);
-  if (e.directory && e.name.ends_with('/')) e.name.remove_suffix(1);
+        (!e.unicode || detail::NormalizeUtf8(e.name) == e.name));
   return e;
 }
-bool Descriptor(View bytes, const Entry& e) {
+bool Descriptor(View bytes, const Entry& e, bool wide) {
   if (bytes.size() < 12 || U32(bytes, 0) != e.crc) return false;
-  return (U32(bytes, 4) == e.compressed && U32(bytes, 8) == e.size) ||
-         (bytes.size() >= 20 && U64(bytes, 4) == e.compressed &&
-          U64(bytes, 12) == e.size);
+  if (wide)
+    return bytes.size() >= 20 && U64(bytes, 4) == e.compressed &&
+           U64(bytes, 12) == e.size;
+  return U32(bytes, 4) == e.compressed && U32(bytes, 8) == e.size;
 }
 void Local(View block, Entry* e) {
   Check(U32(block, 0) == kLocal && U16(block, 6) == e->flags &&
@@ -194,11 +195,17 @@ void Local(View block, Entry* e) {
   local.raw = local.name = Slice(block, 30, U16(block, 26));
   Check(local.raw == e->raw);
   const auto extra = Slice(block, 30 + local.raw.size(), U16(block, 28));
+  // Empty ZIP64 members also fit a 32-bit prefix. Decide the width
+  // before expanding the local placeholders and check the entire record.
+  const bool wide = local.size == UINT32_MAX || local.compressed == UINT32_MAX;
   Extra(extra, false, 0, &local);
-  if (local.name != local.raw) {
-    if (e->directory && local.name.ends_with('/')) local.name.remove_suffix(1);
-    Check(local.name == e->name);
-  }
+  // Legacy member identity comes from the local header. A central-only
+  // Unicode hint must not rename a stored skill or an Office relationship.
+  if (local.unicode && e->unicode) Check(local.name == e->name);
+  Check(ValidPackageMemberName(local.name, e->directory) &&
+        detail::NormalizeUtf8(local.name) == local.name);
+  e->name = local.name;
+  if (e->directory && e->name.ends_with('/')) e->name.remove_suffix(1);
   const auto prefix = 30 + local.raw.size() + extra.size();
   e->payload = Slice(block, prefix, e->compressed);
   const bool descriptor = e->flags & 8;
@@ -208,8 +215,9 @@ void Local(View block, Entry* e) {
       (local.compressed == e->compressed || (descriptor && !local.compressed)));
   if (descriptor) {
     const auto after = block.substr(prefix + e->compressed);
-    Check(Descriptor(after, *e) ||
-          (U32(after, 0) == kDescriptor && Descriptor(after.substr(4), *e)));
+    Check(Descriptor(after, *e, wide) ||
+          (U32(after, 0) == kDescriptor &&
+           Descriptor(after.substr(4), *e, wide)));
   }
 }
 
@@ -330,7 +338,6 @@ ObjectReply Extract(View bytes, const PackageLimits& limits,
   for (uint64_t i = 0; i < dir.count; ++i) {
     if (auto r = Live(access); !r.ok()) return r;
     auto entry = Central(&dir.index);
-    Check(names.insert(entry.name).second);
     if (entry.size > limits.max_entry_bytes || entry.size > remaining)
       throw Capacity{};
     remaining -= entry.size;
@@ -347,6 +354,7 @@ ObjectReply Extract(View bytes, const PackageLimits& limits,
   for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
     Check(it->offset < end);
     Local(Slice(bytes, dir.prefix + it->offset, end - it->offset), &*it);
+    Check(names.insert(it->name).second);
     end = it->offset;
   }
   if (legacy && !LegacyZipReady())

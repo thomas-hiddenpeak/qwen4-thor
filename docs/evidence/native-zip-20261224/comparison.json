@@ -59,7 +59,7 @@
   "zstd": {
     "pairs": 740,
     "checks": 3700,
-    "digest": "2e14e69e6809789807acb4d990ede103782b46af32767e8cf5f0eb5b54d4b138",
+    "digest": "68b7f3516724b93a914f6f0e748b719742c686318a746740d782aafebc725bb4",
     "mismatches": []
   },
   "xz": {
@@ -146,5 +146,92 @@
       ]
     },
     "digest": "1874a3165197d4c6fa2f1cb8f86da0619338179b0641c7cb060a961ce73123f5"
+  },
+  "review": {
+    "frames": {
+      "concat": {
+        "cases": 49,
+        "old_differences": 0,
+        "initial_differences": 49,
+        "digest": "0e6bc43026b948a8dbb21fad753f7917d71fc1894745dd27a0495ad396ded0ff"
+      },
+      "skip": {
+        "cases": 16,
+        "old_differences": 0,
+        "initial_differences": 16,
+        "digest": "c6cb4cab3618d0f8b6ba42e74f40cb2b839b0669fb2fa13797d0672f479134d9"
+      },
+      "skip_short": {
+        "cases": 16,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "dc8fa33f17d9122d913c64e41c8e6c2085bbce29c95fc517118a1a4c09b3977c"
+      },
+      "checksum": {
+        "cases": 2,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "376de7b48ff3ec7428b1169e7f10a3616f8ae27323d779c179c0649392017e52"
+      },
+      "total": {
+        "cases": 5,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "bcfd12dc1abc014f09696fc94b17ec37f5e39ffcad41b716f8c3ed6f3ab6324a"
+      },
+      "descriptors": {
+        "cases": 14,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "db8994e5bb04b029afe9c7b4ae7ddb3d45803cbe4dc4411ffca36d5ef1dc1fdd"
+      },
+      "inconsistent": {
+        "cases": 56,
+        "old_differences": 56,
+        "initial_differences": 6,
+        "digest": "54bd7131df46f2b066f21e747629a2cdba6f21b3ede1db8e843487467bfb0ea7"
+      },
+      "short": {
+        "cases": 56,
+        "old_differences": 56,
+        "initial_differences": 9,
+        "digest": "4dcd776540b6bfd8ec2e6a6c8436fdb1b1c97c08414bd56e5efa818b2dd9c0c6"
+      }
+    },
+    "names": {
+      "cases": {
+        "neither": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 0
+        },
+        "local": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 12
+        },
+        "central": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 12
+        },
+        "both": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 0
+        },
+        "conflict": {
+          "cases": 12,
+          "prior": 12,
+          "initial": 0
+        },
+        "duplicate": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 0
+        }
+      },
+      "sha256": "17cb9d54c69e3540e95791522a46b1d5f6e069f4e375579c2bf6971ab80b7a11"
+    }
   }
 }

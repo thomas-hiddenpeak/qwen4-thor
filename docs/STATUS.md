@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1535 原生 ZIP](evidence/native-zip-20261224/README.md)已接管技能包写入、容器读取和六种常规存储或压缩方式。正常与缺库宿主各 58 项通过，130 组新旧写入字节相同。Thor 验证了多方法混合包、旧包、PPMd 兼容、损坏版本拒绝和同代 Chat。PPMd、随机化 BZip2 和额外 XZ 过滤器仍需 libarchive，保留迁移任务。rev796 保持原登记、STOPPED。
+* [#1535 原生 ZIP](evidence/native-zip-20261224/README.md)已接管技能包写入、容器读取和六种常规存储或压缩方式。正常与缺库宿主各 61 项通过，130 组新旧写入字节相同。复审追加 214 个帧与描述符、72 个文件名用例。Thor 验证了多方法混合包、旧包、PPMd 兼容、损坏版本拒绝和同代 Chat。PPMd、随机化 BZip2 和额外 XZ 过滤器仍需 libarchive，保留迁移任务。rev796 保持原登记、STOPPED。
 * [#1533 原生技能清单](evidence/native-skill-20261224/README.md)移除 LibYAML 头文件和运行时加载。34,993 次对照一致，13 项宿主测试通过。末次空值边界只做宿主复验，沿用 b416cfd2b 的 Thor 导入、拒绝后读取、ZIP 复用及同代 Chat 通过。该阶段的 ZIP 依赖由 #1535 接续。rev796 保持 STOPPED，正式发行仍待[依赖迁移](ARCHITECTURE.md#生产依赖边界)和登记回退验收。
 * [#1531 原生正则](evidence/native-regex-20261224/README.md)已移除结构化构建中的 Rust 工具链和静态库。149 项宿主测试通过。171,776 次对照中有 92 次来自旧版错误接受了已排除字符，独立集合运算复核 2,904 次均正确。Thor 复验 JSON 与 SSE 工具调用、中文 Schema、无效正则 400、资源超限 503 和同代 Chat。登记仍为 rev796、STOPPED。XGrammar 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、私有 MPS 和登记迁移仍阻塞正式发行。
 * [#1529 原生模型配置](evidence/native-models-20261224/README.md)对齐登记主包九项辅助模型配置，导入时复用引擎的资源规划，拒绝预算不足的工作区和无法传给命令行的名称。Thor 验证了向量、转录与对齐、合成、别名 Chat、缺失资产隔离和启动内存不足退避。私有 MPS、旧登记迁移、完整回退和剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)仍阻塞纯 C++ 正式发行。

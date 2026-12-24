@@ -387,54 +387,78 @@ class Sequences {
   Literals literals_;
   Frequencies lengths_, offsets_, matches_;
 };
+// Offset history, entropy tables, window and checksum restart at every frame.
+std::string Frame(View& data, size_t size, const ZipActive& active) {
+  const auto descriptor = Read(&data);
+  Check(!(descriptor & 8));
+  const bool single = descriptor & 32;
+  uint64_t window = size;
+  if (!single) {
+    const auto code = Read(&data);
+    const uint64_t base = uint64_t{1024} << (code >> 3);
+    window = base + (base >> 3) * (code & 7);
+  }
+  constexpr unsigned id_size[]{0, 1, 2, 4};
+  Check(Read(&data, id_size[descriptor & 3]) == 0);
+  const unsigned flag = descriptor >> 6;
+  const unsigned length = flag ? (1u << flag) : static_cast<unsigned>(single);
+  size_t frame_limit = size;
+  if (length) {
+    const auto content = Read(&data, length);
+    Check(content <= size);
+    frame_limit = content + (length == 2 ? 256 : 0);
+    Check(frame_limit <= size);
+    if (single) window = frame_limit;
+  }
+  Sequences sequences;
+  std::string out;
+  bool last = false;
+  const size_t block = std::min<uint64_t>(window, 131072);
+  while (!last) {
+    Check(!active || active());
+    const auto header = Read(&data, 3);
+    last = header & 1;
+    unsigned type = (header >> 1) & 3;
+    const size_t count = header >> 3;
+    Check(type != 3 && count <= block);
+    const auto limit = std::min(frame_limit, out.size() + block);
+    if (type == 2)
+      sequences.Decode(Take(&data, count), limit, window, &out);
+    else {
+      Check(count <= limit - out.size());
+      if (type)
+        out.append(count, static_cast<char>(Read(&data)));
+      else
+        out.append(Take(&data, count));
+    }
+  }
+  Check(!length || out.size() == frame_limit);
+  if (descriptor & 4) Check(Checksum(out) == Read(&data, 4));
+  return out;
+}
 }  // namespace
 
 ZipDecoded ReadZipZstd(View data, size_t size, const ZipActive& active,
                        std::string* output) {
   try {
-    Check(output && Read(&data, 4) == 0xfd2fb528);
-    const auto descriptor = Read(&data);
-    Check(!(descriptor & 8));
-    const bool single = descriptor & 32;
-    uint64_t window = size;
-    if (!single) {
-      const auto code = Read(&data);
-      const uint64_t base = uint64_t{1024} << (code >> 3);
-      window = base + (base >> 3) * (code & 7);
-    }
-    constexpr unsigned id_size[]{0, 1, 2, 4};
-    Check(Read(&data, id_size[descriptor & 3]) == 0);
-    const unsigned flag = descriptor >> 6;
-    const unsigned length = flag ? (1u << flag) : static_cast<unsigned>(single);
-    if (length) {
-      const auto content = Read(&data, length);
-      Check(content + (length == 2 ? 256 : 0) == size);
-    }
-    Sequences sequences;
+    Check(output && !data.empty());
     std::string out;
-    bool last = false;
-    const size_t block = std::min<uint64_t>(window, 131072);
-    while (!last) {
+    while (!data.empty()) {
       Check(!active || active());
-      const auto header = Read(&data, 3);
-      last = header & 1;
-      unsigned type = (header >> 1) & 3;
-      const size_t count = header >> 3;
-      Check(type != 3 && count <= block);
-      const auto limit = std::min(size, out.size() + block);
-      if (type == 2)
-        sequences.Decode(Take(&data, count), limit, window, &out);
-      else {
-        Check(count <= limit - out.size());
-        if (type)
-          out.append(count, static_cast<char>(Read(&data)));
-        else
-          out.append(Take(&data, count));
+      const auto magic = Read(&data, 4);
+      if ((magic & 0xfffffff0u) == 0x184d2a50) {
+        const auto skip = Read(&data, 4);
+        Take(&data, skip);
+        continue;
       }
+      Check(magic == 0xfd2fb528);
+      auto frame = Frame(data, size - out.size(), active);
+      if (out.empty())
+        out = std::move(frame);
+      else
+        out += frame;
     }
     Check(out.size() == size);
-    if (descriptor & 4) Check(Checksum(out) == Read(&data, 4));
-    Check(data.empty());
     *output = std::move(out);
     return ZipDecoded::kOk;
   } catch (const Invalid&) {

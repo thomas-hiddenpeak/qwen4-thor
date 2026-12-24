@@ -27,7 +27,7 @@ retains its separate libxml2 requirement.
 ## Targeted L2 checks
 
 * [Build and worker results](checks.json) cover the three direct ELF checks
-  and 58 focused host tests. A second host executable targeted a nonexistent
+  and 61 focused host tests. A second host executable targeted a nonexistent
   archive library and checked the same suite with the legacy success test
   replaced by the expected 503 and a successful native import afterwards.
   Both used real worker dispatch, including sandbox and cleanup checks.
@@ -49,12 +49,23 @@ retains its separate libxml2 requirement.
   Direct checks included 6,300 DEFLATE, 410 BZip2, 410 LZMA, 740 Zstandard,
   96 single-block and 12 multiblock XZ cases with negative checks.
   These finite comparisons do not exhaust the underlying file formats.
-* [One Thor lease](lease.json) and [HTTP results](business.json) cover a
+* [Review findings](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1536#pullrequestreview-6495528325)
+  prompted 214 frame and descriptor cases and 72 Unicode name cases.
+  The reader now accepts consecutive and skippable Zstandard frames and
+  reads empty ZIP64 descriptors at their declared width. It rejects 112
+  inconsistent or short descriptors accepted by the older system reader.
+  A Unicode name on only one side matches the older reader's choice of
+  local header. Conflicting Unicode fields on both sides are rejected
+  in 12 cases where the older reader accepted them.
+* The [initial run](initial.json) and the [final Thor lease](lease.json)
+  with [HTTP results](business.json) cover a
   directory upload byte-identical to the pre-change ZIP, refusal of a damaged
   version without mutation, reimport of the old bytes, six compression
   methods in a single package, a separate PPMd package, exact downloads,
   deletion, a subsequent 404, Chat 42 and cleanup. The native manager used
-  temporary storage and a nonexistent executable search path.
+  temporary storage and a nonexistent executable search path. The final run
+  included a local Unicode name, consecutive frames with a skippable frame
+  and an empty ZIP64 entry in the same nine-entry package.
 
 Run <code>python3 -IB docs/evidence/native-zip-20261224/verify.py</code>
 to recheck saved observations without a GPU. Revert the matching worker,

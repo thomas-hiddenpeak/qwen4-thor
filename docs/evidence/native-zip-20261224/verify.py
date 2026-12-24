@@ -36,11 +36,14 @@ def business(row):
 
 checks = read("checks.json")
 for prefix in ("", "missing_"):
-    assert len(set(checks[prefix+"host"])) == 58
-    assert checks[prefix+"summary"] == "58 tests, 58 passed, 0 failed, 0 skipped"
+    assert len(set(checks[prefix+"host"])) == 61
+    assert checks[prefix+"summary"] == "61 tests, 61 passed, 0 failed, 0 skipped"
     assert {"file_package_native_zip_exact_budget_and_cancellation",
             "file_package_deflate_checks_eof_distance_and_output_ownership",
             "file_package_native_compression_methods_check_exact_end_and_cancel",
+            "file_package_zstd_restarts_each_frame_and_bounds_total_bytes",
+            "file_package_empty_zip64_descriptor_is_never_read_as_zip32",
+            "file_package_unicode_path_uses_local_identity_before_deduplication",
             "file_document_worker_stall_and_crash_have_bounded_owned_recovery",
             "file_office_nested_content_and_independent_capacity_budgets",
             "skill_directory_zip_roundtrip_validates_folded_yaml_and_exact_file_bytes"
@@ -83,6 +86,24 @@ for key in ("xz_filter_3", "xz_filter_4", "xz_filter_5", "xz_filter_7",
     assert edge[key] == [1, 1, -503]
 assert edge["office_ppm"] == [2, 2, -503]
 
+review = diff["review"]
+frames = review["frames"]
+assert sum(r["cases"] for r in frames.values()) == 214
+assert sum(r["old_differences"] for r in frames.values()) == 112
+for kind, count in (("concat", 49), ("skip", 16)):
+    assert frames[kind]["initial_differences"] == frames[kind]["cases"] == count
+    assert frames[kind]["old_differences"] == 0
+for kind in ("inconsistent", "short"):
+    assert frames[kind]["old_differences"] == frames[kind]["cases"] == 56
+names = review["names"]["cases"]
+assert set(names) == {"neither", "local", "both", "central", "duplicate", "conflict"}
+for kind, row in names.items():
+    assert row["cases"] == 12 and row["prior"] == (12 if kind == "conflict" else 0)
+    assert row["initial"] == (12 if kind in ("local", "central") else 0)
+initial = read("initial.json")
+lease(initial["lease"])
+assert business(initial["business"])[-1] == ("plain", 200)
+assert initial["business"]["passed"] and initial["business"]["plain"] == "42"
 lease(read("lease.json"))
 result = read("business.json")
 assert result["binary"] == checks["binaries"]["q4t"]
@@ -98,8 +119,9 @@ assert result["requests"][-2]["error"]["code"] == "object_not_found"
 assert result["same_as_previous_writer"] and result["unchanged"]
 for name, index in (("prior", 4), ("prior", 7), ("mixed", 10), ("ppmd", 12)):
     assert result["requests"][index]["body_sha256"] == result["verified"][name]
-assert result["methods"] == [8, 0, 12, 14, 93, 95]
-assert sorted(result["methods"]) == diff["methods"]
+assert result["methods"] == [8, 0, 12, 14, 93, 95, 0, 93, 8]
+assert sorted(set(result["methods"])) == diff["methods"]
+assert result["verified"]["mixed"] != initial["business"]["verified"]["mixed"]
 assert result["versions"] == ["1", "2", "3"]
 assert result["passed"] and result["plain"] == "42"
 print("Validated native ZIP, isolated compatibility reads, HTTP and cleanup")

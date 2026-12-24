@@ -1,7 +1,7 @@
 {
   "base": "4034d9363fb2949ac9711ff5a38aa00fa6106572",
   "binaries": {
-    "q4t": "c42af8cd098ba58ae91c72f5ec3afbdc3a223efe0cdd0c7a91940006680f4104",
+    "q4t": "d9189feb7351040282791ef66318a423f01b966ad9a40c305ecce6cd96250ad8",
     "q4t-guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
     "q4t-ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78"
   },
@@ -49,6 +49,9 @@
     "file_package_native_zip_exact_budget_and_cancellation",
     "file_package_deflate_checks_eof_distance_and_output_ownership",
     "file_package_native_compression_methods_check_exact_end_and_cancel",
+    "file_package_zstd_restarts_each_frame_and_bounds_total_bytes",
+    "file_package_empty_zip64_descriptor_is_never_read_as_zip32",
+    "file_package_unicode_path_uses_local_identity_before_deduplication",
     "file_package_legacy_method_uses_separate_bounded_worker",
     "file_rtf_unicode_scoped_fallback_surrogates_and_alternate_text",
     "file_rtf_font_codepage_and_multibyte_hex_are_not_replaced",
@@ -71,7 +74,7 @@
     "skill_content_http_serves_zip_and_base64_across_binary_chunks",
     "container_legacy_skill_options_bind_once_and_preserve_domain_secrets"
   ],
-  "summary": "58 tests, 58 passed, 0 failed, 0 skipped",
+  "summary": "61 tests, 61 passed, 0 failed, 0 skipped",
   "commands": 1485,
   "absent": [
     "libyaml",
@@ -104,6 +107,9 @@
     "file_package_native_zip_exact_budget_and_cancellation",
     "file_package_deflate_checks_eof_distance_and_output_ownership",
     "file_package_native_compression_methods_check_exact_end_and_cancel",
+    "file_package_zstd_restarts_each_frame_and_bounds_total_bytes",
+    "file_package_empty_zip64_descriptor_is_never_read_as_zip32",
+    "file_package_unicode_path_uses_local_identity_before_deduplication",
     "file_package_legacy_missing_returns_503_native_still_works",
     "skill_directory_zip_roundtrip_validates_folded_yaml_and_exact_file_bytes",
     "skill_manifest_preserves_text_tags_and_scalar_aliases_in_worker",
@@ -152,7 +158,7 @@
     "file_rtf_malformed_group_unicode_and_multibyte_publish_nothing",
     "file_rtf_capacity_and_missing_codepage_leave_next_document_healthy"
   ],
-  "missing_summary": "58 tests, 58 passed, 0 failed, 0 skipped",
+  "missing_summary": "61 tests, 61 passed, 0 failed, 0 skipped",
   "archive_headers": false,
   "legacy_decoder_soname_present": true
 }
