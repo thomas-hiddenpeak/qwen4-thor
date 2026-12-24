@@ -162,8 +162,8 @@ Json Next(const Family& family, const Json& head, const std::string& id,
   const auto& policy = PolicyOf(head);
   if (family.Usage()) {
     managed_usage::CheckTransition(policy, candidate);
-    Check(id == managed_usage::Receipt(Text(head, "service_id"), candidate),
-          kConflict);
+    // The original Store.transact also accepts caller-supplied UUIDs.
+    // Preserve their exact bytes, history and request fingerprints.
   } else if (family.Outer())
     outer::CheckTransition(policy, candidate);
   else
@@ -389,8 +389,7 @@ class Store {
         Check(Integer(row, "revision") == ++next, kInvalid);
       if (revision) {
         const auto& last = receipts.back();
-        Check(Text(last, "id") == managed_usage::Receipt(binding_.service_id, policy) &&
-                  Sha(last, "request_sha256") == Fingerprint(revision - 1, policy),
+        Check(Sha(last, "request_sha256") == Fingerprint(revision - 1, policy),
               kInvalid);
       }
     }

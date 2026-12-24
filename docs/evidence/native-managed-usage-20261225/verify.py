@@ -36,10 +36,11 @@ assert set(r['programs']) == set(prior['programs'])
 for digest in [r['fixture'], *r['programs'].values()]:
     assert re.fullmatch('[a-f0-9]{64}', digest)
 cases = read('cases.json')
-assert cases['counts'] == dict(fixtures=8, matches=254, refusals=90, writes=152)
+assert cases['counts'] == dict(fixtures=10, matches=260, refusals=92, writes=155)
 assert cases['signals'] == 'pidfd on owned helper'
 assert cases['original_harness'] == 'proc children list unavailable'
-assert len(cases['groups']) == 8 and set(cases['groups']) == {
+assert cases['before_review_fix'] == dict(supplied_id='rejected', future='no plan at deadline')
+assert len(cases['groups']) == 10 and set(cases['groups']) == {
     'alternating writers, v1/v2, 128 receipts, 64 clients, gap and crash',
     'exact and cross-boot payloads, counter, timestamp and owner limits',
     'two-way pending reconciliation, lost replies and conflicting histories',
@@ -47,5 +48,7 @@ assert len(cases['groups']) == 8 and set(cases['groups']) == {
     'bounded child, durable seal replay, generation guard and exact restoration',
     'unavailable claim, conservative deadline and immutable late reply',
     'cross-boot lifetime totals and two cleared minute windows after barrier',
-    'stopped writer timed out and reaped without an early restore'}
+    'stopped writer timed out and reaped without an early restore',
+    'original caller-supplied UUID retained across pending recovery',
+    'future activation falls back after timeout and full guard'}
 print('PASS managed usage, compatible writes and protected recovery')

@@ -1,9 +1,9 @@
 {
   "counts": {
-    "fixtures": 8,
-    "matches": 254,
-    "refusals": 90,
-    "writes": 152
+    "fixtures": 10,
+    "matches": 260,
+    "refusals": 92,
+    "writes": 155
   },
   "groups": [
     "alternating writers, v1/v2, 128 receipts, 64 clients, gap and crash",
@@ -13,8 +13,15 @@
     "bounded child, durable seal replay, generation guard and exact restoration",
     "unavailable claim, conservative deadline and immutable late reply",
     "cross-boot lifetime totals and two cleared minute windows after barrier",
-    "stopped writer timed out and reaped without an early restore"
+    "stopped writer timed out and reaped without an early restore",
+    "original caller-supplied UUID retained across pending recovery",
+    "future activation falls back after timeout and full guard"
   ],
   "original_harness": "proc children list unavailable",
-  "signals": "pidfd on owned helper"
+  "signals": "pidfd on owned helper",
+  "before_review_fix": {
+    "supplied_id": "rejected",
+    "future": "no plan at deadline"
+  },
+  "replay_fixture": "initially expected a new derived id for a recovered original commit"
 }

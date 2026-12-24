@@ -22,6 +22,21 @@ the deadline supplied by Guardian. A late reply cannot replace an offered
 payload. The private worker never signals a model. A frozen snapshot needs
 its matching durable receipt before the controller can report a seal.
 
+## Review corrections
+
+A prior writer may supply its own transaction UUID. The first candidate
+rejected that valid history. Recovery now preserves the supplied UUID and
+checks the exact receipt chain and fingerprint. New commands still derive
+the same UUIDv5 as the original usage worker. One fixture initially expected
+a new derived ID on replay and was corrected to require the original bytes.
+
+A future activation timestamp could previously prevent any plan from being
+offered. An unusable activation now follows the same timeout and full
+conservative deadline as a missing reply. The tests wait for acknowledgement
+by the parent before jumping the simulated clock. Both defects were
+reproduced on the original PR. The additional changes are confined to the
+usage family and reuse the earlier results for other journal families.
+
 ## Evidence and reproduction
 
 The [device receipt](device.json) records the installed empty ledger,
@@ -29,9 +44,9 @@ five CLI cases and 36 unchanged file and link identities at STOPPED rev796.
 The five direct ELF checks passed on a Release build with interpreter and
 Rust traps on PATH. Dynamically loaded workers remain a separate release
 concern. No installed journal was written. All populated stores in the
-[eight scenarios](cases.json) are disposable fixtures.
+[ten scenarios](cases.json) are disposable fixtures.
 
-The fixture explicitly checks 254 matches, 90 refusals and 152 changes of
+The fixture explicitly checks 260 matches, 92 refusals and 155 changes of
 durable head. This includes alternating original and C++ writers, exact
 UUIDv5 receipts, both snapshot formats, 64 clients, 128 rolling receipts,
 cross-version pending recovery and uncertain delivery. It uses real child

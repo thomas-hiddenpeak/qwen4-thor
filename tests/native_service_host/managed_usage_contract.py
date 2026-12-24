@@ -99,7 +99,7 @@ class Fixture:
     def policy(self):
         return json.loads(self.path.read_bytes())['state']['policy']
 
-    def execute(self, req, now, expected, native=True):
+    def execute(self, req, now, expected, native=True, original_id=None):
         before = self.path.read_bytes()
         if native:
             result = self.check(expected, 'execute', request=req, now=now)
@@ -121,7 +121,7 @@ class Fixture:
             row = state['state']['receipts'][-1]
             identifier = str(uuid.uuid5(uuid.UUID(SERVICE),
                                         f"client-usage:{req['generation']}:{req['op']}"))
-            assert row == dict(id=identifier, revision=result['revision'],
+            assert row == dict(id=original_id or identifier, revision=result['revision'],
                                policy_sha256=policy.digest(result),
                                request_sha256=ledger.digest(dict(
                                    expected_revision=result['revision'] - 1, policy=result)))
@@ -299,7 +299,7 @@ def interrupted(c):
         elif field == 'fingerprint':
             receipts[-1]['request_sha256'] = '2' * 64
         else:
-            receipts[-1]['id'] = str(uuid.UUID(int=231))
+            receipts[-1]['id'] = receipts[0]['id']
         changed['sha256'] = ledger.digest(changed['state'])
         c.pending.write_bytes(ledger.canonical(changed))
         c.pending.chmod(0o600)
@@ -366,7 +366,7 @@ def runtime(c):
     c.check(True, 'open', boot=boot)
     now = time.monotonic_ns()
     begin(c, 1, now, now + 10 * SECOND)
-    c.wait(lambda v: c.policy()['phase'] == 'active', now + SECOND)
+    c.wait(lambda v: c.call('begun'), now + SECOND)
     assert not c.call('poll', now=now + 9 * SECOND)['ready']
     assert c.call('poll', now=now + 10 * SECOND) == dict(
         ready=True, payload='null', exact=False, sealed=False)
@@ -424,7 +424,7 @@ def conservative(c):
         assert result == dict(ready=True, exact=False, payload='null', sealed=False)
     # An exact old snapshot found after a conservative restore was offered
     # must never silently replace that payload.
-    c.wait(lambda row: c.policy()['generation'] == 2, now + 62 * SECOND)
+    c.wait(lambda row: c.call('begun'), now + 62 * SECOND)
     assert c.call('poll', now=now + 63 * SECOND) == result
     c.detach()
     print('PASS unavailable claim, conservative deadline and immutable late reply')
@@ -439,7 +439,7 @@ def reboot(c):
     now = time.monotonic_ns()
     c.check(None, 'attach', generation=2, owner=OWNER, barrier=now, now=now)
     begin(c, 2, now, now + 60 * SECOND, REBOOT)
-    c.wait(lambda row: c.policy()['generation'] == 2, now + SECOND)
+    c.wait(lambda row: c.call('begun'), now + SECOND)
     assert not c.call('poll', now=now + 59 * SECOND)['ready']
     result = c.wait(lambda row: row['ready'], now + 60 * SECOND)
     expected = policy.restoration(c.policy(), REBOOT['boot_id'], now + 60 * SECOND)
@@ -467,18 +467,56 @@ def stalled(c):
                 break
             time.sleep(.005)
         assert c.child() is None and c.policy() == policy.initial()
-    c.wait(lambda v: c.policy()['phase'] == 'active', now + 10 * SECOND)
+    c.wait(lambda v: c.call('begun'), now + 10 * SECOND)
     assert not c.call('poll', now=now + 59 * SECOND)['ready']
     assert c.call('poll', now=now + 60 * SECOND)['payload'] == 'null'
     c.detach()
     print('PASS stopped writer timed out and reaped without an early restore')
 
 
+
+
+def supplied_id(c):
+    old = c.path.read_bytes()
+    active = policy.begin(policy.initial(), 1, OWNER, 100)
+    with store.open_bound(c.binding) as writer:
+        writer.transact('f7404707-5947-4646-8418-154c09620fca', 0, active)
+    c.read()
+    prepared = c.path.read_bytes()
+    c.path.write_bytes(old)
+    c.pending.write_bytes(prepared)
+    c.pending.chmod(0o600)
+    c.read(False)
+    c.execute(request(), 150, active,
+              original_id='f7404707-5947-4646-8418-154c09620fca')
+    assert c.path.read_bytes() == prepared and not c.pending.exists()
+    c.execute(request(value=snapshot()), 500, policy.seal(active, 1, OWNER, snapshot()))
+    print('PASS original caller-supplied UUID retained across pending recovery')
+
+
+def future(c):
+    now = time.monotonic_ns()
+    started = now + 100 * SECOND
+    active = policy.begin(policy.initial(), 1, OWNER, started)
+    c.execute(request(), started, active, False)
+    c.check(True, 'open', boot=OWNER['boot_id'])
+    begin(c, 1, now, now + 60 * SECOND)
+    assert not c.wait(lambda row: c.call('begun'), now + SECOND)['ready']
+    assert c.child()
+    for i in (5, 59):
+        assert not c.call('poll', now=now + i * SECOND)['ready']
+    assert c.call('poll', now=now + 60 * SECOND) == dict(
+        ready=True, exact=False, sealed=False, payload='null')
+    assert c.policy() == active
+    c.detach()
+    print('PASS future activation falls back after timeout and full guard')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('assertions required')
     binary, exe = (Path(x).resolve(strict=True) for x in sys.argv[1:])
-    for test in (differential, boundaries, interrupted, integrity, runtime, conservative, reboot, stalled):
+    for test in (differential, boundaries, interrupted, integrity, runtime, conservative, reboot, stalled, supplied_id, future):
         with fixture(binary, exe) as c:
             test(c)
     print('PASS counts', json.dumps(STATS, sort_keys=True))

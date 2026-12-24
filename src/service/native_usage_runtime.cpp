@@ -1,5 +1,7 @@
 #include "native_usage_runtime.h"
 
+#include <exception>
+
 #include "native_managed_usage.h"
 #include "q4t/server/client_rate_state.h"
 
@@ -47,17 +49,22 @@ void Runtime::Step(uint64_t now, bool allow_start) noexcept {
       if (state) sealed_ = true;
       return;
     }
-    if (!prepared_) {
-      if (state) {
+    if (state) begun_ = true;
+    if (!prepared_ && state) {
+      try {
         const auto result = Restore(*state, io_.boot_, now);
         plan_ = {Canonical(Member(result, "snapshot")),
                  Text(result, "mode") == "exact"};
         prepared_ = true;
-      } else if (now - started_ >= 5'000'000'000) {
-        // An uncertain write must never release the conservative gate.
-        plan_ = {};
-        prepared_ = true;
+      } catch (const std::exception&) {
+        // A replayed activation can lie ahead of this clock. It cannot
+        // authorize exact restore or postpone fallback indefinitely.
       }
+    }
+    if (!prepared_ && now - started_ >= 5'000'000'000) {
+      // An uncertain write must never release the conservative gate.
+      plan_ = {};
+      prepared_ = true;
     }
     // A late begin can permit sealing but must never change a restore
     // payload after an uncertain delivery to the model.
@@ -94,7 +101,7 @@ void Runtime::Seal(const Json& snapshot) {
 bool Runtime::Detach() {
   request_ = {};
   frozen_ = {};
-  prepared_ = closing_ = sealed_ = false;
+  begun_ = prepared_ = closing_ = sealed_ = false;
   plan_ = {};
   return io_.Park();
 }

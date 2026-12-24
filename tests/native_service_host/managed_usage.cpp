@@ -63,6 +63,7 @@ class Fixture {
                        Integer(input, "barrier"), Integer(input, "now"));
       return Boolean(true);
     }
+    if (op == "begun") return Boolean(runtime_->Begun());
     if (op == "detach") return Boolean(runtime_->Detach());
     if (op == "freeze") {
       runtime_->Seal(Member(input, "snapshot"));

@@ -7,13 +7,13 @@
     "src/service/native_managed_usage.h": "b26521a1115e84041c5f0262037358310ca23fb1f0e194bdb08fa2743a6d5416",
     "src/service/native_profile_runtime.cpp": "892f3a408d0a0abbb397de1e9e214001485fde5bd9187d21f3365f994c4d905f",
     "src/service/native_profile_runtime.h": "79a9ebf823a20c85128f13d7cbdcca90c4693e488cf881a6b1bf22f7ff263989",
-    "src/service/native_selection_store.cpp": "24730ea220c445e96638219ddc35ec4ca78bd27da891b00ad33c8c79fd0cc199",
-    "src/service/native_usage_runtime.cpp": "109e5e88d88cf01cd485fc30f3e83a18161a3a5c9df47dc4ddd3c9f836245208",
-    "src/service/native_usage_runtime.h": "51faea87aa01aa1d0529d263da5425ec6f7259c1b37b4230006256ea3ce9df24",
+    "src/service/native_selection_store.cpp": "cab35fe6f7a369b7db73cf6762e53d69989061c21ebee27c14a910cef6d51160",
+    "src/service/native_usage_runtime.cpp": "1e13594c2376ec2d599a6e2a7af92bec50d1eb6abdcb8f6380fc126c43b55d7d",
+    "src/service/native_usage_runtime.h": "cd8e41220b26a4a342f916cbe33ef85f68c2423661061d5ea8532d69d1d1d3c1",
     "tests/native_service_host/CMakeLists.txt": "a20dcc9dd1cc3dd3291b5a288c79e7fcf8897d0ea9a38608cdd648eab4e7ec72",
-    "tests/native_service_host/managed_usage.cpp": "1c0a26740fe551ecf86d3edcdc78d6cb60232cc4e295ae6b98b77fdc31aa86d1",
-    "tests/native_service_host/managed_usage_contract.py": "fd6854b59edacf214f0ff390208fbae44b2f77243d8f30369e3ed8fcc0c788b3",
-    "tools/serve_audit/inventory.json": "fa818fe3a2095c20c0aba861f3a5883e1c9c39e5d065b72a3eb735864d16e57f",
+    "tests/native_service_host/managed_usage.cpp": "c8b545c368acf2fe6661237cb1752f2021fb2d2657202d304414b04e74736057",
+    "tests/native_service_host/managed_usage_contract.py": "a6b3e5e922817e0143eab139d8b3f280985d7084147ce825bc7b671afaa55a36",
+    "tools/serve_audit/inventory.json": "1c27e8fabb810aa584e8524e050b1c04ce988dca7b516f30b43e3807ac0227c1",
     "cmake/NativeLinkAudit.cmake": "7f5d44d4defb65d0e19bd9ffc56d7838ebedbbde96d8c2dcfbc10524f767731c",
     "src/service/native_state.cpp": "6f1320f4d9f98f0fffb5440c419dcfcdd1dd355eff9e19046e8c7b107222a156",
     "src/service/native_state.h": "c10d2e9c40df367bffee7f7d9ec1b2dde3541e7bf1f8695b942ba33268deb1fb",
@@ -50,10 +50,10 @@
     "tests/native_service_host/deployment_contract.py": "9d10e428df7673940459f4305cadd1a12d0392c2a48a411b6f0088b0246c6843"
   },
   "artifacts": {
-    "docs/evidence/native-managed-usage-20261225/README.md": "7ad1e3edca7b720388711ab41f9d3d25b8001037b3294de201a9a36ec9004f22",
-    "docs/evidence/native-managed-usage-20261225/cases.json": "6a2d3e41f4dd6c62ec96e66369115fac61fdb7200ea2be4c12072a21d05c1945",
-    "docs/evidence/native-managed-usage-20261225/device.json": "460c5b01f4ac1c36867e48db32ee5c3db7f3bd094e8f2cb5246d9d0f2ddcb091",
-    "docs/evidence/native-managed-usage-20261225/verify.py": "b0ba5a66e96ed63dcb80a9104355d4ef5a01b17060c569fc9af1cb07159c4370"
+    "docs/evidence/native-managed-usage-20261225/README.md": "8e7650bc1e093931317349c27bc298ba779f3e1df141c2dc04ee4e546795c04b",
+    "docs/evidence/native-managed-usage-20261225/cases.json": "2ddad179d016833611f7aa41f84720ddff5a30e5fdb3cdad097f120105c42f65",
+    "docs/evidence/native-managed-usage-20261225/device.json": "e6da4dbd1bc9dd09072a38bac6567f41d95170c1572e01b7d4c71fcbc8037bd5",
+    "docs/evidence/native-managed-usage-20261225/verify.py": "045898d129798bae83ccdb8d43d54a9120e321498d963f448087dd78bf0dcab0"
   },
   "verify": "docs/evidence/native-managed-usage-20261225/verify.py",
   "device": {
