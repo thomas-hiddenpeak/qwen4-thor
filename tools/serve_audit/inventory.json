@@ -5250,7 +5250,7 @@
     "src/service/live_worker_limits.h": "62e38551a641c1ed175752e2f89569093597e568e1fd0729e5a81fcecb194418",
     "src/service/native_capacity.cpp": "21403faf6476725e041bc39881b3346930bc31c84b161005b25925be712c2c62",
     "src/service/native_cli.cpp": "dfc75bbf1d9d7d381c6d9f5aabb7f81a0215ce26d798f0a712065746b14d2cc7",
-    "src/service/native_controller.cpp": "0be0781ebc7a8b0030e5a9ba2e78a9f51bcae075fa4a0fb97833140d3f62482c",
+    "src/service/native_controller.cpp": "7d334fb5724ad6d6476fa18bb99347362ff41117c5f23a6067c01bc47fc199e5",
     "src/service/native_journal.cpp": "30d88e89376bd3b956d6aa1e0253093c4dd15157a03810f67293da4a886c599c",
     "src/service/native_ledger.cpp": "0da98e07610b08320646c6f571580f834fe2d3a22305904d152e128d4ba206f7",
     "src/service/native_observer.cpp": "5ae1928fc15099192f3aa478b5a56f458cd42c9163579b5317ab41e385934e14",

@@ -11,6 +11,8 @@
     "PASS packaged config and external journal refused",
     "PASS native capacity types, bounds, flags and effective fields",
     "PASS pinned clients, private input, restart and stop",
+    "PASS lost policy quarantined on first controller recovery",
+    "PASS faulted model releases controller without stop escalation",
     "PASS exact windows, online and batch across three generations",
     "PASS reboot preserves totals only",
     "PASS stale, future, changed and damaged usage rejected",
@@ -46,6 +48,7 @@
     "intent": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
     "state": "STOPPED",
     "revision": 796,
-    "unchanged": true
+    "unchanged": true,
+    "after_injection_unchanged": true
   }
 }

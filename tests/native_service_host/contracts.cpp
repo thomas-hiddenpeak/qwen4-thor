@@ -556,6 +556,66 @@ class Fixture {
     Run("stop");
     std::cout << "PASS pinned clients, private input, restart and stop\n";
   }
+  void MissingPolicyRecovery() {
+    const auto started = Run("start");
+    OwnedFd process;
+    Check(OpenProcess({static_cast<pid_t>(Integer(started, "controller_pid")),
+                       Integer(started, "controller_start_ticks")},
+                      &process)
+              .ok(),
+          "missing test controller");
+    fs::remove(root_ / "policy");
+    Check(SignalProcess(process.Get(), SIGKILL).ok(), "controller injection");
+    const auto isolated = Until([](const Json& reply) {
+      Check(Integer(reply, "model_generation") == 1 &&
+                Integer(reply, "controller_generation") <= 2,
+            "repeated policy failure");
+      return reply.GetString("state") == "QUARANTINED" &&
+             reply.Find("model_pid")->IsNull();
+    });
+    const auto stopped = Run("stop");
+    Check(Integer(isolated, "controller_generation") == 2 &&
+              stopped.GetString("quarantine") == "identity_invalid" &&
+              stopped.GetBool("cleanup_confirmed") &&
+              stopped.GetBool("stop_durable") &&
+              fs::file_size(root_ / "executed") == 6,
+          "missing policy was not isolated");
+    std::cout << "PASS lost policy quarantined on first controller recovery\n";
+  }
+  void FaultedStop() {
+    // Simulate an older failure behind a more recent clean predecessor.
+    // Keep the normal minute gate and live signal handling for this launch.
+    for (int i = 0; i < 2; ++i) {
+      Run("start");
+      Run("stop");
+    }
+    const auto settings = Load(path_);
+    auto state = ReadState(settings);
+    for (auto& [key, value] : state.object)
+      if (key == "last_failure") value = w::Unsigned(1);
+    Persist(settings, state);
+    const auto started = Run("start");
+    OwnedFd process;
+    Check(OpenProcess({static_cast<pid_t>(Integer(started, "model_pid")),
+                       Integer(started, "model_start_ticks")},
+                      &process)
+                  .ok() &&
+              SignalProcess(process.Get(), SIGKILL).ok(),
+          "model injection");
+    Until([](const Json& reply) {
+      return reply.GetString("state") == "QUARANTINED" &&
+             reply.Find("model_pid")->IsNull();
+    });
+    const auto before = Now();
+    const auto stopped = Run("stop");
+    Check(Now() - before < 9'000'000'000ULL &&
+              stopped.GetString("quarantine") == "unknown_exit_repeated" &&
+              stopped.GetBool("cleanup_confirmed") &&
+              stopped.GetBool("stop_durable") &&
+              Integer(ReadUsageRecord(settings), "generation") == 2,
+          "faulted generation stalled stop or wrote a seal");
+    std::cout << "PASS faulted model releases controller without stop escalation\n";
+  }
   void Usage() {
     const auto settings = Load(path_);
     const auto policy = ReadUsagePolicy(settings);
@@ -1088,6 +1148,8 @@ int main(int argc, char** argv) {
     RejectPackagedEntry(root);
     CapacityContracts();
     Fixture(root / "clients", false, true).Clients(false);
+    Fixture(root / "lost-policy", false, true).MissingPolicyRecovery();
+    Fixture(root / "faulted-stop", false, true).FaultedStop();
     Fixture(root / "rates", false, true).Usage();
     Fixture(root / "unsealed", false, true).Unsealed();
     Fixture(root / "legacy-rate", false, true, true).Unsealed(true);

@@ -18,7 +18,9 @@ def lease(row):
 
 def main():
     checks = read('checks.json')
-    assert len(checks['native']) == 28
+    assert len(checks['native']) == 30
+    assert 'PASS lost policy quarantined on first controller recovery' in checks['native']
+    assert 'PASS faulted model releases controller without stop escalation' in checks['native']
     for name in ('exact windows, online and batch across three generations',
                  'reboot preserves totals only',
                  'stale, future, changed and damaged usage rejected',
@@ -71,6 +73,29 @@ def main():
         assert b == dict(requests=i-1, admitted=i-1, tokens=tokens[1]*(i-1),
                          settled_tokens=tokens[1]*(i-1), rpm_rejected=0)
         assert not any(c.values())
+    final = read('recovery.json')
+    lease(final['lease'])
+    assert registered['after_injection_unchanged']
+    assert final['passed'] and final['policy_removed'] and final['no_seal']
+    assert final['controller_exit_injected'] and 0 < final['isolated_in'] < 35
+    assert final['protocol'] == row['protocol']
+    assert len(final['shared_server_library']) == 64
+    assert final['binary'] != row['binary'] and final['guardian'] != row['guardian']
+    assert final['answers'] == row['answers'][:1]
+    assert final['question'] == row['question']
+    assert [(r['name'], r['code']) for r in final['requests']] == [
+        ('ready-1', 200), ('config-1', 200), ('owner', 200)]
+    g, = final['generations']
+    assert g['generations'] == dict(model=1, controller=2)
+    assert g['quarantine'] == 'identity_invalid'
+    assert g['stop_durable'] and g['cleanup_confirmed']
+    assert g['state'] == g['desired'] == 'STOPPED'
+    assert g['roles_exited'] and g['exit'] == 0 and g['port_closed']
+    assert not any(g['quota'].values()) and not any(final['python_mapped'].values())
+    reserve = g['reservation']
+    assert reserve['status'] == 'PASS' and reserve['count'] > 0
+    assert reserve['count'] == reserve['allocated'] == reserve['freed']
+    assert reserve['count'] == reserve['consumed']
     print('PASS native usage handoff, rate protection, isolation and cleanup')
 
 

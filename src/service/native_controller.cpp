@@ -334,11 +334,12 @@ int RunController(const std::string& directory) {
   Check(Required("Q4T_LEASE_PATH") == settings.lease, "lease path changed");
   Observer observer;
   const auto boot = SystemId("boot_id");
-  const auto usage = ReadUsagePolicy(settings);
   for (;;) {
     if (stop_usage) return 0;
+    UsagePolicy usage;
     try {
       settings.Verify();
+      usage = ReadUsagePolicy(settings);
     } catch (const std::exception&) {
       Quarantine(channel, "identity_invalid");
     }
@@ -484,10 +485,13 @@ int RunController(const std::string& directory) {
         Check(fault.Has("quarantine"), "model fault not committed");
         record("retired");
         if (!fault.Find("quarantine")->IsNull()) {
-          for (;;) {
+          // A ready generation may still own the cooperative TERM handler.
+          // Its model has exited, so there is no usage left to freeze.
+          while (!stop_usage) {
             channel.Health("QUARANTINED", visibility, "repeated_model_fault");
             sleep(1);
           }
+          return 0;
         }
         break;
       }
