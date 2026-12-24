@@ -1,0 +1,19 @@
+{
+  "masks": 512,
+  "valid_combinations": 92,
+  "primary_pairs": 30,
+  "primary_observed": true,
+  "explicit_default": "qwen3.8-flash-next",
+  "profiles": [
+    "native_embedding",
+    "native_asr",
+    "native_tts",
+    "native_tts_base",
+    "native_tts_design",
+    "alignment",
+    "vad",
+    "speaker",
+    "separator"
+  ],
+  "engine_manifest": "567695696c56dbc05d3f1ebd482f385d260b5e64113a9c9bca00df8657c9c223"
+}

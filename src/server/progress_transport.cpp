@@ -170,7 +170,11 @@ std::unique_ptr<ProgressPublisher> StartProgressPublisher(
     const RequestProgress& progress, const std::atomic<uint64_t>& successes,
     const std::atomic<uint64_t>& steps) noexcept {
   try {
-    const auto raw_fd = EnvironmentNumber("Q4T_PROGRESS_FD");
+    // Native launch reuses the private permit socket for the one refusal
+    // report. Regular packaged progress owns a dedicated streaming socket.
+    const bool startup_only = !std::getenv("Q4T_PROGRESS_FD");
+    const auto raw_fd = EnvironmentNumber(startup_only ? "Q4T_NATIVE_STARTUP_FD"
+                                                       : "Q4T_PROGRESS_FD");
     if (raw_fd < 3 || raw_fd > 1048576) return nullptr;
     const int fd = static_cast<int>(raw_fd);
     ucred peer{};
@@ -201,7 +205,7 @@ std::unique_ptr<ProgressPublisher> StartProgressPublisher(
     if (!identity.Valid()) return nullptr;
     auto publisher = std::make_unique<ProgressPublisher>(
         std::move(socket), identity, progress, successes, steps);
-    publisher->Start();
+    if (!startup_only) publisher->Start();
     return publisher;
   } catch (...) {
     return nullptr;

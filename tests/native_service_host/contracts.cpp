@@ -13,11 +13,14 @@
 #include <sys/inotify.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
+#include <sysexits.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <filesystem>
 #include <fstream>
@@ -200,6 +203,210 @@ void ObjectContracts() {
   std::cout << "PASS explicit isolated object policy and observed drift\n";
 }
 
+constexpr auto kModelProfile = R"({"version":1,
+ "model_names":{"name":"thor","aliases":["助手","service-v1"]},
+ "native_embedding":{"directory":"/absent/vector data"}})";
+constexpr auto kAudioProfile = R"({"version":1,
+ "native_asr":{"directory":"/absent/asr",
+   "alignment":{"directory":"/absent/aligner"},
+   "vad":{"directory":"/absent/vad","limits":{"max_chunks":75}},
+   "speaker":{"directory":"/absent/speaker"},
+   "separator":{"directory":"/absent/separator"}},
+ "native_tts":{"directory":"/absent/custom"},
+ "native_tts_base":{"directory":"/absent/base"},
+ "native_tts_design":{"directory":"/absent/design"}})";
+
+Json ModelHealth(bool embedding, bool audio) {
+  auto out = Parse(R"({"model":"thor","model_aliases":["助手","service-v1"]})");
+  auto health = [&](const char* key, const char* model, bool enabled) {
+    auto value =
+        w::Object({{"model", w::String(model)},
+                   {"state", w::String(enabled ? "degraded" : "disabled")},
+                   {"core_readiness_dependency", w::Boolean(false)}});
+    if (std::string_view(key) == "voice")
+      value.object.emplace_back("reference_encoder", w::Boolean(true));
+    out.object.emplace_back(std::string("native_") + key + "_health", value);
+  };
+  health("embedding", "qwen3-embedding-0.6b", embedding);
+  health("asr", "qwen3-asr-0.6b", audio);
+  health("alignment", "qwen3-forced-aligner-0.6b", audio);
+  health("vad", "silero-vad-16k", audio);
+  health("speaker", "speechbrain-ecapa-voxceleb", audio);
+  health("separator", "speechbrain-sepformer-wsj02mix", audio);
+  health("tts", "qwen3-tts-12hz-1.7b-customvoice", audio);
+  health("tts_base", "qwen3-tts-12hz-1.7b-base", audio);
+  health("tts_design", "qwen3-tts-12hz-1.7b-voicedesign", audio);
+  health("voice", "qwen3-tts-12hz-1.7b-base-reference", audio);
+  auto embed = Parse(R"({"profile":"q4t-native-embedding-v1",
+    "model":"qwen3-embedding-0.6b","available":true,
+    "revision":"97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "weight_sha256":"0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"})");
+  embed.object.emplace_back("enabled", w::Boolean(embedding));
+  out.object.emplace_back("native_embedding", embed);
+  if (audio) {
+    auto limits = Parse(R"({
+        "native_asr_limits":{"max_audio_seconds":30,"max_context_tokens":4096,
+             "max_output_tokens":1024,"workspace_mib":1024},
+        "native_alignment_limits":{"max_audio_seconds":30,
+            "max_context_tokens":4096,"max_words":512,"workspace_mib":1024},
+        "native_vad_max_chunks":75,
+        "native_speaker_limits":{"window_ms":3000,"step_ms":750,
+            "max_windows":256,"max_speakers":16,"workspace_mib":128},
+        "native_separator_limits":{"max_audio_seconds":30,"workspace_mib":2048},
+        "native_tts_limits":{"max_frames":4096,"max_text_tokens":16384,
+            "max_prefill_tokens":8192,"max_output_mib":64,"workspace_mib":8192}
+      })");
+    for (const auto& item : limits.object) out.object.push_back(item);
+  }
+  return out;
+}
+
+// Defaults at the smallest whole-MiB workspace accepted by the engine.
+// For the short Base request the reference encoder sets the floor.
+struct WorkspaceBoundary {
+  const char* key;
+  int first_mib;
+  int rejected_mib;
+  bool short_voice = false;
+};
+constexpr WorkspaceBoundary kWorkspaces[] = {
+    {"native_asr", 285, 64},
+    {"alignment", 297, 64},
+    {"speaker", 93, 16},
+    {"separator", 1618, 512},
+    {"native_tts", 5326, 128},
+    {"native_tts_base", 5332, 128},
+    {"native_tts_base", 1178, 128, true}};
+
+std::string WorkspaceProfile(const WorkspaceBoundary& row, int mib) {
+  const std::string key(row.key);
+  if (key.starts_with("native_tts")) {
+    auto limits =
+        row.short_voice
+            ? R"("max_text_tokens":512,"max_prefill_tokens":512,"max_frames":200)"
+            : R"("max_text_tokens":16384,"max_prefill_tokens":8192,"max_frames":4096)";
+    return R"({"version":1,")" + key +
+           R"(":{"directory":"/absent/audio","limits":{)" + limits +
+           R"(,"max_output_mib":64,"workspace_mib":)" + std::to_string(mib) +
+           "}}}";
+  }
+  std::string raw = Encode(NormalizeModels(Parse(kAudioProfile)));
+  const std::string field = R"("workspace_mib":)";
+  const auto pos = raw.find(field, raw.find("\"" + key + "\""));
+  Check(pos != raw.npos, "missing workspace field");
+  const auto first = pos + field.size();
+  return raw.replace(first, raw.find_first_not_of("0123456789", first) - first,
+                     std::to_string(mib));
+}
+
+void ModelContracts() {
+  auto bad = [](const std::string& text) {
+    bool refused = false;
+    try {
+      NormalizeModels(Parse(text));
+    } catch (const std::runtime_error&) {
+      refused = true;
+    }
+    Check(refused, "accepted invalid model profile");
+  };
+  for (
+      auto value :
+      {R"({"version":1})", R"({"version":2,"native_asr":{"directory":"/a"}})",
+       R"({"version":1,"extra":true})", R"({"version":1,"native_asr":null})",
+       R"({"version":1,"native_asr":{"directory":"/a","limits":{}}})",
+       R"({"version":1,"native_tts_design":{"directory":"/a"}})",
+       R"({"version":1,"native_embedding":{"directory":"/a","revision":"x"}})",
+       R"({"version":1,"native_embedding":{"directory":"/bad/../path"}})",
+       R"({"version":1,"native_tts":{"directory":"relative"}})",
+       R"({"version":1,"native_asr":{"directory":"/a","vad":{"directory":"/b","limits":{"max_chunks":257}}}})",
+       R"({"version":1,"native_asr":{"directory":"/a","speaker":{"directory":"/b"}}})",
+       R"({"version":1,"native_asr":{"directory":"/a","separator":{"directory":"/b"}}})",
+       R"({"version":1,"model_names":{"name":"x","aliases":["x"]}})",
+       R"({"version":1,"model_names":{"name":"x","aliases":["a","a"]}})",
+       R"({"version":1,"model_names":{"name":"x y","aliases":[]}})",
+       R"({"version":1,"model_names":{"name":"x","aliases":["qwen3-asr-0.6b"]},"native_asr":{"directory":"/x"}})",
+       R"({"version":1,"native_tts_base":{"directory":"/b"},"native_tts":{"directory":"/a","limits":{"max_frames":300,"max_text_tokens":512,"max_prefill_tokens":512,"workspace_mib":2048,"max_output_mib":10}}})"})
+    bad(value);
+  for (const auto& row : kWorkspaces) {
+    bad(WorkspaceProfile(row, row.rejected_mib));
+    bad(WorkspaceProfile(row, row.first_mib - 1));
+    NormalizeModels(Parse(WorkspaceProfile(row, row.first_mib)));
+  }
+  bad(R"({"version":1,"model_names":{"name":"--name","aliases":[]}})");
+  bad(R"({"version":1,"model_names":{"name":"thor","aliases":["--x"]}})");
+  NormalizeModels(Parse(
+      R"({"version":1,"model_names":{"name":"-name","aliases":["a--b"]}})"));
+  std::cout << "PASS seven engine workspace boundaries and CLI names\n";
+  auto selection = Parse(kModelProfile);
+  auto audio = Parse(kAudioProfile);
+  for (const auto& item : audio.object)
+    if (item.first != "version") selection.object.push_back(item);
+  const auto profile = NormalizeModels(selection);
+  const auto encoded = Encode(profile);
+  Check(
+      Encode(NormalizeModels(profile)) == encoded &&
+          Encode(DescribeModels(profile)).find("/absent/") == std::string::npos,
+      "pinned profile normalization or redaction");
+  auto replace = [](std::string text, const std::string& from,
+                    const std::string& to) {
+    return text.replace(text.find(from), from.size(), to);
+  };
+  for (const auto* key : {"revision", "weight_sha256", "codec_weight_sha256"}) {
+    const auto prefix = std::string("\"") + key + "\":\"";
+    auto text = encoded;
+    size_t pos = 0;
+    while ((pos = text.find(prefix, pos)) != text.npos) {
+      pos += prefix.size();
+      auto wrong = text;
+      wrong[pos] = 'z';
+      bad(wrong);
+    }
+  }
+  for (auto value : {"null", "true", "1.0", "0", "-1", "9999999999"})
+    bad(replace(encoded, "\"max_chunks\":75",
+                std::string("\"max_chunks\":") + value));
+  bad(replace(encoded, "\"max_words\":512", "\"max_words\":2048"));
+  bad(replace(encoded, "\"max_audio_seconds\":30",
+              "\"max_audio_seconds\":600"));
+  bad(replace(encoded, "\"step_ms\":750", "\"step_ms\":3001"));
+  std::cout
+      << "PASS complete model pins, dependencies, aliases and typed limits\n";
+
+  std::vector<std::string> args;
+  AppendModels(profile, &args);
+  for (auto name : {"embedding", "asr", "aligner", "vad", "speaker",
+                    "separator", "tts", "tts-base", "tts-design"})
+    Check(std::count(args.begin(), args.end(),
+                     std::string("--") + name + "-model-dir") == 1,
+          "missing model option");
+  Check(std::count(args.begin(), args.end(), "--tts-max-frames") == 1 &&
+            std::count(args.begin(), args.end(), "--model-alias") == 2,
+        "shared synthesis limits or aliases");
+  const auto health = ModelHealth(true, true);
+  Check(MatchesModels(profile, health) &&
+            !MatchesModels(profile, ModelHealth(false, true)) &&
+            !MatchesModels(profile, ModelHealth(true, false)),
+        "wrong optional enablement");
+  const auto configuration = Encode(health);
+  for (auto from :
+       {"service-v1", "qwen3-embedding-0.6b", "silero-vad-16k",
+        "qwen3-forced-aligner-0.6b", "speechbrain-ecapa-voxceleb",
+        "speechbrain-sepformer-wsj02mix", "qwen3-asr-0.6b",
+        "qwen3-tts-12hz-1.7b-customvoice", "qwen3-tts-12hz-1.7b-base",
+        "qwen3-tts-12hz-1.7b-voicedesign"})
+    Check(!MatchesModels(profile, Parse(replace(configuration, from, "drift"))),
+          "accepted changed backend name");
+  for (auto field : {"\"native_vad_max_chunks\":75", "\"max_frames\":4096",
+                     "\"max_words\":512", "\"max_windows\":256",
+                     "\"max_output_tokens\":1024", "\"reference_encoder\":true",
+                     "\"core_readiness_dependency\":false"})
+    Check(!MatchesModels(profile,
+                         Parse(replace(configuration, field, "\"absent\":0"))),
+          "missing model field accepted");
+  std::cout
+      << "PASS nine isolated backends, shared TTS flags and observed drift\n";
+}
+
 void CapacityContracts() {
   const auto normalized = NormalizeCapacity(Parse(kCapacity));
   Check(Encode(NormalizeCapacity(normalized)) == Encode(normalized),
@@ -325,6 +532,18 @@ int FakeModel(int argc, char** argv) {
           "wrong application arguments");
     first += expected.size();
   }
+  const bool models = fs::exists(model / "models");
+  if (models) {
+    const std::vector<std::string> expected{
+        "--served-model-name",   "thor",
+        "--model-alias",         "助手",
+        "--model-alias",         "service-v1",
+        "--embedding-model-dir", "/absent/vector data"};
+    Check(argc >= first + static_cast<int>(expected.size()) &&
+              std::equal(expected.begin(), expected.end(), argv + first),
+          "unexpected model profile arguments");
+    first += expected.size();
+  }
   if (custom) {
     const std::vector<std::string> expected{"--max-seq",
                                             "2",
@@ -358,6 +577,45 @@ int FakeModel(int argc, char** argv) {
   } else
     Check(argc == first + 6, "legacy args changed");
   std::ofstream(model / "executed", std::ios::app) << "start\n";
+  if (fs::exists(model / "pressure")) {
+    std::string mode;
+    std::ifstream(model / "pressure") >> mode;
+    fs::remove(model / "pressure");
+    auto env = [](const char* key) {
+      const char* value = std::getenv(key);
+      Check(value && *value, "missing launch identity");
+      return std::string(value);
+    };
+    struct stat ns {};
+    ProcessRecord self;
+    Check(env("Q4T_MANAGED_STARTUP_STATUS") == "1" &&
+              ReadProcess(getpid(), &self).ok() &&
+              stat("/proc/self/ns/pid", &ns) == 0,
+          "no managed startup");
+    std::string frame = "Q4TMEM01";
+    auto word = [&](uint64_t value) {
+      for (int i = 0; i < 8; ++i) {
+        frame.push_back(static_cast<char>(value & 255));
+        value >>= 8;
+      }
+    };
+    word(getpid());
+    word(self.identity.start_ticks);
+    word(ns.st_ino);
+    word(Number(env("Q4T_CONTROLLER_GENERATION"), INT64_MAX));
+    word(Number(env("Q4T_MODEL_GENERATION"), INT64_MAX) + (mode == "stale"));
+    constexpr uint64_t gib = 1ULL << 30;
+    word(16 * gib);
+    word(3 * gib);
+    word(5 * gib + 1);
+    frame += SystemId("boot_id") + env("Q4T_SERVICE_ID");
+    if (mode == "truncated") frame.pop_back();
+    const auto fd = Number(env("Q4T_NATIVE_STARTUP_FD"), 1'000'000);
+    Check(send(fd, frame.data(), frame.size(), MSG_NOSIGNAL) ==
+              static_cast<ssize_t>(frame.size()),
+          "cannot send startup report");
+    return EX_TEMPFAIL;
+  }
   if (fs::exists(model / "exit")) return 3;
   if (fs::exists(model / "hang"))
     for (;;) pause();
@@ -434,7 +692,7 @@ int FakeModel(int argc, char** argv) {
       continue;
     }
     if (std::string_view(input, length).starts_with("GET /v1/config ")) {
-      Check(custom || pinned || objects, "unexpected profile query");
+      Check(custom || pinned || objects || models, "unexpected profile query");
       std::ofstream(model / "queried", std::ios::app) << "query\n";
       if (fs::remove(model / "transient")) {
         // Complete JSON with a truncated HTTP body is not a valid observation.
@@ -443,6 +701,11 @@ int FakeModel(int argc, char** argv) {
         continue;
       }
       std::string body = kObserved;
+      if (models) {
+        auto current = ModelHealth(!fs::exists(model / "wrong-models"), false);
+        std::string text = Encode(current);
+        body.insert(1, text.substr(1, text.size() - 2) + ",");
+      }
       if (objects) {
         std::string config = kObservedObjects;
         if (fs::exists(model / "wrong-objects"))
@@ -532,7 +795,8 @@ class Fixture {
  public:
   explicit Fixture(const fs::path& root, bool capacity = false,
                    bool policy = false, bool legacy_rate = false,
-                   const std::string& gateway = {}, bool objects = false)
+                   const std::string& gateway = {}, bool objects = false,
+                   bool models = false)
       : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
@@ -642,7 +906,22 @@ class Fixture {
       fs::remove(input);
       fs::rename(valid, input);
     }
+    if (models) {
+      std::ofstream(root_ / "models");
+      const auto file = root_ / "model-set.json";
+      init_.insert(init_.end(), {"--model-profile-config", file});
+      std::ofstream(file) << R"({"version":1,"native_asr":{"directory":"."}})";
+      Run("init", false, init_);
+      Check(!fs::exists(path_), "bad models created state");
+      for (const auto& row : kWorkspaces) {
+        std::ofstream(file) << WorkspaceProfile(row, row.first_mib - 1);
+        Run("init", false, init_);
+        Check(!fs::exists(path_), "unusable workspace created state");
+      }
+      std::ofstream(file) << kModelProfile;
+    }
     Run("init", true, init_);
+    if (models) fs::remove(root_ / "model-set.json");
     if (objects) {
       fs::remove(root_ / "application.json");
       std::cout << "PASS 16 KiB valid profile, oversize and symlink refusal\n";
@@ -1483,6 +1762,43 @@ class Fixture {
       std::cout << "PASS busy seal bounded, successor fenced and stoppable\n";
     }
   }
+  void Models(bool mismatch) {
+    auto version = Run("version-status");
+    auto expected = NormalizeModels(Parse(kModelProfile));
+    Check(Encode(Load(path_).models) == Encode(expected) &&
+              version.Has("model_profile") &&
+              Encode(*version.Find("model_profile")) ==
+                  Encode(DescribeModels(expected)) &&
+              Encode(version).find("/absent/") == std::string::npos,
+          "profile not normalized or directories leaked");
+    if (mismatch) {
+      std::ofstream(root_ / "wrong-models");
+      auto pid = Spawn("run");
+      live_ = true;
+      const auto failed = Until([](const Json& row) {
+        Check(!row.GetBool("business_ready"), "dropped embedding was admitted");
+        return row.GetString("state") == "QUARANTINED" &&
+               row.Find("model_pid")->IsNull();
+      });
+      Check(Integer(failed, "model_generation") == 1 &&
+                Run("stop").GetString("quarantine") == "model_profile_mismatch",
+            "model mismatch not quarantined");
+      Wait(pid, true);
+      Run("start", false);
+      std::cout << "PASS dropped embedding quarantined before serving\n";
+      return;
+    }
+    for (int generation = 1; generation <= 2; ++generation) {
+      Check(Run("start").GetBool("business_ready"),
+            "optional failure interrupted core");
+      Run("stop");
+      Check(Encode(Run("version-status")) == Encode(version) &&
+                fs::file_size(root_ / "queried") == generation * 6u,
+            "profile changed or launch skipped model verification");
+    }
+    std::cout << "PASS missing asset and degraded backend keep Chat ready "
+                 "across restart\n";
+  }
   void Application(bool mismatch) {
     auto version = Run("version-status");
     const auto profile = Load(path_).application;
@@ -1972,6 +2288,50 @@ class Fixture {
     std::cout
         << "PASS pressure keeps ingress closed and alive until operator stop\n";
   }
+  void StartupPressure(const std::string& mode) {
+    std::ofstream(root_ / "pressure") << mode;
+    const auto pid = Spawn("run");
+    live_ = true;
+    const auto waiting = Until([](const Json& r) {
+      return r.GetBool("live_control") && Integer(r, "model_generation") == 1 &&
+             r.Find("model_pid")->IsNull() && !r.GetBool("business_ready") &&
+             r.Find("controller_health")->GetString("phase") ==
+                 "WAIT_DEPENDENCY";
+    });
+    const auto ledger = ReadState(Load(path_));
+    Check(
+        ledger.Find("active")->Find("model")->IsNull() &&
+            ledger.Find("last_failure")->IsNull() &&
+            ledger.Find("quarantine")->IsNull() &&
+            Integer(*ledger.Find("not_before"), "model") >= 5'000'000'000ULL &&
+            Integer(waiting, "model_launch_floor_mib") ==
+                (mode == "valid" ? 5121 : 4096),
+        "memory refusal misclassified");
+    if (mode == "valid") {
+      usleep(5'550'000);
+      const auto low = Run("status");
+      Check(Integer(low, "model_generation") == 1 &&
+                Text(low, "model_launch_memory") == "LOW" &&
+                fs::file_size(root_ / "executed") == 6,
+            "launched below learned floor");
+      Memory("recovered");
+      const auto next =
+          Until([](const Json& r) { return r.GetBool("business_ready"); });
+      Check(Integer(next, "model_generation") == 2 &&
+                Integer(next, "controller_generation") == 1 &&
+                Integer(next, "model_launch_floor_mib") == 5121,
+            "startup recovery");
+    }
+    const auto stop = Run("stop");
+    const auto state = ReadState(Load(path_));
+    Check(stop.GetBool("stop_durable") && stop.GetBool("cleanup_confirmed") &&
+              state.Find("attempts")->GetArray("model")->array.size() ==
+                  (mode == "valid" ? 1U : 0U) &&
+              state.Find("last_failure")->IsNull(),
+          "startup stop or budget failure");
+    Wait(pid, true);
+    std::cout << "PASS startup memory " << mode << " report and budget\n";
+  }
   void MemoryAdmission() {
     Memory("unknown");
     const auto pid = Spawn("run");
@@ -2191,6 +2551,7 @@ class Fixture {
         std::vector<char*> pointers;
         for (auto& a : args) pointers.push_back(a.data());
         try {
+          if (setenv("Q4T_CONTROLLER_GENERATION", "1", 1)) _exit(1);
           _exit(RunModel(args.size(), pointers.data()));
         } catch (const std::exception&) {
           _exit(1);
@@ -2245,7 +2606,8 @@ int main(int argc, char** argv) {
     const bool ingress = argc == 3 && std::string(argv[1]) == "--test-ingress";
     const bool memory = argc == 2 && std::string(argv[1]) == "--test-memory";
     const bool objects = argc == 2 && std::string(argv[1]) == "--test-objects";
-    Check((argc == 1 || ingress || memory || objects) &&
+    const bool models = argc == 2 && std::string(argv[1]) == "--test-models";
+    Check((argc == 1 || ingress || memory || objects || models) &&
               prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0,
           "test setup failed");
     std::cout << std::unitbuf;
@@ -2253,6 +2615,20 @@ int main(int argc, char** argv) {
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    if (models) {
+      ModelContracts();
+      for (const auto* mode : {"valid", "stale", "truncated"})
+        Fixture(root / mode).StartupPressure(mode);
+      Fixture(root / "models", false, false, false, {}, false, true)
+          .Models(false);
+      Fixture(root / "drift", true, false, false, {}, true, true).Models(true);
+      while (waitpid(-1, nullptr, WNOHANG) > 0) {
+      }
+      bool empty = false;
+      Check(NoChildren(&empty).ok() && empty, "model test leaked child");
+      fs::remove_all(root);
+      return 0;
+    }
     if (objects) {
       ObjectContracts();
       Fixture(root / "objects", false, false, false, {}, true)

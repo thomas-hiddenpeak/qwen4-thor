@@ -1,0 +1,162 @@
+{
+  "transition": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 3,
+        "completed_queries": 3
+      }
+    },
+    "desired": "STOPPED",
+    "generations": {
+      "controller": 0,
+      "model": 0,
+      "gateway": 0
+    },
+    "no_active": true,
+    "last_failure": null,
+    "reason": "driver_did_not_wait_for_control"
+  },
+  "shortfall": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 5,
+        "completed_queries": 5
+      }
+    },
+    "outcome": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "no_active": true,
+      "last_failure": null,
+      "quarantine": null,
+      "admission": {
+        "state": "startup_memory_insufficient",
+        "estimate_bytes": 117857582364,
+        "headroom_bytes": 3221225472,
+        "required_bytes": 121078807836,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 121013014528
+      }
+    }
+  },
+  "initial": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 10,
+        "completed_queries": 10
+      }
+    },
+    "binary": "ac5d7698601e49a7cc688aca84d4e091fd7ae3f1076821c3968600138e38fce6",
+    "guardian": "41c4fd4ad80a1383f2bc77820b5839997a5f572131b6acd29ca16c5c038c3f82",
+    "outcome": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 2,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": false,
+      "ports_closed": true,
+      "no_active": true,
+      "last_failure": 1,
+      "quarantine": null,
+      "admission": {
+        "state": "startup_memory_insufficient",
+        "estimate_bytes": 117857582364,
+        "headroom_bytes": 3221225472,
+        "required_bytes": 121078807836,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 116728631296
+      }
+    }
+  },
+  "fixed": {
+    "lease": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 11,
+        "completed_queries": 11
+      }
+    },
+    "binary": "1ebd4a0e1d207d1f958db6108455403c812d4910bbfe227a256d8ffa8d13c345",
+    "guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+    "outcome": {
+      "floor_mib": 115470,
+      "reason": "startup_memory_floor",
+      "waiting": 6.04,
+      "admission": {
+        "state": "startup_memory_insufficient",
+        "estimate_bytes": 117857582364,
+        "headroom_bytes": 3221225472,
+        "required_bytes": 121078807836,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 116722589696
+      },
+      "durable_wait": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "no_active": true,
+      "last_failure": null,
+      "quarantine": null
+    }
+  }
+}

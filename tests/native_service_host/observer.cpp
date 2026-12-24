@@ -19,7 +19,8 @@ runtime::SystemMemory FixtureMemory(const std::string& directory) {
   }
   if (mode == "unknown") return {};
   return runtime::ParseSystemMemory("MemTotal: 16777216 kB\nMemAvailable: " +
-                                    std::string(mode == "low" ? "1048575"
+                                    std::string(mode == "recovered" ? "6291456"
+                                                : mode == "low"     ? "1048575"
                                                 : mode == "critical-edge"
                                                     ? "1048576"
                                                 : mode == "tight" ? "4194303"

@@ -53,6 +53,18 @@ uint64_t Advance(Json& state, uint64_t at, const std::string& boot) {
   }
   return now;
 }
+// Keep spent authorizations and any later deadline, including across a
+// controller replacement. The first cold launch is not a restart attempt.
+void DeferModel(Json& state, uint64_t now) {
+  const auto& times = Field(Field(state, "attempts"), "model").array;
+  const auto count = std::count_if(
+      times.begin(), times.end(),
+      [&](const Json& t) { return now - Time(t) < 30 * kMinute; });
+  auto& deadline = Field(Field(state, "not_before"), "model");
+  const auto delay = count == 0 ? 5 : count == 1 ? 20 : 60;
+  deadline = Unsigned(std::max(Time(deadline), now + delay * kSecond));
+}
+
 Json Grant(Json& state, const Json& args, const std::string& role,
            const std::string& ticket, uint64_t now) {
   const bool model = role == "model";
@@ -227,15 +239,7 @@ Json Apply(Json& state, const Json& request, uint64_t at,
       if (!failure.IsNull() && quarantine.IsNull())
         quarantine = String("unknown_exit_repeated");
       failure = Unsigned(generation);
-      const auto& times = Field(Field(state, "attempts"), "model").array;
-      const auto count = std::count_if(
-          times.begin(), times.end(),
-          [&](const Json& t) { return now - Time(t) < 30 * kMinute; });
-      Field(Field(state, "not_before"), "model") =
-          Unsigned(now + (count == 0   ? 5
-                          : count == 1 ? 20
-                                       : 60) *
-                             kSecond);
+      DeferModel(state, now);
     }
     return Object({{"quarantine", quarantine}});
   }
@@ -253,6 +257,16 @@ Json Apply(Json& state, const Json& request, uint64_t at,
           "grant consumed");
     Field(active, "owner") = *args.Find("owner");
     Field(active, "phase") = String("spawned");
+  } else if (operation == "retired" && args.Has("startup_wait")) {
+    Check(role == "model" && Text(active, "phase") == "spawned" &&
+              w::HasKeys(args, {"role", "ticket", "verified", "startup_wait",
+                                "startup_floor_mib"}) &&
+              args.GetBool("verified") &&
+              Text(args, "startup_wait") == "memory" &&
+              Integer(args, "startup_floor_mib") <= (uint64_t{1} << 44),
+          "invalid startup deferral");
+    DeferModel(state, now);
+    active = Json{};
   } else {
     Check(w::HasKeys(args, {"role", "ticket", "verified"}) &&
               args.GetBool("verified"),

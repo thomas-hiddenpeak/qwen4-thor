@@ -132,6 +132,7 @@ std::vector<std::string> ModelArguments(const Settings& s) {
     args.insert(args.end(), {"--client-policy-file", s.policy_path,
                              "--client-policy-sha256", s.policy_sha256});
   AppendApplication(s.application, &args);
+  AppendModels(s.models, &args);
   const auto& c = s.capacity;
   if (c.IsNull()) {
     args.insert(args.end(), {"--max-seq", "1", "--max-len", "8192",

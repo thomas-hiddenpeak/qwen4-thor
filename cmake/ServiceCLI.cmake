@@ -33,6 +33,7 @@ else()
     "${q4t_service_root}/src/service/native_state.cpp"
     "${q4t_service_root}/src/service/native_capacity.cpp"
     "${q4t_service_root}/src/service/native_application.cpp"
+    "${q4t_service_root}/src/service/native_models.cpp"
     "${q4t_service_root}/src/service/native_policy.cpp"
     "${q4t_service_root}/src/service/native_ingress.cpp"
     "${q4t_service_root}/src/service/native_access.cpp"
@@ -45,6 +46,30 @@ else()
     "${q4t_service_root}/src/server/client_rate_state.cpp"
     "${q4t_service_root}/src/service/native_ledger.cpp"
     "${q4t_service_root}/src/trace/sha256.cpp")
+  # Use the engine's CPU planners for model profiles. Do not link the
+  # CUDA model library or load any weights in management processes.
+  target_sources(q4t_native_state PRIVATE
+    "${q4t_service_root}/src/server/asr_service.cpp"
+    "${q4t_service_root}/src/server/aligner_service.cpp"
+    "${q4t_service_root}/src/server/speaker_service.cpp"
+    "${q4t_service_root}/src/server/separator_service.cpp"
+    "${q4t_service_root}/src/server/tts_service.cpp"
+    "${q4t_service_root}/src/audio/asr_config.cpp"
+    "${q4t_service_root}/src/audio/asr_layout.cpp"
+    "${q4t_service_root}/src/audio/aligner_config.cpp"
+    "${q4t_service_root}/src/audio/aligner_layout.cpp"
+    "${q4t_service_root}/src/audio/speaker_config.cpp"
+    "${q4t_service_root}/src/audio/speaker_layout.cpp"
+    "${q4t_service_root}/src/audio/separator_config.cpp"
+    "${q4t_service_root}/src/audio/separator_layout.cpp"
+    "${q4t_service_root}/src/audio/tts_config.cpp"
+    "${q4t_service_root}/src/audio/tts_layout.cpp"
+    "${q4t_service_root}/src/audio/tts_codec_layout.cpp"
+    "${q4t_service_root}/src/audio/tts_encoder_layout.cpp"
+    "${q4t_service_root}/src/audio/tts_speaker_layout.cpp"
+    "${q4t_service_root}/src/audio/tts_speaker_features.cpp"
+    "${q4t_service_root}/src/model/embedding_config.cpp"
+    "${q4t_service_root}/src/model/embedding_layout.cpp")
   target_link_libraries(q4t_native_state PUBLIC q4t_guardian_journal)
   target_compile_options(q4t_native_state PRIVATE -Wall -Wextra -Werror)
   if(TARGET q4t_ingress_access)

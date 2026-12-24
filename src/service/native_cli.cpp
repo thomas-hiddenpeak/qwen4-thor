@@ -32,7 +32,8 @@ namespace fs = std::filesystem;
 constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
-    "[--ingress-config FILE] [--application-state-config FILE]\n"
+    "[--ingress-config FILE] [--application-state-config FILE] "
+    "[--model-profile-config FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
     "q4t service usage-status --state DIR\n"
     "q4t service limits-status --state DIR [--request-id UUID]\n"
@@ -458,6 +459,9 @@ Json Dispatch(int argc, char** argv) {
   const auto directory =
       fs::absolute(options.at("--state")).lexically_normal().string();
   if (op == "init") {
+    const bool models = options.contains("--model-profile-config");
+    Check(!models || !options.at("--model-profile-config").empty(),
+          "empty model profile path");
     const bool application = options.contains("--application-state-config");
     Check(!application || !options.at("--application-state-config").empty(),
           "empty application state path");
@@ -468,7 +472,8 @@ Json Dispatch(int argc, char** argv) {
     const bool policy = options.contains("--client-policy-file");
     const bool ingress = options.contains("--ingress-config");
     Check(!ingress || policy, "ingress requires a private client policy");
-    Check(options.size() == 4u + custom + policy + ingress + application &&
+    Check(options.size() ==
+                  4u + custom + policy + ingress + application + models &&
               options.contains("--model-dir") && options.contains("--port") &&
               options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
@@ -478,8 +483,8 @@ Json Dispatch(int argc, char** argv) {
         custom ? ReadCapacity(options.at("--capacity-config")) : Json{},
         policy ? options.at("--client-policy-file") : std::string{},
         ingress ? options.at("--ingress-config") : std::string{},
-        application ? options.at("--application-state-config")
-                    : std::string{}));
+        application ? options.at("--application-state-config") : std::string{},
+        models ? options.at("--model-profile-config") : std::string{}));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";
