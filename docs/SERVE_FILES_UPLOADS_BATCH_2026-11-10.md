@@ -304,7 +304,7 @@ Files续验1启动/1生成/6 Files操作/40.253秒已完成同PID存储超时SSE
 
 Upload上限8GiB/1小时，每Part64MiB；部署每Upload最多8192个Part、组合manifest最多16384块，物理JSON/base64仍计存储配额。并发分块使用同一root CAS，已知未提交冲突有界重试原Part ID，未知回执不重放。完成按传入顺序消费实际分块、逐块SHA256与可选MD5核验，总字节一致后同事务发布File和completed状态；允许选择/重复已有Part，重复块必须字节及哈希完全相同。相同完成参数可核对原结果，不新建File。
 
-取消/到期释放分块，公共Upload 1小时截止不变；receipt只保留到截止后24小时以核对终态，不继续保留过期分块，也不延长File自身留存。没有新增公开非标准GET Upload。动态引用截止由现有worker留存规划执行，提交前额外检查绝对mutation期限；外层过期记录仍可正确返回expired。MD5仅请求时使用现有系统libcrypto私有默认provider，缺失不影响无MD5上传或普通推理；MD5不用于鉴权。
+取消/到期释放分块，公共Upload 1小时截止不变；receipt只保留到截止后24小时以核对终态，不继续保留过期分块，也不延长File自身留存。没有新增公开非标准GET Upload。动态引用截止由现有worker留存规划执行，提交前额外检查绝对mutation期限；外层过期记录仍可正确返回expired。当前源码只在请求指定时计算[原生流式 MD5](evidence/native-crypto-20261224/README.md)，仅供上传校验。
 
 冻结27项CPU，完整清单`.q4t-work/serve-uploads-20261110/required-core.txt`。新增15项含真实SDK编码、64MiB固定块边界、8并发、重启后继续、取消到期、损坏内容、可选库失能与Create/Part/Complete三种未知回执。另12项直接覆盖原Files、原子journal、留存与加密。只构建/验证此组，无GPU；HTTP/TLS/发现/发行尚待下一组接入，不宣称Uploads交付完成。
 

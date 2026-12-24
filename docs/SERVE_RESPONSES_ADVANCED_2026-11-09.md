@@ -96,6 +96,8 @@ A07.2 [默认交付完成](evidence/serve-responses-summary-delivery-20261109/RE
 
 ### A07.3 认证加密与密钥基础开发
 
+当前源码的[应用加密实现与兼容验证](evidence/native-crypto-20261224/README.md)已解除下述历史实现的 OpenSSL 绑定。密钥、密文格式及轮换合同保持不变。
+
 原生 AES-256-GCM 固定 256 位密钥/96 位随机 nonce/128 位 tag，使用系统 OpenSSL 3 的独立 provider context，懒加载；错误只影响加密请求，不传播为模型失能。解密必须通过最终认证才返回明文。密钥经既有隔离对象 worker 原子持久，内部 scope 与客户端空间分离；每 key 最多 2^20 次 seal、最多 8 个保留 key，轮换要求当前 revision，旧 key 只能显式退役。普通回退仍能读取原有对象格式。
 
 冻结 16 项直接 CPU（NIST 已知答案、所有认证组件篡改、长度/随机数、不可用恢复、重启/归属、轮换/版本/容量/退役、持久故障、并发、取消、普通 Responses 继续）；尚未构建/测试。真正 Responses 双端与前缀绑定、管理入口和真实业务继续必做，本基础不算 A07.3 交付。

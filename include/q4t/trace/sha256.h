@@ -23,6 +23,9 @@ class Sha256Stream {
   std::unique_ptr<State> state_;
 };
 Digest Sha256(std::span<const uint8_t> bytes);
+// RFC 2104. Keys and messages are binary. No heap allocation.
+Digest HmacSha256(std::span<const uint8_t> key,
+                  std::span<const uint8_t> message) noexcept;
 // Same digest with a cooperative checkpoint every 64 KiB and at publication.
 // Failure leaves *digest unchanged; the callback may combine cancel/deadline.
 Status HashBytes(std::span<const uint8_t> bytes, Digest* digest,

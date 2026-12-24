@@ -724,7 +724,7 @@ std::string ChatCapabilitiesJson(
          R"("expires_seconds":3600,"receipt_grace_seconds":86400,)"
          R"("part_wire_bytes":67174400,"complete_json_bytes":2097152,)"
          R"("create_cancel_json_bytes":16384,"ordered_parts":true,)"
-         R"("md5":"optional_system_libcrypto_request_local",)"
+         R"("md5":"optional_native_request_local",)"
          R"("completion_contract":"actual_bytes_then_atomic_file_and_upload",)"
          R"("reconcile":"same_complete_parameters_return_original_file",)"
          R"("cancel_capacity":"independent_admission_and_body_budget",)"

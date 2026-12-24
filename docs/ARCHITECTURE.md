@@ -17,7 +17,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 |---|---|
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。[正则与 Schema 语言运算](evidence/native-regex-20261224/README.md)使用项目 C++ 和 Unicode 16 数据，[语法编译、工具校验和词元掩码](evidence/native-grammar-20261224/README.md)使用项目 C++，已移除 XGrammar 和 DLPack，[PNG、JPEG 和静态 GIF 解码](evidence/native-image-20261224/README.md)已移除 stb_image。程序化工具执行仍编入 QuickJS，文档处理仍有外部头文件需求。 |
 | 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 和原生托管网关仅链接系统与 C++ 运行库。引擎直接依赖限于平台运行库及 CUDA 接口。普通构建与严格目标均拒绝重新引入 liburing 或 ICU。 |
-| 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。[域名和邮箱校验](evidence/native-idna-20261224/README.md)已移除 libidn2。[语音统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用内置 DEFLATE，WebP 解码保留系统库。[技能清单](evidence/native-skill-20261224/README.md)使用项目 C++ 解析，[ZIP 容器与常规压缩](evidence/native-zip-20261224/README.md)使用项目实现，[PPMd、随机化 BZip2 和 XZ 过滤器](evidence/native-codecs-20261224/README.md)由同一隔离进程原生解码，已移除 libarchive。[Office XML 与网页 HTML](evidence/native-markup-20261224/README.md)在各自的沙箱内原生解析，已移除 libxml2。部分旧字符集通过系统 libc 的 iconv 转换。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
+| 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。[域名和邮箱校验](evidence/native-idna-20261224/README.md)已移除 libidn2。[语音统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用内置 DEFLATE，WebP 解码保留系统库。[技能清单](evidence/native-skill-20261224/README.md)使用项目 C++ 解析，[ZIP 容器与常规压缩](evidence/native-zip-20261224/README.md)使用项目实现，[PPMd、随机化 BZip2 和 XZ 过滤器](evidence/native-codecs-20261224/README.md)由同一隔离进程原生解码，已移除 libarchive。[Office XML 与网页 HTML](evidence/native-markup-20261224/README.md)在各自的沙箱内原生解析，已移除 libxml2。[加密状态、通知签名、WebSocket 和分块校验](evidence/native-crypto-20261224/README.md)已移除应用层 libcrypto 加载。部分旧字符集通过系统 libc 的 iconv 转换。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
 | 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，原生本机管理器已支持多客户策略和[分钟用量交接](evidence/native-usage-20261224/README.md)。[固定密钥网关](evidence/native-gateway-20261224/README.md)已可独立恢复。[在线换钥](evidence/native-access-20261224/README.md)已支持现有客户。[动态限额](evidence/native-limits-20261224/README.md)支持追加客户及跨代恢复。[三程序升级和回退](evidence/native-release-set-20261224/README.md)保留当前客户状态。[内存压力保护](evidence/native-memory-20261224/README.md)已接入本机管理器。[应用存储设置](evidence/native-objects-20261224/README.md)已接入原生启动、核对和回退。[新建本机实例的主模型身份](evidence/native-assets-20261224/README.md)对齐托管文件清单。仍需合格的主轻档切换、其余资源策略、部署配置、发行包迁移和恢复。 |
 | 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
 
@@ -209,8 +209,8 @@ rev790 主备包均带有可选媒体程序，实际启用取决于所选传输�
 - 新增依赖须说明解决的问题、已有能力为何不足、启用范围及失效
   影响。必要的系统/推理依赖与可选接入、观测及开发工具分别登记；
   辅助依赖失能只降低相关能力，真实设备故障的保护继续保留。
-- 复用现有原生HTTP实现及成熟系统密码库实现原生TLS，不自行实现
-  密码算法。TLS/mTLS等配置可选择启用，支持能力本身必须完成；
+- 当前 TLS 复用原生 HTTP 与系统 OpenSSL。应用数据使用标准 AES-256-GCM
+  与 HMAC-SHA256，单独校验兼容性。TLS/mTLS 等配置可选择启用，支持能力本身必须完成。
   外部代理与原生入口遵守同一身份、取消、错误和流式合同。
 
 当前实现与验收边界：

@@ -833,7 +833,7 @@ target_sources(q4t_server PRIVATE src/server/native_crypto.cpp
   src/server/responses_compaction.cpp
   src/server/state_key_admin.cpp src/server/state_key_cli.cpp
   src/server/state_retention_cli.cpp)
-q4t_link_native_crypto(q4t_server)
+q4t_link_fetch_tls(q4t_server)
 q4t_link_native_documents(q4t_server)
 include(cmake/NativeProgrammatic.cmake)
 target_sources(q4t_server PRIVATE src/server/native_python.cpp
@@ -1350,7 +1350,7 @@ if(Q4T_BUILD_TESTS)
   q4t_link_structured_output(q4t_tests)
   target_sources(q4t_tests PRIVATE src/server/native_crypto.cpp
     tests/server_native_crypto_test.cpp)
-  q4t_link_native_crypto(q4t_tests)
+  q4t_link_fetch_tls(q4t_tests)
 q4t_link_native_documents(q4t_tests)
   q4t_link_native_programmatic(q4t_tests)
   if(Q4T_ENABLE_XGRAMMAR)
@@ -1486,7 +1486,7 @@ if(Q4T_BUILD_TESTS)
   add_executable(q4t_host_tests ${Q4T_HOST_TEST_SOURCES})
   target_compile_definitions(q4t_host_tests PRIVATE Q4T_GRAMMAR_PROCESS_TESTS=1)
   q4t_link_structured_output(q4t_host_tests)
-  q4t_link_native_crypto(q4t_host_tests)
+  q4t_link_fetch_tls(q4t_host_tests)
   q4t_link_native_documents(q4t_host_tests)
   q4t_link_native_programmatic(q4t_host_tests)
   target_include_directories(q4t_host_tests PRIVATE include)
