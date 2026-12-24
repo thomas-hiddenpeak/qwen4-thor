@@ -86,3 +86,11 @@ add_executable(managed_usage_contracts managed_usage.cpp)
 target_include_directories(managed_usage_contracts PRIVATE ../../src/service)
 target_link_libraries(managed_usage_contracts PRIVATE q4t_native_state)
 target_compile_options(managed_usage_contracts PRIVATE -Wall -Wextra -Werror)
+# Real policy administrator in owned CPU processes. Reply faults are
+# injected at link time only in the test program.
+add_executable(usage_handoff_contracts usage_handoff.cpp
+  ../../src/server/client_policy_admin.cpp)
+target_include_directories(usage_handoff_contracts PRIVATE ../../src/service)
+target_link_libraries(usage_handoff_contracts PRIVATE q4t_native_state)
+target_compile_options(usage_handoff_contracts PRIVATE -Wall -Wextra -Werror)
+target_link_options(usage_handoff_contracts PRIVATE -Wl,--wrap=recvmsg)
