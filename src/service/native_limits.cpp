@@ -417,6 +417,7 @@ Json DescribeLimits(const Settings& s, const std::string& id) {
                  {"durable_error",
                   String(durable.IsNull() ? "limits_state_unknown" : "")},
                  {"request_id", id.empty() ? Json{} : String(id)},
+                 {"receipt_known", Boolean(!receipt.IsNull())},
                  {"receipt", receipt}});
 }
 

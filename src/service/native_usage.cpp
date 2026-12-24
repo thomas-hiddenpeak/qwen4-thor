@@ -226,7 +226,8 @@ bool RestoreUsage(const Settings& settings, ProcessIdentity owner,
 
 bool SealUsage(const Settings& settings, ProcessIdentity owner,
                const UsagePolicy& policy, uint64_t generation,
-               const std::string& boot, const UsagePlan& plan) {
+               const std::string& boot, const UsagePlan& plan,
+               const UsagePolicy* in_flight) {
   try {
     const auto ledger = ReadState(settings);
     const auto& model = *ledger.Find("active")->Find("model");
@@ -240,7 +241,12 @@ bool SealUsage(const Settings& settings, ProcessIdentity owner,
         Text(*identity, "boot_id") != boot)
       return false;
     auto value = Request(settings, owner, generation, plan, true);
-    const auto snapshot = Decode(value, policy);
+    // A publish can commit before its response is lost. Only accept the
+    // confirmed meter or the one outstanding proposal for this generation.
+    // Decode still verifies the revision, digest, slot count and every ID.
+    const bool updated = in_flight && in_flight->revision > policy.revision &&
+                         value.GetString("policy_sha256") == in_flight->digest;
+    const auto snapshot = Decode(value, updated ? *in_flight : policy);
     Check(uint64_t(snapshot.captured_ns) <= Now(), "future usage seal");
     WriteUsageRecord(settings,
                      Object({{"format", String("q4t-local-usage-v1")},

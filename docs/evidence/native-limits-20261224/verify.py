@@ -21,7 +21,7 @@ def main():
     assert len(checks['native']) == 30
     assert 'PASS 128 receipt boundary and expired proposal rejection' in checks['gateway']
     assert 'PASS paired v2 upgrade and rollback retain both revocations' in checks['gateway']
-    assert len(checks['gateway']) == 16 and len(set(checks['legacy'])) == 5
+    assert len(checks['gateway']) == 17 and len(set(checks['legacy'])) == 5
     assert checks['access'][-1] == '8 tests, 8 passed, 0 failed, 0 skipped'
     assert 'PASS busy reader preserves active access and converges after release' in checks['gateway']
     assert 'PASS full 4096-key history beyond control frame and overflow refusal' in checks['gateway']
@@ -44,6 +44,12 @@ def main():
         assert len(bytes.fromhex(row[name])) == 32
     assert 'PASS prior receipt handoff and unknown policy fallback' in checks['gateway']
     assert "PASS limits receipt expiry closes exact recovery at 129" in checks["gateway"]
+    assert "PASS planned stop seals a published but unanswered update" in checks["gateway"]
+    review = checks["review"]
+    assert review["host_only"] and review["delay_ms"] == 600
+    assert review["regression"] == "lost seal after delayed publication reply"
+    assert set(review["updated"]) == {"q4t", "q4t-ingress", "q4t-guardian"}
+    assert all(len(bytes.fromhex(v)) == 32 for v in review["updated"].values())
     assert 'PASS approved v4 to v3 path before admission and usage restore' in checks['gateway']
     assert [(r['name'], r['code']) for r in row['requests']] == [
         ('ready-1', 200), ('config-1', 200), ('unassigned', 401), ('owner', 200),

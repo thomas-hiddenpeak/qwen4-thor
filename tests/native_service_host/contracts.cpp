@@ -278,7 +278,13 @@ int FakeModel(int argc, char** argv) {
       admin = server::StartClientPolicyAdmin(
           clients, 6, 3,
           [&](auto next, auto expected) {
-            return clients.Publish(std::move(next), expected, 6, 3);
+            auto result = clients.Publish(std::move(next), expected, 6, 3);
+            if (result.ok() && fs::remove(model / "delay-reply")) {
+              std::ofstream(model / "published") << "installed";
+              // Longer than the observer timeout, inside the stop grace.
+              usleep(600'000);
+            }
+            return result;
           },
           startup);
       Check(admin && startup.restore_required &&
@@ -671,6 +677,36 @@ class Fixture {
                {"--proposal", root_ / name, "--wait-seconds", "3"});
   }
 
+  void LostLimitsReply() {
+    fs::permissions(root_, fs::perms::owner_all);
+    const auto s = Load(path_);
+    const auto input = root_ / "input";
+    const auto proposal = root_ / "delayed";
+    std::ofstream(input) << Encode(
+        w::Object({{"version", w::Unsigned(1)},
+                   {"clients", *Parse(Policy(3)).Find("clients")}}));
+    fs::permissions(input, fs::perms::owner_read | fs::perms::owner_write);
+    ProposeLimits(s, input, proposal, SystemId("uuid"));
+    Run("start");
+    Until([](const Json& r) { return r.GetBool("business_ready"); });
+    std::ofstream(root_ / "delay-reply") << "once";
+    ApplyLimits(s, proposal);
+    const auto published = root_ / "published";
+    for (int i = 0; i < 500 && !fs::exists(published); ++i) usleep(10'000);
+    Check(fs::exists(published), "no delayed publication");
+    usleep(260'000);
+    Run("stop");
+    const auto plan =
+        PlanUsage(s, Meter(ReadLimits(s)), 2, SystemId("boot_id"), Now());
+    q4t::server::ClientRateState snapshot;
+    Check(plan.exact &&
+              q4t::server::ParseClientRateState(plan.payload, &snapshot).ok() &&
+              snapshot.policy_revision == 6 && snapshot.clients.size() == 3 &&
+              snapshot.clients.at(0).usage.requests == 1 &&
+              snapshot.clients.at(0).batch_usage.requests == 1,
+          "lost seal after delayed publication reply");
+    std::cout << "PASS planned stop seals a published but unanswered update\n";
+  }
   void LimitsContract() {
     fs::permissions(root_, fs::perms::owner_all);
     const auto s = Load(path_);
@@ -803,7 +839,9 @@ class Fixture {
       if (i >= 127) {
         const auto status = DescribeLimits(s, saved_id);
         const auto plan = PlanUsage(s, Meter(ReadLimits(s)), 3, boot, Now());
-        Check(status.Find("receipt")->IsObject() == (i == 127) &&
+        Check(status.Has("receipt_known") &&
+                  status.GetBool("receipt_known") == (i == 127) &&
+                  status.Find("receipt")->IsObject() == (i == 127) &&
                   plan.exact == (i == 127),
               "prior limit receipt recovery boundary");
       }
@@ -1717,6 +1755,8 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (ingress) {
+      Fixture(root / "lost-reply", true, true, false, fs::canonical(argv[2]))
+          .LostLimitsReply();
       Fixture(root / "limits", true, true, false, fs::canonical(argv[2]))
           .LimitsContract();
       Fixture(root / "history", false, true, false, fs::canonical(argv[2]))

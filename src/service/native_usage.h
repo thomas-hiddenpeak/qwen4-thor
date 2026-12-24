@@ -32,6 +32,7 @@ bool RestoreUsage(const Settings& settings, ProcessIdentity owner,
                   uint64_t generation, const UsagePlan& plan);
 bool SealUsage(const Settings& settings, ProcessIdentity owner,
                const UsagePolicy& policy, uint64_t generation,
-               const std::string& boot, const UsagePlan& plan);
+               const std::string& boot, const UsagePlan& plan,
+               const UsagePolicy* in_flight);
 
 }  // namespace q4t::service::native

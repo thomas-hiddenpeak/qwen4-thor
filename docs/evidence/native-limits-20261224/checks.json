@@ -45,6 +45,7 @@
   ],
   "gateway": [
     "PASS budgets, generation, clock and durable intent",
+    "PASS planned stop seals a published but unanswered update",
     "PASS limits ownership, fair capacity, lock, replay and conflict",
     "PASS approved v4 to v3 path before admission and usage restore",
     "PASS online limits, added slot and unavailable store isolation",
@@ -85,5 +86,16 @@
     "state": "STOPPED",
     "revision": 796,
     "unchanged": true
+  },
+  "review": {
+    "prior": "65e3038fd412af7b245beba1518a739e416686c9",
+    "regression": "lost seal after delayed publication reply",
+    "delay_ms": 600,
+    "host_only": true,
+    "updated": {
+      "q4t": "39228128af228d4a4e13d4ca8e28740a686993312416739b833b71ea888b753d",
+      "q4t-ingress": "f93524de097f4bf5a536ad94f2215c3e928c917e965a3f97b62aa8be14edbb67",
+      "q4t-guardian": "643a8fec1bacd10df0ee40eb0304810f29a61da114ea291421b8cff376d3740e"
+    }
   }
 }

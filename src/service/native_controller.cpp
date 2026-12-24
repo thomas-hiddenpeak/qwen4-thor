@@ -471,9 +471,11 @@ int RunController(const std::string& directory) {
         // Only a durable STOPPED owner can seal. Keep within Guardian's
         // existing six-second grace, including retries for active requests.
         const auto end = Now() + 4 * kSecond;
+        std::optional<UsagePolicy> in_flight;
+        if (pending) in_flight = Meter(*pending);
         while (ready && Now() < end) {
-          if (SealUsage(settings, model.identity, usage, generation, boot,
-                        plan))
+          if (SealUsage(settings, model.identity, usage, generation, boot, plan,
+                        in_flight ? &*in_flight : nullptr))
             break;
           usleep(50'000);
         }
@@ -537,13 +539,14 @@ int RunController(const std::string& directory) {
           return 1;
         }
       }
-      if (ready && settings.managed_limits) {
+      // Resolve a lost reply before observing the next commit. Even if a
+      // CLI has seen the newer model policy, stop needs this exact meter.
+      if (ready && settings.managed_limits && !pending) {
         try {
           const auto bytes = reader.Poll(settings);
           if (!bytes.empty()) {
             auto latest = DecodeLimitsSnapshot(settings, bytes);
-            if (latest.policy.revision > usage.revision &&
-                (!pending || latest.policy.revision > pending->policy.revision))
+            if (latest.policy.revision > usage.revision)
               pending = std::move(latest);
           }
         } catch (const std::exception&) {
