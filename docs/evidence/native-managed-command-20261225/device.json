@@ -1,0 +1,75 @@
+{
+  "registration": {
+    "format": "q4t-selected-deployment-v1",
+    "phase": "stable",
+    "deployment_revision": 401,
+    "deployment_journal_revision": 802,
+    "publication_revision": 796,
+    "generation_sha256": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+    "engine_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "model_actions": false,
+    "launch_authorized": false
+  },
+  "desired": "STOPPED",
+  "automatic_start": false,
+  "unchanged": 28,
+  "selection_revision": 198,
+  "cases": [
+    "installed primary",
+    "prior selection mode",
+    "fallback independently qualified",
+    "fallback not selected",
+    "retained independently qualified",
+    "retained not selected",
+    "unapproved hash",
+    "duplicate",
+    "unbound",
+    "wrong mode",
+    "foreign service"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "dd06e826bb4af89d5d54b01c3a2102d80dc6e81e555fdcb24cb0d1f757b2ba1a",
+    "q4t-guardian": "614f9c3b21cb5003c6be53743976d861428c0f723f406e9af3793bcaed8d5df5",
+    "q4t-ingress": "2e3f2fb74b8bb862069881819d9db59b6f6deed608f6ee4a11bb6f51222886ef",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "ac21d7e575f8cc3fea6b3eca21b5ca3ab55a1f7fce4be9c559fbaabcac9e9a7c"
+  },
+  "fixture": "d366d9baa24a8b41f6ed07ea16f0d1e19c1ef1e19f2a257dd43262a14a29fe01",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "control": {
+    "calls": 76,
+    "confirmed": 9,
+    "fixtures": 17,
+    "refusals": 47,
+    "stops": 41
+  },
+  "test_path": "/nonexistent",
+  "prior": {
+    "missing policy": "accepted",
+    "port": "accepted",
+    "operations_port": "accepted",
+    "bad address": "accepted"
+  },
+  "host": [
+    "native_object_contracts",
+    "native_model_contracts",
+    "native_service_contracts"
+  ],
+  "before_review_fix": {
+    "v3 startup": "rejected",
+    "v3 incomplete": "accepted",
+    "v4 startup": "rejected",
+    "v4 incomplete": "accepted",
+    "web override": "accepted"
+  }
+}

@@ -21,6 +21,7 @@
 #include "native_deployment.h"
 #include "native_limits.h"
 #include "native_managed_control.h"
+#include "native_managed_model.h"
 #include "native_guardian_pin.h"
 #ifdef Q4T_PINNED_INGRESS
 #include "native_ingress_pin.h"
@@ -531,8 +532,11 @@ Json Dispatch(int argc, char** argv) {
           options.at("--service-id"), options.at("--package"),
           options.at("--manifest-sha256"), deployment::Mode::kPublished);
     auto verified =
-        VerifyProfiles(options.at("--package"), options.at("--manifest-sha256"),
-                       options.at("--model-dir"));
+        ManagedProfiles::Read(options.at("--package"),
+                              options.at("--manifest-sha256"),
+                              options.at("--model-dir"),
+                              inspect ? options.at("--selection-state") : "")
+            .bindings;
     if (inspect) {
       auto selection = profiles::Inspect({options.at("--selection-state"),
                                           options.at("--service-id"), verified,

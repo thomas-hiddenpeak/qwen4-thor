@@ -383,6 +383,10 @@ Keep the upgraded CLI available until rollback is complete.
 
 ### Operate a registered deployment
 
+Use the source build's [offline profile check](docs/SERVE_ACCESS.md#源码版恢复资格核验)
+to validate both model commands and private policy bindings in an approved
+v28 package. It prints a redacted summary and never starts the service.
+
 For a published v28 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
 Run `q4t service managed-status` as the service owner. Supply `--state`,

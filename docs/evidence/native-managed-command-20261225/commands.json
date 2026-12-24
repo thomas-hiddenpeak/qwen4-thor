@@ -1,0 +1,59 @@
+{
+  "primary": {
+    "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "cases": {
+      "installed arguments": "matched both",
+      "missing policy": "rejected",
+      "public policy": "rejected",
+      "linked policy": "rejected",
+      "changed policy": "rejected",
+      "intact copy": "matched both",
+      "v1 startup": "matched both",
+      "v3 startup": "matched both",
+      "v3 mutable": "rejected",
+      "v3 snapshot": "rejected",
+      "v3 revision": "rejected",
+      "v3 content_sha256": "rejected",
+      "v3 incomplete": "rejected",
+      "v4 startup": "matched both",
+      "v4 mutable": "rejected",
+      "v4 snapshot": "rejected",
+      "v4 revision": "rejected",
+      "v4 content_sha256": "rejected",
+      "v4 incomplete": "rejected",
+      "port": "rejected",
+      "privileged": "rejected",
+      "too large": "rejected",
+      "operations_port": "rejected",
+      "unknown setting": "rejected",
+      "aliases": "rejected",
+      "null objects": "rejected",
+      "invalid path": "rejected",
+      "bad address": "rejected",
+      "orphan SIP pin": "rejected",
+      "SIP path": "rejected",
+      "client count": "rejected",
+      "client pin": "rejected",
+      "missing payload": "rejected",
+      "optional flags": "matched both",
+      "orphan payload": "rejected",
+      "web pin": "rejected",
+      "web scope": "rejected",
+      "web override": "rejected",
+      "public optional policy": "rejected",
+      "changed optional policy": "rejected"
+    }
+  },
+  "fallback": {
+    "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+    "cases": {
+      "installed arguments": "matched both"
+    }
+  },
+  "retained": {
+    "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "cases": {
+      "installed arguments": "matched both"
+    }
+  }
+}
