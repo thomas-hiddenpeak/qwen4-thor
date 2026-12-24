@@ -251,6 +251,20 @@ Status ChatServer::Run() {
   if (!model_ready_.load() || listen_fd < 0 ||
       (operations_port_ != 0 && operations_fd < 0))
     return Status::Fail("server startup not complete");
+  // The native trusted loopback port has no separate ingress gate. Keep
+  // even direct callers out until the one-shot restore has committed. The
+  // packaged gateway performs its own private bootstrap checks before this
+  // point and does not request this barrier.
+  if (std::getenv("Q4T_NATIVE_USAGE_HANDOFF")) {
+    if (!client_policy_admin_ || !client_policy_startup_.restore_required)
+      return Status::Fail("native usage control unavailable");
+    while (!clients_.RatesRecovered()) {
+      if (stop_requested_.load()) return Status();
+      if (!client_policy_admin_->PublisherAlive())
+        return Status::Fail("native usage owner lost");
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+  }
   sip_service_.Start(sip_trunks_file_, [this](std::string_view scope) {
     const auto policy = clients_.Snapshot();
     return !stop_requested_.load() && policy &&

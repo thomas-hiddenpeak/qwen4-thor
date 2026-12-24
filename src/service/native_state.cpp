@@ -410,6 +410,14 @@ OwnedFd Lock(const Settings& settings, const char* name, bool shared) {
         "service busy or transitioning");
   return fd;
 }
+Json ReadUsageRecord(const Settings& settings) {
+  Private(settings.directory);
+  return Read(settings.directory + "/native-usage.json");
+}
+void WriteUsageRecord(const Settings& settings, const Json& record) {
+  Private(settings.directory);
+  Write(settings.directory, "native-usage.json", Envelope(record));
+}
 Json ReadState(const Settings& settings) {
   auto state = Read(settings.directory + "/native-ledger.json");
   Validate(settings, state);

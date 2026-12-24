@@ -7,6 +7,7 @@
 
 #ifdef Q4T_NATIVE_SERVICE
 #include "native_state.h"
+#include "native_usage.h"
 #include <filesystem>
 #endif
 
@@ -191,6 +192,9 @@ Config NativeConfig(char** argv) {
   config.service_id = settings.id;
   config.lease_path = settings.lease;
   config.boot_id = n::SystemId("boot_id");
+  const auto usage = n::ReadUsagePolicy(settings);
+  config.quota_enforced = usage.version >= 2;
+  config.usage_handoff = usage.Handoff();
   config.controller = {"/proc/self/exe", "--native-controller",
                        settings.directory};
   config.lease_fd = n::Number(argv[3], 1'000'000);
@@ -1160,7 +1164,10 @@ class Guardian {
                                        "boot_id", "receipt_sha256"}) &&
                         config_.usage_handoff && !stopping_ && !recovering_ &&
                         model_registered_ && !model_ready_committed_ &&
-                        !model_binding_.IsNull() &&
+                        // Local service pins the policy at exec. Only the
+                        // packaged gateway needs a separate model binding.
+                        (config_.native_instance_fd >= 3 ||
+                         !model_binding_.IsNull()) &&
                         Text(value, "boot_id") == config_.boot_id,
                     "invalid quota recovery context");
             const auto receipt = Text(value, "receipt_sha256");
