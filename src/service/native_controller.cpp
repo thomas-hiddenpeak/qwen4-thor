@@ -148,6 +148,7 @@ enum class Readiness {
   kClosed,
   kUnhealthy,
   kCapacityMismatch,
+  kApplicationMismatch,
   kPolicyMismatch
 };
 Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr,
@@ -216,6 +217,9 @@ Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr,
         return Readiness::kUnknown;
       if (!expected->policy_path.empty() && !MatchesPolicy(*expected, body))
         return Readiness::kPolicyMismatch;
+      if (!expected->application.IsNull() &&
+          !MatchesApplication(expected->application, body))
+        return Readiness::kApplicationMismatch;
       if (!expected->capacity.IsNull() &&
           !MatchesCapacity(expected->capacity, body))
         return Readiness::kCapacityMismatch;
@@ -266,6 +270,14 @@ int RunModel(int argc, char** argv) {
       Number(argv[6], INT64_MAX)};
   CheckPeer(fd, controller);
   auto permit = Receive(fd, 10'000);
+  if (!settings.application.IsNull()) {
+    Check(Text(permit, "application_sha256") ==
+              Digest(Encode(settings.application)),
+          "invalid application permit");
+    std::erase_if(permit.object, [](const auto& item) {
+      return item.first == "application_sha256";
+    });
+  }
   if (!settings.policy_path.empty()) {
     Check(Text(permit, "client_policy_sha256") == settings.policy_sha256,
           "invalid client policy permit");
@@ -465,6 +477,9 @@ int RunController(const std::string& directory) {
     auto launch = Object({{"service_id", String(settings.id)},
                           {"ticket", String(ticket)},
                           {"generation", Unsigned(generation)}});
+    if (!settings.application.IsNull())
+      launch.object.emplace_back("application_sha256",
+                                 String(Digest(Encode(settings.application))));
     if (!settings.capacity.IsNull())
       launch.object.emplace_back("capacity_sha256",
                                  String(Digest(Encode(settings.capacity))));
@@ -591,12 +606,16 @@ int RunController(const std::string& directory) {
       std::string protocol;
       auto health = Ready(model.identity.pid, port);
       if (!ready && health == Readiness::kReady &&
-          (!settings.capacity.IsNull() || !settings.policy_path.empty())) {
+          (!settings.capacity.IsNull() || !settings.policy_path.empty() ||
+           !settings.application.IsNull())) {
         health = Ready(model.identity.pid, port, &settings, &protocol);
         if (health == Readiness::kCapacityMismatch ||
+            health == Readiness::kApplicationMismatch ||
             health == Readiness::kPolicyMismatch) {
           const char* reason = health == Readiness::kPolicyMismatch
                                    ? "client_policy_mismatch"
+                               : health == Readiness::kApplicationMismatch
+                                   ? "application_state_mismatch"
                                    : "capacity_mismatch";
           channel.Transaction("quarantine",
                               Object({{"reason", String(reason)}}));

@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [#1527 原生对象存储配置](evidence/native-objects-20261224/README.md)接入目录、限额和逐代核对。Thor 同版两份安装间切换和回退后可按原客户查回，另一客户两代均为 404。未迁移已登记的数据。rev796 仍为 STOPPED。16 KiB 导入和拒绝反例已复核。待接入 [#1529 辅助模型](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1529)等其余部署设置，处理[生产依赖](ARCHITECTURE.md#生产依赖边界)和正式发行。
 * [#1525 原生内存保护](evidence/native-memory-20261224/README.md)将读数与持久事务隔离。授权及配额等待后创建进程前分别核对 4 GiB，持续 2 秒低于 1 GiB 时走原回收预算。失读保留健康模型。主机覆盖一分钟等待、压力和卡读，修复前后各一代 Thor HTTPS 通过。rev796 保持 STOPPED。物理硬上限、托管配置、登记迁移及[外部依赖](ARCHITECTURE.md#生产依赖边界)仍待解决。
 * [#1523 原生三程序切换](evidence/native-release-set-20261224/README.md)支持一起更换引擎、Guardian 和网关。Thor 回退后原配置逐字节恢复，撤销的密钥仍返回 401，同一分钟仍受限，四份状态未被覆盖。跨文件系统复验 20 组通过。保留 rev796、STOPPED。正式切换仍需资源保护、托管配置及发行包迁移和[依赖替换](ARCHITECTURE.md#生产依赖边界)。
 * [#1521 原生客户限额](evidence/native-limits-20261224/README.md)支持在线调整、追加客户和跨代用量查回。评审后修复发布回执延迟遇上停机导致用量未保存的问题，17 组主机网关检查通过。Thor 两代 HTTPS 在首笔扣额后 41.311 秒仍拒绝超额请求，五次成功 Chat 均返回 42。登记保留 rev796、STOPPED。待补资源保护、部署与回退迁移及[其余生产依赖](ARCHITECTURE.md#生产依赖边界)。

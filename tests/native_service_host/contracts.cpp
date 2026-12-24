@@ -116,6 +116,90 @@ Json Parse(const std::string& text) {
   return parsed;
 }
 
+constexpr auto kObjects = R"({"profile":"q4t-objects-v1","directory":"",
+ "max_object_mib":4,"max_client_mib":12,"max_total_mib":33,
+ "max_client_objects":14,"max_total_objects":42,"io_timeout_ms":750})";
+constexpr auto kObservedObjects = R"({"profile":"q4t-objects-v1",
+ "directory_source":"explicit","directory_redacted":true,"isolated_io":true,
+ "max_object_mib":4,"max_client_mib":12,"max_total_mib":33,
+ "max_client_objects":14,"max_total_objects":42,"io_timeout_ms":750,
+ "live_recordings":false,"core_readiness_dependency":false})";
+
+void ObjectContracts() {
+  auto modify = [](std::string text, const std::string& key,
+                   const std::string& replacement) {
+    const auto start = text.find("\"" + key + "\":");
+    Check(start != text.npos, "unknown object option");
+    const auto pos = start + key.size() + 3;
+    return text.replace(pos, text.find_first_of(",}", pos) - pos, replacement);
+  };
+  auto normalize = [&](const std::string& text) {
+    return NormalizeApplication(Parse(text), "/state");
+  };
+  const auto valid = normalize(kObjects);
+  Check(Text(valid, "directory") == "/state/application-objects" &&
+            !valid.GetBool("live_recordings", true) &&
+            Encode(normalize(Encode(valid))) == Encode(valid),
+        "application defaults");
+  const auto external =
+      modify(kObjects, "directory", R"("/private data/store")");
+  auto custom = normalize(external.substr(0, external.size() - 1) +
+                          R"(,"live_recordings":true})");
+  std::vector<std::string> args;
+  AppendApplication(custom, &args);
+  Check(args.size() == 15 && args[0] == "--object-store-dir" &&
+            args[1] == "/private data/store" && args[2] == "--live-recordings",
+        "explicit object directory or opt-in recordings lost");
+  auto reject = [&](const std::string& text) {
+    bool refused = false;
+    try {
+      normalize(text);
+    } catch (const std::runtime_error&) {
+      refused = true;
+    }
+    Check(refused, "invalid application settings accepted");
+  };
+  for (auto value : {"false", "null", "1", R"("relative")", R"("/a/../b")",
+                     R"("/a/.")", R"("/a/\u0000b")", R"("///")"})
+    reject(modify(kObjects, "directory", value));
+  reject(modify(kObjects, "directory", "\"/" + std::string(4096, 'a') + "\""));
+  for (auto text : {R"("live_recordings":0)", R"("extra":false)",
+                    R"("directory":"duplicate")"})
+    reject(std::string("{") + text + "," + (kObjects + 1));
+  for (auto value : {"-1", "0", "33", "4.0", "null", "true", R"("4")"})
+    reject(modify(kObjects, "max_object_mib", value));
+  reject(modify(kObjects, "profile", R"("q4t-objects-v2")"));
+  reject(modify(kObjects, "max_client_mib", "3"));
+  reject(modify(kObjects, "max_total_mib", "11"));
+  reject(modify(kObjects, "max_total_mib", "1048577"));
+  reject(modify(kObjects, "max_client_objects", "0"));
+  reject(modify(kObjects, "max_total_objects", "13"));
+  reject(modify(kObjects, "max_total_objects", "100001"));
+  reject(modify(kObjects, "io_timeout_ms", "0"));
+  reject(modify(kObjects, "io_timeout_ms", "30001"));
+  std::cout
+      << "PASS object limits, path, recordings and typed profile validation\n";
+  auto matches = [&](const std::string& observed) {
+    return MatchesApplication(
+        valid, w::Object({{"application_state", Parse(observed)}}));
+  };
+  Check(matches(kObservedObjects) && !MatchesApplication(valid, Parse("{}")),
+        "application observation missing");
+  for (auto name :
+       {"profile", "directory_source", "directory_redacted", "isolated_io",
+        "live_recordings", "core_readiness_dependency", "max_object_mib",
+        "max_client_mib", "max_total_mib", "max_client_objects",
+        "max_total_objects", "io_timeout_ms"})
+    Check(!matches(modify(kObservedObjects, name, "0")), "accepted drift");
+  Check(!matches(
+            modify(kObservedObjects, "directory_source", R"("environment")")) &&
+            !matches(modify(kObservedObjects, "core_readiness_dependency",
+                            "true")) &&
+            !matches(modify(kObservedObjects, "live_recordings", "true")),
+        "unsafe application policy");
+  std::cout << "PASS explicit isolated object policy and observed drift\n";
+}
+
 void CapacityContracts() {
   const auto normalized = NormalizeCapacity(Parse(kCapacity));
   Check(Encode(NormalizeCapacity(normalized)) == Encode(normalized),
@@ -226,6 +310,21 @@ int FakeModel(int argc, char** argv) {
     policy = argv[first + 3];
     first += 4;
   }
+  const bool objects = fs::exists(model / "objects");
+  if (objects) {
+    const std::vector<std::string> expected{
+        "--object-store-dir",          model / "state" / "application-objects",
+        "--object-max-object-mib",     "4",
+        "--object-max-client-mib",     "12",
+        "--object-max-total-mib",      "33",
+        "--object-max-client-objects", "14",
+        "--object-max-total-objects",  "42",
+        "--object-io-timeout-ms",      "750"};
+    Check(argc >= first + static_cast<int>(expected.size()) &&
+              std::equal(expected.begin(), expected.end(), argv + first),
+          "wrong application arguments");
+    first += expected.size();
+  }
   if (custom) {
     const std::vector<std::string> expected{"--max-seq",
                                             "2",
@@ -335,7 +434,7 @@ int FakeModel(int argc, char** argv) {
       continue;
     }
     if (std::string_view(input, length).starts_with("GET /v1/config ")) {
-      Check(custom || pinned, "unexpected profile query");
+      Check(custom || pinned || objects, "unexpected profile query");
       std::ofstream(model / "queried", std::ios::app) << "query\n";
       if (fs::remove(model / "transient")) {
         // Complete JSON with a truncated HTTP body is not a valid observation.
@@ -344,6 +443,12 @@ int FakeModel(int argc, char** argv) {
         continue;
       }
       std::string body = kObserved;
+      if (objects) {
+        std::string config = kObservedObjects;
+        if (fs::exists(model / "wrong-objects"))
+          config.replace(config.find("750"), 3, "751");
+        body.insert(1, R"("application_state":)" + config + ",");
+      }
       if (operations.Get() >= 0)
         body.insert(1, R"("protocol_source_sha256":")" + std::string(64, 'c') +
                            R"(",)");
@@ -427,7 +532,7 @@ class Fixture {
  public:
   explicit Fixture(const fs::path& root, bool capacity = false,
                    bool policy = false, bool legacy_rate = false,
-                   const std::string& gateway = {})
+                   const std::string& gateway = {}, bool objects = false)
       : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
@@ -517,7 +622,31 @@ class Fixture {
       reject(Hash(gateway), std::string(64, '0'));
       std::ofstream(file) << contents;
     }
+    if (objects) {
+      std::ofstream(root_ / "objects");
+      const auto input = root_ / "application.json";
+      init_.insert(init_.end(), {"--application-state-config", input});
+      std::string padded = kObjects;
+      padded.resize(16384, ' ');
+      for (const auto& bad : {std::string("null"), padded + " "}) {
+        std::ofstream(input) << bad;
+        Run("init", false, init_);
+        Check(!fs::exists(path_), "bad application created state");
+      }
+      fs::remove(input);
+      const auto valid = root_ / "valid-objects.json";
+      std::ofstream(valid) << padded;
+      fs::create_symlink(valid, input);
+      Run("init", false, init_);
+      Check(!fs::exists(path_), "linked application created state");
+      fs::remove(input);
+      fs::rename(valid, input);
+    }
     Run("init", true, init_);
+    if (objects) {
+      fs::remove(root_ / "application.json");
+      std::cout << "PASS 16 KiB valid profile, oversize and symlink refusal\n";
+    }
     if (capacity) fs::remove(root_ / "limits.json");
   }
   ~Fixture() {
@@ -1354,6 +1483,46 @@ class Fixture {
       std::cout << "PASS busy seal bounded, successor fenced and stoppable\n";
     }
   }
+  void Application(bool mismatch) {
+    auto version = Run("version-status");
+    const auto profile = Load(path_).application;
+    Check(
+        Text(profile, "directory") == path_ / "application-objects" &&
+            MatchesApplication(profile, version) &&
+            Encode(version).find("application-objects") == std::string::npos &&
+            !fs::exists(path_ / "application-objects"),
+        "private path leaked or store opened during initialization");
+    if (mismatch) {
+      std::ofstream(root_ / "wrong-objects");
+      const auto pid = Spawn("run");
+      live_ = true;
+      const auto failed = Until([](const Json& row) {
+        Check(!row.GetBool("business_ready"),
+              "application drift served traffic");
+        return row.GetString("state") == "QUARANTINED" &&
+               row.Find("model_pid")->IsNull();
+      });
+      Check(Integer(failed, "model_generation") == 1 &&
+                Run("stop").GetString("quarantine") ==
+                    "application_state_mismatch",
+            "application drift lost");
+      Wait(pid, true);
+      Run("start", false);
+      std::cout << "PASS application mismatch quarantined before admission\n";
+      return;
+    }
+    std::ofstream(path_ / "application-objects") << "not a directory";
+    for (int generation = 1; generation <= 2; ++generation) {
+      Check(Run("start").GetBool("business_ready"),
+            "storage coupled to readiness");
+      Run("stop");
+      Check(Encode(Run("version-status")) == Encode(version) &&
+                fs::file_size(root_ / "queried") == generation * 6u,
+            "changed application selection or skipped verification");
+    }
+    std::cout << "PASS application profile survives source removal and restart "
+                 "without opening storage\n";
+  }
   void Capacity(bool clipped) {
     const auto expected = Encode(NormalizeCapacity(Parse(kCapacity)));
     auto check = [&] {
@@ -2075,7 +2244,8 @@ int main(int argc, char** argv) {
       return FakeModel(argc, argv);
     const bool ingress = argc == 3 && std::string(argv[1]) == "--test-ingress";
     const bool memory = argc == 2 && std::string(argv[1]) == "--test-memory";
-    Check((argc == 1 || ingress || memory) &&
+    const bool objects = argc == 2 && std::string(argv[1]) == "--test-objects";
+    Check((argc == 1 || ingress || memory || objects) &&
               prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0,
           "test setup failed");
     std::cout << std::unitbuf;
@@ -2083,6 +2253,19 @@ int main(int argc, char** argv) {
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    if (objects) {
+      ObjectContracts();
+      Fixture(root / "objects", false, false, false, {}, true)
+          .Application(false);
+      Fixture(root / "mismatch", true, false, false, {}, true)
+          .Application(true);
+      while (waitpid(-1, nullptr, WNOHANG) > 0) {
+      }
+      bool empty = false;
+      Check(NoChildren(&empty).ok() && empty, "object test leaked child");
+      fs::remove_all(root);
+      return 0;
+    }
     if (memory) {
       Fixture(root / "legacy-wait", false, true, true).Unsealed(true, true);
       Fixture(root / "memory").MemoryAdmission();

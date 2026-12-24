@@ -203,6 +203,18 @@ state=.q4t-work/local-service
 请保留旧状态，用新目录初始化修正后的配置。支持 v1 和 v2 文本配置，v2 可开启单槽媒体。
 私有 MPS 所有权仍由登记版管理。详见[容量合同与验证](docs/evidence/native-capacity-20261224/README.md)。
 
+初始化时需要固定应用对象存储，在 `service init` 命令中增加
+`--application-state-config FILE`。配置文件只读一次。示例中的空目录选择
+`$state/application-objects`。省略此选项会沿用原来根据环境变量确定的目录。
+请使用本服务独占的私有目录。更换目录不会搬迁已有数据。切换程序时保留所选路径、
+客户身份和限额。见[存储和回退检查](docs/evidence/native-objects-20261224/README.md)。
+
+```json
+{"profile":"q4t-objects-v1","directory":"","max_object_mib":16,
+ "max_client_mib":64,"max_total_mib":256,"max_client_objects":1000,
+ "max_total_objects":10000,"io_timeout_ms":2000}
+```
+
 如果可信网关需要连接本机后端，在 `service init` 增加 `--client-policy-file FILE`。
 保持私有文件的原路径和内容。每代模型开放业务前复核策略。运维入口仍需可信主机。
 移走文件不会撤销已加载的授权。严禁向客户分发网关内部凭据。

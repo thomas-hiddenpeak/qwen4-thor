@@ -20,6 +20,7 @@ inline bool QuarantineReason(std::string_view reason) {
   return reason == "identity_invalid" || reason == "device_failure" ||
          reason == "cleanup_failed" || reason == "capacity_mismatch" ||
          reason == "client_policy_mismatch" ||
+         reason == "application_state_mismatch" ||
          reason == "reconciliation_required";
 }
 uint64_t Number(const std::string& text, uint64_t limit);
@@ -50,6 +51,7 @@ struct Settings {
   // The original private configuration stays byte-identical. Only a
   // verified release can select a gateway installed beside its own engine.
   std::string release_ingress_hash{};
+  Json application{};  // Null retains the environment-derived object directory.
   const std::string& GatewayHash() const {
     return release_ingress_hash.empty() ? ingress_binary_hash
                                         : release_ingress_hash;
@@ -66,6 +68,11 @@ int ExecIngress(const std::string& directory);
 bool Listener(pid_t pid, uint64_t port);
 bool MatchesPolicy(const Settings& settings, const Json& config);
 
+Json ReadNativeProfile(const std::string& path);
+Json NormalizeApplication(const Json& input, const std::string& state);
+Json DescribeApplication(const Json& profile);
+void AppendApplication(const Json& profile, std::vector<std::string>* args);
+bool MatchesApplication(const Json& expected, const Json& config);
 Json NormalizeCapacity(const Json& input);
 Json ReadCapacity(const std::string& path);
 std::vector<std::string> ModelArguments(const Settings& settings);
@@ -90,7 +97,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
                     const std::string& guardian_sha, const Json& capacity,
                     const std::string& client_policy = {},
-                    const std::string& ingress = {});
+                    const std::string& ingress = {},
+                    const std::string& application_file = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 Json ReadState(const Settings& settings);
 Json ReadUsageRecord(const Settings& settings);

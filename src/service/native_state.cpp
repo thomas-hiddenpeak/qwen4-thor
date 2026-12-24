@@ -214,7 +214,7 @@ Settings DecodeLocal(const std::string& directory, const Json& cfg) {
         "invalid service identity or port");
   return settings;
 }
-Settings DecodeProfile(const std::string& directory, const Json& cfg) {
+Settings DecodeCapacity(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-capacity-v1")
     return DecodeLocal(directory, cfg);
   Check(w::HasKeys(cfg, {"format", "local", "capacity"}),
@@ -224,6 +224,18 @@ Settings DecodeProfile(const std::string& directory, const Json& cfg) {
   settings.capacity = NormalizeCapacity(capacity);
   Check(Encode(capacity) == Encode(settings.capacity),
         "native capacity must be fully resolved");
+  return settings;
+}
+Settings DecodeProfile(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-application-v1")
+    return DecodeCapacity(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "base", "application"}),
+        "invalid application state");
+  auto settings = DecodeCapacity(directory, *cfg.Find("base"));
+  const auto& saved = *cfg.Find("application");
+  settings.application = NormalizeApplication(saved, directory);
+  Check(Encode(saved) == Encode(settings.application),
+        "application state must be fully resolved");
   return settings;
 }
 Settings DecodeClients(const std::string& directory, const Json& cfg) {
@@ -275,7 +287,7 @@ Settings DecodeBase(const std::string& directory, const Json& cfg) {
         "invalid native ingress pin");
   return s;
 }
-Json EncodeProfile(const Settings& s) {
+Json EncodeCapacity(const Settings& s) {
   auto local = w::Object({{"format", w::String("q4t-local-v1")},
                           {"directory", w::String(s.directory)},
                           {"service_id", w::String(s.id)},
@@ -291,6 +303,12 @@ Json EncodeProfile(const Settings& s) {
   return w::Object({{"format", w::String("q4t-local-capacity-v1")},
                     {"local", local},
                     {"capacity", s.capacity}});
+}
+Json EncodeProfile(const Settings& s) {
+  if (s.application.IsNull()) return EncodeCapacity(s);
+  return w::Object({{"format", w::String("q4t-local-application-v1")},
+                    {"base", EncodeCapacity(s)},
+                    {"application", s.application}});
 }
 Json EncodeClients(const Settings& s) {
   if (s.policy_path.empty()) return EncodeProfile(s);
@@ -362,6 +380,7 @@ void CheckPair(const Settings& a, const Settings& b) {
           (b.release_ingress_hash.empty() || !a.release_ingress_hash.empty()) &&
           a.operations == b.operations && a.policy_path == b.policy_path &&
           a.policy_sha256 == b.policy_sha256 &&
+          Encode(a.application) == Encode(b.application) &&
           Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
           a.guardian != b.guardian &&
           fs::path(a.engine).parent_path() / "q4t-guardian" == a.guardian &&
@@ -399,6 +418,9 @@ Json DescribeSelection(const Selection& selection) {
                            {"selection", w::String(selection.id)},
                            {"active", DescribePair(s)},
                            {"previous", previous}});
+  if (!s.application.IsNull())
+    result.object.emplace_back("application_state",
+                               DescribeApplication(s.application));
   if (!s.capacity.IsNull()) result.object.emplace_back("capacity", s.capacity);
   if (!s.ingress_path.empty()) {
     result.object.emplace_back("ingress_sha256", w::String(s.ingress_sha256));
@@ -479,7 +501,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
                     const std::string& guardian_sha, const Json& capacity,
                     const std::string& client_policy,
-                    const std::string& ingress) {
+                    const std::string& ingress,
+                    const std::string& application_file) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -495,6 +518,9 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash(root / "config.json"),
                     port,
                     capacity};
+  if (!application_file.empty())
+    settings.application =
+        NormalizeApplication(ReadNativeProfile(application_file), directory);
   if (!client_policy.empty()) {
     settings.policy_path = fs::absolute(client_policy).lexically_normal();
     Check(fs::canonical(client_policy) == settings.policy_path,
