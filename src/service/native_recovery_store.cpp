@@ -45,7 +45,9 @@ struct stat Private(int fd, bool dir = false) {
 bool Same(const struct stat& a, const struct stat& b) {
   return a.st_dev == b.st_dev && a.st_ino == b.st_ino;
 }
-OwnedFd Root(const std::string& path) {
+}  // namespace
+
+OwnedFd StateRoot(const std::string& path) {
   const std::filesystem::path p(path);
   Check(p.is_absolute() && path.size() <= 4096 &&
             path.find('\0') == std::string::npos && !p.filename().empty() &&
@@ -63,6 +65,7 @@ OwnedFd Root(const std::string& path) {
   return result;
 }
 
+namespace {
 std::string Bytes(int fd, struct stat& info) {
   info = Private(fd);
   Check(info.st_size >= 0 && info.st_size <= kLimit, kInvalid);
@@ -110,12 +113,15 @@ void CheckFirst(const Json& s) {
 
 class Locked {
  public:
-  Locked(const std::string& path, const std::string& id, bool writer)
+  Locked(const std::string& path, const std::string& id, bool writer,
+         int pinned_root)
       : path_(path),
         id_(id),
-        root_(Root(path)),
+        root_(StateRoot(path)),
         dir_(root_.Get()),
         lock_(openat(dir_, kLock, O_RDONLY | kFlags)) {
+    if (pinned_root >= 0)
+      Check(Same(Private(dir_, true), Private(pinned_root, true)), kChanged);
     Private(lock_.Get());
     Check(AccessUuid(id) &&
               flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,
@@ -157,6 +163,11 @@ class Locked {
 
   const Json& Snapshot() const { return State(head_); }
   bool Fenced() const { return head_.Has("service_contract"); }
+  const Json& ManagedSnapshot() const {
+    Current();
+    Check(!frozen_ && Fenced(), "managed recovery requires service contract v2");
+    return Snapshot();
+  }
 
   Json Transact(const Json& request, const profiles::Stamp& stamp) {
     Check(!frozen_, "managed writer frozen");
@@ -195,7 +206,7 @@ class Locked {
           kChanged);
   }
   void Bound() const {
-    const auto dir = Root(path_);
+    const auto dir = StateRoot(path_);
     Check(Same(Private(dir.Get(), true), Private(dir_, true)) &&
               SameFile(marker_, Private(lock_.Get())),
           kChanged);
@@ -274,19 +285,24 @@ class Locked {
 
 class Writer::Store : public Locked {
  public:
-  Store(const std::string& path, const std::string& id)
-      : Locked(path, id, true) {}
+  Store(const std::string& path, const std::string& id, int pinned_root)
+      : Locked(path, id, true, pinned_root) {}
 };
-Writer::Writer(const std::string& path, const std::string& service)
-    : store_(std::make_unique<Store>(path, service)) {}
+Writer::Writer(const std::string& path, const std::string& service,
+               int pinned_root)
+    : store_(std::make_unique<Store>(path, service, pinned_root)) {}
 Writer::~Writer() = default;
 const Json& Writer::Snapshot() const { return store_->Snapshot(); }
+const Json& Writer::ManagedSnapshot() const {
+  return store_->ManagedSnapshot();
+}
 Json Writer::Transact(const Json& request, const profiles::Stamp& stamp) {
   return store_->Transact(request, stamp);
 }
 
-Json Inspect(const std::string& path, const std::string& service) {
-  Locked store(path, service, false);
+Json Inspect(const std::string& path, const std::string& service,
+             int pinned_root) {
+  Locked store(path, service, false, pinned_root);
   const auto& s = store.Snapshot();
   auto roles = Object({});
   for (auto key : {"controller", "model", "gateway"}) {

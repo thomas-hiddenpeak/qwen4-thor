@@ -39,6 +39,10 @@ void Finish(Observer& reader) {
 }
 }  // namespace
 
+void Successor(const Json&, const Json&, const std::string&) {
+  throw std::runtime_error("fixture does not renew groups");
+}
+
 profiles::Domain Validate(const Json&) {
   throw std::runtime_error("fixture does not bind groups");
 }

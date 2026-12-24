@@ -8,6 +8,8 @@
 #include <set>
 
 #include "native_access.h"
+#include "native_outer.h"
+#include "native_recovery.h"
 
 namespace q4t::service::native::profiles {
 namespace {
@@ -15,13 +17,28 @@ using w::Boolean;
 using w::Object;
 using w::String;
 using w::Unsigned;
-constexpr auto kMarker = "profile-selection.json";
-constexpr auto kDirectory = "profile-selection";
+// These families use the same private envelope and 128-receipt journal.
+// Choose the family in code, never from a file or a caller-supplied path.
+struct Family {
+  const char* marker;
+  const char* directory;
+  const char* binding;
+  const char* format;
+  bool outer;
+  OwnedFd Open(const std::string& path) const {
+    return outer ? recovery::StateRoot(path) : Directory(path);
+  }
+};
+constexpr Family kProfiles{"profile-selection.json", "profile-selection",
+                           "q4t-profile-selection-binding-v1",
+                           "q4t-profile-selection-store-v1", false};
+constexpr Family kOuter{"outer-recovery.json", "outer-recovery",
+                        "q4t-outer-recovery-binding-v1",
+                        "q4t-outer-recovery-store-v1", true};
+constexpr auto kIntent = "outer-initialization.json";
 constexpr auto kWriter = "writer.lock";
 constexpr auto kCurrent = "policy.json";
 constexpr auto kPending = "policy.pending";
-constexpr auto kBinding = "q4t-profile-selection-binding-v1";
-constexpr auto kStore = "q4t-profile-selection-store-v1";
 constexpr auto kInvalid = "invalid recovery journal";
 constexpr auto kChanged = "recovery journal changed";
 constexpr auto kSync = "recovery journal sync failed";
@@ -54,7 +71,10 @@ Json Read(int parent, const char* name, bool sync = false,
           struct stat* identity = nullptr) {
   OwnedFd fd(openat(parent, name, kRead));
   const auto st = Private(fd.Get(), false);
-  const auto limit = std::string_view(name) == kMarker ? 1024 : w::kMaxFrame;
+  const auto limit = std::string_view(name) == kProfiles.marker ||
+                             std::string_view(name) == kOuter.marker
+                         ? 1024
+                         : w::kMaxFrame;
   Check(st.st_size > 0 && static_cast<size_t>(st.st_size) <= limit, kInvalid);
   std::string bytes(st.st_size, '\0');
   for (size_t offset = 0; offset < bytes.size();) {
@@ -111,9 +131,13 @@ void ValidateReceipts(const Json& head) {
 
 // Reconstruct the entire next envelope from the existing state. Checking
 // only the last revision would allow a changed receipt prefix on recovery.
-Json Next(const Json& head, const std::string& id, const Json& candidate) {
+Json Next(const Family& family, const Json& head, const std::string& id,
+          const Json& candidate) {
   const auto& policy = PolicyOf(head);
-  CheckTransition(policy, candidate);
+  if (family.outer)
+    outer::CheckTransition(policy, candidate);
+  else
+    CheckTransition(policy, candidate);
   auto receipts = Receipts(head);
   for (const auto& row : receipts.array)
     Check(Text(row, "id") != id, kConflict);
@@ -127,7 +151,7 @@ Json Next(const Json& head, const std::string& id, const Json& candidate) {
               {"policy_sha256", String(Digest(Canonical(candidate)))}}));
   auto state =
       Object({{"receipts", std::move(receipts)}, {"policy", candidate}});
-  return Object({{"format", String(kStore)},
+  return Object({{"format", String(family.format)},
                  {"service_id", Member(head, "service_id")},
                  {"state_identity", Member(head, "state_identity")},
                  {"previous_sha256", Member(head, "sha256")},
@@ -139,10 +163,11 @@ Json Next(const Json& head, const std::string& id, const Json& candidate) {
 // takes the legacy flock for the entire verify, reconcile and commit cycle.
 class Store {
  public:
-  Store(const Binding& binding, bool writer)
+  Store(const Binding& binding, bool writer, const Family& family = kProfiles)
       : binding_(binding),
-        root_(Directory(binding.directory)),
-        dir_(openat(root_.Get(), kDirectory, kRead | O_DIRECTORY)),
+        family_(family),
+        root_(family_.Open(binding.directory)),
+        dir_(openat(root_.Get(), family_.directory, kRead | O_DIRECTORY)),
         lock_(openat(dir_.Get(), kWriter, kRead)) {
     Check(AccessUuid(binding.service_id), kInvalid);
     const auto state = Private(root_.Get(), true);
@@ -156,8 +181,9 @@ class Store {
     identity.type = Json::Type::kArray;
     identity.array = {Unsigned(state.st_dev), Unsigned(state.st_ino)};
     identity_ = Canonical(identity);
-    Bind(Read(root_.Get(), kMarker, writer, &marker_), kBinding);
-    Bind(Read(dir_.Get(), kWriter, false, &writer_), kStore);
+    Bind(Read(root_.Get(), family_.marker, writer, &marker_), family_.binding);
+    if (family_.outer) CheckInitialization(writer);
+    Bind(Read(dir_.Get(), kWriter, false, &writer_), family_.format);
     CheckBound();
     head_ = Read(dir_.Get(), kCurrent, writer, &current_);
     ValidateHead(head_);
@@ -168,7 +194,8 @@ class Store {
       ValidateHead(next);
       const auto& receipts = Receipts(next).array;
       Check(!receipts.empty(), kInvalid);
-      Publish(Next(head_, Text(receipts.back(), "id"), PolicyOf(next)));
+      Publish(
+          Next(family_, head_, Text(receipts.back(), "id"), PolicyOf(next)));
     } else {
       Check(errno == ENOENT, kInvalid);
     }
@@ -176,7 +203,11 @@ class Store {
     CheckCurrent();
   }
 
-  const Json& Head() const { return head_; }
+  const Json& Head() const {
+    CheckCurrent();
+    return head_;
+  }
+  int Root() const { return root_.Get(); }
 
   void Commit(const Json& request) {
     const auto id = Text(request, "request_id");
@@ -185,18 +216,23 @@ class Store {
     Check(AccessUuid(id), kInvalid);
     // An authorized upgrade retains receipts from the previous pair.
     // An exact replay only reads the already verified current state.
-    ValidatePolicy(candidate);
+    if (family_.outer)
+      outer::Validate(candidate, binding_.service_id);
+    else
+      ValidatePolicy(candidate);
     for (const auto& row : Receipts(head_).array) {
       if (Text(row, "id") != id) continue;
-      Check(Sha(row, "request_sha256") == Fingerprint(revision, candidate),
+      // A retained outer receipt is a spent attempt, never another dispatch.
+      Check(!family_.outer &&
+                Sha(row, "request_sha256") == Fingerprint(revision, candidate),
             kConflict);
       CheckCurrent();
       return;
     }
-    CheckBindings(candidate, binding_.profiles);
+    if (!family_.outer) CheckBindings(candidate, binding_.profiles);
     Check(revision == Integer(PolicyOf(head_), "revision"),
           "recovery revision conflict");
-    auto next = Next(head_, id, candidate);
+    auto next = Next(family_, head_, id, candidate);
     ValidateHead(next);
     const auto bytes = Canonical(next);
     Check(bytes.size() <= w::kMaxFrame, kInvalid);
@@ -218,6 +254,25 @@ class Store {
   }
 
  private:
+  void CheckInitialization(bool sync) {
+    auto intent = Read(root_.Get(), kIntent, sync, &intent_);
+    const auto& binding = Member(intent, "binding");
+    const auto& seed = Member(intent, "initial");
+    const auto& clock = Member(seed, "clock");
+    Check(w::HasKeys(intent, {"format", "phase", "binding", "initial"}) &&
+              Text(intent, "format") == "q4t-outer-initialization-v1" &&
+              Text(intent, "phase") == "complete" &&
+              w::HasKeys(binding,
+                         {"state_directory", "service_id", "state_identity"}) &&
+              Text(binding, "state_directory") == binding_.directory &&
+              Text(binding, "service_id") == binding_.service_id &&
+              Canonical(Member(binding, "state_identity")) == identity_,
+          kChanged);
+    seed_ = Canonical(outer::Initial(
+        binding_.service_id,
+        {Text(clock, "boot_id"), Integer(clock, "monotonic_ns")}));
+    Check(Canonical(seed) == seed_, kInvalid);
+  }
   void Bind(const Json& value, const char* format,
             bool envelope = false) const {
     Check((envelope ||
@@ -228,13 +283,22 @@ class Store {
           kChanged);
   }
   void CheckBound() const {
-    const auto root = Directory(binding_.directory);
-    OwnedFd dir(openat(root.Get(), kDirectory, kRead | O_DIRECTORY));
+    const auto root = family_.Open(binding_.directory);
+    OwnedFd dir(openat(root.Get(), family_.directory, kRead | O_DIRECTORY));
     Check(SameNode(Private(root.Get(), true), Private(root_.Get(), true)) &&
               SameNode(Private(dir.Get(), true), Private(dir_.Get(), true)) &&
               SameFile(writer_, Private(lock_.Get(), false)),
           kChanged);
-    CheckName(root_.Get(), kMarker, marker_);
+    CheckName(root_.Get(), family_.marker, marker_);
+    if (family_.outer) {
+      CheckName(root_.Get(), kIntent, intent_);
+      struct stat unused {};
+      for (auto name :
+           {"outer-initialization.pending", "outer-recovery.json.pending"})
+        Check(fstatat(root_.Get(), name, &unused, AT_SYMLINK_NOFOLLOW) < 0 &&
+                  errno == ENOENT,
+              kChanged);
+    }
     CheckName(dir_.Get(), kWriter, writer_);
   }
   void CheckCurrent() const {
@@ -246,14 +310,20 @@ class Store {
           kChanged);
   }
   void ValidateHead(const Json& head) const {
-    Bind(head, kStore, true);
+    Bind(head, family_.format, true);
     const auto& state = Member(head, "state");
     Check(w::HasKeys(head, {"format", "service_id", "state_identity",
                             "previous_sha256", "sha256", "state"}) &&
               w::HasKeys(state, {"policy", "receipts"}) &&
               Sha(head, "sha256") == Digest(Canonical(state)),
           kInvalid);
-    CheckBindings(PolicyOf(head), binding_.profiles);
+    if (family_.outer) {
+      outer::Validate(PolicyOf(head), binding_.service_id);
+      if (!Integer(PolicyOf(head), "revision"))
+        Check(Canonical(PolicyOf(head)) == seed_, kChanged);
+    } else {
+      CheckBindings(PolicyOf(head), binding_.profiles);
+    }
     if (Integer(PolicyOf(head), "revision") == 0)
       Check(Member(head, "previous_sha256").IsNull(), kInvalid);
     else
@@ -277,6 +347,9 @@ class Store {
   }
 
   const Binding& binding_;
+  const Family& family_;
+  struct stat intent_ {};
+  std::string seed_;
   OwnedFd root_, dir_, lock_;
   struct stat marker_ {
   }, writer_{}, current_{};
@@ -311,3 +384,71 @@ Json Execute(const Binding& binding, const Json& request) {
   return PolicyOf(store.Head());
 }
 }  // namespace q4t::service::native::profiles
+
+namespace q4t::service::native::outer {
+using profiles::Member;
+using profiles::PolicyOf;
+
+Json Inspect(const std::string& path, const std::string& service) {
+  const profiles::Binding binding{path, service, {}};
+  profiles::Store store(binding, false, profiles::kOuter);
+  auto core = recovery::Inspect(path, service, store.Root());
+  Check(core.GetBool("service_contract_v2"),
+        "outer recovery requires service contract v2");
+  const auto& p = PolicyOf(store.Head());
+  core.object.emplace_back(
+      "outer",
+      w::Object(
+          {{"format", Member(p, "format")},
+           {"revision", Member(p, "revision")},
+           {"enabled", Member(p, "enabled")},
+           {"protected", Member(p, "protected")},
+           {"charged_total", Member(p, "total")},
+           {"recent_starts", w::Unsigned(Member(p, "starts").array.size())},
+           {"unresolved_attempt", w::Boolean(!Member(p, "pending").IsNull())},
+           {"initialization_complete", w::Boolean(true)},
+           {"automatic_start", w::Boolean(false)},
+           {"model_actions", w::Boolean(false)},
+           {"device_authorized", w::Boolean(false)}}));
+  return core;
+}
+
+Json Commit(const std::string& path, const std::string& service,
+            int pinned_root, uint64_t expected_revision,
+            const std::string& transaction, const std::string& operation,
+            Json args, const profiles::Stamp& stamp) {
+  Check(pinned_root >= 0 && AccessUuid(transaction) && args.IsObject() &&
+            !args.Has("core"),
+        "invalid outer journal request");
+  const profiles::Binding binding{path, service, {}, pinned_root};
+  profiles::Store store(binding, true, profiles::kOuter);
+  // Receipts and cooldowns are bounded. An old decision cannot become
+  // dispatchable again once both histories have expired.
+  Check(Integer(PolicyOf(store.Head()), "revision") == expected_revision,
+        "outer recovery revision conflict");
+  // Match the previous lock order. A living Guardian owns the core lock.
+  // Never import an earlier inspection, even for a stopped service.
+  std::unique_ptr<recovery::Writer> core;
+  if (operation == "request" || operation == "acknowledge" ||
+      operation == "prepare_reboot" || operation == "advance_reboot") {
+    core = std::make_unique<recovery::Writer>(path, service, store.Root());
+    args.object.emplace_back("core", core->ManagedSnapshot());
+  }
+  const auto& previous = PolicyOf(store.Head());
+  auto next = Change(previous, operation, args, stamp);
+  if (core) core->ManagedSnapshot();
+  store.Commit(w::Object({{"request_id", w::String(transaction)},
+                          {"expected_revision", Member(previous, "revision")},
+                          {"candidate", next}}));
+  if (core) core->ManagedSnapshot();
+  const auto& last = profiles::Receipts(store.Head()).array.back();
+  auto receipt = last;
+  receipt.object.emplace_back("replayed", w::Boolean(false));
+  receipt.object.emplace_back("durable", w::Boolean(true));
+  receipt.object.emplace_back("live_applied", w::Boolean(false));
+  return w::Object(
+      {{"state", next},
+       {"receipt", receipt},
+       {"receipt_sha256", w::String(Digest(profiles::Canonical(receipt)))}});
+}
+}  // namespace q4t::service::native::outer
