@@ -11,7 +11,7 @@
 #include "native_access.h"
 #include "q4t/server/client_policy.h"
 
-namespace q4t::service::native::managed_usage {
+namespace q4t::service::native {
 namespace {
 using profiles::Flag;
 using profiles::Member;
@@ -21,8 +21,9 @@ using w::Unsigned;
 constexpr uint64_t kSecond = 1'000'000'000;
 constexpr auto kWait = "managed usage channel unavailable";
 constexpr auto kInvalid = "invalid managed usage reply";
+}  // namespace
 
-bool ReceiveReply(int fd, Json& reply) {
+bool ReceiveAdmin(int fd, Json& reply) {
   std::array<char, server::kClientPolicyBytes> bytes;
   iovec data{bytes.data(), bytes.size()};
   msghdr msg{};
@@ -36,8 +37,35 @@ bool ReceiveReply(int fd, Json& reply) {
         kInvalid);
   return true;
 }
-}  // namespace
 
+OwnedFd PinAdmin(const Settings& settings, ProcessIdentity owner,
+                 uint64_t generation) {
+  OwnedFd process;
+  ProcessRecord identity;
+  bool dead = true;
+  Check(owner.pid >= 2 && OpenProcess(owner, &process).ok() &&
+            ReadProcess(owner.pid, &identity).ok() &&
+            identity.identity == owner && identity.parent == getpid() &&
+            ProcessExited(process.Get(), &dead).ok() && !dead,
+        kWait);
+  // A sibling (including a model for another service) must not consume
+  // this generation. Recheck the endpoint on every subsequent request.
+  OpenAdmin(settings, owner, generation);
+  dead = true;
+  Check(ProcessExited(process.Get(), &dead).ok() && !dead, kWait);
+  return process;
+}
+
+void SendAdminBody(int fd, std::string_view bytes) {
+  while (!bytes.empty()) {
+    const size_t n = std::min<size_t>(bytes.size(), 16384);
+    Check(send(fd, bytes.data(), n, MSG_DONTWAIT | MSG_NOSIGNAL) == ssize_t(n),
+          kWait);
+    bytes.remove_prefix(n);
+  }
+}
+
+namespace managed_usage {
 Handoff::Handoff(const std::string& path, const std::string& service, int root)
     : boot_(SystemId("boot_id")), journal_(path, service, root, boot_) {
   settings_.id = service;
@@ -45,20 +73,8 @@ Handoff::Handoff(const std::string& path, const std::string& service, int root)
 
 void Handoff::Attach(uint64_t generation, ProcessIdentity owner,
                      uint64_t not_before, uint64_t now) {
-  OwnedFd process;
-  ProcessRecord identity;
-  bool dead = true;
-  Check(process_.Get() < 0 && owner.pid >= 2 &&
-            OpenProcess(owner, &process).ok() &&
-            ReadProcess(owner.pid, &identity).ok() &&
-            identity.identity == owner && identity.parent == getpid() &&
-            ProcessExited(process.Get(), &dead).ok() && !dead,
-        kWait);
-  // A sibling (including a model for another service) must not consume
-  // this generation. Recheck the endpoint on every subsequent request.
-  OpenAdmin(settings_, owner, generation);
-  dead = true;
-  Check(ProcessExited(process.Get(), &dead).ok() && !dead, kWait);
+  Check(process_.Get() < 0, kWait);
+  auto process = PinAdmin(settings_, owner, generation);
   journal_.Attach(generation,
                   Object({{"pid", Unsigned(owner.pid)},
                           {"start_ticks", Unsigned(owner.start_ticks)},
@@ -97,14 +113,7 @@ void Handoff::SendRequest(uint64_t now) {
     Send(peer.Get(), Object({{"op", String("usage_restore")},
                              {"bytes", Unsigned(payload_.size())},
                              {"sha256", String(receipt_)}}));
-    std::string_view rest(payload_);
-    while (!rest.empty()) {
-      const size_t n = std::min<size_t>(rest.size(), 16384);
-      Check(send(peer.Get(), rest.data(), n, MSG_DONTWAIT | MSG_NOSIGNAL) ==
-                ssize_t(n),
-            kWait);
-      rest.remove_prefix(n);
-    }
+    SendAdminBody(peer.Get(), payload_);
   }
   socket_ = std::move(peer);
   deadline_ = now + 2500'000'000;
@@ -154,13 +163,15 @@ void Handoff::Reply(const Json& response, uint64_t now) {
   }
 }
 
-void Handoff::Step(uint64_t now, bool allow_start) noexcept {
+void Handoff::Step(uint64_t now, bool allow_start,
+                   bool allow_restore) noexcept {
   if (process_.Get() < 0 || now < now_ || now > INT64_MAX) return;
   now_ = now;
   journal_.Step(now, allow_start);
   if (frozen_ || (restored_ && !freezing_) || now < retry_) return;
   try {
     Check(Alive(), kWait);
+    if (!allow_restore && !freezing_ && socket_.Get() < 0) return;
     if (payload_.empty()) {
       const auto* plan = journal_.Plan();
       if (!plan) return;
@@ -173,7 +184,7 @@ void Handoff::Step(uint64_t now, bool allow_start) noexcept {
     if (socket_.Get() < 0) SendRequest(now);
     Check(now < deadline_, kWait);
     Json response;
-    if (!ReceiveReply(socket_.Get(), response)) return;
+    if (!ReceiveAdmin(socket_.Get(), response)) return;
     socket_.Reset();
     Check(Alive(), kWait);
     retry_ = now + kSecond / 10;
@@ -193,4 +204,5 @@ bool Handoff::Detach() {
   retry_ = deadline_ = first_restore_ = 0;
   return journal_.Detach();
 }
-}  // namespace q4t::service::native::managed_usage
+}  // namespace managed_usage
+}  // namespace q4t::service::native

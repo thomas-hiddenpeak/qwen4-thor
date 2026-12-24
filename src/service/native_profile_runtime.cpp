@@ -16,6 +16,7 @@
 #include <stdexcept>
 
 #include "native_access.h"
+#include "native_managed_limits.h"
 #include "native_managed_usage.h"
 
 namespace q4t::service::native::profiles {
@@ -42,11 +43,11 @@ std::string Id() {
   return id;
 }
 
-OwnedFd Claim(const std::string& service, bool usage) {
-  // Same address as the installed profile helper. Both processes keep
+OwnedFd Claim(const std::string& service, const std::string& domain) {
+  // Same address as the installed journal helper. Both processes keep
   // this description until the child has actually left the kernel.
   OwnedFd fd(socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0));
-  const auto name = (usage ? "q4t-usage-io-" : "q4t-profiles-io-") +
+  const auto name = "q4t-" + domain + "-io-" +
                     std::to_string(geteuid()) + "-" + service;
   sockaddr_un address{};
   address.sun_family = AF_UNIX;
@@ -62,7 +63,9 @@ OwnedFd Claim(const std::string& service, bool usage) {
 
 // A private fork in the single-threaded owner avoids a public writer command.
 // No inherited model sockets, journal grants, GPU leases or stdio survive.
-int Worker(const Binding& binding, int fd, int claim, pid_t owner, bool usage) {
+using Handle = Json (*)(const Binding&, const Json&);
+int Worker(const Binding& binding, int fd, int claim, pid_t owner,
+           Handle handle) {
   if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != owner ||
       prctl(PR_SET_DUMPABLE, 0) || prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0))
     return 1;
@@ -83,8 +86,7 @@ int Worker(const Binding& binding, int fd, int claim, pid_t owner, bool usage) {
     previous = sequence;
     Json result;
     try {
-      result = usage ? managed_usage::Execute(binding, request, Now())
-                     : Execute(binding, request);
+      result = handle(binding, request);
     } catch (const std::exception&) {
       // The parent must retry the same transaction after an uncertain write.
       // An invalid or busy journal never causes a competing helper launch.
@@ -129,8 +131,18 @@ void Runtime::Start() {
   Check(sigaction(SIGCHLD, nullptr, &action) == 0 &&
             action.sa_handler == SIG_DFL && !(action.sa_flags & SA_NOCLDWAIT),
         kFault);
-  const bool usage = domain_ == IoDomain::kUsage;
-  auto claim = Claim(binding_.service_id, usage);
+  const char* name = "profiles";
+  Handle handle = Execute;
+  if (domain_ == IoDomain::kUsage) {
+    name = "usage";
+    handle = [](const Binding& b, const Json& request) {
+      return managed_usage::Execute(b, request, Now());
+    };
+  } else if (domain_ == IoDomain::kLimits) {
+    name = "limits";
+    handle = managed_limits::Load;
+  }
+  auto claim = Claim(binding_.service_id, name);
   if (claim.Get() < 0) {
     reason_ = "profile_reader_busy";
     retry_ = now_ + kSecond;
@@ -144,7 +156,7 @@ void Runtime::Start() {
   const pid_t pid = fork();
   if (pid == 0) {
     try {
-      _exit(Worker(binding_, worker.Get(), claim.Get(), owner, usage));
+      _exit(Worker(binding_, worker.Get(), claim.Get(), owner, handle));
     } catch (...) {
       _exit(1);
     }
@@ -225,6 +237,17 @@ void Runtime::Poll() {
       Drop();
       retry_ = now_ + kSecond;
       reason_ = kFault;
+      return;
+    }
+    if (domain_ == IoDomain::kLimits) {
+      Check(w::HasKeys(policy, {"policy", "receipts"}) &&
+                Member(policy, "receipts").IsArray() &&
+                Member(policy, "receipts").array.size() <= 128,
+            kFault);
+      managed_limits::Parse(Member(policy, "policy"));
+      state_ = policy;
+      resumed_ = true;
+      reason_ = "";
       return;
     }
     if (domain_ == IoDomain::kUsage) {

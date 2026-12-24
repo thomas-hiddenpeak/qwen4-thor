@@ -22,6 +22,7 @@
 #include "native_limits.h"
 #include "native_managed_control.h"
 #include "native_managed_model.h"
+#include "native_managed_limits.h"
 #include "native_managed_usage.h"
 #include "native_guardian_pin.h"
 #ifdef Q4T_PINNED_INGRESS
@@ -41,6 +42,8 @@ namespace fs = std::filesystem;
 constexpr char kHelp[] =
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
     "--package DIR --manifest-sha256 SHA (published managed service)\n"
+    "q4t service verify-limits --state DIR --service-id UUID "
+    "(read only, managed client limits journal)\n"
     "q4t service verify-usage --state DIR --service-id UUID "
     "(read only, managed client usage journal)\n"
     "q4t service verify-recovery --state DIR --service-id UUID [--outer required] "
@@ -495,10 +498,13 @@ Json Dispatch(int argc, char** argv) {
                           options.at("--manifest-sha256"),
                           op == "managed-stop");
   }
-  if (op == "verify-usage") {
+  if (op == "verify-usage" || op == "verify-limits") {
     Check(options.size() == 2 && options.contains("--state") &&
               options.contains("--service-id"),
-          "invalid verify-usage input");
+          "invalid managed journal input");
+    if (op == "verify-limits")
+      return managed_limits::Inspect(options.at("--state"),
+                                     options.at("--service-id"));
     return managed_usage::Inspect(options.at("--state"),
                                   options.at("--service-id"));
   }

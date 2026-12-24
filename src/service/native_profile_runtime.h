@@ -6,6 +6,9 @@
 
 #include "native_selection.h"
 
+namespace q4t::service::native::managed_limits {
+class Admission;
+}
 namespace q4t::service::native::managed_usage {
 class Runtime;
 }
@@ -40,9 +43,10 @@ class Runtime {
  private:
   friend class Monitor;
   friend class managed_usage::Runtime;
-  // Both families share child custody, bounded retries and message framing.
-  // A private usage session cannot execute a profile transaction.
-  enum class IoDomain { kProfiles, kUsage };
+  friend class managed_limits::Admission;
+  // Share child custody and bounded retries. The owner selects exactly one
+  // journal operation set before forking, never through the wire protocol.
+  enum class IoDomain { kProfiles, kUsage, kLimits };
   Runtime(Binding binding, std::string boot, IoDomain domain);
   const IoDomain domain_;
   uint64_t resume_sequence_ = 0;

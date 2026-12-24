@@ -12,6 +12,7 @@
 #include "native_custody_store.h"
 #include "native_deployment.h"
 #include "native_outer.h"
+#include "native_managed_limits.h"
 #include "native_managed_usage.h"
 #include "native_recovery.h"
 
@@ -23,13 +24,14 @@ using w::String;
 using w::Unsigned;
 // These journals use the same private envelope and 128-receipt history.
 // Choose the family in code, never from a file or a caller-supplied path.
-enum class Journal { kSelection, kUsage, kOuter, kDeployment, kPublication };
+enum class Journal { kSelection, kUsage, kLimits, kOuter, kDeployment, kPublication };
 struct Family {
   const char* marker;
   const char* directory;
   const char* binding;
   const char* format;
   Journal kind;
+  bool Limits() const { return kind == Journal::kLimits; }
   bool Usage() const { return kind == Journal::kUsage; }
   bool Outer() const { return kind == Journal::kOuter; }
   bool Installed() const {
@@ -44,6 +46,9 @@ constexpr Family kProfiles{"profile-selection.json", "profile-selection",
                            "q4t-profile-selection-binding-v1",
                            "q4t-profile-selection-store-v1",
                            Journal::kSelection};
+constexpr Family kLimits{"client-limits.json", "client-limits",
+                         "q4t-client-limits-binding-v1",
+                         "q4t-client-limits-store-v1", Journal::kLimits};
 constexpr Family kUsage{"client-usage.json", "client-usage",
                         "q4t-client-usage-binding-v1",
                         "q4t-client-usage-store-v1", Journal::kUsage};
@@ -96,6 +101,7 @@ Json Read(int parent, const char* name, bool sync = false,
   const auto st = Private(fd.Get(), false);
   const auto limit = std::string_view(name) == kProfiles.marker ||
                              std::string_view(name) == kUsage.marker ||
+                             std::string_view(name) == kLimits.marker ||
                              std::string_view(name) == kOuter.marker ||
                              std::string_view(name) == kDeployment.marker ||
                              std::string_view(name) == kPublication.marker
@@ -129,7 +135,12 @@ std::string Fingerprint(uint64_t revision, const Json& policy) {
       Object({{"expected_revision", Unsigned(revision)}, {"policy", policy}})));
 }
 
-void ValidateReceipts(const Json& head) {
+std::string PolicyDigest(const Family& family, const Json& policy) {
+  return family.Limits() ? managed_limits::PolicyDigest(policy)
+                         : Digest(Canonical(policy));
+}
+
+void ValidateReceipts(const Family& family, const Json& head) {
   const auto& policy = PolicyOf(head);
   const auto revision = Integer(policy, "revision");
   const auto& receipts = Receipts(head);
@@ -151,7 +162,7 @@ void ValidateReceipts(const Json& head) {
   }
   Check(previous == revision &&
             (!revision || Sha(receipts.array.back(), "policy_sha256") ==
-                              Digest(Canonical(policy))),
+                              PolicyDigest(family, policy)),
         kInvalid);
 }
 
@@ -164,7 +175,9 @@ Json Next(const Family& family, const Json& head, const std::string& id,
     managed_usage::CheckTransition(policy, candidate);
     // The original Store.transact also accepts caller-supplied UUIDs.
     // Preserve their exact bytes, history and request fingerprints.
-  } else if (family.Outer())
+  } else if (family.Limits())
+    managed_limits::CheckTransition(policy, candidate);
+  else if (family.Outer())
     outer::CheckTransition(policy, candidate);
   else
     CheckTransition(policy, candidate);
@@ -178,7 +191,7 @@ Json Next(const Family& family, const Json& head, const std::string& id,
               {"request_sha256",
                String(Fingerprint(Integer(policy, "revision"), candidate))},
               {"revision", Member(candidate, "revision")},
-              {"policy_sha256", String(Digest(Canonical(candidate)))}}));
+              {"policy_sha256", String(PolicyDigest(family, candidate))}}));
   auto state =
       Object({{"receipts", std::move(receipts)}, {"policy", candidate}});
   return Object({{"format", String(family.format)},
@@ -250,7 +263,7 @@ class Store {
   int Root() const { return root_.Get(); }
 
   void Commit(const Json& request) {
-    Check(!family_.Installed(), kInvalid);
+    Check(!family_.Installed() && !family_.Limits(), kInvalid);
     const auto id = Text(request, "request_id");
     const auto revision = Integer(request, "expected_revision");
     const auto& candidate = Member(request, "candidate");
@@ -364,6 +377,8 @@ class Store {
     if (family_.Installed()) {
       deployment::Stable(PolicyOf(head), binding_.service_id,
                          family_.kind == Journal::kPublication);
+    } else if (family_.Limits()) {
+      managed_limits::Parse(PolicyOf(head));
     } else if (family_.Usage()) {
       managed_usage::Validate(PolicyOf(head));
     } else if (family_.Outer()) {
@@ -377,8 +392,8 @@ class Store {
       Check(Member(head, "previous_sha256").IsNull(), kInvalid);
     else
       Sha(head, "previous_sha256");
-    ValidateReceipts(head);
-    if (family_.Usage()) {
+    ValidateReceipts(family_, head);
+    if (family_.Usage() || family_.Limits()) {
       const auto& policy = PolicyOf(head);
       const auto revision = Integer(policy, "revision");
       const auto& receipts = Receipts(head).array;
@@ -466,6 +481,25 @@ Json Execute(const Binding& binding, const Json& request) {
   return PolicyOf(store.Head());
 }
 }  // namespace q4t::service::native::profiles
+
+namespace q4t::service::native::managed_limits {
+Json Inspect(const std::string& path, const std::string& service) {
+  using namespace profiles;
+  Binding binding{path, service, {}};
+  Store store(binding, false, kLimits);
+  return Describe(PolicyOf(store.Head()));
+}
+
+Json Load(const profiles::Binding& binding, const Json& request) {
+  using namespace profiles;
+  Check(binding.pinned_root >= 0 && w::HasKeys(request, {"op", "sequence"}) &&
+            Text(request, "op") == "load" && Integer(request, "sequence"),
+        "invalid limits reader");
+  Store store(binding, true, kLimits);
+  const auto& head = store.Head();
+  return Object({{"policy", PolicyOf(head)}, {"receipts", Receipts(head)}});
+}
+}  // namespace q4t::service::native::managed_limits
 
 namespace q4t::service::native::managed_usage {
 Json Inspect(const std::string& path, const std::string& service) {
