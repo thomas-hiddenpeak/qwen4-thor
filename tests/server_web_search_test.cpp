@@ -570,6 +570,7 @@ Q4T_TEST(web_page_meta_legacy_encodings_inside_sandbox) {
   auto input = Html(
       "<head><!--<meta charset=ascii>--><style>p{color:red}</style>"
       "<script>'<meta charset=utf-8>'</SCRIPT>"
+      "<meta http-equiv=Content-Type content='text/html'>"
       "<meta charset=GBK></head><body><p>\xb4\xba\xbd\xda</p></body>");
   input.mime_type = "text/html";
   Q4T_CHECK(Ok(Decode(input, &page)) && page.text == "春节");

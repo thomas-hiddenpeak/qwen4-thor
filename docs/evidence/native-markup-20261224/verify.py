@@ -60,6 +60,10 @@ assert not checks["build_tool_matches"] and not checks["python_or_rust_shim_call
 assert not checks["xml_headers"]
 assert {"libarchive", "libxml2.so", "xmlReaderForMemory", "htmlReadMemory",
         "xmlTextReaderRead"} <= set(checks["absent"])
+final = read("final-host.json")
+assert final["binaries"]["q4t"] != checks["binaries"]["q4t"]
+assert {k: v for k, v in final.items() if k != "binaries"} == {
+    k: v for k, v in checks.items() if k != "binaries"}
 diff = read("comparison.json")
 assert diff["reference"] == checks["base"] == "d9d2ba8938c6eb5667119d6a06fa6cba58ec44d2"
 assert diff["xml"]["counts"] == {

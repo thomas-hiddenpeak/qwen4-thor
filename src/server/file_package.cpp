@@ -170,6 +170,8 @@ std::string Prepare(View source) {
   if (!wide.empty()) {
     View prolog = decoded;
     auto declared = markup::Lower(Declaration(prolog));
+    if (declared.starts_with("utf16") || declared.starts_with("utf32"))
+      declared.insert(3, "-");
     Require(declared.empty() || declared == wide ||
             declared == wide.substr(0, wide.size() - 2));
   }

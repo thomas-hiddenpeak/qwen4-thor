@@ -68,6 +68,15 @@ Availability of every historical charset is outside this comparison.
   settlement and lease release passed. The registered engine, state and
   publication snapshot matched before and after with rev796 stopped.
 
+The [final build and host run](final-host.json) include two additional
+assertions in the same 92 tests. A Content-Type meta with no charset now
+allows a later declaration. Wide aliases such as UTF16LE are recognized
+with the same byte-order check. Independent probes matched the previous
+worker on the GBK page and four UTF-16 aliases. Repeated the comparisons
+and link checks on this build. The two earlier leases identify their own
+binaries. The GBK Office and conflicting UTF-16BE cases used neither
+alias spelling nor HTML and their results are reused.
+
 Run <code>python3 -IB docs/evidence/native-markup-20261224/verify.py</code>
 to recheck the observations offline. Revert the build and both worker
 changes together to restore the prior readers. No on-disk format changed.

@@ -151,7 +151,10 @@ bool Check(std::string_view mode, const Inputs& inputs) {
       for (int width : {2, 4}) {
         const auto name = std::string(width == 2 ? "UTF-16" : "UTF-32");
         const auto exact = name + (big ? "BE" : "LE");
-        for (const auto& label : {name, exact, name + (big ? "LE" : "BE"),
+        auto alias = exact;
+        alias.erase(3, 1);
+        for (const auto& label : {name, exact, alias, alias.substr(0, 5),
+                                  name + (big ? "LE" : "BE"),
                                   std::string("bogus"), std::string("utf-8")}) {
           std::string input;
           auto put = [&](unsigned c) {
@@ -164,7 +167,8 @@ bool Check(std::string_view mode, const Inputs& inputs) {
             put(c);
           text.clear();
           auto reply = VisitXml(input, {}, Access(), capture);
-          if (label == exact || label == name) {
+          if (label == exact || label == name || label == alias ||
+              label == alias.substr(0, 5)) {
             Q4T_CHECK(reply.ok() && text == "ok");
           } else {
             Q4T_CHECK(reply.http_status == 400 && text.empty());

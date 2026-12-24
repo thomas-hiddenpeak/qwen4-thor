@@ -244,8 +244,10 @@ std::string MetaEncoding(View bytes) {
     if (tag.name == "meta") {
       auto label = tag.Attribute("charset");
       if (!label.empty()) return label;
-      if (markup::Lower(tag.Attribute("http-equiv")) == "content-type")
-        return Charset(tag.Attribute("content"));
+      if (markup::Lower(tag.Attribute("http-equiv")) == "content-type") {
+        auto content = Charset(tag.Attribute("content"));
+        if (!content.empty()) return content;
+      }
     }
     if (In(tag.name, {"script", "style", "title"}) && !tag.empty)
       SkipRaw(data, tag.name);

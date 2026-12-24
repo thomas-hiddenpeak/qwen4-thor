@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1538 原生 XML 和 HTML](evidence/native-markup-20261224/README.md)移除 libxml2。92 项宿主、6,775 项原对照和 132 项评审回归通过。Thor 分别上传 UTF-8、GBK 的 PPTX，拒绝 DTD 和错误字节序，按原文件 ID 取得 7319，删除与同代 Chat 通过。rev796 保持 STOPPED。部分旧字符集仍经系统 iconv，剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)、旧登记迁移与回退验收继续。
+* [#1538 原生 XML 和 HTML](evidence/native-markup-20261224/README.md)移除 libxml2。92 项宿主、6,775 项原对照和 132 项评审回归通过。另核对旧编码别名及后续网页声明。Thor 分别上传 UTF-8、GBK 的 PPTX，拒绝 DTD 和错误字节序，按原文件 ID 取得 7319，删除与同代 Chat 通过。rev796 保持 STOPPED。部分旧字符集仍经系统 iconv，剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)、旧登记迁移与回退验收继续。
 * [#1535 原生 ZIP](evidence/native-zip-20261224/README.md)已完成[剩余编码迁移](evidence/native-codecs-20261224/README.md)，移除 libarchive。65 项宿主、930 次读、130 次写、588 个编码正例通过。Thor 验证 19 成员混合包、旧包、拒绝损坏版本后回读、同代 Chat 与清理。rev796 仍为 STOPPED。媒体、结构化生成等[生产依赖](ARCHITECTURE.md#生产依赖边界)和登记迁移仍阻塞正式发行。
 * [#1533 原生技能清单](evidence/native-skill-20261224/README.md)移除 LibYAML 头文件和运行时加载。34,993 次对照一致，13 项宿主测试通过。末次空值边界只做宿主复验，沿用 b416cfd2b 的 Thor 导入、拒绝后读取、ZIP 复用及同代 Chat 通过。该阶段的 ZIP 依赖由 #1535 接续。rev796 保持 STOPPED，正式发行仍待[依赖迁移](ARCHITECTURE.md#生产依赖边界)和登记回退验收。
 * [#1531 原生正则](evidence/native-regex-20261224/README.md)已移除结构化构建中的 Rust 工具链和静态库。149 项宿主测试通过。171,776 次对照中有 92 次来自旧版错误接受了已排除字符，独立集合运算复核 2,904 次均正确。Thor 复验 JSON 与 SSE 工具调用、中文 Schema、无效正则 400、资源超限 503 和同代 Chat。登记仍为 rev796、STOPPED。XGrammar 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、私有 MPS 和登记迁移仍阻塞正式发行。
