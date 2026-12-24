@@ -1889,7 +1889,15 @@ int main(int argc, char** argv) {
     fs::create_directory(root);
     if (ingress) {
 #ifdef Q4T_TEST_RELEASE_SET
-      const auto gateway = fs::canonical(argv[2]);
+      // Alias tests must only touch files owned by this fixture. The
+      // installed gateway can be on another filesystem or owned by root.
+      fs::permissions(root, fs::perms::owner_all);
+      const auto gateway = root / "original-gateway";
+      fs::copy_file(fs::canonical(argv[2]), gateway);
+      fs::permissions(gateway, fs::perms::owner_all | fs::perms::group_read |
+                                   fs::perms::group_exec |
+                                   fs::perms::others_read |
+                                   fs::perms::others_exec);
       Fixture(root / "release", true, true, false, gateway).ReleaseSet(gateway);
 #endif
       Fixture(root / "lost-reply", true, true, false, fs::canonical(argv[2]))

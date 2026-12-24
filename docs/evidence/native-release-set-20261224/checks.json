@@ -70,5 +70,10 @@
     "state": "STOPPED",
     "revision": 796,
     "unchanged": true
+  },
+  "review": {
+    "separate_filesystems": true,
+    "identical_groups": 20,
+    "input_inode_links_ctime_unchanged": true
   }
 }

@@ -9,7 +9,7 @@
     "src/service/native_state.cpp": "c07db3847ed93ee5205f1d6c2995ef483a852e4aa26444047f012df5d42b093f",
     "src/service/native_state.h": "2c064742e3e600e88d9db9a3a256da48367e27e5486a0f7ba90f430483768d5f",
     "tests/native_service_host/CMakeLists.txt": "797a4d1302fac014f5f3b0a6305222ef51167d768eeefd63203b1061115d5a28",
-    "tests/native_service_host/contracts.cpp": "a93c95239da19b97ed90f863342f4889b5713943405ac2cb5b99a14950c3d86c",
+    "tests/native_service_host/contracts.cpp": "8335e8cc09f4a441c67e5e20a2fc91805f5acc5c0501fb5f24876937eeccc07e",
     "tools/serve_audit/check_inventory.py": "3d61da6bae45a042393c4aeb133f391f4dc6a6d8f8894b4ba5f6018423846043",
     "tools/serve_audit/inventory.json": "168162c958511f559864b35f47f8fb926a9541f556764de92f7a04191ea6b23c",
     "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
@@ -26,11 +26,11 @@
     "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631"
   },
   "artifacts": {
-    "docs/evidence/native-release-set-20261224/README.md": "087fc9817701749b79f42073fb81f8966bb888ff286e6c8a45a4c7089b70afca",
+    "docs/evidence/native-release-set-20261224/README.md": "24512410c54f9ee364bf90d0938afdad42d989e37ac66befafbc52f8ea861bed",
     "docs/evidence/native-release-set-20261224/business.json": "00a778e7cafbe4e24a5e3654b9b470d7c125d8cd88149678a17e5f48c2cf5b30",
-    "docs/evidence/native-release-set-20261224/checks.json": "20a0abd60e8d5d3b74ce376cfc7d36a8f4d0b5268e1ffc5bd46f851802f69963",
+    "docs/evidence/native-release-set-20261224/checks.json": "bad5930b9f845cda0838de29895b2a297967097f9a2d19809fc9880d08103a42",
     "docs/evidence/native-release-set-20261224/lease.json": "c6ba6affcc417a54b84e694d0bd2925cb12c23112808772b56e5d7132c1766a5",
-    "docs/evidence/native-release-set-20261224/verify.py": "827ca3b88946c3e14a95788a291ef34b93b9b96e2099253d74b33c4bf26a3438"
+    "docs/evidence/native-release-set-20261224/verify.py": "5827719ae31a64a6c4bce50bdd77f16353671cc582b3654e9a711d87674e3c82"
   },
   "verify": "docs/evidence/native-release-set-20261224/verify.py",
   "device": {

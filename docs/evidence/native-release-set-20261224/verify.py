@@ -31,6 +31,8 @@ def main():
         assert 'PASS ' + name in checks['gateway']
     for name in ('engine', 'guardian', 'ingress'):
         assert f'-- Native {name} direct ELF dependency check passed' in checks['strict']
+    assert checks['review'] == dict(separate_filesystems=True, identical_groups=20,
+                                    input_inode_links_ctime_unchanged=True)
     registered = checks['registration']
     assert registered['unchanged'] and registered['state'] == 'STOPPED'
     assert registered['revision'] == 796

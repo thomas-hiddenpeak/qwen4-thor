@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1523 原生三程序切换](evidence/native-release-set-20261224/README.md)支持一起更换引擎、Guardian 和网关。Thor 回退后原配置逐字节恢复，撤销的密钥仍返回 401，同一分钟仍受限，四份状态未被覆盖。保留 rev796、STOPPED。正式切换仍需资源保护、托管配置及发行包迁移和[依赖替换](ARCHITECTURE.md#生产依赖边界)。
+* [#1523 原生三程序切换](evidence/native-release-set-20261224/README.md)支持一起更换引擎、Guardian 和网关。Thor 回退后原配置逐字节恢复，撤销的密钥仍返回 401，同一分钟仍受限，四份状态未被覆盖。跨文件系统复验 20 组通过。保留 rev796、STOPPED。正式切换仍需资源保护、托管配置及发行包迁移和[依赖替换](ARCHITECTURE.md#生产依赖边界)。
 * [#1521 原生客户限额](evidence/native-limits-20261224/README.md)支持在线调整、追加客户和跨代用量查回。评审后修复发布回执延迟遇上停机导致用量未保存的问题，17 组主机网关检查通过。Thor 两代 HTTPS 在首笔扣额后 41.311 秒仍拒绝超额请求，五次成功 Chat 均返回 42。登记保留 rev796、STOPPED。待补资源保护、部署与回退迁移及[其余生产依赖](ARCHITECTURE.md#生产依赖边界)。
 * [#1519 原生凭据管理](evidence/native-access-20261224/README.md)支持已配置客户的提案、在线轮换、撤销和按请求查回。Thor 上新旧密钥共用 RPM，网关替换后沿用版本 2，旧密钥仍返回 401。主机另验第 129 笔回执淘汰与 v2 回退。设备仍为 rev796、STOPPED。后端限额见 #1521。
 * [#1517 固定客户网关](evidence/native-gateway-20261224/README.md)已由原生 Guardian 直接监护。Thor 上 TLS 入口被终止后 5.555 秒恢复，模型和控制器未更换，客户 RPM 仍生效。三程序直接链接检查及反例通过。登记保留 rev796、STOPPED。在线换钥见 #1519。
