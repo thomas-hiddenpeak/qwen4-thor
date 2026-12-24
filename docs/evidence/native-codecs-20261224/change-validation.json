@@ -1,0 +1,47 @@
+{
+  "level": 2,
+  "inputs": {
+    ".github/workflows/host-checks.yml": "bd2542aec9acb2e01a5751c6557cb03aee5e141350ced84e61b2263f56245c8a",
+    "CMakeLists.txt": "6371ac2fd68fcfe0d6b22467ebbf5e83aeb49b05a6736847e8732cbd2242e3ae",
+    "cmake/ChatProtocolIdentity.cmake": "31683f408be62e86f5a435175993503e5161f413ddae590296a9ee69489fa5d5",
+    "cmake/HostTestSources.cmake": "62c12b4e8642a04530abf97d03f93bcdbaef4eed79fafd9347e2d6536fd21292",
+    "cmake/NativeDocuments.cmake": "b53565a203ebc2702e89e8309d5487696f4c5c9cb4b6ef993241ce31adcc0575",
+    "include/q4t/io/zip_decode.h": "31e30315dcbdf514ae44f5ea8496a38f213f2c3b23af72c5b64c7b0c2901b74c",
+    "src/io/zip_bzip2.cpp": "22c303c3b9cbe4bb92df5002a87497b99f319ad5fcc9fd7934fc57566461f816",
+    "src/io/zip_lzma.cpp": "310ba925172f11c5c25acbd383fe1d5a6480394cbf66289bd96d926b2b288de1",
+    "src/io/zip_ppmd.cpp": "57cb4f2e7a34e4e6ccc8d2a3de0bae03023880d0bd66c5dfce96903e7cab3779",
+    "src/server/file_document_worker.cpp": "16c9becf181143325adf62136875eca45e5725b199d03b2ebf041df4fc6a869a",
+    "src/server/file_zip.cpp": "36b1ad491818f0be6be3aaec4db91d6732781c3a30d7caa55483a75047ba2dac",
+    "src/server/file_zip.h": "0b225c89694be6e3348c9d235b6eadd2ac8c6671c0d0296fa32c4b92d14e4f50",
+    "src/server/file_zip_legacy.cpp": "deleted",
+    "src/server/skill_bundle.cpp": "6c387b07e8b1bb7334197330852ca457a1f2f9cf1e9f9951a0cb394af4a5729a",
+    "src/server/skill_bundle.h": "a774972960fd6e02cccda4b9812ab3faa56bab518c39259b15cb3fb6eb7c10e8",
+    "src/server/skill_worker.cpp": "8f4f140afb1046b4bdf1e53342a38a89a803836f7a3227bee74e7f110f9c0e74",
+    "tests/server_file_package_test.cpp": "ac9bdd2d69eee4083e9fd6a690a274898cfef728f6cc646b2a34617d39fc7669",
+    "tools/serve_audit/inventory.json": "550af62ceb8aebbef78c3fbc513ee107f519e742240391197abd5229f5828637",
+    "src/server/skill_manifest.cpp": "4edb00b2892616594d217bcd777bb2650cb19759d661d3319cc6492374762346",
+    "src/server/file_office.cpp": "6f669a4b7d71543cd5db88ad2baf231089084605b45d6a19a614e8b76a959a35",
+    "src/io/deflate.cpp": "f8798d9abba59ce50dc436d3f5ecf153d69598d9d0ff3ce4d0960914cebdc1e7",
+    "include/q4t/io/deflate.h": "924e8c956c0bd3ab340f08e66b559d2dac569d5c5a02b20fca4398cf0730e47c",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_file_office_test.cpp": "4d2c6cf9539abeb54cce07afd0106100abec77eb95865c0ae9b6ab6060dc7527",
+    "tests/server_skill_worker_test.cpp": "37b7aa0f20384502f0364a50aa89e839b2815b61b3fb3c27c052a32df7ec56d4",
+    "tests/server_file_document_worker_test.cpp": "9716d701b790dfe16735d0198b91ed94af6cd946bdce0e6f483e45332c3de90c",
+    "tests/server_file_document_test.cpp": "b5cae5e9d40b8dd252e9eda076fecae0971ff09e297d3abca374cc2d10d80d13",
+    "tests/server_file_rtf_test.cpp": "3a4a2d8202cfe6d56c5f36a1594fae638023f0cd9768ac0dbf1c0503e9e70020",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631"
+  },
+  "artifacts": {
+    "docs/evidence/native-codecs-20261224/README.md": "9bafe89c37165d2a065091408d3ce576d53d85621e2b999dc30e8dbd02dd14a3",
+    "docs/evidence/native-codecs-20261224/business.json": "d92e116ec2e84f12ef9950297a79c750e409488ef1fcd07f4b5043687507b373",
+    "docs/evidence/native-codecs-20261224/checks.json": "ee102404ebcecf98a61496443cdd9c47bf4082ee9ebace85b298115f73cb4f3c",
+    "docs/evidence/native-codecs-20261224/comparison.json": "b3806ee1e66299400eaa33b7bfa0f65d0e4bfa81a7c06a0fe1f1f60544443a95",
+    "docs/evidence/native-codecs-20261224/lease.json": "71cca97417cd9c3c54775c1044dfcbe5b5a03a87f2939d0b2b7a32ce3a1976b8",
+    "docs/evidence/native-codecs-20261224/verify.py": "641cb82d216e0260af0442f9340c42e33682caa013d59f6f24d12c8eda0172e2"
+  },
+  "verify": "docs/evidence/native-codecs-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-codecs-20261224/lease.json"
+  }
+}

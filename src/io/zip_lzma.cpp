@@ -234,7 +234,7 @@ class Decoder {
   Models models_;
   std::vector<Probability> literal_;
 };
-struct LegacyFilter {};
+
 View Take(View* data, size_t count) {
   Check(count <= data->size());
   auto result = data->substr(0, count);
@@ -333,6 +333,152 @@ void CheckBlock(View value, View sum) {
   }
 }
 
+// XZ filters operate on one decoded block. Offsets wrap at 32 bits.
+struct Filter {
+  unsigned kind;
+  uint32_t base;
+};
+Filter ReadFilter(View* fields) {
+  auto kind = Integer(fields);
+  auto count = Integer(fields);
+  if (kind == 3) {
+    Check(count == 1);
+    return {3, Byte(fields) + 1};
+  }
+  constexpr unsigned alignment[] = {1, 4, 16, 4, 2, 4, 4};
+  Check(kind >= 4 && kind <= 10 && (count == 0 || count == 4));
+  const uint32_t base = count ? Little(Take(fields, 4)) : 0;
+  Check(base % alignment[kind - 4] == 0);
+  return {static_cast<unsigned>(kind), base};
+}
+
+void SetWord(uint8_t* dst, uint32_t word, bool big = false) {
+  for (int j = 0; j < 4; ++j) dst[big ? 3 - j : j] = word >> (8 * j);
+}
+
+void IntelBranches(uint8_t* data, size_t length, uint32_t base,
+                   const ZipActive& active) {
+  // Track possible overlaps with the last three rejected displacements.
+  // If the selected byte becomes a sign extension, undo the alternate
+  // encoding before restoring the signed 25-bit displacement.
+  unsigned recent = 0;
+  size_t poll = 0;
+  auto sign = [](uint8_t b) { return b == 0 || b == 255; };
+  for (size_t i = 0; i + 5 <= length; ++i) {
+    if (i >= poll) {
+      Check(!active || active());
+      poll = i + 65536;
+    }
+    auto* p = data + i;
+    const bool branch = (*p & 254) == 0xe8;
+    const unsigned k = recent / 2;
+    if (!branch || !sign(p[4]) ||
+        (recent && ((recent & (recent - 1)) || sign(p[1 + k])))) {
+      recent = (recent >> 1) | (branch ? 4u : 0u);
+      continue;
+    }
+    const uint32_t pc = base + i + 5;
+    uint32_t rel =
+        (p[1] | (p[2] << 8) | (p[3] << 16) | (uint32_t{p[4]} << 24)) - pc;
+    if (recent && sign(rel >> (k * 8))) {
+      const uint32_t mask = (1u << (8 * (k + 1))) - 1;
+      rel = (rel ^ mask) - pc;
+    }
+    SetWord(p + 1, (rel & 0xffffffu) - (rel & 0x1000000u));
+    recent = 0;
+    i += 4;
+  }
+}
+
+void ItaniumBundle(uint8_t* bundle, uint32_t pc) {
+  // The template specifies which of the three 41-bit slots can branch.
+  constexpr unsigned slots[] = {0, 0, 0, 0, 0, 0, 0, 0, 4, 6, 0, 7, 4, 0, 4, 0};
+  const unsigned mask = slots[(bundle[0] & 31) >> 1];
+  for (unsigned s = 0; s < 3; ++s) {
+    if (!(mask & (1u << s))) continue;
+    const unsigned bit = 5 + s * 41;
+    auto* start = bundle + bit / 8;
+    uint64_t window = 0;
+    for (int j = 5; j >= 0; --j) window = window * 256 + start[j];
+    const uint64_t inst = window >> (bit % 8);
+    if (((inst >> 37) & 15) != 5 || ((inst >> 9) & 7)) continue;
+    const uint32_t target =
+        ((inst >> 13) & 0xfffff) | ((inst >> 16) & 0x100000);
+    const uint64_t distance = (target - (pc >> 4)) & 0x1fffff;
+    const auto fields = ((distance & 0xfffff) << 13) | ((distance >> 20) << 36);
+    constexpr uint64_t imm = (0xfffffull << 13) | (1ull << 36);
+    window ^= ((inst ^ fields) & imm) << (bit % 8);
+    for (int j = 0; j < 6; ++j) start[j] = window >> (8 * j);
+  }
+}
+
+void InvertFilter(Filter f, size_t from, std::string* out,
+                  const ZipActive& active) {
+  auto* bytes = reinterpret_cast<uint8_t*>(out->data() + from);
+  const auto length = out->size() - from;
+  if (f.kind == 3) {
+    for (size_t i = f.base; i < length; ++i) {
+      if (!(i & 65535)) Check(!active || active());
+      bytes[i] += bytes[i - f.base];
+    }
+    return;
+  }
+  if (f.kind == 4) return IntelBranches(bytes, length, f.base, active);
+  const size_t width = f.kind == 6 ? 16 : 4;
+  for (size_t i = 0; i + width <= length;) {
+    if (!(i & 65535)) Check(!active || active());
+    auto* p = bytes + i;
+    uint32_t pc = f.base + i;
+    i += width;
+    if (f.kind == 6) {
+      ItaniumBundle(p, pc);
+      continue;
+    }
+    if (f.kind == 8) {
+      if ((p[1] >> 3) != 30 || (p[3] >> 3) != 31) {
+        i -= 2;
+        continue;
+      }
+      unsigned addr =
+          ((p[1] & 7) << 19) | (p[0] << 11) | ((p[3] & 7) << 8) | p[2];
+      addr -= (pc + 4) >> 1;
+      p[0] = addr >> 11;
+      p[1] = 0xf0 | ((addr >> 19) & 7);
+      p[2] = addr;
+      p[3] = 0xf8 | ((addr >> 8) & 7);
+      continue;
+    }
+    if (f.kind == 5 || f.kind == 9) {
+      uint32_t op = (uint32_t{p[0]} << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+      if (f.kind == 5 && (op & 0xfc000003) == 0x48000001)
+        SetWord(p, 0x48000000 | ((op - pc) & 0x03ffffff), true);
+      if (f.kind == 9 && (op >> 22 == 0x100 || op >> 22 == 0x1ff)) {
+        const auto disp = op - (pc >> 2);
+        SetWord(
+            p,
+            0x40000000 | (((disp & 0x3fffff) - (disp & 0x400000)) & 0x3fffffff),
+            true);
+      }
+      continue;
+    }
+    const auto op = Little(View(reinterpret_cast<const char*>(p), 4));
+    if (f.kind == 7) {
+      if (p[3] == 0xeb)
+        SetWord(p, 0xeb000000 | ((op - ((pc + 8) >> 2)) & 0xffffff));
+    } else if (op >> 26 == 0x25) {
+      SetWord(p, 0x94000000 | ((op - (pc >> 2)) & 0x3ffffff));
+    } else if ((op & 0x9f000000) == 0x90000000) {
+      // AArch64 ADRP. Only signed 18-bit page deltas are converted.
+      auto pages = ((op >> 29) & 3) | ((op >> 3) & 0x1ffffc);
+      if (((pages + 0x20000) & 0x1fffff) >= 0x40000) continue;
+      pages -= pc >> 12;
+      pages = (pages & 0x1ffff) - (pages & 0x20000);
+      SetWord(p, (op & 0x9f00001f) | ((pages & 3) << 29) |
+                     ((pages & 0x1ffffc) << 3));
+    }
+  }
+}
+
 void XzBlock(View* blocks, size_t unpadded, size_t expected, size_t checksum,
              const ZipActive& active, std::string* out) {
   Check(!blocks->empty());
@@ -347,7 +493,10 @@ void XzBlock(View* blocks, size_t unpadded, size_t expected, size_t checksum,
   const auto compressed = unpadded - length - checksum;
   if (flags & 64) Check(Integer(&fields) == compressed);
   if (flags & 128) Check(Integer(&fields) == expected);
-  if ((flags & 3) != 0 || Integer(&fields) != 0x21) throw LegacyFilter{};
+  std::array<Filter, 3> filters{};
+  unsigned count = flags & 3;
+  for (unsigned i = 0; i < count; ++i) filters[i] = ReadFilter(&fields);
+  Check(Integer(&fields) == 0x21);
   Check(Integer(&fields) == 1);
   const auto property = Byte(&fields);
   Check(property <= 40);
@@ -358,6 +507,7 @@ void XzBlock(View* blocks, size_t unpadded, size_t expected, size_t checksum,
   const size_t from = out->size();
   Lzma2(Take(blocks, compressed), dictionary, from + expected, active, out);
   Zeros(Take(blocks, (4 - compressed % 4) % 4));
+  while (count) InvertFilter(filters[--count], from, out, active);
   CheckBlock(View(*out).substr(from), Take(blocks, checksum));
 }
 
@@ -426,8 +576,6 @@ ZipDecoded ReadZipXz(std::string_view data, size_t size,
     XzStream(data, size, active, &next);
     *output = std::move(next);
     return ZipDecoded::kOk;
-  } catch (const LegacyFilter&) {
-    return ZipDecoded::kLegacy;
   } catch (const Invalid&) {
     return ZipDecoded::kInvalid;
   }

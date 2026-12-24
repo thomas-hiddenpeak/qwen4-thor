@@ -242,7 +242,6 @@ Q4T_TEST(file_package_native_zip_exact_budget_and_cancellation) {
                          {"root/empty", ""}};
   std::string archive;
   Q4T_CHECK(WriteSkillZip(input, Access(), 65536, &archive).ok());
-  Q4T_CHECK(!LegacyZipReady());
   std::string previous = "keep";
   Q4T_CHECK(WriteSkillZip(input, Access(), archive.size() - 1, &previous)
                     .http_status == 413 &&
@@ -415,7 +414,7 @@ Q4T_TEST(file_package_unicode_path_uses_local_identity_before_deduplication) {
   return true;
 }
 
-Q4T_TEST(file_package_legacy_method_uses_separate_bounded_worker) {
+Q4T_TEST(file_package_ppmd_uses_one_bounded_worker) {
   // Existing text.odt fixture, with content.xml compressed using PPMd.
   FileInputContent input;
   input.filename = "text.odt";
@@ -432,18 +431,16 @@ Q4T_TEST(file_package_legacy_method_uses_separate_bounded_worker) {
       "AAAA",
       4096, &input.bytes));
   Package data;
-  Q4T_CHECK(!LegacyZipReady());
-  Q4T_CHECK(ReadPackage(input.bytes, {}, Access(), &data).code ==
-                kLegacyZipRequired &&
-            data.empty());
+  Q4T_CHECK(ReadPackage(input.bytes, {}, Access(), &data).ok() &&
+            data.size() == 2);
   GrammarControl control;
   control.counters = std::make_shared<GrammarWorkerCounters>();
   FileDocument text;
   auto reply = ParseNativeFileDocument(input, {}, Access(), &text, control);
   Q4T_CHECK(reply.ok() && text.text == "真实   spaces\ttab\nline\n");
-  Q4T_CHECK(control.counters->started == 2 && control.counters->reaped == 2 &&
-            control.counters->active == 0 && !LegacyZipReady());
-  // A single SKILL.md entry using the same legacy method.
+  Q4T_CHECK(control.counters->started == 1 && control.counters->reaped == 1 &&
+            control.counters->active == 0);
+  // A single SKILL.md entry using PPMd.
   SkillPackage request, result;
   Q4T_CHECK(q4t::io::DecodeBase64(
       "UEsDBD8AAABiAAAAIQDxOqHzOwAAAPcAAAAPAAAAc2FtcGxlL1NLSUxMLm1kBwAt"
@@ -453,7 +450,134 @@ Q4T_TEST(file_package_legacy_method_uses_separate_bounded_worker) {
       4096, &request.archive));
   Q4T_CHECK(ProcessSkillPackage(request, true, Access(), &result).ok());
   Q4T_CHECK(result.name == "sample" && result.description == "preserve" &&
-            result.archive == request.archive && result.files.size() == 1 &&
-            !LegacyZipReady());
+            result.archive == request.archive && result.files.size() == 1);
+  return true;
+}
+
+Q4T_TEST(file_package_randomized_bzip2_reverses_bits_before_runs) {
+  using namespace q4t::io;
+  std::string packed, unit, plain, out = "keep";
+  Q4T_CHECK(DecodeBase64("YWJjZGVmZ2lqMzQ1", 128, &unit));
+  for (int i = 0; i < 140; ++i) plain += unit;
+  Q4T_CHECK(DecodeBase64(
+      "QlpoOTFBWSZTWXCJieCAAOSJAA4Af7AgAHBANAAUpQAHxQwoaFDUobpvkBwUOSh0"
+      "UOyh4nuRmVKwofFD8XckU4UJBwiYngA=",
+      4096, &packed));
+  auto read = [&](size_t n, const ZipActive& active = {}) {
+    return ReadBzip2(packed, n, active, &out);
+  };
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kOk && out == plain);
+  out = "unchanged";
+  Q4T_CHECK(read(plain.size(), [] { return false; }) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() - 1) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() + 1) == ZipDecoded::kInvalid);
+  packed.push_back('x');
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  packed.resize(packed.size() - 2);
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+
+  Q4T_CHECK(out == "unchanged");
+  return true;
+}
+
+Q4T_TEST(file_package_ppmd_requires_exact_termination_and_valid_properties) {
+  using namespace q4t::io;
+  std::string packed, unit, plain, out = "keep";
+  Q4T_CHECK(DecodeBase64("VGhvciBQUG0gMTIzNAo=", 128, &unit));
+  for (int i = 0; i < 140; ++i) plain += unit;
+  Q4T_CHECK(
+      DecodeBase64("CxBUFkkWMNONbsWyr53nngyfVgAAA6D+jcoA", 4096, &packed));
+  auto read = [&](size_t n, const ZipActive& active = {}) {
+    return ReadZipPpmd(packed, n, active, &out);
+  };
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kOk && out == plain);
+  out = "unchanged";
+  Q4T_CHECK(read(plain.size(), [] { return false; }) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() - 1) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() + 1) == ZipDecoded::kInvalid);
+  packed.push_back('x');
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  packed.resize(packed.size() - 2);
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  packed.push_back(0);
+  packed[1] = 0x30;
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  packed[0] = packed[1] = 0;
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  Q4T_CHECK(out == "unchanged");
+  return true;
+}
+
+Q4T_TEST(file_package_xz_arm64_page_and_link_then_delta) {
+  using namespace q4t::io;
+  std::string packed, unit, plain, out = "keep";
+  Q4T_CHECK(DecodeBase64("AAEAlAMBAJADNP/w", 128, &unit));
+  for (int i = 0; i < 140; ++i) plain += unit;
+  Q4T_CHECK(DecodeBase64(
+      "/Td6WFoAAAFpIt42BAIKBAAQAAADARIhARAAAOOvqRLgBo8BQ10AAAF8PlSWPOOv"
+      "1k2fuZWU0cTiGr3AEcg9ir08HXZHw8ptewuF7vXuq8wPD0lIJ8LuSyMNEcpln5AO"
+      "kGOhxfuymOrktGVaonJ6bUeyU5aOI3WJ1rR6tzLk8iLb+kDMyOXmHrCsZkBIL19z"
+      "yqlda7ypivjlJEL7MadNpY/q+z8K/yk+8j2Uny0J2JYyVojSqCAMURwuLyP20ZxM"
+      "LVnRjbDDcdQtxRd3hD1KFwpWAaRqwaiNYiNgtZCC4+biglElwS6R0oYZh/gmowlG"
+      "MYwabeUCpzpJTdhwuaqnqkypEKGI2Y/fewRfM+vfbK2uN9FNNsxO+zwAlR62X3dh"
+      "B1yCfGdBVl48hQcwK4FWfr33egC5AfHgoMpQ8x0WiogK6PGoTZO/LLhww8kz8aFS"
+      "xfrAz34b7oW+QLCQzP0absPp772Cy8C/lyQAACh4S+gAAeMCkA0AAGac3Zw+MA2L"
+      "AgAAAAABWVo=",
+      4096, &packed));
+  auto read = [&](size_t n, const ZipActive& active = {}) {
+    return ReadZipXz(packed, n, active, &out);
+  };
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kOk && out == plain);
+  out = "unchanged";
+  Q4T_CHECK(read(plain.size(), [] { return false; }) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() - 1) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() + 1) == ZipDecoded::kInvalid);
+  packed.push_back('x');
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  packed.resize(packed.size() - 2);
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+
+  Q4T_CHECK(out == "unchanged");
+  return true;
+}
+
+Q4T_TEST(file_package_xz_x86_overlapping_displacements_then_delta) {
+  using namespace q4t::io;
+  std::string packed, unit, plain, out = "keep";
+  Q4T_CHECK(DecodeBase64("6OkBAAD/6Onp6AAAAAA=", 128, &unit));
+  for (int i = 0; i < 140; ++i) plain += unit;
+  Q4T_CHECK(DecodeBase64(
+      "/Td6WFoAAAFpIt42BAIEBACAAAADARIhARAAADcLJQDgB6cCx10AdDuLoASYkcZ0"
+      "0IoQ7HCvAvw52Q7zi32YaJKmXaWO2NwrkzDpNnJXiMOIg4VFrjRWIdq9mMgwJVP8"
+      "3Lq+BOi7aWAwJQqO9dVgd9DSeiamTrttfcNMifJtmkSdx0SqivZLm6Sd1vtQZ34m"
+      "S3FJ9baKnnAV91WH7tHOrHJWboGQKbblTYWnr4CY9sCi4HHZxQvjppfTcEctfZvJ"
+      "NmRgHhFXJySpGFQP3HHAknGFs7WiRLAtg4UwLvtO9qcHJwGS6nMQE9ZIfnyUCLIG"
+      "yRBuaByaAACG5d8QfP2/teCITIKVDRlLv+WtDiBzsuph+BFIDp2OE0af9JJdcZ8/"
+      "DSt0QVdGQDawdksRF8Shs3L3gaD5pBQ6aDXF/zNMNsIHrLdP0dsW/l6bMOm6UwAR"
+      "lmNktTlaSKPhJFkS+i1cr2HGsbfrQRmKb6sB7zCtDjH+WFQFHtGrhmvBH9uIS9i/"
+      "+L3KllVB+h9orr9kE5HAsGKYEW/of/EkkDyD3GsWQLgvlotk7BEDuPEIlRZpGXE0"
+      "vBirCUwQzznaYBgAzSjWqplK3Cls1XrxMHhvABoRsneV1pDrwtGbv0+YmjFgusmh"
+      "ryBBL6M7/HeO3hDGibSJrPEETIXuxACVav+R7uZR6KUHyyZyGXsuWRTKW5Bz5bZt"
+      "U9NoNcSJ3pm63wC0jawK6hT2fKXuMBJvIBaKldUdnIY7ggAQpchwxrg6hQkeuk98"
+      "Da5v0Ut7ddSr9hlHkMEqDxd7IDI6Nc6iUNQRCBRrnZSygP2GtCT72sJBgKFpZRjV"
+      "S3k8LsPOKc3q8N0QZKnzFXDk1iTH7OqRlRuaxjPHJTyBDXg+7Gm1q+4zn7SbZN/p"
+      "ftQB2oUP90MYbSr7Lpx4nrS9hxhHHwTob3fk74m1/cEwiLqKHebsWh3MCKFSto36"
+      "Jik6ZLADEnVnWAsAAL9/AeffgqZmW+igBarF+RcAAADSUaCYAAHnBagPAABABneD"
+      "PjANiwIAAAAAAVla",
+      4096, &packed));
+  auto read = [&](size_t n, const ZipActive& active = {}) {
+    return ReadZipXz(packed, n, active, &out);
+  };
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kOk && out == plain);
+  out = "unchanged";
+  Q4T_CHECK(read(plain.size(), [] { return false; }) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() - 1) == ZipDecoded::kInvalid);
+  Q4T_CHECK(read(plain.size() + 1) == ZipDecoded::kInvalid);
+  packed.push_back('x');
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+  packed.resize(packed.size() - 2);
+  Q4T_CHECK(read(plain.size()) == ZipDecoded::kInvalid);
+
+  Q4T_CHECK(out == "unchanged");
   return true;
 }

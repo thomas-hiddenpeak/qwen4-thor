@@ -71,11 +71,7 @@ ObjectReply Inspect(const file_detail::Package& files,
 }
 }  // namespace
 
-ObjectReply LoadSkillRuntime(bool legacy) {
-  auto result = LoadManifestRuntime();
-  if (result.ok() && legacy) return file_detail::LoadLegacyZip();
-  return result;
-}
+ObjectReply LoadSkillRuntime() { return LoadManifestRuntime(); }
 
 ObjectReply ReadSkillArchive(std::string archive, const BinaryAccess& access,
                              Bundle* output) {

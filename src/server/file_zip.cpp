@@ -222,8 +222,7 @@ void Local(View block, Entry* e) {
 }
 
 // Skill ZIPs use the original DOS epoch, empty timestamp, uid/gid zero,
-// regular-file permissions and signed data descriptors. The same record
-// builder can frame one validated legacy payload under a fixed local name.
+// regular-file permissions and signed data descriptors.
 void Record(const Entry& e, bool central, std::string* bytes) {
   constexpr View extra("UT\x01\0\0ux\x0b\0\x01\x04\0\0\0\0\x04\0\0\0\0", 20);
   Put32(bytes, central ? kCentral : kLocal);
@@ -283,7 +282,7 @@ ObjectReply Expand(const Entry& e, const BinaryAccess& access,
       live = Live(access);
       return live.ok();
     };
-    io::ZipDecoded decoded = io::ZipDecoded::kLegacy;
+    io::ZipDecoded decoded = io::ZipDecoded::kInvalid;
     if (e.method == 8) {
       decoded = io::InflateRaw(e.payload, e.size, active, value)
                     ? io::ZipDecoded::kOk
@@ -294,29 +293,14 @@ ObjectReply Expand(const Entry& e, const BinaryAccess& access,
       decoded = io::ReadZipZstd(e.payload, e.size, active, value);
     } else if (e.method == 95) {
       decoded = io::ReadZipXz(e.payload, e.size, active, value);
+    } else if (e.method == 98) {
+      decoded = io::ReadZipPpmd(e.payload, e.size, active, value);
     } else if (e.method == 14) {
       decoded =
           io::ReadZipLzma(e.payload, e.size, (e.flags & 2) != 0, active, value);
     }
     if (!live.ok()) return live;
-    Check(decoded != io::ZipDecoded::kInvalid);
-    if (decoded == io::ZipDecoded::kLegacy) {
-      if (!LegacyZipReady())
-        return Error(503, kLegacyZipRequired,
-                     "Legacy ZIP method requires isolated codec");
-      Entry member = e;
-      member.name = "entry";
-      member.flags &= 6;
-      member.offset = 0;
-      std::string wrapped;
-      wrapped.reserve(e.compressed + 160);
-      Record(member, false, &wrapped);
-      const auto start = wrapped.size();
-      Record(member, true, &wrapped);
-      End(1, start, &wrapped);
-      auto r = DecodeLegacyEntry(wrapped, e.size, access, value);
-      if (!r.ok()) return r;
-    }
+    Check(decoded == io::ZipDecoded::kOk);
   }
   Check(value->size() == e.size && io::PngCrc32(*value) == e.crc);
   return {};
@@ -334,7 +318,6 @@ ObjectReply Extract(View bytes, const PackageLimits& limits,
   entries.reserve(dir.count);
   std::set<View> names;
   uint64_t remaining = limits.max_bytes;
-  bool legacy = false;
   for (uint64_t i = 0; i < dir.count; ++i) {
     if (auto r = Live(access); !r.ok()) return r;
     auto entry = Central(&dir.index);
@@ -344,7 +327,6 @@ ObjectReply Extract(View bytes, const PackageLimits& limits,
     if (entry.method != 0 && entry.method != 8) {
       Check(entry.method == 12 || entry.method == 14 || entry.method == 93 ||
             entry.method == 95 || entry.method == 98);
-      legacy |= entry.method == 98;
     }
     entries.push_back(entry);
   }
@@ -357,9 +339,6 @@ ObjectReply Extract(View bytes, const PackageLimits& limits,
     Check(names.insert(it->name).second);
     end = it->offset;
   }
-  if (legacy && !LegacyZipReady())
-    return Error(503, kLegacyZipRequired,
-                 "Legacy ZIP method requires isolated codec");
   Package files;
   std::vector<std::string> directories;
   for (const auto& entry : entries) {
