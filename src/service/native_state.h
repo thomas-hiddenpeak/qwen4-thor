@@ -72,6 +72,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& client_policy = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 Json ReadState(const Settings& settings);
+Json ReadUsageRecord(const Settings& settings);
+void WriteUsageRecord(const Settings& settings, const Json& record);
 void Persist(const Settings& settings, const Json& state);
 Json InitialState(const Settings& settings);
 void Validate(const Settings& settings, const Json& state);

@@ -197,8 +197,12 @@ state=.q4t-work/local-service
 如果可信网关需要连接本机后端，在 `service init` 增加 `--client-policy-file FILE`。
 保持私有文件的原路径和内容。每代模型开放业务前复核策略。运维入口仍需可信主机。
 移走文件不会撤销已加载的授权。严禁向客户分发网关内部凭据。
-外部 API Key、TLS 和重启时的用量交接仍使用登记版管理。原生本机模式重启后
-分钟配额重置。见[策略检查和回退](docs/evidence/native-policy-20261224/README.md)。
+外部 API Key 和 TLS 仍使用登记版管理。见[策略检查和回退](docs/evidence/native-policy-20261224/README.md)。
+
+v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录。
+同次开机的下一代可接续当前分钟窗口。异常停机、主机重启或快照无效时，
+留出完整一分钟恢复配额。v2 策略重启时始终执行这段保护。
+直接运行 `serve` 没有管理器交接计数。见[用量交接与恢复](docs/evidence/native-usage-20261224/README.md)。
 
 ### 成对切换本机引擎与 Guardian
 

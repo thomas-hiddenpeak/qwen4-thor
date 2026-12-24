@@ -1,4 +1,7 @@
 #include "native_state.h"
+#include "native_usage.h"
+#include "q4t/server/client_policy_admin.h"
+#include "q4t/server/client_rate_state.h"
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -249,6 +252,45 @@ int FakeModel(int argc, char** argv) {
   if (fs::exists(model / "exit")) return 3;
   if (fs::exists(model / "hang"))
     for (;;) pause();
+  // Use the real policy socket, rate leases and freeze/restore code. Only
+  // the model and HTTP server are fixtures.
+  namespace server = q4t::server;
+  server::ClientAdmission clients;
+  server::ClientPolicyStartup startup;
+  std::unique_ptr<server::ClientPolicyAdmin> admin;
+  server::ClientRateLease outstanding;
+  if (pinned) {
+    server::GatewayClientPolicy input;
+    Check(server::LoadGatewayClientPolicy(argv[9], &input).ok() &&
+              clients.Configure(std::move(input)).ok(),
+          "fixture policy");
+    if (clients.Version() >= 3) {
+      admin = server::StartClientPolicyAdmin(
+          clients, 6, 3, [](auto, auto) { return q4t::Status::Fail("fixed"); },
+          startup);
+      Check(admin && startup.restore_required &&
+                std::getenv("Q4T_NATIVE_USAGE_HANDOFF"),
+            "missing usage channel");
+      while (!clients.RatesRecovered()) usleep(10'000);
+      const auto id = clients.RecoveryIdentity(0);
+      for (auto domain : {server::ClientRateDomain::kOnline,
+                          server::ClientRateDomain::kBatch}) {
+        server::ClientRateLease rate(domain);
+        const auto result = rate.Reserve(clients, id, 5, 3);
+        if (result == server::ClientRateResult::kAllowed) {
+          rate.Start();
+          rate.Completion(2);
+          rate.Settle();
+        } else {
+          Check(result == server::ClientRateResult::kRpm, "bad rate denial");
+        }
+      }
+      if (fs::exists(model / "busy-rate"))
+        Check(outstanding.Reserve(clients, clients.RecoveryIdentity(1), 1, 2) ==
+                  server::ClientRateResult::kAllowed,
+              "busy rate setup");
+    }
+  }
   auto sock = Listen(Number(argv[7], 65535));
   for (;;) {
     OwnedFd client(accept(sock.Get(), nullptr, nullptr));
@@ -344,7 +386,7 @@ void Ledger() {
 class Fixture {
  public:
   explicit Fixture(const fs::path& root, bool capacity = false,
-                   bool policy = false)
+                   bool policy = false, bool legacy_rate = false)
       : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
@@ -384,6 +426,14 @@ class Fixture {
       Run("init", false, init_);
       fs::remove(root_ / "second");
       Check(!fs::exists(path_), "invalid policy created state");
+      if (legacy_rate) {
+        auto v2 = Policy();
+        v2.replace(0, v2.find(R"("fair_queue")"), R"({"version":2,)");
+        const std::string field = R"(,"max_file_body_bytes":8192)";
+        while (v2.find(field) != v2.npos)
+          v2.erase(v2.find(field), field.size());
+        std::ofstream(file) << v2;
+      }
     }
     Run("init", true, init_);
     if (capacity) fs::remove(root_ / "limits.json");
@@ -505,6 +555,101 @@ class Fixture {
           "restarted without checking policy");
     Run("stop");
     std::cout << "PASS pinned clients, private input, restart and stop\n";
+  }
+  void Usage() {
+    const auto settings = Load(path_);
+    const auto policy = ReadUsagePolicy(settings);
+    const auto boot = SystemId("boot_id");
+    const auto file = path_ / "native-usage.json";
+    Check(!PlanUsage(settings, policy, 2, boot, Now()).exact, "missing seal");
+    for (int i = 1; i <= 3; ++i) {
+      const auto live = Run("start");
+      Check(Integer(live, "model_generation") == uint64_t(i) &&
+                Integer(live, "quota_wait_ms") == 0,
+            "handoff not immediate");
+      Run("stop");
+      const auto exact = PlanUsage(settings, policy, i + 1, boot, Now());
+      q4t::server::ClientRateState state;
+      Check(exact.exact &&
+                q4t::server::ParseClientRateState(exact.payload, &state).ok(),
+            "missing same-boot handoff");
+      const auto& client = state.clients.at(0);
+      for (const auto& usage : {client.usage, client.batch_usage})
+        Check(usage.requests == uint64_t(std::min(i, 2)) &&
+                  usage.tokens == 7 * usage.requests &&
+                  usage.rpm_rejected == uint64_t(i == 3),
+              "usage restarted or charged twice");
+    }
+    std::cout
+        << "PASS exact windows, online and batch across three generations\n";
+    const auto cross = PlanUsage(settings, policy, 4, SystemId("uuid"), Now());
+    q4t::server::ClientRateState totals;
+    Check(!cross.exact &&
+              q4t::server::ParseClientRateState(cross.payload, &totals).ok(),
+          "lost cross-boot totals");
+    const auto& client = totals.clients.at(0);
+    for (const auto& usage : {client.usage, client.batch_usage})
+      Check(!usage.requests && !usage.tokens && usage.admitted == 2 &&
+                usage.settled_tokens == 14 && usage.rpm_rejected == 1,
+            "cross-boot counters");
+    Check(!client.window_started && !client.batch_window_started &&
+              !client.window_ns && !client.batch_window_ns,
+          "copied cross-boot window");
+    std::cout << "PASS reboot preserves totals only\n";
+    const auto unknown = [](const UsagePlan& value) {
+      Check(!value.exact && value.payload == "null", "bad seal accepted");
+    };
+    unknown(PlanUsage(settings, policy, 4, boot, 1));
+    unknown(PlanUsage(settings, policy, 3, boot, Now()));
+    unknown(PlanUsage(settings, policy, 5, boot, Now()));
+    auto wrong = policy;
+    ++wrong.revision;
+    unknown(PlanUsage(settings, wrong, 4, boot, Now()));
+    wrong = policy;
+    wrong.clients[0] = "other";
+    unknown(PlanUsage(settings, wrong, 4, boot, Now()));
+    auto moved = settings;
+    moved.id = SystemId("uuid");
+    unknown(PlanUsage(moved, policy, 4, boot, Now()));
+    moved = settings;
+    moved.policy_sha256[0] ^= 1;
+    unknown(PlanUsage(moved, policy, 4, boot, Now()));
+    fs::create_hard_link(file, root_ / "unsafe");
+    unknown(PlanUsage(settings, policy, 4, boot, Now()));
+    fs::remove(root_ / "unsafe");
+    std::ofstream(file) << "truncated";
+    unknown(PlanUsage(settings, policy, 4, boot, Now()));
+    std::cout << "PASS stale, future, changed and damaged usage rejected\n";
+  }
+  void Unsealed(bool legacy = false) {
+    if (!legacy) std::ofstream(root_ / "busy-rate");
+    Run("start");
+    const auto stop = Now();
+    Run("stop");
+    Check(Now() - stop < 9'000'000'000ULL &&
+              !fs::exists(path_ / "native-usage.json"),
+          "unsettled lease sealed or unbounded stop");
+    fs::remove(root_ / "busy-rate");
+    const auto pid = Spawn("run");
+    live_ = true;
+    const auto waiting = Until([](const Json& reply) {
+      Check(!reply.GetBool("business_ready"), "unknown usage ready");
+      return reply.Has("controller_health") &&
+             reply.Find("controller_health")->GetString("reason") ==
+                 "quota_window";
+    });
+    Check(Integer(waiting, "model_generation") == 2 &&
+              Integer(waiting, "quota_wait_ms") > 50000 &&
+              fs::file_size(root_ / "queried") == 6,
+          "short quota gate or accepted traffic");
+    Run("stop");
+    Wait(pid, true);
+    if (legacy) {
+      Check(fs::file_size(root_ / "executed") == 6, "v2 early spawn");
+      std::cout << "PASS v2 conservative window before model exec\n";
+    } else {
+      std::cout << "PASS busy seal bounded, successor fenced and stoppable\n";
+    }
   }
   void Capacity(bool clipped) {
     const auto expected = Encode(NormalizeCapacity(Parse(kCapacity)));
@@ -943,6 +1088,9 @@ int main(int argc, char** argv) {
     RejectPackagedEntry(root);
     CapacityContracts();
     Fixture(root / "clients", false, true).Clients(false);
+    Fixture(root / "rates", false, true).Usage();
+    Fixture(root / "unsealed", false, true).Unsealed();
+    Fixture(root / "legacy-rate", false, true, true).Unsealed(true);
     Fixture(root / "bad-policy", true, true).Clients(true);
     Fixture(root / "clients-versions", true, true).SwitchPair();
     Fixture(root / "capacity", true).Capacity(false);

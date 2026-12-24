@@ -18,7 +18,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。语法约束仍引入 XGrammar 和 Rust 正则组件，图像解码含第三方代码，文档处理仍有外部头文件需求。 |
 | 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 仅链接系统与 C++ 运行库。引擎直接依赖限于平台运行库及 CUDA 接口。普通构建与严格目标均拒绝重新引入 liburing 或 ICU。 |
 | 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。[域名和邮箱校验](evidence/native-idna-20261224/README.md)已移除 libidn2。[语音统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用内置 DEFLATE，WebP 解码保留系统库。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
-| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，更新前须覆盖多用户策略、资源保护、配置、双包切换和恢复。 |
+| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，原生本机管理器已支持固定的多客户策略和[分钟用量交接](evidence/native-usage-20261224/README.md)。登记切换前仍需入口与密钥管理、资源保护、部署配置、双包切换和恢复。 |
 | 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
 
 构建后执行 `cmake --build .q4t-work/dev-build --target q4t_strict_direct_links`

@@ -1,4 +1,5 @@
 #include "native_state.h"
+#include "native_usage.h"
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -27,6 +28,27 @@ constexpr uint64_t kLoadWindow = 2 * kSecond;
 #else
 constexpr uint64_t kLoadWindow = 300 * kSecond;
 #endif
+
+volatile sig_atomic_t stop_usage = 0;
+
+class UsageStop {
+ public:
+  void Arm() {
+    struct sigaction action {};
+    action.sa_handler = [](int) { stop_usage = 1; };
+    sigemptyset(&action.sa_mask);
+    Check(sigaction(SIGTERM, &action, &previous_) == 0,
+          "cannot arm usage shutdown");
+    armed_ = true;
+  }
+  ~UsageStop() {
+    if (armed_) sigaction(SIGTERM, &previous_, nullptr);
+  }
+
+ private:
+  bool armed_ = false;
+  struct sigaction previous_ {};
+};
 
 std::string Required(const char* key) {
   const auto* value = std::getenv(key);
@@ -280,10 +302,19 @@ int RunModel(int argc, char** argv) {
   std::vector<char*> pointers;
   for (auto& arg : args) pointers.push_back(arg.data());
   pointers.push_back(nullptr);
-  std::string home = "HOME=" + settings.directory;
-  char path[] = "PATH=/nonexistent";
-  char lang[] = "LANG=C.UTF-8";
-  char* env[] = {path, lang, home.data(), nullptr};
+  std::vector<std::string> environment{"PATH=/nonexistent", "LANG=C.UTF-8",
+                                       "HOME=" + settings.directory};
+  if (ReadUsagePolicy(settings).Handoff()) {
+    environment.insert(
+        environment.end(),
+        {"Q4T_NATIVE_USAGE_HANDOFF=1", "Q4T_SERVICE_ID=" + settings.id,
+         "Q4T_POLICY_PARENT_PID=" + std::string(argv[5]),
+         "Q4T_POLICY_PARENT_START=" + std::string(argv[6]),
+         "Q4T_MODEL_GENERATION=" + std::string(argv[8])});
+  }
+  std::vector<char*> env;
+  for (auto& item : environment) env.push_back(item.data());
+  env.push_back(nullptr);
   CheckPeer(fd, controller);
   Check(fcntl(fd, F_SETFD, FD_CLOEXEC) == 0 &&
             CheckInheritedLease(lease, settings.lease).ok(),
@@ -292,7 +323,7 @@ int RunModel(int argc, char** argv) {
     Send(fd, Object({{"recovery_pending", Boolean(true)}}));
     return 1;
   }
-  execve(settings.engine.c_str(), pointers.data(), env);
+  execve(settings.engine.c_str(), pointers.data(), env.data());
   return 1;
 }
 
@@ -303,7 +334,9 @@ int RunController(const std::string& directory) {
   Check(Required("Q4T_LEASE_PATH") == settings.lease, "lease path changed");
   Observer observer;
   const auto boot = SystemId("boot_id");
+  const auto usage = ReadUsagePolicy(settings);
   for (;;) {
+    if (stop_usage) return 0;
     try {
       settings.Verify();
     } catch (const std::exception&) {
@@ -347,6 +380,30 @@ int RunController(const std::string& directory) {
     const auto& grant = *result.Find("grant");
     const auto ticket = Text(grant, "ticket");
     const auto generation = Integer(grant, "generation");
+    const auto not_before = Integer(result, "quota_not_before_monotonic_ns");
+    const auto plan = PlanUsage(settings, usage, generation, boot, Now());
+    // v2 has minute limits but no admin channel to fence early arrivals.
+    // Finish its conservative window before spawning the model.
+    if (!usage.Handoff() && Now() < not_before) {
+      for (;;) {
+        if (!CheckInheritedLease(lease, settings.lease).ok())
+          Quarantine(channel, "identity_invalid");
+        if (Now() < not_before) {
+          channel.Health("WAIT_DEPENDENCY", visibility, "quota_window");
+        } else if (!RecoveryClear(settings.lease)) {
+          channel.Health("WAIT_DEPENDENCY", kUnknown, "gpu_recovery_required");
+        } else {
+          // The cold-start observation preceding a minute-long wait is stale.
+          visibility = observer.Query(lease, settings.lease);
+          if (visibility == kDeviceFault) Quarantine(channel, "device_failure");
+          if (visibility == kIdle) break;
+          channel.Health(
+              "WAIT_DEPENDENCY", visibility,
+              visibility == kBusy ? "device_busy" : "nvml_unavailable");
+        }
+        sleep(1);
+      }
+    }
     ChildProcess model;
     int pair[2];
     ProcessRecord self;
@@ -389,8 +446,22 @@ int RunController(const std::string& directory) {
     Send(permit.Get(), launch);
     const auto load_until = Now() + kLoadWindow;
     bool ready = false;
+    bool restored = !usage.Handoff();
+    UsageStop planned_stop;
     uint64_t observe_at = Now() + 10 * kSecond;
     for (;;) {
+      if (stop_usage) {
+        // Only a durable STOPPED owner can seal. Keep within Guardian's
+        // existing six-second grace, including retries for active requests.
+        const auto end = Now() + 4 * kSecond;
+        while (ready && Now() < end) {
+          if (SealUsage(settings, model.identity, usage, generation, boot,
+                        plan))
+            break;
+          usleep(50'000);
+        }
+        return 0;
+      }
       bool done = false;
       int code = 0;
       Check(ReapProcess(model.pidfd.Get(), &done, &code).ok(),
@@ -445,6 +516,17 @@ int RunController(const std::string& directory) {
           return 1;
         }
       }
+      if (!restored) {
+        const bool waiting = !plan.exact && Now() < not_before;
+        if (waiting ||
+            !RestoreUsage(settings, model.identity, generation, plan)) {
+          channel.Health(waiting ? "WAIT_DEPENDENCY" : "STARTING", visibility,
+                         waiting ? "quota_window" : "client_usage_wait");
+          usleep(150'000);
+          continue;
+        }
+        restored = true;
+      }
       auto health = Ready(model.identity.pid, settings.port);
       if (!ready && health == Readiness::kReady &&
           (!settings.capacity.IsNull() || !settings.policy_path.empty())) {
@@ -467,6 +549,14 @@ int RunController(const std::string& directory) {
       }
       const bool open = health == Readiness::kReady;
       if (!ready && open) {
+        if (usage.Handoff()) planned_stop.Arm();
+        if (plan.exact)
+          channel.Event(
+              "quota_restored",
+              Object({{"model_generation", Unsigned(generation)},
+                      {"source_generation", Unsigned(generation - 1)},
+                      {"boot_id", String(boot)},
+                      {"receipt_sha256", String(Digest(plan.payload))}}));
         record("ready");
         ready = true;
       } else if (ready) {

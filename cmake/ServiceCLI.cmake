@@ -33,6 +33,7 @@ else()
     "${q4t_service_root}/src/service/native_state.cpp"
     "${q4t_service_root}/src/service/native_capacity.cpp"
     "${q4t_service_root}/src/service/native_policy.cpp"
+    "${q4t_service_root}/src/service/native_usage.cpp"
     "${q4t_service_root}/src/server/client_policy.cpp"
     "${q4t_service_root}/src/server/client_rate_state.cpp"
     "${q4t_service_root}/src/service/native_ledger.cpp"

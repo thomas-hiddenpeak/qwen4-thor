@@ -233,9 +233,15 @@ For the private connection from a trusted gateway, add `--client-policy-file FIL
 to `service init`. Keep this private file at its original path. Each generation
 checks its contents before accepting traffic. The local operations endpoints
 still require a trusted host. Removing the file does not revoke active access.
-Keep gateway credentials private. Use the registered manager for public-facing
-API keys, TLS and usage transfer across restarts. Local rate windows reset on
-restart. See [policy checks and rollback](docs/evidence/native-policy-20261224/README.md).
+Keep gateway credentials private. The registered manager still handles
+external API keys and TLS. See [policy checks and rollback](docs/evidence/native-policy-20261224/README.md).
+
+For policy versions 3 and 4, a planned stop saves settled usage in the private
+state directory. The next generation can resume the same minute on the same
+boot. After an uncertain stop, a reboot or an invalid snapshot, allow a full
+minute for the quota gate. Version 2 always observes that gate on restart.
+A direct `serve` process has no manager to transfer its counters. See
+[quota handoff and recovery](docs/evidence/native-usage-20261224/README.md).
 
 ### Change a local engine and Guardian together
 
