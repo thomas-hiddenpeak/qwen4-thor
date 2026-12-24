@@ -1,8 +1,8 @@
 #include "web_page_internal.h"
 
-#include <dlfcn.h>
-#include <libxml/HTMLparser.h>
-
+#include <map>
+#include <initializer_list>
+#include <utility>
 #include <algorithm>
 #include <set>
 
@@ -10,7 +10,8 @@
 #include "object_protocol.h"
 #include "q4t/server/http_framing.h"
 #include "q4t/server/http_response.h"
-#include "q4t/server/lifetime.h"
+#include "q4t/text/unicode.h"
+#include "markup_text.h"
 
 namespace q4t::server::web_detail {
 namespace {
@@ -38,42 +39,140 @@ bool Append(std::string_view value, size_t limit, std::string* output) {
 void Trim(std::string* value) {
   if (!value->empty() && value->back() == ' ') value->pop_back();
 }
-std::string_view Name(const xmlNode* node) {
-  return node->name ? reinterpret_cast<const char*>(node->name) : "";
+using View = std::string_view;
+namespace unicode = q4t::text::unicode;
+
+bool Alpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
+bool Numeric(char c) { return c >= '0' && c <= '9'; }
+bool In(View s, std::initializer_list<View> choices) {
+  return std::find(choices.begin(), choices.end(), s) != choices.end();
 }
-std::string Attribute(const xmlNode* node, std::string_view name) {
-  for (auto* attr = node->properties; attr; attr = attr->next) {
-    if (!attr->name || name != reinterpret_cast<const char*>(attr->name))
-      continue;
-    std::string value;
-    for (auto* text = attr->children; text; text = text->next) {
-      if (text->type != XML_TEXT_NODE || !text->content) continue;
-      const std::string_view part(reinterpret_cast<const char*>(text->content));
-      if (part.size() > 8192 - value.size()) return {};
-      value += part;
+void Spaces(View& s) {
+  while (!s.empty() && Space(s.front())) s.remove_prefix(1);
+}
+bool Consume(View& s, View p) {
+  if (!s.starts_with(p)) return false;
+  s.remove_prefix(p.size());
+  return true;
+}
+std::string Unescape(View raw) {
+  std::string result;
+  while (!raw.empty()) {
+    auto pos = raw.find('&');
+    result.append(raw.substr(0, pos));
+    if (pos == View::npos) break;
+    raw.remove_prefix(pos + 1);
+    bool number = raw.starts_with('#');
+    size_t n = 0;
+    if (number) {
+      bool hex = raw.starts_with("#x") || raw.starts_with("#X");
+      n = hex ? 2 : 1;
+      const size_t first = n;
+      while (n < raw.size() &&
+             (Numeric(raw[n]) || (hex && ((raw[n] >= 'A' && raw[n] <= 'F') ||
+                                          (raw[n] >= 'a' && raw[n] <= 'f')))))
+        ++n;
+      if (n == first) {
+        result += '&';
+        continue;
+      }
+    } else {
+      while (n < raw.size() && n <= 16 && (Alpha(raw[n]) || Numeric(raw[n])))
+        ++n;
+      if (n == raw.size() || raw[n] != ';') {
+        result += '&';
+        continue;
+      }
     }
-    return value;
+    uint32_t c;
+    if (markup::Reference(raw.substr(0, n), false, &c))
+      unicode::Append(c, &result);
+    else if (!number) {
+      result += '&';
+      continue;
+    }
+    raw.remove_prefix(n);
+    Consume(raw, ";");
   }
-  return {};
+  return result;
 }
-bool Has(const xmlNode* node, std::string_view name) {
-  for (auto* attr = node->properties; attr; attr = attr->next)
-    if (attr->name && name == reinterpret_cast<const char*>(attr->name))
+struct Tag {
+  std::string name;
+  bool empty = false;
+  std::map<std::string, std::string, std::less<>> attrs;
+  std::string Attribute(View key) const {
+    auto it = attrs.find(key);
+    if (it == attrs.end() || it->second.size() > 8192) return {};
+    return it->second;
+  }
+  bool Hidden() const {
+    if (In(name, {"script", "style", "template", "noscript", "iframe", "object",
+                  "svg", "canvas"}) ||
+        attrs.contains("hidden") ||
+        markup::Lower(Attribute("aria-hidden")) == "true")
       return true;
-  return false;
+    auto style = markup::Lower(Attribute("style"));
+    std::erase_if(style, [](unsigned char c) { return Space(c); });
+    return style.find("display:none") != style.npos ||
+           style.find("visibility:hidden") != style.npos;
+  }
+};
+std::string TagName(View& data) {
+  size_t n = 0;
+  while (n < data.size() &&
+         (Alpha(data[n]) || Numeric(data[n]) || data[n] == '-' ||
+          data[n] == '_' || data[n] == ':' || data[n] == '.'))
+    ++n;
+  auto result = markup::Lower(data.substr(0, n));
+  data.remove_prefix(n);
+  return result;
 }
-bool Hidden(const xmlNode* node) {
-  const auto name = Name(node);
-  if (name == "script" || name == "style" || name == "template" ||
-      name == "noscript" || name == "iframe" || name == "object" ||
-      name == "svg" || name == "canvas" || Has(node, "hidden") ||
-      http::Lower(Attribute(node, "aria-hidden")) == "true")
-    return true;
-  auto style = http::Lower(Attribute(node, "style"));
-  std::erase_if(style, [](unsigned char c) { return Space(c); });
-  return style.find("display:none") != style.npos ||
-         style.find("visibility:hidden") != style.npos;
+Tag ReadTag(View& data) {
+  Tag tag;
+  tag.name = TagName(data);
+  while (!data.empty()) {
+    Spaces(data);
+    if (data.empty() || Consume(data, ">")) break;
+    if (Consume(data, "/>")) {
+      tag.empty = true;
+      break;
+    }
+    size_t n = 0;
+    while (n < data.size() && !Space(data[n]) && data[n] != '=' &&
+           data[n] != '>' && data[n] != '/')
+      ++n;
+    if (!n) {
+      data.remove_prefix(1);
+      continue;
+    }
+    auto key = markup::Lower(data.substr(0, n));
+    data.remove_prefix(n);
+    Spaces(data);
+    View value;
+    if (Consume(data, "=")) {
+      Spaces(data);
+      if (data.starts_with('"') || data.starts_with('\'')) {
+        auto quote = data.front();
+        data.remove_prefix(1);
+        auto end = data.find(quote);
+        value = data.substr(0, end);
+        data.remove_prefix(end == View::npos ? data.size() : end + 1);
+      } else {
+        size_t end = 0;
+        while (end < data.size() && data[end] != '>' && !Space(data[end]))
+          ++end;
+        value = data.substr(0, end);
+        data.remove_prefix(end);
+      }
+    }
+    if (In(key, {"href", "src", "title", "alt", "hidden", "aria-hidden",
+                 "style", "charset", "content", "http-equiv"}) &&
+        !tag.attrs.contains(key))
+      tag.attrs.emplace(std::move(key), Unescape(value));
+  }
+  return tag;
 }
+
 bool Block(std::string_view name) {
   for (const auto block :
        {"p",          "div",   "br",      "hr",      "li",     "ul",     "ol",
@@ -106,52 +205,222 @@ std::string Charset(std::string_view mime) {
     return "invalid-encoding";
   return std::string(value);
 }
-xmlParserInputPtr NoExternal(const char*, const char*, xmlParserCtxtPtr) {
-  return nullptr;
+void Skip(View& data, View token) {
+  auto end = data.find(token);
+  data.remove_prefix(end == View::npos ? data.size() : end + token.size());
 }
-struct HtmlRuntime {
-  bool ready = false;
-  decltype(&htmlReadMemory) read = nullptr;
-  decltype(&xmlFreeDoc) free = nullptr;
+bool SkipRaw(View& input, View tag, bool* text = nullptr) {
+  for (;;) {
+    auto next = input.find("</");
+    if (text && next) *text = true;
+    if (next == View::npos) {
+      input = {};
+      return false;
+    }
+    input.remove_prefix(next + 2);
+    auto end = input.substr(0, tag.size());
+    if (input.size() > tag.size() && markup::Lower(end) == tag &&
+        (Space(input[tag.size()]) || input[tag.size()] == '>')) {
+      Skip(input, ">");
+      return true;
+    }
+  }
+}
+// Read the early character-set declaration only from actual meta elements.
+std::string MetaEncoding(View bytes) {
+  View data = bytes.substr(0, 4096);
+  while (!data.empty()) {
+    auto bracket = data.find('<');
+    if (bracket == View::npos) break;
+    data.remove_prefix(bracket + 1);
+    if (Consume(data, "!--")) {
+      auto end = data.find("-->");
+      if (end == View::npos) break;
+      data.remove_prefix(end + 3);
+      continue;
+    }
+    if (data.empty() || !Alpha(data.front())) continue;
+    auto tag = ReadTag(data);
+    if (tag.name == "meta") {
+      auto label = tag.Attribute("charset");
+      if (!label.empty()) return label;
+      if (markup::Lower(tag.Attribute("http-equiv")) == "content-type") {
+        auto content = Charset(tag.Attribute("content"));
+        if (!content.empty()) return content;
+      }
+    }
+    if (In(tag.name, {"script", "style", "title"}) && !tag.empty)
+      SkipRaw(data, tag.name);
+    if (In(tag.name, {"body", "template", "iframe", "textarea"})) break;
+  }
+  return {};
+}
+bool VoidTag(View tag) {
+  return In(tag, {"area", "base", "basefont", "br", "col", "embed", "frame",
+                  "hr", "img", "input", "isindex", "link", "meta", "param",
+                  "source", "track", "wbr"});
+}
+bool InHead(View tag) {
+  return In(tag, {"base", "link", "meta", "script", "style", "title",
+                  "noscript", "template"});
+}
+void Within(bool ok) {
+  if (!ok) throw Capacity();
+}
+struct Element {
+  std::string name;
+  bool hidden, head, title;
 };
-HtmlRuntime& Runtime() {
-  static HtmlRuntime value;
-  return value;
-}
+class PageReader {
+ public:
+  PageReader(const WebPageLimits& limits, file_detail::Url base, WebPage& page)
+      : limits_(limits), base_(std::move(base)), page_(page) {}
+  void Parse(View input) {
+    if (input.empty()) throw Invalid();
+    while (!input.empty()) {
+      if (!Consume(input, "<")) {
+        auto text = input.substr(0, input.find('<'));
+        input.remove_prefix(text.size());
+        Text(text);
+        continue;
+      }
+      if (Consume(input, "!--")) {
+        Count();
+        Skip(input, "-->");
+      } else if (Consume(input, "!")) {
+        // No DTD or entity processing. Never fetch a referenced document.
+        if (markup::Lower(input.substr(0, 7)) != "doctype") Count();
+        Skip(input, ">");
+      } else if (Consume(input, "?")) {
+        Count();
+        Skip(input, ">");
+      } else if (Consume(input, "/")) {
+        auto tag = TagName(input);
+        Skip(input, ">");
+        Close(tag);
+      } else if (!input.empty() && Alpha(input.front())) {
+        auto tag = ReadTag(input);
+        auto raw = In(tag.name, {"script", "style"});
+        Open(tag);
+        if (raw && !tag.empty) {
+          bool text = false;
+          bool closed = SkipRaw(input, tag.name, &text);
+          if (text) Count();
+          if (closed) Close(tag.name);
+        }
+      } else
+        Text("<");
+    }
+    while (!path_.empty()) Pop();
+    Trim(&page_.title);
+    Trim(&page_.text);
+  }
+
+ private:
+  void Count() {
+    Within(++nodes_ <= limits_.max_nodes && path_.size() < limits_.max_depth);
+  }
+  void Boundary(const Element& element) {
+    if (!element.hidden && !element.head && Block(element.name))
+      Within(Append(" ", limits_.max_text_bytes, &page_.text));
+  }
+  void Pop() {
+    Boundary(path_.back());
+    path_.pop_back();
+  }
+  void Close(View name) {
+    for (size_t i = path_.size(); i; --i) {
+      if (path_[i - 1].name != name) continue;
+      while (path_.size() >= i) Pop();
+      return;
+    }
+  }
+  void Push(std::string name, bool hidden) {
+    Count();
+    bool head = name == "head", title = name == "title";
+    if (!path_.empty()) {
+      hidden |= path_.back().hidden;
+      head |= path_.back().head;
+      title |= path_.back().title;
+    }
+    path_.push_back({std::move(name), hidden, head, title});
+    Boundary(path_.back());
+  }
+  void Text(View text) {
+    if (path_.empty() || path_.back().name == "html" ||
+        path_.back().name == "head") {
+      Spaces(text);
+      if (text.empty()) return;
+      if (path_.empty()) Push("html", false);
+      if (path_.back().name == "head") Pop();
+      if (path_.back().name == "html") Push("body", false);
+      Push("p", false);
+    }
+    Count();
+    const auto& top = path_.back();
+    if (top.hidden) return;
+    if (top.title)
+      Within(Append(Unescape(text), 4096, &page_.title));
+    else if (!top.head)
+      Within(Append(Unescape(text), limits_.max_text_bytes, &page_.text));
+  }
+  void Metadata(const Tag& tag) {
+    if (tag.name == "base" && !have_base_) {
+      auto url = Resolve(base_, tag.Attribute("href"));
+      if (!url.empty()) have_base_ = file_detail::ParseUrl(url, &base_);
+    } else if (tag.name == "a") {
+      auto url = Resolve(base_, tag.Attribute("href"));
+      if (!url.empty() && links_.insert(url).second) {
+        Within(page_.links.size() < limits_.max_links);
+        page_.links.push_back(std::move(url));
+      }
+    } else if (tag.name == "img") {
+      auto url = Resolve(base_, tag.Attribute("src"));
+      if (!url.empty() && images_.insert(url).second) {
+        Within(page_.images.size() < limits_.max_images);
+        auto caption = tag.Attribute("alt");
+        if (caption.empty()) caption = tag.Attribute("title");
+        Within(caption.size() <= 4096);
+        page_.images.push_back({std::move(url), std::move(caption)});
+      }
+    }
+  }
+  void Open(const Tag& tag) {
+    const auto& name = tag.name;
+    if (name == "html" && !path_.empty()) return;
+    if (path_.empty() && name != "html") Push("html", false);
+    if (!path_.empty() && path_.back().name == "head" && !InHead(name)) Pop();
+    if (!path_.empty() && path_.back().name == "html" && name != "body" &&
+        name != "head")
+      Push(InHead(name) ? "head" : "body", false);
+    while (!path_.empty()) {
+      const auto& last = path_.back().name;
+      if ((last == "p" && Block(name) && name != "br") ||
+          (last == name && In(name, {"li", "a", "tr", "option", "head"})) ||
+          (In(last, {"dt", "dd"}) && In(name, {"dt", "dd"})) ||
+          (In(last, {"td", "th"}) && In(name, {"td", "th", "tr"})))
+        Pop();
+      else
+        break;
+    }
+    Push(name, tag.Hidden());
+    if (!path_.back().hidden) Metadata(tag);
+    if (tag.empty || VoidTag(name)) Pop();
+  }
+  const WebPageLimits& limits_;
+  file_detail::Url base_;
+  WebPage& page_;
+  std::set<std::string> links_, images_;
+  std::vector<Element> path_;
+  bool have_base_ = false;
+  size_t nodes_ = 1;  // Includes the HTML document type.
+};
 }  // namespace
 
-ObjectReply LoadPageRuntime(std::string_view mime) {
+void PreparePageCharset(std::string_view mime) {
   const auto type = http::Lower(http::Trim(mime.substr(0, mime.find(';'))));
-  if (type != "text/html" && type != "application/xhtml+xml") return {};
-  auto& api = Runtime();
-  if (api.ready) return {};
-  // Exec-child initialization before sandbox entry and source-byte parsing.
-  void* handle =
-      dlopen(Q4T_SYSTEM_XML_LIBRARY, RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE);
-  if (!handle)
-    return Error(503, "web_page_codec_unavailable", "HTML codec unavailable");
-#define Q4T_HTML(symbol)                                           \
-  auto symbol##_fn =                                               \
-      reinterpret_cast<decltype(&symbol)>(dlsym(handle, #symbol)); \
-  if (!symbol##_fn)                                                \
-  return Error(503, "web_page_codec_unavailable", "HTML codec unavailable")
-  Q4T_HTML(htmlReadMemory);
-  Q4T_HTML(xmlFreeDoc);
-  Q4T_HTML(xmlInitParser);
-  Q4T_HTML(xmlSetExternalEntityLoader);
-#undef Q4T_HTML
-  xmlInitParser_fn();
-  xmlSetExternalEntityLoader_fn(NoExternal);
-  const auto charset = Charset(mime);
-  auto* warmup = htmlReadMemory_fn(
-      "<p></p>", 7, nullptr, charset.empty() ? nullptr : charset.c_str(),
-      HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING | HTML_PARSE_NONET);
-  if (!warmup) return Invalid();
-  xmlFreeDoc_fn(warmup);
-  api.read = htmlReadMemory_fn;
-  api.free = xmlFreeDoc_fn;
-  api.ready = true;
-  return {};
+  if (type == "text/html" || type == "application/xhtml+xml")
+    markup::PrepareEncoding(Charset(mime));
 }
 
 ObjectReply DecodePage(const FileInputContent& input, std::string_view raw_url,
@@ -176,95 +445,15 @@ ObjectReply DecodePage(const FileInputContent& input, std::string_view raw_url,
   }
   if (mime != "text/html" && mime != "application/xhtml+xml")
     return Error(415, "web_page_media_type", "Expected HTML or text web page");
-  const auto& api = Runtime();
-  if (!api.ready)
-    return Error(503, "web_page_codec_unavailable", "HTML codec unavailable");
-  const auto charset = Charset(input.mime_type);
-  auto* document =
-      api.read(input.bytes.data(), input.bytes.size(), next.url.c_str(),
-               charset.empty() ? nullptr : charset.c_str(),
-               HTML_PARSE_RECOVER | HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING |
-                   HTML_PARSE_NONET | HTML_PARSE_COMPACT);
-  if (!document) return Invalid();
-  ScopeExit free([&] { api.free(document); });
-  struct Cursor {
-    xmlNode* node;
-    size_t depth;
-    bool hidden, head, title, closing;
-  };
-  std::vector<Cursor> stack;
-  if (document->children)
-    stack.push_back({document->children, 1, false, false, false, false});
-  std::set<std::string> links, images;
-  size_t nodes = 0;
-  bool have_base = false;
-  while (!stack.empty()) {
-    const auto cursor = stack.back();
-    stack.pop_back();
-    auto* node = cursor.node;
-    const auto name = Name(node);
-    if (cursor.closing) {
-      if (!cursor.hidden && !cursor.head && Block(name) &&
-          !Append(" ", limits.max_text_bytes, &next.text))
-        return Capacity();
-      continue;
-    }
-    if (++nodes > limits.max_nodes || cursor.depth > limits.max_depth)
-      return Capacity();
-    if (node->next)
-      stack.push_back({node->next, cursor.depth, cursor.hidden, cursor.head,
-                       cursor.title, false});
-    if (node->type == XML_TEXT_NODE || node->type == XML_CDATA_SECTION_NODE) {
-      if (!cursor.hidden && node->content) {
-        const auto text = reinterpret_cast<const char*>(node->content);
-        if (cursor.title) {
-          if (!Append(text, 4096, &next.title)) return Capacity();
-        } else if (!cursor.head &&
-                   !Append(text, limits.max_text_bytes, &next.text))
-          return Capacity();
-      }
-      continue;
-    }
-    if (node->type != XML_ELEMENT_NODE) continue;
-    const bool hidden = cursor.hidden || Hidden(node);
-    const bool head = cursor.head || name == "head";
-    const bool title = cursor.title || name == "title";
-    if (!hidden) {
-      if (name == "base" && !have_base) {
-        const auto resolved = Resolve(base, Attribute(node, "href"));
-        if (!resolved.empty()) {
-          (void)file_detail::ParseUrl(resolved, &base);
-          have_base = true;
-        }
-      }
-      if (name == "a") {
-        auto link = Resolve(base, Attribute(node, "href"));
-        if (!link.empty() && links.insert(link).second) {
-          if (next.links.size() == limits.max_links) return Capacity();
-          next.links.push_back(std::move(link));
-        }
-      }
-      if (name == "img") {
-        auto link = Resolve(base, Attribute(node, "src"));
-        if (!link.empty() && images.insert(link).second) {
-          if (next.images.size() == limits.max_images) return Capacity();
-          auto caption = Attribute(node, "alt");
-          if (caption.empty()) caption = Attribute(node, "title");
-          if (caption.size() > 4096) return Capacity();
-          next.images.push_back({std::move(link), std::move(caption)});
-        }
-      }
-      if (!head && Block(name) &&
-          !Append(" ", limits.max_text_bytes, &next.text))
-        return Capacity();
-    }
-    stack.push_back({node, cursor.depth, hidden, head, title, true});
-    if (node->children)
-      stack.push_back(
-          {node->children, cursor.depth + 1, hidden, head, title, false});
+  auto charset = Charset(input.mime_type);
+  if (charset.empty()) charset = MetaEncoding(input.bytes);
+  std::string text;
+  if (!markup::Decode(input.bytes, charset, false, &text)) return Invalid();
+  try {
+    PageReader(limits, std::move(base), next).Parse(text);
+  } catch (ObjectReply& failure) {
+    return std::move(failure);
   }
-  Trim(&next.title);
-  Trim(&next.text);
   *output = std::move(next);
   return {};
 }

@@ -516,7 +516,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/io/zip_ppmd.cpp
   src/io/zip_zstd.cpp
   src/server/file_zip.cpp
-  src/server/file_package_runtime.cpp
+  src/server/markup_text.cpp
   src/server/file_office.cpp
   src/server/file_office_common.cpp
   src/server/file_office_xml.cpp

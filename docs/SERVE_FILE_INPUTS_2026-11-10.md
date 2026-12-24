@@ -125,7 +125,11 @@ PDF组件完成[18 C++与1真实像素检查](evidence/serve-file-pdf-cpu-202611
 
 ## FI02 Office容器与语义接入（继续实施）
 
-容器复用系统[libarchive内存读取接口](https://github.com/libarchive/libarchive/blob/v3.7.2/libarchive/archive_read.3)
+当前源码使用[原生 ZIP](evidence/native-codecs-20261224/README.md)和
+[原生 XML](evidence/native-markup-20261224/README.md)，构建已移除两个库的头文件要求。
+下文保留早期实现与验收条件。
+
+当时的容器复用系统[libarchive内存读取接口](https://github.com/libarchive/libarchive/blob/v3.7.2/libarchive/archive_read.3)
 与[libxml2 XML reader](https://gnome.pages.gitlab.gnome.org/libxml2/html/xmlreader_8h.html)。
 本机实际3.7.2/2.9.14；只采用本机头文件已有接口，不假设最新版API。
 两个库只在独立解析worker内预加载，随后进入既有纯内存seccomp；

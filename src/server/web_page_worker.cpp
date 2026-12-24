@@ -160,16 +160,15 @@ int MaybeRunWebPageWorker(int argc, char** argv) {
       return 3;
     FileInputContent input;
     if (!Text(value, "mime_type", 255, &input.mime_type)) return 3;
-    const auto runtime = web_detail::LoadPageRuntime(input.mime_type);
+    web_detail::PreparePageCharset(input.mime_type);
     if (!detail::EnterNativeDocumentSandbox()) return 2;
     input.bytes.resize(bytes);
     if (!detail::WorkerTransfer(input.bytes.data(), bytes, false)) return 3;
     WebPage page;
     ObjectReply reply;
     try {
-      reply = runtime.ok() ? web_detail::DecodePage(
-                                 input, value.GetString("url"), limits, &page)
-                           : runtime;
+      reply =
+          web_detail::DecodePage(input, value.GetString("url"), limits, &page);
     } catch (const std::bad_alloc&) {
       reply = Error(503, "web_page_memory_capacity", "Web page memory limit");
     } catch (...) {

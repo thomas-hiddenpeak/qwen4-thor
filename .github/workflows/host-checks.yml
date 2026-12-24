@@ -27,7 +27,6 @@ jobs:
           test -f /usr/include/openssl/ssl.h || packages+=(libssl-dev)
           test -f /usr/include/webp/decode.h || packages+=(libwebp-dev)
           test -f /usr/include/zlib.h || packages+=(zlib1g-dev)
-          test -f /usr/include/libxml2/libxml/xmlreader.h || packages+=(libxml2-dev)
           test -f /usr/include/LibreOfficeKit/LibreOfficeKit.h || packages+=(libreofficekit-dev)
           command -v pkg-config >/dev/null || packages+=(pkg-config)
           for codec in libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \

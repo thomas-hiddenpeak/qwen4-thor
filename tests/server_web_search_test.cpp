@@ -59,10 +59,9 @@ WebPage Page(std::string url, std::string title, std::string text) {
 
 int WebPageSandboxFixture(int argc, char** argv) {
   if (argc < 2 || std::strcmp(argv[1], "--web-page-sandbox-fixture")) return -1;
-  if (!detail::EnterGrammarWorker(argc, argv) ||
-      !web_detail::LoadPageRuntime("text/html; charset=utf-8").ok() ||
-      !detail::EnterNativeDocumentSandbox())
-    return 2;
+  if (!detail::EnterGrammarWorker(argc, argv)) return 2;
+  web_detail::PreparePageCharset("text/html; charset=utf-8");
+  if (!detail::EnterNativeDocumentSandbox()) return 2;
   uint32_t result = 0;
   if (open("/etc/passwd", O_RDONLY | O_CLOEXEC) == -1 && errno == EPERM)
     result |= 1;
@@ -536,5 +535,61 @@ Q4T_TEST(web_search_cancel_expiry_and_empty_results_remain_distinct) {
   access.scope.clear();
   Q4T_CHECK(SearchWebPages(pages, queries, {}, access, 10, &hits).code ==
             "object_scope_unavailable");
+  return true;
+}
+
+Q4T_TEST(web_page_native_charsets_and_hidden_metadata) {
+  auto input = Html(
+      "<head><base href='/docs/'><title>News &euro;</title></head>"
+      "<p>caf\xe9 \x80</p><script>let s=\"</div>\"; <a "
+      "href='/bad'>oops</a></script>"
+      "<div hidden><a href='/private'>private</a></div><a "
+      "href='item'>open</a>");
+  input.mime_type = "text/html; charset=windows-1252";
+  WebPage page;
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.title == "News €" &&
+            page.text == "café € open" &&
+            page.links ==
+                std::vector<std::string>{"https://example.com/docs/item"});
+  return true;
+}
+Q4T_TEST(web_page_html_recovers_implicit_ends_and_filters_links) {
+  auto input = Html(
+      "<title>Guide</title><ul><li>one<li>two</ul>"
+      "<p>start<p>finish<a href='javascript&#58;bad'>.</a>"
+      "<img src='i.png' title='A &amp; B'><img src='i.png' alt='duplicate'>");
+  WebPage page;
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.title == "Guide" &&
+            page.text == "one two start finish." && page.links.empty() &&
+            page.images.size() == 1 && page.images[0].caption == "A & B");
+  return true;
+}
+
+Q4T_TEST(web_page_meta_legacy_encodings_inside_sandbox) {
+  WebPage page;
+  auto input = Html(
+      "<head><!--<meta charset=ascii>--><style>p{color:red}</style>"
+      "<script>'<meta charset=utf-8>'</SCRIPT>"
+      "<meta http-equiv=Content-Type content='text/html'>"
+      "<meta charset=GBK></head><body><p>\xb4\xba\xbd\xda</p></body>");
+  input.mime_type = "text/html";
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.text == "春节");
+  input.bytes =
+      "<meta http-equiv='Content-Type' content='text/html; charset=Shift_JIS'>"
+      "<body>\x93\x8c\x8b\x9e</body>";
+  Q4T_CHECK(Ok(Decode(input, &page)) && page.text == "東京");
+  input.bytes = "<meta charset=unknown><p>\xff</p>";
+  auto error = Decode(input, &page);
+  Q4T_CHECK(error.http_status == 422 && error.code == "web_page_invalid");
+  return true;
+}
+
+Q4T_TEST(web_page_multiple_implied_ends_reset_hidden_state) {
+  for (auto source : {"<ul><li hidden><p>first<li>second</ul>",
+                      "<dl><dt hidden><p>first<dd>second</dl>",
+                      "<table><tr hidden><td>first<tr><td>second</table>"}) {
+    WebPage page;
+    Q4T_CHECK(Ok(Decode(Html(source), &page)) && page.text == "second");
+  }
   return true;
 }

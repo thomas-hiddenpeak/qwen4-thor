@@ -1,5 +1,6 @@
 #include "../src/server/file_package.h"
 #include "../src/server/file_zip.h"
+#include "../src/server/markup_text.h"
 #include "q4t/io/base64.h"
 #include "q4t/io/inflate.h"
 #include "q4t/io/zip_decode.h"
@@ -135,6 +136,90 @@ bool Check(std::string_view mode, const Inputs& inputs) {
     }
     return true;
   }
+  if (mode == "encoding") {
+    std::string text;
+    auto capture = [&](const XmlNode& node) {
+      text += node.value;
+      return ObjectReply{};
+    };
+    Q4T_CHECK(VisitXml("<?xml version='1.0' encoding='GBK'?>"
+                       "<r>\xb4\xba\xbd\xda</r>",
+                       {}, Access(), capture)
+                  .ok() &&
+              text == "春节");
+    for (bool big : {true, false}) {
+      for (int width : {2, 4}) {
+        const auto name = std::string(width == 2 ? "UTF-16" : "UTF-32");
+        const auto exact = name + (big ? "BE" : "LE");
+        auto alias = exact;
+        alias.erase(3, 1);
+        for (const auto& label : {name, exact, alias, alias.substr(0, 5),
+                                  name + (big ? "LE" : "BE"),
+                                  std::string("bogus"), std::string("utf-8")}) {
+          std::string input;
+          auto put = [&](unsigned c) {
+            for (int i = 0; i < width; ++i)
+              input += char(c >> (8 * (big ? width - 1 - i : i)));
+          };
+          put(0xfeff);
+          for (char c :
+               "<?xml version='1.0' encoding='" + label + "'?><r>ok</r>")
+            put(c);
+          text.clear();
+          auto reply = VisitXml(input, {}, Access(), capture);
+          if (label == exact || label == name || label == alias ||
+              label == alias.substr(0, 5)) {
+            Q4T_CHECK(reply.ok() && text == "ok");
+          } else {
+            Q4T_CHECK(reply.http_status == 400 && text.empty());
+          }
+        }
+      }
+    }
+    return true;
+  }
+  if (mode == "xml_scope") {
+    std::vector<XmlNode> events;
+    auto record = [&](const auto& node) {
+      events.push_back(node);
+      return ObjectReply{};
+    };
+    Q4T_CHECK(
+        VisitXml(
+            "<?xml version='1.0'?><a xmlns='urn:outer' xmlns:p='urn:origin'>"
+            "<p:b id='a\r\nb&#x9;c' p:id='X' xmlns:p='urn:override'/>"
+            "<p:c><![CDATA[one]]><![CDATA[two]]>&lt;&#x1F642;</p:c></a>",
+            {}, Access(), record)
+            .ok());
+    Q4T_CHECK(events.size() == 8 && events[0].space == "urn:outer" &&
+              events[1].space == "urn:override" &&
+              events[1].Attribute("id") == "a b\tc" &&
+              events[1].Attribute("id", "urn:override") == "X" &&
+              events[2].kind == XmlKind::kEnd &&
+              events[2].space == "urn:override" &&
+              events[3].space == "urn:origin" && events[4].value == "onetwo" &&
+              events[5].value == "<🙂" && events.back().space == "urn:outer");
+    return true;
+  }
+  if (mode == "xml_controls") {
+    auto ignore = [](const auto&) { return ObjectReply{}; };
+    for (auto raw :
+         {"<r x='q' x='z'/>", "<r>&#0;</r>", "<r>&#xD800;</r>", "<r>]]></r>",
+          "<r><!-- a -- b --></r>", "<?xml encoding='utf-8'?><r/>",
+          "<r a='<'/>", "<r>\xc0\x80</r>"})
+      Q4T_CHECK(VisitXml(raw, {}, Access(), ignore).http_status == 400);
+    PackageLimits limits;
+    limits.max_xml_nodes = 2;
+    Q4T_CHECK(VisitXml("<r><!--comment--></r>", limits, Access(), ignore)
+                  .http_status == 413);
+    Q4T_CHECK(VisitXml("<r/>", limits, Access(), ignore).ok());
+    limits = {};
+    limits.max_bytes = 4;
+    Q4T_CHECK(VisitXml("<r>&#x1f642;</r>", limits, Access(), ignore).ok());
+    Q4T_CHECK(VisitXml("<r a='X'>&#x1f642;</r>", limits, Access(), ignore)
+                  .http_status == 413);
+    return true;
+  }
   if (mode == "xml_limits") {
     const auto ignore = [](const XmlNode&) { return ObjectReply{}; };
     for (const char* bad : {"<r><p></r>", "<r/>tail", "<r/><another/>"})
@@ -202,7 +287,8 @@ int PackageFixture(int argc, char** argv) {
     inputs[path.path().filename().string()] =
         std::string(std::istreambuf_iterator<char>(file), {});
   }
-  if (!LoadPackageRuntime().ok() || dup2(3, 1) != 1 || dup2(3, 2) != 2 ||
+  markup::PrepareEncoding({});
+  if (dup2(3, 1) != 1 || dup2(3, 2) != 2 ||
       !detail::EnterNativeDocumentSandbox())
     return 2;
   const bool ok =
@@ -580,4 +666,15 @@ Q4T_TEST(file_package_xz_x86_overlapping_displacements_then_delta) {
 
   Q4T_CHECK(out == "unchanged");
   return true;
+}
+
+Q4T_TEST(file_package_xml_namespace_rebinding_end_events_and_cdata) {
+  return Run("xml_scope");
+}
+Q4T_TEST(file_package_xml_strict_controls_and_decoded_byte_budget) {
+  return Run("xml_controls");
+}
+
+Q4T_TEST(file_package_xml_legacy_and_wide_encoding_declarations) {
+  return Run("encoding");
 }

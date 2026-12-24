@@ -1,0 +1,268 @@
+{
+  "initial": {
+    "xml_label": {
+      "cases": 12,
+      "mismatches": 10,
+      "sha256": "511ed4c0f7e80748ef627c1e57c92cfc1bfe3594cc4d253eb818b04b3cfc70f0"
+    },
+    "bare": {
+      "cases": 24,
+      "mismatches": 20,
+      "sha256": "4eb62a687a6ebb4b47d5fd9bfba4961a837235445a1f172002fe50fc57e14752"
+    },
+    "style": {
+      "cases": 24,
+      "mismatches": 22,
+      "sha256": "52417295b73af39aa1cf73128fb46cbb004394c2353420ce3d9e927d9afa3258"
+    },
+    "script": {
+      "cases": 24,
+      "mismatches": 22,
+      "sha256": "764ecd4982d96f50754ff025154983a1cbbfe28bb47b4f04fa3c9619719bf29f"
+    },
+    "comment": {
+      "cases": 24,
+      "mismatches": 20,
+      "sha256": "9c68ce5238e979c4b6728ee264223f11c93a720c8bab6750a75b2d9591fe681b"
+    },
+    "hidden": {
+      "cases": 4,
+      "mismatches": 4,
+      "sha256": "fe1511a6492d4319a68ea43eceb79b3aaafca806a30a79c30cc0419b4529fc1e"
+    }
+  },
+  "revised": {
+    "xml_label": {
+      "cases": 12,
+      "mismatches": 0,
+      "sha256": "c897b108749555ca2f5cebd2551bf9a31255c612970d03c09923554e5f258042"
+    },
+    "bare": {
+      "cases": 24,
+      "mismatches": 0,
+      "sha256": "f39a30e1d15bf879a4cf2e729858a5f09e1de9abf0c3d18ce077d2afe03d82c0"
+    },
+    "style": {
+      "cases": 24,
+      "mismatches": 0,
+      "sha256": "6e7f9180d988f689f32caf4d901551b737dd9905440da7fdcd879184d0819437"
+    },
+    "script": {
+      "cases": 24,
+      "mismatches": 0,
+      "sha256": "cbd4bb86b6713d728a48c137972cdd4489e9debacacef28b340f8e34d6788c1c"
+    },
+    "comment": {
+      "cases": 24,
+      "mismatches": 0,
+      "sha256": "602df1e85cdd1cc216a4c2bd847be22f66da14e7dbb23ff19c1635e17fcf4bf5"
+    },
+    "hidden": {
+      "cases": 4,
+      "mismatches": 0,
+      "sha256": "5477831d266eccaad49d95f1fe7306a3380c4306a9ad869499bb170958dfcdd9"
+    }
+  },
+  "wide": [
+    {
+      "encoding": "utf-16le",
+      "declared": "utf-16le",
+      "sha256": "b881ec2537a4ea18d7fee8a4db3aaf9b5839d1e01920d8e3008a3a7e898b3ecc",
+      "status": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-16le",
+      "declared": "utf-16",
+      "sha256": "9418faebcbbb0051a3f518be63268032580ee6a0c8f2656ad58d73fca43f2827",
+      "status": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-16le",
+      "declared": "utf-16be",
+      "sha256": "395c3825bd0a153abf07d7d183f27e447795dbf6bcd9ee502131549c2843af04",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-16le",
+      "declared": "bad",
+      "sha256": "133879a660b41870f5bf4570a785c5b1b6d24daa70d2864e69017a44326c3e23",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-16le",
+      "declared": "utf-8",
+      "sha256": "9f8645b5cf111c816adbc6d21f45e8b6d7d927ee4309270dca418d3253508bcd",
+      "status": [
+        200,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-16be",
+      "declared": "utf-16be",
+      "sha256": "c9be841087e27e9eae7fcc7e1dc64649b00005f32afb6581ad83b73e159c1ee9",
+      "status": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-16be",
+      "declared": "utf-16",
+      "sha256": "cde2d14ba91147dc5998c0d0b892f36d176957e4d0e3b4470d517e8278ecef1f",
+      "status": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-16be",
+      "declared": "utf-16le",
+      "sha256": "867b83bf265fc5f577a092b450cb18209e0dfcfe53ba193dbc687a68ec7301e7",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-16be",
+      "declared": "bad",
+      "sha256": "162735ea424e51ceee265bcd33f24f3509b1cf758d5120e2058a41b90560ea66",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-16be",
+      "declared": "utf-8",
+      "sha256": "9443a9ad1e48ebc86cc81b47591e2dd0155e5e71e0341a5443fb9e793badcd86",
+      "status": [
+        200,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-32le",
+      "declared": "utf-32le",
+      "sha256": "008d64eacee88ec0dd6c9d2b4e9f198cacd56563122da6663984d8188b9e9ec3",
+      "status": [
+        400,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-32le",
+      "declared": "utf-32",
+      "sha256": "39295f52c8e6877c0a40a923e8a83c7ed25bdb19c2074057cdedaacb61cbe23a",
+      "status": [
+        400,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-32le",
+      "declared": "utf-32be",
+      "sha256": "ae33a9a46a90bba5c031e78196e295c66ceafad1c6ca045783a8a354408cdb2f",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-32le",
+      "declared": "bad",
+      "sha256": "f06e0fe74a862a9fe2e993e060d42b0a20a0227541fcd87b19cf3809ee126cfd",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-32le",
+      "declared": "utf-8",
+      "sha256": "cc50c69ad2b1c7155cd46b489e88a92e450e8a41cb81bf1934cafdceec008ea6",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-32be",
+      "declared": "utf-32be",
+      "sha256": "a7471ff5ee39070a22a141d1184c7f0d7e2a1e35b942265ed2bd75d066cebc67",
+      "status": [
+        400,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-32be",
+      "declared": "utf-32",
+      "sha256": "b3bbd32d73099807bde848726910738a8d97f157881f24ebeceadec63bd609f7",
+      "status": [
+        400,
+        200,
+        200
+      ]
+    },
+    {
+      "encoding": "utf-32be",
+      "declared": "utf-32le",
+      "sha256": "5e08720119429efc7a0a602e6d0f1a21523f2a6de93efd99618b47a3a24a3ed4",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-32be",
+      "declared": "bad",
+      "sha256": "e25829becaaffa9b12586e117305b0ba4cd289e078d17347474291a628561207",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    },
+    {
+      "encoding": "utf-32be",
+      "declared": "utf-8",
+      "sha256": "50904aee966922246a7f68cc71649bfe32e77b43574e4323db651f995f27201d",
+      "status": [
+        400,
+        200,
+        400
+      ]
+    }
+  ]
+}

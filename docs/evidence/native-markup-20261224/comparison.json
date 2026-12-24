@@ -1,0 +1,25 @@
+{
+  "reference": "d9d2ba8938c6eb5667119d6a06fa6cba58ec44d2",
+  "html": {
+    "counts": {
+      "named": 253,
+      "mixed": 1800,
+      "implicit": 410,
+      "charset": 64,
+      "no_charset": 7
+    },
+    "sha256": "b804adf3378e98666053ef737d8e9f7bf8380b6cec7df4b8abdd080f22899689",
+    "system_parser": false
+  },
+  "xml": {
+    "counts": {
+      "office": 93,
+      "namespace": 1300,
+      "encoding": 744,
+      "charset": 4,
+      "reject": 2100
+    },
+    "sha256": "2bf5a42f1e69d909237528b69d1eca74c0c89f2cb666df8b82cb8a0118d2abfd",
+    "system_parser": false
+  }
+}

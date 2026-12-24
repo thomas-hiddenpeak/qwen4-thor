@@ -4,7 +4,7 @@
 #include "q4t/server/file_document.h"
 
 namespace q4t::server::file_detail {
-// Inside the isolated document worker, after LoadPackageRuntime and sandbox.
+// Inside the isolated document worker, after sandbox entry.
 // Format routing uses the actual package structure, not a filename shortcut.
 ObjectReply ParseOfficePackage(const FileInputContent& input,
                                const FileDocumentLimits& limits,

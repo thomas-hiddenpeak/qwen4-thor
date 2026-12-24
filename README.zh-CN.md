@@ -114,7 +114,7 @@ PLE 直接使用 Linux `io_uring`，构建时需要内核接口头文件，运�
 #   pip install --user --break-system-packages cmake==4.4.3
 # 要求: g++-14 (nvcc 的 --std=c++23 需 host 编译器支持, GCC 13 会静默忽略)
 #   sudo apt-get install g++-14 pkg-config \
-#     libssl-dev libxml2-dev libreofficekit-dev libwebp-dev
+#     libssl-dev libreofficekit-dev libwebp-dev
 # XGrammar 仍从固定 C++ 源码构建。正则功能不需要 Rust 工具链。
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
@@ -349,7 +349,9 @@ Charlie Gordon）；保留[来源和逐文件身份](third_party/quickjs/SOURCE.
 隔离的技能工作进程使用[项目 C++](docs/evidence/native-skill-20261224/README.md)
 读取 SKILL.md 头部。[ZIP 处理](docs/evidence/native-zip-20261224/README.md)
 内置存储、DEFLATE、BZip2、LZMA、Zstandard、XZ 和 PPMd 读端。
-[旧 ZIP 编码](docs/evidence/native-codecs-20261224/README.md)由同一隔离进程处理，无需 libarchive。已登记的 rev796
+[旧 ZIP 编码](docs/evidence/native-codecs-20261224/README.md)由同一隔离进程处理，无需 libarchive。
+[Office XML 和网页 HTML](docs/evidence/native-markup-20261224/README.md)由 C++ 解析。
+部分旧字符集使用操作系统的 iconv 接口。已登记的 rev796 使用 libxml2 解析标记语言，
 使用 libarchive 处理全部 ZIP，清单解析仍使用 LibYAML 0.2.5，保留[历史许可](third_party/licenses/libyaml/COPYRIGHT)。
 
 Responses/Conversations的item与Realtime消息/事件/会话形状合同派生自OpenAI Node
