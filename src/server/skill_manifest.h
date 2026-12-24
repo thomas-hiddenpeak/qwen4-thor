@@ -11,7 +11,7 @@ struct Manifest {
   std::string description;
 };
 
-// For the isolated archive worker. Initialize system libraries and the UTF-8
+// For the isolated archive worker. Select the UTF-8
 // locale before entering its syscall sandbox, then parse customer bytes.
 ObjectReply LoadManifestRuntime();
 ObjectReply ReadManifest(std::string_view folder, std::string_view markdown,

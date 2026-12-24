@@ -1,0 +1,243 @@
+{
+  "binary": "52eeed55a6cd285896dccd7a72a643bc35f04347d6260201cdaf2d1d8f01a1ed",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config",
+      "code": 200,
+      "body_sha256": "16c8d04d14161bd0cbf68417144f60a9f1f88c51585e1442fb031570706ef829"
+    },
+    {
+      "name": "created",
+      "code": 200,
+      "body_sha256": "e5af33df025c970cc4d68fe82e083f64ce4c655ecca65f17af91a565dfe254f8"
+    },
+    {
+      "name": "read",
+      "code": 200,
+      "body_sha256": "e5af33df025c970cc4d68fe82e083f64ce4c655ecca65f17af91a565dfe254f8"
+    },
+    {
+      "name": "archive",
+      "code": 200,
+      "body_sha256": "2b264ccbbe007f980f1b44f273d03bbd5488192ebd4fa08c9576284acef207c5"
+    },
+    {
+      "name": "invalid",
+      "code": 400,
+      "body_sha256": "3a3695e550ea2354817b2721aa81d17615898aff0c160f9e621559c2e2da2179",
+      "error": {
+        "message": "Invalid SKILL.md front matter",
+        "type": "invalid_request_error",
+        "code": "invalid_skill_manifest",
+        "param": null
+      }
+    },
+    {
+      "name": "preserved",
+      "code": 200,
+      "body_sha256": "e5af33df025c970cc4d68fe82e083f64ce4c655ecca65f17af91a565dfe254f8"
+    },
+    {
+      "name": "unchanged",
+      "code": 200,
+      "body_sha256": "2b264ccbbe007f980f1b44f273d03bbd5488192ebd4fa08c9576284acef207c5"
+    },
+    {
+      "name": "reimport",
+      "code": 200,
+      "body_sha256": "6909d107d27905897ddc02ff9308341b8790d176d0c04a86e3ff933b9bd73b2c",
+      "request_sha256": "da4d7fee3f9cecc1a1c53c51a18bbd65db8bf43e1cb48c17ad4d05b46e568f22"
+    },
+    {
+      "name": "delete",
+      "code": 200,
+      "body_sha256": "cb834f931ec78fd7df5be937cede29ca6d23adcaad2febda885e2f06211bac06"
+    },
+    {
+      "name": "absent",
+      "code": 404,
+      "body_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    {
+      "name": "plain",
+      "code": 200,
+      "body_sha256": "3b9cb9622985dab5481a8f78138b2dc8bd457f5d3e853641cce8ca0903d9c1e2",
+      "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "after": false
+  },
+  "guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 34.39,
+  "icu_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "after": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "after": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "observed": {
+    "max_sequences": 2,
+    "max_context_tokens": 12288,
+    "prefill_chunk_tokens": 1536,
+    "default_output_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "structured_backend": true,
+    "media_enabled": false,
+    "memory_budget_enabled": true,
+    "slots": [
+      12288,
+      12288
+    ],
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "recovery": 1792,
+    "startup_memory_headroom_mib": 3072,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "verified_markdown_sha256": "1423a4f472b9a8f7dfff438f669985f1db966ae91a55f590ea39af4ec767deb1",
+  "rejection": "invalid_skill_manifest",
+  "unchanged": true,
+  "description": "Review 发行记录。",
+  "versions": [
+    "1",
+    "2"
+  ],
+  "plain": "42",
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 36.06,
+  "port_closed": true,
+  "finalized": {
+    "schema": 1,
+    "event": "finalized",
+    "status": "PASS",
+    "count": 1606,
+    "device_bytes": 86184682988,
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606,
+    "unhanded_remaining": 0,
+    "handed_live": 0,
+    "release_unknown": 0,
+    "error": "none",
+    "backend_rc": 0,
+    "error_index": 0,
+    "prepared": true,
+    "startup_complete": true,
+    "finalized": true,
+    "active": false,
+    "strategy": "stable_descending_bytes",
+    "plan_sha256": "d02043c2897e95e7109d2fb447db282d2c8f1425112a135255574ffe0c7bb801"
+  },
+  "server_destroyed": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 86357839380,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  }
+}

@@ -70,6 +70,61 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(skill_manifest_preserves_text_tags_and_scalar_aliases_in_worker) {
+  const std::pair<std::string, std::string> accepted[] = {
+      {"name: release-check\ndescription: &d !!str yes # text\n"
+       "metadata: {from: *d, empty: , other: 42, flag: false}\nlicense: *d",
+       "yes"},
+      {R"({"name":"release-check", "description":"A\n\u4e2d\U0001f642"})",
+       "A\n中🙂"},
+      {"? name\n: release-check\n? description\n: 'don''t\n  split this'",
+       "don't split this"},
+      {"name: release-check\ndescription: |2-\n  one\n  ---\n  two\n\n"
+       "metadata:\n  '键': value\n  empty:\n",
+       "one\n---\ntwo"},
+      {"name: release-check\ndescription: >+\n  A\n\n  B\n    code\n  C\n",
+       "A\nB\n  code\nC\n\n"},
+      {"%YAML 1.2\n%TAG !q! tag:yaml.org,2002:\n--- # header\n"
+       "name: release-check\ndescription: !q!str 123\n...",
+       "123"},
+      {"name: release-check\ndescription: &desc?hi\nlicense: *desc", "?hi"},
+      {"name: release-check\ndescription: " + std::string(1024, 'a'),
+       std::string(1024, 'a')}};
+  for (const auto& [header, description] : accepted) {
+    SkillPackage result;
+    Q4T_CHECK(Ok(ProcessSkillPackage(
+        Directory("\xef\xbb\xbf---\n" + header + "\n---\n# Title\n"), false,
+        Access(), &result)));
+    Q4T_CHECK(result.name == "release-check" &&
+              result.description == description);
+  }
+  return true;
+}
+
+Q4T_TEST(skill_manifest_rejects_non_strings_bad_aliases_and_extra_documents) {
+  const std::string invalid[] = {
+      "!!int 123", "!unknown use", "\"\\udfff\"", "\"\\U00110000\"",
+      "x\x01y", "x\nmetadata: {a: b, 'a': c}", "x\nmetadata: {k: !!bool true}",
+      "x\nmetadata: {k: [a]}", "x\nmetadata: {k: {n: value}}",
+      "x\nmetadata: {k\n : value}", "x\nmetadata: {key:, v}",
+      "x\nmetadata: &loop {self: *loop}", "*later\nlicense: &later hi",
+      "&a x\nlicense: &a y", "&x *x", "yes\n--- # extra\nfoo: bar",
+      "x\n... \nname: other", "x\nunknown: true", "x\n  bad: nested",
+      "x\nmetadata: {k: x}\nmetadata: {}", std::string(1025, 'a')};
+  SkillPackage previous;
+  previous.description = "unchanged";
+  for (const auto& text : invalid) {
+    auto request = Directory("---\nname: release-check\ndescription: " + text +
+                             "\n---\n");
+    const auto reply =
+        ProcessSkillPackage(std::move(request), false, Access(), &previous);
+    Q4T_CHECK(reply.http_status == 400 &&
+              reply.code == "invalid_skill_manifest" &&
+              previous.description == "unchanged" && previous.archive.empty());
+  }
+  return true;
+}
+
 Q4T_TEST(skill_manifest_and_member_conflicts_leave_previous_result_untouched) {
   SkillPackage result;
   result.name = "previous";

@@ -20,7 +20,6 @@ find_path(Q4T_WEBP_INCLUDE_DIR webp/decode.h REQUIRED)
 # Runtime absence is a request-local dependency error, not a server startup
 # dependency. Fixed system SONAMEs are opened and verified in the child only.
 set(Q4T_SYSTEM_WEBP_LIBRARY "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libwebpdecoder.so.3")
-set(Q4T_SYSTEM_SKILL_YAML_LIBRARY "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libyaml-0.so.2")
 # Both receipt types identify the built-in encoder by the same sources.
 get_filename_component(q4t_encoder_root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(q4t_encoder "${q4t_encoder_root}/src/io/deflate.cpp")
@@ -41,7 +40,6 @@ function(q4t_link_native_documents target)
     ${Q4T_LIBREOFFICE_INCLUDE_DIR} ${Q4T_WEBP_INCLUDE_DIR})
   target_compile_definitions(${target} PRIVATE
     Q4T_SYSTEM_WEBP_LIBRARY="${Q4T_SYSTEM_WEBP_LIBRARY}"
-    Q4T_SYSTEM_SKILL_YAML_LIBRARY="${Q4T_SYSTEM_SKILL_YAML_LIBRARY}"
     Q4T_SYSTEM_ARCHIVE_LIBRARY="${Q4T_SYSTEM_ARCHIVE_LIBRARY}"
     Q4T_SYSTEM_XML_LIBRARY="${Q4T_SYSTEM_XML_LIBRARY}"
     Q4T_SYSTEM_LIBREOFFICE_DIRECTORY="${Q4T_SYSTEM_LIBREOFFICE_DIRECTORY}"

@@ -1,0 +1,111 @@
+{
+  "reference": "4871fd7d5e1812f503db44b6c02e4bc91f3a193a",
+  "library": "LibYAML 0.2.5",
+  "seed": 1533,
+  "first": {
+    "total": 32342,
+    "digest": "9c248dbb944d8c76cc7866add01c9f801d1f142994a5a1419a90186f352d9295",
+    "different": 173,
+    "sets": {
+      "plain": {
+        "accepted": 119,
+        "rejected": 76,
+        "different": 2
+      },
+      "byte": {
+        "rejected": 716,
+        "accepted": 1380,
+        "different": 2
+      },
+      "escape": {
+        "rejected": 7,
+        "accepted": 16
+      },
+      "literal": {
+        "accepted": 10512,
+        "rejected": 3312
+      },
+      "meta": {
+        "rejected": 34,
+        "accepted": 46
+      },
+      "key": {
+        "accepted": 53,
+        "rejected": 17
+      },
+      "limits": {
+        "rejected": 17,
+        "accepted": 50
+      },
+      "name": {
+        "accepted": 24,
+        "rejected": 32
+      },
+      "raw": {
+        "rejected": 6,
+        "accepted": 8
+      },
+      "multi": {
+        "accepted": 958,
+        "different": 120,
+        "rejected": 1377
+      },
+      "edited": {
+        "accepted": 3243,
+        "rejected": 10339,
+        "different": 49
+      }
+    }
+  },
+  "final": {
+    "total": 32342,
+    "digest": "77ecceb777df88a40ca1f53ad33a8676b11e6140197a75127d0c78e574ed0177",
+    "different": 0,
+    "sets": {
+      "plain": {
+        "accepted": 119,
+        "rejected": 76
+      },
+      "byte": {
+        "rejected": 716,
+        "accepted": 1380
+      },
+      "escape": {
+        "rejected": 7,
+        "accepted": 16
+      },
+      "literal": {
+        "accepted": 10512,
+        "rejected": 3312
+      },
+      "meta": {
+        "rejected": 34,
+        "accepted": 46
+      },
+      "key": {
+        "accepted": 53,
+        "rejected": 17
+      },
+      "limits": {
+        "rejected": 17,
+        "accepted": 50
+      },
+      "name": {
+        "accepted": 24,
+        "rejected": 32
+      },
+      "raw": {
+        "rejected": 6,
+        "accepted": 8
+      },
+      "multi": {
+        "accepted": 958,
+        "rejected": 1377
+      },
+      "edited": {
+        "accepted": 3243,
+        "rejected": 10339
+      }
+    }
+  }
+}

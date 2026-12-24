@@ -665,11 +665,12 @@ set(protocol_inputs
   src/server/file_document.cpp
   include/q4t/server/file_document_worker.h
   src/server/file_document_worker.cpp
-  third_party/libyaml/yaml.h
   include/q4t/server/skill_worker.h
   src/server/skill_manifest.h
+  src/server/skill_yaml.h
   src/server/skill_bundle.h
   src/server/skill_manifest.cpp
+  src/server/skill_yaml.cpp
   src/server/skill_bundle.cpp
   src/server/skill_worker.cpp
   include/q4t/server/skills.h

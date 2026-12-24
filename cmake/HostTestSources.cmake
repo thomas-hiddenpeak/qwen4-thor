@@ -411,6 +411,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_document.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_document_worker.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/skill_manifest.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/skill_yaml.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/skill_bundle.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/skill_worker.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/skills.cpp

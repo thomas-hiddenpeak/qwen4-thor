@@ -413,8 +413,10 @@ The project code uses the MIT license. The terms set by each model publisher app
 - Native programmatic tools use the QuickJS core dated 2026-06-04 (MIT, Fabrice Bellard and Charlie Gordon).
   See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
   The isolated worker excludes qjs, Node.js, and OS modules. See the [implementation and acceptance plan](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md).
-- The isolated skill importer uses system libarchive and LibYAML 0.2.5 on demand. The build uses the
-  public LibYAML header. A missing parser affects only the current import. See the [LibYAML license](third_party/libyaml/COPYRIGHT).
+- The isolated skill worker reads SKILL.md front matter in
+  [project C++](docs/evidence/native-skill-20261224/README.md). ZIP handling
+  still uses system libarchive. Installed rev796 also uses LibYAML 0.2.5.
+  See the [historical license](third_party/licenses/libyaml/COPYRIGHT).
 - Responses and Conversations item definitions and Realtime message, event, and session schemas derive
   from the Apache-2.0 OpenAI Node SDK 7.47.0 [type declarations](third_party/licenses/openai-node/README.md).
   The development extractor pins TypeScript 5.9.3. The runtime does not bundle or run Node.js, TypeScript,

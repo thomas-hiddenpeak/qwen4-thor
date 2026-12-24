@@ -1,0 +1,49 @@
+{
+  "base": "4871fd7d5e1812f503db44b6c02e4bc91f3a193a",
+  "binaries": {
+    "q4t": "52eeed55a6cd285896dccd7a72a643bc35f04347d6260201cdaf2d1d8f01a1ed",
+    "q4t-guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+    "q4t-ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78"
+  },
+  "strict": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed"
+  ],
+  "host": [
+    "skill_directory_zip_roundtrip_validates_folded_yaml_and_exact_file_bytes",
+    "skill_manifest_preserves_text_tags_and_scalar_aliases_in_worker",
+    "skill_manifest_rejects_non_strings_bad_aliases_and_extra_documents",
+    "skill_manifest_and_member_conflicts_leave_previous_result_untouched",
+    "skill_worker_rejects_mixed_sources_cancelled_and_truncated_inputs",
+    "skill_registry_scopes_monotonic_versions_cursors_and_default_deletion",
+    "environment_template_validates_inline_skill_before_commit",
+    "hosted_skill_snapshot_keeps_exact_bytes_and_version_after_deletion",
+    "pending_workspace_keeps_its_skill_through_preparation_and_restart",
+    "hosted_skill_reader_dispatch_uses_workspace_bytes_and_shared_budget",
+    "container_skill_mount_survives_source_deletion_and_owner_restart",
+    "skill_content_http_serves_zip_and_base64_across_binary_chunks",
+    "container_legacy_skill_options_bind_once_and_preserve_domain_secrets"
+  ],
+  "summary": "13 tests, 13 passed, 0 failed, 0 skipped",
+  "commands": 1473,
+  "absent": [
+    "libyaml",
+    "yaml_parser_load",
+    "yaml_document_get_root_node"
+  ],
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 249,
+    "native_routes": 412,
+    "reviewed_source_anchors": 1510,
+    "mutation_checks": 42,
+    "errors": []
+  },
+  "build_tool_matches": [],
+  "python_or_rust_shim_called": false
+}

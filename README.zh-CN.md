@@ -346,7 +346,9 @@ Charlie Gordon）；保留[来源和逐文件身份](third_party/quickjs/SOURCE.
 [原始许可](third_party/licenses/quickjs/LICENSE)。只在隔离worker内运行，
 不携带qjs/Node或OS模块；实现与验收见[实施计划](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md)。
 
-技能包导入的独立工作进程按需使用系统 libarchive 和 LibYAML 0.2.5。项目保留 LibYAML 的公开头文件用于构建；解析器不可用时，仅本次技能包导入返回错误。[LibYAML 许可](third_party/libyaml/COPYRIGHT)
+隔离的技能工作进程使用[项目 C++](docs/evidence/native-skill-20261224/README.md)
+读取 SKILL.md 头部。ZIP 处理仍使用系统 libarchive。已登记的 rev796 还使用
+LibYAML 0.2.5，保留[历史许可](third_party/licenses/libyaml/COPYRIGHT)。
 
 Responses/Conversations的item与Realtime消息/事件/会话形状合同派生自OpenAI Node
 SDK 7.47.0类型声明，遵循Apache-2.0，保留[原始许可与来源说明](third_party/licenses/openai-node/README.md)。
