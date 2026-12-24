@@ -29,6 +29,10 @@ parser单测、完整业务与发布分别登记，不能用阶段完成结束�
 
 ## 语法兼容实现决定
 
+2026-12-24 源码更新见[原生正则与错误分类](evidence/native-regex-20261224/README.md)。
+以下为最初的实现决定。当前源码已移除 Rust 构建步骤和静态库。
+语法方言与工作器隔离边界保留，XGrammar 仍参与编译和掩码生成。
+
 固定XGrammar的FromRegex采用ECMAScript子集，缺Rust flags、Unicode
 属性及部分分组，不能直接充当官方custom regex实现。增加固定
 regex-syntax 0.8.8（无传递依赖，MIT/Apache-2.0）静态解析组件，

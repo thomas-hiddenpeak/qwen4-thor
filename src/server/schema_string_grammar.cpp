@@ -142,7 +142,7 @@ std::string CompileSchemaStringSyntax(
     minimum = std::max(minimum, term->GetInt("minLength", 0));
     maximum = std::min(maximum, term->GetInt("maxLength", 2147483647));
     if (const auto* pattern = term->Find("pattern"))
-      patterns.push_back("(?s:.*)(?:" + pattern->str + ")(?s:.*)");
+      patterns.push_back(SchemaSearchPattern(pattern->str));
     if (const auto* format = term->Find("format")) {
       if ((format->str == "hostname" || format->str == "email") &&
           !CheckSchemaIdnaLabel("xn--bcher-kva"))

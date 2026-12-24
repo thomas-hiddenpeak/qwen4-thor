@@ -558,6 +558,29 @@ Q4T_TEST(schema_worker_idna_and_exact_number_constraints_use_same_path) {
   return true;
 }
 
+Q4T_TEST(schema_worker_invalid_regex_is_not_internal_or_empty_schema) {
+  for (const std::string field : {
+           R"({"type":"string","pattern":"\\p{@word}"})",
+           R"({"type":"string","pattern":"[","enum":["a"]})",
+           R"({"type":"string","pattern":")|("})"}) {
+    const auto request = RichRequest(
+        R"("tool_choice":"none","response_format":{"type":"json_schema",)"
+        R"("json_schema":{"name":"answer","strict":true,"schema":)" +
+        Object(field) + "}}");
+    OutputConstraints plan;
+    Q4T_CHECK(PlanOutputConstraints(request, &plan));
+    std::unique_ptr<StructuredDecoder> decoder;
+    GrammarFailure failure = GrammarFailure::kNone;
+    const std::vector<std::string> vocab{"", "{"};
+    auto status = StructuredDecoder::Create(plan, vocab, 2, {0}, &decoder, {},
+                                            &failure);
+    Q4T_CHECK(!status && !decoder && failure == GrammarFailure::kInvalidRegex);
+    Q4T_CHECK(status.message() ==
+              "invalid regular expression in output constraint");
+  }
+  return true;
+}
+
 Q4T_TEST(schema_worker_rejects_proven_empty_required_response_only) {
   const std::string empty =
       R"({"type":"string","format":"hostname","enum":["xn--pkf"]})";

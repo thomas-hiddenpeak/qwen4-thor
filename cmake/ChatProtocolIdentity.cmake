@@ -1042,10 +1042,13 @@ set(protocol_inputs
   include/q4t/server/output_constraints.h
   include/q4t/server/structured_decoder.h
   cmake/StructuredOutput.cmake
-  cmake/RustRegex.cmake
-  cmake/regex-syntax-0.8.8.sha256
-  src/server/regex_syntax/lib.rs
-  src/server/regex_syntax/schema_regex.rs
+  src/server/regex_syntax/decimal.cpp
+  src/server/regex_syntax/grammar.cpp
+  src/server/regex_syntax/graph.cpp
+  src/server/regex_syntax/internal.h
+  src/server/regex_syntax/parser.cpp
+  src/server/regex_syntax/unicode.cpp
+  src/server/regex_syntax/unicode.inc
   src/server/chat_capabilities.cpp
   src/server/input_contract.cpp
   src/server/chat_contract.cpp

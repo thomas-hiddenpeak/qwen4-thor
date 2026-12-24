@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdexcept>
 #include <string>
 #include <cstdint>
 #include <string_view>
@@ -7,6 +8,14 @@
 #include <vector>
 
 namespace q4t::server {
+// Raised only for rejected client syntax inside the isolated compiler.
+class InvalidRegex final : public std::runtime_error {
+ public:
+  using std::runtime_error::runtime_error;
+};
+void ValidateSchemaPattern(std::string_view pattern);
+std::string SchemaSearchPattern(std::string_view pattern);
+
 // Worker-only helpers. Exceptions retain the existing invalid/resource split.
 std::string CustomRegexEbnf(std::string_view pattern);
 // Schema patterns are full languages here. The caller applies unanchored
