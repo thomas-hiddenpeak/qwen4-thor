@@ -468,12 +468,15 @@ Json Dispatch(int argc, char** argv) {
               options.contains("--manifest-sha256") &&
               options.contains("--model-dir"),
           "invalid verify-profiles input or incomplete selection binding");
+    OwnedFd pinned;
+    if (inspect) pinned = profiles::Directory(options.at("--selection-state"));
     auto verified = VerifyProfiles(options.at("--package"),
                                    options.at("--manifest-sha256"),
                                    options.at("--model-dir"));
     if (inspect) {
       auto selection = profiles::Inspect({options.at("--selection-state"),
-                                          options.at("--service-id"), verified});
+                                          options.at("--service-id"), verified,
+                                          pinned.Get()});
       verified.object.emplace_back("selection", std::move(selection));
     }
     return verified;

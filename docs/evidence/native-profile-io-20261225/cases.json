@@ -1,0 +1,48 @@
+{
+  "host": [
+    "budgets, generation, clock and durable intent",
+    "pinned recovery input, bounds, aliases and policy",
+    "seven engine workspace boundaries and CLI names",
+    "complete model pins, dependencies, aliases and typed limits",
+    "nine isolated backends, shared TTS flags and observed drift",
+    "startup memory valid report and budget",
+    "startup memory stale report and budget",
+    "startup memory truncated report and budget",
+    "missing asset and degraded backend keep Chat ready across restart",
+    "16 KiB valid profile, oversize and symlink refusal",
+    "dropped embedding quarantined before serving"
+  ],
+  "contracts": [
+    "v1/v2 transitions, independent budgets, clocks, historical execution",
+    "cold floors, light fallback and pending promotion, fresh RAM samples",
+    "q4t-profile-selection-v1 two-way recovery, lost replies, damaged pending records",
+    "private identity, lock contention, broken envelopes and binding mismatches",
+    "exact nanoseconds, alternating commits, 128 receipts, evicted request",
+    "migrated receipt replay, changed replay and new stale write rejected",
+    "comparisons 344 rejections 134",
+    "q4t-profile-selection-v2 two-way recovery, lost replies, damaged pending records",
+    "private identity, lock contention, broken envelopes and binding mismatches",
+    "exact nanoseconds, alternating commits, 128 receipts, evicted request",
+    "migrated receipt replay, changed replay and new stale write rejected",
+    "comparisons 138 rejections 41"
+  ],
+  "runtime": [
+    "lost reply, exact replay, resume, cooldown and only a new matching generation",
+    "stopped helper, 100 responsive polls, two-second deadline and rolling start budget",
+    "legacy claim, busy store, invalid or missing head and valid directory substitution",
+    "changed memory, durable downgrade, post-reap sample and changed generation",
+    "measured floor interrupts promotion, retains charged intent and resumes light",
+    "lost resume receipt requires a second durable resume by the replacement"
+  ],
+  "installed_copy": [
+    "isolated rev 198 to 202, resume, switch, reap, post-reap, resume, synthetic matching confirmation, 124+4 receipts",
+    "CLI identity swap rejected between valid before and after reads",
+    "registered history unchanged and both fixtures removed"
+  ],
+  "test_program_sha256": "dd5338ce90700a762cfa03665febc86cce0ed8c5f5722815297e1e91fa3b7f70",
+  "drivers": {
+    "real.py": "beca6e7e2fbefd722dec346b451ede9aa533d0f1434a89ead8200dfd609ff8db",
+    "shadow.py": "75b49c4452fed461655fe14b6520d75973f2e9e7542608739a57c6959ae879d8",
+    "../../tests/native_service_host/profile_runtime_contract.py": "335b4b8220207350be3d0912a6306d252281306871e902327f8058262a1cef2d"
+  }
+}

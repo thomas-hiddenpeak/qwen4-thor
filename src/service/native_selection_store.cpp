@@ -146,6 +146,8 @@ class Store {
         lock_(openat(dir_.Get(), kWriter, kRead)) {
     Check(AccessUuid(binding.service_id), kInvalid);
     const auto state = Private(root_.Get(), true);
+    if (binding.pinned_root >= 0)
+      Check(SameNode(state, Private(binding.pinned_root, true)), kChanged);
     Private(dir_.Get(), true);
     Private(lock_.Get(), false);
     Check(flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,

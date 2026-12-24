@@ -60,6 +60,9 @@ class Detector {
 struct Binding {
   std::string directory, service_id;
   Json profiles;  // From VerifyProfiles, never inferred from the journal.
+  // Borrowed during a synchronous operation. Runtime duplicates it before
+  // starting any helpers, so a replacement cannot reuse the original inode.
+  int pinned_root = -1;
 };
 Json Inspect(const Binding& binding);
 // Exact retry of a lost reply returns the current policy, even if another
