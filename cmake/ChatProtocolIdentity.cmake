@@ -680,6 +680,15 @@ set(protocol_inputs
   src/server/file_document_sandbox.cpp
   src/server/file_package.h
   src/server/file_package.cpp
+  src/io/inflate.cpp
+  src/io/zip_bzip2.cpp
+  src/io/zip_lzma.cpp
+  src/io/zip_zstd.cpp
+  include/q4t/io/zip_decode.h
+  src/server/file_zip.cpp
+  src/server/file_zip_legacy.cpp
+  include/q4t/io/inflate.h
+  src/server/file_zip.h
   src/server/file_package_runtime.h
   src/server/file_package_runtime.cpp
   src/server/file_office.h

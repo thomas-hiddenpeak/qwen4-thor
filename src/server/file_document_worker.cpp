@@ -8,6 +8,7 @@
 
 #include "file_office.h"
 #include "file_rtf.h"
+#include "file_zip.h"
 #include "object_protocol.h"
 
 namespace q4t::server {
@@ -212,35 +213,11 @@ void detail::SetDocumentWorkerEntryForTesting(std::string entry) {
 }
 #endif
 
-ObjectReply ParseNativeFileDocument(const FileInputContent& input,
-                                    const FileDocumentLimits& limits,
-                                    const BinaryAccess& access,
-                                    FileDocument* output,
-                                    GrammarControl control) {
-  if (!output)
-    return Error(500, "file_document_state_invalid", "Missing output");
-  *output = {};
-  if (!ValidFileDocumentLimits(limits))
-    return Error(500, "file_document_budget_invalid",
-                 "Invalid extraction budget");
-  if (access.scope.empty())
-    return Error(503, "object_scope_unavailable",
-                 "Authenticated scope required");
-  if (input.bytes.size() > kFileInputBytes || input.filename.size() > 1024 ||
-      input.mime_type.size() > 255)
-    return Error(413, "file_document_capacity",
-                 "Document source metadata or bytes exceed capacity");
-  if (!Native(ClassifyFileDocument(input)))
-    return Error(500, "file_document_decoder_mismatch",
-                 "Document requires its format decoder");
-  if ((access.cancelled && access.cancelled()) ||
-      (control.cancelled && control.cancelled()))
-    return Failed(GrammarFailure::kCancelled);
-  if (Clock::now() >= access.deadline) return Failed(GrammarFailure::kTimeout);
-  control.compile_deadline =
-      std::min(access.deadline,
-               Clock::now() + std::chrono::milliseconds(limits.timeout_ms));
-  control.domain = IsolatedWorkerDomain::kFileParse;
+namespace {
+ObjectReply RunDocumentWorker(const FileInputContent& input,
+                              const FileDocumentLimits& limits,
+                              const BinaryAccess& access, FileDocument* output,
+                              GrammarControl& control, bool legacy) {
   std::unique_ptr<detail::GrammarProcess> process;
   GrammarFailure failure;
   const char* entry = "--file-document-worker";
@@ -267,6 +244,7 @@ ObjectReply ParseNativeFileDocument(const FileInputContent& input,
               {"entries", Number(limits.package.max_entries)},
               {"xml_nodes", Number(limits.package.max_xml_nodes)},
               {"xml_depth", Number(limits.package.max_xml_depth)}});
+  if (legacy) request.object.emplace_back("legacy_zip", Boolean(true));
   auto text = OutputJson(request);
   Frame header{kVersion, 1, text.size()}, response;
   auto transfer = [&](void* bytes, size_t size, bool write) {
@@ -308,6 +286,48 @@ ObjectReply ParseNativeFileDocument(const FileInputContent& input,
     return Failed(GrammarFailure::kTimeout);
   *output = std::move(next);
   return {};
+}
+}  // namespace
+
+ObjectReply ParseNativeFileDocument(const FileInputContent& input,
+                                    const FileDocumentLimits& limits,
+                                    const BinaryAccess& access,
+                                    FileDocument* output,
+                                    GrammarControl control) {
+  if (!output)
+    return Error(500, "file_document_state_invalid", "Missing output");
+  *output = {};
+  if (!ValidFileDocumentLimits(limits))
+    return Error(500, "file_document_budget_invalid",
+                 "Invalid extraction budget");
+  if (access.scope.empty())
+    return Error(503, "object_scope_unavailable",
+                 "Authenticated scope required");
+  if (input.bytes.size() > kFileInputBytes || input.filename.size() > 1024 ||
+      input.mime_type.size() > 255)
+    return Error(413, "file_document_capacity",
+                 "Document source metadata or bytes exceed capacity");
+  if (!Native(ClassifyFileDocument(input)))
+    return Error(500, "file_document_decoder_mismatch",
+                 "Document requires its format decoder");
+  if ((access.cancelled && access.cancelled()) ||
+      (control.cancelled && control.cancelled()))
+    return Failed(GrammarFailure::kCancelled);
+  if (Clock::now() >= access.deadline) return Failed(GrammarFailure::kTimeout);
+  control.compile_deadline =
+      std::min(access.deadline,
+               Clock::now() + std::chrono::milliseconds(limits.timeout_ms));
+  control.domain = IsolatedWorkerDomain::kFileParse;
+  auto reply = RunDocumentWorker(input, limits, access, output, control, false);
+  if (reply.code != file_detail::kLegacyZipRequired ||
+      ClassifyFileDocument(input) != FileDocumentFormat::kOfficeZip)
+    return reply;
+  if ((access.cancelled && access.cancelled()) ||
+      (control.cancelled && control.cancelled()))
+    return Failed(GrammarFailure::kCancelled);
+  if (Clock::now() >= control.compile_deadline)
+    return Failed(GrammarFailure::kTimeout);
+  return RunDocumentWorker(input, limits, access, output, control, true);
 }
 
 int MaybeRunFileDocumentWorker(int argc, char** argv) {
@@ -354,6 +374,10 @@ int MaybeRunFileDocumentWorker(int argc, char** argv) {
     ObjectReply runtime;
     if (format == FileDocumentFormat::kOfficeZip)
       runtime = file_detail::LoadPackageRuntime();
+    if (runtime.ok() && request.GetBool("legacy_zip")) {
+      if (format != FileDocumentFormat::kOfficeZip) return 3;
+      runtime = file_detail::LoadLegacyZip();
+    }
     if (runtime.ok() && (format == FileDocumentFormat::kRtf ||
                          format == FileDocumentFormat::kOfficeZip))
       // Preload available code pages, but only a real conversion may require

@@ -510,6 +510,12 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/skill_upload.cpp
   src/server/file_document_sandbox.cpp
   src/server/file_package.cpp
+  src/io/inflate.cpp
+  src/io/zip_bzip2.cpp
+  src/io/zip_lzma.cpp
+  src/io/zip_zstd.cpp
+  src/server/file_zip.cpp
+  src/server/file_zip_legacy.cpp
   src/server/file_package_runtime.cpp
   src/server/file_office.cpp
   src/server/file_office_common.cpp

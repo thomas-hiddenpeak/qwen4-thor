@@ -1,0 +1,237 @@
+{
+  "reference": "4034d9363fb2949ac9711ff5a38aa00fa6106572",
+  "library": "libarchive 3.7.2",
+  "full": {
+    "cases": {
+      "file_package": 9,
+      "file_office": 17,
+      "deflate": 616,
+      "stored": 56,
+      "bzip2": 112,
+      "empty_lzma_restored": 8,
+      "lzma": 112,
+      "writer": 130,
+      "other": 8
+    },
+    "sha256": "aff96aeb66efa3b2c310355e74fbcef92f94e7a3f6155215ee8e1427f1494eda"
+  },
+  "native": {
+    "cases": {
+      "file_package": 9,
+      "file_office": 17,
+      "deflate": 616,
+      "stored": 56,
+      "bzip2": 112,
+      "empty_lzma_restored": 8,
+      "lzma": 112,
+      "writer": 130,
+      "other": 7,
+      "needs_legacy_ppmd": 1
+    },
+    "sha256": "e0276efe38b328ca7b1e6d5c18eeb9c0fe6f0263a1897564f78a0dbcd1141d3d"
+  },
+  "methods": [
+    0,
+    8,
+    12,
+    14,
+    93,
+    95
+  ],
+  "compatibility": [
+    98
+  ],
+  "deflate": {
+    "pairs": 6300,
+    "checks": 31500,
+    "digest": "b234a4bfa7caa003cdc7e5595a16147bc17ea5990fb528b1c6cff781afff9cb7"
+  },
+  "bzip2": {
+    "pairs": 410,
+    "checks": 2050,
+    "digest": "b12c7ee0c94774b8520ded373b9ef2c29216a00cd178377f6e964cbaf9d6b26b"
+  },
+  "lzma": {
+    "pairs": 410,
+    "checks": 2050,
+    "digest": "9e42d44714037a7008bf3e099d10acd67377b2c8a0cdede67ffddd373cc22577"
+  },
+  "zstd": {
+    "pairs": 740,
+    "checks": 3700,
+    "digest": "68b7f3516724b93a914f6f0e748b719742c686318a746740d782aafebc725bb4",
+    "mismatches": []
+  },
+  "xz": {
+    "single": 96,
+    "multi": 12,
+    "digest": "0b22c4636c5661661faa8379b1f78d0da74794182465debe88c091903b235c88"
+  },
+  "edge": {
+    "results": {
+      "offset0": [
+        1,
+        1,
+        1
+      ],
+      "offset1": [
+        1,
+        1,
+        1
+      ],
+      "zip64_index": [
+        1,
+        1,
+        1
+      ],
+      "zip64_split": [
+        -400,
+        -400,
+        -400
+      ],
+      "eocd_comment": [
+        1,
+        1,
+        1
+      ],
+      "xz_filter_3": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_4": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_7": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_8": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_5": [
+        1,
+        1,
+        -503
+      ],
+      "sample_ppm": [
+        1,
+        1,
+        -503
+      ],
+      "office_ppm": [
+        2,
+        2,
+        -503
+      ],
+      "empty_lzma_valid": [
+        -400,
+        1,
+        1
+      ],
+      "empty_lzma_broken": [
+        -400,
+        -400,
+        -400
+      ],
+      "empty_lzma_truncated": [
+        -400,
+        -400,
+        -400
+      ]
+    },
+    "digest": "1874a3165197d4c6fa2f1cb8f86da0619338179b0641c7cb060a961ce73123f5"
+  },
+  "review": {
+    "frames": {
+      "concat": {
+        "cases": 49,
+        "old_differences": 0,
+        "initial_differences": 49,
+        "digest": "0e6bc43026b948a8dbb21fad753f7917d71fc1894745dd27a0495ad396ded0ff"
+      },
+      "skip": {
+        "cases": 16,
+        "old_differences": 0,
+        "initial_differences": 16,
+        "digest": "c6cb4cab3618d0f8b6ba42e74f40cb2b839b0669fb2fa13797d0672f479134d9"
+      },
+      "skip_short": {
+        "cases": 16,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "dc8fa33f17d9122d913c64e41c8e6c2085bbce29c95fc517118a1a4c09b3977c"
+      },
+      "checksum": {
+        "cases": 2,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "376de7b48ff3ec7428b1169e7f10a3616f8ae27323d779c179c0649392017e52"
+      },
+      "total": {
+        "cases": 5,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "bcfd12dc1abc014f09696fc94b17ec37f5e39ffcad41b716f8c3ed6f3ab6324a"
+      },
+      "descriptors": {
+        "cases": 14,
+        "old_differences": 0,
+        "initial_differences": 0,
+        "digest": "db8994e5bb04b029afe9c7b4ae7ddb3d45803cbe4dc4411ffca36d5ef1dc1fdd"
+      },
+      "inconsistent": {
+        "cases": 56,
+        "old_differences": 56,
+        "initial_differences": 6,
+        "digest": "54bd7131df46f2b066f21e747629a2cdba6f21b3ede1db8e843487467bfb0ea7"
+      },
+      "short": {
+        "cases": 56,
+        "old_differences": 56,
+        "initial_differences": 9,
+        "digest": "4dcd776540b6bfd8ec2e6a6c8436fdb1b1c97c08414bd56e5efa818b2dd9c0c6"
+      }
+    },
+    "names": {
+      "cases": {
+        "neither": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 0
+        },
+        "local": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 12
+        },
+        "central": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 12
+        },
+        "both": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 0
+        },
+        "conflict": {
+          "cases": 12,
+          "prior": 12,
+          "initial": 0
+        },
+        "duplicate": {
+          "cases": 12,
+          "prior": 0,
+          "initial": 0
+        }
+      },
+      "sha256": "17cb9d54c69e3540e95791522a46b1d5f6e069f4e375579c2bf6971ab80b7a11"
+    }
+  }
+}
