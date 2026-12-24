@@ -81,3 +81,8 @@ add_executable(managed_model_contracts managed_model.cpp)
 target_include_directories(managed_model_contracts PRIVATE ../../src/service)
 target_link_libraries(managed_model_contracts PRIVATE q4t_native_state)
 target_compile_options(managed_model_contracts PRIVATE -Wall -Wextra -Werror)
+# Synthetic service identity and private usage journal. No model or GPU.
+add_executable(managed_usage_contracts managed_usage.cpp)
+target_include_directories(managed_usage_contracts PRIVATE ../../src/service)
+target_link_libraries(managed_usage_contracts PRIVATE q4t_native_state)
+target_compile_options(managed_usage_contracts PRIVATE -Wall -Wextra -Werror)

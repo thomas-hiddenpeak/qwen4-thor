@@ -1,0 +1,80 @@
+{
+  "revision": 796,
+  "files": 36,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "usage": {
+    "revision": 0,
+    "generation": 0,
+    "phase": "empty",
+    "sha256": "1a2aa4523142e0a9fc9505dc8756ee31d1c84569e30f38634794c7ce8fae10a8",
+    "sealed": false,
+    "model_actions": false,
+    "format": "q4t-managed-usage-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "ef9887f4b5d4be375bb9ba186b3509f2c421cd49fd0e99aeae686ad0dfe392c0",
+    "q4t-guardian": "614f9c3b21cb5003c6be53743976d861428c0f723f406e9af3793bcaed8d5df5",
+    "q4t-ingress": "2e3f2fb74b8bb862069881819d9db59b6f6deed608f6ee4a11bb6f51222886ef",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "df66c47cf73545faf90acec1b4ad18fc62e14ca1b0da2107e9a60d5c65f4ed7d"
+  },
+  "fixture": "12e9526823c4f83080e44d3a306d30e5f2e94e2b8b893bcf48f416374de191f3",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "test_path": "/nonexistent",
+  "control": "read only",
+  "selection": [
+    482,
+    175
+  ],
+  "outer": [
+    448,
+    69
+  ],
+  "custody": {
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
+  },
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "profile_runtime": 7,
+  "profile_health": 1596
+}

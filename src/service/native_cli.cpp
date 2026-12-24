@@ -22,6 +22,7 @@
 #include "native_limits.h"
 #include "native_managed_control.h"
 #include "native_managed_model.h"
+#include "native_managed_usage.h"
 #include "native_guardian_pin.h"
 #ifdef Q4T_PINNED_INGRESS
 #include "native_ingress_pin.h"
@@ -40,6 +41,8 @@ namespace fs = std::filesystem;
 constexpr char kHelp[] =
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
     "--package DIR --manifest-sha256 SHA (published managed service)\n"
+    "q4t service verify-usage --state DIR --service-id UUID "
+    "(read only, managed client usage journal)\n"
     "q4t service verify-recovery --state DIR --service-id UUID [--outer required] "
     "(read only, managed restart journal)\n"
     "q4t service verify-resources --resource-directory DIR --service-id UUID "
@@ -489,14 +492,21 @@ Json Dispatch(int argc, char** argv) {
           "published service identity required");
     return ManagedControl(options.at("--state"), options.at("--service-id"),
                           options.at("--package"),
-                          options.at("--manifest-sha256"), op == "managed-stop");
+                          options.at("--manifest-sha256"),
+                          op == "managed-stop");
+  }
+  if (op == "verify-usage") {
+    Check(options.size() == 2 && options.contains("--state") &&
+              options.contains("--service-id"),
+          "invalid verify-usage input");
+    return managed_usage::Inspect(options.at("--state"),
+                                  options.at("--service-id"));
   }
   if (op == "verify-recovery") {
     const bool combined = options.contains("--outer");
     Check(options.size() == (combined ? 3u : 2u) &&
               (!combined || options.at("--outer") == "required") &&
-              options.contains("--state") &&
-              options.contains("--service-id"),
+              options.contains("--state") && options.contains("--service-id"),
           "invalid verify-recovery input");
     if (combined)
       return outer::Inspect(options.at("--state"), options.at("--service-id"));

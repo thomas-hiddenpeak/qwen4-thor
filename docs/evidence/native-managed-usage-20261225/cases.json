@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "fixtures": 8,
+    "matches": 254,
+    "refusals": 90,
+    "writes": 152
+  },
+  "groups": [
+    "alternating writers, v1/v2, 128 receipts, 64 clients, gap and crash",
+    "exact and cross-boot payloads, counter, timestamp and owner limits",
+    "two-way pending reconciliation, lost replies and conflicting histories",
+    "writer contention, invalid files, missing state and root substitution",
+    "bounded child, durable seal replay, generation guard and exact restoration",
+    "unavailable claim, conservative deadline and immutable late reply",
+    "cross-boot lifetime totals and two cleared minute windows after barrier",
+    "stopped writer timed out and reaped without an early restore"
+  ],
+  "original_harness": "proc children list unavailable",
+  "signals": "pidfd on owned helper"
+}

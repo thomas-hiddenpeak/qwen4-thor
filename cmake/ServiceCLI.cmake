@@ -56,6 +56,8 @@ else()
     "${q4t_service_root}/src/service/ingress_cors.cpp"
     "${q4t_service_root}/src/service/ingress_proxy.cpp"
     "${q4t_service_root}/src/service/native_usage.cpp"
+    "${q4t_service_root}/src/service/native_managed_usage.cpp"
+    "${q4t_service_root}/src/service/native_usage_runtime.cpp"
     "${q4t_service_root}/src/server/client_policy.cpp"
     "${q4t_service_root}/src/server/client_rate_state.cpp"
     "${q4t_service_root}/src/service/native_ledger.cpp"
