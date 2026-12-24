@@ -356,11 +356,11 @@ journal仍使用Python，必要的CUDA、系统与模型依赖不变。
 
 首次v4接入包、实际模型TLS短验、凭据管理与回退见
 [原生接入交付](SERVE_NATIVE_ACCESS_2026-11-08.md)。
-TLS与认证加密状态使用系统OpenSSL 3，不复制nginx代码，也不随包携带nginx。
+网关 TLS 使用系统 OpenSSL 3。项目未移植 nginx 代码，发行无需携带 nginx。
 构建默认启用`Q4T_ENABLE_NATIVE_TLS=ON`，需要匹配的OpenSSL 3开发头
 文件及系统运行库；可用`-DQ4T_ENABLE_NATIVE_TLS=OFF`构建明文入口。
-运行时TLS入口按需加载libssl/libcrypto；引擎的加密状态、密钥操作和
-Uploads可选MD5按需加载libcrypto，普通Chat/Responses不依赖其可用性。
+运行时 TLS 入口按需加载 libssl/libcrypto。源码版的[加密状态和签名](evidence/native-crypto-20261224/README.md)、
+WebSocket 握手及可选上传校验由 C++ 完成。rev796 保留原有的按需加载路径。
 原生文件获取在独立子进程内按需加载同一系统libssl，
 不调用外部下载服务；文件输入已通过针对性CPU和真实PDF/表格/历史业务并交付，
 见[文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
@@ -372,9 +372,9 @@ Uploads可选MD5按需加载libcrypto，普通Chat/Responses不依赖其可用�
 `/v1/config`的`file_inputs`报告实际数值与SHA，不泄露私有地址或路径。
 请求不能覆盖部署策略；网络或codec故障只失败依赖该功能的请求。
 完整参数、累计预算与发行回退说明见上述文件输入计划。
-关闭TLS仍需OpenSSL开发头以构建加密状态功能。缺库或坏证书不会
-回退明文、停止或重启健康模型。OpenSSL按其Apache-2.0许可使用，
-项目依据其官方API实现传输与AES-256-GCM，未移植其他服务器源码。
+关闭网关 TLS 后，完整引擎构建仍需为 HTTPS 下载提供 OpenSSL 开发头。
+启用 SIP 时对应进程也依赖 OpenSSL。缺库或坏证书不会触发明文回退、
+停止或重启健康模型。OpenSSL 按 Apache-2.0 许可用于传输。
 
 PDF解析通过独立受限进程调用系统
 [Poppler](https://poppler.freedesktop.org/)的`pdfinfo`、`pdftotext`和

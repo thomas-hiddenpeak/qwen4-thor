@@ -769,7 +769,7 @@
     "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",
     "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
     "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
-    "src/server/chat_capabilities.cpp": "72bdf4fbec6c19cc9899b787373de77c49e55dd217a5105027b153d4da5ba4d0",
+    "src/server/chat_capabilities.cpp": "f17f9c4fcc7b29e98236eb2366fced67e40f68721c5ecd52f39f7d170cf620e8",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "36b20e468d6d78a257ccc27b730f795f5a3f1e969ba889ade1ebfb2fcae2a293",
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",

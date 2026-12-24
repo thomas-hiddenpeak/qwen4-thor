@@ -1,0 +1,47 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "89711d5b77d072be9e6c3fe9e5286fa84f30f0367c8746afc9e995ddec2abf35",
+    "cmake/NativeCrypto.cmake": "ffe0ce14adb94bbefecd077efff43724051c98e17a2323f720274c302165b765",
+    "cmake/NativeIngress.cmake": "9c47537a2690c484c2586a37deffb4da7484edb29f5bf8825784cbc1147db53c",
+    "cmake/NativeSip.cmake": "62bb8685d7a62b0d2b46faa978e9731911ea9593c36b51ff912f7570058ca043",
+    "cmake/ServiceCLI.cmake": "43014c4940cccecec83cc1de09dba55c5e48c6d020a60df91204a6d35bc636dd",
+    "docs/serve-input-semantics-v1.json": "f858cc57f8a4ff20e45ef229a9ffcb4dae0388bfbd80432481b8c4c2bb586e47",
+    "include/q4t/server/native_crypto.h": "926ca89be30024db2bdc816569e5d84c31c72a3f24f36450ba1b034b0a15af0b",
+    "include/q4t/trace/sha256.h": "a6e262942df24aaeb704e6db2c288a9b8babb51efacf8608c6e5a709c5119ba4",
+    "src/server/chat_capabilities.cpp": "f17f9c4fcc7b29e98236eb2366fced67e40f68721c5ecd52f39f7d170cf620e8",
+    "src/server/native_crypto.cpp": "f09e92ebb563431fcdf02d3d3bac7690e7b7f9e215c6bcfa089436da66f6ff4e",
+    "src/trace/sha256.cpp": "6541e093e0e023c16450ae7ce45c37411fbf7fa06cbf9feda44ad51efc599634",
+    "tests/host/CMakeLists.txt": "7d33e279f5ff94cff9cb968e7040859438c6e5b063a82e7961070449b31b1ef3",
+    "tests/server_native_crypto_test.cpp": "05f81aaedacb9f69cc37aefd60a8c4f51a402853bf23ac50f2a786d18f19f36b",
+    "tools/serve_audit/inventory.json": "b6f2f162fff7e4a5b34fb2d82d9de918f4cdcb1c80c7914989f72230a09880c7",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_state_cipher_test.cpp": "409cc63317797481a068ec53a54042b0ef26ac60d74edfddbc7a383f477386a3",
+    "tests/server_responses_crypto_test.cpp": "6cb49e6c3e4d225d744591375ad95cfeaee521db42c60ded86accfb6f185122a",
+    "tests/server_uploads_test.cpp": "1917de698ab93c315921fd595fd4fe76785eaa46b69d2ad504a42d87c636ac07",
+    "tests/server_websocket_test.cpp": "60cc67ca9a695e2505b0e994bf410875f4398329134556fddfaa823544357502",
+    "tests/server_webhook_test.cpp": "43c5e9d5810bb64c2f0400514a7401af6f6b41b035b7f76fda953f97258471c1",
+    "tests/server_chatkit_test.cpp": "48093edc9cb76210f7e8f8e3ecf48d5bd8e00df79bf3e2b1738bfce9aa699662",
+    "tests/server_mcp_provider_test.cpp": "f93e1e4e6f49cf934ffd8d9734ad5d52edd6467d965acace3fb23234e4fb9e01",
+    "tests/server_state_key_admin_test.cpp": "5fe368e18eb5445bac72d31c3ab6bac121a0678d55e3ace653e61720eaa63e94",
+    "tests/native_service_host/contracts.cpp": "cb764ec50ba85e5d4965508eefe55acd6c15390ba5f6d0cd5f420cefbaf76d03",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "src/server/state_cipher.cpp": "057c45b2ad1007e3d9c8887218ea687eedc38ead904b8bddfaa5712fca928602",
+    "src/server/websocket.cpp": "cca592c1479fe87f90a2df748d8077a2e1615d92793f624d7252f3f542ac1929",
+    "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
+    "include/q4t/io/base64.h": "d916127827b8d27eed24312265559673bb8aebd71627b3376bb97c5f0b74813c"
+  },
+  "artifacts": {
+    "docs/evidence/native-crypto-20261224/README.md": "51d425332e36184f78a36f711acd698fc12d5b4dc1dd541b4af8c91b1be5b3f0",
+    "docs/evidence/native-crypto-20261224/business.json": "55b3b2f833c72bf993f0f2511a477bbf398aed9e2d069a0c660a0f0aa47a6794",
+    "docs/evidence/native-crypto-20261224/checks.json": "7f2de2023fb49731426ff3208158038d6c1e6d9006585545ec456ac1586ebe61",
+    "docs/evidence/native-crypto-20261224/interop.cpp": "a42c4f25f176d2a8dc405a5051f45f008f01f983cce9c4842e324fa1763ae3aa",
+    "docs/evidence/native-crypto-20261224/lease.json": "fa9f344638b94adccb1055f5fe4a1416a910150cad157fd3336b1b43f5b5faf0",
+    "docs/evidence/native-crypto-20261224/verify.py": "97bf750c190e3bb70fd5316f4765720b1ff492a815cadc3500a5deda90e66bbb"
+  },
+  "verify": "docs/evidence/native-crypto-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-crypto-20261224/lease.json"
+  }
+}

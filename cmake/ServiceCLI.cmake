@@ -166,8 +166,6 @@ if(NOT DEFINED Q4T_BUILD_TESTS OR Q4T_BUILD_TESTS)
     "${q4t_service_root}/src/trace/sha256.cpp")
   target_link_libraries(q4t_service_cli_fixture PRIVATE q4t_service_cli)
   # Only the offline validators and pinned worker launcher run in this fixture.
-  include(${CMAKE_CURRENT_LIST_DIR}/NativeCrypto.cmake)
-  q4t_link_native_crypto(q4t_service_cli_fixture)
   target_compile_options(q4t_service_cli_fixture PRIVATE
     -ffunction-sections -fdata-sections -Wall -Wextra -Werror)
   target_link_options(q4t_service_cli_fixture PRIVATE -Wl,--gc-sections)

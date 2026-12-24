@@ -3,6 +3,18 @@ include_guard(GLOBAL)
 find_path(Q4T_SOFIA_INCLUDE_DIR sofia-sip/nta.h PATH_SUFFIXES sofia-sip-1.12)
 find_library(Q4T_SOFIA_LIBRARY NAMES sofia-sip-ua)
 if(Q4T_SOFIA_INCLUDE_DIR AND Q4T_SOFIA_LIBRARY)
+  find_path(Q4T_OPENSSL_INCLUDE_DIR openssl/ssl.h REQUIRED)
+  find_path(Q4T_OPENSSL_ARCH_INCLUDE_DIR openssl/opensslconf.h
+    HINTS ${Q4T_OPENSSL_INCLUDE_DIR}/${CMAKE_LIBRARY_ARCHITECTURE}
+    PATH_SUFFIXES ${CMAKE_LIBRARY_ARCHITECTURE} REQUIRED)
+  find_file(Q4T_SYSTEM_FETCH_SSL_LIBRARY libssl.so.3
+    PATHS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
+          /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib64 /usr/lib /lib64 /lib
+    NO_DEFAULT_PATH REQUIRED)
+  find_file(Q4T_SYSTEM_CRYPTO_LIBRARY libcrypto.so.3
+    PATHS /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
+          /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib64 /usr/lib /lib64 /lib
+    NO_DEFAULT_PATH REQUIRED)
   add_executable(q4t_live_sip
     ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_main.cpp
     ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_dial.cpp

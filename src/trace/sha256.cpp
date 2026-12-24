@@ -73,7 +73,8 @@ __attribute__((target("+crypto"), noinline)) void TransformSha2(
 
 class Hash {
  public:
-  explicit Hash(bool portable = false) : use_sha2_(!portable && HasSha2()) {}
+  explicit Hash(bool portable = false, bool keyed = false)
+      : use_sha2_(!portable && HasSha2()), keyed_(keyed) {}
 
   void Add(std::span<const uint8_t> bytes) {
     length_ += bytes.size();
@@ -154,12 +155,14 @@ class Hash {
     }
     const uint32_t final[] = {a, b, c, d, e, f, g, h};
     for (int i = 0; i < 8; ++i) state_[i] += final[i];
+    if (keyed_) explicit_bzero(w, sizeof(w));
   }
   std::array<uint32_t, 8> state_{0x6a09e667, 0xbb67ae85, 0x3c6ef372,
                                  0xa54ff53a, 0x510e527f, 0x9b05688c,
                                  0x1f83d9ab, 0x5be0cd19};
   std::array<uint8_t, 64> block_{};
   [[maybe_unused]] bool use_sha2_;
+  bool keyed_;
   size_t used_ = 0;
   uint64_t length_ = 0;
 };
@@ -191,6 +194,31 @@ Digest Sha256(std::span<const uint8_t> bytes) {
   Hash hash;
   hash.Add(bytes);
   return hash.Finish();
+}
+Digest HmacSha256(std::span<const uint8_t> key,
+                  std::span<const uint8_t> message) noexcept {
+  // Keep the pads, normalized key and inner state in one wipeable workspace.
+  struct Workspace {
+    Hash normalize{false, true}, inner{false, true}, outer{false, true};
+    std::array<uint8_t, 64> pad{};
+    Digest normalized{}, intermediate{};
+  } work;
+  if (key.size() > work.pad.size()) {
+    work.normalize.Add(key);
+    work.normalized = work.normalize.Finish();
+    key = work.normalized;
+  }
+  std::copy(key.begin(), key.end(), work.pad.begin());
+  for (auto& byte : work.pad) byte ^= 0x36;
+  work.inner.Add(work.pad);
+  work.inner.Add(message);
+  work.intermediate = work.inner.Finish();
+  for (auto& byte : work.pad) byte ^= 0x36 ^ 0x5c;
+  work.outer.Add(work.pad);
+  work.outer.Add(work.intermediate);
+  const auto result = work.outer.Finish();
+  explicit_bzero(&work, sizeof(work));
+  return result;
 }
 Status HashBytes(std::span<const uint8_t> bytes, Digest* digest,
                  const std::function<bool()>& cancelled) {
