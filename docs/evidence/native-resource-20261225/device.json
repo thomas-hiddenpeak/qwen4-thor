@@ -1,0 +1,78 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "096e0883d67a1b42fbdf544a1dace64010f7655efa3c6e0a88483bbba52920aa",
+    "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
+    "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d"
+  },
+  "tests": {
+    "selection_contracts": "30850196529c33fd9a2b9dd0e57e95d719a82311435245b1184896f792b0e3c3",
+    "native_contracts": "6c83069bb7f4d8c85c96b1bf464dd43469dbd9780525af78364ec406584ff4dc",
+    "profile_runtime_contracts": "b851efcafac852ae38bfe8473022562f284ce1858fd8d72c9efba1d385b069ca"
+  },
+  "direct_elf_checks": 3,
+  "model_starts": 0,
+  "registration_changed": false,
+  "limits": {
+    "high_mib": 128,
+    "max_mib": 256,
+    "tasks": 32
+  },
+  "kernel": "cgroup-v2",
+  "installation": "disposable",
+  "test_cli_search_path": "/nonexistent",
+  "device": [
+    "installed v2 binding, two empty leaves and exact limits",
+    "outside sample, arguments, service identity and in-group digest rejected",
+    "service membership, native sample, independent host RAM and legacy reader",
+    "changed limit, delegated mode and publication mode rejected",
+    "both leaves empty, owned hierarchy removed and history retained",
+    "revoked installation no longer accepted"
+  ],
+  "contracts": [
+    "native binding digest, boundary limits and all missing fields",
+    "installation, authority, namespace, policy, identity and path drift",
+    "event and task counters, duplicate, truncation and overflow refusal",
+    "comparisons 8 rejections 84"
+  ],
+  "host": [
+    "budgets, generation, clock and durable intent",
+    "pinned recovery input, bounds, aliases and policy",
+    "seven engine workspace boundaries and CLI names",
+    "complete model pins, dependencies, aliases and typed limits",
+    "nine isolated backends, shared TTS flags and observed drift",
+    "startup memory valid report and budget",
+    "startup memory stale report and budget",
+    "startup memory truncated report and budget",
+    "missing asset and degraded backend keep Chat ready across restart",
+    "16 KiB valid profile, oversize and symlink refusal",
+    "dropped embedding quarantined before serving"
+  ],
+  "selection": [
+    "v1/v2 transitions, independent budgets, clocks, historical execution",
+    "cold floors, light fallback and pending promotion, fresh RAM samples",
+    "q4t-profile-selection-v1 two-way recovery, lost replies, damaged pending records",
+    "private identity, lock contention, broken envelopes and binding mismatches",
+    "exact nanoseconds, alternating commits, 128 receipts, evicted request",
+    "migrated receipt replay, changed replay and new stale write rejected",
+    "comparisons 344 rejections 134",
+    "q4t-profile-selection-v2 two-way recovery, lost replies, damaged pending records",
+    "private identity, lock contention, broken envelopes and binding mismatches",
+    "exact nanoseconds, alternating commits, 128 receipts, evicted request",
+    "migrated receipt replay, changed replay and new stale write rejected",
+    "comparisons 138 rejections 41"
+  ],
+  "health": [
+    "primary pressure from host, usage or reclaim and qualified confirmation",
+    "promotion requires both post-receipt samples, plus host-only path",
+    "eleven resource interruptions reset recovery without a second charge",
+    "ten wrong-domain, stale and malformed observations fail closed",
+    "replacement light generation earns its own residency and cooldown",
+    "same-process lock failure and a lost receipt erase both clocks",
+    "new task denial during in-flight preparation restarts recovery",
+    "failed allocations alone, stale samples and unknown health keep serving",
+    "both samples during receipt acquisition must be replaced",
+    "matched decisions 1596"
+  ]
+}

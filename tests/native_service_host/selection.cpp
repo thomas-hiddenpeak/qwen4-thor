@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <iostream>
 
+#include "native_resource.h"
 #include "native_selection.h"
 
 namespace {
@@ -27,6 +28,14 @@ Json Evaluate(const Json& request) {
     return Execute(b, Member(request, "request"));
   }
   const auto& v = Member(request, "value");
+  if (op == "resource") {
+    const auto domain = resources::Validate(v);
+    return Object({{"digest", String(domain.binding_sha256)},
+                   {"high", Unsigned(domain.high_bytes)},
+                   {"maximum", Unsigned(domain.max_bytes)},
+                   {"tasks", Unsigned(domain.max_tasks)}});
+  }
+  if (op == "counters") return resources::Counters(Text(request, "value"));
   if (op == "validate") {
     ValidatePolicy(v);
     return String(LaunchProfile(v));
