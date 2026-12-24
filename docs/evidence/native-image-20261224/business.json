@@ -1,5 +1,5 @@
 {
-  "binary": "8785f06de5e4a744c237206e32d913e2bbb2b6c42465f59bda0b919b794f8bab",
+  "binary": "d49e7b0e63e4c8209aa21560813f324b878256011e9bc66d749d0aa54b5f8e06",
   "requests": [
     {
       "name": "ready",
@@ -9,37 +9,25 @@
     {
       "name": "config",
       "code": 200,
-      "body_sha256": "a70d5343642920c3675175ef028543ad3c1d86b0847bc0ddce33abac795bf585"
-    },
-    {
-      "name": "document-jpeg",
-      "code": 200,
-      "body_sha256": "633a9458d555112875c830befdf992b8a1cbe48d952d180250c9594f6dd905cf",
-      "request_sha256": "5af9d1890453c663db0f834409a0c3a5c49be299e76472cd7170345f465741a2"
+      "body_sha256": "10d570983440a0e2da66ac87b44ee5e16316932526f3dd6ec03ab24b2665d439"
     },
     {
       "name": "chart",
       "code": 200,
-      "body_sha256": "bab01fc26bb4432a9d18afc3dfe47f09686983924dfc5c99c850a6344275f6c4",
-      "request_sha256": "713c5075f1e1c03665814e209c1dde443b85df52449ae45f3464e5e8a0bac12c"
+      "body_sha256": "ca0f6069730cfddfe480b9f7e730dedb41568915e1862d9956fa91a3b74b1868",
+      "request_sha256": "12f525acf5f77b3a3c782eb632973042d9496998079966c085458ff3d0723fde"
     },
     {
-      "name": "motion-forward",
-      "code": 200,
-      "body_sha256": "be540e8f9274a0eb1f95e04bbc78c824b8f919aaefbabe2c049269df6bb9017d",
-      "request_sha256": "e98443f75d25390e717d0876a3b49d0232955427b95532d5556da2275309b71b"
-    },
-    {
-      "name": "static-gif",
-      "code": 200,
-      "body_sha256": "50b515bd4b5e7a153c187dd7721ed7338653671998d20d9fec3c7af91aa38437",
-      "request_sha256": "ea4cdb5e62acfc33bf65dd46008f10584f4cd1d71733e51130b6e8ba6f5d0a2d"
-    },
-    {
-      "name": "progressive-jpeg",
-      "code": 200,
-      "body_sha256": "8e676eb841550a9b1616708919c1b4470f8199c003983a6e09e1828e31401c14",
-      "request_sha256": "635ab31e957d2254ab99a9739e078e372fcdd3ceba3e5a02ab5705622a9037ef"
+      "name": "broken-adler",
+      "code": 400,
+      "body_sha256": "5fc61bdb3194c06f10a009298967d9042dcb4a4db3cb4a3e5bdae39f8deb98f8",
+      "error": {
+        "message": "media_decode_invalid",
+        "type": "invalid_request_error",
+        "code": "media_decode_invalid",
+        "param": "messages[0].content[0].image_url"
+      },
+      "request_sha256": "c02b6c3da70d6c9c9546327e22421082e09a8180fcf75b7b174cea3fc95cddb1"
     },
     {
       "name": "broken-crc",
@@ -56,7 +44,7 @@
     {
       "name": "plain",
       "code": 200,
-      "body_sha256": "270004eb48d9dc9390dbc4a3ea82cef92bebc010b3d1f8896e09d7956fb6b56d",
+      "body_sha256": "7a56a8efb4f1afac46a1841ada51da21ebb35e42976b589b3fba9edb990b0e67",
       "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
     }
   ],
@@ -110,7 +98,7 @@
     "model"
   ],
   "duplicate_refused": true,
-  "ready_seconds": 34.49,
+  "ready_seconds": 33.45,
   "icu_mapped": {
     "ready": {
       "guardian": false,
@@ -161,43 +149,14 @@
     "cuda_async_pool_limit_mib": 0
   },
   "vision": {
-    "document-jpeg": {
-      "answer": "{\n  \"Vision\": 12,\n  \"Text\": 24,\n  \"Tools\": 8\n}",
-      "stream": false,
-      "expected": {
-        "Vision": 12,
-        "Text": 24,
-        "Tools": 8
-      },
-      "match": true
-    },
     "chart": {
       "answer": "B",
       "stream": true,
       "expected": "b",
       "match": true
-    },
-    "motion-forward": {
-      "answer": "{\"direction\": \"left_to_right\"}",
-      "stream": true,
-      "expected": {
-        "direction": "left_to_right"
-      },
-      "match": true
-    },
-    "static-gif": {
-      "answer": "Blue",
-      "stream": false,
-      "expected": "blue",
-      "match": true
-    },
-    "progressive-jpeg": {
-      "answer": "Red",
-      "stream": false,
-      "expected": "red",
-      "match": true
     }
   },
+  "adler": "media_decode_invalid",
   "rejection": "media_decode_invalid",
   "plain": "42",
   "passed": true,
@@ -211,7 +170,7 @@
   },
   "roles_exited": true,
   "exit_code": 0,
-  "elapsed": 46.35,
+  "elapsed": 37.36,
   "port_closed": true,
   "startup_plan": "[q4t][startup-plan] mode=auto active=0 reason=startup plan: media and router capture unsupported",
   "startup_memory": [
@@ -223,7 +182,7 @@
         "headroom_bytes": 3221225472,
         "required_bytes": 3221225472,
         "observed_total_bytes": 131920637952,
-        "observed_available_bytes": 115939381248
+        "observed_available_bytes": 115925213184
       }
     },
     {
@@ -234,7 +193,7 @@
         "headroom_bytes": 3221225472,
         "required_bytes": 100124300360,
         "observed_total_bytes": 131920637952,
-        "observed_available_bytes": 115603742720
+        "observed_available_bytes": 115580157952
       }
     },
     {
@@ -245,7 +204,7 @@
         "headroom_bytes": 3221225472,
         "required_bytes": 3221225472,
         "observed_total_bytes": 131920637952,
-        "observed_available_bytes": 24088338432
+        "observed_available_bytes": 25854672896
       }
     }
   ],
@@ -258,7 +217,7 @@
     "live_bytes": 0,
     "pending_bytes": 0,
     "unknown_bytes": 0,
-    "peak_bytes": 86427427392,
+    "peak_bytes": 86454427648,
     "entries": 0,
     "poisoned": false,
     "byte_rejections": 0,

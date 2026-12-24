@@ -46,8 +46,9 @@ assert set(checks["strict"]) == {
     for name in ("engine", "guardian", "ingress")}
 assert checks["native_symbols"] == [
     f"raster::Decoder::{name}(" for name in ("Gif", "Png", "Jpeg")]
-assert len(set(checks["host"])) == 94
-assert {"vision_raster_pixels_and_per_invocation_heap_limit",
+assert len(set(checks["host"])) == 95
+assert {"vision_png_final_padding_and_sample_depth_transparency",
+        "vision_raster_pixels_and_per_invocation_heap_limit",
         "vision_raster_rejects_truncated_or_invalid_data_without_pixels",
         "file_package_ppmd_uses_one_bounded_worker"} <= set(checks["host"])
 assert len(set(checks["progress"])) == 3 and len(set(checks["geometry"])) == 36
@@ -65,8 +66,22 @@ jpeg = checks["jpeg"]
 assert jpeg["passed"] and jpeg["downstream_exact"]
 assert jpeg["source_max_uint8"] == jpeg["source_bound_uint8"] == 1
 assert jpeg["different_channels"] == 1059
-lease(read("lease.json"))
-run = read("business.json")
+assert len(checks["linked_png"]["errors"]) == 49
+assert len(checks["old_png"]["errors"]) == 8
+png = checks["review_png"]
+assert not png["errors"] and len(png["outputs"]) == 64
+for n in (0, 1, 8, 1024):
+    for key, rgba in (("mask1-", "ffffff00"), ("mask2-", "55555500"),
+                      ("mask4-", "11111100"), ("mask8-", "2a2a2a00"),
+                      ("rgb", "01030600"), ("pal", "2a2a2aff"),
+                      ("full", "010101ff"), ("adler", "")):
+        for c in (3, 4):
+            name = f"{key}{n}-{c}"
+            assert png["outputs"][name] == rgba[:c * 2]
+            if rgba:
+                assert png["outputs"][name] == checks["old_png"]["outputs"][name]
+lease(read("initial-lease.json"))
+run = read("initial-business.json")
 assert run["passed"] and run["drained"]
 assert run["observed"]["media_enabled"] and run["observed"]["max_sequences"] == 1
 assert "active=0 reason=startup plan: media" in run["startup_plan"]
@@ -74,8 +89,8 @@ assert [i["checkpoint"] for i in run["startup_memory"]] == [
     "before_metadata", "before_allocations", "before_ready"]
 for item in run["startup_memory"]:
     assert item["admission"]["state"] == "admitted"
-assert run["binary"] == checks["binaries"]["q4t"]
-assert run["guardian"] == checks["binaries"]["q4t-guardian"]
+assert run["binary"] == checks["first_build"]["q4t"]
+assert run["guardian"] == checks["first_build"]["q4t-guardian"]
 expected = {"document-jpeg": {"Vision": 12, "Text": 24, "Tools": 8},
             "chart": "b", "motion-forward": {"direction": "left_to_right"},
             "static-gif": "blue", "progressive-jpeg": "red"}
@@ -88,5 +103,17 @@ for key, target in expected.items():
     assert obs["stream"] == (key in ("chart", "motion-forward"))
     assert (json.loads(value) if isinstance(target, dict) else value.lower()) == target
 assert run["rejection"] == "media_decode_invalid" and run["plain"] == "42"
+lease(read("lease.json"))
+final = read("business.json")
+assert final["passed"] and final["drained"] and final["observed"]["media_enabled"]
+assert final["binary"] == checks["binaries"]["q4t"]
+assert final["guardian"] == checks["binaries"]["q4t-guardian"]
+assert business(final) == [("ready", 200), ("config", 200), ("chart", 200),
+                           ("broken-adler", 400), ("broken-crc", 400),
+                           ("plain", 200)]
+assert final["vision"]["chart"]["stream"]
+assert final["vision"]["chart"]["answer"].lower() == "b"
+assert final["adler"] == final["rejection"] == "media_decode_invalid"
+assert final["plain"] == "42"
 assert checks["registered"] == ["service STOPPED STOPPED 796 stable False", "unchanged"]
 print("PASS native raster, processor, memory, Thor media and cleanup")

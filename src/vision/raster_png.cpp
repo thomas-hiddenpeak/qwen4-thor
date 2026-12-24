@@ -21,7 +21,7 @@ struct Chunks {
   size_t compressed = 0;
 
   void Read(Bytes input, int color, int depth) {
-    bool after = false;
+    bool after = false, seen_alpha = false;
     while (input.size() >= 12) {
       const size_t n = Big32(input.data());
       Require(n <= input.size() - 12);
@@ -45,9 +45,10 @@ struct Chunks {
         Require(color != 3 || n / 3 <= (1u << depth));
         palette = data;
       } else if (name == "tRNS") {
-        Require(!after && alpha.empty() &&
+        Require(!after && !seen_alpha &&
                 ((color == 0 && n == 2) || (color == 2 && n == 6) ||
-                 (color == 3 && n && n <= palette.size() / 3)));
+                 (color == 3 && !palette.empty() && n <= palette.size() / 3)));
+        seen_alpha = true;
         alpha = data;
       } else {
         Require((name[0] & 32) != 0);
@@ -76,15 +77,18 @@ struct Chunks {
 void Expand(Bytes z, std::span<uint8_t> buffer) {
   Require((z[0] & 15) == 8 && z[0] <= 0x78 && !(z[1] & 32) &&
           Big16(z.data()) % 31 == 0);
-  Require(io::InflateRawInto(
+  // The final IDAT can contain unused bytes after Adler-32. Locate the
+  // checksum from the end of DEFLATE, even if split between two chunks.
+  size_t consumed = 0;
+  Require(io::InflateRawPrefix(
       Text(z.subspan(2, z.size() - 6)),
-      {reinterpret_cast<char*>(buffer.data()), buffer.size()}));
+      {reinterpret_cast<char*>(buffer.data()), buffer.size()}, &consumed));
   unsigned a = 1, b = 0;
   for (uint8_t value : buffer) {
     a = (a + value) % 65521;
     b = (b + a) % 65521;
   }
-  Require((b << 16 | a) == Big32(z.last(4).data()));
+  Require((b << 16 | a) == Big32(z.data() + 2 + consumed));
 }
 
 int Paeth(int left, int up, int corner) {
@@ -140,9 +144,10 @@ struct Layout {
     bool transparent = !chunks.alpha.empty();
     for (unsigned i = 0; i < base; ++i) {
       const auto raw = sample(i);
-      if (transparent && raw != Big16(chunks.alpha.data() + 2 * i))
+      const auto mask = (1u << depth) - 1;
+      if (transparent && raw != (Big16(chunks.alpha.data() + 2 * i) & mask))
         transparent = false;
-      pixel[i] = depth == 16 ? raw >> 8 : raw * 255 / ((1u << depth) - 1);
+      pixel[i] = depth == 16 ? raw >> 8 : raw * 255 / mask;
     }
     if (base == 1) pixel[2] = pixel[1] = pixel[0];
     if (count == 4)

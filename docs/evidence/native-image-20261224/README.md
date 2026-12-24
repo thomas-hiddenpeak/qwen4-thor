@@ -5,7 +5,7 @@ single-frame GIF in project C++. The same decoder supplies RGB to inference
 and RGBA to previews. It uses one heap allowance per frame for output and
 workspaces, with fixed tables on the stack. The normal limit is 256 MiB.
 Quota refusal, invalid input and real allocation failure remain distinct.
-PNG shares raw DEFLATE with ZIP and CRC with the encoder. The old vendored
+PNG shares raw DEFLATE with ZIP and CRC with the image header parser. The old vendored
 decoder has been removed. Format references include
 [PNG](https://www.w3.org/TR/png-3/),
 [GIF89a](https://www.w3.org/Graphics/GIF/spec-gif89a.txt) and
@@ -25,7 +25,7 @@ decoder has been removed. Format references include
   background outside an offset GIF frame is preserved. Model pixels use RGB.
   [Permanent regressions](../../../tests/vision_raster_test.cpp) include
   pinned pixels, exact and one-byte-short budgets and malformed inputs.
-* 94 host cases and three separate progress tests passed. Both sanitizer
+* 95 host cases and three separate progress tests passed. Both sanitizer
   rounds covered 134 calls, 30 quota failures and 80 cancellation points
   each. All 36 processor geometry cases passed. Allocation injection covered
   22 persistent response cases, 41 failed C++ allocations, 15 failed C
@@ -34,8 +34,8 @@ decoder has been removed. Format references include
   the pinned reference were exact. A separate document JPEG differed from
   Pillow by one in 1,059 of 1,179,648 channels. Processing the decoded RGB via
   lossless PNG reproduced the JPEG tensors exactly.
-* [One isolated Thor run](business.json) used a single media slot, an empty
-  executable search path and the [exclusive GPU lease](lease.json).
+* [The initial isolated Thor run](initial-business.json) used a single media slot, an empty
+  executable search path and the [exclusive GPU lease](initial-lease.json).
   Document counts, streamed chart and ordered motion, GIF and progressive
   JPEG colors matched. A bad PNG CRC returned HTTP 400. Chat returned 42
   on the same generation. Media uses ordinary startup admission with all
@@ -43,6 +43,23 @@ decoder has been removed. Format references include
   The service drained, CUDA charges reached zero, the port closed and
   all roles exited. Run `python3 -IB docs/evidence/native-image-20261224/verify.py`
   to check the saved observations offline.
+
+## Review findings and final engine
+
+The first revision failed 49 of 64 additional PNG checks. The final code
+locates Adler-32 at the end of DEFLATE even across chunks with
+[unused trailing bytes](https://www.w3.org/TR/png-3/#11IDAT). It masks the
+[transparent color](https://www.w3.org/TR/png-3/#11tRNS) to sample depth and
+accepts an empty indexed alpha table. All 56 valid outputs now match the
+old decoder. All eight bad checksums are rejected, including the cases
+accepted by the old decoder. A ZIP raw stream with an extra byte still
+fails. Rechecked the original matrix with the final production archive,
+the host suite, the memory target and both sanitizer runs.
+
+The [final engine](business.json) under its own [lease](lease.json)
+streamed B for the padded chart, rejected both a wrong Adler with correct
+CRC and a wrong CRC, returned 42 and drained in one generation. The
+unchanged JPEG, GIF and motion answers above belong to the first engine.
 
 ## Corrections and release boundary
 

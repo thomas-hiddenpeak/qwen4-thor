@@ -6,6 +6,7 @@
 #include <iterator>
 #include <vector>
 
+#include "q4t/io/inflate.h"
 #include "q4t/test.h"
 #include "q4t/trace/sha256.h"
 
@@ -69,6 +70,27 @@ Q4T_TEST(vision_raster_pixels_and_per_invocation_heap_limit) {
                 result.decoder_peak_bytes <= options.decoder_owned_bytes);
     }
   }
+  return true;
+}
+
+Q4T_TEST(vision_png_final_padding_and_sample_depth_transparency) {
+  // The checksum spans two IDATs. The last byte is unused. Only the low
+  // byte of the 0xab2a transparency sample counts in 8-bit grayscale.
+  for (const auto* name : {"vision_raster/padded.png",
+                           "vision_raster/empty-alpha.png"}) {
+    auto image = DecodeRaster(Fixture(name), 4);
+    Q4T_CHECK(image.pixels && image.width == 1 && image.height == 1);
+    for (int i = 0; i < 3; ++i) Q4T_CHECK(image.pixels.get()[i] == 42);
+    const bool indexed = std::string_view(name).ends_with("empty-alpha.png");
+    Q4T_CHECK(image.pixels.get()[3] == (indexed ? 255 : 0));
+  }
+  // Bad Adler-32 with correct chunk CRC and trailing padding.
+  Q4T_CHECK(!DecodeRaster(Fixture("vision_raster/bad-adler.png"), 3).pixels);
+  // A raw ZIP member still has to consume every compressed byte.
+  std::string bytes("\x01\x01\x00\xfe\xffZ", 6), content;
+  Q4T_CHECK(q4t::io::InflateRaw(bytes, 1, {}, &content) && content == "Z");
+  bytes.push_back(0);
+  Q4T_CHECK(!q4t::io::InflateRaw(bytes, 1, {}, &content));
   return true;
 }
 

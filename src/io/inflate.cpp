@@ -160,7 +160,8 @@ struct Scratch {
 
 template <typename Output>
 bool Inflate(std::string_view input, size_t expected,
-             const std::function<bool()>& active, Output& out) {
+             const std::function<bool()>& active, Output& out,
+             size_t* consumed) {
   try {
     static const auto fixed = Fixed();
     Bits bits(input);
@@ -205,7 +206,9 @@ bool Inflate(std::string_view input, size_t expected,
       else
         decode(Dynamic(&bits));
     } while (!last);
-    if (!bits.Done() || out.size() != expected) return false;
+    if (out.size() != expected) return false;
+    if (!consumed) return bits.Done();
+    *consumed = bits.Consumed();
     return true;
   } catch (const Invalid&) {
     return false;
@@ -218,13 +221,14 @@ bool InflateRaw(std::string_view input, size_t expected,
   if (!output) return false;
   std::string out;
   out.reserve(std::min<size_t>(expected, 1 << 20));
-  if (!Inflate(input, expected, active, out)) return false;
+  if (!Inflate(input, expected, active, out, nullptr)) return false;
   *output = std::move(out);
   return true;
 }
 
-bool InflateRawInto(std::string_view input, std::span<char> scratch) {
+bool InflateRawPrefix(std::string_view input, std::span<char> scratch,
+                      size_t* consumed) {
   Scratch out{scratch};
-  return Inflate(input, scratch.size(), {}, out);
+  return consumed && Inflate(input, scratch.size(), {}, out, consumed);
 }
 }  // namespace q4t::io
