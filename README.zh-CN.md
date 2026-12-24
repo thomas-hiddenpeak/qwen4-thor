@@ -115,7 +115,7 @@ PLE 直接使用 Linux `io_uring`，构建时需要内核接口头文件，运�
 # 要求: g++-14 (nvcc 的 --std=c++23 需 host 编译器支持, GCC 13 会静默忽略)
 #   sudo apt-get install g++-14 pkg-config \
 #     libssl-dev libreofficekit-dev libwebp-dev
-# XGrammar 仍从固定 C++ 源码构建。正则功能不需要 Rust 工具链。
+# 原开关启用原生约束解码，不需要 XGrammar、DLPack 或 Rust。
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON

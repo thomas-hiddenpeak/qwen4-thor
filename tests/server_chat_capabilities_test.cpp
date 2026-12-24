@@ -506,8 +506,9 @@ Q4T_TEST(chat_capabilities_option_contract) {
             "wait_for_cleanup_with_request_cancellation");
   Q4T_CHECK(resources->GetString("handoff_waiter_bound") ==
             "max_inflight_requests");
+  Q4T_CHECK(structured->GetString("backend") == "q4t_native");
   Q4T_CHECK(structured->GetString("backend_revision") ==
-            q4t::server::kXGrammarRevision);
+            q4t::server::kGrammarRevision);
   Q4T_CHECK(!structured->GetBool("mtp", true));
   Q4T_CHECK(resources && resources->GetBool("compile_interruptible"));
   Q4T_CHECK(resources->GetInt("worker_address_space_bytes") ==

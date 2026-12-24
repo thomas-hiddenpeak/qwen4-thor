@@ -6,8 +6,7 @@
 #include <tuple>
 #include <vector>
 
-#include <xgrammar/compiler.h>
-#include <xgrammar/matcher.h>
+#include "../src/server/grammar/grammar.h"
 
 #include "q4t/io/json.h"
 #include "q4t/test.h"
@@ -20,20 +19,20 @@ q4t::io::Json Parse(const std::string& text) {
     throw std::runtime_error("invalid schema language fixture");
   return value;
 }
-std::vector<std::string> Vocabulary() {
-  std::vector<std::string> result(257);
-  for (int c = 0; c < 256; ++c) result[c + 1] = char(c);
-  return result;
+const std::vector<std::string>& Vocabulary() {
+  static const auto tokens = [] {
+    std::vector<std::string> result(257);
+    for (int c = 0; c < 256; ++c) result[c + 1] = char(c);
+    return result;
+  }();
+  return tokens;
 }
-xgrammar::CompiledGrammar Compile(const std::string& ebnf) {
-  xgrammar::TokenizerInfo tokenizer(Vocabulary(), xgrammar::VocabType::RAW, 257,
-                                    std::vector<int32_t>{0}, false);
-  xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
-  return compiler.CompileGrammar(xgrammar::Grammar::FromEBNF(ebnf));
+grammar::Compiled Compile(const std::string& ebnf) {
+  return grammar::CompileEbnf(ebnf);
 }
-bool Accepts(const xgrammar::CompiledGrammar& compiled,
+bool Accepts(const grammar::Compiled& compiled,
              const std::string& text) {
-  xgrammar::GrammarMatcher matcher(compiled);
+  grammar::Matcher matcher(compiled, Vocabulary(), {0});
   return matcher.AcceptString(text) && matcher.AcceptToken(0) &&
          matcher.IsTerminated();
 }
@@ -102,7 +101,7 @@ Q4T_TEST(schema_language_counted_chains_preserve_holes_and_dead_prefixes) {
       {"", "aaaa", "aaaaa", "aaaaaa", "aaaaaaaaa"}));
   const auto grammar = Compile(SchemaRegexEbnf(
       {R"((?s:.*)(?:^[^\n]*$)(?s:.*))", R"((?s:.{1,256}))"}));
-  xgrammar::GrammarMatcher matcher(grammar);
+  grammar::Matcher matcher(grammar, Vocabulary(), {0});
   Q4T_CHECK(matcher.AcceptString("title"));
   Q4T_CHECK(!matcher.AcceptString("\n"));
   Q4T_CHECK(matcher.AcceptToken(0));
@@ -121,12 +120,12 @@ Q4T_TEST(schema_language_single_pattern_rejects_impossible_prefixes) {
            "upward", "down", "stationary", "stationary\n", " x", "\n"}) {
     bool expected = false;
     for (const auto& word : words) expected |= word.starts_with(prefix);
-    xgrammar::GrammarMatcher matcher(grammar);
+    grammar::Matcher matcher(grammar, Vocabulary(), {0});
     Q4T_CHECK(matcher.AcceptString(prefix) == expected);
   }
   const auto bounded = Compile(SchemaRegexEbnf(
       {R"((?s:.*)(?:^[^\n]*$)(?s:.*))"}));
-  xgrammar::GrammarMatcher matcher(bounded);
+  grammar::Matcher matcher(bounded, Vocabulary(), {0});
   Q4T_CHECK(matcher.AcceptString("title"));
   Q4T_CHECK(!matcher.AcceptString("\n"));
   Q4T_CHECK(matcher.AcceptToken(0));
@@ -333,5 +332,85 @@ Q4T_TEST(schema_language_negation_never_restores_excluded_scalars) {
     Q4T_CHECK(CustomRegexEbnf(pattern) ==
               CustomRegexEbnf(R"([^\x{D7FF}-\x{E000}])"));
   }
+  return true;
+}
+
+Q4T_TEST(native_grammar_recursive_token_mask_matches_committed_step) {
+  // On Thor "(())" is a single "(" token followed by the token "())".
+  const std::vector<std::string> tokens{"", "(", "())", "))", ")", "())x",
+                                        "", "()"};
+  auto program = Compile(R"ebnf(root ::= "(" root ")" | "")ebnf");
+  grammar::Matcher matcher(program, tokens, {0});
+  std::vector<int32_t> mask(2, -1);
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 0x83 && mask[1] == 0);
+  Q4T_CHECK(matcher.AcceptToken(1));
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 0x96 && mask[1] == 0);
+  Q4T_CHECK(!matcher.AcceptToken(0) && !matcher.AcceptToken(5));
+  Q4T_CHECK(!matcher.AcceptToken(6) && !matcher.AcceptToken(8));
+  Q4T_CHECK(!matcher.IsTerminated());
+  std::vector<int32_t> retry(2);
+  matcher.Fill(retry);
+  Q4T_CHECK(mask == retry && matcher.AcceptToken(2));
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 1 && mask[1] == 0 && matcher.AcceptToken(0));
+  Q4T_CHECK(matcher.IsTerminated() && !matcher.AcceptToken(0));
+  return true;
+}
+
+Q4T_TEST(native_grammar_utf8_split_boundaries_and_multiple_stops) {
+  const std::vector<std::string> tokens{
+      "", "\xf0", "\x9f", "\x99\x82", "\x80", "\xc0", "\xed\xa0\x80",
+      "🙂", "\xf4\x90\x80\x80", "stop", "🙂x"};
+  auto program = Compile(R"(root ::= [\U0001f600-\U0001f64f])");
+  grammar::Matcher matcher(program, tokens, {0, 9});
+  std::vector<int32_t> mask(1);
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 0x82);
+  Q4T_CHECK(matcher.AcceptToken(1));
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 4 && !matcher.AcceptToken(4));
+  Q4T_CHECK(matcher.AcceptToken(2));
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 8 && matcher.AcceptToken(3));
+  matcher.Fill(mask);
+  Q4T_CHECK(mask[0] == 0x201 && matcher.AcceptToken(9));
+  return true;
+}
+
+Q4T_TEST(native_grammar_left_recursion_and_nullable_alternatives) {
+  Q4T_CHECK(Language(
+      "root ::= expr\nexpr ::= expr \"+\" atom | atom\n"
+      "atom ::= \"(\" expr \")\" | [a-z]\n",
+      {"a", "a+b+c", "((a+b)+c)", "x+(y+z)"},
+      {"", "+", "a+", "(b", "c)", "a++b"}));
+  Q4T_CHECK(Language(
+      "root ::= prefix prefix \"x\"\nprefix ::= \"\" | prefix \"z\"\n",
+      {"x", "zx", "zzzx"}, {"", "xz", "z", "zzxy"}));
+  return true;
+}
+
+Q4T_TEST(native_grammar_bad_definitions_and_depth_are_bounded) {
+  for (auto source : {"root ::= missing", "root ::= [z-a]",
+                      "root ::= [a]{3,2}", "root ::= \"x\"\nroot ::= \"y\"",
+                      "name ::= \"only\"", "root ::= (\"x\"",
+                      "root ::= [\\U00110000]"}) {
+    bool rejected = false;
+    try {
+      Compile(source);
+    } catch (const std::runtime_error&) {
+      rejected = true;
+    }
+    Q4T_CHECK(rejected);
+  }
+  bool bounded = false;
+  try {
+    Compile("root ::= " + std::string(129, '(') + "\"\"" +
+            std::string(129, ')'));
+  } catch (const std::length_error&) {
+    bounded = true;
+  }
+  Q4T_CHECK(bounded);
   return true;
 }

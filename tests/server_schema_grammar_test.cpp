@@ -7,8 +7,7 @@
 #include <string>
 #include <vector>
 
-#include <xgrammar/compiler.h>
-#include <xgrammar/matcher.h>
+#include "../src/server/grammar/grammar.h"
 
 #include "q4t/server/custom_grammar.h"
 #include "q4t/server/output_schema.h"
@@ -49,10 +48,13 @@ q4t::Status StringCheck(const Json& schema, std::string_view value,
       SchemaRegexMatches("(?s:.*)(?:" + pattern->str + ")(?s:.*)", value, work);
   return {};
 }
-std::vector<std::string> Vocabulary() {
-  std::vector<std::string> result(257);
-  for (int c = 0; c < 256; ++c) result[c + 1] = char(c);
-  return result;
+const std::vector<std::string>& Vocabulary() {
+  static const auto tokens = [] {
+    std::vector<std::string> result(257);
+    for (int c = 0; c < 256; ++c) result[c + 1] = char(c);
+    return result;
+  }();
+  return tokens;
 }
 bool Language(const Json& schema, bool strict,
               const std::vector<std::string>& yes,
@@ -62,13 +64,10 @@ bool Language(const Json& schema, bool strict,
   const auto status = graph.Init(schema, strict, &path);
   if (!status) throw std::runtime_error(path + ": " + status.message());
   const auto ebnf = CompileOutputSchemaEbnf(graph, Strings, StringCheck);
-  xgrammar::TokenizerInfo tokenizer(Vocabulary(), xgrammar::VocabType::RAW, 257,
-                                    std::vector<int32_t>{0}, false);
-  xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
   const auto compiled =
-      compiler.CompileGrammar(xgrammar::Grammar::FromEBNF(ebnf));
+      grammar::CompileEbnf(ebnf);
   const auto accepts = [&](const std::string& text) {
-    xgrammar::GrammarMatcher matcher(compiled);
+    grammar::Matcher matcher(compiled, Vocabulary(), {0});
     return matcher.AcceptString(text) && matcher.AcceptToken(0) &&
            matcher.IsTerminated();
   };

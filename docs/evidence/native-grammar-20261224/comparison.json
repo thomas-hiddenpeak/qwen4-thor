@@ -1,0 +1,75 @@
+{
+  "previous": "fc29295bb998b390a9134cf24a22c89c6e85531b",
+  "old_parser_sha256": "bf860fd23ac39ceb6186ab2fa7370b6232f2f403abb3a575d915fd2774fe0234",
+  "conversion_sha256": "93fd59bd9f24e6f7d4699bbebfe61e1cde0ea1defbeb75f034fbfa124ffb1e83",
+  "padding_bits": [
+    282,
+    283
+  ],
+  "basic": {
+    "masks": 9290,
+    "decisions": 245,
+    "unequal_steps": 0,
+    "status_diff": 0,
+    "wrong_masks": 0,
+    "different_ids": 0,
+    "examples": {},
+    "plans": 30,
+    "tokens": 282,
+    "old_sha256": "93fd59bd9f24e6f7d4699bbebfe61e1cde0ea1defbeb75f034fbfa124ffb1e83",
+    "candidate_sha256": "fd7160c3892de444e1d11addc34ab89ec192f96b26481e45f6346c8a87ea9f39"
+  },
+  "expanded": {
+    "masks": 85879,
+    "decisions": 2986,
+    "unequal_steps": 0,
+    "status_diff": 0,
+    "wrong_masks": 0,
+    "different_ids": 0,
+    "examples": {},
+    "plans": 60,
+    "tokens": 282,
+    "old_sha256": "882533c0e9f1a3a66bf22529bdf0ed944355a0963ca9228ca685b8e90e4b995c",
+    "candidate_sha256": "78fa24d1db3361327cb43d11262a562d118e4395eae35e31af63130fa0c156cb"
+  },
+  "model": {
+    "masks": 311,
+    "decisions": 31,
+    "unequal_steps": 0,
+    "status_diff": 0,
+    "wrong_masks": 1,
+    "different_ids": 1,
+    "examples": {
+      "16": [
+        2,
+        1,
+        2072,
+        false
+      ]
+    },
+    "plans": 17,
+    "tokens": 248077,
+    "old_sha256": "021859c8b28f0654f7276a5cfd812ee67ce324de1129cc9d965f78286baef626",
+    "candidate_sha256": "a32a3bea19621cec785cedd7c7cf64943ee4cb1c4eedc1432fd390525a3bd241"
+  },
+  "recursive_case": {
+    "ebnf": "root ::= \"(\" root \")\" | \"\"",
+    "texts": [
+      "",
+      "()",
+      "(())"
+    ],
+    "tokens": [
+      7,
+      2072
+    ],
+    "decoded": [
+      "(",
+      "())"
+    ],
+    "native_allowed": true,
+    "previous_allowed": false,
+    "old_terminal": true,
+    "new_terminal": true
+  }
+}

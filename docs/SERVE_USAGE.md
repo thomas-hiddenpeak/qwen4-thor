@@ -17,7 +17,12 @@
 [GPU 独占工具](../tools/evalscope/README.md#跨会话-gpu-独占2026-10-16)
 包住整个阶段的驱动程序，覆盖启动、请求和停止。直接运行服务不会启动 Guardian。
 
-源码版选择 ON 时仍需固定的 XGrammar C++ 源码。自定义工具的 regex、
+源码版沿用 Q4T_ENABLE_XGRAMMAR 选项。选择 ON 时由项目 C++ 编译语法并生成
+词元掩码，无需下载或链接 XGrammar 和 DLPack。可在 /v1/capabilities 的
+structured_output 中核对 backend 为 q4t_native，backend_revision 为 q4t-grammar-v1。
+已登记的 rev796 仍使用旧后端。范围及逐步对照见[原生约束解码](evidence/native-grammar-20261224/README.md)。
+
+自定义工具的 regex、
 Lark 词法规则与 JSON Schema 字符串约束由[项目 C++](../src/server/regex_syntax/grammar.cpp)
 处理，使用随源提供的 Unicode 16.0 数据。构建、启动和恢复均无需 Rust
 或数据生成工具。原有 Rust 正则方言保留。为兼容 0.8.8，

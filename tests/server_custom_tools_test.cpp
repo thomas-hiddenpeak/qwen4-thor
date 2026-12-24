@@ -11,8 +11,7 @@
 #include "q4t/server/structured_decoder.h"
 #include "q4t/test.h"
 #ifdef Q4T_ENABLE_XGRAMMAR
-#include <xgrammar/compiler.h>
-#include <xgrammar/matcher.h>
+#include "../src/server/grammar/grammar.h"
 #endif
 
 namespace {
@@ -58,22 +57,22 @@ OutputConstraints Plan(const Json& request) {
   return plan;
 }
 #ifdef Q4T_ENABLE_XGRAMMAR
-std::vector<std::string> Vocabulary() {
-  std::vector<std::string> result(257);
-  for (int c = 0; c < 256; ++c) result[c + 1] = char(c);
-  return result;
+const std::vector<std::string>& Vocabulary() {
+  static const auto tokens = [] {
+    std::vector<std::string> result(257);
+    for (int c = 0; c < 256; ++c) result[c + 1] = char(c);
+    return result;
+  }();
+  return tokens;
 }
 bool Language(std::string_view syntax, std::string_view definition,
               const std::vector<std::string>& yes,
               const std::vector<std::string>& no) {
   auto plan = Plan(Request(syntax, definition));
-  xgrammar::TokenizerInfo tokenizer(Vocabulary(), xgrammar::VocabType::RAW, 257,
-                                    std::vector<int32_t>{0}, false);
-  xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
-  const auto compiled = compiler.CompileStructuralTag(
+  const auto compiled = grammar::CompileFormat(
       ExpandCustomGrammarFormats(plan.structural_tag));
   const auto accepts = [&](const std::string& input) {
-    xgrammar::GrammarMatcher matcher(compiled);
+    grammar::Matcher matcher(compiled, Vocabulary(), {0});
     return matcher.AcceptString(Call(input)) && matcher.AcceptToken(0) &&
            matcher.IsTerminated();
   };
@@ -343,20 +342,17 @@ Q4T_TEST(custom_grammar_native_mixed_accepts_both_orders) {
           Parse(R"({"type":"function","function":{"name":"read_lines",)"
                 R"("parameters":{"type":"object","properties":{},)"
                 R"("additionalProperties":false},"strict":true}})"));
-  xgrammar::TokenizerInfo tokenizer(Vocabulary(), xgrammar::VocabType::RAW, 257,
-                                    std::vector<int32_t>{0}, false);
-  xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
-  const auto compiled = compiler.CompileStructuralTag(
+  const auto compiled = grammar::CompileFormat(
       ExpandCustomGrammarFormats(Plan(request).structural_tag));
   const std::string function =
       "<tool_call>\n<function=read_lines>\n\n</function>\n</tool_call>";
   for (const auto& raw :
        {Call("READ") + '\n' + function, function + '\n' + Call("READ")}) {
-    xgrammar::GrammarMatcher matcher(compiled);
+    grammar::Matcher matcher(compiled, Vocabulary(), {0});
     Q4T_CHECK(matcher.AcceptString(raw) && matcher.AcceptToken(0) &&
               matcher.IsTerminated());
   }
-  xgrammar::GrammarMatcher invalid(compiled);
+  grammar::Matcher invalid(compiled, Vocabulary(), {0});
   Q4T_CHECK(!invalid.AcceptString(Call("WRONG") + '\n' + function));
   return true;
 }

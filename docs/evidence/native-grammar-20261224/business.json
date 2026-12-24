@@ -1,0 +1,284 @@
+{
+  "binary": "e6f0340658c9577f2df1dac380d2de9fcabe8fe113dacd4ab3d681dcbe0165c8",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config",
+      "code": 200,
+      "body_sha256": "5e51d89695cb09a9f8fa6f1f77ca3996f1813f53d0bcc91444eca10b7a842002"
+    },
+    {
+      "name": "caps",
+      "code": 200,
+      "body_sha256": "a4b57be36b64b2f075c96fe68bbbb2cd9cc608ad730a7853d5ee9173c6f363c1"
+    },
+    {
+      "name": "regex",
+      "code": 200,
+      "body_sha256": "b4dc8396b68e59502275f77fca94317616ac96437241a6a73a12cdf815f41542",
+      "request_sha256": "c3d28749ce1f37925939cd0d341b5b0ac109d65e12f17498cb8f93e1c7b936a8"
+    },
+    {
+      "name": "lark",
+      "code": 200,
+      "body_sha256": "9a8d7252aee9cf7d934776759edea4eb5ef8cef30bf898aeda2368baf4b36d5a",
+      "request_sha256": "1d182ea9743cb493a5a3f873c2cceda168e6022e4831267089f49d67124427a1"
+    },
+    {
+      "name": "schema",
+      "code": 200,
+      "body_sha256": "e65d43037fb10a7d73c677b0a8117781133be40328d8c08c0644902217d23a31",
+      "request_sha256": "9c44be41c0a28f09b015bd50845f3e8a5e9ca685a82b638de0403df7f3112d62"
+    },
+    {
+      "name": "counted",
+      "code": 200,
+      "body_sha256": "c01ed2c810fb70639077c501f2b05430dc9292e68181d719c811e4b429b5cc4a",
+      "request_sha256": "94e38918eb354437ad3179e21b6293339a0e5158fa3aaa05a2f50ee520e8af5d"
+    },
+    {
+      "name": "invalid",
+      "code": 400,
+      "body_sha256": "421ea0ce07f593e179231641843b4afa04957a595f7217bacd6061401149809c",
+      "error": {
+        "message": "invalid regular expression in output constraint",
+        "type": "invalid_request_error",
+        "code": "constraint_compile_failed",
+        "param": null
+      },
+      "request_sha256": "0f34df096ee744a1d63fb9923f48889bc605ef7b8007d761047ee27a4bd3c5d8"
+    },
+    {
+      "name": "tool_invalid",
+      "code": 400,
+      "body_sha256": "421ea0ce07f593e179231641843b4afa04957a595f7217bacd6061401149809c",
+      "error": {
+        "message": "invalid regular expression in output constraint",
+        "type": "invalid_request_error",
+        "code": "constraint_compile_failed",
+        "param": null
+      },
+      "request_sha256": "39ac6d399b3cc24818f4617115b4a39ce2e83b214a51e0ce2340c28a9ff6f5da"
+    },
+    {
+      "name": "tool_bound",
+      "code": 503,
+      "body_sha256": "78bf72142b0cca7733fb4fa0a09e2af0914ff230144f890b8f873894d9331232",
+      "error": {
+        "message": "grammar worker resource limit exceeded",
+        "type": "service_unavailable_error",
+        "code": "constraint_resource_exhausted",
+        "param": null
+      },
+      "request_sha256": "dbbf5896e2c1ce829c959585a68f15eb99bccd13e5be1a38602ead33ba4db04d"
+    },
+    {
+      "name": "from_tool",
+      "code": 200,
+      "body_sha256": "df30350d398a4670fd90cae86cf734e014720d22db1ac03ca3c121d95a1b2c23",
+      "request_sha256": "0efcf1971ef01e1794e879e8d7dae16043714a2991450c2a2d37cca1220b1a17"
+    },
+    {
+      "name": "named",
+      "code": 200,
+      "body_sha256": "3c54f91c50868086a2f3e21e67de8c97ee81b99e19d325a18e171650fc24ccdb",
+      "request_sha256": "1f1e8eee9f5eb7f4798edf6cb1282a6fc28519c36fbb6c3fc0ff8d3222598673"
+    },
+    {
+      "name": "plain",
+      "code": 200,
+      "body_sha256": "cd7f6f5831e2d47cc7f7c4ad84df97d53dc0c5dcd832ac6e94d6391a9833be1b",
+      "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "after": false
+  },
+  "guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 33.53,
+  "icu_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "after": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "after": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "observed": {
+    "max_sequences": 2,
+    "max_context_tokens": 12288,
+    "prefill_chunk_tokens": 1536,
+    "default_output_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "structured_backend": true,
+    "media_enabled": false,
+    "memory_budget_enabled": true,
+    "slots": [
+      12288,
+      12288
+    ],
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "recovery": 1792,
+    "startup_memory_headroom_mib": 3072,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "backend": {
+    "backend": "q4t_native",
+    "backend_revision": "q4t-grammar-v1",
+    "available": true
+  },
+  "regex": "READ docs/MODEL.md 1 16",
+  "stream_done": true,
+  "lark": "READ docs/MODEL.md 1 16",
+  "answer": {
+    "value": "中国",
+    "amount": 1.25
+  },
+  "counted": {
+    "value": "中国",
+    "amount": 1.25
+  },
+  "error_code": "constraint_compile_failed",
+  "negative": {
+    "schema": "constraint_compile_failed",
+    "tool_invalid": "constraint_compile_failed",
+    "tool_bound": "constraint_resource_exhausted"
+  },
+  "read_sha256": "56621cd6c72882f5fbfad6b90efec3b2e832edfdc1ea09934125381d0bcdf3fd",
+  "from_tool": {
+    "model_id": "qwen4_exp"
+  },
+  "named": {
+    "path": "docs/MODEL.md",
+    "count": 16
+  },
+  "plain": "42",
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 47.56,
+  "port_closed": true,
+  "finalized": {
+    "schema": 1,
+    "event": "finalized",
+    "status": "PASS",
+    "count": 1606,
+    "device_bytes": 86184682988,
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606,
+    "unhanded_remaining": 0,
+    "handed_live": 0,
+    "release_unknown": 0,
+    "error": "none",
+    "backend_rc": 0,
+    "error_index": 0,
+    "prepared": true,
+    "startup_complete": true,
+    "finalized": true,
+    "active": false,
+    "strategy": "stable_descending_bytes",
+    "plan_sha256": "d02043c2897e95e7109d2fb447db282d2c8f1425112a135255574ffe0c7bb801"
+  },
+  "server_destroyed": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 86364225300,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  }
+}

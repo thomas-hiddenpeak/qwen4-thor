@@ -968,6 +968,13 @@ set(protocol_inputs
   include/q4t/server/decision_scoring.h
   src/server/decision_plan.cpp
   src/server/decision_scoring.cpp
+  src/server/grammar/compiler.cpp
+  src/server/grammar/format.cpp
+  src/server/grammar/grammar.h
+  src/server/grammar/matcher.cpp
+  src/server/grammar/program.h
+  src/server/grammar/syntax.cpp
+  src/server/grammar/syntax.h
   src/server/grammar_worker.cpp
   src/server/grammar_worker_internal.h
   include/q4t/server/abort_reason.h

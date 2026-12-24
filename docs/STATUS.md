@@ -36,10 +36,12 @@
 
 ## 接续与本轮选择
 
+* [#1540 原生约束解码](evidence/native-grammar-20261224/README.md)移除 XGrammar 与 DLPack。197 项宿主测试通过，含 6 项真实词表。95,480 步对照有一个有效位差异，已用独立递归规则验证。Thor 同代完成 JSON、SSE、自定义工具查回项目资料、指定函数和拒绝路径。rev796 仍为 STOPPED。剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)与登记迁移继续。
+
 * [#1538 原生 XML 和 HTML](evidence/native-markup-20261224/README.md)移除 libxml2。92 项宿主、6,775 项原对照和 132 项评审回归通过。另核对旧编码别名及后续网页声明。Thor 分别上传 UTF-8、GBK 的 PPTX，拒绝 DTD 和错误字节序，按原文件 ID 取得 7319，删除与同代 Chat 通过。rev796 保持 STOPPED。部分旧字符集仍经系统 iconv，剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)、旧登记迁移与回退验收继续。
 * [#1535 原生 ZIP](evidence/native-zip-20261224/README.md)已完成[剩余编码迁移](evidence/native-codecs-20261224/README.md)，移除 libarchive。65 项宿主、930 次读、130 次写、588 个编码正例通过。Thor 验证 19 成员混合包、旧包、拒绝损坏版本后回读、同代 Chat 与清理。rev796 仍为 STOPPED。媒体、结构化生成等[生产依赖](ARCHITECTURE.md#生产依赖边界)和登记迁移仍阻塞正式发行。
 * [#1533 原生技能清单](evidence/native-skill-20261224/README.md)移除 LibYAML 头文件和运行时加载。34,993 次对照一致，13 项宿主测试通过。末次空值边界只做宿主复验，沿用 b416cfd2b 的 Thor 导入、拒绝后读取、ZIP 复用及同代 Chat 通过。该阶段的 ZIP 依赖由 #1535 接续。rev796 保持 STOPPED，正式发行仍待[依赖迁移](ARCHITECTURE.md#生产依赖边界)和登记回退验收。
-* [#1531 原生正则](evidence/native-regex-20261224/README.md)已移除结构化构建中的 Rust 工具链和静态库。149 项宿主测试通过。171,776 次对照中有 92 次来自旧版错误接受了已排除字符，独立集合运算复核 2,904 次均正确。Thor 复验 JSON 与 SSE 工具调用、中文 Schema、无效正则 400、资源超限 503 和同代 Chat。登记仍为 rev796、STOPPED。XGrammar 等[生产依赖](ARCHITECTURE.md#生产依赖边界)、私有 MPS 和登记迁移仍阻塞正式发行。
+* [#1531 原生正则](evidence/native-regex-20261224/README.md)已移除结构化构建中的 Rust 工具链和静态库。149 项宿主测试通过。171,776 次对照中有 92 次来自旧版错误接受了已排除字符，独立集合运算复核 2,904 次均正确。Thor 复验 JSON 与 SSE 工具调用、中文 Schema、无效正则 400、资源超限 503 和同代 Chat。登记仍为 rev796、STOPPED。剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)、私有 MPS 和登记迁移仍阻塞正式发行。
 * [#1529 原生模型配置](evidence/native-models-20261224/README.md)对齐登记主包九项辅助模型配置，导入时复用引擎的资源规划，拒绝预算不足的工作区和无法传给命令行的名称。Thor 验证了向量、转录与对齐、合成、别名 Chat、缺失资产隔离和启动内存不足退避。私有 MPS、旧登记迁移、完整回退和剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)仍阻塞纯 C++ 正式发行。
 * [#1527 原生对象存储配置](evidence/native-objects-20261224/README.md)接入目录、限额和逐代核对。Thor 同版两份安装间切换和回退后可按原客户查回，另一客户两代均为 404。未迁移已登记的数据。rev796 仍为 STOPPED。16 KiB 导入和拒绝反例已复核。待接入 [#1529 辅助模型](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1529)等其余部署设置，处理[生产依赖](ARCHITECTURE.md#生产依赖边界)和正式发行。
 * [#1525 原生内存保护](evidence/native-memory-20261224/README.md)将读数与持久事务隔离。授权及配额等待后创建进程前分别核对 4 GiB，持续 2 秒低于 1 GiB 时走原回收预算。失读保留健康模型。主机覆盖一分钟等待、压力和卡读，修复前后各一代 Thor HTTPS 通过。rev796 保持 STOPPED。物理硬上限、托管配置、登记迁移及[外部依赖](ARCHITECTURE.md#生产依赖边界)仍待解决。

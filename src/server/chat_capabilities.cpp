@@ -1085,8 +1085,8 @@ std::string ChatCapabilitiesJson(
          R"("structured_output":{"available":)" +
          (constrained && !cleanup_pending ? "true" : "false") +
          R"(,"cleanup_pending":)" + (cleanup_pending ? "true" : "false") +
-         R"(,"backend":"xgrammar","backend_revision":)" +
-         Quote(kXGrammarRevision) + R"(,"schema_profile":)" +
+         R"(,"backend":"q4t_native","backend_revision":)" +
+         Quote(kGrammarRevision) + R"(,"schema_profile":)" +
          Quote(kOutputSchemaProfile) + R"(,"response_format":)" +
          (constrained ? R"(["text","json_object","json_schema"])"
                       : R"(["text"])") +
