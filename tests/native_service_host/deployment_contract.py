@@ -47,6 +47,7 @@ def journals(binding, cls, initial, target, request, earlier=False):
 
 
 def setup(root, binding, fault=None):
+    sid = binding['service_id']
     def change(name, original, altered):
         return altered if fault == name else original
 
@@ -64,7 +65,7 @@ def setup(root, binding, fault=None):
     digest = put(package/'manifest.json', dict(version=28, engine_manifest_sha256=base_sha,
                  repository=change('repository', str(root), str(package))))
     request = uid(5)
-    previous = dict(version=1, service_id=SERVICE, package=str(package), manifest_sha256='5'*64)
+    previous = dict(version=1, service_id=sid, package=str(package), manifest_sha256='5'*64)
     desc = dict(previous, version=2, manifest_sha256=digest,
                 deployment_revision=change('earlier', 1, 2), deployment_id=request)
     deployment.write_descriptor(root, desc)
@@ -79,9 +80,9 @@ def setup(root, binding, fault=None):
                   acceptance_sha256=ledger.digest(decision), state=str(root),
                   engine_binary_sha256=engine_sha,
                   engine_release_sha256=change('release', release_sha, '3'*64),
-                  service_id=change('service', SERVICE, uid(32)))
+                  service_id=change('service', sid, uid(32)))
     generation = dict(version=1, format='q4t-default-generation-v1', root=str(default),
-                      service_id=SERVICE, package=str(package), manifest_sha256=digest,
+                      service_id=sid, package=str(package), manifest_sha256=digest,
                       files={**data, 'service.release.json':ledger.digest(record),
                              'service.acceptance.json':ledger.digest(decision)})
     selected = files.record(generation)
@@ -91,7 +92,7 @@ def setup(root, binding, fault=None):
     private = default/files.DIRECTORY
     private.mkdir(mode=0o700)
     owner = default.stat()
-    put(private/'owner.json', dict(version=1, root=str(default), service_id=SERVICE,
+    put(private/'owner.json', dict(version=1, root=str(default), service_id=sid,
         state=binding, root_identity=[owner.st_dev, change('owner', owner.st_ino, 1)]))
     target = files.generation(default, selected)
     target.parent.mkdir(mode=0o700)

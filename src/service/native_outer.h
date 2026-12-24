@@ -4,6 +4,9 @@
 
 #include "native_selection.h"
 
+namespace q4t::service::native::deployment {
+class View;
+}
 namespace q4t::service::native::outer {
 Json Initial(const std::string& service, const profiles::Stamp& stamp);
 void Validate(const Json& value, const std::string& service);
@@ -14,7 +17,11 @@ void CheckTransition(const Json& previous, const Json& next);
 // Existing, fully initialized managed state only. The outer writer takes
 // the original locks and reads core facts itself. Never accept an external
 // core snapshot or replay an old dispatch receipt.
-Json Inspect(const std::string& path, const std::string& service);
+Json Inspect(const std::string& path, const std::string& service,
+             int pinned_root = -1);
+// The idle operator must hold the original instance and publication.
+void StopOffline(const std::string& path, const std::string& service,
+                 int pinned_root, int instance, const deployment::View& view);
 Json Commit(const std::string& path, const std::string& service,
             int pinned_root, uint64_t expected_revision,
             const std::string& transaction, const std::string& operation,

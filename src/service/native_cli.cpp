@@ -20,6 +20,7 @@
 #include "native_access.h"
 #include "native_deployment.h"
 #include "native_limits.h"
+#include "native_managed_control.h"
 #include "native_guardian_pin.h"
 #ifdef Q4T_PINNED_INGRESS
 #include "native_ingress_pin.h"
@@ -36,6 +37,8 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
+    "q4t service managed-status|managed-stop --state DIR --service-id UUID "
+    "--package DIR --manifest-sha256 SHA (published managed service)\n"
     "q4t service verify-recovery --state DIR --service-id UUID [--outer required] "
     "(read only, managed restart journal)\n"
     "q4t service verify-resources --resource-directory DIR --service-id UUID "
@@ -65,8 +68,8 @@ constexpr char kHelp[] =
     "Run upgrade with the new q4t. Stop before switching. The engine and "
     "Guardian must be installed together in a separate directory.\n"
     "Loopback backend. Remote ingress requires TLS. Use the same GPU lock "
-    "for all instances. Keep q4t-guardian next to q4t. Manage registered "
-    "packages with their own pinned q4t.\n";
+    "for all instances. Keep q4t-guardian next to q4t. Use the pinned "
+    "manager to start and upgrade registered packages.\n";
 
 Json Message(const Settings& settings, const std::string& op) {
   return w::Object({{"service_id", w::String(settings.id)},
@@ -478,6 +481,15 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  if (op == "managed-status" || op == "managed-stop") {
+    Check(options.size() == 4 && options.contains("--state") &&
+              options.contains("--service-id") && options.contains("--package") &&
+              options.contains("--manifest-sha256"),
+          "published service identity required");
+    return ManagedControl(options.at("--state"), options.at("--service-id"),
+                          options.at("--package"),
+                          options.at("--manifest-sha256"), op == "managed-stop");
+  }
   if (op == "verify-recovery") {
     const bool combined = options.contains("--outer");
     Check(options.size() == (combined ? 3u : 2u) &&
@@ -662,9 +674,21 @@ int RunService(int argc, char** argv) {
   try {
     auto reply = Dispatch(argc, argv);
     std::puts(native::Encode(reply).c_str());
+    if (std::string_view(argv[2]) == "managed-stop")
+      return reply.GetBool("stop_durable") && reply.GetBool("cleanup_confirmed")
+                 ? 0
+                 : 1;
+    if (std::string_view(argv[2]) == "managed-status")
+      return reply.GetString("state") == "UNKNOWN" ? 1 : 0;
     return reply.GetString("durable_error").empty() ? 0 : 1;
   } catch (const std::exception& error) {
     const std::string operation = argv[2];
+    if (operation == "managed-status" || operation == "managed-stop") {
+      std::puts(R"({"state":"UNKNOWN","business_ready":false,)"
+                R"("stop_durable":false,"cleanup_confirmed":false,)"
+                R"("code":"managed_control_unconfirmed"})");
+      return 1;
+    }
     if (operation == "limits-propose" || operation == "limits-apply" ||
         operation == "limits-status" || operation == "usage-status") {
       const std::string_view reason = error.what();

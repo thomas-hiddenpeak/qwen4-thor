@@ -13,10 +13,12 @@ Json Transition(Json state, const Json& request, const profiles::Stamp& stamp);
 Json Inspect(const std::string& path, const std::string& service,
              int pinned_root = -1);
 
+enum class RecoveryMode { kRestore, kExistingManaged };
+
 class Writer {
  public:
   Writer(const std::string& path, const std::string& service,
-         int pinned_root = -1);
+         int pinned_root = -1, RecoveryMode mode = RecoveryMode::kRestore);
   ~Writer();
   const Json& Snapshot() const;
   // Revalidate the locked identity and the v2 fence on the same writer.

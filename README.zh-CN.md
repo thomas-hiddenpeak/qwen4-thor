@@ -315,6 +315,13 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 
 ### 管理已登记的服务
 
+已发布的 v28 安装可使用源码版 C++ [查询和停机命令](docs/SERVE_ACCESS.md#原生查询与停止登记服务)。
+以服务所属账户运行 `q4t service managed-status`，从已核验的交接记录提供
+`--state`、`--service-id`、`--package` 和 `--manifest-sha256`。
+只有明确要停止这份安装时，才用同样的参数执行 `managed-stop`。
+停机意图已持久化且清理得到确认才返回成功。收到 `UNKNOWN` 时先重新查询，
+再决定是否重试。客户端不需要 Python。登记包的启动和监护仍使用原配套管理器。
+
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
 请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。
 默认 Guardian 会在打开文件前拒绝旧版 `--config` 参数，托管版拒绝原生工作进程命令。

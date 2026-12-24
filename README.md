@@ -383,6 +383,16 @@ Keep the upgraded CLI available until rollback is complete.
 
 ### Operate a registered deployment
 
+For a published v28 installation, the source build now provides a C++
+[status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
+Run `q4t service managed-status` as the service owner. Supply `--state`,
+`--service-id`, `--package` and `--manifest-sha256` from the verified
+handoff. Use `managed-stop` with the same arguments only when you intend
+to stop that installation. It succeeds once the stop is durable and cleanup
+is confirmed. If the result is `UNKNOWN`, check status again before retrying.
+The client runs without Python. Starting and supervising registered packages
+still require their original manager.
+
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate
 build directory with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. This builds the matching
