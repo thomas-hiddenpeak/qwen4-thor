@@ -1,0 +1,36 @@
+{
+  "host": [
+    "budgets, generation, clock and durable intent",
+    "pinned recovery input, bounds, aliases and policy",
+    "seven engine workspace boundaries and CLI names",
+    "complete model pins, dependencies, aliases and typed limits",
+    "nine isolated backends, shared TTS flags and observed drift",
+    "startup memory valid report and budget",
+    "startup memory stale report and budget",
+    "startup memory truncated report and budget",
+    "missing asset and degraded backend keep Chat ready across restart",
+    "16 KiB valid profile, oversize and symlink refusal",
+    "dropped embedding quarantined before serving"
+  ],
+  "contracts": [
+    "v1/v2 transitions, independent budgets, clocks, historical execution",
+    "cold floors, light fallback and pending promotion, fresh RAM samples",
+    "q4t-profile-selection-v1 two-way recovery, lost replies, damaged pending records",
+    "private identity, lock contention, broken envelopes and binding mismatches",
+    "exact nanoseconds, alternating commits, 128 receipts, evicted request",
+    "comparisons 343 rejections 132",
+    "q4t-profile-selection-v2 two-way recovery, lost replies, damaged pending records",
+    "private identity, lock contention, broken envelopes and binding mismatches",
+    "exact nanoseconds, alternating commits, 128 receipts, evicted request",
+    "comparisons 137 rejections 39"
+  ],
+  "installed_copy": [
+    "isolated installed history, resume, prepare, old reply replay, generation confirmation, retained 125 of 128 plus three new receipts",
+    "registered source unchanged and disposable fixture removed"
+  ],
+  "test_program_sha256": "31edd4ac03eea786fe1af0940aa0dfba40b44336ba94b168af01b0f1b5a6456f",
+  "drivers": {
+    "real.py": "4d8e6370a600eceabc27def18c35b37f67dd018db922e1677ed7c3e5cc5c576e",
+    "shadow.py": "544253bf9bb2659f66b387a4a0e6c5bd890a430fed8bc846f3fb7d39e21cb5bd"
+  }
+}

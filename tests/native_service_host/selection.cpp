@@ -1,0 +1,88 @@
+// Test-only adapter. The journal fixture runs in a new private directory
+// with one fixed synthetic service identity. No managed installation paths.
+#include <filesystem>
+#include <iostream>
+
+#include "native_selection.h"
+
+namespace {
+using namespace q4t::service::native;
+using namespace q4t::service::native::profiles;
+using w::Boolean;
+using w::Object;
+using w::String;
+using w::Unsigned;
+Json Result(const Decision& d) {
+  return Object({{"ready", Boolean(d.ready)},
+                 {"target", d.target.empty() ? Json{} : String(d.target)},
+                 {"reason", String(d.reason)}});
+}
+Json Evaluate(const Json& request) {
+  const auto op = Text(request, "op");
+  if (op == "read" || op == "write") {
+    Binding b{(std::filesystem::current_path() / "fixture").string(),
+              "00000000-0000-0000-0000-000000000001",
+              Member(request, "bindings")};
+    if (op == "read") return Inspect(b);
+    return Execute(b, Member(request, "request"));
+  }
+  const auto& v = Member(request, "value");
+  if (op == "validate") {
+    ValidatePolicy(v);
+    return String(LaunchProfile(v));
+  }
+  if (op == "transition") {
+    CheckTransition(v, Member(request, "next"));
+    return Boolean(true);
+  }
+  if (op == "cold") {
+    const auto& f = Member(request, "floors");
+    return Result(
+        Cold(v, Member(request, "bindings"),
+             {Integer(request, "total"), Integer(request, "available")},
+             {Integer(f, "total"), Integer(f, "primary"), Integer(f, "light")},
+             request.GetBool("fault")));
+  }
+  if (op == "assess") {
+    Detector detector(v, Member(request, "bindings"));
+    Json results;
+    results.type = Json::Type::kArray;
+    for (const auto& row : Member(request, "samples").array) {
+      std::optional<Sample> sample;
+      if (row.GetBool("valid"))
+        sample = Sample{Integer(row, "total"), Integer(row, "free"),
+                        Integer(row, "at")};
+      auto d =
+          detector.Assess(Text(row, "selected"), sample, Integer(row, "now"));
+      if (d) {
+        results.array.push_back(Object(
+            {{"reason", String(d->reason)}, {"target", String(d->target)}}));
+      } else {
+        results.array.emplace_back();
+      }
+    }
+    return results;
+  }
+  const Stamp stamp{Text(request, "boot"), Integer(request, "ns")};
+  if (op == "resume") return Resume(v, stamp);
+  if (op == "prepare")
+    return Prepare(v, stamp, Text(request, "target"), Text(request, "reason"),
+                   Text(request, "id"), Integer(request, "generation"));
+  Check(op == "finish", "unknown test operation");
+  return Finish(v, stamp, Integer(request, "generation"),
+                Text(request, "capacity"));
+}
+}  // namespace
+
+int main() {
+  for (std::string line; std::getline(std::cin, line);) {
+    try {
+      Json request;
+      Check(w::Parse(line, &request).ok(), "invalid test request");
+      std::cout << Canonical(Evaluate(request)) << std::endl;
+    } catch (const std::exception& e) {
+      std::cout << Canonical(Object({{"error", String(e.what())}}))
+                << std::endl;
+    }
+  }
+}

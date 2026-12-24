@@ -44,3 +44,9 @@ if(Q4T_TEST_INGRESS)
     COMMAND native_contracts --test-ingress "${Q4T_TEST_INGRESS}")
   set_tests_properties(native_gateway_contracts PROPERTIES TIMEOUT 50)
 endif()
+# Test-only adapter for the former manager's differential contract. The
+# product build exposes no journal mutation endpoint or interpreter check.
+add_executable(selection_contracts selection.cpp)
+target_include_directories(selection_contracts PRIVATE ../../src/service)
+target_link_libraries(selection_contracts PRIVATE q4t_native_state)
+target_compile_options(selection_contracts PRIVATE -Wall -Wextra -Werror)

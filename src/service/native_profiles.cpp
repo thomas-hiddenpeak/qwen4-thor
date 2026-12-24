@@ -1,7 +1,7 @@
 // Offline verification of previously approved managed recovery pairs. The
 // trust anchor is an external manifest digest, never the package's own claim.
 // No package command is executed and this check cannot issue launch permits.
-#include "native_state.h"
+#include "native_selection.h"
 
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -19,7 +19,7 @@
 #include "q4t/trace/sha256.h"
 
 namespace q4t::service::native {
-namespace {
+namespace profiles {
 using w::Boolean;
 using w::Object;
 using w::String;
@@ -490,10 +490,11 @@ void Programs(Package& package, const Json& files, const Json& engine,
     package.Binary(package.bin.Get(), key,
                    Sha(files, (std::string("bin/") + key).c_str()));
 }
-}  // namespace
+}  // namespace profiles
 
 Json VerifyProfiles(const std::string& path, const std::string& expected,
                     const std::string& model) {
+  using namespace profiles;
   Check(AccessHash(expected), "supply an approved manifest SHA-256");
   Package package(path);
   auto manifest = package.Read(package.root.Get(), "manifest.json", expected);
