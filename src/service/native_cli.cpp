@@ -26,7 +26,7 @@ namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
-    "FILE\n"
+    "FILE [--capacity-config JSON_FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
     "q4t service upgrade --state DIR --expected-selection ID "
     "--engine-sha256 SHA --guardian-sha256 SHA\n"
@@ -259,12 +259,15 @@ Json Dispatch(int argc, char** argv) {
   const auto directory =
       fs::absolute(options.at("--state")).lexically_normal().string();
   if (op == "init") {
-    Check(options.size() == 4 && options.contains("--model-dir") &&
-              options.contains("--port") && options.contains("--lease"),
+    const bool custom = options.contains("--capacity-config");
+    Check(options.size() == (custom ? 5u : 4u) &&
+              options.contains("--model-dir") && options.contains("--port") &&
+              options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
     return Offline(Initialize(
         directory, options.at("--model-dir"), options.at("--lease"),
-        Number(options.at("--port"), 65535), kGuardianSha256));
+        Number(options.at("--port"), 65535), kGuardianSha256,
+        custom ? ReadCapacity(options.at("--capacity-config")) : Json{}));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";

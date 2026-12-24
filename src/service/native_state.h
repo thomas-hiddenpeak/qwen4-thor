@@ -4,6 +4,8 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "q4t/service/guardian_process.h"
 #include "q4t/service/guardian_wire.h"
@@ -13,6 +15,12 @@ using io::Json;
 namespace w = wire;
 
 void Check(bool ok, const char* reason);
+// Both ends of the native controller transaction must accept the same causes.
+inline bool QuarantineReason(std::string_view reason) {
+  return reason == "identity_invalid" || reason == "device_failure" ||
+         reason == "cleanup_failed" || reason == "capacity_mismatch" ||
+         reason == "reconciliation_required";
+}
 uint64_t Number(const std::string& text, uint64_t limit);
 uint64_t Integer(const Json& object, const char* name);
 std::string Text(const Json& object, const char* name);
@@ -30,11 +38,17 @@ struct Settings {
   std::string directory, id, engine, guardian, model, lease;
   std::string engine_hash, guardian_hash, model_hash;
   uint64_t port = 0;
+  Json capacity{};  // Null preserves the exact legacy local launch contract.
   void Verify() const;
 };
 
-// A release changes only the two pinned programs. The previous snapshot
-// is a flat v1 configuration so an old engine can read it after rollback.
+Json NormalizeCapacity(const Json& input);
+Json ReadCapacity(const std::string& path);
+std::vector<std::string> ModelArguments(const Settings& settings);
+bool MatchesCapacity(const Json& capacity, const Json& observed);
+
+// A release changes only the pinned programs. Rollback restores a flat
+// snapshot in the same format understood by the previous binary.
 struct Selection {
   Settings active;
   Json previous;
@@ -49,7 +63,7 @@ Selection SwitchSelection(const std::string& directory,
 Settings Load(const std::string& directory);
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
-                    const std::string& guardian_sha);
+                    const std::string& guardian_sha, const Json& capacity);
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 Json ReadState(const Settings& settings);
 void Persist(const Settings& settings, const Json& state);

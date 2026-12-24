@@ -202,11 +202,30 @@ state=.q4t-work/local-service
 
 Use `run` in place of `start` for foreground operation. Development tests must
 hold the [shared lease](AGENTS.md#硬性约定) with `--inherit-lease` across the
-whole test including shutdown. The local profile uses one sequence, a 2,048-token
+whole test including shutdown. The default profile uses one sequence, a 2,048-token
 prefill limit and an 8,192-token context. Cold start needs an idle NVML observation.
 Once serving, loss of telemetry alone leaves a healthy model running. A second
 unexplained model exit triggers persistent quarantine. Preserve the state directory
 for investigation if a stop is unconfirmed or a grant remains active.
+
+For a different capacity, add `--capacity-config FILE` to the **initial**
+`service init` command. Use a regular JSON file of at most 16 KiB. For example,
+the following profile was tested on Thor with the structured backend enabled.
+
+```json
+{"version":2,"max_seq":2,"max_len":12288,"max_prefill":1536,"max_tokens":96,
+ "max_inflight_requests":6,"max_queued_requests":3,"request_deadline_ms":90000,
+ "min_available_memory_mib":1536,"memory_recovery_margin_mib":256,
+ "startup_memory_headroom_mib":3072}
+```
+
+`service version-status --state "$state"` shows the resolved settings. The file
+is read once. Each model generation must match the stored limits and have a
+structured backend before the controller reports business readiness. An actual
+mismatch quarantines the service. Preserve that state and use a new directory
+for corrected settings. Profiles support text v1 and v2, with single-slot
+media available in v2. Private MPS ownership still requires the registered
+manager. See the [capacity contract and checks](docs/evidence/native-capacity-20261224/README.md).
 
 ### Change a local engine and Guardian together
 

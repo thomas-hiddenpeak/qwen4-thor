@@ -187,7 +187,7 @@ void Settings::Verify() const {
         "native service input changed");
 }
 namespace {
-Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+Settings DecodeLocal(const std::string& directory, const Json& cfg) {
   Check(w::HasKeys(cfg, {"format", "directory", "service_id", "engine",
                          "guardian", "model", "lease", "engine_hash",
                          "guardian_hash", "model_hash", "port"}) &&
@@ -209,18 +209,34 @@ Settings DecodeSettings(const std::string& directory, const Json& cfg) {
         "invalid service identity or port");
   return settings;
 }
+Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-capacity-v1")
+    return DecodeLocal(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "local", "capacity"}),
+        "invalid native capacity state");
+  auto settings = DecodeLocal(directory, *cfg.Find("local"));
+  const auto& capacity = *cfg.Find("capacity");
+  settings.capacity = NormalizeCapacity(capacity);
+  Check(Encode(capacity) == Encode(settings.capacity),
+        "native capacity must be fully resolved");
+  return settings;
+}
 Json EncodeSettings(const Settings& s) {
-  return w::Object({{"format", w::String("q4t-local-v1")},
-                    {"directory", w::String(s.directory)},
-                    {"service_id", w::String(s.id)},
-                    {"engine", w::String(s.engine)},
-                    {"guardian", w::String(s.guardian)},
-                    {"model", w::String(s.model)},
-                    {"lease", w::String(s.lease)},
-                    {"engine_hash", w::String(s.engine_hash)},
-                    {"guardian_hash", w::String(s.guardian_hash)},
-                    {"model_hash", w::String(s.model_hash)},
-                    {"port", w::Unsigned(s.port)}});
+  auto local = w::Object({{"format", w::String("q4t-local-v1")},
+                          {"directory", w::String(s.directory)},
+                          {"service_id", w::String(s.id)},
+                          {"engine", w::String(s.engine)},
+                          {"guardian", w::String(s.guardian)},
+                          {"model", w::String(s.model)},
+                          {"lease", w::String(s.lease)},
+                          {"engine_hash", w::String(s.engine_hash)},
+                          {"guardian_hash", w::String(s.guardian_hash)},
+                          {"model_hash", w::String(s.model_hash)},
+                          {"port", w::Unsigned(s.port)}});
+  if (s.capacity.IsNull()) return local;
+  return w::Object({{"format", w::String("q4t-local-capacity-v1")},
+                    {"local", local},
+                    {"capacity", s.capacity}});
 }
 Json DescribePair(const Settings& s) {
   return w::Object({{"engine", w::String(s.engine)},
@@ -230,7 +246,8 @@ Json DescribePair(const Settings& s) {
 }
 void CheckPair(const Settings& a, const Settings& b) {
   Check(a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
-            a.lease == b.lease && a.port == b.port && a.engine != b.engine &&
+            a.lease == b.lease && a.port == b.port &&
+            Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
             a.guardian != b.guardian &&
             fs::path(a.engine).parent_path() / "q4t-guardian" == a.guardian &&
             fs::path(b.engine).parent_path() / "q4t-guardian" == b.guardian,
@@ -263,10 +280,12 @@ Json DescribeSelection(const Selection& selection) {
   Json previous;
   if (!selection.previous.IsNull())
     previous = DescribePair(DecodeSettings(s.directory, selection.previous));
-  return w::Object({{"service_id", w::String(s.id)},
-                    {"selection", w::String(selection.id)},
-                    {"active", DescribePair(s)},
-                    {"previous", previous}});
+  auto result = w::Object({{"service_id", w::String(s.id)},
+                           {"selection", w::String(selection.id)},
+                           {"active", DescribePair(s)},
+                           {"previous", previous}});
+  if (!s.capacity.IsNull()) result.object.emplace_back("capacity", s.capacity);
+  return result;
 }
 
 Selection SwitchSelection(const std::string& directory,
@@ -320,7 +339,7 @@ Selection SwitchSelection(const std::string& directory,
 
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
-                    const std::string& guardian_sha) {
+                    const std::string& guardian_sha, const Json& capacity) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -334,7 +353,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash("/proc/self/exe"),
                     guardian_sha,
                     Hash(root / "config.json"),
-                    port};
+                    port,
+                    capacity};
   settings.Verify();
   const auto config = SelectionBytes(EncodeSettings(settings));
   Check(mkdir(directory.c_str(), 0700) == 0, "init needs a new directory");

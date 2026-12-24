@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include <array>
+#include <charconv>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -143,8 +144,14 @@ bool Listener(pid_t pid, uint64_t port) {
   }
   return false;
 }
-enum class Readiness { kUnknown, kReady, kClosed, kUnhealthy };
-Readiness Ready(pid_t pid, uint64_t port) {
+enum class Readiness {
+  kUnknown,
+  kReady,
+  kClosed,
+  kUnhealthy,
+  kCapacityMismatch
+};
+Readiness Ready(pid_t pid, uint64_t port, const Json* capacity = nullptr) {
   if (!Listener(pid, port)) return Readiness::kUnknown;
   OwnedFd fd(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
   sockaddr_in addr{};
@@ -156,8 +163,11 @@ Readiness Ready(pid_t pid, uint64_t port) {
                        errno != EINPROGRESS))
     return Readiness::kUnknown;
   pollfd pfd{fd.Get(), POLLOUT, 0};
-  constexpr std::string_view get =
-      "GET /readyz HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+  const std::string_view get = capacity
+                                   ? "GET /v1/config HTTP/1.1\r\nHost: "
+                                     "127.0.0.1\r\nConnection: close\r\n\r\n"
+                                   : "GET /readyz HTTP/1.1\r\nHost: "
+                                     "127.0.0.1\r\nConnection: close\r\n\r\n";
   if (poll(&pfd, 1, 200) != 1 ||
       send(fd.Get(), get.data(), get.size(), MSG_NOSIGNAL) !=
           static_cast<ssize_t>(get.size()))
@@ -165,7 +175,11 @@ Readiness Ready(pid_t pid, uint64_t port) {
   pfd.events = POLLIN;
   std::string response;
   const auto deadline = Now() + 500'000'000;
-  while (Now() < deadline && response.size() < 8192 &&
+  // The configuration includes the effective per-slot capacity array. Fetch
+  // it once per generation, independently of regular readiness polling.
+  constexpr size_t kConfigBytes = 512 * 1024;
+  const size_t limit = capacity ? kConfigBytes : 8192;
+  while (Now() < deadline && response.size() < limit &&
          poll(&pfd, 1, 100) == 1) {
     char buf[2048];
     const auto n = recv(fd.Get(), buf, sizeof(buf), 0);
@@ -173,9 +187,37 @@ Readiness Ready(pid_t pid, uint64_t port) {
     response.append(buf, n);
     const auto split = response.find("\r\n\r\n");
     Json body;
-    if (split == std::string::npos ||
-        !w::Parse(response.substr(split + 4), &body).ok())
-      continue;
+    if (split == std::string::npos) continue;
+    if (capacity) {
+      if (!response.starts_with("HTTP/1.1 200 ") || response.size() > limit)
+        return Readiness::kUnknown;
+      constexpr std::string_view length = "\r\nContent-Length: ";
+      const auto at = response.find(length);
+      if (at >= split) return Readiness::kUnknown;
+      const auto first = at + length.size();
+      const auto end = response.find("\r\n", first);
+      if (end > split || response.find(length, first) < split)
+        return Readiness::kUnknown;
+      size_t size = 0;
+      const auto parsed =
+          std::from_chars(response.data() + first, response.data() + end, size);
+      if (parsed.ec != std::errc{} || parsed.ptr != response.data() + end ||
+          size > limit - split - 4)
+        return Readiness::kUnknown;
+      if (response.size() < split + 4 + size) continue;
+      if (response.size() != split + 4 + size || !Listener(pid, port))
+        return Readiness::kUnknown;
+      io::JsonParseLimits limits;
+      limits.max_depth = 24;
+      limits.max_values = 32768;
+      limits.max_string_bytes = kConfigBytes;
+      limits.reject_duplicate_keys = true;
+      if (!io::ParseJson(response.substr(split + 4), &body, true, limits).ok())
+        return Readiness::kUnknown;
+      return MatchesCapacity(*capacity, body) ? Readiness::kReady
+                                              : Readiness::kCapacityMismatch;
+    }
+    if (!w::Parse(response.substr(split + 4), &body).ok()) continue;
     if (response.starts_with("HTTP/1.1 200 ") && body.GetBool("ready") &&
         body.GetBool("live") && body.GetString("status") == "ready")
       return Readiness::kReady;
@@ -211,13 +253,21 @@ int RunModel(int argc, char** argv) {
       Number(argv[6], INT64_MAX)};
   CheckPeer(fd, controller);
   const auto permit = Receive(fd, 10'000);
-  Check(w::HasKeys(permit, {"service_id", "ticket", "generation"}) &&
-            Text(permit, "service_id") == settings.id &&
+  bool bound = settings.capacity.IsNull()
+                   ? w::HasKeys(permit, {"service_id", "ticket", "generation"})
+                   : w::HasKeys(permit, {"service_id", "ticket", "generation",
+                                         "capacity_sha256"}) &&
+                         Text(permit, "capacity_sha256") ==
+                             Digest(Encode(settings.capacity));
+  Check(bound && Text(permit, "service_id") == settings.id &&
             Text(permit, "ticket") == argv[7] &&
             Integer(permit, "generation") == Number(argv[8], INT64_MAX),
         "invalid model permit");
   settings.Verify();
-  const auto port = std::to_string(settings.port);
+  auto args = ModelArguments(settings);
+  std::vector<char*> pointers;
+  for (auto& arg : args) pointers.push_back(arg.data());
+  pointers.push_back(nullptr);
   std::string home = "HOME=" + settings.directory;
   char path[] = "PATH=/nonexistent";
   char lang[] = "LANG=C.UTF-8";
@@ -230,10 +280,7 @@ int RunModel(int argc, char** argv) {
     Send(fd, Object({{"recovery_pending", Boolean(true)}}));
     return 1;
   }
-  execle(settings.engine.c_str(), settings.engine.c_str(), "serve",
-         "--model-dir", settings.model.c_str(), "--host", "127.0.0.1", "--port",
-         port.c_str(), "--max-seq", "1", "--max-len", "8192", "--max-prefill",
-         "2048", nullptr, env);
+  execve(settings.engine.c_str(), pointers.data(), env);
   return 1;
 }
 
@@ -318,9 +365,13 @@ int RunController(const std::string& directory) {
       Check(reply.GetBool("recorded"), "registration refused");
     };
     record("spawned");
-    Send(permit.Get(), Object({{"service_id", String(settings.id)},
-                               {"ticket", String(ticket)},
-                               {"generation", Unsigned(generation)}}));
+    auto launch = Object({{"service_id", String(settings.id)},
+                          {"ticket", String(ticket)},
+                          {"generation", Unsigned(generation)}});
+    if (!settings.capacity.IsNull())
+      launch.object.emplace_back("capacity_sha256",
+                                 String(Digest(Encode(settings.capacity))));
+    Send(permit.Get(), launch);
     const auto load_until = Now() + kLoadWindow;
     bool ready = false;
     uint64_t observe_at = Now() + 10 * kSecond;
@@ -379,7 +430,16 @@ int RunController(const std::string& directory) {
           return 1;
         }
       }
-      const auto health = Ready(model.identity.pid, settings.port);
+      auto health = Ready(model.identity.pid, settings.port);
+      if (!ready && health == Readiness::kReady &&
+          !settings.capacity.IsNull()) {
+        health = Ready(model.identity.pid, settings.port, &settings.capacity);
+        if (health == Readiness::kCapacityMismatch) {
+          channel.Transaction(
+              "quarantine", Object({{"reason", String("capacity_mismatch")}}));
+          return 1;
+        }
+      }
       if (health == Readiness::kUnhealthy) {
         channel.Transaction(
             "quarantine",
