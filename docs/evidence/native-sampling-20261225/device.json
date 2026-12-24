@@ -1,0 +1,82 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "deac94a4cb2911bb0d94192199cb63521d086634b302c4f48288170849f1f29a",
+    "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
+    "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d"
+  },
+  "tests": {
+    "resource_observer_contracts": "0c8635b3e8edc140391cb48ac8f14c1b2475e5095df8f91f1f9460b7e1c08618",
+    "selection_contracts": "331a89dab1d627dd6215acd839e3b8cb30afe434fd2bf278f54f38cbc2260927",
+    "native_contracts": "d0d6413b9a2567975d0a0f6937859034aa89a09dfc173d14fae9c22f5f1382af",
+    "profile_runtime_contracts": "60886aa46443043a51a112363f670147a1580db9274721c4f8dabb439f549d4e"
+  },
+  "direct_elf_checks": 3,
+  "model_starts": 0,
+  "registration_changed": false,
+  "limits": {
+    "high_mib": 128,
+    "max_mib": 256,
+    "tasks": 32
+  },
+  "kernel": "cgroup-v2",
+  "installation": "disposable",
+  "test_cli_search_path": "/nonexistent",
+  "device": [
+    "installed v2 binding, two empty leaves and exact limits",
+    "outside sample, arguments, service identity and in-group digest rejected",
+    "service membership, native sample, independent host RAM and legacy reader",
+    "traversal without listing, blocked and writable parents rejected",
+    "two bound observations, unchanged profile journal and child reap",
+    "changed limit, delegated mode and publication mode rejected",
+    "both leaves empty, owned hierarchy removed and history retained",
+    "revoked installation no longer accepted"
+  ],
+  "contracts": [
+    "native binding digest, boundary limits and all missing fields",
+    "installation, authority, namespace, policy, identity and path drift",
+    "event and task counters, duplicate, truncation and overflow refusal",
+    "comparisons 8 rejections 84"
+  ],
+  "host": [
+    "budgets, generation, clock and durable intent",
+    "pinned recovery input, bounds, aliases and policy",
+    "seven engine workspace boundaries and CLI names",
+    "complete model pins, dependencies, aliases and typed limits",
+    "nine isolated backends, shared TTS flags and observed drift",
+    "startup memory valid report and budget",
+    "startup memory stale report and budget",
+    "startup memory truncated report and budget",
+    "missing asset and degraded backend keep Chat ready across restart",
+    "16 KiB valid profile, oversize and symlink refusal",
+    "dropped embedding quarantined before serving"
+  ],
+  "runtime": [
+    "lost reply, exact replay, resume, cooldown and only a new matching generation",
+    "stopped helper, 100 responsive polls, two-second deadline and rolling start budget",
+    "legacy claim, busy store, invalid or missing head and valid directory substitution",
+    "changed memory, durable downgrade, post-reap sample and changed generation",
+    "measured floor interrupts promotion, retains charged intent and resumes light",
+    "lost resume receipt requires a second durable resume by the replacement",
+    "same worker retries a blocked confirmation without granting downtime credit"
+  ],
+  "health": [
+    "primary pressure from host, usage or reclaim and qualified confirmation",
+    "promotion requires both post-receipt samples, plus host-only path",
+    "eleven resource interruptions reset recovery without a second charge",
+    "ten wrong-domain, stale and malformed observations fail closed",
+    "replacement light generation earns its own residency and cooldown",
+    "same-process lock failure and a lost receipt erase both clocks",
+    "new task denial during in-flight preparation restarts recovery",
+    "failed allocations alone, stale samples and unknown health keep serving",
+    "both samples during receipt acquisition must be replaced",
+    "matched decisions 1596"
+  ],
+  "observer": [
+    "stalled helper, 100 polls, single slot, two-second deadline and five-second retry",
+    "descriptor isolation, fresh retry and expiry without polling",
+    "incomplete, empty, failed, mismatched, stale and oversized replies",
+    "cancelled child, bounded CLI wait and subsequent claim reuse"
+  ]
+}

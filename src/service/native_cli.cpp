@@ -24,7 +24,7 @@
 #endif
 #include "native_state.h"
 #include "native_selection.h"
-#include "native_resource.h"
+#include "native_resource_observer.h"
 
 namespace q4t::service {
 namespace {
@@ -469,7 +469,7 @@ Json Dispatch(int argc, char** argv) {
               options.contains("--resource-directory") &&
               options.contains("--service-id"),
           "invalid verify-resources input");
-    return resources::Inspect(
+    return resources::ReadOnce(
         options.at("--resource-directory"), options.at("--service-id"),
         sample ? options.at("--sample-binding-sha256") : "");
   }

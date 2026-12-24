@@ -23,10 +23,11 @@ LIGHT = BINDINGS['light']['qualification']['startup_required_bytes']
 
 
 class Controller:
-    def __init__(self, binary, directory, initial=BASE, profiles=BINDINGS, history=None):
+    def __init__(self, binary, directory, initial=BASE, profiles=BINDINGS, history=None,
+                 service_id=None):
         self.root = Path(directory) / 'fixture'
         self.root.mkdir(mode=0o700)
-        self.id = str(uuid.uuid4())
+        self.id = service_id or str(uuid.uuid4())
         self.binding = access_store.binding(self.root, self.id)
         self.policy = self.root / 'profile-selection/policy.json'
         profile_store.initialize_bound(self.binding, dict(initial, revision=0))

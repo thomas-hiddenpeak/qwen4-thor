@@ -37,10 +37,31 @@ def member(directory, entry, uid, gid, command):
         print(json.dumps(resource_memory.sample(dict(
             directory=str(directory), publication=public))))
         return
+    if command[0] == '--monitor':
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from profile_runtime_contract import fixture
+        binding = dict(directory=str(directory), publication=public)
+        with fixture(Path(command[1]), service_id=public['service_id']) as c:
+            initial = c.ready()
+            until = time.monotonic()+4
+            distinct = set()
+            while time.monotonic() < until:
+                value = c.tick('bound', binding=binding,
+                               capacity=initial['profiles']['primary'])['result']
+                if value is not None:
+                    assert resource_client.fresh(value, time.monotonic_ns())
+                    assert value['binding_sha256'] == ledger.digest(binding)
+                    distinct.add(value['sampled_monotonic_ns'])
+                    if len(distinct) == 2:
+                        break
+                time.sleep(.01)
+            assert len(distinct) == 2 and c.old() == initial
+        print(json.dumps(dict(distinct=2, reaped=True)))
+        return
     os.execve(command[0], command, {'PATH': '/nonexistent'})
 
 
-def run(exe):
+def run(exe, monitor):
     assert os.geteuid() == 0
     uid, gid = int(os.environ['SUDO_UID']), int(os.environ['SUDO_GID'])
     assert min(uid, gid) > 0
@@ -122,6 +143,10 @@ def run(exe):
         assert invoke(base) == checked
         print('PASS traversal without listing, blocked and writable parents rejected',
               flush=True)
+        if monitor:
+            assert invoke(['--monitor', str(monitor)], inside=True) == dict(distinct=2, reaped=True)
+            print('PASS two bound observations, unchanged profile journal and child reap',
+                  flush=True)
         # Restrict all drift cases to this new unoccupied test installation.
         assert install.status(directory)['service_empty']
         with kernel.Scope(public['record']) as scope:
@@ -157,7 +182,8 @@ def run(exe):
 if __name__ == '__main__':
     if len(sys.argv) >= 6 and sys.argv[1] == '--member':
         member(Path(sys.argv[2]), *map(int, sys.argv[3:6]), sys.argv[6:])
-    elif len(sys.argv) == 2:
-        run(Path(sys.argv[1]).resolve(strict=True))
+    elif len(sys.argv) in (2, 3):
+        run(Path(sys.argv[1]).resolve(strict=True),
+            Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None)
     else:
         raise SystemExit('Pass a native Release executable')

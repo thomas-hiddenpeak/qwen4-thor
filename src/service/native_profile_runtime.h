@@ -19,6 +19,7 @@ class Runtime {
   // before consuming a receipt. No wait, lock acquisition or disk I/O here.
   void Step(uint64_t now, bool allow_start = true) noexcept;
   const Json* Ready() const;
+  const std::string& Service() const { return binding_.service_id; }
   const char* Reason() const { return reason_; }
   bool PrepareSwitch(const std::string& target, const std::string& reason,
                      uint64_t generation);
