@@ -414,7 +414,8 @@ void Expand(io::Json* node, int depth) {
       return;
     }
     const auto grammar = CompileOutputSchemaEbnf(
-        graph, CompileSchemaStringSyntax, CheckSchemaString);
+        graph, CompileSchemaStringSyntax, CheckSchemaString,
+        node->GetBool("require_content"));
     node->object = {{"type", String("grammar")},
                     {"syntax", String("ebnf")},
                     {"grammar", String(grammar)}};

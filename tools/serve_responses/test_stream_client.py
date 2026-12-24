@@ -7504,6 +7504,18 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(self.response('{"n":0.10000000000000001}'), request=self.request)
 
+    def test_schema_hostname_unicode_15_1_in_stored_responses(self):
+        for fmt, prefix in [('hostname', ''), ('email', 'a@')]:
+            self.schema['properties']['n'] = dict(type='string', format=fmt)
+            for label in ('xn--8g0n', 'xn--zy0n', 'xn--0y0n', 'xn--pkf', 'xn--4dbc26018c'):
+                item = self.response(json.dumps({'n': prefix + label}))
+                with self.subTest(fmt=fmt, label=label):
+                    if label in ('xn--8g0n', 'xn--zy0n'):
+                        self.assertIs(read_response_resource(item, request=self.request), item)
+                    else:
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            read_response_resource(item, request=self.request)
+
     def test_format_and_literal_apply_through_references(self):
         rule = dict(type='string', format='hostname', pattern=r'^docs\.test$')
         self.schema['properties']['n'] = dict(anyOf=[dict(type='null'), rule])

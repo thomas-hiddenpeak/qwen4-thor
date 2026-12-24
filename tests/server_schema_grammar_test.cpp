@@ -214,10 +214,35 @@ Q4T_TEST(schema_grammar_dependency_error_is_not_unsatisfiable_schema) {
             status.message().starts_with("schema_dependency_unavailable:"));
   bool retained = false;
   try {
-    (void)CompileOutputSchemaEbnf(graph, Strings, unavailable);
+    (void)CompileOutputSchemaEbnf(graph, Strings, unavailable, true);
   } catch (const SchemaDependencyUnavailable&) {
     retained = true;
   }
   Q4T_CHECK(retained);
+  return true;
+}
+
+Q4T_TEST(schema_grammar_empty_optional_field_and_required_reference) {
+  const std::string field =
+      R"({"type":"string","pattern":"^b$","enum":["a"]})";
+  for (bool required : {false, true}) {
+    const auto schema = Parse(
+        R"({"type":"object","properties":{"v":{"$ref":"#/$defs/bad"}},)"
+        R"("additionalProperties":false,"required":)" +
+        std::string(required ? R"(["v"])" : "[]") +
+        R"(,"$defs":{"bad":)" + field + "}}");
+    OutputSchemaGraph graph;
+    std::string path;
+    Q4T_CHECK(graph.Init(schema, false, &path));
+    bool rejected = false;
+    try {
+      (void)CompileOutputSchemaEbnf(graph, Strings, StringCheck, true);
+    } catch (const EmptyResponseSchema&) {
+      rejected = true;
+    }
+    Q4T_CHECK(rejected == required);
+    if (!required)
+      Q4T_CHECK(Language(schema, false, {"{}"}, {R"({"v":"a"})"}));
+  }
   return true;
 }

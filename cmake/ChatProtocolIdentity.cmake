@@ -1151,6 +1151,7 @@ set(protocol_inputs
   src/server/schema_string_grammar.cpp
   src/server/schema_idna.h
   src/server/schema_idna.cpp
+  src/server/schema_idna_data.inc
   src/server/output_constraints.cpp
   src/server/structured_decoder.cpp)
 # Stateful execution and recovery also change the public serving contract.

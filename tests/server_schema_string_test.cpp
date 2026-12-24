@@ -63,8 +63,8 @@ Q4T_TEST(schema_string_format_ipv6_corpus) { return Corpus("ipv6"); }
 Q4T_TEST(schema_string_format_uuid_corpus) { return Corpus("uuid"); }
 
 Q4T_TEST(schema_string_idna_bidi_digits_are_checked_per_label) {
-  for (const char* label : {"xn--0-ymc5o", "XN--0-YMC6O", "xn--1-zhc94b",
-                            "xn--1-ymc5213r"}) {
+  for (const char* label :
+       {"xn--0-ymc5o", "XN--0-YMC6O", "xn--1-zhc94b", "xn--1-ymc5213r"}) {
     Q4T_CHECK(!SchemaFormatValid("hostname", label));
     Q4T_CHECK(!SchemaFormatValid("email", std::string("a@") + label));
   }
@@ -72,6 +72,32 @@ Q4T_TEST(schema_string_idna_bidi_digits_are_checked_per_label) {
   Q4T_CHECK(SchemaFormatValid("hostname", "XN--0-GYC"));
   Q4T_CHECK(SchemaFormatValid("hostname", "xn--ngba1o.123"));
   Q4T_CHECK(SchemaFormatValid("email", "a@xn--ngba1o.123"));
+  return true;
+}
+
+Q4T_TEST(schema_string_idna_canonical_labels_and_context) {
+  for (const auto* name :
+       {"XN--BCHER-KVA", "xn--zca", "xn--fsqu00a", "xn--ll-0ea",
+        "xn--11b2ezcw70k", "xn--ngba3ja3504a", "xn--4db4e", "xn--a-w7t90a",
+        "xn--wva4j", "xn--8g0n", "xn--zy0n"}) {
+    Q4T_CHECK(CheckSchemaIdnaLabel(name));
+    Q4T_CHECK(SchemaFormatValid("hostname", std::string(name) + ".example"));
+    Q4T_CHECK(SchemaFormatValid("email", std::string("a@") + name));
+  }
+  for (const auto* name :
+       {"xn--", "xn--abc-", "xn--a", "xn--ab-0ea", "xn--xy-m1t", "xn--ab-j1t",
+        "xn--a-zhc", "xn--ab-3n4a", "xn--a-jib", "xn--a-xbb", "xn--a-wbb",
+        "xn--ab---epa", "xn----9fa", "xn----bga", "xn--0y0n", "xn--pkf",
+        "xn---67xampq5po7tkpr", "xn--a!", "xn--é"}) {
+    Q4T_CHECK(!CheckSchemaIdnaLabel(name));
+    Q4T_CHECK(!SchemaFormatValid("hostname", name));
+    Q4T_CHECK(!SchemaFormatValid("email", std::string("a@") + name));
+  }
+  const std::string longest = "xn--9c" + std::string(57, 'a');
+  Q4T_CHECK(CheckSchemaIdnaLabel(longest));
+  Q4T_CHECK(!CheckSchemaIdnaLabel(longest + 'a'));
+  Q4T_CHECK(!CheckSchemaIdnaLabel("xn--" + std::string(59, '9')));
+  Q4T_CHECK(!CheckSchemaIdnaLabel(std::string_view("xn--zca\0a", 9)));
   return true;
 }
 
@@ -84,21 +110,26 @@ Q4T_TEST(schema_string_idna_missing_and_resource_are_not_invalid_data) {
   }
   try {
     (void)CheckSchemaIdnaLabel(
-        "xn--ll-0ea",
-        [](const uint8_t*, const uint8_t*, uint8_t**, int) { return -100; });
+        "xn--ll-0ea", [](std::string_view, std::string*) -> q4t::Status {
+          throw std::bad_alloc();
+        });
   } catch (const std::bad_alloc&) {
     memory = true;
   }
   try {
-    (void)CheckSchemaIdnaLabel("xn--ll-0ea", [](const uint8_t*, const uint8_t*,
-                                                uint8_t**, int) { return -1; });
+    (void)CheckSchemaIdnaLabel(
+        "xn--ll-0ea", [](std::string_view, std::string*) {
+          return q4t::Status::Fail("injected NFC failure");
+        });
   } catch (const SchemaDependencyUnavailable&) {
     backend = true;
   }
   Q4T_CHECK(missing && memory && backend);
-  Q4T_CHECK(!CheckSchemaIdnaLabel(
-      "xn--ll-0ea",
-      [](const uint8_t*, const uint8_t*, uint8_t**, int) { return -202; }));
+  Q4T_CHECK(!CheckSchemaIdnaLabel("xn--ll-0ea",
+                                  [](std::string_view, std::string* out) {
+                                    *out = "different";
+                                    return q4t::Status();
+                                  }));
   Q4T_CHECK(SchemaFormatValid("hostname", "example.com"));
   Q4T_CHECK(SchemaFormatValid("ipv4", "192.0.2.1"));
   return true;

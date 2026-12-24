@@ -9261,8 +9261,13 @@ def _schema_alabel(label):
         return False
     if re.search("[٠-٩]", word) and re.search("[۰-۹]", word):
         return False
+    # Unicode 15.1 CJK Extension I is absent from Python 3.12's UCD.
+    # All 622 scalars are NFC-stable Lo with Bidi_Class=L.
+    def extension_i(char):
+        return 0x2EBF0 <= ord(char) <= 0x2EE5D
+
     for i, c in enumerate(word):
-        if c in "-ßς۽۾་〇":
+        if c in "-ßς۽۾་〇" or extension_i(c):
             continue
         if c in "\u200c\u200d":
             ok = _join_context(word, i)
@@ -9282,7 +9287,7 @@ def _schema_alabel(label):
         if not ok:
             return False
     # RFC 5893, section 2, for labels containing right-to-left characters.
-    bidi = [unicodedata.bidirectional(c) for c in word]
+    bidi = ["L" if extension_i(c) else unicodedata.bidirectional(c) for c in word]
     if not {"R", "AL", "AN"}.intersection(bidi):
         return True
     return (bidi[0] in ("R", "AL") and not {"EN", "AN"}.issubset(bidi)

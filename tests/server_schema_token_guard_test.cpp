@@ -558,6 +558,46 @@ Q4T_TEST(schema_worker_idna_and_exact_number_constraints_use_same_path) {
   return true;
 }
 
+Q4T_TEST(schema_worker_rejects_proven_empty_required_response_only) {
+  const std::string empty =
+      R"({"type":"string","format":"hostname","enum":["xn--pkf"]})";
+  const auto format = [](const std::string& value) {
+    return R"("response_format":{"type":"json_schema","json_schema":)"
+           R"({"name":"answer","strict":true,"schema":)" +
+           Object(value) + "}}";
+  };
+  for (const auto& input :
+       {empty, R"({"type":"array","minItems":1,"items":)" + empty + "}",
+        R"({"anyOf":[)" + empty + "," + empty + "]}"}) {
+    const auto request =
+        RichRequest(R"("tool_choice":"none",)" + format(input));
+    OutputConstraints plan;
+    Q4T_CHECK(PlanOutputConstraints(request, &plan));
+    std::unique_ptr<StructuredDecoder> decoder;
+    GrammarFailure failure = GrammarFailure::kNone;
+    const std::vector<std::string> vocab{"", "{"};
+    Q4T_CHECK(!StructuredDecoder::Create(plan, vocab, 2, {0}, &decoder, {},
+                                         &failure));
+    Q4T_CHECK(!decoder && failure == GrammarFailure::kEmptyResponse);
+  }
+  // Optional tools keep a legal path when the direct answer is impossible.
+  Q4T_CHECK(RequestRoundTrip(RichRequest(format(empty)),
+                             RichCall(R"({"v":"12:00:00Z"})"), 1, ""));
+  for (const auto& [schema, answer] :
+       std::vector<std::pair<std::string, std::string>>{
+           {R"({"type":"array","items":)" + empty + "}", R"({"v":[]})"},
+           {R"({"anyOf":[)" + empty + R"(,{"type":"null"}]})",
+            R"({"v":null})"},
+           {R"({"type":"string","format":"hostname",)"
+            R"("enum":["xn--pkf","xn--8g0n"]})",
+            R"({"v":"xn--8g0n"})"}}) {
+    const auto request =
+        RichRequest(R"("tool_choice":"none",)" + format(schema));
+    Q4T_CHECK(RequestRoundTrip(request, answer, 0, answer));
+  }
+  return true;
+}
+
 Q4T_TEST(schema_worker_binding_mismatch_cannot_bypass_semantic_checks) {
   const auto schema = Object(R"({"type":"string","format":"time"})");
   auto plan = WorkerPlan(schema);

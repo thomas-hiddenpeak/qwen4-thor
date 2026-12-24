@@ -2,6 +2,11 @@
 
 ## 选择和核验客户端
 
+**源码版国际化域名**　使用 Unicode 15.1 新增的扩展 I 汉字时，请配套使用同版
+Python Chat 与 Responses 读取器。旧版在 Python 3.12 上可能拒绝合法标签。
+[受影响样本与复核](evidence/native-idna-20261224/README.md)记录了两种语言的源代码结果。
+该修正尚未进入下述登记包，存量任务仍按各自的执行器和回执接续。
+
 **本机 rev796** 主备包均提供 18 个客户端文件，位于 `build/service/engine/clients` 下。应用复制时保留相对目录。
 [逐文件对照](evidence/serve-tool-registration-20261224/registration/client-channels.json)确认八文件独立包 `0d81da1c825a` 的 7 份代码与类型文件全部一致。
 工具续答包另需 3 个文件，项目标题包另需 5 个文件。使用这两种应用时仍应分别领取完整独立包。

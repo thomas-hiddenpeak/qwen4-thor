@@ -9,7 +9,7 @@ inline constexpr uint32_t kGrammarWireMagic = 0x51475432;
 inline constexpr uint32_t kGrammarInputLimit = 32 * 1024 * 1024;
 inline constexpr uint32_t kGrammarDescriptionLimit = 2 * 1024 * 1024;
 enum class WorkerCode : uint32_t {
-  kOk, kResource, kInvalid, kInternal, kDependency
+  kOk, kResource, kInvalid, kInternal, kDependency, kEmptyResponse
 };
 struct GrammarReply {
   uint32_t magic = kGrammarWireMagic;

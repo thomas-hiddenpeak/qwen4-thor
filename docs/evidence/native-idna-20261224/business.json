@@ -1,0 +1,133 @@
+{
+  "binary": "d3a7b7db8c753f07eb2ad9aa47e5a2413cadfc79ffd08abfe100401c0e4c6470",
+  "guardian": "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config",
+      "code": 200,
+      "body_sha256": "eeb53235eebda8b9418f3dc8426acd497f4e36137ec3bdff1e494263e3cdf62b"
+    },
+    {
+      "name": "cjk",
+      "code": 200,
+      "body_sha256": "e0d5154e3bbc0b82140dde4c455dfa65cf2fa0d367a1bab18801bb396d651fae"
+    },
+    {
+      "name": "email",
+      "code": 200,
+      "body_sha256": "d019bd44ec28bf9ccef4383828fa0971357f458d75b6438be734e826212b4756"
+    },
+    {
+      "name": "invalid",
+      "code": 400,
+      "body_sha256": "eec3cbd94466274c1f1341aa17aff6897f33efc57305d5663236a0b33adda9fe"
+    },
+    {
+      "name": "plain",
+      "code": 200,
+      "body_sha256": "2758a8e021c785cc26c29836a7379fee7bfea02c1eea9157a8600f3b7cf8d5b1"
+    }
+  ],
+  "answers": [
+    {
+      "target": "xn--8g0n.example",
+      "format": "hostname",
+      "finish": "stop",
+      "text": "{\"value\": \"xn--8g0n.example\"}",
+      "tokens": 13
+    },
+    {
+      "target": "a@xn--bcher-kva.example",
+      "format": "email",
+      "finish": "stop",
+      "text": "{\"value\": \"a@xn--bcher-kva.example\"}",
+      "tokens": 15
+    },
+    {
+      "target": "42",
+      "format": null,
+      "finish": "stop",
+      "text": "42",
+      "tokens": 3
+    }
+  ],
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "port_closed": true,
+  "elapsed": 38.79,
+  "python_mapped": {
+    "ready": false,
+    "after": false
+  },
+  "icu_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "after": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "error": {
+    "message": "response schema has no valid value",
+    "type": "invalid_request_error",
+    "code": "constraint_compile_failed",
+    "param": null
+  },
+  "input_sha256": {
+    "cjk": "f52c468c5298c4302ca25b15906811fd485e71cf61cd7f40f20e6377914a596c",
+    "email": "8adb6ab17d5f39e064988493c385c9c02ab1cdf0ad86d8cd58fe0902eac5f7e9",
+    "invalid": "45a423b8463af4322f690f7407197e2256e206e88a17de039bcb6c60a005f564",
+    "plain": "90355aeb3bcca9095e3712f9df27964b52b451d36fda6a76953863a4ebe855b2"
+  },
+  "service_pass": true,
+  "reservation": {
+    "status": "PASS",
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606
+  },
+  "quota": {
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0
+  },
+  "stages": {
+    "0": [
+      "grammar_compile",
+      "prefill",
+      "decode"
+    ],
+    "1": [
+      "grammar_compile",
+      "prefill",
+      "decode"
+    ],
+    "2": [
+      "grammar_compile"
+    ],
+    "3": [
+      "prefill",
+      "decode"
+    ]
+  }
+}

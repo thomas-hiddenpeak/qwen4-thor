@@ -1,0 +1,38 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "91c258e9f19e02e092b16b6ed075dfae384b0293f877ff06e91674dc4efe39fe",
+    "include/q4t/server/grammar_process.h": "72bbff8db9b8c19a1ed8db5dc3280f65c3c5180f49c423484867f91274557f78",
+    "src/server/custom_grammar.cpp": "c842e2e68b0a8b8e0fe34fd93883b6fa6b3726cbc67865a5cce5d5f48eccfe37",
+    "src/server/grammar_worker.cpp": "92d8a5fd1fa9901a1cb06305afe4ecbbc13fc126d574f9d1502cc9824acee308",
+    "src/server/grammar_worker_internal.h": "ff06b21914a0076856f42cb980f28582d7af80846ce157f8ea0587a38deb6887",
+    "src/server/output_constraints.cpp": "e9b2ce45eb1b77e84d70b051cbe0665d776cce990e4b0c4d59baaccfcfa09b93",
+    "src/server/schema_grammar.cpp": "dac55145bc18131389c8b01eb73e635644aca1a90a872bec329b6c00061997d6",
+    "src/server/schema_grammar.h": "5a2e42c6ec66bc047edbe09e4af8ffaeec8a557d170a487e551dad85f598bb94",
+    "src/server/schema_idna.cpp": "01289dc25569061b18e6b7b82c9d3a3bb7bb353dd41b3aa287577ac14b7491b0",
+    "src/server/schema_idna.h": "caaa5630a46fa9a4a40bcd2091e1c5e1017eb3ec8202dca2adb243e80f8bd923",
+    "src/server/schema_idna_data.inc": "013d7a2b05a1aa4855559a6840b65a0f822e11faad8caafdcd2d79f758a91570",
+    "src/server/structured_decoder.cpp": "86df3f5b2739dbb2a8cd1774a9e7ece34a07630f92f3b0c204a8545562b0a0b6",
+    "tests/server_schema_grammar_test.cpp": "07490239b9c14a62de03e2e19a2712aecb515f752f7cdd68631567bb96733f49",
+    "tests/server_schema_string_test.cpp": "fb1a70c4a0c20cf6e4cc9be6d9c02130948adadd88ffdb015112c6ca8a4f4d21",
+    "tests/server_schema_token_guard_test.cpp": "df45ff81a2170e531a81aeb4cfa0d51ff43e4682eaed4646c009eca5de592678",
+    "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
+    "tools/examples/test_chat_client.py": "572aa3a8d7857d99c00b22c56b24fa9771b034b56c49d30350cab2ec252201af",
+    "tools/serve_audit/inventory.json": "5650ab1ae530772cb2bb3e404d5dbea8650df108cc7a8576b2c43e9d137237da",
+    "tools/serve_responses/stream_client.py": "c52d6ba9795d2d1f05bb01abc1882c93e793b976bad3b9b15ac526f3665592ec",
+    "tools/serve_responses/test_stream_client.py": "bcb760955236a07f31a536b0382126d98d85777b87ccb3f87a068b10011be449",
+    "tools/unicode/idna.cpp": "38985a87957136b0a3436d85a15d5b24e9699270e5fc91086f7771a4af804e86"
+  },
+  "artifacts": {
+    "docs/evidence/native-idna-20261224/business.json": "d0d6e8e8f19227938f7797a45c006bbc799f5f742d2b2aca5456a75c1b76f228",
+    "docs/evidence/native-idna-20261224/checks.json": "ffdb45f33a54633f7e35c7e59a1554257a3e574433736ccf53f06be3f2676116",
+    "docs/evidence/native-idna-20261224/first.json": "120908b7380cc28be0c36fee039b6719dc5bc8bbc6b2c7a4e92cd407967bc2c5",
+    "docs/evidence/native-idna-20261224/lease.json": "fa9f344638b94adccb1055f5fe4a1416a910150cad157fd3336b1b43f5b5faf0",
+    "docs/evidence/native-idna-20261224/verify.py": "203f2797c10d3383fe42eac517988cfd75ed1ec9f25338914b78d480847af386"
+  },
+  "verify": "docs/evidence/native-idna-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-idna-20261224/lease.json"
+  }
+}
