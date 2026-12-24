@@ -114,7 +114,7 @@ PLE 直接使用 Linux `io_uring`，构建时需要内核接口头文件，运�
 #   pip install --user --break-system-packages cmake==4.4.3
 # 要求: g++-14 (nvcc 的 --std=c++23 需 host 编译器支持, GCC 13 会静默忽略)
 #   sudo apt-get install g++-14 pkg-config \
-#     libssl-dev libreofficekit-dev libwebp-dev
+#     libssl-dev libreofficekit-dev
 # 原开关启用原生约束解码，不需要 XGrammar、DLPack 或 Rust。
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
@@ -393,7 +393,9 @@ schema v2的格式回归使用
 
 源码版用[原生 C++ 编码器](docs/evidence/native-deflate-20261224/README.md)
 计算转录压缩比和生成 PNG 预览。这两条路径已移除对系统 zlib 的加载。
-WebP 输入仍需系统解码器。已登记的 rev796 继续使用原有库。
+隔离进程使用[原生 WebP 解码器](docs/evidence/native-webp-20261224/README.md)
+处理静态图片和缩略图。源码版已移除 WebP 头文件和库依赖。
+已登记的 rev796 继续使用原有库。见[格式参考](docs/REFERENCE.md#webp)。
 
 实时噪声抑制基础模块的频域处理方向参考
 [SpeexDSP固定源码](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226)，

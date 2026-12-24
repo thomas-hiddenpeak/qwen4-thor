@@ -1,0 +1,38 @@
+{
+  "source_sha256": "8a3f2a3a226d5e21d55a7cfbf2aaf24fdb879f189e6a8a353727f12b3dd41437",
+  "inputs": [
+    "include/q4t/vision/webp.h",
+    "src/vision/webp_internal.h",
+    "src/vision/webp_tables.h",
+    "src/vision/webp.cpp",
+    "src/vision/webp_lossless.cpp",
+    "src/vision/webp_keyframe.cpp",
+    "src/vision/webp_scale.cpp"
+  ],
+  "programs": {
+    "q4t": "4849f957c557a6985191e8b6efa7e906d109b454dc70db1fd06c70cfecbcca98",
+    "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
+    "q4t-ingress": "cf9f6b80b79e4b611f991ca34175fa70197ccaffd62bdc36270b24216fca9239"
+  },
+  "direct_links": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed"
+  ],
+  "former_webp_build_flags": false,
+  "former_webp_decoder_symbols": false,
+  "host": [
+    "[PASS] file_webp_container_validates_actual_formats_and_complete_lengths",
+    "[PASS] file_webp_actual_owned_decode_matches_pillow_and_codec_identity",
+    "[PASS] file_webp_native_scaled_rgba_matches_prior_thor_output",
+    "[PASS] file_webp_budget_cancel_timeout_and_worker_failure_release_ownership",
+    "[PASS] file_webp_missing_optional_codec_preserves_builtin_pixels_and_text",
+    "[PASS] file_webp_frozen_snapshot_keeps_original_and_decoded_pixels_without_codec",
+    "[PASS] file_webp_shared_expansion_charges_both_representations_and_frozen_metadata",
+    "7 tests, 7 passed, 0 failed, 0 skipped"
+  ],
+  "registered_revision": 796,
+  "registered_state": "STOPPED",
+  "automatic_start": false,
+  "registration_changed": false
+}

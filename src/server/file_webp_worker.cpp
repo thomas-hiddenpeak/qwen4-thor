@@ -1,85 +1,31 @@
 #include "q4t/server/file_webp.h"
 
-#include <dlfcn.h>
-#include <fcntl.h>
 #include <sys/resource.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <webp/decode.h>
 
 #include <algorithm>
-#include <cstdio>
 #include <cstring>
 #include <string>
 #include <vector>
 
 #include "file_webp_protocol.h"
 #include "q4t/server/file_document_worker.h"
-#include "q4t/server/lifetime.h"
-#include "q4t/trace/sha256.h"
+#include "q4t/vision/webp.h"
 #include "q4t/io/deflate.h"
 #include "q4t/vision/media_plan.h"
 
 namespace q4t::server {
 namespace {
 using namespace webp_detail;
-struct Runtime {
-  decltype(&WebPGetDecoderVersion) version = nullptr;
-  decltype(&WebPInitDecoderConfigInternal) initialize = nullptr;
-  decltype(&WebPGetFeaturesInternal) features = nullptr;
-  decltype(&WebPDecode) decode = nullptr;
-  decltype(&WebPFreeDecBuffer) release = nullptr;
-};
-void* Library(const char* path, char (&sha)[65], int* retained_fd) {
-  const int fd = open(path, O_RDONLY | O_CLOEXEC);
-  if (fd < 0) return nullptr;
-  bool retain = false;
-  ScopeExit close_fd([&] {
-    if (!retain) close(fd);
-  });
-  struct stat info {};
-  if (fstat(fd, &info) || !S_ISREG(info.st_mode) || info.st_uid != 0 ||
-      (info.st_mode & (S_IWGRP | S_IWOTH)) || info.st_size <= 0 ||
-      info.st_size > (128LL << 20))
-    return nullptr;
-  // Hash and load the same pinned inode. No search path or request-supplied
-  // filename participates; the descriptors close before sandbox entry.
-  const auto pinned = "/proc/self/fd/" + std::to_string(fd);
-  trace::Digest hash;
-  if (!trace::HashFile(pinned, &hash)) return nullptr;
-  void* result = dlopen(pinned.c_str(), RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE);
-  if (!result) return nullptr;
-  const auto text = trace::HexDigest(hash);
-  std::memcpy(sha, text.c_str(), text.size() + 1);
-  *retained_fd = fd;
-  retain = true;
-  return result;
-}
-bool Load(Runtime* api, Result* result, bool missing, bool need_webp) {
-  int webp_fd = -1;
-  ScopeExit close_fd([&] {
-    if (webp_fd >= 0) close(webp_fd);
-  });
-#define Q4T_WEBP_LOAD(handle, field, symbol)                                   \
-  api->field = reinterpret_cast<decltype(api->field)>(dlsym(handle, #symbol)); \
-  if (!api->field) return false
-  if (need_webp) {
-    void* webp =
-        Library(missing ? "/q4t-no-such-webp-codec" : Q4T_SYSTEM_WEBP_LIBRARY,
-                result->decoder_sha256, &webp_fd);
-    if (!webp) return false;
-    Q4T_WEBP_LOAD(webp, version, WebPGetDecoderVersion);
-    Q4T_WEBP_LOAD(webp, initialize, WebPInitDecoderConfigInternal);
-    Q4T_WEBP_LOAD(webp, features, WebPGetFeaturesInternal);
-    Q4T_WEBP_LOAD(webp, decode, WebPDecode);
-    Q4T_WEBP_LOAD(webp, release, WebPFreeDecBuffer);
-    const int version = api->version();
-    if (version <= 0) return false;
-    std::snprintf(result->decoder_version, sizeof(result->decoder_version),
-                  "%d.%d.%d", (version >> 16) & 255, (version >> 8) & 255,
-                  version & 255);
+bool Identify(Result* result, bool missing, bool webp) {
+  if (webp) {
+    if (missing) return false;
+    static_assert(sizeof(vision::webp::kVersion) <=
+                  sizeof(result->decoder_version));
+    std::memcpy(result->decoder_version, vision::webp::kVersion,
+                sizeof(vision::webp::kVersion));
+    std::memcpy(result->decoder_sha256, vision::webp::SourceSha256(),
+                sizeof(result->decoder_sha256));
   }
-#undef Q4T_WEBP_LOAD
   static_assert(sizeof(io::kDeflateVersion) <= sizeof(result->encoder_version));
   std::memcpy(result->encoder_version, io::kDeflateVersion,
               sizeof(io::kDeflateVersion));
@@ -97,42 +43,8 @@ void Chunk(std::string_view type, std::string_view value, std::string* png) {
   png->append(value);
   Big32(io::PngCrc32(std::string_view(*png).substr(start)), png);
 }
-Failure WebpPixels(const Runtime& api, const std::string& source,
-                   WebpHeader header, WebpHeader size, bool preview,
-                   std::vector<uint8_t>* rgb) {
-  const auto* bytes = reinterpret_cast<const uint8_t*>(source.data());
-  WebPDecoderConfig config;
-  if (!api.initialize(&config, WEBP_DECODER_ABI_VERSION))
-    return Failure::kDependency;
-  ScopeExit release([&] { api.release(&config.output); });
-  auto status = api.features(bytes, source.size(), &config.input,
-                             WEBP_DECODER_ABI_VERSION);
-  if (status == VP8_STATUS_OUT_OF_MEMORY) return Failure::kCapacity;
-  if (status != VP8_STATUS_OK || config.input.has_animation ||
-      config.input.width != static_cast<int>(header.width) ||
-      config.input.height != static_cast<int>(header.height))
-    return Failure::kInvalid;
-  const size_t stride = size_t{size.width} * (preview ? 4 : 3);
-  rgb->resize(stride * size.height);
-  config.options.use_scaling =
-      size.width != header.width || size.height != header.height;
-  config.options.scaled_width = size.width;
-  config.options.scaled_height = size.height;
-  config.output.colorspace = preview ? MODE_RGBA : MODE_RGB;
-  config.output.is_external_memory = 1;
-  config.output.u.RGBA = {rgb->data(), static_cast<int>(stride), rgb->size()};
-  config.options.use_threads = 0;
-  status = api.decode(bytes, source.size(), &config);
-  if (status == VP8_STATUS_OUT_OF_MEMORY) return Failure::kCapacity;
-  if (status != VP8_STATUS_OK ||
-      config.output.width != static_cast<int>(size.width) ||
-      config.output.height != static_cast<int>(size.height))
-    return Failure::kInvalid;
-  return Failure::kNone;
-}
-
-Failure Convert(const Runtime& api, const Request& request,
-                const std::string& source, std::string* png) {
+Failure Convert(const Request& request, const std::string& source,
+                std::string* png) {
   const bool webp = IsWebpImage(source);
   const bool preview = request.preview_edge != 0;
   const auto* bytes = reinterpret_cast<const uint8_t*>(source.data());
@@ -156,9 +68,9 @@ Failure Convert(const Runtime& api, const Request& request,
   }
   std::vector<uint8_t> rgb;
   if (webp) {
-    const auto result =
-        WebpPixels(api, source, original, header, preview, &rgb);
-    if (result != Failure::kNone) return result;
+    if (!vision::webp::Decode(source, original.width, original.height,
+                              header.width, header.height, preview, &rgb))
+      return Failure::kInvalid;
   } else if (!vision::DecodePreviewRgba(bytes, source.size(), original.width,
                                         original.height, header.width,
                                         header.height, &rgb)) {
@@ -201,10 +113,9 @@ int Run(int argc, char** argv, bool missing) {
       return 3;
     std::string source(request.bytes, '\0');
     if (!detail::WorkerTransfer(source.data(), source.size(), false)) return 3;
-    Runtime api;
     Ready ready = Ready::kReady;
-    if (!Load(&api, &result, missing,
-              !request.preview_edge || IsWebpImage(source))) {
+    if (!Identify(&result, missing,
+                  !request.preview_edge || IsWebpImage(source))) {
       ready = Ready::kDependency;
     } else if (!detail::EnterNativeDocumentSandbox()) {
       ready = Ready::kSandbox;
@@ -212,7 +123,7 @@ int Run(int argc, char** argv, bool missing) {
     if (!detail::WorkerTransfer(&ready, sizeof(ready), true)) return 3;
     ready_sent = true;
     if (ready != Ready::kReady) return 0;
-    result.failure = Convert(api, request, source, &png);
+    result.failure = Convert(request, source, &png);
   } catch (const std::bad_alloc&) {
     result.failure = Failure::kCapacity;
   } catch (...) {

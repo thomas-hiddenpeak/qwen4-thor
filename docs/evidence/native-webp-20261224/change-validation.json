@@ -1,0 +1,44 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "e67d140d8196f91be5198b41f65aa81358c0f2696be252377f9a57110446ff8c",
+    "cmake/NativeDocuments.cmake": "ab4c560289cbaedba564eda983ddd5061fea92eed5dc91780f7aad4f211954e0",
+    "include/q4t/server/file_webp.h": "b37b65dbe4882a06c48ee90cbc8e60b9e4c9f603450cc6f21bf250b491cbe38c",
+    "include/q4t/vision/webp.h": "965bb14eabc6de1bd2b2bd564a975e5d07e3cafa244514fdf134aa42394e59aa",
+    "src/server/file_webp.cpp": "980708a0544b0edfa62f1a98f0e37d455de0b501c32448be8696704f6a90dcb9",
+    "src/server/file_webp_worker.cpp": "f81ab3ecc13cf11054020c439240e9eb16f357a5e9906b1127ec53eb01f16451",
+    "src/vision/webp.cpp": "9682f4c4ae5e1488d71ff9c34d44cd5a376d5e8951a233e6629f2f4ac1d432ad",
+    "src/vision/webp_internal.h": "fed92cfe61cf48d328238a6a7f1bf4d89e93e8541d22261946f25979e3cb02d3",
+    "src/vision/webp_keyframe.cpp": "3de21d739bbffac55cb87f4bb24d590afed0b5541ae3c7da1bd02705a257e440",
+    "src/vision/webp_lossless.cpp": "10a8f138c6bc5eff3461c772d10676f08fd3bf337b437285b9ac814388f2a80e",
+    "src/vision/webp_scale.cpp": "4264ad9fd13ec6b01ed07edb7acf35bdadb0958ea60ee8f03594ac21288c088f",
+    "src/vision/webp_tables.h": "7ebeb28491c116d9e3bb14d1923dcc0293a90080a3864911f64d1b56efe16caf",
+    "tests/fixtures/file_images/webp/scaling/L43.webp": "e9c51a54e29a444ee44d5a0062692fea5755a6f8f6fd341aa04d3f78425254bb",
+    "tests/fixtures/file_images/webp/scaling/Y10.webp": "6d612dd4fbf64575e7e4d497cc8fd6c27692511401d5f9c1662b6264d95ccb1a",
+    "tests/fixtures/file_images/webp/scaling/Y170.webp": "b8496ba92721974a3f6cd6c7cbbd0ae91375d0773d74b4ed4eb50cf42d9fc05f",
+    "tests/fixtures/file_images/webp/scaling/Y576.webp": "80fec97a71a98179fb4c2500c4c5dd50f71fc3dc4cc8a9e93e89f1e46e47a53c",
+    "tests/server_file_webp_test.cpp": "90446d846927e1cae47676ac502721355962673741bae4939f57b61faafa9682",
+    "tools/serve_audit/check_inventory.py": "950084c4a2aae095b3090ef5a5017d6b5aaf7d6f12ce532df8458a6bfe53f8af",
+    "tools/serve_audit/inventory.json": "da2df4f9f3fa0cf714eb7116d0d22661a31e3e0b8e55d9763beae1e6c7d4aac4",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "src/server/file_webp_protocol.h": "feba0826d805b70b9bfef46a6fb80a26409091567cc58cdb3a11c423f62be314",
+    "tests/fixtures/file_images/webp/identity.json": "914fa3463ee34113d2a11007fb4e67c9413018db6ae0a8fed4f20eaa0b99ad2e",
+    "src/server/file_document_worker.cpp": "51e63d6fa25c70c1012441e8a3821b0dd38d3d6343b4c683dfcd31e63d6cdc9e",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "include/q4t/io/deflate.h": "924e8c956c0bd3ab340f08e66b559d2dac569d5c5a02b20fca4398cf0730e47c",
+    "src/io/deflate.cpp": "f8798d9abba59ce50dc436d3f5ecf153d69598d9d0ff3ce4d0960914cebdc1e7"
+  },
+  "artifacts": {
+    "docs/evidence/native-webp-20261224/README.md": "2be6cea2dcf40138882e3df3b316f441933a4270defa73451152b2a2c05f8045",
+    "docs/evidence/native-webp-20261224/business.json": "f75f2c38b8fecfb6518dd8da4c2d46df35d0c04845f6151157bc8295081f9dd0",
+    "docs/evidence/native-webp-20261224/checks.json": "8706886057dece4d3089230cc8b5971f490ce12c90126304975e78b76d26c281",
+    "docs/evidence/native-webp-20261224/comparisons.json": "fefd71fbaed085526ce17648ff53d0bc5d287da61fbcd25019a985b58d3e11f2",
+    "docs/evidence/native-webp-20261224/lease.json": "463bb186fc352875392388ecef0a11b7d22384153306b3051ea4a6fece958070",
+    "docs/evidence/native-webp-20261224/verify.py": "ce1dc7b79777385f9c70f3cd3ad3372507b6cfe9686ba99ea0966b1ed0636a2d"
+  },
+  "verify": "docs/evidence/native-webp-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-webp-20261224/lease.json"
+  }
+}

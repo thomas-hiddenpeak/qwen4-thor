@@ -284,6 +284,9 @@ ObjectReply DecodeWebpImage(std::string_view source,
                    {"version", String(version)},
                    {"sha256", String(sha)}});
   };
+  // v1 readers (including the retained release) require this codec name.
+  // The producer is identified by the version and digest. Native output
+  // records q4t-native-webp-1 and the project source digest.
   next.conversion =
       Object({{"format", String("q4t.webp_rgb_png.v1")},
               {"source_sha256", String(Digest(source))},
