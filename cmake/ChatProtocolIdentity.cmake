@@ -398,6 +398,13 @@ set(protocol_inputs
   src/server/media_admission.cpp
   src/vision/vision.cu
   src/vision/processor.cpp
+  src/vision/raster.cpp
+  src/vision/raster_gif.cpp
+  src/vision/raster_jpeg.cpp
+  src/vision/raster_png.cpp
+  include/q4t/vision/raster.h
+  src/vision/raster_internal.h
+  src/vision/png_crc.h
   cmake/CudaCleanupBoundary.cmake
   include/q4t/runtime/cleanup_policy.h
   include/q4t/runtime/reservation_owner.h

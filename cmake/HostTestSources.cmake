@@ -602,6 +602,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../tests/model_vision_positions_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/vision_configuration_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/vision_timing_test.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../tests/vision_raster_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/vision_forward_timing_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_http_request_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_http_upgrade_test.cpp
@@ -801,6 +802,10 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_media_cache_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/vision/media_plan.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/vision/processor.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/vision/raster.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/vision/raster_gif.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/vision/raster_jpeg.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/vision/raster_png.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/vision_image_detail_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/chat_plan.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_chat_plan_test.cpp)

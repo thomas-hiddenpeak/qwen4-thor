@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Targeted JPEG failure isolation; retain PNG exact and video limits unchanged.
 
-JPEG's decoder is stb_image in production and libjpeg in Pillow. Require the
+JPEG uses the project decoder in production and libjpeg in Pillow. Require the
 production pipeline to equal processing the production-decoded PNG exactly.
 The independent source comparison records all pixel differences. For these
 fixtures only, bound source error to one uint8 step, then record HTTP quality
@@ -22,12 +22,12 @@ def main(args):
         result = subprocess.run([str(args.probe)], input=json.dumps(value)+"\n",
                                 capture_output=True, text=True, check=True, timeout=30)
         return json.loads(result.stdout)
-    raw = args.output / "stb.rgb"
+    raw = args.output / "raster.rgb"
     shape = probe(dict(kind="decode", file=str(args.jpeg), output=str(raw)))
     actual = np.fromfile(raw, dtype=np.uint8).reshape(shape["height"], shape["width"], 3)
     expected = np.array(Image.open(args.jpeg).convert("RGB"))
     difference = np.abs(actual.astype(int) - expected.astype(int))
-    decoded = args.output / "stb-decoded.png"
+    decoded = args.output / "raster-decoded.png"
     Image.fromarray(actual).save(decoded)
     outputs = []
     for name, path in (("original", args.jpeg), ("decoded", decoded)):

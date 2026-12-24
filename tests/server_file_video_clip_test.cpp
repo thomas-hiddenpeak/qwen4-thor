@@ -6,7 +6,7 @@
 #include "../src/server/file_video_clipping.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/test.h"
-#include "stb/stb_image.h"
+#include "q4t/vision/raster.h"
 #include "video_affine_fixture.h"
 
 namespace {
@@ -39,16 +39,10 @@ ObjectReply Decode(const std::string& source, FileVideoPixels* pixels) {
       pixels);
 }
 std::vector<uint8_t> Rgb(const FileVideoFrame& frame, int width, int height) {
-  int w, h, channels;
-  auto* bytes =
-      stbi_load_from_memory(reinterpret_cast<const uint8_t*>(frame.png.data()),
-                            frame.png.size(), &w, &h, &channels, 3);
-  if (!bytes) return {};
-  std::vector<uint8_t> result;
-  if (w == width && h == height)
-    result.assign(bytes, bytes + size_t(w) * h * 3);
-  stbi_image_free(bytes);
-  return result;
+  auto image = q4t::vision::DecodeRaster(
+      {reinterpret_cast<const uint8_t*>(frame.png.data()), frame.png.size()}, 3);
+  if (!image.pixels || image.width != width || image.height != height) return {};
+  return {image.pixels.get(), image.pixels.get() + size_t(width) * height * 3};
 }
 }  // namespace
 

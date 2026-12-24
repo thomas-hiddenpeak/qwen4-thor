@@ -372,6 +372,12 @@ parts 数组; 图像用 `image_url` (base64 data URL), 视频用 `video_frames`
 (base64 帧数组)，仅在 `--allow-media` 下可接入。另有 `GET /healthz`、
 `GET /v1/models`、`GET /metrics` 与 `POST /v1/requests/cancel`。
 
+源码版的内联图像和有序帧支持 PNG、JPEG 和单帧 GIF。原生解码器按帧合计
+输出与堆工作区，限额 256 MiB。损坏的 PNG 校验值返回 HTTP 400 和
+`media_decode_invalid`。解码配额不足也按输入错误拒绝，实际主机内存
+分配失败返回 503。取消在帧间及提交 GPU 前检查。文件上传的 WebP 和
+视频容器另走各自的处理路径，详见[依赖边界](ARCHITECTURE.md#生产依赖边界)。
+
 流式响应的每个SSE事件均为完整UTF-8。成功须有正常finish、按请求选项
 返回的usage、`[DONE]`和完整EOF；HTTP 200或单独finish不能替代完整响应。
 每次逻辑发送最多等待30秒，取消终态共用250毫秒预算；请求deadline是

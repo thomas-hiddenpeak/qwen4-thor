@@ -10,7 +10,7 @@
 #include "q4t/model/vision_positions.h"
 #include "q4t/vision/media_plan.h"
 #include "q4t/vision/timing.h"
-#include "stb/stb_image.h"
+#include "q4t/vision/raster.h"
 
 int main() {
   using namespace q4t;
@@ -56,14 +56,14 @@ int main() {
                 << geometry.grid_t << "," << geometry.grid_h << ","
                 << geometry.grid_w << "]}\n";
     } else if (input.GetString("kind") == "decode") {
-      int width = 0, height = 0, channels = 0;
-      auto* pixels = stbi_load(input.GetString("file").c_str(), &width, &height,
-                               &channels, 3);
-      if (!pixels) return 1;
+      std::ifstream in(input.GetString("file"), std::ios::binary);
+      std::vector<uint8_t> source{std::istreambuf_iterator<char>(in), {}};
+      auto image = vision::DecodeRaster(source, 3);
+      if (!image.pixels) return 1;
+      const int width = image.width, height = image.height;
       std::ofstream output(input.GetString("output"), std::ios::binary);
-      output.write(reinterpret_cast<const char*>(pixels),
+      output.write(reinterpret_cast<const char*>(image.pixels.get()),
                    static_cast<size_t>(width) * height * 3);
-      stbi_image_free(pixels);
       if (!output) return 2;
       std::cout << "{\"width\":" << width << ",\"height\":" << height << "}\n";
     } else if (input.GetString("kind") == "pixels") {

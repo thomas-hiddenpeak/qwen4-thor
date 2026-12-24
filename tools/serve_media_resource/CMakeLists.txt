@@ -18,7 +18,12 @@ target_link_options(media_plan_contract PRIVATE -fsanitize=address,undefined
 # This target has no CUDA library, model, HTTP server or GPU initialization.
 add_executable(media_plan_processor processor.cpp
   "${Q4T_ROOT}/src/vision/media_plan.cpp"
-  "${Q4T_ROOT}/src/vision/processor.cpp")
+  "${Q4T_ROOT}/src/vision/processor.cpp"
+  "${Q4T_ROOT}/src/io/inflate.cpp"
+  "${Q4T_ROOT}/src/vision/raster.cpp"
+  "${Q4T_ROOT}/src/vision/raster_gif.cpp"
+  "${Q4T_ROOT}/src/vision/raster_jpeg.cpp"
+  "${Q4T_ROOT}/src/vision/raster_png.cpp")
 target_include_directories(media_plan_processor PRIVATE "${Q4T_ROOT}/include"
   "${Q4T_ROOT}/third_party")
 target_compile_options(media_plan_processor PRIVATE -Wall -Wextra -Werror

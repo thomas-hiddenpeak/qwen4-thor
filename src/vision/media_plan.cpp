@@ -1,5 +1,7 @@
 #include "q4t/vision/media_plan.h"
 
+#include "png_crc.h"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -101,6 +103,11 @@ MediaPlanResult GifHeader(std::span<const uint8_t> bytes, MediaHeader* out,
       next.width = w;
       next.height = h;
       std::copy_n(bytes.data() + palette, 3, next.palette_zero.begin());
+      next.palette_offset = palette;
+      next.palette_colors = colors;
+      next.data_offset = position;
+      next.transparent_index = transparent;
+      next.interlaced = (packed & 0x40) != 0;
       const auto code_size = bytes[position++];
       if (code_size < 2 || code_size > 8 || !blocks())
         return Fail(MediaPlanError::kInvalidHeader);
@@ -133,17 +140,6 @@ MediaPlanResult GifHeader(std::span<const uint8_t> bytes, MediaHeader* out,
     }
   }
   return Fail(MediaPlanError::kInvalidHeader);
-}
-
-uint32_t PngCrc(std::span<const uint8_t> bytes) noexcept {
-  uint32_t crc = 0xffffffffu;
-  for (uint8_t byte : bytes) {
-    crc ^= byte;
-    for (int i = 0; i < 8; ++i) {
-      crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0);
-    }
-  }
-  return crc ^ 0xffffffffu;
 }
 
 bool ValidConfig(const ProcessorConfig& config) noexcept {

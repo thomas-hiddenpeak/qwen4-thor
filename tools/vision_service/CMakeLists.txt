@@ -6,6 +6,11 @@ get_filename_component(Q4T_ROOT "../.." ABSOLUTE)
 add_executable(vision_contract probe.cpp
   "${Q4T_ROOT}/src/vision/media_plan.cpp"
   "${Q4T_ROOT}/src/vision/processor.cpp"
+  "${Q4T_ROOT}/src/io/inflate.cpp"
+  "${Q4T_ROOT}/src/vision/raster.cpp"
+  "${Q4T_ROOT}/src/vision/raster_gif.cpp"
+  "${Q4T_ROOT}/src/vision/raster_jpeg.cpp"
+  "${Q4T_ROOT}/src/vision/raster_png.cpp"
   "${Q4T_ROOT}/src/io/json.cpp")
 target_include_directories(vision_contract PRIVATE "${Q4T_ROOT}/include"
   "${Q4T_ROOT}/third_party")

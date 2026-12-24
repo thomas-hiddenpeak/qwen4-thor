@@ -28,7 +28,8 @@ class Bits {
     left_ -= count;
     return value;
   }
-  void Stored(size_t available, std::string* out) {
+  template <typename Output>
+  void Stored(size_t available, Output* out) {
     buffer_ = left_ = 0;
     const auto size = Read(16);
     Check(Read(16) == (size ^ 65535) && size <= available &&
@@ -145,16 +146,24 @@ unsigned Distance(unsigned symbol, Bits* bits) {
   const unsigned extra = symbol / 2 - 1;
   return 1 + ((2 + (symbol & 1)) << extra) + bits->Read(extra);
 }
-}  // namespace
+struct Scratch {
+  std::span<char> bytes;
+  size_t used = 0;
+  size_t size() const { return used; }
+  char operator[](size_t i) const { return bytes[i]; }
+  void push_back(char byte) { bytes[used++] = byte; }
+  void append(std::string_view src, size_t pos, size_t n) {
+    src.copy(bytes.data() + used, n, pos);
+    used += n;
+  }
+};
 
-bool InflateRaw(std::string_view input, size_t expected,
-                const std::function<bool()>& active, std::string* output) {
-  if (!output) return false;
+template <typename Output>
+bool Inflate(std::string_view input, size_t expected,
+             const std::function<bool()>& active, Output& out) {
   try {
     static const auto fixed = Fixed();
     Bits bits(input);
-    std::string out;
-    out.reserve(std::min<size_t>(expected, 1 << 20));
     size_t next = 0;
     auto checkpoint = [&] {
       if (bits.Consumed() + out.size() >= next) {
@@ -197,10 +206,25 @@ bool InflateRaw(std::string_view input, size_t expected,
         decode(Dynamic(&bits));
     } while (!last);
     if (!bits.Done() || out.size() != expected) return false;
-    *output = std::move(out);
     return true;
   } catch (const Invalid&) {
     return false;
   }
+}
+}  // namespace
+
+bool InflateRaw(std::string_view input, size_t expected,
+                const std::function<bool()>& active, std::string* output) {
+  if (!output) return false;
+  std::string out;
+  out.reserve(std::min<size_t>(expected, 1 << 20));
+  if (!Inflate(input, expected, active, out)) return false;
+  *output = std::move(out);
+  return true;
+}
+
+bool InflateRawInto(std::string_view input, std::span<char> scratch) {
+  Scratch out{scratch};
+  return Inflate(input, scratch.size(), {}, out);
 }
 }  // namespace q4t::io

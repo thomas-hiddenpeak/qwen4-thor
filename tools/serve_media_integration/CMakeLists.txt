@@ -7,7 +7,12 @@ get_filename_component(Q4T_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 find_package(Threads REQUIRED)
 add_executable(processor_contract processor_contract.cpp
   "${Q4T_ROOT}/src/vision/media_plan.cpp"
-  "${Q4T_ROOT}/src/vision/processor.cpp")
+  "${Q4T_ROOT}/src/vision/processor.cpp"
+  "${Q4T_ROOT}/src/io/inflate.cpp"
+  "${Q4T_ROOT}/src/vision/raster.cpp"
+  "${Q4T_ROOT}/src/vision/raster_gif.cpp"
+  "${Q4T_ROOT}/src/vision/raster_jpeg.cpp"
+  "${Q4T_ROOT}/src/vision/raster_png.cpp")
 target_include_directories(processor_contract PRIVATE "${Q4T_ROOT}/include"
   "${Q4T_ROOT}/third_party")
 target_link_libraries(processor_contract PRIVATE Threads::Threads)
