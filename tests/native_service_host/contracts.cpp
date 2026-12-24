@@ -1399,6 +1399,139 @@ class Fixture {
     std::cout << (custom ? "PASS missing backend rejected before selection\n"
                          : "PASS legacy switch without structured backend\n");
   }
+#ifdef Q4T_TEST_RELEASE_SET
+  void ReleaseSet(const fs::path& original_gateway) {
+    fs::permissions(root_, fs::perms::owner_all);
+    const auto original = fs::canonical("/proc/self/exe");
+    const auto first = root_ / "first";
+    const auto second = root_ / "second";
+    for (const auto& dir : {first, second}) {
+      fs::create_directory(dir);
+      fs::copy_file(original, dir / "q4t");
+      fs::copy_file(original.parent_path() / "q4t-guardian",
+                    dir / "q4t-guardian");
+    }
+    const auto gateway = first / "q4t-ingress";
+    Propose("revoke", "", "B");
+    Check(Apply("revoke").GetBool("durable"), "lost revocation");
+    const auto initial = Run("version-status");
+    const auto id = Text(initial, "selection");
+    const auto profile = ReadNative();
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    const auto credentials = Hash(path_ / "native-access.json");
+    const auto limits = Hash(path_ / "native-limits.json");
+    const auto ingress_hash = Hash(original_gateway);
+    std::vector<std::string> args{
+        "--expected-selection", id,
+        "--engine-sha256",      Hash(first / "q4t"),
+        "--guardian-sha256",    Hash(first / "q4t-guardian"),
+        "--ingress-sha256",     ingress_hash};
+    program_ = first / "q4t";
+    Run("upgrade", false, args);
+    fs::create_symlink(original_gateway, gateway);
+    Run("upgrade", false, args);
+    fs::remove(gateway);
+    fs::create_hard_link(original_gateway, gateway);
+    Run("upgrade", false, args);
+    fs::remove(gateway);
+    fs::copy_file(first / "q4t", gateway);
+    auto mismatched = args;
+    mismatched.back() = Hash(gateway);
+    Run("upgrade", false, mismatched);
+    Run("upgrade", false, args);
+    fs::remove(gateway);
+    fs::copy_file(original_gateway, gateway);
+    fs::permissions(gateway, fs::perms::group_write, fs::perm_options::add);
+    Run("upgrade", false, args);
+    fs::permissions(gateway, fs::perms::group_write, fs::perm_options::remove);
+    for (auto name : {"native-limits.json", "native-access.json"}) {
+      fs::rename(path_ / name, root_ / "saved");
+      Run("upgrade", false, args);
+      fs::rename(root_ / "saved", path_ / name);
+    }
+    Check(ReadNative() == profile &&
+              Hash(path_ / "native-ledger.json") == ledger &&
+              Text(Run("version-status"), "selection") == id,
+          "failed release changed selection");
+    std::cout << "PASS missing, aliased, unsafe, mixed and unpinned triplets "
+                 "rejected\n";
+    const auto switched = Run("upgrade", true, args);
+    const auto active = Text(switched, "selection");
+    Check(
+        Text(*switched.Find("active"), "gateway_source") == "release" &&
+            Text(*switched.Find("active"), "gateway_sha256") == ingress_hash &&
+            Text(*switched.Find("previous"), "gateway_source") ==
+                "configuration" &&
+            Text(switched, "ingress_sha256") == Hash(root_ / "ingress") &&
+            Hash(path_ / "native-ledger.json") == ledger &&
+            Hash(path_ / "native-access.json") == credentials &&
+            Hash(path_ / "native-limits.json") == limits,
+        "release changed existing state");
+    Run("upgrade", false, args);
+    Run("start");
+    const auto live =
+        Until([](const Json& r) { return r.GetBool("business_ready"); });
+    Check(fs::equivalent(
+              "/proc/" + std::to_string(Integer(live, "gateway_pid")) + "/exe",
+              gateway) &&
+              Forward('A').starts_with("HTTP/1.1 401 ") &&
+              Run("limits-status").GetBool("live_applied") &&
+              Run("access-status").GetBool("live_applied"),
+          "wrong gateway or revived key");
+    Run("rollback", false, {"--expected-selection", active});
+    Propose("revoke-two", "", "");
+    Check(Apply("revoke-two").GetBool("live_applied"),
+          "new reader cannot publish");
+    Run("stop");
+    const auto usage = Hash(path_ / "native-usage.json");
+    const auto current = Hash(path_ / "native-access.json");
+    const auto stopped = Hash(path_ / "native-ledger.json");
+    Check(current != credentials, "no committed revocation");
+    fs::rename(gateway, first / "absent");
+    Run("check", false);
+    Run("rollback", true, {"--expected-selection", active});
+    program_ = original;
+    Run("check");
+    Check(ReadNative() == profile &&
+              Integer(*Run("access-status").Find("durable"),
+                      "revoked_clients") == 2 &&
+              Hash(path_ / "native-access.json") == current &&
+              Hash(path_ / "native-limits.json") == limits &&
+              Hash(path_ / "native-usage.json") == usage &&
+              Hash(path_ / "native-ledger.json") == stopped,
+          "rollback reset live state");
+    std::cout << "PASS lost gateway rollback restores profile and preserves "
+                 "both revocations and usage\n";
+    fs::rename(first / "absent", gateway);
+    fs::copy_file(gateway, second / "q4t-ingress");
+    args[1] = Text(Run("version-status"), "selection");
+    program_ = first / "q4t";
+    auto a = Run("upgrade", true, args);
+    args[1] = Text(a, "selection");
+    program_ = second / "q4t";
+    auto pair = args;
+    pair.resize(6);
+    Run("upgrade", false, pair);
+    const auto b = Run("upgrade", true, args);
+    fs::remove(gateway);
+    const auto restart = Text(b, "selection");
+    Run("rollback", false, {"--expected-selection", restart});
+    Check(Text(Run("version-status"), "selection") == restart,
+          "broken predecessor replaced active release");
+    fs::copy_file(second / "q4t-ingress", gateway);
+    const auto restored =
+        Run("rollback", true, {"--expected-selection", restart});
+    Check(Text(*restored.Find("active"), "engine") == first / "q4t" &&
+              Text(*restored.Find("active"), "gateway_source") == "release" &&
+              restored.Find("previous")->IsNull() &&
+              Hash(path_ / "native-usage.json") == usage,
+          "restored wrong release");
+    program_ = first / "q4t";
+    Run("check");
+    std::cout << "PASS second managed switch requires gateway and intact "
+                 "rollback target\n";
+  }
+#endif
   void SwitchPair() {
     const fs::path old = fs::canonical("/proc/self/exe");
     const auto alternate = root_ / "candidate";
@@ -1755,6 +1888,10 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (ingress) {
+#ifdef Q4T_TEST_RELEASE_SET
+      const auto gateway = fs::canonical(argv[2]);
+      Fixture(root / "release", true, true, false, gateway).ReleaseSet(gateway);
+#endif
       Fixture(root / "lost-reply", true, true, false, fs::canonical(argv[2]))
           .LostLimitsReply();
       Fixture(root / "limits", true, true, false, fs::canonical(argv[2]))

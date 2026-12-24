@@ -1,0 +1,388 @@
+{
+  "binary": "39228128af228d4a4e13d4ca8e28740a686993312416739b833b71ea888b753d",
+  "requests": [
+    {
+      "name": "ready-1",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-1",
+      "code": 200,
+      "body_sha256": "fb39fbe739acbcc7845f05d1f1dc88aa9ffefc588c584f56099ba0cad7355ce7"
+    },
+    {
+      "name": "owner",
+      "code": 200,
+      "body_sha256": "efad16bc08b522914c8a217c974f0fcc51ad912cd84e5cd063fdb00ae21c14c0"
+    },
+    {
+      "name": "initial-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "revoked",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "new-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "ready-2",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-2",
+      "code": 200,
+      "body_sha256": "ac7d41273c6fca9c88778f20a93468d7951080c1e88a8b4e405d3133fe3ceaa6"
+    },
+    {
+      "name": "revoked-after",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "restarted-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "independent",
+      "code": 200,
+      "body_sha256": "26bf33e9fea774e602eeb6e34d7c01e39af7adff3091202cd2a3006b054e350b"
+    },
+    {
+      "name": "tpm",
+      "code": 429,
+      "body_sha256": "b16f85e985e4f659a1dcff14162ef04974bbc1a820665f0602bf8d79516f847d"
+    }
+  ],
+  "python_mapped": {
+    "ready1": false,
+    "end1": false,
+    "ready2": false,
+    "end2": false
+  },
+  "guardian": "643a8fec1bacd10df0ee40eb0304810f29a61da114ea291421b8cff376d3740e",
+  "pin": "77f2fbae4c858896bd0cf307ff9d26e928e3f0e3922689aeab143c85f7cf0ce4",
+  "customers": [
+    {
+      "id": "alpha",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 1,
+      "tokens_per_minute": 2048
+    },
+    {
+      "id": "bravo",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 8192
+    },
+    {
+      "id": "charlie",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 1
+    }
+  ],
+  "ingress": "f93524de097f4bf5a536ad94f2215c3e928c917e965a3f97b62aa8be14edbb67",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 4,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 4,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "generations": [
+    {
+      "ready_seconds": 34.2,
+      "continuity": "conservative_new_window",
+      "initial_limits": 7,
+      "active_programs": {
+        "q4t": "ffa7d31e44677601096be3769fa0f966e110736fb65fb2207603ac8818f54653",
+        "q4t-guardian": "13281a6c8204b0df07038b4fafdfef37057250c5f40d535283ad705c4c081318",
+        "q4t-ingress": "a7ca32639ce98e9dd56c1ec0cadaee6ed1fd9dd8c47ac15ad08a3238cdaa9d07"
+      },
+      "final_limits": 8,
+      "access_revision": 1,
+      "stable_processes": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 1
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 2,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        }
+      ],
+      "seal_sha256": "5600e69f30d03958be04d21fb9d8a045d6394aa928badfc0c52813dc7217fe1c",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    },
+    {
+      "ready_seconds": 34.914,
+      "continuity": "same_boot_exact",
+      "initial_limits": 8,
+      "active_programs": {
+        "q4t": "39228128af228d4a4e13d4ca8e28740a686993312416739b833b71ea888b753d",
+        "q4t-guardian": "643a8fec1bacd10df0ee40eb0304810f29a61da114ea291421b8cff376d3740e",
+        "q4t-ingress": "f93524de097f4bf5a536ad94f2215c3e928c917e965a3f97b62aa8be14edbb67"
+      },
+      "final_limits": 8,
+      "access_revision": 1,
+      "stable_processes": true,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 2,
+        "model": 2,
+        "gateway": 2
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 3,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 0,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        }
+      ],
+      "seal_sha256": "1bb1f1cb05d012a5c4cbb2ba76ecde438e3240b2f32bdb901dd8614a2e15146e",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    }
+  ],
+  "answers": [
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    }
+  ],
+  "release": {
+    "q4t": "ffa7d31e44677601096be3769fa0f966e110736fb65fb2207603ac8818f54653",
+    "q4t-guardian": "13281a6c8204b0df07038b4fafdfef37057250c5f40d535283ad705c4c081318",
+    "q4t-ingress": "a7ca32639ce98e9dd56c1ec0cadaee6ed1fd9dd8c47ac15ad08a3238cdaa9d07"
+  },
+  "switch": {
+    "refused_wrong_digest": true,
+    "prior_files_unchanged": true,
+    "stopped": true,
+    "previous_gateway": "configuration",
+    "active_gateway": "release"
+  },
+  "icu_mapped": {
+    "ready1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "end1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "ready2": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "end2": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    }
+  },
+  "tls_openssl": true,
+  "ple": {
+    "ready1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "end1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "ready2": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "end2": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "protocol": "05c478e62575c38cda666c741c8320aafcc0ab4395a61477742e3e7ab5e75aea",
+  "denials": {
+    "initial-rpm": "client_rpm_exhausted",
+    "revoked": "gateway_unauthorized",
+    "new-rpm": "client_rpm_exhausted",
+    "revoked-after": "gateway_unauthorized",
+    "restarted-rpm": "client_rpm_exhausted",
+    "tpm": "client_tpm_exhausted"
+  },
+  "live_rollback_refused": true,
+  "rollback": {
+    "refused_stale": true,
+    "restored_original_bytes": true,
+    "preserved": [
+      "native-access.json",
+      "native-ledger.json",
+      "native-limits.json",
+      "native-usage.json"
+    ],
+    "fresh_selection": true,
+    "stopped": true
+  },
+  "elapsed_to_denial": 39.645,
+  "elapsed": 77.34,
+  "passed": true,
+  "question": "What is 19 + 23? Return only the number."
+}

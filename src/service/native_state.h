@@ -47,12 +47,21 @@ struct Settings {
   // Empty for the original fixed-key ingress. New state cannot be read as
   // fixed-key state by a rollback binary after a revocation.
   std::string access_id{}, internal_key_hash{}, ingress_binary_hash{};
+  // The original private configuration stays byte-identical. Only a
+  // verified release can select a gateway installed beside its own engine.
+  std::string release_ingress_hash{};
+  const std::string& GatewayHash() const {
+    return release_ingress_hash.empty() ? ingress_binary_hash
+                                        : release_ingress_hash;
+  }
   void Verify() const;
 };
 
 std::string PolicyIdentity(const Settings& settings);
 void PinIngress(Settings& settings, const std::string& path);
 void VerifyIngress(const Settings& settings);
+void CheckIngressUpgrade(const Settings& current, const Settings& next,
+                         bool supports_tls);
 int ExecIngress(const std::string& directory);
 bool Listener(pid_t pid, uint64_t port);
 bool MatchesPolicy(const Settings& settings, const Json& config);
@@ -74,7 +83,8 @@ Json DescribeSelection(const Selection& selection);
 Selection SwitchSelection(const std::string& directory,
                           const std::string& expected,
                           const std::string& engine_sha,
-                          const std::string& guardian_sha, bool rollback);
+                          const std::string& guardian_sha, bool rollback,
+                          const std::string& ingress_sha, bool supports_tls);
 Settings Load(const std::string& directory);
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,

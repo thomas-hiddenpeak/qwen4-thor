@@ -45,7 +45,7 @@ int PolicyReaderMain(char** argv, bool limits) {
           "access reader busy");
     const auto s = native::Load(argv[4]);
     Check(s.id == id && s.access_id == argv[5] && s.ingress_sha256 == argv[6] &&
-              (limits ? s.guardian_hash : s.ingress_binary_hash) ==
+              (limits ? s.guardian_hash : s.GatewayHash()) ==
                   native::Hash("/proc/self/exe"),
           "access state changed");
     const auto bytes =

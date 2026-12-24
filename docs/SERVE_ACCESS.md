@@ -172,6 +172,31 @@
   回退使用能读取 v3 网关状态的配套程序和最新状态。
   详见[限额与重启验收](evidence/native-limits-20261224/README.md)。
 
+## 源码版三程序升级与回退
+
+本机网关的私有入口文件及其摘要保持固定。只更新程序时，请勿重写其中的网关路径
+或重置状态。先按[本机切换说明](../README.zh-CN.md#成对切换本机引擎与-guardian)
+停流并确认停止，在新的独立目录准备同一次构建的三程序及可信摘要。
+本节只适用于已托管网关的本机服务。
+
+```bash
+"$next" service version-status --state "$state"
+"$next" service upgrade --state "$state" --expected-selection "$expected" \
+  --engine-sha256 "$engine_sha" --guardian-sha256 "$guardian_sha" \
+  --ingress-sha256 "$ingress_sha"
+"$next" service check --state "$state"
+```
+
+`expected` 取第一次查询的 `selection`。成功后检查 `active.gateway_source` 为
+`release`，`active.gateway_sha256` 等于可信的网关程序摘要。顶层
+`ingress_sha256` 仍指私有配置。每次切换只保留紧邻上版的选择，需自行保留程序文件。
+提交状态不确定时先重新查询。确认程序与状态一致后才显式启动。
+
+回退前再次停流、确认停止。使用支持当前格式的管理程序按最新 `selection` 回退。
+即使新网关已损坏，也要保留支持回退的管理程序。回退后用恢复的版本检查并启动。
+保留最新凭据、限额和用量，勿用历史副本覆盖。恢复到配置指定的网关时，
+`gateway_source` 为 `configuration`。详见[两版程序实机记录](evidence/native-release-set-20261224/README.md)。
+
 ## 原生服务入口与可选前置
 
 代理需保留 Responses 的完整查询，尤其是 `beta=true`、`starting_after=0` 和多值 `include[]`，并独立透传幂等键、多代理选择和 SDK 重试计数。不要重定向或自动再发写入。应用可使用[查回与续流助手](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。rev796 两包已带[单次写入及续流所需文件](evidence/serve-tool-registration-20261224/registration/packages.json)。旧包按[客户端选择说明](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)另取。

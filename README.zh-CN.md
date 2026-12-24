@@ -231,10 +231,16 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 "$next" service check --state "$state"
 ```
 
-用选中程序显式启动。切换保留账本和一对上版程序的引用。需要回退时再次停机，
+同时托管网关时，上述双程序命令保留原配置中的网关。若要同步更换，在新目录以
+0755 安装同版 `q4t-ingress`，升级命令追加 `--ingress-sha256 "$ingress_sha"`。
+摘要来自同一份可信构建记录。核对 `active.gateway_sha256` 和
+`active.gateway_source` 为 `release`。此后每次升级都需提供此参数。
+保留原始私有配置、上版程序和最新状态。见[网关回退验收](docs/evidence/native-release-set-20261224/README.md)。
+
+用选中程序显式启动。切换保留账本和一份上版选择。需要回退时再次停机，
 从 `version-status` 刷新 `expected`，执行
 `"$next" service rollback --state "$state" --expected-selection "$expected"`。
-恢复上版 v1 配置后改用原程序。提交结果未知时先查明当前选择。
+按原格式恢复上版配置后改用原程序。提交结果未知时先查明当前选择。
 回退完成前请保留支持切换的新版管理命令。
 
 ### 管理已登记的服务

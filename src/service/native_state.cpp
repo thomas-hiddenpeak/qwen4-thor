@@ -242,7 +242,7 @@ Settings DecodeClients(const std::string& directory, const Json& cfg) {
         "invalid native client policy pin");
   return s;
 }
-Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+Settings DecodeBase(const std::string& directory, const Json& cfg) {
   const auto format = cfg.GetString("format");
   const bool limits = format == "q4t-local-ingress-v3";
   const bool managed = limits || format == "q4t-local-ingress-v2";
@@ -299,6 +299,17 @@ Json EncodeClients(const Settings& s) {
                     {"path", w::String(s.policy_path)},
                     {"sha256", w::String(s.policy_sha256)}});
 }
+Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-release-v1")
+    return DecodeBase(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "profile", "gateway_sha256"}),
+        "invalid release format");
+  auto s = DecodeBase(directory, *cfg.Find("profile"));
+  s.release_ingress_hash = Text(cfg, "gateway_sha256");
+  Check(!s.ingress_path.empty() && AccessHash(s.release_ingress_hash),
+        "invalid release gateway");
+  return s;
+}
 Json EncodeSettings(const Settings& s) {
   if (s.ingress_path.empty()) return EncodeClients(s);
   const bool managed = !s.access_id.empty();
@@ -317,30 +328,45 @@ Json EncodeSettings(const Settings& s) {
     value.object.emplace_back("ingress_binary_hash",
                               w::String(s.ingress_binary_hash));
   }
+  if (!s.release_ingress_hash.empty())
+    return w::Object({{"format", w::String("q4t-local-release-v1")},
+                      {"profile", std::move(value)},
+                      {"gateway_sha256", w::String(s.release_ingress_hash)}});
   return value;
 }
 Json DescribePair(const Settings& s) {
-  return w::Object({{"engine", w::String(s.engine)},
-                    {"guardian", w::String(s.guardian)},
-                    {"engine_sha256", w::String(s.engine_hash)},
-                    {"guardian_sha256", w::String(s.guardian_hash)}});
+  auto programs = w::Object({{"engine", w::String(s.engine)},
+                             {"guardian", w::String(s.guardian)},
+                             {"engine_sha256", w::String(s.engine_hash)},
+                             {"guardian_sha256", w::String(s.guardian_hash)}});
+  if (!s.ingress_path.empty()) {
+    programs.object.emplace_back(
+        "gateway_source",
+        w::String(s.release_ingress_hash.empty() ? "configuration"
+                                                 : "release"));
+    if (!s.GatewayHash().empty())
+      programs.object.emplace_back("gateway_sha256",
+                                   w::String(s.GatewayHash()));
+  }
+  return programs;
 }
 void CheckPair(const Settings& a, const Settings& b) {
-  Check(a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
-            a.lease == b.lease && a.port == b.port &&
-            a.ingress_path == b.ingress_path &&
-            a.ingress_sha256 == b.ingress_sha256 &&
-            a.access_id == b.access_id &&
-            a.managed_limits == b.managed_limits &&
-            a.internal_key_hash == b.internal_key_hash &&
-            a.ingress_binary_hash == b.ingress_binary_hash &&
-            a.operations == b.operations && a.policy_path == b.policy_path &&
-            a.policy_sha256 == b.policy_sha256 &&
-            Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
-            a.guardian != b.guardian &&
-            fs::path(a.engine).parent_path() / "q4t-guardian" == a.guardian &&
-            fs::path(b.engine).parent_path() / "q4t-guardian" == b.guardian,
-        "incompatible native service selections");
+  Check(
+      a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
+          a.lease == b.lease && a.port == b.port &&
+          a.ingress_path == b.ingress_path &&
+          a.ingress_sha256 == b.ingress_sha256 && a.access_id == b.access_id &&
+          a.managed_limits == b.managed_limits &&
+          a.internal_key_hash == b.internal_key_hash &&
+          a.ingress_binary_hash == b.ingress_binary_hash &&
+          (b.release_ingress_hash.empty() || !a.release_ingress_hash.empty()) &&
+          a.operations == b.operations && a.policy_path == b.policy_path &&
+          a.policy_sha256 == b.policy_sha256 &&
+          Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
+          a.guardian != b.guardian &&
+          fs::path(a.engine).parent_path() / "q4t-guardian" == a.guardian &&
+          fs::path(b.engine).parent_path() / "q4t-guardian" == b.guardian,
+      "incompatible native service selections");
 }
 }  // namespace
 
@@ -390,7 +416,8 @@ Json DescribeSelection(const Selection& selection) {
 Selection SwitchSelection(const std::string& directory,
                           const std::string& expected,
                           const std::string& engine_sha,
-                          const std::string& guardian_sha, bool rollback) {
+                          const std::string& guardian_sha, bool rollback,
+                          const std::string& ingress_sha, bool supports_tls) {
   const auto observed = Load(directory);
   auto instance = Lock(observed, "guardian.lock");
   auto writer = Lock(observed, "writer.lock");
@@ -415,7 +442,19 @@ Selection SwitchSelection(const std::string& directory,
     next.guardian = engine.parent_path() / "q4t-guardian";
     next.engine_hash = engine_sha;
     next.guardian_hash = guardian_sha;
-    CheckPair(s, next);
+    Check(!ingress_sha.empty() || s.release_ingress_hash.empty(),
+          "release gateway digest required");
+    if (!ingress_sha.empty()) {
+      Check(!s.ingress_path.empty() && AccessHash(ingress_sha),
+            "existing ingress and valid digest required");
+      next.release_ingress_hash = ingress_sha;
+      CheckIngressUpgrade(s, next, supports_tls);
+      if (!s.access_id.empty()) {
+        const auto access = ReadAccess(s);
+        if (s.managed_limits) CheckLimitSlots(s, access.clients, false);
+      }
+    }
+    CheckPair(next, s);
     next.Verify();
     Check(fs::equivalent("/proc/self/exe", next.engine) &&
               !fs::equivalent(s.engine, next.engine) &&
