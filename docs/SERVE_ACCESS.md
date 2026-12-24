@@ -293,6 +293,62 @@ root 所有，其他用户和组不得有写权限。
 当前入口只读，尚未接入生产控制器自动轮询。见[有界采集](evidence/native-sampling-20261225/README.md)。
 关联设备的安装与进程进入仍使用配套管理流程。见[设备核对记录](evidence/native-resource-20261225/README.md)。
 
+## 绑定资源组并启动
+
+只用于新建的本机服务和[独立资源组](#独立资源组管理)。原来未绑定的实例
+保留原有入口，登记版继续使用配套管理器。设备隔离授权、外层托管重建和
+自动主轻档切换仍须另行接入。
+
+管理员执行以下构建时使用普通构建账号。核对程序来源和摘要后，将同次
+构建的 `q4t`、`q4t-guardian`、`q4t-resource-enter` 部署在同一受保护目录。
+启用网关时也保留同版网关和配置。禁止 setuid。升级和回退须保留各自的
+配套入口，按所选版本指定绝对路径。入口程序在构建时固定引擎的 SHA-256。
+
+```sh
+cmake --build .q4t-work/dev-build --target q4t_resource_enter q4t_resource_control
+```
+
+安装时为新服务分配独立的服务 UUID，记录运行用户和组、目录、预算及审批
+结果。核对公开记录和内核后由管理员确认完整绑定摘要。用该运行用户执行
+初始化，沿用本机共享 GPU 租约文件，模型和状态目录保持分离。
+
+```sh
+"$q4t" service init --state "$state" --model-dir "$model_dir" --port "$port" \
+  --lease "$lease" --resource-directory "$resource_dir" \
+  --service-id "$registered_service_id" \
+  --resource-binding-sha256 "$approved_resource_binding_sha256"
+"$q4t" service version-status --state "$state"
+```
+
+核对 `initial_resource_sha256`。管理员用 root 运行配套入口，先检查，再
+选择前台运行或后台启动。以下示例为前台运行。生产环境后台运行时，将
+第二条命令中的 `run` 改为 `start`。开发阶段仍由测试驱动全程持有独占租约。
+
+```sh
+"$entry" check --state "$state" --directory "$resource_dir" \
+  --service-id "$registered_service_id" --binding-sha256 "$approved_resource_binding_sha256"
+"$entry" run --state "$state" --directory "$resource_dir" \
+  --service-id "$registered_service_id" --binding-sha256 "$approved_resource_binding_sha256"
+```
+
+入口只移动自身。它在管理员锁内进入外层组，永久降到安装记录中的
+用户和组，只保留该用户已有的 video、render 补充组。随后进入服务组，
+核对并执行同版引擎。进程树继承服务组，启动授权和 GPU 租约仍各自核对。
+主机重启后先完成 `renew` 并重新核准新摘要。只允许同目录、同安装身份、
+同运行身份和同策略的后续版本。历史初始绑定保持不变。
+
+状态和停止仍由原运行用户在原目录执行。不同目录即使复用了相同的服务
+UUID，也不能接管正在运行的实例。撤销新准入后，已有模型可以继续服务。
+重新加载模型前须重新核验准入。若停机或清理不能确认，保留记录并检查
+实际进程和两组成员，切勿强删或创建同名替代组。
+
+```sh
+"$q4t" service status --state "$state"
+"$q4t" service stop --state "$state"
+```
+
+见[准入与实际 HTTP 回执](evidence/native-resource-entry-20261225/README.md)。
+
 ## 源码版模型配置
 
 用新版 `service init` 新建本机实例时，状态目录和租约文件须在主模型和

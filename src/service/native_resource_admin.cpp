@@ -250,6 +250,20 @@ class Installation {
     Verify();
   }
 
+  Json Enter(const std::string& digest) {
+    Independent();
+    const auto value = LoadFile(admin_.Get(), kPrivate);
+    ValidateAuthority(value, path_, service_);
+    Check(Text(value, "phase") == "ready", "resource admission revoked");
+    auto binding =
+        Object({{"directory", String(path_)}, {"publication", Public(value)}});
+    Check(Validate(binding).binding_sha256 == digest, kIdentity);
+    Verify();
+    MatchPublic(binding);
+    JoinOuter(Member(value, "record"));
+    return binding;
+  }
+
   Json Execute(const std::string& op, const Json& initial) {
     if (op != "status") Independent();
     Json value;
@@ -423,6 +437,13 @@ class Installation {
   OwnedFd root_, admin_, lock_;
 };
 
+}  // namespace
+
+Json EnterOuter(const std::string& directory, const std::string& service,
+                const std::string& expected) {
+  return Installation(directory, service, false).Enter(expected);
+}
+
 Json Dispatch(int argc, char** argv) {
   Check(argc >= 6 && (argc % 2) == 0, "expected operation and option pairs");
   const std::string op = argv[1];
@@ -461,33 +482,4 @@ Json Dispatch(int argc, char** argv) {
   }
   return Installation(directory, service, op == "init").Execute(op, initial);
 }
-}  // namespace
 }  // namespace q4t::service::native::resources::admin
-
-int main(int argc, char** argv) {
-  using namespace q4t::service::native;
-  if (argc == 2 && std::string_view(argv[1]) == "--help") {
-    std::puts(
-        "q4t-resource-control init --directory DIR --service-id UUID "
-        "--runtime-uid UID --runtime-gid GID --memory-high-mib MIB "
-        "--memory-max-mib MIB --tasks-max COUNT\n"
-        "q4t-resource-control init-resume|status|renew|remove "
-        "--directory DIR --service-id UUID");
-    return 0;
-  }
-  try {
-    // The public directory is 0755 from creation. Private objects use
-    // explicit 0700 and 0600 modes even before their first write.
-    umask(0022);
-    uid_t real, effective, saved;
-    Check(getresuid(&real, &effective, &saved) == 0 && !real && !effective &&
-              !saved,
-          "explicit administrative identity required");
-    const auto reply = resources::admin::Dispatch(argc, argv);
-    std::puts(profiles::Canonical(reply).c_str());
-    return 0;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "Resource operation failed. %s\n", e.what());
-    return 1;
-  }
-}

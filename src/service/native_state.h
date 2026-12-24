@@ -55,6 +55,7 @@ struct Settings {
   Json application{};  // Null retains the environment-derived object directory.
   Json models{};       // Pinned optional backends and Chat names.
   Json inventory{};    // Original local state pins only config.json.
+  Json resource{};  // Optional immutable initial v2 installation binding.
   const std::string& GatewayHash() const {
     return release_ingress_hash.empty() ? ingress_binary_hash
                                         : release_ingress_hash;
@@ -62,6 +63,8 @@ struct Settings {
   void Verify() const;
 };
 
+// A resource UUID can be reused across independent local state directories.
+std::string ControlIdentity(const Settings& settings);
 std::string PolicyIdentity(const Settings& settings);
 struct IngressBuild {
   std::string_view sha256{};
@@ -116,7 +119,7 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& ingress = {},
                     const std::string& application_file = {},
                     const std::string& models_file = {},
-                    IngressBuild build = {});
+                    IngressBuild build = {}, const Json& resource = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 enum class InstanceAction { kObserve, kStop, kLaunch, kSwitch };
 OwnedFd LockInstance(const Settings& settings, InstanceAction action);

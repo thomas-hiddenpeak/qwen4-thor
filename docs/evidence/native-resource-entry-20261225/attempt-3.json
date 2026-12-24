@@ -1,0 +1,116 @@
+{
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 39,
+      "completed_queries": 39
+    }
+  },
+  "http": {
+    "programs": {
+      "q4t": "5e726fb26bea94695a60503536fd70e298315a46a6ebc3fafb6789813676791a",
+      "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
+      "q4t-resource-enter": "cc6818a48a198a9aa2be25fa82310a07aeb6c17b5aeb5d006dc15def5da36e5d",
+      "q4t-guardian": "236b69d115084202179c887cb3f38a75d2ef3fb9599fd80989889144b0bf8d3c",
+      "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a"
+    },
+    "requests": [
+      {
+        "label": "initial",
+        "status": 200,
+        "sha256": "c66347dd472cd67b54bbe84ed6e54280f192819b2eb11a304ce07119c5cf1a7e",
+        "text": "42",
+        "finish": "stop",
+        "tokens": 3
+      },
+      {
+        "label": "withdrawn",
+        "status": 200,
+        "sha256": "050e1481252baef2b13c2719583c4539eb7c24c6e708eb00f0ae7e7874405bd4",
+        "text": "42",
+        "finish": "stop",
+        "tokens": 3
+      }
+    ],
+    "inspections": [
+      {
+        "phase": "before",
+        "uid_gid_saved": true,
+        "groups": true,
+        "roles": [
+          "controller",
+          "guardian",
+          "journal",
+          "model"
+        ],
+        "same_generation": true,
+        "no_new_privs": true,
+        "no_caps": true,
+        "no_python": true,
+        "no_admin_fd": true,
+        "member": true
+      },
+      {
+        "phase": "after",
+        "uid_gid_saved": true,
+        "groups": true,
+        "roles": [
+          "controller",
+          "guardian",
+          "journal",
+          "model"
+        ],
+        "same_generation": true,
+        "no_new_privs": true,
+        "no_caps": true,
+        "no_python": true,
+        "no_admin_fd": true,
+        "member": true
+      }
+    ],
+    "generation": 1,
+    "policy": {
+      "oom_group": true,
+      "outer": {
+        "memory_high_bytes": 402653184,
+        "memory_max_bytes": 536870912,
+        "pids_max": 64
+      },
+      "physical_ram_limit": false,
+      "service": {
+        "memory_high_bytes": 111669149696,
+        "memory_max_bytes": 126701535232,
+        "pids_max": 1024
+      },
+      "swap_max_bytes": 0
+    },
+    "unbound_denied": true,
+    "ready_seconds": 34.026,
+    "foreign_control_denied": true,
+    "revocation_rejects_entry": true,
+    "stop": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1
+      }
+    },
+    "exit": 0,
+    "roles_exited": true,
+    "port_closed": true,
+    "empty_removed": true,
+    "elapsed_seconds": 37.232,
+    "passed": true
+  }
+}

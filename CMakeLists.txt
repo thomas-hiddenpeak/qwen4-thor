@@ -864,7 +864,24 @@ add_executable(q4t src/main.cpp src/service/live_worker_exec.cpp
 q4t_link_structured_output(q4t)
 if(NOT Q4T_ENABLE_LEGACY_SERVICE)
   q4t_check_native_links(q4t engine)
+  set(entry_dir "${CMAKE_CURRENT_BINARY_DIR}/entry-pin/$<CONFIG>")
+  set(entry_pin "${entry_dir}/native_resource_pin.h")
+  set(entry_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeResourcePin.cmake")
+  add_custom_command(OUTPUT "${entry_pin}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${entry_dir}"
+    COMMAND "${CMAKE_COMMAND}" "-DENGINE=$<TARGET_FILE:q4t>"
+      "-DOUTPUT=${entry_pin}" -P "${entry_script}"
+    DEPENDS q4t "${entry_script}" VERBATIM)
+  add_executable(q4t_resource_enter src/service/native_resource_entry.cpp
+    "${entry_pin}")
+  target_link_libraries(q4t_resource_enter PRIVATE q4t_resource_admin)
+  target_include_directories(q4t_resource_enter PRIVATE "${entry_dir}")
+  set_target_properties(q4t_resource_enter PROPERTIES OUTPUT_NAME q4t-resource-enter)
+  q4t_check_native_links(q4t_resource_enter entry)
   add_custom_target(q4t_strict_direct_links
+    COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t_resource_enter>"
+      "-DREADELF=${CMAKE_READELF}" -DPROFILE=entry
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
     COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t_resource_control>"
       "-DREADELF=${CMAKE_READELF}" -DPROFILE=resource
       -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
@@ -877,7 +894,8 @@ if(NOT Q4T_ENABLE_LEGACY_SERVICE)
     COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t>"
       "-DREADELF=${CMAKE_READELF}" -DPROFILE=engine
       -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
-    DEPENDS q4t q4t_guardian q4t_ingress q4t_resource_control VERBATIM)
+    DEPENDS q4t q4t_guardian q4t_ingress q4t_resource_control
+            q4t_resource_enter VERBATIM)
 endif()
 target_include_directories(q4t PRIVATE include)
 target_link_libraries(q4t PRIVATE q4t_model q4t_text q4t_ple q4t_quant

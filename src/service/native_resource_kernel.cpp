@@ -147,7 +147,56 @@ void Remove(int parent, const std::string& name, const Json& identity) {
   Check(unlinkat(parent, name.c_str(), AT_REMOVEDIR) == 0,
         "resource removal incomplete");
 }
+
+void Membership(const Json& record, const char* role) {
+  OwnedFd self(open("/proc/self/cgroup", kRead));
+  struct statfs fs {};
+  Check(fstatfs(self.Get(), &fs) == 0 && fs.f_type == PROC_SUPER_MAGIC,
+        kUnsafe);
+  const auto expected = "0::/" + Name(record) + "/" + role + "\n";
+  std::array<char, 256> buf;
+  const auto n = read(self.Get(), buf.data(), buf.size());
+  Check(n > 0 && std::string_view(buf.data(), n) == expected, kUnsafe);
+}
+
+void Join(const Json& record, const char* role, uid_t owner) {
+  KernelStatus(record);
+  auto base = owner ? Secure(kBase) : Base();
+  Filesystem(base.Get());
+  auto root = Directory(base.Get(), Name(record));
+  VerifyNode(root.Get(), Member(record, "root_identity"));
+  auto leaf = Directory(root.Get(), role);
+  VerifyNode(leaf.Get(), Member(Member(record, "children"), role));
+  constexpr auto file = "cgroup.procs";
+  OwnedFd fd(openat(leaf.Get(), file, O_WRONLY | O_NOFOLLOW | O_CLOEXEC));
+  Filesystem(fd.Get());
+  const auto held = Stat(fd.Get());
+  struct stat named {};
+  Check(fd.Get() >= 3 && S_ISREG(held.st_mode) && held.st_uid == owner &&
+            !(held.st_mode & 0022) &&
+            fstatat(leaf.Get(), file, &named, AT_SYMLINK_NOFOLLOW) == 0 &&
+            held.st_dev == named.st_dev && held.st_ino == named.st_ino,
+        kUnsafe);
+  Check(write(fd.Get(), "0\n", 2) == 2, "cannot enter resource group");
+  Membership(record, role);
+  KernelStatus(record);
+}
 }  // namespace
+
+void JoinOuter(const Json& record) {
+  Check(geteuid() == 0, kUnsafe);
+  Join(record, "outer", 0);
+}
+
+void JoinService(const Json& record) {
+  uid_t real, effective, saved;
+  Check(getresuid(&real, &effective, &saved) == 0 && real &&
+            real == effective && real == saved &&
+            real == Integer(record, "runtime_uid"),
+        kUnsafe);
+  Membership(record, "outer");
+  Join(record, "service", real);
+}
 
 struct stat Stat(int fd) {
   struct stat info {};

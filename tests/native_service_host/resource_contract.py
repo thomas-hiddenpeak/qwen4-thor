@@ -86,6 +86,30 @@ def contracts(c):
                   ''.join(f'k{i} 1\n' for i in range(33))]:
         c.reject('counters', value=value)
     print('PASS event and task counters, duplicate, truncation and overflow refusal')
+    original = binding()
+    current = deepcopy(original)
+    current['publication']['record']['boot_id'] = uid(5)
+    current['publication']['revision'] += 2
+    resource_launch.successor(original, current, uid(5))
+    c.same(True, 'resource-successor', value=original, next=current, boot=uid(5))
+    for key, val in [('directory', '/run/other'), ('publication.runtime_gid', 303),
+                     ('publication.revision', 1024), ('publication.revision', 1023),
+                     ('publication.record.boot_id', BOOT),
+                     ('publication.record.boot_id', uid(6)),
+                     ('publication.record.policy.service.pids_max', 48)]:
+        changed = deepcopy(current)
+        target = changed
+        *parts, field = key.split('.')
+        for part in parts:
+            target = target[part]
+        target[field] = val
+        try:
+            resource_launch.successor(original, changed, uid(5))
+        except ValueError:
+            c.reject('resource-successor', value=original, next=changed, boot=uid(5))
+        else:
+            raise AssertionError('legacy accepted changed successor')
+    print('PASS cross-boot lineage and mismatched policy, epoch and runtime identity')
     print('PASS comparisons', c.matches, 'rejections', c.denials)
 
 

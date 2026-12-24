@@ -1,0 +1,89 @@
+{
+  "admin": [
+    "test_active_removal_does_not_signal",
+    "test_empty_bootstrap_prefix",
+    "test_interrupted_kernel_creation",
+    "test_interruption_before_opening_private_temporary",
+    "test_invalid_path_encoding",
+    "test_legacy_to_native_with_lost_publication",
+    "test_native_to_legacy_and_back",
+    "test_no_reconstruction_or_ambiguous_authority",
+    "test_non_ascii_directory",
+    "test_oversized_escaped_binding",
+    "test_private_write_interruption",
+    "test_recover_renewal_after_checkpoint",
+    "test_removal_checkpoint_and_substitution",
+    "test_revocation_budget",
+    "test_simulated_boot_renewal"
+  ],
+  "entry": [
+    "test_association_publication_and_limit_drift",
+    "test_bound_upgrade_and_rollback",
+    "test_foreign_binding_same_service",
+    "test_real_check_and_unprivileged_refusals",
+    "test_stale_or_revoked",
+    "test_substituted_program",
+    "test_unbound_and_partial_init"
+  ],
+  "device": [
+    "installed v2 binding, two empty leaves and exact limits",
+    "outside sample, arguments, service identity and in-group digest rejected",
+    "service membership, native sample, independent host RAM and legacy reader",
+    "traversal without listing, blocked and writable parents rejected",
+    "two bound observations, unchanged profile journal and child reap",
+    "changed limit, delegated mode and publication mode rejected",
+    "both leaves empty, owned hierarchy removed and history retained",
+    "revoked installation no longer accepted"
+  ],
+  "contracts": [
+    "native binding digest, boundary limits and all missing fields",
+    "installation, authority, namespace, policy, identity and path drift",
+    "event and task counters, duplicate, truncation and overflow refusal",
+    "cross-boot lineage and mismatched policy, epoch and runtime identity",
+    "comparisons 9 rejections 91"
+  ],
+  "host": [
+    "native_model_contracts",
+    "native_resource_observer_contracts",
+    "native_object_contracts",
+    "native_memory_contracts",
+    "native_service_contracts"
+  ],
+  "owner": [
+    "test_distinct_states_with_same_installation",
+    "test_final_admission_loss"
+  ],
+  "first_late_loss_last_failure": 1,
+  "host_service_reran": true,
+  "first_owner_refusal_failed": true,
+  "first_stop_assertion_failed": true,
+  "registered_revision": 796,
+  "registered_state": "STOPPED",
+  "automatic_start": false,
+  "registration_changed": false,
+  "model_starts": 4,
+  "direct_checks": [
+    "entry",
+    "guardian",
+    "engine",
+    "resource",
+    "ingress"
+  ],
+  "admin_needed": {
+    "q4t-resource-enter": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-resource-control": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ]
+  },
+  "launcher_imports": [
+    "fexecve"
+  ]
+}

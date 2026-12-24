@@ -1,0 +1,99 @@
+{
+  "programs": {
+    "q4t": "d1d3dc866335c9ce64b78434cfa5f205cad67455f0e63bbc623dc032edf198aa",
+    "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
+    "q4t-resource-enter": "1bc562a23056b0135b6e58108638363488083953724178a9b7b03c95cd482e4b",
+    "q4t-guardian": "8676709f3ec5e44492e45be5eeec4198bf6a53990a3be01a4ec4e00385eeb1b0",
+    "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a"
+  },
+  "requests": [
+    {
+      "label": "initial",
+      "status": 200,
+      "sha256": "fad3e70b4d80eef0a8896c326a1b61e8d8f2f70f641addf7eef0cc8b324c7f30",
+      "text": "42",
+      "finish": "stop",
+      "tokens": 3
+    },
+    {
+      "label": "withdrawn",
+      "status": 200,
+      "sha256": "77edaaf00030c47779a5edc79038e71034366476c21ebfcf9c253878f32ec965",
+      "text": "42",
+      "finish": "stop",
+      "tokens": 3
+    }
+  ],
+  "inspections": [
+    {
+      "phase": "before",
+      "uid_gid_saved": true,
+      "groups": true,
+      "roles": [
+        "controller",
+        "guardian",
+        "journal",
+        "model"
+      ],
+      "same_generation": true,
+      "no_new_privs": true,
+      "no_caps": true,
+      "no_python": true,
+      "no_admin_fd": true,
+      "member": true
+    },
+    {
+      "phase": "after",
+      "uid_gid_saved": true,
+      "groups": true,
+      "roles": [
+        "controller",
+        "guardian",
+        "journal",
+        "model"
+      ],
+      "same_generation": true,
+      "no_new_privs": true,
+      "no_caps": true,
+      "no_python": true,
+      "no_admin_fd": true,
+      "member": true
+    }
+  ],
+  "generation": 1,
+  "policy": {
+    "oom_group": true,
+    "outer": {
+      "memory_high_bytes": 402653184,
+      "memory_max_bytes": 536870912,
+      "pids_max": 64
+    },
+    "physical_ram_limit": false,
+    "service": {
+      "memory_high_bytes": 111669149696,
+      "memory_max_bytes": 126701535232,
+      "pids_max": 1024
+    },
+    "swap_max_bytes": 0
+  },
+  "unbound_denied": true,
+  "ready_seconds": 35.001,
+  "foreign_control_denied": true,
+  "revocation_rejects_entry": true,
+  "stop": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    }
+  },
+  "exit": 0,
+  "roles_exited": true,
+  "port_closed": true,
+  "empty_removed": true,
+  "elapsed_seconds": 38.273,
+  "passed": true
+}

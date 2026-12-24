@@ -2,6 +2,7 @@
 
 #include "native_access.h"
 #include "native_limits.h"
+#include "native_resource.h"
 
 #include <fcntl.h>
 #include <poll.h>
@@ -201,6 +202,19 @@ void CheckOptionalStorage(const Settings& s, const Json& profile) {
 }
 }  // namespace
 
+std::string ControlIdentity(const Settings& settings) {
+  if (settings.resource.IsNull()) return {};
+  const auto lock = Open(settings.directory + "/guardian.lock", O_RDWR);
+  struct stat info {};
+  Check(fstat(lock.Get(), &info) == 0, "cannot identify instance lock");
+  return Digest(Encode(w::Object({
+      {"directory", w::String(settings.directory)},
+      {"device", w::Unsigned(info.st_dev)},
+      {"inode", w::Unsigned(info.st_ino)},
+      {"binding", w::String(resources::Validate(settings.resource).binding_sha256)},
+  })));
+}
+
 void Settings::Verify() const {
   Check(PolicyIdentity(*this) == policy_sha256, "native client policy changed");
   if (!ingress_path.empty()) VerifyIngress(*this);
@@ -378,7 +392,7 @@ Json EncodeClients(const Settings& s) {
                     {"path", w::String(s.policy_path)},
                     {"sha256", w::String(s.policy_sha256)}});
 }
-Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+Settings DecodeRelease(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-release-v1")
     return DecodeBase(directory, cfg);
   Check(w::HasKeys(cfg, {"format", "profile", "gateway_sha256"}),
@@ -389,7 +403,7 @@ Settings DecodeSettings(const std::string& directory, const Json& cfg) {
         "invalid release gateway");
   return s;
 }
-Json EncodeSettings(const Settings& s) {
+Json EncodeRelease(const Settings& s) {
   if (s.ingress_path.empty()) return EncodeClients(s);
   const bool managed = !s.access_id.empty();
   auto value =
@@ -413,6 +427,26 @@ Json EncodeSettings(const Settings& s) {
                       {"gateway_sha256", w::String(s.release_ingress_hash)}});
   return value;
 }
+Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-resource-v1")
+    return DecodeRelease(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "profile", "binding"}),
+        "invalid service resource state");
+  auto s = DecodeRelease(directory, *cfg.Find("profile"));
+  s.resource = *cfg.Find("binding");
+  resources::Validate(s.resource);
+  Check(Text(*s.resource.Find("publication"), "service_id") == s.id,
+        "resource service identity mismatch");
+  return s;
+}
+
+Json EncodeSettings(const Settings& s) {
+  if (s.resource.IsNull()) return EncodeRelease(s);
+  return w::Object({{"format", w::String("q4t-local-resource-v1")},
+                    {"profile", EncodeRelease(s)},
+                    {"binding", s.resource}});
+}
+
 Json DescribePair(const Settings& s) {
   auto programs = w::Object({{"engine", w::String(s.engine)},
                              {"guardian", w::String(s.guardian)},
@@ -433,6 +467,7 @@ void CheckPair(const Settings& a, const Settings& b) {
   Check(
       a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
           Encode(a.inventory) == Encode(b.inventory) &&
+          Encode(a.resource) == Encode(b.resource) &&
           a.lease == b.lease && a.port == b.port &&
           a.ingress_path == b.ingress_path &&
           a.ingress_sha256 == b.ingress_sha256 && a.access_id == b.access_id &&
@@ -481,6 +516,10 @@ Json DescribeSelection(const Selection& selection) {
                            {"selection", w::String(selection.id)},
                            {"active", DescribePair(s)},
                            {"previous", previous}});
+  if (!s.resource.IsNull())
+    result.object.emplace_back(
+        "initial_resource_sha256",
+        w::String(resources::Validate(s.resource).binding_sha256));
   result.object.emplace_back("model_inventory", s.inventory);
   if (!s.models.IsNull())
     result.object.emplace_back("model_profile", DescribeModels(s.models));
@@ -569,7 +608,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& client_policy,
                     const std::string& ingress,
                     const std::string& application_file,
-                    const std::string& models_file, IngressBuild build) {
+                    const std::string& models_file, IngressBuild build,
+                    const Json& resource) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -589,6 +629,11 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     port,
                     capacity};
   settings.inventory = inventory;
+  if (!resource.IsNull()) {
+    resources::Validate(resource);
+    settings.resource = resource;
+    settings.id = Text(*resource.Find("publication"), "service_id");
+  }
   if (!models_file.empty())
     settings.models = NormalizeModels(ReadNativeProfile(models_file));
   if (!application_file.empty())

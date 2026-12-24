@@ -2,6 +2,7 @@
 
 #include <fcntl.h>
 #include <linux/magic.h>
+#include <sys/prctl.h>
 #include <sys/statfs.h>
 #include <unistd.h>
 
@@ -48,8 +49,11 @@ bool Flag(const Json& value, const char* key) {
 
 void Path(const std::string& name) {
   const std::filesystem::path path(name);
-  Check(path.is_absolute() && path.lexically_normal().string() == name &&
-            !path.filename().empty() && name.size() <= 4096,
+  Json parsed;
+  Check(name.size() <= 4096 && w::Parse(Encode(String(name)), &parsed).ok() &&
+            parsed.IsString() && parsed.str == name && path.is_absolute() &&
+            path.lexically_normal().string() == name &&
+            !path.filename().empty(),
         kBinding);
 }
 
@@ -305,6 +309,31 @@ class Scope {
   std::string path_;
   OwnedFd root_, outer_, service_;
 };
+void RuntimeIdentity(const Json& value, const std::string& service_id) {
+  uid_t real, saved, effective;
+  gid_t group, saved_group, effective_group;
+  Check(Text(value, "service_id") == service_id &&
+            getresuid(&real, &effective, &saved) == 0 && real == effective &&
+            real == saved &&
+            getresgid(&group, &effective_group, &saved_group) == 0 &&
+            group == effective_group && group == saved_group &&
+            real == Integer(value, "runtime_uid") &&
+            group == Integer(value, "runtime_gid"),
+        kBinding);
+}
+
+Json RuntimeBinding(const std::string& directory, const std::string& service,
+                    const std::string& expected, bool member) {
+  Publication publication(directory);
+  const auto domain = Validate(publication.binding);
+  const auto& value = Member(publication.binding, "publication");
+  RuntimeIdentity(value, service);
+  Check(domain.binding_sha256 == expected, kBinding);
+  Scope scope(Member(value, "record"));
+  scope.CheckDomain(member);
+  publication.Verify();
+  return std::move(publication.binding);
+}
 }  // namespace
 
 profiles::Domain Validate(const Json& binding) {
@@ -384,6 +413,54 @@ Json KernelStatus(const Json& record) {
   return result;
 }
 
+void MatchPublic(const Json& binding) {
+  Validate(binding);
+  Publication publication(Text(binding, "directory"));
+  Check(Canonical(binding) == Canonical(publication.binding), kPublication);
+  publication.Verify();
+}
+
+Json Bind(const std::string& directory, const std::string& service,
+          const std::string& expected) {
+  Check(AccessHash(expected), kBinding);
+  return RuntimeBinding(directory, service, expected, false);
+}
+
+void Successor(const Json& previous, const Json& current,
+               const std::string& actual_boot) {
+  Validate(previous);
+  Validate(current);
+  const auto& old = Member(previous, "publication");
+  const auto& next = Member(current, "publication");
+  const auto& before = Member(old, "record");
+  const auto& after = Member(next, "record");
+  Check(Text(previous, "directory") == Text(current, "directory") &&
+            Text(before, "boot_id") != actual_boot &&
+            Text(after, "boot_id") == actual_boot &&
+            Integer(next, "revision") > Integer(old, "revision") &&
+            Canonical(Member(before, "policy")) ==
+                Canonical(Member(after, "policy")),
+        kBinding);
+  for (auto key : {"service_id", "domain_id", "runtime_uid", "runtime_gid"})
+    Check(Canonical(Member(old, key)) == Canonical(Member(next, key)),
+          kBinding);
+}
+
+std::string Admission(const Settings& settings, const std::string& expected) {
+  const auto& saved = settings.resource;
+  if (saved.IsNull()) {
+    Check(expected.empty(), kBinding);
+    return {};
+  }
+  Check(AccessHash(expected) && prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1,
+        kMember);
+  auto current =
+      RuntimeBinding(Text(saved, "directory"), settings.id, expected, true);
+  if (Canonical(current) != Canonical(saved))
+    Successor(saved, current, SystemId("boot_id"));
+  return Validate(current).binding_sha256;
+}
+
 Json Inspect(const std::string& directory, const std::string& service_id,
              const std::string& expected_sha256) {
   const bool sample = !expected_sha256.empty();
@@ -392,17 +469,8 @@ Json Inspect(const std::string& directory, const std::string& service_id,
   Publication publication(directory);
   const auto domain = Validate(publication.binding);
   const auto& value = Member(publication.binding, "publication");
-  uid_t real, saved, effective;
-  gid_t group, saved_group, effective_group;
-  Check(Text(value, "service_id") == service_id &&
-            getresuid(&real, &effective, &saved) == 0 && real == effective &&
-            real == saved &&
-            getresgid(&group, &effective_group, &saved_group) == 0 &&
-            group == effective_group && group == saved_group &&
-            real == Integer(value, "runtime_uid") &&
-            group == Integer(value, "runtime_gid") &&
-            (!sample || domain.binding_sha256 == expected_sha256),
-        kBinding);
+  RuntimeIdentity(value, service_id);
+  Check(!sample || domain.binding_sha256 == expected_sha256, kBinding);
   Scope scope(Member(value, "record"));
   scope.CheckDomain(sample);
   auto result =
