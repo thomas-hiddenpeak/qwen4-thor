@@ -1,0 +1,139 @@
+{
+  "registered": {
+    "policy": "q4t-recovery-v1",
+    "revision": 0,
+    "service_contract_v2": true,
+    "desired": "STOPPED",
+    "quarantine": null,
+    "failures_retained": 0,
+    "roles": {
+      "controller": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      },
+      "model": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      },
+      "gateway": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      }
+    },
+    "outer": {
+      "format": "q4t-outer-recovery-v1",
+      "enabled": true,
+      "protected": false,
+      "charged_total": 0,
+      "recent_starts": 0,
+      "unresolved_attempt": false,
+      "model_actions": false,
+      "device_authorized": false,
+      "initialization_complete": true,
+      "automatic_start": false,
+      "revision": 1
+    }
+  },
+  "unchanged_files": 7,
+  "cli_checks": [
+    "joint",
+    "core only",
+    "foreign service",
+    "duplicate",
+    "unknown mode",
+    "relative",
+    "alias"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "c1cc55b9c35140f5c486fd4f41ab01a11a783687b13a2d459a664177d6e51ec3",
+    "q4t-guardian": "aec145b4d7e1bc54c5b2a02e8f8dad67ce77f42ecc9128b2b600c540b2287dee",
+    "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a",
+    "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
+    "q4t-resource-enter": "1b17da6b093bb415756b208ad228e22cbab809d4e6ac098822d77097eb6965dc"
+  },
+  "host": [
+    "native_object_contracts",
+    "native_model_contracts",
+    "native_resource_observer_contracts",
+    "native_memory_contracts",
+    "native_service_contracts"
+  ],
+  "counts": {
+    "comparisons": 60,
+    "fixtures": 18,
+    "rejections": 41,
+    "starts": 16
+  },
+  "custody": [
+    "dedicated owner, both locks, operator stop, single dispatch, replay, cooldown",
+    "real root death, two adopted children, setsid, TERM resistance, timeout retention",
+    "interrupted charge, lost spawn receipt, model-first retirement, quarantine and intent",
+    "replacement of either lock, service descriptor, markers and both writer files",
+    "foreign boot and reacquired instance refused without clearing pending state"
+  ],
+  "guardian_process_tests": 18,
+  "reference": [
+    "test_cannot_close_custody_or_claim_foreign_root_while_live",
+    "test_disappearing_foreign_records_never_produce_signal_candidates",
+    "test_normal_exit_keeps_exact_wait_status_and_root_identity",
+    "test_preexisting_children_are_never_taken_over",
+    "test_setsid_orphan_is_adopted_reaped_and_not_confused_with_sibling",
+    "test_timeout_retains_custody_until_later_actual_cleanup",
+    "test_actual_orphan_retirement_preserves_stop_faults_and_budgets",
+    "test_changed_deployment_cannot_consume_old_tree_proof",
+    "test_interrupted_core_retirement_resumes_without_reset_or_double_charge",
+    "test_lost_outer_retirement_receipt_is_idempotent_with_same_custody",
+    "test_lost_spawn_receipt_requires_original_live_custody",
+    "test_new_tree_cannot_redispatch_original_durable_attempt",
+    "test_regressed_core_old_generation_and_foreign_boot_never_retire",
+    "test_released_then_reacquired_instance_cannot_retire_old_slots",
+    "test_daemon_detach_cannot_escape_outer_instance_lifecycle",
+    "test_locked_other_file_cannot_substitute_for_service_instance",
+    "test_parent_close_does_not_unlock_live_guardian_duplicate",
+    "test_parent_keeps_actual_instance_after_guardian_stops",
+    "test_resume_keeps_original_stopped_intent_without_role_launch",
+    "test_unheld_descriptor_is_rejected_before_controller_start"
+  ],
+  "compat_guardian": "0ee2fd59eb294898a7953f1be443586203d0d86ca06526696623701ce75d6deb",
+  "native_fixture": "d9b7e86dd032ee4057b98d098ab90f0610d1305361288177b6696d37a6ceb7dc",
+  "test_cli_search_path": "/nonexistent",
+  "reference_setup": [
+    "missing default executable",
+    "native rejects legacy arguments",
+    "separate legacy executable"
+  ],
+  "registration_changed": false,
+  "registered_version": 796,
+  "model_starts": 0,
+  "direct_elf_checks": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "first_replacement": {
+    "retired": 3,
+    "descriptor": "identical bytes on new inode"
+  },
+  "core": {
+    "apply": 7,
+    "close": 12,
+    "inspect": 5,
+    "open": 13,
+    "reference_scenarios": 25,
+    "rejected": 167,
+    "transition": 339,
+    "validate": 1,
+    "worker": 2
+  },
+  "outer": [
+    448,
+    69
+  ]
+}

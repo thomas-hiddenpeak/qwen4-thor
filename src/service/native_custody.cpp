@@ -1,0 +1,434 @@
+// Dedicated single-threaded outer owner. Filesystem work is limited to
+// startup and reconciliation. Never infer root exit from a missing heartbeat.
+#include "native_custody_store.h"
+
+#include <dirent.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/file.h>
+#include <sys/prctl.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <cerrno>
+#include <set>
+#include <tuple>
+
+#include "native_access.h"
+#include "native_recovery.h"
+
+namespace q4t::service::native::outer {
+namespace {
+using profiles::Canonical;
+using profiles::Member;
+using w::Boolean;
+using w::Object;
+using w::String;
+using w::Unsigned;
+constexpr auto kOwner = "outer process ownership changed";
+constexpr auto kState = "outer deployment or instance changed";
+constexpr auto kHistory = "outer attempt or core history changed";
+constexpr auto kCleanup = "owned tree cleanup unconfirmed";
+constexpr size_t kLimit = 512;
+
+bool Empty() {
+  bool empty = false;
+  Check(NoChildren(&empty).ok(), kCleanup);
+  return empty;
+}
+void Dedicated() {
+  DIR* tasks = opendir("/proc/self/task");
+  Check(tasks, kOwner);
+  size_t count = 0;
+  errno = 0;
+  while (const auto* item = readdir(tasks)) {
+    if (item->d_name[0] != '.' && ++count > 1) break;
+  }
+  const auto error = errno;
+  closedir(tasks);
+  struct sigaction sa {};
+  Check(!error && count == 1 && sigaction(SIGCHLD, nullptr, &sa) == 0 &&
+            sa.sa_handler == SIG_DFL && !(sa.sa_flags & SA_NOCLDWAIT),
+        kOwner);
+}
+ProcessIdentity Self() {
+  ProcessRecord record;
+  Check(ReadProcess(getpid(), &record).ok(), kOwner);
+  return record.identity;
+}
+Json IdentityOf(ProcessIdentity who, const std::string& boot) {
+  return Object({{"pid", Unsigned(who.pid)},
+                 {"start_ticks", Unsigned(who.start_ticks)},
+                 {"boot_id", String(boot)}});
+}
+
+struct stat Private(int fd) {
+  struct stat st {};
+  Check(fd >= 3 && !fstat(fd, &st) && S_ISREG(st.st_mode) &&
+            st.st_uid == geteuid() && st.st_nlink == 1 &&
+            (st.st_mode & 07777) == 0600,
+        kState);
+  return st;
+}
+OwnedFd LockAt(int dir, const char* name, bool shared) {
+  OwnedFd fd(openat(dir, name, O_RDWR | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC));
+  Private(fd.Get());
+  Check(flock(fd.Get(), (shared ? LOCK_SH : LOCK_EX) | LOCK_NB) == 0,
+        "managed service already owned");
+  return fd;
+}
+// The writer lock files and binding markers are immutable. Only the
+// journal heads may be republished during a running attempt.
+struct Anchor {
+  Anchor(int dir, const char* file)
+      : name(file),
+        fd(openat(dir, file, O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOFOLLOW)),
+        original(Private(fd.Get())) {}
+
+  void Verify(int dir) const {
+    struct stat st {};
+    Check(!fstatat(dir, name, &st, AT_SYMLINK_NOFOLLOW) &&
+              profiles::SameFile(original, st) &&
+              profiles::SameFile(original, Private(fd.Get())),
+          kState);
+  }
+  const char* name;
+  OwnedFd fd;
+  struct stat original;
+};
+bool Bound(const Json& descriptor) {
+  const auto version = Integer(descriptor, "version");
+  return ((version == 1 &&
+           w::HasKeys(descriptor, {"version", "service_id", "manifest_sha256",
+                                   "package"})) ||
+          (version == 2 &&
+           w::HasKeys(descriptor,
+                      {"version", "service_id", "manifest_sha256", "package",
+                       "deployment_revision", "deployment_id"}) &&
+           Integer(descriptor, "deployment_revision") &&
+           AccessUuid(Text(descriptor, "deployment_id")))) &&
+         AccessUuid(Text(descriptor, "service_id")) &&
+         AccessHash(Text(descriptor, "manifest_sha256")) &&
+         Text(descriptor, "package").starts_with("/") &&
+         Text(descriptor, "package").size() <= 4096;
+}
+void NoRegression(const Json& core, const Json& attempt) {
+  const auto revision = Integer(attempt, "core_revision");
+  const auto boot = Text(attempt, "boot_id");
+  Check(Integer(core, "revision") > revision ||
+            (Integer(core, "revision") == revision &&
+             Digest(Canonical(core)) == Text(attempt, "core_sha256")),
+        kHistory);
+  for (auto role : {"controller", "model", "gateway"}) {
+    const auto prior = Integer(Member(attempt, "core_generations"), role);
+    Check(Integer(Member(core, "generations"), role) >= prior, kHistory);
+    const auto& slot = Member(Member(core, "active"), role);
+    if (slot.IsNull()) continue;
+    const auto& owner = Member(slot, "owner");
+    Check(Integer(slot, "generation") > prior &&
+              (owner.IsNull() ? Text(Member(core, "clock"), "boot_id") == boot
+                              : Text(owner, "boot_id") == boot),
+          kHistory);
+  }
+}
+}  // namespace
+
+class Tree::Owner {
+ public:
+  Owner(const std::string& path, const Json& descriptor)
+      : path_(path),
+        service_(Text(descriptor, "service_id")),
+        descriptor_(Canonical(descriptor)),
+        manifest_(Text(descriptor, "manifest_sha256")),
+        boot_(SystemId("boot_id")),
+        parent_(Self()),
+        directory_(recovery::StateRoot(path)),
+        deployment_(LockAt(directory_.Get(), "deployment.lock", true)),
+        instance_(LockAt(directory_.Get(), "guardian.lock", false)),
+        outer_(openat(directory_.Get(), "outer-recovery",
+                      O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC | O_RDONLY)),
+        writer_(outer_.Get(), "writer.lock") {
+    Dedicated();
+    Check(Bound(descriptor) && Empty(), kOwner);
+    for (auto file : {"service.json", "writer.lock",
+                      "outer-initialization.json", "outer-recovery.json"})
+      anchors_.emplace_back(directory_.Get(), file);
+    custody_ = Object({{"supervisor", IdentityOf(parent_, boot_)},
+                       {"instance_token", String(SystemId("uuid"))},
+                       {"tree_scope", String(SystemId("uuid"))}});
+    BoundState();
+    Check(prctl(PR_GET_CHILD_SUBREAPER, &previous_, 0, 0, 0) == 0 &&
+              EnableSubreaper().ok(),
+          kOwner);
+  }
+
+  ~Owner() {
+    // Never signal a live service from teardown. The child holds the same
+    // instance lock. Lost original custody leaves unresolved state frozen.
+    bool empty = false;
+    if (getpid() == parent_.pid && NoChildren(&empty).ok() && empty)
+      prctl(PR_SET_CHILD_SUBREAPER, previous_, 0, 0, 0);
+  }
+
+  void Local() const {
+    int active = 0;
+    Dedicated();
+    Check(parent_ == Self() &&
+              prctl(PR_GET_CHILD_SUBREAPER, &active, 0, 0, 0) == 0 &&
+              active == 1,
+          kOwner);
+  }
+  void BoundState() const {
+    const auto current = recovery::StateRoot(path_);
+    struct stat held {
+    }, named{};
+    Check(fstat(directory_.Get(), &held) == 0 &&
+              fstat(current.Get(), &named) == 0 &&
+              held.st_dev == named.st_dev && held.st_ino == named.st_ino,
+          kState);
+    Check(!fstatat(current.Get(), "deployment.lock", &named,
+                   AT_SYMLINK_NOFOLLOW) &&
+              profiles::SameFile(Private(deployment_.Get()), named) &&
+              !fstatat(current.Get(), "guardian.lock", &named,
+                       AT_SYMLINK_NOFOLLOW) &&
+              profiles::SameFile(Private(instance_.Get()), named) &&
+              !fstatat(current.Get(), "outer-recovery", &named,
+                       AT_SYMLINK_NOFOLLOW) &&
+              !fstat(outer_.Get(), &held) && named.st_dev == held.st_dev &&
+              named.st_ino == held.st_ino,
+          kState);
+    Check(CheckInheritedLease(instance_.Get(), path_ + "/guardian.lock").ok() &&
+              Canonical(ReadPrivate(path_ + "/service.json")) == descriptor_,
+          kState);
+    writer_.Verify(outer_.Get());
+    for (const auto& anchor : anchors_) anchor.Verify(current.Get());
+  }
+  profiles::Stamp Stamp() const { return {boot_, Now()}; }
+
+  std::string Start(uint64_t expected) {
+    Local();
+    BoundState();
+    Check(!submitted_ && Empty(), kOwner);
+    Journals tx(path_, service_, directory_.Get());
+    Check(Integer(tx.Outer(), "revision") == expected, kHistory);
+    const auto args = Object({{"core", tx.Core()},
+                              {"ticket", String(SystemId("uuid"))},
+                              {"manifest_sha256", String(manifest_)},
+                              {"cleanup_verified", Boolean(true)},
+                              {"identity_valid", Boolean(true)},
+                              {"custody", custody_}});
+    const auto request = Change(tx.Outer(), "request", args, Stamp());
+    const auto& result = Member(Member(request, "last"), "result");
+    if (!result.GetBool("allowed")) {
+      if (request.GetBool("protected") != tx.Outer().GetBool("protected"))
+        tx.Update(request);
+      return Text(result, "reason");
+    }
+    int pair[2];
+    Check(socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0,
+          kOwner);
+    channel_.Reset(pair[0]);
+    OwnedFd child(pair[1]);
+    attempt_ = Member(request, "pending");
+    minimum_revision_ = Integer(request, "revision");
+    submitted_ = true;
+    tx.Update(request);
+    Local();
+    BoundState();
+    Check(Empty() &&
+              Canonical(Member(tx.Outer(), "pending")) == Canonical(attempt_) &&
+              Digest(Canonical(tx.Core())) == Text(attempt_, "core_sha256"),
+          kHistory);
+    // Only our own executable can receive this launch. It must wait for
+    // bootstrap via the private channel until both journals are released.
+    const auto status = SpawnProcess(
+        {"/proc/self/exe", "--managed-root", std::to_string(instance_.Get()),
+         std::to_string(child.Get())},
+        {}, {instance_.Get(), child.Get()}, &root_);
+    Check(status.ok(), "outer dispatch unconfirmed");
+    try {
+      const auto spawned =
+          Change(tx.Outer(), "spawned",
+                 Object({{"ticket", Member(attempt_, "ticket")},
+                         {"owner", IdentityOf(root_.identity, boot_)}}),
+                 Stamp());
+      tx.Update(spawned);
+      minimum_revision_ = Integer(spawned, "revision");
+      recorded_ = true;
+    } catch (...) {
+      // There is a live, owned child. Never retry the dispatch or signal
+      // the root merely because a journal acknowledgement was lost.
+    }
+    return {};
+  }
+
+  bool Exited() {
+    Local();
+    Check(root_.pidfd.Get() >= 0, kOwner);
+    if (!exited_)
+      Check(ReapProcess(root_.pidfd.Get(), &exited_, &code_).ok(), kCleanup);
+    return exited_;
+  }
+  void RequestStop() {
+    if (!Exited() && !stop_sent_) {
+      Check(SignalProcess(root_.pidfd.Get(), SIGTERM).ok(), kOwner);
+      stop_sent_ = true;
+    }
+  }
+
+  bool Reap() {
+    Check(adopted_ <= kLimit, kCleanup);
+    for (size_t i = 0; i < kLimit; ++i) {
+      int status = 0;
+      const auto pid = waitpid(-1, &status, WNOHANG);
+      if (pid < 0 && errno == EINTR) continue;
+      if (pid < 0) {
+        Check(errno == ECHILD, kCleanup);
+        return Empty();
+      }
+      if (!pid) return false;
+      Check(++adopted_ <= kLimit, kCleanup);
+    }
+    return Empty();
+  }
+
+  void Signal(int signum) {
+    std::vector<ProcessRecord> rows;
+    Check(OwnDescendants(&rows).ok() && rows.size() <= kLimit, kCleanup);
+    for (const auto& record : rows) {
+      if (record.parent != parent_.pid) continue;
+      const auto id = record.identity;
+      const auto key = std::make_tuple(id.pid, id.start_ticks, signum);
+      if (sent_.contains(key)) continue;
+      OwnedFd fd;
+      ProcessRecord verified;
+      // A disappearing record is never proof of cleanup. Retry the
+      // nonblocking reap before considering any more candidates.
+      if (!OpenProcess(id, &fd).ok() || !ReadProcess(id.pid, &verified).ok())
+        continue;
+      Check(verified.identity == id && verified.parent == parent_.pid &&
+                sent_.size() < 2 * kLimit &&
+                SignalProcess(fd.Get(), signum).ok(),
+            kCleanup);
+      sent_.insert(key);
+    }
+  }
+  bool Drain(uint64_t term, uint64_t kill) {
+    Check(term <= 30'000'000'000 && kill && kill <= 5'000'000'000 && Exited(),
+          kCleanup);
+    if (Reap()) {
+      drained_ = true;
+      return true;
+    }
+    const auto now = Now();
+    if (!since_) {
+      since_ = now;
+      term_ = term;
+      kill_ = kill;
+    }
+    Check(term == term_ && kill == kill_ && now >= since_ &&
+              now - since_ < term_ + kill_,
+          kCleanup);
+    Signal(now - since_ < term_ ? SIGTERM : SIGKILL);
+    return false;
+  }
+
+  void Continuous(const Json& policy) const {
+    Local();
+    BoundState();
+    Check(Empty() && submitted_ &&
+              ((drained_ && exited_) || root_.identity.pid < 0),
+          kCleanup);
+    const auto& pending = Member(policy, "pending");
+    Check(Integer(policy, "total") == Integer(attempt_, "serial") &&
+              Integer(policy, "revision") >= minimum_revision_,
+          kHistory);
+    if (pending.IsNull()) {
+      Check(retiring_, kHistory);
+      return;
+    }
+    Check(!recorded_ || !Member(pending, "owner").IsNull(), kHistory);
+    auto expected = attempt_;
+    if (!Member(pending, "owner").IsNull()) {
+      Check(exited_, kHistory);
+      for (auto& [key, value] : expected.object)
+        if (key == "owner") value = IdentityOf(root_.identity, boot_);
+    }
+    Check(Canonical(expected) == Canonical(pending), kHistory);
+  }
+
+  Json Reconcile() {
+    Local();
+    BoundState();
+    Check(submitted_ && Empty() &&
+              ((exited_ && drained_) || root_.identity.pid < 0),
+          kCleanup);
+    Journals tx(path_, service_, directory_.Get());
+    Continuous(tx.Outer());
+    const auto before = tx.Core();
+    NoRegression(before, attempt_);
+    const bool already = Member(tx.Outer(), "pending").IsNull();
+    uint64_t retired = 0;
+    for (auto role : {"model", "controller", "gateway"}) {
+      const auto& slot = Member(Member(before, "active"), role);
+      if (slot.IsNull()) continue;
+      Check(exited_ && !already, kHistory);
+      Continuous(tx.Outer());
+      tx.Retire(role, Text(slot, "ticket"));
+      ++retired;
+    }
+    const auto& after = tx.Core();
+    for (auto role : {"model", "controller", "gateway"})
+      Check(Member(Member(after, "active"), role).IsNull(), kHistory);
+    for (auto field : {"desired", "quarantine", "generations", "failures",
+                       "not_before", "circuit_until"})
+      Check(Canonical(Member(before, field)) == Canonical(Member(after, field)),
+            kHistory);
+    Continuous(tx.Outer());
+    if (!already) {
+      retiring_ = true;
+      tx.Update(Change(tx.Outer(), "retired",
+                       Object({{"ticket", Member(attempt_, "ticket")},
+                               {"verified", Boolean(true)}}),
+                       Stamp()));
+    }
+    Continuous(tx.Outer());
+    return Object({{"already_retired", Boolean(already)},
+                   {"retired", Unsigned(retired)},
+                   {"adopted", Unsigned(adopted_)},
+                   {"kernel_echild", Boolean(true)},
+                   {"root_exited", Boolean(exited_)},
+                   {"model_actions", Boolean(false)},
+                   {"device_authorized", Boolean(false)}});
+  }
+
+  const std::string path_, service_, descriptor_, manifest_, boot_;
+  const ProcessIdentity parent_;
+  OwnedFd directory_, deployment_, instance_, outer_, channel_;
+  Anchor writer_;
+  std::vector<Anchor> anchors_;
+  int previous_ = 0, code_ = 0;
+  ChildProcess root_;
+  Json custody_, attempt_;
+  bool submitted_ = false, recorded_ = false, exited_ = false, drained_ = false,
+       stop_sent_ = false, retiring_ = false;
+  uint64_t minimum_revision_ = 0;
+  uint64_t since_ = 0, term_ = 0, kill_ = 0, adopted_ = 0;
+  std::set<std::tuple<pid_t, uint64_t, int>> sent_;
+};
+
+Tree::Tree(const std::string& path, const Json& descriptor)
+    : owner_(std::make_unique<Owner>(path, descriptor)) {}
+Tree::~Tree() = default;
+std::string Tree::Start(uint64_t expected) { return owner_->Start(expected); }
+int Tree::Channel() const { return owner_->channel_.Get(); }
+ProcessIdentity Tree::Identity() const { return owner_->root_.identity; }
+bool Tree::Recorded() const { return owner_->recorded_; }
+bool Tree::Exited() { return owner_->Exited(); }
+void Tree::RequestStop() { owner_->RequestStop(); }
+bool Tree::Drain(uint64_t term, uint64_t kill) {
+  return owner_->Drain(term, kill);
+}
+Json Tree::Reconcile() { return owner_->Reconcile(); }
+}  // namespace q4t::service::native::outer

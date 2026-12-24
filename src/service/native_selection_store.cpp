@@ -8,6 +8,7 @@
 #include <set>
 
 #include "native_access.h"
+#include "native_custody_store.h"
 #include "native_outer.h"
 #include "native_recovery.h"
 
@@ -450,5 +451,54 @@ Json Commit(const std::string& path, const std::string& service,
       {{"state", next},
        {"receipt", receipt},
        {"receipt_sha256", w::String(Digest(profiles::Canonical(receipt)))}});
+}
+}  // namespace q4t::service::native::outer
+
+namespace q4t::service::native::outer {
+class Tree::Journals::Pair {
+ public:
+  Pair(const std::string& path, const std::string& id, int pinned)
+      : binding{path, id, {}, pinned},
+        outer(binding, true, profiles::kOuter),
+        core(path, id, outer.Root()) {}
+  profiles::Binding binding;
+  profiles::Store outer;
+  recovery::Writer core;
+};
+
+Tree::Journals::Journals(const std::string& path, const std::string& id,
+                         int pinned)
+    : pair_(std::make_unique<Pair>(path, id, pinned)) {
+  Core();
+  Outer();
+}
+Tree::Journals::~Journals() = default;
+const Json& Tree::Journals::Core() const {
+  return pair_->core.ManagedSnapshot();
+}
+const Json& Tree::Journals::Outer() const {
+  return profiles::PolicyOf(pair_->outer.Head());
+}
+void Tree::Journals::Update(const Json& next) {
+  Core();
+  pair_->outer.Commit(
+      w::Object({{"request_id", w::String(SystemId("uuid"))},
+                 {"expected_revision", Member(Outer(), "revision")},
+                 {"candidate", next}}));
+  Check(profiles::Canonical(Outer()) == profiles::Canonical(next),
+        "outer commit not confirmed");
+  Core();
+}
+void Tree::Journals::Retire(const char* role, const std::string& ticket) {
+  Outer();
+  pair_->core.Transact(
+      w::Object({{"id", w::String(SystemId("uuid"))},
+                 {"operation", w::String("retired")},
+                 {"expected_revision", Member(Core(), "revision")},
+                 {"args", w::Object({{"role", w::String(role)},
+                                     {"ticket", w::String(ticket)},
+                                     {"verified", w::Boolean(true)}})}}),
+      {SystemId("boot_id"), Now()});
+  Outer();
 }
 }  // namespace q4t::service::native::outer
