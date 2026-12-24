@@ -1,5 +1,8 @@
 # 原生音频时间戳与字幕实施
 
+源码版的分段压缩率由[原生编码器](evidence/native-deflate-20261224/README.md)在隔离子进程中计算。
+下文的系统 zlib 及其文件身份适用于此前的验收与 rev796。
+
 本项补齐A10转录的真实时间戳和字幕，以及A09/A12的相应服务组合。
 rev286已可回退交付`verbose_json`、SRT/VTT、实际对齐/完整segment
 和VAD切片，见[交付记录](evidence/serve-audio-auxiliary-delivery-20261118/README.md)。

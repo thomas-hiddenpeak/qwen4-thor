@@ -1,4 +1,4 @@
-// Actual compression diagnostics; dynamically loaded zlib stays in a child.
+// The isolated worker reports actual zlib bytes and the native encoder identity.
 #pragma once
 
 #include <string_view>

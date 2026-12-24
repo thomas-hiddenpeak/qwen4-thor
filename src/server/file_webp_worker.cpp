@@ -6,7 +6,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <webp/decode.h>
-#include <zlib.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -18,6 +17,7 @@
 #include "q4t/server/file_document_worker.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/trace/sha256.h"
+#include "q4t/io/deflate.h"
 #include "q4t/vision/media_plan.h"
 
 namespace q4t::server {
@@ -29,10 +29,6 @@ struct Runtime {
   decltype(&WebPGetFeaturesInternal) features = nullptr;
   decltype(&WebPDecode) decode = nullptr;
   decltype(&WebPFreeDecBuffer) release = nullptr;
-  decltype(&zlibVersion) zversion = nullptr;
-  decltype(&compressBound) bound = nullptr;
-  decltype(&compress2) compress = nullptr;
-  decltype(&crc32) crc = nullptr;
 };
 void* Library(const char* path, char (&sha)[65], int* retained_fd) {
   const int fd = open(path, O_RDONLY | O_CLOEXEC);
@@ -60,16 +56,10 @@ void* Library(const char* path, char (&sha)[65], int* retained_fd) {
   return result;
 }
 bool Load(Runtime* api, Result* result, bool missing, bool need_webp) {
-  // Keep distinct /proc/self/fd names until both loads finish. Reusing a
-  // closed descriptor's path would let dlopen return its previous handle.
-  int webp_fd = -1, zlib_fd = -1;
-  ScopeExit close_fds([&] {
+  int webp_fd = -1;
+  ScopeExit close_fd([&] {
     if (webp_fd >= 0) close(webp_fd);
-    if (zlib_fd >= 0) close(zlib_fd);
   });
-  void* zlib =
-      Library(Q4T_SYSTEM_ZLIB_LIBRARY, result->encoder_sha256, &zlib_fd);
-  if (!zlib) return false;
 #define Q4T_WEBP_LOAD(handle, field, symbol)                                   \
   api->field = reinterpret_cast<decltype(api->field)>(dlsym(handle, #symbol)); \
   if (!api->field) return false
@@ -89,29 +79,23 @@ bool Load(Runtime* api, Result* result, bool missing, bool need_webp) {
                   "%d.%d.%d", (version >> 16) & 255, (version >> 8) & 255,
                   version & 255);
   }
-  Q4T_WEBP_LOAD(zlib, zversion, zlibVersion);
-  Q4T_WEBP_LOAD(zlib, bound, compressBound);
-  Q4T_WEBP_LOAD(zlib, compress, compress2);
-  Q4T_WEBP_LOAD(zlib, crc, crc32);
 #undef Q4T_WEBP_LOAD
-  const char* encoder = api->zversion();
-  if (!encoder || strnlen(encoder, 64) >= 64) return false;
-  std::memcpy(result->encoder_version, encoder, std::strlen(encoder) + 1);
+  static_assert(sizeof(io::kDeflateVersion) <= sizeof(result->encoder_version));
+  std::memcpy(result->encoder_version, io::kDeflateVersion,
+              sizeof(io::kDeflateVersion));
+  std::memcpy(result->encoder_sha256, io::DeflateSourceSha256(),
+              sizeof(result->encoder_sha256));
   return true;
 }
 void Big32(uint32_t value, std::string* bytes) {
   for (int shift : {24, 16, 8, 0}) bytes->push_back(char(value >> shift));
 }
-void Chunk(const Runtime& api, std::string_view type, std::string_view value,
-           std::string* png) {
+void Chunk(std::string_view type, std::string_view value, std::string* png) {
   Big32(static_cast<uint32_t>(value.size()), png);
   const size_t start = png->size();
   png->append(type);
   png->append(value);
-  Big32(static_cast<uint32_t>(
-            api.crc(0, reinterpret_cast<const Bytef*>(png->data() + start),
-                    static_cast<uInt>(type.size() + value.size()))),
-        png);
+  Big32(io::PngCrc32(std::string_view(*png).substr(start)), png);
 }
 Failure WebpPixels(const Runtime& api, const std::string& source,
                    WebpHeader header, WebpHeader size, bool preview,
@@ -185,25 +169,17 @@ Failure Convert(const Runtime& api, const Request& request,
   for (size_t row = 0; row < header.height; ++row)
     std::memcpy(scanlines.data() + row * (stride + 1) + 1,
                 rgb.data() + row * stride, stride);
-  uLongf compressed_bytes = std::min<uint64_t>(api.bound(scanlines.size()),
-                                               request.output_bytes - 57);
-  std::string compressed(compressed_bytes, '\0');
-  const int encoded = api.compress(
-      reinterpret_cast<Bytef*>(compressed.data()), &compressed_bytes,
-      reinterpret_cast<const Bytef*>(scanlines.data()), scanlines.size(), 6);
-  if (encoded == Z_BUF_ERROR || encoded == Z_MEM_ERROR)
+  std::string compressed;
+  if (!io::EncodeZlib(scanlines, request.output_bytes - 57, &compressed))
     return Failure::kCapacity;
-  if (encoded != Z_OK || compressed_bytes > compressed.size())
-    return Failure::kInvalid;
-  compressed.resize(compressed_bytes);
   *png = "\x89PNG\r\n\x1a\n";
   std::string ihdr;
   Big32(header.width, &ihdr);
   Big32(header.height, &ihdr);
   ihdr.append(preview ? "\x08\x06\0\0\0" : "\x08\x02\0\0\0", 5);
-  Chunk(api, "IHDR", ihdr, png);
-  Chunk(api, "IDAT", compressed, png);
-  Chunk(api, "IEND", {}, png);
+  Chunk("IHDR", ihdr, png);
+  Chunk("IDAT", compressed, png);
+  Chunk("IEND", {}, png);
   return png->size() <= request.output_bytes ? Failure::kNone
                                              : Failure::kCapacity;
 }

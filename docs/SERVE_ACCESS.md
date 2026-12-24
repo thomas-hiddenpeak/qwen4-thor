@@ -150,17 +150,19 @@ BuildId及转换结果SHA，原件SHA单独保持。Google查看链接和快捷�
 Apple/XLSB适配的固定上游测试资料及无照片派生说明见
 [测试来源与MPL许可](../tests/fixtures/file_adapters/README.md)。
 
-WebP静态图片使用隔离子进程按需加载系统libwebpdecoder 3与zlib 1；
-构建需要`libwebp-dev`、`zlib1g-dev`头文件。主进程仅校验容器和预算，
-不链接这两个解码运行库；子进程采用固定系统路径、纯内存沙箱和既有
-超时/取消/退出回收合同。原件、实际RGB PNG、库版本与SHA共同保存，
-历史回放不重新依赖codec。缺库或解码失败只失败对应图片请求。
-按[libwebp官方API](https://developers.google.com/speed/webp/docs/api)与
-[RIFF容器规范](https://developers.google.com/speed/webp/docs/riff_container)
-实现适配，未复制解码器代码；系统libwebp保留BSD及专利许可，zlib保留
-zlib许可（本机`/usr/share/doc/libwebpdecoder3/copyright`和
-`/usr/share/doc/zlib1g/copyright`）。WebP实际流式输入及相邻文件入口已通过
-[针对性业务短验](evidence/serve-prepared-source-business-20261116/README.md)。
+源码版使用[内置 C++ 编码器](evidence/native-deflate-20261224/README.md)生成 PNG 预览。
+WebP 静态图片由隔离子进程按需加载系统 libwebpdecoder 3 解码。
+构建仍需 `libwebp-dev` 头文件。主进程校验容器和预算，子进程使用固定系统路径、
+纯内存沙箱和既有超时、取消、退出回收逻辑。缺少解码器只影响对应请求。
+原件、RGB PNG 和原始编解码身份共同保存。读旧记录时保留当时的版本和摘要。
+新记录的 `encoder.name` 仍为 `zlib`，表示 PNG 所需的数据流格式。
+版本 `q4t-deflate-1` 对应内置编码器及其源码摘要。
+已登记的 rev796 仍使用系统 libwebpdecoder 3 和 zlib 1。
+
+WebP 适配依据 [libwebp 官方 API](https://developers.google.com/speed/webp/docs/api)
+和 [RIFF 容器规范](https://developers.google.com/speed/webp/docs/riff_container)。
+系统 libwebp 保留 BSD 及专利许可，已登记版的 zlib 保留原许可。
+历史验收见[针对性业务短验](evidence/serve-prepared-source-business-20261116/README.md)。
 
 HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入，AV1 已验证 WebM 和 MP4。通过 Responses 的 `input_file` 提交文件或文件 ID。能力端点 `/v1/capabilities` 的 `file_inputs.native_video` 列出编译支持，每个请求另行检查本机 GStreamer 软件插件。HEVC 使用 `h265parse` 与 `libde265dec`，AV1 使用 `av1parse` 与 `av1dec`。Thor 上缺失对应插件或 Main Intra 配置无法协商时，该请求返回 503 `file_video_dependency_unavailable`。 [容器与解码对照](evidence/serve-video-software-codecs-20261211/cpu.json) · [原生业务](evidence/serve-video-software-codecs-20261211/device.json)
 

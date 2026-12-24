@@ -133,7 +133,7 @@ For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the ent
 #   pip install --user --break-system-packages cmake==4.4.3
 # Use g++-14 as the nvcc host compiler. GCC 13 silently ignores this C++23 setting.
 #   sudo apt-get install g++-14 pkg-config \
-#     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev zlib1g-dev
+#     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev
 # Custom grammars require rustc >= 1.65 (1.90.0 on the development system). Cargo is optional.
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
@@ -342,6 +342,10 @@ The project code uses the MIT license. The terms set by each model publisher app
   Send ASCII labels such as `xn--bcher-kva.example`. Validation never contacts DNS.
   The registered rev796 build still uses the system libidn2 interface for these checks.
   See the [schema v2 acceptance and release record](docs/SERVE_SCHEMA_V2_2026-11-08.md) and [current status](docs/STATUS.md).
+- The source build uses [a native C++ encoder](docs/evidence/native-deflate-20261224/README.md)
+  for transcription compression ratios and PNG previews. These paths no longer
+  load the system zlib library. WebP input still needs the system decoder.
+  Registered rev796 retains its original libraries.
 - The real-time noise suppression module drew on [this SpeexDSP revision](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226).
   The FFT, spectral estimation, and Wiener filter implementation uses fixed buffers and was developed
   independently. It neither copies nor links SpeexDSP. The [reference notes](docs/evidence/serve-noise-reference-20261119/README.md)

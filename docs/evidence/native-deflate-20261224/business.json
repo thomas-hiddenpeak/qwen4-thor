@@ -1,0 +1,92 @@
+{
+  "binary": "a6dafc27a27aeca3a5ba3feeaf19b1831d0148d6b33d1b1543483ba7f16364d9",
+  "calls": [
+    {
+      "name": "capabilities",
+      "http": 200,
+      "sha256": "723b396b8ce38094584b6fcf3c0da0a1ead9a3c87e7fcef66347db50db748b59"
+    },
+    {
+      "name": "zh",
+      "http": 200,
+      "sha256": "cebad09ab43d9a5e4f6c9a65cb27ef71e46f6765c0da174daad11536811d8e39"
+    },
+    {
+      "name": "webp",
+      "http": 200,
+      "sha256": "e939c02f42c0838605f0f6ad124b9d375593ce6d359344b2d39000802d1d2b14"
+    },
+    {
+      "name": "stored",
+      "http": 200,
+      "sha256": "e9f322c55c2496d8f2c934bbfd5d2dccbc798e9897c081fd7e05e18a5c870b0f"
+    },
+    {
+      "name": "chat",
+      "http": 200,
+      "sha256": "1739c1ace9604f811199f008275b72c7a3a128855dcee782192088ae8eff2e77"
+    }
+  ],
+  "icu": {
+    "ready": false,
+    "capabilities": false,
+    "zh": false,
+    "stored": false,
+    "chat": false,
+    "final": false
+  },
+  "python": {
+    "ready": false,
+    "capabilities": false,
+    "zh": false,
+    "stored": false,
+    "chat": false,
+    "final": false
+  },
+  "ready_seconds": 32.844,
+  "libz": {
+    "ready": false,
+    "capabilities": false,
+    "zh": false,
+    "stored": false,
+    "chat": false,
+    "final": false
+  },
+  "protocol": "f1b4de108099afa8392b04ed71c9fe05aa62472d0e5008149d30b5092803071f",
+  "compression": {
+    "bytes": 42,
+    "compressed": 53,
+    "actual": 0.7924528301886793,
+    "sha256": "c2e21537e98ec94cf4c629dbe843e2e33918116e3175f19ef8400c2fb64d2b61",
+    "reference": "1.3",
+    "reference_ratio": 0.7924528301886793
+  },
+  "webp": {
+    "sha256": "ad1693e916ddcfe7ff8554380d77979146d672453bd2bbe51f10c836fd356ba5",
+    "answer": {
+      "appearance": "multicolor"
+    },
+    "finish": "stop",
+    "done": true,
+    "matches_stored": true,
+    "tokens": 7
+  },
+  "chat": {
+    "text": "42",
+    "finish_reason": "stop",
+    "tokens": 3
+  },
+  "ready_after": true,
+  "returncode": 0,
+  "closed": true,
+  "elapsed": 48.72,
+  "quota": {
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "entries": 0,
+    "poisoned": false,
+    "contract_failures": 0
+  }
+}

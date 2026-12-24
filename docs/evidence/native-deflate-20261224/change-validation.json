@@ -1,0 +1,34 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "9e4e270776824ea04b448b5fea3e79ec902f896232aceb66afcdd68d2ba644da",
+    "cmake/NativeDocuments.cmake": "a7cb9cdd315bd2eaad03b39595f3208c4106afee89c6cf21ed68d18877868e4c",
+    "include/q4t/io/deflate.h": "924e8c956c0bd3ab340f08e66b559d2dac569d5c5a02b20fca4398cf0730e47c",
+    "include/q4t/server/asr_statistics.h": "be5d79148105ca49b3a1c8e0d901eef060ca7e448dd3bf3517f2027c97b58f0b",
+    "src/io/deflate.cpp": "f8798d9abba59ce50dc436d3f5ecf153d69598d9d0ff3ce4d0960914cebdc1e7",
+    "src/server/asr_statistics.cpp": "5bda26190af2548c7dca4c2300f6d6151ece8daf8e270911aa81a5971f004e3d",
+    "src/server/file_webp_worker.cpp": "dd12dfa7874907934b4678e34f99871ce56001bdc574acb1ec4a8d32013e73f4",
+    "tests/server_asr_statistics_test.cpp": "9b488875e7e657a767d37728b7d6a0b4a5e72e91bedde355fcf1ab2be6d00367",
+    "tests/server_file_webp_test.cpp": "8ecbb10889a43f38cd6549fbc85a379740d26e0550584750967343e501d9a173",
+    "tools/serve_audit/check_inventory.py": "3cea5f9c948a70cb89abc61a781455a5799d01a390ea890ae4c4ae791a882cf6",
+    "tools/serve_audit/inventory.json": "99b37b274ba083681e50084a9aa2ee7815f7c3ccd641736666949a547e9046af",
+    "tests/fixtures/file_images/webp/lossless.webp": "c682e5398c1c12a0d772e21cc62edcbb2b191b3c55585b14c400813a9eab3392",
+    "cmake/NativeLinkAudit.cmake": "a221fd5bec53c8c330d68a5e54bcd46935946e670d2a18f52258e766fe91f98e",
+    "tests/host/CMakeLists.txt": "67602cfc82eb4f78ef776852cc9c7b1452560b7155fb07e5ca9b6ee7b1cdf6e8"
+  },
+  "artifacts": {
+    "docs/evidence/native-deflate-20261224/README.md": "4d4eed6d85f1abb8d668d8b0c32e9c35120de32656ac27f9127d2c6999d49df1",
+    "docs/evidence/native-deflate-20261224/attempts.json": "df8c6a58bc15d4850e70a56f3bc40deb419112605c2d30c81cfa6e5d77e987a5",
+    "docs/evidence/native-deflate-20261224/business.json": "3f0ac1bff237c5d7142456ff56a61a994fe10583ee15fe6cedf4027a4c5059d1",
+    "docs/evidence/native-deflate-20261224/checks.json": "6ba76fbc1b03559171ecaf94220b278f3f0a51e8b9bbf10132e94ad4a6f3843f",
+    "docs/evidence/native-deflate-20261224/compare.cpp": "c6d85e1c347345d052cb2911b17e6659d51dabe5a0fbaed298ca255fadb3f1d9",
+    "docs/evidence/native-deflate-20261224/lease.json": "3603b49529b12d19a8ee439d202273eb88f00928837de2bf2c1bfc6e67b8881f",
+    "docs/evidence/native-deflate-20261224/verify.py": "94fb61b81c8030916eb32c4164a2f1fc3ea44cabf39649cd94f24b94e3fc5bd3",
+    "docs/evidence/native-deflate-20261224/window.cpp": "606bb92a09c6565a509d8ddc5ad6c452fda74618cabd80de4125c2193bb11062"
+  },
+  "verify": "docs/evidence/native-deflate-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-deflate-20261224/lease.json"
+  }
+}

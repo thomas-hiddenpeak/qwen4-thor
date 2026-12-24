@@ -1,0 +1,188 @@
+{
+  "missing_media": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 49,
+        "completed_queries": 49
+      }
+    },
+    "business": {
+      "binary": "51a24ad0735b278ff495f576b9e450b05466ff7496301abcf4d1710bc5ec558c",
+      "calls": [
+        {
+          "name": "capabilities",
+          "http": 200,
+          "sha256": "d41a0a4dad3c9837d6ca93e6d5ee589641e5f50f8beb00968aacc5673e49c540"
+        },
+        {
+          "name": "zh",
+          "http": 200,
+          "sha256": "cebad09ab43d9a5e4f6c9a65cb27ef71e46f6765c0da174daad11536811d8e39"
+        },
+        {
+          "name": "webp",
+          "http": 400,
+          "sha256": "fb9a549f00624ad8d333f63fd717dab66e3b85f2b977124312f508508bcb07cd"
+        }
+      ],
+      "icu": {
+        "ready": false,
+        "capabilities": false,
+        "zh": false
+      },
+      "python": {
+        "ready": false,
+        "capabilities": false,
+        "zh": false
+      },
+      "ready_seconds": 34.734,
+      "libz": {
+        "ready": false,
+        "capabilities": false,
+        "zh": false
+      },
+      "protocol": "f68a1946c97cf2a879fd54288655624819576c59fe15086ee9c70c951b689df9",
+      "compression": {
+        "bytes": 42,
+        "compressed": 53,
+        "actual": 0.7924528301886793,
+        "sha256": "c2e21537e98ec94cf4c629dbe843e2e33918116e3175f19ef8400c2fb64d2b61",
+        "reference": "1.3",
+        "reference_ratio": 0.7924528301886793
+      },
+      "returncode": 0,
+      "closed": true,
+      "elapsed": 49.71,
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "error": {
+        "message": "media disabled; experimental --allow-media required",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "messages[0].content[0]"
+      }
+    }
+  },
+  "media_correction": {
+    "lease": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 38,
+        "completed_queries": 38
+      }
+    },
+    "business": {
+      "binary": "51a24ad0735b278ff495f576b9e450b05466ff7496301abcf4d1710bc5ec558c",
+      "calls": [
+        {
+          "name": "capabilities",
+          "http": 200,
+          "sha256": "ed95629e252209d1bdd7b0cac0d3b74ef3929239c151bf36d81bf4dd3e07062c"
+        },
+        {
+          "name": "webp",
+          "http": 200,
+          "sha256": "4fdc4f437cf07e5ebf690e97878be5254c5591c0f0a11aa5c238d093b4028cd9"
+        },
+        {
+          "name": "stored",
+          "http": 200,
+          "sha256": "71348e3576cb6e439a006a75d2117a4f15ff5134674a65af5bb76d5703937856"
+        },
+        {
+          "name": "chat",
+          "http": 200,
+          "sha256": "45510b6ae5b08213ebe9dbe9cb4b34bdfc3e5418bc8c44f5b5f1013d638be6ee"
+        }
+      ],
+      "icu": {
+        "ready": false,
+        "capabilities": false,
+        "stored": false,
+        "chat": false,
+        "final": false
+      },
+      "python": {
+        "ready": false,
+        "capabilities": false,
+        "stored": false,
+        "chat": false,
+        "final": false
+      },
+      "ready_seconds": 33.591,
+      "libz": {
+        "ready": false,
+        "capabilities": false,
+        "stored": false,
+        "chat": false,
+        "final": false
+      },
+      "protocol": "f68a1946c97cf2a879fd54288655624819576c59fe15086ee9c70c951b689df9",
+      "webp": {
+        "sha256": "ad1693e916ddcfe7ff8554380d77979146d672453bd2bbe51f10c836fd356ba5",
+        "answer": {
+          "appearance": "multicolor"
+        },
+        "finish": "stop",
+        "done": true,
+        "matches_stored": true,
+        "tokens": 7
+      },
+      "chat": {
+        "text": "42",
+        "finish_reason": "stop",
+        "tokens": 3
+      },
+      "ready_after": true,
+      "returncode": 0,
+      "closed": true,
+      "elapsed": 35.77,
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      }
+    }
+  },
+  "window": [
+    "case=95 at=32768 d=32506 end=262 m=0 native=154 ref=154",
+    "case=96 at=32768 d=32506 end=262 m=1 native=65557 ref=65552",
+    "case=97 at=32768 d=32506 end=263 m=0 native=155 ref=154",
+    "case=99 at=32768 d=32506 end=790 m=0 native=155 ref=154",
+    "case=100 at=32768 d=32506 end=790 m=1 native=66091 ref=66089",
+    "case=255 at=65536 d=32506 end=262 m=0 native=185 ref=185",
+    "case=256 at=65536 d=32506 end=262 m=1 native=98334 ref=98330",
+    "case=257 at=65536 d=32506 end=263 m=0 native=185 ref=185",
+    "case=258 at=65536 d=32506 end=263 m=1 native=98332 ref=98330",
+    "case=259 at=65536 d=32506 end=790 m=0 native=186 ref=185",
+    "cases=480 diff=15"
+  ]
+}
