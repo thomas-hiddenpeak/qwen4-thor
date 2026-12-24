@@ -243,7 +243,12 @@ expose the gateway listener. Non-loopback listeners require TLS, which still
 loads OpenSSL 3. Use independent Bearer keys for each client. See the
 [configuration example](docs/SERVE_ACCESS.md#源码版固定客户网关) and
 [recovery results](docs/evidence/native-gateway-20261224/README.md).
-Live key publication still requires the registered manager.
+New gateway states support [live key rotation and revocation](docs/SERVE_ACCESS.md#源码版在线轮换和撤销)
+for existing client IDs. Check `managed_access` in `version-status`. Use
+`access-propose`, `access-apply` and `access-status` with the same private state.
+Confirm `live_applied` before relying on a revocation. A running gateway
+keeps the last applied keys if a read fails. Original v1 gateways keep fixed
+keys. Change backend client limits through the registered manager only.
 
 For policy versions 3 and 4, a planned stop saves settled usage in the private
 state directory. The next generation can resume the same minute on the same

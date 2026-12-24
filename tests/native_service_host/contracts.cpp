@@ -1,3 +1,4 @@
+#include "native_access.h"
 #include "native_state.h"
 #include "native_usage.h"
 #include "q4t/server/client_policy_admin.h"
@@ -11,6 +12,7 @@
 #include <sys/inotify.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
+#include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -313,7 +315,8 @@ int FakeModel(int argc, char** argv) {
           data.find("X-Q4T-Client-Id: user0\r\n") != data.npos &&
           data.find("X-Q4T-Gateway-Token: " + std::string(64, 'b') + "\r\n") !=
               data.npos &&
-          data.find(std::string(40, 'A')) == data.npos;
+          data.find(std::string(40, 'A')) == data.npos &&
+          data.find("Authorization: Bearer ") == data.npos;
       const std::string body = authorized ? "authorized" : "wrong";
       const auto response =
           "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " +
@@ -625,7 +628,248 @@ class Fixture {
     Run("stop");
     std::cout << "PASS pinned clients, private input, restart and stop\n";
   }
-  std::string Forward(bool authorized) {
+  Json Propose(std::string_view name, std::string_view user0,
+               std::string_view user1 = "B", bool accept = true,
+               const std::string& id = SystemId("uuid")) {
+    const auto keys = root_ / "keys";
+    auto list = [](std::string_view values) {
+      std::string raw;
+      for (char c : values) {
+        if (!raw.empty()) raw += ',';
+        raw += '"' + std::string(c == 'b' ? 64 : 40, c) + '"';
+      }
+      return "[" + raw + "]";
+    };
+    std::ofstream(keys)
+        << R"({"version":1,"clients":[{"id":"user0","api_keys":)" << list(user0)
+        << R"(},{"id":"user1","api_keys":)" << list(user1) << "}]}";
+    fs::permissions(keys, fs::perms::owner_read | fs::perms::owner_write);
+    const auto proposal = root_ / name;
+    auto result =
+        Run("access-propose", accept,
+            {"--keys", keys, "--proposal", proposal, "--request-id", id});
+    fs::remove(keys);
+    if (accept) {
+      std::ifstream file(proposal);
+      std::string data((std::istreambuf_iterator<char>(file)), {});
+      Check(result.GetBool("proposed") && Text(result, "request_id") == id &&
+                !result.GetBool("committed", true),
+            "bad key proposal");
+      for (char marker : {'A', 'B', 'C', 'D'})
+        Check(data.find(std::string(40, marker)) == data.npos,
+              "plaintext key proposal");
+    }
+    return result;
+  }
+
+  Json Apply(std::string_view name, bool success = true) {
+    return Run("access-apply", success,
+               {"--proposal", root_ / name, "--wait-seconds", "3"});
+  }
+
+  void AccessHistory() {
+    fs::permissions(root_, fs::perms::owner_all);
+    const auto state = Load(path_);
+    const auto keys = root_ / "keys";
+    const auto proposal = root_ / "proposal";
+    const auto first = root_ / "first";
+    const auto initial = Hash(path_ / "native.json");
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    std::ofstream(keys)
+        << R"({"version":1,"clients":[{"id":"user0","api_keys":[]},{"id":"user1","api_keys":[]}]})";
+    fs::permissions(keys, fs::perms::owner_read | fs::perms::owner_write);
+    std::string oldest, second;
+    for (uint64_t revision = 1; revision <= 129; ++revision) {
+      const auto request = SystemId("uuid");
+      const auto dest = revision == 1 ? first : proposal;
+      ProposeAccess(state, keys, dest, request);
+      auto receipt = ApplyAccess(state, dest);
+      Check(Integer(receipt, "revision") == revision, "receipt chain failure");
+      if (revision == 1)
+        oldest = request;
+      else
+        fs::remove(dest);
+      if (revision == 2) second = request;
+      if (revision == 128)
+        Check(DescribeAccess(state, oldest).Find("receipt")->IsObject(),
+              "oldest receipt evicted early");
+    }
+    Check(DescribeAccess(state, oldest).Find("receipt")->IsNull() &&
+              DescribeAccess(state, second).Find("receipt")->IsObject(),
+          "wrong access receipt evicted");
+    const auto pin = Hash(path_ / "native-access.json");
+    Apply("first", false);
+    Check(Hash(path_ / "native-access.json") == pin,
+          "evicted proposal changed access");
+    std::cout << "PASS 128 receipt boundary and expired proposal rejection\n";
+
+    const auto current = fs::canonical("/proc/self/exe");
+    const auto alternate = root_ / "candidate";
+    fs::create_directory(alternate);
+    const auto engine = alternate / "q4t";
+    const auto guardian = alternate / "q4t-guardian";
+    fs::copy_file(current, engine);
+    fs::copy_file(current.parent_path() / "q4t-guardian", guardian);
+    const auto id = Text(Run("version-status"), "selection");
+    program_ = engine;
+    const auto step = Run("upgrade", true,
+                          {"--expected-selection", id, "--engine-sha256",
+                           Hash(engine), "--guardian-sha256", Hash(guardian)});
+    auto verify = [&] {
+      Run("check");
+      const auto result = Run("access-status");
+      const auto& access = *result.Find("durable");
+      Check(Integer(access, "revision") == 129 &&
+                Integer(access, "active_keys") == 0 &&
+                Integer(access, "revoked_clients") == 2 &&
+                Hash(path_ / "native-access.json") == pin &&
+                Hash(path_ / "native-ledger.json") == ledger,
+            "pair switch changed access or ledger");
+    };
+    verify();
+    Run("rollback", true, {"--expected-selection", Text(step, "selection")});
+    program_ = current;
+    verify();
+    Check(Hash(path_ / "native.json") == initial,
+          "rollback changed native settings");
+    std::cout
+        << "PASS paired v2 upgrade and rollback retain both revocations\n";
+  }
+  void AccessStore() {
+    const auto file = path_ / "native-access.json";
+    const auto original = ReadNative();
+    auto old = Load(path_);
+    Check(!old.access_id.empty(), "missing access store");
+    fs::permissions(root_, fs::perms::owner_all);
+    Json envelope;
+    Check(w::Parse(original, &envelope).ok(), "invalid native state");
+    auto fixed = *envelope.Find("payload");
+    std::erase_if(fixed.object, [](const auto& row) {
+      return row.first == "access_id" || row.first == "internal_key_hash" ||
+             row.first == "ingress_binary_hash";
+    });
+    for (auto& [key, value] : fixed.object)
+      if (key == "format") value = w::String("q4t-local-ingress-v1");
+    std::ofstream(path_ / "native.json") << Encode(w::Object(
+        {{"payload", fixed}, {"sha256", w::String(Digest(Encode(fixed)))}}));
+    Run("check");
+    Run("access-status", false);
+    std::ofstream(path_ / "native.json") << original;
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    fs::rename(file, root_ / "saved");
+    Run("check", false);
+    Run("start", false);
+    Run("access-status", false);
+    fs::create_symlink(root_ / "saved", file);
+    Run("start", false);
+    fs::remove(file);
+    std::ofstream(file) << "{}";
+    Run("start", false);
+    fs::remove(file);
+    fs::rename(root_ / "saved", file);
+    Check(ledger == Hash(path_ / "native-ledger.json"),
+          "invalid access consumed a grant");
+    std::cout << "PASS fixed-state compatibility and missing or corrupt access "
+                 "fail closed\n";
+    auto policy = ReadAccess(old);
+    for (size_t k = policy.key_owners.size(); k < ingress::kAccessHistory; ++k)
+      policy.key_owners.emplace(Digest(std::to_string(k)), "user0");
+    const auto bytes = EncodeAccess(policy);
+    ingress::AccessPolicy decoded;
+    Check(bytes.size() > w::kMaxFrame &&
+              ingress::ParseAccessPolicy(bytes, &decoded).ok() &&
+              AccessPolicyDigest(policy) == AccessPolicyDigest(decoded),
+          "large access history lost");
+    policy.key_owners.emplace(Digest("overflow"), "user0");
+    Check(!ValidateAccessPolicy(policy).ok(), "unbounded access history");
+    std::cout << "PASS full 4096-key history beyond control frame and overflow "
+                 "refusal\n";
+    auto proposal = Propose("first", "AC");
+    auto id = Text(proposal, "request_id");
+    Propose("stale", "A");
+    Propose("conflict", "C", "B", true, id);
+    Propose("first", "D", "B", false);
+    Propose("duplicate", "AA", "B", false);
+    Propose("large", "ABCDE", "B", false);
+    Propose("internal", "b", "B", false);
+    Propose("other", "A", "A", false);
+    {
+      auto lock = Lock(old, "access.lock");
+      Apply("first", false);
+    }
+    fs::create_hard_link(root_ / "first", root_ / "copy");
+    Apply("first", false);
+    fs::remove(root_ / "copy");
+    const auto first = Apply("first");
+    Check(first.GetBool("durable") && !first.GetBool("live_applied", true) &&
+              !first.GetBool("replayed", true),
+          "invalid offline access result");
+    const auto digest = Hash(file);
+    Apply("stale", false);
+    Apply("conflict", false);
+    Check(Apply("first").GetBool("replayed") && Hash(file) == digest,
+          "credential conflict or replay changed state");
+    auto status = Run("access-status", true, {"--request-id", id});
+    Check(Integer(*status.Find("receipt"), "revision") == 1 &&
+              Integer(*status.Find("durable"), "active_keys") == 3 &&
+              !status.GetBool("live_applied", true),
+          "missing offline receipt");
+    std::cout << "PASS private proposals, owner, revision, lock, idempotency "
+                 "and receipt\n";
+  }
+
+  void Rotate() {
+    auto status = Run("access-status");
+    Check(
+        status.GetBool("live_applied") && Forward('C').ends_with("authorized"),
+        "stopped change missing at start");
+    Propose("only-new", "C");
+    // Simulate an outstanding reader from a previous process generation.
+    const auto name =
+        "q4t-access-reader-" + std::to_string(geteuid()) + "-" + Load(path_).id;
+    sockaddr_un address{};
+    address.sun_family = AF_UNIX;
+    std::copy(name.begin(), name.end(), address.sun_path + 1);
+    OwnedFd busy(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0));
+    Check(bind(busy.Get(), reinterpret_cast<sockaddr*>(&address),
+               offsetof(sockaddr_un, sun_path) + 1 + name.size()) == 0,
+          "no test reader lease");
+    auto pending =
+        Run("access-apply", true,
+            {"--proposal", root_ / "only-new", "--wait-seconds", "0"});
+    Check(pending.GetBool("durable") &&
+              !pending.GetBool("live_applied", true) &&
+              Forward('A').ends_with("authorized"),
+          "reader fault dropped active credentials");
+    busy.Reset();
+    auto limit = Now() + 4'000'000'000ULL;
+    while (!Run("access-status").GetBool("live_applied"))
+      Check(Now() < limit, "pending access did not recover");
+    std::cout << "PASS busy reader preserves active access and converges after "
+                 "release\n";
+    const auto applied = Apply("only-new");
+    Check(applied.GetBool("live_applied") &&
+              Integer(*applied.Find("live"), "gateway_generation") == 1 &&
+              Forward('C').ends_with("authorized") &&
+              Forward('A').starts_with("HTTP/1.1 401 "),
+          "key rotation failed");
+    Propose("reassign", "C", "AB", false);
+    Propose("revoke", "", "");
+    fs::rename(root_ / "policy", root_ / "policy-save");
+    Check(Apply("revoke").GetBool("live_applied") &&
+              Forward('C').starts_with("HTTP/1.1 401 "),
+          "lost revocation");
+    fs::rename(root_ / "policy-save", root_ / "policy");
+    Propose("enabled", "D");
+    Check(Apply("enabled").GetBool("live_applied") &&
+              Forward('D').ends_with("authorized"),
+          "cannot enable new key");
+    Check(!Apply("first").GetBool("live_applied", true),
+          "old proposal looked active");
+    std::cout << "PASS overlapping rotation, revocation without backend file "
+                 "and permanent ownership\n";
+  }
+  std::string Forward(char key) {
     OwnedFd client(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0));
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
@@ -636,8 +880,7 @@ class Fixture {
           "no ingress listener");
     const auto request =
         "GET /v1/models HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer " +
-        std::string(40, authorized ? 'A' : 'Z') +
-        "\r\nConnection: close\r\n\r\n";
+        std::string(40, key) + "\r\nConnection: close\r\n\r\n";
     Check(send(client.Get(), request.data(), request.size(), MSG_NOSIGNAL) ==
               ssize_t(request.size()),
           "gateway write failed");
@@ -654,6 +897,7 @@ class Fixture {
     return raw;
   }
   void Gateway() {
+    AccessStore();
     const auto pin = Run("version-status");
     const auto path = root_ / "ingress";
     Check(Text(pin, "ingress_sha256") == Hash(path) &&
@@ -676,11 +920,12 @@ class Fixture {
               Integer(initial, "gateway_generation") == 1 &&
               Encode(initial).find(std::string(64, 'b')) == std::string::npos,
           "bad gateway binding");
-    Check(Forward(false).starts_with("HTTP/1.1 401 "), "bad key accepted");
-    const auto reply = Forward(true);
+    Check(Forward('Z').starts_with("HTTP/1.1 401 "), "bad key accepted");
+    const auto reply = Forward('A');
     Check(reply.starts_with("HTTP/1.1 200 ") && reply.ends_with("authorized"),
           "gateway did not forward verified owner");
     std::cout << "PASS real C++ ingress authorization and forwarding\n";
+    Rotate();
     OwnedFd process;
     Check(OpenProcess({pid_t(Integer(initial, "gateway_pid")),
                        Integer(initial, "gateway_start_ticks")},
@@ -700,10 +945,19 @@ class Fixture {
         },
         16);
     Check(Integer(successor, "gateway_bound_model") == 1 &&
-              Forward(true).ends_with("authorized"),
+              Forward('D').ends_with("authorized"),
           "replacement gateway unbound");
+    Check(Forward('A').starts_with("HTTP/1.1 401 ") &&
+              Forward('C').starts_with("HTTP/1.1 401 ") &&
+              Run("access-status").GetBool("live_applied"),
+          "revoked key restored");
     fs::remove(path);
-    Check(Forward(true).ends_with("authorized"),
+    fs::rename(path_ / "native-access.json", root_ / "displaced");
+    Run("access-status", false);
+    std::ofstream(path_ / "native-access.json") << "{}";
+    usleep(300000);
+    Check(Forward('A').starts_with("HTTP/1.1 401 "), "bad access reset keys");
+    Check(Forward('D').ends_with("authorized"),
           "lost ingress file disturbed service");
     const auto stopped = Run("stop");
     Wait(pid, true);
@@ -1307,6 +1561,8 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (ingress) {
+      Fixture(root / "history", false, true, false, fs::canonical(argv[2]))
+          .AccessHistory();
       Fixture(root / "ingress", false, true, false, fs::canonical(argv[2]))
           .Gateway();
       fs::remove_all(root);

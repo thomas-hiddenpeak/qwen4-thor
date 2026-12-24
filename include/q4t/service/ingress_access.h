@@ -37,6 +37,7 @@ struct AccessPolicy {
 // Reuses the project's SHA256 implementation. Empty means an invalid key.
 std::string AccessKeyDigest(std::string_view key);
 Status ValidateAccessPolicy(const AccessPolicy& policy);
+Status ParseAccessValue(const io::Json& value, AccessPolicy* output);
 Status ParseAccessPolicy(const std::string& raw, AccessPolicy* output);
 std::string AccessPolicyDigest(const AccessPolicy& policy);
 

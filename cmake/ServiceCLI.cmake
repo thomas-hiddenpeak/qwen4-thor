@@ -34,6 +34,7 @@ else()
     "${q4t_service_root}/src/service/native_capacity.cpp"
     "${q4t_service_root}/src/service/native_policy.cpp"
     "${q4t_service_root}/src/service/native_ingress.cpp"
+    "${q4t_service_root}/src/service/native_access.cpp"
     "${q4t_service_root}/src/service/ingress_cors.cpp"
     "${q4t_service_root}/src/service/ingress_proxy.cpp"
     "${q4t_service_root}/src/service/native_usage.cpp"
@@ -43,8 +44,15 @@ else()
     "${q4t_service_root}/src/trace/sha256.cpp")
   target_link_libraries(q4t_native_state PUBLIC q4t_guardian_journal)
   target_compile_options(q4t_native_state PRIVATE -Wall -Wextra -Werror)
+  if(TARGET q4t_ingress_access)
+    target_link_libraries(q4t_native_state PUBLIC q4t_ingress_access)
+  else()
+    target_sources(q4t_native_state PRIVATE
+      "${q4t_service_root}/src/service/ingress_access.cpp")
+  endif()
   if(TARGET q4t_ingress)
     add_library(q4t_native_gateway STATIC
+      "${q4t_service_root}/src/service/native_access_reader.cpp"
       "${q4t_service_root}/src/service/native_gateway.cpp")
     target_link_libraries(q4t_native_gateway PUBLIC q4t_native_state)
     target_compile_options(q4t_native_gateway PRIVATE -Wall -Wextra -Werror)

@@ -204,7 +204,11 @@ state=.q4t-work/local-service
 在私有文件中固定程序绝对路径和 SHA-256。后端和运维端口保持回环，只开放网关监听。
 非回环地址强制 TLS，当前仍会加载 OpenSSL 3。每个客户单独配置 Bearer 密钥。
 详见[配置示例](docs/SERVE_ACCESS.md#源码版固定客户网关)和[恢复记录](docs/evidence/native-gateway-20261224/README.md)。
-在线发布密钥仍需登记版管理。
+新建网关可以为已有客户[在线轮换或撤销密钥](docs/SERVE_ACCESS.md#源码版在线轮换和撤销)。
+用 `version-status` 核对 `managed_access`。同一状态目录下使用 `access-propose`、
+`access-apply` 和 `access-status`。确认 `live_applied` 后才能认定撤销生效。
+运行中读盘失败会沿用上次已生效密钥。原 v1 网关保持固定密钥。
+动态调整后端客户限额仍使用登记版管理。
 
 v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录。
 同次开机的下一代可接续当前分钟窗口。异常停机、主机重启或快照无效时，

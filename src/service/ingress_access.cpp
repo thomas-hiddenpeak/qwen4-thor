@@ -65,7 +65,12 @@ Status ParseAccessPolicy(const std::string& raw, AccessPolicy* output) {
                                    .max_values = 32768,
                                    .max_string_bytes = kAccessPolicyBytes,
                                    .reject_duplicate_keys = true};
-  if (!io::ParseJson(raw, &value, true, limits).ok() ||
+  if (!io::ParseJson(raw, &value, true, limits).ok()) return Invalid();
+  return ParseAccessValue(value, output);
+}
+
+Status ParseAccessValue(const io::Json& value, AccessPolicy* output) {
+  if (!output ||
       !wire::HasKeys(value, {"version", "revision", "clients", "key_owners"}))
     return Invalid();
   uint64_t version = 0;

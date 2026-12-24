@@ -1,0 +1,88 @@
+{
+  "base": "b72d52965cc2ed336c7ce95140d7a2aeb580b48a",
+  "strict": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed"
+  ],
+  "ingress_needed": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "native": [
+    "PASS budgets, generation, clock and durable intent",
+    "PASS packaged config and external journal refused",
+    "PASS native capacity types, bounds, flags and effective fields",
+    "PASS pinned clients, private input, restart and stop",
+    "PASS lost policy quarantined on first controller recovery",
+    "PASS faulted model releases controller without stop escalation",
+    "PASS exact windows, online and batch across three generations",
+    "PASS reboot preserves totals only",
+    "PASS stale, future, changed and damaged usage rejected",
+    "PASS busy seal bounded, successor fenced and stoppable",
+    "PASS v2 conservative window before model exec",
+    "PASS wrong client policy quarantined without restart",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS capacity source removal, interrupted response and restart",
+    "PASS clipped capacity quarantined without model replacement",
+    "PASS missing backend rejected before selection",
+    "PASS legacy switch without structured backend",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS native version switch, pins, stale replay and rollback",
+    "PASS interrupted, stale and recovery-blocked execution permits",
+    "PASS foreground signal and daemon cancellation cleanup",
+    "PASS live lease replacement quarantine",
+    "PASS bounded immediate model exit",
+    "PASS bounded loading timeout",
+    "PASS lease, lock, cold refusal and startup stop",
+    "PASS daemon, single instance and telemetry loss",
+    "PASS recovery, quarantine and clean stop",
+    "PASS corrupt state and symlink refused",
+    "PASS positive device failure",
+    "PASS running device fault cleanup without replacement"
+  ],
+  "gateway": [
+    "PASS budgets, generation, clock and durable intent",
+    "PASS 128 receipt boundary and expired proposal rejection",
+    "PASS paired v2 upgrade and rollback retain both revocations",
+    "PASS fixed-state compatibility and missing or corrupt access fail closed",
+    "PASS full 4096-key history beyond control frame and overflow refusal",
+    "PASS private proposals, owner, revision, lock, idempotency and receipt",
+    "PASS private ingress, remote plaintext, mapping, bearer and executable pins",
+    "PASS real C++ ingress authorization and forwarding",
+    "PASS busy reader preserves active access and converges after release",
+    "PASS overlapping rotation, revocation without backend file and permanent ownership",
+    "PASS gateway replacement preserves healthy model and durable stop"
+  ],
+  "legacy": [
+    "test_completions_preserve_body_and_enforce_native_auth",
+    "test_native_child_exit_stops_owned_worker_without_stopping_backend",
+    "test_responses_sdk_version_reaches_only_compatible_routes",
+    "test_untrusted_forwarded_headers_do_not_change_identity",
+    "test_health_distinguishes_entrypoint_liveness_from_business_readiness"
+  ],
+  "access": [
+    "[PASS] AccessOverlapRevocationAndAdmittedIdentity",
+    "[PASS] AccessRevisionAndMalformedPolicyAreAtomic",
+    "[PASS] AccessStableSlotsAndHistoricalOwnership",
+    "[PASS] AccessRestartRetainsRevocationHistory",
+    "[PASS] AccessConcurrentPublicationHasCompleteSnapshots",
+    "[PASS] AccessBoundsAndPublicStatusContainNoCredentials",
+    "[PASS] AccessCommittedCatchupPreservesExistingIdentity",
+    "[PASS] AccessCatchupCannotChangeHistoricalOwnershipOrSlots",
+    "8 tests, 8 passed, 0 failed, 0 skipped"
+  ],
+  "interoperability": [
+    "PASS recovered Thor credential policy interoperates with packaged policy reader",
+    "PASS 18 key-count and revocation cases for 1, 8 and 64 clients"
+  ],
+  "registration": {
+    "sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "intent": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+    "state": "STOPPED",
+    "revision": 796,
+    "unchanged": true
+  }
+}
