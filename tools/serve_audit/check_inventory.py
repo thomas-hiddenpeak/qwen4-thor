@@ -643,6 +643,7 @@ def reviewed_sources(root):
                    {p for p in root.glob("tools/serve_service/*.py")
                     if not p.name.startswith("test_")} | {
                        root / "src/io/json.cpp", root / "include/q4t/io/json.h",
+                       root / "src/io/deflate.cpp", root / "include/q4t/io/deflate.h",
                        root / "src/trace/sha256.cpp",
                        root / "include/q4t/trace/sha256.h",
                        root / "include/q4t/io/base64.h",

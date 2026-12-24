@@ -3,6 +3,8 @@
 #include <cmath>
 #include <limits>
 
+#include "q4t/io/deflate.h"
+#include "q4t/trace/sha256.h"
 #include "q4t/server/asr_request.h"
 #include "q4t/server/asr_response.h"
 #include "q4t/server/lifetime.h"
@@ -162,6 +164,74 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(native_deflate_known_streams_crc_and_output_limit) {
+  std::string bytes;
+  Q4T_CHECK(q4t::io::EncodeZlib("", 8, &bytes));
+  Q4T_CHECK(bytes == std::string("\x78\x9c\x03\x00\x00\x00\x00\x01", 8));
+  Q4T_CHECK(!q4t::io::EncodeZlib("abc", 80, nullptr));
+  Q4T_CHECK(q4t::io::PngCrc32("123456789") == 0xcbf43926u);
+
+  // Golden streams from the previous 1.3 level-6 encoder. Exercise stored
+  // blocks, dictionary sliding, lazy matching and the full ASR text budget.
+  struct Case {
+    int length;
+    size_t encoded;
+    uint32_t crc;
+    std::string_view hash;
+  };
+  const Case cases[] = {
+      {131142, 131191, 0xa2a864c6,
+       "ddc871b51a774a7d3199c4f311e96ecfddf6f918b9d1cae6ff0f7c4017de14b7"},
+      {196609, 32504, 0xbea83165,
+       "089593e7240f4998c1eb8f4e3e03ec426bc6d8ef94a73c05e8c78605c253d730"},
+      {4194304, 4087, 0xa5472b08,
+       "ae998be1a280e19ace70d3792e68565f7f788b3f94106f8da5f6bcb129b80e9c"}};
+  for (int i = 0; i < 3; ++i) {
+    const Case& c = cases[i];
+    std::string input(c.length, 'A');
+    uint32_t v = 1729;
+    for (int j = 0; i < 2 && j < c.length; ++j) {
+      v = v * 1664525u + 1013904223u;
+      input[j] = static_cast<char>(i && j % 12 ? j % 8 : v >> 24);
+    }
+    Q4T_CHECK(q4t::io::PngCrc32(input) == c.crc);
+    bytes = "unchanged";
+    Q4T_CHECK(!q4t::io::EncodeZlib(input, c.encoded - 1, &bytes));
+    Q4T_CHECK(bytes == "unchanged");
+    Q4T_CHECK(q4t::io::EncodeZlib(input, c.encoded, &bytes));
+    Q4T_CHECK(bytes.size() == c.encoded);
+    auto hash = q4t::trace::Sha256(
+        {reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size()});
+    Q4T_CHECK(q4t::trace::HexDigest(hash) == c.hash);
+  }
+  return true;
+}
+
+Q4T_TEST(native_deflate_preserves_farthest_match_at_window_slide) {
+  constexpr int first = 32768;
+  constexpr int last = first + 32506;
+  // The encoded size alone misses the mismatch with 262 bytes remaining.
+  constexpr std::string_view hashes[] = {
+      "eec476523e68f65732046a1e4ead5861a4b67e2d25fa6ce84f7efecd75dad54e",
+      "33cd91447c02fcf0f23c4bc91f066381faf5c539878fd424b98a308c523c8c81",
+      "73690c321d744a5376ce2d7d06aeb1c904b73f2f33f9d3919b0d680aefc101ed"};
+  for (int remaining : {261, 262, 263}) {
+    std::string input(last + remaining, '\0');
+    input[first - 1] = 4;
+    input[last - 1] = 3;
+    for (int i = 0; i < 48; ++i) {
+      input[first + i] = input[last + i] = static_cast<char>(i + 10);
+    }
+    std::string bytes;
+    Q4T_CHECK(q4t::io::EncodeZlib(input, 154, &bytes));
+    Q4T_CHECK(bytes.size() == 154);
+    auto hash = q4t::trace::Sha256(
+        {reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size()});
+    Q4T_CHECK(q4t::trace::HexDigest(hash) == hashes[remaining - 261]);
+  }
+  return true;
+}
+
 Q4T_TEST(asr_compression_reports_actual_zlib_size_ratio_and_library_identity) {
   auto control = Control();
   AsrCompression result;
@@ -171,8 +241,9 @@ Q4T_TEST(asr_compression_reports_actual_zlib_size_ratio_and_library_identity) {
   Q4T_CHECK(MeasureAsrCompression(text, &result, control, &failure));
   Q4T_CHECK(result.text_bytes == 1536 && result.compressed_bytes == 33 &&
             result.Ratio() == 1536. / 33);
-  Q4T_CHECK(!result.library_version.empty() &&
-            result.library_sha256.size() == 64);
+  Q4T_CHECK(result.library_version == q4t::io::kDeflateVersion &&
+            result.library_sha256.size() == 64 &&
+            result.library_sha256 == q4t::io::DeflateSourceSha256());
   Q4T_CHECK(failure == GrammarFailure::kNone && Clean(control));
   return true;
 }

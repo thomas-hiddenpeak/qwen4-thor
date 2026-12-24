@@ -1,19 +1,12 @@
 #include "q4t/server/asr_statistics.h"
 
-#include <dlfcn.h>
-#include <fcntl.h>
 #include <sys/resource.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <zlib.h>
 
 #include <algorithm>
 #include <cstring>
-#include <vector>
 
 #include "q4t/server/file_document_worker.h"
-#include "q4t/server/lifetime.h"
-#include "q4t/trace/sha256.h"
+#include "q4t/io/deflate.h"
 
 namespace q4t::server {
 namespace {
@@ -34,27 +27,6 @@ struct Reply {
 thread_local std::string worker_entry;
 #endif
 
-bool Load(bool missing, Reply* reply, void** library) {
-  const int fd =
-      open(missing ? "/q4t-missing-statistics-zlib" : Q4T_SYSTEM_ZLIB_LIBRARY,
-           O_RDONLY | O_CLOEXEC | O_NONBLOCK);
-  if (fd < 0) return false;
-  ScopeExit close_fd([&] { close(fd); });
-  struct stat info {};
-  if (fstat(fd, &info) || !S_ISREG(info.st_mode) || info.st_uid != 0 ||
-      (info.st_mode & (S_IWGRP | S_IWOTH)) || info.st_size <= 0 ||
-      info.st_size > (128LL << 20))
-    return false;
-  const auto pinned = "/proc/self/fd/" + std::to_string(fd);
-  trace::Digest digest;
-  if (!trace::HashFile(pinned, &digest)) return false;
-  *library = dlopen(pinned.c_str(), RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE);
-  if (!*library) return false;
-  const auto hash = trace::HexDigest(digest);
-  std::memcpy(reply->sha256, hash.c_str(), hash.size() + 1);
-  return true;
-}
-
 int Worker(int argc, char** argv, bool missing) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
   if (!detail::TightenWorkerLimit(RLIMIT_CPU, 2)) return 2;
@@ -66,39 +38,21 @@ int Worker(int argc, char** argv, bool missing) {
       return 3;
     std::string text(request.bytes, '\0');
     if (!detail::WorkerTransfer(text.data(), text.size(), false)) return 3;
-    void* library = nullptr;
-    if (!Load(missing, &reply, &library)) {
+    if (missing) {
       reply.failure = 2;
-    } else {
-      const auto version = reinterpret_cast<decltype(&zlibVersion)>(
-          dlsym(library, "zlibVersion"));
-      const auto bound = reinterpret_cast<decltype(&compressBound)>(
-          dlsym(library, "compressBound"));
-      const auto compress =
-          reinterpret_cast<decltype(&compress2)>(dlsym(library, "compress2"));
-      if (!version || !bound || !compress) {
-        reply.failure = 2;
-      } else if (detail::EnterNativeDocumentSandbox()) {
-        const char* name = version();
-        if (!name ||
-            strnlen(name, sizeof(reply.version)) >= sizeof(reply.version)) {
-          reply.failure = 2;
-        } else {
-          std::memcpy(reply.version, name, std::strlen(name) + 1);
-          uLongf count = bound(text.size());
-          if (count > kTextLimit + 65536) return 3;
-          std::vector<uint8_t> compressed(count);
-          const int result = compress(
-              compressed.data(), &count,
-              reinterpret_cast<const Bytef*>(text.data()), text.size(), 6);
-          reply.failure = result == Z_OK ? 0 : result == Z_MEM_ERROR ? 1 : 3;
-          if (!reply.failure && count > 0 && count <= compressed.size()) {
-            reply.text_bytes = text.size();
-            reply.compressed_bytes = count;
-          } else if (!reply.failure) {
-            reply.failure = 3;
-          }
-        }
+    } else if (detail::EnterNativeDocumentSandbox()) {
+      std::string compressed;
+      if (!io::EncodeZlib(text, kTextLimit + 65536, &compressed)) {
+        reply.failure = 1;
+      } else {
+        static_assert(sizeof(io::kDeflateVersion) <= sizeof(reply.version));
+        std::memcpy(reply.version, io::kDeflateVersion,
+                    sizeof(io::kDeflateVersion));
+        std::memcpy(reply.sha256, io::DeflateSourceSha256(),
+                    sizeof(reply.sha256));
+        reply.text_bytes = text.size();
+        reply.compressed_bytes = compressed.size();
+        reply.failure = 0;
       }
     }
   } catch (const std::bad_alloc&) {

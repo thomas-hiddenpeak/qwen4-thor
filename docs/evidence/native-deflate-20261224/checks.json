@@ -1,0 +1,66 @@
+{
+  "base": "df1372719aa057ce05214fb5c77f41205f34632b",
+  "identity": "583fd61bde1fa02d90a9ad9417f523209851a3e5c9a3ebf487e9eac67ccb68ab",
+  "engine": "a6dafc27a27aeca3a5ba3feeaf19b1831d0148d6b33d1b1543483ba7f16364d9",
+  "guardian": "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b",
+  "strict": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed"
+  ],
+  "clients": "ad1693e916ddcfe7ff8554380d77979146d672453bd2bbe51f10c836fd356ba5",
+  "fixture": "c682e5398c1c12a0d772e21cc62edcbb2b191b3c55585b14c400813a9eab3392",
+  "asr": {
+    "asr": {
+      "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+      "sha256": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea"
+    },
+    "aligner": {
+      "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+      "sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7"
+    }
+  },
+  "clip": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "host": [
+    "[PASS] asr_statistics_keep_selected_content_tokens_and_exclude_header",
+    "[PASS] asr_statistics_follow_repaired_utf8_and_delayed_whitespace_once",
+    "[PASS] asr_statistics_no_speech_requires_real_single_finite_observation",
+    "[PASS] asr_statistics_empty_and_disabled_paths_do_not_invent_tokens_or_scores",
+    "[PASS] asr_statistics_reject_invalid_token_values_and_bound_retention",
+    "[PASS] asr_label_prompt_keeps_forced_language_out_of_silence_classifier",
+    "[PASS] asr_label_prompt_rejects_changed_tokenizer_and_retains_previous_owner",
+    "[PASS] native_deflate_known_streams_crc_and_output_limit",
+    "[PASS] native_deflate_preserves_farthest_match_at_window_slide",
+    "[PASS] asr_compression_reports_actual_zlib_size_ratio_and_library_identity",
+    "[PASS] asr_compression_empty_input_and_oversize_preserve_measured_owner",
+    "[PASS] asr_compression_missing_dependency_is_request_scoped_and_recovers",
+    "[PASS] asr_compression_cancel_timeout_and_reap_keep_result_unpublished",
+    "[PASS] file_webp_container_validates_actual_formats_and_complete_lengths",
+    "[PASS] file_webp_actual_owned_decode_matches_pillow_and_codec_identity",
+    "[PASS] file_webp_budget_cancel_timeout_and_worker_failure_release_ownership",
+    "[PASS] file_webp_missing_optional_codec_preserves_builtin_pixels_and_text",
+    "[PASS] file_webp_frozen_snapshot_keeps_original_and_decoded_pixels_without_codec",
+    "[PASS] file_webp_shared_expansion_charges_both_representations_and_frozen_metadata",
+    "19 tests, 19 passed, 0 failed, 0 skipped"
+  ],
+  "gcc": [
+    "cases=480 diff=0",
+    "zlib=1.3 cases=6000 bytes=102427434 blocks=1602,1523,2875 differences=0"
+  ],
+  "sanitized": [
+    "cases=480 diff=0",
+    "zlib=1.3 cases=6000 bytes=102427434 blocks=1602,1523,2875 differences=0"
+  ],
+  "prior_sanitizer_timeouts": [
+    "gcc-full",
+    "gcc-shards",
+    "gcc-codec-shards"
+  ],
+  "registration": {
+    "sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "intent": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+    "revision": 796,
+    "state": "STOPPED",
+    "unchanged": true
+  }
+}

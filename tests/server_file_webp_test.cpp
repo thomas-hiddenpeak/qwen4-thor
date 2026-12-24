@@ -11,6 +11,7 @@
 
 #include "../src/server/file_webp_protocol.h"
 #include "../src/server/object_protocol.h"
+#include "q4t/io/deflate.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/file_expansion.h"
 #include "q4t/server/files.h"
@@ -175,14 +176,23 @@ Q4T_TEST(file_webp_actual_owned_decode_matches_pillow_and_codec_identity) {
               actual.grid_w == reference.grid_w &&
               actual.pixel_values == reference.pixel_values);
     Q4T_CHECK(output.conversion.GetString("source_sha256") == Digest(bytes));
-    q4t::trace::Digest decoder, encoder;
-    Q4T_CHECK(q4t::trace::HashFile(Q4T_SYSTEM_WEBP_LIBRARY, &decoder) &&
-              q4t::trace::HashFile(Q4T_SYSTEM_ZLIB_LIBRARY, &encoder));
+    q4t::trace::Digest decoder;
+    Q4T_CHECK(q4t::trace::HashFile(Q4T_SYSTEM_WEBP_LIBRARY, &decoder));
     Q4T_CHECK(output.conversion.Find("decoder")->GetString("sha256") ==
                   q4t::trace::HexDigest(decoder) &&
               output.conversion.Find("encoder")->GetString("sha256") ==
-                  q4t::trace::HexDigest(encoder));
+                  q4t::io::DeflateSourceSha256() &&
+              output.conversion.Find("encoder")->GetString("version") ==
+                  q4t::io::kDeflateVersion);
     WebpHeader header;
+    // A frozen receipt records the original producer's identity. No system
+    // library needs to be present to read it.
+    auto prior = *output.conversion.Find("encoder");
+    Set(&prior, "version", String("1.3"));
+    Set(&prior, "sha256", String(std::string(64, 'a')));
+    Set(&output.conversion, "encoder", prior);
+    Q4T_CHECK(ValidateWebpPixels(bytes, {}, output, &header).ok());
+    header = {};
     Set(&output.conversion, "width", Number(1));
     Q4T_CHECK(!ValidateWebpPixels(bytes, {}, output, &header).ok() &&
               header.width == 0);

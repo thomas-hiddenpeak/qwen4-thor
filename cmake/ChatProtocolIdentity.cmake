@@ -120,6 +120,8 @@ set(protocol_inputs
   src/server/chat_realtime_stream.cpp
   include/q4t/server/asr_alignment_output.h
   src/server/asr_response.cpp
+  src/io/deflate.cpp
+  include/q4t/io/deflate.h
   src/server/asr_statistics.cpp
   include/q4t/server/asr_statistics.h
   src/server/asr_alignment_output.cpp
