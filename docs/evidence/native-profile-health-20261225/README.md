@@ -56,3 +56,13 @@ and new program qualification remain open in
 [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491).
 No model launch, pressure on the host, registration change or format change.
 Revert source and matched programs together.
+
+## Review correction
+
+A monitoring tick can receive its own promotion receipt. Its input timestamp
+was obtained before receiving that reply. In the first version two samples
+one nanosecond later than the old timestamp incorrectly requested a drain.
+The ninth regression first reproduced that failure, then verified rejection
+of both cached samples. When the tick itself consumes the reply, the next tick
+sets the baseline. A later pair of samples permits the drain. The 1,596
+existing decision comparisons remain unchanged.

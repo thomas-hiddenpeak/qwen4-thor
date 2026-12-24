@@ -6,7 +6,7 @@
     "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
     "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d"
   },
-  "test_program_sha256": "81c95d8cfc905ab1227c9610c337ac595401e8ad95d1dd526f7aac40efae0b59",
+  "test_program_sha256": "b851efcafac852ae38bfe8473022562f284ce1858fd8d72c9efba1d385b069ca",
   "direct_elf_checks": 3,
   "controller_harness": "isolated",
   "memory_source": "synthetic",
@@ -31,6 +31,7 @@
     "same-process lock failure and a lost receipt erase both clocks",
     "new task denial during in-flight preparation restarts recovery",
     "failed allocations alone, stale samples and unknown health keep serving",
+    "both samples during receipt acquisition must be replaced",
     "matched decisions 1596"
   ]
 }

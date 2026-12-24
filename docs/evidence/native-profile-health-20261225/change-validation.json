@@ -2,13 +2,13 @@
   "level": 2,
   "inputs": {
     "cmake/ServiceCLI.cmake": "84707984ee2f274b263c6698f7e6fd73198054045640104de8322ded10009b3b",
-    "src/service/native_profile_health.cpp": "2896ca4a9502e43c8290f7007138bdda5322e5feb358c1b5d35575afbc3c6ce7",
-    "src/service/native_profile_health.h": "baec3789886b83576464913512c8bfb653d5368209663e63acf277e6ef056002",
+    "src/service/native_profile_health.cpp": "65c0ae3f4797f51d4df1cb8c41075ff8a0fe5bd515b0417c33037f00e0f8d2fd",
+    "src/service/native_profile_health.h": "a37368fc57a11f75f233df9035b149114c03d2b7d1de65328e7d03f7a63313a7",
     "src/service/native_profile_runtime.cpp": "30ae3f3ae6943c09ce79b1889b4822d750751657dbd5a1a99c01f0540a3935ed",
     "src/service/native_profile_runtime.h": "399a02a7ea7335770851e961cac58723894d6c4abe40f27bdf2f4fd255c5dade",
-    "tests/native_service_host/profile_health_contract.py": "3c15e3854e03fd890d5e72a227e9c5829bc438cc51c76843c46015f0124149c0",
+    "tests/native_service_host/profile_health_contract.py": "efa07dc24ffd103f6605184b616abdea4581bfcdc0ed83fe7ccbb3131a6d16dc",
     "tests/native_service_host/profile_runtime.cpp": "face95c2a92c6c281bc98388a17047ad52d99dc980fdb3d33879f6b72824870c",
-    "tools/serve_audit/inventory.json": "6e544e762db5077069550a549a7b0bc48f40b3868a96ce30a1d53152d3944c2f",
+    "tools/serve_audit/inventory.json": "ae7ea2153ac831aa02a6707798829fa644b524c2741d0eee3dacde41c55605e5",
     "src/service/native_selection_store.cpp": "6e981432dac551454e6654a90d52f3a0dd32c6e0fed5bf07abb1a40d2551a5f9",
     "tests/native_service_host/profile_runtime_contract.py": "cf25bbdfd6586c8a802922e04eae0c07fafa0044e380cb9e0b42ee74b0c96d1d",
     "tools/serve_recovery/resource_client.py": "b4bbbf4d3f7753b5478d9b3e235873694a560422eca657cfb7329d24579cb560",
@@ -43,9 +43,9 @@
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   },
   "artifacts": {
-    "docs/evidence/native-profile-health-20261225/README.md": "b0e2c1890964e896e16515959c72a49ff5e5be61596ffb7e5121282f5e2a44d4",
-    "docs/evidence/native-profile-health-20261225/device.json": "312e6be485d9226bded3b9fdfd80e89084f914f734f7566e6c7c5271989eaef7",
-    "docs/evidence/native-profile-health-20261225/verify.py": "b8c38bbb8162016ed6646049115604a982a1dd0377ed53ce40a749cf6b7f4b4a"
+    "docs/evidence/native-profile-health-20261225/README.md": "f87bc7435a0ffb207991ec93c685c0310efffeb557a35b418b309802847f39d1",
+    "docs/evidence/native-profile-health-20261225/device.json": "d7195d89e7283d0f75a19adc17d421b0fd374d72ed1ec3d837f2253ebb59f06d",
+    "docs/evidence/native-profile-health-20261225/verify.py": "bfeb6db8de5c2b84272e0081fb0faae4ff570acd3396fdd1f22d587464afa3df"
   },
   "verify": "docs/evidence/native-profile-health-20261225/verify.py",
   "device": {

@@ -296,10 +296,32 @@ def no_pressure(binary):
     print('PASS failed allocations alone, stale samples and unknown health keep serving')
 
 
+def receipt_order(binary):
+    with start(binary) as c:
+        check = Compare(c)
+        wait_prepare(c, check)
+        c.ns += SECOND
+
+        def sample(ns):
+            row = observed(0, current=1, high=HIGH, sampled_monotonic_ns=ns)
+            return dict(generation=2, ready=True, capacity=CAPACITY['light'],
+                        group=row, host=dict(total=TOTAL, available=120 << 30, ns=ns))
+
+        # Consume the receipt inside the monitoring tick. Both new readings
+        # could have finished between the clock read and the actual recv.
+        result = c.until(lambda r: r['state'] is not None, 'observe', **sample(c.ns))
+        assert result['result'] == 'hold' and result['state']['pending']
+        c.ns += 2
+        assert c.tick('observe', **sample(c.ns-1))['result'] == 'hold'
+        c.ns += 1
+        assert c.tick('observe', **sample(c.ns))['result'] == 'drain'
+    print('PASS both samples during receipt acquisition must be replaced')
+
+
 def main():
     binary = Path(sys.argv[1]).resolve(strict=True)
     for case in (pressure, promotion, interrupt, invalid, generation,
-                 outage, in_flight, no_pressure):
+                 outage, in_flight, no_pressure, receipt_order):
         case(binary)
     print('PASS matched decisions', COUNT)
 

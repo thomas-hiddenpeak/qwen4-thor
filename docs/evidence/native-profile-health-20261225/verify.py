@@ -17,7 +17,8 @@ assert re.fullmatch('[a-f0-9]{64}', r['test_program_sha256'])
 old = json.loads((base/'../native-profile-io-20261225/cases.json').read_bytes())
 assert len(r['runtime']) == 7 and r['runtime'] == old['runtime']
 names = ['primary pressure', 'both post-receipt', 'eleven resource', 'ten wrong-domain',
-         'replacement light', 'lost receipt', 'in-flight', 'unknown health']
+         'replacement light', 'lost receipt', 'in-flight', 'unknown health',
+         'both samples during receipt']
 assert len(r['health']) == len(names)+1
 assert all(name in line for name, line in zip(names, r['health']))
 assert r['health'][-1] == 'matched decisions 1596'

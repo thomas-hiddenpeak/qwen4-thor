@@ -40,7 +40,7 @@ class Monitor {
   bool ObserveGroup(const Json* row, uint64_t now, bool light);
   void Reset();
   void ResetGroup();
-  Action Decide(uint64_t now, const Observation& input);
+  Action Decide(uint64_t now, const Observation& input, bool receipt_known);
 
   Runtime& runtime_;
   const std::optional<Domain> domain_;

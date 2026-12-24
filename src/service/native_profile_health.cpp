@@ -130,15 +130,17 @@ bool Monitor::ObserveGroup(const Json* row, uint64_t now, bool light) {
 
 Action Monitor::Tick(uint64_t now, const Observation& input) noexcept {
   try {
+    const bool receipt_known = runtime_.Ready() != nullptr;
     runtime_.Step(now);
-    return Decide(now, input);
+    return Decide(now, input, receipt_known);
   } catch (...) {
     Reset();
     return Action::kHold;
   }
 }
 
-Action Monitor::Decide(uint64_t now, const Observation& input) {
+Action Monitor::Decide(uint64_t now, const Observation& input,
+                       bool receipt_known) {
   const auto* policy = runtime_.Ready();
   // Preserve the clocks during an ordinary promotion write only. A lost
   // worker or an unsuccessful response invalidates the previous baseline.
@@ -210,6 +212,9 @@ Action Monitor::Decide(uint64_t now, const Observation& input) {
   if (!pending.IsNull()) {
     const auto id = Text(pending, "request_id");
     if (pending_ != id) {
+      // The supplied time predates Step. When this tick received the
+      // commit, only the next tick's time can bound concurrent samples.
+      if (!receipt_known) return Action::kHold;
       pending_ = id;
       barrier_ = now;
     }
