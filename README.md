@@ -383,6 +383,11 @@ Keep the upgraded CLI available until rollback is complete.
 
 ### Operate a registered deployment
 
+Use `q4t service verify-access --state DIR --service-id UUID` from the source
+build to inspect the [durable access policy](docs/SERVE_ACCESS.md#源码版托管密钥核验).
+It reports a revision, digest and counts. Check the live gateway separately
+to confirm that a rotation or revocation has taken effect.
+
 Check [durable client limits](docs/SERVE_ACCESS.md#源码版托管限额核验) with
 `q4t service verify-limits --state DIR --service-id UUID` from the source
 build. It reports the revision, digest and counts without exposing clients

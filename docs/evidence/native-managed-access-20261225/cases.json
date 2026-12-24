@@ -1,0 +1,43 @@
+{
+  "counts": {
+    "fixtures": 12,
+    "gateways": 13,
+    "http": 55,
+    "inspections": 5,
+    "rejected": 13,
+    "writes": 148
+  },
+  "groups": [
+    "HTTP auth, independent lane approval, rotation, SSE, 429, revocation and added client",
+    "same live policy on storage loss, no stale startup or revoked key after replacement",
+    "lost publication acknowledgement, later revocation and unaffected client",
+    "changed owner paused on admin loss, unrelated owner remains available",
+    "delayed status cannot displace an unacknowledged intermediate installation",
+    "pre-deadline query answered after retirement boundary still requires a new poll",
+    "truncated worker packet preserves active snapshot and bounded retry restores all owners",
+    "4096 historical owners, 128 receipts and multi-frame live revocation",
+    "read-only refusal, damaged pending prefix and exact recovery of a real revocation",
+    "legacy reader claim, busy writer and unrecognized admission peer",
+    "conflicting revision, transferred history and reordered slots cannot replace live access",
+    "eleven malformed or unsafe snapshots refused without operator writes"
+  ],
+  "limits": {
+    "backends": 25,
+    "faults": 3,
+    "fixtures": 18,
+    "inspections": 5,
+    "rejected": 13,
+    "updates": 161
+  },
+  "handoff": {
+    "backends": 20,
+    "faults": 8,
+    "fixtures": 9,
+    "unchanged_owners": 9
+  },
+  "previous_failures": [
+    "replaced key admitted with 200 during admin outage",
+    "late status displaced prior unacknowledged revision and stalled convergence",
+    "pre-deadline status consumed after retirement stalled convergence"
+  ]
+}

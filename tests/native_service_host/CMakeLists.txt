@@ -94,3 +94,10 @@ target_include_directories(usage_handoff_contracts PRIVATE ../../src/service)
 target_link_libraries(usage_handoff_contracts PRIVATE q4t_native_state)
 target_compile_options(usage_handoff_contracts PRIVATE -Wall -Wextra -Werror)
 target_link_options(usage_handoff_contracts PRIVATE -Wl,--wrap=recvmsg)
+# Real q4t-ingress with an explicitly synthetic loopback backend. The parent
+# injects a lost administrator response only in this isolated test binary.
+add_executable(managed_access_contracts managed_access.cpp)
+target_include_directories(managed_access_contracts PRIVATE ../../src/service)
+target_link_libraries(managed_access_contracts PRIVATE q4t_native_state)
+target_compile_options(managed_access_contracts PRIVATE -Wall -Wextra -Werror)
+target_link_options(managed_access_contracts PRIVATE -Wl,--wrap=recvmsg)

@@ -57,6 +57,8 @@ else()
     "${q4t_service_root}/src/service/ingress_proxy.cpp"
     "${q4t_service_root}/src/service/native_usage.cpp"
     "${q4t_service_root}/src/service/native_managed_usage.cpp"
+    "${q4t_service_root}/src/service/native_managed_access.cpp"
+    "${q4t_service_root}/src/service/native_managed_gateway.cpp"
     "${q4t_service_root}/src/service/native_managed_limits.cpp"
     "${q4t_service_root}/src/service/native_managed_admission.cpp"
     "${q4t_service_root}/src/service/native_usage_runtime.cpp"

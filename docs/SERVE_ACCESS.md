@@ -288,6 +288,26 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 [专项回执](evidence/native-managed-control-20261225/README.md)区分真实设备上的
 只读查询和临时目录中的停机测试。登记包的启动、在线恢复与发行仍使用原配套管理器。
 
+## 源码版托管密钥核验
+
+在交接时用服务所属账户执行新编译的 `q4t`。从已核实的登记记录取得状态目录的
+规范绝对路径和服务 UUID。
+
+```sh
+"$q4t" service verify-access --state "$managed_state_dir" \
+  --service-id "$registered_service_id"
+```
+
+命令只读 v28 的 `client-access`。成功返回 `q4t-managed-access-v1`。
+将 `revision` 和 `sha256` 与持久化回执核对。`clients` 包括当前没有可用密钥的
+客户，后者单独计入 `revoked_clients`。`active_keys` 统计当前密钥，
+`history_keys` 统计保留归属的全部密钥。输出不含客户名、密钥或逐键摘要。
+
+锁忙、身份不符、文件损坏或存在待恢复写入时，命令非零退出。保留原文件，
+由配套管理器恢复后再查。上线时另查网关已采纳的修订和摘要。禁止从初始配置
+重新制表，防止复活已撤销的密钥。rev796 继续使用该版管理器进行在线操作。
+[管理库验收](evidence/native-managed-access-20261225/README.md)使用真实网关和隔离后端。
+
 ## 源码版托管限额核验
 
 停机交接时，用服务所属账户运行新编译的 `q4t`。从登记记录取得状态目录的
