@@ -24,6 +24,7 @@
 #endif
 #include "native_state.h"
 #include "native_selection.h"
+#include "native_recovery.h"
 #include "native_resource_observer.h"
 
 namespace q4t::service {
@@ -32,6 +33,8 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
+    "q4t service verify-recovery --state DIR --service-id UUID "
+    "(read only, managed restart journal)\n"
     "q4t service verify-resources --resource-directory DIR --service-id UUID "
     "[--sample-binding-sha256 SHA] (read only, sample inside service only)\n"
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
@@ -472,6 +475,12 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  if (op == "verify-recovery") {
+    Check(options.size() == 2 && options.contains("--state") &&
+              options.contains("--service-id"),
+          "invalid verify-recovery input");
+    return recovery::Inspect(options.at("--state"), options.at("--service-id"));
+  }
   if (op == "verify-resources") {
     const bool sample = options.contains("--sample-binding-sha256");
     Check(options.size() == (sample ? 3u : 2u) &&

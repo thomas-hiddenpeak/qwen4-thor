@@ -1,0 +1,48 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "84c7cf763517c23bdfca5666b1f9035747220c6d34540fc972ec5589a163fefc",
+    "include/q4t/service/guardian_journal.h": "8a1ffe38dbab2241c17925b9b33cae3b74291426286f7d118dba349e1d7f4e88",
+    "src/service/guardian_journal.cpp": "1c43f32f38a93b9438457e0b4ea58e81af11b4804b9eaefe2996658266e3c2b3",
+    "src/service/guardian_main.cpp": "427f4306bf5247638960cdaac2497ad0b5b7b5c37beb3f5d2d2d5fa1de5f0386",
+    "src/service/native_cli.cpp": "ff9699707180bdddaad6b227d80f4286c122b727108437c408fdce6b1dbbd390",
+    "src/service/native_journal.cpp": "36ee4b2cd4f30d614afbe4622ff3f59735ab72c97ba612607b743f487d7dc26f",
+    "src/service/native_recovery.cpp": "5b74c4e3848fb424c7932f7f444f2ff975d32a3c70a210047b3ee97814f60027",
+    "src/service/native_recovery.h": "680a81fe9edbad9430f2ddd203e75e50e766b09ae1aa5357feb03bf96b006ead",
+    "src/service/native_recovery_store.cpp": "7969a5ca990ca5103b7c744a5016352ec00f7efa2fb7b27f9020723f0b89fa17",
+    "tests/native_service_host/CMakeLists.txt": "60ba8de104312899afe07d2c476d277ce8f005ba6ed9c38cea6b19b3a66c5a91",
+    "tests/native_service_host/recovery.cpp": "8195c400664e6ac8b7b3df2eab175d71c0df279f6797db83ef4d05f75b2ff5c2",
+    "tests/native_service_host/recovery_contract.py": "f915ebaf995501d2e4a53a53dc2f561e8be98c265651d7ad97ce9d33a5f7b439",
+    "tools/serve_audit/inventory.json": "55e4ff8b919372c1eeeb64edd5cce17e10858b759293c493b81ba32ecfccab6d",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/store.py": "acba9fcc611989393ad10aa67092fb0eb3a308833fd52ff3c2cdf5430da0523d",
+    "tools/serve_recovery/journal.py": "e3558909f26202d9867899132dc397776e1579a3c88ced6535dd5851619f92b8",
+    "tools/serve_recovery/policy.py": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2",
+    "tools/serve_recovery/test_ledger.py": "1ff7b3a49a68afc7d3a464d8aee63e60199fda67d8cf7ab969eede8d9d8303d5",
+    "tools/serve_recovery/test_journal.py": "621f81309e196dc1fe1fe25771c1c2ae89dff32ea429cc956e72bd84d0557fd5",
+    "cmake/GuardianProcess.cmake": "d946f3e12b30db4fae3d7849466a550b1fc28b146442cafd577a10b7fe0ea19a",
+    "cmake/NativeLinkAudit.cmake": "7f5d44d4defb65d0e19bd9ffc56d7838ebedbbde96d8c2dcfbc10524f767731c",
+    "src/service/native_state.cpp": "6f1320f4d9f98f0fffb5440c419dcfcdd1dd355eff9e19046e8c7b107222a156",
+    "src/service/native_state.h": "5ea20efa180a09319514647f7249f5d3cb0e36ac2de8374c99144d085bc45eba",
+    "src/service/native_selection.h": "523879b552f3fe4942baeeb8c84f7ed9eaa90d7e1fac0ce22950048ac4219661",
+    "src/service/native_profiles.cpp": "912da73dcbbebe0f8a53b005a47a97a60758de8a227cd8d7aa5961279090dc78",
+    "src/service/native_access.cpp": "f14b632e2b2ec21ebda0ced85c3ed57b5ff3aa997ccaf3926b1a1618599709f6",
+    "src/service/native_ledger.cpp": "4b7a11f7e4009c883b91ce03a97b803b5d07d3c54a8e6a8ec2cbd852383222b0",
+    "src/service/guardian_process.cpp": "2a7ed6213ccb91c450365fa25b7d9ba322b07cf7df653e80489c788e32a7925c",
+    "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "src/runtime/system_memory.cpp": "d1168560cf5cb975e12eead31daa8c65e66440fccbd08d6851cef2955eea6281",
+    "tests/native_service_host/contracts.cpp": "8f6b41079a20fc1fd60611290bccee9bf3b67a1031fc2c02159d054447ff09c4",
+    "tests/native_service_host/observer.cpp": "c6b8257870f350d3c78194e641e24e71318cad237c161a4381f0aabc1dfb16ba"
+  },
+  "artifacts": {
+    "docs/evidence/native-managed-ledger-20261225/README.md": "9a05601198f8e0b1d6657a2d68a1b93bd0d804ac5fb74795642801350fe5b78b",
+    "docs/evidence/native-managed-ledger-20261225/device.json": "60904709a2403648987a25fac7b2bcfdd726653086e71eb273db296ba42f9279",
+    "docs/evidence/native-managed-ledger-20261225/verify.py": "7ede9b15471b1b6d2e973ff3776a68a18cf8a757c6a92cc99e6dbb01c085fcba"
+  },
+  "verify": "docs/evidence/native-managed-ledger-20261225/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-managed-ledger-20261225/device.json"
+  }
+}

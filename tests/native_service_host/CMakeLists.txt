@@ -61,3 +61,11 @@ target_link_libraries(resource_observer_contracts PRIVATE q4t_native_state)
 target_compile_options(resource_observer_contracts PRIVATE -Wall -Wextra -Werror)
 add_test(NAME native_resource_observer_contracts COMMAND resource_observer_contracts)
 set_tests_properties(native_resource_observer_contracts PROPERTIES TIMEOUT 26)
+# Use the production managed journal and its private self-exec path. Failure
+# injection is linked only into this host test program.
+add_executable(recovery_contracts recovery.cpp ../../src/service/native_journal.cpp)
+target_include_directories(recovery_contracts PRIVATE ../../src/service)
+target_link_libraries(recovery_contracts PRIVATE q4t_native_state)
+target_compile_options(recovery_contracts PRIVATE -Wall -Wextra -Werror)
+target_link_options(recovery_contracts PRIVATE
+  -Wl,--wrap=renameat,--wrap=pwrite,--wrap=fsync)

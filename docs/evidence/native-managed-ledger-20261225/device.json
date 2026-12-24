@@ -1,0 +1,148 @@
+{
+  "registered": {
+    "policy": "q4t-recovery-v1",
+    "revision": 0,
+    "service_contract_v2": true,
+    "desired": "STOPPED",
+    "quarantine": null,
+    "failures_retained": 0,
+    "roles": {
+      "controller": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      },
+      "model": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      },
+      "gateway": {
+        "generation": 0,
+        "active": false,
+        "attempts_retained": 0
+      }
+    }
+  },
+  "unchanged_files": 3,
+  "cli_checks": [
+    "registered",
+    "different identity",
+    "repeated field",
+    "unexpected mutation",
+    "relative path",
+    "directory alias",
+    "copy",
+    "writer busy"
+  ],
+  "copy": {
+    "synthetic_uuid": true,
+    "revision": 7,
+    "controller_generation": 2,
+    "attempts_retained": 1,
+    "desired": "STOPPED",
+    "active": false,
+    "prior_reader": true,
+    "duplicate_denial": "unreconciled_grant"
+  },
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "97581c3d5a7e3eec3fb94740e3d2a556d07c7173f7b7a6837be6115a784741e7",
+    "q4t-guardian": "aa1fb1716930b9507b38e4ea85cbddfa90bce29d0280adaa74f863fac0f0c352",
+    "q4t-ingress": "87f322880066bf36ca487c3373c95805b7c8655a636121e2ee7567cf1ce6e79a",
+    "q4t-resource-control": "ff47c85edd17b3febbe510ce28f1681eeac5447ee165282ecd10c49f9f0d6084",
+    "q4t-resource-enter": "177bbb65e3901e3d9646532e0248547f8af085fd2cbbb17bf1a20d6b53115634"
+  },
+  "host": [
+    "native_object_contracts",
+    "native_model_contracts",
+    "native_resource_observer_contracts",
+    "native_memory_contracts",
+    "native_service_contracts"
+  ],
+  "counts": {
+    "apply": 7,
+    "close": 12,
+    "inspect": 5,
+    "open": 13,
+    "reference_scenarios": 25,
+    "rejected": 167,
+    "transition": 339,
+    "validate": 1,
+    "worker": 2
+  },
+  "filesystem": [
+    "mixed writers, locks, short writes, duplicate and conflicting requests",
+    "pre-rename process exit, rename failure, lost directory sync, partial freeze",
+    "contract fence repair, malformed data and identity rejection",
+    "name replacement refused for lock, head and directory",
+    "private worker, memory samples, durable grant, timeout and child reap"
+  ],
+  "prior_ledger": [
+    "test_boot_change_keeps_remaining_windows_and_does_not_assume_downtime",
+    "test_clock_rollback_freezes_without_modifying_state",
+    "test_controller_budget_independent_and_model_count_survives",
+    "test_controller_cannot_start_over_an_unreaped_model",
+    "test_controller_grant_with_unknown_device_does_not_authorize_model",
+    "test_different_fault_fingerprints_still_limit_unknown_exit_to_one_probe",
+    "test_duplicate_fault_does_not_consume_second_generation",
+    "test_false_safety_proof_never_spends_or_grants",
+    "test_fault_backoff_is_five_twenty_sixty_seconds",
+    "test_initial_start_is_single_and_replacement_is_charged_before_spawn",
+    "test_invalid_schema_boolean_generation_and_unknown_field_are_rejected",
+    "test_only_verified_unready_models_may_retire_for_startup_pressure",
+    "test_quarantine_needs_explicit_stopped_empty_acknowledgement",
+    "test_request_id_reuse_with_changed_payload_is_rejected",
+    "test_same_fault_in_two_generations_latches_quarantine",
+    "test_same_request_has_one_receipt_and_older_replay_fails",
+    "test_six_replacements_per_day_survive_short_window_expiry",
+    "test_stability_closes_incident_without_clearing_budget",
+    "test_stale_fault_does_not_affect_current_generation",
+    "test_startup_memory_wait_keeps_unknown_history_and_charges_retries",
+    "test_stop_after_grant_blocks_ready_and_does_not_refund_ticket",
+    "test_stop_then_start_does_not_reset_model_budget",
+    "test_three_replacements_per_30_minutes_then_cooldown",
+    "test_wall_clock_is_not_budget_input",
+    "test_wrong_boot_or_twice_consumed_ticket_is_rejected",
+    "test_commit_before_ack_survives_reopen_with_occupied_ticket",
+    "test_complete_pending_transaction_is_charged_on_reopen",
+    "test_corrupt_ledger_and_checksum_mismatch_freeze",
+    "test_deployment_fence_preserves_budget_and_survives_later_transactions",
+    "test_durable_stop_is_preserved_on_reopen",
+    "test_missing_ledger_is_not_a_new_service",
+    "test_partial_deployment_fence_replays_without_rebuilding_core_state",
+    "test_partial_pending_never_falls_back_to_old_free_budget",
+    "test_post_rename_fsync_failure_never_returns_or_refunds_grant",
+    "test_private_mode_symlink_and_hardlink_are_required",
+    "test_real_writer_crash_before_rename_keeps_spent_authorization",
+    "test_second_initialization_never_truncates_history",
+    "test_short_writes_are_completed_before_commit",
+    "test_single_writer_and_service_identity_are_enforced"
+  ],
+  "prior_journal": [
+    "test_corrupt_store_fails_closed_before_ready",
+    "test_dead_peer_does_not_leave_writer_running",
+    "test_duplicate_wire_sequence_freezes_without_second_transaction",
+    "test_live_protocol_commits_before_reply_and_preserves_stop",
+    "test_oversized_frame_is_rejected_not_parsed_as_prefix",
+    "test_parent_death_signal_cleans_suspended_journal_without_restart",
+    "test_real_worker_excludes_another_writer",
+    "test_stream_socket_cannot_impersonate_message_protocol",
+    "test_worker_death_after_commit_does_not_refund_authorized_slot",
+    "test_wrong_persistent_identity_fails_closed"
+  ],
+  "first_fixture_failure": "missing RUNNING intent after acknowledgement",
+  "test_cli_search_path": "/nonexistent",
+  "registration_changed": false,
+  "registered_version": 796,
+  "model_starts": 0,
+  "worker_fixture": "private test parent",
+  "direct_elf_checks": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ]
+}

@@ -56,6 +56,8 @@ else()
     "${q4t_service_root}/src/server/client_policy.cpp"
     "${q4t_service_root}/src/server/client_rate_state.cpp"
     "${q4t_service_root}/src/service/native_ledger.cpp"
+    "${q4t_service_root}/src/service/native_recovery.cpp"
+    "${q4t_service_root}/src/service/native_recovery_store.cpp"
     "${q4t_service_root}/src/trace/sha256.cpp")
   # Use the engine's CPU planners for model profiles. Do not link the
   # CUDA model library or load any weights in management processes.
