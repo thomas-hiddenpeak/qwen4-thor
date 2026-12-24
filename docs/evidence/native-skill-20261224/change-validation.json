@@ -1,0 +1,39 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "0898ef146d0470eb663838f98099a423b9c3e0734601f95e9a4af312ff8cdd2c",
+    "cmake/ChatProtocolIdentity.cmake": "2b1516396031d348fff7f6ab1e4cba3b1c1f82f0a6c04853bd14c2c4212f2562",
+    "cmake/HostTestSources.cmake": "42886c08765bbbac4e9c57cbfdf609b091c20f8f130ba448eeeb053d960f8708",
+    "cmake/NativeDocuments.cmake": "f35d725018016b96af410e48d0f0fc639178877d2d95e75fa2eb2bb8c18c13a6",
+    "src/server/skill_manifest.cpp": "4edb00b2892616594d217bcd777bb2650cb19759d661d3319cc6492374762346",
+    "src/server/skill_manifest.h": "e56b064d6e46cdb74b0751808d25c36d029d0c9bbe7a9af6830e780f683b185b",
+    "src/server/skill_yaml.cpp": "1b9d91ebfcf48d9c598dc1181bc50bff5680091fba396d9ac84e5c38404a6930",
+    "src/server/skill_yaml.h": "850f2fd4d09e1939baef8c6374c3f020d4856653cbd64d94a879fc54db1d41a7",
+    "tests/server_skill_worker_test.cpp": "37b7aa0f20384502f0364a50aa89e839b2815b61b3fb3c27c052a32df7ec56d4",
+    "third_party/libyaml/COPYRIGHT": "deleted",
+    "third_party/libyaml/yaml.h": "deleted",
+    "tools/serve_audit/inventory.json": "95bcd1a34092ec3d4f18fef1d6794628536fbc32756337d8ba9b0a9d2a4d5287",
+    "src/server/skill_worker.cpp": "6f1ace8f6aaabb9abc3ca056d40d4a9098e323853a695092ed00e46ae6abff29",
+    "src/server/skill_bundle.cpp": "784edbe3b34c50458fff35e47315bb810ada6bfff41f8cfac78bccdc184002d0",
+    "src/server/skill_upload.cpp": "38cc99c54b3ec6de3ed8d177e563dfac1f9ce794e220adadc11dbdb789f338a7",
+    "src/server/skills.cpp": "01d1f092fd5a103453f8197a502aa39d8588119f2b3263e422e7c5ffc1856b7b",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631",
+    "third_party/licenses/libyaml/COPYRIGHT": "64609fa7e24f1daa7c78a84e571d5c385350534ead8830158e0744c64f0497b6"
+  },
+  "artifacts": {
+    "docs/evidence/native-skill-20261224/README.md": "1d321f5b92b5eb5f6a053788c190a73c9519e1c41b4fb947acc348c9d80bae39",
+    "docs/evidence/native-skill-20261224/business.json": "c04c720760291b2b5547140a2123853f22f73a7b2725bf331306de2540d5fe22",
+    "docs/evidence/native-skill-20261224/checks.json": "d832cf5966ce2212e71978bf3612dd1aa4fa5aa37c4c11969ccf2378b4834953",
+    "docs/evidence/native-skill-20261224/comparison.json": "3f19c20cc1abde71d740e4574dcba207dd1c38bfcd7c80e8d12a5d45b2fd5e25",
+    "docs/evidence/native-skill-20261224/interrupted.json": "1426f7de2323f796b6ca283f207b009db0d489d0591957e40a729f4db1395e72",
+    "docs/evidence/native-skill-20261224/lease.json": "71cca97417cd9c3c54775c1044dfcbe5b5a03a87f2939d0b2b7a32ce3a1976b8",
+    "docs/evidence/native-skill-20261224/pre_review.json": "765af4041c5ab92bae4dac090ae5223e80374edb9be6ef796a7ac098f197595d",
+    "docs/evidence/native-skill-20261224/verify.py": "4bb784b4f4e9cd6caaa246eee2d28965e8c586883916fb6bf6a43bddc73330ae"
+  },
+  "verify": "docs/evidence/native-skill-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-skill-20261224/lease.json"
+  }
+}

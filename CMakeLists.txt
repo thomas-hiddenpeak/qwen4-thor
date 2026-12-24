@@ -503,6 +503,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/file_document.cpp
   src/server/file_document_worker.cpp
   src/server/skill_manifest.cpp
+  src/server/skill_yaml.cpp
   src/server/skill_bundle.cpp
   src/server/skill_worker.cpp
   src/server/skills.cpp
