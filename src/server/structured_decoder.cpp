@@ -116,6 +116,12 @@ struct StructuredDecoder::Impl {
       return Status::Fail("invalid grammar worker response");
     }
     if (reply.code != detail::WorkerCode::kOk) {
+      if (reply.code == detail::WorkerCode::kEmptyResponse && !ready &&
+          timing.step == 0) {
+        failure = GrammarFailure::kEmptyResponse;
+        process->Stop();
+        return Status::Fail("response schema has no valid value");
+      }
       failure = reply.code == detail::WorkerCode::kResource
                     ? GrammarFailure::kResource
                 : reply.code == detail::WorkerCode::kDependency

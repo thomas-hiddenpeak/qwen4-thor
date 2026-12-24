@@ -337,9 +337,10 @@ The project code uses the MIT license. The terms set by each model publisher app
   nginx interoperability tests or if you explicitly select the legacy nginx gateway.
   Any future source imports must document their revision, origin, scope, and required copyright notices.
 - Schema v2 format tests use [pinned JSON Schema Test Suite fixtures](tests/fixtures/schema_formats/README.md)
-  under MIT. An isolated worker calls the system [libidn2](https://www.gnu.org/software/libidn/#libidn2)
-  IDNA2008 interface (LGPL-3.0-or-later) for hostname and email validation, without copying the library
-  or launching an external program. If unavailable, only those checks report a dependency error.
+  under MIT. The source build checks internationalized hostname and email labels
+  in C++ with [Unicode 15.1 data](third_party/licenses/unicode/README.md#internationalized-domain-labels).
+  Send ASCII labels such as `xn--bcher-kva.example`. Validation never contacts DNS.
+  The registered rev796 build still uses the system libidn2 interface for these checks.
   See the [schema v2 acceptance and release record](docs/SERVE_SCHEMA_V2_2026-11-08.md) and [current status](docs/STATUS.md).
 - The real-time noise suppression module drew on [this SpeexDSP revision](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226).
   The FFT, spectral estimation, and Wiener filter implementation uses fixed buffers and was developed

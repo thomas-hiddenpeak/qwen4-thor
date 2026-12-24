@@ -2960,6 +2960,23 @@ class ClientContracts(unittest.TestCase):
                         with self.assertRaises(client.ProtocolError):
                             client.validate_structured_receipt(request, answer)
 
+    def test_schema_hostname_unicode_15_1_before_dispatch(self):
+        for fmt, prefix in (("hostname", ""), ("email", "a@")):
+            rule = dict(type="string", format=fmt)
+            schema = dict(type="object", properties=dict(value=rule), required=["value"])
+            spec = dict(name="lookup", parameters=schema, strict=True)
+            request = dict(tools=[dict(type="function", function=spec)])
+            for name in ("xn--8g0n", "xn--zy0n", "xn--0y0n", "xn--pkf", "xn--4dbc26018c"):
+                raw = json.dumps(dict(value=prefix + name))
+                call = dict(CALL, function=dict(name="lookup", arguments=raw))
+                answer = completion(dict(role="assistant", content=None, tool_calls=[call]))
+                with self.subTest(fmt=fmt, label=name):
+                    if name in ("xn--8g0n", "xn--zy0n"):
+                        client.validate_tool_selection(request, answer)
+                    else:
+                        with self.assertRaisesRegex(client.ProtocolError, "arguments do not match"):
+                            client.validate_tool_selection(request, answer)
+
     def test_schema_formats_before_tool_dispatch(self):
         folder = Path(__file__).resolve().parents[2] / "tests/fixtures/schema_formats"
         for entry in json.loads((folder / "identity.json").read_bytes())["files"]:

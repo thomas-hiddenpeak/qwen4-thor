@@ -67,10 +67,12 @@ std::string SchemaFormat(const io::Json& schema, bool xml) {
 
 std::string GuardedFormat(const io::Json& schema, bool strict,
                           std::string_view scope = {},
-                          bool completion_only = false) {
+                          bool completion_only = false,
+                          bool require_content = false) {
   return R"({"type":"q4t_schema","schema":)" + OutputJson(schema) +
          R"(,"strict":)" + (strict ? "true" : "false") + R"(,"scope":)" +
          Quote(scope) +
+         (require_content ? R"(,"require_content":true)" : "") +
          (completion_only ? R"(,"completion_only":true)" : "") + '}';
 }
 
@@ -276,20 +278,23 @@ Status PlanOutputConstraints(const io::Json& request, OutputConstraints* out,
     return invalid(request.Has("messages") ? "parse_response" : "messages",
                    "output constraints require parsed messages");
   std::string payload, json_payload, guard_tools, guard_content;
+  const bool content_only =
+      out->choice == OutputConstraints::ToolChoice::kNone ||
+      (out->restrict_tools && out->allowed_tools.empty()) || !has_tools;
   if (out->json_output) {
     const bool guard = schema && NeedsSchemaGuard(*schema);
     if (guard)
       guard_content = R"("content":{"schema":)" + OutputJson(*schema) +
                       R"(,"strict":)" + (strict_schema ? "true}" : "false}");
     json_payload =
-        schema ? (guard ? GuardedFormat(*schema, strict_schema)
+        schema ? (guard ? GuardedFormat(*schema, strict_schema, {}, false,
+                                       content_only)
                         : SchemaFormat(*schema, false))
                : R"({"type":"json_schema","json_schema":{"type":"object",)"
                  R"("additionalProperties":true},)"
                  R"("any_order":false,"max_whitespace_cnt":16})";
   }
-  if (out->choice == OutputConstraints::ToolChoice::kNone ||
-      (out->restrict_tools && out->allowed_tools.empty()) || !has_tools) {
+  if (content_only) {
     payload = out->json_output ? json_payload : TextFormat();
   } else {
     std::unordered_set<std::string> names;

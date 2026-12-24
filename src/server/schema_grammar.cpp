@@ -48,7 +48,8 @@ unsigned Types(const Json& schema) {
   return result;
 }
 std::string Union(const std::vector<std::string>& values) {
-  if (values.empty()) return kEmpty;
+  if (std::ranges::all_of(values, [](const auto& v) { return v == kEmpty; }))
+    return kEmpty;
   if (values.size() == 1) return values.front();
   std::string result = "(";
   for (size_t i = 0; i < values.size(); ++i) {
@@ -153,8 +154,9 @@ class Compiler {
       : graph_(graph), strings_(strings), check_strings_(check_strings) {
     for (const auto* node : graph.Nodes()) ids_.emplace(node, ids_.size());
   }
-  std::string Run() {
+  std::string Run(bool require_content) {
     const auto root = Add({&graph_.Root()});
+    if (require_content && empty_.contains(root)) throw EmptyResponseSchema();
     return "root ::= ws " + root + " ws\nws ::= [ \\t\\n\\r]*\n" + rules_;
   }
 
@@ -238,7 +240,11 @@ class Compiler {
       if (!seen.insert(Key(&alternative)).second) continue;
       bodies.push_back(Atom(alternative));
     }
-    Rule(name, Union(bodies));
+    auto body = Union(bodies);
+    // Only propagate proven emptiness. References still being compiled and
+    // imported languages are unknown, so they cannot invalidate a choice.
+    if (body == kEmpty) empty_.insert(name);
+    Rule(name, body);
     return name;
   }
   std::string Import(const std::string& ebnf) {
@@ -366,6 +372,7 @@ class Compiler {
     if (minimum > maximum) return kEmpty;
     if (maximum == 0) return "\"[\" ws \"]\"";
     const auto item = items.empty() ? Any() : Add(items);
+    if (minimum && empty_.contains(item)) return kEmpty;
     const auto tail = "(ws \",\" ws " + item + ')';
     const auto count = [](size_t value) {
       return value == 2147483647 ? "" : std::to_string(value);
@@ -413,8 +420,10 @@ class Compiler {
         if (!properties.contains(name)) continue;
         if (!first) body += " \",\" ws";
         first = false;
+        const auto value = Add(properties.at(name));
+        if (empty_.contains(value)) return kEmpty;
         body += ' ' + Literal(EncodeCustomInput(name)) + " ws \":\" ws " +
-                Add(properties.at(name)) + " ws";
+                value + " ws";
       }
       return body + " \"}\"";
     }
@@ -422,6 +431,7 @@ class Compiler {
     for (auto it = order.rbegin(); it != order.rend(); ++it) {
       if (!properties.contains(*it)) continue;
       const auto value = Add(properties.at(*it));
+      if (required.contains(*it) && empty_.contains(value)) return kEmpty;
       const auto key = Literal(EncodeCustomInput(*it));
       std::array<std::string, 2> next;
       for (size_t used = 0; used < 2; ++used) {
@@ -464,14 +474,15 @@ class Compiler {
   std::unordered_map<const Json*, size_t> ids_;
   std::map<std::vector<size_t>, std::string> names_;
   std::unordered_map<std::string, std::string> imports_;
+  std::unordered_set<std::string> empty_;
 };
 }  // namespace
 
 std::string CompileOutputSchemaEbnf(
     const OutputSchemaGraph& graph, const SchemaStringCompiler& strings,
-    const OutputSchemaGraph::StringCheck& check_strings) {
+    const OutputSchemaGraph::StringCheck& check_strings, bool require_content) {
   if (graph.Nodes().empty()) throw std::runtime_error("schema graph is empty");
-  return Compiler(graph, strings, check_strings).Run();
+  return Compiler(graph, strings, check_strings).Run(require_content);
 }
 
 }  // namespace q4t::server

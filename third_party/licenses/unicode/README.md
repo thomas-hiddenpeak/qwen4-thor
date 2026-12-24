@@ -32,3 +32,34 @@ cmp .q4t-work/unicode-check/tables.h include/q4t/text/unicode_data.h
 ```
 
 Include the license when redistributing the tables or binaries containing them.
+
+## Internationalized domain labels
+
+The [IDNA generator](../../../tools/unicode/idna.cpp) produces
+[schema_idna_data.inc](../../../src/server/schema_idna_data.inc) from the
+[Unicode 15.1.0 archive](https://www.unicode.org/Public/zipped/15.1.0/UCD.zip).
+In addition to DerivedNormalizationProps, DerivedCoreProperties, PropList and
+ReadMe.txt above it uses these files.
+
+| File | SHA-256 |
+|---|---|
+| Scripts.txt | `0eacb65169ae6eb1d399cd70826b3da15fff19f6f586eecf819b70c83b1d9b32` |
+| HangulSyllableType.txt | `8539c7fdb3e8cd9efcc04a420061fa56a74762a3cb60fc9962c26093c8944427` |
+| Blocks.txt | `443ee0524a775bf021777c296f5b591b5611c8aef6bc922887d27b0bc13892b5` |
+| extracted/DerivedJoiningType.txt | `2e0ed3733272299007cf0b76e84a8a653192d99a4429d2232fffcabccfd2d462` |
+| extracted/DerivedGeneralCategory.txt | `760720ac034f96b630a3055879a744e0907184e8aa811e89ba34583a7a487e85` |
+| extracted/DerivedBidiClass.txt | `b57884c59a3a5348d86faed39965bbddb4e4493d3c16c1ec378ec26bfb5821be` |
+
+```sh
+mkdir -p .q4t-work/unicode-check
+g++-14 -std=c++23 -Wall -Wextra -Werror -O2 tools/unicode/idna.cpp -o .q4t-work/unicode-check/idna
+.q4t-work/unicode-check/idna "$UCD" > .q4t-work/unicode-check/labels.inc
+cmp .q4t-work/unicode-check/labels.inc src/server/schema_idna_data.inc
+```
+
+The C++ implementation follows [Punycode](https://www.rfc-editor.org/rfc/rfc3492.html),
+[registration checks](https://www.rfc-editor.org/rfc/rfc5891.html),
+[derived properties and contextual rules](https://www.rfc-editor.org/rfc/rfc5892.html)
+and [the bidirectional algorithm for labels](https://www.rfc-editor.org/rfc/rfc5893.html).
+The [Unicode 6.0 property update](https://www.rfc-editor.org/rfc/rfc6452.html)
+explains why U+19DA falls outside the valid categories.

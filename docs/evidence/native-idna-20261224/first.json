@@ -1,0 +1,128 @@
+{
+  "lease": {
+    "status": "COMMAND_FAILED",
+    "child_returncode": 1,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 47,
+      "completed_queries": 47
+    }
+  },
+  "business": {
+    "binary": "ae7fc68661a1e8dbdebb535eacd1794cc8b83604a9c00d636cbebc9428913d5b",
+    "guardian": "da8f9909f0209bdd1cd2aaba8aefd52a8a0e59101d394e5ce73baa1eb375d08b",
+    "requests": [
+      {
+        "name": "ready",
+        "code": 200,
+        "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+      },
+      {
+        "name": "config",
+        "code": 200,
+        "body_sha256": "89569805a7903eb082dfd153aca39909f2b3f3a9f7fc5b558bcd07b6fd647939"
+      },
+      {
+        "name": "cjk",
+        "code": 200,
+        "body_sha256": "0f340068cb85467ad98a1c7bd65b14e66d8af79449bb785fbce988fc03f0d788"
+      },
+      {
+        "name": "email",
+        "code": 200,
+        "body_sha256": "59e0be06f7b4dbac1a8b73e570e27c1e5a7a4b3ffae43b99da6249964938e460"
+      },
+      {
+        "name": "invalid",
+        "code": 502,
+        "body_sha256": "5afdb145b369eb05c8a67fdf07f303e1535115b8db8212d88a6f1186ba3c7db5"
+      }
+    ],
+    "answers": [
+      {
+        "target": "xn--8g0n.example",
+        "format": "hostname",
+        "finish": "stop",
+        "text": "{\"value\": \"xn--8g0n.example\"}",
+        "tokens": 13
+      },
+      {
+        "target": "a@xn--bcher-kva.example",
+        "format": "email",
+        "finish": "stop",
+        "text": "{\"value\": \"a@xn--bcher-kva.example\"}",
+        "tokens": 15
+      }
+    ],
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "generations": {
+      "controller": 1,
+      "model": 1
+    },
+    "roles_exited": true,
+    "exit_code": 0,
+    "port_closed": true,
+    "elapsed": 44.67,
+    "python_mapped": {
+      "ready": false
+    },
+    "icu_mapped": {
+      "ready": {
+        "guardian": false,
+        "journal": false,
+        "controller": false,
+        "model": false
+      }
+    },
+    "error": {
+      "message": "constrained response did not reach a grammar-accepted stop token",
+      "type": "server_error",
+      "code": "structured_output_incomplete",
+      "param": null
+    },
+    "input_sha256": {
+      "cjk": "f52c468c5298c4302ca25b15906811fd485e71cf61cd7f40f20e6377914a596c",
+      "email": "8adb6ab17d5f39e064988493c385c9c02ab1cdf0ad86d8cd58fe0902eac5f7e9",
+      "invalid": "45a423b8463af4322f690f7407197e2256e206e88a17de039bcb6c60a005f564"
+    },
+    "service_pass": false,
+    "reservation": {
+      "status": "PASS",
+      "allocated": 1606,
+      "consumed": 1606,
+      "freed": 1606
+    },
+    "quota": {
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0
+    },
+    "stages": {
+      "0": [
+        "grammar_compile",
+        "prefill",
+        "decode"
+      ],
+      "1": [
+        "grammar_compile",
+        "prefill",
+        "decode"
+      ],
+      "2": [
+        "grammar_compile",
+        "prefill",
+        "decode"
+      ]
+    }
+  }
+}

@@ -13,6 +13,7 @@
 #include "q4t/server/custom_grammar.h"
 #include "q4t/server/output_schema.h"
 #include "schema_idna.h"
+#include "schema_grammar.h"
 #include "schema_token_guard.h"
 
 #ifdef Q4T_ENABLE_XGRAMMAR
@@ -244,6 +245,8 @@ int WorkerMain(int argc, char** argv) {
     Reply(WorkerCode::kResource);
   } catch (const SchemaDependencyUnavailable&) {
     Reply(WorkerCode::kDependency);
+  } catch (const EmptyResponseSchema&) {
+    Reply(WorkerCode::kEmptyResponse);
   } catch (const std::exception&) {
     // Library diagnostics can contain user schemas; keep the wire error fixed.
     Reply(WorkerCode::kInvalid);

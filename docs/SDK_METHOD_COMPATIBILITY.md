@@ -2,6 +2,13 @@
 
 ## 选择和核验客户端
 
+**源码版国际化域名**　使用 Unicode 15.1 新增的扩展 I 汉字时，请配套使用同版
+Python Chat 与 Responses 读取器。旧版在 Python 3.12 上可能拒绝合法标签。
+[受影响样本与复核](evidence/native-idna-20261224/README.md)记录了两种语言的源代码结果。
+新[单轮独立包 `55214cec603d`](evidence/native-idna-20261224/readback.json)包含该修正，尚未安装到设备。
+存量任务仍按各自的执行器和回执接续。续答和项目标题包继续固定在原提交，
+请使用对应的完整包，不能换入新单轮包的读取器。
+
 **本机 rev796** 主备包均提供 18 个客户端文件，位于 `build/service/engine/clients` 下。应用复制时保留相对目录。
 [逐文件对照](evidence/serve-tool-registration-20261224/registration/client-channels.json)确认八文件独立包 `0d81da1c825a` 的 7 份代码与类型文件全部一致。
 工具续答包另需 3 个文件，项目标题包另需 5 个文件。使用这两种应用时仍应分别领取完整独立包。
@@ -3054,7 +3061,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-response-local-target-reader-20261223/README.md) | [八文件摘要](evidence/serve-response-local-target-reader-20261223/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/native-idna-20261224/README.md) | [八文件摘要](evidence/native-idna-20261224/readback.json) |
 | `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-response-local-target-package-20261223/README.md) | [十文件摘要和源码](evidence/serve-response-local-target-package-20261223/readback.json) |
 | `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-response-local-target-title-20261223/README.md) | [十六文件摘要和源码](evidence/serve-response-local-target-title-20261223/readback.json) |
 

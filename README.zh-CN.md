@@ -298,10 +298,10 @@ nginx仅用于可选前置互操作测试及显式旧网关模式；默认新包
 
 schema v2的格式回归使用
 [JSON-Schema-Test-Suite固定测试数据](tests/fixtures/schema_formats/README.md)，
-保留原始MIT许可。隔离worker按需调用系统
-[libidn2](https://www.gnu.org/software/libidn/#libidn2)的IDNA2008接口
-（LGPL-3.0-or-later库接口），不复制库或启动外部程序。该格式能力
-仅用于hostname/email，缺失时局部报依赖不可用，不停止健康模型。
+保留原始 MIT 许可。源码版在 C++ 中使用
+[Unicode 15.1 数据](third_party/licenses/unicode/README.md#internationalized-domain-labels)
+校验域名和邮箱中的国际化标签。请发送 `xn--bcher-kva.example` 这样的 ASCII 编码。
+校验不查询 DNS。已登记的 rev796 仍在这些检查中使用系统 libidn2 接口。
 [schema v2](docs/SERVE_SCHEMA_V2_2026-11-08.md) 已有针对性业务验收与发行记录。
 实际交付及剩余组合任务见[当前状态](docs/STATUS.md)。
 

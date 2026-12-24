@@ -1,0 +1,252 @@
+{
+  "source": "4813570c651246aef030bd826ed5106af45ef159",
+  "data": "013d7a2b05a1aa4855559a6840b65a0f822e11faad8caafdcd2d79f758a91570",
+  "properties": "points 1114112 counts Counter({0: 979940, 1: 134145, 2: 27}) diff 0 []",
+  "original": {
+    "scalar": {
+      "n": 1111936,
+      "valid": 132013,
+      "vs_legacy": 623,
+      "vs_python": 622,
+      "legacy_exception": 0
+    },
+    "context": {
+      "n": 142323,
+      "valid": 11346,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "wire": {
+      "n": 100000,
+      "valid": 13901,
+      "vs_legacy": 14,
+      "vs_python": 247,
+      "legacy_exception": 0
+    }
+  },
+  "mixed_case": {
+    "n": 142323,
+    "valid": 11346,
+    "vs_legacy": 0,
+    "vs_python": 2366,
+    "legacy_exception": 0
+  },
+  "final": {
+    "scalar": {
+      "n": 1111936,
+      "valid": 132013,
+      "vs_legacy": 623,
+      "vs_python": 0,
+      "legacy_exception": 0,
+      "sha256": "a4d0ba49a383069cb8fd586ff1f7d27ab4451678260a8ef4ada69bb2eb1eedd7"
+    },
+    "wire": {
+      "n": 100000,
+      "valid": 13901,
+      "vs_legacy": 14,
+      "vs_python": 0,
+      "legacy_exception": 0,
+      "sha256": "a4b67645b15030e0ffa55e280edd5ec057f181eb1adeb92d5dfd5b59f551ceec"
+    },
+    "context": {
+      "n": 142323,
+      "valid": 11346,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0,
+      "sha256": "122c0feb621ee6a70ec404f5c57839247d7d66bec6ea696a31921f3acb52c946"
+    }
+  },
+  "sanitized_timeout": 100,
+  "sanitized": {
+    "shards/data-00": {
+      "n": 115000,
+      "valid": 61437,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-01": {
+      "n": 115000,
+      "valid": 70576,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-02": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-03": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-04": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-05": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-06": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-07": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-08": {
+      "n": 115000,
+      "valid": 0,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-09": {
+      "n": 115000,
+      "valid": 933,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-10": {
+      "n": 115000,
+      "valid": 11953,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    },
+    "shards/data-11": {
+      "n": 89259,
+      "valid": 12361,
+      "vs_legacy": 0,
+      "vs_python": 0,
+      "legacy_exception": 0
+    }
+  },
+  "host": [
+    "[PASS] schema_grammar_recursive_anyof_and_nullable_alias",
+    "[PASS] schema_grammar_conjunction_ref_bounds_and_multiple_lcm",
+    "[PASS] schema_grammar_optional_object_and_closed_intersections",
+    "[PASS] schema_grammar_enum_exact_values_and_delimiter_strings",
+    "[PASS] schema_grammar_array_bounds_and_nonproductive_alias_branch",
+    "[PASS] schema_grammar_official_property_scale_5000",
+    "[PASS] schema_grammar_dependency_error_is_not_unsatisfiable_schema",
+    "[PASS] schema_grammar_empty_optional_field_and_required_reference",
+    "[PASS] schema_prefix_every_byte_utf8_escape_and_nested_values",
+    "[PASS] schema_prefix_invalid_syntax_and_duplicates_are_not_incomplete",
+    "[PASS] schema_prefix_completion_reports_protocol_suffix_and_resource",
+    "[PASS] schema_prefix_string_format_checked_at_closing_quote",
+    "[PASS] schema_prefix_anyof_keeps_valid_branch_and_rejects_bad_value",
+    "[PASS] schema_prefix_exact_number_and_array_limits_at_completion",
+    "[PASS] schema_prefix_recursive_ref_const_and_unicode_length",
+    "[PASS] schema_prefix_dependency_and_budget_keep_failure_category",
+    "[PASS] schema_string_syntax_date_and_datetime_external_corpus",
+    "[PASS] schema_string_syntax_time_and_duration_external_corpus",
+    "[PASS] schema_string_syntax_ip_external_corpus",
+    "[PASS] schema_string_syntax_hostname_email_uuid_external_corpus",
+    "[PASS] schema_string_syntax_intersects_formats_patterns_and_lengths",
+    "[PASS] schema_string_syntax_counted_length_unicode_and_escape_boundaries",
+    "[PASS] schema_string_syntax_large_length_compact_exact_boundaries",
+    "[PASS] schema_string_syntax_large_lower_and_interval_bounds",
+    "date: 75 external string cases, 0 failures",
+    "[PASS] schema_string_format_date_corpus",
+    "date-time: 41 external string cases, 0 failures",
+    "[PASS] schema_string_format_datetime_corpus",
+    "time: 50 external string cases, 0 failures",
+    "[PASS] schema_string_format_time_corpus",
+    "duration: 45 external string cases, 0 failures",
+    "[PASS] schema_string_format_duration_corpus",
+    "email: 65 external string cases, 0 failures",
+    "[PASS] schema_string_format_email_corpus",
+    "hostname: 60 external string cases, 0 failures",
+    "[PASS] schema_string_format_hostname_corpus",
+    "ipv4: 35 external string cases, 0 failures",
+    "[PASS] schema_string_format_ipv4_corpus",
+    "ipv6: 45 external string cases, 0 failures",
+    "[PASS] schema_string_format_ipv6_corpus",
+    "uuid: 23 external string cases, 0 failures",
+    "[PASS] schema_string_format_uuid_corpus",
+    "[PASS] schema_string_idna_bidi_digits_are_checked_per_label",
+    "[PASS] schema_string_idna_canonical_labels_and_context",
+    "[PASS] schema_string_idna_missing_and_resource_are_not_invalid_data",
+    "[PASS] schema_string_format_nullable_graph_and_local_checks",
+    "[PASS] schema_string_pattern_and_format_both_apply",
+    "[PASS] schema_guard_filters_completed_format_tokens_and_receipts",
+    "[PASS] schema_guard_thinking_tools_and_payload_marker_boundaries",
+    "[PASS] schema_guard_anyof_large_exact_numbers_and_scope_identity",
+    "[PASS] schema_guard_dependency_error_is_not_an_invalid_candidate",
+    "[PASS] schema_guard_large_vocabulary_skips_uncompleted_string_checks",
+    "[PASS] schema_guard_refusal_only_legacy_tool_has_bounded_mask_work",
+    "[PASS] schema_worker_masks_native_semantics_and_returns_value_receipt",
+    "[PASS] schema_worker_idna_and_exact_number_constraints_use_same_path",
+    "[PASS] schema_worker_rejects_proven_empty_required_response_only",
+    "[PASS] schema_worker_binding_mismatch_cannot_bypass_semantic_checks",
+    "[PASS] refusal_worker_schema_tool_and_text_branches_round_trip",
+    "[PASS] refusal_worker_rejects_truncation_empty_and_mixed_ordinary_branch",
+    "[PASS] schema_guard_open_advisory_checks_values_budget_and_cannot_weaken_strict",
+    "51 tests, 51 passed, 0 failed, 0 skipped"
+  ],
+  "python": [
+    "test_schema_hostname_unicode_15_1_before_dispatch",
+    "test_schema_formats_before_tool_dispatch",
+    "test_schema_hostname_unicode_15_1_in_stored_responses",
+    "test_format_and_literal_apply_through_references"
+  ],
+  "clients": {
+    "clients-before": [
+      "15.0.0",
+      "tools.examples.chat_client hostname 872 634 [('xn--8g0n', 1)]",
+      "tools.examples.chat_client email 872 634 [('xn--8g0n', 1)]",
+      "tools.serve_responses.stream_client hostname 872 634 [('xn--8g0n', 1)]",
+      "tools.serve_responses.stream_client email 872 634 [('xn--8g0n', 1)]"
+    ],
+    "clients-after": [
+      "15.0.0",
+      "tools.examples.chat_client hostname 872 0 []",
+      "tools.examples.chat_client email 872 0 []",
+      "tools.serve_responses.stream_client hostname 872 0 []",
+      "tools.serve_responses.stream_client email 872 0 []"
+    ],
+    "node": [
+      "17.0 hostname 872 0 []",
+      "17.0 email 872 0 []",
+      "17.0 hostname 872 0 []",
+      "17.0 email 872 0 []"
+    ]
+  },
+  "links": [
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed"
+  ],
+  "no_idn_loader": true,
+  "build_python": false,
+  "registered": {
+    "revision": 796,
+    "desired": "STOPPED",
+    "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "unchanged": true
+  }
+}
