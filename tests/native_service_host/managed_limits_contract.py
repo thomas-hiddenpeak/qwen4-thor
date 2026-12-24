@@ -74,10 +74,10 @@ class Limits(Session):
         self.instances[index] = (generation, boot)
         return index
 
-    def bind(self, i, *, delay=0, valid=True, alignment=None):
+    def bind(self, i, *, delay=0, valid=True, alignment=None, legacy=None):
         generation, boot = self.instances[i]
         accepted = self.call('attach', bootstrap=boot, index=i, generation=generation,
-                             delay=delay, alignment=alignment)
+                             delay=delay, alignment=alignment, legacy=legacy)
         assert accepted is (True if valid else None)
 
     def wait(self, i, revision):
@@ -347,6 +347,69 @@ def evidence(c):
     print('PASS mixed predecessor requires the exact saved policy and both receipt hashes')
 
 
+def revised(c):
+    first = align(c)
+    i = c.launch(1)
+    c.bind(i)
+    c.wait(i, 2)
+    c.update(rpm=2)
+    c.wait(i, 3)
+    for batch in (False, True):
+        c.consume(i, batch)
+    frozen = c.seal(i)
+    for generation, supplied in ((2, None), (3, first)):
+        i = c.launch(generation)
+        c.bind(i, delay=60 * SECOND, alignment=supplied)
+        assert c.wait(i, 3)['exact']
+        assert c.model(i)['receipt'] == ledger.digest(frozen)
+        assert c.model(i)['publications'] == 3
+        for batch in (False, True):
+            status = c.model(i, batch=batch)
+            assert (status['requests'], status['tokens']) == (1, 5)
+        frozen = c.seal(i)
+    print('PASS v3 update after downgrade retains the two receipts across exact restarts')
+
+
+def historical(c):
+    # No prior observation by this controller. The latest v3 may also
+    # change the body cap after the original checked downgrade.
+    first = align(c, mixed=True)
+    legacy = c.data()
+    with quota_store.open_bound(c.binding) as writer:
+        clients = copy.deepcopy(legacy['clients'])
+        clients[0]['max_body_bytes'] = 32768
+        newer = quota_policy.desired(legacy, clients)
+        writer.transact(str(uuid.uuid4()), 2, newer)
+        STATS['updates'] += 1
+    raw = c.head.read_bytes()
+    i = c.launch(1)
+    c.bind(i, alignment=first, legacy=legacy)
+    for index in (0, 1):
+        for field in ('request_sha256', 'policy_sha256'):
+            damaged = json.loads(raw)
+            damaged['state']['receipts'][index][field] = 'b' * 64
+            damaged['sha256'] = ledger.digest(damaged['state'])
+            c.head.write_bytes(ledger.canonical(damaged))
+            c.hold(i)
+            assert not c.model(i)['publications'] and c.state()['phase'] == 'empty'
+    c.head.write_bytes(raw)
+    c.wait(i, 3)
+    assert c.model(i)['publications'] == 3 and c.head.read_bytes() == raw
+    c.seal(i)
+    print('PASS supplied historical pair bound to both original revisions and four hashes')
+
+
+def live_gap(c):
+    i = c.launch(1)
+    c.bind(i)
+    c.wait(i, 0)
+    c.consume(i)
+    align(c)
+    c.wait(i, 2)
+    assert c.model(i)['publications'] == 2 and not c.model(i, 'reserve')['ok']
+    print('PASS two committed revisions between live polls keep the spent quota')
+
+
 def unaligned(c):
     # A self-consistent envelope cannot authorize an invalid one-step
     # downgrade. Preserve the committed bytes for investigation.
@@ -442,7 +505,7 @@ if __name__ == '__main__':
     binary, engine = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
     for scenario in (restart, 'policy-lost', 'policy-hash', outages, exclusive,
                      identity, capacity, during_guard, last_poll, delayed, aligned,
-                     evidence, unaligned, pending, integrity):
+                     evidence, revised, historical, live_gap, unaligned, pending, integrity):
         with tempfile.TemporaryDirectory(dir=binary.parent) as directory:
             case = Limits(binary, Path(directory), engine)
             try:

@@ -61,34 +61,58 @@ std::string Transport(Json policy, const std::string& token) {
   return bytes;
 }
 
-// v28 stores receipts, not full historical policies. A file-only alignment
-// can be recovered from the next v3 policy. Never publish a guess. Both the
-// original request fingerprint and the semantic digest must match.
-Json Alignment(const Json& desired, const Json& receipt, Json saved) {
-  const auto revision = Integer(receipt, "revision");
-  Check(revision && revision + 1 == Integer(desired, "revision"), kWait);
-  if (saved.IsNull()) {
-    saved = desired;
-    for (auto& [name, field] : saved.object) {
-      if (name == "version") field = Unsigned(4);
-      if (name == "revision") field = Unsigned(revision);
-      if (name == "clients") {
-        for (auto& row : field.array) {
-          const auto cap = Integer(row, "max_body_bytes");
-          row.object.emplace_back("max_file_body_bytes", Unsigned(cap));
-        }
+// v28 retains up to 128 receipts, but no historical policy bodies.
+// Match the actual revision, never its position relative to the head.
+void Prove(const Json& receipts, const Json& policy) {
+  const auto revision = Integer(policy, "revision");
+  for (const auto& row : receipts.array) {
+    if (!revision || Integer(row, "revision") != revision) continue;
+    const auto request = Object(
+        {{"expected_revision", Unsigned(revision - 1)}, {"policy", policy}});
+    Check(
+        PolicyDigest(policy) == profiles::Sha(row, "policy_sha256") &&
+            Digest(Canonical(request)) == profiles::Sha(row, "request_sha256"),
+        kWait);
+    return;
+  }
+  Check(false, kWait);
+}
+
+// Derive only a file-only alignment, then verify both hashes. An independent
+// change needs the original masked policies supplied by the caller.
+Json FileOnly(const Json& legacy) {
+  const auto revision = Integer(legacy, "revision");
+  Check(revision > 1, kWait);
+  auto aligned = legacy;
+  for (auto& [name, field] : aligned.object) {
+    if (name == "version") field = Unsigned(4);
+    if (name == "revision") field = Unsigned(revision - 1);
+    if (name == "clients") {
+      for (auto& row : field.array) {
+        const auto cap = Integer(row, "max_body_bytes");
+        row.object.emplace_back("max_file_body_bytes", Unsigned(cap));
       }
     }
   }
-  Check(Integer(saved, "version") == 4 &&
-            PolicyDigest(saved) == profiles::Sha(receipt, "policy_sha256") &&
-            Digest(
-                Canonical(Object({{"expected_revision", Unsigned(revision - 1)},
-                                  {"policy", saved}}))) ==
-                profiles::Sha(receipt, "request_sha256"),
-        kWait);
-  CheckTransition(saved, desired);
-  return saved;
+  return aligned;
+}
+
+Migration VerifyMigration(const Json& result, const GatewayClientPolicy& base,
+                          const GatewayClientPolicy& desired, Migration pair) {
+  const auto& receipts = Member(result, "receipts");
+  if (pair.legacy.IsNull()) pair.legacy = Member(result, "policy");
+  if (pair.aligned.IsNull()) pair.aligned = FileOnly(pair.legacy);
+  const auto aligned = Parse(pair.aligned);
+  const auto legacy = Parse(pair.legacy);
+  Check(aligned.version == 4 && legacy.version == 3, kWait);
+  CheckSlots(base, aligned);
+  CheckTransition(pair.aligned, pair.legacy);
+  CheckSlots(legacy, desired);
+  // Revision zero has no transaction. CheckSlots above requires its
+  // semantic identity to equal the authenticated bootstrap exactly.
+  if (aligned.revision) Prove(receipts, pair.aligned);
+  Prove(receipts, pair.legacy);
+  return pair;
 }
 
 void Capacity(const Json& status, const GatewayClientPolicy& policy) {
@@ -112,7 +136,7 @@ Admission::Admission(const std::string& path, const std::string& service,
 
 void Admission::Attach(uint64_t generation, ProcessIdentity owner,
                        const std::string& bootstrap, uint64_t not_before,
-                       uint64_t now, Json alignment) {
+                       uint64_t now, Migration migration) {
   Policy base;
   Check(retired_ && process_.Get() < 0 && reader_.child_ < 0 &&
             !reader_.closed_ && generation > generation_ &&
@@ -123,7 +147,10 @@ void Admission::Attach(uint64_t generation, ProcessIdentity owner,
             base.gateway_token != std::string(64, '0'),
         kWait);
   auto process = PinAdmin(settings_, owner, generation);
-  alignment_ = std::move(alignment);
+  Check(w::Parse(bootstrap, &origin_).ok(), kWait);
+  for (auto& [name, field] : origin_.object)
+    if (name == "gateway_token") field = String(std::string(64, '0'));
+  supplied_ = std::move(migration);
   bootstrap_ = base;
   active_ = std::move(base);
   reader_.Unpark();
@@ -181,11 +208,18 @@ void Admission::Read(bool allow_start) {
     // its final newline). A published revision uses canonical IPC bytes.
     desired_hash_ = next.revision ? Digest(bytes) : bootstrap_.sha256;
     desired_bytes_ = std::move(bytes);
+    if (next.version == 4) {
+      retained_ = {snapshot, {}};
+    } else if (next.revision == 1 && bootstrap_.version == 4) {
+      retained_ = {origin_, snapshot};
+    } else if (!retained_.aligned.IsNull() && retained_.legacy.IsNull() &&
+               Integer(retained_.aligned, "revision") + 1 == next.revision) {
+      retained_.legacy = snapshot;
+    }
     seen_ = std::move(next);
     desired_digest_ = digest;
     observed_at_ = poll_at_ = 0;
   }
-  predecessor_ = Member(*result, "previous");
   fresh_ = true;
 }
 
@@ -227,15 +261,37 @@ void Admission::Reply(const Json& reply) {
   Match(status, active_, active_.sha256);
   Policy candidate = seen_;
   auto bytes = desired_bytes_;
-  if (NeedsAlignment(active_, seen_)) {
+  if (NeedsAlignment(active_, seen_) ||
+      (active_.version == 4 && seen_.version == 3 &&
+       !retained_.legacy.IsNull() &&
+       Integer(retained_.aligned, "revision") == revision &&
+       Integer(retained_.legacy, "revision") < seen_.revision)) {
     const auto* result = reader_.Ready();
     Check(result && seen_.revision > revision + 1, kWait);
-    auto aligned =
-        Alignment(Member(*result, "policy"), predecessor_, alignment_);
-    candidate = Parse(aligned);
-    CheckSlots(active_, candidate);
+    const bool provided =
+        !supplied_.aligned.IsNull() || !supplied_.legacy.IsNull();
+    auto proof = provided ? supplied_ : retained_;
+    if (proof.legacy.IsNull() && !proof.aligned.IsNull() &&
+        Integer(proof.aligned, "revision") + 1 != seen_.revision) {
+      if (!provided) {
+        // We observed a v4 head, then missed the actual alignment.
+        // Only an exact receipt match can identify the skipped version.
+        proof = {};
+      } else if (!retained_.legacy.IsNull() &&
+                 Canonical(proof.aligned) == Canonical(retained_.aligned)) {
+        proof.legacy = retained_.legacy;
+      }
+    }
+    auto pair = VerifyMigration(*result, bootstrap_, seen_, std::move(proof));
+    const auto aligned = Parse(pair.aligned);
+    Check(revision <= aligned.revision, kWait);
+    CheckSlots(active_, aligned);
+    const auto& step = revision < aligned.revision ? pair.aligned : pair.legacy;
+    candidate = Parse(step);
     Capacity(status, candidate);
-    bytes = Transport(std::move(aligned), bootstrap_.gateway_token);
+    bytes = Transport(step, bootstrap_.gateway_token);
+    retained_ = std::move(pair);
+    supplied_ = {};
   }
   auto peer = OpenAdmin(settings_, owner_, generation_);
   Check(Alive(), kWait);
@@ -310,7 +366,8 @@ bool Admission::Detach() {
   process_.Reset();
   socket_.Reset();
   bootstrap_ = active_ = pending_ = {};
-  alignment_ = predecessor_ = {};
+  origin_ = {};
+  supplied_ = {};
   crossed_ = false;
   read_floor_ = 0;
   desired_bytes_.clear();

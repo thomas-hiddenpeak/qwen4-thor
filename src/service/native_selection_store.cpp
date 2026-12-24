@@ -497,10 +497,7 @@ Json Load(const profiles::Binding& binding, const Json& request) {
         "invalid limits reader");
   Store store(binding, true, kLimits);
   const auto& head = store.Head();
-  const auto& receipts = Receipts(head).array;
-  Json previous;
-  if (receipts.size() >= 2) previous = receipts[receipts.size() - 2];
-  return Object({{"policy", PolicyOf(head)}, {"previous", previous}});
+  return Object({{"policy", PolicyOf(head)}, {"receipts", Receipts(head)}});
 }
 }  // namespace q4t::service::native::managed_limits
 

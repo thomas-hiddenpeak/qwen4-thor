@@ -27,19 +27,21 @@ model acknowledgement. A later read failure leaves live counters intact.
 A successor cannot inherit a cached read.
 
 When the model missed a v4 alignment before a v3 downgrade, the coordinator
-can replay the immediate predecessor if both the request fingerprint and
-policy digest match. A file-only alignment can be recovered from the
-committed v3 fields. Additional simultaneous changes require the saved
-masked predecessor policy as a library input. Missing proof keeps the
-model closed. No model validation rule changes. The original manager
+can replay the aligned v4 and first v3 by their actual revision numbers.
+Both request and policy digests must match each transaction. A file-only
+alignment can be recovered from the first v3 fields. If later changes
+displace those fields, use the two saved masked proposals as library
+inputs or the pair retained by the same controller. Missing proof,
+including an evicted required receipt, keeps the model closed. There is
+no change to model validation or the 128-receipt limit. The original manager
 still owns interrupted initial creation without a committed head.
 
 ## Thor L2 records
 
-[Fifteen isolated installations](cases.json) used the original writer and
+[Eighteen isolated installations](cases.json) used the original writer and
 the actual C++ policy administrator, admission queue, quota accounting
-and journal workers. Twenty CPU backend children used private sockets
-with no public port. Across 153 original transactions the suite exercised
+and journal workers. Twenty-five CPU backend children used private sockets
+with no public port. Across 161 original transactions the suite exercised
 a 128-receipt rollover, pending promotion, invalid prefixes, lock and
 reader contention, missing files, a regressed revision, a credential
 mismatch, live quota changes with outstanding work, and a capacity
@@ -60,6 +62,9 @@ Independent review found a stale final poll and a skipped downgrade
 predecessor. Both failed on the original submission. The updated suite
 checks cached and in-flight reads, lost alignment acknowledgement,
 altered receipts, a saved predecessor and an invalid single-step downgrade.
+A further review reproduced a restart stall after another v3 revision.
+The fix covers two exact successors, a cold controller using both supplied
+policies, four independent corrupt hashes and a live two-revision gap.
 
 Local harness failures are also retained in the record. The previous
 ambient checker rejected a maximum policy. Building the current source

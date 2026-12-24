@@ -173,7 +173,8 @@ class Fixture {
             Integer(input, "generation"), owner,
             profiles::Canonical(Member(input, "bootstrap")) + '\n',
             now + Integer(input, "delay"), now,
-            input.Has("alignment") ? Member(input, "alignment") : Json{});
+            {input.Has("alignment") ? Member(input, "alignment") : Json{},
+             input.Has("legacy") ? Member(input, "legacy") : Json{}});
         managed_ = true;
       } else {
         handoff_.Attach(Integer(input, "generation"), owner,

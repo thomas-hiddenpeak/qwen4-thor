@@ -3,19 +3,19 @@
   "inputs": {
     "cmake/ServiceCLI.cmake": "06894c92c489befeb8657ae7c084ef0ac4fd508fbe156bfe841327ff421cda4c",
     "src/service/native_cli.cpp": "8a8c9a70729563ab0c99ad31d7d0c9745c1d92bf6b2cbdeba3945e0361933892",
-    "src/service/native_managed_admission.cpp": "746f50e2bbe0e32d815f8d6a12177744cc0dd3dd2328eea2fccc1303a3e9742a",
-    "src/service/native_managed_admission.h": "59ad655373ccc4fa63acf8fbc5428401678d17980a1ed35187c9069a92dbc21f",
+    "src/service/native_managed_admission.cpp": "3e592a81887018b1e057e47218a283ef2c9bab7e1df4f74eef6b75313715165e",
+    "src/service/native_managed_admission.h": "33e6fbb2a903a8ce17d967ba4d91feaeff294e6c1114bc984ee7a775013d2856",
     "src/service/native_managed_limits.cpp": "3f94472d7df079bae552d817c453f54f8b8f18d31beaf8b7f08b60150969cc0b",
     "src/service/native_managed_limits.h": "a2ac097e356aee3fce6f1f7ad5272e10e9a2a8455eb5b81056bf19513204f5e4",
-    "src/service/native_profile_runtime.cpp": "7ef7231f4081df8e4c48d328ab9343ed46dd8e72db3fdae5dc0bdfc26150563d",
+    "src/service/native_profile_runtime.cpp": "0636f9af5283e83fb978e2a7cf2cca28832dddd4faa163c0d13b6a259b6e3fd4",
     "src/service/native_profile_runtime.h": "afb396fe659bd78dee829d5b363a677070d8c8630ff45e85ec0e043e12ab86f4",
-    "src/service/native_selection_store.cpp": "53e47742b52c62e25a38b24638fa7ff77ca9e617191df67081bbb471607634e1",
+    "src/service/native_selection_store.cpp": "c9fa25a9ef6cd6769a875c56b3e7c5c3adb8da7b4f5fb43edc0f0dc38813dab4",
     "src/service/native_usage.h": "c6cb961a5bfa946dcecb9405b913ae1163b1ad70d2f1d2aa28718539fda137cd",
     "src/service/native_usage_handoff.cpp": "10a8cdb7aa04d54ba9e08d572530477bdc3c596c9f7ba3fdba5b1f0397dbe505",
     "src/service/native_usage_handoff.h": "885e766aa47c1f89c28bfcc4ebfa525b0bc05572afdfc90f90d7525c1d36a2e7",
-    "tests/native_service_host/managed_limits_contract.py": "8f0a53d318a45fccc017bc32f89a2b2c9da152c73106f83c25500d8af0852b40",
-    "tests/native_service_host/usage_handoff.cpp": "3929a72cc7f05c95db43a966dcaef534bb0ce4d9a6ba43dcbf6ddf513adb0a7c",
-    "tools/serve_audit/inventory.json": "2614a5d60d8252d9a60e9afe478af17092ce62a5bdd28b766fe63aff788ef5f9",
+    "tests/native_service_host/managed_limits_contract.py": "454bab622a92be00bc8829760dff62d5a41513e2c998c38b2e65c8433487af71",
+    "tests/native_service_host/usage_handoff.cpp": "30dd9b7c9e4101ce596cf61734ffd673145e4e3e8945f2f7ef38edbc7878ab12",
+    "tools/serve_audit/inventory.json": "b9bc8a76c9ad3a74085308e12b4e5adf7cca05d69c6b547268cf622a1f8de1fd",
     "src/service/native_managed_model.cpp": "6d69e3ac5b5349dd14e43d5a1713a1c7aeac4990204df4fe1c4a426cfd7b005b",
     "tests/native_service_host/usage_handoff_contract.py": "5e822cdd24b49ac2ee290a2b20c8386083b4999abbf53db126cf996f8f0fc8e7",
     "tests/native_service_host/CMakeLists.txt": "74fadd1e3135b83248bc1515491a8be9b2bed165b126ae3f8f8ee1d9cec35074",
@@ -68,10 +68,10 @@
     "tests/native_service_host/managed_usage.cpp": "c8b545c368acf2fe6661237cb1752f2021fb2d2657202d304414b04e74736057"
   },
   "artifacts": {
-    "docs/evidence/native-managed-limits-20261225/README.md": "5a5740ed7a361df4b5e3cbfc6a8f9e782814d2433f6de6f7e9ea5a2a81e92dda",
-    "docs/evidence/native-managed-limits-20261225/cases.json": "1d270e0f1315c96c00bf5f552e12dbd9dfb25269afa78129e4be241653afa4e7",
-    "docs/evidence/native-managed-limits-20261225/device.json": "93456b9580bd3a1913a8c942d3293784f231e13e0a14b08692e504dd8ed2140d",
-    "docs/evidence/native-managed-limits-20261225/verify.py": "39909bea0f67a01525e2207d97e3683c91d963efa0b4f4b125869269049690b7"
+    "docs/evidence/native-managed-limits-20261225/README.md": "ce75564faab8f76e2ed577ef0ca202a094a2718c0385337222230f2a4af01c81",
+    "docs/evidence/native-managed-limits-20261225/cases.json": "4d9a8d7efd906cc280b0405a6dc4554a293d648a86b17512b7589b30cb9f5cd4",
+    "docs/evidence/native-managed-limits-20261225/device.json": "65bc06e56425c905081a7e6540e653470c0ff57b6c1a25d7590ac41a1fb253be",
+    "docs/evidence/native-managed-limits-20261225/verify.py": "4a1cdac3eb097433c8943f8aaadd24df672a01c47dffc79893614e910d563a4b"
   },
   "verify": "docs/evidence/native-managed-limits-20261225/verify.py",
   "device": {
