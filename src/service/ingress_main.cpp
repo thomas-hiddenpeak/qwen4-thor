@@ -855,7 +855,12 @@ int Run(const Config& config) {
     initial.clients.push_back({client.id, {digest}});
     initial.key_owners.emplace(digest, client.id);
   }
-  if (!config.access_deferred)
+#ifdef Q4T_NATIVE_INGRESS
+  if (config.managed) {
+    config.managed->Configure(std::move(initial), access);
+  } else
+#endif
+      if (!config.access_deferred)
     Require(access.Configure(std::move(initial)).ok());
   IngressAdmin admin;
   Require(admin.Open(config.address + "-admin"));
@@ -893,6 +898,7 @@ int Run(const Config& config) {
     if (credentials) credentials->Step(reload_credentials.exchange(false));
 #ifdef Q4T_NATIVE_INGRESS
     if (config.managed) {
+      config.managed->UpdateAccess(access);
       auto current = credentials ? credentials->Context() : nullptr;
       try {
         config.managed->Step(!credentials || (current && current->ValidNow()));
@@ -1006,6 +1012,10 @@ int Run(const Config& config) {
 int main(int argc, char** argv) {
   using namespace q4t::service::ingress;
   ::signal(SIGPIPE, SIG_IGN);
+#ifdef Q4T_NATIVE_INGRESS
+  if (argc == 7 && std::string_view(argv[1]) == "--native-access-reader")
+    return AccessReaderMain(argv);
+#endif
   if (argc == 3 && std::string_view(argv[1]) == "--tls-reader") {
     int parent = 0;
     const std::string_view number(argv[2]);

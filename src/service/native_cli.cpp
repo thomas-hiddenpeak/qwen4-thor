@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <map>
 
+#include "native_access.h"
 #include "native_guardian_pin.h"
 #include "native_state.h"
 
@@ -29,6 +30,10 @@ constexpr char kHelp[] =
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
+    "q4t service access-status --state DIR [--request-id UUID]\n"
+    "q4t service access-propose --state DIR --keys FILE --proposal NEW_FILE "
+    "[--request-id UUID]\n"
+    "q4t service access-apply --state DIR --proposal FILE [--wait-seconds N]\n"
     "q4t service upgrade --state DIR --expected-selection ID "
     "--engine-sha256 SHA --guardian-sha256 SHA\n"
     "q4t service rollback --state DIR --expected-selection ID\n"
@@ -120,6 +125,115 @@ Json Control(const Settings& settings, const std::string& op) {
   return reply;
 }
 
+// Only a status observation is accepted over this socket. A credential
+// update is committed separately and installed by the gateway's own reader.
+Json ObserveAccess(const Settings& s) {
+  const auto status = Control(s, "status");
+  if (!status.GetBool("live_control")) return {};
+  const auto generation = Integer(status, "gateway_generation");
+  const auto pid = Integer(status, "gateway_pid");
+  Check(generation && pid >= 2 && pid <= INT32_MAX &&
+            status.GetBool("gateway_ready"),
+        "access gateway unavailable");
+  const auto name = "q4t-ingress-" + std::to_string(geteuid()) + "-" + s.id +
+                    "-" + std::to_string(generation) + "-access";
+  sockaddr_un address{};
+  address.sun_family = AF_UNIX;
+  Check(name.size() < sizeof(address.sun_path), "invalid access address");
+  std::memcpy(address.sun_path + 1, name.data(), name.size());
+  OwnedFd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
+  Check(fd.Get() >= 0 &&
+            connect(fd.Get(), reinterpret_cast<sockaddr*>(&address),
+                    offsetof(sockaddr_un, sun_path) + name.size() + 1) == 0,
+        "access unavailable");
+  const ProcessIdentity identity{pid_t(pid),
+                                 Integer(status, "gateway_start_ticks")};
+  ucred peer{};
+  socklen_t length = sizeof(peer);
+  OwnedFd process;
+  ProcessRecord record;
+  Check(getsockopt(fd.Get(), SOL_SOCKET, SO_PEERCRED, &peer, &length) == 0 &&
+            length == sizeof(peer) && peer.uid == geteuid() &&
+            peer.pid == identity.pid && OpenProcess(identity, &process).ok() &&
+            ReadProcess(peer.pid, &record).ok() &&
+            record.identity == identity &&
+            uint64_t(record.parent) == Integer(status, "guardian_pid") &&
+            Hash("/proc/" + std::to_string(pid) + "/exe") ==
+                s.ingress_binary_hash,
+        "unknown access gateway");
+  Send(fd.Get(), w::Object({{"op", w::String("status")}}));
+  auto reply = Receive(fd.Get(), 800);
+  const auto* state = reply.Find("status");
+  bool exited = false;
+  Check(reply.GetBool("ok") && state && state->GetBool("configured") &&
+            state->GetBool("credential_values_redacted") &&
+            ProcessExited(process.Get(), &exited).ok() && !exited,
+        "access status unavailable");
+  const auto confirm = Control(s, "status");
+  Check(Integer(confirm, "gateway_pid") == pid &&
+            Integer(confirm, "gateway_generation") == generation &&
+            Integer(confirm, "gateway_start_ticks") == identity.start_ticks &&
+            confirm.GetBool("gateway_ready"),
+        "access gateway changed");
+  auto live = *state;
+  live.object.emplace_back("entrypoint_pid", w::Unsigned(pid));
+  live.object.emplace_back("entrypoint_start_ticks",
+                           w::Unsigned(identity.start_ticks));
+  live.object.emplace_back("gateway_generation", w::Unsigned(generation));
+  return live;
+}
+
+Json AccessCommand(const Settings& s, const std::string& op,
+                   const std::map<std::string, std::string>& options) {
+  Check(!s.access_id.empty(), "state has no managed access");
+  const bool request = options.contains("--request-id");
+  const std::string id = request ? options.at("--request-id") : "";
+  if (op == "access-propose") {
+    Check(options.size() == 3u + request && options.contains("--keys") &&
+              options.contains("--proposal"),
+          "invalid access-propose options");
+    return ProposeAccess(s, options.at("--keys"), options.at("--proposal"),
+                         request ? id : SystemId("uuid"));
+  }
+  const bool apply = op == "access-apply";
+  unsigned wait = 0;
+  Json result;
+  if (apply) {
+    const bool timed = options.contains("--wait-seconds");
+    Check(options.size() == 2u + timed && options.contains("--proposal"),
+          "invalid access-apply options");
+    wait = timed ? Number(options.at("--wait-seconds"), 10) : 3;
+    result = ApplyAccess(s, options.at("--proposal"));
+  } else {
+    Check(options.size() == 1u + request, "invalid access-status options");
+    result = DescribeAccess(s, id);
+  }
+  const auto until = Now() + wait * 1'000'000'000ULL;
+  Json live;
+  bool applied = false;
+  do {
+    try {
+      live = ObserveAccess(s);
+      if (live.IsNull()) break;
+      const auto& target = apply ? result : *result.Find("durable");
+      applied = !target.IsNull() &&
+                Integer(live, "revision") == Integer(target, "revision") &&
+                Text(live, "sha256") ==
+                    Text(target, apply ? "policy_sha256" : "sha256");
+    } catch (const std::exception&) {
+      live = {};
+    }
+    if (applied || Now() >= until) break;
+    usleep(50'000);
+  } while (Now() < until);
+  result.object.emplace_back(
+      "live_error", w::String(live.IsNull() ? "credential_live_unknown" : ""));
+  result.object.emplace_back("live", std::move(live));
+  result.object.emplace_back("live_applied", w::Boolean(applied));
+  result.object.emplace_back("model_actions", w::Boolean(false));
+  return result;
+}
+
 OwnedFd Lease(const std::string& path) {
   OwnedFd lease;
   if (const auto* value = std::getenv("Q4T_MANAGED_LEASE_FD")) {
@@ -179,6 +293,7 @@ Json Launch(const Settings& observed, bool daemon) {
     Check(state.Find("quarantine")->IsNull(), "persistent quarantine");
   }
   settings.Verify();
+  if (!settings.access_id.empty()) ReadAccess(settings);
   Check(fs::equivalent("/proc/self/exe", settings.engine),
         "use the pinned engine");
   auto lease = Lease(settings.lease);
@@ -309,6 +424,8 @@ Json Dispatch(int argc, char** argv) {
         rollback ? "" : options.at("--engine-sha256"),
         rollback ? "" : options.at("--guardian-sha256"), rollback));
   }
+  if (op == "access-propose" || op == "access-status" || op == "access-apply")
+    return AccessCommand(Load(directory), op, options);
   Check(options.size() == 1, "unexpected option");
   if (op == "version-status")
     return DescribeSelection(ReadSelection(directory));
@@ -316,7 +433,10 @@ Json Dispatch(int argc, char** argv) {
   if (op == "start" || op == "run") return Launch(settings, op == "start");
   Check(op == "check" || op == "status" || op == "stop",
         "unknown service command");
-  if (op == "check") settings.Verify();
+  if (op == "check") {
+    settings.Verify();
+    if (!settings.access_id.empty()) ReadAccess(settings);
+  }
   return Control(settings, op == "stop" ? "stop" : "status");
 }
 }  // namespace
@@ -327,9 +447,29 @@ int RunService(int argc, char** argv) {
     return argc == 3 ? 0 : 2;
   }
   try {
-    std::puts(native::Encode(Dispatch(argc, argv)).c_str());
-    return 0;
+    auto reply = Dispatch(argc, argv);
+    std::puts(native::Encode(reply).c_str());
+    return reply.GetString("durable_error").empty() ? 0 : 1;
   } catch (const std::exception& error) {
+    const std::string operation = argv[2];
+    if (operation == "access-propose" || operation == "access-apply" ||
+        operation == "access-status") {
+      std::string_view reason = error.what();
+      const char* code = "credential_policy_rejected";
+      if (reason == "credential revision conflict")
+        code = "credential_revision_conflict";
+      if (reason == "credential idempotency conflict")
+        code = "credential_idempotency_conflict";
+      if (reason == "service busy or transitioning")
+        code = "credential_writer_busy";
+      if (reason == "credential key or ownership rejected")
+        code = "credential_owner_conflict";
+      std::printf(
+          R"({"status":"FAILED","code":"%s","commit_state":"UNKNOWN","live_applied":false,"model_actions":false})"
+          "\n",
+          code);
+      return 1;
+    }
     std::fprintf(stderr, "Native service command failed. %s\n", error.what());
     return 1;
   }

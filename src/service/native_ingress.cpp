@@ -88,6 +88,10 @@ Ingress Decode(const Settings& s, const std::string& bytes,
        {"tls_lease", String("q4t-tls-" + root)}}));
   const auto& c = result.config;
   auto policy = BackendPolicy(s);
+  Check(s.access_id.empty() ||
+            (s.internal_key_hash == Digest(policy.gateway_token) &&
+             s.ingress_binary_hash == result.binary_sha256),
+        "unexpected access identity");
   Check(c.backend == int(s.port) && c.clients.size() == policy.clients.size(),
         "ingress and model configuration differ");
   for (size_t i = 0; i < c.clients.size(); ++i) {
@@ -144,6 +148,9 @@ void PinIngress(Settings& s, const std::string& path) {
   const auto input = Decode(s, bytes, Current(), 1);
   s.operations = input.config.operations;
   s.ingress_sha256 = Digest(bytes);
+  s.access_id = SystemId("uuid");
+  s.ingress_binary_hash = input.binary_sha256;
+  s.internal_key_hash = Digest(BackendPolicy(s).gateway_token);
 }
 
 void VerifyIngress(const Settings& s) {

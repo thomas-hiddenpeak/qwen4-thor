@@ -1,0 +1,292 @@
+{
+  "binary": "880f231577d42e6c84de59417f4768baa4ab713eeb9a704939e8a1d7d800f226",
+  "requests": [
+    {
+      "name": "ready-1",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config-1",
+      "code": 200,
+      "body_sha256": "ff9f7cb79ec0c2ddc2e544d9e1bf6eca6c38af90ec8c5a40da8b8eeb9b9e38fa"
+    },
+    {
+      "name": "initial-new",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "owner",
+      "code": 200,
+      "body_sha256": "e06ea812859d53ec3b611194b528b0fc59e625397389723e8ce0f39f4fab10f6"
+    },
+    {
+      "name": "overlap-old",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "overlap-new",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "revoked",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "rotated-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "still-revoked",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    },
+    {
+      "name": "restarted-rpm",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "independent",
+      "code": 200,
+      "body_sha256": "8291c96d10fbb892136cb6ab5d171fd91084b38284955c1be80eecad9a84c562"
+    },
+    {
+      "name": "revoked-account",
+      "code": 401,
+      "body_sha256": "9cc49f5990bae941470e3b1439ee2ca4186c2fc6038db5a5b1a1260ebd82f7c9"
+    }
+  ],
+  "python_mapped": {
+    "ready1": false,
+    "ready2": false
+  },
+  "guardian": "bdeb899bca9f80c5f9331f1b219662749ceef2522674ae7bf7f9ae7ec0b16ae3",
+  "pin": "b54b4b0d5f93989c864f76ac6b9411e7613063879d22b6b8ee9607beeb52a06a",
+  "customers": [
+    {
+      "id": "alpha",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 1,
+      "tokens_per_minute": 2048
+    },
+    {
+      "id": "bravo",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 8192
+    },
+    {
+      "id": "charlie",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 1
+    }
+  ],
+  "publications": [
+    {
+      "revision": 1,
+      "active_keys": 3,
+      "revoked_clients": 1,
+      "history_keys": 4,
+      "gateway_generation": 1,
+      "credential_values_redacted": true,
+      "replayed": true,
+      "live_applied": true,
+      "durable": true,
+      "model_actions": false
+    },
+    {
+      "revision": 2,
+      "active_keys": 2,
+      "revoked_clients": 1,
+      "history_keys": 4,
+      "gateway_generation": 1,
+      "credential_values_redacted": true,
+      "replayed": true,
+      "live_applied": true,
+      "durable": true,
+      "model_actions": false
+    }
+  ],
+  "ingress": "e2117cb0c6082c261de326f4b55ae1bdc4ce050f9b3733a3ddf435471eb697f6",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "generations": [
+    {
+      "ready_seconds": 34.638,
+      "gateway_recovery_seconds": 5.547,
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "generations": {
+        "controller": 1,
+        "model": 1,
+        "gateway": 2
+      },
+      "exit": 0,
+      "roles_exited": true,
+      "ports_closed": true,
+      "usage": [
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 4,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 1,
+          "tokens": 87,
+          "rpm_rejected": 0,
+          "admitted": 1,
+          "settled_tokens": 87
+        },
+        {
+          "requests": 0,
+          "tokens": 0,
+          "rpm_rejected": 0,
+          "admitted": 0,
+          "settled_tokens": 0
+        }
+      ],
+      "seal_sha256": "997846d84ed6f9fc54c7f30ae2774b0122bfcbe1c3013c02914cb6ddec93e590",
+      "managed_handoff": "v3_plus_sealed_same_boot_restore",
+      "quota": {
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "entries": 0,
+        "poisoned": false,
+        "contract_failures": 0
+      },
+      "reservation": {
+        "event": "finalized",
+        "status": "PASS",
+        "count": 1606,
+        "allocated": 1606,
+        "consumed": 1606,
+        "freed": 1606
+      }
+    }
+  ],
+  "answers": [
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "completion_tokens": 3,
+      "prompt_tokens": 84
+    }
+  ],
+  "icu_mapped": {
+    "ready1": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    },
+    "ready2": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false,
+      "gateway": false
+    }
+  },
+  "tls_openssl": true,
+  "ple": {
+    "ready1": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "ready2": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "protocol": "05c478e62575c38cda666c741c8320aafcc0ab4395a61477742e3e7ab5e75aea",
+  "denials": {
+    "initial-new": "gateway_unauthorized",
+    "overlap-old": "client_rpm_exhausted",
+    "overlap-new": "client_rpm_exhausted",
+    "revoked": "gateway_unauthorized",
+    "rotated-rpm": "client_rpm_exhausted",
+    "still-revoked": "gateway_unauthorized",
+    "restarted-rpm": "client_rpm_exhausted",
+    "revoked-account": "gateway_unauthorized"
+  },
+  "same_model_and_controller": true,
+  "recovered_access_revision": 2,
+  "elapsed_to_denial": 7.745,
+  "stopped_access_revision": 2,
+  "elapsed": 44.45,
+  "passed": true,
+  "question": "What is 19 + 23? Return only the number."
+}
