@@ -28,7 +28,6 @@ struct XmlNode {
 };
 bool ValidPackageMemberName(std::string_view name, bool directory);
 bool ValidPackageLimits(const PackageLimits& limits);
-ObjectReply LoadArchiveRuntime();
 ObjectReply LoadPackageRuntime();
 // Original member names are identifiers in memory, never host paths. Every
 // member's actual bytes/CRC is checked, even when a format ignores its data.

@@ -26,33 +26,9 @@ ObjectReply Unavailable() {
       reinterpret_cast<decltype(api.symbol##_fn)>(dlsym(handle, #symbol)); \
   if (!api.symbol##_fn) return Unavailable()
 
-ObjectReply LoadArchiveRuntime() {
-  auto& api = Runtime();
-  if (api.archive_ready) return {};
-  void* archive =
-      dlopen(Q4T_SYSTEM_ARCHIVE_LIBRARY, RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE);
-  if (!archive) return Unavailable();
-  Q4T_LOAD(archive, archive_read_new);
-  Q4T_LOAD(archive, archive_read_support_filter_none);
-  Q4T_LOAD(archive, archive_read_support_format_zip_seekable);
-  Q4T_LOAD(archive, archive_read_open_memory);
-  Q4T_LOAD(archive, archive_read_next_header);
-  Q4T_LOAD(archive, archive_read_data);
-  Q4T_LOAD(archive, archive_read_free);
-  Q4T_LOAD(archive, archive_entry_filetype);
-  Q4T_LOAD(archive, archive_entry_pathname_utf8);
-  Q4T_LOAD(archive, archive_entry_size);
-  Q4T_LOAD(archive, archive_entry_size_is_set);
-  Q4T_LOAD(archive, archive_entry_is_encrypted);
-  Q4T_LOAD(archive, archive_entry_hardlink);
-  api.archive_ready = true;
-  return {};
-}
 ObjectReply LoadPackageRuntime() {
   auto& api = Runtime();
   if (api.ready) return {};
-  auto archive = LoadArchiveRuntime();
-  if (!archive.ok()) return archive;
   void* xml =
       dlopen(Q4T_SYSTEM_XML_LIBRARY, RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE);
   if (!xml) return Unavailable();

@@ -364,11 +364,13 @@ PDF解析通过独立受限进程调用系统
 Landlock ABI4及seccomp支持，不能用无隔离执行作为回退。实际PDF文本/页图API与跨版本业务已验，见
 [文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
 
-Office容器底座在独立worker内按需加载系统libarchive 13/libxml2 2，
-构建需`libarchive-dev`与`libxml2-dev`头文件。原生适配采用内存ZIP
-读取及禁用外部实体的XML读取，进入纯内存沙箱后解析；不解压到主机
-目录。系统包分别保留BSD与MIT等原始许可（见其copyright文件），
-q4t没有复制这些库源码或随包分发库。OpenXML/ODF内容和原生RTF解析
+Office 与技能包共用[原生 ZIP 读端](evidence/native-zip-20261224/README.md)，
+在纯内存沙箱内核对目录、展开预算与校验和，不解压到主机目录。常规读写
+无需 libarchive 头文件或运行库。PPMd、随机化 BZip2 和额外的 XZ 过滤器
+最多追加一次隔离处理，共用原截止时间，仅该进程按需加载系统 libarchive 13。
+库缺失时对应请求返回 503。Office XML 仍需 libxml2-dev 和系统 libxml2 2，
+解析时禁用外部实体。已登记 rev796 仍通过系统库处理全部 ZIP。
+OpenXML/ODF内容和原生RTF解析
 已做针对性CPU验证；RTF代码页仅在解析子进程通过系统libc的iconv
 预加载，实际未使用的代码页缺失不影响其他文档。
 

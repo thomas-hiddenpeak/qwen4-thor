@@ -418,6 +418,12 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/skill_upload.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_document_sandbox.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_package.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/io/inflate.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/io/zip_bzip2.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/io/zip_lzma.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/io/zip_zstd.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_zip.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_zip_legacy.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_package_runtime.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_office.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/file_office_common.cpp

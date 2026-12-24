@@ -1,9 +1,6 @@
 #include "file_package.h"
 
-#include <array>
 #include <chrono>
-#include <cstring>
-#include <unordered_set>
 
 #include "file_package_runtime.h"
 #include "object_protocol.h"
@@ -66,86 +63,6 @@ std::string_view XmlNode::Attribute(std::string_view key,
                                     std::string_view uri) const {
   for (const auto& attr : attributes)
     if (attr.name == key && attr.space == uri) return attr.value;
-  return {};
-}
-
-ObjectReply ReadPackage(std::string_view bytes, const PackageLimits& limits,
-                        const BinaryAccess& access, Package* output,
-                        std::vector<std::string>* directory_names) {
-  if (output) output->clear();
-  if (!output || !ValidPackageLimits(limits))
-    return Error(500, "file_document_budget_invalid",
-                 "Invalid container budget");
-  auto& api = Runtime();
-  if (!api.archive_ready)
-    return Error(503, "file_package_dependency_unavailable",
-                 "Codec not initialized");
-  if (bytes.empty()) return Invalid();
-  if (bytes.size() > kFileInputBytes) return Capacity();
-  if (auto reply = Live(access); !reply.ok()) return reply;
-  archive* reader = api.archive_read_new_fn();
-  if (!reader) return Capacity();
-  ScopeExit cleanup([&] { api.archive_read_free_fn(reader); });
-  if (api.archive_read_support_filter_none_fn(reader) != ARCHIVE_OK ||
-      api.archive_read_support_format_zip_seekable_fn(reader) != ARCHIVE_OK ||
-      api.archive_read_open_memory_fn(reader, bytes.data(), bytes.size()) !=
-          ARCHIVE_OK)
-    return Invalid();
-  Package next;
-  std::vector<std::string> directories;
-  std::unordered_set<std::string> names;
-  uint64_t total = 0;
-  size_t entries = 0;
-  std::array<char, 65536> buffer;
-  for (;;) {
-    if (auto reply = Live(access); !reply.ok()) return reply;
-    archive_entry* entry = nullptr;
-    const int status = api.archive_read_next_header_fn(reader, &entry);
-    if (status == ARCHIVE_EOF) break;
-    if (status != ARCHIVE_OK || !entry) return Invalid();
-    if (++entries > limits.max_entries) return Capacity();
-    const auto type = api.archive_entry_filetype_fn(entry);
-    const bool directory = type == AE_IFDIR;
-    const char* path = api.archive_entry_pathname_utf8_fn(entry);
-    if (!path || strnlen(path, 1025) > 1024 || !ValidPackageMemberName(path, directory) ||
-        (type != AE_IFREG && !directory) ||
-        api.archive_entry_hardlink_fn(entry) ||
-        api.archive_entry_is_encrypted_fn(entry))
-      return Invalid();
-    std::string name(path);
-    if (directory && name.back() == '/') name.pop_back();
-    if (!names.insert(name).second) return Invalid();
-    const bool sized = api.archive_entry_size_is_set_fn(entry);
-    const auto promised = api.archive_entry_size_fn(entry);
-    if (sized && (promised < 0 || (directory && promised))) return Invalid();
-    if (sized && (static_cast<uint64_t>(promised) > limits.max_entry_bytes ||
-                  static_cast<uint64_t>(promised) > limits.max_bytes - total))
-      return Capacity();
-    PackageEntry member{std::move(name), {}};
-    for (;;) {
-      if (auto reply = Live(access); !reply.ok()) return reply;
-      const auto count =
-          api.archive_read_data_fn(reader, buffer.data(), buffer.size());
-      if (count < 0 || static_cast<uint64_t>(count) > buffer.size())
-        return Invalid();
-      if (!count) break;
-      if (directory) return Invalid();
-      if (static_cast<uint64_t>(count) > limits.max_bytes - total ||
-          static_cast<uint64_t>(count) >
-              limits.max_entry_bytes - member.bytes.size())
-        return Capacity();
-      total += count;
-      member.bytes.append(buffer.data(), count);
-    }
-    if (sized && static_cast<uint64_t>(promised) != member.bytes.size())
-      return Invalid();
-    if (!directory) next.push_back(std::move(member));
-    else if (directory_names) directories.push_back(std::move(member.name));
-  }
-  if (next.empty()) return Invalid();
-  if (auto reply = Live(access); !reply.ok()) return reply;
-  *output = std::move(next);
-  if (directory_names) *directory_names = std::move(directories);
   return {};
 }
 

@@ -1,0 +1,150 @@
+{
+  "reference": "4034d9363fb2949ac9711ff5a38aa00fa6106572",
+  "library": "libarchive 3.7.2",
+  "full": {
+    "cases": {
+      "file_package": 9,
+      "file_office": 17,
+      "deflate": 616,
+      "stored": 56,
+      "bzip2": 112,
+      "empty_lzma_restored": 8,
+      "lzma": 112,
+      "writer": 130,
+      "other": 8
+    },
+    "sha256": "aff96aeb66efa3b2c310355e74fbcef92f94e7a3f6155215ee8e1427f1494eda"
+  },
+  "native": {
+    "cases": {
+      "file_package": 9,
+      "file_office": 17,
+      "deflate": 616,
+      "stored": 56,
+      "bzip2": 112,
+      "empty_lzma_restored": 8,
+      "lzma": 112,
+      "writer": 130,
+      "other": 7,
+      "needs_legacy_ppmd": 1
+    },
+    "sha256": "e0276efe38b328ca7b1e6d5c18eeb9c0fe6f0263a1897564f78a0dbcd1141d3d"
+  },
+  "methods": [
+    0,
+    8,
+    12,
+    14,
+    93,
+    95
+  ],
+  "compatibility": [
+    98
+  ],
+  "deflate": {
+    "pairs": 6300,
+    "checks": 31500,
+    "digest": "b234a4bfa7caa003cdc7e5595a16147bc17ea5990fb528b1c6cff781afff9cb7"
+  },
+  "bzip2": {
+    "pairs": 410,
+    "checks": 2050,
+    "digest": "b12c7ee0c94774b8520ded373b9ef2c29216a00cd178377f6e964cbaf9d6b26b"
+  },
+  "lzma": {
+    "pairs": 410,
+    "checks": 2050,
+    "digest": "9e42d44714037a7008bf3e099d10acd67377b2c8a0cdede67ffddd373cc22577"
+  },
+  "zstd": {
+    "pairs": 740,
+    "checks": 3700,
+    "digest": "2e14e69e6809789807acb4d990ede103782b46af32767e8cf5f0eb5b54d4b138",
+    "mismatches": []
+  },
+  "xz": {
+    "single": 96,
+    "multi": 12,
+    "digest": "0b22c4636c5661661faa8379b1f78d0da74794182465debe88c091903b235c88"
+  },
+  "edge": {
+    "results": {
+      "offset0": [
+        1,
+        1,
+        1
+      ],
+      "offset1": [
+        1,
+        1,
+        1
+      ],
+      "zip64_index": [
+        1,
+        1,
+        1
+      ],
+      "zip64_split": [
+        -400,
+        -400,
+        -400
+      ],
+      "eocd_comment": [
+        1,
+        1,
+        1
+      ],
+      "xz_filter_3": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_4": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_7": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_8": [
+        1,
+        1,
+        -503
+      ],
+      "xz_filter_5": [
+        1,
+        1,
+        -503
+      ],
+      "sample_ppm": [
+        1,
+        1,
+        -503
+      ],
+      "office_ppm": [
+        2,
+        2,
+        -503
+      ],
+      "empty_lzma_valid": [
+        -400,
+        1,
+        1
+      ],
+      "empty_lzma_broken": [
+        -400,
+        -400,
+        -400
+      ],
+      "empty_lzma_truncated": [
+        -400,
+        -400,
+        -400
+      ]
+    },
+    "digest": "1874a3165197d4c6fa2f1cb8f86da0619338179b0641c7cb060a961ce73123f5"
+  }
+}

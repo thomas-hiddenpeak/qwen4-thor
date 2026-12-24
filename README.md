@@ -133,7 +133,7 @@ For device tests, [hold one exclusive lease](AGENTS.md#硬性约定) for the ent
 #   pip install --user --break-system-packages cmake==4.4.3
 # Use g++-14 as the nvcc host compiler. GCC 13 silently ignores this C++23 setting.
 #   sudo apt-get install g++-14 pkg-config \
-#     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev
+#     libssl-dev libxml2-dev libreofficekit-dev libwebp-dev
 # XGrammar still builds from pinned C++ sources. Regex support needs no Rust toolchain.
 cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
@@ -414,8 +414,11 @@ The project code uses the MIT license. The terms set by each model publisher app
   See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
   The isolated worker excludes qjs, Node.js, and OS modules. See the [implementation and acceptance plan](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md).
 - The isolated skill worker reads SKILL.md front matter in
-  [project C++](docs/evidence/native-skill-20261224/README.md). ZIP handling
-  still uses system libarchive. Installed rev796 also uses LibYAML 0.2.5.
+  [project C++](docs/evidence/native-skill-20261224/README.md).
+  [ZIP processing](docs/evidence/native-zip-20261224/README.md) uses built-in
+  readers for stored entries, DEFLATE, BZip2, LZMA, Zstandard and ordinary XZ.
+  PPMd, randomized BZip2 and additional XZ filters still need libarchive 13.
+  Installed rev796 uses libarchive for all ZIPs and LibYAML 0.2.5 for manifests.
   See the [historical license](third_party/licenses/libyaml/COPYRIGHT).
 - Responses and Conversations item definitions and Realtime message, event, and session schemas derive
   from the Apache-2.0 OpenAI Node SDK 7.47.0 [type declarations](third_party/licenses/openai-node/README.md).
