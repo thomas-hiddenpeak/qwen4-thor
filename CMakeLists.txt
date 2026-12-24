@@ -104,19 +104,11 @@ add_library(q4t_text STATIC src/text/tokenizer.cpp src/text/unicode.cpp
 target_include_directories(q4t_text PUBLIC include)
 target_link_libraries(q4t_text PUBLIC q4t_io)
 
-# The full service still needs ICU common for dictionary word boundaries.
-add_library(q4t_alignment_words STATIC src/audio/aligner_postprocess.cpp)
+# Word boundaries and all alignment dictionaries are compiled into the engine.
+add_library(q4t_alignment_words STATIC src/audio/aligner_postprocess.cpp
+  src/audio/word_break.cpp)
 target_include_directories(q4t_alignment_words PUBLIC include)
 target_link_libraries(q4t_alignment_words PUBLIC q4t_text)
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-  pkg_check_modules(ALIGNMENT_ICU QUIET IMPORTED_TARGET icu-uc)
-endif()
-if(TARGET PkgConfig::ALIGNMENT_ICU)
-  target_link_libraries(q4t_alignment_words PUBLIC PkgConfig::ALIGNMENT_ICU)
-else()
-  target_link_libraries(q4t_alignment_words PUBLIC icuuc)
-endif()
 
 # ---------------------------------------------------------------------------
 # q4t_quant — NVFP4 quantization (e2m1/e4m3, swizzle, dequant, act-quant,
@@ -861,10 +853,10 @@ if(NOT Q4T_ENABLE_LEGACY_SERVICE)
   q4t_check_native_links(q4t engine)
   add_custom_target(q4t_strict_direct_links
     COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t_guardian>"
-      "-DREADELF=${CMAKE_READELF}" -DPROFILE=guardian -DSTRICT=ON
+      "-DREADELF=${CMAKE_READELF}" -DPROFILE=guardian
       -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
     COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:q4t>"
-      "-DREADELF=${CMAKE_READELF}" -DPROFILE=engine -DSTRICT=ON
+      "-DREADELF=${CMAKE_READELF}" -DPROFILE=engine
       -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeLinkAudit.cmake"
     DEPENDS q4t q4t_guardian VERBATIM)
 endif()

@@ -16,7 +16,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 | 检查层面 | 当前事实与剩余工作 |
 |---|---|
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。语法约束仍引入 XGrammar 和 Rust 正则组件，图像解码含第三方代码，文档处理仍有外部头文件需求。 |
-| 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 仅链接系统与 C++ 运行库。引擎仍依赖 ICU 公共库。新增直接依赖或重新引入 liburing、libicui18n 会使构建失败。 |
+| 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 仅链接系统与 C++ 运行库。引擎直接依赖限于平台运行库及 CUDA 接口。普通构建与严格目标均拒绝重新引入 liburing 或 ICU。 |
 | 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
 | 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，更新前须覆盖多用户策略、资源保护、配置、双包切换和恢复。 |
 | 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
@@ -269,9 +269,12 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 [原生 Unicode](../src/text/unicode.cpp)从固定的 15.1.0 字符表取得属性、规范分解、
 可组合字符和大小写映射。按规范组合类稳定排序并重组，韩文音节按算法处理。
 回显将变化片段映射到原起点，其余字节沿用原位置增量。
-分词、同意文本和通用对齐清洗共用这些操作。词典分词单独链接在
-`q4t_alignment_words`，日韩对齐的七个词边界及文本接口仍来自 `libicuuc`。
-[验证和剩余依赖](evidence/unicode-native-20261224/README.md)分别记录了独立目标与完整引擎。
+分词、同意文本和通用对齐清洗共用这些操作。日韩语音对齐使用
+[原生词边界](../src/audio/word_break.cpp)，根据 Unicode 属性划分范围。
+汉字和假名以[固定词典](../third_party/licenses/unicode/word-break/README.md)
+及片假名连续长度代价寻找最小总代价路径。韩文音节依连续区段处理。
+兼容规范化只供词典查询，时间戳和原文定位继续引用输入字节。
+[实机和差分记录](evidence/native-wordbreak-20261224/README.md)包含已知识别误差。
 构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
 [文档处理](../cmake/NativeDocuments.cmake)的头文件及系统库检查。
 [开发构建](../README.md#构建)单独输出，保留发布事务管理的 `build/q4t`。

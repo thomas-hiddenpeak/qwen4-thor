@@ -1,5 +1,5 @@
 // Developer-only reference for the two pinned tokenizer schemas. The engine
-// and host tokenizer tests link only the ICU common library.
+// and normal host tests do not link ICU.
 #include "q4t/text/pretokenizer.h"
 
 #include <unicode/uregex.h>
