@@ -26,7 +26,8 @@ assert [p for p, v in prior['programs'].items() if r['programs'][p] != v] == ['q
 assert r['health'] == prior['health']
 old = load('../native-profile-io-20261225/cases.json')
 assert r['host'] == old['host'] and r['selection'] == old['contracts']
-keys = ['empty leaves', 'outside sample', 'service membership', 'changed limit',
+keys = ['empty leaves', 'outside sample', 'service membership',
+        'traversal without listing', 'changed limit',
         'owned hierarchy removed', 'revoked installation']
 assert len(keys) == len(r['device'])
 assert all(x in y for x, y in zip(keys, r['device']))

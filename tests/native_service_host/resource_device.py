@@ -47,7 +47,7 @@ def run(exe):
     os.umask(0o077)
     assert exe.is_absolute() and exe.is_file()
     parent = Path(tempfile.mkdtemp(prefix='q4t-native-resource-', dir='/run'))
-    parent.chmod(0o755)
+    parent.chmod(0o711)
     directory = parent/'installation'
     sid = str(uuid.uuid4())
     public = install.initialize(directory, sid, uid, gid, kernel.policy(128, 256, 32))
@@ -111,6 +111,16 @@ def run(exe):
         assert actual['memcg']['pids.current'] >= 1
         assert not invoke(base, inside=True)['service_empty']
         print('PASS service membership, native sample, independent host RAM and legacy reader',
+              flush=True)
+        try:
+            parent.chmod(0o700)
+            invoke(base, refuse=True)
+            parent.chmod(0o733)
+            invoke(base, refuse=True)
+        finally:
+            parent.chmod(0o711)
+        assert invoke(base) == checked
+        print('PASS traversal without listing, blocked and writable parents rejected',
               flush=True)
         # Restrict all drift cases to this new unoccupied test installation.
         assert install.status(directory)['service_empty']

@@ -104,14 +104,16 @@ void Filesystem(int fd, long magic) {
 
 OwnedFd SecureDirectory(const std::string& name) {
   Path(name);
-  OwnedFd fd(open("/", kRead | O_DIRECTORY));
+  // An administrator can grant traversal without directory listing.
+  constexpr int flags = O_PATH | O_NOFOLLOW | O_CLOEXEC | O_DIRECTORY;
+  OwnedFd fd(open("/", flags));
   auto verify = [&] {
     const auto info = Info(fd.Get());
     Check(info.st_uid == 0 && !(info.st_mode & 0022), kKernel);
   };
   verify();
   for (auto& part : std::filesystem::path(name).relative_path()) {
-    fd.Reset(openat(fd.Get(), part.c_str(), kRead | O_DIRECTORY));
+    fd.Reset(openat(fd.Get(), part.c_str(), flags));
     verify();
   }
   return fd;

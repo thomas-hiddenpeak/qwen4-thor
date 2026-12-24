@@ -2,13 +2,13 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "096e0883d67a1b42fbdf544a1dace64010f7655efa3c6e0a88483bbba52920aa",
+    "q4t": "ca87f55e635169beff9c2e0acac1b5137dba36e426aa336a65631533fa8798a7",
     "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
     "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d"
   },
   "tests": {
-    "selection_contracts": "30850196529c33fd9a2b9dd0e57e95d719a82311435245b1184896f792b0e3c3",
-    "native_contracts": "6c83069bb7f4d8c85c96b1bf464dd43469dbd9780525af78364ec406584ff4dc",
+    "selection_contracts": "331a89dab1d627dd6215acd839e3b8cb30afe434fd2bf278f54f38cbc2260927",
+    "native_contracts": "86bffa43b3956325f97c46bfe374a26f0c76a7dcf69539a0f8267910f6250498",
     "profile_runtime_contracts": "b851efcafac852ae38bfe8473022562f284ce1858fd8d72c9efba1d385b069ca"
   },
   "direct_elf_checks": 3,
@@ -26,6 +26,7 @@
     "installed v2 binding, two empty leaves and exact limits",
     "outside sample, arguments, service identity and in-group digest rejected",
     "service membership, native sample, independent host RAM and legacy reader",
+    "traversal without listing, blocked and writable parents rejected",
     "changed limit, delegated mode and publication mode rejected",
     "both leaves empty, owned hierarchy removed and history retained",
     "revoked installation no longer accepted"

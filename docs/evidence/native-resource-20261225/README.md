@@ -62,3 +62,12 @@ entry, asynchronous scheduling and production launch remain separate work in
 [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491).
 Restore matched binaries for rollback. The registered pair and its state
 remain unchanged.
+
+## Review correction
+
+The first pass used a 0755 parent. Review identified a compatible installation
+where the administrator permits traversal while withholding directory listing.
+A 0711 parent reproduced the failure and the fixture removed the empty hierarchy.
+The current implementation uses O_PATH for each directory component and retains
+the regular file, ownership, mode and identity checks. The complete device test
+now passes with a 0711 parent. A non-traversable or writable ancestor is rejected.
