@@ -23,6 +23,7 @@
 #include "native_ingress_pin.h"
 #endif
 #include "native_state.h"
+#include "native_selection.h"
 
 namespace q4t::service {
 namespace {
@@ -31,7 +32,8 @@ namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
-    "--model-dir DIR (read only, pinned v28 recovery evidence)\n"
+    "--model-dir DIR [--selection-state DIR --service-id UUID] "
+    "(read only, pinned v28 recovery evidence)\n"
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE] [--application-state-config FILE] "
@@ -459,13 +461,22 @@ Json Dispatch(int argc, char** argv) {
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
   if (op == "verify-profiles") {
-    Check(options.size() == 3 && options.contains("--package") &&
+    const bool inspect = options.contains("--selection-state");
+    Check(options.size() == (inspect ? 5u : 3u) &&
+              options.contains("--service-id") == inspect &&
+              options.contains("--package") &&
               options.contains("--manifest-sha256") &&
               options.contains("--model-dir"),
-          "verify-profiles requires --package, --manifest-sha256, --model-dir");
-    return VerifyProfiles(options.at("--package"),
-                          options.at("--manifest-sha256"),
-                          options.at("--model-dir"));
+          "invalid verify-profiles input or incomplete selection binding");
+    auto verified = VerifyProfiles(options.at("--package"),
+                                   options.at("--manifest-sha256"),
+                                   options.at("--model-dir"));
+    if (inspect) {
+      auto selection = profiles::Inspect({options.at("--selection-state"),
+                                          options.at("--service-id"), verified});
+      verified.object.emplace_back("selection", std::move(selection));
+    }
+    return verified;
   }
   Check(options.contains("--state"), "--state required");
   const auto directory =

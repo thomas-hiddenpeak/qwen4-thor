@@ -1,0 +1,46 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "039aa4f87a6db740ee04dcd51055e4bdf722fbf0d15d4c02bff4afc650d65049",
+    "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
+    "q4t-ingress": "cf9f6b80b79e4b611f991ca34175fa70197ccaffd62bdc36270b24216fca9239"
+  },
+  "direct_links": [
+    "q4t",
+    "q4t-guardian",
+    "q4t-ingress"
+  ],
+  "interpreter_search_path": false,
+  "observed_revision": 796,
+  "state": "STOPPED",
+  "automatic_start": false,
+  "registration_changed": false,
+  "model_starts": 0,
+  "verification": {
+    "selection": {
+      "format": "q4t-profile-selection-v2",
+      "revision": 198,
+      "selected": "primary",
+      "pending": false,
+      "launch_profile": "primary",
+      "switches_retained": 0,
+      "receipts": 128
+    },
+    "unchanged": true,
+    "cases": {
+      "primary standalone": 0,
+      "primary selection": 0,
+      "primary wrong-service": 1,
+      "primary missing-id": 1,
+      "primary missing-directory": 1,
+      "primary duplicate": 1,
+      "primary noncanonical": 1,
+      "primary write-option": 1,
+      "fallback standalone": 0,
+      "fallback selection": 1,
+      "retained standalone": 0,
+      "retained selection": 1
+    }
+  }
+}

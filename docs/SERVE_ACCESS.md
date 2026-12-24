@@ -200,6 +200,22 @@
 也不授予启动权限。新程序仍须独立取得适用的业务资格，启动前仍需
 核对实际资产与现场。见[三份包的核对结果](evidence/native-profiles-20261224/README.md)。
 
+停机交接时还可选查现有切换账本。使用本次实际登记的主包、独立核准的
+摘要和登记时记录的服务 UUID。状态目录使用所属用户的规范绝对路径。
+不要把 UUID、路径或文件内容写入公开工单。
+
+```sh
+"$q4t" service verify-profiles --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256" --model-dir "$model_dir" \
+  --selection-state "$managed_state_dir" --service-id "$registered_service_id"
+```
+
+两项新增参数须一起提供。成功时增加 `selection`，包含格式、版本、已选档、
+待切换标志、拟启动档及历史和回执数量。已提交的待切换意图会保留，拟启动档
+可能与已选档不同。遇到写锁占用、未完成的磁盘事务、缺失的文件或身份不符时，
+命令会拒绝读取。应由原登记版本按恢复流程处置，保留原文件，不能自行重建。
+该入口只持共享锁，不执行切换、写入或启动。见[新旧版交叉核验](evidence/native-selection-20261224/README.md)。
+
 ## 源码版模型配置
 
 用新版 `service init` 新建本机实例时，状态目录和租约文件须在主模型和
