@@ -196,6 +196,9 @@ state=.q4t-work/local-service
 `null` 表示旧本机状态，仅固定 `config.json`。核对失败会阻止新启动，
 仍可查看状态和停机。详见[核对和回退](docs/SERVE_ACCESS.md#源码版模型配置)。
 
+源码版支持[只读核对已批准的恢复包](docs/SERVE_ACCESS.md#源码版恢复资格核验)。
+单独提供可信发行摘要。核对不会改变在用版本或启动权限。
+
 若需调整容量，在**首次** `service init` 时增加 `--capacity-config FILE`。
 使用不超过 16 KiB 的普通 JSON 文件。以下配置在启用结构化后端的 Thor 上验证过。
 

@@ -30,6 +30,8 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
+    "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
+    "--model-dir DIR (read only, pinned v28 recovery evidence)\n"
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE] [--application-state-config FILE] "
@@ -456,6 +458,15 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  if (op == "verify-profiles") {
+    Check(options.size() == 3 && options.contains("--package") &&
+              options.contains("--manifest-sha256") &&
+              options.contains("--model-dir"),
+          "verify-profiles requires --package, --manifest-sha256, --model-dir");
+    return VerifyProfiles(options.at("--package"),
+                          options.at("--manifest-sha256"),
+                          options.at("--model-dir"));
+  }
   Check(options.contains("--state"), "--state required");
   const auto directory =
       fs::absolute(options.at("--state")).lexically_normal().string();

@@ -18,22 +18,8 @@
 #include "q4t/trace/sha256.h"
 
 namespace q4t::service::native {
-namespace {
-constexpr size_t kMaxAssets = 256;
-constexpr size_t kMaxEntries = 8192;
-constexpr size_t kMaxDepth = 32;
-constexpr size_t kMaxJsonBytes = 512 * 1024 * 1024;
-constexpr char kFormat[] = "q4t-model-inventory-v1";
-constexpr char kChanged[] = "model inventory changed during inspection";
-using Rows = std::map<std::string, std::string>;
-
-// The qualification ledger sorts Unicode keys and emits compact ASCII
-// JSON. The order of well-formed UTF-8 keys is also scalar value order.
-std::string Key(const std::string& name) {
-  Json parsed;
-  Check(name.size() <= 4096 && name.find('\\') == name.npos &&
-            w::Parse(Encode(w::String(name)), &parsed).ok(),
-        "invalid model inventory name");
+// Input comes from the strict UTF-8 JSON parser.
+std::string QuoteLedgerString(const std::string& name) {
   std::string out = "\"";
   auto hex = [&](unsigned unit) {
     out += "\\u";
@@ -51,8 +37,9 @@ std::string Key(const std::string& name) {
       out += static_cast<char>(c);
     } else {
       if (c >= 128) {
-        // The strict JSON parser above has checked every continuation.
+        // The strict JSON parser has checked every continuation.
         unsigned extra = c < 224 ? 1 : c < 240 ? 2 : 3;
+        Check(extra <= name.size() - i, "truncated ledger string");
         c &= 63 >> extra;
         while (extra--) c = (c << 6) | (name[i++] & 63);
       }
@@ -66,6 +53,25 @@ std::string Key(const std::string& name) {
   }
   out += '"';
   return out;
+}
+
+namespace {
+constexpr size_t kMaxAssets = 256;
+constexpr size_t kMaxEntries = 8192;
+constexpr size_t kMaxDepth = 32;
+constexpr size_t kMaxJsonBytes = 512 * 1024 * 1024;
+constexpr char kFormat[] = "q4t-model-inventory-v1";
+constexpr char kChanged[] = "model inventory changed during inspection";
+using Rows = std::map<std::string, std::string>;
+
+// The qualification ledger sorts Unicode keys and emits compact ASCII
+// JSON. The order of well-formed UTF-8 keys is also scalar value order.
+std::string Key(const std::string& name) {
+  Json parsed;
+  Check(name.size() <= 4096 && name.find('\\') == name.npos &&
+            w::Parse(Encode(w::String(name)), &parsed).ok(),
+        "invalid model inventory name");
+  return QuoteLedgerString(name);
 }
 
 std::string Fingerprint(const Rows& entries) {

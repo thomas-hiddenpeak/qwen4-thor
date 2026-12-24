@@ -34,6 +34,56 @@ namespace fs = std::filesystem;
 using namespace q4t::service;
 using namespace q4t::service::native;
 
+void ProfileInputs(const fs::path& dir) {
+  for (auto child : {dir, dir / "engine", dir / "bin"}) {
+    fs::create_directory(child);
+    fs::permissions(child, fs::perms::owner_all);
+  }
+  const auto file = dir / "manifest.json";
+  auto reject = [&](const std::string& digest, std::string_view reason) {
+    try {
+      VerifyProfiles(dir, digest, dir);
+    } catch (const std::runtime_error& e) {
+      Check(e.what() == reason, "unexpected recovery verification failure");
+      return;
+    }
+    throw std::runtime_error("invalid recovery input accepted");
+  };
+  auto put = [&](const std::string& raw) {
+    std::ofstream(file) << raw;
+    fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write);
+    return Digest(raw);
+  };
+  const auto empty = put("{}");
+  reject("", "supply an approved manifest SHA-256");
+  reject(Digest("{}\n"), "recovery file differs from approved digest");
+  reject(put(R"({"x":{"a":1,"\u0061":2}})"), "invalid recovery JSON");
+  fs::permissions(file, fs::perms::group_write, fs::perm_options::add);
+  reject(empty, "invalid recovery package input");
+  put("{}");
+  fs::resize_file(file, (2U << 20) + 1);
+  reject(empty, "invalid recovery package input");
+  fs::remove(file);
+  fs::create_symlink(dir / "engine", file);
+  reject(empty, "invalid recovery package input");
+  fs::remove(file);
+  Check(mkfifo(file.c_str(), 0600) == 0, "cannot create profile fixture");
+  reject(empty, "invalid recovery package input");
+  fs::remove(file);
+  const auto policy = put(
+      R"({"version":28,"profile":"q4t-service-recovery-v28",)"
+      R"("ingress_mode":"native","files":{},"recovery_profiles":{},)"
+      R"("recovery_profile_policy":{"version":1,"degrade_below_mib":8192,)"
+      R"("recover_above_mib":8192,"pressure_seconds":30,)"
+      R"("recovery_seconds":120,"minimum_light_seconds":300,)"
+      R"("cooldown_seconds":300,"switches_per_hour":2,"switches_per_day":4}})");
+  reject(policy, "invalid recovery policy");
+  Check(Hash(file) == policy, "profile verification wrote package input");
+  Check(QuoteLedgerString("a\\\n中😀") == R"("a\\\n\u4e2d\ud83d\ude00")",
+        "qualified ledger escape mismatch");
+  std::cout << "PASS pinned recovery input, bounds, aliases and policy\n";
+}
+
 void RejectPackagedEntry(const fs::path& root) {
   const auto guardian = root.parent_path() / "q4t-guardian";
   const auto config = root / "legacy.json";
@@ -2834,6 +2884,7 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (models) {
+      ProfileInputs(root / "profile-inputs");
       ModelContracts();
       for (const auto* mode : {"valid", "stale", "truncated"})
         Fixture(root / mode).StartupPressure(mode);
