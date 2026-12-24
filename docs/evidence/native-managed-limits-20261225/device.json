@@ -1,0 +1,92 @@
+{
+  "revision": 796,
+  "files": 39,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "limits": {
+    "configured": true,
+    "policy_version": 3,
+    "revision": 2,
+    "sha256": "91d149c374453a7f87497e75bdab666bc736bc47e26645a2de6e263554f63966",
+    "clients": 2,
+    "fair_queue": true,
+    "quota_clients": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-limits-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "76524ae0545f9afe5f912929f77dfd697700fdf68b6701ed9ad5db1e07258661",
+    "q4t-guardian": "614f9c3b21cb5003c6be53743976d861428c0f723f406e9af3793bcaed8d5df5",
+    "q4t-ingress": "2e3f2fb74b8bb862069881819d9db59b6f6deed608f6ee4a11bb6f51222886ef",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "21440a894c70ef8729f24f93d5316143cba45dbf73bb79601a3cf953632717cb"
+  },
+  "fixture": "ba4ea48854a4a559ead2a1edb8f6246746d61680f264c04e6999310175ab57a4",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "reference": "decc029269acbff930676e63983f49f2f11d6791bdae696e237c77dad914af3e",
+  "checker": "a78b7a3c79a2d77c2c9029ded60b84472a7f0e375a37e5ed97c1b1ea7717d312",
+  "cli": {
+    "native_contracts": "9ea7e70e7d30033dfd57497cc21fe24522395ff41128fd9299c7675a8e8e9b35",
+    "unstructured_cli": "a9946db5571988858d17c7d67086310b8caa36eb90c930925d31db9d68e33e47",
+    "q4t-guardian": "a58b6ca0430e5e14b2b5a6f3b0d72e8f67ac0f7260dd3d464af980eea87c39bf",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b"
+  },
+  "service_contracts": true,
+  "original_tests": 28,
+  "model_starts": 0,
+  "registration_changed": false,
+  "test_path": "/nonexistent",
+  "registered_controller_switched": false,
+  "selection": [
+    482,
+    175
+  ],
+  "outer": [
+    448,
+    69
+  ],
+  "custody": {
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
+  },
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "profile_runtime": 7,
+  "profile_health": 1596
+}

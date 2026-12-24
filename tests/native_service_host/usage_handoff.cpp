@@ -5,15 +5,19 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <cerrno>
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <utility>
 
+#include "native_managed_admission.h"
 #include "native_recovery.h"
 #include "native_usage_handoff.h"
 #include "q4t/server/client_policy_admin.h"
+#include "q4t/server/sequence_admission.h"
 
 namespace {
 using namespace q4t::service;
@@ -41,14 +45,23 @@ int Backend(int fd, ProcessIdentity parent, const Json& input) {
   set("Q4T_MODEL_GENERATION", std::to_string(Integer(input, "generation")));
   GatewayClientPolicy policy;
   ClientAdmission admission;
-  Check(
-      ParseGatewayClientPolicy(Encode(Member(input, "policy")), &policy).ok() &&
-          admission.Configure(policy).ok(),
-      "policy");
+  Check(ParseGatewayClientPolicy(
+            profiles::Canonical(Member(input, "policy")) + '\n', &policy)
+                .ok() &&
+            admission.Configure(policy).ok(),
+        "policy");
+  SequenceAdmissionQueue queue;
+  if (policy.fair_queue) queue.ConfigureClients(policy.clients.size());
+  std::mutex mutex;
+  std::atomic<unsigned> publications{0};
   ClientPolicyStartup startup;
   auto admin = StartClientPolicyAdmin(
       admission, 256, 256,
-      [](GatewayClientPolicy, uint64_t) { return q4t::Status::Fail("unused"); },
+      [&](GatewayClientPolicy candidate, uint64_t expected) {
+        ++publications;
+        return PublishClientPolicy(admission, queue, mutex,
+                                   std::move(candidate), expected, 256, 256);
+      },
       startup);
   Check(admin && startup.restore_required, "admin");
   Send(fd, Boolean(true));
@@ -83,6 +96,8 @@ int Backend(int fd, ProcessIdentity parent, const Json& input) {
                      {"jobs", Boolean(startup.CanRecoverJobs(admission))},
                      {"frozen", Boolean(admission.RatesFrozen())},
                      {"receipt", String(admission.RateRestoreReceipt())},
+                     {"revision", Unsigned(admission.Snapshot()->revision)},
+                     {"publications", Unsigned(publications.load())},
                      {"requests", Unsigned(current.requests)},
                      {"tokens", Unsigned(current.tokens)}}));
   }
@@ -153,8 +168,15 @@ class Fixture {
       auto owner = children_.Owner(Integer(input, "index"));
       if (input.GetBool("wrong_birth")) ++owner.start_ticks;
       const auto now = Now() + offset_;
-      handoff_.Attach(Integer(input, "generation"), owner,
-                      now + Integer(input, "delay"), now);
+      if (input.Has("bootstrap")) {
+        limits_.Attach(Integer(input, "generation"), owner,
+                       profiles::Canonical(Member(input, "bootstrap")) + '\n',
+                       now + Integer(input, "delay"), now);
+        managed_ = true;
+      } else {
+        handoff_.Attach(Integer(input, "generation"), owner,
+                        now + Integer(input, "delay"), now);
+      }
       return Boolean(true);
     }
     if (op == "fault") {
@@ -162,19 +184,27 @@ class Fixture {
       intercepted = 0;
       return Boolean(true);
     }
-    if (op == "detach") return Boolean(handoff_.Detach());
-    if (op == "freeze") return Boolean(handoff_.Freeze());
+    if (managed_) return Advance(limits_, op, input);
+    return Advance(handoff_, op, input);
+  }
+  template <class Session>
+  Json Advance(Session& session, const std::string& op, const Json& input) {
+    if (op == "detach") return Boolean(session.Detach());
+    if (op == "freeze") return Boolean(session.Freeze());
     Check(op == "step", "bad command");
     if (input.Has("advance")) offset_ += Integer(input, "advance");
-    handoff_.Step(Now() + offset_);
-    return Object({{"ready", Boolean(handoff_.Ready())},
-                   {"exact", Boolean(handoff_.Exact())},
-                   {"sealed", Boolean(handoff_.Sealed())},
+    session.Step(Now() + offset_, !input.GetBool("parked"));
+    return Object({{"current", Boolean(limits_.Current())},
+                   {"ready", Boolean(session.Ready())},
+                   {"exact", Boolean(session.Exact())},
+                   {"sealed", Boolean(session.Sealed())},
                    {"intercepted", Unsigned(intercepted)}});
   }
   void Close() {
     for (int i = 0; i < 1000 && !handoff_.Detach(); ++i) usleep(1000);
     Check(handoff_.Detach(), "worker");
+    for (int i = 0; i < 1000 && !limits_.Detach(); ++i) usleep(1000);
+    Check(limits_.Detach(), "limits worker");
     children_.Close();
     bool empty = false;
     Check(NoChildren(&empty).ok() && empty, "unreaped test child");
@@ -186,6 +216,8 @@ class Fixture {
       (std::filesystem::current_path() / "fixture").string();
   OwnedFd root_ = recovery::StateRoot(path_);
   managed_usage::Handoff handoff_{path_, kService, root_.Get()};
+  managed_limits::Admission limits_{path_, kService, root_.Get()};
+  bool managed_ = false;
   uint64_t offset_ = 0;
 };
 }  // namespace
@@ -196,6 +228,22 @@ extern "C" ssize_t __real_recvmsg(int, msghdr*, int);
 extern "C" ssize_t __wrap_recvmsg(int fd, msghdr* message, int flags) {
   const auto n = __real_recvmsg(fd, message, flags);
   if (n <= 0 || intercept.empty()) return n;
+  if (intercept == "policy-lost" || intercept == "policy-hash") {
+    const auto bytes = static_cast<char*>(message->msg_iov[0].iov_base);
+    const std::string_view raw(bytes, n);
+    if (raw.find("\"status\":") == raw.npos ||
+        raw.find("\"revision\":1,") == raw.npos)
+      return n;
+    if (intercept == "policy-lost")
+      intercept = "lost";
+    else {
+      constexpr std::string_view field = "\"content_sha256\":\"";
+      const auto at = raw.find(field);
+      if (at == raw.npos || at + field.size() >= raw.size()) return n;
+      auto& digit = bytes[at + field.size()];
+      digit = digit == 'b' ? 'c' : 'b';
+    }
+  }
   ++intercepted;
   auto fault = std::exchange(intercept, {});
   if (fault == "lost" || fault == "silent") {

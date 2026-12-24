@@ -11,7 +11,10 @@ class Handoff {
   void Attach(uint64_t generation, ProcessIdentity owner, uint64_t not_before,
               uint64_t now);
   // Step never waits for a socket response or a filesystem transaction.
-  void Step(uint64_t now, bool allow_start = true) noexcept;
+  // A newer unconfirmed policy defers a new restore. Still collect any
+  // pending replies and reap the journal worker while publication waits.
+  void Step(uint64_t now, bool allow_start = true,
+            bool allow_restore = true) noexcept;
   bool Ready() const;
   bool Exact() const { return Ready() && exact_; }
   bool Freeze();

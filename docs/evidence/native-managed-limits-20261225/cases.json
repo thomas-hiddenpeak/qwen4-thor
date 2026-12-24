@@ -1,0 +1,38 @@
+{
+  "counts": {
+    "backends": 13,
+    "faults": 2,
+    "fixtures": 10,
+    "inspections": 5,
+    "rejected": 13,
+    "updates": 144
+  },
+  "groups": [
+    "64 clients, updates with active leases, exact two-domain recovery and added slots",
+    "no premature usage or duplicate publication after policy-lost",
+    "no premature usage or duplicate publication after policy-hash",
+    "active policy survives missing and regressed state, successor requires fresh read",
+    "parked startup, original reader claim and busy writer defer usage without relaunch",
+    "service, credential and dead owner checks deny cross-generation recovery",
+    "excessive aggregate fair capacity waits for a corrected durable revision",
+    "revised limits during the Guardian window block stale startup and allow correction",
+    "conflicting prefix refused and authorized pending v4 to v3 promotion matches original",
+    "original 128-receipt rollover, semantic hashes and ten independent refusals"
+  ],
+  "usage": {
+    "fixtures": 10,
+    "matches": 260,
+    "refusals": 92,
+    "writes": 155
+  },
+  "handoff": {
+    "backends": 20,
+    "faults": 8,
+    "fixtures": 9,
+    "unchanged_owners": 9
+  },
+  "previous_failures": [
+    "maximum policy rejected by ambient previous checker",
+    "service test executable relinked in place during run"
+  ]
+}

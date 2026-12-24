@@ -1,6 +1,8 @@
 // Private state of one supervised model generation. No gateway credentials.
 #pragma once
 
+#include <string_view>
+
 #include "native_state.h"
 
 namespace q4t::service::native {
@@ -20,6 +22,11 @@ struct UsagePlan {
 
 OwnedFd OpenAdmin(const Settings& settings, ProcessIdentity owner,
                   uint64_t generation);
+// Pin a direct child and the service/generation-specific administrator.
+OwnedFd PinAdmin(const Settings& settings, ProcessIdentity owner,
+                 uint64_t generation);
+bool ReceiveAdmin(int fd, Json& reply);
+void SendAdminBody(int fd, std::string_view bytes);
 Json ObserveUsage(const Settings& settings, ProcessIdentity owner,
                   uint64_t generation);
 Json DescribeUsage(const Settings& s, const Json& status);

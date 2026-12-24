@@ -383,6 +383,11 @@ Keep the upgraded CLI available until rollback is complete.
 
 ### Operate a registered deployment
 
+Check [durable client limits](docs/SERVE_ACCESS.md#源码版托管限额核验) with
+`q4t service verify-limits --state DIR --service-id UUID` from the source
+build. It reports the revision, digest and counts without exposing clients
+or credentials. Live enforcement requires a separate model acknowledgement.
+
 Check a managed installation's [usage journal](docs/SERVE_ACCESS.md#源码版托管用量核验)
 with `q4t service verify-usage --state DIR --service-id UUID`. The source
 build reports the last durable phase without changing quotas or starting a model.
