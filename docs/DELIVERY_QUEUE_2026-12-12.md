@@ -48,6 +48,8 @@
 
 ## 已核验的源码与独立客户端
 
+当前单轮独立包 [`55214cec603d`](evidence/native-idna-20261224/README.md#单轮客户端交付)更新 Python 域名和邮箱读取。设备、工具续答和项目标题仍按下述版本取用。
+
 [逐文件清单](evidence/serve-tool-registration-20261224/registration/client-channels.json)核对两包各 18 个客户端文件。Chat 与 Responses 独立包 `0d81da1c825a` 的 7 份代码与类型文件与随包相同。完整独立包还包括许可文件。工具续答包 `d5beaabde59a` 和项目标题包 `276e1c1e3023` 各有 3 份和 5 份文件需另取，请使用[完整匹配包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)，不要混装。完整源码中的项目示例按原验证渠道使用。
 
 [SDK 流式与恢复](SDK_STREAM_COMPATIBILITY.md)分别记录真实服务、录制流回放及失败反例。[交付前源码逐项记录](HISTORY_DELIVERY_QUEUE_2026-12-24.md#已核验的源码与独立客户端)保留旧版限制与取件入口。

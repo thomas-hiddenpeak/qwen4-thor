@@ -77,8 +77,26 @@ def business(run, lease, passed):
     assert run['stages']['2'] == (['grammar_compile'] if passed else good)
 
 
+def reader_package():
+    proof = read('readback.json')
+    previous = HERE.parent / 'serve-response-local-target-reader-20261223'
+    old = json.loads((previous / 'readback.json').read_bytes())
+    assert proof['previous_archive_sha256'] == old['final_archive_sha256']
+    assert proof['final_archive_sha256'] != proof['previous_archive_sha256']
+    assert proof['installed'] is False and proof['cross_archive_rejections'] == 2
+    assert proof['files'].keys() == old['files'].keys()
+    assert len(proof['files']) == 8
+    changed = sorted(p for p, h in proof['files'].items() if old['files'][p] != h)
+    assert changed == proof['changed'] == ['tools/examples/chat_client.py',
+                                          'tools/serve_responses/stream_client.py']
+    clients = read('checks.json')['clients']
+    assert proof['python'] == clients['clients-after']
+    assert proof['node'] == clients['node']
+
+
 if __name__ == '__main__':
     host()
+    reader_package()
     initial = read('first.json')
     after = read('business.json')
     before = initial['business']
