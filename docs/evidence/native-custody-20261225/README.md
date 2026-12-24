@@ -30,12 +30,23 @@ python3 -IB tests/native_service_host/outer_contract.py "$d/selection_contracts"
 python3 -IB docs/evidence/native-custody-20261225/verify.py
 ```
 
-The [receipt](device.json) records 18 scenarios, including a real root
+The [receipt](device.json) records 20 scenarios, including a real root
 crash, a double fork with a new session, an inherited instance lock and
 a deliberately interrupted second retirement. The first same-content
 replacement of service.json incorrectly retired three slots. After pinning
 the original files, all seven substitutions block retirement. A missing
 receipt and a pending rename are separate cases.
+
+Review found two further failures. An unrelated unreadable stat prevented
+orphan cleanup. Failing to open the newly forked child's stat left the
+owner unable to wait for exit. Both failed under injected EACCES. The
+repaired fixture skips unreadable candidates while requiring ECHILD,
+and handles the fresh failed fork handoff with a direct nonblocking wait.
+It never signals an unpinned PID during cleanup. Seventeen roots reached
+the test bootstrap. Another fork failed before bootstrap. The twenty
+scenarios passed with both faults injected. All five production binary
+hashes remained unchanged after the review fix. Unchanged host and
+journal regression results were reused.
 
 The original instance tests could not find the default build. The native
 binary correctly rejected their legacy entry point. All six passed with

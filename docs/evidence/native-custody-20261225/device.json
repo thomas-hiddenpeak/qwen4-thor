@@ -64,17 +64,18 @@
     "native_service_contracts"
   ],
   "counts": {
-    "comparisons": 60,
-    "fixtures": 18,
-    "rejections": 41,
-    "starts": 16
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
   },
   "custody": [
     "dedicated owner, both locks, operator stop, single dispatch, replay, cooldown",
     "real root death, two adopted children, setsid, TERM resistance, timeout retention",
     "interrupted charge, lost spawn receipt, model-first retirement, quarantine and intent",
     "replacement of either lock, service descriptor, markers and both writer files",
-    "foreign boot and reacquired instance refused without clearing pending state"
+    "foreign boot and reacquired instance refused without clearing pending state",
+    "unreadable unrelated PID and direct child lost before pidfd acquisition"
   ],
   "guardian_process_tests": 18,
   "reference": [
@@ -100,7 +101,7 @@
     "test_unheld_descriptor_is_rejected_before_controller_start"
   ],
   "compat_guardian": "0ee2fd59eb294898a7953f1be443586203d0d86ca06526696623701ce75d6deb",
-  "native_fixture": "d9b7e86dd032ee4057b98d098ab90f0610d1305361288177b6696d37a6ceb7dc",
+  "native_fixture": "a267deb7a90b33303925b34a0f8fe17c0de4158d786d882286123db1262bed8e",
   "test_cli_search_path": "/nonexistent",
   "reference_setup": [
     "missing default executable",
@@ -135,5 +136,10 @@
   "outer": [
     448,
     69
-  ]
+  ],
+  "first_review_failures": [
+    "owned tree cleanup unconfirmed",
+    "outer process ownership changed"
+  ],
+  "production_rebuild_identical": true
 }

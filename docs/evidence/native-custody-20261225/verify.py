@@ -23,8 +23,12 @@ assert r['guardian_process_tests'] == 18 and len(set(r['reference'])) == 20
 assert r['reference_setup'] == ['missing default executable',
     'native rejects legacy arguments', 'separate legacy executable']
 assert r['first_replacement'] == dict(retired=3, descriptor='identical bytes on new inode')
-assert r['counts'] == dict(fixtures=18, starts=16, comparisons=60, rejections=41)
+assert r['first_review_failures'] == ['owned tree cleanup unconfirmed',
+                                       'outer process ownership changed']
+assert r['production_rebuild_identical']
+assert r['counts'] == dict(fixtures=20, starts=17, comparisons=66, rejections=46)
 assert set(r['custody']) == {
+    'unreadable unrelated PID and direct child lost before pidfd acquisition',
     'dedicated owner, both locks, operator stop, single dispatch, replay, cooldown',
     'real root death, two adopted children, setsid, TERM resistance, timeout retention',
     'interrupted charge, lost spawn receipt, model-first retirement, quarantine and intent',

@@ -266,10 +266,39 @@ def history():
     print('PASS foreign boot and reacquired instance refused without clearing pending state')
 
 
+def process_errors():
+    with fixture() as (c, root, binding):
+        start(c, 'orphan')
+        before = read_core(root, SERVICE)
+        finish(c)
+        c.same(0, 'hide', parent=True)
+        first = c.call("drain", **LIMITS)
+        assert first is False, first
+        drain(c)
+        assert c.call("hide", parent=False) >= 2
+        retire(c, adopted=2)
+        preserved(root, binding, before)
+    with fixture() as (c, root, binding):
+        before = read_core(root, SERVICE)
+        c.reject('start', 'outer dispatch unconfirmed', revision=1, fail_pin=True)
+        c.same(1, 'hide', parent=False)
+        assert not pending(root)['owner']
+        c.reject('start', revision=2)
+        c.reject('retire')
+        observed = c.call('exit')
+        assert type(observed) is bool, observed
+        finish(c, None)
+        drain(c)
+        retire(c, 0)
+        preserved(root, binding, before)
+    print('PASS unreadable unrelated PID and direct child lost before pidfd acquisition')
+
+
 if __name__ == '__main__':
     ownership()
     descendants()
     interruptions()
     replacements()
     history()
+    process_errors()
     print('PASS counts', json.dumps(COUNTS, sort_keys=True))

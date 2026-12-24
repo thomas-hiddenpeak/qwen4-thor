@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <cstdarg>
 #include <filesystem>
 #include <iostream>
 
@@ -24,6 +25,9 @@ using w::Unsigned;
 constexpr auto kId = "00000000-0000-0000-0000-000000000001";
 unsigned outer_writes = 0, core_writes = 0;
 unsigned fail_outer = 0, fail_core = 0;
+bool fail_pin = false;
+unsigned denied = 0;
+std::string unreadable;
 std::string Directory() {
   return (std::filesystem::current_path() / "fixture").string();
 }
@@ -142,6 +146,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     }
     if (!tree) tree = std::make_unique<outer::Tree>(Directory(), Descriptor());
     fail_outer = input.GetInt("fail");
+    fail_pin = input.GetBool("fail_pin");
     const auto why = tree->Start(Integer(input, "revision"));
     if (!why.empty()) return String(why);
     Send(tree->Channel(), input);
@@ -150,6 +155,12 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
                    {"ready", Receive(tree->Channel(), 3000)}});
   }
   Check(tree != nullptr, "missing tree");
+  if (op == "hide") {
+    unreadable = input.GetBool("parent")
+                     ? "/proc/" + std::to_string(getppid()) + "/stat"
+                     : "";
+    return Unsigned(denied);
+  }
   if (op == "release") {
     tree.reset();
     return Boolean(true);
@@ -191,6 +202,31 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
   throw std::runtime_error("unknown fixture action");
 }
 }  // namespace
+
+extern "C" pid_t __real_fork();
+extern "C" pid_t __wrap_fork() {
+  const auto child = __real_fork();
+  if (fail_pin && child > 0)
+    unreadable = "/proc/" + std::to_string(child) + "/stat";
+  return child;
+}
+
+extern "C" int __real_open(const char*, int, ...);
+extern "C" int __wrap_open(const char* path, int flags, ...) {
+  if (path == unreadable) {
+    ++denied;
+    errno = EACCES;
+    return -1;
+  }
+  if (flags & O_CREAT || (flags & O_TMPFILE) == O_TMPFILE) {
+    va_list args;
+    va_start(args, flags);
+    auto mode = va_arg(args, int);
+    va_end(args);
+    return __real_open(path, flags, mode);
+  }
+  return __real_open(path, flags);
+}
 
 extern "C" int __real_renameat(int, const char*, int, const char*);
 extern "C" int __wrap_renameat(int from, const char* old, int to,

@@ -74,4 +74,5 @@ add_executable(custody_contracts custody.cpp)
 target_include_directories(custody_contracts PRIVATE ../../src/service)
 target_link_libraries(custody_contracts PRIVATE q4t_native_state)
 target_compile_options(custody_contracts PRIVATE -Wall -Wextra -Werror)
-target_link_options(custody_contracts PRIVATE -Wl,--wrap=renameat)
+target_link_options(custody_contracts PRIVATE
+  -Wl,--wrap=renameat,--wrap=fork,--wrap=open)

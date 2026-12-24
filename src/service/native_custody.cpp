@@ -12,7 +12,9 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <charconv>
 #include <set>
+#include <stdexcept>
 #include <tuple>
 
 #include "native_access.h"
@@ -31,6 +33,33 @@ constexpr auto kState = "outer deployment or instance changed";
 constexpr auto kHistory = "outer attempt or core history changed";
 constexpr auto kCleanup = "owned tree cleanup unconfirmed";
 constexpr size_t kLimit = 512;
+
+// /proc supplies possible signal targets only. A hidden or transient entry
+// is not evidence that any child is gone. Only waitid can establish that.
+std::vector<ProcessIdentity> DirectChildren(pid_t parent) {
+  auto close = [](DIR* dir) { closedir(dir); };
+  std::unique_ptr<DIR, decltype(close)> entries(opendir("/proc"), close);
+  Check(entries != nullptr, kCleanup);
+  std::vector<ProcessIdentity> children;
+  for (size_t count = 0;; ++count) {
+    errno = 0;
+    const auto* entry = readdir(entries.get());
+    if (!entry) {
+      Check(!errno, kCleanup);
+      return children;
+    }
+    Check(count < 65536, kCleanup);
+    const std::string_view name(entry->d_name);
+    pid_t pid;
+    const auto end = name.data() + name.size();
+    const auto parsed = std::from_chars(name.data(), end, pid);
+    if (parsed.ec != std::errc{} || parsed.ptr != end || pid <= 0) continue;
+    ProcessRecord record;
+    if (!ReadProcess(pid, &record).ok() || record.parent != parent) continue;
+    Check(children.size() < kLimit, kCleanup);
+    children.push_back(record.identity);
+  }
+}
 
 bool Empty() {
   bool empty = false;
@@ -246,7 +275,13 @@ class Tree::Owner {
         {"/proc/self/exe", "--managed-root", std::to_string(instance_.Get()),
          std::to_string(child.Get())},
         {}, {instance_.Get(), child.Get()}, &root_);
-    Check(status.ok(), "outer dispatch unconfirmed");
+    if (!status.ok()) {
+      // SpawnProcess signals its newly forked child on pin failure. We
+      // still own that unreaped child and must wait for its actual exit.
+      unpinned_ = root_.identity.pid > 0 && root_.pidfd.Get() < 0;
+      channel_.Reset();
+      throw std::runtime_error("outer dispatch unconfirmed");
+    }
     try {
       const auto spawned =
           Change(tx.Outer(), "spawned",
@@ -265,13 +300,24 @@ class Tree::Owner {
 
   bool Exited() {
     Local();
+    if (unpinned_) {
+      if (exited_) return true;
+      int status = 0;
+      const auto child = waitpid(root_.identity.pid, &status, WNOHANG);
+      if (!child || (child < 0 && errno == EINTR)) return false;
+      Check(child == root_.identity.pid &&
+                (WIFEXITED(status) || WIFSIGNALED(status)),
+            kCleanup);
+      exited_ = true;
+      return true;
+    }
     Check(root_.pidfd.Get() >= 0, kOwner);
     if (!exited_)
       Check(ReapProcess(root_.pidfd.Get(), &exited_, &code_).ok(), kCleanup);
     return exited_;
   }
   void RequestStop() {
-    if (!Exited() && !stop_sent_) {
+    if (!Exited() && !unpinned_ && !stop_sent_) {
       Check(SignalProcess(root_.pidfd.Get(), SIGTERM).ok(), kOwner);
       stop_sent_ = true;
     }
@@ -294,11 +340,7 @@ class Tree::Owner {
   }
 
   void Signal(int signum) {
-    std::vector<ProcessRecord> rows;
-    Check(OwnDescendants(&rows).ok() && rows.size() <= kLimit, kCleanup);
-    for (const auto& record : rows) {
-      if (record.parent != parent_.pid) continue;
-      const auto id = record.identity;
+    for (const auto& id : DirectChildren(parent_.pid)) {
       const auto key = std::make_tuple(id.pid, id.start_ticks, signum);
       if (sent_.contains(key)) continue;
       OwnedFd fd;
@@ -412,7 +454,7 @@ class Tree::Owner {
   ChildProcess root_;
   Json custody_, attempt_;
   bool submitted_ = false, recorded_ = false, exited_ = false, drained_ = false,
-       stop_sent_ = false, retiring_ = false;
+       stop_sent_ = false, retiring_ = false, unpinned_ = false;
   uint64_t minimum_revision_ = 0;
   uint64_t since_ = 0, term_ = 0, kill_ = 0, adopted_ = 0;
   std::set<std::tuple<pid_t, uint64_t, int>> sent_;
