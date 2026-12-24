@@ -4,12 +4,32 @@ from pathlib import Path
 import re
 import select
 import struct
+import subprocess
 import sysconfig
 import tempfile
 import time
 import unittest
 
-from tools.serve_live.test_sip_media import MediaFixture, WORKER
+WORKER = os.environ.get('Q4T_SIP_MEDIA_WORKER')
+if WORKER:
+    from tools.serve_live.test_sip_media import MediaFixture
+else:
+    class MediaFixture:
+        """The independent SRTP library is required only for the UDP peer."""
+
+
+class NativeDtmfPackets(unittest.TestCase):
+    def test_srtp_control_then_key_rotation_and_rollover(self):
+        root = Path(__file__).resolve().parents[2]
+        work = root / '.q4t-work'
+        work.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=work) as out:
+            binary = Path(out) / 'srtp-vectors'
+            subprocess.run(['g++', '-std=c++23', '-O2', '-Wall', '-Wextra', '-Werror',
+                            '-Isrc/service', 'src/service/sip_srtp.cpp',
+                            'tools/serve_live/srtp_vectors.cpp', '-o', binary],
+                           env=dict(os.environ, TMPDIR=out), cwd=root, check=True, timeout=60)
+            subprocess.run([binary], check=True, cwd=out, timeout=10)
 
 
 def with_events(offer, rate=8000, events='0-15', pt=101):

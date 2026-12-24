@@ -10,7 +10,8 @@
     "src/service/sip_srtp.h": "0089b8e5ee99f40633c92fae29aac7df3ae834ca49d7f4d5882034a8a2fd2d06",
     "tools/serve_audit/inventory.json": "e7d5039c39c934349eba3ff0a38879c426b472f70948f85c84d935caba4af146",
     "tools/serve_live/srtp_interop.cpp": "7efebefa5edc539a624ded17845fd1fa11275a6fbe22b848a81dc76ad60b4461",
-    "tools/serve_live/test_sip_dtmf.py": "e1e5d7ec1faa60d76d2b48b37a0e15075370af2ed1ddd9884fc1edfbf3cd762a",
+    "tools/serve_live/srtp_vectors.cpp": "20ee4546f1db245540625adc142842046b72f54ec4056e0ac347d84a7f3b70c6",
+    "tools/serve_live/test_sip_dtmf.py": "3f85c23bc65e6948d9df068c01eb8dd963bd0619c883d68bc742f049650e512f",
     "tools/serve_recovery/bundle.py": "cd993ba46659f82f7c36cf51d726fac74e84c9aceae0345777e83f7248475972",
     "tools/serve_recovery/test_native_bundle.py": "1711e19d8098c01f4e677822ae098be9635d5d9529ecd303fb5ce51e8e187e30",
     "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4",
@@ -26,11 +27,11 @@
     "tools/serve_live/package_workers.py": "510d00a1871883e1fec5486bc3baea15ef30e0a665a94a223b125944d5482054"
   },
   "artifacts": {
-    "docs/evidence/native-srtp-20261225/README.md": "67fc9951838fe25c20ac7d80d5f119bd6c40c56ac497cdcd02936ed74be2289b",
+    "docs/evidence/native-srtp-20261225/README.md": "ee4d29048c4121bf747cb87360acfcdb43f76dace75f7a86fd2c359ee927f378",
     "docs/evidence/native-srtp-20261225/device.json": "4e1fb7eba7fcdb0f1a0ee6b80aa3532325a1e5897c71f7f9f59dafa84ecee5d3",
-    "docs/evidence/native-srtp-20261225/results.json": "637f97bb955faadc551ee7f27ed71d83b6e0ef37aa2796b8386632d75e0f9ffc",
+    "docs/evidence/native-srtp-20261225/results.json": "c12b9bf49d2abb88ce86daf2e41149e894856c053151e7f00b51c14e3e2cd8ca",
     "docs/evidence/native-srtp-20261225/sources.json": "fa00f629b1769fae1804901f20b46f48ea061456c704eebe597fe4d13d88a3c5",
-    "docs/evidence/native-srtp-20261225/verify.py": "ec5fd71273348a4f8d3a543b331a540a2da23385538dd4ca05f147598381c36f"
+    "docs/evidence/native-srtp-20261225/verify.py": "1c336209bad00adca63b14f3d78f54a0396c577827d2c3c13c2d7b41016ac4be"
   },
   "verify": "docs/evidence/native-srtp-20261225/verify.py",
   "device": {

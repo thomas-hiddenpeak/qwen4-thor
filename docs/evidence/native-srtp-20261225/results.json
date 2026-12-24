@@ -70,5 +70,11 @@
     "rotation_before": "failed at line 154 after 2 comparisons",
     "rotation_sources": 34,
     "reference": "20b2dc59ef01ec0fd1842c2911344116d075d78b26d969a4e98d6cd2302e54f3"
-  }
+  },
+  "standalone": "test_srtp_control_then_key_rotation_and_rollover",
+  "thor_summary": [
+    "Ran 20 tests in 9.036s",
+    "",
+    "OK"
+  ]
 }

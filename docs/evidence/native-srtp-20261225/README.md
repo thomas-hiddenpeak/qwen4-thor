@@ -64,6 +64,14 @@ inventories and old receipt reuse. The comparison with installed manifests
 was read-only. The development snapshot uses the explicit legacy build
 option. The default build does not enable the legacy dispatcher.
 
+The first generic CI selection could not import pylibsrtp. The peer is
+now imported when the real media worker is configured. The selected
+suite always builds and exercises [eight fixed packets](../../../tools/serve_live/srtp_vectors.cpp)
+in C++ without a system SRTP library. It checks receiver reports, telephone
+events, rollover, sender rotation and rejection. Without a worker the
+generic selection runs this test and skips ten UDP cases. On Thor all 19
+UDP cases and the new standalone test ran together with no skips.
+
 ## Repeat the scoped checks
 
 Build the source tree as in the [build guide](../../../README.md).

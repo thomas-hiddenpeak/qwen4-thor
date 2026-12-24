@@ -26,6 +26,8 @@ assert not any(s in lib for lib in modules for s in
 assert len(set(cases["traced"])) == host["loader_runs"] == 4
 assert set(cases["traced"]) <= set(cases["peer"])
 assert len(set(cases["peer"])) == 19
+assert cases["standalone"] == "test_srtp_control_then_key_rotation_and_rollover"
+assert cases["thor_summary"][0].startswith("Ran 20 tests") and cases["thor_summary"][-1] == "OK"
 assert set(cases["interop"]) == {"arm", "portable", "san"}
 assert set(cases["interop"].values()) == {"PASS 2630 packets, 47142 checks"}
 assert len(cases["shared"]) == 4 and len(set(cases["shared"].values())) == 1
