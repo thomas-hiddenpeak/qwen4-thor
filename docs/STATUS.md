@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [#1517 固定客户网关](evidence/native-gateway-20261224/README.md)已由原生 Guardian 直接监护。Thor 上 TLS 入口被终止后 5.555 秒恢复，模型和控制器未更换，客户 RPM 仍生效。登记保留 rev796、STOPPED。在线换钥、资源保护、发行切换和[其余依赖](ARCHITECTURE.md#生产依赖边界)仍待解决。
 * [#1515 跨代用量交接](evidence/native-usage-20261224/README.md)接续原生回环服务的 v3/v4 客户预算。正常停机后同一窗口超额仍返回 429，另一客户可调用。无可信前代和 v2 重启保留完整分钟保护。30 项监护合同、2 项边界、两代 Thor Chat 和控制器故障隔离通过。登记版仍为 rev796、STOPPED。待补网关生命周期、资源保护及其余[生产依赖](ARCHITECTURE.md#生产依赖边界)。
 * [#1513 固定客户策略](evidence/native-policy-20261224/README.md)把本机监护的启动、就绪和回退绑定到同一网关后端策略。三个临时客户的身份、RPM/TPM 与已存结果隔离通过。默认回环仍无鉴权，前端 API Key 和 TLS 继续使用登记版。
 * [#1511 转录统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用原生 C++，两条路径不再加载系统 zlib。修复窗口边界后通过 6,480 个差分样本、19 项主机用例和同代转录、WebP 流式、查回与 Chat 实机短验。WebP 解码仍需系统库。登记保持 rev796。

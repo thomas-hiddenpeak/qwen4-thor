@@ -177,6 +177,7 @@ void Write(const std::string& directory, const char* name,
 
 void Settings::Verify() const {
   Check(PolicyIdentity(*this) == policy_sha256, "native client policy changed");
+  if (!ingress_path.empty()) VerifyIngress(*this);
   Check(fs::canonical(engine) == engine &&
             fs::canonical(guardian) == guardian &&
             Hash(engine) == engine_hash && Hash(guardian) == guardian_hash &&
@@ -222,7 +223,7 @@ Settings DecodeProfile(const std::string& directory, const Json& cfg) {
         "native capacity must be fully resolved");
   return settings;
 }
-Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+Settings DecodeClients(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-clients-v1")
     return DecodeProfile(directory, cfg);
   Check(w::HasKeys(cfg, {"format", "profile", "path", "sha256"}),
@@ -236,6 +237,23 @@ Settings DecodeSettings(const std::string& directory, const Json& cfg) {
             s.policy_sha256.find_first_not_of("0123456789abcdef") ==
                 std::string::npos,
         "invalid native client policy pin");
+  return s;
+}
+Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-ingress-v1")
+    return DecodeClients(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "clients", "path", "sha256", "operations"}),
+        "invalid native ingress state");
+  auto s = DecodeClients(directory, *cfg.Find("clients"));
+  s.ingress_path = Text(cfg, "path");
+  s.ingress_sha256 = Text(cfg, "sha256");
+  s.operations = Integer(cfg, "operations");
+  Check(!s.policy_path.empty() && fs::path(s.ingress_path).is_absolute() &&
+            s.operations >= 1024 && s.operations <= 65535 &&
+            s.operations != s.port && s.ingress_sha256.size() == 64 &&
+            s.ingress_sha256.find_first_not_of("0123456789abcdef") ==
+                std::string::npos,
+        "invalid native ingress pin");
   return s;
 }
 Json EncodeProfile(const Settings& s) {
@@ -255,12 +273,20 @@ Json EncodeProfile(const Settings& s) {
                     {"local", local},
                     {"capacity", s.capacity}});
 }
-Json EncodeSettings(const Settings& s) {
+Json EncodeClients(const Settings& s) {
   if (s.policy_path.empty()) return EncodeProfile(s);
   return w::Object({{"format", w::String("q4t-local-clients-v1")},
                     {"profile", EncodeProfile(s)},
                     {"path", w::String(s.policy_path)},
                     {"sha256", w::String(s.policy_sha256)}});
+}
+Json EncodeSettings(const Settings& s) {
+  if (s.ingress_path.empty()) return EncodeClients(s);
+  return w::Object({{"format", w::String("q4t-local-ingress-v1")},
+                    {"clients", EncodeClients(s)},
+                    {"path", w::String(s.ingress_path)},
+                    {"sha256", w::String(s.ingress_sha256)},
+                    {"operations", w::Unsigned(s.operations)}});
 }
 Json DescribePair(const Settings& s) {
   return w::Object({{"engine", w::String(s.engine)},
@@ -271,7 +297,9 @@ Json DescribePair(const Settings& s) {
 void CheckPair(const Settings& a, const Settings& b) {
   Check(a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
             a.lease == b.lease && a.port == b.port &&
-            a.policy_path == b.policy_path &&
+            a.ingress_path == b.ingress_path &&
+            a.ingress_sha256 == b.ingress_sha256 &&
+            a.operations == b.operations && a.policy_path == b.policy_path &&
             a.policy_sha256 == b.policy_sha256 &&
             Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
             a.guardian != b.guardian &&
@@ -311,6 +339,10 @@ Json DescribeSelection(const Selection& selection) {
                            {"active", DescribePair(s)},
                            {"previous", previous}});
   if (!s.capacity.IsNull()) result.object.emplace_back("capacity", s.capacity);
+  if (!s.ingress_path.empty()) {
+    result.object.emplace_back("ingress_sha256", w::String(s.ingress_sha256));
+    result.object.emplace_back("operations_port", w::Unsigned(s.operations));
+  }
   if (!s.policy_path.empty())
     result.object.emplace_back("client_policy_sha256",
                                w::String(s.policy_sha256));
@@ -369,7 +401,8 @@ Selection SwitchSelection(const std::string& directory,
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
                     const std::string& guardian_sha, const Json& capacity,
-                    const std::string& client_policy) {
+                    const std::string& client_policy,
+                    const std::string& ingress) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -391,6 +424,7 @@ Settings Initialize(const std::string& directory, const std::string& model,
           "expected a canonical private client policy file");
     settings.policy_sha256 = PolicyIdentity(settings);
   }
+  if (!ingress.empty()) PinIngress(settings, ingress);
   settings.Verify();
   const auto config = SelectionBytes(EncodeSettings(settings));
   Check(mkdir(directory.c_str(), 0700) == 0, "init needs a new directory");

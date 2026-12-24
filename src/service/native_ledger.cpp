@@ -20,8 +20,11 @@ Json& Field(Json& value, const std::string& key) {
     if (name == key) return item;
   throw std::runtime_error("missing ledger field");
 }
-Json Both(const Json& value) {
-  return Object({{"controller", value}, {"model", value}});
+Json Slots(const Settings& settings, const Json& value) {
+  auto result = Object({{"controller", value}, {"model", value}});
+  if (!settings.ingress_path.empty())
+    result.object.emplace_back("gateway", value);
+  return result;
 }
 Json List() {
   Json array;
@@ -53,6 +56,7 @@ uint64_t Advance(Json& state, uint64_t at, const std::string& boot) {
 Json Grant(Json& state, const Json& args, const std::string& role,
            const std::string& ticket, uint64_t now) {
   const bool model = role == "model";
+  const bool gateway = role == "gateway";
   Check(w::HasKeys(args, {"role", "proof"}), "invalid grant");
   const auto& proof = *args.Find("proof");
   Check(
@@ -62,7 +66,9 @@ Json Grant(Json& state, const Json& args, const std::string& role,
   bool valid = true;
   for (const auto& [key, value] : proof.object)
     valid &=
-        value.IsBool() && (value.boolean || (!model && key == "device_usable"));
+        value.IsBool() &&
+        (value.boolean || (!model && key == "device_usable") ||
+         (gateway && (key == "resources_safe" || key == "lease_continuous")));
   auto& slots = Field(state, "active");
   auto& active = Field(slots, role);
   auto& generation = Field(Field(state, "generations"), role);
@@ -71,7 +77,7 @@ Json Grant(Json& state, const Json& args, const std::string& role,
   if (!valid || !active.IsNull() || !Field(state, "quarantine").IsNull() ||
       Text(state, "desired") != "RUNNING" ||
       (model ? Field(slots, "controller").GetString("phase") != "ready"
-             : !Field(slots, "model").IsNull()))
+             : !gateway && !Field(slots, "model").IsNull()))
     return Object({{"allowed", Boolean(false)}, {"reason", String("closed")}});
   uint64_t until = Time(deadline);
   if (now >= until) {
@@ -113,10 +119,10 @@ Json InitialState(const Settings& settings) {
                  {"boot", String(SystemId("boot_id"))},
                  {"at", Unsigned(Now())},
                  {"logical", Unsigned(0)},
-                 {"active", Both(Json{})},
-                 {"generations", Both(Unsigned(0))},
-                 {"attempts", Both(List())},
-                 {"not_before", Both(Unsigned(0))},
+                 {"active", Slots(settings, Json{})},
+                 {"generations", Slots(settings, Unsigned(0))},
+                 {"attempts", Slots(settings, List())},
+                 {"not_before", Slots(settings, Unsigned(0))},
                  {"last_failure", Json{}}});
 }
 void Validate(const Settings& settings, const Json& state) {
@@ -135,9 +141,14 @@ void Validate(const Settings& settings, const Json& state) {
   for (auto key : {"revision", "at", "logical"})
     Check(Integer(state, key) <= INT64_MAX, "invalid ledger counter");
   for (auto key : {"active", "generations", "attempts", "not_before"})
-    Check(w::HasKeys(*state.Find(key), {"model", "controller"}),
-          "invalid role set");
-  for (auto role : {"controller", "model"}) {
+    Check(
+        settings.ingress_path.empty()
+            ? w::HasKeys(*state.Find(key), {"model", "controller"})
+            : w::HasKeys(*state.Find(key), {"model", "controller", "gateway"}),
+        "invalid role set");
+  for (auto role : {"controller", "model", "gateway"}) {
+    if (std::string_view(role) == "gateway" && settings.ingress_path.empty())
+      continue;
     auto generation = Integer(*state.Find("generations"), role);
     Check(generation <= Integer(state, "revision") &&
               Integer(*state.Find("not_before"), role) <= INT64_MAX,
@@ -229,7 +240,9 @@ Json Apply(Json& state, const Json& request, uint64_t at,
     return Object({{"quarantine", quarantine}});
   }
   const auto role = Text(args, "role");
-  Check(role == "model" || role == "controller", "invalid role");
+  Check(role == "model" || role == "controller" ||
+            (role == "gateway" && Field(state, "active").Has("gateway")),
+        "invalid role");
   if (operation == "authorize")
     return Grant(state, args, role, Text(request, "id"), now);
   auto& active = Field(Field(state, "active"), role);
@@ -252,7 +265,7 @@ Json Apply(Json& state, const Json& request, uint64_t at,
       Field(active, "phase") = String("ready");
     } else {
       Check(operation == "retired" &&
-                (role == "model" ||
+                (role != "controller" ||
                  Field(Field(state, "active"), "model").IsNull()),
             "retirement denied");
       active = Json{};

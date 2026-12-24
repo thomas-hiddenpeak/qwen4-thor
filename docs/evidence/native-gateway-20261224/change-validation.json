@@ -1,0 +1,45 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "73354c2c5c254eb8b2b7737082084a558bc8afca2b2caf85b1fafd8ea026e617",
+    "docs/serve-input-semantics-v1.json": "fb42928baee259d6f7bd26799e8866becf1de0346bb83619cb20f756d79ba23b",
+    "include/q4t/service/ingress_transport.h": "b95ceeae9e0d934d7836b9d96062391aaf69b8bdcca3d0d299d49b83b7038f12",
+    "src/service/guardian_main.cpp": "c836dd50efb0d6e2d69f9b1dde02cd0a21f8cc22fb0ef37f57f6a867761d970a",
+    "src/service/ingress_config.h": "bd127342d3b58c578787c6d9cba603ef33fee2c3531bfed8adcf8f72d849b106",
+    "src/service/ingress_main.cpp": "b0c47c8de5af6ac12c5c21a180065fdbbb17c27975583e4712fbef804df2c9de",
+    "src/service/native_capacity.cpp": "42826a0ab73cc90f1d03e2793eb2c237ecd10c1fd36f70dba334143e2ae87b2e",
+    "src/service/native_cli.cpp": "68bedfcc6606ca9db9305b566065916cb7b921383b66bac2cd2325507f4559d4",
+    "src/service/native_controller.cpp": "b38bc3f0c2bbd1eee9e8f708f3bb39c75dfa66d905db0b28f8b9b519db7f7355",
+    "src/service/native_gateway.cpp": "ab93779c90efa79a8aee406adbe40f91ffb3c8660061335b6e2464839d1b07df",
+    "src/service/native_gateway.h": "a93cbd0735d8aa9e525745eaa0feb66aeed07be3b8de48d75edf8b6ff426ec4c",
+    "src/service/native_ingress.cpp": "ad6b756aafdca0be8391c7485e6a4f6854ba833b11b93d4d8ec839f764f53cbe",
+    "src/service/native_ingress.h": "ad32d0fe44d3856d3631fc1caaafd38056a1db67055e0e497f9c36f219587688",
+    "src/service/native_ledger.cpp": "f4b5588491c502ac0fdb43315549f11a26d7ae0f6d0a12f7348b51c8fe85c139",
+    "src/service/native_state.cpp": "d84de0d6a9ac5e3a56dd6ac30e59f2fc616f4493fa1a19d1a3351e3ce835450d",
+    "src/service/native_state.h": "d92571a4af259f1047959a197269cb78f67a9b030fb940b1def26d443a4410b2",
+    "tests/native_service_host/contracts.cpp": "89bf2cacd38e863869aecca7d153f7f4f9d961b27a59ad4e37533ffd6ea4b27a",
+    "tools/serve_audit/inventory.json": "4d3b89cfe28f4bc624fa770890b287225f3b93d5be84e8a9debcb43c2c87b681",
+    "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
+    "src/service/ingress_transport.cpp": "0395c50878d5d91f086b37453d31d5415f466d5101a74e375d3fda99c360bfab",
+    "src/service/ingress_credentials.cpp": "66a013ef60799f7c7d82d568c09e8dce03b7ae670a4bcf1a392b83a91c54f7be",
+    "tools/serve_recovery/test_native_ingress.py": "091bf5b958fbf579cc73c89711b0bf800de46793863c2ca0ca2ea2d045f061f5",
+    "src/service/native_usage.cpp": "044c864b198aa31d62612e84a66e666e53f61eddfb1841175c5b8d1699017aaa",
+    "src/server/client_policy_admin.cpp": "94ce7b2cc6d671506eb4a8ffdae2a2797cdf8d2f1443a66eb64201f343a30aa6",
+    "src/server/client_rate_state.cpp": "6cc9a359c870bb3d774a5468c4844589e606618d4f57952be3e53f0d6ad98fe8",
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
+    "cmake/NativeLinkAudit.cmake": "a221fd5bec53c8c330d68a5e54bcd46935946e670d2a18f52258e766fe91f98e",
+    "tests/native_service_host/CMakeLists.txt": "2010a4f74ed7c8a17b1d9c34678fa5110d14bfeeb7b9873ebd7723915cc7e1aa"
+  },
+  "artifacts": {
+    "docs/evidence/native-gateway-20261224/README.md": "f6347b68c8a2bcbfbc2f28efe2d84147a31991beea43bf1daf37d544b7278add",
+    "docs/evidence/native-gateway-20261224/business.json": "4b080e5d17ad88e18e899c87367c2a95a6fd8cd4323970ee95fd610f01747a90",
+    "docs/evidence/native-gateway-20261224/checks.json": "a899fccc1c262d8c3721f8119946e6d075a58e83e0c0bcac0303c885e66084bc",
+    "docs/evidence/native-gateway-20261224/lease.json": "16018fb43e026b56a51b5093bfc638391fe27ba4c6b324581ec66f996a8cd074",
+    "docs/evidence/native-gateway-20261224/verify.py": "abf80afd3f82fa1120806f858a2e6aa93cc2c60f20832c72d2b8e6f367d57679"
+  },
+  "verify": "docs/evidence/native-gateway-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-gateway-20261224/lease.json"
+  }
+}

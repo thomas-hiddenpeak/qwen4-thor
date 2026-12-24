@@ -233,8 +233,17 @@ For the private connection from a trusted gateway, add `--client-policy-file FIL
 to `service init`. Keep this private file at its original path. Each generation
 checks its contents before accepting traffic. The local operations endpoints
 still require a trusted host. Removing the file does not revoke active access.
-Keep gateway credentials private. The registered manager still handles
-external API keys and TLS. See [policy checks and rollback](docs/evidence/native-policy-20261224/README.md).
+Keep gateway credentials private. See [policy checks and rollback](docs/evidence/native-policy-20261224/README.md).
+
+To supervise the gateway too, build `q4t_ingress`, install `q4t-ingress` with
+mode 0755 and add `--ingress-config FILE` alongside the client policy at init.
+Use a new state directory. Pin the absolute executable path and SHA-256 in
+the private file. Keep the backend and operations ports on loopback. Only
+expose the gateway listener. Non-loopback listeners require TLS, which still
+loads OpenSSL 3. Use independent Bearer keys for each client. See the
+[configuration example](docs/SERVE_ACCESS.md#源码版固定客户网关) and
+[recovery results](docs/evidence/native-gateway-20261224/README.md).
+Live key publication still requires the registered manager.
 
 For policy versions 3 and 4, a planned stop saves settled usage in the private
 state directory. The next generation can resume the same minute on the same

@@ -5,6 +5,7 @@
 
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <sys/file.h>
 #include <sys/inotify.h>
@@ -206,15 +207,21 @@ int FakeModel(int argc, char** argv) {
   const bool custom = fs::exists(model / "custom");
   const bool pinned = fs::exists(model / "pinned");
   int first = 8;
+  OwnedFd operations;
+  if (std::string(argv[8]) == "--operations-port") {
+    operations = Listen(Number(argv[9], 65535));
+    first += 2;
+  }
   std::string policy;
   if (pinned) {
-    Check(argc >= 18 && std::string(argv[8]) == "--client-policy-file" &&
-              fs::path(argv[9]) == model / "policy" &&
-              std::string(argv[10]) == "--client-policy-sha256" &&
-              Hash(argv[9]) == argv[11],
+    Check(argc >= first + 10 &&
+              std::string(argv[first]) == "--client-policy-file" &&
+              fs::path(argv[first + 1]) == model / "policy" &&
+              std::string(argv[first + 2]) == "--client-policy-sha256" &&
+              Hash(argv[first + 1]) == argv[first + 3],
           "missing or wrong policy");
+    policy = argv[first + 3];
     first += 4;
-    policy = argv[11];
   }
   if (custom) {
     const std::vector<std::string> expected{"--max-seq",
@@ -261,7 +268,7 @@ int FakeModel(int argc, char** argv) {
   server::ClientRateLease outstanding;
   if (pinned) {
     server::GatewayClientPolicy input;
-    Check(server::LoadGatewayClientPolicy(argv[9], &input).ok() &&
+    Check(server::LoadGatewayClientPolicy(model / "policy", &input).ok() &&
               clients.Configure(std::move(input)).ok(),
           "fixture policy");
     if (clients.Version() >= 3) {
@@ -293,10 +300,27 @@ int FakeModel(int argc, char** argv) {
   }
   auto sock = Listen(Number(argv[7], 65535));
   for (;;) {
-    OwnedFd client(accept(sock.Get(), nullptr, nullptr));
+    pollfd sockets[] = {{sock.Get(), POLLIN, 0}, {operations.Get(), POLLIN, 0}};
+    if (poll(sockets, 2, -1) <= 0) continue;
+    OwnedFd client(
+        accept(sockets[sockets[1].revents ? 1 : 0].fd, nullptr, nullptr));
     char input[1024];
     auto length = read(client.Get(), input, sizeof(input));
     if (length <= 0) continue;
+    if (std::string_view(input, length).starts_with("GET /v1/models ")) {
+      const std::string data(input, length);
+      const bool authorized =
+          data.find("X-Q4T-Client-Id: user0\r\n") != data.npos &&
+          data.find("X-Q4T-Gateway-Token: " + std::string(64, 'b') + "\r\n") !=
+              data.npos &&
+          data.find(std::string(40, 'A')) == data.npos;
+      const std::string body = authorized ? "authorized" : "wrong";
+      const auto response =
+          "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " +
+          std::to_string(body.size()) + "\r\n\r\n" + body;
+      send(client.Get(), response.data(), response.size(), MSG_NOSIGNAL);
+      continue;
+    }
     if (std::string_view(input, length).starts_with("GET /v1/config ")) {
       Check(custom || pinned, "unexpected profile query");
       std::ofstream(model / "queried", std::ios::app) << "query\n";
@@ -307,6 +331,9 @@ int FakeModel(int argc, char** argv) {
         continue;
       }
       std::string body = kObserved;
+      if (operations.Get() >= 0)
+        body.insert(1, R"("protocol_source_sha256":")" + std::string(64, 'c') +
+                           R"(",)");
       if (pinned) {
         if (fs::exists(model / "wrong")) policy[0] ^= 1;
         body.insert(1, R"("client_policy":{"enabled":true,)"
@@ -386,7 +413,8 @@ void Ledger() {
 class Fixture {
  public:
   explicit Fixture(const fs::path& root, bool capacity = false,
-                   bool policy = false, bool legacy_rate = false)
+                   bool policy = false, bool legacy_rate = false,
+                   const std::string& gateway = {})
       : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
@@ -434,6 +462,47 @@ class Fixture {
           v2.erase(v2.find(field), field.size());
         std::ofstream(file) << v2;
       }
+    }
+    if (!gateway.empty()) {
+      auto operations = Listen(0), entry = Listen(0);
+      auto port = [&](const OwnedFd& socket) {
+        Check(getsockname(socket.Get(), reinterpret_cast<sockaddr*>(&addr),
+                          &size) == 0,
+              "no gateway port");
+        return ntohs(addr.sin_port);
+      };
+      listen_ = port(entry);
+      const auto file = root_ / "ingress";
+      init_.insert(init_.end(), {"--ingress-config", file});
+      const auto contents =
+          R"({"version":1,"binary":")" + gateway + R"(","sha256":")" +
+          Hash(gateway) +
+          R"(","tls":null,"policy":{"version":2,)"
+          R"("listen_host":"127.0.0.1","listen_port":)" +
+          std::to_string(listen_) +
+          R"(,"server_name":"localhost","upstream_port":)" + init_[5] +
+          R"(,"upstream_operations_port":)" + std::to_string(port(operations)) +
+          R"(,"allowed_client_cidrs":["127.0.0.1/32"],"per_client_inflight":2,)"
+          R"("global_inflight":4,"per_client_rps":10,"burst":10,"body_bytes":65536,)"
+          R"("upstream_idle_seconds":30,"clients":[{"id":"user0","api_key":")" +
+          std::string(40, 'A') + R"("},{"id":"user1","api_key":")" +
+          std::string(40, 'B') + R"("}]}})";
+      std::ofstream(file) << contents;
+      fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write);
+      auto reject = [&](const std::string& value,
+                        const std::string& replacement) {
+        auto bad = contents;
+        bad.replace(bad.find(value), value.size(), replacement);
+        std::ofstream(file) << bad;
+        Run("init", false, init_);
+        Check(!fs::exists(path_), "bad ingress created state");
+      };
+      reject("127.0.0.1", "0.0.0.0");
+      reject("user0", "absent");
+      reject(std::string(40, 'A'), std::string(64, 'b'));
+      reject(std::string(40, 'A'), std::string(40, 'B'));
+      reject(Hash(gateway), std::string(64, '0'));
+      std::ofstream(file) << contents;
     }
     Run("init", true, init_);
     if (capacity) fs::remove(root_ / "limits.json");
@@ -555,6 +624,95 @@ class Fixture {
           "restarted without checking policy");
     Run("stop");
     std::cout << "PASS pinned clients, private input, restart and stop\n";
+  }
+  std::string Forward(bool authorized) {
+    OwnedFd client(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0));
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = htons(listen_);
+    Check(connect(client.Get(), reinterpret_cast<sockaddr*>(&addr),
+                  sizeof(addr)) == 0,
+          "no ingress listener");
+    const auto request =
+        "GET /v1/models HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer " +
+        std::string(40, authorized ? 'A' : 'Z') +
+        "\r\nConnection: close\r\n\r\n";
+    Check(send(client.Get(), request.data(), request.size(), MSG_NOSIGNAL) ==
+              ssize_t(request.size()),
+          "gateway write failed");
+    std::string raw;
+    for (;;) {
+      pollfd p{client.Get(), POLLIN, 0};
+      Check(poll(&p, 1, 4000) > 0, "no ingress reply");
+      char buf[1024];
+      const auto n = read(client.Get(), buf, sizeof(buf));
+      if (n <= 0) break;
+      raw.append(buf, n);
+      Check(raw.size() < 8192, "unbounded reply");
+    }
+    return raw;
+  }
+  void Gateway() {
+    const auto pin = Run("version-status");
+    const auto path = root_ / "ingress";
+    Check(Text(pin, "ingress_sha256") == Hash(path) &&
+              Integer(pin, "operations_port") > 0 &&
+              ReadNative().find(std::string(40, 'A')) == std::string::npos,
+          "ingress state leak");
+    fs::rename(path, root_ / "private");
+    Run("start", false);
+    fs::create_symlink(root_ / "private", path);
+    Run("check", false);
+    fs::remove(path);
+    fs::rename(root_ / "private", path);
+    std::cout << "PASS private ingress, remote plaintext, mapping, bearer and "
+                 "executable pins\n";
+    const auto pid = Spawn("run");
+    live_ = true;
+    const auto initial =
+        Until([](const Json& r) { return r.GetBool("business_ready"); });
+    Check(Integer(initial, "gateway_bound_model") == 1 &&
+              Integer(initial, "gateway_generation") == 1 &&
+              Encode(initial).find(std::string(64, 'b')) == std::string::npos,
+          "bad gateway binding");
+    Check(Forward(false).starts_with("HTTP/1.1 401 "), "bad key accepted");
+    const auto reply = Forward(true);
+    Check(reply.starts_with("HTTP/1.1 200 ") && reply.ends_with("authorized"),
+          "gateway did not forward verified owner");
+    std::cout << "PASS real C++ ingress authorization and forwarding\n";
+    OwnedFd process;
+    Check(OpenProcess({pid_t(Integer(initial, "gateway_pid")),
+                       Integer(initial, "gateway_start_ticks")},
+                      &process)
+                  .ok() &&
+              SignalProcess(process.Get(), SIGKILL).ok(),
+          "gateway injection");
+    const auto successor = Until(
+        [&](const Json& r) {
+          Check(Integer(r, "model_pid") == Integer(initial, "model_pid") &&
+                    Integer(r, "controller_pid") ==
+                        Integer(initial, "controller_pid") &&
+                    Integer(r, "model_generation") == 1,
+                "gateway failure restarted model");
+          return Integer(r, "gateway_generation") == 2 &&
+                 r.GetBool("business_ready");
+        },
+        16);
+    Check(Integer(successor, "gateway_bound_model") == 1 &&
+              Forward(true).ends_with("authorized"),
+          "replacement gateway unbound");
+    fs::remove(path);
+    Check(Forward(true).ends_with("authorized"),
+          "lost ingress file disturbed service");
+    const auto stopped = Run("stop");
+    Wait(pid, true);
+    Check(stopped.GetBool("cleanup_confirmed") &&
+              stopped.GetBool("stop_durable") &&
+              Integer(*stopped.Find("generations"), "gateway") == 2,
+          "gateway cleanup failed");
+    std::cout << "PASS gateway replacement preserves healthy model and durable "
+                 "stop\n";
   }
   void MissingPolicyRecovery() {
     const auto started = Run("start");
@@ -1125,6 +1283,7 @@ class Fixture {
   }
 
  private:
+  int listen_ = 0;
   fs::path root_, path_;
   std::string program_ = "/proc/self/exe";
   std::vector<std::string> init_;
@@ -1138,13 +1297,21 @@ int main(int argc, char** argv) {
       return RunService(argc, argv);
     if (argc > 1 && std::string(argv[1]) == "serve")
       return FakeModel(argc, argv);
-    Check(argc == 1 && prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0,
+    const bool ingress = argc == 3 && std::string(argv[1]) == "--test-ingress";
+    Check((argc == 1 || ingress) &&
+              prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0,
           "test setup failed");
     std::cout << std::unitbuf;
     Ledger();
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    if (ingress) {
+      Fixture(root / "ingress", false, true, false, fs::canonical(argv[2]))
+          .Gateway();
+      fs::remove_all(root);
+      return 0;
+    }
     RejectPackagedEntry(root);
     CapacityContracts();
     Fixture(root / "clients", false, true).Clients(false);

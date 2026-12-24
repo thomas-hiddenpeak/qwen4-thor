@@ -5,9 +5,86 @@
 命令从仓库根目录运行。示例涉及本机路径时，先检查对应的模型、密钥或发行包是否可用。
 开发验证由[同一 GPU 租约](../AGENTS.md#硬性约定)覆盖整个阶段。历史回执只证明对应版本与场景。
 
-[入口配置](#原生服务入口与可选前置) · [管理程序身份](#核对实际执行的服务管理代码) ·
+[源码版网关](#源码版固定客户网关) · [入口配置](#原生服务入口与可选前置) · [管理程序身份](#核对实际执行的服务管理代码) ·
 [可选前置](#可选-nginx-前置) · [MCP](#mcp工具与私网接入) · [Webhook](#原生-webhook-订阅) ·
 [网页搜索](#原生网页搜索) · [Shell 回执](#托管-shell-读取项目回执)
+
+## 源码版固定客户网关
+
+适用于可信本机的新服务。登记版继续按[原接入流程](#原生服务入口与可选前置)操作。
+按[源码构建](../README.zh-CN.md#构建)配置，另运行
+`cmake --build .q4t-work/dev-build --target q4t_ingress`。
+将生成的 `q4t-ingress` 安装为服务用户或 root 持有的普通可执行文件，权限 0755。
+保留这个绝对路径和可信构建记录中的 SHA-256，勿经符号链接。
+
+在状态目录之外准备两个独立的私有文件。文件由服务用户持有，权限 0600，
+仅一个硬链接，路径不经符号链接。文件和证书不要放入代码仓库或日志。
+以下尖括号表示需要替换的私有值。示例后端策略使用 v4，客户端顺序必须与入口一致。
+`gateway_token` 用独立随机的 64 个小写十六进制字符，只给网关与引擎使用。
+
+```json
+{
+  "version": 4, "revision": 1, "fair_queue": false,
+  "gateway_token": "<backend-token>",
+  "clients": [
+    {
+      "id": "alpha", "max_inflight": 1, "max_control_inflight": 1,
+      "max_prompt_tokens": 1024, "max_output_tokens": 128,
+      "max_body_bytes": 65536, "max_file_body_bytes": 65536,
+      "requests_per_minute": 8, "tokens_per_minute": 8192
+    }
+  ]
+}
+```
+
+入口文件的每个 API Key 独立生成，使用 32 至 128 个字母、数字、下划线或短横线。
+客户通过 `Authorization` 的 Bearer 方式传入自己的密钥。以下示例要求有适用于
+`localhost` 的有效证书，客户端应信任其签发者。只有回环监听可选择 `"tls": null`。
+需要对外监听时同步设置绑定地址、服务域名、证书和允许的来源网段。
+勿将后端或运维端口暴露给客户。
+
+```json
+{
+  "version": 1,
+  "binary": "/opt/q4t/bin/q4t-ingress",
+  "sha256": "<trusted-binary-sha256>",
+  "policy": {
+    "version": 2, "listen_host": "127.0.0.1", "listen_port": 8443,
+    "server_name": "localhost", "allowed_client_cidrs": ["127.0.0.1/32"],
+    "upstream_port": 8000, "upstream_operations_port": 8001,
+    "per_client_inflight": 2, "global_inflight": 4,
+    "per_client_rps": 10, "burst": 10, "body_bytes": 65536,
+    "upstream_idle_seconds": 30,
+    "clients": [{"id": "alpha", "api_key": "<client-key>"}]
+  },
+  "tls": {
+    "certificate": "/etc/q4t/server.pem", "key": "/etc/q4t/server.key",
+    "ca": "", "require_client_certificate": false
+  }
+}
+```
+
+沿用[本机服务说明](../README.zh-CN.md#从源码运行本机监护服务)中的模型、共享租约和程序变量。
+将两个文件的绝对路径分别赋给 `policy` 和 `ingress`，选择**全新的**私有状态目录。
+初始化时 `--port` 须与 `upstream_port` 相同。三个端口必须互不相同。
+
+```bash
+"$q4t" service init --state "$state" --model-dir "$MODEL_DIR" --port 8000 \
+  --lease "$GPU_LOCK" --client-policy-file "$policy" --ingress-config "$ingress"
+"$q4t" service check --state "$state"
+"$q4t" service version-status --state "$state"
+```
+
+`check` 检查文件与程序身份。实际监听、TLS 和模型绑定需要启动后核对。
+使用原本机命令启停，查看 `status` 的 `business_ready`、`gateway_generation` 和
+`gateway_bound_model`。允许转发前须确认已绑定当前就绪模型。
+[网关的独立重启预算](../src/service/native_ledger.cpp)限制连续失败。
+网关替换不会重启健康模型，模型侧分钟预算延续。入口进程自身的瞬时限流桶会重置。
+入口恢复期间不要自动重发写请求。
+
+文件按原始字节固定。移走或修改文件不会撤销已加载的密钥，且会阻止下一次校验。
+需要立即撤销访问时停流并停止服务。需要在线发布客户策略时继续使用登记版。
+保留原文件、程序、状态与用量记录，按[恢复与回退说明](evidence/native-gateway-20261224/README.md)处理。
 
 ## 原生服务入口与可选前置
 
