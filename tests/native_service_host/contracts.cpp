@@ -626,19 +626,27 @@ class Fixture {
       std::ofstream(root_ / "objects");
       const auto input = root_ / "application.json";
       init_.insert(init_.end(), {"--application-state-config", input});
-      for (const auto& bad : {std::string("null"), std::string(16385, ' ')}) {
+      std::string padded = kObjects;
+      padded.resize(16384, ' ');
+      for (const auto& bad : {std::string("null"), padded + " "}) {
         std::ofstream(input) << bad;
         Run("init", false, init_);
         Check(!fs::exists(path_), "bad application created state");
       }
       fs::remove(input);
-      fs::create_symlink(root_ / "config.json", input);
+      const auto valid = root_ / "valid-objects.json";
+      std::ofstream(valid) << padded;
+      fs::create_symlink(valid, input);
       Run("init", false, init_);
+      Check(!fs::exists(path_), "linked application created state");
       fs::remove(input);
-      std::ofstream(input) << kObjects;
+      fs::rename(valid, input);
     }
     Run("init", true, init_);
-    if (objects) fs::remove(root_ / "application.json");
+    if (objects) {
+      fs::remove(root_ / "application.json");
+      std::cout << "PASS 16 KiB valid profile, oversize and symlink refusal\n";
+    }
     if (capacity) fs::remove(root_ / "limits.json");
   }
   ~Fixture() {

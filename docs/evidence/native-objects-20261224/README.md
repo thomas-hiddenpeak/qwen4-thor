@@ -17,7 +17,8 @@
   `Q4T_TEST_INGRESS` 为配套的网关绝对路径。构建后由 CTest 执行
   `native_object_contracts`、`native_service_contracts` 和
   `native_gateway_contracts`。主机夹具只模拟引擎和设备观察。
-  [主机记录](checks.json)分别有 5、30、21 组输出，含重复的预算检查。
+  [主机记录](checks.json)分别有 7、30、21 组输出。预算检查有重叠。
+  两种初始化组合均用同一份有效内容核对 16 KiB 可导入、超出一字节和符号链接被拒。
 * 对象工作进程使用原有 [38 个主机用例](../../../tests/server_object_store_test.cpp)，
   包含目录权限、锁冲突、写入失败与恢复。专项可执行文件仅注册所需的对象和语法进程入口。
   最初链接全部测试入口时缺少其他套件的夹具，随后补齐实际使用的语法进程测试配置。

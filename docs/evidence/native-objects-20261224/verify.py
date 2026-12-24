@@ -15,7 +15,9 @@ def main():
         'PASS budgets, generation, clock and durable intent',
         'PASS object limits, path, recordings and typed profile validation',
         'PASS explicit isolated object policy and observed drift',
+        'PASS 16 KiB valid profile, oversize and symlink refusal',
         'PASS application profile survives source removal and restart without opening storage',
+        'PASS 16 KiB valid profile, oversize and symlink refusal',
         'PASS application mismatch quarantined before admission',
     ]
     assert len(checks['worker']) == 39

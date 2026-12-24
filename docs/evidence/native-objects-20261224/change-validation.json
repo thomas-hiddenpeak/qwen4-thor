@@ -9,7 +9,7 @@
     "src/service/native_state.cpp": "cc80ae6915b4a63377347fb2effd13ac28dd6d4aa4b203039fbb6729e1f2218c",
     "src/service/native_state.h": "559c0dcaa59a72f61f37a34a744ea7e95c912b1ff0dd79fba31a0d1328647f48",
     "tests/native_service_host/CMakeLists.txt": "478460eadc077eb2da8889b91c1dbc3b6221053fdb2daf63638893b374335f2d",
-    "tests/native_service_host/contracts.cpp": "d7a0cf09b7961ae5a1810e0458666175f84070af9a228f905b9cdeefaecc4487",
+    "tests/native_service_host/contracts.cpp": "60706c8541e7578ef408fe88efc67365499bb05874f06627059efc7dbce632aa",
     "tools/serve_audit/inventory.json": "bde30cc6fd3183747991c94083ab3c644cc38ba84b7751042fc7314a7e849b01",
     "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
     "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
@@ -25,11 +25,11 @@
     "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631"
   },
   "artifacts": {
-    "docs/evidence/native-objects-20261224/README.md": "355b815b704bb613e5d89a3b52c23dda3a9edf922b9103235fca242f3f786482",
+    "docs/evidence/native-objects-20261224/README.md": "d293842f603d3a7f76a0a48ab74a2853e2e960f073123359072c78fa90ee5949",
     "docs/evidence/native-objects-20261224/business.json": "8aa55a92bc1879ba74e9d31746486894d2cf1272b5ee3bb208d642c9fb4b9017",
-    "docs/evidence/native-objects-20261224/checks.json": "7a1638d4dde0e1adcb03ada07ee60557f31d661cef8dfc06d6410d504114c4fc",
+    "docs/evidence/native-objects-20261224/checks.json": "b4d752871d525a50959fd14517b24602e130e4f1912f9ac9ea1161a5cb416985",
     "docs/evidence/native-objects-20261224/lease.json": "c6ba6affcc417a54b84e694d0bd2925cb12c23112808772b56e5d7132c1766a5",
-    "docs/evidence/native-objects-20261224/verify.py": "fbe506f15ab3c7f8facd0a6076f05336a57a5aa2caedfc3c8f2c62e87c244765"
+    "docs/evidence/native-objects-20261224/verify.py": "a2dda8c0fb1d7d1ef1eafadcb23f81d72c72fd79ea179af08893d5f5b3eaf449"
   },
   "verify": "docs/evidence/native-objects-20261224/verify.py",
   "device": {
