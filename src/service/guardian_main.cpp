@@ -6,6 +6,7 @@
 #include "q4t/service/guardian_wire.h"
 
 #ifdef Q4T_NATIVE_SERVICE
+#include "native_policy_reader.h"
 #include "native_state.h"
 #include "native_usage.h"
 #include <filesystem>
@@ -2282,6 +2283,8 @@ int main(int argc, char** argv) {
       return s::native::RunJournal(argc, argv);
     if (argc == 3 && std::string(argv[1]) == "--native-ingress")
       return s::native::ExecIngress(argv[2]);
+    if (argc == 7 && std::string(argv[1]) == "--native-limits-reader")
+      return s::native::PolicyReaderMain(argv, true);
     if (argc == 3 && std::string(argv[1]) == "--native-controller")
       return s::native::RunController(argv[2]);
     if (argc == 2 && std::string(argv[1]) == "--native-observe")

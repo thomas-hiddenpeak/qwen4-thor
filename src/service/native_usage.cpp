@@ -1,4 +1,5 @@
 #include "native_usage.h"
+#include "native_limits.h"
 
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -15,14 +16,17 @@ using w::Object;
 using w::String;
 using w::Unsigned;
 
-server::ClientRateState Decode(const Json& value, const UsagePolicy& policy) {
+server::ClientRateState Decode(const Json& value, const UsagePolicy& policy,
+                               bool previous = false) {
   server::ClientRateState snapshot;
   Check(server::ParseClientRateState(Encode(value), &snapshot).ok() &&
-            snapshot.policy_revision == policy.revision &&
-            snapshot.policy_sha256 == policy.digest &&
-            snapshot.clients.size() == policy.clients.size(),
+            ((snapshot.policy_revision == policy.revision &&
+              snapshot.policy_sha256 == policy.digest &&
+              snapshot.clients.size() == policy.clients.size()) ||
+             (previous && snapshot.policy_revision < policy.revision &&
+              snapshot.clients.size() <= policy.clients.size())),
         "wrong usage policy");
-  for (size_t i = 0; i < policy.clients.size(); ++i)
+  for (size_t i = 0; i < snapshot.clients.size(); ++i)
     Check(snapshot.clients[i].id == policy.clients[i], "wrong usage identity");
   return snapshot;
 }
@@ -36,26 +40,8 @@ void ClearWindow(server::ClientRateUsage& usage) {
 // socket peer before sending any per-client data, even for a status retry.
 Json Request(const Settings& settings, ProcessIdentity owner,
              uint64_t generation, const UsagePlan& plan, bool freeze) {
-  const auto name = "q4t-client-policy-" + std::to_string(geteuid()) + "-" +
-                    settings.id + "-" + std::to_string(generation);
-  sockaddr_un address{};
-  address.sun_family = AF_UNIX;
-  Check(name.size() < sizeof(address.sun_path), "bad usage address");
-  std::memcpy(address.sun_path + 1, name.data(), name.size());
-  OwnedFd socket_fd(
-      socket(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK | SOCK_CLOEXEC, 0));
+  auto socket_fd = OpenAdmin(settings, owner, generation);
   const int fd = socket_fd.Get();
-  ucred peer{};
-  socklen_t length = sizeof(peer);
-  ProcessRecord process;
-  Check(fd >= 0 &&
-            connect(fd, reinterpret_cast<sockaddr*>(&address),
-                    offsetof(sockaddr_un, sun_path) + name.size() + 1) == 0 &&
-            getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &length) == 0 &&
-            length == sizeof(peer) && peer.uid == geteuid() &&
-            peer.pid == owner.pid && ReadProcess(peer.pid, &process).ok() &&
-            process.identity == owner,
-        "usage peer unavailable");
   const auto receipt = Digest(plan.payload);
   if (freeze) {
     Send(fd, Object({{"op", String("usage_freeze")}}));
@@ -88,6 +74,91 @@ Json Request(const Settings& settings, ProcessIdentity owner,
 }
 }  // namespace
 
+OwnedFd OpenAdmin(const Settings& settings, ProcessIdentity owner,
+                  uint64_t generation) {
+  const auto name = "q4t-client-policy-" + std::to_string(geteuid()) + "-" +
+                    settings.id + "-" + std::to_string(generation);
+  sockaddr_un address{};
+  address.sun_family = AF_UNIX;
+  Check(name.size() < sizeof(address.sun_path), "bad usage address");
+  std::memcpy(address.sun_path + 1, name.data(), name.size());
+  OwnedFd socket_fd(
+      socket(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK | SOCK_CLOEXEC, 0));
+  const int fd = socket_fd.Get();
+  ucred peer{};
+  socklen_t length = sizeof(peer);
+  ProcessRecord process;
+  Check(fd >= 0 &&
+            connect(fd, reinterpret_cast<sockaddr*>(&address),
+                    offsetof(sockaddr_un, sun_path) + name.size() + 1) == 0 &&
+            getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &length) == 0 &&
+            length == sizeof(peer) && peer.uid == geteuid() &&
+            peer.pid == owner.pid && ReadProcess(peer.pid, &process).ok() &&
+            process.identity == owner,
+        "usage peer unavailable");
+  return socket_fd;
+}
+
+Json ObserveUsage(const Settings& s, ProcessIdentity owner,
+                  uint64_t generation) {
+  auto fd = OpenAdmin(s, owner, generation);
+  Send(fd.Get(), Object({{"op", String("usage_status")}}));
+  const auto reply = Receive(fd.Get(), 200);
+  const auto* usage = reply.Find("usage");
+  Check(reply.GetBool("ok") && usage && usage->Has("snapshot") &&
+            usage->GetBool("recovered") &&
+            AccessHash(Text(*usage, "receipt_sha256")),
+        "live usage unavailable");
+  return Object(
+      {{"recovered", w::Boolean(true)},
+       {"frozen", w::Boolean(usage->GetBool("frozen"))},
+       {"receipt_sha256", *usage->Find("receipt_sha256")},
+       {"sealed_snapshot", w::Boolean(!usage->Find("snapshot")->IsNull())}});
+}
+
+Json DescribeUsage(const Settings& s, const Json& status) {
+  const auto* generations = status.Find("generations");
+  const bool running = status.GetBool("live_control");
+  Check(running || generations, "usage generations unavailable");
+  const auto generation = running ? Integer(status, "model_generation")
+                                  : Integer(*generations, "model");
+  const auto expected = running && generation ? generation - 1 : generation;
+  Json durable;
+  std::string error;
+  if (expected) {
+    try {
+      const auto record = ReadUsageRecord(s);
+      const auto policy =
+          s.managed_limits ? Meter(ReadLimits(s)) : ReadUsagePolicy(s);
+      Check(record.Has("snapshot"), "usage snapshot missing");
+      const auto snapshot =
+          Decode(*record.Find("snapshot"), policy, s.managed_limits);
+      Check(Integer(record, "generation") == expected &&
+                Text(record, "service_id") == s.id &&
+                Text(record, "policy_sha256") == s.policy_sha256 &&
+                Text(record, "format") == "q4t-local-usage-v1" &&
+                (snapshot.policy_revision == policy.revision ||
+                 KnownLimits(s, snapshot.policy_revision,
+                             snapshot.policy_sha256)),
+            "unknown usage record");
+      durable =
+          Object({{"phase", String("sealed")},
+                  {"generation", Unsigned(expected)},
+                  {"snapshot_kind",
+                   String(running ? "restore_source" : "closed_generation")},
+                  {"policy_revision", Unsigned(snapshot.policy_revision)},
+                  {"clients", Unsigned(snapshot.clients.size())},
+                  {"same_boot", w::Boolean(Text(record, "boot_id") ==
+                                           SystemId("boot_id"))}});
+    } catch (const std::exception&) {
+      error = "usage_state_unknown";
+    }
+  }
+  return Object({{"durable", durable},
+                 {"durable_error", String(error)},
+                 {"model_actions", w::Boolean(false)}});
+}
+
 UsagePolicy ReadUsagePolicy(const Settings& settings) {
   if (settings.policy_path.empty()) return {};
   server::GatewayClientPolicy policy;
@@ -112,7 +183,12 @@ UsagePlan PlanUsage(const Settings& settings, const UsagePolicy& policy,
               Text(record, "policy_sha256") == settings.policy_sha256 &&
               Integer(record, "generation") == generation - 1,
           "not the immediate usage predecessor");
-    auto snapshot = Decode(*record.Find("snapshot"), policy);
+    auto snapshot =
+        Decode(*record.Find("snapshot"), policy, settings.managed_limits);
+    if (snapshot.policy_revision != policy.revision)
+      Check(KnownLimits(settings, snapshot.policy_revision,
+                        snapshot.policy_sha256),
+            "unconfirmed previous usage policy");
     const auto previous = Text(record, "boot_id");
     const bool exact = previous == boot;
     if (exact) {

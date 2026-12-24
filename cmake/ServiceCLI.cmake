@@ -35,6 +35,8 @@ else()
     "${q4t_service_root}/src/service/native_policy.cpp"
     "${q4t_service_root}/src/service/native_ingress.cpp"
     "${q4t_service_root}/src/service/native_access.cpp"
+    "${q4t_service_root}/src/service/native_limits.cpp"
+    "${q4t_service_root}/src/service/native_policy_reader.cpp"
     "${q4t_service_root}/src/service/ingress_cors.cpp"
     "${q4t_service_root}/src/service/ingress_proxy.cpp"
     "${q4t_service_root}/src/service/native_usage.cpp"

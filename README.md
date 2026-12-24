@@ -248,7 +248,12 @@ for existing client IDs. Check `managed_access` in `version-status`. Use
 `access-propose`, `access-apply` and `access-status` with the same private state.
 Confirm `live_applied` before relying on a revocation. A running gateway
 keeps the last applied keys if a read fails. Original v1 gateways keep fixed
-keys. Change backend client limits through the registered manager only.
+keys. New gateway states with a v3 or v4 backend policy also support
+[live client limits](docs/SERVE_ACCESS.md#源码版在线调整客户限额).
+Check `managed_limits`, then use `limits-propose`, `limits-apply` and
+`limits-status`. Confirm that new client slots are live before assigning
+keys. Check `usage-status` after a restart. Existing gateway state formats
+v1 and v2 keep their fixed backend limits.
 
 For policy versions 3 and 4, a planned stop saves settled usage in the private
 state directory. The next generation can resume the same minute on the same

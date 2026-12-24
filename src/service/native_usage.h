@@ -18,6 +18,11 @@ struct UsagePlan {
   bool exact = false;
 };
 
+OwnedFd OpenAdmin(const Settings& settings, ProcessIdentity owner,
+                  uint64_t generation);
+Json ObserveUsage(const Settings& settings, ProcessIdentity owner,
+                  uint64_t generation);
+Json DescribeUsage(const Settings& s, const Json& status);
 UsagePolicy ReadUsagePolicy(const Settings& settings);
 // The durable model grant consumes its immediate predecessor. Generations
 // never decrease, including after failed launches, rollback and host reboot.

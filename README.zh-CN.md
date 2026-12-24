@@ -208,7 +208,10 @@ state=.q4t-work/local-service
 用 `version-status` 核对 `managed_access`。同一状态目录下使用 `access-propose`、
 `access-apply` 和 `access-status`。确认 `live_applied` 后才能认定撤销生效。
 运行中读盘失败会沿用上次已生效密钥。原 v1 网关保持固定密钥。
-动态调整后端客户限额仍使用登记版管理。
+新网关搭配 v3 或 v4 后端策略时还可[在线调整客户限额](docs/SERVE_ACCESS.md#源码版在线调整客户限额)。
+确认 `managed_limits` 后使用 `limits-propose`、`limits-apply` 和 `limits-status`。
+新增客户需先确认后端已生效，再发放密钥。重启后用 `usage-status` 查验。
+已有网关状态 v1 和 v2 保持固定后端限额。
 
 v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录。
 同次开机的下一代可接续当前分钟窗口。异常停机、主机重启或快照无效时，

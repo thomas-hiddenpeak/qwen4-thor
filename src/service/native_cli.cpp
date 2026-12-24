@@ -17,6 +17,7 @@
 #include <map>
 
 #include "native_access.h"
+#include "native_limits.h"
 #include "native_guardian_pin.h"
 #include "native_state.h"
 
@@ -30,6 +31,11 @@ constexpr char kHelp[] =
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE]\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
+    "q4t service usage-status --state DIR\n"
+    "q4t service limits-status --state DIR [--request-id UUID]\n"
+    "q4t service limits-propose --state DIR --limits FILE --proposal NEW_FILE "
+    "[--request-id UUID]\n"
+    "q4t service limits-apply --state DIR --proposal FILE [--wait-seconds N]\n"
     "q4t service access-status --state DIR [--request-id UUID]\n"
     "q4t service access-propose --state DIR --keys FILE --proposal NEW_FILE "
     "[--request-id UUID]\n"
@@ -183,19 +189,85 @@ Json ObserveAccess(const Settings& s) {
   return live;
 }
 
-Json AccessCommand(const Settings& s, const std::string& op,
-                   const std::map<std::string, std::string>& options) {
-  Check(!s.access_id.empty(), "state has no managed access");
+Json ModelObservation(const Settings& s, bool usage) {
+  const auto before = Control(s, "status");
+  if (!before.GetBool("live_control")) return {};
+  const auto generation = Integer(before, "model_generation");
+  const auto pid = Integer(before, "model_pid");
+  Check(generation && pid >= 2 && pid <= INT32_MAX &&
+            before.GetBool("model_ready"),
+        "model not ready");
+  const ProcessIdentity owner{pid_t(pid), Integer(before, "model_start_ticks")};
+  OwnedFd process;
+  Check(OpenProcess(owner, &process).ok() &&
+            Hash("/proc/" + std::to_string(pid) + "/exe") == s.engine_hash,
+        "model identity changed");
+  auto result = usage ? ObserveUsage(s, owner, generation)
+                      : ObserveLimits(s, owner, generation);
+  const auto after = Control(s, "status");
+  bool exited = false;
+  Check(Integer(after, "model_generation") == generation &&
+            Integer(after, "model_pid") == pid &&
+            Integer(after, "model_start_ticks") == owner.start_ticks &&
+            after.GetBool("model_ready") &&
+            ProcessExited(process.Get(), &exited).ok() && !exited,
+        "model observation changed");
+  result.object.emplace_back("model_generation", w::Unsigned(generation));
+  result.object.emplace_back("model_pid", w::Unsigned(pid));
+  result.object.emplace_back("model_start_ticks",
+                             w::Unsigned(owner.start_ticks));
+  result.object.emplace_back("quota_wait_ms",
+                             w::Unsigned(Integer(after, "quota_wait_ms")));
+  return result;
+}
+
+Json UsageStatus(const Settings& s) {
+  Check(!s.policy_path.empty(), "usage requires a managed policy");
+  auto result = DescribeUsage(s, Control(s, "status"));
+  Json live;
+  std::string mode = "unknown";
+  try {
+    live = ModelObservation(s, true);
+    if (!live.IsNull() && !live.GetBool("frozen")) {
+      auto receipt = Text(live, "receipt_sha256");
+      if (receipt == Digest("null"))
+        mode = "conservative_new_window";
+      else if (result.Find("durable")->IsObject()) {
+        const auto policy =
+            s.managed_limits ? Meter(ReadLimits(s)) : ReadUsagePolicy(s);
+        const auto plan =
+            PlanUsage(s, policy, Integer(live, "model_generation"),
+                      SystemId("boot_id"), Now());
+        if (plan.exact && receipt == Digest(plan.payload))
+          mode = "same_boot_exact";
+      }
+    }
+  } catch (const std::exception&) {
+  }
+  result.object.emplace_back("continuity", w::String(mode));
+  result.object.emplace_back(
+      "live_error", w::String(live.IsNull() ? "usage_live_unknown" : ""));
+  result.object.emplace_back("live", std::move(live));
+  return result;
+}
+
+Json PublicationCommand(const Settings& s, const std::string& op,
+                        const std::map<std::string, std::string>& options) {
+  const bool limits = op.starts_with("limits-");
+  Check(!s.access_id.empty() && (!limits || s.managed_limits),
+        "state does not support this publication");
   const bool request = options.contains("--request-id");
   const std::string id = request ? options.at("--request-id") : "";
-  if (op == "access-propose") {
-    Check(options.size() == 3u + request && options.contains("--keys") &&
+  if (op == "access-propose" || op == "limits-propose") {
+    const auto source = limits ? "--limits" : "--keys";
+    Check(options.size() == 3u + request && options.contains(source) &&
               options.contains("--proposal"),
-          "invalid access-propose options");
-    return ProposeAccess(s, options.at("--keys"), options.at("--proposal"),
-                         request ? id : SystemId("uuid"));
+          "invalid proposal options");
+    const auto make = limits ? ProposeLimits : ProposeAccess;
+    return make(s, options.at(source), options.at("--proposal"),
+                request ? id : SystemId("uuid"));
   }
-  const bool apply = op == "access-apply";
+  const bool apply = op == "access-apply" || op == "limits-apply";
   unsigned wait = 0;
   Json result;
   if (apply) {
@@ -203,22 +275,23 @@ Json AccessCommand(const Settings& s, const std::string& op,
     Check(options.size() == 2u + timed && options.contains("--proposal"),
           "invalid access-apply options");
     wait = timed ? Number(options.at("--wait-seconds"), 10) : 3;
-    result = ApplyAccess(s, options.at("--proposal"));
+    result = limits ? ApplyLimits(s, options.at("--proposal"))
+                    : ApplyAccess(s, options.at("--proposal"));
   } else {
     Check(options.size() == 1u + request, "invalid access-status options");
-    result = DescribeAccess(s, id);
+    result = limits ? DescribeLimits(s, id) : DescribeAccess(s, id);
   }
   const auto until = Now() + wait * 1'000'000'000ULL;
   Json live;
   bool applied = false;
   do {
     try {
-      live = ObserveAccess(s);
+      live = limits ? ModelObservation(s, false) : ObserveAccess(s);
       if (live.IsNull()) break;
       const auto& target = apply ? result : *result.Find("durable");
       applied = !target.IsNull() &&
                 Integer(live, "revision") == Integer(target, "revision") &&
-                Text(live, "sha256") ==
+                Text(live, limits ? "content_sha256" : "sha256") ==
                     Text(target, apply ? "policy_sha256" : "sha256");
     } catch (const std::exception&) {
       live = {};
@@ -227,7 +300,10 @@ Json AccessCommand(const Settings& s, const std::string& op,
     usleep(50'000);
   } while (Now() < until);
   result.object.emplace_back(
-      "live_error", w::String(live.IsNull() ? "credential_live_unknown" : ""));
+      "live_error",
+      w::String(live.IsNull() ? (limits ? "limits_live_unknown"
+                                        : "credential_live_unknown")
+                              : ""));
   result.object.emplace_back("live", std::move(live));
   result.object.emplace_back("live_applied", w::Boolean(applied));
   result.object.emplace_back("model_actions", w::Boolean(false));
@@ -294,6 +370,7 @@ Json Launch(const Settings& observed, bool daemon) {
   }
   settings.Verify();
   if (!settings.access_id.empty()) ReadAccess(settings);
+  if (settings.managed_limits) ReadLimits(settings);
   Check(fs::equivalent("/proc/self/exe", settings.engine),
         "use the pinned engine");
   auto lease = Lease(settings.lease);
@@ -424,18 +501,21 @@ Json Dispatch(int argc, char** argv) {
         rollback ? "" : options.at("--engine-sha256"),
         rollback ? "" : options.at("--guardian-sha256"), rollback));
   }
-  if (op == "access-propose" || op == "access-status" || op == "access-apply")
-    return AccessCommand(Load(directory), op, options);
+  if (op == "access-propose" || op == "access-status" || op == "access-apply" ||
+      op == "limits-propose" || op == "limits-status" || op == "limits-apply")
+    return PublicationCommand(Load(directory), op, options);
   Check(options.size() == 1, "unexpected option");
   if (op == "version-status")
     return DescribeSelection(ReadSelection(directory));
   auto settings = Load(directory);
+  if (op == "usage-status") return UsageStatus(settings);
   if (op == "start" || op == "run") return Launch(settings, op == "start");
   Check(op == "check" || op == "status" || op == "stop",
         "unknown service command");
   if (op == "check") {
     settings.Verify();
     if (!settings.access_id.empty()) ReadAccess(settings);
+    if (settings.managed_limits) ReadLimits(settings);
   }
   return Control(settings, op == "stop" ? "stop" : "status");
 }
@@ -452,6 +532,27 @@ int RunService(int argc, char** argv) {
     return reply.GetString("durable_error").empty() ? 0 : 1;
   } catch (const std::exception& error) {
     const std::string operation = argv[2];
+    if (operation == "limits-propose" || operation == "limits-apply" ||
+        operation == "limits-status" || operation == "usage-status") {
+      const std::string_view reason = error.what();
+      const char* code = operation == "usage-status" ? "usage_state_rejected"
+                                                     : "limits_policy_rejected";
+      if (reason == "limits publication pending")
+        code = "limits_publication_pending";
+      if (reason == "limits revision conflict")
+        code = "limits_revision_conflict";
+      if (reason == "limits idempotency conflict")
+        code = "limits_idempotency_conflict";
+      if (reason == "service busy or transitioning")
+        code = "limits_writer_busy";
+      if (reason == "client limits exceed fair capacity")
+        code = "limits_capacity_exceeded";
+      std::printf(
+          R"({"status":"FAILED","code":"%s","commit_state":"UNKNOWN","live_applied":false,"model_actions":false})"
+          "\n",
+          code);
+      return 1;
+    }
     if (operation == "access-propose" || operation == "access-apply" ||
         operation == "access-status") {
       std::string_view reason = error.what();

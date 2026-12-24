@@ -18,7 +18,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。语法约束仍引入 XGrammar 和 Rust 正则组件，图像解码含第三方代码，文档处理仍有外部头文件需求。 |
 | 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 和原生托管网关仅链接系统与 C++ 运行库。引擎直接依赖限于平台运行库及 CUDA 接口。普通构建与严格目标均拒绝重新引入 liburing 或 ICU。 |
 | 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。[域名和邮箱校验](evidence/native-idna-20261224/README.md)已移除 libidn2。[语音统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用内置 DEFLATE，WebP 解码保留系统库。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
-| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，原生本机管理器已支持固定的多客户策略和[分钟用量交接](evidence/native-usage-20261224/README.md)。[固定密钥网关](evidence/native-gateway-20261224/README.md)已可独立恢复。[在线换钥](evidence/native-access-20261224/README.md)已支持现有客户。登记切换前仍需动态限额、资源保护、部署配置、双包切换和恢复。 |
+| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，原生本机管理器已支持多客户策略和[分钟用量交接](evidence/native-usage-20261224/README.md)。[固定密钥网关](evidence/native-gateway-20261224/README.md)已可独立恢复。[在线换钥](evidence/native-access-20261224/README.md)已支持现有客户。[动态限额](evidence/native-limits-20261224/README.md)支持追加客户及跨代恢复。登记切换前仍需资源保护、部署配置、双包切换和恢复。 |
 | 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
 
 构建后执行 `cmake --build .q4t-work/dev-build --target q4t_strict_direct_links`
@@ -295,11 +295,14 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 由 Guardian 在独立授权和重启预算内执行已核验的程序描述符。
 网关向同一 Guardian 取回模型绑定，核对程序、代号、策略、协议和两个监听的归属。
 绑定和准入满足条件才开放转发。网关替换保持模型和客户分钟账本，入口瞬时限速重新计数。
-新网关状态使用 `q4t-local-ingress-v2` 绑定独立凭据记录、入口程序和内部令牌摘要。
+网关状态从 `q4t-local-ingress-v2` 起 绑定独立凭据记录、入口程序和内部令牌摘要。
 [凭据管理](../src/service/native_access.cpp)将版本和请求回执一同原子提交。
 初次接入前读取已提交策略。运行时[独立读取器](../src/service/native_access_reader.cpp)
 异步读盘，网关确认子进程退出并校验密封快照后才更新鉴权。读失败沿用已有策略。
-后端和运维监听仍要求可信主机。动态后端策略管理仍需登记版。
+网关状态 `q4t-local-ingress-v3` 在此基础上增加[动态限额](../src/service/native_limits.cpp)。
+原策略文件固定模型启动身份。控制器在启用配额前发布已提交限额，在线更新使用同一
+模型的父进程通道。客户只能按顺序追加。停机期间跨版提交所需的兼容步骤在恢复用量前执行。
+后端和运维监听仍要求可信主机。
 [本机切换](../README.zh-CN.md#成对切换本机引擎与-guardian)由新引擎校验编译时固定的 Guardian
 摘要、操作方提供的两个摘要和读取配置时取得的选择标识。独占实例与写入锁后检查持久停止
 及未结授权，将容量一致的当前与上一版配置一同写入 `q4t-local-v2`。回退恢复原单份配置，

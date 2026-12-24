@@ -9,6 +9,7 @@
 #include <set>
 
 #include "native_ingress.h"
+#include "native_limits.h"
 
 namespace q4t::service::native {
 namespace {
@@ -42,7 +43,9 @@ OwnedFd Parent(const fs::path& path) {
   return fd;
 }
 
-Json ReadPrivate(const std::string& name, bool durable = false) {
+}  // namespace
+
+Json ReadPrivate(const std::string& name, bool durable) {
   const auto path = fs::absolute(name).lexically_normal();
   auto parent = Parent(path);
   OwnedFd fd(openat(parent.Get(), path.filename().c_str(),
@@ -92,6 +95,7 @@ void CreateProposal(const std::string& name, const std::string& raw) {
         "cannot create private proposal");
 }
 
+namespace {
 // Policy history can exceed the Guardian IPC frame budget. Use the same
 // validated access representation as the packaged ingress without enlarging
 // the control protocol or exposing the history in CLI output.
@@ -166,7 +170,9 @@ Record LoadRecord(const Settings& s) {
 void Transition(const Settings& s, const AccessPolicy& prior,
                 const AccessPolicy& next) {
   ingress::ClientAccess access;
-  Check(next.clients.size() == prior.clients.size() &&
+  if (next.clients.size() > prior.clients.size())
+    CheckLimitSlots(s, next.clients, true);
+  Check(next.clients.size() >= prior.clients.size() &&
             !next.key_owners.contains(s.internal_key_hash) &&
             access.Configure(prior).ok() &&
             access.Replace(next, prior.revision).ok(),
@@ -268,7 +274,8 @@ Json ProposeAccess(const Settings& s, const std::string& keys,
   const auto* rows = input.GetArray("clients");
   Check(w::HasKeys(input, {"version", "clients"}) &&
             Integer(input, "version") == 1 && rows &&
-            rows->array.size() == prior.clients.size(),
+            rows->array.size() >= prior.clients.size() &&
+            rows->array.size() <= ingress::kAccessClients,
         "need complete client slots");
   AccessPolicy next;
   next.revision = prior.revision + 1;

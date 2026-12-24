@@ -1,6 +1,9 @@
 #include "native_state.h"
 #include "native_ingress.h"
 #include "native_usage.h"
+#include "native_limits.h"
+#include "native_policy_reader.h"
+#include <optional>
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -342,6 +345,35 @@ int RunController(const std::string& directory) {
       continue;
     }
     if (!RecoveryClear(settings.lease)) continue;
+    // Watch before sampling and fence writers until the model has recovered
+    // usage under these limits. No later startup check reads the limits file.
+    PolicyReader reader(true);
+    OwnedFd fence;
+    std::optional<Limits> pending;
+    std::string token;
+    if (settings.managed_limits) {
+      try {
+        fence = Lock(settings, "limits.lock", true);
+      } catch (const std::exception&) {
+        channel.Health("WAIT_DEPENDENCY", visibility, "waiting_for_grant");
+        usleep(200'000);
+        continue;
+      }
+      try {
+        reader.Watch(settings);
+        pending = ReadLimits(settings);
+        usage = Meter(*pending);
+        server::GatewayClientPolicy source;
+        Check(server::LoadGatewayClientPolicy(settings.policy_path, &source)
+                      .ok() &&
+                  source.sha256 == settings.policy_sha256,
+              "model identity changed");
+        token = std::move(source.gateway_token);
+      } catch (const std::exception&) {
+        fence.Reset();
+        Quarantine(channel, "identity_invalid");
+      }
+    }
     auto proof = Object({{"cleanup_complete", Boolean(true)},
                          {"resources_safe", Boolean(true)},
                          {"identity_valid", Boolean(true)},
@@ -350,6 +382,7 @@ int RunController(const std::string& directory) {
     auto result = channel.Transaction(
         "authorize", Object({{"role", String("model")}, {"proof", proof}}));
     if (!result.GetBool("allowed")) {
+      fence.Reset();
       const auto delay = result.Has("retry_after_ns")
                              ? Integer(result, "retry_after_ns")
                              : 3 * kSecond;
@@ -467,6 +500,7 @@ int RunController(const std::string& directory) {
                              {"unknown", Boolean(true)}}));
         Check(fault.Has("quarantine"), "model fault not committed");
         record("retired");
+        fence.Reset();
         if (!fault.Find("quarantine")->IsNull()) {
           // A ready generation may still own the cooperative TERM handler.
           // Its model has exited, so there is no usage left to freeze.
@@ -501,6 +535,30 @@ int RunController(const std::string& directory) {
           channel.Transaction("quarantine",
                               Object({{"reason", String("device_failure")}}));
           return 1;
+        }
+      }
+      if (ready && settings.managed_limits) {
+        try {
+          const auto bytes = reader.Poll(settings);
+          if (!bytes.empty()) {
+            auto latest = DecodeLimitsSnapshot(settings, bytes);
+            if (latest.policy.revision > usage.revision &&
+                (!pending || latest.policy.revision > pending->policy.revision))
+              pending = std::move(latest);
+          }
+        } catch (const std::exception&) {
+          // A malformed observation must not revoke the active snapshot.
+        }
+      }
+      if (pending) {
+        if (PublishLimits(settings, model.identity, generation, token, *pending,
+                          !ready)) {
+          usage = Meter(*pending);
+          pending.reset();
+        } else if (!ready) {
+          channel.Health("STARTING", visibility, "client_usage_wait");
+          usleep(150'000);
+          continue;
         }
       }
       if (!restored) {
@@ -564,6 +622,7 @@ int RunController(const std::string& directory) {
                       {"receipt_sha256", String(Digest(plan.payload))}}));
         record("ready");
         ready = true;
+        fence.Reset();
       } else if (ready) {
         channel.Event("admission",
                       Object({{"model_generation", Unsigned(generation)},

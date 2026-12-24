@@ -88,7 +88,7 @@
 
 ## 源码版在线轮换和撤销
 
-新建网关状态使用 `q4t-local-ingress-v2`。用 `version-status` 确认 `managed_access`
+新建网关状态使用 `q4t-local-ingress-v2` 或 `q4t-local-ingress-v3`。用 `version-status` 确认 `managed_access`
 为真。初始化完成后 `native-access.json` 是当前策略的持久记录。原始文件中的密钥
 仅用于初始化和核验历史归属。不能删除持久记录来重置服务。旧 v1 及登记版状态各用原管理器。
 
@@ -111,16 +111,66 @@
 范围 0 至 10 秒，默认 3 秒。即使为 0 也观察一次。文件操作和单次控制请求另计，
 命令总耗时可能超过该值。先发布新旧密钥，确认新密钥可用后，
 在另一份提案中仅保留新密钥。每个客户最多 4 把有效密钥。用空数组撤销该客户的全部密钥。
-历史指纹不能转授其他客户。限额跟随原客户。动态增设客户或调整限额仍需登记版流程。
+历史指纹不能转授其他客户。限额跟随原客户。新增客户先按下节操作。
 
 * `durable` 表示完成持久提交。只有当前入口的版本和摘要相符时 `live_applied` 才为真。
   查回旧请求时同时核对 `receipt` 和当前 `durable` 的版本。停机期间没有实时入口。
   新网关不能得到有效记录时拒绝接入，不能恢复初始密钥。
 * 运行中读取失败保留最近已生效的密钥，模型不重启。写入结果未知时先查回，
   用同一提案重试，勿重置状态。紧急撤销无法确认时应立即停流并停止服务。
-* 回退前确认停流和持久停止。只使用支持 v2 状态的配套程序和原网关。
-  保留凭据记录、账本、原配置和使用量。切勿手动回写旧快照、将 v2 降成 v1，
+* 回退前确认停流和持久停止。只使用支持当前状态格式的配套程序和原网关。
+  保留凭据记录、账本、原配置和使用量。切勿手动回写旧快照、降低状态版本，
   或用旧密钥另建服务。详见[轮换与故障验收](evidence/native-access-20261224/README.md)。
+
+## 源码版在线调整客户限额
+
+在新状态目录同时传入入口配置和 v3 或 v4 后端策略。用 `version-status` 确认
+`managed_limits` 和 `managed_access` 均为真。请保留初始化的文件、位置和内容。
+`native-limits.json` 保存提交后的策略，`limits-status` 提供已确认的版本和摘要。
+密钥及限额各自提交，两者的版本号相互独立。
+
+沿用上文示例的客户。将完整客户表放入私有目录中的 0600 文件 `limits`，
+按原顺序列出所有已有客户。新增客户只可追加。提案路径 `limit_proposal` 必须未被占用。
+下例把 alpha 的 RPM 从 8 调到 12。网关的瞬时限速、总容量及公平调度开关保持初始化设置。
+
+```json
+{
+  "version": 1, "policy_version": 4,
+  "clients": [
+    {
+      "id": "alpha", "max_inflight": 1, "max_control_inflight": 1,
+      "max_prompt_tokens": 1024, "max_output_tokens": 128,
+      "max_body_bytes": 65536, "max_file_body_bytes": 65536,
+      "requests_per_minute": 12, "tokens_per_minute": 8192
+    }
+  ]
+}
+```
+
+```bash
+"$q4t" service limits-propose --state "$state" --limits "$limits" --proposal "$limit_proposal"
+"$q4t" service limits-apply --state "$state" --proposal "$limit_proposal" --wait-seconds 5
+"$q4t" service limits-status --state "$state" --request-id "$limit_request_id"
+"$q4t" service usage-status --state "$state"
+```
+
+* 将提案返回的 `request_id` 赋给 `limit_request_id`。提交回执的 `durable` 只确认落盘。
+  查回时比对回执与持久版本，确认 `live_applied` 和当前模型代号。
+  轮询预算与换钥相同。超时或结果未知时先查回，再用同一提案重试。
+  各记录保留最近 128 个请求回执。运行中策略读取失败时继续执行上一版。
+  紧急收紧限额无法确认时先停流。
+* 在线新增客户先提交限额，核实当前模型已生效后，再用 `access-propose` 和
+  `access-apply` 为同一位置的客户发放密钥。已有客户收回密钥不要求限额文件可读。
+  原有客户的已用额度随更新保留。公平队列需为每个客户保留排队位置，
+  各客户的并发上限合计不能超过全局上限。
+* 转回 v3 时去掉 `max_file_body_bytes`，各已有客户的 `max_body_bytes`
+  必须与上一版文件限额相同。需要时先单独发布对齐后的 v4，再提交 v3。
+* 停机时可连续提交。下一代先安装已提交策略，再恢复用量并开放业务。
+  `usage-status` 的 `same_boot_exact` 表示与同次开机的紧邻前代回执核对成功。
+  `conservative_new_window` 表示新窗口，`unknown` 表示无法确认。
+  在用量、限额或凭据状态不明时，切勿手改版本或重建目录。
+  回退使用能读取 v3 网关状态的配套程序和最新状态。
+  详见[限额与重启验收](evidence/native-limits-20261224/README.md)。
 
 ## 原生服务入口与可选前置
 

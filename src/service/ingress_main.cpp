@@ -1014,7 +1014,7 @@ int main(int argc, char** argv) {
   ::signal(SIGPIPE, SIG_IGN);
 #ifdef Q4T_NATIVE_INGRESS
   if (argc == 7 && std::string_view(argv[1]) == "--native-access-reader")
-    return AccessReaderMain(argv);
+    return q4t::service::native::PolicyReaderMain(argv, false);
 #endif
   if (argc == 3 && std::string_view(argv[1]) == "--tls-reader") {
     int parent = 0;

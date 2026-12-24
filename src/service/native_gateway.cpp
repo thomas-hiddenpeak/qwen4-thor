@@ -155,7 +155,10 @@ void ManagedGateway::Step(bool credentials_valid) {
 Decision ManagedGateway::Admit(std::string_view client, bool control) const {
   try {
     const auto& config = input_.config;
-    if (std::none_of(config.clients.begin(), config.clients.end(),
+    // The access snapshot checks added slots against the limits journal.
+    // The engine still enforces its own published slot table.
+    if (!settings_.managed_limits &&
+        std::none_of(config.clients.begin(), config.clients.end(),
                      [&](const auto& entry) { return entry.id == client; }))
       return {};
     const auto state = Snapshot();
