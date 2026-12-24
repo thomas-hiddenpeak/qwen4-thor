@@ -1,6 +1,6 @@
 // An isolated, single-threaded controller fixture. Opens only ./fixture.
 // All credentials and observed generations are synthetic test inputs.
-#include "native_profile_runtime.h"
+#include "native_profile_health.h"
 
 #include <unistd.h>
 
@@ -18,7 +18,8 @@ using w::Object;
 using w::String;
 using w::Unsigned;
 
-Json Tick(Runtime& runtime, const Json& input) {
+Json Tick(Runtime& runtime, std::unique_ptr<Monitor>& monitor,
+          const Json& input) {
   auto op = Text(input, "op");
   if (op == "children") {
     bool empty = false;
@@ -32,7 +33,35 @@ Json Tick(Runtime& runtime, const Json& input) {
   }
   const auto now = Integer(input, "ns");
   Json applied, preflight;
-  if (op == "preflight") {
+  if (op == "observe") {
+    if (!monitor) {
+      std::optional<Domain> domain;
+      if (!input.GetBool("host_only"))
+        domain = Domain{std::string(64, 'a'), 1000000000, 2000000000, 16};
+      monitor = std::make_unique<Monitor>(runtime, domain);
+    }
+    std::optional<Sample> host;
+    if (const auto* value = input.Find("host"); value && !value->IsNull())
+      host = Sample{Integer(*value, "total"), Integer(*value, "available"),
+                    Integer(*value, "ns")};
+    const auto action = monitor->Tick(
+        now, {Integer(input, "generation"), Text(input, "capacity"),
+              input.GetBool("ready"), host, input.Find("group")});
+    switch (action) {
+      case Action::kHold:
+        applied = String("hold");
+        break;
+      case Action::kPreparing:
+        applied = String("prepare");
+        break;
+      case Action::kDrain:
+        applied = String("drain");
+        break;
+      case Action::kConfirming:
+        applied = String("confirm");
+        break;
+    }
+  } else if (op == "preflight") {
     auto decision =
         runtime.Preflight(now,
                           {Integer(input, "total"), Integer(input, "available"),
@@ -73,6 +102,7 @@ Json Tick(Runtime& runtime, const Json& input) {
 int main() {
   try {
     std::unique_ptr<Runtime> runtime;
+    std::unique_ptr<Monitor> monitor;
     for (std::string line; std::getline(std::cin, line);) {
       Json input;
       Check(w::Parse(line, &input).ok(), "invalid fixture input");
@@ -86,7 +116,7 @@ int main() {
             Text(input, "boot"));
         std::cout << "true" << std::endl;
       } else {
-        std::cout << Canonical(Tick(*runtime, input)) << std::endl;
+        std::cout << Canonical(Tick(*runtime, monitor, input)) << std::endl;
       }
     }
     for (int i = 0; runtime && i < 500; ++i) {

@@ -36,6 +36,7 @@ else()
     "${q4t_service_root}/src/service/native_selection.cpp"
     "${q4t_service_root}/src/service/native_selection_store.cpp"
     "${q4t_service_root}/src/service/native_profile_runtime.cpp"
+    "${q4t_service_root}/src/service/native_profile_health.cpp"
     "${q4t_service_root}/src/service/native_capacity.cpp"
     "${q4t_service_root}/src/service/native_application.cpp"
     "${q4t_service_root}/src/service/native_models.cpp"
