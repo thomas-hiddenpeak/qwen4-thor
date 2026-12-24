@@ -38,9 +38,10 @@ assert len(cases["host"]) == 11 and len(cases["installed_copy"]) == 3
 assert "124+4 receipts" in cases["installed_copy"][0]
 assert "identity swap rejected" in cases["installed_copy"][1]
 assert "unchanged" in cases["installed_copy"][2]
-assert len(cases["runtime"]) == 6
+assert len(cases["runtime"]) == 7
 for row, key in zip(cases["runtime"], ["exact replay", "two-second deadline",
-        "directory substitution", "post-reap", "interrupts promotion", "second durable"]):
+        "directory substitution", "post-reap", "interrupts promotion", "second durable",
+        "without granting downtime credit"]):
     assert key in row
 assert len(cases["contracts"]) == 12
 assert sum(s.startswith("migrated receipt replay") for s in cases["contracts"]) == 2

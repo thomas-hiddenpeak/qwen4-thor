@@ -216,7 +216,7 @@ def locks(binary):
         assert c.policy.read_bytes() == b'{'
         c.policy.write_bytes(saved)
         c.ns += SECOND
-        assert c.ready()['revision'] == 2
+        assert c.ready()['revision'] == 3
         c.until(lambda r: r['result'], 'park')
         assert not c.children()
         c.policy.unlink()
@@ -314,9 +314,35 @@ def lost_resume(binary):
     print('PASS lost resume receipt requires a second durable resume by the replacement')
 
 
+def blocked_confirmation(binary):
+    with fixture(binary) as c:
+        c.ready()
+        c.switch()
+        pending = c.ready()
+        child, = c.children()
+        with (c.policy.parent / 'writer.lock').open('rb') as writer:
+            fcntl.flock(writer, fcntl.LOCK_EX)
+            assert c.tick('confirm', generation=2,
+                          capacity=pending['profiles']['light'])['result']
+            c.until(lambda r: r['reason'] == 'profile_state_unavailable')
+            c.ns += 300 * SECOND
+        confirmed = c.ready()
+        assert c.children() == [child] and c.old() == confirmed
+        assert not c.tick('switch', target='primary',
+                          reason='sustained_memory_recovery', generation=2)['result']
+        assert confirmed['clock']['logical_ns'] == pending['clock']['logical_ns']
+        assert confirmed['revision'] == 4 and confirmed['selected'] == 'light'
+        c.ns += 300 * SECOND
+        assert c.tick('switch', target='primary',
+                      reason='sustained_memory_recovery', generation=2)['result']
+        assert c.ready()['pending']['target'] == 'primary'
+    print('PASS same worker retries a blocked confirmation without granting downtime credit')
+
+
 def main():
     binary = Path(sys.argv[1]).resolve(strict=True)
-    for test in (interruption, stalls, locks, preflight, promotion, lost_resume):
+    for test in (interruption, stalls, locks, preflight, promotion, lost_resume,
+                 blocked_confirmation):
         test(binary)
 
 

@@ -32,17 +32,18 @@
     "legacy claim, busy store, invalid or missing head and valid directory substitution",
     "changed memory, durable downgrade, post-reap sample and changed generation",
     "measured floor interrupts promotion, retains charged intent and resumes light",
-    "lost resume receipt requires a second durable resume by the replacement"
+    "lost resume receipt requires a second durable resume by the replacement",
+    "same worker retries a blocked confirmation without granting downtime credit"
   ],
   "installed_copy": [
     "isolated rev 198 to 202, resume, switch, reap, post-reap, resume, synthetic matching confirmation, 124+4 receipts",
     "CLI identity swap rejected between valid before and after reads",
     "registered history unchanged and both fixtures removed"
   ],
-  "test_program_sha256": "dd5338ce90700a762cfa03665febc86cce0ed8c5f5722815297e1e91fa3b7f70",
+  "test_program_sha256": "50693212f737f0748b8367a1a54e82a30046a5243f97bed3950bf459274d27f4",
   "drivers": {
     "real.py": "beca6e7e2fbefd722dec346b451ede9aa533d0f1434a89ead8200dfd609ff8db",
     "shadow.py": "75b49c4452fed461655fe14b6520d75973f2e9e7542608739a57c6959ae879d8",
-    "../../tests/native_service_host/profile_runtime_contract.py": "335b4b8220207350be3d0912a6306d252281306871e902327f8058262a1cef2d"
+    "../../tests/native_service_host/profile_runtime_contract.py": "cf25bbdfd6586c8a802922e04eae0c07fafa0044e380cb9e0b42ee74b0c96d1d"
   }
 }

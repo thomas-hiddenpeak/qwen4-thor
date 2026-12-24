@@ -214,6 +214,9 @@ void Runtime::Poll() {
     waiting_ = false;
     const auto& policy = Member(reply, "policy");
     if (policy.IsNull()) {
+      // Retain the exact transaction, but a failed write breaks clock
+      // continuity even if the same worker later acknowledges the retry.
+      Drop();
       retry_ = now_ + kSecond;
       reason_ = kFault;
       return;

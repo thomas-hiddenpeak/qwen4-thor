@@ -3,14 +3,14 @@
   "inputs": {
     "cmake/ServiceCLI.cmake": "ba503cfa6bfba51bcb35a805253b84a4b049f47f880321f1f2ce08889e1c9a35",
     "src/service/native_cli.cpp": "82347e2cbfce9545503cf70facf3d5fd3dfd00335980c18b710eb00f15d5c547",
-    "src/service/native_profile_runtime.cpp": "0f245feac06c4a6a5d8f08dcb0bf3a139ee48f2563bd6f8e3398978b96ded538",
+    "src/service/native_profile_runtime.cpp": "f9cd103fa6d7a6db7b9f3e87017b921d6385f97a4caa74169a60fcd72d2f7385",
     "src/service/native_profile_runtime.h": "aef01b31b97f28aa709e0c0a4d4b190b2a5ec2ef1d594a78fea890308884b1a5",
     "src/service/native_selection.h": "523879b552f3fe4942baeeb8c84f7ed9eaa90d7e1fac0ce22950048ac4219661",
     "src/service/native_selection_store.cpp": "6e981432dac551454e6654a90d52f3a0dd32c6e0fed5bf07abb1a40d2551a5f9",
     "tests/native_service_host/CMakeLists.txt": "a80602ee41c84581e9d2e4724c5ef3c5fbb99b5f3b715e90cb24937969c3d921",
     "tests/native_service_host/profile_runtime.cpp": "2a979f004b7b51e629811a31eb15fcfb7f6cbab9c635f172740627a1d032b6e6",
-    "tests/native_service_host/profile_runtime_contract.py": "335b4b8220207350be3d0912a6306d252281306871e902327f8058262a1cef2d",
-    "tools/serve_audit/inventory.json": "5f58e305c9eb6e1bcc3a49ac1f8bf65c3429505d0b0cb6b642c396fe218f1140",
+    "tests/native_service_host/profile_runtime_contract.py": "cf25bbdfd6586c8a802922e04eae0c07fafa0044e380cb9e0b42ee74b0c96d1d",
+    "tools/serve_audit/inventory.json": "2452c800f83badc31c8502131d4ee1ba73aa6fe1ebf7edbc76df1a1ae91e8ed4",
     "tests/native_service_host/selection_contract.py": "2ef73b904e3bed44f65df4c12e9c9b0ace4ee41ceffee892724e3926d8dc7e9b",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
     "tools/serve_recovery/profile_runtime.py": "78420a2fce8158a3e1a538da5e564cad6bad5752f0095b91f01ba25e13edb184",
@@ -39,10 +39,10 @@
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   },
   "artifacts": {
-    "docs/evidence/native-profile-io-20261225/README.md": "69a2bbdc413900819484ae4e734780ad0f255896849b24f2fa6e80d8700fd725",
-    "docs/evidence/native-profile-io-20261225/cases.json": "0d7536f25b72ca12c300805b14fc8f96f462b5d1016336411a137424d27bccb1",
+    "docs/evidence/native-profile-io-20261225/README.md": "2e392802b32af8a5f70e97aeb9fea3cd7d46a58c629f31a233c550981ae7cca5",
+    "docs/evidence/native-profile-io-20261225/cases.json": "96c9430a5a108af76216ad7b3772fb456bc9b2bd87d4c6955023a97a64d786fd",
     "docs/evidence/native-profile-io-20261225/device.json": "15a3e18d5f708eac60b0600a6e1b4e675bd582fb54ca07db41e87d91f829da46",
-    "docs/evidence/native-profile-io-20261225/verify.py": "301fdc2d9ac5c00771978ccf3e5e6b1790c04713c9d4fc66da08c28d9ccf444c"
+    "docs/evidence/native-profile-io-20261225/verify.py": "dd52d65ad76e2ce78dd730d25d5326d7ba7ee0ee61a8ae224317836b1b9ffa4e"
   },
   "verify": "docs/evidence/native-profile-io-20261225/verify.py",
   "device": {

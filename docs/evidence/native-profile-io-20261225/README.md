@@ -20,7 +20,7 @@ generation. The old reader verified revision 202, including the last 124
 original receipts and four new ones. The registered journal at revision 198
 kept its inode, metadata and digest. The installed rev796 stayed stopped.
 
-Six host scenarios exercised a lost commit reply, a lost resume reply, a
+Seven host scenarios exercised a lost commit reply, a lost resume reply, a
 stopped worker, legacy claim contention, invalid and missing state, and
 reselection on changed evidence. A delayed reply cannot grant credit for the
 outage. A fresh observation must follow a tick after positive child reap.
@@ -56,3 +56,13 @@ Live launch control, resource observation and new qualification remain open
 in [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491).
 No GPU test, device registration or release change. Revert the matched
 programs together and retain the original journal.
+
+## Review correction
+
+When the same worker retried a failed confirmation after 300 seconds of
+lock contention, the original code allowed an immediate promotion. The
+regression reproduced this before the fix. A failed response now breaks clock
+continuity and preserves the same transaction. The original worker records
+another resume before exposing its receipt. An immediate promotion is denied
+and a fresh 300 seconds of simulated residency permits it. The old reader
+agreed on the resulting revision.
