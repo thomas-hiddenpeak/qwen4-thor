@@ -216,6 +216,37 @@
 命令会拒绝读取。核验前即固定状态目录身份。核验时替换为同名的另一个有效目录也会失败，见[替换与恢复检查](evidence/native-profile-io-20261225/README.md)。应由原登记版本按恢复流程处置，保留原文件，不能自行重建。
 该入口只持共享锁，不执行切换、写入或启动。见[新旧版交叉核验](evidence/native-selection-20261224/README.md)。
 
+## 源码版资源组核验
+
+已有 v2 资源组安装时，使用安装记录指定的运行用户和组核对公开记录。
+`resource_dir` 是管理员提供的规范绝对目录，`registered_service_id` 是
+独立核对过的服务 UUID。命令不需要模型或 GPU。安装目录和父目录应由
+root 所有，其他用户和组不得有写权限。
+
+```sh
+"$q4t" service verify-resources --resource-directory "$resource_dir" \
+  --service-id "$registered_service_id"
+```
+
+成功返回 `q4t-resource-verification-v1`。核对 `binding_sha256`、版本、
+`outer_empty` 和 `service_empty`，以及 `high_bytes`、`max_bytes`、
+`pids_max`。空闲标志仅代表读取时的内核状态。该命令没有启动或清理授权。
+无法核实身份、控制器、权限或限额时保留当前登记，联系安装管理员核对。
+
+仅在已进入该安装的 `service` 叶子的受控采集进程内，才能提供独立批准的
+完整绑定摘要来读取实时样本。请勿在执行时直接信任待核验目录生成的摘要。
+
+```sh
+"$q4t" service verify-resources --resource-directory "$resource_dir" \
+  --service-id "$registered_service_id" \
+  --sample-binding-sha256 "$approved_resource_binding_sha256"
+```
+
+样本沿用 `q4t-native-resource-memory-v1`，时间来自单调时钟，两秒后失效。
+主机物理内存与服务组用量分别判断。采集失败表示观测未知，不能据此停止
+健康服务。当前入口只读，尚未接入生产控制器自动轮询。原有安装、进入、
+撤销仍使用原版本管理流程。见[设备核对记录](evidence/native-resource-20261225/README.md)。
+
 ## 源码版模型配置
 
 用新版 `service init` 新建本机实例时，状态目录和租约文件须在主模型和

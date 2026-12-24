@@ -33,6 +33,10 @@ else()
     "${q4t_service_root}/src/service/native_state.cpp"
     "${q4t_service_root}/src/service/native_assets.cpp"
     "${q4t_service_root}/src/service/native_profiles.cpp"
+    "${q4t_service_root}/src/service/native_resource.cpp"
+    # Standalone CLI consumers also need the host reader. Guardian owns
+    # its existing object and does not extract this archive member.
+    "${q4t_service_root}/src/runtime/system_memory.cpp"
     "${q4t_service_root}/src/service/native_selection.cpp"
     "${q4t_service_root}/src/service/native_selection_store.cpp"
     "${q4t_service_root}/src/service/native_profile_runtime.cpp"

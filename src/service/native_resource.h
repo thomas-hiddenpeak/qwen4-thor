@@ -1,0 +1,16 @@
+// Read-only v2 installation verification and observation. This interface
+// cannot create, enter, change, kill or remove a kernel resource domain.
+#pragma once
+
+#include "native_profile_health.h"
+
+namespace q4t::service::native::resources {
+// Validate a public binding's structure. Actual use requires Inspect.
+profiles::Domain Validate(const Json& binding);
+Json Counters(std::string_view bytes);
+
+// Only call in an isolated process. An empty expected digest requests an
+// inspection. A nonempty digest requests a bound sample from inside service.
+Json Inspect(const std::string& directory, const std::string& service_id,
+             const std::string& expected_sha256);
+}  // namespace q4t::service::native::resources
