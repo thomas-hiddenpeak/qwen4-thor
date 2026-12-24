@@ -6,11 +6,11 @@
     "cmake/ServiceCLI.cmake": "2957e8accf8ce4ba9be05887cdaa2f80488d2c5a2998e4cac0aed5d5678b8ec4",
     "src/service/native_resource.cpp": "58e65363218d6b2ff2cea1fe9f6d454fa2c1590dde0f4936b453ea61309ab0f3",
     "src/service/native_resource.h": "27a9cdbd91bf3f017f3c9b83ebba8e8b1dafb16b433e2b68c6367a9a8637b8d9",
-    "src/service/native_resource_admin.cpp": "56db337c610c41bb23393a2f623a93b9a453699b6053ff791bc7e55b693d2092",
+    "src/service/native_resource_admin.cpp": "94e074f4c7ed92f299b52fcccf5aea3950da0a589c62e5d4152b2b29395f16d5",
     "src/service/native_resource_admin.h": "bf40932969737bc71a329aa96e07b05632d3a03166883ffaaa661b74bdf2e311",
     "src/service/native_resource_kernel.cpp": "a9f7a58322493a1e28c0f7ba6d06f2a91ae47d7ef7fcd4b9adfdd01899706b47",
-    "tests/native_service_host/resource_admin_device.py": "dbfd0eeb5ad367e46a3f0213b8aa60c18a39f7cd1e2bbb52fd232c50a0765944",
-    "tools/serve_audit/inventory.json": "bb3b0eda410737a2848c5680336085142752d82659200c67bb003fc3f6998f17",
+    "tests/native_service_host/resource_admin_device.py": "a343675b72cd25b40b06d6372520b063efb2bb0104d17baf2e3b61467ceb1d96",
+    "tools/serve_audit/inventory.json": "1af44c3e6a702c23798739675543b13942029a8714323fb907e3e28ac74fc874",
     "tools/serve_recovery/test_resource_install.py": "24b47b417f0a5a3ecb29bdfbc28a9c05ff6e7dcca57af92a17ed71473bb6499d",
     "tools/serve_recovery/test_resource_renew.py": "fab76d227096f867e1652703190dcfb5213403e3b431582db8aa8f47c9c9f7df",
     "tools/serve_recovery/device_domain.py": "bf40665b8dbe76cc430b1273019fb4f1fc486728dc8b38065d187001cb14c77c",
@@ -65,9 +65,9 @@
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   },
   "artifacts": {
-    "docs/evidence/native-resource-admin-20261225/README.md": "c2150df2e941cb19cf52c995a15929c6a0a1ca5d5fe4b0fb74bb2aa6571bfc3d",
-    "docs/evidence/native-resource-admin-20261225/device.json": "8629fd2b4127ccbf24f0f0183215cc4bfd7ac26fab307978b14711a1272f447b",
-    "docs/evidence/native-resource-admin-20261225/verify.py": "050f67fe27d4fbd63e78d1a54ba7e190b262e72d0484939aad60592259c32ad6"
+    "docs/evidence/native-resource-admin-20261225/README.md": "b0f4b59512e4191c64f85dcea85529cf174663d7bec290426aa0aad8a3024d12",
+    "docs/evidence/native-resource-admin-20261225/device.json": "38c2648f94e32384861e26fa00778cd3f32ef25d29549c676a5fa1c07d372c66",
+    "docs/evidence/native-resource-admin-20261225/verify.py": "0834a8bfd33c58c5515ee2c80b820a06184c57cc183cf525e18d24db5728af5a"
   },
   "verify": "docs/evidence/native-resource-admin-20261225/verify.py",
   "device": {

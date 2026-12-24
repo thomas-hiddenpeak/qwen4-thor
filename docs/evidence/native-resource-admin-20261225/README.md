@@ -11,7 +11,7 @@ the child with an unusable PATH. Python is used by the test driver.
 
 ## Results
 
-Fourteen cases passed on new CPU domains. Both directions of record exchange,
+Fifteen cases passed on new CPU domains. Both directions of record exchange,
 configuration drift, authorization, live members, removal and interrupted
 transitions used the existing v2 reader. The initial failures in
 [device.json](device.json) cover an empty controller list returned as zero
@@ -24,7 +24,10 @@ The fixture now tracks changed paths for cleanup. The program checks UTF-8
 and the largest possible record before first publication and kernel work.
 Malformed and oversized inputs leave no installation. A normal Chinese
 directory works. Renewal also checks space for both revision increments
-before a new checkpoint.
+before a new checkpoint. A final review case reproduced exhaustion of
+revision space after empty group deletion. Removal now reserves the remaining
+steps at every checkpoint. All three insufficient budgets leave records and
+leaves intact. An exact fit reaches the removed phase.
 
 An active child
 survived withdrawal. The fixture stopped its own child and verified both

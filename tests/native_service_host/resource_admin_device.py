@@ -200,6 +200,21 @@ class RoundTrip(test_resource_install.InstallationFixture):
         self.assertTrue(self.call('init')['admission_enabled'])
         self.remove()
 
+    def test_revocation_budget(self):
+        self.initialize()
+        initial = old.load(self.directory)
+        root = Path(initial['record']['root'])
+        for phase, remaining in [('ready', 3), ('revoking', 2), ('empty', 1)]:
+            old.commit(self.directory, dict(initial, phase=phase,
+                                            revision=2**63-remaining))
+            before = self.private.read_bytes(), self.public.read_bytes()
+            self.call('remove', fail=True)
+            self.assertEqual(before, (self.private.read_bytes(), self.public.read_bytes()))
+            self.assertTrue(all((root/leaf).is_dir() for leaf in kernel.NAMES))
+        old.commit(self.directory, dict(initial, revision=2**63-4))
+        self.remove()
+        self.assertEqual(old.load(self.directory)['revision'], 2**63-1)
+
     def test_removal_checkpoint_and_substitution(self):
         first = self.initialize()
         root = Path(first['record']['root'])

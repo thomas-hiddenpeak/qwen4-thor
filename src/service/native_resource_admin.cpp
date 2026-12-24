@@ -383,6 +383,12 @@ class Installation {
     auto phase = Text(value, "phase");
     Check(phase != "prepared" && phase != "renewing",
           "finish installation first");
+    // Include the removed receipt even when resuming after a partial erase.
+    uint64_t steps = 0;
+    if (phase == "ready") steps = 3;
+    if (phase == "revoking") steps = 2;
+    if (phase == "empty") steps = 1;
+    Check(Integer(value, "revision") <= INT64_MAX - steps, kInvalid);
     if (phase == "ready") {
       Advance(value, "revoking");
       Commit(value);
