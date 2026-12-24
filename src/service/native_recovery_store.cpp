@@ -114,7 +114,7 @@ void CheckFirst(const Json& s) {
 class Locked {
  public:
   Locked(const std::string& path, const std::string& id, bool writer,
-         int pinned_root)
+         int pinned_root, RecoveryMode mode = RecoveryMode::kRestore)
       : path_(path),
         id_(id),
         root_(StateRoot(path)),
@@ -141,6 +141,11 @@ class Locked {
     } else {
       Check(pending, kInvalid);
     }
+    // A stop command can finish a pending v2 transaction. It cannot
+    // initialize or migrate a legacy store even when the next file parses.
+    if (mode == RecoveryMode::kExistingManaged)
+      Check(writer && !head_.IsNull() && Fenced() && !fence,
+            "managed stop requires an existing v2 ledger");
     if (fence) CompleteFence();
     if (pending) {
       struct stat st {};
@@ -285,12 +290,13 @@ class Locked {
 
 class Writer::Store : public Locked {
  public:
-  Store(const std::string& path, const std::string& id, int pinned_root)
-      : Locked(path, id, true, pinned_root) {}
+  Store(const std::string& path, const std::string& id, int pinned_root,
+        RecoveryMode mode)
+      : Locked(path, id, true, pinned_root, mode) {}
 };
 Writer::Writer(const std::string& path, const std::string& service,
-               int pinned_root)
-    : store_(std::make_unique<Store>(path, service, pinned_root)) {}
+               int pinned_root, RecoveryMode mode)
+    : store_(std::make_unique<Store>(path, service, pinned_root, mode)) {}
 Writer::~Writer() = default;
 const Json& Writer::Snapshot() const { return store_->Snapshot(); }
 const Json& Writer::ManagedSnapshot() const {

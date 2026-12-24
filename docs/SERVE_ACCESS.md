@@ -237,6 +237,48 @@
 文件被替换或摘要不符时，保留当前安装，用原管理器核查发行事务。
 不要手动改写账本或默认链接。见[设备核对记录](evidence/native-deployment-20261225/README.md)。
 
+### 原生查询与停止登记服务
+
+已完成发布的 v28 安装可使用新编译的 `q4t` 查询和停止。使用服务所属账户，
+从核验过的交接记录取得以下四个值。包和服务目录都使用规范绝对路径。
+保持已登记的主备程序、数据及解释器原样，使用独立构建目录的命令。
+这些命令不启动模型，不发送操作系统信号，不执行包里的程序。
+
+仅查询时执行以下命令。
+
+```sh
+"$q4t" service managed-status --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256"
+```
+
+确认要停止这份登记的服务时再执行以下命令。停机请求会改变持久运行意图。
+
+```sh
+"$q4t" service managed-stop --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256"
+```
+
+在线时，客户端核对本机控制端的用户、进程身份和实际持有的实例锁。
+外层持有者还须持有运行锁。一个只观察另一棵进程树的外层服务不能代为停机。
+身份、锁或登记不符时，使用登记版配套工具核实。命令只向原持有者发送
+一次停止请求，发送后最多等约 55 秒确认退出。在线请求没有回复时不会再尝试
+离线改写。离线写入要求原实例锁、原 v2 核心写端和稳定的登记。外层从未初始化
+时直接检查核心。已初始化时必须核对完整外层记录，残缺状态不允许切换为直接管理。
+停止命令可以完成原核心账本中有效的待提交事务，保留启动计次、保护和未清理的授权。
+
+| 结果 | 如何处理 |
+|---|---|
+| `business_ready=true` | 已核对在线服务报告的业务就绪状态。查询成功本身不保证业务就绪。 |
+| `INACTIVE` | 未检测到运行持有者，但运行意图仍是 RUNNING。按需明确停机或由登记版管理器恢复。 |
+| `DRAINING` | 在线时 `reported_stop_durable` 表示对端自报，`stop_durable` 仍为假。退出后核对 `stop_durable` 和 `reconciliation_required`。有遗留授权时保留原状态并按登记版流程完成清理。 |
+| `STOPPED` | 停止命令仅在 `stop_durable` 和 `cleanup_confirmed` 同为真时返回 0。 |
+| `UNKNOWN` | 当前未能确认。返回非零，写入可能已完成。先重新查询，核对登记和进程，切勿清空账本或强杀进程。 |
+
+[专项回执](evidence/native-managed-control-20261225/README.md)区分真实设备上的
+只读查询和临时目录中的停机测试。登记包的启动、在线恢复与发行仍使用原配套管理器。
+
 ## 源码版托管重启账本核验
 
 用新构建的 `q4t` 核对停机中的托管状态。使用服务所属账户、无符号链接的

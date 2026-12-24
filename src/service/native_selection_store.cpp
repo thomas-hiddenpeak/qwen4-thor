@@ -183,7 +183,8 @@ Json Next(const Family& family, const Json& head, const std::string& id,
 // takes the legacy flock for the entire verify, reconcile and commit cycle.
 class Store {
  public:
-  Store(const Binding& binding, bool writer, const Family& family = kProfiles)
+  Store(const Binding& binding, bool writer, const Family& family = kProfiles,
+        deployment::Hold hold = deployment::Hold::kAll)
       : binding_(binding),
         family_(family),
         root_(family_.Open(binding.directory)),
@@ -196,8 +197,16 @@ class Store {
       Check(SameNode(state, Private(binding.pinned_root, true)), kChanged);
     Private(dir_.Get(), true);
     Private(lock_.Get(), false);
-    Check(flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,
-          "recovery journal busy");
+    // The original runtime takes the inner deployment lock exclusively
+    // even to read during cleanup. Never contend with it from a live
+    // operator. Both top-level locks exclude selection changes. Check
+    // the pinned marker, writer, head and absence of pending state as usual.
+    if (hold == deployment::Hold::kLiveControl) {
+      Check(!writer && family_.kind == Journal::kDeployment, kInvalid);
+    } else {
+      Check(flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,
+            "recovery journal busy");
+    }
     Json identity;
     identity.type = Json::Type::kArray;
     identity.array = {Unsigned(state.st_dev), Unsigned(state.st_ino)};
@@ -432,8 +441,64 @@ namespace q4t::service::native::outer {
 using profiles::Member;
 using profiles::PolicyOf;
 
-Json Inspect(const std::string& path, const std::string& service) {
-  const profiles::Binding binding{path, service, {}};
+bool Installed(int pinned_root) {
+  constexpr auto invalid = "incomplete outer initialization";
+  auto present = [&](const char* name, bool directory = false) {
+    struct stat st {};
+    if (fstatat(pinned_root, name, &st, AT_SYMLINK_NOFOLLOW) == 0) {
+      Check(directory ? S_ISDIR(st.st_mode) : S_ISREG(st.st_mode), invalid);
+      return true;
+    }
+    Check(errno == ENOENT, invalid);
+    return false;
+  };
+  const bool installed = present("outer-initialization.json");
+  Check(!present("outer-initialization.pending") &&
+            !present("outer-recovery.json.pending") &&
+            present("outer-recovery.json") == installed &&
+            present("outer-recovery", true) == installed &&
+            (installed || (!present("outer-runtime.lock") &&
+                           !present("outer-management.lock"))),
+        invalid);
+  return installed;
+}
+
+void StopOffline(const std::string& path, const std::string& service,
+                 int pinned_root, int instance, const deployment::View& view,
+                 bool installed) {
+  const profiles::Binding binding{path, service, {}, pinned_root};
+  std::unique_ptr<profiles::Store> outer;
+  if (installed)
+    outer = std::make_unique<profiles::Store>(binding, false, profiles::kOuter);
+  auto verify = [&] {
+    view.Verify();
+    Check(Installed(pinned_root) == installed, "outer initialization changed");
+    if (outer) outer->Head();
+    Check(pinned_root >= 0 &&
+              CheckInheritedLease(instance, path + "/guardian.lock").ok(),
+          "managed instance changed");
+  };
+  verify();
+  recovery::Writer writer(path, service, pinned_root,
+                          recovery::RecoveryMode::kExistingManaged);
+  verify();
+  const auto& state = writer.ManagedSnapshot();
+  if (Text(state, "desired") != "STOPPED") {
+    writer.Transact(
+        w::Object({{"id", w::String(SystemId("uuid"))},
+                   {"operation", w::String("desired")},
+                   {"expected_revision", Member(state, "revision")},
+                   {"args", w::Object({{"state", w::String("STOPPED")}})}}),
+        {SystemId("boot_id"), Now()});
+  }
+  verify();
+  Check(Text(writer.ManagedSnapshot(), "desired") == "STOPPED",
+        "stop unconfirmed");
+}
+
+Json Inspect(const std::string& path, const std::string& service,
+             int pinned_root) {
+  const profiles::Binding binding{path, service, {}, pinned_root};
   profiles::Store store(binding, false, profiles::kOuter);
   auto core = recovery::Inspect(path, service, store.Root());
   Check(core.GetBool("service_contract_v2"),
@@ -608,7 +673,8 @@ OwnedFd Shared(int root, const char* name) {
 class View::Impl {
  public:
   Impl(const std::string& path, int pin, const std::string& service,
-       const std::string& package, const std::string& approved, Mode mode)
+       const std::string& package, const std::string& approved, Mode mode,
+       Hold hold)
       : binding_{path, service, {}, pin},
         root_(recovery::StateRoot(path)),
         lock_(Shared(root_.Get(), "deployment.lock")) {
@@ -618,6 +684,7 @@ class View::Impl {
     Check(Text(descriptor, "package") == package &&
               Text(descriptor, "manifest_sha256") == approved,
           kSelection);
+    Check(hold == Hold::kAll || mode == Mode::kPublished, kSelection);
     if (mode == Mode::kOriginal) {
       Check(Integer(descriptor, "version") == 1, kSelection);
       Verify();
@@ -629,7 +696,7 @@ class View::Impl {
       publication_ =
           std::make_unique<Store>(binding_, false, profiles::kPublication);
     deployment_ =
-        std::make_unique<Store>(binding_, false, profiles::kDeployment);
+        std::make_unique<Store>(binding_, false, profiles::kDeployment, hold);
     const auto& deployed = PolicyOf(deployment_->Head());
     Check(Canonical(Member(deployed, "current")) == Canonical(descriptor),
           kSelection);
@@ -702,9 +769,10 @@ class View::Impl {
 };
 
 View::View(const std::string& path, int root, const std::string& service,
-           const std::string& package, const std::string& approved, Mode mode)
+           const std::string& package, const std::string& approved, Mode mode,
+           Hold hold)
     : impl_(std::make_unique<Impl>(path, root, service, package, approved,
-                                   mode)) {}
+                                   mode, hold)) {}
 View::~View() = default;
 Json View::Verify() const { return impl_->Verify(); }
 }  // namespace q4t::service::native::deployment

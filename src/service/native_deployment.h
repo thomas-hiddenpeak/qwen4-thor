@@ -17,10 +17,15 @@ void Stable(const Json& policy, const std::string& service, bool publication);
 // from missing, incomplete or unreadable publication files.
 enum class Mode { kPublished, kDeploymentOnly, kOriginal };
 
+// A live operator retains both top-level leases. The original runtime
+// needs its inner deployment writer during exit and reconciliation.
+enum class Hold { kAll, kLiveControl };
+
 class View {
  public:
   View(const std::string& path, int pinned_root, const std::string& service,
-       const std::string& package, const std::string& approved, Mode mode);
+       const std::string& package, const std::string& approved, Mode mode,
+       Hold hold = Hold::kAll);
   ~View();
   Json Verify() const;
 
