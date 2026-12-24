@@ -3,6 +3,7 @@
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "cmake/ChatProtocolIdentity.cmake": "91c258e9f19e02e092b16b6ed075dfae384b0293f877ff06e91674dc4efe39fe",
+    "docs/serve-input-semantics-v1.json": "056e05db23ac7b13799e3176d29651f8435f53be8a34c492abfb31f347358c09",
     "docs/serve-master-goals-v2.json": "4ea17b2e1e14edc784a688c06c97354ce0524314622093a0a8bd52a7ec275e6d",
     "include/q4t/server/grammar_process.h": "72bbff8db9b8c19a1ed8db5dc3280f65c3c5180f49c423484867f91274557f78",
     "src/server/custom_grammar.cpp": "c842e2e68b0a8b8e0fe34fd93883b6fa6b3726cbc67865a5cce5d5f48eccfe37",
@@ -24,6 +25,7 @@
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/examples/test_chat_client.py": "572aa3a8d7857d99c00b22c56b24fa9771b034b56c49d30350cab2ec252201af",
     "tools/serve_audit/inventory.json": "5650ab1ae530772cb2bb3e404d5dbea8650df108cc7a8576b2c43e9d137237da",
+    "tools/serve_protocol/build_contract.py": "f13b448790a2f191c90e3fdc7036ee4cdb87fc8392b895fa1e09f928952bdcfa",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
     "tools/serve_responses/stream_client.mjs": "59d4823fd4548935ab1fbe265092abba5d096293676d7ca4882bde0e8dbd9055",
     "tools/serve_responses/stream_client.py": "c52d6ba9795d2d1f05bb01abc1882c93e793b976bad3b9b15ac526f3665592ec",
