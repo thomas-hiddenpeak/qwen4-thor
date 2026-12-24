@@ -566,7 +566,8 @@ class Guardian {
       if (stop_signal) RequestStop(now);
       CheckOuter(now);
       Clients(now);  // Stop precedes consuming any new durable launch receipt.
-      journal_.PollMemory();
+      journal_.PollMemory(
+          config_.native_instance_fd >= 0 ? config_.memory_floor_mib : 0);
       if (versions_) versions_->Tick(now);
       if (versions_ && versions_->NeedsCleanup() && !stopping_ &&
           !version_draining_)
@@ -605,6 +606,9 @@ class Guardian {
       CheckController(now);
       CheckGateway(now);
       CheckModel();
+#ifdef Q4T_NATIVE_SERVICE
+      CheckCriticalPressure(now);
+#endif
       ResolveVersionSignal(now);
       Drive(now);
       ObserveVersionMemory(now);
@@ -759,6 +763,12 @@ class Guardian {
                    {"accepted", w::Boolean(accepted)}});
     if (accepted) BeginVersionDrain(now);
   }
+  uint64_t ModelMemoryFloor() const {
+    return config_.native_instance_fd >= 0
+               ? std::max<uint64_t>(4096, config_.memory_floor_mib)
+               : config_.memory_floor_mib;
+  }
+
   std::optional<bool> MemorySince(int64_t& since, int64_t now) {
     if (since == 0) since = now;
     return journal_.MemorySafe(config_.memory_floor_mib, since, now);
@@ -792,8 +802,12 @@ class Guardian {
     const auto& outer_owner =
         outer_attached_ ? outer_observer_.identity : config_.launcher;
     const auto memory = journal_.MemorySafe(config_.memory_floor_mib, 0, now);
+#ifdef Q4T_NATIVE_SERVICE
+    const auto launch_memory = journal_.MemorySafe(ModelMemoryFloor(), 0, now);
+#endif
     const bool observations_unknown =
         !memory.has_value() ||
+        (config_.native_instance_fd >= 0 && !memory.value_or(false)) ||
         (!controller_health_.IsNull() &&
          controller_health_.GetString("observation") != "AVAILABLE");
     const char* state =
@@ -836,9 +850,9 @@ class Guardian {
          {"outer_origin_start_ticks",
           w::Unsigned(config_.launcher.start_ticks)},
          {"outer_heartbeat_age_ms",
-          outer_attached_ ? w::Unsigned((Now() - outer_heartbeat_at_) /
-                                        1'000'000)
-                          : Json{}},
+          outer_attached_
+              ? w::Unsigned((Now() - outer_heartbeat_at_) / 1'000'000)
+              : Json{}},
          {"controller_pid", controller_.identity.pid > 0 && !controller_reaped_
                                 ? w::Unsigned(controller_.identity.pid)
                                 : Json{}},
@@ -849,6 +863,12 @@ class Guardian {
          {"controller_health", controller_health_},
          {"guardian_memory",
           w::String(!memory ? "UNKNOWN" : (*memory ? "OPEN" : "LOW"))},
+#ifdef Q4T_NATIVE_SERVICE
+         {"model_launch_memory", w::String(!launch_memory   ? "UNKNOWN"
+                                           : *launch_memory ? "OPEN"
+                                                            : "LOW")},
+         {"last_pressure_generation", w::Unsigned(pressure_generation_)},
+#endif
          {"version_recovery", versions_ ? versions_->StatusValue() : Json{}},
          {"version_exit_observation", version_exit_},
          {"auxiliary_projection_errors",
@@ -862,12 +882,11 @@ class Guardian {
          {"cold_probe_used", w::Boolean(cold_probe_used_)},
          {"probe_used_for_generation", w::Unsigned(probe_used_generation_)},
          {"retry_after_ms", w::Unsigned(retry_ms)},
-         {"recovery_wait", retry_ms > 0
-                               ? w::Object({{"role", w::String(retry_role)},
-                                            {"reason", w::String(retry_reason)},
-                                            {"retry_after_ms",
-                                             w::Unsigned(retry_ms)}})
-                               : Json{}},
+         {"recovery_wait",
+          retry_ms > 0 ? w::Object({{"role", w::String(retry_role)},
+                                    {"reason", w::String(retry_reason)},
+                                    {"retry_after_ms", w::Unsigned(retry_ms)}})
+                       : Json{}},
          {"journal_pid",
           !journal_.CleanupConfirmed() && journal_.Worker().pid > 0
               ? w::Unsigned(journal_.Worker().pid)
@@ -1294,6 +1313,24 @@ class Guardian {
     controller_socket_.Reset();
     if (!stopping_) cleanup_started_ = now;
   }
+#ifdef Q4T_NATIVE_SERVICE
+  void CheckCriticalPressure(int64_t now) {
+    // Do not turn missing observations into process loss. Keep pending
+    // quarantine transactions and operator stop ahead of budgeted recovery.
+    if (!model_registered_ || stopping_ || stop_signal || recovering_ ||
+        quarantined_ || gate_.Frozen() || model_request_ ||
+        !journal_.CriticalPressure(now))
+      return;
+    bool exited = false;
+    if (model_.pidfd.Get() < 0 ||
+        !s::ProcessExited(model_.pidfd.Get(), &exited).ok() || exited)
+      return;
+    pressure_generation_ = model_generation_;
+    model_admission_open_ = false;
+    gateway_bound_model_ = 0;
+    Recover(now);
+  }
+#endif
   void CheckModel() {
     if (!model_ready_ || model_.pidfd.Get() < 0) return;
     bool exited = false;
@@ -1532,7 +1569,8 @@ class Guardian {
           return;
         }
         auto& since = model_request_->memory_since;
-        const auto safe = MemorySince(since, now);
+        if (since == 0) since = now;
+        const auto safe = journal_.MemorySafe(ModelMemoryFloor(), since, now);
         if (!safe && now - since < 2 * kSecond) return;
         if (!safe.value_or(false)) {
           ReplyModel(false, "replacement_preflight_incomplete");
@@ -2261,6 +2299,9 @@ class Guardian {
   int64_t gateway_retry_at_ = 0;
   std::string model_ticket_;
   std::optional<ModelRequest> model_request_;
+#ifdef Q4T_NATIVE_SERVICE
+  uint64_t pressure_generation_ = 0;
+#endif
   uint64_t model_generation_ = 0;
   int64_t model_ready_at_ = 0;
   s::JournalClient journal_;

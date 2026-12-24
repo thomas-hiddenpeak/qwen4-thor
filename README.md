@@ -208,6 +208,17 @@ Once serving, loss of telemetry alone leaves a healthy model running. A second
 unexplained model exit triggers persistent quarantine. Preserve the state directory
 for investigation if a stop is unconfirmed or a grant remains active.
 
+The native supervisor requires a fresh observation of at least 4 GiB of
+available host memory before granting a new model launch. Check
+`model_launch_memory` in `service status`. During operation,
+`guardian_memory` tracks a 1 GiB critical floor. Two seconds of continuous
+readings below that floor trigger cleanup of the owned controller and model.
+The gateway can stay up and reject requests until recovery. Restart limits
+still apply. `last_pressure_generation` identifies the last affected model
+during this supervisor's lifetime, or zero if none. These checks provide
+[pressure protection](docs/evidence/native-memory-20261224/README.md).
+They do not reserve memory or enforce a physical RAM cap.
+
 For a different capacity, add `--capacity-config FILE` to the **initial**
 `service init` command. Use a regular JSON file of at most 16 KiB. For example,
 the following profile was tested on Thor with the structured backend enabled.

@@ -135,12 +135,18 @@ Status JournalClient::Start(const std::string& python,
   return Status{};
 }
 
-void JournalClient::PollMemory() {
+bool JournalClient::CriticalPressure(int64_t now_ns) const {
+  return low_since_ > 0 && memory_at_ - low_since_ >= 2'000'000'000 &&
+         now_ns >= memory_at_ && now_ns - memory_at_ <= 200'000'000;
+}
+
+void JournalClient::PollMemory(uint64_t critical_mib) {
   if (memory_socket_.Get() < 0) return;
   if (total_bytes_ && MemoryClock() - memory_at_ > kMemoryFreshNs) {
     // Once the witness has expired, a read that was already in flight
     // cannot restore it. Require a new observation after the gap.
     memory_required_after_ = memory_at_ + kMemoryFreshNs;
+    low_since_ = 0;
     total_bytes_ = 0;
   }
   // A dedicated worker samples at 10 Hz. Bound work even with a full queue.
@@ -157,6 +163,7 @@ void JournalClient::PollMemory() {
         frame[0] < static_cast<uint64_t>(memory_required_after_) ||
         frame[2] > frame[1]) {
       // Drop malformed observations independently of journal transactions.
+      low_since_ = 0;
       total_bytes_ = 0;
       if (count <= 0) {
         memory_socket_.Reset();
@@ -164,11 +171,19 @@ void JournalClient::PollMemory() {
       }
       continue;
     }
-    memory_at_ = static_cast<int64_t>(frame[0]);
+    const auto at = static_cast<int64_t>(frame[0]);
+    if (!critical_mib || !frame[1] ||
+        frame[2] / (1024 * 1024) >= critical_mib) {
+      low_since_ = 0;
+    } else if (!low_since_ || at - memory_at_ > 200'000'000) {
+      low_since_ = at;
+    }
+    memory_at_ = at;
     total_bytes_ = frame[1];
     available_bytes_ = frame[2];
   }
   // Do not grant from an arbitrary prefix if reads are backlogged.
+  low_since_ = 0;
   total_bytes_ = 0;
 }
 
