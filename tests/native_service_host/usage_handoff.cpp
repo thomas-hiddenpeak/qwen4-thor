@@ -198,8 +198,10 @@ extern "C" ssize_t __wrap_recvmsg(int fd, msghdr* message, int flags) {
   if (n <= 0 || intercept.empty()) return n;
   ++intercepted;
   auto fault = std::exchange(intercept, {});
-  if (fault == "lost") {
-    errno = ECONNRESET;
+  if (fault == "lost" || fault == "silent") {
+    // Withhold an accepted packet. The administrator leaves its connection
+    // after replying, so simulate continued silence until the fd is closed.
+    errno = fault == "silent" ? EAGAIN : ECONNRESET;
     return -1;
   }
   if (fault == "truncated") message->msg_flags |= MSG_CTRUNC;

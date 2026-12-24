@@ -8,8 +8,8 @@ Production activation remains part of the managed launch integration.
 All five executable digests match the prior build.
 
 The controller pins its direct child by PID, birth time and pidfd. It
-checks the Unix peer before transferring a canonical payload in bounded
-packets. A matching restore receipt is required before reporting success.
+checks the Unix peer before consuming a generation and again before sending
+a canonical payload in bounded packets. A matching restore receipt is required before reporting success.
 A timeout or damaged reply causes a retry with identical bytes. Only an
 explicit refusal from the live model reporting unrecovered state after
 three seconds allows fallback. The Guardian deadline still applies.
@@ -18,7 +18,7 @@ snapshot becomes sealed only after the journal acknowledges the commit.
 
 ## Thor L2 evidence
 
-[Eight disposable installations](cases.json) used 17 owned CPU backend
+[Nine disposable installations](cases.json) used 20 owned CPU backend
 processes running the real ClientPolicyAdmin and ClientAdmission. The
 test controller advances its own clock to check deadlines. Model-side
 accounting runs with the normal clock. Both quota pools recorded one
@@ -26,10 +26,12 @@ request and five settled tokens for the first client. After a clean
 handoff of 64 clients the successor denied that client's next request
 and admitted a different client. The test also covers an uncertain exit,
 missing journal, policy mismatch, stale birth time and a lost owner.
+Rejected peers left the journal byte-for-byte intact. The intended child
+then restored both quotas in the same generation.
 
-Six reply faults were injected only in the test controller. For restore
+Eight reply faults were injected only in the test controller. For restore
 and freeze, the harness discarded a reply, marked a message truncated,
-or corrupted a receipt. Each scenario preserved the restore identity and
+corrupted a receipt or withheld it past the deadline. Each scenario preserved the restore identity and
 committed one seal. The server and accounting code had no fault switches.
 The previous 10 journal scenarios and 11 reference tests also passed.
 [Device inspection](device.json) observed STOPPED rev796 and 36 unchanged

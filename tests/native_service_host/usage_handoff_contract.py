@@ -187,6 +187,9 @@ def fault(c, kind):
     first = c.model(new)
     assert first['receipt'] == ledger.digest(frozen)
     assert first['requests'] == 1 and first['tokens'] == 5
+    if kind == 'silent':
+        assert not c.step(2.75)['ready']
+        assert not c.step(.25)['ready']
     c.step(61)
     assert c.until(lambda r: r['ready'])['exact']
     assert c.model(new) == first and not c.model(new, 'reserve')['ok']
@@ -194,6 +197,9 @@ def fault(c, kind):
     assert c.call('fault', mode=kind) and c.call('freeze')
     assert not c.until(lambda r: r['intercepted'] == 1)['sealed']
     assert c.state()['phase'] == 'active'
+    if kind == 'silent':
+        assert not c.step(2.75)['sealed']
+        assert not c.step(.25)['sealed']
     c.step(2)
     c.until(lambda r: r['sealed'])
     assert c.state()['revision'] == 4 and c.state()['phase'] == 'sealed'
@@ -231,37 +237,48 @@ def refusal(c):
 
 
 def identities(c):
-    first = c.start(1)
-    foreign = c.start(1, service=OWNER['boot_id'])
-    assert c.call('attach', generation=1, index=first, delay=0, wrong_birth=True) is None
-    assert c.state()['phase'] == 'empty'
-    c.attach(1, foreign)
-    c.until(lambda r: c.state()['phase'] == 'active')
+    prior, frozen = drain(c)
+    first = c.start(2)
+    foreign = c.start(2, service=OWNER['boot_id'])
+    original = c.path.read_bytes()
+    assert c.call('attach', generation=2, index=first, delay=0, wrong_birth=True) is None
+    assert c.call('attach', generation=2, index=foreign, delay=0) is None
+    assert c.call('attach', generation=3, index=first, delay=0) is None
     for _ in range(10):
         assert not c.step(1)['ready']
+    assert c.path.read_bytes() == original
     assert all(not c.model(i)['jobs'] for i in (first, foreign))
+    c.attach(2, first, 60 * SECOND)
+    assert c.until(lambda r: r['ready'])['exact']
+    assert c.model(first)['receipt'] == ledger.digest(frozen)
+    for batch in (False, True):
+        row = c.model(first, batch=batch)
+        assert (row['requests'], row['tokens']) == (1, 5)
+        assert not c.model(first, 'reserve', batch)['ok']
+    assert c.model(prior)['frozen'] and not c.model(foreign)['jobs']
+    COUNTS['unchanged_owners'] += 1
     c.detach()
-    new = c.start(2)
-    c.attach(2, new)
+    new = c.start(3)
+    c.attach(3, new)
     assert c.model(new, 'remove_admin')['ok']
-    c.until(lambda r: c.state()['generation'] == 2)
+    c.until(lambda r: c.state()['generation'] == 3)
     for _ in range(15):
         assert not c.step(5)['ready'] and not c.model(new)['receipt']
     assert not c.call('freeze')
     c.detach()
-    successor = c.start(3)
-    c.attach(3, successor)
+    successor = c.start(4)
+    c.attach(4, successor)
     c.until(lambda r: r['ready'])
     assert c.model(successor, 'exit')
     assert not c.step()['ready'] and not c.call('freeze')
-    print('PASS wrong birth, mismatched peer, unavailable administrator and dead owner')
+    print('PASS unchanged journal on identity errors, same-generation recovery, admin loss and death')
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('assertions required')
     binary = Path(sys.argv[1]).resolve(strict=True)
-    for scenario in (successor, interrupted, missing, 'lost', 'truncated', 'digest',
+    for scenario in (successor, interrupted, missing, 'lost', 'truncated', 'digest', 'silent',
                      refusal, identities):
         with tempfile.TemporaryDirectory(dir=binary.parent) as directory:
             c = Session(binary, Path(directory))

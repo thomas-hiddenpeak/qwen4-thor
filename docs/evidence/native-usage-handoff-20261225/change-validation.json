@@ -2,12 +2,12 @@
   "level": 2,
   "inputs": {
     "cmake/ServiceCLI.cmake": "a52f31812e40837c49ad69d4df4138e632f362401936ff307e6c63dce90c0c18",
-    "src/service/native_usage_handoff.cpp": "499ddcdc437cacc5747c7fe4dfa6ce408276b41020ce958e4f887aa8c1a39cac",
+    "src/service/native_usage_handoff.cpp": "61cb4caff1469d082acfab4788169afcaa75069bb5b86b3d56d96481f67fd71e",
     "src/service/native_usage_handoff.h": "39ffc380ffb89dd2bd49bf623c98498b5b6971981176a9b57eb77693d924c941",
     "tests/native_service_host/CMakeLists.txt": "74fadd1e3135b83248bc1515491a8be9b2bed165b126ae3f8f8ee1d9cec35074",
-    "tests/native_service_host/usage_handoff.cpp": "711d79f9b85edcfde553cfcf685acb319c767278d5e253f70cf900eab6a1acef",
-    "tests/native_service_host/usage_handoff_contract.py": "1fa067fe9ab11670df3e79932cf8aac020167e5fd645b2f7c5a6da0433e176fa",
-    "tools/serve_audit/inventory.json": "bc157c30861e768ca73e73d8488a5db4019d6fae44f3b1267540a532e662de66",
+    "tests/native_service_host/usage_handoff.cpp": "5b53dd6e554cf066fecaaba2a6bade7d357943b379d533329a766d71b6c6e355",
+    "tests/native_service_host/usage_handoff_contract.py": "5e822cdd24b49ac2ee290a2b20c8386083b4999abbf53db126cf996f8f0fc8e7",
+    "tools/serve_audit/inventory.json": "128bda2a8c18aae5a0c1f2996a2b90e152abb73e4b2b28d862daa22138654ef8",
     "cmake/NativeLinkAudit.cmake": "7f5d44d4defb65d0e19bd9ffc56d7838ebedbbde96d8c2dcfbc10524f767731c",
     "src/service/native_state.cpp": "6f1320f4d9f98f0fffb5440c419dcfcdd1dd355eff9e19046e8c7b107222a156",
     "src/service/native_state.h": "c10d2e9c40df367bffee7f7d9ec1b2dde3541e7bf1f8695b942ba33268deb1fb",
@@ -52,10 +52,10 @@
     "tests/native_service_host/managed_usage.cpp": "c8b545c368acf2fe6661237cb1752f2021fb2d2657202d304414b04e74736057"
   },
   "artifacts": {
-    "docs/evidence/native-usage-handoff-20261225/README.md": "3f726289249b04bd07ebaf50d04347429aa3fdd536c44f126d5263917fbca072",
-    "docs/evidence/native-usage-handoff-20261225/cases.json": "43a3784ad73976f0bdc6a6ba04ea52ebbfa9e4063108007ba9071891b350057f",
-    "docs/evidence/native-usage-handoff-20261225/device.json": "fd0c18d5c02d541701a85fa700cfda395b22d59e6832275bbb254b324aed02ae",
-    "docs/evidence/native-usage-handoff-20261225/verify.py": "94697b39f16507e27c248181d26280ced6c6e98fd92346e32933ad70fcfa0ced"
+    "docs/evidence/native-usage-handoff-20261225/README.md": "91dbccf2e1a49e8a807af4a6c73062a3d1c245223b4dfb84db7b0be62dd57d36",
+    "docs/evidence/native-usage-handoff-20261225/cases.json": "71615ea8456ece7e10468a736a7c11e3eecd7ef5111b0ab4c31307442ea4f1e4",
+    "docs/evidence/native-usage-handoff-20261225/device.json": "46ef2dff78e9b69a0685353a8b53abdeb3e578238123b5cad4b6cd842343d089",
+    "docs/evidence/native-usage-handoff-20261225/verify.py": "a9634ba90c2031117aafc55b42a7350197c345affc16a6027c7c45b13fcc3ba8"
   },
   "verify": "docs/evidence/native-usage-handoff-20261225/verify.py",
   "device": {

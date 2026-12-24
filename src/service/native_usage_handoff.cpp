@@ -54,6 +54,11 @@ void Handoff::Attach(uint64_t generation, ProcessIdentity owner,
             identity.identity == owner && identity.parent == getpid() &&
             ProcessExited(process.Get(), &dead).ok() && !dead,
         kWait);
+  // A sibling (including a model for another service) must not consume
+  // this generation. Recheck the endpoint on every subsequent request.
+  OpenAdmin(settings_, owner, generation);
+  dead = true;
+  Check(ProcessExited(process.Get(), &dead).ok() && !dead, kWait);
   journal_.Attach(generation,
                   Object({{"pid", Unsigned(owner.pid)},
                           {"start_ticks", Unsigned(owner.start_ticks)},

@@ -27,14 +27,15 @@ assert r['usage_contract'] == read('../native-managed-usage-20261225/cases.json'
 for key in ('reference', 'fixture'):
     assert re.fullmatch('[a-f0-9]{64}', r[key])
 tests = read('cases.json')
-assert tests['counts'] == dict(backends=17, faults=6, fixtures=8, unchanged_owners=7)
-assert len(tests['groups']) == 8 and set(tests['groups']) == {
+assert tests['counts'] == dict(backends=20, faults=8, fixtures=9, unchanged_owners=9)
+assert len(tests['groups']) == 9 and set(tests['groups']) == {
     '64 clients, multi-frame transfer, busy drain, both quotas and isolated successor',
     'interrupted predecessor waits for guard, journal loss leaves live quota intact',
     'missing ledger never reset or reported sealed',
     'unchanged restore receipt and one durable seal after lost',
     'unchanged restore receipt and one durable seal after truncated',
     'unchanged restore receipt and one durable seal after digest',
+    'unchanged restore receipt and one durable seal after silent',
     'explicit policy refusal reaches conservative restore after guard',
-    'wrong birth, mismatched peer, unavailable administrator and dead owner'}
+    'unchanged journal on identity errors, same-generation recovery, admin loss and death'}
 print('PASS native managed usage IPC, freeze and successor admission')
