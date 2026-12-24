@@ -45,6 +45,8 @@
   ],
   "gateway": [
     "PASS budgets, generation, clock and durable intent",
+    "PASS 128 receipt boundary and expired proposal rejection",
+    "PASS paired v2 upgrade and rollback retain both revocations",
     "PASS fixed-state compatibility and missing or corrupt access fail closed",
     "PASS full 4096-key history beyond control frame and overflow refusal",
     "PASS private proposals, owner, revision, lock, idempotency and receipt",

@@ -667,6 +667,74 @@ class Fixture {
                {"--proposal", root_ / name, "--wait-seconds", "3"});
   }
 
+  void AccessHistory() {
+    fs::permissions(root_, fs::perms::owner_all);
+    const auto state = Load(path_);
+    const auto keys = root_ / "keys";
+    const auto proposal = root_ / "proposal";
+    const auto first = root_ / "first";
+    const auto initial = Hash(path_ / "native.json");
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    std::ofstream(keys)
+        << R"({"version":1,"clients":[{"id":"user0","api_keys":[]},{"id":"user1","api_keys":[]}]})";
+    fs::permissions(keys, fs::perms::owner_read | fs::perms::owner_write);
+    std::string oldest, second;
+    for (uint64_t revision = 1; revision <= 129; ++revision) {
+      const auto request = SystemId("uuid");
+      const auto dest = revision == 1 ? first : proposal;
+      ProposeAccess(state, keys, dest, request);
+      auto receipt = ApplyAccess(state, dest);
+      Check(Integer(receipt, "revision") == revision, "receipt chain failure");
+      if (revision == 1)
+        oldest = request;
+      else
+        fs::remove(dest);
+      if (revision == 2) second = request;
+      if (revision == 128)
+        Check(DescribeAccess(state, oldest).Find("receipt")->IsObject(),
+              "oldest receipt evicted early");
+    }
+    Check(DescribeAccess(state, oldest).Find("receipt")->IsNull() &&
+              DescribeAccess(state, second).Find("receipt")->IsObject(),
+          "wrong access receipt evicted");
+    const auto pin = Hash(path_ / "native-access.json");
+    Apply("first", false);
+    Check(Hash(path_ / "native-access.json") == pin,
+          "evicted proposal changed access");
+    std::cout << "PASS 128 receipt boundary and expired proposal rejection\n";
+
+    const auto current = fs::canonical("/proc/self/exe");
+    const auto alternate = root_ / "candidate";
+    fs::create_directory(alternate);
+    const auto engine = alternate / "q4t";
+    const auto guardian = alternate / "q4t-guardian";
+    fs::copy_file(current, engine);
+    fs::copy_file(current.parent_path() / "q4t-guardian", guardian);
+    const auto id = Text(Run("version-status"), "selection");
+    program_ = engine;
+    const auto step = Run("upgrade", true,
+                          {"--expected-selection", id, "--engine-sha256",
+                           Hash(engine), "--guardian-sha256", Hash(guardian)});
+    auto verify = [&] {
+      Run("check");
+      const auto result = Run("access-status");
+      const auto& access = *result.Find("durable");
+      Check(Integer(access, "revision") == 129 &&
+                Integer(access, "active_keys") == 0 &&
+                Integer(access, "revoked_clients") == 2 &&
+                Hash(path_ / "native-access.json") == pin &&
+                Hash(path_ / "native-ledger.json") == ledger,
+            "pair switch changed access or ledger");
+    };
+    verify();
+    Run("rollback", true, {"--expected-selection", Text(step, "selection")});
+    program_ = current;
+    verify();
+    Check(Hash(path_ / "native.json") == initial,
+          "rollback changed native settings");
+    std::cout
+        << "PASS paired v2 upgrade and rollback retain both revocations\n";
+  }
   void AccessStore() {
     const auto file = path_ / "native-access.json";
     const auto original = ReadNative();
@@ -1493,6 +1561,8 @@ int main(int argc, char** argv) {
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
     if (ingress) {
+      Fixture(root / "history", false, true, false, fs::canonical(argv[2]))
+          .AccessHistory();
       Fixture(root / "ingress", false, true, false, fs::canonical(argv[2]))
           .Gateway();
       fs::remove_all(root);

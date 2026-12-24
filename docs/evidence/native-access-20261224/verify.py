@@ -19,7 +19,9 @@ def lease(row):
 def main():
     checks = read('checks.json')
     assert len(checks['native']) == 30
-    assert len(checks['gateway']) == 9 and len(set(checks['legacy'])) == 5
+    assert 'PASS 128 receipt boundary and expired proposal rejection' in checks['gateway']
+    assert 'PASS paired v2 upgrade and rollback retain both revocations' in checks['gateway']
+    assert len(checks['gateway']) == 11 and len(set(checks['legacy'])) == 5
     assert checks['access'][-1] == '8 tests, 8 passed, 0 failed, 0 skipped'
     assert 'PASS busy reader preserves active access and converges after release' in checks['gateway']
     assert 'PASS full 4096-key history beyond control frame and overflow refusal' in checks['gateway']

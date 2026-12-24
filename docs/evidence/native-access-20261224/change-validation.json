@@ -15,7 +15,7 @@
     "src/service/native_ingress.cpp": "ebdedf42450b562a430d132ee9414f924a3d7bf770a0a86746866e9ea39b6ebb",
     "src/service/native_state.cpp": "7dfb32546fd2fc0a2f136b9ad66db163eeaf3246a8de4d632c27088dafa59579",
     "src/service/native_state.h": "c36f5a4131b9402238afd84beb35bb5f2b9e609b2d608fa84aed8a20110592aa",
-    "tests/native_service_host/contracts.cpp": "f5ff6e137fbd45f6900e785de0542005bc914ecddfc137db11e919bbdf0b2555",
+    "tests/native_service_host/contracts.cpp": "2b81998a5978ee32a082e888430a651c9a04178cb4b9c18cbd818364b6ab9e47",
     "tools/serve_audit/inventory.json": "a2bdb22f71270f417dc06fa0f77a028e9814421236d581918fcecefd24dcc5cc",
     "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
     "src/service/ingress_access_admin.cpp": "80c00ad12e223ab427b4e0b4c6b8c1e912ebd08ca7206201c0b5c5bf08e06917",
@@ -32,11 +32,11 @@
     "tests/native_service_host/CMakeLists.txt": "14c8ef74eaec6a95c2b07f461f342c9be74a060a20e3845c97833e860fd067f9"
   },
   "artifacts": {
-    "docs/evidence/native-access-20261224/README.md": "14622508a40c906f3d748589111299277b706c21d264cb1666b1e7d474a3cc2c",
+    "docs/evidence/native-access-20261224/README.md": "37c9afe1a85bf879af6adddb3e3ab8af3d6b6cd2d1d3524a656ead62765f3071",
     "docs/evidence/native-access-20261224/business.json": "90d8907b31847d4a6cbe9361659e61396f3c2bd77ce55074ec890aedf225838a",
-    "docs/evidence/native-access-20261224/checks.json": "7afe85164d7d8e5ad422ae5bef874bcea3b240c4fa6a1662e6d36d079045588d",
+    "docs/evidence/native-access-20261224/checks.json": "be16d6be714a6b92fc53fa3a157d243b118ad9b484a0850a9a051a4df70c9e13",
     "docs/evidence/native-access-20261224/lease.json": "46691e488fc8eba52b506230b242329f2af636e7912904cf462c469c8ad8fe89",
-    "docs/evidence/native-access-20261224/verify.py": "20e851691bd98a7f2e77b91f93eb8ab205bd56795b1eb7f39bb3f4db1b30370a"
+    "docs/evidence/native-access-20261224/verify.py": "0d977fe64ad0eca39a7d54b9e365116b6dd280606fef63cee69e4c6d188dcb19"
   },
   "verify": "docs/evidence/native-access-20261224/verify.py",
   "device": {
