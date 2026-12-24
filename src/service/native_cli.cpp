@@ -19,6 +19,9 @@
 #include "native_access.h"
 #include "native_limits.h"
 #include "native_guardian_pin.h"
+#ifdef Q4T_PINNED_INGRESS
+#include "native_ingress_pin.h"
+#endif
 #include "native_state.h"
 
 namespace q4t::service {
@@ -41,7 +44,7 @@ constexpr char kHelp[] =
     "[--request-id UUID]\n"
     "q4t service access-apply --state DIR --proposal FILE [--wait-seconds N]\n"
     "q4t service upgrade --state DIR --expected-selection ID "
-    "--engine-sha256 SHA --guardian-sha256 SHA\n"
+    "--engine-sha256 SHA --guardian-sha256 SHA [--ingress-sha256 SHA]\n"
     "q4t service rollback --state DIR --expected-selection ID\n"
     "Run upgrade with the new q4t. Stop before switching. The engine and "
     "Guardian must be installed together in a separate directory.\n"
@@ -164,8 +167,7 @@ Json ObserveAccess(const Settings& s) {
             ReadProcess(peer.pid, &record).ok() &&
             record.identity == identity &&
             uint64_t(record.parent) == Integer(status, "guardian_pid") &&
-            Hash("/proc/" + std::to_string(pid) + "/exe") ==
-                s.ingress_binary_hash,
+            Hash("/proc/" + std::to_string(pid) + "/exe") == s.GatewayHash(),
         "unknown access gateway");
   Send(fd.Get(), w::Object({{"op", w::String("status")}}));
   auto reply = Receive(fd.Get(), 800);
@@ -476,12 +478,23 @@ Json Dispatch(int argc, char** argv) {
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";
+    const bool ingress = options.contains("--ingress-sha256");
     Check(options.contains("--expected-selection") &&
               (rollback ? options.size() == 2
-                        : options.size() == 4 &&
+                        : options.size() == 4u + ingress &&
                               options.contains("--engine-sha256") &&
                               options.contains("--guardian-sha256")),
           "invalid version switch arguments");
+    bool supports_tls = false;
+    if (ingress) {
+#ifdef Q4T_PINNED_INGRESS
+      Check(options.at("--ingress-sha256") == kIngressSha256,
+            "native gateway does not match this engine");
+      supports_tls = Q4T_PINNED_INGRESS_TLS;
+#else
+      Check(false, "native gateway was not built with this engine");
+#endif
+    }
     if (!rollback)
       Check(options.at("--guardian-sha256") == kGuardianSha256,
             "native Guardian does not match this engine");
@@ -499,7 +512,8 @@ Json Dispatch(int argc, char** argv) {
     return DescribeSelection(SwitchSelection(
         directory, options.at("--expected-selection"),
         rollback ? "" : options.at("--engine-sha256"),
-        rollback ? "" : options.at("--guardian-sha256"), rollback));
+        rollback ? "" : options.at("--guardian-sha256"), rollback,
+        ingress ? options.at("--ingress-sha256") : "", supports_tls));
   }
   if (op == "access-propose" || op == "access-status" || op == "access-apply" ||
       op == "limits-propose" || op == "limits-status" || op == "limits-apply")

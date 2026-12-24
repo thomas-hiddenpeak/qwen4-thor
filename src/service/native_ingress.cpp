@@ -139,7 +139,28 @@ Ingress LoadIngress(const Settings& s, ProcessIdentity parent,
   auto input = Decode(s, bytes, parent, generation);
   Check(input.config.operations == int(s.operations),
         "ingress operations port changed");
+  if (!s.release_ingress_hash.empty()) {
+    input.binary = fs::path(s.engine).parent_path() / "q4t-ingress";
+    input.binary_sha256 = s.release_ingress_hash;
+  }
   return input;
+}
+
+void CheckIngressUpgrade(const Settings& current, const Settings& next,
+                         bool supports_tls) {
+  const auto parent = Current();
+  const auto prior = LoadIngress(current, parent, 1);
+  const auto candidate = LoadIngress(next, parent, 1);
+  Check(supports_tls || !candidate.config.tls,
+        "gateway upgrade requires TLS support");
+  Check(!fs::equivalent(prior.binary, candidate.binary) &&
+            !fs::equivalent(current.engine, candidate.binary) &&
+            !fs::equivalent(current.guardian, candidate.binary) &&
+            !fs::equivalent(prior.binary, next.engine) &&
+            !fs::equivalent(prior.binary, next.guardian) &&
+            !fs::equivalent(next.engine, candidate.binary) &&
+            !fs::equivalent(next.guardian, candidate.binary),
+        "install three separate release programs");
 }
 
 void PinIngress(Settings& s, const std::string& path) {

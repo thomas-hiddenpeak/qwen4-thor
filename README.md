@@ -276,10 +276,19 @@ record. Read the current `selection` into `expected` before upgrading.
 "$next" service check --state "$state"
 ```
 
+For a gateway managed by the same service, the two-program command keeps
+the executable from the original configuration. To change it, install the
+matching `q4t-ingress` in the new directory with mode 0755. Add
+`--ingress-sha256 "$ingress_sha"` to the upgrade command. Use the SHA-256
+from the same trusted build. Check `active.gateway_sha256` and confirm
+`active.gateway_source` is `release`. Keep supplying this option on later
+upgrades. Preserve the original private files, previous executables, and
+current state. See the [gateway rollback test](docs/evidence/native-release-set-20261224/README.md).
+
 Start explicitly with the selected executable. A switch preserves the ledger
-and keeps one previous pair. To roll back, stop again, refresh `expected` from
+and keeps one previous selection. To roll back, stop again, refresh `expected` from
 `version-status`, then run `"$next" service rollback --state "$state" --expected-selection "$expected"`.
-This restores the previous v1 configuration. Use the original executable from
+This restores the previous profile in its original format. Use the original executable from
 then on. If a commit is uncertain, inspect the selection before taking action.
 Keep the upgraded CLI available until rollback is complete.
 

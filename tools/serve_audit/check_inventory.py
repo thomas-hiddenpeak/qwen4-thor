@@ -713,6 +713,7 @@ def reviewed_sources(root):
                        root / "cmake/GuardianProcess.cmake",
                        root / "cmake/ServiceCLI.cmake",
                        root / "cmake/NativeGuardianPin.cmake",
+                       root / "cmake/NativeIngressPin.cmake",
                        root / "cmake/NativeLinkAudit.cmake",
                        root / "cmake/NativeIngress.cmake",
                        root / "cmake/NativeCrypto.cmake",

@@ -32,6 +32,8 @@ if(Q4T_TEST_INGRESS)
   if(NOT EXISTS "${Q4T_TEST_INGRESS}" OR IS_DIRECTORY "${Q4T_TEST_INGRESS}")
     message(FATAL_ERROR "Q4T_TEST_INGRESS must name an installed executable")
   endif()
+  q4t_pin_release_ingress("${Q4T_TEST_INGRESS}" "${Q4T_TEST_INGRESS}" OFF)
+  target_compile_definitions(native_contracts PRIVATE Q4T_TEST_RELEASE_SET=1)
   add_test(NAME native_gateway_contracts
     COMMAND native_contracts --test-ingress "${Q4T_TEST_INGRESS}")
   set_tests_properties(native_gateway_contracts PROPERTIES TIMEOUT 50)

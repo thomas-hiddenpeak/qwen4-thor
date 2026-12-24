@@ -1,0 +1,40 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/NativeIngressPin.cmake": "1acd884211ff9721acf35c15bd31ca65b4853204f8f005e22973eaf2a7605fdd",
+    "cmake/ServiceCLI.cmake": "43bb33371152048eb87b04c64041a653bd28003d62749ab2b8389f291bb76e46",
+    "src/service/native_cli.cpp": "b441ba83d69c5d10383f6c32c15fb669eced5e82e432b3bab4718154e0715748",
+    "src/service/native_ingress.cpp": "40b9cf0371bd0150a567958f1263fa81ab3671a62eece2d69cb5d0df5f675077",
+    "src/service/native_policy_reader.cpp": "48198527223d4dadd260116dbf28273050c86ebef4d0a56a76596f053a34ab5e",
+    "src/service/native_state.cpp": "c07db3847ed93ee5205f1d6c2995ef483a852e4aa26444047f012df5d42b093f",
+    "src/service/native_state.h": "2c064742e3e600e88d9db9a3a256da48367e27e5486a0f7ba90f430483768d5f",
+    "tests/native_service_host/CMakeLists.txt": "797a4d1302fac014f5f3b0a6305222ef51167d768eeefd63203b1061115d5a28",
+    "tests/native_service_host/contracts.cpp": "8335e8cc09f4a441c67e5e20a2fc91805f5acc5c0501fb5f24876937eeccc07e",
+    "tools/serve_audit/check_inventory.py": "3d61da6bae45a042393c4aeb133f391f4dc6a6d8f8894b4ba5f6018423846043",
+    "tools/serve_audit/inventory.json": "168162c958511f559864b35f47f8fb926a9541f556764de92f7a04191ea6b23c",
+    "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
+    "src/service/ingress_access_admin.cpp": "80c00ad12e223ab427b4e0b4c6b8c1e912ebd08ca7206201c0b5c5bf08e06917",
+    "tests/ingress_access_test.cpp": "86eecf1e3f15150afb91f1c8b5c503ff56db9602c1652c235699f9e14df09ada",
+    "tools/serve_recovery/access_policy.py": "b0e57efefdd193a60fc50f09f8b5202d2333e73bcde2f8009a2bd3ff8fd79bd0",
+    "src/service/ingress_transport.cpp": "0395c50878d5d91f086b37453d31d5415f466d5101a74e375d3fda99c360bfab",
+    "src/service/ingress_credentials.cpp": "66a013ef60799f7c7d82d568c09e8dce03b7ae670a4bcf1a392b83a91c54f7be",
+    "tools/serve_recovery/test_native_ingress.py": "091bf5b958fbf579cc73c89711b0bf800de46793863c2ca0ca2ea2d045f061f5",
+    "src/service/native_usage.cpp": "db1caa6bcb9e1ddca7f58e3b3ed8c12da6da03d51c92925c386ce83f5da87a36",
+    "src/server/client_policy_admin.cpp": "94ce7b2cc6d671506eb4a8ffdae2a2797cdf8d2f1443a66eb64201f343a30aa6",
+    "src/server/client_rate_state.cpp": "6cc9a359c870bb3d774a5468c4844589e606618d4f57952be3e53f0d6ad98fe8",
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
+    "cmake/NativeLinkAudit.cmake": "fdae3ee71c37ec3267ba541da74550b91cb2c49fbbcd0e1b0b8bc7bf7a5a9631"
+  },
+  "artifacts": {
+    "docs/evidence/native-release-set-20261224/README.md": "24512410c54f9ee364bf90d0938afdad42d989e37ac66befafbc52f8ea861bed",
+    "docs/evidence/native-release-set-20261224/business.json": "00a778e7cafbe4e24a5e3654b9b470d7c125d8cd88149678a17e5f48c2cf5b30",
+    "docs/evidence/native-release-set-20261224/checks.json": "bad5930b9f845cda0838de29895b2a297967097f9a2d19809fc9880d08103a42",
+    "docs/evidence/native-release-set-20261224/lease.json": "c6ba6affcc417a54b84e694d0bd2925cb12c23112808772b56e5d7132c1766a5",
+    "docs/evidence/native-release-set-20261224/verify.py": "5827719ae31a64a6c4bce50bdd77f16353671cc582b3654e9a711d87674e3c82"
+  },
+  "verify": "docs/evidence/native-release-set-20261224/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-release-set-20261224/lease.json"
+  }
+}

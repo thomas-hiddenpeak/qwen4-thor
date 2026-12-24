@@ -100,6 +100,25 @@ else()
     COMMAND "${CMAKE_COMMAND}" "-DGUARDIAN=$<TARGET_FILE:q4t_guardian>"
       "-DOUTPUT=${pin_header}" -P "${pin_script}" VERBATIM)
   target_include_directories(q4t_service_cli PRIVATE "${pin_dir}")
+
+  # Do not make the ingress depend on its own pin. Only the management
+  # dispatcher that selects a new release consumes the completed image.
+  function(q4t_pin_release_ingress binary dependency tls)
+    set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/NativeIngressPin.cmake")
+    set(header "${pin_dir}/native_ingress_pin.h")
+    add_custom_command(OUTPUT "${header}"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${pin_dir}"
+      COMMAND "${CMAKE_COMMAND}" "-DINGRESS=${binary}" "-DOUTPUT=${header}"
+        -P "${script}"
+      DEPENDS "${dependency}" "${script}" VERBATIM)
+    target_sources(q4t_service_cli PRIVATE "${header}")
+    target_compile_definitions(q4t_service_cli PRIVATE
+      Q4T_PINNED_INGRESS=1 Q4T_PINNED_INGRESS_TLS=$<BOOL:${tls}>)
+  endfunction()
+  if(TARGET q4t_ingress)
+    q4t_pin_release_ingress("$<TARGET_FILE:q4t_ingress>" q4t_ingress
+      "${Q4T_ENABLE_NATIVE_TLS}")
+  endif()
 endif()
 add_dependencies(q4t_service_cli q4t_guardian)
 target_include_directories(q4t_service_cli PUBLIC "${q4t_service_root}/include")
