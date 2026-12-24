@@ -1,0 +1,105 @@
+{
+  "binary": "4849f957c557a6985191e8b6efa7e906d109b454dc70db1fd06c70cfecbcca98",
+  "calls": [
+    {
+      "name": "capabilities",
+      "http": 200,
+      "sha256": "e55f4376e0b1bf7ebbbe138b41792351ac2a3d083ba389a949ae1127ceda7cb8"
+    },
+    {
+      "name": "webp",
+      "http": 200,
+      "sha256": "a35f0729b44a96a4fa4720bd6a9e39720d6f6fe73dd1a7be552ddc2866cada12"
+    },
+    {
+      "name": "stored",
+      "http": 200,
+      "sha256": "456832638a2152a2f244924809ccf99142d221971c409fadd54e1ef104119903"
+    },
+    {
+      "name": "alpha",
+      "http": 200,
+      "sha256": "65507aa76900ddb3d465f3eb3db1526c64c2aa1614d254d5d8373374b86b7c60"
+    },
+    {
+      "name": "invalid",
+      "http": 400,
+      "sha256": "0cb3a56d0c389ff8151ff7d121be361fba19bf36f9cf6a25f57a5f7469cd59fb"
+    },
+    {
+      "name": "chat",
+      "http": 200,
+      "sha256": "97b16331ae71b8c98aaf3294abd4b565474660e5666c38174e84421c11a2f67d"
+    }
+  ],
+  "icu": {
+    "ready": false,
+    "capabilities": false,
+    "stored": false,
+    "alpha": false,
+    "chat": false,
+    "final": false
+  },
+  "python": {
+    "ready": false,
+    "capabilities": false,
+    "stored": false,
+    "alpha": false,
+    "chat": false,
+    "final": false
+  },
+  "ready_seconds": 31.684,
+  "libwebp": {
+    "ready": false,
+    "capabilities": false,
+    "stored": false,
+    "alpha": false,
+    "chat": false,
+    "final": false
+  },
+  "libz": {
+    "ready": false,
+    "capabilities": false,
+    "stored": false,
+    "alpha": false,
+    "chat": false,
+    "final": false
+  },
+  "protocol": "22efb3a433b95e470b06ca533d3eb338f8e8d3b9a6b66e0d6f60844f3cc72717",
+  "webp": {
+    "sha256": "ad1693e916ddcfe7ff8554380d77979146d672453bd2bbe51f10c836fd356ba5",
+    "answer": {
+      "appearance": "multicolor"
+    },
+    "finish": "stop",
+    "done": true,
+    "matches_stored": true,
+    "tokens": 7
+  },
+  "alpha": {
+    "sha256": "c63eec49cb8b4ff49251c2a7d1ac2c9c4e926851e4416e5e1de3536c4d8a8f4f",
+    "answer": {
+      "appearance": "multicolor"
+    },
+    "finish": "stop"
+  },
+  "invalid": "invalid_file_image",
+  "chat": {
+    "text": "42",
+    "finish_reason": "stop",
+    "tokens": 3
+  },
+  "ready_after": true,
+  "returncode": 0,
+  "closed": true,
+  "elapsed": 34.46,
+  "drained": true,
+  "release": {
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "entries": 0,
+    "poisoned": false
+  }
+}

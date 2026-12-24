@@ -398,6 +398,13 @@ set(protocol_inputs
   src/server/media_admission.cpp
   src/vision/vision.cu
   src/vision/processor.cpp
+  include/q4t/vision/webp.h
+  src/vision/webp_internal.h
+  src/vision/webp_tables.h
+  src/vision/webp.cpp
+  src/vision/webp_lossless.cpp
+  src/vision/webp_keyframe.cpp
+  src/vision/webp_scale.cpp
   src/vision/raster.cpp
   src/vision/raster_gif.cpp
   src/vision/raster_jpeg.cpp

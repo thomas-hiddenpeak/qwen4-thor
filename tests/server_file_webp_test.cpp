@@ -19,6 +19,7 @@
 #include "q4t/server/lifetime.h"
 #include "q4t/server/media_admission.h"
 #include "q4t/test.h"
+#include "q4t/vision/webp.h"
 
 namespace {
 using namespace q4t::server;
@@ -176,10 +177,10 @@ Q4T_TEST(file_webp_actual_owned_decode_matches_pillow_and_codec_identity) {
               actual.grid_w == reference.grid_w &&
               actual.pixel_values == reference.pixel_values);
     Q4T_CHECK(output.conversion.GetString("source_sha256") == Digest(bytes));
-    q4t::trace::Digest decoder;
-    Q4T_CHECK(q4t::trace::HashFile(Q4T_SYSTEM_WEBP_LIBRARY, &decoder));
-    Q4T_CHECK(output.conversion.Find("decoder")->GetString("sha256") ==
-                  q4t::trace::HexDigest(decoder) &&
+    const auto& decoder = *output.conversion.Find("decoder");
+    Q4T_CHECK(decoder.GetString("name") == "libwebp" &&
+              decoder.GetString("version") == q4t::vision::webp::kVersion &&
+              decoder.GetString("sha256") == q4t::vision::webp::SourceSha256() &&
               output.conversion.Find("encoder")->GetString("sha256") ==
                   q4t::io::DeflateSourceSha256() &&
               output.conversion.Find("encoder")->GetString("version") ==
@@ -187,6 +188,10 @@ Q4T_TEST(file_webp_actual_owned_decode_matches_pillow_and_codec_identity) {
     WebpHeader header;
     // A frozen receipt records the original producer's identity. No system
     // library needs to be present to read it.
+    auto legacy = decoder;
+    Set(&legacy, "version", String("1.3.2"));
+    Set(&legacy, "sha256", String(std::string(64, 'c')));
+    Set(&output.conversion, "decoder", legacy);
     auto prior = *output.conversion.Find("encoder");
     Set(&prior, "version", String("1.3"));
     Set(&prior, "sha256", String(std::string(64, 'a')));
@@ -196,6 +201,40 @@ Q4T_TEST(file_webp_actual_owned_decode_matches_pillow_and_codec_identity) {
     Set(&output.conversion, "width", Number(1));
     Q4T_CHECK(!ValidateWebpPixels(bytes, {}, output, &header).ok() &&
               header.width == 0);
+  }
+  return true;
+}
+
+Q4T_TEST(file_webp_native_scaled_rgba_matches_prior_thor_output) {
+  struct Sample {
+    const char* file;
+    const char* sha256;
+  };
+  // Reference output is the old Thor decoder's straight, packed RGBA.
+  constexpr Sample inputs[] = {
+      {"scaling/Y10.webp",
+       "cdfb26854abfacfd5f1ae9be45e51e2f349a4f9014a188d828fcb0e41d488de0"},
+      {"scaling/Y170.webp",
+       "b5f542204cd55ccec51ff724de3f433099850a203a9b0d9d335871f9f04af69c"},
+      {"scaling/Y576.webp",
+       "6025b1455fe4a3b10699363c2c16cc6293fbcb75d41fa961f3156ff2cd57b2be"},
+      {"scaling/L43.webp",
+       "99c30e0efd9d7abf3c2d4e4203790df216abfbf2f8f9ca608ebc3dcaecb9d978"}};
+  for (auto [name, expected] : inputs) {
+    const auto source = Bytes(name);
+    WebpHeader size;
+    Q4T_CHECK(Ok(ReadWebpHeader(source, &size)));
+    auto longest = std::max(size.width, size.height);
+    int w = webp_detail::PreviewDimension(size.width, longest);
+    int h = webp_detail::PreviewDimension(size.height, longest);
+    std::vector<uint8_t> rgba;
+    Q4T_CHECK(q4t::vision::webp::Decode(source, size.width, size.height, w, h,
+                                        true, &rgba));
+    Q4T_CHECK(rgba.size() == size_t(w * h * 4) &&
+              Digest(std::string(reinterpret_cast<const char*>(rgba.data()),
+                                 rgba.size())) == expected);
+    Q4T_CHECK(!q4t::vision::webp::Decode(source, size.width + 1, size.height,
+                                         w, h, true, &rgba) && rgba.empty());
   }
   return true;
 }

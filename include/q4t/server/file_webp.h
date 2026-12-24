@@ -1,4 +1,4 @@
-// Bounded WebP conversion. Runtime codecs are loaded only by an owned child.
+// Bounded WebP conversion. Only the owned child decodes untrusted pixels.
 #pragma once
 
 #include "q4t/server/file_input.h"

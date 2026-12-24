@@ -12,6 +12,24 @@ KVMem、NInfer、ActKV、Strata、Megatron Inference 的本轮源码研究与适
 > `reference/` 目录存放外部参考项目源码 (只读, 不参与构建,
 > 不修改)。本文说明每个项目取什么、怎么用。
 
+## WebP
+
+静态图像的 RIFF 容器、ALPH 和 VP8L 依据 [RFC 9649](https://www.rfc-editor.org/rfc/rfc9649.html)。
+有损关键帧依据 [RFC 6386](https://www.rfc-editor.org/rfc/rfc6386.html)。
+`src/vision/webp_tables.h` 只记录格式规定的数值。块模式、系数更新与初值、量化步长
+取自 RFC 6386 第 11、13、14 节。邻域偏移按 RFC 9649 图 20 的行列编码。
+这两份 RFC 分别由 IETF Trust 和文中列出的作者于 2024、2011 年发布。
+
+为保持原始像素合同，缩放、色彩及舍入规则对照
+[libwebp 1.3.2](https://github.com/webmproject/libwebp/tree/v1.3.2)
+的 [RGB 转换](https://github.com/webmproject/libwebp/blob/v1.3.2/src/dsp/yuv.h)、
+[缩放](https://github.com/webmproject/libwebp/blob/v1.3.2/src/dsp/rescaler.c)
+和 [ARM 精度](https://github.com/webmproject/libwebp/blob/v1.3.2/src/dsp/rescaler_neon.c)。
+新代码按格式与整数计算规则独立实现。上游代码、目标文件和库均不参与生产构建。
+开发阶段的输入生成和对照使用设备上的参考库。见
+[针对性验收](evidence/native-webp-20261224/README.md)和上游
+[许可](https://github.com/webmproject/libwebp/blob/v1.3.2/COPYING)。
+
 ## Orator（2026-11-19用户新增，实时音频会话参考）
 
 - 仓库：[thomas-hiddenpeak/Orator](https://github.com/thomas-hiddenpeak/Orator)。
