@@ -58,6 +58,7 @@ else()
     "${q4t_service_root}/src/service/native_usage.cpp"
     "${q4t_service_root}/src/service/native_managed_usage.cpp"
     "${q4t_service_root}/src/service/native_usage_runtime.cpp"
+    "${q4t_service_root}/src/service/native_usage_handoff.cpp"
     "${q4t_service_root}/src/server/client_policy.cpp"
     "${q4t_service_root}/src/server/client_rate_state.cpp"
     "${q4t_service_root}/src/service/native_ledger.cpp"

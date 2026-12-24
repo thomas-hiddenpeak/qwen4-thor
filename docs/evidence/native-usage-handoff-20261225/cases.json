@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "backends": 17,
+    "faults": 6,
+    "fixtures": 8,
+    "unchanged_owners": 7
+  },
+  "groups": [
+    "64 clients, multi-frame transfer, busy drain, both quotas and isolated successor",
+    "interrupted predecessor waits for guard, journal loss leaves live quota intact",
+    "missing ledger never reset or reported sealed",
+    "unchanged restore receipt and one durable seal after lost",
+    "unchanged restore receipt and one durable seal after truncated",
+    "unchanged restore receipt and one durable seal after digest",
+    "explicit policy refusal reaches conservative restore after guard",
+    "wrong birth, mismatched peer, unavailable administrator and dead owner"
+  ]
+}
