@@ -235,6 +235,10 @@ state=.q4t-work/local-service
 已配置外层监护的安装可加 `--outer required` 联合检查两份账本。
 启用外层监护后，核心仍可保持停机。
 
+已登记的 v28 包可以在[主轻档与选择账本核验](docs/SERVE_ACCESS.md#核对实际登记的默认程序)
+中加入 `--deployment required`，确认默认链接、文件和发行记录与核准的包
+一致。该检查只读，不发放启动许可。
+
 管理员可以单独构建 `q4t_resource_control` 目标，用于
 [独立 cgroup v2 安装](docs/SERVE_ACCESS.md#独立资源组管理)。
 新建本机服务可[绑定资源组](docs/SERVE_ACCESS.md#绑定资源组并启动)，

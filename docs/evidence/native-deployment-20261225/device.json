@@ -1,0 +1,165 @@
+{
+  "registration": {
+    "format": "q4t-selected-deployment-v1",
+    "phase": "stable",
+    "deployment_revision": 401,
+    "deployment_journal_revision": 802,
+    "publication_revision": 796,
+    "generation_sha256": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+    "engine_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "model_actions": false,
+    "launch_authorized": false
+  },
+  "desired": "STOPPED",
+  "automatic_start": false,
+  "unchanged": 28,
+  "selection_revision": 198,
+  "cases": [
+    "installed primary",
+    "prior selection mode",
+    "fallback independently qualified",
+    "fallback not selected",
+    "retained independently qualified",
+    "retained not selected",
+    "unapproved hash",
+    "duplicate",
+    "unbound",
+    "wrong mode",
+    "foreign service"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "dc0c84765f8de74d1afdd2f02eb96981d77a14f67b8311eeb5301c8ecf8d18f2",
+    "q4t-guardian": "cb220941a31a13e6f00e7f873892801953368b3606eca8b46c0376a2d50f1f2c",
+    "q4t-ingress": "e4c2654b8424dbed793b1880f86ae3aacc5c467c8eea84f2a837f986ee616863",
+    "q4t-resource-control": "619baeecdeaa4eb726a906bd7d9aa0731369cc8dda73e59e156835b9b9e187b9",
+    "q4t-resource-enter": "0dffd0e33a4a03ffa1b98fe86d7bf9415400138d1796b9fe6473907fabfffa17"
+  },
+  "fixture": "aed87506ea2816ccd5c3ad0686b37a3472fa0ee61c365ae2511a2626104f1387",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "host": [
+    "native_object_contracts",
+    "native_model_contracts",
+    "native_resource_observer_contracts",
+    "native_memory_contracts",
+    "native_service_contracts"
+  ],
+  "counts": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "groups": [
+    "common history and both transaction IDs despite earlier private switches",
+    "explicit private v2 selection with no publication, no downgrade on partial history",
+    "locks, pending writes, missing markers, aliases, file hashes, inventory and history",
+    "same-content replacement of an open registration or selected file refused",
+    "bad decisions cannot charge, running child remains healthy, cleanup needs valid binding"
+  ],
+  "custody": {
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
+  },
+  "selection": [
+    482,
+    175
+  ],
+  "outer": [
+    448,
+    69
+  ],
+  "reference": [
+    "test_actual_retained_legacy_store_cannot_grant_after_upgrade",
+    "test_bad_package_or_client_capacity_does_not_publish_pending_switch",
+    "test_before_and_after_descriptor_rename_resume_same_transaction",
+    "test_bootstrap_outer_marker_publication_can_resume_without_reseeding",
+    "test_cli_pinned_target_upgrade_status_and_error_do_not_expose_keys",
+    "test_file_capacity_blocks_old_package_until_explicit_legacy_migration",
+    "test_legacy_upgrade_and_replay_preserve_core_identity_and_all_budgets",
+    "test_owned_locks_nonstopped_state_and_changed_request_refuse_switch",
+    "test_partial_unpublished_bootstrap_recovers_but_published_loss_never_resets",
+    "test_readonly_observation_and_retention_protect_selected_and_rollback_packages",
+    "test_retention_lock_cannot_overlap_a_deployment_switch",
+    "test_rollback_keeps_rotations_revocations_dynamic_limits_and_usage",
+    "test_v8_v9_round_trip_preserves_established_client_state",
+    "test_embedding_deployment_addition_and_asset_relocation_keep_identity",
+    "test_embedding_deployment_cannot_drop_accepted_model_on_rollback",
+    "test_changed_migration_record_is_checked_even_when_both_manifests_pass",
+    "test_changed_target_and_failed_comparison_do_not_reuse_approval",
+    "test_comparison_rechecks_each_package_and_forgets_history",
+    "test_default_switch_fault_resumes_and_fences_new_launch",
+    "test_deployment_finish_short_write_requires_selected_default",
+    "test_deployment_prepare_short_write_reconstructs_only_same_intent",
+    "test_finish_cannot_be_recovered_when_default_selection_is_unknown",
+    "test_fresh_default_resumes_after_initial_same_generation_selection",
+    "test_generation_copy_after_chmod_before_rename_is_resumable",
+    "test_generation_partial_with_public_permissions_or_link_is_never_reused",
+    "test_identity_acceptance_and_predecessor_rejection_leave_defaults_unchanged",
+    "test_immutable_intent_short_write_can_only_resume_same_original_request",
+    "test_initial_binding_short_write_retries_without_reset",
+    "test_initial_publication_policy_short_write_retries_without_reset",
+    "test_initial_publication_writer_short_write_retries_without_reset",
+    "test_locks_active_grants_and_uncoordinated_deploy_are_refused",
+    "test_lost_published_journal_never_rebootstraps_old_initial_intent",
+    "test_pointer_rename_before_directory_sync_resumes_same_generation",
+    "test_process_exit_during_selection_releases_ownership_and_resumes",
+    "test_publication_finish_short_write_requires_selected_default",
+    "test_publication_prepare_short_write_reconstructs_only_same_intent",
+    "test_publish_replay_and_actual_old_generation_rollback_preserve_business_state",
+    "test_unrelated_partial_bytes_never_repaired_or_removed"
+  ],
+  "pre_fix": {
+    "altered_request_digest": "accepted",
+    "traversal_only_parent": "rejected"
+  },
+  "test_path": "/nonexistent",
+  "review_before_fix": {
+    "differences_accepted": [
+      [
+        "service-deployment",
+        "package"
+      ],
+      [
+        "service-deployment",
+        "manifest_sha256"
+      ],
+      [
+        "service-deployment",
+        "prepare_id"
+      ],
+      [
+        "service-deployment",
+        "finish_id"
+      ],
+      [
+        "service-publication",
+        "package"
+      ],
+      [
+        "service-publication",
+        "manifest_sha256"
+      ],
+      [
+        "service-publication",
+        "prepare_id"
+      ],
+      [
+        "service-publication",
+        "finish_id"
+      ]
+    ],
+    "private_switch": "rejected"
+  }
+}

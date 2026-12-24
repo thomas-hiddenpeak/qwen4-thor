@@ -284,6 +284,11 @@ procedure if the check reports an interrupted transaction.
 For installations with outer supervision, add `--outer required` to check
 both journals. An enabled supervisor can coexist with a stopped core.
 
+For a registered v28 package, add `--deployment required` to the
+[profile and selection check](docs/SERVE_ACCESS.md#核对实际登记的默认程序).
+It verifies that the default links, files and release records match the
+approved package. This read-only check grants no launch permission.
+
 Administrators can build the separate `q4t_resource_control` target for
 [independent cgroup v2 installations](docs/SERVE_ACCESS.md#独立资源组管理).
 New local instances can [pin a resource group](docs/SERVE_ACCESS.md#绑定资源组并启动)

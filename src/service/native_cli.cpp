@@ -15,8 +15,10 @@
 #include <cstring>
 #include <filesystem>
 #include <map>
+#include <memory>
 
 #include "native_access.h"
+#include "native_deployment.h"
 #include "native_limits.h"
 #include "native_guardian_pin.h"
 #ifdef Q4T_PINNED_INGRESS
@@ -40,7 +42,7 @@ constexpr char kHelp[] =
     "[--sample-binding-sha256 SHA] (read only, sample inside service only)\n"
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
     "--model-dir DIR [--selection-state DIR --service-id UUID] "
-    "(read only, pinned v28 recovery evidence)\n"
+    "[--deployment required] (read only, pinned v28 recovery evidence)\n"
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE] [--application-state-config FILE] "
@@ -499,7 +501,10 @@ Json Dispatch(int argc, char** argv) {
   }
   if (op == "verify-profiles") {
     const bool inspect = options.contains("--selection-state");
-    Check(options.size() == (inspect ? 5u : 3u) &&
+    const bool installed = options.contains("--deployment");
+    Check(options.size() == (inspect ? 5u : 3u) + installed &&
+              (!installed ||
+               (inspect && options.at("--deployment") == "required")) &&
               options.contains("--service-id") == inspect &&
               options.contains("--package") &&
               options.contains("--manifest-sha256") &&
@@ -507,14 +512,26 @@ Json Dispatch(int argc, char** argv) {
           "invalid verify-profiles input or incomplete selection binding");
     OwnedFd pinned;
     if (inspect) pinned = profiles::Directory(options.at("--selection-state"));
-    auto verified = VerifyProfiles(options.at("--package"),
-                                   options.at("--manifest-sha256"),
-                                   options.at("--model-dir"));
+    std::unique_ptr<deployment::View> view;
+    if (installed)
+      view = std::make_unique<deployment::View>(
+          options.at("--selection-state"), pinned.Get(),
+          options.at("--service-id"), options.at("--package"),
+          options.at("--manifest-sha256"), deployment::Mode::kPublished);
+    auto verified =
+        VerifyProfiles(options.at("--package"), options.at("--manifest-sha256"),
+                       options.at("--model-dir"));
     if (inspect) {
       auto selection = profiles::Inspect({options.at("--selection-state"),
                                           options.at("--service-id"), verified,
                                           pinned.Get()});
       verified.object.emplace_back("selection", std::move(selection));
+    }
+    if (view) {
+      auto report = view->Verify();
+      Check(Text(report, "engine_sha256") == Text(verified, "engine_sha256"),
+            "deployed engine differs from qualified profile");
+      verified.object.emplace_back("deployment", std::move(report));
     }
     return verified;
   }

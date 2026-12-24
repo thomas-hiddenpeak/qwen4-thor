@@ -216,6 +216,27 @@
 命令会拒绝读取。核验前即固定状态目录身份。核验时替换为同名的另一个有效目录也会失败，见[替换与恢复检查](evidence/native-profile-io-20261225/README.md)。应由原登记版本按恢复流程处置，保留原文件，不能自行重建。
 该入口只持共享锁，不执行切换、写入或启动。见[新旧版交叉核验](evidence/native-selection-20261224/README.md)。
 
+### 核对实际登记的默认程序
+
+源码版可把主轻档资格、选择账本与默认程序一起核对。使用登记主包的
+独立核准摘要、服务 UUID 和原模型目录。以下命令只读，适用于已完成
+正式登记的 v28 包。单独验证保留包时去掉 `--deployment required`，
+再按上文决定是否附加选择账本。
+
+```sh
+"$q4t" service verify-profiles --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256" --model-dir "$model_dir" \
+  --selection-state "$managed_state_dir" --service-id "$registered_service_id" \
+  --deployment required
+```
+
+成功时 `deployment` 给出稳定状态、部署代次、部署账本修订号、发行
+修订号、当前代和引擎摘要。三个计数独立增长。核验默认链接、发布
+目录归属、四份文件摘要与原验收结论。此检查不重新执行历史验收，
+不发放启动许可，也不执行包中程序。遇到锁冲突、准备阶段未结束、
+文件被替换或摘要不符时，保留当前安装，用原管理器核查发行事务。
+不要手动改写账本或默认链接。见[设备核对记录](evidence/native-deployment-20261225/README.md)。
+
 ## 源码版托管重启账本核验
 
 用新构建的 `q4t` 核对停机中的托管状态。使用服务所属账户、无符号链接的

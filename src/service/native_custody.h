@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "native_deployment.h"
 #include "native_outer.h"
 
 namespace q4t::service::native::outer {
@@ -11,7 +12,8 @@ class Tree {
  public:
   // The caller supplies the already selected, verified deployment descriptor.
   // Recheck that binding while holding the deployment and instance locks.
-  Tree(const std::string& path, const Json& descriptor);
+  Tree(const std::string& path, const Json& descriptor,
+       deployment::Mode mode = deployment::Mode::kPublished);
   ~Tree();
   Tree(const Tree&) = delete;
   Tree& operator=(const Tree&) = delete;
