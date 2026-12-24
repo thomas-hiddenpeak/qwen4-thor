@@ -18,6 +18,7 @@
 #include <tuple>
 
 #include "native_access.h"
+#include "native_deployment.h"
 #include "native_recovery.h"
 
 namespace q4t::service::native::outer {
@@ -126,22 +127,6 @@ struct Anchor {
   OwnedFd fd;
   struct stat original;
 };
-bool Bound(const Json& descriptor) {
-  const auto version = Integer(descriptor, "version");
-  return ((version == 1 &&
-           w::HasKeys(descriptor, {"version", "service_id", "manifest_sha256",
-                                   "package"})) ||
-          (version == 2 &&
-           w::HasKeys(descriptor,
-                      {"version", "service_id", "manifest_sha256", "package",
-                       "deployment_revision", "deployment_id"}) &&
-           Integer(descriptor, "deployment_revision") &&
-           AccessUuid(Text(descriptor, "deployment_id")))) &&
-         AccessUuid(Text(descriptor, "service_id")) &&
-         AccessHash(Text(descriptor, "manifest_sha256")) &&
-         Text(descriptor, "package").starts_with("/") &&
-         Text(descriptor, "package").size() <= 4096;
-}
 void NoRegression(const Json& core, const Json& attempt) {
   const auto revision = Integer(attempt, "core_revision");
   const auto boot = Text(attempt, "boot_id");
@@ -169,6 +154,7 @@ class Tree::Owner {
       : path_(path),
         service_(Text(descriptor, "service_id")),
         descriptor_(Canonical(descriptor)),
+        package_(Text(descriptor, "package")),
         manifest_(Text(descriptor, "manifest_sha256")),
         boot_(SystemId("boot_id")),
         parent_(Self()),
@@ -179,7 +165,8 @@ class Tree::Owner {
                       O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC | O_RDONLY)),
         writer_(outer_.Get(), "writer.lock") {
     Dedicated();
-    Check(Bound(descriptor) && Empty(), kOwner);
+    deployment::Descriptor(descriptor, service_);
+    Check(Empty(), kOwner);
     for (auto file : {"service.json", "writer.lock",
                       "outer-initialization.json", "outer-recovery.json"})
       anchors_.emplace_back(directory_.Get(), file);
@@ -239,6 +226,8 @@ class Tree::Owner {
     Local();
     BoundState();
     Check(!submitted_ && Empty(), kOwner);
+    deployment::View view(path_, directory_.Get(), service_, package_,
+                          manifest_, false);
     Journals tx(path_, service_, directory_.Get());
     Check(Integer(tx.Outer(), "revision") == expected, kHistory);
     const auto args = Object({{"core", tx.Core()},
@@ -261,9 +250,11 @@ class Tree::Owner {
     OwnedFd child(pair[1]);
     attempt_ = Member(request, "pending");
     minimum_revision_ = Integer(request, "revision");
+    view.Verify();
     submitted_ = true;
     tx.Update(request);
     Local();
+    view.Verify();
     BoundState();
     Check(Empty() &&
               Canonical(Member(tx.Outer(), "pending")) == Canonical(attempt_) &&
@@ -406,6 +397,8 @@ class Tree::Owner {
     Check(submitted_ && Empty() &&
               ((exited_ && drained_) || root_.identity.pid < 0),
           kCleanup);
+    deployment::View view(path_, directory_.Get(), service_, package_,
+                          manifest_, false);
     Journals tx(path_, service_, directory_.Get());
     Continuous(tx.Outer());
     const auto before = tx.Core();
@@ -417,6 +410,7 @@ class Tree::Owner {
       if (slot.IsNull()) continue;
       Check(exited_ && !already, kHistory);
       Continuous(tx.Outer());
+      view.Verify();
       tx.Retire(role, Text(slot, "ticket"));
       ++retired;
     }
@@ -429,6 +423,7 @@ class Tree::Owner {
             kHistory);
     Continuous(tx.Outer());
     if (!already) {
+      view.Verify();
       retiring_ = true;
       tx.Update(Change(tx.Outer(), "retired",
                        Object({{"ticket", Member(attempt_, "ticket")},
@@ -436,6 +431,7 @@ class Tree::Owner {
                        Stamp()));
     }
     Continuous(tx.Outer());
+    view.Verify();
     return Object({{"already_retired", Boolean(already)},
                    {"retired", Unsigned(retired)},
                    {"adopted", Unsigned(adopted_)},
@@ -445,7 +441,7 @@ class Tree::Owner {
                    {"device_authorized", Boolean(false)}});
   }
 
-  const std::string path_, service_, descriptor_, manifest_, boot_;
+  const std::string path_, service_, descriptor_, package_, manifest_, boot_;
   const ProcessIdentity parent_;
   OwnedFd directory_, deployment_, instance_, outer_, channel_;
   Anchor writer_;

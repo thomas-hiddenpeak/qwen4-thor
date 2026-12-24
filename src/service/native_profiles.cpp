@@ -96,14 +96,21 @@ void Remove(Json& j, std::string_view key) {
 
 OwnedFd Directory(const std::string& path) {
   const std::filesystem::path p(path);
-  Check(p.is_absolute() && p.lexically_normal().string() == path &&
+  Check(p.is_absolute() && path.find('\0') == std::string::npos &&
+            p.lexically_normal().string() == path &&
             !p.filename().empty() && path.size() <= 4096,
         "expected absolute canonical directory");
-  OwnedFd dir(open("/", kRead | O_DIRECTORY));
+  // A service user only needs traversal permission above the named root.
+  // Keep the read requirement on the final directory and reject symlinks
+  // at every component, including ancestors.
+  constexpr auto walk = O_PATH | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+  OwnedFd dir(open("/", walk));
   for (const auto& part : p.relative_path()) {
-    dir.Reset(openat(dir.Get(), part.c_str(), kRead | O_DIRECTORY));
+    dir.Reset(openat(dir.Get(), part.c_str(), walk));
     Check(dir.Get() >= 0, "recovery directory unavailable");
   }
+  dir.Reset(openat(dir.Get(), ".", kRead | O_DIRECTORY));
+  Check(dir.Get() >= 0, "recovery directory unavailable");
   return dir;
 }
 
@@ -114,6 +121,29 @@ bool SameFile(const struct stat& a, const struct stat& b) {
          a.st_ctim.tv_nsec == b.st_ctim.tv_nsec &&
          a.st_mtim.tv_sec == b.st_mtim.tv_sec &&
          a.st_mtim.tv_nsec == b.st_mtim.tv_nsec;
+}
+
+void VerifyFile(int fd, const struct stat& start, const std::string& sha,
+                size_t limit, std::string* raw) {
+  Check(start.st_size > 0 && uint64_t(start.st_size) <= limit &&
+            (raw || (start.st_mode & S_IXUSR)),
+        kInvalid);
+  trace::Sha256Stream hash(start.st_size);
+  std::array<uint8_t, 65536> buffer;
+  for (;;) {
+    const auto n = read(fd, buffer.data(), buffer.size());
+    if (n < 0 && errno == EINTR) continue;
+    Check(n >= 0, kInvalid);
+    if (n == 0) break;
+    Check(hash.Add({buffer.data(), size_t(n)}).ok(), kChanged);
+    if (raw) raw->append(reinterpret_cast<char*>(buffer.data()), n);
+  }
+  struct stat end {};
+  Check(fstat(fd, &end) == 0 && SameFile(start, end) &&
+            hash.bytes() == uint64_t(start.st_size),
+        kChanged);
+  Check(trace::HexDigest(hash.Snapshot()) == sha,
+        "recovery file differs from approved digest");
 }
 
 struct Entry {
@@ -193,26 +223,7 @@ class Package {
   void Verify(int dir, const std::string& name, const std::string& sha,
               size_t limit, std::string* raw) {
     auto fd = Open(dir, name, false);
-    const auto& start = entries_.back().info;
-    Check(start.st_size > 0 && uint64_t(start.st_size) <= limit &&
-              (raw || (start.st_mode & S_IXUSR)),
-          kInvalid);
-    trace::Sha256Stream hash(start.st_size);
-    std::array<uint8_t, 65536> buffer;
-    for (;;) {
-      const auto n = read(fd.Get(), buffer.data(), buffer.size());
-      if (n < 0 && errno == EINTR) continue;
-      Check(n >= 0, kInvalid);
-      if (n == 0) break;
-      Check(hash.Add({buffer.data(), size_t(n)}).ok(), kChanged);
-      if (raw) raw->append(reinterpret_cast<char*>(buffer.data()), n);
-    }
-    struct stat end {};
-    Check(fstat(fd.Get(), &end) == 0 && SameFile(start, end) &&
-              hash.bytes() == uint64_t(start.st_size),
-          kChanged);
-    Check(trace::HexDigest(hash.Snapshot()) == sha,
-          "recovery file differs from approved digest");
+    VerifyFile(fd.Get(), entries_.back().info, sha, limit, raw);
   }
   struct stat identity_ {};
   std::vector<Entry> entries_;

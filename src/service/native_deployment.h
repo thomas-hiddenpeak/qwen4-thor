@@ -1,0 +1,40 @@
+// A read lease on an existing registration. Never publish, repair a journal,
+// grant device access or start a process from an inspection result.
+#pragma once
+
+#include <memory>
+
+#include "native_selection.h"
+
+namespace q4t::service::native::deployment {
+void Descriptor(const Json& value, const std::string& service);
+void Stable(const Json& policy, const std::string& service, bool publication);
+
+// The caller pins the service root. Locks, marker identities and generation
+// checks stay live until the end of the operation. No long-lived reader in
+// the running controller.
+class View {
+ public:
+  View(const std::string& path, int pinned_root, const std::string& service,
+       const std::string& package, const std::string& approved,
+       bool require_publication);
+  ~View();
+  Json Verify() const;
+
+ private:
+  class Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+class Generation {
+ public:
+  Generation(const std::string& state, int root, const Json& descriptor,
+             const Json& publication);
+  ~Generation();
+  void Verify() const;
+
+ private:
+  class Files;
+  std::unique_ptr<Files> files_;
+};
+}  // namespace q4t::service::native::deployment

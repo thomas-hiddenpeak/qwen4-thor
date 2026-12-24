@@ -1,6 +1,7 @@
 // Use the real managed journals and Linux processes. The private test root
 // cannot select an external executable, read models or acquire a GPU lease.
 #include "native_custody.h"
+#include "native_deployment.h"
 #include "native_recovery.h"
 
 #include <fcntl.h>
@@ -123,6 +124,17 @@ int Root(char** argv) {
 
 Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
   const auto op = Text(input, "op");
+  if (op == "deployment") {
+    auto dir = recovery::StateRoot(Directory());
+    deployment::View read(Directory(), dir.Get(), kId, Directory() + "/package",
+                          Text(input, "manifest"), true);
+    if (input.GetBool("hold")) {
+      std::cout << "true" << std::endl;
+      std::string command;
+      Check(bool(std::getline(std::cin, command)), "interrupted view");
+    }
+    return read.Verify();
+  }
   if (op == "start" || op == "existing") {
     if (op == "existing") {
       const auto child = fork();
@@ -144,7 +156,10 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
             "contender harmed");
       return Boolean(refused);
     }
-    if (!tree) tree = std::make_unique<outer::Tree>(Directory(), Descriptor());
+    if (!tree)
+      tree = std::make_unique<outer::Tree>(
+          Directory(),
+          input.Has("registered") ? Member(input, "registered") : Descriptor());
     fail_outer = input.GetInt("fail");
     fail_pin = input.GetBool("fail_pin");
     const auto why = tree->Start(Integer(input, "revision"));

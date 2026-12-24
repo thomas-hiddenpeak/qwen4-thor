@@ -4,11 +4,13 @@
 #include <sys/file.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <set>
 
 #include "native_access.h"
 #include "native_custody_store.h"
+#include "native_deployment.h"
 #include "native_outer.h"
 #include "native_recovery.h"
 
@@ -18,24 +20,39 @@ using w::Boolean;
 using w::Object;
 using w::String;
 using w::Unsigned;
-// These families use the same private envelope and 128-receipt journal.
+// These journals use the same private envelope and 128-receipt history.
 // Choose the family in code, never from a file or a caller-supplied path.
+enum class Journal { kSelection, kOuter, kDeployment, kPublication };
 struct Family {
   const char* marker;
   const char* directory;
   const char* binding;
   const char* format;
-  bool outer;
+  Journal kind;
+  bool Outer() const { return kind == Journal::kOuter; }
+  bool Installed() const {
+    return kind == Journal::kDeployment || kind == Journal::kPublication;
+  }
   OwnedFd Open(const std::string& path) const {
-    return outer ? recovery::StateRoot(path) : Directory(path);
+    return kind == Journal::kSelection ? Directory(path)
+                                       : recovery::StateRoot(path);
   }
 };
 constexpr Family kProfiles{"profile-selection.json", "profile-selection",
                            "q4t-profile-selection-binding-v1",
-                           "q4t-profile-selection-store-v1", false};
+                           "q4t-profile-selection-store-v1",
+                           Journal::kSelection};
 constexpr Family kOuter{"outer-recovery.json", "outer-recovery",
                         "q4t-outer-recovery-binding-v1",
-                        "q4t-outer-recovery-store-v1", true};
+                        "q4t-outer-recovery-store-v1", Journal::kOuter};
+constexpr Family kDeployment{"service-deployment.json", "service-deployment",
+                             "q4t-service-deployment-binding-v1",
+                             "q4t-service-deployment-store-v1",
+                             Journal::kDeployment};
+constexpr Family kPublication{"service-publication.json", "service-publication",
+                              "q4t-service-publication-binding-v1",
+                              "q4t-service-publication-store-v1",
+                              Journal::kPublication};
 constexpr auto kIntent = "outer-initialization.json";
 constexpr auto kWriter = "writer.lock";
 constexpr auto kCurrent = "policy.json";
@@ -73,7 +90,9 @@ Json Read(int parent, const char* name, bool sync = false,
   OwnedFd fd(openat(parent, name, kRead));
   const auto st = Private(fd.Get(), false);
   const auto limit = std::string_view(name) == kProfiles.marker ||
-                             std::string_view(name) == kOuter.marker
+                             std::string_view(name) == kOuter.marker ||
+                             std::string_view(name) == kDeployment.marker ||
+                             std::string_view(name) == kPublication.marker
                          ? 1024
                          : w::kMaxFrame;
   Check(st.st_size > 0 && static_cast<size_t>(st.st_size) <= limit, kInvalid);
@@ -135,7 +154,7 @@ void ValidateReceipts(const Json& head) {
 Json Next(const Family& family, const Json& head, const std::string& id,
           const Json& candidate) {
   const auto& policy = PolicyOf(head);
-  if (family.outer)
+  if (family.Outer())
     outer::CheckTransition(policy, candidate);
   else
     CheckTransition(policy, candidate);
@@ -170,7 +189,8 @@ class Store {
         root_(family_.Open(binding.directory)),
         dir_(openat(root_.Get(), family_.directory, kRead | O_DIRECTORY)),
         lock_(openat(dir_.Get(), kWriter, kRead)) {
-    Check(AccessUuid(binding.service_id), kInvalid);
+    Check(AccessUuid(binding.service_id) && (!writer || !family.Installed()),
+          kInvalid);
     const auto state = Private(root_.Get(), true);
     if (binding.pinned_root >= 0)
       Check(SameNode(state, Private(binding.pinned_root, true)), kChanged);
@@ -183,7 +203,7 @@ class Store {
     identity.array = {Unsigned(state.st_dev), Unsigned(state.st_ino)};
     identity_ = Canonical(identity);
     Bind(Read(root_.Get(), family_.marker, writer, &marker_), family_.binding);
-    if (family_.outer) CheckInitialization(writer);
+    if (family_.Outer()) CheckInitialization(writer);
     Bind(Read(dir_.Get(), kWriter, false, &writer_), family_.format);
     CheckBound();
     head_ = Read(dir_.Get(), kCurrent, writer, &current_);
@@ -211,26 +231,27 @@ class Store {
   int Root() const { return root_.Get(); }
 
   void Commit(const Json& request) {
+    Check(!family_.Installed(), kInvalid);
     const auto id = Text(request, "request_id");
     const auto revision = Integer(request, "expected_revision");
     const auto& candidate = Member(request, "candidate");
     Check(AccessUuid(id), kInvalid);
     // An authorized upgrade retains receipts from the previous pair.
     // An exact replay only reads the already verified current state.
-    if (family_.outer)
+    if (family_.Outer())
       outer::Validate(candidate, binding_.service_id);
     else
       ValidatePolicy(candidate);
     for (const auto& row : Receipts(head_).array) {
       if (Text(row, "id") != id) continue;
       // A retained outer receipt is a spent attempt, never another dispatch.
-      Check(!family_.outer &&
+      Check(!family_.Outer() &&
                 Sha(row, "request_sha256") == Fingerprint(revision, candidate),
             kConflict);
       CheckCurrent();
       return;
     }
-    if (!family_.outer) CheckBindings(candidate, binding_.profiles);
+    if (!family_.Outer()) CheckBindings(candidate, binding_.profiles);
     Check(revision == Integer(PolicyOf(head_), "revision"),
           "recovery revision conflict");
     auto next = Next(family_, head_, id, candidate);
@@ -291,7 +312,7 @@ class Store {
               SameFile(writer_, Private(lock_.Get(), false)),
           kChanged);
     CheckName(root_.Get(), family_.marker, marker_);
-    if (family_.outer) {
+    if (family_.Outer()) {
       CheckName(root_.Get(), kIntent, intent_);
       struct stat unused {};
       for (auto name :
@@ -318,7 +339,10 @@ class Store {
               w::HasKeys(state, {"policy", "receipts"}) &&
               Sha(head, "sha256") == Digest(Canonical(state)),
           kInvalid);
-    if (family_.outer) {
+    if (family_.Installed()) {
+      deployment::Stable(PolicyOf(head), binding_.service_id,
+                         family_.kind == Journal::kPublication);
+    } else if (family_.Outer()) {
       outer::Validate(PolicyOf(head), binding_.service_id);
       if (!Integer(PolicyOf(head), "revision"))
         Check(Canonical(PolicyOf(head)) == seed_, kChanged);
@@ -330,6 +354,24 @@ class Store {
     else
       Sha(head, "previous_sha256");
     ValidateReceipts(head);
+    if (family_.Installed()) {
+      // Both managed switches use one prepare and one finish. Validate
+      // the retained suffix, including the last request against the policy
+      // itself. An envelope hash alone cannot establish that relationship.
+      const auto& policy = PolicyOf(head);
+      const auto revision = Integer(policy, "revision");
+      const auto& receipts = Receipts(head).array;
+      Check(revision && !(revision % 2) &&
+                receipts.size() == std::min<uint64_t>(revision, kReceipts) &&
+                Member(policy, "history").array.size() ==
+                    std::min<uint64_t>(revision / 2, 16) &&
+                Sha(receipts.back(), "request_sha256") ==
+                    Fingerprint(revision - 1, policy),
+            kInvalid);
+      uint64_t next = revision - receipts.size();
+      for (const auto& row : receipts)
+        Check(Integer(row, "revision") == ++next, kInvalid);
+    }
   }
   void Publish(Json next) {
     struct stat pending {};
@@ -502,3 +544,129 @@ void Tree::Journals::Retire(const char* role, const std::string& ticket) {
   Outer();
 }
 }  // namespace q4t::service::native::outer
+
+namespace q4t::service::native::deployment {
+namespace {
+using profiles::Canonical;
+using profiles::Member;
+using profiles::PolicyOf;
+using profiles::Store;
+using w::Boolean;
+using w::Object;
+using w::String;
+constexpr auto kSelection = "managed registration changed or incomplete";
+
+bool Present(int root, const char* name) {
+  struct stat st {};
+  if (!fstatat(root, name, &st, AT_SYMLINK_NOFOLLOW)) return true;
+  Check(errno == ENOENT, kSelection);
+  return false;
+}
+
+OwnedFd Shared(int root, const char* name) {
+  OwnedFd fd(openat(root, name, profiles::kRead));
+  profiles::Private(fd.Get(), false);
+  Check(!flock(fd.Get(), LOCK_SH | LOCK_NB), "managed publication busy");
+  return fd;
+}
+}  // namespace
+
+class View::Impl {
+ public:
+  Impl(const std::string& path, int pin, const std::string& service,
+       const std::string& package, const std::string& approved, bool require)
+      : binding_{path, service, {}, pin},
+        root_(recovery::StateRoot(path)),
+        lock_(Shared(root_.Get(), "deployment.lock")) {
+    const auto descriptor =
+        profiles::Read(root_.Get(), "service.json", false, &descriptor_);
+    Descriptor(descriptor, service);
+    Check(Text(descriptor, "package") == package &&
+              Text(descriptor, "manifest_sha256") == approved,
+          kSelection);
+    if (!require && Integer(descriptor, "version") == 1 && !Registered()) {
+      Verify();
+      return;
+    }
+    publication_lock_ = Shared(root_.Get(), "publication.lock");
+    publication_ =
+        std::make_unique<Store>(binding_, false, profiles::kPublication);
+    deployment_ =
+        std::make_unique<Store>(binding_, false, profiles::kDeployment);
+    const auto& deployed = PolicyOf(deployment_->Head());
+    const auto& published = PolicyOf(publication_->Head());
+    const auto& selected = Member(published, "current");
+    Check(Canonical(Member(deployed, "current")) == Canonical(descriptor) &&
+              Text(selected, "package") == package &&
+              Text(selected, "manifest_sha256") == approved &&
+              Text(Member(published, "history").array.back(), "request_id") ==
+                  Text(descriptor, "deployment_id"),
+          kSelection);
+    generation_ =
+        std::make_unique<Generation>(path, root_.Get(), descriptor, published);
+    report_ = Object(
+        {{"format", String("q4t-selected-deployment-v1")},
+         {"phase", String("stable")},
+         {"deployment_revision", Member(descriptor, "deployment_revision")},
+         {"deployment_journal_revision", Member(deployed, "revision")},
+         {"publication_revision", Member(published, "revision")},
+         {"generation_sha256", Member(selected, "generation_sha256")},
+         {"engine_sha256", Member(selected, "engine_binary_sha256")},
+         {"model_actions", Boolean(false)},
+         {"launch_authorized", Boolean(false)}});
+    Verify();
+  }
+
+  Json Verify() const {
+    const int dir = root_.Get();
+    const auto held = profiles::Private(dir, true);
+    Check(
+        profiles::SameNode(held,
+                           profiles::Private(binding_.pinned_root, true)) &&
+            profiles::SameNode(
+                held, profiles::Private(
+                          recovery::StateRoot(binding_.directory).Get(), true)),
+        kSelection);
+    profiles::CheckName(dir, "deployment.lock",
+                        profiles::Private(lock_.Get(), false));
+    profiles::CheckName(dir, "service.json", descriptor_);
+    for (auto name : {"service.switch", "service-deployment.json.pending",
+                      "service-publication.json.pending"})
+      Check(!Present(dir, name), kSelection);
+    if (!generation_) {
+      Check(!Registered(), kSelection);
+      return {};
+    }
+    profiles::CheckName(dir, "publication.lock",
+                        profiles::Private(publication_lock_.Get(), false));
+    publication_->Head();
+    deployment_->Head();
+    generation_->Verify();
+    return report_;
+  }
+
+ private:
+  bool Registered() const {
+    for (auto name : {"service-deployment.json", "service-deployment",
+                      "service-publication.json", "service-publication",
+                      "service-publication-intents"})
+      if (Present(root_.Get(), name)) return true;
+    return false;
+  }
+
+  profiles::Binding binding_;
+  OwnedFd root_, lock_, publication_lock_;
+  struct stat descriptor_ {};
+  std::unique_ptr<Store> publication_, deployment_;
+  std::unique_ptr<Generation> generation_;
+  Json report_;
+};
+
+View::View(const std::string& path, int root, const std::string& service,
+           const std::string& package, const std::string& approved,
+           bool require)
+    : impl_(std::make_unique<Impl>(path, root, service, package, approved,
+                                   require)) {}
+View::~View() = default;
+Json View::Verify() const { return impl_->Verify(); }
+}  // namespace q4t::service::native::deployment

@@ -13,6 +13,9 @@ namespace q4t::service::native::profiles {
 const Json& Member(const Json& j, const char* key);
 std::string Sha(const Json& j, const char* key);
 std::string Canonical(const Json& value);
+bool Flag(const Json& value, const char* key);
+void VerifyFile(int fd, const struct stat& start, const std::string& sha,
+                size_t limit, std::string* raw);
 void Policy(const Json& configuration);
 OwnedFd Directory(const std::string& path);
 bool SameFile(const struct stat& a, const struct stat& b);
