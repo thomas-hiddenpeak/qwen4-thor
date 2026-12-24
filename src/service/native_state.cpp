@@ -182,6 +182,10 @@ void Write(const std::string& directory, const char* name,
 void Settings::Verify() const {
   Check(PolicyIdentity(*this) == policy_sha256, "native client policy changed");
   if (!ingress_path.empty()) VerifyIngress(*this);
+  if (!inventory.IsNull())
+    Check(fs::canonical(model) == model &&
+              Encode(ModelInventory(model)) == Encode(inventory),
+          "main model inventory changed");
   Check(fs::canonical(engine) == engine &&
             fs::canonical(guardian) == guardian &&
             Hash(engine) == engine_hash && Hash(guardian) == guardian_hash &&
@@ -215,12 +219,22 @@ Settings DecodeLocal(const std::string& directory, const Json& cfg) {
         "invalid service identity or port");
   return settings;
 }
+Settings DecodeInventory(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-inventory-v1")
+    return DecodeLocal(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "local", "inventory"}),
+        "invalid inventory binding");
+  auto settings = DecodeLocal(directory, *cfg.Find("local"));
+  settings.inventory = *cfg.Find("inventory");
+  CheckModelInventory(settings.inventory);
+  return settings;
+}
 Settings DecodeCapacity(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-capacity-v1")
-    return DecodeLocal(directory, cfg);
+    return DecodeInventory(directory, cfg);
   Check(w::HasKeys(cfg, {"format", "local", "capacity"}),
         "invalid native capacity state");
-  auto settings = DecodeLocal(directory, *cfg.Find("local"));
+  auto settings = DecodeInventory(directory, *cfg.Find("local"));
   const auto& capacity = *cfg.Find("capacity");
   settings.capacity = NormalizeCapacity(capacity);
   Check(Encode(capacity) == Encode(settings.capacity),
@@ -311,6 +325,10 @@ Json EncodeCapacity(const Settings& s) {
                           {"guardian_hash", w::String(s.guardian_hash)},
                           {"model_hash", w::String(s.model_hash)},
                           {"port", w::Unsigned(s.port)}});
+  if (!s.inventory.IsNull())
+    local = w::Object({{"format", w::String("q4t-local-inventory-v1")},
+                       {"local", local},
+                       {"inventory", s.inventory}});
   if (s.capacity.IsNull()) return local;
   return w::Object({{"format", w::String("q4t-local-capacity-v1")},
                     {"local", local},
@@ -389,6 +407,7 @@ Json DescribePair(const Settings& s) {
 void CheckPair(const Settings& a, const Settings& b) {
   Check(
       a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
+          Encode(a.inventory) == Encode(b.inventory) &&
           a.lease == b.lease && a.port == b.port &&
           a.ingress_path == b.ingress_path &&
           a.ingress_sha256 == b.ingress_sha256 && a.access_id == b.access_id &&
@@ -437,6 +456,7 @@ Json DescribeSelection(const Selection& selection) {
                            {"selection", w::String(selection.id)},
                            {"active", DescribePair(s)},
                            {"previous", previous}});
+  result.object.emplace_back("model_inventory", s.inventory);
   if (!s.models.IsNull())
     result.object.emplace_back("model_profile", DescribeModels(s.models));
   if (!s.application.IsNull())
@@ -524,11 +544,15 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& client_policy,
                     const std::string& ingress,
                     const std::string& application_file,
-                    const std::string& models_file) {
+                    const std::string& models_file, IngressBuild build) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
   const auto root = fs::canonical(model);
+  const auto relative = fs::weakly_canonical(directory).lexically_relative(root);
+  Check(!relative.empty() && *relative.begin() == "..",
+        "keep service state outside the model directory");
+  const auto inventory = ModelInventory(root);
   Settings settings{directory,
                     SystemId("uuid"),
                     engine,
@@ -540,6 +564,7 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash(root / "config.json"),
                     port,
                     capacity};
+  settings.inventory = inventory;
   if (!models_file.empty())
     settings.models = NormalizeModels(ReadNativeProfile(models_file));
   if (!application_file.empty())
@@ -551,7 +576,7 @@ Settings Initialize(const std::string& directory, const std::string& model,
           "expected a canonical private client policy file");
     settings.policy_sha256 = PolicyIdentity(settings);
   }
-  if (!ingress.empty()) PinIngress(settings, ingress);
+  if (!ingress.empty()) PinIngress(settings, ingress, build);
   settings.Verify();
   const auto config = SelectionBytes(EncodeSettings(settings));
   Check(mkdir(directory.c_str(), 0700) == 0, "init needs a new directory");

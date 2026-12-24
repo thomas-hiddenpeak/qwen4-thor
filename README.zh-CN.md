@@ -190,6 +190,12 @@ state=.q4t-work/local-service
 记录本次监护期间最近一次受影响的模型代号，未触发时为 0。
 [内存压力保护](docs/evidence/native-memory-20261224/README.md)不预留内存，也不提供物理 RAM 硬上限。
 
+把状态目录放在主模型目录之外，并保持模型只读。新建本机实例固定顶层 JSON
+内容及元数据、分词器、权重、MTP 与 PLE 的文件身份。用
+`service version-status --state "$state"` 查看 `model_inventory`。值为
+`null` 表示旧本机状态，仅固定 `config.json`。核对失败会阻止新启动，
+仍可查看状态和停机。详见[核对和回退](docs/SERVE_ACCESS.md#源码版模型配置)。
+
 若需调整容量，在**首次** `service init` 时增加 `--capacity-config FILE`。
 使用不超过 16 KiB 的普通 JSON 文件。以下配置在启用结构化后端的 Thor 上验证过。
 
@@ -234,6 +240,9 @@ state=.q4t-work/local-service
 保持私有文件的原路径和内容。每代模型开放业务前复核策略。运维入口仍需可信主机。
 移走文件不会撤销已加载的授权。严禁向客户分发网关内部凭据。
 见[策略检查和回退](docs/evidence/native-policy-20261224/README.md)。
+
+新建受监护网关须使用同一次构建的原生网关。初始化会拒绝不匹配的程序。
+独立反向代理不受此限制。
 
 如需同时监护网关，构建 `q4t_ingress`，以 0755 权限安装 `q4t-ingress`。
 用新状态目录初始化，在客户策略参数旁增加 `--ingress-config FILE`。

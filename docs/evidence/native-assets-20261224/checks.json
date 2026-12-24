@@ -1,0 +1,146 @@
+{
+  "base": "47d83c1eab08d58abd7f9e32cc9a4ddef6385fb6",
+  "binaries": {
+    "q4t": "2e33e2261b5db49fc86af47fc22eb902abd3319f02492f1e4a3d886d785de0fb",
+    "q4t-guardian": "6c50072bde0c161b48f7667e636dee6e08c477fdd21235d02bd3926864fd176f",
+    "q4t-ingress": "9b922ccce1b80c0de48d96e3e1a569bba85b0f4e673f6b92013c0f37ae3c277f"
+  },
+  "strict": [
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed",
+    "-- Native guardian direct ELF dependency check passed",
+    "-- Native ingress direct ELF dependency check passed",
+    "-- Native engine direct ELF dependency check passed"
+  ],
+  "hosts": {
+    "contracts": [
+      "budgets, generation, clock and durable intent",
+      "packaged config and external journal refused",
+      "native capacity types, bounds, flags and effective fields",
+      "model inventory, links, bounds, legacy and live stop",
+      "missing PLE and prelaunch shard replacement",
+      "pinned clients, private input, restart and stop",
+      "lost policy quarantined on first controller recovery",
+      "faulted model releases controller without stop escalation",
+      "exact windows, online and batch across three generations",
+      "reboot preserves totals only",
+      "stale, future, changed and damaged usage rejected",
+      "busy seal bounded, successor fenced and stoppable",
+      "v2 conservative window before model exec",
+      "wrong client policy quarantined without restart",
+      "native version switch, pins, stale replay and rollback",
+      "capacity source removal, interrupted response and restart",
+      "clipped capacity quarantined without model replacement",
+      "missing backend rejected before selection",
+      "legacy switch without structured backend",
+      "native version switch, pins, stale replay and rollback",
+      "native version switch, pins, stale replay and rollback",
+      "interrupted, stale, recovery and inventory permits",
+      "foreground signal and daemon cancellation cleanup",
+      "live lease replacement quarantine",
+      "bounded immediate model exit",
+      "bounded loading timeout",
+      "startup reservation, reader drain and stop exclusion",
+      "lease, lock, cold refusal and startup stop",
+      "daemon, single instance and telemetry loss",
+      "recovery, quarantine and clean stop",
+      "corrupt state and symlink refused",
+      "positive device failure",
+      "running device fault cleanup without replacement"
+    ],
+    "gateway": [
+      "budgets, generation, clock and durable intent",
+      "missing, aliased, unsafe, mixed and unpinned triplets rejected",
+      "lost gateway rollback restores profile and preserves both revocations and usage",
+      "second managed switch requires gateway and intact rollback target",
+      "pressure keeps ingress closed and alive until operator stop",
+      "planned stop seals a published but unanswered update",
+      "limits ownership, fair capacity, lock, replay and conflict",
+      "approved v4 to v3 path before admission and usage restore",
+      "online limits, added slot and unavailable store isolation",
+      "prior receipt handoff and unknown policy fallback",
+      "limits receipt expiry closes exact recovery at 129",
+      "128 receipt boundary and expired proposal rejection",
+      "paired v2 upgrade and rollback retain both revocations",
+      "fixed-state compatibility and missing or corrupt access fail closed",
+      "full 4096-key history beyond control frame and overflow refusal",
+      "private proposals, owner, revision, lock, idempotency and receipt",
+      "private ingress, remote plaintext, mapping, bearer and executable pins",
+      "real C++ ingress authorization and forwarding",
+      "busy reader preserves active access and converges after release",
+      "overlapping rotation, revocation without backend file and permanent ownership",
+      "gateway replacement preserves healthy model and durable stop"
+    ]
+  },
+  "host_binaries": {
+    "q4t-guardian": "203bfdfd5003f832c4ebd91598819561cc92262a6d680592e6afbf9b8d0746ba",
+    "native_contracts": "c42408861f6d63666baf5880c16dd4b74f4393e2f7fc035a7c52be4f8d8a0b9e"
+  },
+  "first_attempt": {
+    "contracts": {
+      "passed": 4,
+      "last": [
+        "Native service command failed. control response timeout",
+        "CLI timeout"
+      ]
+    },
+    "gateway": {
+      "passed": 2,
+      "last": [
+        "Native service command failed. control response timeout",
+        "CLI timeout"
+      ]
+    }
+  },
+  "second_attempt": {
+    "contracts_last": "replaced shard was not caught before a grant",
+    "observed": {
+      "state": "QUARANTINED",
+      "model_generation": 0,
+      "reason": "identity_invalid",
+      "quarantine": "identity_invalid"
+    },
+    "gateway": 21
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 249,
+    "native_routes": 412,
+    "reviewed_source_anchors": 1529,
+    "mutation_checks": 42,
+    "errors": []
+  },
+  "interpreter_shim_called": false,
+  "comparison": [
+    {
+      "name": "registered",
+      "metadata": 11,
+      "assets": 223,
+      "matched": true
+    },
+    {
+      "name": "synthetic",
+      "metadata": 6,
+      "assets": 11,
+      "matched": true
+    }
+  ],
+  "registered": [
+    "service STOPPED STOPPED 796 stable False",
+    "unchanged"
+  ],
+  "private_checks": [
+    "PASS old engine init, native check, upgrade, byte-exact rollback and old reader",
+    "PASS old reader rejects new envelope",
+    "PASS each required class missing without state publication",
+    "PASS nonregular and linked inventory rejected before state publication",
+    "PASS detected replace during metadata read before state publication",
+    "PASS detected mutate during metadata read before state publication",
+    "PASS previous ingress refused before new state creation",
+    "PASS matching ingress accepted, no model launched"
+  ]
+}

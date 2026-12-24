@@ -54,6 +54,7 @@ struct Settings {
   std::string release_ingress_hash{};
   Json application{};  // Null retains the environment-derived object directory.
   Json models{};       // Pinned optional backends and Chat names.
+  Json inventory{};    // Original local state pins only config.json.
   const std::string& GatewayHash() const {
     return release_ingress_hash.empty() ? ingress_binary_hash
                                         : release_ingress_hash;
@@ -62,7 +63,11 @@ struct Settings {
 };
 
 std::string PolicyIdentity(const Settings& settings);
-void PinIngress(Settings& settings, const std::string& path);
+struct IngressBuild {
+  std::string_view sha256{};
+  bool tls = false;
+};
+void PinIngress(Settings& settings, const std::string& path, IngressBuild build);
 void VerifyIngress(const Settings& settings);
 void CheckIngressUpgrade(const Settings& current, const Settings& next,
                          bool supports_tls);
@@ -71,6 +76,8 @@ bool Listener(pid_t pid, uint64_t port);
 bool MatchesPolicy(const Settings& settings, const Json& config);
 
 Json ReadNativeProfile(const std::string& path);
+Json ModelInventory(const std::string& root);
+void CheckModelInventory(const Json& value);
 Json NormalizeApplication(const Json& input, const std::string& state);
 Json DescribeApplication(const Json& profile);
 void AppendApplication(const Json& profile, std::vector<std::string>* args);
@@ -105,7 +112,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& client_policy = {},
                     const std::string& ingress = {},
                     const std::string& application_file = {},
-                    const std::string& models_file = {});
+                    const std::string& models_file = {},
+                    IngressBuild build = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 enum class InstanceAction { kObserve, kStop, kLaunch, kSwitch };
 OwnedFd LockInstance(const Settings& settings, InstanceAction action);

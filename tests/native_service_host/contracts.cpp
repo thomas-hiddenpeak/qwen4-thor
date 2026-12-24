@@ -497,7 +497,8 @@ int FakeModel(int argc, char** argv) {
   Check(argc >= 14 && std::string(argv[6]) == "--port" &&
             std::string(argv[5]) == "127.0.0.1",
         "unexpected model command");
-  const fs::path model = argv[3];
+  // Test controls and service state stay outside the read-only model.
+  const fs::path model = fs::path(argv[3]).parent_path();
   const bool custom = fs::exists(model / "custom");
   const bool pinned = fs::exists(model / "pinned");
   int first = 8;
@@ -800,13 +801,18 @@ class Fixture {
       : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
-    std::ofstream(root_ / "config.json") << "{}";
+    const auto inputs = root_ / "main-model";
+    fs::create_directories(inputs / "ple");
+    for (const auto* name : {"config.json", "tokenizer.json",
+                             "tokenizer_config.json", "weights.safetensors",
+                             "ple/table.bin"})
+      std::ofstream(inputs / name) << "{}";
     auto fd = Listen(0);
     sockaddr_in addr{};
     socklen_t size = sizeof(addr);
     Check(getsockname(fd.Get(), reinterpret_cast<sockaddr*>(&addr), &size) == 0,
           "no port");
-    init_ = {"--model-dir",   root_,    "--lease",
+    init_ = {"--model-dir",   inputs,   "--lease",
              root_ / "lease", "--port", std::to_string(ntohs(addr.sin_port))};
     if (capacity) {
       std::ofstream(root_ / "custom");
@@ -884,6 +890,17 @@ class Fixture {
       reject(std::string(40, 'A'), std::string(64, 'b'));
       reject(std::string(40, 'A'), std::string(40, 'B'));
       reject(Hash(gateway), std::string(64, '0'));
+      // A regular executable with its correct digest can still be the
+      // wrong reader for the inventory envelope.
+      if (!legacy_rate) {
+        const std::string other = fs::canonical("/proc/self/exe");
+        auto mixed = contents;
+        mixed.replace(mixed.find(gateway), gateway.size(), other);
+        mixed.replace(mixed.find(Hash(gateway)), 64, Hash(other));
+        std::ofstream(file) << mixed;
+        Run("init", false, init_);
+        Check(!fs::exists(path_), "mixed gateway initialized service");
+      }
       std::ofstream(file) << contents;
     }
     if (objects) {
@@ -995,6 +1012,103 @@ class Fixture {
   std::string ReadNative() const {
     std::ifstream input(path_ / "native.json");
     return std::string(std::istreambuf_iterator<char>(input), {});
+  }
+  void Inventory() {
+    const auto model = root_ / "main-model";
+    const auto original = ReadNative();
+    auto version = Run("version-status");
+    const auto pin = *version.Find("model_inventory");
+    Check(Integer(pin, "model_files") == 3 &&
+              Integer(pin, "model_assets") == 5 &&
+              Encode(pin) == Encode(ModelInventory(model)),
+          "unexpected model inventory");
+    const auto state = path_;
+    path_ = model / "forbidden";
+    Run("init", false, init_);
+    Check(!fs::exists(path_), "state created under model");
+    path_ = root_ / "rejected";
+    fs::create_symlink("config.json", model / "extra.json");
+    Run("init", false, init_);
+    fs::remove(model / "extra.json");
+    fs::create_directory_symlink(root_, model / "linked");
+    Run("init", false, init_);
+    fs::remove(model / "linked");
+    auto subdir = model / "mtp";
+    fs::create_directory(subdir);
+    for (int i = 0; i < 252; ++i)
+      std::ofstream(subdir / (std::to_string(i) + ".bin")) << 'x';
+    Run("init", false, init_);
+    Check(!fs::exists(path_), "rejected inventory created state");
+    path_ = state;
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    fs::remove(subdir / "0.bin");
+    Check(Integer(ModelInventory(model), "model_assets") == 256,
+          "inclusive inventory limit");
+    Run("check", false);
+    Run("start", false);
+    Check(!fs::exists(root_ / "executed") && ReadNative() == original &&
+              Hash(path_ / "native-ledger.json") == ledger,
+          "input drift changed state or ran the model");
+    fs::remove_all(subdir);
+    Run("check");
+    // A state produced before inventory binding must keep its exact scope.
+    auto payload = *Parse(original).Find("payload");
+    const auto local = *payload.Find("local");
+    auto replace = [&](const Json& data) {
+      std::ofstream(path_ / "native.json") << Encode(w::Object(
+          {{"payload", data}, {"sha256", w::String(Digest(Encode(data)))}}));
+    };
+    for (auto& [key, value] : payload.object)
+      if (key == "inventory") value = {};
+    replace(payload);
+    Run("version-status", false);
+    replace(local);
+    Check(Run("version-status").Find("model_inventory")->IsNull(),
+          "old state was implicitly qualified");
+    Run("check");
+    Run("start");
+    Until([](const Json& r) { return r.GetBool("business_ready"); });
+    Run("stop");
+    std::ofstream(path_ / "native.json") << original;
+    Run("start");
+    auto active =
+        Until([](const Json& r) { return r.GetBool("business_ready"); });
+    std::ofstream(model / "tokenizer.json") << "[]";
+    Run("check", false);
+    const auto latest = Run("status");
+    Check(latest.GetBool("business_ready") &&
+              Integer(latest, "model_pid") == Integer(active, "model_pid"),
+          "offline metadata drift interrupted a healthy generation");
+    Check(Run("stop").GetBool("cleanup_confirmed"),
+          "operator stop failed after metadata drift");
+    Run("start", false);
+    Check(ReadNative() == original, "model identity silently replaced");
+    std::cout << "PASS model inventory, links, bounds, legacy and live stop\n";
+  }
+  void InventoryDrift() {
+    const auto model = root_ / "main-model";
+    std::ofstream(root_ / "visibility") << "unknown";
+    const auto pid = Spawn("run");
+    live_ = true;
+    Until([](const Json& r) {
+      return r.GetString("state") == "WAIT_DEPENDENCY";
+    });
+    fs::rename(model / "weights.safetensors", root_ / "saved");
+    fs::copy_file(root_ / "saved", model / "weights.safetensors");
+    auto failed = Until(
+        [](const Json& r) { return r.GetString("state") == "QUARANTINED"; });
+    const auto* health = failed.Find("controller_health");
+    Check(!fs::exists(root_ / "executed") &&
+              Integer(failed, "model_generation") == 0 && health &&
+              health->GetString("reason") == "identity_invalid" &&
+              Run("stop").GetString("quarantine") == "identity_invalid",
+          "replaced shard was not caught before a grant");
+    Wait(pid, true);
+    path_ = root_ / "incomplete";
+    fs::remove(model / "ple/table.bin");
+    Run("init", false, init_);
+    Check(!fs::exists(path_), "model without PLE accepted");
+    std::cout << "PASS missing PLE and prelaunch shard replacement\n";
   }
   void Clients(bool wrong) {
     const auto file = root_ / "policy";
@@ -2124,6 +2238,12 @@ class Fixture {
           "failed upgrade changed selected release or stop intent");
     Persist(settings, InitialState(settings));
     const auto saved = Hash(path_ / "native-ledger.json");
+    const auto extra = root_ / "main-model" / "drift.bin";
+    std::ofstream(extra) << 'x';
+    Run("upgrade", false, args);
+    fs::remove(extra);
+    Check(Hash(path_ / "native.json") == original,
+          "upgrade accepted model drift");
     const auto upgraded = Run("upgrade", true, args);
     const auto activated = Text(upgraded, "selection");
     Check(activated != id && Load(path_).engine == next &&
@@ -2133,6 +2253,11 @@ class Fixture {
     Run("check");
     Run("upgrade", false, args);
     Run("rollback", false, {"--expected-selection", id});
+    std::ofstream(extra) << 'x';
+    Run("rollback", false, {"--expected-selection", activated});
+    fs::remove(extra);
+    Check(Text(Run("version-status"), "selection") == activated,
+          "rollback accepted model drift");
     program_ = old;
     Run("start", false);
     // Missing active Guardian must not prevent recovery with a separate CLI.
@@ -2573,7 +2698,7 @@ class Fixture {
     Check(ReadProcess(getpid(), &self).ok(), "cannot identify test owner");
     OwnedFd lease(open((root_ / "lease").c_str(), O_RDWR));
     Check(flock(lease.Get(), LOCK_EX | LOCK_NB) == 0, "lease busy");
-    for (int test = 0; test < 3; ++test) {
+    for (int test = 0; test < 6; ++test) {
       int pair[2];
       Check(socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0,
             "no barrier");
@@ -2605,20 +2730,30 @@ class Fixture {
       child.Reset();
       if (test == 2)
         fs::create_symlink("missing", root_ / "lease.recovery-required");
-      if (test)
-        Send(parent.Get(),
-             w::Object({{"ticket", w::String(ticket)},
-                        {"service_id", w::String(settings.id)},
-                        {"generation", w::Unsigned(test == 2 ? 1 : 2)}}));
-      if (test == 2)
+      if (test == 5)
+        fs::remove(root_ / "main-model/ple/table.bin");
+      if (test) {
+        auto permit =
+            w::Object({{"ticket", w::String(ticket)},
+                       {"service_id", w::String(settings.id)},
+                       {"generation", w::Unsigned(test == 1 ? 2 : 1)}});
+        if (test != 3) {
+          auto pin = test == 4 ? std::string(64, '0')
+                               : Digest(Encode(settings.inventory));
+          permit.object.emplace_back("inventory_sha256", w::String(pin));
+        }
+        Send(parent.Get(), permit);
+      }
+      if (test == 2) {
         Check(Receive(parent.Get(), 2000).GetBool("recovery_pending"),
               "late marker ignored");
+        fs::remove(root_ / "lease.recovery-required");
+      }
       parent.Reset();
       Wait(pid, false);
       Check(!fs::exists(root_ / "executed"), "model executed without grant");
     }
-    std::cout
-        << "PASS interrupted, stale and recovery-blocked execution permits\n";
+    std::cout << "PASS interrupted, stale, recovery and inventory permits\n";
   }
   void DeviceFault() {
     std::ofstream(root_ / "visibility") << "lost";
@@ -2726,6 +2861,8 @@ int main(int argc, char** argv) {
     }
     RejectPackagedEntry(root);
     CapacityContracts();
+    Fixture(root / "inventory").Inventory();
+    Fixture(root / "inventory-drift").InventoryDrift();
     Fixture(root / "clients", false, true).Clients(false);
     Fixture(root / "lost-policy", false, true).MissingPolicyRecovery();
     Fixture(root / "faulted-stop", false, true).FaultedStop();

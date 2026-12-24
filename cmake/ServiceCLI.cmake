@@ -31,6 +31,7 @@ if(Q4T_ENABLE_LEGACY_SERVICE)
 else()
   add_library(q4t_native_state STATIC
     "${q4t_service_root}/src/service/native_state.cpp"
+    "${q4t_service_root}/src/service/native_assets.cpp"
     "${q4t_service_root}/src/service/native_capacity.cpp"
     "${q4t_service_root}/src/service/native_application.cpp"
     "${q4t_service_root}/src/service/native_models.cpp"

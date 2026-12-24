@@ -305,6 +305,13 @@ int RunModel(int argc, char** argv) {
       Number(argv[6], INT64_MAX)};
   CheckPeer(fd, controller);
   auto permit = Receive(fd, 10'000);
+  if (!settings.inventory.IsNull()) {
+    Check(Text(permit, "inventory_sha256") == Digest(Encode(settings.inventory)),
+          "invalid model inventory permit");
+    std::erase_if(permit.object, [](const auto& item) {
+      return item.first == "inventory_sha256";
+    });
+  }
   if (!settings.models.IsNull()) {
     Check(Text(permit, "models_sha256") == Digest(Encode(settings.models)),
           "invalid model profile permit");
@@ -530,6 +537,9 @@ int RunController(const std::string& directory) {
     auto launch = Object({{"service_id", String(settings.id)},
                           {"ticket", String(ticket)},
                           {"generation", Unsigned(generation)}});
+    if (!settings.inventory.IsNull())
+      launch.object.emplace_back("inventory_sha256",
+                                 String(Digest(Encode(settings.inventory))));
     if (!settings.models.IsNull())
       launch.object.emplace_back("models_sha256",
                                  String(Digest(Encode(settings.models))));

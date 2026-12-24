@@ -227,6 +227,14 @@ keeps the launch debit and backs off. A verified refusal can raise
 `model_launch_memory` before retrying. The engine always checks its own
 memory needs, including the configured headroom.
 
+Keep the state directory outside the main model and keep model files
+read-only. New local instances bind the top-level JSON content and the
+file identities of metadata, tokenizer, weights, MTP and PLE assets.
+Inspect `model_inventory` with `service version-status --state "$state"`.
+A null value identifies older local state that only pins `config.json`.
+A failed check blocks new launches. Status and stop remain available.
+[Inventory and rollback](docs/SERVE_ACCESS.md#源码版模型配置)
+
 For a different capacity, add `--capacity-config FILE` to the **initial**
 `service init` command. Use a regular JSON file of at most 16 KiB. For example,
 the following profile was tested on Thor with the structured backend enabled.
@@ -281,6 +289,10 @@ to `service init`. Keep this private file at its original path. Each generation
 checks its contents before accepting traffic. The local operations endpoints
 still require a trusted host. Removing the file does not revoke active access.
 Keep gateway credentials private. See [policy checks and rollback](docs/evidence/native-policy-20261224/README.md).
+
+Use the native gateway from the same build for new supervised gateways.
+An incompatible program is rejected during initialization. This requirement
+does not apply to an independent reverse proxy.
 
 To supervise the gateway too, build `q4t_ingress`, install `q4t-ingress` with
 mode 0755 and add `--ingress-config FILE` alongside the client policy at init.

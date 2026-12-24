@@ -14,6 +14,8 @@
 适用于可信本机的新服务。登记版继续按[原接入流程](#原生服务入口与可选前置)操作。
 按[源码构建](../README.zh-CN.md#构建)配置，另运行
 `cmake --build .q4t-work/dev-build --target q4t_ingress`。
+新建受监护实例使用与引擎同一次构建的网关。初始化会核对构建时固定的二进制
+摘要和 TLS 能力。保留旧程序供原状态回退。独立前置代理继续可选。
 将生成的 `q4t-ingress` 安装为服务用户或 root 持有的普通可执行文件，权限 0755。
 保留这个绝对路径和可信构建记录中的 SHA-256，勿经符号链接。
 
@@ -173,6 +175,23 @@
   详见[限额与重启验收](evidence/native-limits-20261224/README.md)。
 
 ## 源码版模型配置
+
+用新版 `service init` 新建本机实例时，状态目录须位于只读主模型目录之外。
+`service version-status` 的 `model_inventory` 展示初始化时固定的两组数量与
+SHA-256 摘要。用 `service check` 核对当前文件。原本机状态的该字段为 `null`，
+升级时沿用原有的 `config.json` 校验，不把当前目录自动当作已验版本。
+
+* 顶层 JSON 内容包括必需的 `config.json`、`tokenizer.json`、
+  `tokenizer_config.json`，合计上限 512 MiB。
+* 递归核对 `.json`、`.bin`、`.safetensors`、`.tiktoken` 和 `.txt` 的相对名称、
+  设备、inode、大小、修改和状态变更时间，抽读文件首尾。权重未做整片内容哈希。
+  必须包含权重和 `ple/` 资产。最多 256 份非空普通文件，遍历上限 8,192 个目录项、
+  32 层子目录，拒绝符号链接。复制或重建相同内容也可能改变身份。
+
+新增、丢失或替换受控文件会阻止启动、升级与回退。运行中可用 `status` 查询，
+也可用 `stop` 停机。不要手改状态摘要或覆盖旧目录。切换模型先准备经核验的
+独立目录与独立状态，保留原程序、状态和模型供回退。新格式不可交给旧读端。
+可选模型仍按下述配置单独核对。详见[实机证据](evidence/native-assets-20261224/README.md)。
 
 初始化新实例时，按[首页示例](../README.zh-CN.md#从源码运行本机监护服务)
 加上 `--model-profile-config FILE`。使用不超过 16 KiB 的普通 JSON 文件，
