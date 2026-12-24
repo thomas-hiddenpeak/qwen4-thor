@@ -13,6 +13,10 @@ class InvalidRegex final : public std::runtime_error {
  public:
   using std::runtime_error::runtime_error;
 };
+class InvalidLark final : public std::runtime_error {
+ public:
+  InvalidLark() : std::runtime_error("invalid custom Lark grammar") {}
+};
 void ValidateSchemaPattern(std::string_view pattern);
 std::string SchemaSearchPattern(std::string_view pattern);
 

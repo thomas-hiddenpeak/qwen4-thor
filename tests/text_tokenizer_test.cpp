@@ -18,8 +18,7 @@
 #include "q4t/server/custom_tools.h"
 #include "../src/server/schema_token_guard.h"
 #include "../src/server/schema_string.h"
-#include <xgrammar/compiler.h>
-#include <xgrammar/matcher.h>
+#include "../src/server/grammar/grammar.h"
 #include <chrono>
 #endif
 
@@ -175,26 +174,16 @@ bool BoundedTitleRealVocabulary(bool pattern, bool upper = false) {
     // Bounded externally when locating a failed step; no model or CUDA call.
     SchemaTokenGuard guard;
     Q4T_CHECK(guard.Init(*configuration.Find("q4t_guard")));
-    xgrammar::TokenizerInfo info(vocabulary, xgrammar::VocabType::RAW,
-                                 vocabulary.size(), stops, false);
-    xgrammar::GrammarCompiler compiler(info, 1, false, 0);
-    const auto compiled = compiler.CompileStructuralTag(
+    const auto compiled = grammar::CompileFormat(
         ExpandCustomGrammarFormats(plan.structural_tag));
-    xgrammar::GrammarMatcher matcher(compiled);
+    grammar::Matcher matcher(compiled, vocabulary, stops);
     std::vector<int32_t> mask((vocabulary.size() + 31) / 32);
     for (size_t i = 0; i < tokens.size(); ++i) {
-      DLTensor tensor{};
-      tensor.data = mask.data();
-      tensor.device = {kDLCPU, 0};
-      tensor.ndim = 1;
-      tensor.dtype = {kDLInt, 32, 1};
-      int64_t shape = mask.size();
-      tensor.shape = &shape;
       std::fill(mask.begin(), mask.end(), -1);
       auto start = std::chrono::steady_clock::now();
       std::printf("title step=%zu lexical start\n", i);
       std::fflush(stdout);
-      matcher.FillNextTokenBitmask(&tensor);
+      matcher.Fill(mask);
       const auto seconds = [&] {
         return std::chrono::duration<double>(
             std::chrono::steady_clock::now() - start).count();
@@ -314,11 +303,8 @@ Q4T_TEST(tokenizer_schema_worker_mask_phase_diagnostic) {
   SchemaTokenGuard guard;
   Q4T_CHECK(guard.Init(config));
   const std::vector<int32_t> stops{248046};
-  xgrammar::TokenizerInfo info(vocabulary, xgrammar::VocabType::RAW,
-                               vocabulary.size(), stops, false);
-  xgrammar::GrammarCompiler compiler(info, 1, false, 0);
-  const auto compiled = compiler.CompileStructuralTag(ExpandCustomGrammarFormats(tag));
-  xgrammar::GrammarMatcher matcher(compiled);
+  const auto compiled = grammar::CompileFormat(ExpandCustomGrammarFormats(tag));
+  grammar::Matcher matcher(compiled, vocabulary, stops);
   std::vector<int32_t> mask((vocabulary.size() + 31) / 32);
   std::vector<uint32_t> tokens;
   Q4T_CHECK(tokenizer->Encode("{\"padding\":\"" + std::string(64, 'x'), &tokens));
@@ -326,18 +312,11 @@ Q4T_TEST(tokenizer_schema_worker_mask_phase_diagnostic) {
   for (const auto token : tokens) {
     Q4T_CHECK(matcher.AcceptToken(token));
     Q4T_CHECK(guard.Accept(vocabulary[token], false));
-    DLTensor tensor{};
-    tensor.data = mask.data();
-    tensor.device = {kDLCPU, 0};
-    tensor.ndim = 1;
-    tensor.dtype = {kDLInt, 32, 1};
-    int64_t shape = mask.size();
-    tensor.shape = &shape;
     std::fill(mask.begin(), mask.end(), -1);
     auto start = std::chrono::steady_clock::now();
     std::printf("mask diagnostic step=%zu id=%u lexical start\n", step, token);
     std::fflush(stdout);
-    matcher.FillNextTokenBitmask(&tensor);
+    matcher.Fill(mask);
     auto elapsed = [&] {
       return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     };

@@ -18,7 +18,7 @@
 #include "schema_token_guard.h"
 
 #ifdef Q4T_ENABLE_XGRAMMAR
-#include <xgrammar/xgrammar.h>
+#include "grammar/grammar.h"
 #endif
 
 namespace q4t::server {
@@ -107,7 +107,7 @@ void CheckGuardBindings(const io::Json& format, const SchemaTokenGuard& guard,
     CheckGuardBindings(value, guard, depth + 1);
 }
 
-bool Mask(xgrammar::GrammarMatcher& matcher, std::vector<int32_t>& mask,
+bool Mask(grammar::Matcher& matcher, std::vector<int32_t>& mask,
           SchemaTokenGuard& guard, const std::vector<std::string>& vocabulary,
           const std::vector<int32_t>& stops) {
   GrammarReply reply;
@@ -123,18 +123,10 @@ bool Mask(xgrammar::GrammarMatcher& matcher, std::vector<int32_t>& mask,
     reply.reported_rss_bytes = ReportedRss();
     return WorkerTransfer(&reply, sizeof(reply), true) && send_receipts();
   }
-  std::fill(mask.begin(), mask.end(), -1);
-  int64_t shape = static_cast<int64_t>(mask.size());
-  DLTensor tensor{};
-  tensor.data = mask.data();
-  tensor.device = {kDLCPU, 0};
-  tensor.ndim = 1;
-  tensor.dtype = {kDLInt, 32, 1};
-  tensor.shape = &shape;
-  reply.flags = matcher.FillNextTokenBitmask(&tensor) ? 2 : 0;
+  matcher.Fill(mask);
+  reply.flags = 2;
   if (guard.Active()) {
     RequireGuard(guard.Filter(vocabulary, stops, mask));
-    reply.flags = 2;
   }
   reply.words = static_cast<uint32_t>(mask.size());
   reply.reported_rss_bytes = ReportedRss();
@@ -208,18 +200,12 @@ int WorkerMain(int argc, char** argv) {
     if (const auto* configuration = document.Find("q4t_guard"))
       RequireGuard(guard.Init(*configuration, std::move(string_check)));
     CheckGuardBindings(document, guard);
-    const xgrammar::TokenizerInfo tokenizer(
-        vocabulary, xgrammar::VocabType::RAW, vocab_size, stop_ids, false);
-    // Retain all compiler and matcher allocation inside this limited process.
-    xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
+    // Keep the admission handshake before compilation. Builder bounds its
+    // code arena while emitting, including intermediate jumps and byte ranges.
     if (!Reply(WorkerCode::kOk)) return 2;
-    const auto grammar = compiler.CompileStructuralTag(
+    const auto program = grammar::CompileFormat(
         ExpandCustomGrammarFormats(OutputJson(document)));
-    if (grammar.MemorySizeBytes() > kCompiledGrammarLimit) {
-      Reply(WorkerCode::kResource);
-      return 2;
-    }
-    xgrammar::GrammarMatcher matcher(grammar);
+    grammar::Matcher matcher(program, vocabulary, stop_ids);
     std::vector<int32_t> mask((vocab_size + 31) / 32, -1);
     if (!Mask(matcher, mask, guard, vocabulary, stop_ids)) return 2;
     alarm(0);
@@ -248,6 +234,8 @@ int WorkerMain(int argc, char** argv) {
     Reply(WorkerCode::kDependency);
   } catch (const InvalidRegex&) {
     Reply(WorkerCode::kInvalidRegex);
+  } catch (const InvalidLark&) {
+    Reply(WorkerCode::kInvalidLark);
   } catch (const EmptyResponseSchema&) {
     Reply(WorkerCode::kEmptyResponse);
   } catch (const std::exception&) {

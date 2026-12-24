@@ -14,8 +14,7 @@
 #include "q4t/server/structured_admission.h"
 #include "schema_string.h"
 #ifdef Q4T_ENABLE_XGRAMMAR
-#include <xgrammar/compiler.h>
-#include <xgrammar/matcher.h>
+#include "grammar/grammar.h"
 #endif
 
 namespace q4t::server {
@@ -88,19 +87,14 @@ Json CheckCustom(const Json& check, size_t index) {
     if (!status) return Result(400, "invalid_custom_tool_format", index);
     std::vector<std::string> vocabulary(257);
     for (int c = 0; c < 256; ++c) vocabulary[c + 1] = char(c);
-    xgrammar::TokenizerInfo tokenizer(vocabulary, xgrammar::VocabType::RAW, 257,
-                                      std::vector<int32_t>{0}, false);
-    xgrammar::GrammarCompiler compiler(tokenizer, 1, false, 0);
-    const auto compiled = compiler.CompileStructuralTag(
+    const auto compiled = grammar::CompileFormat(
         ExpandCustomGrammarFormats(plan.structural_tag));
-    if (compiled.MemorySizeBytes() > kCompiledGrammarLimit)
-      return Result(503, "tool_result_validation_capacity", index);
     if (output) {
       const auto text =
           "<tool_call>\n<function=program_input>\n<parameter=input>\n" +
           EncodeCustomInput(output->str) +
           "\n</parameter>\n</function>\n</tool_call>";
-      xgrammar::GrammarMatcher matcher(compiled);
+      grammar::Matcher matcher(compiled, vocabulary, {0});
       if (!matcher.AcceptString(text) || !matcher.AcceptToken(0) ||
           !matcher.IsTerminated())
         return Result(400, "invalid_program_arguments", index);

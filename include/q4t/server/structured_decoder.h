@@ -21,8 +21,9 @@ inline constexpr bool kStructuredDecodingAvailable = true;
 #else
 inline constexpr bool kStructuredDecodingAvailable = false;
 #endif
-inline constexpr char kXGrammarRevision[] =
-    "ca1acf28bf35b9ba9092800b69aebc7d4ce1f7a7";
+inline constexpr char kGrammarRevision[] = "q4t-grammar-v1";
+// Source compatibility for existing clients of this header.
+inline constexpr auto& kXGrammarRevision = kGrammarRevision;
 
 // Called before CLI/model initialization; -1 means an ordinary invocation.
 int MaybeRunGrammarWorker(int argc, char** argv);

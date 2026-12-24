@@ -29,7 +29,8 @@ enum class GrammarFailure {
   kWorker,
   kUnavailable,
   kEmptyResponse,
-  kInvalidRegex
+  kInvalidRegex,
+  kInvalidLark
 };
 
 // Independent fixed-capacity domains: a blocked object-store worker must not

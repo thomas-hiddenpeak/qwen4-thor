@@ -1,7 +1,6 @@
 #include "q4t/server/custom_grammar.h"
 
 #include <algorithm>
-#include <charconv>
 #include <cstdio>
 #include <stdexcept>
 #include <vector>
@@ -16,7 +15,7 @@
 #include "schema_string_grammar.h"
 
 #ifdef Q4T_ENABLE_XGRAMMAR
-#include <xgrammar/grammar.h>
+#include "grammar/syntax.h"
 #endif
 
 namespace q4t::server {
@@ -26,7 +25,7 @@ using Range = std::pair<int, int>;
 constexpr size_t kExpansionLimit = 512 * 1024;
 
 void Require(bool valid) {
-  if (!valid) throw std::runtime_error("invalid serialized custom grammar");
+  if (!valid) throw std::runtime_error("invalid custom grammar");
 }
 void Bound(size_t size) {
   if (size > kExpansionLimit)
@@ -40,17 +39,10 @@ const io::Json* Field(const io::Json& value, const std::string& name) {
   Require(field != nullptr);
   return field;
 }
-int Integer(const io::Json& value) {
-  const int64_t number = value.AsInt(-2147483648);
-  Require(number > -2147483648 && number <= 2147483647);
-  return static_cast<int>(number);
-}
-std::string Codepoint(int value, bool regex = false) {
+std::string Codepoint(int value) {
   char text[16];
   if (value <= 0xffff)
     std::snprintf(text, sizeof(text), "\\u%04x", value);
-  else if (regex)
-    std::snprintf(text, sizeof(text), "\\u{%x}", value);
   else
     std::snprintf(text, sizeof(text), "\\U%08x", value);
   return text;
@@ -82,35 +74,19 @@ std::vector<Range> Without(const std::vector<Range>& ranges,
   }
   return result;
 }
-std::string RegexLiteral(std::string_view text) {
-  std::string result;
-  for (char c : text) {
-    if (std::string_view("\\.^$|()[]{}*+?").find(c) != text.npos)
-      result += '\\';
-    result += c;
-  }
-  return result;
-}
-std::string CharacterClass(const std::vector<int>& data, bool repeat = false,
-                           bool regex = false) {
-  Require(!data.empty() && data.size() % 2 == 1);
-  std::vector<Range> ranges;
-  for (size_t i = 1; i < data.size(); i += 2)
-    ranges.emplace_back(data[i], data[i + 1]);
-  ranges = Merge(std::move(ranges));
-  if (data[0]) ranges = Without({{0, 0x10ffff}}, ranges);
+std::string CharacterClass(const grammar::Expression& node) {
+  auto ranges = Merge(node.ranges);
+  if (node.negate) ranges = Without({{0, 0x10ffff}}, ranges);
   const auto normal = Without(
       ranges, {{0, 31}, {34, 34}, {60, 60}, {92, 92}, {0xd800, 0xdfff}});
   std::vector<std::string> branches;
-  std::string normal_class;
   if (!normal.empty()) {
     std::string text = "[";
     for (const auto& [low, high] : normal) {
-      text += Codepoint(low, regex);
-      if (low != high) text += '-' + Codepoint(high, regex);
+      text += Codepoint(low);
+      if (low != high) text += '-' + Codepoint(high);
     }
-    normal_class = text + ']';
-    if (!repeat) branches.push_back(normal_class);
+    branches.push_back(text + ']');
   }
   for (int c = 0; c <= 92; ++c) {
     if (c > 31 && c != 34 && c != 60 && c != 92) continue;
@@ -120,261 +96,78 @@ std::string CharacterClass(const std::vector<int>& data, bool repeat = false,
       continue;
     auto encoded = EncodeCustomInput(std::string(1, static_cast<char>(c)));
     const auto text = encoded.substr(1, encoded.size() - 2);
-    branches.push_back(regex ? RegexLiteral(text) : Literal(text));
+    branches.push_back(Literal(text));
   }
-  if (branches.empty())
-    return repeat ? (normal_class.empty() ? "\"\"" : normal_class + '*')
-                  : "[^\\u0000-\\U0010ffff]";
+  if (branches.empty()) return "[^\\u0000-\\U0010ffff]";
   std::string output = "(";
   for (const auto& branch : branches) {
-    if (output.size() > 1) output += regex ? "|" : " | ";
+    if (output.size() > 1) output += " | ";
     output += branch;
   }
-  output += ')';
-  if (!repeat) return output;
-  // Keep runs of ordinary Unicode as a native character-class star. Repeating
-  // the whole (normal | JSON-escape) choice creates a matcher stack frame per
-  // ordinary character; real-vocabulary masks then exceed the step deadline.
-  // Factoring normal* (escape normal*)* preserves the encoded language.
-  if (normal_class.empty()) return output + '*';
-  return normal_class + "* (" + output + ' ' + normal_class + "*)*";
+  return output + ')';
 }
 
-// The schema regular-language emitter writes terminal counted chains in this
-// canonical form. Preserve them before FromEBNF normalizes a repeated encoded
-// (ordinary scalar | JSON escape) into recursive rules. A Regex macro compiles
-// the same encoded language as one finite-state machine, including escapes.
-bool CountedPattern(std::string_view body, std::string* encoded) {
-  if (!body.starts_with('[') || !body.ends_with('}')) return false;
-  size_t at = 1;
-  const auto codepoint = [&](int* result) {
-    if (at + 2 > body.size() || body[at] != '\\') return false;
-    const auto kind = body[at + 1];
-    const size_t digits = kind == 'u' ? 4 : kind == 'U' ? 8 : 0;
-    if (!digits || at + 2 + digits > body.size()) return false;
-    const auto parsed = std::from_chars(body.data() + at + 2,
-                                        body.data() + at + 2 + digits,
-                                        *result, 16);
-    if (parsed.ec != std::errc() ||
-        parsed.ptr != body.data() + at + 2 + digits || *result > 0x10ffff)
-      return false;
-    at += 2 + digits;
-    return true;
-  };
-  std::vector<int> ranges{0};
-  while (at < body.size() && body[at] != ']') {
-    int low, high;
-    if (!codepoint(&low)) return false;
-    high = low;
-    if (at < body.size() && body[at] == '-') {
-      ++at;
-      if (!codepoint(&high) || high < low) return false;
-    }
-    ranges.push_back(low);
-    ranges.push_back(high);
-  }
-  if (ranges.size() == 1 || body.substr(at, 2) != "]{") return false;
-  at += 2;
-  int lower = 0, upper = 0;
-  const auto first = std::from_chars(body.data() + at,
-                                    body.data() + body.size(), lower);
-  if (first.ec != std::errc() || first.ptr == body.data() + body.size() ||
-      *first.ptr != ',' || lower < 0)
-    return false;
-  const auto last = std::from_chars(first.ptr + 1,
-                                   body.data() + body.size() - 1, upper);
-  if (last.ec != std::errc() || last.ptr != body.data() + body.size() - 1 ||
-      upper < lower)
-    return false;
-  *encoded = "Regex(" + Literal(CharacterClass(ranges, false, true) + '{' +
-                                std::to_string(lower) + ',' +
-                                std::to_string(upper) + '}') + ')';
-  return true;
-}
-
-std::string PreserveCountedRules(
-    std::string_view source,
-    std::vector<std::pair<std::string, std::string>>* encoded) {
-  Bound(source.size());
-  std::string result;
-  for (size_t begin = 0; begin < source.size();) {
-    const auto end = source.find('\n', begin);
-    const auto line = source.substr(begin, end == source.npos
-                                              ? source.size() - begin
-                                              : end - begin);
-    const auto separator = line.find(" ::= ");
-    std::string pattern;
-    if (separator != line.npos &&
-        CountedPattern(line.substr(separator + 5), &pattern)) {
-      std::string marker = "__q4t_counted_json_" +
-                           std::to_string(encoded->size()) + "__";
-      while (source.find(marker) != source.npos) marker += '_';
-      encoded->emplace_back(marker, std::move(pattern));
-      result += std::string(line.substr(0, separator + 5)) + Literal(marker);
-    } else {
-      result += line;
-    }
-    result += '\n';
-    Bound(result.size());
-    if (end == source.npos) break;
-    begin = end + 1;
-  }
-  return result;
-}
-
-// Public SerializeJSON exposes the pinned grammar expression representation.
-// Read it defensively and generate independent EBNF rules; no private library
-// headers or in-place AST mutation. A dependency upgrade must requalify this
-// representation and the language-preserving encoding tests.
+// Re-encode each source scalar as one JSON string unit. Calls and repetition
+// operate on the resulting units, never on individual bytes of an escape.
 class Encoder {
  public:
   explicit Encoder(
-      std::vector<std::pair<std::string, std::string>> regexes = {},
-      std::vector<std::pair<std::string, std::string>> encoded = {})
-      : regexes_(std::move(regexes)), encoded_(std::move(encoded)) {}
-  std::string Encode(const xgrammar::Grammar& grammar) {
-    const auto root = Add(grammar, 0);
+      std::vector<std::pair<std::string, std::string>> regexes = {})
+      : regexes_(std::move(regexes)) {}
+  std::string Encode(const grammar::Syntax& syntax) {
+    auto root = Add(syntax, true);
     return "root ::= " + Literal("\"") + ' ' + root + ' ' + Literal("\"") +
            '\n' + rules_;
   }
 
  private:
-  std::string Add(const xgrammar::Grammar& grammar, int depth) {
-    if (depth > 16) throw std::length_error("custom grammar nesting bound");
-    const auto serialized = grammar.SerializeJSON();
-    Bound(serialized.size());
-    io::Json object;
-    Require(io::ParseJson(serialized, &object, true,
-                          {32, 262144, kExpansionLimit, true})
-                .ok());
-    const auto& rules = *Field(object, "rules");
-    const auto& pointers = *Field(object, "grammar_expr_indptr");
-    const auto& data = *Field(object, "grammar_expr_data");
-    Require(rules.IsArray() && pointers.IsArray() && data.IsArray());
-    if (rules.array.size() > 8192 || pointers.array.size() > 65536)
+  std::string Bytes(const std::string& text, bool replace) {
+    if (replace) {
+      for (const auto& [marker, source] : regexes_)
+        if (marker == text) return Add(grammar::ParseEbnf(source), false);
+    }
+    auto json = EncodeCustomInput(text);
+    return Literal(json.substr(1, json.size() - 2));
+  }
+  std::string Add(const grammar::Syntax& syntax, bool replace) {
+    using E = grammar::Expression;
+    if (syntax.definitions.size() > 8192 || syntax.nodes.size() > 65536)
       throw std::length_error("custom grammar node bound");
     const auto prefix = "q4t_g" + std::to_string(next_++) + '_';
-    const auto rule = [&](int id) {
-      Require(id >= 0 && static_cast<size_t>(id) < rules.array.size());
-      return prefix + 'r' + std::to_string(id);
-    };
-    const auto expr = [&](int id) {
-      Require(id >= 0 && static_cast<size_t>(id) < pointers.array.size());
-      return prefix + 'e' + std::to_string(id);
-    };
-    for (size_t i = 0; i < pointers.array.size(); ++i) {
-      const int offset = Integer(pointers.array[i]);
-      Require(offset >= 0 &&
-              static_cast<size_t>(offset) + 2 <= data.array.size());
-      const int kind = Integer(data.array[offset]);
-      const int count = Integer(data.array[offset + 1]);
-      Require(count >= 0 &&
-              static_cast<size_t>(offset) + 2 + count <= data.array.size());
-      std::vector<int> values;
-      for (int j = 0; j < count; ++j)
-        values.push_back(Integer(data.array[offset + 2 + j]));
+    const auto expr = [&](int id) { return prefix + std::to_string(id); };
+    for (size_t i = 0; i < syntax.nodes.size(); ++i) {
+      auto& node = syntax.nodes[i];
       std::string body;
-      switch (kind) {
-        case 0: {  // ByteString.
-          std::string raw;
-          for (const auto byte : values) {
-            Require(byte >= 0 && byte <= 255);
-            raw.push_back(static_cast<char>(byte));
+      switch (node.kind) {
+        case E::kBytes:
+          body = Bytes(node.text, replace);
+          break;
+        case E::kScalars:
+          body = CharacterClass(node);
+          break;
+        case E::kCall:
+          body = expr(syntax.definitions.at(node.text));
+          break;
+        case E::kChoice:
+        case E::kSequence:
+          for (auto child : node.children) {
+            if (!body.empty()) body += node.kind == E::kChoice ? " | " : " ";
+            body += expr(child);
           }
-          size_t offset = 0;
-          do {
-            size_t next = raw.size();
-            const std::pair<std::string, std::string>* match = nullptr;
-            bool already_encoded = false;
-            for (const auto& replacement : regexes_) {
-              if (depth != 0) break;
-              const auto at = raw.find(replacement.first, offset);
-              if (at < next) {
-                next = at;
-                match = &replacement;
-              }
-            }
-            for (const auto& replacement : encoded_) {
-              if (depth != 0) break;
-              const auto at = raw.find(replacement.first, offset);
-              if (at < next) {
-                next = at;
-                match = &replacement;
-                already_encoded = true;
-              }
-            }
-            const auto encoded = EncodeCustomInput(
-                std::string_view(raw).substr(offset, next - offset));
-            if (!body.empty()) body += ' ';
-            body += Literal(encoded.substr(1, encoded.size() - 2));
-            if (!match) break;
-            body += ' ' + (already_encoded
-                               ? match->second
-                               : Add(xgrammar::Grammar::FromEBNF(match->second),
-                                     depth + 1));
-            offset = next + match->first.size();
-          } while (offset < raw.size());
+          if (body.empty()) body = "\"\"";
           break;
-        }
-        case 1:
-        case 2:  // Unicode character class, optionally repeated.
-          body = CharacterClass(values, kind == 2);
+        case E::kRepeat:
+          body = expr(node.children.front()) + '{' +
+                 std::to_string(node.minimum) + ',' +
+                 (node.maximum < 0 ? "" : std::to_string(node.maximum)) + '}';
           break;
-        case 3:
-          body = "\"\"";
-          break;
-        case 4:
-          Require(values.size() == 1);
-          body = rule(values[0]);
-          break;
-        case 5:
-        case 6:
-          body = "(";
-          for (const auto id : values) {
-            if (body.size() > 1) body += kind == 5 ? " " : " | ";
-            body += expr(id);
-          }
-          body += ')';
-          if (values.empty()) body = "\"\"";
-          break;
-        case 8:  // Repeat(rule, min, max); -1 means unbounded.
-          Require(values.size() == 3 && values[1] >= 0 &&
-                  (values[2] == -1 || values[2] >= values[1]));
-          body = rule(values[0]) + '{' + std::to_string(values[1]) + ',' +
-                 (values[2] < 0 ? "" : std::to_string(values[2])) + '}';
-          break;
-        case 12: {  // A Lark lexer regex retained as a leaf expression.
-          Require(!values.empty() && values[0] == 0);
-          std::string regex;
-          for (size_t j = 1; j < values.size(); ++j) {
-            Require(values[j] >= 0 && values[j] <= 255);
-            regex.push_back(static_cast<char>(values[j]));
-          }
-          body = Add(xgrammar::Grammar::FromEBNF(CustomRegexEbnf(regex)),
-                     depth + 1);
-          break;
-        }
-        default:
-          throw std::runtime_error(
-              "custom grammar contains non-text expressions");
       }
-      rules_ += expr(static_cast<int>(i)) + " ::= " + body + '\n';
+      rules_ += expr(i) + " ::= " + body + '\n';
       Bound(rules_.size());
     }
-    for (size_t i = 0; i < rules.array.size(); ++i) {
-      const auto& fields = rules.array[i];
-      Require(fields.IsArray() && fields.array.size() >= 3);
-      rules_ +=
-          rule(static_cast<int>(i)) + " ::= " + expr(Integer(fields.array[1]));
-      const int lookahead = Integer(fields.array[2]);
-      if (lookahead != -1) rules_ += " (= " + expr(lookahead) + ')';
-      rules_ += '\n';
-      Bound(rules_.size());
-    }
-    return rule(Integer(*Field(object, "root_rule_id")));
+    return expr(syntax.root);
   }
   std::vector<std::pair<std::string, std::string>> regexes_;
-  std::vector<std::pair<std::string, std::string>> encoded_;
   int next_ = 0;
   std::string rules_;
 };
@@ -393,11 +186,10 @@ void Expand(io::Json* node, int depth) {
     Require(!completion_only ||
             (!node->GetBool("strict") && !node->GetString("scope").empty()));
     OutputSchemaGraph graph;
-    const auto status = graph.Init(*Field(*node, "schema"),
-                                   node->GetBool("strict"), nullptr, "schema",
-                                   completion_only
-                                       ? OutputSchemaPurpose::kToolResult
-                                       : OutputSchemaPurpose::kGeneration);
+    const auto status = graph.Init(
+        *Field(*node, "schema"), node->GetBool("strict"), nullptr, "schema",
+        completion_only ? OutputSchemaPurpose::kToolResult
+                        : OutputSchemaPurpose::kGeneration);
     if (!status) {
       if (status.message().starts_with("schema_resource_exhausted:"))
         throw std::length_error("schema graph resource limit");
@@ -416,7 +208,8 @@ void Expand(io::Json* node, int depth) {
       const auto parsed = io::ParseJson(
           R"({"type":"json_schema","json_schema":{"type":"object",)"
           R"("additionalProperties":true},"any_order":false,)"
-          R"("max_whitespace_cnt":16})", node);
+          R"("max_whitespace_cnt":16})",
+          node);
       Require(parsed.ok());
       return;
     }
@@ -434,13 +227,11 @@ void Expand(io::Json* node, int depth) {
     Require(syntax == "text" || syntax == "regex" || syntax == "lark");
     const auto lark =
         syntax == "lark" ? PrepareCustomLark(definition) : CustomLarkSource{};
-    auto grammar =
-        syntax == "text"
-            ? xgrammar::Grammar::FromEBNF("root ::= [\\u0000-\\U0010ffff]*")
-        : syntax == "regex"
-            ? xgrammar::Grammar::FromEBNF(CustomRegexEbnf(definition))
-            : xgrammar::Grammar::FromLark(lark.text);
-    const auto encoded = Encoder(lark.regexes).Encode(grammar);
+    auto language =
+        syntax == "text" ? grammar::ParseEbnf("root ::= [\\u0000-\\U0010ffff]*")
+        : syntax == "regex" ? grammar::ParseEbnf(CustomRegexEbnf(definition))
+                            : grammar::ParseLark(lark.text);
+    const auto encoded = Encoder(lark.regexes).Encode(language);
     node->object = {{"type", String("grammar")},
                     {"syntax", String("ebnf")},
                     {"grammar", String(encoded)}};
@@ -465,9 +256,8 @@ std::string ExpandCustomGrammarFormats(std::string_view structural_tag) {
   Require(io::ParseJson(std::string(structural_tag), &value, true,
                         {64, 262144, 2 * 1024 * 1024, true, true})
               .ok());
-  std::erase_if(value.object, [](const auto& member) {
-    return member.first == "q4t_guard";
-  });
+  std::erase_if(value.object,
+                [](const auto& member) { return member.first == "q4t_guard"; });
   Expand(&value, 0);
   auto result = OutputJson(value);
   Bound(result.size());
@@ -479,10 +269,8 @@ std::string ExpandCustomGrammarFormats(std::string_view structural_tag) {
 
 std::string EncodeJsonStringGrammar(std::string_view ebnf) {
 #ifdef Q4T_ENABLE_XGRAMMAR
-  std::vector<std::pair<std::string, std::string>> encoded;
-  const auto preserved = PreserveCountedRules(ebnf, &encoded);
-  return Encoder({}, std::move(encoded)).Encode(
-      xgrammar::Grammar::FromEBNF(preserved));
+  Bound(ebnf.size());
+  return Encoder().Encode(grammar::ParseEbnf(ebnf));
 #else
   (void)ebnf;
   throw std::runtime_error("schema grammar backend is not built");

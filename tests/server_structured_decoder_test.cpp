@@ -1,5 +1,4 @@
-// Opt-in real XGrammar CPU contracts. Defined/compiled, not executed during
-// the development-only stage. No synthetic test substitutes for Thor E2E.
+// Native grammar worker CPU contracts. Real model runs have separate evidence.
 #include "q4t/server/structured_decoder.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_program.h"

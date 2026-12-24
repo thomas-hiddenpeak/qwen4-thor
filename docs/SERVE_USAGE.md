@@ -17,7 +17,12 @@
 [GPU 独占工具](../tools/evalscope/README.md#跨会话-gpu-独占2026-10-16)
 包住整个阶段的驱动程序，覆盖启动、请求和停止。直接运行服务不会启动 Guardian。
 
-源码版选择 ON 时仍需固定的 XGrammar C++ 源码。自定义工具的 regex、
+源码版沿用 Q4T_ENABLE_XGRAMMAR 选项。选择 ON 时由项目 C++ 编译语法并生成
+词元掩码，无需下载或链接 XGrammar 和 DLPack。可在 /v1/capabilities 的
+structured_output 中核对 backend 为 q4t_native，backend_revision 为 q4t-grammar-v1。
+已登记的 rev796 仍使用旧后端。范围及逐步对照见[原生约束解码](evidence/native-grammar-20261224/README.md)。
+
+自定义工具的 regex、
 Lark 词法规则与 JSON Schema 字符串约束由[项目 C++](../src/server/regex_syntax/grammar.cpp)
 处理，使用随源提供的 Unicode 16.0 数据。构建、启动和恢复均无需 Rust
 或数据生成工具。原有 Rust 正则方言保留。为兼容 0.8.8，
@@ -25,7 +30,9 @@ Lark 词法规则与 JSON Schema 字符串约束由[项目 C++](../src/server/re
 源码版已修正 Unicode 取反类的边界错误。如果分别列出 U+D7FF 和 U+E000
 并取反，两者都会被排除。旧版可能错误地接受这两个字符。
 扩展模式的行尾注释不会吞掉 Schema 搜索包装。
-隔离编译工作器发现无效客户端正则时，Chat 在生成前返回
+Lark 支持按组导入常用词法规则（如 %import common (WORD, INT)）、别名及
+规则前缀。使用 %ignore 时，跳过空白的位置以整段词法单元的边界为准。
+隔离编译工作器发现无效客户端正则或 Lark 语法（包括未知导入）时，Chat 在生成前返回
 `400 constraint_compile_failed`，不回显表达式。资源上限仍为
 `503 constraint_resource_exhausted`，工作器内部故障为 `502 constraint_worker_failed`。
 旧登记包的行为以对应版本为准。发行时保留

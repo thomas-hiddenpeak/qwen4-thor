@@ -1,0 +1,38 @@
+{
+  "lease": {
+    "status": "COMMAND_FAILED",
+    "child_returncode": 1,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 4,
+      "completed_queries": 4
+    }
+  },
+  "idle": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "live_control": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "business_ready": false,
+    "generations": {
+      "controller": 0,
+      "model": 0
+    },
+    "revision": 0,
+    "quarantine": null
+  },
+  "message": "Native service command failed. service busy or transitioning",
+  "issue": 1542,
+  "requests": [],
+  "exit_code": 1,
+  "elapsed": 1.35,
+  "binary": "17d4684a82a302db4ccace892f61bd740a16cbef97e14f9e1ecafd80639767f5",
+  "port_closed": true
+}
