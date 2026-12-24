@@ -25,6 +25,7 @@ class Admission {
   // Fresh publication is distinct from the continuing enforcement of the
   // last accepted policy during a reader or administrator outage.
   bool Current() const;
+  std::string Receipt() const { return Exact() ? usage_.Receipt() : ""; }
   bool Freeze();
   bool Sealed() const { return usage_.Sealed(); }
   bool Detach();

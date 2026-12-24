@@ -21,6 +21,19 @@ Plan ReadPlan(const std::string& file, const std::string& digest,
               const std::string& service, ProcessIdentity self,
               uint64_t generation);
 
+// One bounded response from the pinned loopback service. Health peers
+// may omit a media type. A paid POST must also read the final EOF.
+class Response {
+ public:
+  void Append(std::string_view piece, size_t limit);
+  bool Complete() const;
+  Json Parse(bool require_type) const;
+
+ private:
+  std::string data_, type_;
+  size_t offset_ = 0, bytes_ = 0;
+};
+
 bool OwnsListener(pid_t pid, const std::string& host, int port,
                   uint64_t deadline = 0);
 void Probe(const Plan& plan, ProcessIdentity owner, const Json& binding,

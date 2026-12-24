@@ -1,0 +1,51 @@
+{
+  "model_starts": 1,
+  "real_engine": true,
+  "real_ingress": true,
+  "synthetic_guardian": true,
+  "real_grant": false,
+  "private_state": true,
+  "registration_changed": false,
+  "programs": {
+    "generation_contracts": "fa116376e6707d2fab65d4b085bd60a2321e3948700ea041d6dda3a80cbca966",
+    "q4t": "3bebe426b500e9f231489677c9d04ee32afb7abfa78c082de018c884082bdf22",
+    "q4t-guardian": "dd14e816af44138761b147ae38f1a93cea023052b13122e923855ede80fa2bd4",
+    "q4t-ingress": "e922ea6f780ab4ea1a6c01324561760320660a3ef4d4f5b5399d87f820020c8f"
+  },
+  "starting": 503,
+  "check": {
+    "post": 1,
+    "strict_json": true,
+    "prompt": 209,
+    "completion": 6,
+    "duplicate_denied": true
+  },
+  "restoring": 503,
+  "invalid_key": 401,
+  "chats": [
+    {
+      "http": 200,
+      "text": "42",
+      "finish": "stop",
+      "tokens": 87
+    },
+    {
+      "http": 200,
+      "text": "42",
+      "finish": "stop",
+      "tokens": 87
+    }
+  ],
+  "same_process": true,
+  "no_libpython_observed": true,
+  "closing": 503,
+  "sealed": {
+    "generation": 1,
+    "customers": 2,
+    "requests": 2,
+    "tokens_matched": true,
+    "bootstrap_replaced": true
+  },
+  "reaped": true,
+  "elapsed_seconds": 38.086
+}

@@ -7,6 +7,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <array>
 #include <cerrno>
 #include <cstdio>
@@ -58,59 +59,85 @@ Json Get(int port, const std::string& path, uint64_t deadline) {
             ssize_t(request.size()),
         kBad);
   const size_t limit = path == "/v1/config" ? 512 * 1024 : 8192;
-  std::string data;
-  size_t offset = 0, bytes = 0;
-  for (;;) {
+  Response response;
+  while (!response.Complete()) {
     wait(POLLIN);
     std::array<char, 8192> chunk;
     const auto n = recv(fd.Get(), chunk.data(), chunk.size(), 0);
-    Check(n > 0 && data.size() + n <= limit + 16384, kBad);
-    data.append(chunk.data(), n);
-    if (!offset) {
-      const auto split = data.find("\r\n\r\n");
-      if (split == data.npos) {
-        Check(data.size() < 16384, kBad);
-        continue;
-      }
-      Check(split <= 16384 && data.starts_with("HTTP/1.1 200 "), kBad);
-      offset = split + 4;
-      size_t pos = data.find("\r\n") + 2;
-      while (pos < split) {
-        const auto end = data.find("\r\n", pos);
-        const auto sep = data.find(':', pos);
-        Check(end <= split && sep > pos && sep < end, kBad);
-        auto name = data.substr(pos, sep - pos);
-        for (auto& ch : name) {
-          if (ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
-          Check(
-              (ch >= 'a' && ch <= 'z') || ch == '-' || (ch >= '0' && ch <= '9'),
-              kBad);
-        }
-        Check(name != "transfer-encoding", kBad);
-        if (name == "content-length") {
-          const auto first = data.find_first_not_of(" \t", sep + 1);
-          Check(!bytes && first < end, kBad);
-          bytes = Number(data.substr(first, end - first), limit);
-          Check(bytes > 0, kBad);
-        }
-        pos = end + 2;
-      }
-      Check(bytes > 0, kBad);
-    }
-    if (data.size() < offset + bytes) continue;
-    Json result;
-    const io::JsonParseLimits limits{.max_depth = 32,
-                                     .max_values = 65536,
-                                     .max_string_bytes = limit,
-                                     .reject_duplicate_keys = true};
-    Check(data.size() == offset + bytes &&
-              io::ParseJson(data.substr(offset), &result, true, limits).ok() &&
-              result.IsObject(),
-          kBad);
-    return result;
+    Check(n > 0, kBad);
+    response.Append(std::string_view(chunk.data(), size_t(n)), limit);
   }
+  return response.Parse(false);
+}
+
+std::string Lower(std::string text) {
+  for (auto& ch : text)
+    if (ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+  return text;
 }
 }  // namespace
+
+void Response::Append(std::string_view piece, size_t limit) {
+  Check(data_.size() + piece.size() <= limit + 16384, kBad);
+  data_.append(piece);
+  if (!offset_) {
+    const auto split = data_.find("\r\n\r\n");
+    if (split == data_.npos) {
+      Check(data_.size() < 16384, kBad);
+      return;
+    }
+    Check(split <= 16384 && data_.starts_with("HTTP/1.1 200 "), kBad);
+    offset_ = split + 4;
+    size_t pos = data_.find("\r\n") + 2;
+    Check(data_.find_first_of("\r\n") == pos - 2, kBad);
+    while (pos < split) {
+      const auto end = data_.find("\r\n", pos);
+      const auto sep = data_.find(':', pos);
+      Check(end <= split && sep > pos && sep < end &&
+                data_.find_first_of("\r\n", pos) == end,
+            kBad);
+      const auto name = Lower(data_.substr(pos, sep - pos));
+      for (const auto ch : name)
+        Check((ch >= 'a' && ch <= 'z') || ch == '-' || (ch >= '0' && ch <= '9'),
+              kBad);
+      Check(name != "transfer-encoding", kBad);
+      const auto first = data_.find_first_not_of(" \t", sep + 1);
+      if (name == "content-length") {
+        Check(!bytes_ && first < end && end - first <= 8, kBad);
+        bytes_ = Number(data_.substr(first, end - first), limit);
+        Check(bytes_ > 0, kBad);
+      } else if (name == "content-type") {
+        Check(type_.empty() && first < end, kBad);
+        const auto stop = std::min(end, data_.find(';', first));
+        type_ = Lower(data_.substr(first, stop - first));
+        type_.erase(type_.find_last_not_of(" \t") + 1);
+        Check(!type_.empty(), kBad);
+      }
+      pos = end + 2;
+    }
+    Check(bytes_ > 0, kBad);
+  }
+  Check(data_.size() <= offset_ + bytes_, kBad);
+}
+
+bool Response::Complete() const {
+  return offset_ && bytes_ && data_.size() == offset_ + bytes_;
+}
+
+Json Response::Parse(bool require_type) const {
+  Json result;
+  const io::JsonParseLimits limits{.max_depth = 32,
+                                   .max_values = 65536,
+                                   .max_string_bytes = bytes_,
+                                   .reject_duplicate_keys = true};
+  Check(Complete() &&
+            (!require_type || type_ == "application/json" ||
+             type_ == "text/plain") &&
+            io::ParseJson(data_.substr(offset_), &result, true, limits).ok() &&
+            result.IsObject(),
+        kBad);
+  return result;
+}
 
 bool OwnsListener(pid_t pid, const std::string& host, int port,
                   uint64_t deadline) {
