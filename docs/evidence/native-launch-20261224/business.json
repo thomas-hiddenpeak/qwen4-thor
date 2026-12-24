@@ -1,0 +1,184 @@
+{
+  "binary": "689f7b8932e97d33ff8d93198a9e19476db52c4e6de3f81c5bea57ad28ce7541",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config",
+      "code": 200,
+      "body_sha256": "837064d9a129aa3dd2d501b9682f66eab313423ac3e636bcdd2f0ec385326857"
+    },
+    {
+      "name": "plain",
+      "code": 200,
+      "body_sha256": "bf4e22c7ea6b098005f8548bb4ca9dca05230c044483669112d77df184b3abe8",
+      "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "after": false
+  },
+  "guardian": "0ba323b38698ea9cf6b3c8f1e7934e3fb31c58ba1aa054177474393eea06abb7",
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "excluded": [
+    "status",
+    "start",
+    "stop"
+  ],
+  "reader_overlap_ms": 106.988,
+  "pending_ledger_unchanged": true,
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 33.62,
+  "icu_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "after": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "after": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "observed": {
+    "max_sequences": 2,
+    "max_context_tokens": 12288,
+    "prefill_chunk_tokens": 1536,
+    "default_output_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "structured_backend": true,
+    "media_enabled": false,
+    "memory_budget_enabled": true,
+    "slots": [
+      12288,
+      12288
+    ],
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "recovery": 1792,
+    "startup_memory_headroom_mib": 3072,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "plain": "42",
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 35.19,
+  "port_closed": true,
+  "finalized": {
+    "schema": 1,
+    "event": "finalized",
+    "status": "PASS",
+    "count": 1606,
+    "device_bytes": 86184682988,
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606,
+    "unhanded_remaining": 0,
+    "handed_live": 0,
+    "release_unknown": 0,
+    "error": "none",
+    "backend_rc": 0,
+    "error_index": 0,
+    "prepared": true,
+    "startup_complete": true,
+    "finalized": true,
+    "active": false,
+    "strategy": "stable_descending_bytes",
+    "plan_sha256": "d02043c2897e95e7109d2fb447db282d2c8f1425112a135255574ffe0c7bb801"
+  },
+  "server_destroyed": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 86357839380,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  }
+}

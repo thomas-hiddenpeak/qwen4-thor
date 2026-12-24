@@ -75,8 +75,9 @@ void Idle(const Json& state) {
   Check(Text(state, "desired") == "STOPPED",
         "unfinished run requires reconciliation");
 }
-Json Offline(const Settings& settings) {
-  auto instance = Lock(settings, "guardian.lock", true);
+Json Offline(const Settings& settings, bool stopping = false) {
+  auto instance = LockInstance(settings, stopping ? InstanceAction::kStop
+                                                 : InstanceAction::kObserve);
   auto writer = Lock(settings, "writer.lock", true);
   const auto state = ReadState(settings);
   Idle(state);
@@ -102,7 +103,7 @@ Json Control(const Settings& settings, const std::string& op) {
   if (connect(fd.Get(), reinterpret_cast<sockaddr*>(&address),
               offsetof(sockaddr_un, sun_path) + 1 + name.size()) != 0) {
     Check(errno == ECONNREFUSED, "control unavailable");
-    return Offline(settings);
+    return Offline(settings, op == "stop");
   }
   ucred peer{};
   socklen_t size = sizeof(peer);
@@ -127,7 +128,7 @@ Json Control(const Settings& settings, const std::string& op) {
       if (!exited) usleep(10'000);
     }
     Check(exited, "Guardian still running");
-    return Offline(settings);
+    return Offline(settings, true);
   }
   auto state = ReadState(settings);
   reply.object.emplace_back("desired", *state.Find("desired"));
@@ -357,7 +358,7 @@ void WaitForExit(pid_t child, bool cancel) {
 }
 
 Json Launch(const Settings& observed, bool daemon) {
-  auto instance = Lock(observed, "guardian.lock");
+  auto instance = LockInstance(observed, InstanceAction::kLaunch);
   const auto settings = Load(observed.directory);
   Check(settings.id == observed.id && settings.guardian_hash == kGuardianSha256,
         "use the selected native release");

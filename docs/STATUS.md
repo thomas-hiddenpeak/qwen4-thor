@@ -36,7 +36,9 @@
 
 ## 接续与本轮选择
 
-* [#1540 原生约束解码](evidence/native-grammar-20261224/README.md)移除 XGrammar 与 DLPack。201 项宿主测试通过，含 6 项真实词表。143 份 Lark 语法与旧版对照一致，未知导入已从误报 502 修正为 400。95,480 步对照有一个有效位差异，已用独立递归规则验证。Thor 同代完成 JSON、SSE、自定义工具查回项目资料、指定函数和拒绝路径。rev796 仍为 STOPPED。启动时状态查询竞争由 [#1542](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1542) 跟踪。剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)与登记迁移继续。
+* [#1542 启动与状态查询](evidence/native-launch-20261224/README.md)已修复源码版本机启动被短暂读锁拒绝的问题。31 组生命周期和 21 组网关检查通过。Thor 实际重叠约 107 毫秒，单代 Chat 42，停止与资源回收正常。登记版 rev796 保持 STOPPED。下一项为 [#1543 图像解码](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1543)。
+
+* [#1540 原生约束解码](evidence/native-grammar-20261224/README.md)移除 XGrammar 与 DLPack。201 项宿主测试通过，含 6 项真实词表。143 份 Lark 语法与旧版对照一致，未知导入已从误报 502 修正为 400。95,480 步对照有一个有效位差异，已用独立递归规则验证。Thor 同代完成 JSON、SSE、自定义工具查回项目资料、指定函数和拒绝路径。rev796 仍为 STOPPED。剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)与登记迁移继续。
 
 * [#1538 原生 XML 和 HTML](evidence/native-markup-20261224/README.md)移除 libxml2。92 项宿主、6,775 项原对照和 132 项评审回归通过。另核对旧编码别名及后续网页声明。Thor 分别上传 UTF-8、GBK 的 PPTX，拒绝 DTD 和错误字节序，按原文件 ID 取得 7319，删除与同代 Chat 通过。rev796 保持 STOPPED。部分旧字符集仍经系统 iconv，剩余[生产依赖](ARCHITECTURE.md#生产依赖边界)、旧登记迁移与回退验收继续。
 * [#1535 原生 ZIP](evidence/native-zip-20261224/README.md)已完成[剩余编码迁移](evidence/native-codecs-20261224/README.md)，移除 libarchive。65 项宿主、930 次读、130 次写、588 个编码正例通过。Thor 验证 19 成员混合包、旧包、拒绝损坏版本后回读、同代 Chat 与清理。rev796 仍为 STOPPED。媒体、结构化生成等[生产依赖](ARCHITECTURE.md#生产依赖边界)和登记迁移仍阻塞正式发行。

@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include <array>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <filesystem>
@@ -461,7 +462,7 @@ Selection SwitchSelection(const std::string& directory,
                           const std::string& guardian_sha, bool rollback,
                           const std::string& ingress_sha, bool supports_tls) {
   const auto observed = Load(directory);
-  auto instance = Lock(observed, "guardian.lock");
+  auto instance = LockInstance(observed, InstanceAction::kSwitch);
   auto writer = Lock(observed, "writer.lock");
   const auto current = ReadSelection(directory);
   Check(current.id == expected, "stale native selection, read version-status");
@@ -576,6 +577,47 @@ OwnedFd Lock(const Settings& settings, const char* name, bool shared) {
   auto fd = Open(settings.directory + "/" + name, O_RDWR);
   Check(flock(fd.Get(), (shared ? LOCK_SH : LOCK_EX) | LOCK_NB) == 0,
         "service busy or transitioning");
+  return fd;
+}
+OwnedFd LockInstance(const Settings& settings, InstanceAction action) {
+  // The existing flock remains the proof of ownership passed to Guardian.
+  // On local Linux filesystems an independent OFD record lock lets a single
+  // launcher reserve the transition while old shared observations finish.
+  constexpr char kBusy[] = "service busy or transitioning";
+  auto fd = Open(settings.directory + "/guardian.lock", O_RDWR);
+  struct flock intent {};
+  intent.l_whence = SEEK_SET;
+  intent.l_len = 1;
+  if (action == InstanceAction::kObserve || action == InstanceAction::kStop) {
+    intent.l_type = F_RDLCK;
+    Check(flock(fd.Get(), LOCK_SH | LOCK_NB) == 0, kBusy);
+    if (action == InstanceAction::kStop) {
+      // A confirmed offline stop must never be overtaken by a waiting start.
+      Check(fcntl(fd.Get(), F_OFD_SETLK, &intent) == 0, kBusy);
+    } else {
+      // Observe without reserving the transition. A launch starting after
+      // this check waits for our shared flock before reading the ledger.
+      Check(fcntl(fd.Get(), F_OFD_GETLK, &intent) == 0 &&
+                intent.l_type == F_UNLCK,
+            kBusy);
+    }
+    return fd;
+  }
+  intent.l_type = F_WRLCK;
+  Check(fcntl(fd.Get(), F_OFD_SETLK, &intent) == 0, kBusy);
+  const auto deadline = Now() + 250'000'000ULL;
+  while (flock(fd.Get(), LOCK_EX | LOCK_NB) != 0) {
+    // Never queue behind an exclusive owner, even from an older release.
+    Check(errno == EWOULDBLOCK && action == InstanceAction::kLaunch &&
+              flock(fd.Get(), LOCK_SH | LOCK_NB) == 0 && Now() < deadline,
+          kBusy);
+    usleep(1'000);
+    Check(Now() < deadline, kBusy);
+  }
+  // Guardian verifies exactly one whole-file flock on the inherited fd.
+  // Release only the transition reservation, never the instance lock.
+  intent.l_type = F_UNLCK;
+  Check(fcntl(fd.Get(), F_OFD_SETLK, &intent) == 0, kBusy);
   return fd;
 }
 void WriteLimitsRecord(const Settings& s, const Json& value) {
