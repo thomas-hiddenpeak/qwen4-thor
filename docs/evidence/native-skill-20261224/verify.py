@@ -58,21 +58,32 @@ for sample in ("first", "final"):
     assert sum(v.get("different", 0) for v in row["sets"].values()) == row["different"]
     assert len(bytes.fromhex(row["digest"])) == 32
 
+review = diff["review"]
+assert review["before"]["different"] == 301
+assert review["before"]["total"] == review["after"]["total"] == 1229
+assert review["tabs"]["total"] == 270
+assert review["after"]["different"] == review["tabs"]["different"] == 0
+initial = read("pre_review.json")
+lease(initial["lease"])
+assert business(initial["observation"])[-1] == ("plain", 200)
+assert initial["observation"]["passed"] and initial["observation"]["plain"] == "42"
 first = read("interrupted.json")
 lease(first["lease"], failed=True)
 assert business(first["observation"]) == [("ready", 200), ("config", 200)]
 lease(read("lease.json"))
 result = read("business.json")
-for record in (first["observation"], result):
-    assert record["binary"] == checks["binaries"]["q4t"]
-    assert record["guardian"] == checks["binaries"]["q4t-guardian"]
+assert first["observation"]["binary"] == initial["observation"]["binary"]
+assert result["binary"] == checks["binaries"]["q4t"]
+assert result["guardian"] == checks["binaries"]["q4t-guardian"]
 assert business(result) == [
     ("ready", 200), ("config", 200), ("created", 200), ("read", 200),
-    ("archive", 200), ("invalid", 400), ("preserved", 200), ("unchanged", 200),
+    ("archive", 200), ("invalid", 400), ("duplicate", 400),
+    ("preserved", 200), ("unchanged", 200),
     ("reimport", 200), ("delete", 200), ("absent", 404), ("plain", 200)]
-assert result["requests"][5]["error"]["code"] == "invalid_skill_manifest"
+for error in result["requests"][5:7]:
+    assert error["error"]["code"] == "invalid_skill_manifest"
 assert result["requests"][-2]["error"]["code"] == "object_not_found"
-for a, b in ((3, 6), (4, 7)):
+for a, b in ((3, 7), (4, 8)):
     assert result["requests"][a]["body_sha256"] == result["requests"][b]["body_sha256"]
 assert result["description"] == "Review 发行记录。" and result["versions"] == ["1", "2"]
 assert result["unchanged"] and result["passed"] and result["plain"] == "42"

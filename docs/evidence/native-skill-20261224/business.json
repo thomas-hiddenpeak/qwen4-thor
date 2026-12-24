@@ -1,5 +1,5 @@
 {
-  "binary": "52eeed55a6cd285896dccd7a72a643bc35f04347d6260201cdaf2d1d8f01a1ed",
+  "binary": "fb1bddc62933e1237de39df45a8cb993a08c91e1d0bd8dbd8b4ef5c076158f95",
   "requests": [
     {
       "name": "ready",
@@ -9,22 +9,22 @@
     {
       "name": "config",
       "code": 200,
-      "body_sha256": "16c8d04d14161bd0cbf68417144f60a9f1f88c51585e1442fb031570706ef829"
+      "body_sha256": "57bfe4861cff6dbb6ebce861e3993376de170403a56a033be12e72381d4603c5"
     },
     {
       "name": "created",
       "code": 200,
-      "body_sha256": "e5af33df025c970cc4d68fe82e083f64ce4c655ecca65f17af91a565dfe254f8"
+      "body_sha256": "9185003e1d1d2a778bf972508ed4892cb9584aa4b0ec30ee55e2fedbb3963c09"
     },
     {
       "name": "read",
       "code": 200,
-      "body_sha256": "e5af33df025c970cc4d68fe82e083f64ce4c655ecca65f17af91a565dfe254f8"
+      "body_sha256": "9185003e1d1d2a778bf972508ed4892cb9584aa4b0ec30ee55e2fedbb3963c09"
     },
     {
       "name": "archive",
       "code": 200,
-      "body_sha256": "2b264ccbbe007f980f1b44f273d03bbd5488192ebd4fa08c9576284acef207c5"
+      "body_sha256": "9b2b869111c0c6abf2e8d1e7b9b54dfb319b768190c73c976175da857319b662"
     },
     {
       "name": "invalid",
@@ -38,25 +38,36 @@
       }
     },
     {
+      "name": "duplicate",
+      "code": 400,
+      "body_sha256": "3a3695e550ea2354817b2721aa81d17615898aff0c160f9e621559c2e2da2179",
+      "error": {
+        "message": "Invalid SKILL.md front matter",
+        "type": "invalid_request_error",
+        "code": "invalid_skill_manifest",
+        "param": null
+      }
+    },
+    {
       "name": "preserved",
       "code": 200,
-      "body_sha256": "e5af33df025c970cc4d68fe82e083f64ce4c655ecca65f17af91a565dfe254f8"
+      "body_sha256": "9185003e1d1d2a778bf972508ed4892cb9584aa4b0ec30ee55e2fedbb3963c09"
     },
     {
       "name": "unchanged",
       "code": 200,
-      "body_sha256": "2b264ccbbe007f980f1b44f273d03bbd5488192ebd4fa08c9576284acef207c5"
+      "body_sha256": "9b2b869111c0c6abf2e8d1e7b9b54dfb319b768190c73c976175da857319b662"
     },
     {
       "name": "reimport",
       "code": 200,
-      "body_sha256": "6909d107d27905897ddc02ff9308341b8790d176d0c04a86e3ff933b9bd73b2c",
-      "request_sha256": "da4d7fee3f9cecc1a1c53c51a18bbd65db8bf43e1cb48c17ad4d05b46e568f22"
+      "body_sha256": "ae9aa21b68377247fd599bad92ebaf13a74cbbed67fac6ea22034d005e63ca29",
+      "request_sha256": "a855e2e321766ffdaf7c2e6daadb37c4b6c9e27e07b0dfdfa94f44d09ba980c7"
     },
     {
       "name": "delete",
       "code": 200,
-      "body_sha256": "cb834f931ec78fd7df5be937cede29ca6d23adcaad2febda885e2f06211bac06"
+      "body_sha256": "e377eac5128fcb9e19fbb20222ff8579ef0cbf43bce9fe38e0401f3a85e0ea3c"
     },
     {
       "name": "absent",
@@ -72,7 +83,7 @@
     {
       "name": "plain",
       "code": 200,
-      "body_sha256": "3b9cb9622985dab5481a8f78138b2dc8bd457f5d3e853641cce8ca0903d9c1e2",
+      "body_sha256": "0e93d2d93820d66e9f9429c70579352e47eb36f473d81c5b32e15e7ab09ab315",
       "request_sha256": "6b573783b1db54ddf93857ffa2757c84d6a6b5cde8d88a98f837058b70e6da16"
     }
   ],
@@ -126,7 +137,7 @@
     "model"
   ],
   "duplicate_refused": true,
-  "ready_seconds": 34.39,
+  "ready_seconds": 33.58,
   "icu_mapped": {
     "ready": {
       "guardian": false,
@@ -177,7 +188,7 @@
     "cuda_allocation_limit_mib": "auto",
     "cuda_async_pool_limit_mib": 0
   },
-  "verified_markdown_sha256": "1423a4f472b9a8f7dfff438f669985f1db966ae91a55f590ea39af4ec767deb1",
+  "verified_markdown_sha256": "f5c571d14f2b8f8d8fa7765abb824ed253f5cf8455c689e3c615d6760bff9cae",
   "rejection": "invalid_skill_manifest",
   "unchanged": true,
   "description": "Review 发行记录。",
@@ -197,7 +208,7 @@
   },
   "roles_exited": true,
   "exit_code": 0,
-  "elapsed": 36.06,
+  "elapsed": 35.26,
   "port_closed": true,
   "finalized": {
     "schema": 1,

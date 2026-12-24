@@ -29,12 +29,23 @@ The archive layer still loads libarchive.
   remains available for prior packages.
 * The [first lease](interrupted.json) ended before upload due to an HTTP
   client error in the test driver. After confirming cleanup we changed only
-  the driver. The [second lease](lease.json) and [HTTP results](business.json)
+  the driver. The [second lease and HTTP results](pre_review.json)
   cover directory upload, folded text, anchors, retrieval, exact Markdown in
   the returned ZIP, rejected duplicate metadata, unchanged record and archive,
   ZIP reimport, deletion, 404 and normal Chat in one model generation.
   Both runs used temporary native service state and a nonexistent program
   search path. No installation, performance qualification or soak was done.
+
+## Review follow-up
+
+[Independent review](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1534#pullrequestreview-6495086800)
+identified an ambiguity between mapping properties and the first key, missing
+explicit scalar keys and inconsistent tab handling. The additional 1,229
+key and alias cases exposed 301 differences. After the correction those cases,
+270 tab and indentation cases and the original corpus all match the reference.
+The [final lease](lease.json) and [HTTP records](business.json) exercise an
+explicit block key and an anchored first metadata key. Both an integer-tagged
+key and a duplicate key must return 400 without modifying version 1.
 
 Run the local receipt checks with
 <code>python3 -IB docs/evidence/native-skill-20261224/verify.py</code>.

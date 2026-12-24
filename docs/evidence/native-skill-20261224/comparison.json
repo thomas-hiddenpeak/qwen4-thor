@@ -107,5 +107,26 @@
         "rejected": 10339
       }
     }
+  },
+  "review": {
+    "before": {
+      "rejected": 765,
+      "accepted": 464,
+      "total": 1229,
+      "different": 301,
+      "digest": "08ffbd256944cd9d89733268dc192c178e7d7638985134656ac0841bd6fbf2b7"
+    },
+    "after": {
+      "rejected": 765,
+      "accepted": 464,
+      "total": 1229,
+      "different": 0,
+      "digest": "9fe4c62befd03bbb8ed26c3ce44eb68988fc3b608ec931345ce9458ae93cc4f4"
+    },
+    "tabs": {
+      "total": 270,
+      "different": 0,
+      "digest": "d3489a7fd91796e79ada11269f45e36c1de45a04663d68e3c2eef20f710ab489"
+    }
   }
 }

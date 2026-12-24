@@ -98,11 +98,13 @@ class Reader {
   void Newline(std::string* out = nullptr);
   void Skip(bool flow);
   void EndLine();
-  void Continuation(std::string* out, bool escaped);
+  void Continuation(std::string* out, bool escaped,
+                    const size_t* indent = nullptr);
   std::string Name();
   void Directives();
   std::string Tag();
   Properties Prefix(bool flow);
+  Properties NodePrefix(bool flow, bool mapping, size_t parent_line);
   void Bind(const Properties& properties, const Scalar& value);
   void Escape(std::string* out);
   std::string Quote();
@@ -149,11 +151,17 @@ void Reader::EndLine() {
   Require(!Peek() || Break(Peek()));
   Skip(false);
 }
-void Reader::Continuation(std::string* out, bool escaped) {
+void Reader::Continuation(std::string* out, bool escaped,
+                          const size_t* indent) {
   const bool folded = Peek() == '\n';
   std::string lines;
   do {
     Newline(&lines);
+    if (indent) {
+      while (Take(' ')) {
+      }
+      Require(Peek() != '\t' || Column() > *indent);
+    }
     Spaces();
   } while (Break(Peek()));
   if (escaped || folded) {
@@ -271,6 +279,28 @@ Properties Reader::Prefix(bool flow) {
   }
   return p;
 }
+Properties Reader::NodePrefix(bool flow, bool mapping, size_t parent_line) {
+  Properties result;
+  while (Peek() == '!' || Peek() == '&') {
+    const auto line = start_, position = pos_;
+    auto next = Prefix(flow);
+    Skip(flow);
+    // A prefix on the same line as the first implicit key belongs to
+    // that key, including its original indentation. A prefix before an
+    // opening brace or on its own line belongs to the mapping.
+    if (mapping && !flow && line != parent_line && start_ == line &&
+        Peek() != '{') {
+      pos_ = position;
+      break;
+    }
+    Require(next.anchor.empty() || result.anchor.empty());
+    Require(!next.tagged || !result.tagged);
+    if (!next.anchor.empty()) result.anchor = std::move(next.anchor);
+    result.tagged |= next.tagged;
+    result.string_tag &= next.string_tag;
+  }
+  return result;
+}
 void Reader::Bind(const Properties& p, const Scalar& value) {
   if (!p.anchor.empty()) Require(anchors_.emplace(p.anchor, value).second);
 }
@@ -346,13 +376,19 @@ std::string Reader::Plain(bool flow, bool key, size_t indent) {
     Require(end != begin);
     out.append(input_, begin, end - begin);
     if ((!flow && key) || !Break(Peek())) break;
-    const auto line = start_, resume = pos_, size = out.size();
-    Continuation(&out, false);
+    const auto line = start_, size = out.size();
+    Continuation(&out, false, flow ? nullptr : &indent);
     size_t spaces = start_;
     while (spaces < pos_ && input_[spaces] == ' ') ++spaces;
+    if (!flow && Peek() == '#' && spaces - start_ > indent) {
+      out.resize(size);
+      break;
+    }
     if (!Peek() || Peek() == '#' || Document() ||
         (flow ? Separator(Peek()) : spaces - start_ <= indent)) {
-      pos_ = resume;
+      // Leave the last line break for EndLine, without reinterpreting
+      // earlier blank continuation lines as block indentation.
+      pos_ = start_ - 1;
       start_ = line;
       out.resize(size);
       break;
@@ -396,7 +432,10 @@ std::string Reader::Block(size_t indent) {
       Require(Peek() != '\t');
       width = Column();
     }
-    if (Column() < width) break;
+    if (Column() < width) {
+      Require(Peek() != '\t');
+      break;
+    }
     const bool text = !Blank(Peek());
     if (fold && previous_text && text && breaks.starts_with('\n')) {
       if (breaks.size() == 1)
@@ -448,7 +487,7 @@ void Reader::Pair(bool metadata, bool flow, size_t indent, Properties p,
   }
   const auto line = start_;
   const auto begin = pos_;
-  const auto key = String(std::move(p), flow, true, indent);
+  const auto key = String(std::move(p), flow, !explicit_key, indent);
   Require(!key->empty() && keys->insert(*key).second);
   if (!explicit_key && !(flow && Separator(Peek()))) {
     Require(start_ == line && pos_ - begin <= 4096);
@@ -479,19 +518,7 @@ void Reader::Pair(bool metadata, bool flow, size_t indent, Properties p,
   };
   Properties value;
   if (!empty()) {
-    value = Prefix(flow);
-    if (!value.Empty()) {
-      Skip(flow);
-      if (!empty() && (Peek() == '!' || Peek() == '&')) {
-        auto second = Prefix(flow);
-        Require(value.anchor.empty() || second.anchor.empty());
-        Require(!value.tagged || !second.tagged);
-        if (!second.anchor.empty()) value.anchor = std::move(second.anchor);
-        value.string_tag &= second.string_tag;
-        value.tagged |= second.tagged;
-        Skip(flow);
-      }
-    }
+    value = NodePrefix(flow, !metadata && *key == "metadata", colon_line);
   }
   if (empty()) {
     Require(metadata && value.string_tag);
@@ -545,15 +572,7 @@ SkillFields Reader::Read() {
   if (input_.starts_with("\xef\xbb\xbf")) pos_ = start_ = 3;
   Skip(false);
   Directives();
-  const auto line = start_, position = pos_;
-  auto properties = Prefix(false);
-  if (!properties.Empty()) {
-    Skip(false);
-    if (Peek() != '{' && start_ == line) {
-      pos_ = position;
-      properties = {};
-    }
-  }
+  auto properties = NodePrefix(false, true, input_.npos);
   const bool flow = Peek() == '{';
   Mapping(false, std::move(properties));
   if (flow) EndLine();

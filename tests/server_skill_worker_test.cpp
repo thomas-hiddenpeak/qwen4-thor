@@ -88,6 +88,13 @@ Q4T_TEST(skill_manifest_preserves_text_tags_and_scalar_aliases_in_worker) {
        "name: release-check\ndescription: !q!str 123\n...",
        "123"},
       {"name: release-check\ndescription: &desc?hi\nlicense: *desc", "?hi"},
+      {"? |-\n  name\n: release-check\ndescription: yes\nmetadata:\n"
+       "  &a owner: *a\n  other: *a\n  ? abc\n    def\n  : value",
+       "yes"},
+      {"name: release-check\ndescription: ok\n  \t# comment\nmetadata: !!map\n"
+       "  !!str first: one\n  ? |\n    second\n  : two",
+       "ok"},
+      {"name: release-check\ndescription: ok\n  \t\nlicense: MIT", "ok"},
       {"name: release-check\ndescription: " + std::string(1024, 'a'),
        std::string(1024, 'a')}};
   for (const auto& [header, description] : accepted) {
@@ -110,6 +117,8 @@ Q4T_TEST(skill_manifest_rejects_non_strings_bad_aliases_and_extra_documents) {
       "x\nmetadata: &loop {self: *loop}", "*later\nlicense: &later hi",
       "&a x\nlicense: &a y", "&x *x", "yes\n--- # extra\nfoo: bar",
       "x\n... \nname: other", "x\nunknown: true", "x\n  bad: nested",
+      "ok\nmetadata:\n  !!int 1: x", "ok\nmetadata:\n  !custom owner: x",
+      "|3-\n   block\n  \t# comment",
       "x\nmetadata: {k: x}\nmetadata: {}", std::string(1025, 'a')};
   SkillPackage previous;
   previous.description = "unchanged";

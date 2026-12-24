@@ -5130,7 +5130,7 @@
     "src/server/skill_manifest.h": "e56b064d6e46cdb74b0751808d25c36d029d0c9bbe7a9af6830e780f683b185b",
     "src/server/skill_upload.cpp": "38cc99c54b3ec6de3ed8d177e563dfac1f9ce794e220adadc11dbdb789f338a7",
     "src/server/skill_worker.cpp": "6f1ace8f6aaabb9abc3ca056d40d4a9098e323853a695092ed00e46ae6abff29",
-    "src/server/skill_yaml.cpp": "4b5815d4c86a60df7b533eaefc26cee33f10a41a78434c0e58b47caeb1dcc473",
+    "src/server/skill_yaml.cpp": "65869875cd392c1e830d089bbcb3301e30f7b36ad4c6abd4daef05b6bc65c12d",
     "src/server/skill_yaml.h": "850f2fd4d09e1939baef8c6374c3f020d4856653cbd64d94a879fc54db1d41a7",
     "src/server/skills.cpp": "01d1f092fd5a103453f8197a502aa39d8588119f2b3263e422e7c5ffc1856b7b",
     "src/server/speaker_assets.cpp": "330f2ff22764f04e45d6c4015f84315f2c7ebaac331260391b02cd6db4c598f9",
