@@ -275,6 +275,12 @@ deployment, since core readiness does not verify every model. See
  "native_embedding":{"directory":"/opt/q4t/models/qwen3-embedding-0.6b"}}
 ```
 
+For a stopped managed installation, use the read-only
+[`service verify-recovery` check](docs/SERVE_ACCESS.md#源码版托管重启账本核验)
+to inspect restart history and quarantine. It keeps the registered manager
+in control. Keep the existing directory and use its matching recovery
+procedure if the check reports an interrupted transaction.
+
 Administrators can build the separate `q4t_resource_control` target for
 [independent cgroup v2 installations](docs/SERVE_ACCESS.md#独立资源组管理).
 New local instances can [pin a resource group](docs/SERVE_ACCESS.md#绑定资源组并启动)

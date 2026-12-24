@@ -1,4 +1,5 @@
 #include "native_state.h"
+#include "native_recovery.h"
 
 #include <poll.h>
 #include <pthread.h>
@@ -81,12 +82,25 @@ int RunJournal(int argc, char** argv) {
   const int fd = Number(argv[2], 1'000'000);
   CheckPeer(fd, {static_cast<pid_t>(Number(argv[3], INT32_MAX)),
                  Number(argv[4], INT64_MAX)});
-  const auto settings = Load(argv[5]);
-  Check(settings.id == argv[6] &&
-            std::filesystem::equivalent(settings.guardian, "/proc/self/exe"),
-        "wrong journal owner");
-  auto lock = Lock(settings, "writer.lock");
-  auto state = ReadState(settings);
+  int type = 0;
+  socklen_t size = sizeof(type);
+  Check(getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &size) == 0 &&
+            type == SOCK_SEQPACKET,
+        "invalid journal transport");
+  Settings settings;
+  OwnedFd lock;
+  Json state;
+  std::unique_ptr<recovery::Writer> managed;
+  if (std::string_view(argv[1]) == "--managed-journal") {
+    managed = std::make_unique<recovery::Writer>(argv[5], argv[6]);
+  } else {
+    settings = Load(argv[5]);
+    Check(settings.id == argv[6] &&
+              std::filesystem::equivalent(settings.guardian, "/proc/self/exe"),
+          "wrong journal owner");
+    lock = Lock(settings, "writer.lock");
+    state = ReadState(settings);
+  }
   const auto boot = SystemId("boot_id");
   const auto* observer = std::getenv("Q4T_GUARDIAN_MEMORY_FD");
   const int memory =
@@ -99,21 +113,36 @@ int RunJournal(int argc, char** argv) {
                         {"ok", w::Boolean(true)},
                         {key, payload}}));
   };
-  respond("snapshot", state);
+  respond("snapshot", managed ? managed->Snapshot() : state);
   for (;;) {
     if (!started && memory >= 0 && Now() >= next) {
-      started = StartSampler(memory, settings.directory);
+      started = StartSampler(memory, argv[5]);
       next = Now() + 5'000'000'000;
     }
     pollfd pfd{fd, POLLIN, 0};
     const int status = poll(&pfd, 1, 100);
     if (status == 0 || (status < 0 && errno == EINTR)) continue;
     if (status < 0 || (pfd.revents & (POLLERR | POLLHUP | POLLNVAL))) return 0;
-    const auto message = Receive(fd, 0);
+    // Reject ancillary handles as well as truncated payloads.
+    std::array<char, w::kMaxFrame> data;
+    iovec buffer{data.data(), data.size()};
+    msghdr header{};
+    header.msg_iov = &buffer;
+    header.msg_iovlen = 1;
+    const auto n = recvmsg(fd, &header, MSG_DONTWAIT);
+    Json message;
+    Check(n > 0 && !(header.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) &&
+              w::Parse(std::string(data.data(), n), &message).ok(),
+          "invalid journal packet");
     Check(w::HasKeys(message, {"version", "sequence", "request"}) &&
               Integer(message, "version") == 1 &&
               Integer(message, "sequence") == ++sequence,
           "invalid journal sequence");
+    if (managed) {
+      respond("receipt", managed->Transact(*message.Find("request"),
+                                            {boot, Now()}));
+      continue;
+    }
     auto result = Apply(state, *message.Find("request"), Now(), boot);
     Persist(settings, state);
     respond("receipt", w::Object({{"revision", *state.Find("revision")},

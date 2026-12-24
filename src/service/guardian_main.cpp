@@ -2391,7 +2391,8 @@ int main(int argc, char** argv) {
 #ifdef Q4T_NATIVE_SERVICE
     if (argc >= 2 && std::string(argv[1]) == "--native-model")
       return s::native::RunModel(argc, argv);
-    if (argc >= 2 && std::string(argv[1]) == "--native-journal")
+    if (argc >= 2 && (std::string(argv[1]) == "--native-journal" ||
+                      std::string(argv[1]) == "--managed-journal"))
       return s::native::RunJournal(argc, argv);
     if (argc == 3 && std::string(argv[1]) == "--native-ingress")
       return s::native::ExecIngress(argv[2]);

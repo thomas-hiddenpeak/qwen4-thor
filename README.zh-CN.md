@@ -227,6 +227,11 @@ state=.q4t-work/local-service
  "native_embedding":{"directory":"/opt/q4t/models/qwen3-embedding-0.6b"}}
 ```
 
+托管安装停机交接时，可用只读命令
+[`service verify-recovery`](docs/SERVE_ACCESS.md#源码版托管重启账本核验)
+检查重启记录和隔离状态。仍由登记版管理器控制服务。如果发现未完成的事务，
+保留原目录并按登记版恢复流程处理。
+
 管理员可以单独构建 `q4t_resource_control` 目标，用于
 [独立 cgroup v2 安装](docs/SERVE_ACCESS.md#独立资源组管理)。
 新建本机服务可[绑定资源组](docs/SERVE_ACCESS.md#绑定资源组并启动)，

@@ -22,7 +22,9 @@ enum class JournalState {
 
 // Separate instances/processes keep optional version-state failures from
 // freezing the core role-authority journal.
-enum class JournalDomain { kCore, kVersion };
+// A managed store must be selected explicitly by the owning supervisor.
+// Never infer a different store format from a missing or unreadable file.
+enum class JournalDomain { kCore, kVersion, kManagedCore };
 
 struct JournalReply {
   uint64_t sequence = 0;
