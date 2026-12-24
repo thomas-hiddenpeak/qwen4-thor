@@ -261,6 +261,44 @@ Json ModelHealth(bool embedding, bool audio) {
   return out;
 }
 
+// Defaults at the smallest whole-MiB workspace accepted by the engine.
+// For the short Base request the reference encoder sets the floor.
+struct WorkspaceBoundary {
+  const char* key;
+  int first_mib;
+  int rejected_mib;
+  bool short_voice = false;
+};
+constexpr WorkspaceBoundary kWorkspaces[] = {
+    {"native_asr", 285, 64},
+    {"alignment", 297, 64},
+    {"speaker", 93, 16},
+    {"separator", 1618, 512},
+    {"native_tts", 5326, 128},
+    {"native_tts_base", 5332, 128},
+    {"native_tts_base", 1178, 128, true}};
+
+std::string WorkspaceProfile(const WorkspaceBoundary& row, int mib) {
+  const std::string key(row.key);
+  if (key.starts_with("native_tts")) {
+    auto limits =
+        row.short_voice
+            ? R"("max_text_tokens":512,"max_prefill_tokens":512,"max_frames":200)"
+            : R"("max_text_tokens":16384,"max_prefill_tokens":8192,"max_frames":4096)";
+    return R"({"version":1,")" + key +
+           R"(":{"directory":"/absent/audio","limits":{)" + limits +
+           R"(,"max_output_mib":64,"workspace_mib":)" + std::to_string(mib) +
+           "}}}";
+  }
+  std::string raw = Encode(NormalizeModels(Parse(kAudioProfile)));
+  const std::string field = R"("workspace_mib":)";
+  const auto pos = raw.find(field, raw.find("\"" + key + "\""));
+  Check(pos != raw.npos, "missing workspace field");
+  const auto first = pos + field.size();
+  return raw.replace(first, raw.find_first_not_of("0123456789", first) - first,
+                     std::to_string(mib));
+}
+
 void ModelContracts() {
   auto bad = [](const std::string& text) {
     bool refused = false;
@@ -289,6 +327,16 @@ void ModelContracts() {
        R"({"version":1,"model_names":{"name":"x","aliases":["qwen3-asr-0.6b"]},"native_asr":{"directory":"/x"}})",
        R"({"version":1,"native_tts_base":{"directory":"/b"},"native_tts":{"directory":"/a","limits":{"max_frames":300,"max_text_tokens":512,"max_prefill_tokens":512,"workspace_mib":2048,"max_output_mib":10}}})"})
     bad(value);
+  for (const auto& row : kWorkspaces) {
+    bad(WorkspaceProfile(row, row.rejected_mib));
+    bad(WorkspaceProfile(row, row.first_mib - 1));
+    NormalizeModels(Parse(WorkspaceProfile(row, row.first_mib)));
+  }
+  bad(R"({"version":1,"model_names":{"name":"--name","aliases":[]}})");
+  bad(R"({"version":1,"model_names":{"name":"thor","aliases":["--x"]}})");
+  NormalizeModels(Parse(
+      R"({"version":1,"model_names":{"name":"-name","aliases":["a--b"]}})"));
+  std::cout << "PASS seven engine workspace boundaries and CLI names\n";
   auto selection = Parse(kModelProfile);
   auto audio = Parse(kAudioProfile);
   for (const auto& item : audio.object)
@@ -865,6 +913,11 @@ class Fixture {
       std::ofstream(file) << R"({"version":1,"native_asr":{"directory":"."}})";
       Run("init", false, init_);
       Check(!fs::exists(path_), "bad models created state");
+      for (const auto& row : kWorkspaces) {
+        std::ofstream(file) << WorkspaceProfile(row, row.first_mib - 1);
+        Run("init", false, init_);
+        Check(!fs::exists(path_), "unusable workspace created state");
+      }
       std::ofstream(file) << kModelProfile;
     }
     Run("init", true, init_);

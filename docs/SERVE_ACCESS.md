@@ -181,7 +181,7 @@
 
 * `version` 固定为 1。至少填写一项模型设置。`model_names` 包含 Chat 的
   `name` 和 `aliases` 数组，省略时使用 `qwen3.8-flash-next` 且无别名。
-  名称不能与已启用的公开辅助模型名冲突。
+  主名称和别名不能以 `--` 开头，也不能与已启用的公开辅助模型名冲突。
 * 可选的顶层模型为 `native_embedding`、`native_asr`、`native_tts`、
   `native_tts_base` 和 `native_tts_design`。每项用 `directory` 指向独立
   的绝对目录，最多 4096 字节，禁止根目录、空分量、末尾斜线、`.` 和 `..`。
@@ -189,7 +189,8 @@
   自带身份时必须完整且与当前程序内置值一致。允许设置限额的模型可以省略整个
   `limits` 使用默认值。显式指定时必须提供所有字段，可参照
   [已验配置](evidence/native-models-20261224/business.json)的 `configured.model_profile`
-  并为每个模型补上本机路径。
+  并为每个模型补上本机路径。服务会用引擎的资源规划函数核对请求上限与工作区
+  的组合。预算过小时初始化即失败。请调整请求上限或预留足够的工作区后重新初始化。
 * `native_asr` 内可以增加 `alignment`、`vad`、`speaker`、`separator`。
   说话人模型需要 VAD，以及对齐或 Base 模型。分离还需说话人和对齐模型。
   三种合成模型共用同一组限额。VoiceDesign 还需要 Base。

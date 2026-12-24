@@ -1,6 +1,6 @@
 {
   "configured": {
-    "binary": "c91f7dd2ad967bc082b191810532f2d35737ea1b82af649af356e273c4bd33c2",
+    "binary": "1ebd4a0e1d207d1f958db6108455403c812d4910bbfe227a256d8ffa8d13c345",
     "requests": [
       {
         "name": "ready-1",
@@ -10,7 +10,7 @@
       {
         "name": "config-1",
         "code": 200,
-        "body_sha256": "1eea9252011de349ddbf4f270e2ad03a1e7fb5d645a2f9b4cf52528b5fc4c1c3"
+        "body_sha256": "e3f3d942948cf594bb7510e3910673ded2beca54c872dea39393b06e433174dd"
       },
       {
         "name": "tpm",
@@ -35,12 +35,12 @@
       {
         "name": "independent",
         "code": 200,
-        "body_sha256": "3ced44a47ab8b82b5bbaaffe8058a7da0572f220fce36e9afa61ab057af78e42"
+        "body_sha256": "f933b1b7a23283c707227a0b66332fb8098a3b89db72a59ca270d2ec629d03eb"
       },
       {
         "name": "config-end",
         "code": 200,
-        "body_sha256": "0402b10a61a6f1b38d6159271b6b177e2a85a97eb35745ef87e347f52765f52e"
+        "body_sha256": "4a74fe8b17e26b7a5697df35d6a15c581da2d94d2ffa1383697ce54eba5c8763"
       },
       {
         "name": "ready-end",
@@ -52,8 +52,8 @@
       "ready1": false,
       "end1": false
     },
-    "guardian": "6f6f7067df71189b8e4f061fda2b28df833de5950e2255fd9c6325fdf0d9bbd4",
-    "pin": "67b358b4862404975b0eea9306e54237192a083d45c2237cb40c30de31fed29a",
+    "guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+    "pin": "61ff9cfd786cbbfc33d6591b52d3709d42167c1bac2ddf6d14c4733a21196f3a",
     "customers": [
       {
         "id": "alpha",
@@ -89,7 +89,7 @@
         "tokens_per_minute": 1
       }
     ],
-    "ingress": "d25993def2c9db2fd01385a947b80ac6e95da6a938c2c10e3c1bcd4728821e8b",
+    "ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78",
     "missing": false,
     "profile": {
       "version": 2,
@@ -244,7 +244,7 @@
     "config_removed": true,
     "generations": [
       {
-        "ready_seconds": 35.302,
+        "ready_seconds": 33.31,
         "continuity": "conservative_new_window",
         "initial_limits": 7,
         "stable_processes": true,
@@ -283,7 +283,7 @@
             "settled_tokens": 0
           }
         ],
-        "seal_sha256": "333bd050eb168476a51f42cd2cc800f5aebde0158f2487ccce03e5ff30289036",
+        "seal_sha256": "d33e613e36c29a2c82b170c714bbf108d173082e99b497594dc173b6cb642f93",
         "no_active": true,
         "last_failure": null,
         "quarantine": null,
@@ -293,7 +293,7 @@
           "headroom_bytes": 3221225472,
           "required_bytes": 121078807836,
           "observed_total_bytes": 131920637952,
-          "observed_available_bytes": 121143885824
+          "observed_available_bytes": 121288118272
         },
         "managed_handoff": "v3_plus_sealed_same_boot_restore",
         "quota": {
@@ -352,7 +352,7 @@
         "sidecar_open": true
       }
     },
-    "protocol": "0ac9f26ceffe22991cf80dff13b05b0e2162f0f0a8ab3793267fc36616c3f88e",
+    "protocol": "4b6873b5ce3a3f20996597fe222d1b32fb3ef94bdd151d89e10ca4ae3489e3da",
     "directories_bound": 9,
     "before": {
       "embedding": {
@@ -518,13 +518,13 @@
         "load_attempts": 0
       }
     },
-    "elapsed": 78.6,
+    "elapsed": 74.9,
     "passed": true,
     "question": "What is 19 + 23? Return only the number.",
     "chat_model": "thor-managed"
   },
   "missing": {
-    "binary": "c91f7dd2ad967bc082b191810532f2d35737ea1b82af649af356e273c4bd33c2",
+    "binary": "1ebd4a0e1d207d1f958db6108455403c812d4910bbfe227a256d8ffa8d13c345",
     "requests": [
       {
         "name": "ready-1",
@@ -534,7 +534,7 @@
       {
         "name": "config-1",
         "code": 200,
-        "body_sha256": "fd036826201fdf46df5f9b48480710e44c6538f6c59b380d9bea9b676ea4c69f"
+        "body_sha256": "c16f2dcfa632560a23743611e468d8967a035354444876a86e6f5c5aecdaf880"
       },
       {
         "name": "missing",
@@ -544,12 +544,12 @@
       {
         "name": "independent",
         "code": 200,
-        "body_sha256": "ec8769eb362561dc8d19589f2e42b65e8f6c21c40ff67f309e24102bd5179579"
+        "body_sha256": "1f09b185c9247dbc5d0c846ac9a8c91fc9bf7769a0bc35a30bd76049c30e21d9"
       },
       {
         "name": "config-end",
         "code": 200,
-        "body_sha256": "2623906293da3b1dae28b5a0544bae00b9fa22bd06a203f45fe415d69bbcdaa8"
+        "body_sha256": "d8bc1e96034806dadd53e6646652e0276a164752557ac49c5ab92fab64e5cd2e"
       },
       {
         "name": "ready-end",
@@ -561,8 +561,8 @@
       "ready1": false,
       "end1": false
     },
-    "guardian": "6f6f7067df71189b8e4f061fda2b28df833de5950e2255fd9c6325fdf0d9bbd4",
-    "pin": "357bedc4911692702fb3d8d9a7b4d6446a1ccd6886fd1acb6dfc5990afcec5a7",
+    "guardian": "804fee7684c23a43c46608a9266b383f14b424fe175aafb4cffabfa2b3ece3a2",
+    "pin": "70b804c18f77445e4f816799b07bfb87aab678bea596c4a96bbd45ccbea4cab0",
     "customers": [
       {
         "id": "alpha",
@@ -598,7 +598,7 @@
         "tokens_per_minute": 1
       }
     ],
-    "ingress": "d25993def2c9db2fd01385a947b80ac6e95da6a938c2c10e3c1bcd4728821e8b",
+    "ingress": "138045b8e3adefa2acd04760c2a0d0520f08c1cf3ea157a65061fd59caa6bc78",
     "missing": true,
     "profile": {
       "version": 2,
@@ -655,7 +655,7 @@
     "config_removed": true,
     "generations": [
       {
-        "ready_seconds": 33.511,
+        "ready_seconds": 33.342,
         "continuity": "conservative_new_window",
         "initial_limits": 7,
         "stable_processes": true,
@@ -694,7 +694,7 @@
             "settled_tokens": 0
           }
         ],
-        "seal_sha256": "dd4b70e1c0f37c8b3e8c7e177913854c3840179656163eb29ea49cd92b6474f6",
+        "seal_sha256": "94d3666fa9bce104c2064907bcae0d00731cb9ffbd9c3e3021db8ec9c81a10bc",
         "no_active": true,
         "last_failure": null,
         "quarantine": null,
@@ -704,7 +704,7 @@
           "headroom_bytes": 3221225472,
           "required_bytes": 102087079608,
           "observed_total_bytes": 131920637952,
-          "observed_available_bytes": 120948219904
+          "observed_available_bytes": 120525963264
         },
         "managed_handoff": "v3_plus_sealed_same_boot_restore",
         "quota": {
@@ -763,7 +763,7 @@
         "sidecar_open": true
       }
     },
-    "protocol": "0ac9f26ceffe22991cf80dff13b05b0e2162f0f0a8ab3793267fc36616c3f88e",
+    "protocol": "4b6873b5ce3a3f20996597fe222d1b32fb3ef94bdd151d89e10ca4ae3489e3da",
     "directories_bound": 1,
     "before": {
       "embedding": {
@@ -912,7 +912,7 @@
         "load_attempts": 0
       }
     },
-    "elapsed": 36.08,
+    "elapsed": 36.13,
     "passed": true,
     "question": "What is 19 + 23? Return only the number.",
     "chat_model": "thor-managed"

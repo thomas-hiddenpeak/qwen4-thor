@@ -71,6 +71,7 @@
   ],
   "models": [
     "PASS budgets, generation, clock and durable intent",
+    "PASS seven engine workspace boundaries and CLI names",
     "PASS complete model pins, dependencies, aliases and typed limits",
     "PASS nine isolated backends, shared TTS flags and observed drift",
     "PASS startup memory valid report and budget",

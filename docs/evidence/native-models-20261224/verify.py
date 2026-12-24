@@ -34,7 +34,7 @@ def cleaned(row, failed=False):
 def main():
     checks = read('checks.json')
     assert checks['base'] == '51d9b3b0709ef0e98a60f9dbb5fa82cf2a7add50'
-    for suite, count in dict(models=9, native=30, gateway=21, objects=7, memory=6).items():
+    for suite, count in dict(models=10, native=30, gateway=21, objects=7, memory=6).items():
         assert len(checks[suite]) == count
         assert all(line.startswith('PASS ') for line in checks[suite])
     for mode in ('valid', 'truncated', 'stale'):
@@ -57,6 +57,17 @@ def main():
         admission = attempt['outcome']['admission']
         assert admission['state'] == 'startup_memory_insufficient'
         assert admission['observed_available_bytes'] < admission['required_bytes'] == 121078807836
+    busy = pressure['transition']
+    lease(busy['lease'], failed=True)
+    assert busy['desired'] == 'STOPPED' and busy['last_failure'] is None
+    assert busy['no_active'] and busy['generations'] == dict(controller=0, model=0, gateway=0)
+    shortfall = pressure['shortfall']
+    lease(shortfall['lease'], failed=True)
+    cleaned(shortfall['outcome'])
+    refused = shortfall['outcome']['admission']
+    assert refused['state'] == 'startup_memory_insufficient'
+    assert refused['observed_available_bytes'] < refused['required_bytes'] == 121078807836
+    assert 'PASS seven engine workspace boundaries and CLI names' in checks['models']
     fixed = pressure['fixed']['outcome']
     assert fixed['durable_wait'] and fixed['waiting'] > 5
     assert fixed['reason'] == 'startup_memory_floor'

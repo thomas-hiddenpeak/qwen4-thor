@@ -10,6 +10,7 @@
 #include "q4t/audio/aligner_config.h"
 #include "q4t/audio/separator_config.h"
 #include "q4t/audio/speaker_config.h"
+#include "q4t/audio/tts_generation.h"
 #include "q4t/audio/vad.h"
 #include "q4t/model/embedding_config.h"
 #include "q4t/server/aligner_assets.h"
@@ -97,14 +98,16 @@ Json Limits(const Backend& backend, const Json* input) {
     bind("max_context_tokens", limits.max_context_tokens);
     bind("max_output_tokens", limits.max_output_tokens);
     bind("workspace_mib", limits.workspace_mib);
-    valid = limits.Valid();
+    server::AsrResourcePlan plan;
+    valid = server::PlanAsrServiceResources(limits, &plan).ok();
   } else if (key == "alignment") {
     server::AlignerServiceLimits limits;
     bind("max_audio_seconds", limits.max_audio_seconds);
     bind("max_context_tokens", limits.max_context_tokens);
     bind("max_words", limits.max_words);
     bind("workspace_mib", limits.workspace_mib);
-    valid = limits.Valid();
+    server::AlignerResourcePlan plan;
+    valid = server::PlanAlignerServiceResources(limits, &plan).ok();
   } else if (key == "speaker") {
     server::SpeakerServiceLimits limits;
     bind("window_ms", limits.window_ms);
@@ -112,12 +115,14 @@ Json Limits(const Backend& backend, const Json* input) {
     bind("max_windows", limits.max_windows);
     bind("max_speakers", limits.max_speakers);
     bind("workspace_mib", limits.workspace_mib);
-    valid = limits.Valid();
+    server::SpeakerResourcePlan plan;
+    valid = server::PlanSpeakerServiceResources(limits, &plan).ok();
   } else if (key == "separator") {
     server::SeparatorServiceLimits limits;
     bind("max_audio_seconds", limits.max_audio_seconds);
     bind("workspace_mib", limits.workspace_mib);
-    valid = limits.Valid();
+    server::SeparatorResourcePlan plan;
+    valid = server::PlanSeparatorServiceResources(limits, &plan).ok();
   } else if (key == "vad") {
     VadLimits limits;
     bind("max_chunks", limits.max_chunks);
@@ -129,7 +134,29 @@ Json Limits(const Backend& backend, const Json* input) {
     bind("max_frames", limits.max_frames);
     bind("workspace_mib", limits.workspace_mib);
     bind("max_output_mib", limits.max_output_mib);
-    valid = limits.Valid();
+    // Match the maximum synthesis and reference requests checked by
+    // ChatServer before allocation. VoiceDesign always requires Base.
+    const bool base = key == "native_tts_base";
+    Check(limits.Valid(), "invalid speech synthesis limits");
+    const size_t reference_frames =
+        base ? std::min(audio::TtsPrompt::kMaxReferenceFrames,
+                        size_t(limits.max_prefill_tokens - 8))
+             : 0;
+    server::TtsResourcePlan plan;
+    valid = server::PlanTtsServiceResources(
+                limits, limits.max_text_tokens, limits.max_prefill_tokens,
+                limits.max_frames, &plan,
+                base ? audio::TtsVariant::kBase17B
+                     : audio::TtsVariant::kCustomVoice17B,
+                reference_frames)
+                .ok();
+    if (valid && base) {
+      server::TtsVoiceResourcePlan voice;
+      valid =
+          server::PlanTtsVoiceResources(
+              60 * 24000, uint64_t(limits.workspace_mib) << 20, &voice, true)
+              .ok();
+    }
   }
   Check(valid && (!input || (input->IsObject() &&
                              input->object.size() == resolved.object.size())),
@@ -254,11 +281,14 @@ Json NormalizeModels(const Json& input) {
     aliases = *Field(*names, "aliases");
     Check(aliases.IsArray(), "invalid model aliases");
     for (const auto& item : aliases.array) {
-      Check(item.IsString(), "invalid model alias");
+      Check(item.IsString() && !item.str.starts_with("--"),
+            "invalid model alias");
       registry.push_back(item.str);
     }
   }
-  Check(server::ValidServedModels(name, registry), "invalid model names");
+  // serve consumes the option and its value as two argv entries.
+  Check(!name.starts_with("--") && server::ValidServedModels(name, registry),
+        "invalid model names");
   out.object.emplace_back(
       "model_names", Object({{"name", String(name)}, {"aliases", aliases}}));
   std::string speech;
