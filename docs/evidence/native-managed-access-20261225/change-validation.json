@@ -5,8 +5,8 @@
     "src/service/native_cli.cpp": "3c616bab8d0755f03e5aa3b2fae45d4482dab76acc67f0f372a0c8c1c89eb851",
     "src/service/native_managed_access.cpp": "13843c8350521e9d837b7236e49c73273671c930a385b3e3b5edbb91dc2740c9",
     "src/service/native_managed_access.h": "2e05b29ee5c4ae842cede4f665a8141b929f3aa3c4de4651c51aacd83d7484ef",
-    "src/service/native_managed_gateway.cpp": "d829d684f324381c6c288731619752ded6e1c7239adfbbdbcc563d296e4888ad",
-    "src/service/native_managed_gateway.h": "bec5c9ae2c333f251c3a78e89e969832a108934c1c6b08cacc9e9daf8d36f113",
+    "src/service/native_managed_gateway.cpp": "98c65df5c42d696d067264369e28782e94406745e7c2b546a7215248c7b3c186",
+    "src/service/native_managed_gateway.h": "de37f1d0cf9606c504ebe111c0d0b0169c1d842c1d1c9bcc63f534bd39033f77",
     "src/service/native_profile_runtime.cpp": "2dad2fbe7fd51fce36d8d4e08a16001b0794974b5557af5f525c517b963cba14",
     "src/service/native_profile_runtime.h": "e6f88e8cd8b44f2f692e7eb5faccf5d26353d5b1ca915328e9612d5b7e87e105",
     "src/service/native_selection_store.cpp": "24326291874b3c38163f6dc797daab2b8b8fe69ec357533e3adac552f17eaf51",
@@ -14,9 +14,9 @@
     "src/service/native_usage.h": "82d6dcc689e791f140a45f882a52a01e43f230d1e782c5fbd155e6a19853de91",
     "src/service/native_usage_handoff.cpp": "08c9137369c70a6d7315ca6943d7287770094f7f6c8a108db08caf61678a2329",
     "tests/native_service_host/CMakeLists.txt": "c20861dfad1585efb1b2475adcbe75789843ac710e5e2ff9b93bddfb5b675392",
-    "tests/native_service_host/managed_access.cpp": "1c82f0fa07b4562e6318481048e84777a6d6f54f163e4f1f3ca5a64dd421d7f2",
-    "tests/native_service_host/managed_access_contract.py": "f2b9fcbaf438558de1102a66cd633774ff69d433bcda1fc5b202c0d1f848668f",
-    "tools/serve_audit/inventory.json": "c4b0bdc65b7f68955df5eeef06a343422ce99b62e219a3fc1de493f6e8cb6531",
+    "tests/native_service_host/managed_access.cpp": "6f9c47a62492746e5d77c882a39a8f83eed4d4c609f479dbfc8555c9f1f1bdbf",
+    "tests/native_service_host/managed_access_contract.py": "5c913437c4283b7fc9f2c961938c502bf2f2bea6eb76e0bf5004f1bde6302af2",
+    "tools/serve_audit/inventory.json": "fabfd8d94e9aabc350a722ab309b871a8674c134fbad97ecbe948553811d7373",
     "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
     "tools/serve_recovery/access_policy.py": "b0e57efefdd193a60fc50f09f8b5202d2333e73bcde2f8009a2bd3ff8fd79bd0",
     "tools/serve_recovery/access_control.py": "3f65d1257735880343990cca6e5c16409ab18b60a707bd901ff0a0dd4c957b1a",
@@ -59,10 +59,10 @@
     "docs/evidence/native-usage-handoff-20261225/cases.json": "71615ea8456ece7e10468a736a7c11e3eecd7ef5111b0ab4c31307442ea4f1e4"
   },
   "artifacts": {
-    "docs/evidence/native-managed-access-20261225/README.md": "1aaf15969b0ffb9f1a102d27f428462adbdd600f2ce33d2010b2b12639bcb017",
-    "docs/evidence/native-managed-access-20261225/cases.json": "45957941997beda5f4ece5709602a74b52e57f9724e8684f7c251344fba52c55",
-    "docs/evidence/native-managed-access-20261225/device.json": "a150556c0671c9ff6843d08395187b79124d0517c33d41b456119d7db425f1b6",
-    "docs/evidence/native-managed-access-20261225/verify.py": "4cec08450e401a129510256f52e57088ac0d0da93f3dbe8306c5bc531beedeb7"
+    "docs/evidence/native-managed-access-20261225/README.md": "d1523a352ce240f84f3991d06276b5ce956b7ae5173e8ee4593f01d04ce27393",
+    "docs/evidence/native-managed-access-20261225/cases.json": "d4ceabaa01cea014083f4f7e42e7d1ae3ba935bc88005f693879162df0990028",
+    "docs/evidence/native-managed-access-20261225/device.json": "655b08bbff43d87cc6bc8544c966bd8605e8b52dac7ad5ec5cc05a2e65e4c099",
+    "docs/evidence/native-managed-access-20261225/verify.py": "876c0e9c8a0026c9dd3883d28263f7dc5527591b0160eed0a579e2c47f0796e8"
   },
   "verify": "docs/evidence/native-managed-access-20261225/verify.py",
   "device": {

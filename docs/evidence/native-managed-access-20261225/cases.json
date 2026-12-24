@@ -1,11 +1,11 @@
 {
   "counts": {
-    "fixtures": 11,
-    "gateways": 12,
-    "http": 52,
+    "fixtures": 12,
+    "gateways": 13,
+    "http": 55,
     "inspections": 5,
     "rejected": 13,
-    "writes": 146
+    "writes": 148
   },
   "groups": [
     "HTTP auth, independent lane approval, rotation, SSE, 429, revocation and added client",
@@ -13,6 +13,7 @@
     "lost publication acknowledgement, later revocation and unaffected client",
     "changed owner paused on admin loss, unrelated owner remains available",
     "delayed status cannot displace an unacknowledged intermediate installation",
+    "pre-deadline query answered after retirement boundary still requires a new poll",
     "truncated worker packet preserves active snapshot and bounded retry restores all owners",
     "4096 historical owners, 128 receipts and multi-frame live revocation",
     "read-only refusal, damaged pending prefix and exact recovery of a real revocation",
@@ -36,6 +37,7 @@
   },
   "previous_failures": [
     "replaced key admitted with 200 during admin outage",
-    "late status displaced prior unacknowledged revision and stalled convergence"
+    "late status displaced prior unacknowledged revision and stalled convergence",
+    "pre-deadline status consumed after retirement stalled convergence"
   ]
 }

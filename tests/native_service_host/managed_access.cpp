@@ -27,6 +27,8 @@ using w::Unsigned;
 constexpr auto kService = "abcdef12-4567-4890-abcd-0123456789ab";
 bool lose = false, truncate_frame = false, hold = false, stale = false;
 uint64_t dropped = 0, truncated = 0, held = 0, delayed = 0;
+uint64_t stale_until = 0;
+int retained_fd = -1;
 std::string previous;
 
 class Fixture {
@@ -86,6 +88,7 @@ class Fixture {
       hold = input.GetBool("active");
     } else if (op == "stale") {
       stale = true;
+      stale_until = input.GetBool("across") ? 1 : 0;
     } else if (op == "truncate") {
       truncate_frame = true;
     } else if (op == "grant") {
@@ -135,6 +138,17 @@ class Fixture {
 
 extern "C" ssize_t __real_recvmsg(int, msghdr*, int);
 extern "C" ssize_t __wrap_recvmsg(int fd, msghdr* msg, int flags) {
+  if (fd == retained_fd && msg->msg_iovlen == 1 &&
+      msg->msg_iov[0].iov_len == 4096) {
+    if (q4t::service::native::Now() < stale_until + 100'000'000) {
+      errno = EAGAIN;
+      return -1;
+    }
+    retained_fd = -1;
+    ++delayed;
+    return previous.copy(static_cast<char*>(msg->msg_iov[0].iov_base),
+                         previous.size());
+  }
   const auto n = __real_recvmsg(fd, msg, flags);
   if (n <= 0 || msg->msg_iovlen != 1 || size_t(n) > msg->msg_iov[0].iov_len)
     return n;
@@ -153,8 +167,19 @@ extern "C" ssize_t __wrap_recvmsg(int fd, msghdr* msg, int flags) {
       return -1;
     }
     if (stale && !previous.empty()) {
-      stale = false;
-      ++delayed;
+      const auto t = q4t::service::native::Now();
+      if (stale_until == 1) stale_until = t + 3'000'000'000;
+      if (stale_until && t + 900'000'000 >= stale_until) {
+        // Hold the last pre-deadline observation until after the boundary.
+        stale = false;
+        retained_fd = fd;
+        errno = EAGAIN;
+        return -1;
+      }
+      if (!stale_until) {
+        stale = false;
+        ++delayed;
+      }
       return previous.copy(static_cast<char*>(msg->msg_iov[0].iov_base),
                            previous.size());
     }

@@ -25,8 +25,8 @@ python3 -IB docs/evidence/native-managed-access-20261225/verify.py
 
 ## Evidence and limits
 
-* [Cases](cases.json) cover 11 groups, 12 gateway launches, 52 HTTP
-  requests and 146 transactions written by the v28 writer. The parent
+* [Cases](cases.json) cover 12 groups, 13 gateway launches, 55 HTTP
+  requests and 148 transactions written by the v28 writer. The parent
   and ingress run with an empty executable search path. HTTP checks
   cover identity forwarding, open SSE, shared counters, key overlap,
   revocation, extra clients and separate approval of both lanes.
@@ -36,7 +36,10 @@ python3 -IB docs/evidence/native-managed-access-20261225/verify.py
   and the gateway rejects the old key after publication (401).
   A stale status following a lost acknowledgement had displaced an
   intermediate revision. The parent now retains the uncertain identity
-  until observed or until a fresh poll outlives the peer deadline.
+  until observed or until a fresh poll is initiated after the peer
+  deadline. Independent review identified a third failure. Receiving a
+  pre-deadline status after that boundary could still cause a stall.
+  The new regression reproduces the stall and verifies the extra poll.
 * Truncated multi-frame reads, 4,096 owners, 128 receipts, lock contention,
   interrupted writes, stale revisions and child replacement use the
   original journal and protocol. An installed child can keep its last

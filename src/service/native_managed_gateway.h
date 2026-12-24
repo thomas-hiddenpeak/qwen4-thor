@@ -46,7 +46,7 @@ class Gateway {
   std::array<Request, 8> requests_;
   std::shared_ptr<const Policy> latest_, active_, pending_;
   uint64_t now_ = 0, read_at_ = 0, poll_at_ = 0, deadline_ = 0, observed_ = 0;
-  uint64_t retire_at_ = 0;
+  uint64_t retire_at_ = 0, query_at_ = 0;
   size_t offset_ = 0;
   bool sending_ = false, fresh_ = false, live_ = false, retired_ = true;
 };

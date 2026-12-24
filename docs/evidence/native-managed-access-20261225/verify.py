@@ -36,14 +36,14 @@ for value in [*r['programs'].values(), *r['cli'].values(),
               r['checker'], r['fixture']]:
     assert re.fullmatch('[a-f0-9]{64}', value)
 tests = read('cases.json')
-assert tests['counts'] == dict(fixtures=11, gateways=12, http=52, inspections=5,
-                               rejected=13, writes=146)
+assert tests['counts'] == dict(fixtures=12, gateways=13, http=55, inspections=5,
+                               rejected=13, writes=148)
 assert tests['limits'] == read('../native-managed-limits-20261225/cases.json')['counts']
 assert tests['handoff'] == read('../native-usage-handoff-20261225/cases.json')['counts']
-assert len(tests['previous_failures']) == 2
-assert len(tests['groups']) == 11
+assert len(tests['previous_failures']) == 3
+assert len(tests['groups']) == 12
 for prefix in ('HTTP auth', 'same live policy', 'lost publication',
-               'changed owner', 'delayed status', 'truncated worker',
+               'changed owner', 'delayed status', 'pre-deadline query', 'truncated worker',
                '4096 historical', 'read-only refusal', 'legacy reader',
                'conflicting revision', 'eleven malformed'):
     assert sum(line.startswith(prefix) for line in tests['groups']) == 1

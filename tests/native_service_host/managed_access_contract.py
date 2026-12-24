@@ -320,7 +320,7 @@ def stalled(c):
     print('PASS changed owner paused on admin loss, unrelated owner remains available')
 
 
-def overtaken(c):
+def overtaken(c, across=False):
     c.begin()
     c.call('lose')
     c.update([NEW])
@@ -328,14 +328,21 @@ def overtaken(c):
     c.call('hold', active=True)
     c.update([])
     c.wait(lambda: c.call()['held'] >= 2)
-    c.call('stale')
+    c.call('stale', across=across)
     c.call('hold', active=False)
     c.wait(lambda: c.call()['delayed'] == 1)
     c.sync()
     c.request(NEW, 401)
     c.request(ALPHA, 401)
     c.request(BETA, 200, client='beta')
-    print('PASS delayed status cannot displace an unacknowledged intermediate installation')
+    if across:
+        print('PASS pre-deadline query answered after retirement boundary still requires a new poll')
+    else:
+        print('PASS delayed status cannot displace an unacknowledged intermediate installation')
+
+
+def crossing(c):
+    overtaken(c, across=True)
 
 
 def fragments(c):
@@ -504,8 +511,8 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('assertions required')
     binary, engine, ingress = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
-    for scenario in (rotation, restart, uncertain, stalled, overtaken, fragments, large, pending, guards,
-                     different, integrity):
+    for scenario in (rotation, restart, uncertain, stalled, overtaken, crossing,
+                     fragments, large, pending, guards, different, integrity):
         with tempfile.TemporaryDirectory(dir=binary.parent) as directory, ExitStack() as cleanup:
             scenario(Case(Path(directory), binary, engine, ingress, cleanup))
     print('PASS counts', json.dumps(COUNTS, sort_keys=True))

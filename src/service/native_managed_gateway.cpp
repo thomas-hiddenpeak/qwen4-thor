@@ -157,8 +157,10 @@ void Gateway::Reply(const Json& response) {
     // fragment of an earlier publication. Retain its identity until
     // observed or until a subsequent status outlives AccessAdmin's
     // three-second peer deadline. Do not replay an obsolete policy.
-    if (!retire_at_) retire_at_ = now_ + 3 * kSecond;
-    if (now_ < retire_at_) {
+    // Measure from receipt. A pre-deadline query can be queued until
+    // after the deadline and still describe the old active revision.
+    if (!retire_at_) retire_at_ = Now() + 3 * kSecond;
+    if (query_at_ < retire_at_) {
       poll_at_ = now_ + kSecond / 4;
       return;
     }
@@ -167,6 +169,7 @@ void Gateway::Reply(const Json& response) {
   Check(Alive(), kWait);
   pending_ = latest_;
   retire_at_ = 0;
+  query_at_ = 0;
   Send(peer.Get(), Object({{"op", String("publish")},
                            {"initialize", w::Boolean(!active_)},
                            {"expected_revision",
@@ -185,6 +188,7 @@ void Gateway::Publish() {
     auto peer = OpenPrivateAdmin(address_ + "-access", owner_);
     Check(Alive(), kWait);
     Send(peer.Get(), Object({{"op", String("status")}}));
+    query_at_ = now_;
     socket_ = std::move(peer);
     sending_ = false;
     deadline_ = now_ + 2500'000'000;
@@ -300,7 +304,7 @@ bool Gateway::Detach() {
   active_.reset();
   pending_.reset();
   sending_ = fresh_ = live_ = false;
-  read_at_ = poll_at_ = deadline_ = observed_ = retire_at_ = 0;
+  read_at_ = poll_at_ = deadline_ = observed_ = retire_at_ = query_at_ = 0;
   retired_ = reader_.Park();
   return retired_;
 }
