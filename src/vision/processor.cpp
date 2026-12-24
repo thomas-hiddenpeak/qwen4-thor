@@ -1,11 +1,11 @@
 // Image processor for the Qwen3-VL vision tower.
 //
 // Resize/normalize/patch layout follows transformers 5.16.1 PIL backend.
-// PNG RGB decode is exact; stb JPEG decoding is not bit-identical to Pillow.
+// PNG RGB decode is exact; JPEG decoding is not bit-identical to Pillow.
 // BICUBIC uses Pillow 12.3.0 fixed-point coefficients.
 //
 // Pipeline:
-//   1. Decode PNG/JPEG/static GIF (stb_image) -> RGB uint8 [H, W, 3]
+//   1. Decode PNG/JPEG/static GIF -> RGB uint8 [H, W, 3]
 //   2. smart_resize(H, W, factor=32, min_pixels, max_pixels) -> (rh, rw)
 //   3. BICUBIC resize (Pillow fixed-point, PRECISION_BITS=22) -> uint8
 //   4. rescale: float32(double(px) * double(1.0/255.0))
@@ -14,123 +14,19 @@
 #include "q4t/vision/processor.h"
 #include "q4t/runtime/execution_progress.h"
 #include "q4t/vision/media_plan.h"
+#include "q4t/vision/raster.h"
 #include "q4t/vision/timing.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <climits>
 #include <cstdint>
-#include <cstdlib>
 #include <cstring>
-#include <memory>
 #include <limits>
 #include <new>
 #include <string>
 #include <vector>
-
-namespace {
-thread_local bool decode_allocation_failed = false;
-struct DecodeBudget {
-  size_t maximum;
-  size_t owned = 0;
-  size_t peak = 0;
-  bool denied = false;
-};
-thread_local DecodeBudget* decode_budget = nullptr;
-struct DecodeScope {
-  DecodeBudget budget;
-  DecodeBudget* previous;
-  q4t::vision::ProcessorResult* result;
-  explicit DecodeScope(const q4t::vision::ProcessorOptions& options)
-      : budget{options.decoder_owned_bytes},
-        previous(decode_budget),
-        result(options.result) {
-    decode_budget = &budget;
-    decode_allocation_failed = false;
-  }
-  ~DecodeScope() {
-    if (result)
-      result->decoder_peak_bytes =
-          std::max(result->decoder_peak_bytes, budget.peak);
-    decode_budget = previous;
-  }
-};
-struct alignas(std::max_align_t) DecodeHeader {
-  size_t charged;
-  DecodeBudget* owner;
-};
-
-bool DecodeCharge(size_t bytes, size_t old, DecodeBudget* budget,
-                  size_t* charged) noexcept {
-  if (bytes > std::numeric_limits<size_t>::max() - sizeof(DecodeHeader)) {
-    if (budget) budget->denied = true;
-    return false;
-  }
-  *charged = bytes + sizeof(DecodeHeader);
-  if (budget && (budget->owned < old || *charged > budget->maximum ||
-                 budget->owned - old > budget->maximum - *charged)) {
-    budget->denied = true;
-    return false;
-  }
-  return true;
-}
-
-void* DecodeAllocate(size_t bytes) noexcept {
-  size_t charged = 0;
-  if (!DecodeCharge(bytes, 0, decode_budget, &charged)) return nullptr;
-  auto* header = static_cast<DecodeHeader*>(std::malloc(charged));
-  if (!header) {
-    decode_allocation_failed = true;
-    return nullptr;
-  }
-  *header = {charged, decode_budget};
-  if (decode_budget) {
-    decode_budget->owned += charged;
-    decode_budget->peak = std::max(decode_budget->peak, decode_budget->owned);
-  }
-  return header + 1;
-}
-void DecodeFree(void* pointer) noexcept {
-  if (!pointer) return;
-  auto* header = static_cast<DecodeHeader*>(pointer) - 1;
-  if (header->owner) header->owner->owned -= header->charged;
-  std::free(header);
-}
-void* DecodeReallocate(void* pointer, size_t bytes) noexcept {
-  if (!pointer) return DecodeAllocate(bytes);
-  if (!bytes) {
-    DecodeFree(pointer);
-    return nullptr;
-  }
-  auto* old_header = static_cast<DecodeHeader*>(pointer) - 1;
-  const size_t old = old_header->charged;
-  auto* owner = old_header->owner;
-  size_t charged = 0;
-  if (!DecodeCharge(bytes, old, owner, &charged)) return nullptr;
-  auto* header = static_cast<DecodeHeader*>(std::realloc(old_header, charged));
-  if (!header) {
-    decode_allocation_failed = true;
-    return nullptr;
-  }
-  *header = {charged, owner};
-  if (owner) {
-    owner->owned = owner->owned - old + charged;
-    owner->peak = std::max(owner->peak, owner->owned);
-  }
-  return header + 1;
-}
-}  // namespace
-
-// Let the C decoder unwind its own partial allocations before translating
-// capacity failure to bad_alloc. Throwing from STBI_MALLOC would leak them.
-#define STBI_MALLOC(bytes) DecodeAllocate(bytes)
-#define STBI_REALLOC(pointer, bytes) DecodeReallocate(pointer, bytes)
-#define STBI_FREE(pointer) DecodeFree(pointer)
-#define STBI_ONLY_PNG
-#define STBI_ONLY_JPEG
-#define STBI_ONLY_GIF
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb/stb_image.h"
 
 namespace q4t {
 namespace vision {
@@ -141,48 +37,6 @@ TimingStage DecodeStage(uint8_t first) {
   return first == 0xff  ? TimingStage::kDecodeJpeg
          : first == 'G' ? TimingStage::kDecodeGif
                         : TimingStage::kDecodePng;
-}
-
-uint8_t* DecodeRgb(const uint8_t* bytes, size_t count, int* width, int* height,
-                   int* components) {
-  if (bytes[0] != 'G')
-    return stbi_load_from_memory(bytes, static_cast<int>(count), width, height,
-                                 components, 3);
-  GifFrame frame;
-  if (!ReadGifFrame({bytes, count}, &frame)) return nullptr;
-  std::unique_ptr<uint8_t, decltype(&DecodeFree)> opaque(nullptr, DecodeFree);
-  if (frame.transparency_flags) {
-    // PIL's first-frame convert("RGB") keeps a transparent palette entry's
-    // RGB. Suppress animation compositing for this private decoder copy.
-    // The original bytes and their immutable SHA remain untouched.
-    opaque.reset(static_cast<uint8_t*>(DecodeAllocate(count)));
-    if (!opaque) return nullptr;
-    std::memcpy(opaque.get(), bytes, count);
-    opaque.get()[frame.transparency_flags] &= ~uint8_t{1};
-    bytes = opaque.get();
-  }
-  auto* pixels = stbi_load_from_memory(bytes, static_cast<int>(count), width,
-                                       height, components, 3);
-  if (!pixels) return nullptr;
-  if (*width != static_cast<int>(frame.header.width) ||
-      *height != static_cast<int>(frame.header.height)) {
-    stbi_image_free(pixels);
-    return nullptr;
-  }
-  // A still indexed image's untouched canvas is palette zero. stb's GIF
-  // animation background/disposal semantics must not change those pixels.
-  if (frame.left || frame.top || frame.width != frame.header.width ||
-      frame.height != frame.header.height) {
-    for (uint32_t y = 0; y < frame.header.height; ++y) {
-      for (uint32_t x = 0; x < frame.header.width; ++x) {
-        if (x < frame.left || x >= frame.left + frame.width || y < frame.top ||
-            y >= frame.top + frame.height)
-          std::memcpy(pixels + (size_t{y} * frame.header.width + x) * 3,
-                      frame.palette_zero.data(), 3);
-      }
-    }
-  }
-  return pixels;
 }
 
 // ---------------------------------------------------------------------------
@@ -408,15 +262,10 @@ bool DecodePreviewRgba(const uint8_t* bytes, size_t count, uint32_t width,
       !preview_width || !preview_height || preview_width > width ||
       preview_height > height || preview_width > 256 || preview_height > 256)
     return false;
-  ProcessorOptions limits;
-  DecodeScope budget(limits);
-  int w = 0, h = 0, channels = 0;
-  std::unique_ptr<uint8_t, decltype(&stbi_image_free)> source(
-      stbi_load_from_memory(bytes, static_cast<int>(count), &w, &h, &channels,
-                            4),
-      stbi_image_free);
-  if (decode_allocation_failed || budget.budget.denied) throw std::bad_alloc();
-  if (!source || w != static_cast<int>(width) || h != static_cast<int>(height))
+  auto source = DecodeRaster({bytes, count}, 4);
+  if (source.limited) throw std::bad_alloc();
+  if (!source.pixels || source.width != static_cast<int>(width) ||
+      source.height != static_cast<int>(height))
     return false;
   rgba->resize(size_t{preview_width} * preview_height * 4);
   for (uint32_t y = 0; y < preview_height; ++y) {
@@ -424,7 +273,7 @@ bool DecodePreviewRgba(const uint8_t* bytes, size_t count, uint32_t width,
     for (uint32_t x = 0; x < preview_width; ++x) {
       const auto col = (2ULL * x + 1) * width / (2 * preview_width);
       std::memcpy(rgba->data() + (size_t{y} * preview_width + x) * 4,
-                  source.get() + (row * width + col) * 4, 4);
+                  source.pixels.get() + (row * width + col) * 4, 4);
     }
   }
   return true;
@@ -449,22 +298,18 @@ bool ProcessImage(const uint8_t* image_bytes, size_t num_bytes,
   MediaItemPlan item;
   if (!PrepareItem(input, cfg, options, &item, err)) return false;
   prepare_timing.Stop();
-  DecodeScope decode(options);
 
   // 1. Decode PNG/JPEG/static GIF -> RGB uint8.
-  int w = 0, h = 0, comp = 0;
-  decode_allocation_failed = false;
   // PrepareItem has already restricted sources to PNG/JPEG/static GIF.
   runtime::ExecutionActivity decode_progress(
       runtime::ExecutionActivityKind::kMediaDecode);
   TimingScope decode_timing(options.timings, DecodeStage(image_bytes[0]));
-  std::unique_ptr<uint8_t, decltype(&stbi_image_free)> decoded(
-      DecodeRgb(image_bytes, num_bytes, &w, &h, &comp), stbi_image_free);
+  auto decoded = DecodeRaster(bytes, 3, options);
   decode_timing.Stop();
-  if (decode_allocation_failed) throw std::bad_alloc();
-  if (decode.budget.denied)
+  if (decoded.limited)
     return ProcessorFail(options, err, "media_decode_limit");
-  auto* pixels = decoded.get();
+  auto* pixels = decoded.pixels.get();
+  const int w = decoded.width, h = decoded.height;
   if (!pixels) return ProcessorFail(options, err, "media_decode_invalid");
   if (w != static_cast<int>(item.source_width) ||
       h != static_cast<int>(item.source_height))
@@ -498,7 +343,7 @@ bool ProcessImage(const uint8_t* image_bytes, size_t num_bytes,
   } else {
     resized.assign(pixels, pixels + static_cast<size_t>(h) * w * 3);
   }
-  decoded.reset();
+  decoded.pixels.reset();
   resize_timing.Stop();
   resize_progress.Finish();
   if (!ProcessorContinue(options, err)) return false;
@@ -616,18 +461,14 @@ bool ProcessVideo(const std::vector<const uint8_t*>& frames,
   for (int f = 0; f < F; ++f) {
     if (options.result) options.result->frame = f;
     if (!ProcessorContinue(options, err)) return false;
-    DecodeScope decode(options);
     runtime::ExecutionActivity decode_progress(
         runtime::ExecutionActivityKind::kMediaDecode);
     TimingScope decode_timing(options.timings, DecodeStage(frames[f][0]));
-    int w = 0, h = 0, comp = 0;
-    decode_allocation_failed = false;
-    std::unique_ptr<uint8_t, decltype(&stbi_image_free)> source(
-        DecodeRgb(frames[f], frame_bytes[f], &w, &h, &comp), stbi_image_free);
-    if (decode_allocation_failed) throw std::bad_alloc();
-    if (decode.budget.denied)
+    auto source = DecodeRaster(bytes[f], 3, options);
+    if (source.limited)
       return ProcessorFail(options, err, "media_decode_limit");
-    auto* px = source.get();
+    auto* px = source.pixels.get();
+    const int w = source.width, h = source.height;
     if (!px) return ProcessorFail(options, err, "media_decode_invalid");
     if (h != H || w != W)
       return ProcessorFail(options, err, "media_decoded_dimensions");

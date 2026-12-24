@@ -138,6 +138,12 @@ add_executable(q4t_router_trace_check tools/trace/router_trace_check.cpp
   src/trace/router_trace.cpp)
 target_include_directories(q4t_router_trace_check PRIVATE include)
 
+set(Q4T_RASTER_SOURCES
+  src/io/inflate.cpp
+  src/vision/raster.cpp
+  src/vision/raster_gif.cpp
+  src/vision/raster_jpeg.cpp
+  src/vision/raster_png.cpp)
 add_library(q4t_model STATIC
   src/audio/vad.cpp
   src/audio/vad_chunks.cpp
@@ -208,7 +214,8 @@ add_library(q4t_model STATIC
   src/mtp/suffix_drafter.cpp
   src/vision/vision.cu
   src/vision/media_plan.cpp
-  src/vision/processor.cpp)
+  src/vision/processor.cpp
+  ${Q4T_RASTER_SOURCES})
 target_include_directories(q4t_model PUBLIC include third_party)
 target_link_libraries(q4t_model PUBLIC q4t_trace q4t_io q4t_quant q4t_ple CUDA::cudart
                     CUDA::cublasLt)
@@ -510,7 +517,6 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/skill_upload.cpp
   src/server/file_document_sandbox.cpp
   src/server/file_package.cpp
-  src/io/inflate.cpp
   src/io/zip_bzip2.cpp
   src/io/zip_lzma.cpp
   src/io/zip_ppmd.cpp
@@ -1406,16 +1412,23 @@ q4t_link_native_documents(q4t_tests)
 
   add_executable(q4t_host_memory_contract EXCLUDE_FROM_ALL
     tools/serve_media_failure/host_contract.cpp src/server/http_response.cpp
+    src/server/finite_response.cpp src/server/embedding_metadata.cpp
+    src/server/client_policy.cpp src/io/json.cpp
     src/vision/media_plan.cpp
-    src/vision/processor.cpp)
+    src/vision/processor.cpp
+    ${Q4T_RASTER_SOURCES})
   target_include_directories(q4t_host_memory_contract PRIVATE include third_party)
+  target_compile_options(q4t_host_memory_contract PRIVATE
+    -Wall -Wextra -Werror -ffunction-sections -fdata-sections)
   target_link_libraries(q4t_host_memory_contract PRIVATE Threads::Threads)
-  target_link_options(q4t_host_memory_contract PRIVATE LINKER:--wrap=malloc
+  target_link_options(q4t_host_memory_contract PRIVATE
+    LINKER:--gc-sections LINKER:--wrap=malloc
     LINKER:--wrap=realloc LINKER:--wrap=free LINKER:--wrap=send)
 
   add_executable(q4t_progress_media_tests EXCLUDE_FROM_ALL
     tests/test_main.cpp tests/vision_progress_test.cpp
-    src/vision/media_plan.cpp src/vision/processor.cpp)
+    src/vision/media_plan.cpp src/vision/processor.cpp
+    ${Q4T_RASTER_SOURCES})
   target_include_directories(q4t_progress_media_tests PRIVATE include third_party)
   target_compile_options(q4t_progress_media_tests PRIVATE -Wall -Wextra -Werror)
   target_link_libraries(q4t_progress_media_tests PRIVATE Threads::Threads)

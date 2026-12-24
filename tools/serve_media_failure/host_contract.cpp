@@ -1,6 +1,6 @@
 // Real response/processor code under persistent C++ allocation denial.
 // No driver/model/server; socketpair transport only. Wrapped C allocations
-// count ownership during processor calls, including stb's decoded source.
+// count ownership during processor calls, including the decoded raster.
 #include "q4t/server/http_response.h"
 #include "q4t/vision/processor.h"
 
@@ -122,7 +122,7 @@ void* operator new(size_t n) {
   throw std::bad_alloc();
 }
 void* operator new[](size_t n) { return ::operator new(n); }
-void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p) noexcept { __wrap_free(p); }
 void operator delete[](void* p) noexcept { ::operator delete(p); }
 void operator delete(void* p, size_t) noexcept { ::operator delete(p); }
 void operator delete[](void* p, size_t) noexcept { ::operator delete(p); }
@@ -137,7 +137,7 @@ void* operator new(size_t n, std::align_val_t alignment) {
 void* operator new[](size_t n, std::align_val_t a) {
   return ::operator new(n, a);
 }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { __wrap_free(p); }
 void operator delete[](void* p, std::align_val_t a) noexcept {
   ::operator delete(p, a);
 }

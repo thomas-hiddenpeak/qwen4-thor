@@ -29,7 +29,15 @@ def sources():
              ROOT/'src/vision/media_plan.cpp',
              ROOT/'include/q4t/vision/processor.h',
              ROOT/'src/vision/processor.cpp',
-             ROOT/'third_party/stb/stb_image.h',
+             ROOT/'src/vision/raster.cpp',
+             ROOT/'src/vision/raster_gif.cpp',
+             ROOT/'src/vision/raster_jpeg.cpp',
+             ROOT/'src/vision/raster_png.cpp',
+             ROOT/'include/q4t/vision/raster.h',
+             ROOT/'src/vision/raster_internal.h',
+             ROOT/'src/vision/png_crc.h',
+             ROOT/'src/io/inflate.cpp',
+             ROOT/'include/q4t/io/inflate.h',
              ROOT/'docs/SERVE_MEDIA_PLAN_CORE_2026-11-03.md',
              *sorted((ROOT/'tools/serve_media_resource').glob('*'))]
     return {str(p.relative_to(ROOT)): sha(p) for p in paths if p.is_file()}

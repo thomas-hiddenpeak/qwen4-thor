@@ -6,9 +6,8 @@
 #include "../src/server/file_video_affine.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/file_document_worker.h"
-#include "q4t/server/lifetime.h"
 #include "q4t/test.h"
-#include "stb/stb_image.h"
+#include "q4t/vision/raster.h"
 #include "video_affine_fixture.h"
 
 namespace {
@@ -49,12 +48,12 @@ bool Colors(const FileVideoPixels& video, std::initializer_list<Point> points) {
   const int colors[][3] = {
       {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {0, 0, 0}};
   for (const auto& frame : video.frames) {
-    int width, height, channels;
-    auto* rgb = stbi_load_from_memory(
-        reinterpret_cast<const uint8_t*>(frame.png.data()), frame.png.size(),
-        &width, &height, &channels, 3);
+    auto image = q4t::vision::DecodeRaster(
+        {reinterpret_cast<const uint8_t*>(frame.png.data()), frame.png.size()},
+        3);
+    const int width = image.width, height = image.height;
+    auto* rgb = image.pixels.get();
     Q4T_CHECK(rgb);
-    ScopeExit free([&] { stbi_image_free(rgb); });
     Q4T_CHECK(width == int(video.width) && height == int(video.height));
     for (const auto& p : points) {
       Q4T_CHECK(p.x >= 0 && p.x < width && p.y >= 0 && p.y < height);

@@ -66,6 +66,9 @@ struct GifFrame {
   uint32_t left = 0, top = 0, width = 0, height = 0;
   std::array<uint8_t, 3> palette_zero{};
   size_t transparency_flags = 0;
+  size_t palette_offset = 0, palette_colors = 0, data_offset = 0;
+  int transparent_index = -1;
+  bool interlaced = false;
 };
 // Exact one-image structure and palette metadata for RGB conversion. Like
 // Pillow's convert("RGB"), transparent palette entries keep their RGB value;
