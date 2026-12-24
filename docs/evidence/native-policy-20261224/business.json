@@ -1,0 +1,313 @@
+{
+  "binary": "4b560ad2ab3a76eb23002fedeb36cea9e5cdff4fffc3608aa1a58e9662b95a87",
+  "requests": [
+    {
+      "name": "ready",
+      "code": 200,
+      "body_sha256": "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+    },
+    {
+      "name": "config",
+      "code": 200,
+      "body_sha256": "8da5fcabd33e83de219617b12d8ba37f8402a3c65ae47c764b59fbe0ee0b75d0"
+    },
+    {
+      "name": "anonymous",
+      "code": 401,
+      "body_sha256": "06a15356a200aa92bec47b54f576095b558fd5181c0901845024f1b75b2c5a9d"
+    },
+    {
+      "name": "token-limit",
+      "code": 429,
+      "body_sha256": "b16f85e985e4f659a1dcff14162ef04974bbc1a820665f0602bf8d79516f847d"
+    },
+    {
+      "name": "owner",
+      "code": 200,
+      "body_sha256": "e18be0064c98835aaeda56b9191569d262a380e97112c15768771656c4aa3727"
+    },
+    {
+      "name": "request-limit",
+      "code": 429,
+      "body_sha256": "18a33729d6b54507be223b99852dcb130b507788b228314a63f701eb9323d88b"
+    },
+    {
+      "name": "own",
+      "code": 200,
+      "body_sha256": "e18be0064c98835aaeda56b9191569d262a380e97112c15768771656c4aa3727"
+    },
+    {
+      "name": "other",
+      "code": 404,
+      "body_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    {
+      "name": "independent",
+      "code": 200,
+      "body_sha256": "eb064483974a4198edcc10b8410d01087df98bc7919fc5cf18e8241e10090ca4"
+    },
+    {
+      "name": "live-policy",
+      "code": 200,
+      "body_sha256": "6e7a5716641d35b1b10617d09de39f64e73eb98cc70da7faf99f9ecce1b58233"
+    },
+    {
+      "name": "anonymous-after",
+      "code": 401,
+      "body_sha256": "06a15356a200aa92bec47b54f576095b558fd5181c0901845024f1b75b2c5a9d"
+    }
+  ],
+  "python_mapped": {
+    "ready": false,
+    "after": false
+  },
+  "guardian": "24c23e438d480deb9498020c6d64dc6b722faec4aaeee0db931f16e84a777a33",
+  "pin": "457e1ebde4f874384cff6a1e27739cb2a2634d14a02ba1a8afc7543cddb0ceef",
+  "customers": [
+    {
+      "id": "alpha",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 1,
+      "tokens_per_minute": 2048
+    },
+    {
+      "id": "bravo",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 8192
+    },
+    {
+      "id": "charlie",
+      "max_inflight": 2,
+      "max_control_inflight": 1,
+      "max_prompt_tokens": 1024,
+      "max_output_tokens": 128,
+      "max_body_bytes": 65536,
+      "max_file_body_bytes": 65536,
+      "requests_per_minute": 8,
+      "tokens_per_minute": 1
+    }
+  ],
+  "profile": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "allow_media": false,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "normalized": {
+    "version": 2,
+    "max_seq": 2,
+    "max_len": 12288,
+    "max_prefill": 1536,
+    "max_tokens": 96,
+    "mtp_k": 3,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "startup_memory_headroom_mib": 3072,
+    "request_deadline_ms": 90000,
+    "cuda_async_pool_limit_mib": 0,
+    "mtp_enabled": true,
+    "allow_media": false,
+    "require_cuda_mps": false,
+    "cuda_allocation_limit_mib": "auto"
+  },
+  "config_removed": true,
+  "native_roles": [
+    "guardian",
+    "journal",
+    "controller",
+    "model"
+  ],
+  "duplicate_refused": true,
+  "ready_seconds": 43.97,
+  "icu_mapped": {
+    "ready": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    },
+    "after": {
+      "guardian": false,
+      "journal": false,
+      "controller": false,
+      "model": false
+    }
+  },
+  "ple": {
+    "ready": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    },
+    "after": {
+      "liburing_mapped": false,
+      "kernel_rings": 1,
+      "sidecar_open": true
+    }
+  },
+  "observed": {
+    "max_sequences": 2,
+    "max_context_tokens": 12288,
+    "prefill_chunk_tokens": 1536,
+    "default_output_tokens": 96,
+    "max_inflight_requests": 6,
+    "max_queued_requests": 3,
+    "request_deadline_ms": 90000,
+    "mtp_enabled": true,
+    "mtp_k": 3,
+    "structured_backend": true,
+    "media_enabled": false,
+    "memory_budget_enabled": true,
+    "slots": [
+      12288,
+      12288
+    ],
+    "min_available_memory_mib": 1536,
+    "memory_recovery_margin_mib": 256,
+    "recovery": 1792,
+    "startup_memory_headroom_mib": 3072,
+    "cuda_allocation_limit_mib": "auto",
+    "cuda_async_pool_limit_mib": 0
+  },
+  "client_config": {
+    "version": 4,
+    "count": 3,
+    "revision": 7,
+    "fair": true
+  },
+  "denials": {
+    "anonymous": "client_authentication_failed",
+    "token-limit": "client_tpm_exhausted",
+    "request-limit": "client_rpm_exhausted",
+    "other": "object_not_found",
+    "anonymous-after": "client_authentication_failed"
+  },
+  "answers": [
+    {
+      "text": "42",
+      "finish": "stop",
+      "tokens": 3
+    },
+    {
+      "text": "42",
+      "finish": "stop",
+      "tokens": 3
+    }
+  ],
+  "stored_matches": true,
+  "policy_removed": true,
+  "passed": true,
+  "state": "STOPPED",
+  "desired": "STOPPED",
+  "stop_durable": true,
+  "cleanup_confirmed": true,
+  "generations": {
+    "controller": 1,
+    "model": 1
+  },
+  "roles_exited": true,
+  "exit_code": 0,
+  "elapsed": 51.92,
+  "port_closed": true,
+  "refused_check": true,
+  "policy": {
+    "profile": "q4t-gateway-clients-v1",
+    "enabled": true,
+    "sha256": "457e1ebde4f874384cff6a1e27739cb2a2634d14a02ba1a8afc7543cddb0ceef",
+    "clients": 3,
+    "namespace": "client_id",
+    "credential_values_redacted": true,
+    "mutable": true,
+    "snapshot": "startup",
+    "revision": 7,
+    "content_sha256": "54d7f6556a4e229e5fdda7c251c163e09555b00a35d8d001cb1d1e379d7c46eb",
+    "per_client_ram_limit": false
+  },
+  "governance": {
+    "profile": "q4t-client-governance-v1",
+    "policy_version": 4,
+    "fair_queue": true,
+    "window_seconds": 60,
+    "window": "fixed_monotonic",
+    "zero_disables": true,
+    "scope": "single_process",
+    "restart": "reset",
+    "preflight_charged": false,
+    "managed_handoff": "v3_plus_sealed_same_boot_restore",
+    "reservation": "prompt_plus_available_output",
+    "settlement": "logical_tokens_in_completion_window",
+    "pending_survives_window": true,
+    "fairness_scope": "prepared_slot_admission",
+    "preemption": false,
+    "latency_guarantee": false
+  },
+  "protocol": "a6b34b54dadafff213ea4c9d892ebab038578870d69d8caf4ed1f7d3e16f6da4",
+  "question": "What is 19 + 23? Return only the number.",
+  "quota": {
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "entries": 0,
+    "poisoned": false,
+    "contract_failures": 0
+  },
+  "reservation": {
+    "event": "finalized",
+    "status": "PASS",
+    "count": 1606,
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606
+  },
+  "negative": {
+    "lease": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "released": true,
+      "nvml_session": {
+        "status": "OK",
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 3,
+        "completed_queries": 3
+      }
+    },
+    "engine": "4b560ad2ab3a76eb23002fedeb36cea9e5cdff4fffc3608aa1a58e9662b95a87",
+    "before": 7,
+    "after": 8,
+    "status": 1,
+    "denied": "client policy identity changed",
+    "port_closed": true,
+    "no_reservation_log": true,
+    "secret_in_output": false
+  }
+}

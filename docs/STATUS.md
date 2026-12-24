@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [#1513 固定客户策略](evidence/native-policy-20261224/README.md)把本机监护的启动、就绪和回退绑定到同一网关后端策略。三个临时客户的身份、RPM/TPM 与已存结果隔离通过。默认回环仍无鉴权，前端 API Key、TLS、用量交接继续使用登记版。
 * [#1511 转录统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用原生 C++，两条路径不再加载系统 zlib。修复窗口边界后通过 6,480 个差分样本、19 项主机用例和同代转录、WebP 流式、查回与 Chat 实机短验。WebP 解码仍需系统库。登记保持 rev796。
 * [#1509 原生国际化标签校验](evidence/native-idna-20261224/README.md)移除结构化域名与邮箱对 libidn2 的运行时加载，修正 Python 读端扩展 I 字符。[新单轮包 `55214cec603d`](evidence/native-idna-20261224/README.md#单轮客户端交付)已核验，设备和续答、项目标题包沿用原版本。[语义清单](serve-input-semantics-v1.json)已覆盖标签属性和编译处理。51 项主机测试与 1,354,259 条独立对照通过。实机发现必填枚举无解走到 502，修正后编译阶段返回 400，同代 Chat 通过。源码与登记包的差异仍见[生产依赖边界](ARCHITECTURE.md#生产依赖边界)。
 

@@ -176,6 +176,7 @@ void Write(const std::string& directory, const char* name,
 }  // namespace
 
 void Settings::Verify() const {
+  Check(PolicyIdentity(*this) == policy_sha256, "native client policy changed");
   Check(fs::canonical(engine) == engine &&
             fs::canonical(guardian) == guardian &&
             Hash(engine) == engine_hash && Hash(guardian) == guardian_hash &&
@@ -209,7 +210,7 @@ Settings DecodeLocal(const std::string& directory, const Json& cfg) {
         "invalid service identity or port");
   return settings;
 }
-Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+Settings DecodeProfile(const std::string& directory, const Json& cfg) {
   if (cfg.GetString("format") != "q4t-local-capacity-v1")
     return DecodeLocal(directory, cfg);
   Check(w::HasKeys(cfg, {"format", "local", "capacity"}),
@@ -221,7 +222,23 @@ Settings DecodeSettings(const std::string& directory, const Json& cfg) {
         "native capacity must be fully resolved");
   return settings;
 }
-Json EncodeSettings(const Settings& s) {
+Settings DecodeSettings(const std::string& directory, const Json& cfg) {
+  if (cfg.GetString("format") != "q4t-local-clients-v1")
+    return DecodeProfile(directory, cfg);
+  Check(w::HasKeys(cfg, {"format", "profile", "path", "sha256"}),
+        "invalid native client policy state");
+  auto s = DecodeProfile(directory, *cfg.Find("profile"));
+  s.policy_path = Text(cfg, "path");
+  s.policy_sha256 = Text(cfg, "sha256");
+  Check(fs::path(s.policy_path).is_absolute() &&
+            s.policy_path.find('\0') == std::string::npos &&
+            s.policy_sha256.size() == 64 &&
+            s.policy_sha256.find_first_not_of("0123456789abcdef") ==
+                std::string::npos,
+        "invalid native client policy pin");
+  return s;
+}
+Json EncodeProfile(const Settings& s) {
   auto local = w::Object({{"format", w::String("q4t-local-v1")},
                           {"directory", w::String(s.directory)},
                           {"service_id", w::String(s.id)},
@@ -238,6 +255,13 @@ Json EncodeSettings(const Settings& s) {
                     {"local", local},
                     {"capacity", s.capacity}});
 }
+Json EncodeSettings(const Settings& s) {
+  if (s.policy_path.empty()) return EncodeProfile(s);
+  return w::Object({{"format", w::String("q4t-local-clients-v1")},
+                    {"profile", EncodeProfile(s)},
+                    {"path", w::String(s.policy_path)},
+                    {"sha256", w::String(s.policy_sha256)}});
+}
 Json DescribePair(const Settings& s) {
   return w::Object({{"engine", w::String(s.engine)},
                     {"guardian", w::String(s.guardian)},
@@ -247,6 +271,8 @@ Json DescribePair(const Settings& s) {
 void CheckPair(const Settings& a, const Settings& b) {
   Check(a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
             a.lease == b.lease && a.port == b.port &&
+            a.policy_path == b.policy_path &&
+            a.policy_sha256 == b.policy_sha256 &&
             Encode(a.capacity) == Encode(b.capacity) && a.engine != b.engine &&
             a.guardian != b.guardian &&
             fs::path(a.engine).parent_path() / "q4t-guardian" == a.guardian &&
@@ -285,6 +311,9 @@ Json DescribeSelection(const Selection& selection) {
                            {"active", DescribePair(s)},
                            {"previous", previous}});
   if (!s.capacity.IsNull()) result.object.emplace_back("capacity", s.capacity);
+  if (!s.policy_path.empty())
+    result.object.emplace_back("client_policy_sha256",
+                               w::String(s.policy_sha256));
   return result;
 }
 
@@ -339,7 +368,8 @@ Selection SwitchSelection(const std::string& directory,
 
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
-                    const std::string& guardian_sha, const Json& capacity) {
+                    const std::string& guardian_sha, const Json& capacity,
+                    const std::string& client_policy) {
   Check(port >= 1024 && port <= 65535, "invalid port");
   const auto engine = fs::canonical("/proc/self/exe");
   const auto guardian = engine.parent_path() / "q4t-guardian";
@@ -355,6 +385,12 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash(root / "config.json"),
                     port,
                     capacity};
+  if (!client_policy.empty()) {
+    settings.policy_path = fs::absolute(client_policy).lexically_normal();
+    Check(fs::canonical(client_policy) == settings.policy_path,
+          "expected a canonical private client policy file");
+    settings.policy_sha256 = PolicyIdentity(settings);
+  }
   settings.Verify();
   const auto config = SelectionBytes(EncodeSettings(settings));
   Check(mkdir(directory.c_str(), 0700) == 0, "init needs a new directory");

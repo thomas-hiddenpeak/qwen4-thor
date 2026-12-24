@@ -37,6 +37,7 @@ struct ServerOptions {
   std::string host = "127.0.0.1";
   std::string
       client_policy_file;  // Private immutable gateway policy, optional.
+  std::string client_policy_sha256;  // Optional pin for the loaded bytes.
   std::string access_program_policy_file;  // Optional native policy snapshot.
   std::string
       shell_network_policy_file;    // Optional read-only shell TLS resource.

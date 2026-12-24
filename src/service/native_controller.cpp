@@ -149,9 +149,10 @@ enum class Readiness {
   kReady,
   kClosed,
   kUnhealthy,
-  kCapacityMismatch
+  kCapacityMismatch,
+  kPolicyMismatch
 };
-Readiness Ready(pid_t pid, uint64_t port, const Json* capacity = nullptr) {
+Readiness Ready(pid_t pid, uint64_t port, const Settings* expected = nullptr) {
   if (!Listener(pid, port)) return Readiness::kUnknown;
   OwnedFd fd(socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
   sockaddr_in addr{};
@@ -163,7 +164,7 @@ Readiness Ready(pid_t pid, uint64_t port, const Json* capacity = nullptr) {
                        errno != EINPROGRESS))
     return Readiness::kUnknown;
   pollfd pfd{fd.Get(), POLLOUT, 0};
-  const std::string_view get = capacity
+  const std::string_view get = expected
                                    ? "GET /v1/config HTTP/1.1\r\nHost: "
                                      "127.0.0.1\r\nConnection: close\r\n\r\n"
                                    : "GET /readyz HTTP/1.1\r\nHost: "
@@ -178,7 +179,7 @@ Readiness Ready(pid_t pid, uint64_t port, const Json* capacity = nullptr) {
   // The configuration includes the effective per-slot capacity array. Fetch
   // it once per generation, independently of regular readiness polling.
   constexpr size_t kConfigBytes = 512 * 1024;
-  const size_t limit = capacity ? kConfigBytes : 8192;
+  const size_t limit = expected ? kConfigBytes : 8192;
   while (Now() < deadline && response.size() < limit &&
          poll(&pfd, 1, 100) == 1) {
     char buf[2048];
@@ -188,7 +189,7 @@ Readiness Ready(pid_t pid, uint64_t port, const Json* capacity = nullptr) {
     const auto split = response.find("\r\n\r\n");
     Json body;
     if (split == std::string::npos) continue;
-    if (capacity) {
+    if (expected) {
       if (!response.starts_with("HTTP/1.1 200 ") || response.size() > limit)
         return Readiness::kUnknown;
       constexpr std::string_view length = "\r\nContent-Length: ";
@@ -214,8 +215,12 @@ Readiness Ready(pid_t pid, uint64_t port, const Json* capacity = nullptr) {
       limits.reject_duplicate_keys = true;
       if (!io::ParseJson(response.substr(split + 4), &body, true, limits).ok())
         return Readiness::kUnknown;
-      return MatchesCapacity(*capacity, body) ? Readiness::kReady
-                                              : Readiness::kCapacityMismatch;
+      if (!expected->policy_path.empty() && !MatchesPolicy(*expected, body))
+        return Readiness::kPolicyMismatch;
+      if (!expected->capacity.IsNull() &&
+          !MatchesCapacity(expected->capacity, body))
+        return Readiness::kCapacityMismatch;
+      return Readiness::kReady;
     }
     if (!w::Parse(response.substr(split + 4), &body).ok()) continue;
     if (response.starts_with("HTTP/1.1 200 ") && body.GetBool("ready") &&
@@ -252,7 +257,14 @@ int RunModel(int argc, char** argv) {
       static_cast<pid_t>(Number(argv[5], INT32_MAX)),
       Number(argv[6], INT64_MAX)};
   CheckPeer(fd, controller);
-  const auto permit = Receive(fd, 10'000);
+  auto permit = Receive(fd, 10'000);
+  if (!settings.policy_path.empty()) {
+    Check(Text(permit, "client_policy_sha256") == settings.policy_sha256,
+          "invalid client policy permit");
+    std::erase_if(permit.object, [](const auto& item) {
+      return item.first == "client_policy_sha256";
+    });
+  }
   bool bound = settings.capacity.IsNull()
                    ? w::HasKeys(permit, {"service_id", "ticket", "generation"})
                    : w::HasKeys(permit, {"service_id", "ticket", "generation",
@@ -371,6 +383,9 @@ int RunController(const std::string& directory) {
     if (!settings.capacity.IsNull())
       launch.object.emplace_back("capacity_sha256",
                                  String(Digest(Encode(settings.capacity))));
+    if (!settings.policy_path.empty())
+      launch.object.emplace_back("client_policy_sha256",
+                                 String(settings.policy_sha256));
     Send(permit.Get(), launch);
     const auto load_until = Now() + kLoadWindow;
     bool ready = false;
@@ -432,11 +447,15 @@ int RunController(const std::string& directory) {
       }
       auto health = Ready(model.identity.pid, settings.port);
       if (!ready && health == Readiness::kReady &&
-          !settings.capacity.IsNull()) {
-        health = Ready(model.identity.pid, settings.port, &settings.capacity);
-        if (health == Readiness::kCapacityMismatch) {
-          channel.Transaction(
-              "quarantine", Object({{"reason", String("capacity_mismatch")}}));
+          (!settings.capacity.IsNull() || !settings.policy_path.empty())) {
+        health = Ready(model.identity.pid, settings.port, &settings);
+        if (health == Readiness::kCapacityMismatch ||
+            health == Readiness::kPolicyMismatch) {
+          const char* reason = health == Readiness::kPolicyMismatch
+                                   ? "client_policy_mismatch"
+                                   : "capacity_mismatch";
+          channel.Transaction("quarantine",
+                              Object({{"reason", String(reason)}}));
           return 1;
         }
       }

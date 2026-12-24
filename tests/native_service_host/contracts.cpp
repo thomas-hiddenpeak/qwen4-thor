@@ -180,12 +180,39 @@ void CapacityContracts() {
       << "PASS native capacity types, bounds, flags and effective fields\n";
 }
 
+std::string Policy(int clients = 2) {
+  const auto customer = R"(","max_inflight":2,"max_control_inflight":1,)"
+                        R"("max_prompt_tokens":2048,"max_output_tokens":64,)"
+                        R"("requests_per_minute":2,"tokens_per_minute":8192,)"
+                        R"("max_body_bytes":65536,"max_file_body_bytes":8192})";
+  std::string body = R"({"version":4,"revision":5,"fair_queue":true,)"
+                     R"("gateway_token":")" +
+                     std::string(64, 'b') + R"(","clients":[)";
+  for (int i = 0; i < clients; ++i) {
+    if (i) body += ",";
+    body += R"({"id":"user)" + std::to_string(i) + customer;
+  }
+  return body + "]}";
+}
+
 int FakeModel(int argc, char** argv) {
   Check(argc >= 14 && std::string(argv[6]) == "--port" &&
             std::string(argv[5]) == "127.0.0.1",
         "unexpected model command");
   const fs::path model = argv[3];
   const bool custom = fs::exists(model / "custom");
+  const bool pinned = fs::exists(model / "pinned");
+  int first = 8;
+  std::string policy;
+  if (pinned) {
+    Check(argc >= 18 && std::string(argv[8]) == "--client-policy-file" &&
+              fs::path(argv[9]) == model / "policy" &&
+              std::string(argv[10]) == "--client-policy-sha256" &&
+              Hash(argv[9]) == argv[11],
+          "missing or wrong policy");
+    first += 4;
+    policy = argv[11];
+  }
   if (custom) {
     const std::vector<std::string> expected{"--max-seq",
                                             "2",
@@ -214,10 +241,10 @@ int FakeModel(int argc, char** argv) {
                                             "--cuda-allocation-limit-mib",
                                             "auto",
                                             "--no-mtp"};
-    Check(std::vector<std::string>(argv + 8, argv + argc) == expected,
+    Check(std::vector<std::string>(argv + first, argv + argc) == expected,
           "capacity args");
   } else
-    Check(argc == 14, "legacy args changed");
+    Check(argc == first + 6, "legacy args changed");
   std::ofstream(model / "executed", std::ios::app) << "start\n";
   if (fs::exists(model / "exit")) return 3;
   if (fs::exists(model / "hang"))
@@ -229,7 +256,7 @@ int FakeModel(int argc, char** argv) {
     auto length = read(client.Get(), input, sizeof(input));
     if (length <= 0) continue;
     if (std::string_view(input, length).starts_with("GET /v1/config ")) {
-      Check(custom, "unexpected capacity query");
+      Check(custom || pinned, "unexpected profile query");
       std::ofstream(model / "queried", std::ios::app) << "query\n";
       if (fs::remove(model / "transient")) {
         // Complete JSON with a truncated HTTP body is not a valid observation.
@@ -238,6 +265,12 @@ int FakeModel(int argc, char** argv) {
         continue;
       }
       std::string body = kObserved;
+      if (pinned) {
+        if (fs::exists(model / "wrong")) policy[0] ^= 1;
+        body.insert(1, R"("client_policy":{"enabled":true,)"
+                       R"("profile":"q4t-gateway-clients-v1","sha256":")" +
+                           policy + R"("},)");
+      }
       if (fs::exists(model / "clipped"))
         body.replace(body.find("12288"), 5, "8192");
       std::string response =
@@ -310,7 +343,8 @@ void Ledger() {
 }
 class Fixture {
  public:
-  explicit Fixture(const fs::path& root, bool capacity = false)
+  explicit Fixture(const fs::path& root, bool capacity = false,
+                   bool policy = false)
       : root_(root), path_(root / "state") {
     fs::create_directory(root_);
     std::ofstream(root_ / "lease");
@@ -330,6 +364,26 @@ class Fixture {
       Run("init", false, init_);
       Check(!fs::exists(path_), "bad profile created state");
       std::ofstream(file) << kCapacity;
+    }
+    if (policy) {
+      std::ofstream(root_ / "pinned");
+      const auto file = root_ / "policy";
+      init_.insert(init_.end(), {"--client-policy-file", file});
+      std::ofstream(file) << "{}";
+      fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write);
+      Run("init", false, init_);
+      if (capacity) {
+        std::ofstream(file) << Policy(4);
+        Run("init", false, init_);
+      }
+      std::ofstream(file) << Policy();
+      fs::permissions(file, fs::perms::others_read, fs::perm_options::add);
+      Run("init", false, init_);
+      fs::permissions(file, fs::perms::others_read, fs::perm_options::remove);
+      fs::create_hard_link(file, root_ / "second");
+      Run("init", false, init_);
+      fs::remove(root_ / "second");
+      Check(!fs::exists(path_), "invalid policy created state");
     }
     Run("init", true, init_);
     if (capacity) fs::remove(root_ / "limits.json");
@@ -397,6 +451,60 @@ class Fixture {
       if (test(reply)) return reply;
     } while (Now() < end);
     throw std::runtime_error("state timeout");
+  }
+  std::string ReadNative() const {
+    std::ifstream input(path_ / "native.json");
+    return std::string(std::istreambuf_iterator<char>(input), {});
+  }
+  void Clients(bool wrong) {
+    const auto file = root_ / "policy";
+    const auto initial = Run("version-status");
+    const auto pin = Text(initial, "client_policy_sha256");
+    Check(pin == Hash(file) &&
+              Encode(initial).find(std::string(64, 'b')) == std::string::npos &&
+              ReadNative().find(std::string(64, 'b')) == std::string::npos,
+          "policy pin missing or secret in state");
+    if (wrong) {
+      std::ofstream(root_ / "wrong");
+      auto pid = Spawn("run");
+      live_ = true;
+      auto failed = Until([](const Json& r) {
+        Check(!r.GetBool("business_ready"), "wrong client policy accepted");
+        return r.GetString("state") == "QUARANTINED" &&
+               r.Find("model_pid")->IsNull();
+      });
+      Check(Integer(failed, "model_generation") == 1 &&
+                Run("stop").GetString("quarantine") == "client_policy_mismatch",
+            "wrong client policy did not quarantine");
+      Wait(pid, true);
+      Run("start", false);
+      std::cout << "PASS wrong client policy quarantined without restart\n";
+      return;
+    }
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    std::ofstream(file) << Policy(1);
+    Run("check", false);
+    Run("start", false);
+    Check(Hash(path_ / "native-ledger.json") == ledger &&
+              !fs::exists(root_ / "executed"),
+          "changed policy consumed launch");
+    std::ofstream(file) << Policy();
+    Run("check");
+    Check(Run("start").GetBool("business_ready"), "pinned launch failed");
+    fs::rename(file, root_ / "saved");
+    Check(Run("status").GetBool("business_ready"),
+          "removed policy disturbed healthy process");
+    Run("stop");
+    Run("start", false);
+    fs::create_symlink(root_ / "saved", file);
+    Run("start", false);
+    fs::remove(file);
+    fs::rename(root_ / "saved", file);
+    Check(Run("start").GetBool("business_ready") &&
+              fs::file_size(root_ / "queried") == 12,
+          "restarted without checking policy");
+    Run("stop");
+    std::cout << "PASS pinned clients, private input, restart and stop\n";
   }
   void Capacity(bool clipped) {
     const auto expected = Encode(NormalizeCapacity(Parse(kCapacity)));
@@ -834,6 +942,9 @@ int main(int argc, char** argv) {
     fs::create_directory(root);
     RejectPackagedEntry(root);
     CapacityContracts();
+    Fixture(root / "clients", false, true).Clients(false);
+    Fixture(root / "bad-policy", true, true).Clients(true);
+    Fixture(root / "clients-versions", true, true).SwitchPair();
     Fixture(root / "capacity", true).Capacity(false);
     Fixture(root / "clipped", true).Capacity(true);
     Fixture(root / "no-backend", true).CheckBackend(true);

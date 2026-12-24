@@ -66,6 +66,31 @@ Q4T_TEST(serve_tts_options_bind_absolute_assets_and_transactional_budgets) {
   return true;
 }
 
+Q4T_TEST(serve_client_policy_digest_requires_one_private_policy_file) {
+  auto options = Defaults();
+  const std::string sha(64, 'a');
+  Q4T_CHECK(!Parse({"--client-policy-sha256", sha}, &options));
+  Q4T_CHECK(Parse({"--client-policy-file", "/private/clients.json",
+                   "--client-policy-sha256", sha},
+                  &options));
+  Q4T_CHECK(options.client_policy_sha256 == sha);
+  for (const auto& invalid :
+       {std::string(63, '0'), std::string(64, 'F'), std::string(65, '0')}) {
+    auto rejected = Defaults();
+    Q4T_CHECK(!Parse({"--client-policy-file", "/private/clients.json",
+                      "--client-policy-sha256", invalid},
+                     &rejected));
+    Q4T_CHECK(rejected.client_policy_sha256.empty());
+  }
+  auto repeated = Defaults();
+  Q4T_CHECK(!Parse({"--client-policy-file", "/private/clients.json",
+                    "--client-policy-sha256", sha, "--client-policy-sha256",
+                    sha},
+                   &repeated));
+  Q4T_CHECK(repeated.client_policy_sha256.empty());
+  return true;
+}
+
 Q4T_TEST(serve_access_program_option_requires_trusted_client_policy) {
   auto options = Defaults();
   Q4T_CHECK(!Parse({"--access-program-policy-file", "/private/access.json"},

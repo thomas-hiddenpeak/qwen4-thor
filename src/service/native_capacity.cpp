@@ -121,6 +121,9 @@ std::vector<std::string> ModelArguments(const Settings& s) {
   std::vector<std::string> args{
       s.engine, "serve",     "--model-dir", s.model,
       "--host", "127.0.0.1", "--port",      std::to_string(s.port)};
+  if (!s.policy_path.empty())
+    args.insert(args.end(), {"--client-policy-file", s.policy_path,
+                             "--client-policy-sha256", s.policy_sha256});
   const auto& c = s.capacity;
   if (c.IsNull()) {
     args.insert(args.end(), {"--max-seq", "1", "--max-len", "8192",

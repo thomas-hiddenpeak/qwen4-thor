@@ -32,6 +32,9 @@ else()
   add_library(q4t_native_state STATIC
     "${q4t_service_root}/src/service/native_state.cpp"
     "${q4t_service_root}/src/service/native_capacity.cpp"
+    "${q4t_service_root}/src/service/native_policy.cpp"
+    "${q4t_service_root}/src/server/client_policy.cpp"
+    "${q4t_service_root}/src/server/client_rate_state.cpp"
     "${q4t_service_root}/src/service/native_ledger.cpp"
     "${q4t_service_root}/src/trace/sha256.cpp")
   target_link_libraries(q4t_native_state PUBLIC q4t_guardian_journal)

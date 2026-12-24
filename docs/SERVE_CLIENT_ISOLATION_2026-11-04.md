@@ -56,7 +56,10 @@ token上限作用于真实模板后的输入和总生成预算，preflight与cha
 验证产生。该凭据应由`secrets.token_hex(32)`生成，不使用外部API Key。
 无policy时提供内部身份头会拒绝，空/重复头不能退回legacy。
 
-`--client-policy-file FILE`要求127.0.0.1且禁用实验media。精确GET
+`--client-policy-file FILE` 要求 127.0.0.1。显式媒体配置仍须符合单槽等限制。
+可追加 `--client-policy-sha256 SHA` 核对实际载入字节。
+本机 `service init` 可直接固定策略，见[适用范围与恢复](evidence/native-policy-20261224/README.md)。
+精确 GET
 healthz/livez/readyz/config/metrics保留同机可信运维入口；有身份头的
 请求不能进入这些入口。所有其他路径在policy模式先鉴权。网关删除
 所有传入头后仅重建必要头，内部client来自API Key映射，token来自

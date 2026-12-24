@@ -19,6 +19,7 @@ void Check(bool ok, const char* reason);
 inline bool QuarantineReason(std::string_view reason) {
   return reason == "identity_invalid" || reason == "device_failure" ||
          reason == "cleanup_failed" || reason == "capacity_mismatch" ||
+         reason == "client_policy_mismatch" ||
          reason == "reconciliation_required";
 }
 uint64_t Number(const std::string& text, uint64_t limit);
@@ -39,8 +40,12 @@ struct Settings {
   std::string engine_hash, guardian_hash, model_hash;
   uint64_t port = 0;
   Json capacity{};  // Null preserves the exact legacy local launch contract.
+  std::string policy_path{}, policy_sha256{};
   void Verify() const;
 };
+
+std::string PolicyIdentity(const Settings& settings);
+bool MatchesPolicy(const Settings& settings, const Json& config);
 
 Json NormalizeCapacity(const Json& input);
 Json ReadCapacity(const std::string& path);
@@ -63,7 +68,8 @@ Selection SwitchSelection(const std::string& directory,
 Settings Load(const std::string& directory);
 Settings Initialize(const std::string& directory, const std::string& model,
                     const std::string& lease, uint64_t port,
-                    const std::string& guardian_sha, const Json& capacity);
+                    const std::string& guardian_sha, const Json& capacity,
+                    const std::string& client_policy = {});
 OwnedFd Lock(const Settings& settings, const char* name, bool shared = false);
 Json ReadState(const Settings& settings);
 void Persist(const Settings& settings, const Json& state);
