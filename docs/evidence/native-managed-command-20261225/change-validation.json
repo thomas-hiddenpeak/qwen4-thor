@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "df0a4c4a19c226ed89cc53b6b3bfcb4115dee96d08d63c92a678421a7d1f8077",
+    "src/service/native_capacity.cpp": "73bf9f498b67628e60c7506ca9cb6c09bcf7607991a2fab7cce159eaf38b2234",
+    "src/service/native_cli.cpp": "2293ce5f64b6cd4214d8711b1e531702ccda82294c36919e9fdf25c9c422baea",
+    "src/service/native_managed_model.cpp": "a1dc20af05004d068d8908dfcc938342c0cc836488eeddeafdd245f3e9ef70ed",
+    "src/service/native_managed_model.h": "96f0f76662ad47aab479830abfbdc663834bf68e0e3bd4337e8a24766fc6ca01",
+    "src/service/native_models.cpp": "836f556dbd778bc2618ee1f5802959f2f88dfb74be3ff1b32505323439872989",
+    "src/service/native_profiles.cpp": "b7fb30a7ec26331579a9de2f2f697ad6b3787b65bc8d09849ff31d1c51453457",
+    "src/service/native_state.h": "c10d2e9c40df367bffee7f7d9ec1b2dde3541e7bf1f8695b942ba33268deb1fb",
+    "tests/native_service_host/CMakeLists.txt": "6b18c691c921bcc88be61ffbd1cbe3f5f09199ca7cbde694e6f74a26674c993d",
+    "tests/native_service_host/managed_model.cpp": "2cfb7bc5d02924e06275ce300ee866d922ed7f63f2b879ed943af1d18baa0759",
+    "tests/native_service_host/managed_model_contract.py": "09a7d6326f122c0014de8b23175181aaca79e704745f3edd91b19270f6cf74fe",
+    "tools/serve_audit/inventory.json": "1d12d56946347bdf32442413f243eed0ebe731e9ebc9b3c1c6fbae7f5cd43deb",
+    "src/service/native_state.cpp": "6f1320f4d9f98f0fffb5440c419dcfcdd1dd355eff9e19046e8c7b107222a156",
+    "src/service/native_policy.cpp": "5b3c559a39fe8168dece74396abb61caa6a2f4bb00955e3a27a0c7266504a98d",
+    "src/service/native_assets.cpp": "beef26b2169ba220adbf59cc7ebd2db8a501f77ce68cc39477ebc02ec8646170",
+    "src/service/native_application.cpp": "1fe72d3df790fb9ee055aee93a66af517dd84b6762ab1fbb9aa8aa6df13c5fcc",
+    "src/service/native_access.h": "4a73a090030002935353e05fd52448ea31bb8af6323a1fa0988564967249089f",
+    "src/service/native_selection.h": "7a585bad0985de108a565d8ea738f7896af7592599bc41a27b0f6929120ed171",
+    "src/service/native_deployment.cpp": "580e10e2ca2e57acd890d6e157eacd3db897315f8bb19dd7c47c22fd2bcee2d7",
+    "src/service/native_controller.cpp": "1bc90b8dd3cb2923348d6124a0ca417b0c14487656325b6cdb4c8ac7c3fc4727",
+    "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",
+    "src/server/server_options.cpp": "561de40e0ea8e08bded500c7d033082128f20efce7702e309f000f215c733d63",
+    "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
+    "src/server/client_policy.cpp": "35dc664b792be26e6db836fe670d38ee281cb9265c573c94df84a322704e704c",
+    "include/q4t/server/server_options.h": "00ada9ccc388019c74a62ecce41148a422dfc4a5b6d962d8ddc25457dc039b51",
+    "include/q4t/server/client_policy.h": "e18b5c1cec9cfc703c4eca3ad8e48ed0361e808acd95bc4aa65e560ac393556b",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
+    "tools/serve_recovery/controller.py": "c7a8878a0be1546432ffbc25fb1aa92e3424669ffe971721af2f03e9bdd5d754",
+    "tools/serve_recovery/binding.py": "8dd7c9045b2ee14ac16157a28e99521f60dbf3719d52cead0295270cc8b5ade2",
+    "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
+    "tests/native_service_host/contracts.cpp": "8f6b41079a20fc1fd60611290bccee9bf3b67a1031fc2c02159d054447ff09c4",
+    "tests/native_service_host/managed_control_contract.py": "c9b52c82790d283c355d7c8cee8f3a84f0bbcc1c7b416757534ef2538ce73609",
+    "cmake/NativeLinkAudit.cmake": "7f5d44d4defb65d0e19bd9ffc56d7838ebedbbde96d8c2dcfbc10524f767731c"
+  },
+  "artifacts": {
+    "docs/evidence/native-managed-command-20261225/README.md": "f05cdd444ed490a0630cc089f9ec90636751eab8372ccec7646060148f155e24",
+    "docs/evidence/native-managed-command-20261225/commands.json": "8b4751d12b4cd2188068edea20910db31633675c0791a2e3801d3545354f2b6f",
+    "docs/evidence/native-managed-command-20261225/device.json": "8a00b6c640813af888adf737a096316737ceb4c990e3965dc7375f210c2cf76a",
+    "docs/evidence/native-managed-command-20261225/verify.py": "b7325e9771140a28228f262962a376db1c7983441ddfbc267f8c4e30692b84f8"
+  },
+  "verify": "docs/evidence/native-managed-command-20261225/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-managed-command-20261225/device.json"
+  }
+}

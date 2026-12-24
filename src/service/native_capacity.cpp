@@ -121,18 +121,21 @@ Json ReadCapacity(const std::string& path) {
   return NormalizeCapacity(ReadNativeProfile(path));
 }
 
-std::vector<std::string> ModelArguments(const Settings& s) {
+std::vector<std::string> ModelArguments(const Settings& s,
+                                        const ManagedV28* legacy) {
   std::vector<std::string> args{
       s.engine, "serve",     "--model-dir", s.model,
       "--host", "127.0.0.1", "--port",      std::to_string(s.port)};
   if (s.operations)
     args.insert(args.end(),
                 {"--operations-port", std::to_string(s.operations)});
-  if (!s.policy_path.empty())
-    args.insert(args.end(), {"--client-policy-file", s.policy_path,
-                             "--client-policy-sha256", s.policy_sha256});
+  if (!s.policy_path.empty()) {
+    args.insert(args.end(), {"--client-policy-file", s.policy_path});
+    if (!legacy)
+      args.insert(args.end(), {"--client-policy-sha256", s.policy_sha256});
+  }
   AppendApplication(s.application, &args);
-  AppendModels(s.models, &args);
+  AppendModels(s.models, &args, !legacy || legacy->names);
   const auto& c = s.capacity;
   if (c.IsNull()) {
     args.insert(args.end(), {"--max-seq", "1", "--max-len", "8192",
@@ -140,11 +143,16 @@ std::vector<std::string> ModelArguments(const Settings& s) {
     return args;
   }
   for (const auto& limit : kLimits) {
+    if (legacy && !legacy->pool &&
+        std::string_view(limit.key) == "cuda_async_pool_limit_mib")
+      continue;
     args.emplace_back(limit.flag);
     args.push_back(std::to_string(Integer(c, limit.key)));
   }
-  args.emplace_back("--cuda-allocation-limit-mib");
-  args.push_back(Field(c, "cuda_allocation_limit_mib").str);
+  if (!legacy || legacy->allocation) {
+    args.emplace_back("--cuda-allocation-limit-mib");
+    args.push_back(Field(c, "cuda_allocation_limit_mib").str);
+  }
   args.emplace_back(Flag(c, "mtp_enabled") ? "--mtp" : "--no-mtp");
   if (c.GetBool("allow_media")) args.emplace_back("--allow-media");
   if (Flag(c, "require_cuda_mps")) args.emplace_back("--require-cuda-mps");

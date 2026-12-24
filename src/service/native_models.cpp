@@ -329,12 +329,15 @@ Json DescribeModels(const Json& profile) {
   return result;
 }
 
-void AppendModels(const Json& profile, std::vector<std::string>* args) {
+void AppendModels(const Json& profile, std::vector<std::string>* args,
+                  bool include_names) {
   if (profile.IsNull()) return;
-  const auto& names = *Field(profile, "model_names");
-  args->insert(args->end(), {"--served-model-name", Text(names, "name")});
-  for (const auto& item : Field(names, "aliases")->array)
-    args->insert(args->end(), {"--model-alias", item.str});
+  if (include_names) {
+    const auto& names = *Field(profile, "model_names");
+    args->insert(args->end(), {"--served-model-name", Text(names, "name")});
+    for (const auto& item : Field(names, "aliases")->array)
+      args->insert(args->end(), {"--model-alias", item.str});
+  }
   bool tts = false;
   for (const auto& backend : kModels)
     if (const auto* selected = profile.Find(backend.key))

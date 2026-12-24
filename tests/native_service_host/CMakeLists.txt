@@ -76,3 +76,8 @@ target_link_libraries(custody_contracts PRIVATE q4t_native_state)
 target_compile_options(custody_contracts PRIVATE -Wall -Wextra -Werror)
 target_link_options(custody_contracts PRIVATE
   -Wl,--wrap=renameat,--wrap=fork,--wrap=open)
+# Needs an explicitly approved package. Never enumerate operator state in CTest.
+add_executable(managed_model_contracts managed_model.cpp)
+target_include_directories(managed_model_contracts PRIVATE ../../src/service)
+target_link_libraries(managed_model_contracts PRIVATE q4t_native_state)
+target_compile_options(managed_model_contracts PRIVATE -Wall -Wextra -Werror)

@@ -1,0 +1,68 @@
+{
+  "registration": {
+    "format": "q4t-selected-deployment-v1",
+    "phase": "stable",
+    "deployment_revision": 401,
+    "deployment_journal_revision": 802,
+    "publication_revision": 796,
+    "generation_sha256": "31b93b8d3131d9843179b53a8e1aa9dacc2a857b93e2f35f9cd08ac541c3ba86",
+    "engine_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "model_actions": false,
+    "launch_authorized": false
+  },
+  "desired": "STOPPED",
+  "automatic_start": false,
+  "unchanged": 28,
+  "selection_revision": 198,
+  "cases": [
+    "installed primary",
+    "prior selection mode",
+    "fallback independently qualified",
+    "fallback not selected",
+    "retained independently qualified",
+    "retained not selected",
+    "unapproved hash",
+    "duplicate",
+    "unbound",
+    "wrong mode",
+    "foreign service"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "2d59eb99ed834f5965c85b13102d3dcc53834a318926bae99fca729a98236d5d",
+    "q4t-guardian": "8c7ecc2a871c03fcd504545efd517ab36804d4560adda2b8f2a9f625c584b864",
+    "q4t-ingress": "5ff6427ee15d422e441e9ca04a499f7129427d2a2d562555feeaf02a3bb32adf",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "66c9b3afe5efde6ea23e6a103bb42633f12f1b6473a5b76915f32034b10201d9"
+  },
+  "fixture": "e0873dd94b6ce20f077f1a5d936731b34c40446847012b636308a3a1e348f993",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "control": {
+    "calls": 76,
+    "confirmed": 9,
+    "fixtures": 17,
+    "refusals": 47,
+    "stops": 41
+  },
+  "test_path": "/nonexistent",
+  "prior": {
+    "missing policy": "accepted",
+    "port": "accepted",
+    "operations_port": "accepted",
+    "bad address": "accepted"
+  },
+  "host": [
+    "native_object_contracts",
+    "native_model_contracts",
+    "native_service_contracts"
+  ]
+}

@@ -90,11 +90,20 @@ void AppendApplication(const Json& profile, std::vector<std::string>* args);
 bool MatchesApplication(const Json& expected, const Json& config);
 Json NormalizeModels(const Json& input);
 Json DescribeModels(const Json& profile);
-void AppendModels(const Json& profile, std::vector<std::string>* args);
+void AppendModels(const Json& profile, std::vector<std::string>* args,
+                  bool include_names = true);
 bool MatchesModels(const Json& profile, const Json& observed);
 Json NormalizeCapacity(const Json& input);
 Json ReadCapacity(const std::string& path);
-std::vector<std::string> ModelArguments(const Settings& settings);
+// v28 packages have no digest flag and rely on the manager to check the
+// generation-specific policy before starting and again before routing.
+struct ManagedV28 {
+  bool names;
+  bool allocation;
+  bool pool;
+};
+std::vector<std::string> ModelArguments(const Settings& settings,
+                                        const ManagedV28* legacy = nullptr);
 bool MatchesCapacity(const Json& capacity, const Json& observed);
 
 // A release changes only the pinned programs. Rollback restores a flat

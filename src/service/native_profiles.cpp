@@ -16,6 +16,8 @@
 #include <string_view>
 
 #include "native_access.h"
+#include "native_managed_model.h"
+#include "q4t/server/client_policy.h"
 #include "q4t/trace/sha256.h"
 
 namespace q4t::service::native {
@@ -204,6 +206,15 @@ class Package {
     Verify(dir, name, sha, 512 * kMiB, nullptr);
   }
 
+  std::string PolicyFile(const std::string& name, const std::string& sha) {
+    std::string bytes;
+    auto fd = Open(engine.Get(), name, false);
+    const auto& info = entries_.back().info;
+    Check(info.st_nlink == 1 && !(info.st_mode & 0077), kInvalid);
+    VerifyFile(fd.Get(), info, sha, server::kClientPolicyBytes, &bytes);
+    return bytes;
+  }
+
   OwnedFd root, engine, bin;
 
  private:
@@ -255,6 +266,14 @@ void Policy(const Json& config) {
         "invalid recovery policy");
 }
 
+Json ModelCapacity(Json capacity) {
+  Remove(capacity, "name");
+  Remove(capacity, "host");
+  Check(!capacity.Has("version"), "invalid managed capacity");
+  capacity.object.emplace_back("version", Unsigned(2));
+  return NormalizeCapacity(capacity);
+}
+
 void Configuration(Json capacity, const Json& observed, bool primary) {
   Check(Text(capacity, "name") == "native-managed-capacity-v2" &&
             Text(capacity, "host") == "127.0.0.1" &&
@@ -263,11 +282,7 @@ void Configuration(Json capacity, const Json& observed, bool primary) {
             Flag(observed, "structured_backend") &&
             Flag(observed, "mtp_enabled") == primary,
         "recovery execution settings differ");
-  Remove(capacity, "name");
-  Remove(capacity, "host");
-  Check(!capacity.Has("version"), "invalid managed capacity");
-  capacity.object.emplace_back("version", Unsigned(2));
-  const auto normalized = NormalizeCapacity(capacity);
+  const auto normalized = ModelCapacity(capacity);
   constexpr std::pair<const char*, const char*> pairs[] = {
       {"max_len", "max_context_tokens"},
       {"max_seq", "max_sequences"},
@@ -327,14 +342,16 @@ void Environment(const Json& env) {
   Sha(env, "lease_result_sha256");
 }
 
-void ModelSettings(const Json& settings, const Json& identity) {
+Json ModelSettings(const Json& settings, const Json& identity) {
   Json input = Object({{"version", Unsigned(1)}});
   for (const auto* name : {"native_embedding", "native_asr", "native_tts",
                            "native_tts_base", "native_tts_design"})
     input.object.emplace_back(name, Member(settings, name));
-  const auto resolved = NormalizeModels(input);
+  if (const auto* names = settings.Find("model_names"))
+    input.object.emplace_back("model_names", *names);
+  auto resolved = NormalizeModels(input);
   for (const auto& [name, config] : input.object) {
-    if (name == "version") continue;
+    if (name == "version" || name == "model_names") continue;
     Same(config, Member(resolved, name.c_str()));
     auto fixed = config;
     Remove(fixed, "directory");
@@ -346,6 +363,7 @@ void ModelSettings(const Json& settings, const Json& identity) {
     }
     Same(fixed, Member(identity, name.c_str()));
   }
+  return resolved;
 }
 
 std::string_view ReuseFormat(const Json& record) {
@@ -501,10 +519,98 @@ void Programs(Package& package, const Json& files, const Json& engine,
     package.Binary(package.bin.Get(), key,
                    Sha(files, (std::string("bin/") + key).c_str()));
 }
+// These are the only policy switches emitted by the packaged serve command.
+// Both the declaration and the exact payload must agree with the approved
+// engine manifest. Never convert a manifest key directly to an argv flag.
+std::vector<std::string> ManagedOptions(Package& package,
+                                        const std::string& path,
+                                        const Json& engine,
+                                        const Json& models) {
+  const auto& files = Member(engine, "files");
+  const auto& client = Member(engine, "client_policy");
+  const auto client_sha = Sha(files, "client-policy.json");
+  Check(w::HasKeys(client, {"enabled", "clients", "sha256"}) &&
+            Flag(client, "enabled") && Sha(client, "sha256") == client_sha,
+        "managed client policy identity differs");
+  const auto bytes = package.PolicyFile("client-policy.json", client_sha);
+  server::GatewayClientPolicy policy;
+  Check(server::ParseGatewayClientPolicy(bytes, &policy).ok() &&
+            Integer(client, "clients") == policy.clients.size(),
+        "invalid managed client policy");
+
+  const auto& workers = Member(Member(engine, "live_workers"), "files");
+  // This order is part of the server option protocol, independent of the
+  // key order of the JSON object.
+  std::vector<std::string> args{"--live-worker-sha256",
+                                Sha(workers, "q4t-live-webrtc") + "," +
+                                    Sha(workers, "q4t-live-sip") + "," +
+                                    Sha(workers, "q4t-sip-media")};
+  if (const auto* live = engine.Find("live_transport")) {
+    const bool trunks = live->Has("sip_trunks_file");
+    Check(live->object.size() == (trunks ? 4u : 2u) &&
+              Text(*live, "profile") == "q4t-live-transport-v1",
+          "invalid managed live transport");
+    args.insert(args.end(),
+                {"--live-webrtc-address", Text(*live, "webrtc_address")});
+    if (trunks) {
+      const auto file = Text(*live, "sip_trunks_file");
+      const std::filesystem::path absolute(file);
+      Check(absolute.is_absolute() && absolute.has_filename() &&
+                absolute.lexically_normal().string() == file,
+            "invalid managed SIP path");
+      // The runtime loads the external operator file against this pin.
+      args.insert(args.end(), {"--sip-trunks-file", file, "--sip-trunks-sha256",
+                               Sha(*live, "sip_trunks_sha256")});
+    }
+  }
+  struct PolicyFile {
+    const char* key;
+    const char* file;
+    const char* flag;
+    const char* profile;
+    const char* digest = "sha256";
+  };
+  constexpr PolicyFile policies[] = {
+      {"access_program_policy", "access-program-policy.json",
+       "--access-program-policy-file", "q4t-access-program-policy-v1"},
+      {"file_input_policy", "file-input-policy.json",
+       "--file-input-policy-file", "q4t-file-input-policy-v1"},
+      {"mcp_policy", "mcp-policy.json", "--mcp-policy-file",
+       "q4t-mcp-deployment-policy-v1"},
+      {"web_policy", "web-policy.json", "--web-policy-file",
+       "q4t-web-deployment-policy-v1", "source_sha256"},
+      {"shell_network_policy", "shell-network-policy.json",
+       "--shell-network-policy-file", "q4t-shell-resource-v1"},
+      {"webhook_policy", "webhook-policy.json", "--webhook-policy-file",
+       "q4t-webhook-delivery-policy-v1"}};
+  for (const auto& entry : policies) {
+    const auto* declaration = engine.Find(entry.key);
+    Check(bool(declaration) == files.Has(entry.file),
+          "incomplete managed policy binding");
+    if (!declaration) continue;
+    const auto digest = Sha(files, entry.file);
+    Check(Text(*declaration, "profile") == entry.profile &&
+              Sha(*declaration, entry.digest) == digest,
+          "managed policy pin differs");
+    if (std::string_view(entry.key) == "access_program_policy") {
+      Check(Text(*declaration, "authority") == "q4t-local" &&
+                Text(*declaration, "model") ==
+                    Text(Member(models, "model_names"), "name"),
+            "managed access policy binding differs");
+    } else {
+      Check(Flag(*declaration, "configured"), "unconfigured managed policy");
+    }
+    package.PolicyFile(entry.file, digest);
+    args.insert(args.end(), {entry.flag, path + "/engine/" + entry.file});
+  }
+  return args;
+}
 }  // namespace profiles
 
-Json VerifyProfiles(const std::string& path, const std::string& expected,
-                    const std::string& model) {
+ManagedProfiles ManagedProfiles::Read(const std::string& path,
+                                      const std::string& expected,
+                                      const std::string& model,
+                                      const std::string& state) {
   using namespace profiles;
   Check(AccessHash(expected), "supply an approved manifest SHA-256");
   Package package(path);
@@ -541,7 +647,36 @@ Json VerifyProfiles(const std::string& path, const std::string& expected,
   Programs(package, files, engine, identity);
   const auto& settings = Member(engine, "settings");
   Same(Member(settings, "profile"), Member(capacities, "primary"));
-  ModelSettings(settings, identity);
+  // Supervision fields stay with the controller. Never silently discard a
+  // new launch setting from a differently shaped package.
+  constexpr std::string_view fields[] = {"profile",
+                                         "port",
+                                         "operations_port",
+                                         "model_names",
+                                         "application_state",
+                                         "native_embedding",
+                                         "native_asr",
+                                         "native_tts",
+                                         "native_tts_base",
+                                         "native_tts_design",
+                                         "critical_memory_mib",
+                                         "kill_seconds",
+                                         "log_bytes",
+                                         "log_files",
+                                         "memory_low_seconds",
+                                         "memory_poll_seconds",
+                                         "memory_unknown_seconds",
+                                         "nvml_policy",
+                                         "poll_seconds",
+                                         "restart_delay_seconds",
+                                         "restart_limit",
+                                         "startup_seconds",
+                                         "stop_seconds",
+                                         "unavailable_seconds"};
+  for (const auto& entry : settings.object)
+    Check(std::ranges::find(fields, entry.first) != std::end(fields),
+          "unknown managed setting");
+  const auto models = ModelSettings(settings, identity);
   Same(Member(engine, "model_files"), Member(identity, "model_files"));
   Same(Member(manifest, "model_assets"), Member(identity, "model_assets"));
   const auto decision = Decision(package, engine);
@@ -564,22 +699,59 @@ Json VerifyProfiles(const std::string& path, const std::string& expected,
             Text(inventory, "model_assets_sha256") ==
                 Digest(Canonical(Member(identity, "model_assets"))),
         "main model inventory differs from qualification");
+  const auto options = ManagedOptions(package, path, engine, models);
+  ManagedProfiles result;
+  auto prepare = [&](const char* role, ManagedModel& plan) {
+    auto& backend = plan.backend_;
+    backend.engine = path + "/engine/q4t";
+    backend.engine_hash = Sha(identity, "binary_sha256");
+    backend.model = model;
+    backend.models = models;
+    const auto& capacity = Member(capacities, role);
+    backend.capacity = ModelCapacity(capacity);
+    plan.legacy_ = {settings.Has("model_names"),
+                    capacity.Has("cuda_allocation_limit_mib"),
+                    capacity.Has("cuda_async_pool_limit_mib")};
+    backend.port = Integer(settings, "port");
+    backend.operations = Integer(settings, "operations_port");
+    Check(backend.port >= 1024 && backend.operations >= 1024,
+          "invalid managed ports");
+    if (const auto* app = settings.Find("application_state")) {
+      Check(app->IsObject(), "invalid managed application settings");
+      plan.application_ = *app;
+    }
+    plan.options_ = options;
+    // Preflight the original policy. An uninstalled package has no state
+    // path yet. The parser-only base below is never retained or opened.
+    plan.Arguments(state.empty() ? "/unbound" : state,
+                   path + "/engine/client-policy.json",
+                   Sha(Member(engine, "files"), "client-policy.json"));
+  };
+  prepare("primary", result.primary);
+  prepare("light", result.light);
   package.Finish(path);
-  return Object({{"format", String("q4t-profile-bindings-v1")},
-                 {"manifest_sha256", String(expected)},
-                 {"engine_sha256", String(Sha(identity, "binary_sha256"))},
-                 {"ingress_sha256", String(Sha(files, "bin/q4t-ingress"))},
-                 {"registry_sha256", String(Digest(raw))},
-                 {"capacity_qualification",
-                  String(Sha(decision, "capacity_qualification"))},
-                 {"decision_sha256",
-                  String(Sha(Member(engine, "files"), "acceptance.json"))},
-                 {"policy_sha256", String(Digest(Canonical(policy)))},
-                 {"primary", std::move(selected)},
-                 {"light", std::move(reduced)},
-                 {"model_inventory", std::move(inventory)},
-                 {"business_requalified", Boolean(false)},
-                 {"model_actions", Boolean(false)},
-                 {"launch_authorized", Boolean(false)}});
+  result.bindings =
+      Object({{"format", String("q4t-profile-bindings-v1")},
+              {"manifest_sha256", String(expected)},
+              {"engine_sha256", String(Sha(identity, "binary_sha256"))},
+              {"ingress_sha256", String(Sha(files, "bin/q4t-ingress"))},
+              {"registry_sha256", String(Digest(raw))},
+              {"capacity_qualification",
+               String(Sha(decision, "capacity_qualification"))},
+              {"decision_sha256",
+               String(Sha(Member(engine, "files"), "acceptance.json"))},
+              {"policy_sha256", String(Digest(Canonical(policy)))},
+              {"primary", std::move(selected)},
+              {"light", std::move(reduced)},
+              {"model_inventory", std::move(inventory)},
+              {"business_requalified", Boolean(false)},
+              {"model_actions", Boolean(false)},
+              {"launch_authorized", Boolean(false)}});
+  return result;
+}
+
+Json VerifyProfiles(const std::string& path, const std::string& expected,
+                    const std::string& model) {
+  return ManagedProfiles::Read(path, expected, model, {}).bindings;
 }
 }  // namespace q4t::service::native
