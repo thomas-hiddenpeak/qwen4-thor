@@ -28,6 +28,10 @@ Json Evaluate(const Json& request) {
     return Execute(b, Member(request, "request"));
   }
   const auto& v = Member(request, "value");
+  if (op == "resource-successor") {
+    resources::Successor(v, Member(request, "next"), Text(request, "boot"));
+    return Boolean(true);
+  }
   if (op == "resource") {
     const auto domain = resources::Validate(v);
     return Object({{"digest", String(domain.binding_sha256)},

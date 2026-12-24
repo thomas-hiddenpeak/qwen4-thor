@@ -1,5 +1,6 @@
 #include "native_state.h"
 #include "native_ingress.h"
+#include "native_resource.h"
 #include "native_usage.h"
 #include "native_limits.h"
 #include "native_policy_reader.h"
@@ -319,6 +320,13 @@ int RunModel(int argc, char** argv) {
       return item.first == "models_sha256";
     });
   }
+  std::string admission;
+  if (!settings.resource.IsNull()) {
+    admission = Text(permit, "resource_sha256");
+    std::erase_if(permit.object, [](const auto& item) {
+      return item.first == "resource_sha256";
+    });
+  }
   if (!settings.application.IsNull()) {
     Check(Text(permit, "application_sha256") ==
               Digest(Encode(settings.application)),
@@ -376,6 +384,7 @@ int RunModel(int argc, char** argv) {
     Send(fd, Object({{"recovery_pending", Boolean(true)}}));
     return 1;
   }
+  resources::Admission(settings, admission);
   execve(settings.engine.c_str(), pointers.data(), env.data());
   return 1;
 }
@@ -387,6 +396,19 @@ int RunController(const std::string& directory) {
   Check(Required("Q4T_LEASE_PATH") == settings.lease, "lease path changed");
   Observer observer;
   const auto boot = SystemId("boot_id");
+  const auto* authorized = std::getenv("Q4T_RESOURCE_SHA256");
+  const std::string resource = authorized ? authorized : "";
+  Check(settings.resource.IsNull() == resource.empty(),
+        "controller resource admission changed");
+  auto admitted = [&] {
+    try {
+      resources::Admission(settings, resource);
+      return true;
+    } catch (const std::exception&) {
+      channel.Health("WAIT_DEPENDENCY", kUnknown, "resource_admission");
+      return false;
+    }
+  };
   for (;;) {
     if (stop_usage) return 0;
     UsagePolicy usage;
@@ -400,6 +422,10 @@ int RunController(const std::string& directory) {
       Quarantine(channel, "identity_invalid");
     if (!RecoveryClear(settings.lease)) {
       channel.Health("WAIT_DEPENDENCY", kUnknown, "gpu_recovery_required");
+      sleep(1);
+      continue;
+    }
+    if (!admitted()) {
       sleep(1);
       continue;
     }
@@ -482,6 +508,11 @@ int RunController(const std::string& directory) {
       } else if (!RecoveryClear(settings.lease)) {
         channel.Health("WAIT_DEPENDENCY", kUnknown, "gpu_recovery_required");
       } else {
+        if (!admitted()) {
+          refresh = true;
+          sleep(1);
+          continue;
+        }
         if (refresh) visibility = observer.Query(lease, settings.lease);
         if (visibility == kDeviceFault) Quarantine(channel, "device_failure");
         if (visibility != kIdle) {
@@ -537,6 +568,8 @@ int RunController(const std::string& directory) {
     auto launch = Object({{"service_id", String(settings.id)},
                           {"ticket", String(ticket)},
                           {"generation", Unsigned(generation)}});
+    if (!resource.empty())
+      launch.object.emplace_back("resource_sha256", String(resource));
     if (!settings.inventory.IsNull())
       launch.object.emplace_back("inventory_sha256",
                                  String(Digest(Encode(settings.inventory))));

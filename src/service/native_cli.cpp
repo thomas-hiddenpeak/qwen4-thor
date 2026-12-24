@@ -40,7 +40,9 @@ constexpr char kHelp[] =
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE] [--application-state-config FILE] "
-    "[--model-profile-config FILE]\n"
+    "[--model-profile-config FILE] [--resource-directory DIR --service-id "
+    "UUID --resource-binding-sha256 SHA]\n"
+    "Use q4t-resource-enter for resource-bound starts.\n"
     "q4t service check|status|start|run|stop|version-status --state DIR\n"
     "q4t service usage-status --state DIR\n"
     "q4t service limits-status --state DIR [--request-id UUID]\n"
@@ -122,7 +124,10 @@ Json Control(const Settings& settings, const std::string& op) {
             Hash("/proc/" + std::to_string(peer.pid) + "/exe") ==
                 settings.guardian_hash,
         "unknown control peer");
-  Send(fd.Get(), Message(settings, op));
+  auto request = Message(settings, op);
+  if (!settings.resource.IsNull())
+    request.object.emplace_back("instance", w::String(ControlIdentity(settings)));
+  Send(fd.Get(), request);
   auto reply =
       Reply(fd.Get(), settings, record.identity, op == "stop" ? 55'000 : 3'000);
   if (op == "stop") {
@@ -364,7 +369,7 @@ void WaitForExit(pid_t child, bool cancel) {
   }
 }
 
-Json Launch(const Settings& observed, bool daemon) {
+Json Launch(const Settings& observed, bool daemon, const std::string& digest) {
   auto instance = LockInstance(observed, InstanceAction::kLaunch);
   const auto settings = Load(observed.directory);
   Check(settings.id == observed.id && settings.guardian_hash == kGuardianSha256,
@@ -384,6 +389,9 @@ Json Launch(const Settings& observed, bool daemon) {
   if (settings.managed_limits) ReadLimits(settings);
   Check(fs::equivalent("/proc/self/exe", settings.engine),
         "use the pinned engine");
+  Check(settings.resource.IsNull() == digest.empty(),
+        "use the matching resource entry program for bound state");
+  resources::Admission(settings, digest);
   auto lease = Lease(settings.lease);
   ProcessRecord self;
   Check(ReadProcess(getpid(), &self).ok(), "cannot identify launcher");
@@ -419,7 +427,8 @@ Json Launch(const Settings& observed, bool daemon) {
     char* env[] = {nullptr};
     execle(settings.guardian.c_str(), "q4t-guardian", "--native-service",
            settings.directory.c_str(), lease_fd.c_str(), instance_fd.c_str(),
-           channel.c_str(), pid.c_str(), ticks.c_str(), nullptr, env);
+           channel.c_str(), pid.c_str(), ticks.c_str(), digest.c_str(),
+           nullptr, env);
     _exit(126);
   }
   child.Reset();
@@ -498,6 +507,16 @@ Json Dispatch(int argc, char** argv) {
   const auto directory =
       fs::absolute(options.at("--state")).lexically_normal().string();
   if (op == "init") {
+    Json binding;
+    const bool resource = options.contains("--resource-directory");
+    if (resource) {
+      Check(options.contains("--service-id") &&
+                options.contains("--resource-binding-sha256"),
+            "resource service identity and binding digest required");
+      binding = resources::Bind(options.at("--resource-directory"),
+                                options.at("--service-id"),
+                                options.at("--resource-binding-sha256"));
+    }
     const bool models = options.contains("--model-profile-config");
     Check(!models || !options.at("--model-profile-config").empty(),
           "empty model profile path");
@@ -516,7 +535,8 @@ Json Dispatch(int argc, char** argv) {
 #endif
     Check(!ingress || policy, "ingress requires a private client policy");
     Check(options.size() ==
-                  4u + custom + policy + ingress + application + models &&
+                  4u + custom + policy + ingress + application + models +
+                  3u * resource &&
               options.contains("--model-dir") && options.contains("--port") &&
               options.contains("--lease"),
           "init requires --model-dir, --lease and --port");
@@ -527,7 +547,8 @@ Json Dispatch(int argc, char** argv) {
         policy ? options.at("--client-policy-file") : std::string{},
         ingress ? options.at("--ingress-config") : std::string{},
         application ? options.at("--application-state-config") : std::string{},
-        models ? options.at("--model-profile-config") : std::string{}, build));
+        models ? options.at("--model-profile-config") : std::string{}, build,
+        binding));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";
@@ -571,20 +592,33 @@ Json Dispatch(int argc, char** argv) {
   if (op == "access-propose" || op == "access-status" || op == "access-apply" ||
       op == "limits-propose" || op == "limits-status" || op == "limits-apply")
     return PublicationCommand(Load(directory), op, options);
-  Check(options.size() == 1, "unexpected option");
+  const bool admitted = options.contains("--resource-binding-sha256");
+  Check(options.size() == 1u + admitted &&
+            (!admitted || op == "check" || op == "start" || op == "run"),
+        "unexpected option");
+  const auto digest = admitted ? options.at("--resource-binding-sha256") : "";
   if (op == "version-status")
     return DescribeSelection(ReadSelection(directory));
   auto settings = Load(directory);
   if (op == "usage-status") return UsageStatus(settings);
-  if (op == "start" || op == "run") return Launch(settings, op == "start");
+  if (op == "start" || op == "run") return Launch(settings, op == "start", digest);
   Check(op == "check" || op == "status" || op == "stop",
         "unknown service command");
   if (op == "check") {
+    Check(settings.resource.IsNull() == !admitted,
+          "use the matching resource entry program for bound state");
+    resources::Admission(settings, digest);
+    if (admitted)
+      Check(fs::equivalent("/proc/self/exe", settings.engine),
+            "use the pinned resource entry program");
     settings.Verify();
     if (!settings.access_id.empty()) ReadAccess(settings);
     if (settings.managed_limits) ReadLimits(settings);
   }
-  return Control(settings, op == "stop" ? "stop" : "status");
+  auto result = Control(settings, op == "stop" ? "stop" : "status");
+  if (admitted)
+    result.object.emplace_back("resource_binding_sha256", w::String(digest));
+  return result;
 }
 }  // namespace
 

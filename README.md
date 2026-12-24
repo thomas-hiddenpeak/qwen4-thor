@@ -277,8 +277,9 @@ deployment, since core readiness does not verify every model. See
 
 Administrators can build the separate `q4t_resource_control` target for
 [independent cgroup v2 installations](docs/SERVE_ACCESS.md#独立资源组管理).
-Use a trusted root-controlled path. Process entry and device authorization
-remain separate operations.
+New local instances can [pin a resource group](docs/SERVE_ACCESS.md#绑定资源组并启动)
+and start through the matching `q4t-resource-enter` program. Use trusted
+root-controlled paths. Device authorization remains separate.
 
 To select object storage at initialization, add
 `--application-state-config FILE` to `service init`. The manager reads the file

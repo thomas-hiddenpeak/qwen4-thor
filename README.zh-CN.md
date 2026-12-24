@@ -229,7 +229,9 @@ state=.q4t-work/local-service
 
 管理员可以单独构建 `q4t_resource_control` 目标，用于
 [独立 cgroup v2 安装](docs/SERVE_ACCESS.md#独立资源组管理)。
-程序应放在 root 控制的可信路径下。进程进入和设备授权仍须单独处理。
+新建本机服务可[绑定资源组](docs/SERVE_ACCESS.md#绑定资源组并启动)，
+通过配套的 `q4t-resource-enter` 启动。程序应放在 root 控制的可信路径下。
+设备授权仍须单独处理。
 
 初始化时需要固定应用对象存储，在 `service init` 命令中增加
 `--application-state-config FILE`。配置文件只读一次。示例中的空目录选择

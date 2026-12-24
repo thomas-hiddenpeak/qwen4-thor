@@ -7,6 +7,7 @@
 
 #ifdef Q4T_NATIVE_SERVICE
 #include "native_policy_reader.h"
+#include "native_resource.h"
 #include "native_state.h"
 #include "native_usage.h"
 #include <filesystem>
@@ -171,6 +172,9 @@ struct Config {
   int lease_fd = -1;
   int outer_instance_fd = -1;
   int native_instance_fd = -1;
+#ifdef Q4T_NATIVE_SERVICE
+  std::string resource_digest, control_identity;
+#endif
   int64_t term_ns = 30 * kSecond, kill_ns = 5 * kSecond;
   int64_t heartbeat_ns = 15 * kSecond;
   uint64_t memory_floor_mib = 1024;
@@ -189,6 +193,11 @@ Config NativeConfig(char** argv) {
               n::Hash("/proc/self/exe") == settings.guardian_hash,
           "unexpected native Guardian");
   Config config;
+  config.resource_digest = argv[8];
+  config.control_identity = n::ControlIdentity(settings);
+  Require(settings.resource.IsNull() == config.resource_digest.empty(),
+          "resource admission changed during launch");
+  n::resources::Admission(settings, config.resource_digest);
   config.directory = settings.directory;
   config.service_id = settings.id;
   config.lease_path = settings.lease;
@@ -1071,6 +1080,17 @@ class Guardian {
       }
       bool wait_stop = false;
       try {
+#ifdef Q4T_NATIVE_SERVICE
+        if (received == 1 && !config_.control_identity.empty() &&
+            (message.GetString("op") == "status" ||
+             message.GetString("op") == "stop")) {
+          Require(Text(message, "instance") == config_.control_identity,
+                  "wrong native control instance");
+          std::erase_if(message.object, [](const auto& item) {
+            return item.first == "instance";
+          });
+        }
+#endif
         if (received == 1 &&
             w::HasKeys(message, {"version", "service_id", "op"}) &&
             Integer(message, "version") == 1 &&
@@ -1856,6 +1876,10 @@ class Guardian {
             (ColdProbeAvailable(now) ? "1" : "0"),
         "Q4T_GUARDIAN_PID=" + std::to_string(getpid()),
         "Q4T_GUARDIAN_START=" + std::to_string(self_.identity.start_ticks)};
+#ifdef Q4T_NATIVE_SERVICE
+    if (!config_.resource_digest.empty())
+      env.push_back("Q4T_RESOURCE_SHA256=" + config_.resource_digest);
+#endif
     const auto& command = versions_ ? versions_->Controller() : config_.controller;
     AppendMediaEnvironment(command, &env);
     const auto status = s::SpawnProcess(command, env, {child.Get(), lease_.Get()},
@@ -2377,7 +2401,7 @@ int main(int argc, char** argv) {
       return s::native::RunController(argv[2]);
     if (argc == 2 && std::string(argv[1]) == "--native-observe")
       return s::native::ObserveDevice();
-    if (argc != 8 || std::string(argv[1]) != "--native-service") {
+    if (argc != 9 || std::string(argv[1]) != "--native-service") {
       std::fprintf(stderr, "Start the native Guardian through q4t service.\n");
       return 2;
     }

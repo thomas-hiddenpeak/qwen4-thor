@@ -11,6 +11,16 @@ Json Counters(std::string_view bytes);
 // Recheck the kernel objects of an already validated installation record.
 Json KernelStatus(const Json& record);
 
+// Pin a ready standalone installation at init. A launch must also
+// establish membership and continuity with the original installation.
+Json Bind(const std::string& directory, const std::string& service,
+          const std::string& expected);
+void Successor(const Json& previous, const Json& current,
+               const std::string& actual_boot);
+std::string Admission(const Settings& settings, const std::string& expected);
+// Compare a ready private authority to its public copy while under lock.
+void MatchPublic(const Json& binding);
+
 // Only call in an isolated process. An empty expected digest requests an
 // inspection. A nonempty digest requests a bound sample from inside service.
 Json Inspect(const std::string& directory, const std::string& service_id,
