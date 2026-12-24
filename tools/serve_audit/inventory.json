@@ -5292,7 +5292,7 @@
     "src/service/native_profiles.cpp": "912da73dcbbebe0f8a53b005a47a97a60758de8a227cd8d7aa5961279090dc78",
     "src/service/native_selection.cpp": "6bbdcdb10c677ee125b399e2d99bd746c5a2d367b1834c2a98943f915204a02a",
     "src/service/native_selection.h": "1afae07d534723d6a5a73ecfca4cca42c807f7b550cb699cf0687212688fcd88",
-    "src/service/native_selection_store.cpp": "506b153dc6d9ea9051bf4538f182797a96c84ffa87be811bac4d6fe4830522c2",
+    "src/service/native_selection_store.cpp": "e2cd94dff07b6566ee28e97bbfd7bf449f61f6858825c0ed50b58ef46b707a8a",
     "src/service/native_state.cpp": "5fc7fedc83a2c21467893fcac5fb7681fe06c3b4fcc9060a3ce1f61c97a0efbb",
     "src/service/native_state.h": "8d68621bc39a28213ba68a80ca5f8522125afc5f6fed2760e795efd6df903e02",
     "src/service/native_usage.cpp": "db1caa6bcb9e1ddca7f58e3b3ed8c12da6da03d51c92925c386ce83f5da87a36",

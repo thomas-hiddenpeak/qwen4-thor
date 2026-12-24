@@ -2,7 +2,7 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "575608a6cfe048e2dbec4415f3b743034379258f1183088811dc3f087964fd0e",
+    "q4t": "039aa4f87a6db740ee04dcd51055e4bdf722fbf0d15d4c02bff4afc650d65049",
     "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
     "q4t-ingress": "cf9f6b80b79e4b611f991ca34175fa70197ccaffd62bdc36270b24216fca9239"
   },

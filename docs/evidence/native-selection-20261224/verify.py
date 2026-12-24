@@ -36,9 +36,10 @@ assert {k for k, status in checked["cases"].items() if status == 1} == {
 assert len(checked["cases"]) == 12
 assert len(cases["host"]) == 11 and len(cases["installed_copy"]) == 2
 assert "retained 125 of 128" in cases["installed_copy"][0]
-assert len(cases["contracts"]) == 10
+assert len(cases["contracts"]) == 12
+assert sum(s.startswith("migrated receipt replay") for s in cases["contracts"]) == 2
 assert [x for x in cases["contracts"] if x.startswith("comparisons")] == [
-    "comparisons 343 rejections 132", "comparisons 137 rejections 39"]
+    "comparisons 344 rejections 134", "comparisons 138 rejections 41"]
 bindings = load("../native-profiles-20261224/bindings.json")
 issued = load("../serve-tool-summary-continuity-20261223/packages.json")
 issued["retained"] = load("../serve-combined-delivery-20261217/packages.json")["primary"]

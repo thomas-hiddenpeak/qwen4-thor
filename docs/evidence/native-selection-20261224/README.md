@@ -23,13 +23,20 @@ old manager read the same state and the last 125 former receipts plus three
 new ones. Replaying the earlier request returned current state. No actual
 model generation was started or confirmed.
 
-The synthetic run made 480 successful comparisons and checked 171 refusals.
+The synthetic run made 482 successful comparisons and checked 175 refusals.
 It exercised both directions across interrupted renames, loss of replies,
 rolling receipt eviction, binding and permission errors, duplicate keys,
 invalid clocks and memory samples, and historical retargeting. Eleven
 existing model and CLI groups passed. The first local comparison driver
 used the same keyword for an expected error and an input reason. Renaming
 the test parameter fixed the driver before the full run.
+
+Independent review identified a cross-release retry failure. The first native
+writer rejected a retained request after a registry change. The original
+manager accepted its exact fingerprint. The new regression reproduced that
+difference before the fix. Both formats now return the current policy for an
+exact retained request and reject modified requests or new writes with the
+previous binding.
 
 ## Reproduce the isolated comparison
 

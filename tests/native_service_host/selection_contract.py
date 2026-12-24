@@ -336,6 +336,30 @@ def journal(c, root, initial):
     assert ids == [uid(i) for i in range(4, 132)]
     print('PASS exact nanoseconds, alternating commits, 128 receipts, evicted request')
 
+    # Use the v28 deployment-only contract to install a synthetic successor.
+    # The old request still has a receipt, but no authority for new writes.
+    from tools.serve_recovery import profile_migration as migration
+    permit = dict(format=migration.FORMAT, from_registry=latest['registry_sha256'],
+                  to_registry='c' * 64, profiles=latest['profiles'],
+                  from_configuration=latest['configuration'],
+                  to_configuration=latest['configuration'], from_identity='a' * 64,
+                  to_identity='b' * 64, capabilities_sha256='d' * 64, automatic=False)
+    stamp = ledger.Stamp(BOOT, (1 << 54) + 132)
+    migrated = migration.candidate(latest, permit, stamp)
+    with profile_store.open_bound(binding) as writer:
+        writer.contract = migration.AuthorizedContract(permit)
+        writer.transact(uid(132), latest['revision'], migrated)
+    new = dict(BINDINGS, registry_sha256=permit['to_registry'])
+    saved = current.read_bytes()
+    assert profile_store.execute(binding, request) == migrated
+    c.same(migrated, 'write', bindings=new, request=request)
+    conflict = dict(request, candidate=dict(latest, revision=25))
+    c.reject('write', 'recovery receipt conflict', bindings=new, request=conflict)
+    stale = commit(133, migrated, policy.resume(latest, stamp))
+    c.reject('write', 'recovery registry or policy changed', bindings=new, request=stale)
+    assert current.read_bytes() == saved and not pending.exists()
+    print('PASS migrated receipt replay, changed replay and new stale write rejected')
+
 
 def main(binary):
     if not __debug__:

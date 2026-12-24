@@ -181,7 +181,9 @@ class Store {
     const auto revision = Integer(request, "expected_revision");
     const auto& candidate = Member(request, "candidate");
     Check(AccessUuid(id), kInvalid);
-    CheckBindings(candidate, binding_.profiles);
+    // An authorized upgrade retains receipts from the previous pair.
+    // An exact replay only reads the already verified current state.
+    ValidatePolicy(candidate);
     for (const auto& row : Receipts(head_).array) {
       if (Text(row, "id") != id) continue;
       Check(Sha(row, "request_sha256") == Fingerprint(revision, candidate),
@@ -189,6 +191,7 @@ class Store {
       CheckCurrent();
       return;
     }
+    CheckBindings(candidate, binding_.profiles);
     Check(revision == Integer(PolicyOf(head_), "revision"),
           "recovery revision conflict");
     auto next = Next(head_, id, candidate);

@@ -18,17 +18,19 @@
     "q4t-profile-selection-v1 two-way recovery, lost replies, damaged pending records",
     "private identity, lock contention, broken envelopes and binding mismatches",
     "exact nanoseconds, alternating commits, 128 receipts, evicted request",
-    "comparisons 343 rejections 132",
+    "migrated receipt replay, changed replay and new stale write rejected",
+    "comparisons 344 rejections 134",
     "q4t-profile-selection-v2 two-way recovery, lost replies, damaged pending records",
     "private identity, lock contention, broken envelopes and binding mismatches",
     "exact nanoseconds, alternating commits, 128 receipts, evicted request",
-    "comparisons 137 rejections 39"
+    "migrated receipt replay, changed replay and new stale write rejected",
+    "comparisons 138 rejections 41"
   ],
   "installed_copy": [
     "isolated installed history, resume, prepare, old reply replay, generation confirmation, retained 125 of 128 plus three new receipts",
     "registered source unchanged and disposable fixture removed"
   ],
-  "test_program_sha256": "31edd4ac03eea786fe1af0940aa0dfba40b44336ba94b168af01b0f1b5a6456f",
+  "test_program_sha256": "dc9ee748bce152f94709ba75b84041b272b56d0e0fb8a601bd7af8e5bc9a478b",
   "drivers": {
     "real.py": "4d8e6370a600eceabc27def18c35b37f67dd018db922e1677ed7c3e5cc5c576e",
     "shadow.py": "544253bf9bb2659f66b387a4a0e6c5bd890a430fed8bc846f3fb7d39e21cb5bd"
