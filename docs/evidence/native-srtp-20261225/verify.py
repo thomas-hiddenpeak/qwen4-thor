@@ -25,10 +25,22 @@ assert not any(s in lib for lib in modules for s in
                ("srtp", "python", "libcrypto", "libssl", "libcuda"))
 assert len(set(cases["traced"])) == host["loader_runs"] == 4
 assert set(cases["traced"]) <= set(cases["peer"])
-assert len(set(cases["peer"])) == 18
+assert len(set(cases["peer"])) == 19
 assert set(cases["interop"]) == {"arm", "portable", "san"}
-assert set(cases["interop"].values()) == {"PASS 2596 packets, 46904 checks"}
+assert set(cases["interop"].values()) == {"PASS 2630 packets, 47142 checks"}
 assert len(cases["shared"]) == 4 and len(set(cases["shared"].values())) == 1
 assert cases["application"] == "302 tests, 302 passed, 0 failed, 0 skipped"
 assert len(set(cases["gateway"])) == 21
+review = cases["review"]
+assert review["first_worker"] != cases["worker"] and review["rotation_sources"] == 34
+assert review["delayed_on_prior"] and review["delayed_on_first"]
+assert review["rotation_before"].endswith("after 2 comparisons")
+assert "test_split_clocks_receive_reports_before_sending" in cases["peer"]
+sources = json.loads((root / "sources.json").read_bytes())
+assert [sources[k] for k in ("legacy", "ticket", "current")] == [75, 86, 114]
+assert sources["snapshot_match"] and len(sources["verified_parents"]) == 3
+assert len(set(sources["observed"])) == 103 and len(set(sources["additions"])) == 28
+assert set(sources["additions"]) <= set(sources["observed"])
+assert "src/server/crypto_blocks.h" in sources["additions"]
+assert sources["packaging"][0].startswith("Ran 55 tests") and sources["packaging"][-1] == "OK"
 print("PASS SIP media, packet interoperability, application, gateway and loader records")

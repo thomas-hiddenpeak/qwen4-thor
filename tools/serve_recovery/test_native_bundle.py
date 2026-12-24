@@ -110,8 +110,22 @@ class BundleTests(unittest.TestCase):
         self.assertNotIn('nginx', cfg)
 
     def test_sealed_legacy_native_inventory_is_required_for_offline_repackaging(self):
+        self.check_sealed_inventory(bundle.LEGACY_NATIVE_SOURCES)
+
+    def test_sealed_ticket_inventory_is_required_for_offline_repackaging(self):
+        self.check_sealed_inventory(bundle.TICKET_NATIVE_SOURCES)
+
+    def test_unrecognized_partial_parent_inventory_is_rejected(self):
         original = json.loads(self.build.read_text())
-        legacy = {n: original['source_files'][n] for n in bundle.LEGACY_NATIVE_SOURCES}
+        partial = dict(original['source_files'])
+        partial.pop('src/server/crypto_blocks.h')
+        self.save(self.build, dict(original, source_files=partial))
+        with self.assertRaisesRegex(ValueError, 'native build receipt mismatch'):
+            self.prepare(parent_native_sources=partial)
+
+    def check_sealed_inventory(self, inventory):
+        original = json.loads(self.build.read_text())
+        legacy = {n: original['source_files'][n] for n in inventory}
         self.save(self.build, dict(original, source_files=legacy))
         with self.assertRaisesRegex(ValueError, 'native build receipt mismatch'):
             self.prepare()
@@ -124,14 +138,14 @@ class BundleTests(unittest.TestCase):
 
     def test_realtime_native_sources_cannot_be_omitted_or_changed_in_build_receipt(self):
         original = json.loads(self.build.read_text())
-        names = ('cmake/NativeCrypto.cmake', 'include/q4t/io/base64.h',
+        names = ('src/server/crypto_blocks.h', 'cmake/NativeCrypto.cmake', 'include/q4t/io/base64.h',
             'include/q4t/server/chat_plan_error.h', 'include/q4t/server/voice_request.h',
             'include/q4t/server/native_crypto.h', 'src/server/native_crypto.cpp',
             'include/q4t/server/websocket.h', 'include/q4t/server/websocket_protocol.h',
             'src/server/websocket.cpp',
             'include/q4t/service/ingress_duplex.h', 'src/service/ingress_duplex.cpp',
             'include/q4t/service/ingress_websocket.h', 'src/service/ingress_websocket.cpp')
-        for name in (*names, *sorted(bundle.NATIVE_SOURCES - bundle.LEGACY_NATIVE_SOURCES)):
+        for name in sorted(set(names) | (bundle.NATIVE_SOURCES - bundle.LEGACY_NATIVE_SOURCES)):
             self.assertIn(name, bundle.NATIVE_SOURCES)
             missing = json.loads(json.dumps(original))
             missing['source_files'].pop(name)

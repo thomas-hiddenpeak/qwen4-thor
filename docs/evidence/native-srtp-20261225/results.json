@@ -1,5 +1,5 @@
 {
-  "worker": "bafb6c9240aa77597914436dbbd7b5010ab31ba4fd465cf367ad840f6765022a",
+  "worker": "61dbf1f2f1c70e6d53d50d8ace9255c298f2ef7bf1291d07f70a37ffff45abef",
   "peer": [
     "test_absent_codec_plugins_are_local_media_failure",
     "test_declines_cleartext_bad_key_and_unapproved_media_address",
@@ -18,7 +18,8 @@
     "test_packed_reports_and_long_event_continuation",
     "test_partial_keyset_and_voice_only",
     "test_prefer_common_clock_and_default_dtmf_set",
-    "test_receive_authentication_timestamp_and_repeated_ends"
+    "test_receive_authentication_timestamp_and_repeated_ends",
+    "test_split_clocks_receive_reports_before_sending"
   ],
   "traced": [
     "test_pcmu_with_separate_rtcp",
@@ -27,9 +28,9 @@
     "test_opus_and_8khz_events"
   ],
   "interop": {
-    "arm": "PASS 2596 packets, 46904 checks",
-    "portable": "PASS 2596 packets, 46904 checks",
-    "san": "PASS 2596 packets, 46904 checks"
+    "arm": "PASS 2630 packets, 47142 checks",
+    "portable": "PASS 2630 packets, 47142 checks",
+    "san": "PASS 2630 packets, 47142 checks"
   },
   "development_peer": "7b32efcb7faa36f60d7fa1510bf82d4c34342d2fdb1cf8add71e31b9b5bd5647",
   "shared": {
@@ -61,5 +62,13 @@
     "PASS busy reader preserves active access and converges after release",
     "PASS overlapping rotation, revocation without backend file and permanent ownership",
     "PASS gateway replacement preserves healthy model and durable stop"
-  ]
+  ],
+  "review": {
+    "first_worker": "bafb6c9240aa77597914436dbbd7b5010ab31ba4fd465cf367ad840f6765022a",
+    "delayed_on_prior": true,
+    "delayed_on_first": true,
+    "rotation_before": "failed at line 154 after 2 comparisons",
+    "rotation_sources": 34,
+    "reference": "20b2dc59ef01ec0fd1842c2911344116d075d78b26d969a4e98d6cd2302e54f3"
+  }
 }

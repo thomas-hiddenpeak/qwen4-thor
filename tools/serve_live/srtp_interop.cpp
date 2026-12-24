@@ -131,7 +131,44 @@ void Compare(Key key) {
   }
   check(200, 4, false, 8192, true);
   check(200, 7, true, 8192, false);
-  Reject(outgoing, false, Plain(false, 1, 5, 64, false), 64);
+}
+
+void Rotate(Key key) {
+  // Receiver reports may precede the first local speech or key packet.
+  // The old worker bounded peer sources only. The trusted sender can
+  // change its own SSRCs without discarding any earlier replay history.
+  Reference sender(key, false), peer(key, true);
+  SipSrtp outgoing, incoming;
+  EXPECT(outgoing.Open(false, key));
+  EXPECT(incoming.Open(true, key));
+  for (int id = 1; id <= 34; ++id) {
+    const bool control = id <= 2;
+    const auto plain = Plain(control, 31, id, 64, false);
+    alignas(4) auto expected = plain;
+    alignas(4) auto data = plain;
+    int n = 64, m = 64;
+    auto status = control
+                      ? srtp_protect_rtcp(sender.session, expected.data(), &m)
+                      : srtp_protect(sender.session, expected.data(), &m);
+    EXPECT(status == srtp_err_status_ok);
+    EXPECT(outgoing.Process(control, data, n));
+    EXPECT(n == m &&
+           std::equal(data.begin(), data.begin() + n, expected.begin()));
+    ++compared;
+    if (control) {
+      EXPECT(incoming.Process(true, expected, m));
+      EXPECT(m == 64 &&
+             std::equal(plain.begin(), plain.begin() + m, expected.begin()));
+    } else {
+      Reject(incoming, false, expected, m);
+    }
+    status = control ? srtp_unprotect_rtcp(peer.session, data.data(), &n)
+                     : srtp_unprotect(peer.session, data.data(), &n);
+    EXPECT(status == srtp_err_status_ok);
+    EXPECT(n == 64 &&
+           std::equal(plain.begin(), plain.begin() + n, data.begin()));
+  }
+  Reject(outgoing, false, Plain(false, 31, 3, 64, false), 64);
 }
 
 void Bounds(Key key) {
@@ -182,6 +219,7 @@ int main() {
   EXPECT(srtp_init() == srtp_err_status_ok);
   Key key{};
   Bounds(key);
+  Rotate(key);
   for (int i = 0; i < 4; ++i) {
     for (size_t j = 0; j < key.size(); ++j) key[j] = 91 * i + 31 * j;
     Compare(key);

@@ -5,7 +5,7 @@
     "q4t": "4c8cc5c3e7743bb4d799a799736a86ac709c5b5accbd727727c2dd0c8bf3102c",
     "q4t-guardian": "373a84ee3ecd581f69d939e92a4e0a1996903f685ad3ddfe2cbc16e1484d871a",
     "q4t-ingress": "8a9ea5554c7d8ed23e3f1c9abe880f9295157397f0beae391fda6a34a64ebb2d",
-    "q4t-sip-media": "bafb6c9240aa77597914436dbbd7b5010ab31ba4fd465cf367ad840f6765022a"
+    "q4t-sip-media": "61dbf1f2f1c70e6d53d50d8ace9255c298f2ef7bf1291d07f70a37ffff45abef"
   },
   "direct": [
     "libgstapp-1.0.so.0",

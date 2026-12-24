@@ -112,6 +112,43 @@ class DtmfMedia(MediaFixture, unittest.TestCase):
     def test_opus_shared_clock(self):
         self.exercise_sender('OPUS',48000)
 
+    def test_split_clocks_receive_reports_before_sending(self):
+        # Let both receiver sessions send authenticated reports before
+        # either the voice or event sender has published its first SSRC.
+        from tools.serve_live.test_sip_media import Codec, tone
+        self.start()
+        self.negotiate(with_events(self.offer('OPUS'), 8000))
+        self.activate()
+        codec = Codec('OPUS', self.stack.callback)
+        send_key(self, 1, 512, 2, source=0x88776655)
+        send_key(self, 2, 512, 2, source=0x88776655, end=True, duration=640)
+        for seq in range(10):
+            data = codec.encode(tone(440, codec.rate, seq))
+            raw = struct.pack('!BBHII', 128, codec.pt, seq, seq*960, 0x11223344)
+            self.rtp.sendto(self.send.protect(raw + data), self.target)
+            time.sleep(.02)
+        reports = set()
+        end = time.monotonic() + 4
+        while len(reports) < 2 and time.monotonic() < end:
+            ready, _, _ = select.select([self.rtcp, self.owner], [], [], .1)
+            if self.owner in ready:
+                self.assertIn(self.owner.recv(65536)[:1], (b'P', b'K'))
+            if self.rtcp in ready:
+                clear = self.receive.unprotect_rtcp(self.rtcp.recv(65536))
+                reports.add(clear[4:8])
+        self.assertEqual(len(reports), 2)
+        self.owner.send(b'K*')
+        keys = read_key(self, 101, 10)
+        self.assertEqual(self.owner.recv(16), b'T*')
+        for _ in range(6):
+            self.owner.send(b'P'+bytes(960))
+            time.sleep(.02)
+        self.assertTrue(select.select([self.rtp], [], [], 1)[0])
+        voice = self.receive.unprotect(self.rtp.recv(65536))
+        self.assertEqual(voice[1] & 127, codec.pt)
+        self.assertNotEqual(int.from_bytes(voice[8:12], 'big'), keys[0][2])
+        self.drain()
+
     def test_opus_and_8khz_events(self):
         self.exercise_sender('OPUS',8000)
 

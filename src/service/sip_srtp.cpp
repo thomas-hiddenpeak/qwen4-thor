@@ -4,6 +4,7 @@
 #include "sip_srtp.h"
 
 #include <algorithm>
+#include <new>
 #include <optional>
 
 namespace q4t::service {
@@ -209,11 +210,12 @@ bool SipSrtp::Process(bool control, std::span<uint8_t> buffer, int& length) {
   const size_t header = control ? 8 : Header(packet);
   if (!header) return false;
   const uint32_t id = Load(packet.data() + (control ? 4 : 8));
-  auto source =
-      std::find_if(sources_.begin(), sources_.end(),
-                   [id](const auto& s) { return !s.used || s.id == id; });
-  if (source == sources_.end()) return false;
-  auto& window = control ? source->control : source->media;
+  auto found = sources_.find(id);
+  const bool known = found != sources_.end();
+  if (inbound_ && !known && sources_.size() >= 2) return false;
+  const Source empty;
+  const auto& source = known ? found->second : empty;
+  const auto& window = control ? source.control : source.media;
   uint64_t index;
   std::optional<uint32_t> roc;
   if (control) {
@@ -237,6 +239,15 @@ bool SipSrtp::Process(bool control, std::span<uint8_t> buffer, int& length) {
   auto* mac = buffer.data() + authenticated.size();
   if (inbound_ && !Match(Authenticate(keys.auth, authenticated, roc), mac))
     return false;
+  // Allocate only for a verified peer or our own local sender. A failed
+  // allocation must leave the packet and existing histories untouched.
+  if (!known) {
+    try {
+      found = sources_.try_emplace(id).first;
+    } catch (const std::bad_alloc&) {
+      return false;
+    }
+  }
   Block iv = keys.salt;
   for (int i = 0; i < 4; ++i) iv[7 - i] ^= id >> (8 * i);
   for (int i = 0; i < 6; ++i) iv[13 - i] ^= index >> (8 * i);
@@ -247,9 +258,7 @@ bool SipSrtp::Process(bool control, std::span<uint8_t> buffer, int& length) {
     const auto signature = Authenticate(keys.auth, authenticated, roc);
     std::copy(signature.begin(), signature.end(), mac);
   }
-  source->id = id;
-  source->used = true;
-  window.Record(index);
+  (control ? found->second.control : found->second.media).Record(index);
   ++(control ? control_count_ : media_count_);
   length = inbound_ ? payload : payload + extra;
   return true;

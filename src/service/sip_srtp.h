@@ -4,6 +4,7 @@
 #include <array>
 #include <bitset>
 #include <cstdint>
+#include <map>
 #include <span>
 
 #include "../server/crypto_blocks.h"
@@ -31,8 +32,6 @@ class SipSrtp {
     uint64_t Estimate(uint16_t seq) const;
   };
   struct Source {
-    bool used = false;
-    uint32_t id = 0;
     Window media, control;
   };
   struct Keys {
@@ -41,9 +40,10 @@ class SipSrtp {
     std::array<uint8_t, 20> auth{};
   };
   Keys media_, control_;
-  // Voice and a separately clocked telephone event stream. The carrier
-  // applies the negotiated source and payload restrictions on top.
-  std::array<Source, 2> sources_{};
+  // At most two authenticated peer sources (voice and telephone events).
+  // Local RTP sessions can change SSRC after their first receiver reports.
+  // Keep every local window until the dialog ends, even after a rotation.
+  std::map<uint32_t, Source> sources_;
   uint64_t media_count_ = 0, control_count_ = 0;
   bool inbound_ = false, open_ = false;
 };

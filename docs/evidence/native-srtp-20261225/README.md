@@ -17,7 +17,7 @@ independent keys for each direction. The SDP contract, maximum datagram,
 are unchanged. Failed authentication leaves the input and replay state intact.
 No plaintext fallback is available.
 
-The [results](results.json) include 18 local UDP and control tests against
+The [results](results.json) include 19 local UDP and control tests against
 a separate pylibsrtp peer. They cover PCMU, PCMA, Opus, RTCP reports on
 separate and shared ports, telephone events, bad keys, replay, IPv6,
 negotiation, missing plugins, drain and shutdown. No trunk or model was
@@ -31,16 +31,38 @@ worker. The independent test client does use libSRTP. These observations
 apply to the exercised plugin set.
 
 The [packet test](../../../tools/serve_live/srtp_interop.cpp) compares
-2,596 packets byte for byte with the former library in both directions.
+2,630 packets byte for byte with the former library in both directions.
 It covers extension headers, CSRC lists, variable lengths, rollover,
 reordering, the replay boundary, independent sources and invalid inputs.
-Each of the Arm, portable and Clang ASan/UBSan runs passed 46,904 checks.
+Each of the Arm, portable and Clang ASan/UBSan runs passed 47,142 checks.
 An inventory check first caught the missing shared header in the protocol
 identity. The corrected list passed all 42 inventory mutations. The
 shared block routines also passed the existing 261-case comparison
 against the earlier application and an independent implementation,
 302 application tests and 21 gateway groups. No full model qualification
 or independent security certification is claimed.
+
+## Review corrections
+
+The first version limited both directions to two synchronization source
+identifiers. The delayed speech and key scenario passed with both the old
+library and that version. With a separate rotation test the third local
+source failed after two successful control packets. The corrected worker
+accepts all 34 local sources in this test and retains their replay state.
+The authenticated inbound limit remains two or fewer according to the
+negotiated payloads. All three comparison builds, 19 peer tests and four
+loader checks were rerun. The three other executable hashes were unchanged.
+
+The [legacy management build](sources.json) read 103 distinct project
+sources and headers according to Ninja. Its input set omitted the shared
+header and 27 other transitive headers. The fresh snapshot now matches
+all 114 declared inputs, including build files. Repackaging from a
+verified parent also permits the two exact earlier sets, with the original
+hashes. Both rev796 packages and the retained rev794 had the 86-entry set.
+The 55 packaging tests include removal, modification, incomplete parent
+inventories and old receipt reuse. The comparison with installed manifests
+was read-only. The development snapshot uses the explicit legacy build
+option. The default build does not enable the legacy dispatcher.
 
 ## Repeat the scoped checks
 
@@ -65,6 +87,8 @@ g++-14 -O3 -Wall -Wextra -Werror -std=c++23 -Isrc/service \
   src/service/sip_srtp.cpp tools/serve_live/srtp_interop.cpp \
   -l:libsrtp2.so.1 -o "$b/srtp-interop"
 "$b/srtp-interop"
+Q4T_TEST_OUTPUT_DIR="$PWD/$b/package-tests" python3 -B -m unittest -v \
+  tools.serve_recovery.test_native_bundle tools.serve_live.test_profile_workers
 python3 -IB docs/evidence/native-srtp-20261225/verify.py
 ```
 
