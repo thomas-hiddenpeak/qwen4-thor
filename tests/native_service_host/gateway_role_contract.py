@@ -60,7 +60,8 @@ def policies():
     sample.setUp()
     record = sample.fixture()
     record['identity']['binary_sha256'] = identity()
-    primary = capacity.normalize(dict(version=2, max_tokens=384))
+    primary = capacity.normalize(dict(version=2, max_tokens=384, max_queued_requests=3))
+    sample.config['max_queued_requests'].update(requested=3, effective=3)
     record['profiles'] = profile_contract.profiles(primary)
     for role, proof in record['qualifications'].items():
         proof.update(identity_sha256=ledger.digest(record['identity']),
@@ -183,7 +184,7 @@ class Model:
         self.status = dict(profile='q4t-native-client-policy-v1', configured=True,
                            mutable=True, publisher_alive=True, revision=0,
                            sha256=policy['sha256'], content_sha256=policy['content_sha256'],
-                           global_inflight=8, global_queued=2,
+                           global_inflight=8, global_queued=3,
                            credential_values_redacted=True, clients=['alpha', 'beta'])
         payload = dict(service=owner.id, generation=generation, observed=observed,
                        ports=owner.ports[1:], token=token, status=self.status, **args)
@@ -482,7 +483,14 @@ def slots(c):
     c.await_status(lambda: c.model.change()['polls'] >= 2)
     assert not c.row['business_ready']
     c.request(ALPHA, 503)
-    c.model.change(outage=False)
+    def publish(value):
+        before = c.model.change(status=value, outage=False)['polls']
+        c.await_status(lambda: c.model.change()['polls'] >= before + 2)
+
+    publish({k: v for k, v in c.model.status.items() if k != 'sha256'})
+    assert not c.row['business_ready']
+    c.request(BETA, 503)
+    publish(c.model.status)
     c.bound()
     c.model.change(outage=True)
     c.rotate([NEW], True)
@@ -491,8 +499,16 @@ def slots(c):
     c.request(EXTRA, 503)
     status = dict(c.model.status, revision=1, clients=['alpha', 'beta', 'gamma'],
                   content_sha256='4'*64, sha256='5'*64)
-    before = c.model.change(status=status, outage=False)['polls']
-    c.await_status(lambda: c.model.change()['polls'] >= before+2)
+    for key in ('global_queued', 'global_inflight', 'publisher_alive', 'sha256', 'clients'):
+        publish({k: v for k, v in status.items() if k != key})
+        c.request(BETA, 200, 'beta')
+        c.request(EXTRA, 503)
+    for update in (dict(global_queued=2), dict(global_inflight=True),
+                   dict(publisher_alive=False), dict(sha256='f')):
+        publish(dict(status, **update))
+        c.request(NEW, 200, 'alpha')
+        c.request(EXTRA, 503)
+    publish(status)
     c.request(EXTRA, 200, 'gamma')
     for ids in (['alpha', 'beta', 'delta'], ['alpha', 'beta'], ['beta', 'alpha', 'gamma']):
         before = c.model.change(status=dict(status, revision=2, clients=ids))['polls']
@@ -568,6 +584,14 @@ def observations(c):
 
 
 def identities(c):
+    def short_queue(p):
+        registry = p['recovery_profiles']
+        for role, value in registry['profiles'].items():
+            value['max_queued_requests'] = 1
+            registry['qualifications'][role]['capacity_sha256'] = ledger.digest(value)
+        p['capacity_profile'] = registry['profiles']['primary']
+        profile_contract.validate(registry)
+
     for mutation in ('permission', 'parent', 'ticks', 'digest',
                      lambda p: p.update(unknown=1),
                      lambda p: p['access'].update(service_id=str(uuid.uuid4())),
@@ -577,6 +601,9 @@ def identities(c):
                      lambda p: p['policy']['clients'][0].update(id='other'),
                      lambda p: p.update(protocol_sha256='d'*64),
                      lambda p: p['recovery_profiles']['profiles']['light'].update(max_len=16),
+                     short_queue,
+                     lambda p: p['backend_policy']['clients'][0].update(max_inflight=8),
+                     lambda p: p['recovery_profiles']['qualifications']['light'].update(capabilities_sha256='d'*64),
                      lambda p: p['recovery_profiles']['qualifications']['light'].update(identity_sha256='f'*64)):
         c.start(corrupt=mutation, reject=True)
     c.start()

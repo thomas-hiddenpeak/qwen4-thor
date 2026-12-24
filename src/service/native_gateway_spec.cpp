@@ -94,6 +94,7 @@ void Pair(const Json& input, Plan& plan) {
   const auto& a = Member(receipts, "primary");
   const auto& b = Member(receipts, "light");
   Check(Canonical(reduced) == Canonical(Member(pair, "light")) &&
+            Sha(a, "capabilities_sha256") == Sha(b, "capabilities_sha256") &&
             Integer(a, "startup_required_bytes") >
                 Integer(b, "startup_required_bytes") &&
             Sha(a, "evidence_sha256") != Sha(b, "evidence_sha256"),
@@ -155,6 +156,15 @@ Plan ReadPlan(const std::string& file, const std::string& digest,
   plan.backend = Member(input, "backend_policy");
   plan.clients = managed_limits::Parse(plan.backend);
   Check(plan.clients.revision == 0, kInvalid);
+  if (plan.clients.fair_queue) {
+    uint64_t total = 0;
+    for (const auto& client : plan.clients.clients)
+      total += client.max_inflight;
+    Check(total <= Integer(plan.primary, "max_inflight_requests") &&
+              plan.clients.clients.size() <=
+                  Integer(plan.primary, "max_queued_requests"),
+          kInvalid);
+  }
   auto& entry = plan.entry;
   entry.binary = Text(input, "native_ingress");
   entry.binary_sha256 = Sha(input, "native_ingress_sha256");

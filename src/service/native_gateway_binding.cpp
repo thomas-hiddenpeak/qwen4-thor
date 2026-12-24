@@ -146,6 +146,7 @@ void Authority::Verify(const Json& state, const char*& reason) {
   owner_ = candidate;
   key_ = key;
   token_hash_ = token_hash;
+  bootstrap_hash_ = Sha(binding, "client_policy_sha256");
   model_ = observed_;
   process_ = std::move(guard);
 }
@@ -168,37 +169,66 @@ bool Authority::ObserveClients() {
                 Member(reply, "error").IsString() &&
                 Member(reply, "error").str.empty(),
             kBad);
-      conflict_ = true;
-      eligible_ = 0;
+      // Decode the whole observation before changing the installed prefix.
+      // A malformed reply says nothing about the model's current slots.
       const auto& status = Member(reply, "status");
+      Check(w::HasKeys(
+                status,
+                {"profile", "configured", "mutable", "publisher_alive",
+                 "revision", "sha256", "content_sha256", "global_inflight",
+                 "global_queued", "credential_values_redacted", "clients"}) &&
+                Text(status, "profile") == "q4t-native-client-policy-v1" &&
+                Flag(status, "credential_values_redacted"),
+            kBad);
       const auto& ids = Member(status, "clients");
       const auto revision = Integer(status, "revision");
-      const auto hash = Sha(status, "content_sha256");
-      Check(
-          Text(status, "profile") == "q4t-native-client-policy-v1" &&
-              Flag(status, "configured") && Flag(status, "mutable") &&
-              Flag(status, "credential_values_redacted") &&
-              revision <= ingress::kAccessRevisionLimit &&
-              revision >= revision_ &&
-              (revision || hash == ClientPolicyDigest(plan_.clients)) &&
-              (content_.empty() || revision != revision_ || hash == content_) &&
-              ids.IsArray() && ids.array.size() <= 64 &&
-              ids.array.size() >= plan_.clients.clients.size() &&
-              (revision || ids.array.size() == plan_.clients.clients.size()) &&
-              (clients_.empty() || revision > revision_ ||
-               ids.array.size() <= clients_.size()),
-          kBad);
+      const bool configured = Flag(status, "configured");
+      const bool writable = Flag(status, "mutable");
+      const bool publisher = Flag(status, "publisher_alive");
+      const auto inflight = Integer(status, "global_inflight");
+      const auto queued = Integer(status, "global_queued");
+      Check(inflight && inflight <= INT32_MAX && queued <= INT32_MAX &&
+                revision <= ingress::kAccessRevisionLimit && ids.IsArray() &&
+                ids.array.size() <= 64 && configured == !ids.array.empty(),
+            kBad);
       std::set<std::string> distinct;
       std::vector<std::string> names;
       for (const auto& id : ids.array) {
-        const size_t n = names.size();
         Check(id.IsString() && server::ValidClientId(id.str) &&
-                  distinct.insert(id.str).second &&
-                  (n >= plan_.clients.clients.size() ||
-                   plan_.clients.clients[n].id == id.str),
+                  distinct.insert(id.str).second,
               kBad);
         names.push_back(id.str);
       }
+      if (!configured)
+        Check(!writable && !revision && Member(status, "sha256").IsString() &&
+                  Member(status, "sha256").str.empty() &&
+                  Member(status, "content_sha256").IsString() &&
+                  Member(status, "content_sha256").str.empty(),
+              kBad);
+      const auto hash = configured ? Sha(status, "content_sha256") : "";
+      const auto raw = configured ? Sha(status, "sha256") : "";
+      Check(inflight == Integer(plan_.primary, "max_inflight_requests") &&
+                queued == Integer(plan_.primary, "max_queued_requests") &&
+                (!plan_.clients.fair_queue || names.size() <= queued),
+            kBad);
+      // A dead publisher cannot vouch for any new slots.
+      if (configured && writable && !publisher)
+        return eligible_ && Live(process_.Get());
+      conflict_ = true;
+      eligible_ = 0;
+      const auto& base = plan_.clients.clients;
+      Check(
+          configured && writable && revision >= revision_ &&
+              (revision || (hash == ClientPolicyDigest(plan_.clients) &&
+                            raw == bootstrap_hash_)) &&
+              (content_.empty() || revision != revision_ || hash == content_) &&
+              names.size() >= base.size() &&
+              (revision || names.size() == base.size()) &&
+              (clients_.empty() || revision > revision_ ||
+               names.size() <= clients_.size()),
+          kBad);
+      for (size_t i = 0; i < base.size(); ++i)
+        Check(names[i] == base[i].id, kBad);
       // Never forget or recycle an installed slot. A truncated or
       // contradictory extension only closes the affected suffix.
       while (eligible_ < clients_.size() && eligible_ < names.size() &&

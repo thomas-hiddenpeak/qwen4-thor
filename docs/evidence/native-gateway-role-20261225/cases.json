@@ -1,11 +1,11 @@
 {
   "counts": {
-    "actors": 22,
+    "actors": 25,
     "gateways": 9,
     "groups": 8,
-    "http": 54,
+    "http": 73,
     "models": 10,
-    "rejected": 13
+    "rejected": 16
   },
   "access": {
     "fixtures": 12,

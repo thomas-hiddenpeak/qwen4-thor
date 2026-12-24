@@ -31,7 +31,7 @@ for digest in [*r['programs'].values(), *r['cli'].values(), r['compat']]:
     assert re.fullmatch(r'[a-f0-9]{64}', digest)
 t = read('cases.json')
 assert t['access'] == read('../native-managed-access-20261225/cases.json')['counts']
-assert t['counts'] == dict(actors=22, gateways=9, groups=8, http=54, models=10, rejected=13)
+assert t['counts'] == dict(actors=25, gateways=9, groups=8, http=73, models=10, rejected=16)
 assert t['guardian'] == dict(gateway_generations=2, cpu_models=1, http=5,
                              same_controller=True, stopped=True, lease_free=True,
                              real_model=False, private_cpu_lease=True)

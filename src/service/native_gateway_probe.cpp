@@ -112,14 +112,19 @@ Json Get(int port, const std::string& path, uint64_t deadline) {
 }
 }  // namespace
 
-bool OwnsListener(pid_t pid, const std::string& host, int port) {
+bool OwnsListener(pid_t pid, const std::string& host, int port,
+                  uint64_t deadline) {
+  if (!deadline) deadline = Now() + 250'000'000;
   if (port < 1024 || port > 65535 || pid < 2) return false;
   const auto family = host.find(':') == host.npos ? AF_INET : AF_INET6;
   const auto address = Address(host, family, port);
   if (address.empty()) return false;
   std::string inode, line;
   std::ifstream table(family == AF_INET ? "/proc/net/tcp" : "/proc/net/tcp6");
+  size_t bytes = 0;
   while (std::getline(table, line)) {
+    bytes += line.size() + 1;
+    if (bytes > (1 << 20) || Now() >= deadline) return false;
     std::istringstream row(line);
     std::array<std::string, 10> fields;
     for (auto& field : fields) row >> field;
@@ -131,7 +136,9 @@ bool OwnsListener(pid_t pid, const std::string& host, int port) {
   namespace fs = std::filesystem;
   std::error_code ec;
   fs::directory_iterator it("/proc/" + std::to_string(pid) + "/fd", ec), end;
+  size_t count = 0;
   for (; !ec && it != end; it.increment(ec)) {
+    if (++count > 4096 || Now() >= deadline) return false;
     std::error_code error;
     if (fs::read_symlink(it->path(), error) == "socket:[" + inode + "]")
       return true;
@@ -142,18 +149,19 @@ bool OwnsListener(pid_t pid, const std::string& host, int port) {
 void Probe(const Plan& plan, ProcessIdentity owner, const Json& binding,
            const char*& reason) {
   const auto& cfg = plan.entry.config;
+  const auto deadline = Now() + 1500'000'000;
   const auto identity = [&] {
     ProcessRecord process;
-    Check(
-        ReadProcess(owner.pid, &process).ok() && process.identity == owner &&
-            OwnsListener(owner.pid, "127.0.0.1", cfg.backend) &&
-            OwnsListener(owner.pid, "127.0.0.1", cfg.operations) &&
-            Hash("/proc/" + std::to_string(owner.pid) + "/exe") == plan.engine,
-        kBad);
+    Check(ReadProcess(owner.pid, &process).ok() && process.identity == owner &&
+              OwnsListener(owner.pid, "127.0.0.1", cfg.backend, deadline) &&
+              OwnsListener(owner.pid, "127.0.0.1", cfg.operations, deadline) &&
+              Hash("/proc/" + std::to_string(owner.pid) + "/exe") ==
+                  plan.engine &&
+              Now() < deadline,
+          kBad);
   };
   identity();
   reason = "gateway_observation_unavailable";
-  const auto deadline = Now() + 1500'000'000;
   for (const auto* path : {"/livez", "/readyz"}) {
     const auto body = Get(cfg.operations, path, deadline);
     reason = "gateway_backend_not_ready";

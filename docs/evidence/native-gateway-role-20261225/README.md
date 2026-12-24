@@ -20,7 +20,7 @@ table. The gateway has no model grant or signal authority.
 ## L2 checks on Thor
 
 * [Actor cases](cases.json) use production binaries and isolated Guardian
-  and model peers. Eight groups include 54 HTTP requests, 13 refused
+  and model peers. Eight groups include 73 HTTP requests, 16 refused
   starts, TLS with a disposable CA, live certificate reload, rotation,
   admission loss, primary and light observations, conflicting client slots,
   version exit attribution and child cleanup.
@@ -48,6 +48,15 @@ absent on this Thor. The fixture now verifies the actual socket peer.
 A separate regression first showed an unaffected client receiving 503
 after a conflict in a later slot. The final check accepts the unchanged
 prefix and refuses the changed suffix. The installed order is retained.
+
+Independent review identified incomplete quota observations that could
+authorize an added slot or close a working one. Missing fields, a dead
+publisher, a malformed digest and inconsistent capacity cannot add a
+client. Previously established slots remain usable on observation loss.
+The fixture now provides three queue places for three clients. Different
+capability digests and both forms of insufficient fair capacity fail
+before ingress starts. Listener checks bound TCP input to 1 MiB and
+the descriptor walk to 4096 entries. Probe time includes both walks.
 
 ## Reproduce
 

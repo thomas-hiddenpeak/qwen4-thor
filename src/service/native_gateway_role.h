@@ -21,7 +21,8 @@ Plan ReadPlan(const std::string& file, const std::string& digest,
               const std::string& service, ProcessIdentity self,
               uint64_t generation);
 
-bool OwnsListener(pid_t pid, const std::string& host, int port);
+bool OwnsListener(pid_t pid, const std::string& host, int port,
+                  uint64_t deadline = 0);
 void Probe(const Plan& plan, ProcessIdentity owner, const Json& binding,
            const char*& reason);
 
@@ -44,7 +45,7 @@ class Authority {
   uint64_t gateway_, sequence_ = 0, observed_ = 0, model_ = 0;
   int channel_;
   Settings settings_;
-  std::string boot_, key_, token_hash_, content_;
+  std::string boot_, key_, token_hash_, content_, bootstrap_hash_;
   OwnedFd process_, admin_;
   uint64_t deadline_ = 0, retry_ = 0;
   std::vector<std::string> clients_;
