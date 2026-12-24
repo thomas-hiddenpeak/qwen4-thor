@@ -6,26 +6,28 @@
     "cmake/NativeLinkAudit.cmake": "a221fd5bec53c8c330d68a5e54bcd46935946e670d2a18f52258e766fe91f98e",
     "include/q4t/audio/aligner_postprocess.h": "964cffd4d482bc9b76f1e082dea95177668495e337240089eeb18358bc6c2370",
     "src/audio/aligner_postprocess.cpp": "886b1d992fee3d53a7f5b9955c601ee1523a2fa82579c97c98ad7b7369287255",
-    "src/audio/word_break.cpp": "8670ed3a7fbb25170cda0a8d780f6638f0d5e57235d8c57fbe1f782c33baa475",
+    "src/audio/word_break.cpp": "414bbb8dcd13cf7395d3093291cb3f7a3915fe395f9a945fd41e642d0dd1a155",
     "src/audio/word_break.h": "fe269f965ab8fa460c8b5519c1f2d7a91f54c0bd88971aafe7971ac50cd17b68",
-    "src/audio/word_break_data.inc": "d0a8e11f8f25cd8df9b49ecc2dc6bf9e6035721c75b03f6366809bb33b8f9f6d",
-    "tests/aligner_postprocess_test.cpp": "2367138284107909d0d089c73d88b8c26785cd84ceb8bbc4033a82f4c867537b",
-    "tests/alignment_reference_test.cpp": "1df07eb00ed681bb1cb7cc92d30b3a6a7308b7aae63dbff9ff7c669ccbd700b7",
+    "src/audio/word_break_data.inc": "0f77d623ed28143ae8dfb08ee0a6a404e20ea5d71231354f3c609453cdbbf28f",
+    "tests/aligner_postprocess_test.cpp": "5c3e5f7bd5ec4f68d7d5b155f3e0348cdc53bdc337eed576a3e490957061ea5b",
+    "tests/alignment_reference_test.cpp": "7389dc78250f1e88aa5e94d49957dc74e5446b590683f4c1700a6a458a1257bf",
     "tests/host/CMakeLists.txt": "67602cfc82eb4f78ef776852cc9c7b1452560b7155fb07e5ca9b6ee7b1cdf6e8",
     "tests/pretokenizer_reference_test.cpp": "0212e433dd2a4ac0ee9b6ac6197f8c238f91eca946568c7dedc5b9cca65ea839",
     "third_party/licenses/unicode/word-break/LICENSE.txt": "3853d3312c25ae26d0ed64f345f6daf1d1a8ce290d5bdaea6530a8b8ab815100",
-    "third_party/licenses/unicode/word-break/SHA256SUMS": "9063d8a9eb437b75c85c99c2e6af17cea678d72f3a592f5f135fedb064802def",
+    "third_party/licenses/unicode/word-break/SHA256SUMS": "49e7e8353de4e78186550a04cc92a63f75a8ec51e50ccb0d79c49d9c4aa3f56e",
     "tools/serve_audit/check_inventory.py": "37aeb147aa53c67fe749699d9ad0d4b43fdc941059848224871d20553d7691b2",
-    "tools/serve_audit/inventory.json": "4c412894af2e5daf925c28986496ac9cc8e40e076997ead64f58b6055228a945",
+    "tools/serve_audit/inventory.json": "0666b3a2d1dbe939531c6c4a3ee6b03e83924873e9d6fc1abf3fb779b29fe151",
     "tools/unicode/generate.cpp": "22f48b0d46f8045a44c21ab12cf81decb2526a2dc621c05593ad6706f6b44d45",
     "tools/unicode/ucd.h": "b3e7348452a7b2c46e9a51deb7f662429d1123a5fb51330bedc1e73be4ab6262",
-    "tools/unicode/word_break.cpp": "bcba625b1c8046f1d40ae9023f6c13604bc970f88e16475d919d5b7f6db4ea06"
+    "tools/unicode/word_break.cpp": "cddfb414211f64065f552cdc995cb154763d66603e9752ac0782aa9765ec6b3b"
   },
   "artifacts": {
-    "docs/evidence/native-wordbreak-20261224/business.json": "dd467742a1e3ae89a56c8eb5962446bcb9d5d6616870aa776dcab7c2e4f77dcc",
-    "docs/evidence/native-wordbreak-20261224/checks.json": "8cbb34fde3e7d1acbe5f51061074261faf20b01ba623a66a05b45e1e817b2742",
+    "docs/evidence/native-wordbreak-20261224/business.json": "4c31ac968c37dc5cf0b624ba71dbdec829934e2c8a625641df86c6dc4e13aa23",
+    "docs/evidence/native-wordbreak-20261224/checks.json": "61d853cd5c3852cb55a63ae1be3bcdf71999fcfd02605b9e4156b01779236bd8",
+    "docs/evidence/native-wordbreak-20261224/lease-final.json": "6c71871676243430ceed9fa00b42579f28572d3ed39eaa4622e46da0228e654e",
     "docs/evidence/native-wordbreak-20261224/lease.json": "00aae01feab90488354cf807fc464c46b5a2f70d422bb25b1640426987bf42dd",
-    "docs/evidence/native-wordbreak-20261224/verify.py": "8be5c9958d07189b09ca579089b1760882e45b4516820381eb24c4c52e7f0cde"
+    "docs/evidence/native-wordbreak-20261224/review.json": "88531de485d32b35b2eb7677fefa97b492ca48f265769e1438e2f04838bb73f6",
+    "docs/evidence/native-wordbreak-20261224/verify.py": "30bbf8446e903262c11b4c2dfedb678498ee74e1201c56e9cc4e8c7262a236b0"
   },
   "verify": "docs/evidence/native-wordbreak-20261224/verify.py",
   "device": {

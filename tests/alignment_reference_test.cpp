@@ -82,8 +82,35 @@ struct Batch {
 };
 }  // namespace
 
+// Run once per mark in a fresh process. The old device iterator loads its
+// CJK dictionary only on encountering a character with a specific script.
+// Native segmentation must be stable on both sides of that transition.
+int CheckFirstUse(std::string mark) {
+  if (mark != "ー" && mark != "ｰ") return 2;
+  std::string input = mark + "東京大学";
+  const std::vector<AlignerWord> expected{
+      {mark, 0, 3}, {"東京", 3, 9}, {"大学", 9, 15}};
+  std::vector<AlignerWord> first, again;
+  if (!SplitAlignerWords(input, "ja", {}, &first)) return 1;
+  auto cold = Reference(input, "ja");
+  Reference("東京", "ja");
+  auto warm = Reference(input, "ja");
+  if (!SplitAlignerWords(input, "ja", {}, &again)) return 1;
+  std::cout << mark << " cold=" << cold.size() << " warm=" << warm.size()
+            << " first=" << first.size() << " again=" << again.size() << "\n";
+  const std::vector<AlignerWord> initial{{mark + "東京", 0, 9},
+                                         {"大学", 9, 15}};
+  return std::ranges::equal(cold, initial, Same) &&
+                 std::ranges::equal(warm, expected, Same) &&
+                 std::ranges::equal(first, expected, Same) &&
+                 std::ranges::equal(again, expected, Same)
+             ? 0
+             : 1;
+}
+
 int main(int argc, char** argv) {
   if (argc != 3 || U_ICU_VERSION_MAJOR_NUM != 74) return 2;
+  if (std::string_view(argv[1]) == "--first-use") return CheckFirstUse(argv[2]);
   std::string dir = std::string(argv[1]) + "/";
   bool ok = true;
   std::mt19937 gen(1505);
@@ -168,5 +195,16 @@ int main(int argc, char** argv) {
     }
     ok &= pressure.Report(punctuation ? "punctuation" : "kana-marks");
   }
+  Batch joiners;
+  for (uint32_t cp = 0; cp <= 0x10ffff; ++cp) {
+    if (!u_hasBinaryProperty(cp, UCHAR_EXTENDED_PICTOGRAPHIC)) continue;
+    std::string symbol;
+    u::Append(cp, &symbol);
+    for (std::string prefix : {"漢", "가", "カ", "a", "1", "א"}) {
+      joiners.Check(prefix + "\u200d" + symbol + "a");
+      joiners.Check(prefix + "\u200d\u0301" + symbol + "a");
+    }
+  }
+  ok &= joiners.Report("pictographs");
   return ok ? 0 : 1;
 }

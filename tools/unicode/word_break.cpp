@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
-#include <utility>
+#include <tuple>
 
 #include "ucd.h"
 
@@ -17,7 +17,7 @@ void Properties(const std::string& path) {
   if (!version.contains("Version 15.1.0 ")) throw std::runtime_error("UCD");
   struct Record {
     std::string word = "Other", script;
-    bool complex = false, control = false;
+    bool complex = false, control = false, pictograph = false;
   };
   std::vector<Record> data(0x110000);
   Rows(path + "auxiliary/WordBreakProperty.txt",
@@ -29,8 +29,11 @@ void Properties(const std::string& path) {
   Rows(path + "auxiliary/GraphemeBreakProperty.txt", [&](auto c, const Row& r) {
     data.at(c).control = r.at(1) == "Control";
   });
+  Rows(path + "emoji/emoji-data.txt", [&](auto c, const Row& r) {
+    if (r.at(1) == "Extended_Pictographic") data.at(c).pictograph = true;
+  });
   std::cout << "constexpr Range kClasses[] = {\n";
-  std::pair<std::string, std::string> last;
+  std::tuple<std::string, std::string, bool> last;
   for (size_t c = 0; c < data.size(); ++c) {
     const auto& r = data[c];
     std::string d = "None";
@@ -51,10 +54,11 @@ void Properties(const std::string& path) {
         w == "WSegSpace")
       w = "Other";
     if (w == "Format" || w == "ZWJ") w = "Extend";
-    const auto row = std::pair(w, d);
+    const auto row = std::tuple(w, d, r.pictograph);
     if (row == last) continue;
     last = row;
-    std::cout << "  {" << c << ", Word::" << w << ", Script::" << d << "},\n";
+    std::cout << "  {" << c << ", Word::" << w << ", Script::" << d
+              << (r.pictograph ? ", true" : "") << "},\n";
   }
   std::cout << "};\nconstexpr Mapping kCompatibility[] = {\n";
   Rows(path + "UnicodeData.txt", [&](auto c, const Row& r) {

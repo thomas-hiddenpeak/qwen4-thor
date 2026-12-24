@@ -129,6 +129,24 @@ Q4T_TEST(aligner_native_word_boundaries_preserve_cleaned_source_offsets) {
   return true;
 }
 
+Q4T_TEST(aligner_native_zwj_pictographs_are_joined_only_when_adjacent) {
+  for (auto language : {"ja", "ko"}) {
+    std::vector<AlignerWord> words;
+    Q4T_CHECK(SplitAlignerWords(
+        "漢\u200dℹ 가\u200dℹ カ\u200dℹ️ 日\u200dⓂa a\u200d🙂b 漢\u200d\u0301ℹ",
+        language, {}, &words));
+    const std::array<std::string_view, 8> expected = {
+        "漢ℹ", "가ℹ", "カℹ", "日a", "a", "b", "漢", "ℹ"};
+    Q4T_CHECK(words.size() == expected.size());
+    for (size_t i = 0; i < words.size(); ++i)
+      Q4T_CHECK(words[i].text == expected[i]);
+    Q4T_CHECK(words[0].source_begin == 0 && words[0].source_end == 9);
+    Q4T_CHECK(words[2].source_begin == 20 && words[2].source_end == 29);
+    Q4T_CHECK(words[3].source_begin == 33 && words[3].source_end == 43);
+  }
+  return true;
+}
+
 Q4T_TEST(aligner_native_word_lookup_cancellation_and_atomic_limits) {
   std::vector<AlignerWord> words{{"preserved", 1, 10}};
   std::string phrase;

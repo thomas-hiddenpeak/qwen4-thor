@@ -26,6 +26,7 @@
       "[PASS] aligner_words_match_reference_cleaning_and_original_byte_ranges",
       "[PASS] aligner_native_japanese_korean_words_keep_real_source_spans",
       "[PASS] aligner_native_word_boundaries_preserve_cleaned_source_offsets",
+      "[PASS] aligner_native_zwj_pictographs_are_joined_only_when_adjacent",
       "[PASS] aligner_native_word_lookup_cancellation_and_atomic_limits",
       "[PASS] aligner_words_reject_invalid_utf8_and_budgets_atomically",
       "[PASS] aligner_words_cancel_without_output_and_clean_injected_markers",
@@ -33,7 +34,7 @@
       "[PASS] aligner_actual_predictions_keep_raw_values_and_report_repairs",
       "[PASS] aligner_timestamp_range_and_audio_duration_fail_atomically",
       "[PASS] aligner_timestamp_cancel_and_storage_limits_preserve_owner",
-      "10 tests, 10 passed, 0 failed, 0 skipped"
+      "11 tests, 11 passed, 0 failed, 0 skipped"
     ],
     "q4t_unicode_native_tests": [
       "[PASS] native_unicode_rejects_invalid_scalar_encodings",
@@ -68,6 +69,7 @@
       "[PASS] aligner_words_match_reference_cleaning_and_original_byte_ranges",
       "[PASS] aligner_native_japanese_korean_words_keep_real_source_spans",
       "[PASS] aligner_native_word_boundaries_preserve_cleaned_source_offsets",
+      "[PASS] aligner_native_zwj_pictographs_are_joined_only_when_adjacent",
       "[PASS] aligner_native_word_lookup_cancellation_and_atomic_limits",
       "[PASS] aligner_words_reject_invalid_utf8_and_budgets_atomically",
       "[PASS] aligner_words_cancel_without_output_and_clean_injected_markers",
@@ -75,7 +77,7 @@
       "[PASS] aligner_actual_predictions_keep_raw_values_and_report_repairs",
       "[PASS] aligner_timestamp_range_and_audio_duration_fail_atomically",
       "[PASS] aligner_timestamp_cancel_and_storage_limits_preserve_owner",
-      "10 tests, 10 passed, 0 failed, 0 skipped"
+      "11 tests, 11 passed, 0 failed, 0 skipped"
     ]
   },
   "host_needed": {
@@ -173,9 +175,14 @@
       "inputs": 50000,
       "words": 381507,
       "differences": 0
+    },
+    "pictographs": {
+      "inputs": 42444,
+      "words": 84834,
+      "differences": 0
     }
   },
-  "data": "d0a8e11f8f25cd8df9b49ecc2dc6bf9e6035721c75b03f6366809bb33b8f9f6d",
+  "data": "0f77d623ed28143ae8dfb08ee0a6a404e20ea5d71231354f3c609453cdbbf28f",
   "failed_thai": {
     "inputs": 10000,
     "words": 40025,

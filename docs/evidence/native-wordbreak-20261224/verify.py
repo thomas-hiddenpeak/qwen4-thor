@@ -26,7 +26,7 @@ def check_host():
     assert checks['failed_mark_count'] == 1353
     assert checks['first_host'][-1] == '19 tests, 9 passed, 10 failed, 0 skipped'
     assert sum('ASSETS is required' in line for line in checks['first_host']) == 10
-    for test, count in [('q4t_aligner_postprocess_tests', 10), ('san', 10),
+    for test, count in [('q4t_aligner_postprocess_tests', 11), ('san', 11),
                         ('q4t_unicode_native_tests', 4), ('q4t_asr_tokenizer_tests', 19)]:
         lines = checks['host'][test]
         assert lines[-1] == f'{count} tests, {count} passed, 0 failed, 0 skipped'
@@ -36,12 +36,12 @@ def check_host():
     inputs = dict(cjdict=315964, thaidict=26383, burmesedict=41120,
                   laodict=30550, khmerdict=81028)
     inputs.update({name+'-joined': 10000 for name in list(inputs)})
-    inputs.update(unicode=1826, mixed=50000, forms=4112, punctuation=50000)
+    inputs.update(unicode=1826, mixed=50000, forms=4112, punctuation=50000, pictographs=42444)
     inputs['kana-marks'] = 50000
     parity = checks['parity']
     assert inputs == {k: v['inputs'] for k, v in parity.items()}
     assert all(row['differences'] == 0 for row in parity.values())
-    assert sum(v['words'] for v in parity.values()) == 2023701
+    assert sum(v['words'] for v in parity.values()) == 2108535
     assert checks['no_build_python'] is True
     assert checks['strict'] == [f'-- Native {p} direct ELF dependency check passed'
                                 for p in ('guardian', 'engine')]
@@ -92,7 +92,19 @@ def check_business():
             assert [round(t * 1000) for t in times] == oracle['milliseconds']
             assert [w['sha256'] for w in result['words']] == [
                 digest(word.encode()) for word in oracle['words']]
-    lease = read('lease.json')
+    review = read('review.json')
+    assert sum(before != after for before, after in review['wb3c']) == 4
+    assert review['first_use'] == [f'{c} cold=2 warm=3 first=3 again=3' for c in ('ー', 'ｰ')]
+    initial = review['initial']
+    assert initial['binary'] != new['binary'] and initial['protocol'] != new['protocol']
+    assert initial['outputs'] == new['outputs'] and initial['chat'] == new['chat']
+    assert initial['closed'] and initial['returncode'] == 0 and initial['ready_after']
+    assert initial['quota'] == new['quota'] and initial['reservation'] == new['reservation']
+    check_lease(read('lease.json'))
+    check_lease(read('lease-final.json'))
+
+
+def check_lease(lease):
     assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
     assert lease['released'] and lease['lease_inherited_by_child']
     assert lease['compute_backend'] == 'nvml' and not lease['performance_acceptance']

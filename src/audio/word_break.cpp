@@ -39,6 +39,7 @@ struct Range {
   uint32_t first;
   Word word;
   Script script;
+  bool pictograph = false;
 };
 struct Mapping {
   uint32_t cp;
@@ -313,10 +314,13 @@ bool Boundaries(std::string_view text, std::span<const Character> characters,
                   (!i || dictionary.back() != Script::Cjk);
     dictionary.push_back(orphan ? Script::None : c.script);
     if (c.word == Word::Extend) continue;
+    // WB3c precedes the usual ignore rule. Even a discarded symbol can
+    // join the next letter to the word before an adjacent ZWJ.
+    const bool joined = c.pictograph && i && characters[i - 1].value == 0x200d;
     if (Triple(prior, previous, c.word))
       before[last] = 0;
     else
-      before[i] = !Pair(previous, c.word, i == last + 1);
+      before[i] = !joined && !Pair(previous, c.word, i == last + 1);
     prior = previous;
     previous = c.word;
     last = i;

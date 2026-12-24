@@ -36,7 +36,7 @@
     },
     "binaries": {
       "old": "7412b0dba39095285e97fa8fdc9e28d608327ea24c0da2cffd8d81f0e06f2de1",
-      "new": "73a9774e58f6800f4b881230d534a3a62fbe6a8f8875bde37f24b13c4ac89787"
+      "new": "838fb56e9ede88775d5b3c793d9d392411356a63a86196ec98708470804cad1d"
     },
     "zh_oracle": {
       "milliseconds": [
@@ -385,12 +385,12 @@
       }
     },
     "new": {
-      "binary": "73a9774e58f6800f4b881230d534a3a62fbe6a8f8875bde37f24b13c4ac89787",
+      "binary": "838fb56e9ede88775d5b3c793d9d392411356a63a86196ec98708470804cad1d",
       "calls": [
         {
           "name": "capabilities",
           "http": 200,
-          "sha256": "d23fde581f7b6adea5c65306767d5ce89b54797d93a66549fa89cf13c3f426c1"
+          "sha256": "8b69ae6643fc95a055a7d2c93e2083232888b7ac641169fa05775d5e0eef1a52"
         },
         {
           "name": "ja",
@@ -410,7 +410,7 @@
         {
           "name": "chat",
           "http": 200,
-          "sha256": "b2971794104d2f60340905b48d63edc6183662a57fa9590819bc825c3d3463ae"
+          "sha256": "c143ea7c71927fc4811c9c7018f40b2734db4334859cd80485122691f05bcf76"
         }
       ],
       "icu": {
@@ -431,8 +431,8 @@
         "chat": false,
         "final": false
       },
-      "ready_seconds": 33.779,
-      "protocol": "548b1d6d059cbde638913275b7298b7eee082402a5000a409dc685462e2a10af",
+      "ready_seconds": 34.622,
+      "protocol": "92080e1c2225cbaaa6c6341b62f2a3226f292cb88c37a2cb49f5de8d70503671",
       "chat": {
         "text": "42",
         "finish_reason": "stop",
@@ -441,7 +441,7 @@
       "ready_after": true,
       "returncode": 0,
       "closed": true,
-      "elapsed": 51.5,
+      "elapsed": 52.27,
       "needed": [
         "libcudart.so.13",
         "libcublasLt.so.13",
