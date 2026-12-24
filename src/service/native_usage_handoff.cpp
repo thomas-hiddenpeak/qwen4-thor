@@ -23,23 +23,23 @@ constexpr auto kWait = "managed usage channel unavailable";
 constexpr auto kInvalid = "invalid managed usage reply";
 }  // namespace
 
-bool ReceiveAdmin(int fd, Json& reply) {
+bool ReceiveAdmin(int fd, Json& reply, size_t limit) {
   std::array<char, server::kClientPolicyBytes> bytes;
-  iovec data{bytes.data(), bytes.size()};
+  const auto capacity = std::min(limit, bytes.size());
+  iovec data{bytes.data(), capacity};
   msghdr msg{};
   msg.msg_iov = &data;
   msg.msg_iovlen = 1;
   const auto size = recvmsg(fd, &msg, MSG_DONTWAIT | MSG_TRUNC);
   if (size < 0 && (errno == EINTR || errno == EAGAIN)) return false;
-  Check(size > 0 && size_t(size) <= bytes.size() &&
+  Check(size > 0 && size_t(size) <= capacity &&
             !(msg.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) &&
             w::Parse(std::string(bytes.data(), size), &reply).ok(),
         kInvalid);
   return true;
 }
 
-OwnedFd PinAdmin(const Settings& settings, ProcessIdentity owner,
-                 uint64_t generation) {
+OwnedFd PinChild(ProcessIdentity owner) {
   OwnedFd process;
   ProcessRecord identity;
   bool dead = true;
@@ -48,10 +48,16 @@ OwnedFd PinAdmin(const Settings& settings, ProcessIdentity owner,
             identity.identity == owner && identity.parent == getpid() &&
             ProcessExited(process.Get(), &dead).ok() && !dead,
         kWait);
+  return process;
+}
+
+OwnedFd PinAdmin(const Settings& settings, ProcessIdentity owner,
+                 uint64_t generation) {
+  auto process = PinChild(owner);
   // A sibling (including a model for another service) must not consume
   // this generation. Recheck the endpoint on every subsequent request.
   OpenAdmin(settings, owner, generation);
-  dead = true;
+  bool dead = true;
   Check(ProcessExited(process.Get(), &dead).ok() && !dead, kWait);
   return process;
 }

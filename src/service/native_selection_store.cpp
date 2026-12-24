@@ -12,6 +12,7 @@
 #include "native_custody_store.h"
 #include "native_deployment.h"
 #include "native_outer.h"
+#include "native_managed_access.h"
 #include "native_managed_limits.h"
 #include "native_managed_usage.h"
 #include "native_recovery.h"
@@ -24,13 +25,14 @@ using w::String;
 using w::Unsigned;
 // These journals use the same private envelope and 128-receipt history.
 // Choose the family in code, never from a file or a caller-supplied path.
-enum class Journal { kSelection, kUsage, kLimits, kOuter, kDeployment, kPublication };
+enum class Journal { kSelection, kUsage, kLimits, kAccess, kOuter, kDeployment, kPublication };
 struct Family {
   const char* marker;
   const char* directory;
   const char* binding;
   const char* format;
   Journal kind;
+  bool Access() const { return kind == Journal::kAccess; }
   bool Limits() const { return kind == Journal::kLimits; }
   bool Usage() const { return kind == Journal::kUsage; }
   bool Outer() const { return kind == Journal::kOuter; }
@@ -46,6 +48,9 @@ constexpr Family kProfiles{"profile-selection.json", "profile-selection",
                            "q4t-profile-selection-binding-v1",
                            "q4t-profile-selection-store-v1",
                            Journal::kSelection};
+constexpr Family kAccess{"client-access.json", "client-access",
+                         "q4t-client-access-binding-v1",
+                         "q4t-client-access-store-v1", Journal::kAccess};
 constexpr Family kLimits{"client-limits.json", "client-limits",
                          "q4t-client-limits-binding-v1",
                          "q4t-client-limits-store-v1", Journal::kLimits};
@@ -96,17 +101,18 @@ void CheckName(int parent, const char* name, const struct stat& before) {
 }
 
 Json Read(int parent, const char* name, bool sync = false,
-          struct stat* identity = nullptr) {
+          struct stat* identity = nullptr, bool access_head = false) {
   OwnedFd fd(openat(parent, name, kRead));
   const auto st = Private(fd.Get(), false);
   const auto limit = std::string_view(name) == kProfiles.marker ||
                              std::string_view(name) == kUsage.marker ||
                              std::string_view(name) == kLimits.marker ||
+                             std::string_view(name) == kAccess.marker ||
                              std::string_view(name) == kOuter.marker ||
                              std::string_view(name) == kDeployment.marker ||
                              std::string_view(name) == kPublication.marker
                          ? 1024
-                         : w::kMaxFrame;
+                         : access_head ? ingress::kAccessPolicyBytes : w::kMaxFrame;
   Check(st.st_size > 0 && static_cast<size_t>(st.st_size) <= limit, kInvalid);
   std::string bytes(st.st_size, '\0');
   for (size_t offset = 0; offset < bytes.size();) {
@@ -119,7 +125,10 @@ Json Read(int parent, const char* name, bool sync = false,
   Check(SameFile(st, Private(fd.Get(), false)), kChanged);
   CheckName(parent, name, st);
   Json value;
-  Check(w::Parse(bytes, &value).ok(), kInvalid);
+  if (access_head)
+    value = managed_access::Decode(bytes);
+  else
+    Check(w::Parse(bytes, &value).ok(), kInvalid);
   if (identity) *identity = st;
   return value;
 }
@@ -136,6 +145,7 @@ std::string Fingerprint(uint64_t revision, const Json& policy) {
 }
 
 std::string PolicyDigest(const Family& family, const Json& policy) {
+  if (family.Access()) return managed_access::PolicyDigest(policy);
   return family.Limits() ? managed_limits::PolicyDigest(policy)
                          : Digest(Canonical(policy));
 }
@@ -175,7 +185,9 @@ Json Next(const Family& family, const Json& head, const std::string& id,
     managed_usage::CheckTransition(policy, candidate);
     // The original Store.transact also accepts caller-supplied UUIDs.
     // Preserve their exact bytes, history and request fingerprints.
-  } else if (family.Limits())
+  } else if (family.Access())
+    managed_access::CheckTransition(policy, candidate);
+  else if (family.Limits())
     managed_limits::CheckTransition(policy, candidate);
   else if (family.Outer())
     outer::CheckTransition(policy, candidate);
@@ -238,12 +250,12 @@ class Store {
     if (family_.Outer()) CheckInitialization(writer);
     Bind(Read(dir_.Get(), kWriter, false, &writer_), family_.format);
     CheckBound();
-    head_ = Read(dir_.Get(), kCurrent, writer, &current_);
+    head_ = Read(dir_.Get(), kCurrent, writer, &current_, family_.Access());
     ValidateHead(head_);
     struct stat pending {};
     if (fstatat(dir_.Get(), kPending, &pending, AT_SYMLINK_NOFOLLOW) == 0) {
       Check(writer, "recovery journal needs authorized reconciliation");
-      auto next = Read(dir_.Get(), kPending);
+      auto next = Read(dir_.Get(), kPending, false, nullptr, family_.Access());
       ValidateHead(next);
       const auto& receipts = Receipts(next).array;
       Check(!receipts.empty(), kInvalid);
@@ -263,7 +275,7 @@ class Store {
   int Root() const { return root_.Get(); }
 
   void Commit(const Json& request) {
-    Check(!family_.Installed() && !family_.Limits(), kInvalid);
+    Check(!family_.Installed() && !family_.Limits() && !family_.Access(), kInvalid);
     const auto id = Text(request, "request_id");
     const auto revision = Integer(request, "expected_revision");
     const auto& candidate = Member(request, "candidate");
@@ -377,6 +389,8 @@ class Store {
     if (family_.Installed()) {
       deployment::Stable(PolicyOf(head), binding_.service_id,
                          family_.kind == Journal::kPublication);
+    } else if (family_.Access()) {
+      managed_access::Parse(PolicyOf(head));
     } else if (family_.Limits()) {
       managed_limits::Parse(PolicyOf(head));
     } else if (family_.Usage()) {
@@ -393,7 +407,7 @@ class Store {
     else
       Sha(head, "previous_sha256");
     ValidateReceipts(family_, head);
-    if (family_.Usage() || family_.Limits()) {
+    if (family_.Usage() || family_.Limits() || family_.Access()) {
       const auto& policy = PolicyOf(head);
       const auto revision = Integer(policy, "revision");
       const auto& receipts = Receipts(head).array;
@@ -430,7 +444,7 @@ class Store {
   void Publish(Json next) {
     struct stat pending {};
     const auto bytes = Canonical(next);
-    Check(Canonical(Read(dir_.Get(), kPending, true, &pending)) == bytes,
+    Check(Canonical(Read(dir_.Get(), kPending, true, &pending, family_.Access())) == bytes,
           kConflict);
     CheckBound();
     CheckName(dir_.Get(), kCurrent, current_);
@@ -438,7 +452,7 @@ class Store {
     Check(renameat(dir_.Get(), kPending, dir_.Get(), kCurrent) == 0 &&
               fsync(dir_.Get()) == 0,
           kSync);
-    head_ = Read(dir_.Get(), kCurrent, true, &current_);
+    head_ = Read(dir_.Get(), kCurrent, true, &current_, family_.Access());
     Check(SameNode(pending, current_) && Canonical(head_) == bytes, kChanged);
     CheckCurrent();
   }
@@ -481,6 +495,28 @@ Json Execute(const Binding& binding, const Json& request) {
   return PolicyOf(store.Head());
 }
 }  // namespace q4t::service::native::profiles
+
+namespace q4t::service::native::managed_access {
+Json Inspect(const std::string& path, const std::string& service) {
+  using namespace profiles;
+  Binding binding{path, service, {}};
+  Store store(binding, false, kAccess);
+  ingress::ClientAccess access;
+  Check(access.Configure(Parse(PolicyOf(store.Head()))).ok(), kInvalid);
+  auto result = access.Describe();
+  result.object.emplace_back("format", String("q4t-managed-access-v1"));
+  return result;
+}
+
+Json Load(const profiles::Binding& binding, const Json& request) {
+  using namespace profiles;
+  Check(binding.pinned_root >= 0 && w::HasKeys(request, {"op", "sequence"}) &&
+            Text(request, "op") == "load" && Integer(request, "sequence"),
+        "invalid access reader");
+  Store store(binding, true, kAccess);
+  return PolicyOf(store.Head());
+}
+}  // namespace q4t::service::native::managed_access
 
 namespace q4t::service::native::managed_limits {
 Json Inspect(const std::string& path, const std::string& service) {

@@ -78,9 +78,15 @@ OwnedFd OpenAdmin(const Settings& settings, ProcessIdentity owner,
                   uint64_t generation) {
   const auto name = "q4t-client-policy-" + std::to_string(geteuid()) + "-" +
                     settings.id + "-" + std::to_string(generation);
+  return OpenPrivateAdmin(name, owner);
+}
+
+OwnedFd OpenPrivateAdmin(const std::string& name, ProcessIdentity owner) {
   sockaddr_un address{};
   address.sun_family = AF_UNIX;
-  Check(name.size() < sizeof(address.sun_path), "bad usage address");
+  Check(!name.empty() && name.find('\0') == name.npos &&
+            name.size() < sizeof(address.sun_path),
+        "bad administrator address");
   std::memcpy(address.sun_path + 1, name.data(), name.size());
   OwnedFd socket_fd(
       socket(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK | SOCK_CLOEXEC, 0));

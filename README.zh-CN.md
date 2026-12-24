@@ -315,6 +315,10 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 
 ### 管理已登记的服务
 
+使用源码版 `q4t service verify-access --state DIR --service-id UUID`
+核对[已持久化的密钥策略](docs/SERVE_ACCESS.md#源码版托管密钥核验)。
+命令返回修订号、摘要和数量。密钥轮换或撤销是否生效，还需核对在线网关。
+
 使用源码版 `q4t service verify-limits --state DIR --service-id UUID`
 核对[已持久化的客户限额](docs/SERVE_ACCESS.md#源码版托管限额核验)。
 命令返回修订号、摘要和数量，不显示客户身份或凭据。在线生效情况另需模型确认。

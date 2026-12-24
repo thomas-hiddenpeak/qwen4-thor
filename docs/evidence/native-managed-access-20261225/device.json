@@ -1,0 +1,92 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "ae4b83fc85011cdc00200f6580aadcf1b5693f9c96ba9eb425aa82a79482b0f0",
+    "q4t-guardian": "38cfed75c609f1d0ded39a42d4b78fe6c6f0db0763fcbd060722d546ff6a2ecb",
+    "q4t-ingress": "5a319eed7a721bfa3e37c1ce85bbf4aca647f9b856930bbaa878cf5aa896abab",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "a6cd1cfbd363fa76272614bc0fbc8c55df3b553416ac935f5ff8fabb377bb72f"
+  },
+  "fixture": "ffd4b07158b811af975471b342d6309f5ce31d45630de77e588e791c51161312",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "checker": "19db42500c0164c6271dddc6cd9b4a0175131702bc45b0cef874672daf780f55",
+  "cli": {
+    "native_contracts": "480877d0a2b30aad9f9ce8500da4929744c14a3652a0725e7f827b0ba0cdfcbc",
+    "unstructured_cli": "ebe1eb21af69c59f59070f67b45b26858a1c66bafb4250c26ab7d390b5be7ae3",
+    "q4t-guardian": "78bf17a1a1c7f37928647e5d5c898e1f5e80cd3594f16ff43e132b47e12f3892",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b"
+  },
+  "service_contracts": true,
+  "original_tests": 23,
+  "access_cpp": 8,
+  "model_starts": 0,
+  "registration_changed": false,
+  "test_path": "/nonexistent",
+  "registered_controller_switched": false,
+  "selection": [
+    482,
+    175
+  ],
+  "outer": [
+    448,
+    69
+  ],
+  "custody": {
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
+  },
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "profile_runtime": 7,
+  "profile_health": 1596
+}

@@ -4,8 +4,12 @@
 
 #include <array>
 
+#include "native_managed_access.h"
 #include "native_selection.h"
 
+namespace q4t::service::native::managed_access {
+class Gateway;
+}
 namespace q4t::service::native::managed_limits {
 class Admission;
 }
@@ -44,9 +48,10 @@ class Runtime {
   friend class Monitor;
   friend class managed_usage::Runtime;
   friend class managed_limits::Admission;
+  friend class managed_access::Gateway;
   // Share child custody and bounded retries. The owner selects exactly one
   // journal operation set before forking, never through the wire protocol.
-  enum class IoDomain { kProfiles, kUsage, kLimits };
+  enum class IoDomain { kProfiles, kUsage, kLimits, kAccess };
   Runtime(Binding binding, std::string boot, IoDomain domain);
   const IoDomain domain_;
   uint64_t resume_sequence_ = 0;
@@ -66,6 +71,7 @@ class Runtime {
   std::array<Time, 3> starts_{};
   size_t count_ = 0;
   Json state_, transaction_;
+  managed_access::Snapshot access_frame_;
   bool waiting_ = false, stopping_ = false, resumed_ = false;
   bool resuming_ = false, parked_ = false, closed_ = false;
   const char* reason_ = "profile_state_wait";

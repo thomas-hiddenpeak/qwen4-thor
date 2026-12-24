@@ -20,12 +20,14 @@ struct UsagePlan {
   bool exact = false;
 };
 
+OwnedFd OpenPrivateAdmin(const std::string& name, ProcessIdentity owner);
+OwnedFd PinChild(ProcessIdentity owner);
 OwnedFd OpenAdmin(const Settings& settings, ProcessIdentity owner,
                   uint64_t generation);
 // Pin a direct child and the service/generation-specific administrator.
 OwnedFd PinAdmin(const Settings& settings, ProcessIdentity owner,
                  uint64_t generation);
-bool ReceiveAdmin(int fd, Json& reply);
+bool ReceiveAdmin(int fd, Json& reply, size_t limit = 65536);
 void SendAdminBody(int fd, std::string_view bytes);
 Json ObserveUsage(const Settings& settings, ProcessIdentity owner,
                   uint64_t generation);

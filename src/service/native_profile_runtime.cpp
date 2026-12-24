@@ -91,6 +91,10 @@ int Worker(const Binding& binding, int fd, int claim, pid_t owner,
       // The parent must retry the same transaction after an uncertain write.
       // An invalid or busy journal never causes a competing helper launch.
     }
+    if (handle == managed_access::Load) {
+      managed_access::SendSnapshot(fd, sequence, result);
+      continue;
+    }
     Send(fd, Object({{"sequence", Unsigned(sequence)},
                      {"policy", std::move(result)}}));
   }
@@ -141,6 +145,9 @@ void Runtime::Start() {
   } else if (domain_ == IoDomain::kLimits) {
     name = "limits";
     handle = managed_limits::Load;
+  } else if (domain_ == IoDomain::kAccess) {
+    name = "access";
+    handle = managed_access::Load;
   }
   auto claim = Claim(binding_.service_id, name);
   if (claim.Get() < 0) {
@@ -192,6 +199,7 @@ bool Runtime::Reap() {
   return false;
 }
 void Runtime::Drop() {
+  access_frame_ = {};
   waiting_ = false;
   resumed_ = false;
   resuming_ = false;
@@ -225,7 +233,12 @@ void Runtime::Poll() {
     const int available = poll(&endpoint, 1, 0);
     if (available == 0 || (available < 0 && errno == EINTR)) return;
     Check(available == 1 && endpoint.revents == POLLIN, kFault);
-    auto reply = Receive(channel_.Get(), 0);
+    Json reply;
+    if (domain_ == IoDomain::kAccess) {
+      if (!access_frame_.Poll(channel_.Get(), sequence_, reply)) return;
+    } else {
+      reply = Receive(channel_.Get(), 0);
+    }
     Check(w::HasKeys(reply, {"sequence", "policy"}) &&
               Integer(reply, "sequence") == sequence_,
           kFault);
@@ -237,6 +250,12 @@ void Runtime::Poll() {
       Drop();
       retry_ = now_ + kSecond;
       reason_ = kFault;
+      return;
+    }
+    if (domain_ == IoDomain::kAccess) {
+      state_ = policy;
+      resumed_ = true;
+      reason_ = "";
       return;
     }
     if (domain_ == IoDomain::kLimits) {
