@@ -69,4 +69,20 @@ for name, row in cases.items():
               'ecc': 'device_failure'}.get(name)
     assert row['quarantine'] == reason
     assert row['generations'] == prior['baseline']['normal']['generations'][:2 if name == 'ok' else 1]
-print('PASS one CUDA probe under lease, 14 probe scenarios, 17 session regressions and 19 process tests')
+review = read('review.json')
+assert review['first'] == 'ca3a5f782e97ee09464e480969a6fb1a07018ce2'
+assert review['pre_fix_quarantine'] == {'late-ecc': None, 'late': None,
+                                        'invalid-ecc': 'device_failure'}
+updated = review['cpu']
+assert 0 < updated['elapsed_seconds'] < 160 and updated['package_manifest'] is None
+assert updated['programs']['peer'] == cpu['programs']['peer']
+assert updated['programs']['q4t-ingress'] == cpu['programs']['q4t-ingress']
+assert updated['helper'] != cpu['helper']
+guardians = {review['prior_reproducer'], updated['programs']['q4t-guardian'],
+             cpu['programs']['q4t-guardian']}
+assert len(guardians) == 3
+assert all(re.fullmatch('[0-9a-f]{64}', x) for x in (*guardians, updated['helper']))
+assert updated['results'] == dict(cases, **{'late': cases['timeout'],
+                                            'late-ecc': cases['ecc'],
+                                            'invalid-ecc': cases['malformed']})
+print('PASS one CUDA probe under lease, 17 probe scenarios, 17 session regressions and 19 process tests')

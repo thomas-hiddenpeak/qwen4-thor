@@ -7,18 +7,18 @@
     "src/service/guardian_process.cpp": "bd0ecd27edaa72b36def58829ef7025f2cae0a19be1b7284a537b9c6bf3eda63",
     "src/service/native_managed_inputs.cpp": "220ff966f282138da49be9f06590fa9c27b50e5f49a4bcd576c166cd94540cd9",
     "src/service/native_managed_model.h": "95dce3a6cbe066a4fa80c84a5ae2cc11611b5cdef81221c3ec05ea173a419885",
-    "src/service/native_managed_probe.cpp": "e2aadc184b136bb274df3f94fdfd39a797bc662809bfe52d8ab0c54633723c8f",
+    "src/service/native_managed_probe.cpp": "7bd5b25afc077deaa2b102278ff336f8f58420812b1468b1a3a8cabb2d001da0",
     "src/service/native_managed_session.cpp": "3b22b334e419eda6af1602b957b2632d64fabe914da338050e3dc58df994b0a2",
     "src/service/native_managed_session.h": "02c5354ed5a1220d9703cbf52c5924805f5acef0bc4867afe20a071c4233cb66",
     "src/service/native_profiles.cpp": "2789ac77448b747128bfef7bef06818ad1542e41b5b09bbcf427a0fcba5695e7",
     "tests/guardian_process_test.cpp": "66f78513a2d1ed77c86ce5979a83089b9985044f06f8e3664f591ca991df250b",
     "tests/managed_generation/CMakeLists.txt": "0770bc47ebaa83b9f953769d2c8dbee3c286302c2c1dfc0f8ca614394e3ccf0e",
     "tests/managed_generation/inputs.cpp": "91315d3b6a9341efffe4eda8ea759459ed8bc5feb029c7cb551af88e7fe2f8f9",
-    "tests/managed_generation/probe_contract.py": "bbb2938bd5a3175cff118ae21def594319c06135c63d93e757e286db4dc9d199",
+    "tests/managed_generation/probe_contract.py": "692da7ac5ddfaa1fa2598325faafa9593491db48f89c8a83916093d22c9607c0",
     "tests/managed_generation/session_contract.py": "d6c8f2c82cde446ab23a27849319e55d6c4653d9e6d89f7a6fa51daf5a553efd",
-    "tests/managed_generation/session_driver.cpp": "e843db375497b17006f77d727d1d793d418a590ac938398ec93f510c31f4608b",
-    "tests/managed_generation/session_probe.cpp": "a33eb1c0b2f5fbdb5936f35845feeed4152d75f9a02c3c5e584919f5782ad0ef",
-    "tools/serve_audit/inventory.json": "330aca868d3fcb701ba414993f54171c7eb2616f612b0c456eb6160f55963288",
+    "tests/managed_generation/session_driver.cpp": "53b723f33860d1e637a19fe3cdd2483dcfe1ee855cb69714f0afbf50cc61ea8a",
+    "tests/managed_generation/session_probe.cpp": "8161e877635c48667b4ed1f7e4197ee96cb8811aa031c2a3e263aa86b12ee77c",
+    "tools/serve_audit/inventory.json": "c4393861353a418c9e01d7ffb25251b2d500ac6abc249be26c7782e7012c8d91",
     "docs/evidence/native-managed-faults-20261226/device.json": "f97932ae2f0eebae4b613fe463cd5b353b63dfadc84edc17165624b28e01d2e2",
     "docs/evidence/native-managed-faults-20261226/sessions.json": "3bb90a7064660bf49667ea21e8ee7315fd19c6be3550a3fe6e46569a6326f86e",
     "src/service/cuda_probe.cu": "f91663d4098aa6365db6cf3d3fc437b5b32ee20280b65cc1ee34cb796a48e7fb",
@@ -90,10 +90,11 @@
     "cmake/NativeLinkAudit.cmake": "7f5d44d4defb65d0e19bd9ffc56d7838ebedbbde96d8c2dcfbc10524f767731c"
   },
   "artifacts": {
-    "docs/evidence/native-managed-probe-20261226/README.md": "e4c2926e3b2edd9400a71191a0a5ac2f839b3bfd33c647da2880303e00937cab",
+    "docs/evidence/native-managed-probe-20261226/README.md": "59460eb6222f450cbc8de9c34e421331e8317fa3ef0be31dfb782ae72bdc51a5",
     "docs/evidence/native-managed-probe-20261226/device.json": "917f278ad8e50aa806fe0838d41798a8ea2f5a92e3e2d6b141d2ca28cb317538",
+    "docs/evidence/native-managed-probe-20261226/review.json": "45d8f67e175593d8e1b2674088ba2a9fdadf3ca4e471442f8039488e5f40762b",
     "docs/evidence/native-managed-probe-20261226/sessions.json": "cfa84b85d1edb09cfb352b15f2bf875e22a5f94e93d52c3c253784928b2d8f50",
-    "docs/evidence/native-managed-probe-20261226/verify.py": "2b624b663116f6d64ca3a97efccb1d9c9ab02a880e4b97608ffaa65ff706c0b8"
+    "docs/evidence/native-managed-probe-20261226/verify.py": "5375d2abc9334868a412cb6858f0667c63e6589e23816ac92a3cded26f67e5d2"
   },
   "verify": "docs/evidence/native-managed-probe-20261226/verify.py",
   "device": {

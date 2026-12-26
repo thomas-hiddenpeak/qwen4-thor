@@ -44,7 +44,7 @@ compiled into production. The test harness uses Python only for validation.
 
 * Run tests/managed_generation/probe_contract.py with the fixture Guardian,
   production ingress, CPU peer named peer, fresh output and session_probe.
-  Fourteen CPU cases cover success and denial, duplicate keys, oversized
+  Seventeen CPU cases cover success and denial, duplicate keys, oversized
   and missing replies, exit status, numerical failure, timeout, operator
   stop, two preflight interruptions, identity and inode changes, injected
   ECC and a new controller after a successful probe. The initial identity
@@ -66,6 +66,24 @@ compiled into production. The test harness uses Python only for validation.
   scratch directory. All 19 tests passed, including output isolation.
   The five production direct ELF checks and the read-only comparison of
   42 installed paths passed. These checks do not qualify all dynamic workers.
+
+## Review corrections
+
+The first controller build at ca3a5f782 ran the actual package helper and
+the initial fourteen CPU probe scenarios in sessions.json. Review found
+that a complete ECC receipt could be discarded on a timeout, and an invalid
+numeric ok flag could trigger device quarantine. Both were reproduced.
+After confirmed reaping and EOF, the decoder now preserves a complete
+typed CUDA 214 error even when driver teardown hangs. A late apparent
+success cannot grant recovery, and an invalid flag cannot establish ECC.
+
+The final CPU probe run in review.json covers all seventeen scenarios. The
+three additional cases exercise the two defects and a stalled success.
+The CUDA helper and its successful output contract did not change. The
+actual device check was reused. All six freshly built executable digests
+remained unchanged because the production launcher does not yet call this
+controller method. The manual Guardian was relinked and its new digest is
+in review.json.
 
 Run verify.py here to compare the redacted receipts with the previous
 baseline. Revert the source merge to roll back. No schema or deployment

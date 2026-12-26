@@ -281,9 +281,9 @@ int SessionChild(int argc, char** argv) {
         _exit(7);
       }
       const bool success = mode == "device-real" || mode == "device-ok";
-      const bool quarantined = mode == "device-ecc" ||
-                               mode == "device-identity" ||
-                               mode == "device-mutated";
+      const bool quarantined =
+          mode == "device-ecc" || mode == "device-late-ecc" ||
+          mode == "device-identity" || mode == "device-mutated";
       Check(passed == success && !session.Probe([] { return true; }) &&
                 session.Fault() == (success       ? FaultResult::kProbePassed
                                     : quarantined ? FaultResult::kQuarantined

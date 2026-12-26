@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import session_contract as sc
 
 CPU = ('ok', 'malformed', 'oversized', 'empty', 'exit', 'numerical',
-       'timeout', 'stop', 'defer', 'identity', 'ecc', 'mutated', 'post', 'replace')
+       'timeout', 'stop', 'defer', 'identity', 'ecc', 'mutated', 'post', 'replace',
+       'late', 'late-ecc', 'invalid-ecc')
 
 
 def exercise(work, guardian, ingress, engine, helper, case):
@@ -57,7 +58,7 @@ def exercise(work, guardian, ingress, engine, helper, case):
         attempt = c.run / 'attempt'
         success = case in ('ok', 'real')
         reason = {'identity': 'identity_invalid', 'mutated': 'identity_invalid',
-                  'ecc': 'device_failure'}.get(case)
+                  'ecc': 'device_failure', 'late-ecc': 'device_failure'}.get(case)
         if success:
             sc.until((c.run / 'passed').exists, seconds=9)
             second, _, later = sc.active(c, proc, engine, 2, False)

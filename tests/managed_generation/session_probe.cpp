@@ -16,8 +16,19 @@ int main(int argc, char**) {
   constexpr auto good =
       R"({"version":1,"ok":true,"cuda_code":0,"stage":"complete"})";
   if (mode == "device-timeout" || mode == "device-stop") sleep(30);
-  if (mode == "device-ecc") {
-    std::cout << R"({"version":1,"ok":false,"cuda_code":214,"stage":"launch"})";
+  if (mode == "device-late") {
+    std::cout << good << std::flush;
+    sleep(30);
+    return 0;
+  }
+  if (mode == "device-invalid-ecc") {
+    std::cout << R"({"version":1,"ok":0,"cuda_code":214,"stage":"launch"})";
+    return 1;
+  }
+  if (mode == "device-ecc" || mode == "device-late-ecc") {
+    std::cout << R"({"version":1,"ok":false,"cuda_code":214,"stage":"launch"})"
+              << std::flush;
+    if (mode == "device-late-ecc") sleep(30);
     return 1;
   }
   if (mode == "device-empty") return 0;

@@ -41,7 +41,7 @@ bool Pinned(const ProbeImage& probe, int fd) {
   }
 }
 
-Outcome Receipt(int fd, int code) {
+Outcome Receipt(int fd, bool timely_success) {
   // The probe writes one small document. Require EOF from every writer,
   // strict JSON, a positive receipt and an independent normal exit.
   std::array<char, 4097> data;
@@ -59,10 +59,11 @@ Outcome Receipt(int fd, int code) {
     return Outcome::kFailed;
   try {
     if (Integer(result, "version") != 1) return Outcome::kFailed;
+    const auto ok = profiles::Flag(result, "ok");
+    const auto stage = Text(result, "stage");
     const auto status = Integer(result, "cuda_code");
     if (status == 214) return Outcome::kDevice;  // cudaErrorECCUncorrectable
-    if (!status && !code && profiles::Flag(result, "ok") &&
-        Text(result, "stage") == "complete")
+    if (timely_success && !status && ok && stage == "complete")
       return Outcome::kPassed;
   } catch (const std::exception&) {
     return Outcome::kFailed;
@@ -109,10 +110,11 @@ Outcome Run(int image, int lease, const Session::Guard& live) {
     Cancel(child);
     throw;
   }
-  if (!done) return Cancel(child) ? Outcome::kFailed : Outcome::kCleanup;
-  if (!Empty()) return Outcome::kCleanup;
-  if (Now() >= end) return Outcome::kFailed;
-  return Receipt(input.Get(), code);
+  const bool clean = done ? Empty() : Cancel(child);
+  if (!clean) return Outcome::kCleanup;
+  // The helper flushes a CUDA error before driver teardown. Preserve that
+  // evidence even if exit hangs. A timeout can never produce success.
+  return Receipt(input.Get(), done && !code && Now() < end);
 }
 }  // namespace
 
