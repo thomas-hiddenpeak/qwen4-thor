@@ -469,6 +469,34 @@ class Store {
 };
 }  // namespace
 
+class SelectionLease::Impl {
+ public:
+  explicit Impl(Binding binding)
+      : binding_(std::move(binding)), store_(binding_, false) {}
+  Binding binding_;
+  Store store_;
+};
+
+SelectionLease::SelectionLease(Binding binding)
+    : impl_(std::make_unique<Impl>(std::move(binding))) {}
+SelectionLease::~SelectionLease() = default;
+
+const Json& SelectionLease::Current() const {
+  return PolicyOf(impl_->store_.Head());
+}
+
+std::string SelectionLease::Capacity(const Json& expected,
+                                     uint64_t generation) const {
+  const auto& policy = Current();
+  const auto& pending = Member(policy, "pending");
+  Check(Canonical(policy) == Canonical(expected) && generation <= INT64_MAX &&
+            generation > Integer(policy, "completed_generation") &&
+            (pending.IsNull() ||
+             generation > Integer(pending, "source_generation")),
+        kChanged);
+  return Sha(Member(policy, "profiles"), LaunchProfile(policy).c_str());
+}
+
 Json Inspect(const Binding& binding) {
   Store store(binding, false);
   const auto& policy = PolicyOf(store.Head());

@@ -24,6 +24,7 @@ class Inputs {
   const gateway::Plan& Plan() const { return plan_; }
   const Json& Bindings() const { return profiles_.bindings; }
   const std::string& GatewayDigest() const { return digest_; }
+  void Verify() const;
 
   // Exactly once per granted generation. Retain this result for deferred
   // memory admission. Never recreate a previously used generation directory.

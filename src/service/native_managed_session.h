@@ -30,6 +30,7 @@ class Session {
   // retains that same ticket. Never retry an ambiguous transaction.
   bool Authorize(const Guard& preflight);
   bool Granted() const;
+  bool Uses(const gateway::Plan& plan) const { return &plan == &plan_; }
   uint64_t Generation() const { return generation_; }
   bool Start(const Launch& launch, const Guard& preflight);
   ProcessIdentity Owner() const { return child_.identity; }

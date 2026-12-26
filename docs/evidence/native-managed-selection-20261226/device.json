@@ -1,0 +1,102 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "39b209a56175efb41db34f299039a54bbca9c7e9ba7c2fda2938e418c590d8ed",
+    "q4t-guardian": "cde92bacde186dc792a6e77807d19f4a11a62ff5ae3d63b6c70c887405da6caa",
+    "q4t-ingress": "6ce708d56ffebb73c057dad09df03b37333ca9bb4cb0be259ded7848fd562e74",
+    "q4t-resource-control": "dde7bbace2eff4be944c8f4e16de366a03571956787fb955721248a4962d992f",
+    "q4t-resource-enter": "90e2510e099149239a7adf74a98f2a2a1c722eea70ee0c934b5f23321afa2035"
+  },
+  "fixtures": {
+    "managed_inputs": "5aeaf4609f76f3bba5a45c2ea488f4f70163983172f1fe1645a08fbc531bb02e",
+    "managed_selection": "360f6e24896733c49ad4119e09d904d42666e3a424b91931d2477b3ad17c1a57",
+    "custody_contracts": "65230b6f9bd7cd6ce4aac5fd6edd8766bcd3f2f6d976603731a2eb6421a14836",
+    "selection_contracts": "09662290d645ca17eb43c9fbc3358e1c8c10c619e0d231e43c0b64f258459af1"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "journal": [
+    500,
+    191
+  ],
+  "published": {
+    "publication": 796,
+    "deployment": 401,
+    "journal": 802,
+    "profile": 198,
+    "selected": "primary",
+    "cases": [
+      "accepted",
+      "swapped-directory",
+      "change-before-exec",
+      "ambiguous",
+      "wrong-generation",
+      "wrong-migration",
+      "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44"
+    ],
+    "unchanged": true,
+    "shared_locks": [
+      5,
+      0,
+      5,
+      0
+    ]
+  },
+  "storage": [
+    "tmpfs",
+    "nvme"
+  ],
+  "launch_cases": 27
+}

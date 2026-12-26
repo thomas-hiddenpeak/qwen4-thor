@@ -120,6 +120,12 @@ Inputs Inputs::Prepare(const Source& source, ProcessIdentity self,
   return Inputs(std::move(profiles), std::move(plan), digest);
 }
 
+void Inputs::Verify() const {
+  Pinned(plan_.state, plan_.root.Get());
+  Pinned(plan_.directory, plan_.run.Get());
+  gateway::ReadInput(plan_.run.Get(), digest_);
+}
+
 Launch Inputs::Model(uint64_t generation, const std::string& capacity,
                      managed_limits::Migration migration) {
   Check(generation > last_ && generation <= INT64_MAX &&
@@ -137,9 +143,7 @@ Launch Inputs::Model(uint64_t generation, const std::string& capacity,
   const auto directory = plan_.directory + "/" + name;
   const auto path = directory + "/client-policy.json";
   const int run = plan_.run.Get();
-  Pinned(plan_.state, plan_.root.Get());
-  Pinned(plan_.directory, run);
-  gateway::ReadInput(run, digest_);
+  Verify();
   Check(path.size() <= 4096 && !mkdirat(run, name.c_str(), 0700), kWrite);
   last_ = generation;
   OwnedFd target(openat(run, name.c_str(),
@@ -149,10 +153,8 @@ Launch Inputs::Model(uint64_t generation, const std::string& capacity,
   Publish(target.Get(), "client-policy.json", result.policy);
   result.args = model.Arguments(plan_.state, path, token);
   CheckArguments(plan_, result);
-  gateway::ReadInput(run, digest_);
   Pinned(directory, target.Get());
-  Pinned(plan_.directory, run);
-  Pinned(plan_.state, plan_.root.Get());
+  Verify();
   return result;
 }
 }  // namespace q4t::service::native::managed
