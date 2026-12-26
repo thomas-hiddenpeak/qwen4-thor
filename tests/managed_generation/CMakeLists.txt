@@ -18,3 +18,9 @@ add_executable(session_model session_model.cpp ../../src/server/client_policy_ad
 target_link_libraries(session_model PRIVATE q4t_native_state)
 target_include_directories(session_model PRIVATE ../../src/service)
 target_compile_options(session_model PRIVATE -Wall -Wextra -Werror)
+
+# Only compare launch inputs. This target cannot execute a model.
+add_executable(managed_inputs inputs.cpp ../../src/service/native_gateway_spec.cpp)
+target_include_directories(managed_inputs PRIVATE ../../src/service ../native_service_host)
+target_link_libraries(managed_inputs PRIVATE q4t_native_state)
+target_compile_options(managed_inputs PRIVATE -Wall -Wextra -Werror)

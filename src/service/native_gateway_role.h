@@ -17,6 +17,12 @@ struct Plan {
   OwnedFd root, run, executable;
 };
 
+// Decode approved bytes before the launcher publishes them. Actors read
+// the file through ReadPlan with a digest pinned by the launch owner.
+Plan CompilePlan(const std::string& directory, const std::string& raw,
+                 const std::string& service, ProcessIdentity self,
+                 uint64_t generation);
+std::string ReadInput(int run, const std::string& digest);
 Plan ReadPlan(const std::string& file, const std::string& digest,
               const std::string& service, ProcessIdentity self,
               uint64_t generation);
