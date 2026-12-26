@@ -145,7 +145,7 @@ class Locked {
     // initialize or migrate a legacy store even when the next file parses.
     if (mode == RecoveryMode::kExistingManaged)
       Check(writer && !head_.IsNull() && Fenced() && !fence,
-            "managed stop requires an existing v2 ledger");
+            "managed operation requires an existing v2 ledger");
     if (fence) CompleteFence();
     if (pending) {
       struct stat st {};

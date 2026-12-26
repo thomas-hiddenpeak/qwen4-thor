@@ -233,17 +233,35 @@ Json Descriptor(const std::string& state, const std::string& id,
 }  // namespace
 
 int Supervise(int argc, char** argv) {
-  Check(argc == 11, kInvalid);
+  const bool replay = std::string_view(argv[1]) == "--managed-replay";
+  const bool offline =
+      replay || std::string_view(argv[1]) == "--managed-reconcile";
+  const bool resume = std::string_view(argv[1]) == "--managed-resume";
+  Check(argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
   struct sigaction action {};
   action.sa_handler = Interrupt;
   sigemptyset(&action.sa_mask);
   for (auto sig : {SIGINT, SIGTERM, SIGHUP})
     Check(!sigaction(sig, &action, nullptr), kInvalid);
   const std::string state = argv[2], id = argv[3], package = argv[4],
-                    manifest = argv[5], model = argv[6], lease_path = argv[7];
+                    manifest = argv[5];
+  const auto core = replay ? 0 : Number(argv[argc - 2], INT64_MAX);
+  auto revision = replay ? 0 : Number(argv[argc - 1], INT64_MAX);
+  const auto lease_path = ManagedProfiles::ProcessLease(package, manifest);
+  const auto descriptor = Descriptor(state, id, package, manifest);
+  if (offline) {
+    auto root = recovery::StateRoot(state);
+    auto runtime = RuntimeLock(root.Get());
+    outer::Tree tree(state, descriptor);
+    const auto result =
+        replay ? tree.Replay() : tree.Recover(core, revision, false);
+    Check(std::puts(Encode(result).c_str()) >= 0 && !std::fflush(stdout),
+          kInvalid);
+    return 0;
+  }
+  const std::string model = argv[6];
+  Check(lease_path == argv[7], kInvalid);
   OwnedFd lease(Number(argv[8], 1'000'000));
-  const auto core = Number(argv[9], INT64_MAX);
-  auto revision = Number(argv[10], INT64_MAX);
   auto device = [&] {
     Check(CheckInheritedLease(lease.Get(), lease_path).ok() &&
               RecoveryClear(lease_path),
@@ -251,8 +269,6 @@ int Supervise(int argc, char** argv) {
   };
   device();
   Check(!fcntl(lease.Get(), F_SETFD, FD_CLOEXEC), kInvalid);
-  const auto descriptor = Descriptor(state, id, package, manifest);
-  ManagedProfiles::CheckHost(package, manifest, lease_path);
   auto root = recovery::StateRoot(state);
   auto runtime = RuntimeLock(root.Get());
   outer::Tree tree(state, descriptor);
@@ -273,10 +289,14 @@ int Supervise(int argc, char** argv) {
     if (control.Stopping()) {
       break;
     }
-    if (first)
+    if (first && resume) {
+      const auto receipt = tree.Recover(core, revision, true);
+      revision = Integer(receipt, "outer_revision");
+    } else if (first) {
       tree.Activate(core, revision);
-    else
+    } else {
       tree.Rearm(revision);
+    }
     first = false;
     for (;;) {
       control.Poll("WAITING", 0);
@@ -284,7 +304,7 @@ int Supervise(int argc, char** argv) {
         return tree.RequestStop() ? 0 : 1;
       }
       device();
-      const auto reason = tree.Start(revision, lease.Get());
+      const auto reason = tree.Start(revision, lease.Get(), &revision);
       if (reason.empty()) break;
       if (reason != "cooldown") {
         if (reason == "operator_intent") return 0;

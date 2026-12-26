@@ -2500,7 +2500,10 @@ class Guardian {
 int main(int argc, char** argv) {
   try {
 #ifdef Q4T_NATIVE_SERVICE
-    if (argc >= 2 && std::string(argv[1]) == "--managed-supervisor")
+    if (argc >= 2 && (std::string_view(argv[1]) == "--managed-supervisor" ||
+                      std::string_view(argv[1]) == "--managed-resume" ||
+                      std::string_view(argv[1]) == "--managed-replay" ||
+                      std::string_view(argv[1]) == "--managed-reconcile"))
       return s::native::managed::Supervise(argc, argv);
     if (argc >= 2 && std::string(argv[1]) == "--managed-controller")
       return s::native::managed::Control(argc, argv);

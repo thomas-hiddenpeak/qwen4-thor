@@ -22,7 +22,14 @@ class Tree {
   // The approved runtime sends its private bootstrap on Channel after Start.
   // A foreground operator may set RUNNING once, under both revision fences.
   void Activate(uint64_t core, uint64_t outer);
-  std::string Start(uint64_t expected_revision, int lease = -1);
+  // No same-boot reconstruction. Use prior-boot evidence only under both
+  // journal locks. Resume may consume RUNNING but never writes it.
+  Json Recover(uint64_t core, uint64_t outer, bool resume);
+  // Finish only verified pending renames when read-only status is UNKNOWN.
+  Json Replay();
+  // A cross-boot cooldown may commit a new clock origin without a start.
+  std::string Start(uint64_t expected_revision, int lease = -1,
+                    uint64_t* deferred_revision = nullptr);
   static void VerifyChild(const std::string& path, const std::string& service,
                           int root, ProcessIdentity parent,
                           const std::string& manifest);

@@ -230,7 +230,7 @@ Json Client::Live(const Json& reply) const {
   const Json* guardian = &reply;
   if (outer_) {
     guardian = reply.Find("guardian");
-    if (stopping) state = "DRAINING";
+    if (stopping && state != "PROTECTED") state = "DRAINING";
     if (state == "ATTACHED") {
       Check(guardian && Text(*guardian, "service_id") == id_, kChanged);
       state = Text(*guardian, "state");

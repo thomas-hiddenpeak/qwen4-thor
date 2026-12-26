@@ -147,6 +147,27 @@ void NoRegression(const Json& core, const Json& attempt) {
   }
 }
 
+// A stopped or interrupted cleanup can advance the core clock. A persisted
+// checkpoint proves the exact earlier slots that may still be retired.
+void VerifyCheckpoint(const Json& core, const Json& pending,
+                      const std::string& boot) {
+  const auto& cleanup = Member(pending, "cleanup");
+  Check(Text(pending, "boot_id") != boot && !pending.Has("resource") &&
+            Text(cleanup, "boot_id") == boot && !cleanup.Has("resource") &&
+            Integer(core, "revision") >= Integer(cleanup, "core_revision") &&
+            Canonical(Member(core, "generations")) ==
+                Canonical(Member(cleanup, "core_generations")),
+        kHistory);
+  for (auto role : {"model", "controller", "gateway"}) {
+    const auto& live = Member(Member(core, "active"), role);
+    if (live.IsNull()) continue;
+    const auto& saved = Member(Member(cleanup, "slots"), role);
+    for (auto field : {"ticket", "generation", "owner"})
+      Check(Canonical(Member(live, field)) == Canonical(Member(saved, field)),
+            kHistory);
+  }
+}
+
 // Keep the last verified facts across the idle interval. Restoring even
 // two valid old files must not refund a charge or bypass the cooldown.
 class History {
@@ -283,7 +304,118 @@ class Tree::Owner {
     Check(Text(tx.Core(), "desired") == "RUNNING", kHistory);
   }
 
-  std::string Start(uint64_t expected, int lease) {
+  Json Replay() {
+    Local();
+    BoundState();
+    Check(mode_ == deployment::Mode::kPublished && !submitted_ &&
+              !stop_requested_ && !activated_ && Empty(),
+          kOwner);
+    deployment::View view(path_, directory_.Get(), service_, package_,
+                          manifest_, mode_);
+    view.Verify();
+    // Writer acquisition completes a previously staged, verified generation.
+    // Never manufacture an operation to discover a missing revision.
+    Journals tx(path_, service_, directory_.Get());
+    Observe(tx);
+    BoundState();
+    view.Verify();
+    return Object({{"revision", Member(tx.Core(), "revision")},
+                   {"outer_revision", Member(tx.Outer(), "revision")},
+                   {"desired", Member(tx.Core(), "desired")},
+                   {"device_authorized", Boolean(false)},
+                   {"model_actions", Boolean(false)}});
+  }
+
+  Json Recover(uint64_t core, uint64_t outer, bool resume) {
+    Local();
+    BoundState();
+    Check(mode_ == deployment::Mode::kPublished && !submitted_ &&
+              !stop_requested_ && !activated_ && Empty(),
+          kOwner);
+    deployment::View view(path_, directory_.Get(), service_, package_,
+                          manifest_, mode_);
+    Journals tx(path_, service_, directory_.Get());
+    Observe(tx);
+    const auto before = tx.Core();
+    const auto policy = tx.Outer();
+    Check(Integer(before, "revision") == core &&
+              Integer(policy, "revision") == outer,
+          kHistory);
+    if (resume)
+      Check(Text(before, "desired") == "RUNNING" &&
+                Member(before, "quarantine").IsNull() &&
+                policy.GetBool("enabled") && !policy.GetBool("protected"),
+            kHistory);
+    auto verify = [&] {
+      Local();
+      BoundState();
+      view.Verify();
+      Check(Empty() && SystemId("boot_id") == boot_, kCleanup);
+    };
+    verify();
+    const auto& pending = Member(policy, "pending");
+    uint64_t retired = 0;
+    if (!pending.IsNull()) {
+      Check(Text(pending, "manifest_sha256") == manifest_ &&
+                Text(pending, "boot_id") != boot_ && !pending.Has("resource"),
+            kHistory);
+      const auto& checkpoint = Member(pending, "cleanup");
+      const auto ticket = Member(pending, "ticket");
+      if (checkpoint.IsNull() || Text(checkpoint, "boot_id") != boot_) {
+        const auto op =
+            checkpoint.IsNull() ? "prepare_reboot" : "advance_reboot";
+        tx.Update(Change(policy, op, Object({{"ticket", ticket},
+                                             {"core", before}}), Stamp()));
+        Observe(tx);
+      }
+      // Recheck before every write. Only a previous boot, never an empty
+      // PID lookup or a new owner lock, proves that the old tree is gone.
+      auto check = [&] {
+        verify();
+        const auto& current = Member(tx.Outer(), "pending");
+        Check(Text(current, "ticket") == Text(pending, "ticket"), kHistory);
+        VerifyCheckpoint(tx.Core(), current, boot_);
+      };
+      for (auto role : {"model", "controller", "gateway"}) {
+        check();
+        const auto& slot = Member(Member(tx.Core(), "active"), role);
+        if (slot.IsNull()) continue;
+        const auto id = Text(slot, "ticket");
+        tx.Retire(role, id);
+        Observe(tx);
+        ++retired;
+      }
+      check();
+    }
+    for (auto role : {"model", "controller", "gateway"})
+      Check(Member(Member(tx.Core(), "active"), role).IsNull(), kHistory);
+    for (auto field : {"desired", "quarantine", "generations", "failures",
+                       "not_before", "circuit_until"})
+      Check(Canonical(Member(before, field)) ==
+                Canonical(Member(tx.Core(), field)),
+            kHistory);
+    if (!pending.IsNull()) {
+      verify();
+      tx.Update(Change(tx.Outer(), "retired",
+                       Object({{"ticket", Member(pending, "ticket")},
+                               {"verified", Boolean(true)}}),
+                       Stamp()));
+      Observe(tx);
+    }
+    verify();
+    Check(Member(tx.Outer(), "pending").IsNull(), kHistory);
+    activated_ = resume;
+    return Object({{"previous_boot", Boolean(!pending.IsNull())},
+                   {"retired", Unsigned(retired)},
+                   {"desired", Member(tx.Core(), "desired")},
+                   {"revision", Member(tx.Core(), "revision")},
+                   {"outer_revision", Member(tx.Outer(), "revision")},
+                   {"device_authorized", Boolean(false)},
+                   {"model_actions", Boolean(false)}});
+  }
+
+  std::string Start(uint64_t expected, int lease,
+                    uint64_t* deferred_revision) {
     Local();
     if (stop_requested_) return "operator_intent";
     BoundState();
@@ -302,9 +434,18 @@ class Tree::Owner {
     const auto request = Change(tx.Outer(), "request", args, Stamp());
     const auto& result = Member(Member(request, "last"), "result");
     if (!result.GetBool("allowed")) {
-      if (request.GetBool("protected") != tx.Outer().GetBool("protected")) {
+      // Logical time does not advance across boots. Persist the new clock
+      // once, otherwise every poll sees the same unexpired old cooldown.
+      const bool anchor = Text(result, "reason") == "cooldown" &&
+                          Text(Member(tx.Outer(), "clock"), "boot_id") != boot_;
+      if (anchor ||
+          request.GetBool("protected") != tx.Outer().GetBool("protected")) {
+        view.Verify();
+        BoundState();
         tx.Update(request);
         outer_history_.Observe(tx.Outer());
+        if (deferred_revision)
+          *deferred_revision = Integer(tx.Outer(), "revision");
       }
       return Text(result, "reason");
     }
@@ -623,6 +764,10 @@ Tree::~Tree() = default;
 void Tree::Activate(uint64_t core, uint64_t outer) {
   owner_->Activate(core, outer);
 }
+Json Tree::Replay() { return owner_->Replay(); }
+Json Tree::Recover(uint64_t core, uint64_t outer, bool resume) {
+  return owner_->Recover(core, outer, resume);
+}
 void Tree::VerifyChild(const std::string& path, const std::string& service,
                        int root, ProcessIdentity parent,
                        const std::string& manifest) {
@@ -641,8 +786,9 @@ void Tree::VerifyChild(const std::string& path, const std::string& service,
             Digest(Canonical(tx.Core())) == Text(pending, "core_sha256"),
         kHistory);
 }
-std::string Tree::Start(uint64_t expected, int lease) {
-  return owner_->Start(expected, lease);
+std::string Tree::Start(uint64_t expected, int lease,
+                        uint64_t* deferred_revision) {
+  return owner_->Start(expected, lease, deferred_revision);
 }
 int Tree::Channel() const { return owner_->channel_.Get(); }
 ProcessIdentity Tree::Identity() const { return owner_->root_.identity; }

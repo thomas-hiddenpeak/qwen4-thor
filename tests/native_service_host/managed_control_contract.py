@@ -301,6 +301,8 @@ def communication(runtime, mode):
 
     def handler(op):
         requests.append(op)
+        if mode == 'protected':
+            return dict(runtime.client(op), state='PROTECTED', stop_requested=True)
         if mode == 'self_report':
             return dict(runtime.client(op), state='STOPPED', stop_durable=True,
                         cleanup_confirmed=True)
@@ -370,7 +372,7 @@ def waiting():
 
 
 def supervised():
-    for mode in ('attached', 'self_report', 'malformed', 'lost_before', 'lost_after'):
+    for mode in ('attached', 'self_report', 'protected', 'malformed', 'lost_before', 'lost_after'):
         with installed() as (root, binding, desc, _):
             cmd = [sys.executable, '-IB', __file__, '--owner', str(root), mode]
             with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as proc:
@@ -382,7 +384,11 @@ def supervised():
                     invoke(root, desc, 'stop')
                 else:
                     try:
-                        if mode == 'self_report':
+                        if mode == 'protected':
+                            row = invoke(root, desc)
+                            assert row['state'] == 'PROTECTED' and row['stop_requested']
+                            assert not row['business_ready'] and not row['cleanup_confirmed']
+                        elif mode == 'self_report':
                             row = invoke(root, desc)
                             assert row['state'] == 'DRAINING' and not row['stop_durable'], row
                             assert row['reported_stop_durable'] and not row['cleanup_confirmed']
@@ -394,7 +400,7 @@ def supervised():
                 assert proc.wait(timeout=3) == 0
             if mode != 'attached':
                 ops = json.loads((root/'ops').read_text())
-                assert ops == (['status'] if mode in ('self_report', 'malformed') else ['status', 'stop']), ops
+                assert ops == (['status'] if mode in ('self_report', 'protected', 'malformed') else ['status', 'stop']), ops
             policy = read_outer(binding)
             assert policy['total'] == int(mode == 'attached') and policy['pending'] is None
             stopped = mode in ('attached', 'lost_after')

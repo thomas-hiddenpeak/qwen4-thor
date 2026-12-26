@@ -748,7 +748,8 @@ class Tree::Journals::Pair {
   recovery::Writer& Writer() {
     if (!core)
       core = std::make_unique<recovery::Writer>(
-          binding.directory, binding.service_id, outer.Root());
+          binding.directory, binding.service_id, outer.Root(),
+          recovery::RecoveryMode::kExistingManaged);
     return *core;
   }
   profiles::Binding binding;

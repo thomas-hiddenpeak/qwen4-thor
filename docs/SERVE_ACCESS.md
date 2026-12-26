@@ -324,6 +324,55 @@ Guardian 已退出而其余进程仍在清理时，外层继续持锁并重试�
 收到停止请求后以清理完成且持久状态为 `STOPPED` 的查询结果为准。实测范围见
 [前台监护回执](evidence/native-managed-owner-20261227/README.md)。
 
+## 源码版托管续跑
+
+适用于上述进程模式的 v28 安装。先执行 `managed-status`。已有人持有时仅按原入口查询、
+停止或等待。停止中 `PROTECTED` 表示清理受阻，`DRAINING` 表示正在排空。
+两者都不能据此确认已经停机。无持有者时记录本次查询的 `revision`、`outer_revision`，
+分别作为下文的 `core_revision`、`outer_revision`。任何未确认的结果都先重新查询。
+
+若上次事务在改名前中断，只读查询会返回 `UNKNOWN`。先确认原服务已离线、安装身份
+无误且没有其他管理操作，再执行下列命令。它只完成已经暂存并可核验的账本写入，
+不发起新的角色退役、启动或状态迁移。若上次暂存了停止意图，重放后应以停止为准。
+该命令不依赖尚不可读取的修订号。完成后重新查询。若仍无法确认，保留原始账本，
+不可手动删除 pending 文件或猜测修订号。
+
+```sh
+"$q4t" service managed-replay --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256"
+```
+
+若只需处理上次开机遗留的尝试，用下面的离线命令。它不申请 GPU，不发进程信号，
+不改变期望状态。先写入待清理角色的精确凭据，再按模型、控制器、网关的顺序退役。
+中断后重新查询并用新修订继续。核实 `reconciliation_required=false`。
+若已人工停止，还须确认 `stop_durable=true` 和 `cleanup_confirmed=true`。
+
+```sh
+"$q4t" service managed-reconcile --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256" \
+  --expected-revision "$core_revision" --expected-outer-revision "$outer_revision"
+```
+
+若状态为 `INACTIVE` 且原意图为 `RUNNING`，可以直接续跑。它会先完成相同的清理，
+再经过正常的冷却、租约和准入检查。需要启用外层监护并解除所有既有保护。
+手动停机后，续跑无法改变 `STOPPED`。需要重新启动时，按上一节执行明确的启动操作。
+本命令保持前台运行，未安装开机任务。
+
+```sh
+"$q4t" service managed-resume --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256" --model-dir "$model_dir" \
+  --lease "$gpu_lease" --expected-revision "$core_revision" \
+  --expected-outer-revision "$outer_revision"
+```
+
+同次开机丢失原持有者且存在未退役记录、资源组绑定、身份冲突、来源不明的角色，
+都须保留原账本和现场，使用相应的原管理恢复流程。不得删除待清理记录或重置预算。
+[验证及限制](evidence/native-managed-resume-20261227/README.md)使用隔离历史记录，
+未对宿主执行重启。
+
 ## 源码版托管密钥核验
 
 在交接时用服务所属账户执行新编译的 `q4t`。从已核实的登记记录取得状态目录的

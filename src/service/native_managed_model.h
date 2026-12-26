@@ -47,9 +47,8 @@ struct ManagedProfiles {
   Json bindings;
   ManagedModel primary, light;
 
-  static void CheckHost(const std::string& package,
-                        const std::string& approved,
-                        const std::string& lease);
+  static std::string ProcessLease(const std::string& package,
+                                  const std::string& approved);
   static ManagedProfiles Read(const std::string& package,
                               const std::string& approved,
                               const std::string& model,
