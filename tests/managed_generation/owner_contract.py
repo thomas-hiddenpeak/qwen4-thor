@@ -137,7 +137,8 @@ def run(exe, package, digest, scratch, mode):
         assert cli('managed-status') == before
         return report
 
-    assert mode in ('control', 'business', 'monitor', 'resume', 'cooldown', 'stop-writer', 'progress')
+    assert mode in ('control', 'business', 'monitor', 'resume', 'cooldown',
+                    'stop-writer', 'progress', 'retire-writer')
     waiting = mode in ('cooldown', 'stop-writer')
     resume = waiting or mode == 'resume'
     fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
@@ -178,7 +179,7 @@ def run(exe, package, digest, scratch, mode):
     available.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     available.bind(('127.0.0.1', gw['upstream_port']))
     available.listen(1)
-    if mode != 'control' and not waiting:
+    if mode not in ('control', 'retire-writer') and not waiting:
         available.close()
     launch_time = time.monotonic()
     with (scratch/'service.log').open('xb') as log:
@@ -304,6 +305,39 @@ def run(exe, package, digest, scratch, mode):
             live = cli('managed-status')
             assert not live['business_ready'] and live['owner_pid'] == proc.pid
             report['checks'].append('root_loss_stop_before_retry')
+        elif mode == 'retire-writer':
+            row = wait(lambda r: r['controller_ready'] and r['gateway_pid'], 20)
+            assert not state()['active']['model'] and row['outer_owner_pid'] == proc.pid
+            policy = root/'outer-recovery/policy.json'
+            with (root/'outer-recovery/writer.lock').open('rb') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                before_loss = policy.read_bytes()
+                attempt = read(policy)['state']['policy']['pending']
+                assert attempt['owner']['pid'] == row['guardian_pid']
+                kill_owned(row, 'guardian', guardian)
+                deadline = time.monotonic() + 45
+                while True:
+                    assert time.monotonic() < deadline and proc.poll() is None
+                    live = cli('managed-status')
+                    assert live['owner_pid'] == proc.pid and not live['business_ready']
+                    if live['state'] == 'PROTECTED':
+                        break
+                    time.sleep(.15)
+                assert not Path(f"/proc/{row['guardian_pid']}").exists()
+                assert policy.read_bytes() == before_loss and not state()['active']['model']
+                assert cli('managed-status')['state'] == 'PROTECTED'
+                report['checks'].append('protected_same_owner_same_ticket')
+            available.close()
+            next_row = ready(1)
+            assert next_row['guardian_pid'] != row['guardian_pid']
+            assert next_row['controller_generation'] == next_row['gateway_generation'] == 2
+            first, second = read(policy)['state']['policy']['starts']
+            assert first['ticket'] == attempt['ticket'] and first['serial'] == 1
+            assert second['ticket'] != first['ticket'] and second['serial'] == 2
+            delta = second['at'] - first['at']
+            assert delta >= 30_000_000_000
+            report['cooldown_ns'] = delta
+            chat()
         elif mode == 'progress':
             first = ready(1)
             def observed(row):
@@ -360,7 +394,7 @@ def run(exe, package, digest, scratch, mode):
         assert proc.wait(timeout=5) == 0
         assert end['stop_durable'] and end['cleanup_confirmed']
         end = cli('managed-status')
-        charged = 2 if mode in ('business', 'resume', 'cooldown') else 1
+        charged = 2 if mode in ('business', 'resume', 'cooldown', 'retire-writer') else 1
         assert end['state'] == 'STOPPED' and end['charged_total'] == charged
         current = state()
         assert not any(current['active'].values()) and not current['quarantine']
@@ -372,7 +406,8 @@ def run(exe, package, digest, scratch, mode):
                       generations=current['generations'])
         if mode != 'control' and not waiting:
             usage = usage_policy.describe(read(root/'client-usage/policy.json')['state']['policy'])
-            assert usage['sealed'] and usage['generation'] == (1 if mode == 'progress' else 2)
+            expected = 1 if mode in ('progress', 'retire-writer') else 2
+            assert usage['sealed'] and usage['generation'] == expected
             profile = read(root/'profile-selection/policy.json')['state']['policy']
             assert not profile['pending']
             report.update(usage_sealed=True, selected=profile['selected'])

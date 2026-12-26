@@ -305,6 +305,52 @@ def process_errors():
     print('PASS unreadable unrelated PID and direct child lost before pidfd acquisition')
 
 
+def failed_dispatch():
+    for pin in (False, True):
+        for writer in ('outer-recovery/writer.lock', 'writer.lock'):
+            with fixture() as (c, root, binding):
+                before = read_core(root, SERVICE)
+                c.same('unpinned' if pin else 'no-child', 'start', revision=1,
+                       capture=True, fail_fork=not pin, fail_pin=pin)
+                if pin:
+                    c.same(1, 'hide', parent=False)
+                    until(lambda: c.call('exit') is True)
+                attempt = pending(root)
+                assert attempt and attempt['owner'] is None
+                with (root/writer).open('rb') as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    c.same('protected', 'poll-retire')
+                    c.reject('contend')
+                    c.reject('start', revision=2)
+                    assert pending(root) == attempt
+                c.same('confirmed', 'poll-retire')
+                revision = preserved(root, binding, before)
+                c.same(True, 'rearm', revision=revision)
+                c.same('cooldown', 'start', revision=revision)
+                assert read_outer(binding)['total'] == 1
+    with fixture() as (c, root, binding):
+        c.same('no-child', 'start', revision=1, capture=True, fail_fork=True)
+        with (root/'writer.lock').open('rb') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            c.same('protected', 'poll-retire', stop=True)
+        c.same('confirmed', 'poll-retire', stop=True)
+        state = read_outer(binding)
+        assert state['total'] == 1 and not state['pending']
+        assert read_core(root, SERVICE)['desired'] == 'STOPPED'
+        c.reject('rearm', revision=state['revision'])
+    with fixture() as (c, root, binding):
+        c.same('no-child', 'start', revision=1, capture=True, fail_fork=True)
+        # Even retired work cannot be attributed to a never-forked child.
+        with store.Store(root, SERVICE) as w:
+            result = transact(w, 'authorize', role='controller',
+                              proof={k: True for k in ledger.PROOFS})
+            transact(w, 'retired', role='controller',
+                     ticket=result['grant']['ticket'], verified=True)
+        c.reject('poll-retire')
+        assert pending(root) and read_outer(binding)['total'] == 1
+    print('PASS charged fork, pin, both writers, stop, cooldown and unexplained work')
+
+
 if __name__ == '__main__':
     ownership()
     descendants()
@@ -312,4 +358,5 @@ if __name__ == '__main__':
     replacements()
     history()
     process_errors()
+    failed_dispatch()
     print('PASS counts', json.dumps(COUNTS, sort_keys=True))

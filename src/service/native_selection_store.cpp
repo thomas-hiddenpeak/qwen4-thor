@@ -239,8 +239,11 @@ class Store {
     if (hold == deployment::Hold::kLiveControl) {
       Check(!writer && family_.kind == Journal::kDeployment, kInvalid);
     } else {
-      Check(flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,
-            "recovery journal busy");
+      if (flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB)) {
+        if (errno == EWOULDBLOCK)
+          throw recovery::JournalBusy("recovery journal busy");
+        throw std::runtime_error("recovery journal lock unavailable");
+      }
     }
     Json identity;
     identity.type = Json::Type::kArray;

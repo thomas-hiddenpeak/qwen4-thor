@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <optional>
+#include <stdexcept>
 
 #include "native_deployment.h"
 #include "native_outer.h"
@@ -11,6 +12,13 @@
 namespace q4t::service::native::outer {
 class Tree {
  public:
+  // The attempt is already charged. No bootstrap has been sent. A child
+  // may still need reaping before the original owner retires the attempt.
+  class DispatchFailed final : public std::runtime_error {
+   public:
+    DispatchFailed() : std::runtime_error("outer dispatch unconfirmed") {}
+  };
+
   // The caller supplies the already selected, verified deployment descriptor.
   // Recheck that binding while holding the deployment and instance locks.
   Tree(const std::string& path, const Json& descriptor,
@@ -53,6 +61,8 @@ class Tree {
   enum class Cleanup { kPending, kProtected, kConfirmed };
   Cleanup PollDrain(bool stop, uint64_t term_ns = 30'000'000'000,
                     uint64_t kill_ns = 5'000'000'000);
+  // After root exit or DispatchFailed. Only the original tree can finish.
+  Cleanup PollRetire(bool stop);
   Json Reconcile();
   // Only after successful reconciliation. Retain both service locks. The
   // next Start must still pass the full cold-start policy and cooldown.

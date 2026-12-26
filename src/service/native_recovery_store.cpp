@@ -123,9 +123,12 @@ class Locked {
     if (pinned_root >= 0)
       Check(Same(Private(dir_, true), Private(pinned_root, true)), kChanged);
     Private(lock_.Get());
-    Check(AccessUuid(id) &&
-              flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0,
-          "managed recovery identity invalid or writer busy");
+    constexpr auto kLockError = "managed recovery identity invalid or writer busy";
+    Check(AccessUuid(id), kLockError);
+    if (flock(lock_.Get(), (writer ? LOCK_EX : LOCK_SH) | LOCK_NB)) {
+      if (errno == EWOULDBLOCK) throw JournalBusy(kLockError);
+      throw std::runtime_error(kLockError);
+    }
     const auto marker = Decode(Bytes(lock_.Get(), marker_));
     Check(HasKeys(marker, {"version", "service_id"}) &&
               Integer(marker, "version") == 1 &&

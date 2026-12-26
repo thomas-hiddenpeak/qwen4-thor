@@ -542,7 +542,7 @@ class Tree::Owner {
       // still own that unreaped child and must wait for its actual exit.
       unpinned_ = root_.identity.pid > 0 && root_.pidfd.Get() < 0;
       channel_.Reset();
-      throw std::runtime_error("outer dispatch unconfirmed");
+      throw DispatchFailed();
     }
     try {
       const auto spawned =
@@ -724,6 +724,13 @@ class Tree::Owner {
     Observe(tx);
     const auto before = tx.Core();
     Check(!stop_requested_ || Text(before, "desired") == "STOPPED", kHistory);
+    if (root_.identity.pid < 0 || unpinned_) {
+      // A failed fork or pin never received bootstrap authority. Even
+      // already retired new core generations would be unexplained.
+      Check(Canonical(Member(before, "generations")) ==
+                Canonical(Member(attempt_, "core_generations")),
+            kHistory);
+    }
     const bool already = Member(tx.Outer(), "pending").IsNull();
     uint64_t retired = 0;
     for (auto role : {"model", "controller", "gateway"}) {
@@ -881,6 +888,20 @@ Tree::Cleanup Tree::PollDrain(bool stop, uint64_t term, uint64_t kill) {
     // confirmed, without issuing more signals or resetting the budget.
   }
   return Cleanup::kProtected;
+}
+Tree::Cleanup Tree::PollRetire(bool stop) {
+  if (Identity().pid > 0) {
+    const auto result = PollDrain(stop);
+    if (result != Cleanup::kConfirmed) return result;
+  }
+  try {
+    if (Identity().pid < 0 && stop && !RequestStop())
+      return Cleanup::kProtected;
+    Reconcile();
+    return Cleanup::kConfirmed;
+  } catch (const recovery::JournalBusy&) {
+    return Cleanup::kProtected;
+  }
 }
 Json Tree::Reconcile() { return owner_->Reconcile(); }
 }  // namespace q4t::service::native::outer

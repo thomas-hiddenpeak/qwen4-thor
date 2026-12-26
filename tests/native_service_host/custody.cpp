@@ -27,7 +27,7 @@ using w::Unsigned;
 constexpr auto kId = "00000000-0000-0000-0000-000000000001";
 unsigned outer_writes = 0, core_writes = 0;
 unsigned fail_outer = 0, fail_core = 0;
-bool fail_pin = false, crash_before_rename = false;
+bool fail_pin = false, fail_fork = false, crash_before_rename = false;
 unsigned denied = 0;
 std::string unreadable;
 std::string Directory() {
@@ -168,7 +168,14 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     if (op == "acquire") return Boolean(true);
     fail_outer = input.GetInt("fail");
     fail_pin = input.GetBool("fail_pin");
-    const auto why = tree->Start(Integer(input, "revision"));
+    fail_fork = input.GetBool("fail_fork");
+    std::string why;
+    try {
+      why = tree->Start(Integer(input, "revision"));
+    } catch (const outer::Tree::DispatchFailed&) {
+      if (!input.GetBool("capture")) throw;
+      return String(tree->Identity().pid < 0 ? "no-child" : "unpinned");
+    }
     if (!why.empty()) return String(why);
     Send(tree->Channel(), input);
     return Object({{"pid", Unsigned(tree->Identity().pid)},
@@ -200,6 +207,13 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     return Boolean(true);
   }
   if (op == "exit") return Boolean(tree->Exited());
+  if (op == "poll-retire") {
+    const auto status = tree->PollRetire(input.GetBool("stop"));
+    using Cleanup = outer::Tree::Cleanup;
+    return String(status == Cleanup::kConfirmed ? "confirmed"
+                  : status == Cleanup::kPending ? "pending"
+                                                : "protected");
+  }
   if (op == "poll-drain") {
     const auto status =
         tree->PollDrain(true, Integer(input, "term"), Integer(input, "kill"));
@@ -239,6 +253,11 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
 
 extern "C" pid_t __real_fork();
 extern "C" pid_t __wrap_fork() {
+  if (fail_fork) {
+    fail_fork = false;
+    errno = EAGAIN;
+    return -1;
+  }
   const auto child = __real_fork();
   if (fail_pin && child > 0)
     unreadable = "/proc/" + std::to_string(child) + "/stat";
