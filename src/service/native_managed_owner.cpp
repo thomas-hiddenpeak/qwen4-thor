@@ -236,6 +236,21 @@ int FinishStop(outer::Tree& tree, Operator& control) {
   }
 }
 
+// Keep both owner locks and continue accepting stops during a temporary
+// conflict. Each retry opens the original journals and verifies them anew.
+template <class Action>
+bool WaitForJournal(Operator& control, Action action) {
+  while (!control.Stopping()) {
+    try {
+      action();
+      return true;
+    } catch (const recovery::JournalBusy&) {
+      control.Poll("WAITING", 200, true);
+    }
+  }
+  return false;
+}
+
 Json Descriptor(const std::string& state, const std::string& id,
                 const std::string& package, const std::string& manifest) {
   auto row = ReadPrivate(state + "/service.json");
@@ -316,16 +331,25 @@ int Supervise(int argc, char** argv) {
       revision = Integer(receipt, "outer_revision");
     } else if (first) {
       tree.Activate(core, revision);
-    } else {
-      tree.Rearm(revision);
+    } else if (!WaitForJournal(control, [&] { tree.Rearm(revision); })) {
+      return FinishStop(tree, control);
     }
     first = false;
     for (;;) {
       control.Poll("WAITING", 0);
       if (control.Stopping()) return FinishStop(tree, control);
-      device();
-      const auto reason = tree.Start(revision, lease.Get(), &revision,
-                                     domain ? &*domain : nullptr);
+      std::string reason;
+      try {
+        device();
+        reason = tree.Start(revision, lease.Get(), &revision,
+                            domain ? &*domain : nullptr);
+      } catch (const outer::Tree::DispatchFailed&) {
+        // This attempted start is spent. Reap the child if fork succeeded.
+        break;
+      } catch (const recovery::JournalBusy&) {
+        control.Poll("WAITING", 200, true);
+        continue;
+      }
       if (reason.empty()) break;
       if (reason != "cooldown") {
         if (reason == "operator_intent") return 0;
@@ -356,9 +380,9 @@ int Supervise(int argc, char** argv) {
         // Never resend a bootstrap after a lost acknowledgement.
       }
     }
-    if (!sent) shutdown(tree.Channel(), SHUT_RDWR);
-    while (!tree.Exited()) {
-      control.Observe(tree.Identity());
+    if (!sent && tree.Channel() >= 0) shutdown(tree.Channel(), SHUT_RDWR);
+    while (tree.Identity().pid > 0 && !tree.Exited()) {
+      if (sent) control.Observe(tree.Identity());
       control.Poll("STARTING");
       if (control.Stopping()) {
         try {
@@ -370,16 +394,20 @@ int Supervise(int argc, char** argv) {
     }
     control.Reset();
     for (;;) {
-      const auto result = tree.PollDrain(control.Stopping());
+      const auto result = tree.PollRetire(control.Stopping(), sent);
       if (result == outer::Tree::Cleanup::kConfirmed) break;
       const bool protect = result == outer::Tree::Cleanup::kProtected;
       control.Poll("DRAINING", protect ? 200 : 50, protect);
     }
-    tree.Reconcile();
     run.Clean();
     if (control.Stopping()) break;
-    Check(sent, "unconfirmed managed bootstrap");
-    const auto status = outer::Inspect(state, id, root.Get());
+    // A failed bootstrap is never resent. A replacement requires a new
+    // charged ticket with the normal cooldown and circuit breaker.
+    Json status;
+    if (!WaitForJournal(control, [&] {
+          status = outer::Inspect(state, id, root.Get());
+        }))
+      break;
     if (Text(status, "desired") == "STOPPED") return 0;
     Check(Member(status, "quarantine").IsNull(), "managed restart quarantined");
     revision = Integer(Member(status, "outer"), "revision");

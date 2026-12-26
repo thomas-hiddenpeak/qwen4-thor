@@ -3,10 +3,18 @@
 #pragma once
 
 #include <memory>
+#include <stdexcept>
 
 #include "native_selection.h"
 
 namespace q4t::service::native::recovery {
+// Only a contended nonblocking journal flock is safe to wait for. Keep
+// malformed identities, I/O errors and uncertain commits distinguishable.
+class JournalBusy final : public std::runtime_error {
+ public:
+  using std::runtime_error::runtime_error;
+};
+
 OwnedFd StateRoot(const std::string& path);
 void Validate(const Json& state, const std::string& service);
 Json Transition(Json state, const Json& request, const profiles::Stamp& stamp);

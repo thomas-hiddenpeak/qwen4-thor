@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/prctl.h>
+#include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -27,7 +28,7 @@ using w::Unsigned;
 constexpr auto kId = "00000000-0000-0000-0000-000000000001";
 unsigned outer_writes = 0, core_writes = 0;
 unsigned fail_outer = 0, fail_core = 0;
-bool fail_pin = false, crash_before_rename = false;
+bool fail_pin = false, fail_fork = false, crash_before_rename = false;
 unsigned denied = 0;
 std::string unreadable;
 std::string Directory() {
@@ -108,7 +109,12 @@ int Root(char** argv) {
   CheckPeer(fd, parent.identity);
   Check(CheckInheritedLease(instance, Directory() + "/guardian.lock").ok(),
         "missing continuous instance");
-  const auto input = Receive(fd, 5000);
+  Json input;
+  try {
+    input = Receive(fd, 5000);
+  } catch (const std::exception&) {
+    return 18;
+  }
   const auto mode = Text(input, "mode");
   ExerciseCore(mode == "protected");
   if (mode == "orphan" || mode == "timeout")
@@ -168,8 +174,19 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     if (op == "acquire") return Boolean(true);
     fail_outer = input.GetInt("fail");
     fail_pin = input.GetBool("fail_pin");
-    const auto why = tree->Start(Integer(input, "revision"));
+    fail_fork = input.GetBool("fail_fork");
+    std::string why;
+    try {
+      why = tree->Start(Integer(input, "revision"));
+    } catch (const outer::Tree::DispatchFailed&) {
+      if (!input.GetBool("capture")) throw;
+      return String(tree->Identity().pid < 0 ? "no-child" : "unpinned");
+    }
     if (!why.empty()) return String(why);
+    if (input.GetBool("withhold")) {
+      Check(!shutdown(tree->Channel(), SHUT_RDWR), "close bootstrap");
+      return String(tree->Recorded() ? "pinned" : "unrecorded");
+    }
     Send(tree->Channel(), input);
     return Object({{"pid", Unsigned(tree->Identity().pid)},
                    {"recorded", Boolean(tree->Recorded())},
@@ -200,6 +217,15 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     return Boolean(true);
   }
   if (op == "exit") return Boolean(tree->Exited());
+  if (op == "poll-retire") {
+    fail_core = input.GetInt("fail");
+    const auto status =
+        tree->PollRetire(input.GetBool("stop"), input.GetBool("sent"));
+    using Cleanup = outer::Tree::Cleanup;
+    return String(status == Cleanup::kConfirmed ? "confirmed"
+                  : status == Cleanup::kPending ? "pending"
+                                                : "protected");
+  }
   if (op == "poll-drain") {
     const auto status =
         tree->PollDrain(true, Integer(input, "term"), Integer(input, "kill"));
@@ -212,7 +238,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     return Boolean(tree->Drain(Integer(input, "term"), Integer(input, "kill")));
   if (op == "retire") {
     fail_core = input.GetInt("fail");
-    return tree->Reconcile();
+    return tree->Reconcile(true);
   }
   if (op == "contend") {
     outer::Tree conflict(Directory(), Descriptor());
@@ -223,7 +249,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     Check(child >= 0, "fork");
     if (!child) {
       try {
-        tree->Reconcile();
+        tree->Reconcile(true);
         _exit(1);
       } catch (...) {
         _exit(0);
@@ -239,6 +265,11 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
 
 extern "C" pid_t __real_fork();
 extern "C" pid_t __wrap_fork() {
+  if (fail_fork) {
+    fail_fork = false;
+    errno = EAGAIN;
+    return -1;
+  }
   const auto child = __real_fork();
   if (fail_pin && child > 0)
     unreadable = "/proc/" + std::to_string(child) + "/stat";

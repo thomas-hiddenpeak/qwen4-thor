@@ -305,6 +305,90 @@ def process_errors():
     print('PASS unreadable unrelated PID and direct child lost before pidfd acquisition')
 
 
+def failed_dispatch():
+    for pin in (False, True):
+        for writer in ('outer-recovery/writer.lock', 'writer.lock'):
+            with fixture() as (c, root, binding):
+                before = read_core(root, SERVICE)
+                c.same('unpinned' if pin else 'no-child', 'start', revision=1,
+                       capture=True, fail_fork=not pin, fail_pin=pin)
+                if pin:
+                    c.same(1, 'hide', parent=False)
+                    until(lambda: c.call('exit') is True)
+                attempt = pending(root)
+                assert attempt and attempt['owner'] is None
+                with (root/writer).open('rb') as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    c.same('protected', 'poll-retire')
+                    c.reject('contend')
+                    c.reject('start', revision=2)
+                    assert pending(root) == attempt
+                c.same('confirmed', 'poll-retire')
+                revision = preserved(root, binding, before)
+                c.same(True, 'rearm', revision=revision)
+                c.same('cooldown', 'start', revision=revision)
+                assert read_outer(binding)['total'] == 1
+    with fixture() as (c, root, binding):
+        c.same('no-child', 'start', revision=1, capture=True, fail_fork=True)
+        with (root/'writer.lock').open('rb') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            c.same('protected', 'poll-retire', stop=True)
+        c.same('confirmed', 'poll-retire', stop=True)
+        state = read_outer(binding)
+        assert state['total'] == 1 and not state['pending']
+        assert read_core(root, SERVICE)['desired'] == 'STOPPED'
+        c.reject('rearm', revision=state['revision'])
+    with fixture() as (c, root, binding):
+        c.same('no-child', 'start', revision=1, capture=True, fail_fork=True)
+        # Even retired work cannot be attributed to a never-forked child.
+        with store.Store(root, SERVICE) as w:
+            result = transact(w, 'authorize', role='controller',
+                              proof={k: True for k in ledger.PROOFS})
+            transact(w, 'retired', role='controller',
+                     ticket=result['grant']['ticket'], verified=True)
+        c.reject('poll-retire')
+        assert pending(root) and read_outer(binding)['total'] == 1
+    print('PASS charged fork, pin, both writers, stop, cooldown and unexplained work')
+
+
+def withheld_bootstrap():
+    for fail in (0, 2):
+        for movement in ('none', 'active', 'retired'):
+            with fixture() as (c, root, binding):
+                before = read_core(root, SERVICE)
+                c.same('unrecorded' if fail else 'pinned', 'start', revision=1,
+                       fail=fail, withhold=True)
+                until(lambda: c.call('exit') is True)
+                if movement == 'none':
+                    c.same('confirmed', 'poll-retire')
+                    preserved(root, binding, before)
+                    continue
+                with store.Store(root, SERVICE) as w:
+                    result = transact(w, 'authorize', role='controller',
+                                      proof={k: True for k in ledger.PROOFS})
+                    if movement == 'retired':
+                        transact(w, 'retired', role='controller',
+                                 ticket=result['grant']['ticket'], verified=True)
+                state = read_core(root, SERVICE)
+                ticket = pending(root)['ticket']
+                c.reject('poll-retire')
+                assert pending(root)['ticket'] == ticket and read_core(root, SERVICE) == state
+                c.reject('rearm', revision=read_outer(binding)['revision'])
+    with fixture() as (c, root, binding):
+        c.same('no-child', 'start', revision=1, capture=True, fail_fork=True)
+        attempt = pending(root)
+        c.same('protected', 'poll-retire', stop=True, fail=1)
+        assert pending(root) == attempt and (root/store.PENDING).exists()
+        c.reject('contend')
+        # A second stop request must not be necessary to finish the first.
+        c.same('confirmed', 'poll-retire')
+        after = read_core(root, SERVICE)
+        assert after['desired'] == 'STOPPED' and not (root/store.PENDING).exists()
+        assert not pending(root) and read_outer(binding)['total'] == 1
+        c.reject('rearm', revision=read_outer(binding)['revision'])
+    print('PASS withheld bootstrap, unknown generation and retained stop after rename error')
+
+
 if __name__ == '__main__':
     ownership()
     descendants()
@@ -312,4 +396,6 @@ if __name__ == '__main__':
     replacements()
     history()
     process_errors()
+    failed_dispatch()
+    withheld_bootstrap()
     print('PASS counts', json.dumps(COUNTS, sort_keys=True))

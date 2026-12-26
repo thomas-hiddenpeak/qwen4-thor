@@ -542,7 +542,7 @@ class Tree::Owner {
       // still own that unreaped child and must wait for its actual exit.
       unpinned_ = root_.identity.pid > 0 && root_.pidfd.Get() < 0;
       channel_.Reset();
-      throw std::runtime_error("outer dispatch unconfirmed");
+      throw DispatchFailed();
     }
     try {
       const auto spawned =
@@ -711,7 +711,7 @@ class Tree::Owner {
     core();
   }
 
-  Json Reconcile() {
+  Json Reconcile(bool bootstrap_sent) {
     Local();
     BoundState();
     Check(submitted_ && Empty() &&
@@ -724,6 +724,13 @@ class Tree::Owner {
     Observe(tx);
     const auto before = tx.Core();
     Check(!stop_requested_ || Text(before, "desired") == "STOPPED", kHistory);
+    if (!bootstrap_sent || root_.identity.pid < 0 || unpinned_) {
+      // A pinned child with no bootstrap has no more authority than a
+      // failed fork. Even retired new generations would be unexplained.
+      Check(Canonical(Member(before, "generations")) ==
+                Canonical(Member(attempt_, "core_generations")),
+            kHistory);
+    }
     const bool already = Member(tx.Outer(), "pending").IsNull();
     uint64_t retired = 0;
     for (auto role : {"model", "controller", "gateway"}) {
@@ -882,5 +889,28 @@ Tree::Cleanup Tree::PollDrain(bool stop, uint64_t term, uint64_t kill) {
   }
   return Cleanup::kProtected;
 }
-Json Tree::Reconcile() { return owner_->Reconcile(); }
+Tree::Cleanup Tree::PollRetire(bool stop, bool bootstrap_sent) {
+  stop |= owner_->stop_requested_;
+  if (Identity().pid > 0) {
+    const auto result = PollDrain(stop);
+    if (result != Cleanup::kConfirmed) return result;
+  } else if (stop) {
+    // No child can complete this stop. Keep the original writer authority
+    // through a failed sync or rename, including a lost acknowledgement.
+    try {
+      if (!RequestStop()) return Cleanup::kProtected;
+    } catch (const std::exception&) {
+      return Cleanup::kProtected;
+    }
+  }
+  try {
+    Reconcile(bootstrap_sent);
+    return Cleanup::kConfirmed;
+  } catch (const recovery::JournalBusy&) {
+    return Cleanup::kProtected;
+  }
+}
+Json Tree::Reconcile(bool bootstrap_sent) {
+  return owner_->Reconcile(bootstrap_sent);
+}
 }  // namespace q4t::service::native::outer
