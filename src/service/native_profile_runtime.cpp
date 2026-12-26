@@ -390,7 +390,9 @@ bool Runtime::Close() {
 // Persist any downgrade before giving up the writer. The second observation
 // must be newer than the actual reap, not just the signal requesting it.
 Decision Runtime::Preflight(uint64_t now, Sample sample, Floors floors,
-                            bool memory_fault, uint64_t generation) {
+                            bool memory_fault, uint64_t generation,
+                            Json* selected_policy) {
+  if (selected_policy) *selected_policy = {};
   if (closed_ || now < now_ || now > INT64_MAX || generation > INT64_MAX)
     return {false, {}, kFault};
   try {
@@ -443,6 +445,7 @@ Decision Runtime::Preflight(uint64_t now, Sample sample, Floors floors,
       Unpark();
       return {false, {}, "memory_headroom"};
     }
+    if (selected_policy) *selected_policy = prepared_;
     return plan;
   } catch (const std::exception&) {
     Park();

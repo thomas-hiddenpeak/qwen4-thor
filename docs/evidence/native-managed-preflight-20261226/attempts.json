@@ -1,0 +1,119 @@
+[
+  {
+    "mode": "primary",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "light",
+    "selection": "light",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "pressure",
+    "selection": "light",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "stale",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "insufficient",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "blocked",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "alter",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "stop",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "barrier",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": true,
+    "model_starts": 0
+  },
+  {
+    "mode": "early",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  },
+  {
+    "mode": "withdraw",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": true,
+    "model_starts": 0
+  },
+  {
+    "mode": "rename",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": true,
+    "model_starts": 0
+  },
+  {
+    "mode": "host",
+    "selection": "primary",
+    "memory_wait": true,
+    "grants": 0,
+    "locks_released": 5,
+    "barrier_revoked": false,
+    "model_starts": 0
+  }
+]

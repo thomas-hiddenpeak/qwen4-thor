@@ -1,0 +1,102 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "prior_order_adapter": "36b284305e1e84b7464b7791fdff585389a38751d8ec4a4ddde67540498f7eeb",
+  "rename_blocked": true,
+  "prior_guard_adapter": "a5de3e37e2edf4abaef126fccaa65d2a06fd0183c76f8f4eb912f5e04323f163",
+  "withdrawal_regressions": [
+    "early",
+    "withdraw"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "6c50812f3878172acae8069d48feb81b2525765e623d3dc97392773ae81839a4",
+    "q4t-guardian": "614f5fe1fb08164be3138db5f484f1abaeceb6a71bf5e2a7506a3e2bdf5b9e2f",
+    "q4t-ingress": "0ac76c7c728a75ccb97093e5837a5e0dd37524a6275b70dd9dcc0ff6b7756354",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "a423d18cf5a7756113b21a45f1c1088086b6867471b1f7f4e98ec1378280ffea"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "published": {
+    "publication": 796,
+    "deployment": 401,
+    "journal": 802,
+    "profile": 198,
+    "selected": "primary",
+    "cases": [
+      "accepted",
+      "swapped-directory",
+      "change-before-exec",
+      "ambiguous",
+      "wrong-generation",
+      "wrong-migration",
+      "change-preflight",
+      "retarget",
+      "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44"
+    ],
+    "unchanged": true,
+    "shared_locks": [
+      5,
+      0,
+      5,
+      0
+    ]
+  },
+  "runtime": 7,
+  "earlier_failure": "invalid prepared deployment",
+  "synthetic_publication": true,
+  "simulated_guardian": true,
+  "prior_stalled_reader": "84cb53441f8502a0d67b8e5fb820125721505d3faad1894b04ff5cd9b4b5f865",
+  "blocked_reader_reaped": true,
+  "adapters": {
+    "managed_selection": "4296ba133a41cbda874a7024a6a1e8599fd8b0d2715c8753103bf3d290475604",
+    "managed_preflight": "127e956dc6ab6103b48688bedf15f504b3aa0208111cb0b1b89c0b1650020eef",
+    "profile_runtime_contracts": "c1a7bb20d3cc2312bf32a70a84733cc8352dbd3211bab70244351c01bcfc482c"
+  }
+}
