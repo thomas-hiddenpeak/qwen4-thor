@@ -24,3 +24,9 @@ add_executable(managed_inputs inputs.cpp ../../src/service/native_gateway_spec.c
 target_include_directories(managed_inputs PRIVATE ../../src/service ../native_service_host)
 target_link_libraries(managed_inputs PRIVATE q4t_native_state)
 target_compile_options(managed_inputs PRIVATE -Wall -Wextra -Werror)
+
+# Read a stopped publication under shared locks. Write only to test scratch.
+add_executable(managed_selection selection.cpp ../../src/service/native_gateway_spec.cpp)
+target_include_directories(managed_selection PRIVATE ../../src/service ../native_service_host)
+target_link_libraries(managed_selection PRIVATE q4t_native_state)
+target_compile_options(managed_selection PRIVATE -Wall -Wextra -Werror)

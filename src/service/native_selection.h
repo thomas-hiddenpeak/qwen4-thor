@@ -5,6 +5,7 @@
 
 #include <sys/stat.h>
 
+#include <memory>
 #include <optional>
 
 #include "native_state.h"
@@ -69,6 +70,21 @@ struct Binding {
   int pinned_root = -1;
 };
 Json Inspect(const Binding& binding);
+
+// Short read lease for one attempt. Never keep it across supervision ticks
+// or a deferred launch. The caller retains the pinned root.
+class SelectionLease {
+ public:
+  explicit SelectionLease(Binding binding);
+  ~SelectionLease();
+  const Json& Current() const;
+  std::string Capacity(const Json& expected, uint64_t generation,
+                       const Decision& decision) const;
+
+ private:
+  class Impl;
+  std::unique_ptr<Impl> impl_;
+};
 // Exact retry of a lost reply returns the current policy, even if another
 // transaction has already advanced it. Reopen after every failed operation.
 Json Execute(const Binding& binding, const Json& request);

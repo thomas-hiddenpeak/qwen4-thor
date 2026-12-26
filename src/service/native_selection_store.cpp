@@ -469,6 +469,47 @@ class Store {
 };
 }  // namespace
 
+class SelectionLease::Impl {
+ public:
+  explicit Impl(Binding binding)
+      : binding_(std::move(binding)), store_(binding_, false) {}
+  Binding binding_;
+  Store store_;
+};
+
+SelectionLease::SelectionLease(Binding binding)
+    : impl_(std::make_unique<Impl>(std::move(binding))) {}
+SelectionLease::~SelectionLease() = default;
+
+const Json& SelectionLease::Current() const {
+  return PolicyOf(impl_->store_.Head());
+}
+
+std::string SelectionLease::Capacity(const Json& expected,
+                                     uint64_t generation,
+                                     const Decision& decision) const {
+  const auto& policy = Current();
+  const auto& pending = Member(policy, "pending");
+  Check(Canonical(policy) == Canonical(expected) && generation <= INT64_MAX &&
+            generation > Integer(policy, "completed_generation") &&
+            (pending.IsNull() ||
+             generation > Integer(pending, "source_generation")),
+        kChanged);
+  // A charged promotion may remain pending while memory only permits the
+  // original light profile. Never turn a positive light check into a primary
+  // launch or rewrite the pending intention.
+  const auto target = LaunchProfile(policy);
+  const bool resume = !pending.IsNull() && target == "primary" &&
+                      Text(policy, "selected") == "light" &&
+                      decision.reason == "resume_light" &&
+                      decision.target == "light";
+  Check(decision.ready &&
+            (resume || (decision.target == target &&
+                        decision.reason == "qualified_capacity")),
+        kChanged);
+  return Sha(Member(policy, "profiles"), decision.target.c_str());
+}
+
 Json Inspect(const Binding& binding) {
   Store store(binding, false);
   const auto& policy = PolicyOf(store.Head());

@@ -1,0 +1,107 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "31edbe1207f88d05605e8debf845a96a5794fab0835543d226187fb08eb72d0d",
+    "q4t-guardian": "e23f992de883ef4ea7b92bf0378e32a04ccdc2f4cc94e51820d95b833b9e5fea",
+    "q4t-ingress": "6ce708d56ffebb73c057dad09df03b37333ca9bb4cb0be259ded7848fd562e74",
+    "q4t-resource-control": "dde7bbace2eff4be944c8f4e16de366a03571956787fb955721248a4962d992f",
+    "q4t-resource-enter": "83c2ab779035bee5a1459e080068a147d91e542e50610a97d80b43fcc8bddd9c"
+  },
+  "fixtures": {
+    "managed_inputs": "59515b4a607872252b0cfc88e39779caad112abe3e5e7fdf81cf52f1fbdd5281",
+    "managed_selection": "b3e647a73023286940e65b8ae9bc0a3d73e7d85d4986736b2860307cdf876fe6",
+    "custody_contracts": "3e29703595f3bd2937a4881dc6bc8cabb9fbb26f4ca85c725d26ad1d2feff172",
+    "selection_contracts": "aa5695d80a6f271520d5d9cf5ecf4598abcc68cf0b59eb984188ae7029c1574d",
+    "profile_runtime_contracts": "01ef47595dd3014a58299731e0f8c37c8586bca98134c2eea27e1935ee4ce9b5"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "journal": [
+    512,
+    205
+  ],
+  "published": {
+    "publication": 796,
+    "deployment": 401,
+    "journal": 802,
+    "profile": 198,
+    "selected": "primary",
+    "cases": [
+      "accepted",
+      "swapped-directory",
+      "change-before-exec",
+      "ambiguous",
+      "wrong-generation",
+      "wrong-migration",
+      "change-preflight",
+      "retarget",
+      "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44"
+    ],
+    "unchanged": true,
+    "shared_locks": [
+      5,
+      0,
+      5,
+      0
+    ]
+  },
+  "runtime": 7,
+  "storage": [
+    "tmpfs",
+    "nvme"
+  ],
+  "launch_cases": 27,
+  "review_regression": "pending promotion resumed primary instead of light in d49d41f72"
+}

@@ -42,11 +42,30 @@ Json Evaluate(const Json& request) {
     return outer::Commit(path, id, root.Get(), Integer(request, "revision"),
                          Text(request, "id"), action, args, now);
   }
-  if (op == "read" || op == "write") {
+  static std::unique_ptr<SelectionLease> lease;
+  if (op == "release") {
+    lease.reset();
+    return Boolean(true);
+  }
+  if (op == "capacity") {
+    Check(lease != nullptr, "missing test lease");
+    const auto& policy = Member(request, "policy");
+    Decision d{true, LaunchProfile(policy), "qualified_capacity"};
+    if (request.Has("decision")) {
+      const auto& value = Member(request, "decision");
+      d = {Flag(value, "ready"), Text(value, "target"), Text(value, "reason")};
+    }
+    return String(lease->Capacity(policy, Integer(request, "generation"), d));
+  }
+  if (op == "read" || op == "write" || op == "hold") {
     Binding b{(std::filesystem::current_path() / "fixture").string(),
               "00000000-0000-0000-0000-000000000001",
               Member(request, "bindings")};
     if (op == "read") return Inspect(b);
+    if (op == "hold") {
+      lease = std::make_unique<SelectionLease>(b);
+      return lease->Current();
+    }
     return Execute(b, Member(request, "request"));
   }
   const auto& v = Member(request, "value");

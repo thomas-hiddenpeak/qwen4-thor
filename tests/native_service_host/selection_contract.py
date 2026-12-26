@@ -212,6 +212,10 @@ def journal(c, root, initial):
                     switches_retained=len(v['history']), receipts=min(128, v['revision']))
 
     c.same(inspection(initial), 'read', bindings=BINDINGS)
+    c.same(initial, 'hold', bindings=BINDINGS)
+    c.same(initial['profiles']['primary'], 'capacity', policy=initial, generation=1)
+    denied()
+    c.same(True, 'release')
     write(load, initial)
     orig = current.read_bytes()
     prepared = policy.prepare(initial, 'light', 'cold_memory_capacity', uid(1), 0,
@@ -223,13 +227,29 @@ def journal(c, root, initial):
     current.write_bytes(orig)
     stage(changed)
     c.reject('read', bindings=BINDINGS)
+    c.reject('hold', bindings=BINDINGS)
     assert pending.read_bytes() == changed and current.read_bytes() == orig
     write(first, prepared)
     assert current.read_bytes() == changed and not pending.exists()
     c.same(inspection(prepared), 'read', bindings=BINDINGS)
+    c.same(prepared, 'hold', bindings=BINDINGS)
+    c.same(prepared['profiles']['light'], 'capacity', policy=prepared, generation=1)
+    c.reject('capacity', policy=prepared, generation=0)
+    c.reject('capacity', policy=initial, generation=1)
+    # Simulate a writer ignoring advisory locks. Even identical content
+    # at a new inode must invalidate the decision before releasing exec.
+    stage(changed)
+    c.reject('capacity', policy=prepared, generation=1)
+    pending.replace(current)
+    c.reject('capacity', policy=prepared, generation=1)
+    c.same(True, 'release')
     done = policy.finish(prepared, 1, prepared['profiles']['light'], ledger.Stamp(BOOT, 2))
     second = commit(2, prepared, done)
     write(second, done)
+    c.same(done, 'hold', bindings=BINDINGS)
+    c.reject('capacity', policy=done, generation=1)
+    c.same(done['profiles']['light'], 'capacity', policy=done, generation=2)
+    c.same(True, 'release')
     assert profile_store.execute(binding, second) == done
     after = current.read_bytes()
     write(first, done)
@@ -237,6 +257,27 @@ def journal(c, root, initial):
     denied(dict(first, request_id=uid(91)))
     denied(dict(load, sequence=0))
     assert current.read_bytes() == after
+    high = policy.prepare(done, 'primary', 'sustained_memory_recovery', uid(3), 4,
+                          ledger.Stamp(BOOT, 302 * SECOND))
+    write(commit(3, done, high), high)
+    c.same(high, 'hold', bindings=BINDINGS)
+    low = REGISTRY['qualifications']['light']['startup_required_bytes']
+    for available, fault in [(low, False), (TOTAL, True), (TOTAL, False)]:
+        decision = profile_memory.cold(
+            REGISTRY, high, dict(total_bytes=TOTAL, available_bytes=available),
+            floors={}, memory_fault=fault)
+        assert decision['ready'] and decision['target'] == (
+            'light' if fault or available == low else 'primary')
+        c.same(high['profiles'][decision['target']], 'capacity', policy=high,
+               generation=5, decision=decision)
+        c.reject('capacity', policy=high, generation=4, decision=decision)
+    for target, reason, ready in [('primary', 'resume_light', True),
+                                  ('light', 'qualified_capacity', True),
+                                  ('light', 'resume_light', False),
+                                  ('primary', 'memory_unknown', True)]:
+        c.reject('capacity', policy=high, generation=5,
+                 decision=dict(target=target, reason=reason, ready=ready))
+    c.same(True, 'release')
     # A native pending record is recoverable by the original manager too.
     current.write_bytes(changed)
     stage(after)
@@ -267,6 +308,7 @@ def journal(c, root, initial):
 
     with profile_store.open_bound(binding):
         c.reject('read', bindings=BINDINGS)
+        c.reject('hold', bindings=BINDINGS)
         denied()
     saved = directory / 'saved'
     for path in [directory / 'writer.lock', current, state / 'profile-selection.json']:
