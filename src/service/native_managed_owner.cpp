@@ -9,6 +9,7 @@
 #include <sys/file.h>
 #include <sys/socket.h>
 #include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <cstring>
@@ -144,10 +145,67 @@ class Run {
   OwnedFd fd_;
 };
 
+// The explicit daemon request authorizes an independent owner. Only this
+// private socket carries its first ready observation. Drop both lock
+// copies in the waiting client before receiving any reply.
+int Detach(OwnedFd& lease, OwnedFd& runtime, OwnedFd& notify,
+           const std::string& id, const std::string& manifest, int timeout) {
+  int pair[2];
+  Check(timeout > 0 &&
+            !socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK,
+                        0, pair),
+        kInvalid);
+  OwnedFd client(pair[0]);
+  notify.Reset(pair[1]);
+  Check(client.Get() >= 3 && notify.Get() >= 3 && lease.Get() >= 3, kInvalid);
+  const auto pid = fork();
+  Check(pid >= 0, kInvalid);
+  if (pid == 0) {
+    client.Reset();
+    OwnedFd null(open("/dev/null", O_RDWR | O_NOFOLLOW | O_CLOEXEC));
+    if (setsid() < 0 || null.Get() < 3) _exit(1);
+    for (int fd = 0; fd < 3; ++fd)
+      if (dup2(null.Get(), fd) != fd) _exit(1);
+    return -1;
+  }
+  notify.Reset();
+  runtime.Reset();
+  lease.Reset();
+  bool confirmed = false;
+  std::string state = "UNKNOWN";
+  try {
+    const auto value = Receive(client.Get(), timeout);
+    const auto phase = Text(value, "state");
+    Check(Text(value, "service_id") == id &&
+              Text(value, "manifest") == manifest &&
+              Integer(value, "owner_pid") == uint64_t(pid) &&
+              (phase == "READY" || phase == "READY_DEGRADED") &&
+              getsid(pid) == pid && waitpid(pid, nullptr, WNOHANG) == 0,
+          kInvalid);
+    confirmed = true;
+    state = phase;
+  } catch (const std::exception&) {
+    // Disconnection and timeout never signal a potentially healthy owner.
+  }
+  const auto reply =
+      Object({{"daemon_start", Boolean(true)},
+              {"startup_confirmed", Boolean(confirmed)},
+              {"startup_receipt", String(confirmed ? "READY" : "UNKNOWN")},
+              {"business_ready", Boolean(confirmed)},
+              {"state", String(state)},
+              {"owner_pid", Unsigned(confirmed ? pid : 0)}});
+  Check(std::puts(Encode(reply).c_str()) >= 0 && !std::fflush(stdout),
+        "daemon startup response lost");
+  return confirmed ? 0 : 1;
+}
+
 class Operator {
  public:
-  explicit Operator(std::string id)
-      : id_(std::move(id)), listener_(Endpoint(id_, true)) {}
+  Operator(std::string id, std::string manifest, OwnedFd notify)
+      : id_(std::move(id)),
+        manifest_(std::move(manifest)),
+        listener_(Endpoint(id_, true)),
+        notify_(std::move(notify)) {}
   bool Stopping() const { return stop_ || interrupted; }
 
   void Observe(ProcessIdentity owner) {
@@ -173,6 +231,20 @@ class Operator {
       // This is an observation failure. Only waitid can establish root death.
       Reset();
     }
+    if (notify_.Get() < 0 || !attached_ || Stopping() ||
+        !guardian_.GetBool("business_ready"))
+      return;
+    try {
+      const auto phase = Text(guardian_, "state");
+      if (phase != "READY" && phase != "READY_DEGRADED") return;
+      Send(notify_.Get(), Object({{"service_id", String(id_)},
+                                  {"manifest", String(manifest_)},
+                                  {"owner_pid", Unsigned(getpid())},
+                                  {"state", String(phase)}}));
+    } catch (const std::exception&) {
+      // The startup observer may have exited. Preserve the live service.
+    }
+    notify_.Reset();
   }
 
   void Reset() {
@@ -216,8 +288,8 @@ class Operator {
   }
 
  private:
-  const std::string id_;
-  OwnedFd listener_;
+  const std::string id_, manifest_;
+  OwnedFd listener_, notify_;
   bool stop_ = false, attached_ = false;
   uint64_t next_ = 0;
   Json guardian_;
@@ -263,10 +335,15 @@ Json Descriptor(const std::string& state, const std::string& id,
 }  // namespace
 
 int Supervise(int argc, char** argv) {
+  const std::string_view op(argv[1]);
+  const bool daemon =
+      op == "--managed-daemon" || op == "--managed-resume-daemon";
+  if (daemon) --argc;  // A final bounded wait belongs to the caller only.
   const bool replay = std::string_view(argv[1]) == "--managed-replay";
   const bool offline =
       replay || std::string_view(argv[1]) == "--managed-reconcile";
-  const bool resume = std::string_view(argv[1]) == "--managed-resume";
+  const bool resume =
+      op == "--managed-resume" || op == "--managed-resume-daemon";
   const bool bound = !replay && argc == (offline ? 10 : 13);
   Check(bound || argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
   struct sigaction action {};
@@ -306,9 +383,21 @@ int Supervise(int argc, char** argv) {
   device();
   Check(!fcntl(lease.Get(), F_SETFD, FD_CLOEXEC), kInvalid);
   auto root = recovery::StateRoot(state);
+  // Acquire before fork. Even a one-millisecond timeout cannot leave a
+  // gap for an offline stop to report success ahead of a delayed owner.
   auto runtime = RuntimeLock(root.Get());
+  OwnedFd notify;
+  if (daemon) {
+    const auto rc = Detach(lease, runtime, notify, id, manifest,
+                           Number(argv[argc], 600'000));
+    if (rc >= 0) return rc;
+    device();
+    Check(CheckInheritedLease(runtime.Get(), state + "/outer-runtime.lock").ok(),
+          kInvalid);
+    if (domain) resources::Outer(*domain, id, true);
+  }
   outer::Tree tree(state, descriptor);
-  Operator control(id);
+  Operator control(id, manifest, std::move(notify));
   managed_access::Inspect(state, id);
   managed_limits::Inspect(state, id);
   managed_usage::Inspect(state, id);

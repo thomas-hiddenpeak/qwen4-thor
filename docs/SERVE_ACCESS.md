@@ -330,6 +330,26 @@ Guardian 已退出而其余进程仍在清理时，外层继续持锁并重试�
 收到停止请求后以清理完成且持久状态为 `STOPPED` 的查询结果为准。实测范围见
 [前台监护回执](evidence/native-managed-owner-20261227/README.md)。
 
+### 源码版托管后台运行
+
+没有 systemd 时可直接启动独立的监护进程。在上面的命令中，把 `managed-run`
+改为 `managed-run --daemon`。只有明确要把已停机的服务设为运行时才使用此命令。
+续跑已有的 `RUNNING` 意图时，用 `managed-resume --daemon`。
+[独立资源组](#托管服务的独立资源组)仍使用同版 `q4t-resource-enter`，
+把 `--daemon` 紧跟在操作名之后。其他身份、参数和租约要求与前台一致。
+
+| 结果 | 含义与操作 |
+|---|---|
+| 退出 0，`startup_confirmed=true` | 收到本次监护进程报告的业务就绪。`state` 可为 `READY` 或 `READY_DEGRADED`。后续查询以 `managed-status` 为准。 |
+| 退出非零且 `startup_receipt=UNKNOWN`，或未收到回执 | 启动未确认。不要自动重复提交或按回执中的 PID 发信号。先用同一份登记资料查询原服务，再决定是否停止或重试。 |
+
+默认等候 360 秒。在 `--daemon` 后加 `--startup-timeout-ms 30000` 可将等候改为
+30 秒。允许 1 至 600000 毫秒。该值只约束调用方等候回执的时间，不改变模型
+启动时限或重试预算。等待进程退出不会撤销已授权的启动。新监护进程建立独立会话，
+标准输入、输出和错误连接到 `/dev/null`。使用 `managed-status` 查询运行状态，
+用 `managed-stop` 持久停机。此命令不设置开机自启，也无法越过宿主的会话清理策略。
+见[后台服务验证](evidence/native-managed-daemon-20261227/README.md)。
+
 ### 请求进度与监控降级
 
 托管控制器从同一模型进程的私有通道读取逐请求进度。就绪后缺少完整的新鲜采样时，

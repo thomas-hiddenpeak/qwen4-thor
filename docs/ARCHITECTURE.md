@@ -32,8 +32,10 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   `generate` 使用独立单序列路径。`serve` 直接启动模型服务，默认加载 MTP
   k=3，`--no-mtp` 可关闭。默认[本机管理入口](../src/service/native_cli.cpp)
   管理独立的回环服务。源码版 `managed-run` 另通过固定摘要的
-  [前台监督器](../src/service/native_managed_owner.cpp)持有服务锁和 GPU 锁，
-  在核心、外层修订同时匹配时一次性激活。原始监督器在子进程实际退出并对账后
+  [监督器](../src/service/native_managed_owner.cpp)持有服务锁和 GPU 锁，
+  在核心、外层修订同时匹配时一次性激活。显式[后台模式](evidence/native-managed-daemon-20261227/README.md)
+  在分叉前取得运行锁。等候进程关闭两把锁的副本，私有通道只报告首次业务就绪。
+  丢失回执时已启动的服务继续运行。原始监督器在子进程实际退出并对账后
   才能申请下一次启动。[控制器](../src/service/native_managed_controller.cpp)
   负责启动、核心检查、用量交接与容量切换。运行期 NVML 独立采集，
   失联不触发模型替换。[登记版管理程序](../src/service/service_cli.cpp)
