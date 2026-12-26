@@ -428,8 +428,12 @@ For an approved [independent cgroup v2 installation](docs/SERVE_ACCESS.md#托管
 an administrator can run `q4t-resource-enter managed-run` or
 `managed-resume`. The supervisor stays in the outer group. Its Guardian and
 all service roles enter the service group. A missing resource sample blocks
-new admission while a healthy model keeps serving. A pending bound attempt
-after owner loss requires the original recovery procedure.
+new admission while a healthy model keeps serving. If the owner disappears,
+`q4t-resource-enter managed-reconcile` can retire pending records once the
+original service group is empty and the recorded owners are gone. After a
+reboot, verify the renewed installation first. Use the same entry with
+`managed-resume` for an existing `RUNNING` intent. Preserve the original
+state if a member is still present or ownership cannot be verified.
 
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate

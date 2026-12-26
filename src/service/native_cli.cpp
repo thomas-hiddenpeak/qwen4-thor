@@ -506,12 +506,10 @@ Json Dispatch(int argc, char** argv) {
   const bool replay = op == "managed-replay";
   const bool offline = replay || op == "managed-reconcile";
   if (op == "managed-run" || op == "managed-resume" || offline) {
-    const bool domain = !offline && options.contains("--resource-directory") &&
+    const bool domain = !replay && options.contains("--resource-directory") &&
                         options.contains("--resource-binding-sha256");
-    Check(options.size() == (replay    ? 4u
-                             : offline ? 6u
-                             : domain  ? 10u
-                                       : 8u) &&
+    const auto required = replay ? 4u : offline ? 6u : 8u;
+    Check(options.size() == required + (domain ? 2u : 0u) &&
               !std::getenv("Q4T_RESOURCE_DIRECTORY") &&
               !std::getenv("Q4T_RESOURCE_ENTRY_FD"),
           "expected published host-managed service");

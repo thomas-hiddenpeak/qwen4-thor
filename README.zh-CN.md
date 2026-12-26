@@ -342,15 +342,17 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 保持健康业务。请求进度缺失也只会使监控降级。确认执行超时后关闭接流，
 后续模型启动授权前必须通过 CUDA 探测。正式发行验收前，已登记设备保留原管理器和主备包。
 中断后按[托管续跑](docs/SERVE_ACCESS.md#源码版托管续跑)用 `managed-resume` 延续
-原有的 `RUNNING` 意图。离线 `managed-reconcile` 仅清理可核验的上次开机记录。
+原有的 `RUNNING` 意图。无资源组的离线 `managed-reconcile` 仅清理可核验的上次开机记录。
 这两个命令均保留操作员的停机决定。若写账本时在改名前中断，可用 `managed-replay`
 完成已暂存的写入，再查询两份修订。
 
 经核准的[独立 cgroup v2 安装](docs/SERVE_ACCESS.md#托管服务的独立资源组)
 可由管理员使用 `q4t-resource-enter managed-run` 或 `managed-resume`。
 监护进程保留在外层资源组，Guardian 和各业务角色进入服务组。
-资源采样缺失时暂停新准入，健康模型保持接流。原持有者丢失且仍有未退役的
-绑定尝试时，须按原管理恢复流程处理。
+资源采样缺失时暂停新准入，健康模型保持接流。原持有者丢失后，须核对原服务组
+为空、原进程均已退出，才可用 `q4t-resource-enter managed-reconcile` 清理记录。
+跨开机时先核验已续期的安装。原意图为 `RUNNING` 时可用同一入口的 `managed-resume`。
+仍有成员或归属不明时保留现场。
 
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
 请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。

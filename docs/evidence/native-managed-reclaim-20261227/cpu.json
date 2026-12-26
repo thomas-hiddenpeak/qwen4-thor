@@ -1,0 +1,276 @@
+{
+  "reclaim": [
+    {
+      "mode": "same",
+      "previous_boot": false,
+      "retired": 3,
+      "desired": "RUNNING",
+      "revision": 9,
+      "outer_revision": 3,
+      "device_authorized": false,
+      "model_actions": false,
+      "denied": [
+        "outer-runtime.lock",
+        "guardian.lock",
+        "deployment.lock",
+        "writer.lock",
+        "outer-recovery/writer.lock",
+        "without_domain",
+        "wrong_pin",
+        "duplicate",
+        "core",
+        "outer",
+        "populated_survived"
+      ],
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "same-stop",
+      "previous_boot": false,
+      "retired": 3,
+      "desired": "STOPPED",
+      "revision": 10,
+      "outer_revision": 3,
+      "device_authorized": false,
+      "model_actions": false,
+      "denied": [],
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "same-empty",
+      "previous_boot": false,
+      "retired": 0,
+      "desired": "RUNNING",
+      "revision": 1,
+      "outer_revision": 3,
+      "device_authorized": false,
+      "model_actions": false,
+      "denied": [],
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "running",
+      "previous_boot": true,
+      "retired": 3,
+      "desired": "RUNNING",
+      "revision": 9,
+      "outer_revision": 4,
+      "device_authorized": false,
+      "model_actions": false,
+      "denied": [],
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "quarantine",
+      "previous_boot": true,
+      "retired": 3,
+      "desired": "STOPPED",
+      "revision": 12,
+      "outer_revision": 4,
+      "device_authorized": false,
+      "model_actions": false,
+      "denied": [],
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "partial",
+      "previous_boot": true,
+      "retired": 2,
+      "desired": "STOPPED",
+      "revision": 10,
+      "outer_revision": 4,
+      "device_authorized": false,
+      "model_actions": false,
+      "denied": [],
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "mismatch",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "stale",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "replaced",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-guardian",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-model",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-controller",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-gateway",
+      "rejected": true,
+      "unchanged": true
+    }
+  ],
+  "entry_cases": 7,
+  "offline": [
+    {
+      "mode": "empty",
+      "previous_boot": false,
+      "retired": 0,
+      "desired": "STOPPED",
+      "revision": 0,
+      "outer_revision": 1,
+      "device_authorized": false,
+      "model_actions": false,
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "running",
+      "previous_boot": true,
+      "retired": 3,
+      "desired": "RUNNING",
+      "revision": 9,
+      "outer_revision": 4,
+      "device_authorized": false,
+      "model_actions": false,
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "quarantine",
+      "previous_boot": true,
+      "retired": 3,
+      "desired": "STOPPED",
+      "revision": 12,
+      "outer_revision": 4,
+      "device_authorized": false,
+      "model_actions": false,
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "partial",
+      "previous_boot": true,
+      "retired": 2,
+      "desired": "STOPPED",
+      "revision": 10,
+      "outer_revision": 4,
+      "device_authorized": false,
+      "model_actions": false,
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "advance",
+      "previous_boot": true,
+      "retired": 2,
+      "desired": "STOPPED",
+      "revision": 10,
+      "outer_revision": 5,
+      "device_authorized": false,
+      "model_actions": false,
+      "repeated_without_writes": true
+    },
+    {
+      "mode": "same",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "current",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "foreign",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "uncertain",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "replaced",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "resource",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "idle",
+      "previous_boot": false,
+      "retired": 0,
+      "desired": "RUNNING",
+      "revision": 1,
+      "outer_revision": 3,
+      "device_authorized": false,
+      "model_actions": false,
+      "repeated_without_writes": true
+    }
+  ],
+  "cuts": [
+    {
+      "core": 0,
+      "outer": 1,
+      "remaining": 3,
+      "stopped": true,
+      "quarantined": true,
+      "preserved": true
+    },
+    {
+      "core": 1,
+      "outer": 0,
+      "remaining": 2,
+      "stopped": true,
+      "quarantined": true,
+      "preserved": true
+    },
+    {
+      "core": 2,
+      "outer": 0,
+      "remaining": 1,
+      "stopped": true,
+      "quarantined": true,
+      "preserved": true
+    },
+    {
+      "core": 3,
+      "outer": 0,
+      "remaining": 0,
+      "stopped": true,
+      "quarantined": true,
+      "preserved": true
+    },
+    {
+      "core": 0,
+      "outer": 2,
+      "remaining": 0,
+      "stopped": true,
+      "quarantined": true,
+      "preserved": true
+    }
+  ],
+  "custody": {
+    "comparisons": 69,
+    "fixtures": 20,
+    "rejections": 48,
+    "starts": 17
+  },
+  "initial_failure": "fixture_reopened_held_writer_lock"
+}

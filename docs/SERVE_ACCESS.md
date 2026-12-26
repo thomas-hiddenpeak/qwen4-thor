@@ -390,8 +390,9 @@ Guardian 已退出而其余进程仍在清理时，外层继续持锁并重试�
   --expected-outer-revision "$outer_revision"
 ```
 
-同次开机丢失原持有者且存在未退役记录、未退役的资源组尝试、身份冲突、来源不明的角色，
-都须保留原账本和现场，使用相应的原管理恢复流程。不得删除待清理记录或重置预算。
+无资源组且同次开机丢失持有者时，无法仅凭进程消失核实未退役记录。
+身份冲突、角色来源不明时也须保留现场。不得删除待清理记录或重置预算。
+已有绑定的尝试须经[托管资源组入口](#托管服务的独立资源组)核对。
 [验证及限制](evidence/native-managed-resume-20261227/README.md)使用隔离历史记录，
 未对宿主执行重启。
 
@@ -588,7 +589,7 @@ root 所有，其他用户和组不得有写权限。
   --expected-revision "$core_revision" --expected-outer-revision "$outer_revision"
 ```
 
-已有 `RUNNING` 意图且没有待处理的旧绑定尝试时，用 `managed-resume` 替换
+已有 `RUNNING` 意图时，用 `managed-resume` 替换
 `managed-run` 并提供最新修订。入口进入 `outer` 后永久降权。只有通过原账本、
 父子身份和绑定核验的 Guardian 才能自行进入 `service`，随后启动业务进程。
 每次启动准备时还会固定已批准的公开记录。即使资源采样仍然新鲜，在最终放行前
@@ -596,8 +597,26 @@ root 所有，其他用户和组不得有写权限。
 使用原运行身份执行 `managed-status` 和 `managed-stop`。若资源安装在运行时撤销，
 健康业务保持可用，观测显示 `resource_observation_unavailable`，新准入受阻。
 核实持久停止、两组为空后才可移除资源组。此流程没有授予设备独享或保证
-物理内存上限。绑定尝试的原持有者丢失后，保留现场并按原恢复流程处理。
-见[实机回执](evidence/native-managed-domain-20261227/README.md)。
+物理内存上限。见[实机回执](evidence/native-managed-domain-20261227/README.md)。
+
+若原持有者意外退出，先核实两份账本修订、原包身份与资源安装。只需离线处理
+未退役记录时，由管理员执行以下命令。命令不使用模型目录或 GPU 锁，不发送信号。
+
+```sh
+"$entry" managed-reconcile --state "$managed_state_dir" --directory "$resource_dir" \
+  --service-id "$registered_service_id" --binding-sha256 "$approved_resource_binding_sha256" \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --expected-revision "$core_revision" --expected-outer-revision "$outer_revision"
+```
+
+同次开机必须使用当次调度的完整绑定，内核须显示原服务组为空，全部已知原进程
+身份须已退出。跨开机先按安装流程 `renew`，提供新核准的绑定，核对续期关系并
+按旧票据完成退役。`previous_boot` 区分是否处理了上次开机的尝试，`retired`
+为本次退役的核心角色数。清理本身保留停机决定、隔离、尝试次数和冷却。
+中断后重新查询两份修订。已有可恢复的 `RUNNING` 意图时也可直接使用上面的
+`managed-resume`，入口先执行同等核验，再按预算申请下一次调度。
+服务组仍有成员、原持有者仍存活或安装关系无法确认时，保留原记录和现场。
+不要清空资源组、替换绑定或手动修改账本。见[恢复回执](evidence/native-managed-reclaim-20261227/README.md)。
 
 ## 绑定资源组并启动
 

@@ -252,7 +252,7 @@ int Supervise(int argc, char** argv) {
   const bool offline =
       replay || std::string_view(argv[1]) == "--managed-reconcile";
   const bool resume = std::string_view(argv[1]) == "--managed-resume";
-  const bool bound = !offline && argc == 13;
+  const bool bound = !replay && argc == (offline ? 10 : 13);
   Check(bound || argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
   struct sigaction action {};
   action.sa_handler = Interrupt;
@@ -265,12 +265,17 @@ int Supervise(int argc, char** argv) {
   auto revision = replay ? 0 : Number(argv[argc - 1], INT64_MAX);
   const auto lease_path = ManagedProfiles::ProcessLease(package, manifest);
   const auto descriptor = Descriptor(state, id, package, manifest);
+  std::optional<Json> domain;
+  if (bound) {
+    domain = resources::Bind(argv[argc - 4], id, argv[argc - 3]);
+    resources::Outer(*domain, id, true);
+  }
   if (offline) {
     auto root = recovery::StateRoot(state);
     auto runtime = RuntimeLock(root.Get());
     outer::Tree tree(state, descriptor);
     const auto result =
-        replay ? tree.Replay() : tree.Recover(core, revision, false);
+        replay ? tree.Replay() : tree.Recover(core, revision, false, domain);
     Check(std::puts(Encode(result).c_str()) >= 0 && !std::fflush(stdout),
           kInvalid);
     return 0;
@@ -289,11 +294,6 @@ int Supervise(int argc, char** argv) {
   auto runtime = RuntimeLock(root.Get());
   outer::Tree tree(state, descriptor);
   Operator control(id);
-  std::optional<Json> domain;
-  if (bound) {
-    domain = resources::Bind(argv[9], id, argv[10]);
-    resources::Outer(*domain, id, true);
-  }
   managed_access::Inspect(state, id);
   managed_limits::Inspect(state, id);
   managed_usage::Inspect(state, id);
@@ -312,7 +312,7 @@ int Supervise(int argc, char** argv) {
     }
     if (domain) resources::Outer(*domain, id, true);
     if (first && resume) {
-      const auto receipt = tree.Recover(core, revision, true);
+      const auto receipt = tree.Recover(core, revision, true, domain);
       revision = Integer(receipt, "outer_revision");
     } else if (first) {
       tree.Activate(core, revision);
