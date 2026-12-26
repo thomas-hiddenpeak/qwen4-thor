@@ -24,7 +24,7 @@ class LaunchAttempt {
   // can request a CUDA check. Call Close until the worker is gone on exit.
   bool Step(Session& session, const Guard& launch,
             const managed_limits::Migration& migration = {},
-            const Guard& probe = {});
+            const Guard& probe = {}, const Guard& checkpoint = {});
   bool Close();
 
   // A pending selection is informational. Only Step can spend the grant.

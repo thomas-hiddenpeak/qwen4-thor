@@ -15,6 +15,8 @@ int main(int argc, char**) {
   std::ofstream(root / "attempt", std::ios::app) << getpid() << '\n';
   constexpr auto good =
       R"({"version":1,"ok":true,"cuda_code":0,"stage":"complete"})";
+  if (mode == "device-probe-slow" || mode == "device-probe-revoke")
+    usleep(2'100'000);
   if (mode == "device-timeout" || mode == "device-stop") sleep(30);
   if (mode == "device-late") {
     std::cout << good << std::flush;

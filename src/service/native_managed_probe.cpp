@@ -118,56 +118,91 @@ Outcome Run(int image, int lease, const Session::Guard& live) {
 }
 }  // namespace
 
+bool Session::Quarantine(const char* reason) {
+  Check(state_ == State::kIdle || state_ == State::kTicket, kBad);
+  // Never retry a pending grant after a device fault, even on a lost reply.
+  state_ = State::kIdle;
+  probe_image_.Reset();
+  fault_ = FaultResult::kUnconfirmed;
+  const auto result =
+      Transaction("quarantine", Object({{"reason", String(reason)}}));
+  Check(w::HasKeys(result, {"quarantine"}) &&
+            Text(result, "quarantine") == reason,
+        kBad);
+  fault_ = FaultResult::kQuarantined;
+  return false;
+}
+
 bool Session::Probe(const Guard& preflight) {
-  if (state_ != State::kIdle || fault_ != FaultResult::kRequiresProbe ||
-      !generation_ || child_.pidfd.Get() >= 0 || !preflight || Stopping())
+  if (fault_ != FaultResult::kRequiresProbe) return false;
+  return AdvanceProbe(preflight, {});
+}
+
+bool Session::AdvanceProbe(const Guard& preflight, const Guard& checkpoint) {
+  if (state_ != State::kIdle || !NeedsProbeCheck() || !generation_ ||
+      child_.pidfd.Get() >= 0 || !preflight || Stopping())
     return false;
-  if (!preflight() || !Empty()) return false;
-  VerifyLease();
-  const auto quarantine = [&](const char* reason) {
-    fault_ = FaultResult::kUnconfirmed;
-    const auto result =
-        Transaction("quarantine", Object({{"reason", String(reason)}}));
-    Check(w::HasKeys(result, {"quarantine"}) &&
-              Text(result, "quarantine") == reason,
-          kBad);
-    fault_ = FaultResult::kQuarantined;
+  const auto phase = fault_;
+  OwnedFd image = std::move(probe_image_);
+  // With asynchronous observers, stop at each irreversible boundary. Keep
+  // the pinned inode and exactly one charged attempt, never a live sample.
+  // A missing independent authority cannot be treated as observation loss.
+  const auto pause = [&](FaultResult next) {
+    if (checkpoint() && !Stopping()) {
+      VerifyLease();
+      probe_image_ = std::move(image);
+      fault_ = next;
+    }
     return false;
   };
-  OwnedFd image(open(probe_.path.c_str(),
+  if (phase == FaultResult::kRequiresProbe) {
+    if (!preflight() || !Empty()) return false;
+    VerifyLease();
+    image.Reset(open(probe_.path.c_str(),
                      O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
-  if (!Pinned(probe_, image.Get())) return quarantine("identity_invalid");
-  const auto proof = Object({{"cleanup_complete", Boolean(true)},
-                             {"resources_safe", Boolean(true)},
-                             {"identity_valid", Boolean(true)},
-                             {"lease_continuous", Boolean(true)},
-                             {"device_usable", Boolean(false)}});
-  const auto permit = Transaction(
-      "probe", Object({{"role", String("model")}, {"proof", proof}}), true);
-  if (permit.IsNull()) return false;
-  if (w::HasKeys(permit, {"allowed", "reason"}) &&
-      !profiles::Flag(permit, "allowed") &&
-      Text(permit, "reason") == "startup_memory_floor")
-    return false;
-  // From here, including on ambiguous execution, no second attempt is safe.
-  fault_ = FaultResult::kProbeFailed;
-  Check(w::HasKeys(permit, {"allowed", "generation"}) &&
-            profiles::Flag(permit, "allowed") &&
-            Integer(permit, "generation") == generation_ + 1,
-        kBad);
-  if (!preflight() || !Empty() || Stopping()) return false;
-  if (!Pinned(probe_, image.Get())) return quarantine("identity_invalid");
-  VerifyLease();
-  const auto outcome = Run(image.Get(), lease_, [&] {
+    if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
+    const auto proof = Object({{"cleanup_complete", Boolean(true)},
+                               {"resources_safe", Boolean(true)},
+                               {"identity_valid", Boolean(true)},
+                               {"lease_continuous", Boolean(true)},
+                               {"device_usable", Boolean(false)}});
+    const auto permit = Transaction(
+        "probe", Object({{"role", String("model")}, {"proof", proof}}), true);
+    if (permit.IsNull()) return false;
+    if (w::HasKeys(permit, {"allowed", "reason"}) &&
+        !profiles::Flag(permit, "allowed") &&
+        Text(permit, "reason") == "startup_memory_floor")
+      return false;
+    // From here, including on ambiguous execution, no second attempt is safe.
+    fault_ = FaultResult::kProbeFailed;
+    Check(w::HasKeys(permit, {"allowed", "generation"}) &&
+              profiles::Flag(permit, "allowed") &&
+              Integer(permit, "generation") == generation_ + 1,
+          kBad);
+    if (checkpoint) return pause(FaultResult::kProbePermitted);
+  } else {
+    fault_ = FaultResult::kProbeFailed;
+    Check(checkpoint && image.Get() >= 3, kBad);
+  }
+  if (phase != FaultResult::kProbeVerified) {
+    if (!preflight()) return checkpoint ? pause(phase) : false;
+    if (!Empty() || Stopping()) return false;
+    if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
+    VerifyLease();
+    const auto outcome = Run(image.Get(), lease_, [&] {
+      if (Stopping()) return false;
+      Heartbeat();
+      return CheckInheritedLease(lease_, path_).ok() && RecoveryClear(path_);
+    });
     if (Stopping()) return false;
-    Heartbeat();
-    return CheckInheritedLease(lease_, path_).ok() && RecoveryClear(path_);
-  });
-  if (Stopping()) return false;
-  if (outcome == Outcome::kCleanup) return quarantine("cleanup_failed");
-  if (outcome == Outcome::kDevice) return quarantine("device_failure");
-  if (outcome != Outcome::kPassed || !preflight()) return false;
-  if (!Pinned(probe_, image.Get())) return quarantine("identity_invalid");
+    if (outcome == Outcome::kCleanup) return Quarantine("cleanup_failed");
+    if (outcome == Outcome::kDevice) return Quarantine("device_failure");
+    if (outcome != Outcome::kPassed) return false;
+    if (checkpoint) return pause(FaultResult::kProbeVerified);
+  }
+  if (!preflight()) return checkpoint ? pause(phase) : false;
+  if (!Empty() || Stopping()) return false;
+  if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
   VerifyLease();
   fault_ = FaultResult::kProbePassed;
   return true;

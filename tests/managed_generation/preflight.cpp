@@ -10,7 +10,7 @@
 #include <filesystem>
 #include <iostream>
 
-#include "native_managed_preflight.h"
+#include "launch_guard.h"
 #include "native_recovery.h"
 
 namespace {
@@ -24,7 +24,8 @@ using w::String;
 using w::Unsigned;
 
 bool Barrier(const std::string& mode) {
-  return mode == "barrier" || mode == "withdraw" || mode == "rename";
+  return mode == "guard-barrier" || mode == "barrier" || mode == "withdraw" ||
+         mode == "rename";
 }
 
 void Controller(char** argv) {
@@ -47,6 +48,8 @@ void Controller(char** argv) {
   profiles::Sample sample{actual.total, mode == "light" ? low : high, 0};
   bool stop = false;
   managed::Session session(plan, [&] { return stop; });
+  if (mode.starts_with("guard-"))
+    return guard_fixture::Run(mode.substr(6), inputs, session, high);
   bool stale = false, allow = true, revoked = false;
   bool initial = mode == "early";
   auto read = [&] {
@@ -202,7 +205,10 @@ void Controller(char** argv) {
 }
 
 void Parent(int channel, const std::string& mode, const std::string& service) {
-  size_t grants = 0, rechecks = 0, registered = 0;
+  const auto probe = mode.starts_with("guard-probe-");
+  const unsigned generation = probe ? 2 : 1;
+  unsigned permits = 0;
+  size_t grants = 0, rechecks = 0, registered = 0, quarantines = 0;
   const std::string ticket = "00000000-0000-4000-9000-000000000001";
   uint64_t seq = 0;
   while (true) {
@@ -223,11 +229,22 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
     const auto operation = Text(body, "operation");
     const auto& args = Member(body, "args");
     Json result;
-    if (operation == "authorize") {
+    if (operation == "probe") {
+      Check(probe && ++permits == 1 && !grants, "repeated probe permit");
+      if (mode == "guard-probe-permit") usleep(2'100'000);
+      result =
+          Object({{"allowed", Boolean(true)}, {"generation", Unsigned(2)}});
+    } else if (operation == "quarantine") {
+      const auto expected =
+          mode == "guard-probe-change" ? "identity_invalid" : "device_failure";
+      Check(++quarantines == 1 && Text(args, "reason") == expected,
+            "invalid quarantine");
+      result = Object({{"quarantine", String(expected)}});
+    } else if (operation == (probe ? "authorize_after_probe" : "authorize")) {
       Check(++grants == 1 && Text(args, "role") == "model", "repeated grant");
       for (const auto& [key, value] : Member(args, "proof").object)
         Check(value.IsBool() && value.boolean, "negative proof");
-      auto grant = Object({{"generation", Unsigned(1)},
+      auto grant = Object({{"generation", Unsigned(generation)},
                            {"ticket", String(ticket)},
                            {"phase", String("authorized")},
                            {"owner", Json{}},
@@ -246,7 +263,7 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
     } else {
       Check(operation == "launch_memory" && grants == 1 && ++rechecks <= 2 &&
                 Text(args, "ticket") == ticket &&
-                Integer(args, "generation") == 1,
+                Integer(args, "generation") == generation,
             "unexpected launch operation");
       result = Object({{"allowed", Boolean(Barrier(mode) && rechecks == 2)}});
     }
@@ -258,6 +275,12 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
                           {"result", std::move(result)}}));
   }
   Check(registered == unsigned(Barrier(mode)), "barrier count");
+  Check(permits == unsigned(probe), "probe permit count");
+  if (mode.starts_with("guard-")) {
+    std::cout << grants << ' ' << rechecks << ' ' << quarantines << ' '
+              << registered << std::endl;
+    return;
+  }
   if (mode == "host" && !grants) return;
   Check(
       grants == 1 && rechecks == (mode == "alter" || mode == "stop" ? 1u : 2u),
@@ -275,11 +298,22 @@ int Fixture(char** argv) {
             !socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, fds),
         "test parent");
   OwnedFd channel(fds[0]), child(fds[1]);
-  const std::string path = std::string(argv[6]) + "/cpu.lock";
-  OwnedFd lease(
-      open(path.c_str(), O_CREAT | O_EXCL | O_RDWR | O_CLOEXEC, 0600));
-  Check(lease.Get() >= 3 && !flock(lease.Get(), LOCK_EX | LOCK_NB),
-        "test lease");
+  std::string path = std::string(argv[6]) + "/cpu.lock";
+  OwnedFd lease;
+  if (std::string_view(argv[7]) == "guard-real") {
+    const auto* inherited = std::getenv("Q4T_MANAGED_LEASE_FD");
+    Check(inherited, "missing exclusive lease");
+    lease.Reset(dup(Number(inherited, 1'000'000)));
+    path = fs::read_symlink("/proc/self/fd/" + std::to_string(lease.Get()));
+    Check(path.ends_with("/.q4t-work/gpu-exclusive.lock") &&
+              CheckInheritedLease(lease.Get(), path).ok(),
+          "device lease");
+  } else {
+    lease.Reset(
+        open(path.c_str(), O_CREAT | O_EXCL | O_RDWR | O_CLOEXEC, 0600));
+    Check(lease.Get() >= 3 && !flock(lease.Get(), LOCK_EX | LOCK_NB),
+          "test lease");
+  }
   const auto pid = fork();
   Check(pid >= 0, "test fork");
   if (!pid) {
@@ -310,6 +344,8 @@ int Fixture(char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc == 2 && std::string_view(argv[1]) == "--native-observe")
+    return guard_fixture::Observe();
   if (argc == 8 && std::string_view(argv[1]) == "--managed-exec") {
     // EOF is mandatory. Even a faulty controller cannot execute the engine.
     alarm(4);
