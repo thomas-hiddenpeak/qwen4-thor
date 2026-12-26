@@ -1,0 +1,74 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "fb348d2536f1948b82fda5b6df053e6d3b128939a3334ff4db93e9564a96ab5f",
+    "q4t-guardian": "21b291a48071170e94ff046b238c6c52a5ff420fa392b0f86139d2b36d9f9a90",
+    "q4t-ingress": "fb78f7448764efa5dd6965fff0de1c9ca1aa1c084f823958f6ffd7c8db81fc62",
+    "q4t-resource-control": "dde7bbace2eff4be944c8f4e16de366a03571956787fb955721248a4962d992f",
+    "q4t-resource-enter": "83a1c6475f10b426d46b091524bcf3cd87f11fc6a20134e89d977264c47d9aac"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "incident_hashes": 6,
+  "launch_cases": 27,
+  "prior_missed_seal": "ple",
+  "prior_guardian": "10f2861241b5c3b78a8eefdeb9eaa7a7bde81fb03a4c69f37c6c092ef5aeff1a",
+  "original": {
+    "apply": 7,
+    "close": 12,
+    "inspect": 5,
+    "open": 13,
+    "reference_scenarios": 25,
+    "rejected": 167,
+    "transition": 339,
+    "validate": 1,
+    "worker": 2
+  },
+  "input_adapter": "78a09c6cd3ad2edb33c907cdc70485459350e209e4c471f2e0800b8a2958fb25",
+  "ledger_adapter": "9ccad1b33d9f419f9baaf9fc48d2262097dce0799b81bead80ad087110ddf7d6"
+}

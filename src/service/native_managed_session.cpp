@@ -48,6 +48,10 @@ Json Ticket(const std::string& ticket, const char* field, Json value) {
 // direct child can bind or allocate. A v28 engine has no digest option.
 void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
   const auto& args = launch.args;
+  Check(launch.faults.engine == plan.engine && AccessHash(launch.faults.ple) &&
+            AccessHash(launch.faults.cuda) &&
+            launch.faults.ple != launch.faults.cuda,
+        kBad);
   Check((launch.capacity == plan.primary_sha ||
          launch.capacity == plan.light_sha) &&
             args.size() >= 4 && args.size() <= 256 && args[1] == "serve",
@@ -175,6 +179,9 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
     const auto end = Now() + 7 * kSecond;
     Json reply;
     while (!ReceiveAdmin(channel_, reply)) {
+      // A terminal stop may discard a fault reply. Do not spend the
+      // bounded usage grace waiting for an RPC that cannot be retried.
+      if (std::string_view(name) == "fault") AssertLive();
       Heartbeat();
       Check(Now() < end, kBad);
       pollfd p{channel_, POLLIN, 0};
@@ -216,6 +223,10 @@ bool Session::Granted() const { return state_ == State::kTicket; }
 bool Session::Authorize(const Guard& preflight) {
   Check(state_ == State::kIdle && child_.pidfd.Get() < 0 && preflight, kBad);
   Heartbeat();
+  // A generic preflight cannot substitute for an independently authorized
+  // CUDA probe, lift quarantine or resolve an uncertain fault transaction.
+  if (fault_ != FaultResult::kNone && fault_ != FaultResult::kRecorded)
+    return false;
   if (!preflight()) return false;
   VerifyLease();
   const auto proof = Object({{"cleanup_complete", Boolean(true)},
@@ -267,6 +278,8 @@ bool Session::Start(const Launch& launch, const Guard& preflight) {
   Check(w::HasKeys(sample, {"allowed"}), kBad);
   if (!Flag(sample, "allowed") || Now() - now >= kSecond) return false;
   policy_ = launch.policy;
+  faults_ = launch.faults;
+  fault_ = FaultResult::kNone;
   capacity_ = launch.capacity;
   migration_ = launch.migration;
   state_ = State::kStarting;
@@ -344,6 +357,46 @@ void Session::Commit() {
   state_ = State::kServing;
 }
 
+void Session::RecordFault() {
+  const bool cuda = Health() == CoreStatus::kCudaContext;
+  if ((!cuda && Health() != CoreStatus::kPleUnavailable) ||
+      fault_ != FaultResult::kNone || stopping_())
+    return;
+  // Spend the report before sending. A lost reply is never a reason to
+  // retry a write or to permit another generation.
+  fault_ = FaultResult::kUnconfirmed;
+  try {
+    const auto result = Transaction(
+        "fault",
+        Object({{"generation", Unsigned(generation_)},
+                {"fingerprint", String(cuda ? faults_.cuda : faults_.ple)},
+                {"unknown", Boolean(false)}}));
+    if (w::HasKeys(result, {"allowed", "reason"}) &&
+        !Flag(result, "allowed") && Text(result, "reason") == "quarantined") {
+      // The v28 ledger also protects a full history without appending.
+      fault_ = FaultResult::kQuarantined;
+      return;
+    }
+    Check(w::HasKeys(result, {"recorded", "quarantine"}) &&
+              Flag(result, "recorded"),
+          kBad);
+    if (!Member(result, "quarantine").IsNull()) {
+      Check(Text(result, "quarantine") == "repeated_model_fault", kBad);
+      fault_ = FaultResult::kQuarantined;
+    } else {
+      fault_ = cuda ? FaultResult::kRequiresProbe : FaultResult::kRecorded;
+    }
+  } catch (...) {
+    // During a terminal stop the Guardian can withdraw the channel while
+    // the journal still commits. Keep usage drainable without another RPC.
+    if (!stopping_() || getppid() != parent_.pid) {
+      state_ = State::kFailed;
+      throw;
+    }
+    state_ = State::kServing;
+  }
+}
+
 void Session::Tick() {
   Heartbeat();
   Check(state_ == State::kChecking || state_ == State::kBound ||
@@ -362,6 +415,7 @@ void Session::Tick() {
   if (admitted != health_.Open())
     Event("admission", Object({{"model_generation", Unsigned(generation_)},
                                {"opened", Boolean(health_.Open())}}));
+  RecordFault();
 }
 
 bool Session::Ready() const {

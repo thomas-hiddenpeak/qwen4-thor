@@ -73,6 +73,7 @@ def stop_process(proc):
 
 RACES = ('stop-tick', 'stop-close', 'stop-drain')
 HEALTH = ('observe', 'ple', 'cuda', 'probe-stop')
+BUDGETS = ('repeat-ple', 'probe-required', 'fault-stop')
 
 
 def launch(c, engine, header, model, mode, cleanup):
@@ -89,8 +90,10 @@ def launch(c, engine, header, model, mode, cleanup):
             fd = stack.enter_context(lock(lease)).fileno()
         log = stack.enter_context((c.path / 'service.log').open('xb'))
         role_mode = mode if mode in RACES or mode == 'normal' else 'pending'
-        if mode in HEALTH:
+        if mode in HEALTH or mode in BUDGETS:
             role_mode = 'observe'
+        if mode == 'fault-stop':
+            role_mode = mode
         args = [c.binary, '--session-root', c.file, digest, c.id, lease, str(fd),
                 str(instance), engine, model or c.run, 'gpu' if header and mode == 'normal' else role_mode]
         proc = subprocess.Popen(args, pass_fds=(fd, instance), cwd=c.path,
@@ -205,13 +208,19 @@ def observe(c, proc, engine, gpu, mode):
             if not row:
                 return False
             assert row['model_generation'] == row['controller_generation'] == 1
-            assert row['model_pid'] == owner['pid'] and row['model_ready']
+            assert row['model_pid'] == owner['pid']
             assert (row['controller_pid'], row['gateway_pid'], role.ingress_pid(c)) == roles
-            return (marker.exists() and row['model_admission_open'] is opened and
+            return (marker.exists() and row['model_ready'] is (name not in ('ple', 'cuda')) and
+                    row['model_admission_open'] is opened and
                     row['business_ready'] is opened)
 
         until(matches, seconds=7, interval=.06)
-        assert state(c)['active']['model']['owner'] == owner
+        current = state(c)
+        assert current['active']['model']['owner'] == owner and current['quarantine'] is None
+        if name in ('ple', 'cuda'):
+            check_incidents(c, current, name, 1)
+        else:
+            assert not current['failures']
         if not opened:
             exchange(case, role.ALPHA, 503)
         series.append(name)
@@ -242,12 +251,62 @@ def observe(c, proc, engine, gpu, mode):
         row = status(c, proc)
         assert not row['model_admission_open'] and not row['business_ready']
         assert row['model_pid'] == owner['pid'] and row['model_generation'] == 1
+        check_incidents(c, state(c), mode, 1)
         assert len(list(c.run.glob('probe-*'))) == len(series)
     if mode == 'probe-stop':
         change('timeout')
         until((c.run / 'waiting').exists, seconds=4)
     return owner, dict(generations=[first], same_roles=True, observations=series,
                        recovered=faults, pending_on_stop=mode == 'probe-stop')
+
+
+def check_incidents(c, current, mode, count):
+    cause = {'ple': 'PLE_UNAVAILABLE', 'cuda': 'CUDA_CONTEXT'}[mode]
+    expected = ledger.digest(dict(binary=c.plan['binary_sha256'], assets={},
+                                  configuration={}, cause=cause))
+    assert len(current['failures']) == count
+    for i, failure in enumerate(current['failures'], 1):
+        assert failure['fingerprint'] == expected and failure['generation'] == i
+        assert failure['unknown'] is False
+        assert current['not_before']['model'] > failure['at']
+
+
+def budget(c, proc, engine, mode):
+    if mode == 'fault-stop':
+        owner, _, first = active(c, proc, engine, 1, False)
+        first['chat'] = exchange(SimpleNamespace(c=c), role.ALPHA, 200, chat=True)
+        (c.run / 'health-mode').write_text('ple')
+        until((c.run / 'in-stop-check').exists, seconds=5)
+        return owner, dict(generations=[first], stop_during_fault=True)
+    repeat = mode == 'repeat-ple'
+    cause = 'ple' if repeat else 'cuda'
+    owner, report = observe(c, proc, engine, False, cause)
+    before = state(c)
+    check_incidents(c, before, cause, 1)
+    (c.run / 'replace').touch()
+    until((c.run / 'retired-1').exists, seconds=9)
+    if repeat:
+        second, _, generation = active(c, proc, engine, 2, False)
+        assert second != owner
+        owner = second
+        after = state(c)
+        assert after['clock']['logical_ns'] >= before['not_before']['model']
+        generation['chat'] = exchange(SimpleNamespace(c=c), role.BETA, 200, chat=True)
+        report['generations'].append(generation)
+        change = c.run / 'new-mode'
+        change.write_text('ple')
+        change.replace(c.run / 'health-mode')
+    count = len(report['generations'])
+    until((c.run / f'denied-{count}').exists, seconds=12)
+    row = control.request(c.id, 'status', timeout=2)
+    assert row['model_generation'] == count and not row['business_ready']
+    assert row['recovery_frozen'] is repeat
+    current = state(c)
+    check_incidents(c, current, cause, count)
+    assert current['quarantine'] == ('repeated_model_fault' if repeat else None)
+    assert current['active']['model'] is None
+    report.update(denied=True, quarantine=current['quarantine'], incidents=count)
+    return owner, report
 
 
 def sealed(c, owner, report):
@@ -274,6 +333,8 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         proc = launch(c, engine, header, model, mode, cleanup)
         if mode == 'normal':
             owner, report = replace(c, proc, engine, bool(header))
+        elif mode in BUDGETS:
+            owner, report = budget(c, proc, engine, mode)
         elif mode in HEALTH:
             owner, report = observe(c, proc, engine, bool(header), mode)
         elif mode in RACES:
@@ -284,8 +345,22 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         assert proc.wait(timeout=24) == 0
         final = state(c)
         assert final['desired'] == 'STOPPED' and not any(final['active'].values())
-        assert final['generations']['model'] == (2 if mode == 'normal' else 1)
-        if mode == 'normal' or mode in RACES or mode in HEALTH:
+        if mode in ('ple', 'cuda'):
+            check_incidents(c, final, mode, 1)
+            report.update(incidents=1, probe_required=mode == 'cuda')
+        elif mode in HEALTH or mode in RACES or mode == 'normal':
+            assert not final['failures']
+        if mode == 'fault-stop':
+            count = len(final['failures'])
+            assert count in (0, 1) and final['quarantine'] is None
+            check_incidents(c, final, 'ple', count)
+            report.update(incidents=count)
+        elif mode in BUDGETS:
+            assert final['quarantine'] == report['quarantine']
+            check_incidents(c, final, 'ple' if mode == 'repeat-ple' else 'cuda',
+                            report['incidents'])
+        assert final['generations']['model'] == (2 if mode in ('normal', 'repeat-ple') else 1)
+        if mode == 'normal' or mode in RACES or mode in HEALTH or mode in BUDGETS:
             sealed(c, owner, report)
         else:
             assert not list(c.run.glob('executed-*'))
@@ -299,7 +374,7 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
 
 
 def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=False,
-         observe_health=False):
+         observe_health=False, budgets=False):
     assert os.geteuid() != 0 and bool(header) == bool(model)
     if header:
         assert engine.name == 'q4t' and model.is_dir()
@@ -326,6 +401,9 @@ def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=
         modes = ['stop-tick']
     if observe_health:
         modes = ['observe'] if header else HEALTH
+    if budgets:
+        assert not header
+        modes = BUDGETS
     for mode in modes:
         report[mode] = exercise(work, guardian, ingress, engine, mode, header, model)
     signal.alarm(0)
@@ -336,6 +414,7 @@ def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=
 if __name__ == '__main__':
     stop_tick = sys.argv[1:2] == ['--stop-tick']
     observe_health = sys.argv[1:2] == ['--observe-health']
-    args = sys.argv[2:] if stop_tick or observe_health else sys.argv[1:]
+    budgets = sys.argv[1:2] == ['--fault-budgets']
+    args = sys.argv[2:] if stop_tick or observe_health or budgets else sys.argv[1:]
     main(*(Path(value).resolve() for value in args), stop_tick=stop_tick,
-         observe_health=observe_health)
+         observe_health=observe_health, budgets=budgets)

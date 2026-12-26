@@ -8,6 +8,21 @@
 #include "q4t/server/server_options.h"
 
 namespace q4t::service::native {
+managed::FaultKeys managed::FaultKeys::From(const std::string& binary,
+                                            const Json& assets,
+                                            const Json& settings) {
+  Check(AccessHash(binary) && settings.IsObject(), "invalid fault identity");
+  const auto key = [&](const char* cause) {
+    return Digest(profiles::Canonical(w::Object({
+        {"binary", w::String(binary)},
+        {"assets", assets},
+        {"configuration", settings},
+        {"cause", w::String(cause)},
+    })));
+  };
+  return {binary, key("PLE_UNAVAILABLE"), key("CUDA_CONTEXT")};
+}
+
 std::string ManagedModel::PolicyBytes(const std::string& token) const {
   Check(AccessHash(token) && token != std::string(64, '0') &&
             Digest(token) != original_token_hash_,

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tests/native_service_host')]
 from managed_model_contract import digest, encode, fingerprint
 from tools.serve_recovery import access_store, binding, bundle, child, controller
+from tools.serve_recovery import ledger
 
 
 def private(path, directory=False):
@@ -41,7 +42,11 @@ def compare(source, manifest, state, run, service, lines):
     base = json.loads((source / 'engine/manifest.json').read_bytes())
     original = json.loads((source / 'engine/client-policy.json').read_bytes())['gateway_token']
     tokens = {original, '0' * 64}
-    assert len(lines) == 3
+    assert len(lines) == 5
+    for index, cause in enumerate(('PLE_UNAVAILABLE', 'CUDA_CONTEXT'), 3):
+        assert lines[index] == ledger.digest(dict(
+            binary=base['files']['q4t'], assets=manifest['model_assets'],
+            configuration=base['settings'], cause=cause))
     for number, role in enumerate(('primary', 'light'), 1):
         directory = run / f'model-{number}'
         private(directory, directory=True)

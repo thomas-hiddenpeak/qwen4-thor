@@ -8,7 +8,13 @@
 namespace q4t::service::native {
 namespace managed {
 class Inputs;
-}
+// Both runtime capacities share the original v28 engine configuration.
+struct FaultKeys {
+  std::string engine, ple, cuda;
+  static FaultKeys From(const std::string& binary, const Json& assets,
+                        const Json& settings);
+};
+}  // namespace managed
 class ManagedModel {
  public:
   // Only the per-generation credential may replace the sealed identity.
@@ -43,6 +49,7 @@ struct ManagedProfiles {
 
  private:
   friend class managed::Inputs;
+  managed::FaultKeys faults_;
   ManagedProfiles() = default;
   Json Gateway(const std::string& package) const;
 };

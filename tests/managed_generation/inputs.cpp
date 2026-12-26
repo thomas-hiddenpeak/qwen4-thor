@@ -59,9 +59,14 @@ void Run(char** argv) {
   Reject([&] { resumed.Model(1, plan.light_sha); });
   Reject([&] { first.Model(1, plan.primary_sha); });
   const auto two = resumed.Model(2, plan.light_sha);
+  Check(one.faults.engine == plan.engine && two.faults.engine == plan.engine &&
+            one.faults.ple == two.faults.ple &&
+            one.faults.cuda == two.faults.cuda,
+        "capacity changed incident identity");
   Check(one.generation == 1 && two.generation == 2 && one.policy != two.policy,
         "generation mismatch");
   std::cout << Fingerprint(one.args) << '\n' << Fingerprint(two.args) << '\n';
+  std::cout << one.faults.ple << '\n' << one.faults.cuda << '\n';
 }
 }  // namespace
 

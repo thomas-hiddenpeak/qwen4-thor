@@ -743,6 +743,9 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   const auto clients = ManagedClients(package, engine, token_hash);
   const auto options = ManagedOptions(package, path, engine, models);
   ManagedProfiles result;
+  result.faults_ = managed::FaultKeys::From(
+      Sha(identity, "binary_sha256"), Member(manifest, "model_assets"),
+      settings);
   auto prepare = [&](const char* role, ManagedModel& plan) {
     auto& backend = plan.backend_;
     backend.engine = path + "/engine/q4t";

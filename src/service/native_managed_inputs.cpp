@@ -135,6 +135,7 @@ Launch Inputs::Model(uint64_t generation, const std::string& capacity,
       capacity == plan_.primary_sha ? profiles_.primary : profiles_.light;
   const auto token = Credential();
   Launch result;
+  result.faults = profiles_.faults_;
   result.generation = generation;
   result.policy = model.PolicyBytes(token);
   result.capacity = capacity;
