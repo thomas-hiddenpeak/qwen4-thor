@@ -1,0 +1,135 @@
+// Private fixture. The production library receives the externally approved
+// plan and preflight, and owns the grant, barrier and binding sequence.
+#include <signal.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+
+#include "native_managed_session.h"
+
+namespace {
+volatile sig_atomic_t stopped = 0;
+void Stop(int) { stopped = 1; }
+}  // namespace
+
+int SessionChild(int argc, char** argv) {
+  using namespace q4t::service;
+  using namespace q4t::service::native;
+  namespace fs = std::filesystem;
+  Check(argc == 7 && getenv("Q4T_SERVICE_ID"), "test child");
+  struct sigaction action {};
+  action.sa_handler = Stop;
+  sigemptyset(&action.sa_mask);
+  Check(!sigaction(SIGTERM, &action, nullptr), "stop signal");
+  ProcessRecord self;
+  Check(ReadProcess(getpid(), &self).ok(), "test controller");
+  const auto plan = gateway::ReadPlan(
+      argv[2], argv[3], getenv("Q4T_SERVICE_ID"), self.identity, 1);
+  const std::string mode = argv[6];
+  const auto root = fs::path(plan.directory);
+  const auto mark = [&](const std::string& name) {
+    std::ofstream(root / name) << "observed\n";
+  };
+  // The caller arranges GPU exclusion around the whole real-model run.
+  // CPU runs use a disposable lease and the compiled CPU peer.
+  managed::Session session(plan, [] { return stopped != 0; });
+  Check(!session.Authorize([] { return false; }), "no preflight");
+  int count = 0;
+  for (int round = 1; round <= 2; ++round) {
+    const auto preflight = [&] {
+      ++count;
+      if (count == 3 && mode == "pending") {
+        mark("registered");
+        while (!stopped && !fs::exists(root / "allow")) usleep(5000);
+      }
+      return !stopped;
+    };
+    const auto start = Now();
+    while (!session.Granted()) {
+      Check(Now() - start < 30'000'000'000, "authorization timeout");
+      if (!session.Authorize([] { return true; })) usleep(100000);
+    }
+    Check(session.Generation() == uint64_t(round), "generation budget");
+    const auto index = std::to_string(session.Generation());
+    Settings settings;
+    settings.id = plan.service;
+    settings.engine = argv[4];
+    settings.model = argv[5];
+    settings.capacity = plan.primary;
+    settings.port = plan.entry.config.backend;
+    settings.operations = plan.entry.config.operations;
+    settings.policy_path = root / ("client-" + index + ".json");
+    std::ifstream stream(settings.policy_path);
+    std::string raw;
+    std::getline(stream, raw);
+    raw += '\n';
+    settings.policy_sha256 = Digest(raw);
+    managed::Launch request;
+    request.args = ModelArguments(settings);
+    request.capacity = plan.primary_sha;
+    request.policy = raw;
+    Check(!session.Start(request, [] { return false; }) && session.Granted(),
+          "deferred grant");
+    if (mode != "gpu") {
+      // Inconsistent inputs must not spend a grant or start the model.
+      for (auto fault :
+           {"--host", "--port", "--max-len", "capacity", "policy"}) {
+        auto wrong = request;
+        if (std::string_view(fault) == "capacity")
+          wrong.capacity = plan.light_sha;
+        else if (std::string_view(fault) == "policy")
+          wrong.policy += " ";
+        else {
+          auto it = std::find(wrong.args.begin(), wrong.args.end(), fault);
+          Check(it != wrong.args.end(), "fault injection");
+          *++it = std::string_view(fault) == "--host" ? "0.0.0.0" : "1";
+        }
+        bool rejected = false;
+        try {
+          session.Start(wrong, [] { return true; });
+        } catch (const std::exception&) {
+          rejected = true;
+        }
+        Check(rejected && session.Granted() && session.Owner().pid <= 0,
+              "conflicting launch");
+      }
+    }
+    // Stop while the granting parent holds the final pre-exec check.
+    count = 1;
+    while (!session.Start(request, preflight)) {
+      session.Heartbeat();
+      Check(Now() - start < 30'000'000'000, "memory timeout");
+      count = 1;
+      usleep(100000);
+    }
+    const auto deadline = Now() + 300'000'000'000;
+    while (!session.BeginCheck()) {
+      Check(Now() < deadline, "startup deadline");
+      usleep(100000);
+    }
+    while (!session.Ready()) {
+      session.Tick();
+      Check(Now() < deadline, "activation deadline");
+      usleep(10000);
+    }
+    const auto result = session.Result();
+    Check(!result.refusal && !result.id.empty(), "self-check result");
+    std::ofstream(root / ("check-" + index))
+        << result.prompt << ' ' << result.completion << '\n';
+    while (!stopped && !(round == 1 && fs::exists(root / "replace"))) {
+      session.Tick();
+      usleep(10000);
+    }
+    session.CloseAdmission();
+    Check(session.Drain(Now() + 4'000'000'000), "failed usage seal");
+    mark("sealed-" + index);
+    if (stopped) return 0;
+    session.Retire();
+    mark("retired-" + index);
+  }
+  return 1;
+}

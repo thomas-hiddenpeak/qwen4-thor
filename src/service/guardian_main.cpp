@@ -7,6 +7,7 @@
 
 #ifdef Q4T_NATIVE_SERVICE
 #include "native_gateway_role.h"
+#include "native_managed_session.h"
 #include "native_policy_reader.h"
 #include "native_resource.h"
 #include "native_state.h"
@@ -39,6 +40,10 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+int SessionChild(int argc, char** argv);
+#endif
 
 namespace {
 namespace s = q4t::service;
@@ -166,6 +171,7 @@ struct Config {
   std::string directory, service_id, python, journal, lease_path, boot_id;
   std::vector<std::string> controller;
   std::vector<std::string> gateway;
+  s::JournalDomain domain = s::JournalDomain::kCore;
   bool quota_enforced = false;
   bool usage_handoff = false;
   Json versions;
@@ -185,6 +191,9 @@ struct Config {
   int64_t startup_ns = 300 * kSecond;
 };
 #ifdef Q4T_NATIVE_SERVICE
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+#include "session_config.inc"
+#endif
 // Only the standalone command constructs this profile. External configuration
 // cannot select a different worker, interpreter or ledger for the native path.
 Config NativeConfig(char** argv) {
@@ -499,7 +508,7 @@ class Guardian {
     const auto status =
         journal_.Start(config_.python, config_.journal, config_.directory,
                        config_.service_id, Now(), 5 * kSecond,
-                       s::JournalDomain::kCore, true,
+                       config_.domain, true,
                        config_.native_instance_fd >= 0);
     if (!status.ok()) Freeze(status.message());
   }
@@ -2390,6 +2399,8 @@ class Guardian {
 int main(int argc, char** argv) {
   try {
 #ifdef Q4T_NATIVE_SERVICE
+    if (argc >= 2 && std::string(argv[1]) == "--managed-exec")
+      return s::native::managed::ExecModel(argc, argv);
     if (argc == 6 && std::string(argv[1]) == "--managed-gateway" &&
         std::string(argv[4]) == "--config")
       return s::native::gateway::Run(argv[2], argv[3], argv[5]);
@@ -2406,11 +2417,22 @@ int main(int argc, char** argv) {
       return s::native::RunController(argv[2]);
     if (argc == 2 && std::string(argv[1]) == "--native-observe")
       return s::native::ObserveDevice();
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+    if (argc >= 2 && std::string(argv[1]) == "--session-child")
+      return SessionChild(argc, argv);
+    Require((argc >= 2 && std::string(argv[1]) == "--session-root") ||
+                (argc == 9 && std::string(argv[1]) == "--native-service"),
+            "expected session fixture");
+    auto config = std::string(argv[1]) == "--session-root"
+                      ? SessionConfig(argc, argv)
+                      : NativeConfig(argv);
+#else
     if (argc != 9 || std::string(argv[1]) != "--native-service") {
       std::fprintf(stderr, "Start the native Guardian through q4t service.\n");
       return 2;
     }
     auto config = NativeConfig(argv);
+#endif
     const bool activate = true;
 #else
     if (argc != 4 || std::string(argv[1]) != "--config" ||

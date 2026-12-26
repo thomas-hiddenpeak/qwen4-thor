@@ -17,6 +17,8 @@ Receipt Validate(const Json& response);
 class Activation {
  public:
   explicit Activation(const gateway::Plan& plan);
+  // Validate the exact launch policy both before spawn and before binding.
+  server::GatewayClientPolicy Bootstrap(const std::string& raw) const;
   // Supply the exact bytes used to launch the direct child after startup
   // health and resource checks. Probe failure before a POST is retryable.
   void Begin(uint64_t generation, ProcessIdentity owner, const std::string& raw,

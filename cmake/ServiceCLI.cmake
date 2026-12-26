@@ -32,6 +32,8 @@ else()
   add_library(q4t_native_state STATIC
     "${q4t_service_root}/src/service/native_gateway_probe.cpp"
     "${q4t_service_root}/src/service/native_generation.cpp"
+    "${q4t_service_root}/src/service/native_managed_exec.cpp"
+    "${q4t_service_root}/src/service/native_managed_session.cpp"
     "${q4t_service_root}/src/service/native_state.cpp"
     "${q4t_service_root}/src/service/native_assets.cpp"
     "${q4t_service_root}/src/service/native_profiles.cpp"

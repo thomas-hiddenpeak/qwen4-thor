@@ -126,15 +126,7 @@ Activation::Activation(const gateway::Plan& plan)
       admission_(plan.state, plan.service, plan.root.Get()),
       boot_(SystemId("boot_id")) {}
 
-void Activation::Begin(uint64_t generation, ProcessIdentity owner,
-                       const std::string& raw, const std::string& capacity,
-                       uint64_t not_before,
-                       managed_limits::Migration migration) {
-  Check(phase_ == Phase::kIdle && generation > generation_ &&
-            generation <= INT64_MAX && not_before <= INT64_MAX &&
-            owner != owner_ &&
-            (capacity == plan_.primary_sha || capacity == plan_.light_sha),
-        kWait);
+server::GatewayClientPolicy Activation::Bootstrap(const std::string& raw) const {
   server::GatewayClientPolicy policy;
   Check(server::ParseGatewayClientPolicy(raw, &policy).ok(), kInvalid);
   const auto& token = policy.gateway_token;
@@ -145,6 +137,20 @@ void Activation::Begin(uint64_t generation, ProcessIdentity owner,
             Digest(token) != last_token_ && policy.version >= 3 &&
             !policy.revision && raw == Canonical(canonical) + '\n',
         kInvalid);
+  return policy;
+}
+
+void Activation::Begin(uint64_t generation, ProcessIdentity owner,
+                       const std::string& raw, const std::string& capacity,
+                       uint64_t not_before,
+                       managed_limits::Migration migration) {
+  Check(phase_ == Phase::kIdle && generation > generation_ &&
+            generation <= INT64_MAX && not_before <= INT64_MAX &&
+            owner != owner_ &&
+            (capacity == plan_.primary_sha || capacity == plan_.light_sha),
+        kWait);
+  const auto policy = Bootstrap(raw);
+  const auto& token = policy.gateway_token;
   auto request = Post(Client(policy), token);
   Settings settings;
   settings.id = plan_.service;

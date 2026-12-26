@@ -1,0 +1,241 @@
+"""Manual private Guardian integration. Only the explicit GPU form uses q4t."""
+import contextlib
+import copy
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import subprocess
+import sys
+import time
+from types import SimpleNamespace
+
+if not __debug__:
+    raise SystemExit('Assertions required before starting this fixture')
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from contract import ROOT, binding, ledger, quota_store, role, until, usage_policy, usage_store
+from business import exchange
+from tools.serve_recovery import control, store
+
+
+def setup(c, engine, header):
+    plan = c.plan
+    image = engine.read_bytes()
+    plan['binary_sha256'] = role.sha(image)
+    if header:
+        protocol = re.search(r'kProtocol\[\] = "([0-9a-f]{64})"', header.read_text())[1]
+        assert protocol.encode() in image
+        plan['protocol_sha256'] = protocol
+    registry = plan['recovery_profiles']
+    registry['identity'].update(binary_sha256=plan['binary_sha256'],
+                                protocol_sha256=plan['protocol_sha256'])
+    for proof in registry['qualifications'].values():
+        proof.update(identity_sha256=ledger.digest(registry['identity']))
+    role.gateway_config.validate(plan)
+    quota_store.initialize_bound(c.access, plan['backend_policy'])
+    usage_store.initialize_bound(c.access)
+    with store.Store(c.root, c.id, initialize=True) as writer:
+        writer.require_service_contract()
+    for i in (1, 2):
+        policy = binding.policy_bytes(plan['backend_policy'], secrets.token_hex(32))
+        (c.run / f'client-{i}.json').write_bytes(policy)
+        if not header:
+            observed = copy.deepcopy(c.config)
+            observed['listeners']['public']['port'] = c.ports[1]
+            observed['listeners']['operations']['port'] = c.ports[2]
+            observed['runtime'].update(mtp_enabled=True, mtp_k=3, media_enabled=False)
+            observed['client_policy'].update(role.cp.binding(policy))
+            observed['cuda_async_pool'] = dict(requested_mib=0, effective_limit_bytes=0)
+            (c.run / f'config-{i}').write_bytes(ledger.canonical(observed))
+    c.file.write_bytes(ledger.canonical(plan) + b'\n')
+    return role.sha(c.file.read_bytes())
+
+
+def state(c):
+    return json.loads((c.root / 'ledger.json').read_bytes())['state']
+
+
+def lock(path):
+    handle = path.open('a+b')
+    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return handle
+
+
+def stop_process(proc):
+    if proc.poll() is None:
+        proc.terminate()
+        proc.wait(timeout=30)
+
+
+def launch(c, engine, header, model, mode, cleanup):
+    digest = setup(c, engine, header)
+    with contextlib.ExitStack() as stack:
+        instance = stack.enter_context(lock(c.root / 'guardian.lock')).fileno()
+        if header:
+            lease = ROOT / '.q4t-work/gpu-exclusive.lock'
+            fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
+            assert os.path.samefile(f'/proc/self/fd/{fd}', lease) and mode == 'normal'
+        else:
+            lease = c.root / 'cpu.lock'
+            fd = stack.enter_context(lock(lease)).fileno()
+        log = stack.enter_context((c.path / 'service.log').open('xb'))
+        args = [c.binary, '--session-root', c.file, digest, c.id, lease, str(fd),
+                str(instance), engine, model or c.run, 'gpu' if header else ('normal' if mode == 'normal' else 'pending')]
+        proc = subprocess.Popen(args, pass_fds=(fd, instance), cwd=c.path,
+                                stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                env={'PATH': '/nonexistent', 'LANG': 'C.UTF-8'})
+        cleanup.callback(stop_process, proc)
+        return proc
+
+
+def status(c, proc):
+    assert proc.poll() is None, ('Guardian exit', proc.returncode)
+    try:
+        row = control.request(c.id, 'status', timeout=.5)
+    except OSError:
+        return {}
+    assert row['guardian_pid'] == proc.pid and not row['recovery_frozen']
+    return row
+
+
+def pending(c, proc, mode):
+    until(lambda: status(c, proc) and (c.run / 'registered').exists(), seconds=12)
+    active = state(c)['active']['model']
+    assert active['phase'] == 'spawned' and active['generation'] == 1
+    pid = active['owner']['pid']
+    assert Path(f'/proc/{pid}/exe').resolve() == c.binary
+    assert not status(c, proc)['business_ready'] and not (c.run / 'executed-1').exists()
+    if mode != 'stop':
+        if mode == 'lease':
+            (c.root / 'cpu.lock.recovery-required').touch()
+        else:
+            assert mode == 'policy'
+            (c.run / 'client-1.json').write_bytes((c.run / 'client-2.json').read_bytes())
+        (c.run / 'allow').touch()
+        until(lambda: not Path(f'/proc/{pid}').exists(), seconds=6)
+    return dict(at_spawned='barrier', generation=1, fault=mode)
+
+
+def active(c, proc, engine, generation, gpu):
+    def ready():
+        row = status(c, proc)
+        if not row:
+            return
+        assert row['controller_generation'] <= 1 and row['model_generation'] <= generation
+        if (row['business_ready'] and row['model_generation'] == generation and
+                row['gateway_bound_model'] == generation and (c.run / f'check-{generation}').exists()):
+            return row
+    row = until(ready, seconds=310 if gpu else 18, interval=.06)
+    grant = state(c)['active']['model']
+    assert grant['generation'] == generation and grant['phase'] == 'ready'
+    owner = role.supervisor.process_identity(row['model_pid'])
+    assert grant['owner'] == owner and not row['quota_wait_ms']
+    assert row['model_binary_sha256'] == c.plan['binary_sha256']
+    assert row['model_protocol_sha256'] == c.plan['protocol_sha256']
+    c.proc, c.serial = SimpleNamespace(pid=row['gateway_pid']), row['gateway_generation']
+    ingress = role.ingress_pid(c)
+    for pid in (proc.pid, row['controller_pid'], row['gateway_pid'], owner['pid'], ingress):
+        if pid != ingress:
+            expected = engine if pid == owner['pid'] else c.binary
+            assert Path(f'/proc/{pid}/exe').resolve() == expected
+        assert b'libpython' not in Path(f'/proc/{pid}/maps').read_bytes()
+    prompt, completion = map(int, (c.run / f'check-{generation}').read_text().split())
+    assert prompt > 0 and completion > 0
+    print('verified ready grant', generation, flush=True)
+    return owner, (row['controller_pid'], row['gateway_pid'], ingress), dict(
+        generation=generation, private_prompt=prompt, private_completion=completion,
+        quota_wait_ms=0, verified_model=True, no_libpython_observed=True)
+
+
+def replace(c, proc, engine, gpu):
+    case = SimpleNamespace(c=c)
+    old, roles, first = active(c, proc, engine, 1, gpu)
+    invalid = exchange(case, role.NEW, 401)
+    first['chat'] = exchange(case, role.ALPHA, 200, chat=True)
+    started = time.monotonic()
+    (c.run / 'replace').touch()
+    until(lambda: (c.run / 'retired-1').exists(), seconds=38)
+    assert (c.run / 'sealed-1').exists() and not Path(f"/proc/{old['pid']}").exists()
+    current, same, second = active(c, proc, engine, 2, gpu)
+    elapsed = time.monotonic() - started
+    assert 0 <= elapsed < 60 and same == roles and current != old
+    second['chat'] = exchange(case, role.BETA, 200, chat=True)
+    return current, dict(generations=[first, second], invalid_key=invalid, same_roles=True,
+                         recovery_seconds=round(elapsed, 3))
+
+
+def sealed(c, owner, report):
+    assert (c.run / 'sealed-2').exists()
+    journal = json.loads((c.root / 'client-usage/policy.json').read_bytes())['state']['policy']
+    usage_policy.validate(journal)
+    assert journal['phase'] == 'sealed' and journal['generation'] == 2 and journal['owner'] == owner
+    clients = journal['snapshot']['clients']
+    assert [v['id'] for v in clients] == ['alpha', 'beta']
+    for value, generation in zip(clients, report['generations'], strict=True):
+        assert value['admitted'] == '1'
+        assert int(value['settled_tokens']) == generation['chat']['tokens']
+    report.update(sealed=True, preserved_client_totals=True)
+
+
+def exercise(work, guardian, ingress, engine, mode, header, model):
+    directory = work / mode
+    directory.mkdir(mode=0o700)
+    with contextlib.ExitStack() as cleanup:
+        c = role.Case(guardian, ingress, directory, cleanup, synthetic_root=False)
+        proc = launch(c, engine, header, model, mode, cleanup)
+        if mode == 'normal':
+            owner, report = replace(c, proc, engine, bool(header))
+        else:
+            report = pending(c, proc, mode)
+        control.request(c.id, 'stop', timeout=16)
+        assert proc.wait(timeout=24) == 0
+        final = state(c)
+        assert final['desired'] == 'STOPPED' and not any(final['active'].values())
+        assert final['generations']['model'] == (2 if mode == 'normal' else 1)
+        if mode == 'normal':
+            sealed(c, owner, report)
+        else:
+            assert not list(c.run.glob('executed-*'))
+            report['execs'] = 0
+        lock(c.root / 'guardian.lock').close()
+        if not header:
+            lock(c.root / 'cpu.lock').close()
+        report.update(stopped=True, retired=True)
+        print('PASS', mode, flush=True)
+        return report
+
+
+def main(guardian, ingress, engine, work, header=None, model=None):
+    assert os.geteuid() != 0 and bool(header) == bool(model)
+    if header:
+        assert engine.name == 'q4t' and model.is_dir()
+        assert model == (Path.home() / 'models/dev/llm/garnermccloud/'
+                         'Qwen3.8-Flash-Next-NVFP4-SSD-Stream').resolve()
+    else:
+        assert engine.name == 'peer' and b'fixture allowance' in engine.read_bytes()
+    os.umask(0o077)
+    work.mkdir(mode=0o700)
+
+    def stop(*_):
+        raise InterruptedError('stage interrupted')
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGALRM, stop)
+    signal.alarm(600 if header else 100)
+    start = time.monotonic()
+    report = dict(real_engine=bool(header), test_launcher=True, real_guardian=True,
+                  native_journal=True, registered_service_changed=False,
+                  programs={p.name: role.sha(p.read_bytes()) for p in [guardian, ingress, engine]})
+    for mode in (['normal'] if header else ['normal', 'stop', 'lease', 'policy']):
+        report[mode] = exercise(work, guardian, ingress, engine, mode, header, model)
+    signal.alarm(0)
+    report['elapsed_seconds'] = round(time.monotonic() - start, 3)
+    (work / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    main(*(Path(value).resolve() for value in sys.argv[1:]))

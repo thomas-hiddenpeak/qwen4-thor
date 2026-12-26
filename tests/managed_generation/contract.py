@@ -13,6 +13,9 @@ import threading
 import time
 from unittest.mock import patch
 
+if not __debug__:
+    raise SystemExit('Assertions required before starting this fixture')
+
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tests/native_service_host'))
@@ -342,7 +345,6 @@ SCENARIOS = SUCCESS + ('protocol', 'bootstrap', 'reserved', 'ineligible', 'drop'
                        'false', 'type', 'duplicate_content', '500', 'media', 'framing', 'truncated', 'trailing')
 
 if __name__ == '__main__':
-    assert __debug__
     os.umask(0o077)
     if sys.argv[1] == '--backend':
         backend(Path(sys.argv[2]))
