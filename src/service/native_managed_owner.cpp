@@ -12,6 +12,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <array>
 #include <cstring>
 #include <memory>
 #include <optional>
@@ -37,6 +38,20 @@ constexpr auto kInvalid = "managed supervisor identity unavailable";
 constexpr uint64_t kSecond = 1'000'000'000;
 volatile sig_atomic_t interrupted = 0;
 void Interrupt(int) { interrupted = 1; }
+constexpr std::array kStopSignals{SIGINT, SIGTERM, SIGHUP};
+
+void OwnerSignals() {
+  struct sigaction action {};
+  action.sa_handler = Interrupt;
+  sigemptyset(&action.sa_mask);
+  sigset_t stops;
+  sigemptyset(&stops);
+  for (const auto sig : kStopSignals) {
+    Check(!sigaction(sig, &action, nullptr), kInvalid);
+    sigaddset(&stops, sig);
+  }
+  Check(!sigprocmask(SIG_UNBLOCK, &stops, nullptr), kInvalid);
+}
 
 ProcessIdentity Identify(pid_t pid) {
   ProcessRecord record;
@@ -158,6 +173,15 @@ int Detach(OwnedFd& lease, OwnedFd& runtime, OwnedFd& notify,
   OwnedFd client(pair[0]);
   notify.Reset(pair[1]);
   Check(client.Get() >= 3 && notify.Get() >= 3 && lease.Get() >= 3, kInvalid);
+  // Before setsid the child still belongs to the terminal's process group.
+  // Discard terminal signals in that window. Blocking alone could deliver
+  // a pending hangup as an operator stop after the session split.
+  struct sigaction ignore {};
+  ignore.sa_handler = SIG_IGN;
+  sigemptyset(&ignore.sa_mask);
+  std::array<struct sigaction, kStopSignals.size()> saved{};
+  for (size_t i = 0; i < saved.size(); ++i)
+    Check(!sigaction(kStopSignals[i], &ignore, &saved[i]), kInvalid);
   const auto pid = fork();
   Check(pid >= 0, kInvalid);
   if (pid == 0) {
@@ -166,11 +190,14 @@ int Detach(OwnedFd& lease, OwnedFd& runtime, OwnedFd& notify,
     if (setsid() < 0 || null.Get() < 3) _exit(1);
     for (int fd = 0; fd < 3; ++fd)
       if (dup2(null.Get(), fd) != fd) _exit(1);
+    OwnerSignals();
     return -1;
   }
   notify.Reset();
   runtime.Reset();
   lease.Reset();
+  for (size_t i = 0; i < saved.size(); ++i)
+    Check(!sigaction(kStopSignals[i], &saved[i], nullptr), kInvalid);
   bool confirmed = false;
   std::string state = "UNKNOWN";
   try {
@@ -346,11 +373,7 @@ int Supervise(int argc, char** argv) {
       op == "--managed-resume" || op == "--managed-resume-daemon";
   const bool bound = !replay && argc == (offline ? 10 : 13);
   Check(bound || argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
-  struct sigaction action {};
-  action.sa_handler = Interrupt;
-  sigemptyset(&action.sa_mask);
-  for (auto sig : {SIGINT, SIGTERM, SIGHUP})
-    Check(!sigaction(sig, &action, nullptr), kInvalid);
+  if (!daemon) OwnerSignals();
   const std::string state = argv[2], id = argv[3], package = argv[4],
                     manifest = argv[5];
   const auto core = replay ? 0 : Number(argv[argc - 2], INT64_MAX);
@@ -410,7 +433,7 @@ int Supervise(int argc, char** argv) {
     const auto inputs = PublishedInputs::Prepare(source, Identify(getpid()), 1);
     const auto& pin = inputs.Binding();
     device();
-    control.Poll("STARTING", 0);
+    if (!first) control.Poll("STARTING", 0);
     if (control.Stopping()) {
       break;
     }
@@ -501,7 +524,8 @@ int Supervise(int argc, char** argv) {
     Check(Member(status, "quarantine").IsNull(), "managed restart quarantined");
     revision = Integer(Member(status, "outer"), "revision");
   }
-  return FinishStop(tree, control);
+  // A cancelled startup with unverified revisions cannot change intent.
+  return first ? 1 : FinishStop(tree, control);
 }
 
 Bootstrap OpenRoot(int argc, char** argv) {

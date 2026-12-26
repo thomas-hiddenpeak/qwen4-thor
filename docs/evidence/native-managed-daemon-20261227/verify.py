@@ -48,3 +48,20 @@ assert final['timeout']['runtime_held_at_timeout']
 assert final['lost'] == dict(approved=approved, mode='lost', model_starts=0, same_roles=True,
                              stopped=True, charged=1, reaped=True)
 print('PASS independent managed owner, client loss, startup timeout, resource entry and Chat')
+
+review = read('review.json')
+check_lease(review, True)
+for key in ('direct', 'installation', 'negative', 'lost', 'bound'):
+    assert review[key] == final[key]
+assert review['programs'].keys() == final['programs'].keys()
+assert review['programs']['q4t-guardian'] != final['programs']['q4t-guardian']
+assert all(re.fullmatch('[0-9a-f]{64}', pin) for pin in review['programs'].values())
+assert set(review['fixtures']) == {'18', '19'}
+assert len(set(review['fixtures'].values())) == 2
+assert all(re.fullmatch('[0-9a-f]{64}', pin) for pin in review['fixtures'].values())
+assert review['signals'] == dict(
+    before=[dict(window=w, unchanged=False, desired='STOPPED', child_exit=0)
+            for w in ['fork', 'session']],
+    after=[dict(window=w, unchanged=True, desired='RUNNING', child_exit=1)
+           for w in ['fork', 'session', 'owner']])
+print('PASS reproduced stale stop, isolated signals and reviewed bound startup')

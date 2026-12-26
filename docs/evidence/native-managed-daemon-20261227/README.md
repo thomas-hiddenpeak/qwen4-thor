@@ -29,13 +29,13 @@ provided. Keep the installed manager and its rollback pair.
   launch used the native resource entry. The driver verified membership
   and credentials for six roles, one Chat after a confirmed receipt,
   shutdown and empty-group removal. Each daemon consumed one attempt.
-* The final lease also covered a killed waiting client. The backend
+* The second lease also covered a killed waiting client. The backend
   listener was deliberately held to prevent a model start. The isolated
   supervisor, Guardian, controller and gateway remained the same and
   accepted a normal stop. A test-only subreaper kept all descendants in
   view. No test-only switches were added to production.
 
-Both builds used the approved engine and ingress under private service
+These builds used the approved engine and ingress under private service
 identities. No device registration, live production takeover, host reboot,
 performance or full dependency qualification is claimed. Repeat the
 offline receipt check with
@@ -45,3 +45,30 @@ with the native program, approved package, manifest SHA-256, new private
 directory below `.q4t-work` and selector `lost`, `timeout` or `bound` under
 the same inherited exclusive GPU lease. Only `negative` runs offline.
 Confirm stop and cleanup before reverting the merge on its first parent.
+
+## Review correction
+
+A terminal signal around fork could reach a child before it established
+a separate session. An early cancellation could then persist a stop without
+checking either revision. The [review evidence](review.json) records both
+original failures and the corrected outcomes. Each scenario used a new
+private RUNNING history and a stale core revision. The original object
+wrote STOPPED on SIGINT before fork and SIGHUP immediately before setsid.
+The revised owner ignores those signals only during the session transition
+and installs its handlers after detaching. A cancellation before admission
+cannot change durable intent. Both original injection points and a SIGTERM
+at owner handler installation preserved both journals byte for byte.
+No role started in any signal scenario.
+
+§tests/native_service_host/daemon_signal.cpp§ is a test-only adapter with
+link wrappers for fork, setsid and sigprocmask. The same adapter linked
+the pre-review and reviewed owner objects. Run
+§tests/managed_generation/daemon_signals.py§ with the two adapters,
+package, digest and a new work path under the exclusive lease. Its
+expected negative controls require the original object. The initial
+adapter link lacked the gateway specification object. Both adapters
+used it in the successful comparison.
+
+The reviewed production build repeated all ten CLI refusals, the lost
+waiting client and the bound service with one authenticated Chat. The
+1 ms timeout receipt belongs to the preceding revision.
