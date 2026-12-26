@@ -346,6 +346,12 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 这两个命令均保留操作员的停机决定。若写账本时在改名前中断，可用 `managed-replay`
 完成已暂存的写入，再查询两份修订。
 
+经核准的[独立 cgroup v2 安装](docs/SERVE_ACCESS.md#托管服务的独立资源组)
+可由管理员使用 `q4t-resource-enter managed-run` 或 `managed-resume`。
+监护进程保留在外层资源组，Guardian 和各业务角色进入服务组。
+资源采样缺失时暂停新准入，健康模型保持接流。原持有者丢失且仍有未退役的
+绑定尝试时，须按原管理恢复流程处理。
+
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
 请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。
 默认 Guardian 会在打开文件前拒绝旧版 `--config` 参数，托管版拒绝原生工作进程命令。

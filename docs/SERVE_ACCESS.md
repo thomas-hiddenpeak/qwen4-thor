@@ -294,7 +294,8 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 设备默认 rev796 保持原样。本次使用独立编译的同版程序及隔离的已初始化状态。
 同一目录中的 `q4t-guardian` 必须与 `q4t` 内固定的 SHA-256 一致，所有者为服务账户或 root，
 且组和其他用户均无写权。使用独立目录的 0755 安装副本，禁止改动登记文件的模式。
-部署、配置轮换、资源域进入、升级及回退仍保留原配套流程，禁止覆盖登记版中的单个程序。
+部署、配置轮换、设备关联、升级及回退仍保留原配套流程，禁止覆盖登记版中的单个程序。
+已选择独立资源组的运行须按[托管服务的独立资源组](#托管服务的独立资源组)启动。
 
 先按上节查询。确认状态为 `STOPPED`、已完成清理、没有隔离或保护。
 把返回的 `revision` 和 `outer_revision` 分别保存为下面两个修订变量。
@@ -389,7 +390,7 @@ Guardian 已退出而其余进程仍在清理时，外层继续持锁并重试�
   --expected-outer-revision "$outer_revision"
 ```
 
-同次开机丢失原持有者且存在未退役记录、资源组绑定、身份冲突、来源不明的角色，
+同次开机丢失原持有者且存在未退役记录、未退役的资源组尝试、身份冲突、来源不明的角色，
 都须保留原账本和现场，使用相应的原管理恢复流程。不得删除待清理记录或重置预算。
 [验证及限制](evidence/native-managed-resume-20261227/README.md)使用隔离历史记录，
 未对宿主执行重启。
@@ -570,6 +571,32 @@ root 所有，其他用户和组不得有写权限。
 退出时占位不会释放。遇到占用或超时请稍后再查，不要自行清理其他进程。
 当前入口只读，尚未接入生产控制器自动轮询。见[有界采集](evidence/native-sampling-20261225/README.md)。
 关联设备的安装与进程进入仍使用配套管理流程。见[设备核对记录](evidence/native-resource-20261225/README.md)。
+
+## 托管服务的独立资源组
+
+适用于使用进程模式的已发布 v28 包、已启用外层监护、未与设备关联的
+[独立 v2 安装](#独立资源组管理)。安装使用同一个服务 UUID、运行用户和组。
+使用受保护目录内同一构建的 `q4t-resource-enter`、`q4t` 和 `q4t-guardian`。
+先按[托管前台运行](#源码版托管前台运行)核对停机状态、主备身份、租约和两份修订，
+按资源组安装记录核验并固定完整绑定摘要。管理员以 root 启动配套入口。
+
+```sh
+"$entry" managed-run --state "$managed_state_dir" --directory "$resource_dir" \
+  --service-id "$registered_service_id" --binding-sha256 "$approved_resource_binding_sha256" \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --model-dir "$model_dir" --lease "$gpu_lease" \
+  --expected-revision "$core_revision" --expected-outer-revision "$outer_revision"
+```
+
+已有 `RUNNING` 意图且没有待处理的旧绑定尝试时，用 `managed-resume` 替换
+`managed-run` 并提供最新修订。入口进入 `outer` 后永久降权。只有通过原账本、
+父子身份和绑定核验的 Guardian 才能自行进入 `service`，随后启动业务进程。
+绑定按本次调度记录，后续需要资源组时仍须经配套入口，勿改用进程模式绕过限制。
+使用原运行身份执行 `managed-status` 和 `managed-stop`。若资源安装在运行时撤销，
+健康业务保持可用，观测显示 `resource_observation_unavailable`，新准入受阻。
+核实持久停止、两组为空后才可移除资源组。此流程没有授予设备独享或保证
+物理内存上限。绑定尝试的原持有者丢失后，保留现场并按原恢复流程处理。
+见[实机回执](evidence/native-managed-domain-20261227/README.md)。
 
 ## 绑定资源组并启动
 

@@ -50,7 +50,8 @@ constexpr char kHelp[] =
     "q4t service managed-run|managed-resume --state DIR --service-id UUID "
     "--package DIR "
     "--manifest-sha256 SHA --model-dir DIR --lease FILE "
-    "--expected-revision N --expected-outer-revision N (foreground)\n"
+    "--expected-revision N --expected-outer-revision N (foreground, "
+    "use q4t-resource-enter for bound domains)\n"
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
     "--package DIR --manifest-sha256 SHA (published managed service)\n"
     "q4t service verify-access --state DIR --service-id UUID "
@@ -59,7 +60,8 @@ constexpr char kHelp[] =
     "(read only, managed client limits journal)\n"
     "q4t service verify-usage --state DIR --service-id UUID "
     "(read only, managed client usage journal)\n"
-    "q4t service verify-recovery --state DIR --service-id UUID [--outer required] "
+    "q4t service verify-recovery --state DIR --service-id UUID [--outer "
+    "required] "
     "(read only, managed restart journal)\n"
     "q4t service verify-resources --resource-directory DIR --service-id UUID "
     "[--sample-binding-sha256 SHA] (read only, sample inside service only)\n"
@@ -504,7 +506,12 @@ Json Dispatch(int argc, char** argv) {
   const bool replay = op == "managed-replay";
   const bool offline = replay || op == "managed-reconcile";
   if (op == "managed-run" || op == "managed-resume" || offline) {
-    Check(options.size() == (replay ? 4u : offline ? 6u : 8u) &&
+    const bool domain = !offline && options.contains("--resource-directory") &&
+                        options.contains("--resource-binding-sha256");
+    Check(options.size() == (replay    ? 4u
+                             : offline ? 6u
+                             : domain  ? 10u
+                                       : 8u) &&
               !std::getenv("Q4T_RESOURCE_DIRECTORY") &&
               !std::getenv("Q4T_RESOURCE_ENTRY_FD"),
           "expected published host-managed service");
@@ -529,6 +536,10 @@ Json Dispatch(int argc, char** argv) {
       command.insert(command.end(), {options.at("--model-dir"),
                                      options.at("--lease"),
                                      std::to_string(lease.Get())});
+    }
+    if (domain) {
+      command.push_back(options.at("--resource-directory"));
+      command.push_back(options.at("--resource-binding-sha256"));
     }
     if (!replay) {
       command.push_back(options.at("--expected-revision"));

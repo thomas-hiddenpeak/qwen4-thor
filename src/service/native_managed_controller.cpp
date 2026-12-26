@@ -45,12 +45,13 @@ void Close(Worker& worker) {
   }
 }
 
-bool LaunchOne(Session& session, PublishedInputs& inputs, bool pressure) {
+bool LaunchOne(Session& session, PublishedInputs& inputs, bool pressure,
+               const std::optional<Json>& domain) {
   // The published allocation threshold is measured after CUDA and tokenizer
   // bootstrap. Reserve an additional GiB here, including the post-grant
   // checks. The engine still applies its independent full allocation gate.
   const profiles::Floors floors{.bootstrap = 1ULL << 30};
-  GuardedLaunch launch(session, inputs, std::nullopt, floors, pressure, Clear);
+  GuardedLaunch launch(session, inputs, domain, floors, pressure, Clear);
   uint64_t report = 0;
   bool started = false;
   while (!Stopping()) {
@@ -76,7 +77,7 @@ bool LaunchOne(Session& session, PublishedInputs& inputs, bool pressure) {
 class Watch {
  public:
   explicit Watch(Session& session) : session_(session), device_(session) {}
-  bool Step() {
+  bool Step(bool resource = true) {
     if (auto result = device_.Poll()) {
       if (*result == kDeviceFault) return false;
       visible_ = *result != kUnknown;
@@ -89,9 +90,10 @@ class Watch {
                                             : "WAIT_DEPENDENCY",
                       !visible_          ? "nvml_unavailable"
                       : !progress        ? "progress_observation_unavailable"
+                      : !resource        ? "resource_observation_unavailable"
                       : session_.Ready() ? "none"
                                          : "readiness_pending",
-                      visible_ && progress);
+                      visible_ && progress && resource);
       next_ = Now() + kSecond;
     }
     return true;
@@ -137,21 +139,31 @@ bool Activate(Session& session, Watch& watch) {
   return false;
 }
 
-bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch) {
+bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch,
+           const std::optional<Json>& domain) {
   const auto& plan = inputs.Plan();
   profiles::Runtime runtime(
       {plan.state, plan.service, inputs.Profiles(), plan.root.Get()},
       SystemId("boot_id"));
-  profiles::Monitor monitor(runtime, std::nullopt);
+  std::optional<profiles::Monitor> host_only;
+  std::optional<resources::BoundMonitor> bound;
+  if (domain)
+    bound.emplace(runtime, *domain);
+  else
+    host_only.emplace(runtime, std::nullopt);
+  auto close = [&] {
+    if (bound) Close(*bound);
+    Close(runtime);
+  };
   bool replace = false;
   while (!Stopping()) {
-    if (!watch.Step()) {
-      Close(runtime);
+    if (!watch.Step(!bound || bound->Snapshot())) {
+      close();
       return false;
     }
     if (session.Exited()) {
       Close(watch);
-      Close(runtime);
+      close();
       if (session.Fault() == FaultResult::kQuarantined) return false;
       return session.HandleExit();
     }
@@ -162,9 +174,13 @@ bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch) {
       break;
     }
     const auto host = LaunchAttempt::ReadHost();
-    if (monitor.Tick(Now(), {session.Generation(), session.Capacity(),
-                             session.Ready(), host, nullptr}) ==
-        profiles::Action::kDrain) {
+    const auto generation = session.Generation();
+    const auto& capacity = session.Capacity();
+    const auto action =
+        bound ? bound->Tick(generation, capacity, session.Ready(), host)
+              : host_only->Tick(Now(), {generation, capacity, session.Ready(),
+                                        host, nullptr});
+    if (action == profiles::Action::kDrain) {
       replace = true;
       break;
     }
@@ -172,7 +188,7 @@ bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch) {
   }
   session.CloseAdmission();
   Close(watch);
-  Close(runtime);
+  close();
   const bool sealed = session.Drain(Now() + 5 * kSecond);
   if (Stopping() || !replace || session.Fault() == FaultResult::kQuarantined)
     return false;
@@ -183,7 +199,7 @@ bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch) {
 }  // namespace
 
 int Control(int argc, char** argv) {
-  Check(argc == 12, kInvalid);
+  Check(argc == 12 || argc == 14, kInvalid);
   struct sigaction action {};
   action.sa_handler = Interrupt;
   sigemptyset(&action.sa_mask);
@@ -195,6 +211,11 @@ int Control(int argc, char** argv) {
             std::getenv("Q4T_CONTROL_FD"),
         kInvalid);
   CheckPeer(Number(std::getenv("Q4T_CONTROL_FD"), 1'000'000), parent.identity);
+  std::optional<Json> domain;
+  if (argc == 14) {
+    domain = resources::Bind(argv[12], argv[5], argv[13]);
+    resources::Service(*domain, argv[5]);
+  }
   auto root = recovery::StateRoot(argv[6]);
   auto run = recovery::StateRoot(argv[7]);
   const Source source{argv[2], argv[3], argv[4],    argv[5],
@@ -205,7 +226,7 @@ int Control(int argc, char** argv) {
   Session session(inputs.Plan(), Stopping);
   bool pressure = false;
   while (!Stopping()) {
-    if (!LaunchOne(session, inputs, pressure)) break;
+    if (!LaunchOne(session, inputs, pressure, domain)) break;
     Watch watch(session);
     pressure = Activate(session, watch);
     if (Stopping() && !session.Committed()) break;
@@ -215,7 +236,7 @@ int Control(int argc, char** argv) {
       session.Retire();
       continue;
     }
-    if (!session.Committed() || !Serve(session, inputs, watch)) break;
+    if (!session.Committed() || !Serve(session, inputs, watch, domain)) break;
   }
   return Stopping() ? 0 : 1;
 }

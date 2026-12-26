@@ -102,9 +102,12 @@ void Execute(int argc, char** argv) {
   Check(getresuid(&real, &effective, &saved) == 0 && !real && !effective &&
             !saved,
         "explicit administrator identity required");
-  Check(argc == 10, kInput);
+  Check(argc >= 2, kInput);
   std::string op = argv[1];
-  Check(op == "check" || op == "start" || op == "run", kInput);
+  const bool managed = op == "managed-run" || op == "managed-resume";
+  Check(managed ? argc == 22
+                : argc == 10 && (op == "check" || op == "start" || op == "run"),
+        kInput);
   const auto lease = CloseInherited(op == "check");
   std::map<std::string, std::string> options;
   for (int i = 2; i < argc; i += 2)
@@ -114,6 +117,17 @@ void Execute(int argc, char** argv) {
   for (auto name :
        {"--directory", "--service-id", "--binding-sha256", "--state"})
     Check(options.contains(name), kInput);
+  constexpr const char* extra[] = {
+      "--package", "--manifest-sha256",   "--model-dir",
+      "--lease",   "--expected-revision", "--expected-outer-revision"};
+  if (managed) {
+    for (const auto* key : extra) Check(options.contains(key), kInput);
+    for (auto key : {"--package", "--model-dir", "--lease"})
+      Check(options.at(key).front() == '/', kInput);
+    Check(AccessHash(options.at("--manifest-sha256")), kInput);
+    for (auto key : {"--expected-revision", "--expected-outer-revision"})
+      Number(options.at(key), INT64_MAX);
+  }
   auto& state = options.at("--state");
   auto& expected = options.at("--binding-sha256");
   const auto& directory = options.at("--directory");
@@ -137,7 +151,9 @@ void Execute(int argc, char** argv) {
     inherited = "Q4T_MANAGED_LEASE_FD=" + std::to_string(lease);
   }
   MatchPublic(binding);
-  JoinService(Member(value, "record"));
+  // Keep the managed supervisor outside the model's pressure domain.
+  // Its single authorized child enters service before spawning any role.
+  if (!managed) JoinService(Member(value, "record"));
   // Open and verify the same file used by fexecve. No pathname execution.
   OwnedFd image(
       open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK));
@@ -148,14 +164,22 @@ void Execute(int argc, char** argv) {
             profiles::SameFile(before, Stat(image.Get())),
         kImage);
   MatchPublic(binding);
-  char program[] = "q4t", command[] = "service", flag[] = "--state";
-  char pin[] = "--resource-binding-sha256";
-  char* args[] = {program,      command, op.data(),       flag,
-                  state.data(), pin,     expected.data(), nullptr};
+  std::vector<std::string> command{
+      "q4t",   "service", op, "--state", state, "--resource-binding-sha256",
+      expected};
+  if (managed) {
+    command.insert(command.end(), {"--resource-directory", directory,
+                                   "--service-id", service});
+    for (const auto* key : extra)
+      command.insert(command.end(), {key, options.at(key)});
+  }
+  std::vector<char*> args;
+  for (auto& arg : command) args.push_back(arg.data());
+  args.push_back(nullptr);
   char search[] = "PATH=/nonexistent", locale[] = "LANG=C.UTF-8";
   char* env[] = {search, locale, inherited.empty() ? nullptr : inherited.data(),
                  nullptr};
-  fexecve(image.Get(), args, env);
+  fexecve(image.Get(), args.data(), env);
   Check(false, kImage);
 }
 }  // namespace
@@ -165,7 +189,11 @@ int main(int argc, char** argv) {
   if (argc == 2 && std::string_view(argv[1]) == "--help") {
     std::puts(
         "q4t-resource-enter check|start|run --directory DIR "
-        "--service-id UUID --binding-sha256 SHA --state DIR");
+        "--service-id UUID --binding-sha256 SHA --state DIR\n"
+        "q4t-resource-enter managed-run|managed-resume --directory DIR "
+        "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
+        "--manifest-sha256 SHA --model-dir DIR --lease FILE "
+        "--expected-revision N --expected-outer-revision N");
     return 0;
   }
   try {

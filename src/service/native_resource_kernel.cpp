@@ -159,9 +159,10 @@ void Membership(const Json& record, const char* role) {
   Check(n > 0 && std::string_view(buf.data(), n) == expected, kUnsafe);
 }
 
-void Join(const Json& record, const char* role, uid_t owner) {
+void EnterRootLeaf(const Json& record) {
+  constexpr auto role = "outer";
   KernelStatus(record);
-  auto base = owner ? Secure(kBase) : Base();
+  auto base = Base();
   Filesystem(base.Get());
   auto root = Directory(base.Get(), Name(record));
   VerifyNode(root.Get(), Member(record, "root_identity"));
@@ -172,7 +173,7 @@ void Join(const Json& record, const char* role, uid_t owner) {
   Filesystem(fd.Get());
   const auto held = Stat(fd.Get());
   struct stat named {};
-  Check(fd.Get() >= 3 && S_ISREG(held.st_mode) && held.st_uid == owner &&
+  Check(fd.Get() >= 3 && S_ISREG(held.st_mode) && !held.st_uid &&
             !(held.st_mode & 0022) &&
             fstatat(leaf.Get(), file, &named, AT_SYMLINK_NOFOLLOW) == 0 &&
             held.st_dev == named.st_dev && held.st_ino == named.st_ino,
@@ -185,17 +186,7 @@ void Join(const Json& record, const char* role, uid_t owner) {
 
 void JoinOuter(const Json& record) {
   Check(geteuid() == 0, kUnsafe);
-  Join(record, "outer", 0);
-}
-
-void JoinService(const Json& record) {
-  uid_t real, effective, saved;
-  Check(getresuid(&real, &effective, &saved) == 0 && real &&
-            real == effective && real == saved &&
-            real == Integer(record, "runtime_uid"),
-        kUnsafe);
-  Membership(record, "outer");
-  Join(record, "service", real);
+  EnterRootLeaf(record);
 }
 
 struct stat Stat(int fd) {

@@ -29,8 +29,9 @@ class Tree {
   Json Replay();
   // A cross-boot cooldown may commit a new clock origin without a start.
   std::string Start(uint64_t expected_revision, int lease = -1,
-                    uint64_t* deferred_revision = nullptr);
-  static void VerifyChild(const std::string& path, const std::string& service,
+                    uint64_t* deferred_revision = nullptr,
+                    const Json* resource = nullptr);
+  static Json VerifyChild(const std::string& path, const std::string& service,
                           int root, ProcessIdentity parent,
                           const std::string& manifest);
   int Channel() const;
