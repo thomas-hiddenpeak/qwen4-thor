@@ -122,7 +122,8 @@ bool Session::Quarantine(const char* reason) {
   const bool cold = state_ == State::kIdle || state_ == State::kTicket;
   Check(cold || (std::string_view(reason) == "device_failure" &&
                  (state_ == State::kStarting || state_ == State::kChecking ||
-                  state_ == State::kBound || state_ == State::kServing)),
+                  state_ == State::kBound || state_ == State::kServing ||
+                  state_ == State::kClosing)),
         kBad);
   // Never retry a pending grant after a device fault, even on a lost reply.
   // An active child still belongs to the Guardian until verified retirement.

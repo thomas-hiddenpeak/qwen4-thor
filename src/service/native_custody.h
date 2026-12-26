@@ -38,6 +38,11 @@ class Tree {
   // leaves the owner and the charged attempt intact for continued cleanup.
   bool Drain(uint64_t term_ns = 30'000'000'000,
              uint64_t kill_ns = 5'000'000'000);
+  // The owner must survive an expired signal budget or a busy writer.
+  // Keep polling through either condition and never dispatch until confirmed.
+  enum class Cleanup { kPending, kProtected, kConfirmed };
+  Cleanup PollDrain(bool stop, uint64_t term_ns = 30'000'000'000,
+                    uint64_t kill_ns = 5'000'000'000);
   Json Reconcile();
   // Only after successful reconciliation. Retain both service locks. The
   // next Start must still pass the full cold-start policy and cooldown.

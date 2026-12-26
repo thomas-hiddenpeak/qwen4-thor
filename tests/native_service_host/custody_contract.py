@@ -156,7 +156,17 @@ def descendants():
         c.reject('drain', **limits)
         c.reject('retire')
         assert pending(root) and before == read_core(root, SERVICE)
+        with (root/'writer.lock').open('rb') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            c.same('protected', 'poll-drain', **limits)
+        assert pending(root) and before == read_core(root, SERVICE)
+        c.same('protected', 'poll-drain', **limits)
+        assert pending(root) and read_core(root, SERVICE)['desired'] == 'STOPPED'
+        c.reject('retire')
+        c.reject('contend')
+        before['desired'] = 'STOPPED'
         time.sleep(.5)
+        c.same('confirmed', 'poll-drain', **limits)
         c.same(True, 'drain', **limits)
         retire(c, adopted=2)
         preserved(root, binding, before)

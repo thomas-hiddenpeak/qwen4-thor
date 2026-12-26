@@ -10,7 +10,31 @@ if not __debug__:
     raise SystemExit('Assertions required')
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from session_contract import ROOT, control, launch, ledger, role, state, until
+from session_contract import (ROOT, check_incidents, control, launch, ledger,
+                              role, state, until)
+
+
+def exercise_fault(guardian, ingress, peer, work, mode):
+    directory = work / mode
+    directory.mkdir(mode=0o700)
+    with contextlib.ExitStack() as cleanup:
+        c = role.Case(guardian, ingress, directory, cleanup, synthetic_root=False)
+        (c.run / 'startup-fault').touch()
+        (c.run / 'health-mode').write_text(mode)
+        proc = launch(c, peer, None, None, 'normal', cleanup)
+        until((c.run / (mode + '-retired')).exists, seconds=10)
+        current = state(c)
+        check_incidents(c, current, mode, 1)
+        assert current['generations']['model'] == 1 and current['active']['model'] is None
+        assert not control.request(c.id, 'status')['business_ready']
+        assert not list(c.run.glob('check-*'))
+        control.request(c.id, 'stop', timeout=16)
+        assert proc.wait(timeout=24) == 0
+        final = state(c)
+        assert final['desired'] == 'STOPPED' and not any(final['active'].values())
+        check_incidents(c, final, mode, 1)
+        return dict(fault=mode, blocked_before_ready=True, probe_required=mode == 'cuda',
+                    cleanup=True, business_ready=False)
 
 
 def exercise(guardian, ingress, peer, work, code):
@@ -50,5 +74,6 @@ if __name__ == '__main__':
     os.umask(0o077)
     work.mkdir(mode=0o700)
     results = [exercise(guardian, ingress, peer, work, code) for code in (os.EX_TEMPFAIL, 1, 0)]
+    results += [exercise_fault(guardian, ingress, peer, work, mode) for mode in ('ple', 'cuda')]
     (work/'result.json').write_text(json.dumps(results, indent=2) + '\n')
     print('PASS startup exit classification', len(results))

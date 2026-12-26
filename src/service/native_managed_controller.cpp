@@ -3,13 +3,10 @@
 #include "native_managed_owner.h"
 
 #include <dirent.h>
-#include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
 
-#include <array>
 #include <cerrno>
-#include <cstring>
 #include <memory>
 
 #include "native_managed_guard.h"
@@ -35,36 +32,7 @@ bool Clear() {
     auto* row = readdir(entries.get());
     if (!row) return errno == 0 && !Stopping();
     if (row->d_name[0] < '0' || row->d_name[0] > '9') continue;
-    const auto base = std::string("/proc/") + row->d_name;
-    std::array<char, 4096> bytes;
-    const auto n =
-        readlink((base + "/exe").c_str(), bytes.data(), bytes.size());
-    if (n < 0) {
-      if (errno == ENOENT || errno == ESRCH || errno == EACCES) continue;
-      return false;
-    }
-    if (n == ssize_t(bytes.size())) return false;
-    std::string_view exe(bytes.data(), n);
-    exe.remove_prefix(exe.rfind('/') + 1);
-    if (!exe.starts_with("q4t") && exe != "nsys") continue;
-    if (exe.starts_with("q4t") && exe.contains("test")) return false;
-    OwnedFd file(open((base + "/cmdline").c_str(), O_CLOEXEC | O_RDONLY));
-    if (file.Get() < 0) {
-      if (errno == ENOENT || errno == ESRCH) continue;
-      return false;
-    }
-    const auto length = read(file.Get(), bytes.data(), bytes.size());
-    if (length <= 0 || length == ssize_t(bytes.size())) return false;
-    auto args = std::string_view(bytes.data(), length);
-    for (int i = 0; !args.empty(); ++i) {
-      const auto delimiter = args.find('\0');
-      if (delimiter == args.npos) return false;
-      const auto arg = args.substr(0, delimiter);
-      if (exe == "nsys" ? (i && i <= 2 && (arg == "launch" || arg == "profile"))
-                        : arg == "serve")
-        return false;
-      args.remove_prefix(delimiter + 1);
-    }
+    if (!ProcessClear(std::string("/proc/") + row->d_name)) return false;
   }
 }
 
@@ -135,26 +103,29 @@ class Watch {
   uint64_t next_ = 0;
 };
 
-bool Activate(Session& session, const gateway::Plan& plan, Watch& watch) {
+bool Activate(Session& session, Watch& watch) {
   const auto deadline = Now() + 300 * kSecond;
-  CoreMonitor startup;
   while (!Stopping()) {
     session.Heartbeat();
     if (!watch.Step()) return false;
     if (session.Exited()) {
       Close(watch);
+      if (session.Fault() == FaultResult::kQuarantined) return false;
       return session.HandleExit();
     }
     Check(Now() < deadline, "managed model startup not confirmed");
-    startup.Step(session.Owner(), plan.entry.config.operations);
-    if (startup.Status() == CoreStatus::kReady && session.BeginCheck()) break;
+    if (session.StartupReady() && session.BeginCheck()) break;
+    if (session.Fault() != FaultResult::kNone) {
+      Close(watch);
+      return false;
+    }
     usleep(25000);
   }
-  startup.Cancel();
   while (!Stopping() && !session.Committed()) {
     if (!watch.Step()) return false;
     if (session.Exited()) {
       Close(watch);
+      if (session.Fault() == FaultResult::kQuarantined) return false;
       return session.HandleExit();
     }
     Check(Now() < deadline, "managed activation not confirmed");
@@ -179,6 +150,7 @@ bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch) {
     if (session.Exited()) {
       Close(watch);
       Close(runtime);
+      if (session.Fault() == FaultResult::kQuarantined) return false;
       return session.HandleExit();
     }
     session.Tick();
@@ -200,7 +172,8 @@ bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch) {
   Close(watch);
   Close(runtime);
   const bool sealed = session.Drain(Now() + 5 * kSecond);
-  if (Stopping() || !replace) return false;
+  if (Stopping() || !replace || session.Fault() == FaultResult::kQuarantined)
+    return false;
   Check(sealed, "managed usage seal unconfirmed");
   session.Retire();
   return true;
@@ -232,8 +205,14 @@ int Control(int argc, char** argv) {
   while (!Stopping()) {
     if (!LaunchOne(session, inputs, pressure)) break;
     Watch watch(session);
-    pressure = Activate(session, inputs.Plan(), watch);
+    pressure = Activate(session, watch);
+    if (Stopping() && !session.Committed()) break;
     if (pressure) continue;
+    if (session.Fault() == FaultResult::kRecorded ||
+        session.Fault() == FaultResult::kRequiresProbe) {
+      session.Retire();
+      continue;
+    }
     if (!session.Committed() || !Serve(session, inputs, watch)) break;
   }
   return Stopping() ? 0 : 1;

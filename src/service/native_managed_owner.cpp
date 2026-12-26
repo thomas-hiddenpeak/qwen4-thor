@@ -178,7 +178,7 @@ class Operator {
     attached_ = false;
   }
 
-  void Poll(const char* state, int timeout = 50) {
+  void Poll(const char* state, int timeout = 50, bool protect = false) {
     pollfd item{listener_.Get(), POLLIN, 0};
     if (poll(&item, 1, timeout) != 1) return;
     OwnedFd client(accept4(listener_.Get(), nullptr, nullptr,
@@ -200,7 +200,8 @@ class Operator {
                    {"service_id", String(id_)},
                    {"outer_pid", Unsigned(getpid())},
                    {"outer_supervised", Boolean(true)},
-                   {"state", String(Stopping()  ? "DRAINING"
+                   {"state", String(protect ? "PROTECTED"
+                                    : Stopping()  ? "DRAINING"
                                     : attached_ ? "ATTACHED"
                                                 : state)},
                    {"business_ready", Boolean(ready)},
@@ -317,11 +318,21 @@ int Supervise(int argc, char** argv) {
     while (!tree.Exited()) {
       control.Observe(tree.Identity());
       control.Poll("STARTING");
-      if (control.Stopping()) tree.RequestStop();
+      if (control.Stopping()) {
+        try {
+          tree.RequestStop();
+        } catch (const std::exception&) {
+          // An exit race or a busy writer must not orphan the tree.
+        }
+      }
     }
     control.Reset();
-    while (!tree.Drain()) control.Poll("DRAINING");
-    if (control.Stopping()) tree.RequestStop();
+    for (;;) {
+      const auto result = tree.PollDrain(control.Stopping());
+      if (result == outer::Tree::Cleanup::kConfirmed) break;
+      const bool protect = result == outer::Tree::Cleanup::kProtected;
+      control.Poll("DRAINING", protect ? 200 : 50, protect);
+    }
     tree.Reconcile();
     run.Clean();
     if (control.Stopping()) break;

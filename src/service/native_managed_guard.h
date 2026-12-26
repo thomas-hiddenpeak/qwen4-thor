@@ -6,6 +6,9 @@
 #include "native_resource_observer.h"
 
 namespace q4t::service::native::managed {
+// Check a single visible process before it creates a CUDA context.
+bool ProcessClear(const std::string& base);
+
 // A separate instance per phase. A live observation never authorizes a grant.
 // Lease, socket and worker ownership stay in the single controller thread.
 class DeviceReader {
@@ -13,20 +16,21 @@ class DeviceReader {
   explicit DeviceReader(Session& session) : session_(session) {}
   DeviceReader(const DeviceReader&) = delete;
   DeviceReader& operator=(const DeviceReader&) = delete;
-  ~DeviceReader() { Close(); }
+  ~DeviceReader() { Collect(true); }
 
   std::optional<Observation> Poll();
-  bool Close() { return Collect(true); }
+  bool Close();
 
  private:
   friend class GuardedLaunch;
+  void Protect();
   bool Collect(bool cancel);
   void Observe(bool start);
   Session& session_;
   ChildProcess observer_;
   uint64_t started_ = 0, retry_ = 0, expires_ = 0;
   Observation visibility_ = kUnknown;
-  bool discard_ = false, reported_ = false;
+  bool discard_ = false, reported_ = false, protected_ = false;
 };
 
 class GuardedLaunch {

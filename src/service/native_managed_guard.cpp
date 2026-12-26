@@ -1,6 +1,10 @@
 #include "native_managed_guard.h"
 
 #include <arpa/inet.h>
+#include <fcntl.h>
+
+#include <array>
+#include <cerrno>
 #include <signal.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -29,6 +33,40 @@ bool Available(int port) {
 }
 }  // namespace
 
+bool ProcessClear(const std::string& base) {
+  std::array<char, 4096> bytes;
+  const auto n = readlink((base + "/exe").c_str(), bytes.data(), bytes.size());
+  if (n < 0) {
+    if (errno == ENOENT || errno == ESRCH || errno == EACCES) return true;
+    return false;
+  }
+  if (n == ssize_t(bytes.size())) return false;
+  std::string_view exe(bytes.data(), n);
+  exe.remove_prefix(exe.rfind('/') + 1);
+  if (!exe.starts_with("q4t") && exe != "nsys") return true;
+  if (exe.starts_with("q4t") && exe.contains("test")) return false;
+  // Save the tool kind before reusing the executable-name buffer.
+  const bool profiler = exe == "nsys";
+  OwnedFd file(open((base + "/cmdline").c_str(), O_CLOEXEC | O_RDONLY));
+  if (file.Get() < 0) {
+    if (errno == ENOENT || errno == ESRCH) return true;
+    return false;
+  }
+  const auto length = read(file.Get(), bytes.data(), bytes.size());
+  if (length <= 0 || length == ssize_t(bytes.size())) return false;
+  auto args = std::string_view(bytes.data(), length);
+  for (int i = 0; !args.empty(); ++i) {
+    const auto delimiter = args.find('\0');
+    if (delimiter == args.npos) return false;
+    const auto arg = args.substr(0, delimiter);
+    if (profiler ? (i && i <= 2 && (arg == "launch" || arg == "profile"))
+                 : arg == "serve")
+      return false;
+    args.remove_prefix(delimiter + 1);
+  }
+  return true;
+}
+
 GuardedLaunch::GuardedLaunch(Session& session, PublishedInputs& inputs,
                              const std::optional<Json>& binding,
                              profiles::Floors floors, bool memory_fault,
@@ -54,7 +92,13 @@ GuardedLaunch::GuardedLaunch(Session& session, PublishedInputs& inputs,
   }
 }
 
-GuardedLaunch::~GuardedLaunch() { Close(); }
+GuardedLaunch::~GuardedLaunch() {
+  try {
+    Close();
+  } catch (...) {
+    // The enclosing controller is already leaving. Never retry a write.
+  }
+}
 
 bool GuardedLaunch::Allowed() const {
   return !closed_ && authority_() && !session_.Stopping() &&
@@ -171,9 +215,22 @@ std::optional<Observation> DeviceReader::Poll() {
     return kUnknown;
   }
   retry_ = Now() + (visibility_ == kUnknown ? 30 : 10) * kSecond;
-  if (visibility_ == kDeviceFault && !session_.Stopping())
-    session_.Quarantine("device_failure");
+  Protect();
   return visibility_;
+}
+
+void DeviceReader::Protect() {
+  if (visibility_ != kDeviceFault || protected_ || session_.Stopping()) return;
+  protected_ = true;
+  session_.Quarantine("device_failure");
+}
+
+bool DeviceReader::Close() {
+  const bool done = Collect(true);
+  // The helper may have completed with a positive fault after the last poll.
+  // Closing is a decision boundary too. A late success never grants access.
+  Protect();
+  return done;
 }
 
 bool GuardedLaunch::Step(const managed_limits::Migration& migration,
@@ -192,7 +249,7 @@ bool GuardedLaunch::Step(const managed_limits::Migration& migration,
   if (device_.visibility_ == kDeviceFault) {
     reason_ = "device_failure";
     Close();
-    return session_.Quarantine(reason_);
+    return false;
   }
   if (resources_) {
     const auto* sample = resources_->Snapshot();

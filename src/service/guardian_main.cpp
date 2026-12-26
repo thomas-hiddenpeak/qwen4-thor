@@ -1282,7 +1282,9 @@ class Guardian {
                 value.GetBool("cuda_context") &&
                     !value.GetBool("opened", true) &&
                     Integer(value, "model_generation") == model_generation_ &&
-                    model_generation_ && model_ready_committed_,
+                    model_generation_ && model_registered_ &&
+                    (model_ready_committed_ ||
+                     config_.domain == s::JournalDomain::kManagedCore),
                 "invalid CUDA fault generation");
             // Root owns this obligation across controller replacement.
             // Closing admission can precede the durable fault receipt.

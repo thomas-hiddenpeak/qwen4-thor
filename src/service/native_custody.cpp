@@ -653,5 +653,23 @@ void Tree::Rearm(uint64_t expected) { owner_->Rearm(expected); }
 bool Tree::Drain(uint64_t term, uint64_t kill) {
   return owner_->Drain(term, kill);
 }
+Tree::Cleanup Tree::PollDrain(bool stop, uint64_t term, uint64_t kill) {
+  bool persisted = !stop;
+  if (stop) {
+    try {
+      persisted = RequestStop();
+    } catch (const std::exception&) {
+      // The stop is latched. Keep reaping even if the writer is busy.
+    }
+  }
+  try {
+    const bool empty = Drain(term, kill);
+    if (persisted) return empty ? Cleanup::kConfirmed : Cleanup::kPending;
+  } catch (const std::exception&) {
+    // Drain checks ECHILD before the deadline. A late exit can still be
+    // confirmed, without issuing more signals or resetting the budget.
+  }
+  return Cleanup::kProtected;
+}
 Json Tree::Reconcile() { return owner_->Reconcile(); }
 }  // namespace q4t::service::native::outer

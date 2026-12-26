@@ -61,8 +61,9 @@ class Session {
   const std::string& Capacity() const { return capacity_; }
   bool Start(const Launch& launch, const Guard& preflight);
   ProcessIdentity Owner() const { return child_.identity; }
-  // Caller confirms startup health separately. The private self-check
-  // independently verifies the actual child and both listeners.
+  // The controller polls startup health before its private self-check.
+  // Confirmed failures use the same fingerprint and probe gate as serving.
+  bool StartupReady();
   bool BeginCheck();
   void Tick();
   // A committed generation still needs CloseAdmission and Drain when a

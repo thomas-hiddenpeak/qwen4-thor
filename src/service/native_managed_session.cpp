@@ -302,6 +302,7 @@ bool Session::Start(const Launch& launch, const Guard& preflight) {
   faults_ = launch.faults;
   probe_ = launch.probe;
   fault_ = FaultResult::kNone;
+  health_ = CoreMonitor{};
   capacity_ = launch.capacity;
   migration_ = launch.migration;
   state_ = State::kStarting;
@@ -364,9 +365,22 @@ bool Session::HandleExit() {
   return false;
 }
 
+bool Session::StartupReady() {
+  Check(state_ == State::kStarting, kBad);
+  if (Stopping() || fault_ != FaultResult::kNone) return false;
+  health_.Step(child_.identity, plan_.entry.config.operations);
+  if (Health() == CoreStatus::kCudaContext) {
+    Event("admission", Object({{"model_generation", Unsigned(generation_)},
+                               {"opened", Boolean(false)},
+                               {"cuda_context", Boolean(true)}}));
+  }
+  RecordFault();
+  return Health() == CoreStatus::kReady;
+}
+
 bool Session::BeginCheck() {
   Heartbeat();
-  Check(state_ == State::kStarting && !Exited(), kBad);
+  Check(state_ == State::kStarting && !Exited() && fault_ == FaultResult::kNone, kBad);
   try {
     activation_.Begin(generation_, child_.identity, policy_, capacity_, gate_,
                       migration_);
@@ -416,6 +430,7 @@ void Session::RecordFault() {
   if ((!cuda && Health() != CoreStatus::kPleUnavailable) ||
       fault_ != FaultResult::kNone || Stopping())
     return;
+  const auto original = state_;
   // Spend the report before sending. A lost reply is never a reason to
   // retry a write or to permit another generation.
   fault_ = FaultResult::kUnconfirmed;
@@ -451,7 +466,7 @@ void Session::RecordFault() {
       state_ = State::kFailed;
       throw;
     }
-    state_ = State::kServing;
+    state_ = original;
   }
 }
 
@@ -518,7 +533,12 @@ bool Session::Drain(uint64_t deadline) {
 }
 
 void Session::Retire() {
-  Check(state_ == State::kDrained && child_.pidfd.Get() >= 0, kBad);
+  // No traffic or usage handoff exists before the private activation check.
+  const bool startup_fault =
+      state_ == State::kStarting && (fault_ == FaultResult::kRecorded ||
+                                     fault_ == FaultResult::kRequiresProbe);
+  Check((state_ == State::kDrained || startup_fault) &&
+            child_.pidfd.Get() >= 0, kBad);
   AssertLive();
   const auto end = Now() + 30 * kSecond;
   SignalProcess(child_.pidfd.Get(), SIGTERM);

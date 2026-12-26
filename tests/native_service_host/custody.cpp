@@ -199,6 +199,14 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     return Boolean(true);
   }
   if (op == "exit") return Boolean(tree->Exited());
+  if (op == "poll-drain") {
+    const auto status =
+        tree->PollDrain(true, Integer(input, "term"), Integer(input, "kill"));
+    using Cleanup = outer::Tree::Cleanup;
+    return String(status == Cleanup::kConfirmed ? "confirmed"
+                  : status == Cleanup::kPending ? "pending"
+                                                : "protected");
+  }
   if (op == "drain")
     return Boolean(tree->Drain(Integer(input, "term"), Integer(input, "kill")));
   if (op == "retire") {

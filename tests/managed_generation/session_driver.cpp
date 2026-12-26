@@ -167,6 +167,29 @@ int SessionChild(int argc, char** argv) {
       count = 1;
       usleep(100000);
     }
+    if (fs::exists(root / "startup-fault")) {
+      using managed::FaultResult;
+      const auto timeout = Now() + 5'000'000'000;
+      while (session.Fault() == FaultResult::kNone) {
+        session.Heartbeat();
+        Check(Now() < timeout && !session.StartupReady() && !session.Ready(),
+              "startup fault not fenced");
+        usleep(10000);
+      }
+      const bool cuda = session.Fault() == FaultResult::kRequiresProbe;
+      Check(cuda || session.Fault() == FaultResult::kRecorded,
+            "unconfirmed startup fault");
+      session.Retire();
+      if (cuda)
+        Check(!session.Authorize([] { return true; }) && !session.Granted(),
+              "pre-ready CUDA probe bypass");
+      mark(cuda ? "cuda-retired" : "ple-retired");
+      while (!stopped) {
+        session.Heartbeat();
+        usleep(10000);
+      }
+      return 0;
+    }
     if (fs::exists(root / "exit-status")) {
       const auto timeout = Now() + 5'000'000'000;
       while (!session.Exited()) {

@@ -72,4 +72,22 @@ for mode, row in [('control', owner['control']), ('business', owner['business'])
 assert 'gateway_replaced_model_preserved' in owner['business']['checks']
 assert 'reader_timeout_and_recovery_same_model' in live['monitor']['checks']
 assert 'controller_replaced_guardian_preserved' in live['monitor']['checks']
-print('PASS managed owner, exit classification, startup and live recovery, six Chat responses')
+review = read('review.json')
+check_lease(review, True)
+assert review['direct'] == device['direct']
+assert set(review['programs']) == set(device['programs'])
+assert all(re.fullmatch('[0-9a-f]{64}', v) for v in review['programs'].values())
+assert review['programs']['q4t-guardian'] != device['programs']['q4t-guardian']
+assert all(device[k] == v for k, v in review['installation'].items())
+assert review['installation']['result']['state'] == 'STOPPED'
+assert review['custody'] == dict(comparisons=69, fixtures=20, rejections=48, starts=17)
+assert set(review['guard']) == set(cpu['guard']) | {'live-close'}
+for mode, count in review['guard'].items():
+    assert count == int(mode in {'fault', 'after', 'live-close', 'live-fault', 'late-fault',
+                                 'probe-change'})
+assert review['exit'] == cpu['exit'] + [
+    dict(fault=mode, blocked_before_ready=True, probe_required=mode == 'cuda',
+         cleanup=True, business_ready=False) for mode in ('ple', 'cuda')]
+for mode in ('control', 'business'):
+    assert review[mode] == owner[mode]
+print('PASS supervised recovery, early faults, retained stop and custody, nine Chat responses')

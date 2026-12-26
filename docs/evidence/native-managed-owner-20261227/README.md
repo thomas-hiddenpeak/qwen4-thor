@@ -9,7 +9,7 @@ operator retains the published pair and its original management tools.
 
 ## What ran on Thor
 
-Both successful runs used the standard native production targets, an
+All three successful runs used the standard native production targets, an
 isolated publication with a fresh service identity, the real approved rev796
 package, loopback traffic and the same read-only model. The publication
 fixture creates its own links, acceptance records and journals. It has no
@@ -21,8 +21,17 @@ prepared the disposable state, injected failures and verified the results.
 |---|---|
 | [Owner](owner.json) | Pre-live-monitor build. Reject stale revisions, a different lease, duplicate options, direct private roles and a second owner. Hold on an occupied backend, lose the root, stop before retry. Replace the gateway without replacing the model. Replace the root and model after confirmed exit and cleanup. |
 | [Live observation](monitor.json) | Production controller with a bounded NVML reader. Pause only its verified reader. Preserve business readiness and all four role identities during loss and recovery. Kill only the test controller and check its replacement under the same Guardian. |
-| [Device](device.json) | Separate program hashes for each build, strict link checks, retained failures and read-only installed status. Neither run published a package. |
+| [Device](device.json) | Separate program hashes for each build, strict link checks, retained failures and read-only installed status. No run published a package. |
 | [CPU](cpu.json) | Profile thresholds, acquired locks and process custody, authorization, observer timeouts, real-device error classification with simulated responses, startup exit codes and cleanup. |
+| [Reviewed revision](review.json) | Fresh strict build. Repeated the control and business cases after correcting startup and owner transitions. The prior monitor run remains separate. |
+
+The review regressions cover a profiler with a short invocation name, PLE
+and CUDA faults before readiness, a positive device failure already available
+when closing the reader, and a late adopted child while the recovery writer
+is busy. The last case checks that the stop reaches the journal before the
+last child exits, the second owner stays excluded and cleanup can finish
+after the signal deadline. The CPU fixtures use short deadlines. The
+production owner retains its 30 second and 5 second signal windows.
 
 Each business sequence checks two model generations, private self-checks,
 three authenticated Chat completions, token accounting, usage sealing, durable
