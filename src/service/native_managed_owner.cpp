@@ -22,6 +22,8 @@
 #include "native_managed_selection.h"
 #include "native_managed_usage.h"
 #include "native_recovery.h"
+#include "native_resource.h"
+#include "native_resource_join.h"
 
 namespace q4t::service::native::managed {
 namespace {
@@ -250,7 +252,8 @@ int Supervise(int argc, char** argv) {
   const bool offline =
       replay || std::string_view(argv[1]) == "--managed-reconcile";
   const bool resume = std::string_view(argv[1]) == "--managed-resume";
-  Check(argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
+  const bool bound = !offline && argc == 13;
+  Check(bound || argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
   struct sigaction action {};
   action.sa_handler = Interrupt;
   sigemptyset(&action.sa_mask);
@@ -286,6 +289,11 @@ int Supervise(int argc, char** argv) {
   auto runtime = RuntimeLock(root.Get());
   outer::Tree tree(state, descriptor);
   Operator control(id);
+  std::optional<Json> domain;
+  if (bound) {
+    domain = resources::Bind(argv[9], id, argv[10]);
+    resources::Outer(*domain, id, true);
+  }
   managed_access::Inspect(state, id);
   managed_limits::Inspect(state, id);
   managed_usage::Inspect(state, id);
@@ -302,6 +310,7 @@ int Supervise(int argc, char** argv) {
     if (control.Stopping()) {
       break;
     }
+    if (domain) resources::Outer(*domain, id, true);
     if (first && resume) {
       const auto receipt = tree.Recover(core, revision, true);
       revision = Integer(receipt, "outer_revision");
@@ -315,7 +324,8 @@ int Supervise(int argc, char** argv) {
       control.Poll("WAITING", 0);
       if (control.Stopping()) return FinishStop(tree, control);
       device();
-      const auto reason = tree.Start(revision, lease.Get(), &revision);
+      const auto reason = tree.Start(revision, lease.Get(), &revision,
+                                     domain ? &*domain : nullptr);
       if (reason.empty()) break;
       if (reason != "cooldown") {
         if (reason == "operator_intent") return 0;
@@ -335,6 +345,7 @@ int Supervise(int argc, char** argv) {
                                      {"manifest", String(manifest)},
                                      {"model", String(model)},
                                      {"lease", String(lease_path)},
+                                     {"domain", String(bound ? argv[10] : "")},
                                      {"run", String(run.Path())},
                                      {"gateway", String(pin.gateway)},
                                      {"publication", String(pin.publication)},
@@ -400,8 +411,19 @@ Bootstrap OpenRoot(int argc, char** argv) {
           CheckInheritedLease(out.lease_fd, out.lease).ok(),
       kInvalid);
   auto root = recovery::StateRoot(out.state);
-  outer::Tree::VerifyChild(out.state, out.id, root.Get(), out.launcher,
-                           manifest);
+  const auto domain = outer::Tree::VerifyChild(out.state, out.id, root.Get(),
+                                               out.launcher, manifest);
+  const auto digest = profiles::Member(msg, "domain");
+  Check(digest.IsString(), kInvalid);
+  if (!domain.IsNull()) {
+    Check(resources::Validate(domain).binding_sha256 == Text(msg, "domain"),
+          kInvalid);
+    resources::Outer(domain, out.id, true);
+    resources::JoinService(Member(Member(domain, "publication"), "record"));
+    resources::Service(domain, out.id);
+  } else {
+    Check(digest.str.empty(), kInvalid);
+  }
   CheckPeer(channel.Get(), out.launcher);
   out.controller = {"/proc/self/exe",
                     "--managed-controller",
@@ -415,6 +437,10 @@ Bootstrap OpenRoot(int argc, char** argv) {
                     Text(msg, "publication"),
                     std::to_string(Integer(msg, "device")),
                     std::to_string(Integer(msg, "inode"))};
+  if (!domain.IsNull()) {
+    out.controller.push_back(Text(domain, "directory"));
+    out.controller.push_back(Text(msg, "domain"));
+  }
   return out;
 }
 }  // namespace q4t::service::native::managed

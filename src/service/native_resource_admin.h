@@ -3,6 +3,7 @@
 #pragma once
 
 #include "native_resource.h"
+#include "native_resource_join.h"
 
 namespace q4t::service::native::resources::admin {
 Json Dispatch(int argc, char** argv);
@@ -10,7 +11,6 @@ Json Dispatch(int argc, char** argv);
 Json EnterOuter(const std::string& directory, const std::string& service,
                 const std::string& expected);
 void JoinOuter(const Json& record);
-void JoinService(const Json& record);
 
 OwnedFd Secure(const std::string& absolute);
 bool Exists(int parent, const std::string& name);

@@ -87,6 +87,7 @@ GuardedLaunch::GuardedLaunch(Session& session, PublishedInputs& inputs,
     Check(Text(publication, "service_id") == inputs.Plan().service &&
               Text(record, "boot_id") == session.boot_,
           kInvalid);
+    admission_ = resources::PinAdmission(*binding);
     resources_.emplace(Text(*binding, "directory"), inputs.Plan().service,
                        domain_->binding_sha256);
   }
@@ -118,7 +119,8 @@ bool GuardedLaunch::ResourcesReady() const {
          Integer(*row, "max_bytes") == domain_->max_bytes &&
          Integer(usage, "memory.current") < domain_->high_bytes &&
          !Integer(usage, "memory.swap.current") && tasks &&
-         tasks < domain_->max_tasks;
+         tasks < domain_->max_tasks && admission_ && admission_() &&
+         resources_->Snapshot() == row;
 }
 
 bool GuardedLaunch::Live() {

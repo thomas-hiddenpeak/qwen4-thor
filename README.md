@@ -424,6 +424,13 @@ preserving operator intent. Neither command overrides a durable stop.
 For an interrupted journal rename, `managed-replay` can finish already
 staged writes before you query the two revisions again.
 
+For an approved [independent cgroup v2 installation](docs/SERVE_ACCESS.md#托管服务的独立资源组),
+an administrator can run `q4t-resource-enter managed-run` or
+`managed-resume`. The supervisor stays in the outer group. Its Guardian and
+all service roles enter the service group. A missing resource sample blocks
+new admission while a healthy model keeps serving. A pending bound attempt
+after owner loss requires the original recovery procedure.
+
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate
 build directory with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. This builds the matching

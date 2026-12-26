@@ -1,0 +1,25 @@
+{
+  "status": "COMMAND_FAILED",
+  "child_returncode": 1,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 67,
+    "completed_queries": 67
+  },
+  "stopped": true,
+  "retired": true,
+  "removed": true,
+  "generations": {
+    "controller": 1,
+    "gateway": 1,
+    "model": 1
+  },
+  "charged": 2,
+  "failure": "outer_readiness_assertion"
+}

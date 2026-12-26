@@ -65,6 +65,7 @@ class GuardedLaunch {
   DeviceReader device_;
   LaunchAttempt attempt_;
   const Guard authority_;
+  Guard admission_;
   std::optional<profiles::Domain> domain_;
   std::optional<resources::Observer> resources_;
   uint64_t barrier_ = 0;

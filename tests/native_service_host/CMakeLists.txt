@@ -55,6 +55,12 @@ target_include_directories(profile_runtime_contracts PRIVATE ../../src/service)
 target_link_libraries(profile_runtime_contracts PRIVATE q4t_native_state)
 target_compile_options(profile_runtime_contracts PRIVATE -Wall -Wextra -Werror)
 # Substitute the fixture reader at link time. No runtime fault switches.
+# Opt-in disposable resource group test, run by resource_permit_device.py.
+add_executable(resource_permit_contracts resource_permit.cpp)
+target_include_directories(resource_permit_contracts PRIVATE ../../src/service)
+target_link_libraries(resource_permit_contracts PRIVATE q4t_native_state)
+target_compile_options(resource_permit_contracts PRIVATE -Wall -Wextra -Werror)
+
 add_executable(resource_observer_contracts resource_observer.cpp)
 target_include_directories(resource_observer_contracts PRIVATE ../../src/service)
 target_link_libraries(resource_observer_contracts PRIVATE q4t_native_state)

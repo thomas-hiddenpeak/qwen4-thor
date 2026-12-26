@@ -1,6 +1,7 @@
 // Dedicated single-threaded outer owner. Filesystem work is limited to
 // startup and reconciliation. Never infer root exit from a missing heartbeat.
 #include "native_custody_store.h"
+#include "native_resource.h"
 
 #include <dirent.h>
 #include <fcntl.h>
@@ -414,8 +415,8 @@ class Tree::Owner {
                    {"model_actions", Boolean(false)}});
   }
 
-  std::string Start(uint64_t expected, int lease,
-                    uint64_t* deferred_revision) {
+  std::string Start(uint64_t expected, int lease, uint64_t* deferred_revision,
+                    const Json* resource) {
     Local();
     if (stop_requested_) return "operator_intent";
     BoundState();
@@ -425,12 +426,16 @@ class Tree::Owner {
     Journals tx(path_, service_, directory_.Get());
     Observe(tx);
     Check(Integer(tx.Outer(), "revision") == expected, kHistory);
-    const auto args = Object({{"core", tx.Core()},
-                              {"ticket", String(SystemId("uuid"))},
-                              {"manifest_sha256", String(manifest_)},
-                              {"cleanup_verified", Boolean(true)},
-                              {"identity_valid", Boolean(true)},
-                              {"custody", custody_}});
+    auto args = Object({{"core", tx.Core()},
+                        {"ticket", String(SystemId("uuid"))},
+                        {"manifest_sha256", String(manifest_)},
+                        {"cleanup_verified", Boolean(true)},
+                        {"identity_valid", Boolean(true)},
+                        {"custody", custody_}});
+    if (resource) {
+      resources::Outer(*resource, service_, true);
+      args.object.emplace_back("resource", *resource);
+    }
     const auto request = Change(tx.Outer(), "request", args, Stamp());
     const auto& result = Member(Member(request, "last"), "result");
     if (!result.GetBool("allowed")) {
@@ -457,6 +462,7 @@ class Tree::Owner {
     attempt_ = Member(request, "pending");
     minimum_revision_ = Integer(request, "revision");
     view.Verify();
+    if (resource) resources::Outer(*resource, service_, true);
     submitted_ = true;
     tx.Update(request);
     outer_history_.Observe(tx.Outer());
@@ -614,6 +620,8 @@ class Tree::Owner {
     Check(Empty() && submitted_ &&
               ((drained_ && exited_) || root_.identity.pid < 0),
           kCleanup);
+    if (auto* binding = attempt_.Find("resource"))
+      resources::Outer(*binding, service_, false);
     const auto& pending = Member(policy, "pending");
     Check(Integer(policy, "total") == Integer(attempt_, "serial") &&
               Integer(policy, "revision") >= minimum_revision_,
@@ -769,7 +777,7 @@ Json Tree::Replay() { return owner_->Replay(); }
 Json Tree::Recover(uint64_t core, uint64_t outer, bool resume) {
   return owner_->Recover(core, outer, resume);
 }
-void Tree::VerifyChild(const std::string& path, const std::string& service,
+Json Tree::VerifyChild(const std::string& path, const std::string& service,
                        int root, ProcessIdentity parent,
                        const std::string& manifest) {
   Journals tx(path, service, root);
@@ -786,10 +794,12 @@ void Tree::VerifyChild(const std::string& path, const std::string& service,
             Text(tx.Core(), "desired") == "RUNNING" &&
             Digest(Canonical(tx.Core())) == Text(pending, "core_sha256"),
         kHistory);
+  if (const auto* resource = pending.Find("resource")) return *resource;
+  return {};
 }
 std::string Tree::Start(uint64_t expected, int lease,
-                        uint64_t* deferred_revision) {
-  return owner_->Start(expected, lease, deferred_revision);
+                        uint64_t* deferred_revision, const Json* resource) {
+  return owner_->Start(expected, lease, deferred_revision, resource);
 }
 int Tree::Channel() const { return owner_->channel_.Get(); }
 ProcessIdentity Tree::Identity() const { return owner_->root_.identity; }

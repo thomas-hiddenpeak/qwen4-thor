@@ -1,4 +1,5 @@
 #include "native_resource.h"
+#include "native_resource_join.h"
 
 #include <fcntl.h>
 #include <linux/magic.h>
@@ -9,6 +10,7 @@
 #include <cerrno>
 #include <charconv>
 #include <filesystem>
+#include <memory>
 
 #include "native_access.h"
 #include "q4t/runtime/system_memory.h"
@@ -256,13 +258,31 @@ class Scope {
       VerifyDirectory(fd, path_ + "/" + role, id, uid, !service, service);
       VerifyLimits(fd, Member(Member(record_, "policy"), role));
     }
-    if (member) {
-      OwnedFd fd(open("/proc/self/cgroup", kRead));
-      Filesystem(fd.Get(), PROC_SUPER_MAGIC);
-      Check(Read(fd.Get(), kLimit) ==
-                "0::/q4t-resource-" + Text(record_, "domain_id") + "/service\n",
-            kMember);
-    }
+    if (member) CheckLeaf("service");
+  }
+  void CheckLeaf(const char* leaf) const {
+    OwnedFd fd(open("/proc/self/cgroup", kRead));
+    Filesystem(fd.Get(), PROC_SUPER_MAGIC);
+    Check(Read(fd.Get(), kLimit) == "0::/q4t-resource-" +
+                                        Text(record_, "domain_id") + "/" +
+                                        leaf + "\n",
+          kMember);
+  }
+  void Join() const {
+    CheckDomain(false);
+    CheckLeaf("outer");
+    constexpr auto file = "cgroup.procs";
+    OwnedFd fd(openat(service_.Get(), file, O_WRONLY | O_NOFOLLOW | O_CLOEXEC));
+    Filesystem(fd.Get(), CGROUP2_SUPER_MAGIC);
+    const auto held = Info(fd.Get());
+    struct stat named {};
+    Check(fd.Get() >= 3 && S_ISREG(held.st_mode) && held.st_uid == geteuid() &&
+              (held.st_mode & 07777) == 0600 &&
+              !fstatat(service_.Get(), file, &named, AT_SYMLINK_NOFOLLOW) &&
+              held.st_dev == named.st_dev && held.st_ino == named.st_ino,
+          kMember);
+    Check(write(fd.Get(), "0\n", 2) == 2, "cannot enter resource group");
+    CheckDomain(true);
   }
   bool Empty(bool service) const {
     const int fd = service ? service_.Get() : outer_.Get();
@@ -413,11 +433,61 @@ Json KernelStatus(const Json& record) {
   return result;
 }
 
+void JoinService(const Json& record) {
+  uid_t real, effective, saved;
+  Check(!getresuid(&real, &effective, &saved) && real && real == effective &&
+            real == saved && real == Integer(record, "runtime_uid") &&
+            prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1,
+        kMember);
+  Scope(record).Join();
+}
+
+void Outer(const Json& binding, const std::string& service, bool admission) {
+  Validate(binding);
+  const auto& value = Member(binding, "publication");
+  RuntimeIdentity(value, service);
+  Check(prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1, kMember);
+  Scope scope(Member(value, "record"));
+  scope.CheckDomain(false);
+  scope.CheckLeaf("outer");
+  Check(scope.Empty(true), "service domain still populated");
+  if (admission) MatchPublic(binding);
+}
+
+void Service(const Json& binding, const std::string& service) {
+  Validate(binding);
+  const auto& value = Member(binding, "publication");
+  RuntimeIdentity(value, service);
+  Check(prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1, kMember);
+  Scope(Member(value, "record")).CheckDomain(true);
+  MatchPublic(binding);
+}
+
 void MatchPublic(const Json& binding) {
   Validate(binding);
   Publication publication(Text(binding, "directory"));
   Check(Canonical(binding) == Canonical(publication.binding), kPublication);
   publication.Verify();
+}
+
+std::function<bool()> PinAdmission(const Json& binding) {
+  Validate(binding);
+  try {
+    auto held = std::make_shared<Publication>(Text(binding, "directory"));
+    Check(Canonical(held->binding) == Canonical(binding), kPublication);
+    return [held = std::move(held)]() noexcept {
+      try {
+        // Recheck path and metadata only. No sampling or parsing on the
+        // launch barrier, and no file access on a healthy serving tick.
+        held->Verify();
+        return true;
+      } catch (...) {
+        return false;
+      }
+    };
+  } catch (const std::exception&) {
+    return [] { return false; };
+  }
 }
 
 Json Bind(const std::string& directory, const std::string& service,

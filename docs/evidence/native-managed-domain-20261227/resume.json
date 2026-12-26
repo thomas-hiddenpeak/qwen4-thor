@@ -1,0 +1,57 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 67,
+    "completed_queries": 67
+  },
+  "domain": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "resume",
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "rejected": [
+      "wrong_digest",
+      "missing_binding",
+      "stopped_resume",
+      "outside_outer"
+    ],
+    "last": [
+      "READY",
+      1,
+      "none"
+    ],
+    "cooldown_ns": 30488284631,
+    "cooldown": true,
+    "same_roles": [
+      "controller",
+      "gateway",
+      "guardian",
+      "journal",
+      "model",
+      "outer_owner"
+    ],
+    "binding_recorded": true,
+    "service_retained": true,
+    "privileges_dropped": true,
+    "usage_sealed": true,
+    "locks_released": 4,
+    "charged": 2,
+    "stopped": true,
+    "port_closed": true,
+    "removed": true
+  }
+}
