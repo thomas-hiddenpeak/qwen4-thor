@@ -66,13 +66,16 @@ void Run(char** argv) {
         "probe identity");
   Check(one.faults.engine == plan.engine && two.faults.engine == plan.engine &&
             one.faults.ple != two.faults.ple &&
-            one.faults.cuda != two.faults.cuda,
+            one.faults.cuda != two.faults.cuda &&
+            one.faults.deadline != two.faults.deadline,
         "fault keys must identify the selected profile");
   Check(one.generation == 1 && two.generation == 2 && one.policy != two.policy,
         "generation mismatch");
   std::cout << Fingerprint(one.args) << '\n' << Fingerprint(two.args) << '\n';
-  std::cout << one.faults.ple << '\n' << one.faults.cuda << '\n';
-  std::cout << two.faults.ple << '\n' << two.faults.cuda << '\n';
+  std::cout << one.faults.ple << '\n' << one.faults.cuda << '\n'
+            << one.faults.deadline << '\n';
+  std::cout << two.faults.ple << '\n' << two.faults.cuda << '\n'
+            << two.faults.deadline << '\n';
 }
 }  // namespace
 

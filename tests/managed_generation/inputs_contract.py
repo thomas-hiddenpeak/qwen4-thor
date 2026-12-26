@@ -42,7 +42,7 @@ def compare(source, manifest, state, run, service, lines):
     base = json.loads((source / 'engine/manifest.json').read_bytes())
     original = json.loads((source / 'engine/client-policy.json').read_bytes())['gateway_token']
     tokens = {original, '0' * 64}
-    assert len(lines) == 7 and len(set(lines[3:])) == 4
+    assert len(lines) == 9 and len(set(lines[3:])) == 6
     for number, role in enumerate(('primary', 'light'), 1):
         directory = run / f'model-{number}'
         private(directory, directory=True)
@@ -56,13 +56,14 @@ def compare(source, manifest, state, run, service, lines):
         assert raw == binding.policy_bytes(expected['backend_policy'], token)
         settings = copy.deepcopy(base)
         settings['settings']['profile'] = manifest['recovery_profiles']['profiles'][role]
-        for index, cause in enumerate(('PLE_UNAVAILABLE', 'CUDA_CONTEXT'), 2 * number + 1):
+        for index, cause in enumerate(('PLE_UNAVAILABLE', 'CUDA_CONTEXT',
+                                       'EXECUTION_DEADLINE'), 3 * number):
             expected_key = ledger.digest(dict(
                 binary=base['files']['q4t'], assets=manifest['model_assets'],
                 configuration=settings['settings'], cause=cause))
             assert lines[index] == expected_key
             if role == 'light':
-                for prior in (lines[index - 2], expected_key):
+                for prior in (lines[index - 3], expected_key):
                     history = dict(generations=dict(model=1), failures=[], quarantine=None,
                                    not_before=dict(model=0), attempts=dict(model=[]))
                     def record(key):

@@ -83,13 +83,15 @@ class Watch {
       next_ = 0;
     }
     if (Now() >= next_) {
+      const bool progress = !session_.Committed() || session_.Observed();
       session_.Report(!session_.Committed() ? "STARTING"
                       : session_.Ready()    ? "READY"
                                             : "WAIT_DEPENDENCY",
                       !visible_          ? "nvml_unavailable"
+                      : !progress        ? "progress_observation_unavailable"
                       : session_.Ready() ? "none"
                                          : "readiness_pending",
-                      visible_);
+                      visible_ && progress);
       next_ = Now() + kSecond;
     }
     return true;

@@ -8,6 +8,7 @@
 #include "native_generation.h"
 #include "native_managed_health.h"
 #include "native_managed_model.h"
+#include "native_managed_progress.h"
 
 namespace q4t::service::native::managed {
 struct Launch {
@@ -70,6 +71,7 @@ class Session {
   // stop makes it ineligible to serve, including the first ready tick.
   bool Committed() const { return state_ == State::kServing; }
   bool Ready() const;
+  bool Observed() const { return progress_.Available(Now()); }
   CoreStatus Health() const { return health_.Status(); }
   FaultResult Fault() const { return fault_; }
   bool Checked() const { return activation_.Checked(); }
@@ -113,11 +115,14 @@ class Session {
   uint64_t Event(const char* name, Json value = {});
   Json Transaction(const char* name, Json fields, bool may_decline = false);
   void Commit();
-  void RecordFault();
+  void RecordFault(bool deadline = false);
+  void RecordStable();
   void VerifyLease() const;
   const gateway::Plan& plan_;
   generation::Activation activation_;
   CoreMonitor health_;
+  Progress progress_;
+  bool stable_reported_ = false;
   FaultKeys faults_;
   ProbeImage probe_;
   OwnedFd probe_image_;
@@ -136,7 +141,7 @@ class Session {
 
 // Private, same-image child. There is no model path or ticket on its argv.
 int ExecModel(int argc, char** argv);
-void SpawnBarrier(const Launch& request, const gateway::Plan& plan,
+OwnedFd SpawnBarrier(const Launch& request, const gateway::Plan& plan,
                   const std::string& ticket, uint64_t controller,
                   uint64_t generation, int lease, const std::string& path,
                   const std::function<void(ProcessIdentity)>& register_owner,

@@ -1276,16 +1276,22 @@ class Guardian {
           const auto& value = *message.Find("admission");
           bool valid = w::HasKeys(value, {"model_generation", "opened"});
 #ifdef Q4T_NATIVE_SERVICE
-          if (w::HasKeys(value,
-                         {"model_generation", "opened", "cuda_context"})) {
+          const bool execution_fault =
+              config_.domain == s::JournalDomain::kManagedCore &&
+              w::HasKeys(value, {"model_generation", "opened",
+                                 "execution_deadline"});
+          if (execution_fault ||
+              w::HasKeys(value, {"model_generation", "opened", "cuda_context"})) {
             Require(
-                value.GetBool("cuda_context") &&
+                value.GetBool(execution_fault ? "execution_deadline"
+                                              : "cuda_context") &&
+                    (!execution_fault || model_ready_committed_) &&
                     !value.GetBool("opened", true) &&
                     Integer(value, "model_generation") == model_generation_ &&
                     model_generation_ && model_registered_ &&
                     (model_ready_committed_ ||
                      config_.domain == s::JournalDomain::kManagedCore),
-                "invalid CUDA fault generation");
+                "invalid fault generation for probe");
             // Root owns this obligation across controller replacement.
             // Closing admission can precede the durable fault receipt.
             probe_required_ = true;

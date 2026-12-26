@@ -219,10 +219,24 @@ int SessionChild(int argc, char** argv) {
     Check(!result.refusal && !result.id.empty(), "self-check result");
     std::ofstream(root / ("check-" + index))
         << result.prompt << ' ' << result.completion << '\n';
+    const bool progress = fs::exists(root / "progress-mode");
+    uint64_t next = 0;
     auto prior = managed::CoreStatus::kActivated;
     int changes = 0;
     while (!stopped && !(round == 1 && fs::exists(root / "replace"))) {
       session.Tick();
+      if (progress) {
+        if (session.Fault() == managed::FaultResult::kRequiresProbe) {
+          Check(!session.Ready() && session.Committed(), "deadline not fenced");
+          break;
+        }
+        if (session.Ready() && Now() >= next) {
+          const bool live = session.Observed();
+          session.Report("READY", live ? "none" : "progress_observation_unavailable",
+                         live);
+          next = Now() + 100'000'000;
+        }
+      }
       if (mode == "reply-stop" &&
           session.Fault() == managed::FaultResult::kUnconfirmed) {
         Check(!stopped && session.Committed() && !session.Ready() &&
@@ -294,6 +308,17 @@ int SessionChild(int argc, char** argv) {
       Check(!session.Probe([] { return true; }), "probe before retirement");
     session.Retire();
     mark("retired-" + index);
+    if (progress) {
+      Check(session.Fault() == managed::FaultResult::kRequiresProbe &&
+                !session.Authorize([] { return true; }) && !session.Granted(),
+            "deadline authorized without a probe");
+      mark("probe-required");
+      while (!stopped) {
+        session.Heartbeat();
+        usleep(10000);
+      }
+      return 0;
+    }
     if (probe && round == 1) {
       using managed::FaultResult;
       Check(session.Fault() == FaultResult::kRequiresProbe &&

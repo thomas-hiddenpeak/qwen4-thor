@@ -13,7 +13,7 @@ struct ProbeImage {
 };
 // v28 hashes the engine settings after selecting the runtime profile.
 struct FaultKeys {
-  std::string engine, ple, cuda, unknown;
+  std::string engine, ple, cuda, unknown, deadline;
   static FaultKeys From(const std::string& binary, const Json& assets,
                         const Json& settings);
 };

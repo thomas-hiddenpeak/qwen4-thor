@@ -137,7 +137,7 @@ def run(exe, package, digest, scratch, mode):
         assert cli('managed-status') == before
         return report
 
-    assert mode in ('control', 'business', 'monitor', 'resume', 'cooldown', 'stop-writer')
+    assert mode in ('control', 'business', 'monitor', 'resume', 'cooldown', 'stop-writer', 'progress')
     waiting = mode in ('cooldown', 'stop-writer')
     resume = waiting or mode == 'resume'
     fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
@@ -304,6 +304,22 @@ def run(exe, package, digest, scratch, mode):
             live = cli('managed-status')
             assert not live['business_ready'] and live['owner_pid'] == proc.pid
             report['checks'].append('root_loss_stop_before_retry')
+        elif mode == 'progress':
+            first = ready(1)
+            def observed(row):
+                health = row.get('controller_health') or {}
+                return (row['business_ready'] and row['state'] == 'READY' and
+                        health.get('observation') == 'AVAILABLE' and
+                        health.get('phase') == 'READY' and health.get('reason') == 'none')
+            wait(observed, 8)
+            chat()
+            # Wait past the freshness window. Cached startup samples cannot
+            # keep a disconnected progress reader healthy.
+            time.sleep(3.5)
+            later = wait(observed, 5)
+            for key in ('model_pid', 'controller_pid', 'guardian_pid', 'gateway_pid'):
+                assert first[key] == later[key]
+            report['checks'].append('fresh_progress_after_chat_same_generation')
         elif mode == 'monitor':
             first = ready(1)
             pause_reader(first, guardian)
@@ -356,7 +372,7 @@ def run(exe, package, digest, scratch, mode):
                       generations=current['generations'])
         if mode != 'control' and not waiting:
             usage = usage_policy.describe(read(root/'client-usage/policy.json')['state']['policy'])
-            assert usage['sealed'] and usage['generation'] == 2
+            assert usage['sealed'] and usage['generation'] == (1 if mode == 'progress' else 2)
             profile = read(root/'profile-selection/policy.json')['state']['policy']
             assert not profile['pending']
             report.update(usage_sealed=True, selected=profile['selected'])
