@@ -11,6 +11,9 @@ import sys
 import time
 from types import SimpleNamespace
 
+if not __debug__:
+    raise SystemExit('Assertions required before starting this fixture')
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract import ROOT, Session, role, until, usage_policy
 
@@ -133,7 +136,7 @@ def exercise(driver, binaries, work, gpu):
 
 
 def main(driver, binaries, work, header, model):
-    assert __debug__ and os.geteuid() != 0
+    assert os.geteuid() != 0
     os.umask(0o077)
     lease_fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
     lease = ROOT / '.q4t-work/gpu-exclusive.lock'

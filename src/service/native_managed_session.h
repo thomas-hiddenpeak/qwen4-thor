@@ -1,0 +1,89 @@
+// One controller, one outstanding Guardian transaction, one active model.
+// The caller owns the qualified launch plan, device and resource preflight,
+// model health decisions and operator stop signal. No public CLI dispatch.
+#pragma once
+
+#include <functional>
+
+#include "native_generation.h"
+
+namespace q4t::service::native::managed {
+struct Launch {
+  std::vector<std::string> args;
+  std::string policy, capacity;
+  managed_limits::Migration migration;
+};
+
+class Session {
+ public:
+  using Guard = std::function<bool()>;
+  Session(const gateway::Plan& plan, Guard stopping);
+  ~Session();
+  Session(const Session&) = delete;
+  Session& operator=(const Session&) = delete;
+
+  // Supply current device, resource and deployment checks. A denied
+  // authorization consumes no grant. Once granted, a deferred memory check
+  // retains that same ticket. Never retry an ambiguous transaction.
+  bool Authorize(const Guard& preflight);
+  bool Granted() const;
+  uint64_t Generation() const { return generation_; }
+  bool Start(const Launch& launch, const Guard& preflight);
+  ProcessIdentity Owner() const { return child_.identity; }
+  // Caller confirms startup health separately. The private self-check
+  // independently verifies the actual child and both listeners.
+  bool BeginCheck();
+  void Tick();
+  // A committed generation still needs CloseAdmission and Drain when a
+  // stop makes it ineligible to serve, including the first ready tick.
+  bool Committed() const { return state_ == State::kServing; }
+  bool Ready() const;
+  bool Checked() const { return activation_.Checked(); }
+  generation::Receipt Result() const { return activation_.CheckResult(); }
+  bool Exited() const;
+  void CloseAdmission();
+  // During a durable stop the Guardian owns retirement. A planned
+  // replacement must explicitly retire before authorizing another child.
+  bool Drain(uint64_t deadline);
+  void Retire();
+  void Heartbeat();
+
+ private:
+  enum class State {
+    kIdle,
+    kTicket,
+    kStarting,
+    kChecking,
+    kBound,
+    kServing,
+    kClosing,
+    kDrained,
+    kFailed
+  };
+  bool Running(bool allow_drain) const;
+  void AssertLive() const { Running(false); }
+  uint64_t Event(const char* name, Json value = {});
+  Json Transaction(const char* name, Json fields, bool may_decline = false);
+  void Commit();
+  void VerifyLease() const;
+  const gateway::Plan& plan_;
+  generation::Activation activation_;
+  Guard stopping_;
+  ProcessIdentity parent_;
+  int channel_ = -1, lease_ = -1;
+  std::string path_, boot_, ticket_, policy_, capacity_;
+  uint64_t controller_ = 0, generation_ = 0, sequence_ = 0, gate_ = 0;
+  uint64_t heartbeat_ = 0;
+  managed_limits::Migration migration_;
+  State state_ = State::kIdle;
+  ChildProcess child_;
+};
+
+// Private, same-image child. There is no model path or ticket on its argv.
+int ExecModel(int argc, char** argv);
+void SpawnBarrier(const Launch& request, const gateway::Plan& plan,
+                  const std::string& ticket, uint64_t controller,
+                  uint64_t generation, int lease, const std::string& path,
+                  const std::function<void(ProcessIdentity)>& register_owner,
+                  ChildProcess* child);
+}  // namespace q4t::service::native::managed

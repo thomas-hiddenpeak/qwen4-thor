@@ -8,3 +8,13 @@ add_executable(generation_contracts controller.cpp
 target_include_directories(generation_contracts PRIVATE ../../src/service)
 target_link_libraries(generation_contracts PRIVATE q4t_native_state)
 target_compile_options(generation_contracts PRIVATE -Wall -Wextra -Werror)
+
+# This is the only build that can supply a synthetic managed configuration.
+# The production program has no command reading these test settings.
+target_compile_definitions(q4t_guardian PRIVATE Q4T_MANAGED_SESSION_FIXTURE=1)
+target_include_directories(q4t_guardian PRIVATE . ../../src/service)
+target_sources(q4t_guardian PRIVATE session_driver.cpp)
+add_executable(session_model session_model.cpp ../../src/server/client_policy_admin.cpp)
+target_link_libraries(session_model PRIVATE q4t_native_state)
+target_include_directories(session_model PRIVATE ../../src/service)
+target_compile_options(session_model PRIVATE -Wall -Wextra -Werror)

@@ -1,0 +1,106 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "programs": {
+    "q4t": "6a2a0371c4a65947b1b8d5592c971ce7f251f483eb17bfaa119c3b63276575ac",
+    "q4t-guardian": "23619c6db233559faab902315b981f2560f692010318caaa7c2b0785d42107da",
+    "q4t-ingress": "e922ea6f780ab4ea1a6c01324561760320660a3ef4d4f5b5399d87f820020c8f",
+    "q4t-resource-control": "48f25568018139847c0aeb466548d42434e759599980b957a48e79d84823781b",
+    "q4t-resource-enter": "81524dae03279f2757904dbc07609f4591b6be2fe7c09989a1424ddb517d2a29"
+  },
+  "elf_checks": [
+    "engine",
+    "guardian",
+    "ingress",
+    "resource",
+    "entry"
+  ],
+  "cpu": {
+    "cases": 29,
+    "completed": 7,
+    "duplicates": 25,
+    "interrupted": 1,
+    "posts": 25,
+    "refused": 1,
+    "rejected": 24
+  },
+  "passed": [
+    "valid",
+    "next",
+    "refusal",
+    "outage",
+    "retry",
+    "exact",
+    "wait-gate",
+    "protocol",
+    "bootstrap",
+    "reserved",
+    "ineligible",
+    "drop",
+    "pause",
+    "empty",
+    "unicode_blank",
+    "markers",
+    "mixed",
+    "tools",
+    "length",
+    "multiple",
+    "bad-usage",
+    "false",
+    "type",
+    "duplicate_content",
+    "500",
+    "media",
+    "framing",
+    "truncated",
+    "trailing"
+  ],
+  "registration_changed": false,
+  "optimized_refusals": 3,
+  "pre_spawn_conflicts": [
+    "host",
+    "port",
+    "max_len",
+    "capacity",
+    "policy"
+  ],
+  "fixture_corrections": [
+    "include path",
+    "policy publisher return type"
+  ]
+}
