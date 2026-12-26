@@ -2535,6 +2535,8 @@ int main(int argc, char** argv) {
   try {
 #ifdef Q4T_NATIVE_SERVICE
     if (argc >= 2 && (std::string_view(argv[1]) == "--managed-supervisor" ||
+                      std::string_view(argv[1]) == "--managed-daemon" ||
+                      std::string_view(argv[1]) == "--managed-resume-daemon" ||
                       std::string_view(argv[1]) == "--managed-resume" ||
                       std::string_view(argv[1]) == "--managed-replay" ||
                       std::string_view(argv[1]) == "--managed-reconcile"))

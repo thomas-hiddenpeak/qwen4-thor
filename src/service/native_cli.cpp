@@ -47,10 +47,11 @@ constexpr char kHelp[] =
     "q4t service managed-reconcile --state DIR --service-id UUID --package DIR "
     "--manifest-sha256 SHA --expected-revision N --expected-outer-revision N "
     "(offline prior-boot cleanup)\n"
-    "q4t service managed-run|managed-resume --state DIR --service-id UUID "
+    "q4t service managed-run|managed-resume [--daemon [--startup-timeout-ms "
+    "N]] --state DIR --service-id UUID "
     "--package DIR "
     "--manifest-sha256 SHA --model-dir DIR --lease FILE "
-    "--expected-revision N --expected-outer-revision N (foreground, "
+    "--expected-revision N --expected-outer-revision N (foreground by default, "
     "use q4t-resource-enter for bound domains)\n"
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
     "--package DIR --manifest-sha256 SHA (published managed service)\n"
@@ -499,13 +500,22 @@ Json Launch(const Settings& observed, bool daemon, const std::string& digest) {
 Json Dispatch(int argc, char** argv) {
   std::map<std::string, std::string> options;
   const std::string op = argv[2];
-  for (int i = 3; i < argc; i += 2)
+  const bool launch = op == "managed-run" || op == "managed-resume";
+  const bool daemon =
+      launch && argc > 3 && std::string_view(argv[3]) == "--daemon";
+  for (int i = daemon ? 4 : 3; i < argc; i += 2)
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
   const bool replay = op == "managed-replay";
   const bool offline = replay || op == "managed-reconcile";
-  if (op == "managed-run" || op == "managed-resume" || offline) {
+  if (launch || offline) {
+    uint64_t wait = 360'000;
+    if (daemon && options.contains("--startup-timeout-ms")) {
+      wait = Number(options.at("--startup-timeout-ms"), 600'000);
+      Check(wait, "positive startup timeout required");
+      options.erase("--startup-timeout-ms");
+    }
     const bool domain = !replay && options.contains("--resource-directory") &&
                         options.contains("--resource-binding-sha256");
     const auto required = replay ? 4u : offline ? 6u : 8u;
@@ -542,6 +552,11 @@ Json Dispatch(int argc, char** argv) {
     if (!replay) {
       command.push_back(options.at("--expected-revision"));
       command.push_back(options.at("--expected-outer-revision"));
+    }
+    if (daemon) {
+      command[1] = op == "managed-run" ? "--managed-daemon"
+                                       : "--managed-resume-daemon";
+      command.push_back(std::to_string(wait));
     }
     std::vector<char*> arguments;
     for (auto& item : command) arguments.push_back(item.data());

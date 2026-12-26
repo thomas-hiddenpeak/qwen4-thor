@@ -107,12 +107,15 @@ void Execute(int argc, char** argv) {
   const bool reconcile = op == "managed-reconcile";
   const bool managed =
       reconcile || op == "managed-run" || op == "managed-resume";
-  Check(managed ? argc == (reconcile ? 18 : 22)
+  const bool daemon = managed && !reconcile && argc > 2 &&
+                      std::string_view(argv[2]) == "--daemon";
+  const bool timed = daemon && argc == 25;
+  Check(managed ? argc == (reconcile ? 18 : 22 + daemon + 2 * timed)
                 : argc == 10 && (op == "check" || op == "start" || op == "run"),
         kInput);
   const auto lease = CloseInherited(op == "check" || reconcile);
   std::map<std::string, std::string> options;
-  for (int i = 2; i < argc; i += 2)
+  for (int i = daemon ? 3 : 2; i < argc; i += 2)
     Check(*argv[i + 1] && std::string_view(argv[i + 1]).size() <= 4096 &&
               options.emplace(argv[i], argv[i + 1]).second,
           kInput);
@@ -124,6 +127,12 @@ void Execute(int argc, char** argv) {
                                  "--expected-outer-revision"};
   if (managed && !reconcile)
     extra.insert(extra.end(), {"--model-dir", "--lease"});
+  if (timed) {
+    Check(options.contains("--startup-timeout-ms") &&
+              Number(options.at("--startup-timeout-ms"), 600'000),
+          kInput);
+    extra.push_back("--startup-timeout-ms");
+  }
   if (managed) {
     for (const auto* key : extra) Check(options.contains(key), kInput);
     Check(options.at("--package").front() == '/', kInput);
@@ -170,9 +179,10 @@ void Execute(int argc, char** argv) {
             profiles::SameFile(before, Stat(image.Get())),
         kImage);
   MatchPublic(binding);
-  std::vector<std::string> command{
-      "q4t",   "service", op, "--state", state, "--resource-binding-sha256",
-      expected};
+  std::vector<std::string> command{"q4t", "service", op};
+  if (daemon) command.push_back("--daemon");
+  command.insert(command.end(),
+                 {"--state", state, "--resource-binding-sha256", expected});
   if (managed) {
     command.insert(command.end(), {"--resource-directory", directory,
                                    "--service-id", service});
@@ -200,7 +210,8 @@ int main(int argc, char** argv) {
         "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
         "--manifest-sha256 SHA --expected-revision N --expected-outer-revision "
         "N\n"
-        "q4t-resource-enter managed-run|managed-resume --directory DIR "
+        "q4t-resource-enter managed-run|managed-resume [--daemon "
+        "[--startup-timeout-ms N]] --directory DIR "
         "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
         "--manifest-sha256 SHA --model-dir DIR --lease FILE "
         "--expected-revision N --expected-outer-revision N");

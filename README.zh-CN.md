@@ -346,6 +346,12 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 这两个命令均保留操作员的停机决定。若写账本时在改名前中断，可用 `managed-replay`
 完成已暂存的写入，再查询两份修订。
 
+需要脱离终端运行时，在 `managed-run` 或 `managed-resume` 后立即加
+`--daemon`。下文的资源组入口也支持该选项。调用方默认等待业务就绪 360 秒，
+可用 `--startup-timeout-ms N` 指定 1 至 600000 毫秒。超时返回 `UNKNOWN`，
+已启动的监护进程继续运行。先用 `managed-status` 核对状态，再决定是否重试。
+[后台模式](docs/SERVE_ACCESS.md#源码版托管后台运行)将标准流接到 `/dev/null`，不安装开机启动服务。
+
 经核准的[独立 cgroup v2 安装](docs/SERVE_ACCESS.md#托管服务的独立资源组)
 可由管理员使用 `q4t-resource-enter managed-run` 或 `managed-resume`。
 监护进程保留在外层资源组，Guardian 和各业务角色进入服务组。

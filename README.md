@@ -424,6 +424,14 @@ preserving operator intent. Neither command overrides a durable stop.
 For an interrupted journal rename, `managed-replay` can finish already
 staged writes before you query the two revisions again.
 
+To run independently of the terminal, place `--daemon` immediately after
+`managed-run` or `managed-resume`. The same option works with the resource
+entry below. The caller waits up to 360 seconds for business readiness.
+`--startup-timeout-ms N` changes the wait (1–600000 ms). A timeout returns
+`UNKNOWN` and leaves the owner running if it started. Use `managed-status`
+before deciding whether to retry. This [background mode](docs/SERVE_ACCESS.md#源码版托管后台运行)
+connects standard streams to `/dev/null` and does not install a boot service.
+
 For an approved [independent cgroup v2 installation](docs/SERVE_ACCESS.md#托管服务的独立资源组),
 an administrator can run `q4t-resource-enter managed-run` or
 `managed-resume`. The supervisor stays in the outer group. Its Guardian and

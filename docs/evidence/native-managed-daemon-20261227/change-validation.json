@@ -1,0 +1,33 @@
+{
+  "level": 2,
+  "inputs": {
+    "src/service/guardian_main.cpp": "5cb3a7102b314d898315813c46df9d927e420be10c388c89b9bb617fb1207225",
+    "src/service/native_cli.cpp": "6e6a37896dd73188df126290652f662f5fad914af6d3f725c8932fac066aa8a4",
+    "src/service/native_managed_owner.cpp": "2b6a7a614299b8d886fa8962bb8d6b3e884301fa86d75f04f7b86d53e7355c65",
+    "src/service/native_resource_entry.cpp": "1832846ca5f81b406b1a48f964eb1cbeb7824122c38bfc01bbdb596a656ed21a",
+    "tests/managed_generation/daemon_contract.py": "a660e4dcfe651e5f9cf4fc32bce982a12556ec12daaae6cbbc899656dcefdc1a",
+    "tests/managed_generation/daemon_signals.py": "8ce1727281975f9f5e6ce8e67c15a78fe54282880c5baef023266b57985c1219",
+    "tests/native_service_host/daemon_signal.cpp": "cae0af9700f862cf78480c194103dae42c234c6fa2a09a439426a56ab1be6106",
+    "tools/serve_audit/inventory.json": "3fd8a3116ba4bc16665a950afdd2795b92df36672b71c37a67d6345829c3ce25",
+    "docs/evidence/native-managed-dispatch-20261227/review.json": "1f57c09fed4032f99c1081a5425366b42324bae3a0891f8806e5d747d4effa15",
+    "tests/managed_generation/domain_contract.py": "5ccec5ca5ec24251d3471a7fc45f370f72f5df4aa21112ac2e2c08cdaffec750",
+    "tests/managed_generation/owner_contract.py": "582fe60878ad5ff2fc308652c5a4d4c06e6fc90414b4a4dcb6d0bb03844d74b3",
+    "tests/managed_generation/previous_boot.py": "b62b3c77ec959d7554e1978034cb784900b0de0d2db9f186914bea63cea41091",
+    "tests/native_service_host/resource_entry_device.py": "9f5ffbe1db8c8b72804b81e1fac76ea18c7921e7d608f400c47cb7ef043d941c",
+    "src/service/guardian_process.cpp": "bd0ecd27edaa72b36def58829ef7025f2cae0a19be1b7284a537b9c6bf3eda63",
+    "src/service/native_managed_control.cpp": "9af36164df82f4f705f09cd54f40190f438fe09976571f2cf60a698b05d9063c",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
+  },
+  "artifacts": {
+    "docs/evidence/native-managed-daemon-20261227/README.md": "4ac2d128c1f3b63efe8cd7e49b08deb4cac2087e71bf80b5043db184fc7c0f2b",
+    "docs/evidence/native-managed-daemon-20261227/device.json": "8fe0262e4910905de008a9119d9c0fe08b7b52f9d4f9f02e401a075b0ded2b70",
+    "docs/evidence/native-managed-daemon-20261227/initial.json": "e172951d34e9a25c9a844b93e0478d9b0eebb4e384e158f019855981f733c122",
+    "docs/evidence/native-managed-daemon-20261227/review.json": "2b24e7b1c1a25a1843fba116713f209c3f2ddf14427af53872ef2cc53bbb5f29",
+    "docs/evidence/native-managed-daemon-20261227/verify.py": "d73aee342ebce6cc90c1b2c9d55ebe52e23dd66d5d9d33fb36cfc5ad5f737b76"
+  },
+  "verify": "docs/evidence/native-managed-daemon-20261227/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-managed-daemon-20261227/review.json"
+  }
+}
