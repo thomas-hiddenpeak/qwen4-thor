@@ -24,7 +24,7 @@ class PublishedInputs {
   const PublishedBinding& Binding() const { return binding_; }
   const Json& Profiles() const { return inputs_.Bindings(); }
 
-  // Copy Runtime::Ready before parking the profile worker. Return the
+  // Use the policy returned by Runtime::Preflight after worker reap. Return the
   // current Runtime::Preflight decision only when independent live checks
   // also pass. Never reduce a light recovery decision to a Boolean.
   // A deferred start keeps its inputs but drops all selection locks.
@@ -40,6 +40,8 @@ class PublishedInputs {
                   const Visitor& visit);
 
  private:
+  friend class LaunchAttempt;
+  void VerifySelection(const Json& policy) const;
   PublishedInputs(Inputs inputs, PublishedBinding binding, std::string package,
                   std::string manifest)
       : inputs_(std::move(inputs)),

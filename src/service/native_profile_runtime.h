@@ -39,7 +39,8 @@ class Runtime {
   // establish process cleanup, GPU custody, program identity and a grant.
   // Call again with fresh evidence before using any selected capacity.
   Decision Preflight(uint64_t now, Sample sample, Floors floors,
-                     bool memory_fault, uint64_t previous_generation);
+                     bool memory_fault, uint64_t previous_generation,
+                     Json* selected_policy = nullptr);
   bool Park();
   void Unpark();
   bool Close();
