@@ -32,6 +32,7 @@ class LaunchAttempt {
 
  private:
   bool Prepare(const Guard& live);
+  bool Fresh() const;
   profiles::Decision Recheck(const Guard& live);
   bool BeforeGrant(const Guard& live);
 
@@ -43,7 +44,7 @@ class LaunchAttempt {
   Reader read_;
   Json policy_;
   std::string target_;
-  uint64_t prepared_at_ = 0, generation_ = 0;
+  uint64_t prepared_at_ = 0, sampled_at_ = 0, generation_ = 0;
   const Session* owner_ = nullptr;
   bool closed_ = false;
 };

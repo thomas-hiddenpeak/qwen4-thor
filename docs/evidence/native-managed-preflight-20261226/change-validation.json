@@ -2,16 +2,16 @@
   "level": 2,
   "inputs": {
     "cmake/ServiceCLI.cmake": "f7cb84b2c37e4e8f6cc736edbcc756561686502ab7c0387c419bd50ae0247d93",
-    "src/service/native_managed_preflight.cpp": "fb7ace7972f85afb2e0654896e268bdbb5892b482754c428563d6298f8669fe8",
-    "src/service/native_managed_preflight.h": "352c761a7648da585edca8803b993c1ec6544838c359bea8dba94073ef40f9a9",
-    "src/service/native_managed_selection.cpp": "7c7da4f93267a1f16a35f9a18819f9ad2442842a01bfa0e1962c2950aa88d604",
-    "src/service/native_managed_selection.h": "0c8b9e17a4385303c79667ff3d15ae12f8fb878bfe00c162d986d62d4eb9b668",
+    "src/service/native_managed_preflight.cpp": "56fedb8e3669acecd456371957d269fa6318c0fd79a3c12bcfed9946dbfe51e7",
+    "src/service/native_managed_preflight.h": "e69b61c30031f0befbf51031378d1f417ac6465e41c656bc94e9a1c46144c624",
+    "src/service/native_managed_selection.cpp": "828ce64a9c6ce6e5a84a1a2142fbe3baa9b8ba8b0e44ecf5b62a31534d8451ce",
+    "src/service/native_managed_selection.h": "6f7ab9528ed13ae12e9ba797fab2cbb6a1eda1ed11c1471a4734ccdb9f8bbd97",
     "src/service/native_profile_runtime.cpp": "40d7179d93b03fc9ec3437535744010edc559374b16d34b9f0786e35bc2cfcfd",
     "src/service/native_profile_runtime.h": "524a21d587d338fb276ecc4b203dea0b04eeb4b9d4b08d773daa94c7ef1746ad",
     "tests/managed_generation/CMakeLists.txt": "4025b2418d6bba421470d738dc0a10d30698c171a3ad531887c3cce29067e1b1",
-    "tests/managed_generation/preflight.cpp": "c0cbd0ada4c2308a769feb51872c70e5b68403c357b46f262ea39b2020bac1a3",
-    "tests/managed_generation/preflight_contract.py": "dfcdd0f3320b1208415b1b29f51daad24d173e92b8bd074cedbace8d518559c1",
-    "tools/serve_audit/inventory.json": "d4a5fd08c337d6937f96097ac77c7ab91e59e6e5c42849235767f4284ceb466d",
+    "tests/managed_generation/preflight.cpp": "275d379d1ffcd3d115ed8ca2f448fe77c9fbc62a5e63c4f657e728ab5866c661",
+    "tests/managed_generation/preflight_contract.py": "3a68da44c3c6e79eb4601fa48cdcb0a651e100dd670d190fdb6d7dfe250eecaf",
+    "tools/serve_audit/inventory.json": "24495a3c68fe53e124000488ff884c326a0cd1b05635d2bffe0ef54cc63bf369",
     "docs/evidence/native-managed-selection-20261226/device.json": "fef458f452b3954ab56f85f7e290723e26010eb892fc734278ef089a0d8d8e59",
     "src/service/native_managed_probe.cpp": "7bd5b25afc077deaa2b102278ff336f8f58420812b1468b1a3a8cabb2d001da0",
     "src/runtime/system_memory.cpp": "d1168560cf5cb975e12eead31daa8c65e66440fccbd08d6851cef2955eea6281",
@@ -74,10 +74,10 @@
     "cmake/NativeLinkAudit.cmake": "7f5d44d4defb65d0e19bd9ffc56d7838ebedbbde96d8c2dcfbc10524f767731c"
   },
   "artifacts": {
-    "docs/evidence/native-managed-preflight-20261226/README.md": "02a674e0bb2c0d0964d211ed5584f91886d828a80ab215ad0c1d51c940b413aa",
-    "docs/evidence/native-managed-preflight-20261226/attempts.json": "8e692548c2448aa8f3f6c01bdd24194b1413ef6e05031baf2a603cc4aed9f11d",
-    "docs/evidence/native-managed-preflight-20261226/device.json": "0d2373913ec3016d4658ccf86565141707eb2a55c283e81ce224d262d717ef87",
-    "docs/evidence/native-managed-preflight-20261226/verify.py": "0599e5a9ea31482b344f9092c8a2e79cfc5c5ea917a33be59a5f0adda6af0adf"
+    "docs/evidence/native-managed-preflight-20261226/README.md": "c050a550ecea4c2e89e2dcdd08e701a86f726c4f5802010c2bfbe9f7e38a0f1d",
+    "docs/evidence/native-managed-preflight-20261226/attempts.json": "984ee0d81e5bf9e9a395e4066fc11ebb94a5ab060100004f950bc42d6031484a",
+    "docs/evidence/native-managed-preflight-20261226/device.json": "aeb401f8ac3189c665256c91579c24ab009cfce47307172d438e41f083d406a0",
+    "docs/evidence/native-managed-preflight-20261226/verify.py": "256c0e427390625f0bb61e18076e0af23554279ae82a226d88dbf272d1e404b2"
   },
   "verify": "docs/evidence/native-managed-preflight-20261226/verify.py",
   "device": {

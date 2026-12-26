@@ -111,7 +111,7 @@ def exercise(adapter, package, digest, scratch, mode):
                 fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         print('PASS', mode, 'wait' if waited else target, flush=True)
         return dict(mode=mode, selection=target, memory_wait=waited, grants=int(not waited),
-                    locks_released=5, barrier_revoked=mode in ('barrier', 'withdraw'),
+                    locks_released=5, barrier_revoked=mode in ('barrier', 'withdraw', 'rename'),
                     model_starts=0)
 
 
@@ -121,7 +121,7 @@ def verify(adapter, package, digest, scratch):
     scratch.mkdir(mode=0o700)
     results = [exercise(adapter, package, digest, scratch, mode) for mode in
                ('primary', 'light', 'pressure', 'stale', 'insufficient', 'blocked',
-                'alter', 'stop', 'barrier', 'early', 'withdraw', 'host')]
+                'alter', 'stop', 'barrier', 'early', 'withdraw', 'rename', 'host')]
     (scratch / 'result.json').write_text(json.dumps(results, indent=2) + '\n')
 
 

@@ -28,9 +28,11 @@ class PublishedInputs {
   // current Runtime::Preflight decision only when independent live checks
   // also pass. Never reduce a light recovery decision to a Boolean.
   // A deferred start keeps its inputs but drops all selection locks.
+  // The optional final guard checks expiry after the publication rehash.
   using Preflight = std::function<profiles::Decision()>;
   bool Start(Session& session, Json policy, const Preflight& preflight,
-             const managed_limits::Migration& migration = {});
+             const managed_limits::Migration& migration = {},
+             const Session::Guard& fresh = {});
 
   // Synchronous preparation only. The visitor borrows a request and a
   // recheck for its duration. Return false only for an unconsumed attempt.

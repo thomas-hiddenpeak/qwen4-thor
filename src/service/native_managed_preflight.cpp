@@ -40,16 +40,20 @@ profiles::Decision LaunchAttempt::Recheck(const Guard& live) {
   const auto sample = read_();
   // A device or resource observation can expire during the read itself.
   if (!live()) return wait;
-  const auto now = Now();
-  if (sample.ns <= prepared_at_ || sample.ns > now ||
-      now - sample.ns > 2'000'000'000)
-    return wait;
+  sampled_at_ = sample.ns;
+  if (!Fresh()) return wait;
   auto current = profiles::Cold(policy_, inputs_.Profiles(), sample, floors_,
                                 memory_fault_);
   // A deferred grant owns exactly one capacity and credential. Never
   // retarget a pending primary grant to light or reverse a resume_light.
   if (!current.ready || current.target != target_) return wait;
   return current;
+}
+
+bool LaunchAttempt::Fresh() const {
+  const auto now = Now();
+  return sampled_at_ > prepared_at_ && sampled_at_ <= now &&
+         now - sampled_at_ <= 2'000'000'000;
 }
 
 bool LaunchAttempt::BeforeGrant(const Guard& live) {
@@ -101,7 +105,8 @@ bool LaunchAttempt::Step(Session& session, const Guard& launch,
   }
   Check(session.Granted() && session.Generation() == generation_, kInvalid);
   const bool launched = inputs_.Start(
-      session, policy_, [&] { return Recheck(launch); }, migration);
+      session, policy_, [&] { return Recheck(launch); }, migration,
+      [&] { return launch() && Fresh(); });
   if (launched) closed_ = true;
   return launched;
 }

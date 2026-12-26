@@ -99,6 +99,15 @@
     "model_starts": 0
   },
   {
+    "mode": "rename",
+    "selection": "primary",
+    "memory_wait": false,
+    "grants": 1,
+    "locks_released": 5,
+    "barrier_revoked": true,
+    "model_starts": 0
+  },
+  {
     "mode": "host",
     "selection": "primary",
     "memory_wait": true,

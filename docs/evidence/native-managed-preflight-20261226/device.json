@@ -36,6 +36,8 @@
     "duplicate",
     "write option"
   ],
+  "prior_order_adapter": "36b284305e1e84b7464b7791fdff585389a38751d8ec4a4ddde67540498f7eeb",
+  "rename_blocked": true,
   "prior_guard_adapter": "a5de3e37e2edf4abaef126fccaa65d2a06fd0183c76f8f4eb912f5e04323f163",
   "withdrawal_regressions": [
     "early",
@@ -93,8 +95,8 @@
   "prior_stalled_reader": "84cb53441f8502a0d67b8e5fb820125721505d3faad1894b04ff5cd9b4b5f865",
   "blocked_reader_reaped": true,
   "adapters": {
-    "managed_selection": "66ac3015c23412d7ff9812941559c8ae391914b4be8bd2c7d480da9ce6955b63",
-    "managed_preflight": "186649cc8f96d5a6ee48de63611ba45d85bfa6f5e49db34672c91b0e168d0fd6",
+    "managed_selection": "4296ba133a41cbda874a7024a6a1e8599fd8b0d2715c8753103bf3d290475604",
+    "managed_preflight": "127e956dc6ab6103b48688bedf15f504b3aa0208111cb0b1b89c0b1650020eef",
     "profile_runtime_contracts": "c1a7bb20d3cc2312bf32a70a84733cc8352dbd3211bab70244351c01bcfc482c"
   }
 }

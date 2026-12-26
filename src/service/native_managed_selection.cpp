@@ -84,12 +84,11 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
             Canonical(request.migration.legacy) == Canonical(migration.legacy),
         kChanged);
   auto verify = [&] {
-    // Validate the publication before taking the last live sample. Hashing
-    // the selected files may outlast a device or memory observation.
-    Check(Capture(view, inputs_, package_, manifest_) == binding_, kChanged);
     const auto current = preflight();
     if (!current.ready) return false;
-    Check(lease.Capacity(policy, generation, current) == capacity, kChanged);
+    Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
+              lease.Capacity(policy, generation, current) == capacity,
+          kChanged);
     return true;
   };
   Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
@@ -103,12 +102,14 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
 
 bool PublishedInputs::Start(Session& session, Json policy,
                             const Preflight& preflight,
-                            const managed_limits::Migration& migration) {
+                            const managed_limits::Migration& migration,
+                            const Session::Guard& fresh) {
   Check(session.Uses(Plan()) && session.Granted() && preflight, kChanged);
-  return WithLaunch(session.Generation(), std::move(policy), preflight,
-                    migration,
-                    [&](const Launch& request, const Session::Guard& verify) {
-                      return session.Start(request, verify);
-                    });
+  return WithLaunch(
+      session.Generation(), std::move(policy), preflight, migration,
+      [&](const Launch& request, const Session::Guard& verify) {
+        return session.Start(request,
+                             [&] { return verify() && (!fresh || fresh()); });
+      });
 }
 }  // namespace q4t::service::native::managed

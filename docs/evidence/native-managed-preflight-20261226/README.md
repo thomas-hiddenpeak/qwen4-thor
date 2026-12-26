@@ -27,7 +27,7 @@ model execution, GPU lease or cold device test took place.
 
 ## Observations
 
-* Twelve cases used an isolated synthetic publication and profile store with a
+* Thirteen cases used an isolated synthetic publication and profile store with a
   random identity, a verified copy of the primary engine and read-only
   references to the approved rev796 package. All test-only acceptance files
   were temporary. The original installed journals were never used as writers.
@@ -51,9 +51,12 @@ model execution, GPU lease or cold device test took place.
 * Review identified two additional races. A reader that revoked eligibility
   during its own call previously allowed the first profile worker to start
   or the registered test child to receive an execution permit. Both failures
-  reproduced against the initial implementation. Recheck the guard after
-  sampling and hash the publication before the last live check. The first
-  attempt now leaves no worker and the test child received EOF.
+  reproduced against the initial implementation. A first correction checked
+  publication before sampling and missed a rename during that final read.
+  The final sequence checks the live guard after sampling, verifies the
+  publication and profile, then tests eligibility and sample age again.
+  The initial withdrawal left no worker. Both late withdrawal and the
+  gateway file rename delivered EOF to the registered test child.
 * Seven profile runtime cases and ten read-only publication cases passed.
   Five production ELF checks passed. The installed 42-path comparison
   remained unchanged and rev796 was STOPPED. Earlier real model and

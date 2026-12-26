@@ -24,7 +24,7 @@ using w::String;
 using w::Unsigned;
 
 bool Barrier(const std::string& mode) {
-  return mode == "barrier" || mode == "withdraw";
+  return mode == "barrier" || mode == "withdraw" || mode == "rename";
 }
 
 void Controller(char** argv) {
@@ -55,6 +55,11 @@ void Controller(char** argv) {
       initial = false;
       allow = false;
     }
+    if (mode == "rename" && session.Owner().pid > 0 && !revoked) {
+      fs::rename(fs::path(source.directory) / "gateway.json",
+                 fs::path(source.directory) / "changed");
+      revoked = true;
+    }
     if (mode == "withdraw" && session.Owner().pid > 0) {
       revoked = true;
       allow = false;
@@ -65,7 +70,7 @@ void Controller(char** argv) {
   managed::LaunchAttempt attempt(inputs, 0, {}, mode == "pressure", read);
   const auto live = [&] {
     if (mode == "barrier" && session.Owner().pid > 0) revoked = true;
-    return allow && !revoked;
+    return allow && (!revoked || mode == "rename");
   };
   const auto path = fs::path(source.directory) / "model-1/client-policy.json";
   const auto step = [&] {
