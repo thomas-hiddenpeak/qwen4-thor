@@ -17,6 +17,7 @@ class Handoff {
             bool allow_restore = true) noexcept;
   bool Ready() const;
   bool Exact() const { return Ready() && exact_; }
+  std::string Receipt() const { return Exact() ? receipt_ : ""; }
   bool Freeze();
   bool Sealed() const { return journal_.Sealed(); }
   // Call until the journal worker has actually exited before reattaching.

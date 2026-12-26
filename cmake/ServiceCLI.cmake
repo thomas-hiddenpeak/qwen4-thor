@@ -30,6 +30,8 @@ if(Q4T_ENABLE_LEGACY_SERVICE)
   add_dependencies(q4t_service_cli q4t_service_tools)
 else()
   add_library(q4t_native_state STATIC
+    "${q4t_service_root}/src/service/native_gateway_probe.cpp"
+    "${q4t_service_root}/src/service/native_generation.cpp"
     "${q4t_service_root}/src/service/native_state.cpp"
     "${q4t_service_root}/src/service/native_assets.cpp"
     "${q4t_service_root}/src/service/native_profiles.cpp"
@@ -119,7 +121,6 @@ else()
     "${q4t_service_root}/src/service/native_controller.cpp"
     "${q4t_service_root}/src/service/native_gateway_spec.cpp"
     "${q4t_service_root}/src/service/native_gateway_binding.cpp"
-    "${q4t_service_root}/src/service/native_gateway_probe.cpp"
     "${q4t_service_root}/src/service/native_gateway_role.cpp"
     "${q4t_service_root}/src/service/native_journal.cpp"
     "${q4t_service_root}/src/runtime/system_memory.cpp")
