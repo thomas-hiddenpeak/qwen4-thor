@@ -486,7 +486,8 @@ const Json& SelectionLease::Current() const {
 }
 
 std::string SelectionLease::Capacity(const Json& expected,
-                                     uint64_t generation) const {
+                                     uint64_t generation,
+                                     const Decision& decision) const {
   const auto& policy = Current();
   const auto& pending = Member(policy, "pending");
   Check(Canonical(policy) == Canonical(expected) && generation <= INT64_MAX &&
@@ -494,7 +495,19 @@ std::string SelectionLease::Capacity(const Json& expected,
             (pending.IsNull() ||
              generation > Integer(pending, "source_generation")),
         kChanged);
-  return Sha(Member(policy, "profiles"), LaunchProfile(policy).c_str());
+  // A charged promotion may remain pending while memory only permits the
+  // original light profile. Never turn a positive light check into a primary
+  // launch or rewrite the pending intention.
+  const auto target = LaunchProfile(policy);
+  const bool resume = !pending.IsNull() && target == "primary" &&
+                      Text(policy, "selected") == "light" &&
+                      decision.reason == "resume_light" &&
+                      decision.target == "light";
+  Check(decision.ready &&
+            (resume || (decision.target == target &&
+                        decision.reason == "qualified_capacity")),
+        kChanged);
+  return Sha(Member(policy, "profiles"), decision.target.c_str());
 }
 
 Json Inspect(const Binding& binding) {

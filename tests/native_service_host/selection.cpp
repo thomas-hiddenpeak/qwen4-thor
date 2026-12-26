@@ -49,8 +49,13 @@ Json Evaluate(const Json& request) {
   }
   if (op == "capacity") {
     Check(lease != nullptr, "missing test lease");
-    return String(lease->Capacity(Member(request, "policy"),
-                                  Integer(request, "generation")));
+    const auto& policy = Member(request, "policy");
+    Decision d{true, LaunchProfile(policy), "qualified_capacity"};
+    if (request.Has("decision")) {
+      const auto& value = Member(request, "decision");
+      d = {Flag(value, "ready"), Text(value, "target"), Text(value, "reason")};
+    }
+    return String(lease->Capacity(policy, Integer(request, "generation"), d));
   }
   if (op == "read" || op == "write" || op == "hold") {
     Binding b{(std::filesystem::current_path() / "fixture").string(),

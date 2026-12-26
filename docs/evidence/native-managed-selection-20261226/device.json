@@ -39,17 +39,18 @@
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "programs": {
-    "q4t": "39b209a56175efb41db34f299039a54bbca9c7e9ba7c2fda2938e418c590d8ed",
-    "q4t-guardian": "cde92bacde186dc792a6e77807d19f4a11a62ff5ae3d63b6c70c887405da6caa",
+    "q4t": "31edbe1207f88d05605e8debf845a96a5794fab0835543d226187fb08eb72d0d",
+    "q4t-guardian": "e23f992de883ef4ea7b92bf0378e32a04ccdc2f4cc94e51820d95b833b9e5fea",
     "q4t-ingress": "6ce708d56ffebb73c057dad09df03b37333ca9bb4cb0be259ded7848fd562e74",
     "q4t-resource-control": "dde7bbace2eff4be944c8f4e16de366a03571956787fb955721248a4962d992f",
-    "q4t-resource-enter": "90e2510e099149239a7adf74a98f2a2a1c722eea70ee0c934b5f23321afa2035"
+    "q4t-resource-enter": "83c2ab779035bee5a1459e080068a147d91e542e50610a97d80b43fcc8bddd9c"
   },
   "fixtures": {
-    "managed_inputs": "5aeaf4609f76f3bba5a45c2ea488f4f70163983172f1fe1645a08fbc531bb02e",
-    "managed_selection": "360f6e24896733c49ad4119e09d904d42666e3a424b91931d2477b3ad17c1a57",
-    "custody_contracts": "65230b6f9bd7cd6ce4aac5fd6edd8766bcd3f2f6d976603731a2eb6421a14836",
-    "selection_contracts": "09662290d645ca17eb43c9fbc3358e1c8c10c619e0d231e43c0b64f258459af1"
+    "managed_inputs": "59515b4a607872252b0cfc88e39779caad112abe3e5e7fdf81cf52f1fbdd5281",
+    "managed_selection": "b3e647a73023286940e65b8ae9bc0a3d73e7d85d4986736b2860307cdf876fe6",
+    "custody_contracts": "3e29703595f3bd2937a4881dc6bc8cabb9fbb26f4ca85c725d26ad1d2feff172",
+    "selection_contracts": "aa5695d80a6f271520d5d9cf5ecf4598abcc68cf0b59eb984188ae7029c1574d",
+    "profile_runtime_contracts": "01ef47595dd3014a58299731e0f8c37c8586bca98134c2eea27e1935ee4ce9b5"
   },
   "direct": [
     "entry",
@@ -67,8 +68,8 @@
     "starts": 2
   },
   "journal": [
-    500,
-    191
+    512,
+    205
   ],
   "published": {
     "publication": 796,
@@ -83,6 +84,8 @@
       "ambiguous",
       "wrong-generation",
       "wrong-migration",
+      "change-preflight",
+      "retarget",
       "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
       "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44"
     ],
@@ -94,9 +97,11 @@
       0
     ]
   },
+  "runtime": 7,
   "storage": [
     "tmpfs",
     "nvme"
   ],
-  "launch_cases": 27
+  "launch_cases": 27,
+  "review_regression": "pending promotion resumed primary instead of light in d49d41f72"
 }

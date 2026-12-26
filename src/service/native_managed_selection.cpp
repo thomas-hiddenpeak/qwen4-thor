@@ -42,17 +42,20 @@ PublishedInputs PublishedInputs::Prepare(
                          source.manifest);
 }
 
-bool PublishedInputs::WithLaunch(uint64_t generation, const Json& policy,
+bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
+                                 const Preflight& preflight,
                                  const managed_limits::Migration& migration,
                                  const Visitor& visit) {
-  Check(!unavailable_ && visit, kChanged);
+  Check(!unavailable_ && visit && preflight, kChanged);
+  const auto decision = preflight();
+  if (!decision.ready) return false;
   const auto& plan = Plan();
   deployment::View view(plan.state, plan.root.Get(), plan.service, package_,
                         manifest_, deployment::Mode::kPublished);
   Check(Capture(view, inputs_, package_, manifest_) == binding_, kChanged);
   profiles::SelectionLease lease(
       {plan.state, plan.service, Profiles(), plan.root.Get()});
-  const auto capacity = lease.Capacity(policy, generation);
+  const auto capacity = lease.Capacity(policy, generation, decision);
   const auto selection = Digest(Canonical(policy));
   // Once we might have published a file or a child identity, any exception
   // leaves the controller unable to retry an ambiguous operation.
@@ -69,26 +72,30 @@ bool PublishedInputs::WithLaunch(uint64_t generation, const Json& policy,
             Canonical(request.migration.legacy) == Canonical(migration.legacy),
         kChanged);
   auto verify = [&] {
+    const auto current = preflight();
+    if (!current.ready) return false;
     Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
-              Digest(Canonical(lease.Current())) == selection,
+              lease.Capacity(policy, generation, current) == capacity,
           kChanged);
     return true;
   };
-  verify();
+  Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
+            Digest(Canonical(lease.Current())) == selection,
+        kChanged);
   const bool consumed = visit(request, verify);
   if (consumed) pending_.reset();
   unavailable_ = false;
   return consumed;
 }
 
-bool PublishedInputs::Start(Session& session, const Json& policy,
-                            const Session::Guard& preflight,
+bool PublishedInputs::Start(Session& session, Json policy,
+                            const Preflight& preflight,
                             const managed_limits::Migration& migration) {
   Check(session.Uses(Plan()) && session.Granted() && preflight, kChanged);
-  return WithLaunch(session.Generation(), policy, migration,
+  return WithLaunch(session.Generation(), std::move(policy), preflight,
+                    migration,
                     [&](const Launch& request, const Session::Guard& verify) {
-                      return session.Start(
-                          request, [&] { return preflight() && verify(); });
+                      return session.Start(request, verify);
                     });
 }
 }  // namespace q4t::service::native::managed

@@ -257,6 +257,27 @@ def journal(c, root, initial):
     denied(dict(first, request_id=uid(91)))
     denied(dict(load, sequence=0))
     assert current.read_bytes() == after
+    high = policy.prepare(done, 'primary', 'sustained_memory_recovery', uid(3), 4,
+                          ledger.Stamp(BOOT, 302 * SECOND))
+    write(commit(3, done, high), high)
+    c.same(high, 'hold', bindings=BINDINGS)
+    low = REGISTRY['qualifications']['light']['startup_required_bytes']
+    for available, fault in [(low, False), (TOTAL, True), (TOTAL, False)]:
+        decision = profile_memory.cold(
+            REGISTRY, high, dict(total_bytes=TOTAL, available_bytes=available),
+            floors={}, memory_fault=fault)
+        assert decision['ready'] and decision['target'] == (
+            'light' if fault or available == low else 'primary')
+        c.same(high['profiles'][decision['target']], 'capacity', policy=high,
+               generation=5, decision=decision)
+        c.reject('capacity', policy=high, generation=4, decision=decision)
+    for target, reason, ready in [('primary', 'resume_light', True),
+                                  ('light', 'qualified_capacity', True),
+                                  ('light', 'resume_light', False),
+                                  ('primary', 'memory_unknown', True)]:
+        c.reject('capacity', policy=high, generation=5,
+                 decision=dict(target=target, reason=reason, ready=ready))
+    c.same(True, 'release')
     # A native pending record is recoverable by the original manager too.
     current.write_bytes(changed)
     stage(after)

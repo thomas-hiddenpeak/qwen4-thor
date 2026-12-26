@@ -3,6 +3,7 @@
 #pragma once
 
 #include "native_managed_inputs.h"
+#include "native_selection.h"
 
 namespace q4t::service::native::managed {
 struct PublishedBinding {
@@ -23,16 +24,18 @@ class PublishedInputs {
   const PublishedBinding& Binding() const { return binding_; }
   const Json& Profiles() const { return inputs_.Bindings(); }
 
-  // Pass the latest Runtime::Ready policy and independent live checks.
+  // Copy Runtime::Ready before parking the profile worker. Return the
+  // current Runtime::Preflight decision only when independent live checks
+  // also pass. Never reduce a light recovery decision to a Boolean.
   // A deferred start keeps its inputs but drops all selection locks.
-  bool Start(Session& session, const Json& policy,
-             const Session::Guard& preflight,
+  using Preflight = std::function<profiles::Decision()>;
+  bool Start(Session& session, Json policy, const Preflight& preflight,
              const managed_limits::Migration& migration = {});
 
   // Synchronous preparation only. The visitor borrows a request and a
   // recheck for its duration. Return false only for an unconsumed attempt.
   using Visitor = std::function<bool(const Launch&, const Session::Guard&)>;
-  bool WithLaunch(uint64_t generation, const Json& policy,
+  bool WithLaunch(uint64_t generation, Json policy, const Preflight& preflight,
                   const managed_limits::Migration& migration,
                   const Visitor& visit);
 

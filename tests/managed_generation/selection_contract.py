@@ -123,7 +123,7 @@ def verify(adapter, state, scratch, others):
     assert policy['pending'] is None
     results = []
     for mode in ('accepted', 'swapped-directory', 'change-before-exec', 'ambiguous',
-                 'wrong-generation', 'wrong-migration'):
+                 'wrong-generation', 'wrong-migration', 'change-preflight', 'retarget'):
         one(adapter, state, scratch, desc, policy, package, desc['manifest_sha256'], mode)
         results.append(mode)
     for other in others:

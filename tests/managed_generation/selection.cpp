@@ -60,8 +60,11 @@ void Run(char** argv) {
                             root.Get()};
   const Json policy = profiles::SelectionLease(b).Current();
   const auto generation = Integer(policy, "completed_generation") + 1;
+  profiles::Decision decision{true, profiles::LaunchProfile(policy),
+                              "qualified_capacity"};
+  auto preflight = [&] { return decision; };
   auto submit = [&](const PublishedInputs::Visitor& visit) {
-    return controller.WithLaunch(generation, policy, {}, visit);
+    return controller.WithLaunch(generation, policy, preflight, {}, visit);
   };
   int visits = 0;
   std::string bytes, command;
@@ -77,6 +80,23 @@ void Run(char** argv) {
           "deferred inputs changed");
     return true;
   };
+  decision.ready = false;
+  Check(!submit(visit) && !visits, "denied preflight reached visitor");
+  decision.ready = true;
+  if (mode == "change-preflight") {
+    bool revoked = false;
+    Reject([&] {
+      submit([&](const auto& launch, const auto& verify) {
+        visit(launch, verify);
+        decision.ready = false;
+        revoked = !verify();
+        decision = {true, "light", "resume_light"};
+        return verify();
+      });
+    });
+    Check(visits == 1 && revoked, "preflight visitor");
+    return;
+  }
   if (mode == "change-before-exec") {
     Reject([&] {
       submit([&](const auto& launch, const auto& verify) {
@@ -100,15 +120,24 @@ void Run(char** argv) {
     return;
   }
   Check(!submit(visit) && visits == 1, "defer");
+  if (mode == "retarget") {
+    decision = {true, "light", "resume_light"};
+    Reject([&] { submit(visit); });
+    Check(visits == 1, "retargeted preflight");
+    return;
+  }
   if (mode == "wrong-generation") {
-    Reject([&] { controller.WithLaunch(generation + 1, policy, {}, visit); });
+    Reject([&] {
+      controller.WithLaunch(generation + 1, policy, preflight, {}, visit);
+    });
     Check(visits == 1, "retargeted");
     return;
   }
   if (mode == "wrong-migration") {
     managed_limits::Migration migration{w::Object({}), {}};
-    Reject(
-        [&] { controller.WithLaunch(generation, policy, migration, visit); });
+    Reject([&] {
+      controller.WithLaunch(generation, policy, preflight, migration, visit);
+    });
     Check(visits == 1, "rebound migration");
     return;
   }
@@ -122,7 +151,8 @@ void Run(char** argv) {
     if (i == 3) ++wrong.device;
     Reject([&] { reopen(wrong); });
   }
-  Reject([&] { controller.WithLaunch(generation, Json{}, {}, visit); });
+  Reject(
+      [&] { controller.WithLaunch(generation, Json{}, preflight, {}, visit); });
   Check(submit(visit) && visits == 2, "retry");
   Resume();
   Reject([&] { submit(visit); });

@@ -78,7 +78,8 @@ class SelectionLease {
   explicit SelectionLease(Binding binding);
   ~SelectionLease();
   const Json& Current() const;
-  std::string Capacity(const Json& expected, uint64_t generation) const;
+  std::string Capacity(const Json& expected, uint64_t generation,
+                       const Decision& decision) const;
 
  private:
   class Impl;
