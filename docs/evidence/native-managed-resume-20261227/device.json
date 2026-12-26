@@ -1,0 +1,130 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 130,
+    "completed_queries": 130
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "382307ae413de288a93c4138a6cad259ff59fb927b8ae2f0f6e570fadd595b89",
+    "q4t-guardian": "5fb13c8f6ff92c171ee0d1547cf2829874c6ec618e2b1a02576c9eea9598703c",
+    "q4t-ingress": "d1515910b8355e04ce2351eec61e028472a6381f333d7cd38a1db48d87f7556d",
+    "q4t-resource-control": "8a4c448f50befc66ee3a50b405f248447fa88b0faf15a5612ae16d2e888a81eb",
+    "q4t-resource-enter": "a5153e4c8837a3dd3a6164e59a6cddd24725d1d753ded7b0b31140fad93ce227"
+  },
+  "registration_changed": false,
+  "simulated_previous_boot": true,
+  "actual_reboot": false,
+  "production_roles": true,
+  "cooldown": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "cooldown",
+    "rejects": [
+      "stopped",
+      "stale_revisions",
+      "durable_stop"
+    ],
+    "checks": [
+      "original_cooldown_without_recharge",
+      "elapsed_cooldown"
+    ],
+    "chats": [],
+    "charged": 2,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 1,
+      "gateway": 1,
+      "model": 0
+    }
+  },
+  "resume": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "resume",
+    "rejects": [
+      "stopped",
+      "stale_revisions",
+      "durable_stop"
+    ],
+    "checks": [
+      "original_cooldown_without_recharge",
+      {
+        "generation": 2,
+        "model_verified": true,
+        "gateway": 2,
+        "controller": 2
+      },
+      "elapsed_cooldown"
+    ],
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "charged": 2,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 2,
+      "gateway": 2,
+      "model": 2
+    },
+    "usage_sealed": true,
+    "selected": "light"
+  }
+}

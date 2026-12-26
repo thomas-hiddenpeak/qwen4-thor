@@ -647,17 +647,21 @@ std::vector<std::string> ManagedOptions(Package& package,
 }
 }  // namespace profiles
 
-void ManagedProfiles::CheckHost(const std::string& path,
-                                const std::string& approved,
-                                const std::string& lease) {
+std::string ManagedProfiles::ProcessLease(const std::string& path,
+                                          const std::string& approved) {
   using namespace profiles;
   Package package(path);
   auto manifest = package.Read(package.root.Get(), "manifest.json", approved);
-  Check(Text(manifest, "resource_mode") == "process" &&
+  const auto lease = Text(manifest, "lock_path");
+  Check(Integer(manifest, "version") == 28 &&
+            Text(manifest, "profile") == "q4t-service-recovery-v28" &&
+            Text(manifest, "ingress_mode") == "native" &&
+            Text(manifest, "resource_mode") == "process" &&
             !Flag(manifest, "require_hard_memory_limit") &&
-            Text(manifest, "lock_path") == lease,
+            lease.starts_with('/'),
         "managed resource or lease binding mismatch");
   package.Finish(path);
+  return lease;
 }
 
 ManagedProfiles ManagedProfiles::Read(const std::string& path,

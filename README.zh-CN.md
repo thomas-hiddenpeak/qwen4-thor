@@ -340,6 +340,10 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 `q4t service managed-run`。提供上次停机查询的两项修订、核准模型目录和原 GPU
 锁路径。C++ 监护无需 Python、nginx 或 systemd。NVML 采集失联时推迟新启动，
 保持健康业务。正式发行验收前，已登记设备保留原管理器和主备包。
+中断后按[托管续跑](docs/SERVE_ACCESS.md#源码版托管续跑)用 `managed-resume` 延续
+原有的 `RUNNING` 意图。离线 `managed-reconcile` 仅清理可核验的上次开机记录。
+这两个命令均保留操作员的停机决定。若写账本时在改名前中断，可用 `managed-replay`
+完成已暂存的写入，再查询两份修订。
 
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
 请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。

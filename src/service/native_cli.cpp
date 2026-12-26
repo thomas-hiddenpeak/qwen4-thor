@@ -42,7 +42,13 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
-    "q4t service managed-run --state DIR --service-id UUID --package DIR "
+    "q4t service managed-replay --state DIR --service-id UUID --package DIR "
+    "--manifest-sha256 SHA (finish staged journal writes only)\n"
+    "q4t service managed-reconcile --state DIR --service-id UUID --package DIR "
+    "--manifest-sha256 SHA --expected-revision N --expected-outer-revision N "
+    "(offline prior-boot cleanup)\n"
+    "q4t service managed-run|managed-resume --state DIR --service-id UUID "
+    "--package DIR "
     "--manifest-sha256 SHA --model-dir DIR --lease FILE "
     "--expected-revision N --expected-outer-revision N (foreground)\n"
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
@@ -495,8 +501,11 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
-  if (op == "managed-run") {
-    Check(options.size() == 8 && !std::getenv("Q4T_RESOURCE_DIRECTORY") &&
+  const bool replay = op == "managed-replay";
+  const bool offline = replay || op == "managed-reconcile";
+  if (op == "managed-run" || op == "managed-resume" || offline) {
+    Check(options.size() == (replay ? 4u : offline ? 6u : 8u) &&
+              !std::getenv("Q4T_RESOURCE_DIRECTORY") &&
               !std::getenv("Q4T_RESOURCE_ENTRY_FD"),
           "expected published host-managed service");
     const auto path =
@@ -510,20 +519,27 @@ Json Dispatch(int argc, char** argv) {
               Hash("/proc/self/fd/" + std::to_string(image.Get())) ==
                   kGuardianSha256,
           "use the matching native Guardian");
-    auto lease = Lease(options.at("--lease"));
+    OwnedFd lease;
     std::vector<std::string> command{
-        path, "--managed-supervisor", options.at("--state"),
-        options.at("--service-id"), options.at("--package"),
-        options.at("--manifest-sha256"), options.at("--model-dir"),
-        options.at("--lease"), std::to_string(lease.Get()),
-        options.at("--expected-revision"),
-        options.at("--expected-outer-revision")};
+        path, op == "managed-run" ? "--managed-supervisor" : "--" + op,
+        options.at("--state"), options.at("--service-id"),
+        options.at("--package"), options.at("--manifest-sha256")};
+    if (!offline) {
+      lease = Lease(options.at("--lease"));
+      command.insert(command.end(), {options.at("--model-dir"),
+                                     options.at("--lease"),
+                                     std::to_string(lease.Get())});
+    }
+    if (!replay) {
+      command.push_back(options.at("--expected-revision"));
+      command.push_back(options.at("--expected-outer-revision"));
+    }
     std::vector<char*> arguments;
     for (auto& item : command) arguments.push_back(item.data());
     arguments.push_back(nullptr);
     char* clean[] = {nullptr};
     Check(!close_range(3, ~0U, CLOSE_RANGE_CLOEXEC) &&
-              !fcntl(lease.Get(), F_SETFD, 0),
+              (offline || !fcntl(lease.Get(), F_SETFD, 0)),
           "cannot isolate native supervisor");
     fexecve(image.Get(), arguments.data(), clean);
     throw std::runtime_error("native supervisor exec failed");

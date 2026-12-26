@@ -1,5 +1,6 @@
 // Use the real managed journals and Linux processes. The private test root
 // cannot select an external executable, read models or acquire a GPU lease.
+#include "native_access.h"
 #include "native_custody.h"
 #include "native_deployment.h"
 #include "native_recovery.h"
@@ -26,7 +27,7 @@ using w::Unsigned;
 constexpr auto kId = "00000000-0000-0000-0000-000000000001";
 unsigned outer_writes = 0, core_writes = 0;
 unsigned fail_outer = 0, fail_core = 0;
-bool fail_pin = false;
+bool fail_pin = false, crash_before_rename = false;
 unsigned denied = 0;
 std::string unreadable;
 std::string Directory() {
@@ -267,6 +268,7 @@ extern "C" int __wrap_renameat(int from, const char* old, int to,
   if ((std::string_view(name) == "policy.json" &&
        ++outer_writes == fail_outer) ||
       (std::string_view(name) == "ledger.json" && ++core_writes == fail_core)) {
+    if (crash_before_rename) _exit(75);
     errno = EIO;
     return -1;
   }
@@ -275,6 +277,20 @@ extern "C" int __wrap_renameat(int from, const char* old, int to,
 int main(int argc, char** argv) {
   if (argc == 4 && std::string_view(argv[1]) == "--managed-root")
     return Root(argv);
+  if (argc == 6 && std::string_view(argv[1]) == "--previous-boot") {
+    // Disposable test publication only. Simulate loss of the writer at an
+    // exact rename boundary without any hook in the production executable.
+    const auto path = Directory();
+    if (!path.contains("/.q4t-work/") ||
+        !std::filesystem::exists(path + "/test-only"))
+      return 2;
+    fail_core = Number(argv[4], 3);
+    fail_outer = Number(argv[5], 2);
+    crash_before_rename = true;
+    outer::Tree tree(path, ReadPrivate(path + "/service.json"));
+    tree.Recover(Number(argv[2], INT64_MAX), Number(argv[3], INT64_MAX), false);
+    return 3;
+  }
   if (argc != 1) return 2;
   std::unique_ptr<outer::Tree> tree;
   for (std::string line; std::getline(std::cin, line);) {

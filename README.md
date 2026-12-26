@@ -415,6 +415,12 @@ status, the approved model directory and the exact GPU lease path. The C++
 supervisor runs without Python, nginx or systemd. An unavailable NVML reader
 holds new starts and leaves healthy traffic running. Keep the original manager
 and rollback pair for registered deployments until release qualification.
+After an interruption, use [managed recovery](docs/SERVE_ACCESS.md#源码版托管续跑)
+to resume existing `RUNNING` intent with `managed-resume`. The offline
+`managed-reconcile` command can retire verified prior-boot records while
+preserving operator intent. Neither command overrides a durable stop.
+For an interrupted journal rename, `managed-replay` can finish already
+staged writes before you query the two revisions again.
 
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate
