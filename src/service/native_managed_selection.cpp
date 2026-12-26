@@ -84,11 +84,12 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
             Canonical(request.migration.legacy) == Canonical(migration.legacy),
         kChanged);
   auto verify = [&] {
+    // Validate the publication before taking the last live sample. Hashing
+    // the selected files may outlast a device or memory observation.
+    Check(Capture(view, inputs_, package_, manifest_) == binding_, kChanged);
     const auto current = preflight();
     if (!current.ready) return false;
-    Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
-              lease.Capacity(policy, generation, current) == capacity,
-          kChanged);
+    Check(lease.Capacity(policy, generation, current) == capacity, kChanged);
     return true;
   };
   Check(Capture(view, inputs_, package_, manifest_) == binding_ &&

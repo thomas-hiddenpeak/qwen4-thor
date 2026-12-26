@@ -38,6 +38,8 @@ profiles::Decision LaunchAttempt::Recheck(const Guard& live) {
   const profiles::Decision wait{false, {}, kWait};
   if (!prepared_at_ || closed_ || !live || !live()) return wait;
   const auto sample = read_();
+  // A device or resource observation can expire during the read itself.
+  if (!live()) return wait;
   const auto now = Now();
   if (sample.ns <= prepared_at_ || sample.ns > now ||
       now - sample.ns > 2'000'000'000)
@@ -63,6 +65,7 @@ bool LaunchAttempt::Prepare(const Guard& live) {
   target_.clear();
   if (!live()) return false;
   const auto sample = read_();
+  if (!live()) return false;
   const auto selected = worker_.Preflight(Now(), sample, floors_, memory_fault_,
                                           previous_, &policy_);
   if (!selected.ready) return false;

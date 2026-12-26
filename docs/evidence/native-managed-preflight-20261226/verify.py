@@ -24,6 +24,9 @@ assert device['simulated_guardian'] and device['synthetic_publication']
 assert device['earlier_failure'] == 'invalid prepared deployment'
 assert device["blocked_reader_reaped"] and re.fullmatch("[0-9a-f]{64}", device["prior_stalled_reader"])
 assert device["adapters"]["managed_preflight"] != device["prior_stalled_reader"]
+assert re.fullmatch('[0-9a-f]{64}', device['prior_guard_adapter'])
+assert device['adapters']['managed_preflight'] != device['prior_guard_adapter']
+assert device['withdrawal_regressions'] == ['early', 'withdraw']
 assert device['runtime'] == 7 and len(device['published']['cases']) == 10
 assert set(device['programs']) == set(reference['programs']) | {'q4t-cuda-probe'}
 assert set(device['adapters']) == {'managed_selection', 'managed_preflight', 'profile_runtime_contracts'}
@@ -33,11 +36,11 @@ for digest in [*device['programs'].values(), *device['adapters'].values()]:
 attempts = read('attempts.json')
 assert [r['mode'] for r in attempts] == [
     'primary', 'light', 'pressure', 'stale', 'insufficient', 'blocked', 'alter', 'stop',
-    'barrier', 'host']
+    'barrier', 'early', 'withdraw', 'host']
 for row in attempts:
     mode = row['mode']
     assert row['locks_released'] == 5 and row['model_starts'] == 0
-    assert row['barrier_revoked'] is (mode == 'barrier')
+    assert row['barrier_revoked'] is (mode in ('barrier', 'withdraw'))
     assert row['memory_wait'] is (mode == 'host')
     assert row['grants'] == int(not row['memory_wait'])
     assert row['selection'] == ('light' if mode in ('light', 'pressure') else 'primary')

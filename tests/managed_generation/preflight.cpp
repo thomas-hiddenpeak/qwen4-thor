@@ -23,6 +23,10 @@ using w::Object;
 using w::String;
 using w::Unsigned;
 
+bool Barrier(const std::string& mode) {
+  return mode == "barrier" || mode == "withdraw";
+}
+
 void Controller(char** argv) {
   const std::string mode = argv[7];
   auto root = recovery::StateRoot(argv[5]);
@@ -41,18 +45,26 @@ void Controller(char** argv) {
   const auto actual = managed::LaunchAttempt::ReadHost();
   Check(actual.total && actual.ns && actual.available, "missing host memory");
   profiles::Sample sample{actual.total, mode == "light" ? low : high, 0};
-  bool stale = false, allow = true;
+  bool stop = false;
+  managed::Session session(plan, [&] { return stop; });
+  bool stale = false, allow = true, revoked = false;
+  bool initial = mode == "early";
   auto read = [&] {
     if (mode == "host") return managed::LaunchAttempt::ReadHost();
+    if (initial) {
+      initial = false;
+      allow = false;
+    }
+    if (mode == "withdraw" && session.Owner().pid > 0) {
+      revoked = true;
+      allow = false;
+    }
     sample.ns = stale ? 1 : Now();
     return sample;
   };
-  bool stop = false;
-  managed::Session session(plan, [&] { return stop; });
   managed::LaunchAttempt attempt(inputs, 0, {}, mode == "pressure", read);
-  bool revoked = false;
   const auto live = [&] {
-    if (session.Owner().pid > 0) revoked = true;
+    if (mode == "barrier" && session.Owner().pid > 0) revoked = true;
     return allow && !revoked;
   };
   const auto path = fs::path(source.directory) / "model-1/client-policy.json";
@@ -61,6 +73,13 @@ void Controller(char** argv) {
           "unexpected model action");
   };
   const auto end = Now() + 12'000'000'000;
+  if (mode == "early") {
+    step();
+    bool empty = false;
+    Check(!allow && NoChildren(&empty).ok() && empty && !session.Granted(),
+          "worker started after initial withdrawal");
+    allow = true;
+  }
   if (mode == "host" && actual.available < low) {
     for (int i = 0; i < 40; ++i) {
       Check(read().available < low, "host crossed measured floor");
@@ -150,7 +169,7 @@ void Controller(char** argv) {
     const bool light = mode == "pressure" || mode == "light" ||
                        (mode == "host" && actual.available < high);
     Check(attempt.Target() == (light ? "light" : "primary"), "changed target");
-    if (mode == "barrier") {
+    if (Barrier(mode)) {
       bool denied = false;
       try {
         attempt.Step(session, live);
@@ -159,8 +178,8 @@ void Controller(char** argv) {
       }
       const auto child = session.Owner().pid;
       int status = -1;
-      Check(denied && revoked && child > 0 &&
-                waitpid(child, &status, 0) == child && status == 0,
+      Check(child > 0 && waitpid(child, &status, 0) == child && status == 0 &&
+                denied && revoked,
             "barrier received execution authority");
     } else {
       step();
@@ -214,7 +233,7 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
                        {"grant", std::move(grant)},
                        {"quota_not_before_monotonic_ns", Unsigned(0)}});
     } else if (operation == "spawned") {
-      Check(mode == "barrier" && rechecks == 2 && ++registered == 1 &&
+      Check(Barrier(mode) && rechecks == 2 && ++registered == 1 &&
                 Text(args, "ticket") == ticket &&
                 Integer(Member(args, "owner"), "pid"),
             "unexpected child");
@@ -224,8 +243,7 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
                 Text(args, "ticket") == ticket &&
                 Integer(args, "generation") == 1,
             "unexpected launch operation");
-      result =
-          Object({{"allowed", Boolean(mode == "barrier" && rechecks == 2)}});
+      result = Object({{"allowed", Boolean(Barrier(mode) && rechecks == 2)}});
     }
     Send(channel, Object({{"version", Unsigned(1)},
                           {"service_id", String(service)},
@@ -234,7 +252,7 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
                           {"ok", Boolean(true)},
                           {"result", std::move(result)}}));
   }
-  Check(registered == unsigned(mode == "barrier"), "barrier count");
+  Check(registered == unsigned(Barrier(mode)), "barrier count");
   if (mode == "host" && !grants) return;
   Check(
       grants == 1 && rechecks == (mode == "alter" || mode == "stop" ? 1u : 2u),

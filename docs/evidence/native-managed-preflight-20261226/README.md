@@ -27,7 +27,7 @@ model execution, GPU lease or cold device test took place.
 
 ## Observations
 
-* Ten cases used an isolated synthetic publication and profile store with a
+* Twelve cases used an isolated synthetic publication and profile store with a
   random identity, a verified copy of the primary engine and read-only
   references to the approved rev796 package. All test-only acceptance files
   were temporary. The original installed journals were never used as writers.
@@ -48,6 +48,12 @@ model execution, GPU lease or cold device test took place.
   first revision. A stopped reader initially remained stuck while the guard
   was closed. The fix continues non-starting polls and the repeated scenario
   confirmed collection before allowing another attempt.
+* Review identified two additional races. A reader that revoked eligibility
+  during its own call previously allowed the first profile worker to start
+  or the registered test child to receive an execution permit. Both failures
+  reproduced against the initial implementation. Recheck the guard after
+  sampling and hash the publication before the last live check. The first
+  attempt now leaves no worker and the test child received EOF.
 * Seven profile runtime cases and ten read-only publication cases passed.
   Five production ELF checks passed. The installed 42-path comparison
   remained unchanged and rev796 was STOPPED. Earlier real model and
