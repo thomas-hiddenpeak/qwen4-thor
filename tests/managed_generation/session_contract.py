@@ -220,9 +220,16 @@ def observe(c, proc, engine, gpu, mode):
     expect('open')
     faults = []
     if not gpu and mode == 'observe':
-        for cause in ('not-ready', 'contradiction', 'duplicate', 'extra', 'truncated', 'timeout'):
+        for cause in ('not-ready', 'bad-state', 'contradiction', 'duplicate', 'extra',
+                      'truncated', 'timeout'):
             change(cause)
             expect('closed' if cause == 'not-ready' else 'missing')
+            if cause == 'not-ready':
+                # A response with contradictory extra fields must leave
+                # admission closed until a fully valid pair arrives.
+                change('bad-ready')
+                expect('missing')
+                faults.append('bad-ready')
             change('ok')
             expect('open')
             faults.append(cause)

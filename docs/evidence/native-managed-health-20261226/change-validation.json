@@ -4,15 +4,16 @@
     "cmake/ServiceCLI.cmake": "00cb32048281821b44cf61547b1f149323c411d96f434cc17ba8b8f54cefdb97",
     "src/service/native_gateway_probe.cpp": "6d91eeb32cf80dfe950c8ccfdcd15e08d40f60963888128985923f404063a708",
     "src/service/native_gateway_role.h": "5ccfa5f3415829e59bd68ed88629e6a3d4fee869cb2eeddf822a6c007759987d",
-    "src/service/native_managed_health.cpp": "cfa5dbdf307ba6ddfa13ceeae2c1527313cbbd31e78fe942eddc9c9be4c6a482",
+    "src/service/native_managed_health.cpp": "bd201ea3c59e3eb923108036413664a0ebb0d19437ba8deafde82cfc426b1509",
     "src/service/native_managed_health.h": "c2539f49cfec1cd4ca6b163c0040f546757213e0d12a0d80ce751e7c18b2407a",
     "src/service/native_managed_session.cpp": "886b292db390efbd073bb98da05940351efac8a35a5ec853bf41515fe518cc27",
     "src/service/native_managed_session.h": "baae51c21fa036c01cc527d63408bd79bb1e4003d122d9d26aadce528049066a",
     "tests/managed_generation/contract.py": "262d6cbda38f41219b3382832b22a5b46921e364dd65c629ccb8175833a0f5cb",
-    "tests/managed_generation/session_contract.py": "81853da08be46571d3d0224f268ba71ac429ab97c382272234d93cc402390e90",
+    "tests/managed_generation/session_contract.py": "d58a0c37f7355b21ca485399189bad715902b8ccb86c79a88d96d4d5707587d2",
     "tests/managed_generation/session_driver.cpp": "46bded56dfe7515cf52878db80270301c906809923f4d400e35e0f909c1daa18",
-    "tests/managed_generation/session_model.cpp": "a3e3d9c7ff1d327dfee8b434c9dcf608d71ff5ff472be2d3218d0a16d755739d",
-    "tools/serve_audit/inventory.json": "84d8c23acb3dbcbf0358ae935c100eae1a6a6574e03addef25d7793d1aa33343",
+    "tests/managed_generation/session_model.cpp": "baa1a193047f29578570a33ea3df456e38108137bbd4f25659612881bf69d4d6",
+    "tools/serve_audit/inventory.json": "c40d6c7d147987e71bbf63c38daf32377bbdd87bb91fc998b9127376726a10dc",
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "docs/evidence/native-managed-session-20261226/cpu.json": "ac8b7796d4aae88c7ac21d742dbac0c5194eccc57de27316533ed3cd27dccd5c",
     "docs/evidence/native-managed-session-20261226/device.json": "8f27fae83f4778eee57de8cb50fd91c789eef283875180a17588fb70f2af929c",
     "docs/evidence/native-managed-session-20261226/business.json": "8d1699575318b3a84af3088753937c61935900d439af1465a84c1bf9a744102b",
@@ -80,14 +81,15 @@
     "tools/serve_recovery/gateway_config.py": "16882c002000eb2a4150ff5cd055bf2e597d35c80e27b5a108f88483bc415ec2"
   },
   "artifacts": {
-    "docs/evidence/native-managed-health-20261226/README.md": "f75cf3e82f58166fe56092580bc05bd992e9d02de05ae967d599db9a5c7f3f1e",
+    "docs/evidence/native-managed-health-20261226/README.md": "182a39f3e34c38f67013627bd26a1e7c50d03712d3a794127b498a0b515a33d3",
     "docs/evidence/native-managed-health-20261226/business.json": "d8516a19263abfbde7af66262c0a57d773b291db5cfe466158afa75cdc2861b9",
     "docs/evidence/native-managed-health-20261226/cleanup.json": "c884b9c3493fb320499d1600b73ce759ffab7c9b3628cc372b36522012aa26b3",
     "docs/evidence/native-managed-health-20261226/cpu.json": "15659cfe8493047748807ddb8be00479ad654e12b993e2bbca0594f6e0275013",
     "docs/evidence/native-managed-health-20261226/device.json": "ef5e1d360ef2511e21782528a6e30e2906f56248675a01e1557ea4a168c755a5",
     "docs/evidence/native-managed-health-20261226/lease.json": "11c3781b9950785491bfb4fcca90353955a4aa99e0c9827dec3887606b0d6ec9",
     "docs/evidence/native-managed-health-20261226/observer.json": "1a63a0f8b2e12bc85dfdd721e55fc35804b49edbbbc2b85db43fbd46ea4bcec1",
-    "docs/evidence/native-managed-health-20261226/verify.py": "9f34a96c1d7611bb9a026b27a317c87e9c0fd3a7dd7092ab503f9040fb8f0564"
+    "docs/evidence/native-managed-health-20261226/review.json": "efaef737dc956092ea08695f2f0797cda288255bb43613eafc83a106f37c9002",
+    "docs/evidence/native-managed-health-20261226/verify.py": "a0c9c90494ec0565bac957ae13f175aba140849951fb9c38f2263e4873c5af47"
   },
   "verify": "docs/evidence/native-managed-health-20261226/verify.py",
   "device": {

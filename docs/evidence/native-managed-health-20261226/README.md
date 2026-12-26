@@ -38,6 +38,23 @@ remained STOPPED. No deployed program was replaced. The owning controller
 must still consume explicit faults and enforce recovery policy and device
 checks. This test exercises no restart or production launcher integration.
 
+## Review correction
+
+Review found an invalid readiness response could reopen admission. The
+initial build bd9f2f0dd reproduced open, closed, open with a contradictory
+extra field. The corrected observer requires exactly status, live and ready,
+and rejects unknown states. The same sequence now produces open, closed,
+unknown, open. Only a subsequent valid observation reopens the same
+generation. A 503 with an unknown state also remains unknown.
+
+The [post-review receipt](review.json) separates the final build and its
+seven session regressions and four observer cases from the initial build.
+The final observer handled eight temporary inputs, including two consecutive
+failures before recovery. Direct links and the installed status were checked
+again. The GPU result above belongs to bd9f2f0dd. The correction narrows
+malformed readiness handling. The original gateway already required the
+exact healthy triple on the same model. No second model was launched.
+
 ## Reproduction
 
 Build tests/managed_generation separately under .q4t-work with GCC 14,

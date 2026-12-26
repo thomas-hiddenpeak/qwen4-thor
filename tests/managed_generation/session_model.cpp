@@ -79,6 +79,12 @@ void Reply(int fd, bool operations, const std::string& config,
         extra = mode == "extra";
         if (mode == "truncated") body.pop_back();
       }
+    } else if (mode == "bad-ready" && raw.starts_with("GET /readyz ")) {
+      body =
+          R"({"live":true,"ready":true,"status":"ready","gpu_healthy":false})";
+    } else if (mode == "bad-state" && raw.starts_with("GET /readyz ")) {
+      status = "503 Service Unavailable";
+      body = R"({"live":true,"ready":false,"status":"unknown"})";
     } else if (mode == "not-ready" && raw.starts_with("GET /readyz ")) {
       status = "503 Service Unavailable";
       body = R"({"live":true,"ready":false,"status":"memory_pressure"})";

@@ -81,11 +81,17 @@ CoreStatus CoreMonitor::Classify() const {
   const bool failed = response_.Unavailable();
   const auto status = Text(value, "status");
   if (readiness_) {
+    if (!w::HasKeys(value, {"status", "live", "ready"}))
+      return CoreStatus::kUnknown;
     const bool ready = profiles::Flag(value, "ready");
     const bool live = profiles::Flag(value, "live");
     if (ready && live && status == "ready" && !failed)
       return CoreStatus::kReady;
-    if (!ready && status != "ready" && failed) return CoreStatus::kNotReady;
+    if (!ready && failed &&
+        (status == "starting" || status == "draining" ||
+         status == "unhealthy" || status == "memory_pressure" ||
+         status == "memory_observation_unavailable"))
+      return CoreStatus::kNotReady;
   } else {
     const bool gpu = profiles::Flag(value, "gpu_healthy");
     if (!failed && status == "ok" && gpu) return CoreStatus::kReady;

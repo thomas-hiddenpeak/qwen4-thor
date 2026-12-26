@@ -56,6 +56,26 @@ for name, series in [('observe', ['open', 'closed', 'open'] + ['missing', 'open'
     assert all(item[k] for k in ('stopped', 'retired', 'preserved_client_totals', 'sealed'))
     baseline = read(previous + 'business.json') if name == 'real' else original
     assert item['generations'] == baseline['normal']['generations'][:1]
+review = read('review.json')
+assert review['before'] == 'bd9f2f0ddba81cf56d5cd6668458dcdc5fcf91c0'
+assert review['before_markers'] == ['probe-1-open', 'probe-2-closed', 'probe-3-open']
+assert review['elf_checks'] == device['elf_checks'] and set(review['programs']) == set(programs)
+assert all(re.fullmatch(r'[0-9a-f]{64}', v) for v in review['programs'].values())
+assert not review['registration_changed'] and review['model_starts'] == 0
+fixed = review['observer']
+assert fixed['programs'] == review['cpu']['programs']
+assert fixed['programs']['q4t-ingress'] == review['programs']['q4t-ingress']
+assert fixed['programs']['q4t-guardian'] != real['programs']['q4t-guardian']
+assert fixed['observe']['observations'] == ['open', 'closed', 'missing', 'open'] + ['missing', 'open'] * 6
+assert fixed['observe']['recovered'] == ['bad-ready', 'not-ready', 'bad-state',
+                                         'contradiction', 'duplicate', 'extra', 'truncated', 'timeout']
+for key in ('observations', 'recovered'):
+    del fixed['observe'][key], observer['observe'][key]
+for result in (fixed, review['cpu'], observer):
+    assert not result['real_engine'] and 0 < result.pop('elapsed_seconds') < 100
+    result.pop('programs')
+assert 0 < review['cpu']['normal'].pop('recovery_seconds') < 60
+assert fixed == observer and review['cpu'] == original
 lease = read('lease.json')
 assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
 assert lease['released'] and lease['lease_inherited_by_child'] and not lease['performance_acceptance']
